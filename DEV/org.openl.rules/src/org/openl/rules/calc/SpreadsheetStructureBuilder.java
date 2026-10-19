@@ -133,6 +133,7 @@ public class SpreadsheetStructureBuilder {
     private final Map<Integer, IBindingContext> rowContexts = new HashMap<>();
     private final Map<Integer, SpreadsheetOpenClass> colComponentOpenClasses = new HashMap<>();
     private final Map<Integer, Map<Integer, SpreadsheetContext>> spreadsheetResultContexts = new HashMap<>();
+    private SpreadsheetOpenClass spreadsheetType;
 
     private final Map<Integer, SpreadsheetHeaderDefinition> rowHeaders;
     private final Map<Integer, SpreadsheetHeaderDefinition> columnHeaders;
@@ -194,6 +195,7 @@ public class SpreadsheetStructureBuilder {
      * @param spreadsheetType open class of the spreadsheet
      */
     public void addCellFields(SpreadsheetOpenClass spreadsheetType, boolean autoType) {
+        this.spreadsheetType = spreadsheetType;
 
         // create cells according to the logical size (excluding description rows/columns)
         var logicalHeight = this.rowHeaders.size();
@@ -658,7 +660,9 @@ public class SpreadsheetStructureBuilder {
         // create name for the column open class
         var columnOpenClassName = "%sColType%d".formatted(spreadsheetHeader.getName(), physicalColumnIndex);
 
-        var columnOpenClass = new SpreadsheetOpenClass(columnOpenClassName, bindingContext.getOpenL());
+        var columnOpenClass = new SpreadsheetOpenClass(columnOpenClassName,
+                bindingContext.getOpenL(),
+                spreadsheetType);
 
         // Iterate over logical row indices
         for (var logicalRow = 0; logicalRow < cells.length; logicalRow++) {
@@ -678,7 +682,9 @@ public class SpreadsheetStructureBuilder {
         var rowOpenClassName = "%sRowType%d".formatted(spreadsheetHeader.getName(), physicalRowIndex);
 
         // create row open class for current row
-        var rowOpenClass = new SpreadsheetOpenClass(rowOpenClassName, bindingContext.getOpenL());
+        var rowOpenClass = new SpreadsheetOpenClass(rowOpenClassName,
+                bindingContext.getOpenL(),
+                spreadsheetType);
 
         // get the width of the whole spreadsheet (logical width)
         // Guard against empty cells array (no valid headers)
