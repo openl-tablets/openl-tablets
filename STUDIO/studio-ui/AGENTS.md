@@ -569,8 +569,8 @@ Report: `coverage/lcov.info`. A line is uncovered when `DA:<line>,0`.
       numbers of the sheet a screen heads it with (`headings`), belong to the screen and follow the theme. In either
       look the table is written in the font of the application, whatever font the
       workbook names: a read carries no font name or size.
-    - **The logo is part of the palette.** `components/Logo.tsx` draws the cube from `primary`, `brand` and
-      `primaryFg`, so it turns with the theme and the appearance; it carries no colour of its own.
+    - **The logo is part of the palette.** `components/Logo.tsx` draws the cube from `colorPrimary`, `brand` and
+      `colorTextLightSolid`, so it turns with the theme and the appearance; it carries no colour of its own.
     - **A canvas needs a real colour.** Cytoscape paints the table dependency graph on a `<canvas>`, which cannot
       read a custom property, so the graph takes its colours from the Ant Design token through
       `containers/tableGraphTheme.ts` (`kindColor`, `kindRules`, `graphPalette`) and lists `token` among the

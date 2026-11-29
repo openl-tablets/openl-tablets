@@ -107,8 +107,7 @@ A project is addressed by `ProjectId`, a deployment by `DeploymentId`. Both trav
     of the time.
   - `decode()` accepts both alphabets, so an id kept in a bookmark or a script keeps working. Never tighten it to one
     alphabet. Never hand a caller an id from anything but `encode()`: a hand-rolled `Base64.getEncoder()`
-    reintroduces the slash. A browser normalizes one with `toUrlSafeDeploymentId` of `studio-ui`'s
-    `services/deployments.ts`.
+    reintroduces the slash.
 
 ## State Kept Between Requests
 
