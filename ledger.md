@@ -2,11 +2,10 @@
 
 ## Resume point
 
-- No PR is open: #2542 merged. Cut a fresh branch off a re-fetched `origin/main` once a finding is proven.
-- Everything up to `origin/main` c62d8d8a63 is swept, Java included. A run is: sweep the delta since that SHA, then
+- #2642 open on `dead-code/sweep-2026-11-29`: maintain it first (CI, Sonar, review), then sweep.
+- Everything up to `origin/main` 3ec3bc241d is swept, Java included. A run is: sweep the delta since that SHA, then
   spend the rest on a NEW vein. With no delta, skip the reactor build: the last run's Error Prone/PMD still holds.
-- `dead-code/ledger` vanished from the remote once and was re-pushed from local history; if it is gone again,
-  a human deletes it on purpose: stop and report instead of recreating it.
+- If `dead-code/ledger` is gone from the remote, a human deleted it on purpose: stop and report, never recreate it.
 
 ## Change-type queue
 
@@ -29,7 +28,7 @@
 
 ## Open PR
 
-- None. Open the next one as soon as a finding is pushed, ready for review, and record it here.
+- #2642 `dead-code/sweep-2026-11-29`: 39a3f4ddf1 AGENTS.md stale names (type 14); b7f4d515f8 TableSyntaxNodeKey.tsn.
 
 ## Merged PRs
 
@@ -104,8 +103,8 @@
   test harness (~294 of them); provided annotations and processors (jspecify, lombok); runtime providers named from
   configuration, not code (Spring XML, maven-scm, cxf-rt-features-logging, Azure's jackson dataformats and
   reactor-core); aggregators; wars and jdbc drivers an ITEST only boots a server with.
-- A class named by string composition has no textual reference at all: `OperationFactory` builds the 13 TBasic
-  operations as package + `getOperationType()` + `Operation`. Search a name MINUS a common suffix.
+- A name built by string composition has no textual reference at all: `OperationFactory` builds 13 TBasic operations
+  as package + type + `Operation`; `KafkaHeaders` documents `kafka_replyTopic` as PREFIX + name. Search the stem.
 - An enum whose `values()` is iterated keeps every constant alive. To prove one dead, show it is never stored and
   never returned, then that the `values()` loop is a no-op for it.
 - An identifier index keyed on `[A-Za-z_$][\w$]*` misses a stem starting with a digit: confirm with `git grep -lF`.
@@ -229,7 +228,8 @@
   judge tests by PR CI. No `GIT_AUTHOR_*` preset: `git config --global user.*` holds; inline identity costs nothing.
 - Error Prone IS enabled and its unused checks DO fire, so `mvn clean install` is a free Java detector: grep the log for
   `[Unused*|EffectivelyPrivate]` (only BeanA.getAB and TypedValues @Delegate) before paying for PMD; skip `[NullAway]`.
-- 4 cores, 15 GB RAM: `-T2` for the reactor, ~27 min with a warm `~/.m2`. `npx tsc` runs beside Maven, vitest not.
+- 4 cores, 15 GB RAM: `-T2`, ~27 min warm. `npx tsc` runs beside Maven, vitest not. studio-backend surefire may OOM:
+  its compile is done; PMD the rest by `test-compile <pmd goal> -pl <mods> -am` (org.openl.rules.test not installed).
 - `.toDelete/` is gitignored: keep the PMD ruleset, scratch poms and detector scripts there. `~/.m2` and
   `STUDIO/studio-ui/node_modules` start COLD in a fresh container — check before budgeting.
 - Edit the ledger through `git worktree add` on `origin/dead-code/ledger`, never by switching the sweep branch.
@@ -275,7 +275,7 @@
   `allowed-links.txt` prefixes (all 24 used), the Docs link graph outside the `nav: auto` scopes, and Spring
   `@Profile` values, `@ts-ignore` (all 7 live: `@ts-expect-error` probe plus canary), `eslint-disable` (none),
   backticked names in every AGENTS.md, `.claude/**/*.md` and `Docs/architecture` (paid 1 in
-  #2305; re-run per delta touching them). The duplicate-entry scan paid once,
+  #2305, 2 in #2642; re-run per delta touching them). The duplicate-entry scan paid once,
   on three `**/*.sql` Spotless includes; the `.aj`/`.apt`/`.scss` ones are prophylactic and KEPT — settled.
   Also zero: Mockito `@Mock`/`@Spy`/`@Captor` fields, locale-variant bundles, vitest snapshots, `Docs/examples`.
 
@@ -295,6 +295,6 @@
 
 ## Run log
 
-- 2026-11-08: delta 137 commits; every vein zero but tsc's 4 unused `import React` in tests: #2488 opened (-4), merged.
 - 2026-11-15: delta 118 commits; every vein zero but tsc's 12 unused `import React` (production): #2542 (-12), merged.
 - 2026-11-22: delta 140 commits, cold `~/.m2` (reactor ~60 min); every vein zero incl. PMD on delta files. No PR.
+- 2026-11-29: delta 138 commits; 2 stale AGENTS.md names + 1 PMD write-only field: #2642 (-6) opened.
