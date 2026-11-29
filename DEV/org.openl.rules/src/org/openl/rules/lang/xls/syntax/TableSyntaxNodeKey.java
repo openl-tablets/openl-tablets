@@ -10,11 +10,9 @@ import org.openl.rules.table.properties.DimensionPropertiesMethodKey;
  * @author PUdalau
  */
 public class TableSyntaxNodeKey {
-    private final TableSyntaxNode tsn;
     private final DimensionPropertiesMethodKey methodKey;
 
     public TableSyntaxNodeKey(TableSyntaxNode tsn) {
-        this.tsn = tsn;
         this.methodKey = new DimensionPropertiesMethodKey((ExecutableRulesMethod) tsn.getMember());
     }
 
