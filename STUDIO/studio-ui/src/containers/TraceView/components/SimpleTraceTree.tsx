@@ -12,6 +12,7 @@ import { displaySteps, isCondition } from './decisionRows'
 import DispatchBadge from './DispatchBadge'
 import { onActivate } from 'utils/keyboardActivate'
 import { kindIcon, stepIcon } from './TraceIcons'
+import { RowsInSight, useRowsInSight } from './RowsInSight'
 import { LoadingRow, MoreRow, treeIndent, toggleKey, Twisty } from './TreeRow'
 import { useStyles } from './TraceTree.styles'
 
@@ -268,11 +269,33 @@ const ERROR_SUFFIX = ' = ERROR'
 /** Whether a detailed title marks a failed table or step on the error path. */
 const isErrorLabel = (text: string): boolean => text.endsWith(ERROR_SUFFIX)
 
-/** The paths an error-path walk opens, the calls it shows at each step, and its queue of later visits. */
+/** The deepest failed row an error-path walk met: the path of its row, and how deep the row stands. */
+interface Deepest {
+    path?: string
+    depth: number
+}
+
+/**
+ * The paths an error-path walk opens, the calls it shows at each step, the deepest failed row it met, and its queue
+ * of later visits.
+ */
 interface ErrorWalk {
     open: Set<string>
     reveal: Record<string, number>
+    deepest: Deepest
     later: (...tasks: Array<() => void>) => void
+}
+
+/**
+ * Remember the failed row at a path when it stands deeper than any met before, or as deep and after it. Each part of
+ * the path stands a level deeper: a step under its table, a call under its step.
+ */
+const meetFailed = (deepest: Deepest, path: string): void => {
+    const depth = path.split(/[/#]/).length - 1
+    if (depth >= deepest.depth) {
+        deepest.path = path
+        deepest.depth = depth
+    }
 }
 
 /** Show the calls of the step at `stepPath` up to the call at `index`. */
@@ -284,10 +307,18 @@ const revealCall = (reveal: Record<string, number>, stepPath: string, index: num
 const visitErrorPath = (walk: ErrorWalk, node: CallNodeView, path: string, reportFailed: () => void): void => {
     const failedSteps = new Set<string>()
     const calls: Array<() => void> = []
+    const failed = isErrorLabel(node.name ?? '')
+    if (failed) {
+        meetFailed(walk.deepest, path)
+    }
     for (const step of node.steps) {
         const stepPath = `${path}/${step.ref}`
-        if ((step.label ?? '').endsWith(ERROR_SUFFIX)) {
+        if (isErrorLabel(step.label ?? '')) {
             failedSteps.add(stepPath)
+            // A condition of a decision table is hidden unless the detailed trace is on: the tree is not taken to it.
+            if (!isCondition(step)) {
+                meetFailed(walk.deepest, stepPath)
+            }
         }
         (step.children ?? []).forEach((child, i) => calls.push(() => visitErrorPath(walk, child, `${stepPath}#${i}`,
             () => {
@@ -301,7 +332,7 @@ const visitErrorPath = (walk: ErrorWalk, node: CallNodeView, path: string, repor
         if (failedSteps.size > 0) {
             walk.open.add(path)
         }
-        if (failedSteps.size > 0 || (node.name ?? '').endsWith(ERROR_SUFFIX)) {
+        if (failed || failedSteps.size > 0) {
             reportFailed()
         }
     })
@@ -312,11 +343,12 @@ const visitErrorPath = (walk: ErrorWalk, node: CallNodeView, path: string, repor
  * the path marked "= ERROR". Path keys mirror flattenSimple's. A step that leads into a failed call is opened
  * too, however deep the call is, and shows calls up to the failed one (`reveal`, by the path of the step's row).
  * `root` is the node at `rootPath`: the root of the tree, or a call of a loaded branch, whose error path opens as
- * it arrives. `onFailed` is told when `root` itself failed, so the step of a loaded call can show it.
+ * it arrives. `onFailed` is told when `root` itself failed, so the step of a loaded call can show it. The deepest
+ * failed row, where the run broke, is kept in `deepest`, so the tree can bring it into sight.
  */
-const collectErrorPath = (root: CallNodeView, open: Set<string>, reveal: Record<string, number>,
+const collectErrorPath = (root: CallNodeView, open: Set<string>, reveal: Record<string, number>, deepest: Deepest,
     rootPath = 'tree', onFailed: () => void = () => undefined): void => {
-    walkDepthFirst(later => visitErrorPath({ open, reveal, later }, root, rootPath, onFailed))
+    walkDepthFirst(later => visitErrorPath({ open, reveal, deepest, later }, root, rootPath, onFailed))
 }
 
 /**
@@ -324,13 +356,13 @@ const collectErrorPath = (root: CallNodeView, open: Set<string>, reveal: Record<
  * at `path`. A failed call past the first page of the step shows at once, as it does in the first view.
  */
 const collectArrivedErrorPaths = (calls: CallNodeView[], from: number, path: string, open: Set<string>,
-    reveal: Record<string, number>): void => {
-    calls.slice(from).forEach((call, i) =>
-        collectErrorPath(call, open, reveal, `${path}#${from + i}`, () => revealCall(reveal, path, from + i)))
+    reveal: Record<string, number>, deepest: Deepest): void => {
+    calls.slice(from).forEach((call, i) => collectErrorPath(call, open, reveal, deepest, `${path}#${from + i}`,
+        () => revealCall(reveal, path, from + i)))
 }
 
 /** Whether the run failed: only a failed run has an error path, and its root reads "= ERROR". */
-const isFailedRun = (root: CallNodeView): boolean => (root.name ?? '').endsWith(ERROR_SUFFIX)
+const isFailedRun = (root: CallNodeView): boolean => isErrorLabel(root.name ?? '')
 
 /** The page counts that show, at each step, the failed calls its error path leads to. */
 const pagesFor = (reveal: Record<string, number>, prev: Record<string, number> = {}): Record<string, number> =>
@@ -370,14 +402,18 @@ const SimpleTraceTree: React.FC = () => {
     // the first view.
     const requested = useRef(new Map<string, Set<string>>())
     const arrived = useRef<Record<string, number>>({})
+    // The row of the error path to bring into sight next: where the run broke, as far as the tree has it yet.
+    const [failedRow, setFailedRow] = useState<string | null>(null)
     useEffect(() => {
         const open = new Set(['tree'])
         const reveal: Record<string, number> = {}
+        const deepest: Deepest = { depth: -1 }
         // On a failed run the whole path to the error reads "= ERROR"; open it so the failing node shows at
         // once — like the advanced view opens the frame it stopped on — instead of being lost deep in the tree.
         if (tree && isFailedRun(tree)) {
-            collectErrorPath(tree, open, reveal)
+            collectErrorPath(tree, open, reveal, deepest)
         }
+        setFailedRow(deepest.path ?? null)
         setExpanded(open)
         setShown(pagesFor(reveal))
         requested.current.clear()
@@ -390,10 +426,11 @@ const SimpleTraceTree: React.FC = () => {
         }
         const open = new Set<string>()
         const reveal: Record<string, number> = {}
+        const deepest: Deepest = { depth: -1 }
         for (const [key, paths] of requested.current) {
             const calls = children[key] ?? []
             const from = arrived.current[key] ?? 0
-            paths.forEach(path => collectArrivedErrorPaths(calls, from, path, open, reveal))
+            paths.forEach(path => collectArrivedErrorPaths(calls, from, path, open, reveal, deepest))
             arrived.current[key] = calls.length
         }
         if (open.size > 0) {
@@ -401,6 +438,10 @@ const SimpleTraceTree: React.FC = () => {
         }
         if (Object.keys(reveal).length > 0) {
             setShown(prev => ({ ...prev, ...pagesFor(reveal, prev) }))
+        }
+        // The run broke in a call that arrived: it comes into sight in its turn.
+        if (deepest.path !== undefined) {
+            setFailedRow(deepest.path)
         }
     }, [children, tree])
 
@@ -410,6 +451,17 @@ const SimpleTraceTree: React.FC = () => {
             : { rows: [], unloaded: [] }),
         [tree, ready, children, branchState, treeReleased, expanded, shown, showDetailed]
     )
+    // The element the tree scrolls in, of which only the rows in sight are drawn.
+    const [scroller, setScroller] = useState<HTMLDivElement | null>(null)
+    const { view, scrollToRow } = useRowsInSight(rows, scroller)
+    // The failed row comes into sight once the tree is ready, opened along the error path to it. A step whose calls
+    // are still on their way comes first, and the failed call among them once they arrive.
+    useEffect(() => {
+        if (failedRow !== null && ready) {
+            setFailedRow(null)
+            scrollToRow(failedRow)
+        }
+    }, [failedRow, ready, scrollToRow])
 
     /** Remember where a branch shows; true when it was not requested before. */
     const request = (branch: Branch): boolean => {
@@ -483,7 +535,6 @@ const SimpleTraceTree: React.FC = () => {
                 aria-selected={selected}
                 className={cx(styles.row, styles.frame, styles.runnable, selected && styles.selected)}
                 data-failed={failed || undefined}
-                data-rowkey={row.key}
                 data-testid={`simple-node-${row.key}`}
                 onClick={open}
                 onKeyDown={onActivate(open)}
@@ -520,7 +571,6 @@ const SimpleTraceTree: React.FC = () => {
                 aria-selected={selected}
                 className={cx(styles.row, styles.runnable, selected && styles.selected)}
                 data-failed={failed || undefined}
-                data-rowkey={row.key}
                 data-testid={`simple-step-${row.key}`}
                 onClick={open}
                 onKeyDown={onActivate(open)}
@@ -599,13 +649,11 @@ const SimpleTraceTree: React.FC = () => {
     }
 
     return (
-        <div className={styles.tree} data-testid="simple-tree" role="tree">
+        <div ref={setScroller} className={styles.tree} data-testid="simple-tree" role="tree">
             <div className={styles.header}>
                 <span>{t('tree.title')}</span>
             </div>
-            <div className={styles.rows}>
-                {rows.map(render)}
-            </div>
+            <RowsInSight render={render} treeStyles={treeStyles} view={view} />
         </div>
     )
 }

@@ -15,6 +15,7 @@ import { displaySteps, isCondition } from './decisionRows'
 import DispatchBadge from './DispatchBadge'
 import { onActivate } from 'utils/keyboardActivate'
 import { kindIcon, stepIcon } from './TraceIcons'
+import { RowsInSight, useRowsInSight } from './RowsInSight'
 import { LoadingRow, MoreRow, treeIndent, treeItem, toggleKey, Twisty } from './TreeRow'
 import { useFlashJump } from './useFlashJump'
 import { useStyles } from './TraceTree.styles'
@@ -223,9 +224,12 @@ const TraceTree: React.FC = () => {
     useEffect(() => {
         setExpanded(new Set())
     }, [runId])
-    const { treeRef, flashKey, jumpToRow } = useFlashJump()
     const rows = useMemo(() => flatten(frames, tree, expanded, treeChildren, treeLoading, showDetailed),
         [frames, tree, expanded, treeChildren, treeLoading, showDetailed])
+    // The element the tree scrolls in, of which only the rows in sight are drawn.
+    const [scroller, setScroller] = useState<HTMLDivElement | null>(null)
+    const { view, scrollToRow } = useRowsInSight(rows, scroller)
+    const { flashKey, jumpToRow } = useFlashJump(scrollToRow)
     // The single gate on timings: they are a profiling concern, so without profiling no durations
     // (or the Total/Self toggle) are shown, even where the backend reports them.
     const timingOf = useCallback(
@@ -379,7 +383,6 @@ const TraceTree: React.FC = () => {
             <Tooltip key={row.key} title={tooltip}>
                 <div
                     aria-selected={false}
-                    data-rowkey={row.key}
                     data-testid={`tree-step-${row.frameIndex}-${step.ref}`}
                     onClick={onClick}
                     onKeyDown={onActivate(onClick)}
@@ -454,7 +457,6 @@ const TraceTree: React.FC = () => {
             key={row.key}
             markSlot
             depth={row.depth}
-            rowKey={row.key}
             step={row.step as StepValueView}
             testId={`tree-condition-${row.key}`}
             treeStyles={treeStyles}
@@ -473,7 +475,6 @@ const TraceTree: React.FC = () => {
         return (
             <div
                 key={row.key}
-                data-rowkey={row.key}
                 data-testid={returned ? `tree-returned-${row.key}` : undefined}
                 style={indent(row.depth)}
                 className={cx(styles.row, row.expandKey && styles.runnable,
@@ -527,7 +528,7 @@ const TraceTree: React.FC = () => {
     }
 
     return (
-        <div ref={treeRef} className={styles.tree} data-testid="trace-tree">
+        <div ref={setScroller} className={styles.tree} data-testid="trace-tree">
             <div className={styles.header}>
                 <span>{t('tree.title')}</span>
                 <span className={styles.headerControls}>
@@ -546,9 +547,7 @@ const TraceTree: React.FC = () => {
                     )}
                 </span>
             </div>
-            <div aria-label={t('tree.title')} className={styles.rows} role="tree">
-                {rows.map(render)}
-            </div>
+            <RowsInSight aria-label={t('tree.title')} render={render} role="tree" treeStyles={treeStyles} view={view} />
         </div>
     )
 }

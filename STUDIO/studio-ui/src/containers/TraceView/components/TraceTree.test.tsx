@@ -3,6 +3,8 @@ import userEvent from '@testing-library/user-event'
 import { useTraceStore } from 'store/traceStore'
 import type { CallNodeView, DebugFrameView, StepValueView } from 'types/trace'
 import TraceTree from 'containers/TraceView/components/TraceTree'
+import { layOut } from 'testing/layOut'
+import { layOutScroller } from 'testing/layOutScroller'
 
 vi.mock('services/traceService', () => ({
     __esModule: true,
@@ -329,63 +331,53 @@ describe('TraceTree', () => {
         await waitFor(() => expect(resume).toHaveBeenCalledWith('p1'))
     })
 
-    it('marks a step reference without duplicating it and jumps to the original on click', async () => {
-        const scrollIntoView = vi.fn()
-        Element.prototype.scrollIntoView = scrollIntoView
-        try {
-            useTraceStore.setState({
-                status: 'suspended',
-                frames: [frame(0, {
-                    name: 'ROOT',
-                    active: true,
-                    steps: [
-                        step('R0C0', 'executed', '$Term'),
-                        {
-                            ...step('R2C0', 'executed', '$Value'),
-                            children: [
-                                {
-                                    uri: 'u0',
-                                    name: '$Term',
-                                    instance: 0,
-                                    kind: 'stepRef',
-                                    durationMillis: 0,
-                                    selfMillis: 0,
-                                    steps: [],
-                                    refStep: 'R0C0'
-                                },
-                                {
-                                    uri: 'u9',
-                                    name: 'SubPremium',
-                                    instance: 0,
-                                    kind: 'spreadsheet',
-                                    durationMillis: 3,
-                                    selfMillis: 3,
-                                    steps: []
-                                },
-                            ],
-                        },
-                    ],
-                })],
-                selectedFrameIndex: 0,
-            })
+    it('marks a step reference without duplicating it', async () => {
+        useTraceStore.setState({
+            status: 'suspended',
+            frames: [frame(0, {
+                name: 'ROOT',
+                active: true,
+                steps: [
+                    step('R0C0', 'executed', '$Term'),
+                    {
+                        ...step('R2C0', 'executed', '$Value'),
+                        children: [
+                            {
+                                uri: 'u0',
+                                name: '$Term',
+                                instance: 0,
+                                kind: 'stepRef',
+                                durationMillis: 0,
+                                selfMillis: 0,
+                                steps: [],
+                                refStep: 'R0C0'
+                            },
+                            {
+                                uri: 'u9',
+                                name: 'SubPremium',
+                                instance: 0,
+                                kind: 'spreadsheet',
+                                durationMillis: 3,
+                                selfMillis: 3,
+                                steps: []
+                            },
+                        ],
+                    },
+                ],
+            })],
+            selectedFrameIndex: 0,
+        })
 
-            render(<TraceTree />)
-            await userEvent.click(screen.getByTestId('tree-toggle-f0/R2C0'))
+        render(<TraceTree />)
+        await userEvent.click(screen.getByTestId('tree-toggle-f0/R2C0'))
 
-            // The reference is marked as a link, never drawn as a duplicated branch: no replay, no timing.
-            const reference = screen.getByTestId('tree-ref-f0/R2C0#0')
-            expect(reference).toHaveTextContent('$Term')
-            expect(reference).toHaveTextContent('tree.referenceTag')
-            expect(reference.querySelector('[data-testid^="tree-replay"]')).toBeNull()
-            // The real sub-call next to it still renders as a normal node.
-            expect(screen.getByText('SubPremium')).toBeInTheDocument()
-
-            // Clicking the reference scrolls to the original step row and flashes it.
-            await userEvent.click(reference)
-            expect(scrollIntoView).toHaveBeenCalled()
-        } finally {
-            delete (Element.prototype as { scrollIntoView?: unknown }).scrollIntoView
-        }
+        // The reference is marked as a link, never drawn as a duplicated branch: no replay, no timing.
+        const reference = screen.getByTestId('tree-ref-f0/R2C0#0')
+        expect(reference).toHaveTextContent('$Term')
+        expect(reference).toHaveTextContent('tree.referenceTag')
+        expect(reference.querySelector('[data-testid^="tree-replay"]')).toBeNull()
+        // The real sub-call next to it still renders as a normal node.
+        expect(screen.getByText('SubPremium')).toBeInTheDocument()
     })
 
     it('shows the empty state when there is no stack', () => {
@@ -570,5 +562,156 @@ describe('TraceTree', () => {
         expect(screen.queryByTestId('tree-condition-tree/c0')).not.toBeInTheDocument()
         expect(screen.queryByTestId('tree-condition-tree/c1')).not.toBeInTheDocument()
         expect(screen.getByText('Returned rule: [R2]')).toBeInTheDocument()
+    })
+})
+
+describe('TraceTree drawn a screenful at a time', () => {
+    /** How tall a row is drawn. */
+    const ROW = 30
+    /** How tall the tree is shown. */
+    const VIEW = 300
+
+    /** A sub-call made by a step of the live frame. */
+    const call = (i: number): CallNodeView => ({
+        uri: `u${i}`,
+        name: `Call${i}`,
+        instance: 0,
+        kind: 'spreadsheet',
+        durationMillis: 0,
+        selfMillis: 0,
+        steps: [],
+    })
+
+    /**
+     * A live frame whose step `R2C0` made `count` calls, the last a reference to the step `refStep`, after the steps
+     * given: by default its first step, `R0C0`, which the reference points at.
+     */
+    const loopFrame = (count: number, first = [step('R0C0', 'executed', '$Term')], refStep = 'R0C0'): DebugFrameView =>
+        frame(0, {
+            name: 'ROOT',
+            active: true,
+            steps: [
+                ...first,
+                {
+                    ...step('R2C0', 'executed', '$Value'),
+                    children: [
+                        ...Array.from({ length: count }, (_, i) => call(i)),
+                        { ...call(count), name: '$Term', kind: 'stepRef', refStep },
+                    ],
+                },
+            ],
+        })
+
+    beforeEach(() => {
+        vi.clearAllMocks()
+        useTraceStore.getState().reset()
+    })
+
+    /**
+     * Shows the tree of a frame laid out, with the calls of its step `R2C0` expanded: by default a frame of 500 calls.
+     * `layOutMore` lays out what the test measures besides, over the layout of the tree.
+     */
+    const openLoop = async (shown = loopFrame(500), layOutMore?: () => void) => {
+        const scroller = layOutScroller('trace-tree', VIEW, ROW)
+        layOutMore?.()
+        useTraceStore.setState({ status: 'suspended', frames: [shown], selectedFrameIndex: 0 })
+        render(<TraceTree />)
+        await userEvent.click(screen.getByTestId('tree-toggle-f0/R2C0'))
+        return scroller
+    }
+
+    it('draws the rows in sight and keeps the room of the others', async () => {
+        await openLoop()
+
+        await waitFor(() => expect(screen.getByText('Call0')).toBeInTheDocument())
+        expect(screen.queryByText('Call499')).not.toBeInTheDocument()
+        expect(screen.getAllByRole('treeitem').length).toBeLessThan(50)
+        // The frame, its two steps, the 500 calls and the reference keep their room, which the tree does not squeeze
+        // to its own height: it scrolls as far as the rows would drawn whole.
+        expect(screen.getByRole('tree')).toHaveStyle({ height: `${504 * ROW}px`, flexShrink: '0' })
+    })
+
+    it('brings the original step of a reference far out of sight into sight', async () => {
+        const { scrolled, scrollTop } = await openLoop()
+        await scrolled(504 * ROW - VIEW)
+        const reference = await screen.findByTestId('tree-ref-f0/R2C0#500')
+        expect(screen.queryByTestId('tree-step-0-R0C0')).not.toBeInTheDocument()
+
+        await userEvent.click(reference)
+
+        // The original step is the second row of the tree: it is brought into the middle of the tree, as far as the
+        // tree scrolls up.
+        await waitFor(() => expect(scrollTop()).toBe(0))
+        await scrolled(0)
+        expect(await screen.findByTestId('tree-step-0-R0C0')).toBeInTheDocument()
+    })
+
+    it('does not scroll later to the original of a reference that was not drawn when clicked', async () => {
+        // The reference points at a step the frame does not show yet.
+        const pointing = (first: StepValueView[]) => loopFrame(500, first, 'R9C9')
+        const { scrolled, scrollTop } = await openLoop(pointing([]))
+        await scrolled(503 * ROW - VIEW)
+        await userEvent.click(await screen.findByTestId('tree-ref-f0/R2C0#500'))
+
+        // The step comes only later, with the next stop.
+        act(() => useTraceStore.setState({ frames: [pointing([step('R9C9', 'executed', '$Term')])] }))
+
+        await waitFor(() => expect(screen.getByTestId('tree-ref-f0/R2C0#500')).toBeInTheDocument())
+        expect(scrollTop()).toBe(503 * ROW - VIEW)
+    })
+
+    it('keeps the row holding the focus drawn while the tree scrolls away from it', async () => {
+        const { scrolled } = await openLoop()
+        act(() => screen.getByTestId('tree-step-0-R0C0').focus())
+
+        await scrolled(300 * ROW)
+
+        await waitFor(() => expect(screen.getByText('Call300')).toBeInTheDocument())
+        expect(screen.queryByText('Call0')).not.toBeInTheDocument()
+        expect(screen.getByTestId('tree-step-0-R0C0')).toHaveFocus()
+
+        // Once the focus leaves the tree, the row is let go of like any other out of sight.
+        const outside = document.createElement('button')
+        document.body.append(outside)
+        onTestFinished(() => outside.remove())
+        act(() => outside.focus())
+        await scrolled(301 * ROW)
+        await waitFor(() => expect(screen.queryByTestId('tree-step-0-R0C0')).not.toBeInTheDocument())
+    })
+
+    it('lets go of the focused row once it goes away, so a row given its key later is not kept drawn', async () => {
+        const { scrolled } = await openLoop()
+        act(() => screen.getByTestId('tree-step-0-R0C0').focus())
+
+        // The step goes away with the focus on it, and comes back as the frame moves on.
+        act(() => useTraceStore.setState({ frames: [frame(0, { name: 'ROOT', active: true })] }))
+        await waitFor(() => expect(screen.queryByTestId('tree-step-0-R0C0')).not.toBeInTheDocument())
+        act(() => useTraceStore.setState({ frames: [loopFrame(500)] }))
+        await scrolled(300 * ROW)
+
+        await waitFor(() => expect(screen.getByText('Call300')).toBeInTheDocument())
+        expect(screen.queryByTestId('tree-step-0-R0C0')).not.toBeInTheDocument()
+    })
+
+    it('keeps the rows as wide as the widest row drawn while the tree scrolls past it', async () => {
+        // The tree is 400 pixels wide unless told otherwise. The row of the first call is 600 wide and overflows it while
+        // drawn; the rows of the other calls fit.
+        const isTree = (element: HTMLElement): boolean => element.getAttribute('role') === 'tree'
+        const widthOf = (element: HTMLElement): number => Number.parseFloat(element.style.width) || 400
+        const { scrolled } = await openLoop(loopFrame(500), () => {
+            layOut(HTMLElement.prototype, 'clientWidth', function () {
+                return isTree(this) ? widthOf(this) : 0
+            })
+            layOut(HTMLElement.prototype, 'scrollWidth', function () {
+                const overflow = this.querySelector('[data-rowkey="f0/R2C0#0"]') ? 600 : 0
+                return isTree(this) ? Math.max(widthOf(this), overflow) : 0
+            })
+        })
+        await waitFor(() => expect(screen.getByRole('tree')).toHaveStyle({ width: '600px' }))
+
+        await scrolled(300 * ROW)
+
+        await waitFor(() => expect(screen.queryByText('Call0')).not.toBeInTheDocument())
+        expect(screen.getByRole('tree')).toHaveStyle({ width: '600px' })
     })
 })

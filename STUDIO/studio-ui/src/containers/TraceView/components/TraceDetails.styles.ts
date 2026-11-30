@@ -1,12 +1,17 @@
 import { createStyles } from 'antd-style'
 
 export const useStyles = createStyles(({ css, token }) => ({
-    details: css`
+    // The details of a frame scroll as one, the traced table with them.
+    scroller: css`
+        height: 100%;
+        overflow: auto;
+    `,
+    // The details, one under another. Held in one box inside the scroller of a frame, so where the traced table
+    // begins follows everything above it as it grows or shrinks.
+    body: css`
         display: flex;
         flex-direction: column;
         gap: ${token.marginSM}px;
-        height: 100%;
-        overflow: auto;
     `,
     detailsCentered: css`
         align-items: center;

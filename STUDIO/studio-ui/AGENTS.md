@@ -669,6 +669,16 @@ Report: `coverage/lcov.info`. A line is uncovered when `DA:<line>,0`.
   the errors first and the information messages last, drawn as the panel scrolls to them (`CompileMessages`, handed
   the element it scrolls in), each measured as it is drawn: a project can raise thousands of them. A message opened in
   full and a stack trace read are kept by the list (`ScreenMemory`) while they are out of sight.
+  Both trees of the Trace window, the Basic tree (`SimpleTraceTree`) and the Advanced tree (`TraceTree`), draw the
+  rows in sight of the tree through `useRowsInSight` of `containers/TraceView/components/RowsInSight.tsx`, each
+  measured as it is drawn: a run that failed on the 5000th iteration of a loop opens with more than 5000 rows. The row
+  holding the focus is drawn wherever the tree is scrolled, so the keyboard goes on from it, and the rows are as wide
+  as the widest row drawn since they last changed, so they do not move sideways as the reader scrolls. A row the tree
+  has to show — the original step a reference row of the Advanced tree points at, the failed call a failed run opens
+  the Basic tree at — is brought into sight by its key (`scrollToRow`) and drawn as it comes there; a failed call in a
+  branch that loads after the first view comes into sight once it arrives, and a key no row has is let go of, so the
+  tree never scrolls away later. Like the grid, a tree turns the scroll anchoring of its element off while it draws
+  as it scrolls (`useNoScrollAnchoring` of `hooks/`), and keeps the row being worked on drawn (`keepDrawn`). The table of a frame in the **Details** panel is handed the panel as its `scroller`.
 - **A component drawn many times over reads no styles of its own.** antd-style's `useStyles()` copies the whole
   theme for every component that calls it, about 40 KB each: a table of test results with a hook in every cell
   ran the browser out of memory. Whatever draws the many — a list, a table, a tree — reads the styles once and

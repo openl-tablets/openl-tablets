@@ -1,10 +1,12 @@
 import { cleanup, render, screen, waitFor } from '@testing-library/react'
+import { onTestFinished } from 'vitest'
 import traceService from 'services/traceService'
 import { NotFoundError } from 'services'
 import { useTraceStore } from 'store/traceStore'
 import type { DebugFrameView, RawTableView } from 'types/trace'
 import TraceTableView from 'containers/TraceView/components/TraceTableView'
 import { paperToken } from 'styles/paper'
+import { layOutScroller } from 'testing/layOutScroller'
 import { renderInTheme, tokenFor } from 'testing/theme'
 
 vi.mock('services/traceService', () => ({
@@ -110,6 +112,27 @@ describe('TraceTableView', () => {
         const plain = table.querySelector('[data-cell="A2"]') as HTMLElement
         expect(current.className).not.toBe(plain.className) // current carries the extra highlight class
         expect(getFrameHighlights).toHaveBeenCalledWith('p1', 0)
+    })
+
+    it('draws only the rows in sight of the element it scrolls in, however long the table is', async () => {
+        getFrameHighlights.mockResolvedValue([])
+        // A hundred columns, so the rows are drawn in blocks of twenty.
+        cacheTable('tbl', {
+            id: 'tbl',
+            name: 'T',
+            source: Array.from({ length: 1000 }, (_, row) =>
+                Array.from({ length: 100 }, (_, column) => ({ cell: `R${row}C${column}`, value: `${row}:${column}` }))),
+        })
+        layOutScroller('details', 300, 30)
+        const element = document.createElement('div')
+        element.dataset['testid'] = 'details'
+        document.body.append(element)
+        onTestFinished(() => element.remove())
+
+        render(<TraceTableView frameIndex={0} scroller={element} />, { container: element })
+
+        await waitFor(() => expect(screen.getByText('0:0')).toBeInTheDocument())
+        expect(screen.queryByText('999:0')).not.toBeInTheDocument()
     })
 
     it('paints a highlight in the colours of the paper, so the cell reads the same in a dark theme', async () => {

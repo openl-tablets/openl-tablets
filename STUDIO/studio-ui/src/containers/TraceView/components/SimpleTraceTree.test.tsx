@@ -1,6 +1,7 @@
-import { render, screen } from '@testing-library/react'
+import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { layOutScroller } from 'testing/layOutScroller'
 import SimpleTraceTree from './SimpleTraceTree'
 
 // A single mutable store snapshot the selector-based useTraceStore reads from.
@@ -251,6 +252,68 @@ describe('SimpleTraceTree', () => {
         render(<SimpleTraceTree />)
 
         expect(screen.getByTestId('simple-node-tree/S1#120')).toHaveTextContent('uA = ERROR')
+    })
+
+    describe('drawn a screenful at a time', () => {
+        /** How tall a row is drawn. */
+        const ROW = 30
+        /** How tall the tree is shown. */
+        const VIEW = 300
+
+        it('opens a run that failed deep in a loop with its failed call in sight, drawing only the rows around it', async () => {
+            const { scrollTop } = layOutScroller('simple-tree', VIEW, ROW)
+            setStore({ simpleTree: loop(6000, 4999), simpleChildren: {} })
+            render(<SimpleTraceTree />)
+
+            // The root, its step and the 5000 calls up to the failed one: the failed call is the last of them.
+            await waitFor(() => expect(scrollTop()).toBe(5001 * ROW + ROW / 2 - VIEW / 2))
+            expect(await screen.findByTestId('simple-node-tree/S1#4999')).toHaveTextContent('uA = ERROR')
+            expect(screen.queryByTestId('simple-node-tree/S1#0')).not.toBeInTheDocument()
+            expect(screen.getAllByRole('treeitem').length).toBeLessThan(50)
+        })
+
+        it('brings a failed call into sight once the branch it fails in has loaded', async () => {
+            const { scrollTop } = layOutScroller('simple-tree', VIEW, ROW)
+            // The first view holds only the failed step, which reports its calls; the server keeps them.
+            const root = callNode('uR', 0, [
+                { ref: 'S1', label: '$Value$S1 = ERROR', status: 'executed', childrenTotal: 6000 },
+            ], { name: 'uR = ERROR' })
+            setStore({ simpleTree: root, simpleChildren: {} })
+            const { rerender } = render(<SimpleTraceTree />)
+            await waitFor(() => expect(loadBranch).toHaveBeenCalledWith('uR', 0, 'S1'))
+
+            // The calls arrive: the 5000th failed, with no failed step of its own.
+            setStore({
+                simpleTree: root,
+                simpleChildren: {
+                    [JSON.stringify(['uR', 0, 'S1'])]: Array.from({ length: 6000 }, (_, i) =>
+                        callNode('uA', i, [], i === 4999 ? { name: 'uA = ERROR' } : {})),
+                },
+            })
+            rerender(<SimpleTraceTree />)
+
+            await waitFor(() => expect(scrollTop()).toBe(5001 * ROW + ROW / 2 - VIEW / 2))
+            expect(await screen.findByTestId('simple-node-tree/S1#4999')).toHaveTextContent('uA = ERROR')
+        })
+
+        it('lets the browser leave the place of the reader to the tree', () => {
+            layOutScroller('simple-tree', VIEW, ROW)
+            setStore({ simpleTree: loop(6000), simpleChildren: {} })
+            render(<SimpleTraceTree />)
+
+            expect(screen.getByTestId('simple-tree').style.overflowAnchor).toBe('none')
+        })
+
+        it('leaves a clean run where it starts', async () => {
+            const { scrollTop } = layOutScroller('simple-tree', VIEW, ROW)
+            setStore({ simpleTree: loop(6000), simpleChildren: {} })
+            render(<SimpleTraceTree />)
+
+            await userEvent.click(screen.getByTestId('simple-toggle-tree/S1'))
+
+            expect(await screen.findByTestId('simple-node-tree/S1#0')).toBeInTheDocument()
+            expect(scrollTop()).toBe(0)
+        })
     })
 
     it('stops offering to load the calls of a released tree', async () => {

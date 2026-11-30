@@ -77,6 +77,8 @@ const TraceDetails: React.FC = () => {
     const projectId = useTraceStore(s => s.projectId)
     const stackVersion = useTraceStore(s => s.stackVersion)
     const unreached = useTraceStore(s => !s.advanced && s.simpleUnreached)
+    // The element the details scroll in, of which the traced table draws only the rows in sight.
+    const [scroller, setScroller] = useState<HTMLDivElement | null>(null)
 
     // Context is shown alongside the input parameters. Memoized so the parameter tree and its copy button
     // keep a stable prop reference and don't re-render on every unrelated store change.
@@ -138,7 +140,7 @@ const TraceDetails: React.FC = () => {
     // and no frame left reports it in the window's error banner.
     if (unreached) {
         return (
-            <div className={styles.details} data-testid="debug-details-not-reached">
+            <div className={cx(styles.scroller, styles.body)} data-testid="debug-details-not-reached">
                 <Alert
                     showIcon
                     description={t('details.notReachedHint')}
@@ -161,13 +163,13 @@ const TraceDetails: React.FC = () => {
     if (selectedFrameIndex === null) {
         if (variablesLoading) {
             return (
-                <div className={cx(styles.details, styles.detailsCentered)} data-testid="debug-details-loading">
+                <div className={cx(styles.scroller, styles.body, styles.detailsCentered)} data-testid="debug-details-loading">
                     <Spin description={t('loadingDetails')} />
                 </div>
             )
         }
         return (
-            <div className={cx(styles.details, styles.detailsCentered)}>
+            <div className={cx(styles.scroller, styles.body, styles.detailsCentered)}>
                 <Empty
                     description={t('details.noSelection')}
                     image={Empty.PRESENTED_IMAGE_SIMPLE}
@@ -203,65 +205,72 @@ const TraceDetails: React.FC = () => {
     const loadingDetails = stepView ? stepInputsLoading : variablesLoading
 
     return (
-        <div className={styles.details} data-testid="debug-details">
-            {/* The business view already names the rule in the tree; a title here would just duplicate it. */}
-            {advanced && title && <span className={styles.frameTitle}>{title}</span>}
-            {/* Parameters and Result/Errors come first, so they stay reachable above a large traced table.
-                A failed frame or step has no return value — show the error in Result's place instead of an
-                empty Result plus a second Errors block below the table (same layout in both views). */}
-            {loadingDetails ? (
-                <div className={styles.detailsCentered}>
-                    <Spin description={t('loadingDetails')} />
-                </div>
-            ) : (
-                <>
-                    <TraceParameters
-                        copyButton={<CopyJsonButton data={shownParameters} tooltipKey="copy.parameters" />}
-                        emptyText={t('details.noParameters')}
-                        parameters={shownParameters}
-                        title={t('details.parameters')}
-                    />
-                    {hasErrors ? (
-                        <TraceErrors errors={shownErrors} />
-                    ) : (
-                        <SingleParameter
-                            copyButton={<CopyJsonButton data={shownResult} tooltipKey="copy.result" />}
-                            emptyText={t('details.noResult')}
-                            parameter={shownResult}
-                            title={t('details.result')}
+        <div ref={setScroller} className={styles.scroller} data-testid="debug-details">
+            <div className={styles.body}>
+                {/* The business view already names the rule in the tree; a title here would just duplicate it. */}
+                {advanced && title && <span className={styles.frameTitle}>{title}</span>}
+                {/* Parameters and Result/Errors come first, so they stay reachable above a large traced table.
+                    A failed frame or step has no return value — show the error in Result's place instead of an
+                    empty Result plus a second Errors block below the table (same layout in both views). */}
+                {loadingDetails ? (
+                    <div className={styles.detailsCentered}>
+                        <Spin description={t('loadingDetails')} />
+                    </div>
+                ) : (
+                    <>
+                        <TraceParameters
+                            copyButton={<CopyJsonButton data={shownParameters} tooltipKey="copy.parameters" />}
+                            emptyText={t('details.noParameters')}
+                            parameters={shownParameters}
+                            title={t('details.parameters')}
                         />
-                    )}
-                </>
-            )}
-            {/* Source table: the owning table of a focused step (its cell highlighted), else the frame's. */}
-            {/* The business view mutes everything but the highlighted calculation, like the legacy trace. */}
-            <TraceTableView dimOthers={!advanced} frameIndex={tableIndex} highlightCell={highlightCell} />
-            {!loadingDetails && (
-                <>
-                    {/* The frame-level panels belong to the frame view; a focused step keeps its own
-                        identity and shows only its inputs, result, and owning table. They are an advanced
-                        detail: the business view already shows the steps and the decision breakdown in the
-                        tree, so the extra grid/decision table below the traced table would just duplicate it. */}
-                    {advanced && !stepView && frame?.kind === 'spreadsheet' && (
-                        <SpreadsheetGrid
-                            columns={variables?.gridColumns}
-                            frameUri={frame.uri}
-                            rows={variables?.gridRows}
-                            steps={variables?.steps}
-                        />
-                    )}
-                    {/* For decision tables, always offer the rule-fired breakpoint; the firing is
-                        explained once a rule fires. */}
-                    {advanced && !stepView && frame?.kind === 'decisionTable' && (
-                        <DecisionPanel
-                            decision={variables?.decision ?? null}
-                            frameName={frame.name}
-                            frameUri={frame.uri}
-                            ruleNames={variables?.ruleNames ?? null}
-                        />
-                    )}
-                </>
-            )}
+                        {hasErrors ? (
+                            <TraceErrors errors={shownErrors} />
+                        ) : (
+                            <SingleParameter
+                                copyButton={<CopyJsonButton data={shownResult} tooltipKey="copy.result" />}
+                                emptyText={t('details.noResult')}
+                                parameter={shownResult}
+                                title={t('details.result')}
+                            />
+                        )}
+                    </>
+                )}
+                {/* Source table: the owning table of a focused step (its cell highlighted), else the frame's. */}
+                {/* The business view mutes everything but the highlighted calculation, like the legacy trace. */}
+                <TraceTableView
+                    dimOthers={!advanced}
+                    frameIndex={tableIndex}
+                    highlightCell={highlightCell}
+                    scroller={scroller}
+                />
+                {!loadingDetails && (
+                    <>
+                        {/* The frame-level panels belong to the frame view; a focused step keeps its own
+                            identity and shows only its inputs, result, and owning table. They are an advanced
+                            detail: the business view already shows the steps and the decision breakdown in the
+                            tree, so the extra grid/decision table below the traced table would just duplicate it. */}
+                        {advanced && !stepView && frame?.kind === 'spreadsheet' && (
+                            <SpreadsheetGrid
+                                columns={variables?.gridColumns}
+                                frameUri={frame.uri}
+                                rows={variables?.gridRows}
+                                steps={variables?.steps}
+                            />
+                        )}
+                        {/* For decision tables, always offer the rule-fired breakpoint; the firing is
+                            explained once a rule fires. */}
+                        {advanced && !stepView && frame?.kind === 'decisionTable' && (
+                            <DecisionPanel
+                                decision={variables?.decision ?? null}
+                                frameName={frame.name}
+                                frameUri={frame.uri}
+                                ruleNames={variables?.ruleNames ?? null}
+                            />
+                        )}
+                    </>
+                )}
+            </div>
         </div>
     )
 }
