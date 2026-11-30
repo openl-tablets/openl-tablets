@@ -7,7 +7,8 @@ valid Excel, such as `= product($F1:$F4)`, became an Excel formula: Excel multip
 
 `EPBDS-17048.zip` is a project written for this. The Spreadsheet `CalcProduct` has the steps `F1` to `F4`, holding
 the OpenL formulas `= 2`, `= 3`, `= 4` and `= 5`, and returns `= 1`. The Datatype `Blocker` stands one row below it,
-so the Spreadsheet has no room to grow in place.
+so the Spreadsheet has no room to grow in place. The Datatype `Side` stands beside it and runs past its last row, so
+the rows under it cannot move down to make room: the Spreadsheet itself has to move.
 
 `010-setup` creates the project, opens it, and lists its tables — every one compiling.
 

@@ -7,6 +7,8 @@
 package org.openl.rules.table.xls;
 
 import java.io.IOException;
+import java.util.Arrays;
+import java.util.Comparator;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.Map;
@@ -43,12 +45,14 @@ import org.openl.rules.lang.xls.XlsSheetSourceCodeModule;
 import org.openl.rules.lang.xls.XlsWorkbookSourceCodeModule;
 import org.openl.rules.lang.xls.load.SimpleSheetLoader;
 import org.openl.rules.lang.xls.load.SimpleWorkbookLoader;
+import org.openl.rules.lang.xls.syntax.TableIds;
 import org.openl.rules.table.AGrid;
 import org.openl.rules.table.CellMove;
 import org.openl.rules.table.GridRegion;
 import org.openl.rules.table.GridRegionUtils;
 import org.openl.rules.table.ICell;
 import org.openl.rules.table.IGridRegion;
+import org.openl.rules.table.IGridTable;
 import org.openl.rules.table.IWritableGrid;
 import org.openl.rules.table.RegionsPool;
 import org.openl.rules.table.ui.ICellStyle;
@@ -71,6 +75,13 @@ import org.openl.util.StringUtils;
  */
 @RequiredArgsConstructor
 public class XlsSheetGridModel extends AGrid implements IWritableGrid {
+
+    /** The row a table written on a sheet holding nothing starts at: row 2. */
+    private static final int FIRST_TABLE_ROW = 1;
+    /** The column a table starts at on a sheet holding nothing, or when too wide for the column of the others: B. */
+    private static final int FIRST_TABLE_COLUMN = 1;
+    /** How many empty rows separate a new table from the table above it. */
+    private static final int EMPTY_ROWS_ABOVE_TABLE = 1;
 
     @Getter
     private final XlsSheetSourceCodeModule sheetSource;
@@ -336,17 +347,78 @@ public class XlsSheetGridModel extends AGrid implements IWritableGrid {
         return ct.isSetF() && ct.getF().getT() != STCellFormulaType.NORMAL;
     }
 
+    /**
+     * Finds the place of a new table: under the lowest table of the sheet, in its left column, with an empty row
+     * between them. Of two lowest tables ending on one row, the left one is followed.
+     *
+     * <p>Cells holding a value, merged regions and comments count, so the new table covers none of them. Rows that
+     * hold nothing else, styled or not, do not count. A new table on a sheet holding nothing starts at cell
+     * {@code B2}. A table too wide for the column of the lowest table starts in column {@code B}.
+     *
+     * @return the region of the new table, or {@code null} when the sheet has no room for it below the lowest table
+     */
     @Override
     public @Nullable IGridRegion findEmptyRect(int width, int height) {
-        var lastRow = getSheet().getLastRowNum();
-        var top = lastRow + 2;
-        var left = 1;
-
-        var newRegion = new GridRegion(top, left, top + height - 1, left + width - 1);
-        if (GridRegionUtils.isValidRegion(newRegion, getSpreadsheetConstants())) {
-            return newRegion;
+        var lowest = lowestTable();
+        var bottom = lowestUsedRow(lowest);
+        var top = bottom < 0 ? FIRST_TABLE_ROW : bottom + 1 + EMPTY_ROWS_ABOVE_TABLE;
+        var left = lowest == null ? FIRST_TABLE_COLUMN : lowest.getLeft();
+        var aligned = new GridRegion(top, left, top + height - 1, left + width - 1);
+        var constants = getSpreadsheetConstants();
+        if (GridRegionUtils.isValidRegion(aligned, constants)) {
+            return aligned;
         }
-        return null;
+        var inFirstColumn = new GridRegion(top, FIRST_TABLE_COLUMN, top + height - 1, FIRST_TABLE_COLUMN + width - 1);
+        return GridRegionUtils.isValidRegion(inFirstColumn, constants) ? inFirstColumn : null;
+    }
+
+    /** The table of the sheet ending on the lowest row, the left one of several. */
+    private @Nullable IGridRegion lowestTable() {
+        return Arrays.stream(getTables())
+                .map(IGridTable::getRegion)
+                .max(Comparator.comparingInt(IGridRegion::getBottom)
+                        .thenComparing(IGridRegion::getLeft, Comparator.reverseOrder()))
+                .orElse(null);
+    }
+
+    /**
+     * The lowest row a new table must stay under: the last row of the lowest table, of a merged region or of a
+     * comment, or {@code -1} on a sheet holding none of them.
+     */
+    private int lowestUsedRow(@Nullable IGridRegion lowestTable) {
+        var table = lowestTable == null ? -1 : lowestTable.getBottom();
+        return Math.max(table, MovedRows.lastMergedOrCommentedRow(getSheet()));
+    }
+
+    /**
+     * Moves every row of the sheet from a row to the last used one by an offset: down, as Excel inserts whole rows
+     * above them, or up over as many empty rows, as Excel deletes them. The merged regions, the comments, the row
+     * heights, the data validations and the formulas referring to the moved cells follow them, and so do the ids
+     * OpenL Studio pinned the tables of the moved rows to.
+     *
+     * <p>The rows stay where they are when something they hold could not follow them: an array formula, an Excel
+     * table or the auto filter of an {@code .xlsx} reaching them, the data validations of an {@code .xls} sheet
+     * reaching them, or the data validations, the conditional formatting and the sparklines an {@code .xlsx} keeps
+     * in the extensions of Excel 2010.
+     *
+     * @return {@code false}, leaving the sheet as it was, when the last row would pass the end of the sheet, the rows
+     * moved up over are not empty, or the rows cannot move with all they hold
+     */
+    public boolean moveRows(int firstRow, int offset) {
+        var sheet = getSheet();
+        var lastRow = MovedRows.lastUsedRow(sheet);
+        if (firstRow > lastRow) {
+            return true;
+        }
+        var pastTheEnd = lastRow + offset > getSpreadsheetConstants().getMaxRowIndex();
+        var overFilledRows = offset < 0 && !MovedRows.areEmpty(sheet, firstRow + offset, firstRow - 1);
+        if (pastTheEnd || overFilledRows || !MovedRows.canMove(sheet, firstRow)) {
+            return false;
+        }
+        MovedRows.move(getSheetToWrite(), firstRow, lastRow, offset);
+        mergedRegionsPool = null;
+        TableIds.rowsMoved(sheetSource, firstRow, offset);
+        return true;
     }
 
     @Override

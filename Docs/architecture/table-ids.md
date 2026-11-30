@@ -117,9 +117,10 @@ the bare identity; the next ones add `~2`, `~3` as the last field.
   unnamed test, or retiring the version a copy keeping its name replaces, which takes the rows of its `version` and
   `active` properties — pins the table at its new place to the number it had. A Studio delete of such a table pins
   the others at their places (`TableIds.deleting`), so the tables after it do not each take the id of the one
-  before. The numbering honors the pins: the pinned tables keep their numbers, and the others are numbered around
-  them. `TableIds` keeps the 1,000 most recent pins in memory, so they last until Studio restarts; the numbering
-  after a restart follows the order again.
+  before. Rows Studio moves down under a table growing above them, or back up, take the pins of their tables along
+  (`TableIds.rowsMoved`). The numbering honors the pins: the pinned tables keep their
+  numbers, and the others are numbered around them. `TableIds` keeps the 1,000 most recent pins in memory, so they
+  last until Studio restarts; the numbering after a restart follows the order again.
 - **Reordering outside Studio can swap ids.** Tables of one identity moved past each other in Excel, or by a merge,
   exchange their numbers, and an id held from before names the other table. The `id` property, or distinct names,
   give such tables ids of their own.

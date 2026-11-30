@@ -287,6 +287,32 @@ class TableIdsTest {
     }
 
     @Test
+    void theTablesAfterADeletedOneKeepTheirIdsWhenTheirRowsMoveDown() throws IOException {
+        var project = project("a", sheet -> {
+            put(sheet, 1, 1, "Test calc", "first|_res_");
+            put(sheet, 5, 1, "Test calc", "second|_res_");
+            put(sheet, 9, 1, "Test calc", "third|_res_");
+        });
+        var module = parse(project, RULES);
+        var ids = byFirstBodyCell(module);
+        TableIds.deleting(module.getXlsTableSyntaxNodes()[0]);
+        var file = workbook(project.resolve(RULES), workbook -> {
+            var sheet = workbook.createSheet("Rules");
+            put(sheet, 5, 1, "Test calc", "second|_res_");
+            put(sheet, 9, 1, "Test calc", "third|_res_");
+        });
+
+        // A table growing above them moves their rows down
+        var grid = grid(project, file);
+        assertTrue(grid.moveRows(4, 2));
+        grid.save();
+
+        var after = byFirstBodyCell(parse(project, RULES));
+        assertEquals(ids.get("second"), after.get("second"));
+        assertEquals(ids.get("third"), after.get("third"));
+    }
+
+    @Test
     void aMovedWorkbookGivesItsTablesTheIdsTheyHaveAtItsNewPlace() throws IOException {
         var project = project("a", sheet -> {
             put(sheet, 1, 1, "Test calc", "first|_res_");

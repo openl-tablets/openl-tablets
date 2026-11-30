@@ -6,11 +6,11 @@ Content-Type: application/json
   "tableType": "RawSource",
   "kind": "Rules",
   "name": "rate",
-  "pos": "B14:C20",
+  "pos": "A14:B20",
   "source": [
     [
       {
-        "cell": "B14",
+        "cell": "A14",
         "value": "SimpleRules Double rate(String country)",
         "colspan": 2
       },
@@ -20,61 +20,61 @@ Content-Type: application/json
     ],
     [
       {
-        "cell": "B15",
+        "cell": "A15",
         "value": "Country"
       },
       {
-        "cell": "C15",
+        "cell": "B15",
         "value": "Rate"
       }
     ],
     [
       {
-        "cell": "B16",
+        "cell": "A16",
         "value": "US"
       },
       {
-        "cell": "C16",
+        "cell": "B16",
         "value": 1.5
       }
     ],
     [
       {
-        "cell": "B17",
+        "cell": "A17",
         "value": "FR"
       },
       {
-        "cell": "C17",
+        "cell": "B17",
         "value": 4.25
       }
     ],
     [
       {
-        "cell": "B18",
+        "cell": "A18",
         "value": "IT"
       },
       {
-        "cell": "C18",
+        "cell": "B18",
         "value": 5.25
       }
     ],
     [
       {
-        "cell": "B19",
+        "cell": "A19",
         "value": "DE"
       },
       {
-        "cell": "C19",
+        "cell": "B19",
         "value": 2.25
       }
     ],
     [
       {
-        "cell": "B20",
+        "cell": "A20",
         "value": "CA"
       },
       {
-        "cell": "C20",
+        "cell": "B20",
         "value": 3.25
       }
     ]

@@ -26,8 +26,8 @@ Content-Type: application/json
     "current": "0.0.1",
     "next": "0.0.3",
     "taken": [
-      "0.0.2",
-      "0.0.1"
+      "0.0.1",
+      "0.0.2"
     ]
   }
 }

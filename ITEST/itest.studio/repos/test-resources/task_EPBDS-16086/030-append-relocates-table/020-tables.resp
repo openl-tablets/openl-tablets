@@ -4,6 +4,19 @@ Content-Type: application/json
 {
   "content": [
     {
+      "id": "M57SNF6VJWT44FGN",
+      "tableType": "Datatype",
+      "kind": "Datatype",
+      "name": "Side",
+      "file": "EPBDS-16086/EPBDS-16086.xlsx",
+      "sheet": "Main",
+      "pos": "E2:F7",
+      "module": "EPBDS-16086",
+      "project": "EPBDS-16086",
+      "projectId": "XT5JSTKNF9PM3",
+      "signature": "Side"
+    },
+    {
       "id": "12JJAAS341XFNV3K",
       "tableType": "Datatype",
       "kind": "Datatype",
@@ -23,7 +36,7 @@ Content-Type: application/json
       "name": "TypeB",
       "file": "EPBDS-16086/EPBDS-16086.xlsx",
       "sheet": "Main",
-      "pos": "B18:C22",
+      "pos": "B17:C21",
       "module": "EPBDS-16086",
       "project": "EPBDS-16086",
       "projectId": "XT5JSTKNF9PM3",
@@ -45,6 +58,6 @@ Content-Type: application/json
   ],
   "pageNumber": 0,
   "pageSize": 50,
-  "numberOfElements": 3,
-  "total": 3
+  "numberOfElements": 4,
+  "total": 4
 }

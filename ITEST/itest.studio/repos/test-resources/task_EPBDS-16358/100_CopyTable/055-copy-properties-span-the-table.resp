@@ -6,19 +6,19 @@ Content-Type: application/json
   "tableType": "RawSource",
   "kind": "Rules",
   "name": "BankLimitIndex",
-  "pos": "B52:H61",
+  "pos": "B42:H51",
   "source": [
     [
       {
-        "cell": "B53",
+        "cell": "B43",
         "value": "properties"
       },
       {
-        "cell": "C53",
+        "cell": "C43",
         "value": "state"
       },
       {
-        "cell": "D53",
+        "cell": "D43",
         "value": [
           "AL"
         ],

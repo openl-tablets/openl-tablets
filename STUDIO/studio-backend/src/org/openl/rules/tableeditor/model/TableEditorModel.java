@@ -19,7 +19,6 @@ import org.openl.rules.table.actions.GridRegionAction;
 import org.openl.rules.table.actions.GridRegionAction.ActionType;
 import org.openl.rules.table.actions.OtherTables;
 import org.openl.rules.table.actions.UndoableEditTableAction;
-import org.openl.rules.table.actions.UndoableInsertColumnsAction;
 import org.openl.rules.table.actions.UndoableInsertRowsAction;
 import org.openl.rules.table.actions.UndoableRemoveMergedRowsAction;
 
@@ -107,10 +106,7 @@ public class TableEditorModel {
                 nColsToInsert = NUMBER_PROPERTIES_COLUMNS - tableWidth;
             }
             var otherTables = new OtherTables(gridTable);
-            if (!UndoableInsertRowsAction.canInsertRows(gridTable, 1, otherTables) || !UndoableInsertColumnsAction
-                    .canInsertColumns(gridTable, nColsToInsert, otherTables)) {
-                UndoableEditTableAction.moveTable(fullTable, tableMetaInfoWriter);
-            }
+            UndoableInsertRowsAction.makeRoom(fullTable, 1, nColsToInsert, otherTables, tableMetaInfoWriter);
             new GridRegionAction(fullTableRegion,
                     UndoableEditTableAction.ROWS,
                     UndoableEditTableAction.INSERT,

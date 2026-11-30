@@ -673,8 +673,11 @@ OpenL Studio provides embedded tools for modifying table data directly in a web 
     **Table Properties** writes them along with the properties, since the properties are rows of the table
     itself. The cells are written first, so they stay saved even when the properties are refused.
 
-    A table that has no room to grow where it stands, such as one given a row at its end right above another
-    table, is moved to an empty area of its sheet when it is saved. The table stays open at its new place.
+    A table given rows stays where it stands. It grows into the empty rows under it as long as one empty row is
+    left above a table below; otherwise the rows of the sheet under the table move down by the rows added, so the
+    tables below keep their distance to it. A table that still has no room to grow — one with another table beside it running past its
+    last row, or one given columns right before a table on its right — is moved under the lowest table of its
+    sheet when it is saved. The table stays open at its new place.
 
     If a table contains an error, the appropriate message is displayed.
 
@@ -950,7 +953,8 @@ To create a table as a copy of the existing table, proceed as follows:
 2.  Select or enter the destination **Module**.
 3.  Select or enter the destination **Sheet**. The sheet is the table's category, so a new sheet name creates a new
     category. A copy into the module of the copied table is offered its sheet, the same category; a copy into
-    another module is offered a sheet of that module.
+    another module is offered a sheet of that module. The copy is written under the lowest table of the sheet, as
+    a new table is.
 4.  Review the property name and value rows. A Properties or Environment table is copied as it stands and offers no
     rows. The names are the properties applicable to the copied table's type,
     offered the way the **Table Properties** editor lists them — by display name, under the **Info**, **Business
@@ -1114,6 +1118,10 @@ To create a table:
    OpenL Studio creates the descriptor and keeps all existing root modules registered.
 
    A sheet name that the chosen module does not have creates a sheet.
+
+   The table is written under the lowest table of the sheet, aligned with its left column, after one empty row,
+   and below any merged cell or comment there. Rows that hold nothing, though formatted in Excel, do not count. On
+   an empty sheet, or when the table is too wide for that column, the table starts in column B.
 
    The sheet name cannot contain `/ \ * ? [ ] :`, which Excel does not allow in a worksheet name.
 

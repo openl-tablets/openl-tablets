@@ -18,25 +18,6 @@ Content-Type: application/json
       "projectId": "2YBNFAFB7DPGN"
     },
     {
-      "id": "ZF3SDJ8KGTVWREZC",
-      "tableType": "Rules",
-      "kind": "Rules",
-      "name": "BankLimitIndexDated",
-      "properties": {
-        "expirationDate": "2009-12-31T23:59:59.999",
-        "version": "0.0.2",
-        "effectiveDate": "2009-01-01T00:00:00.000"
-      },
-      "returnType": "Double",
-      "signature": "BankLimitIndexDated (String bank, String bankRatingGroup)",
-      "file": "EPBDS-16450/BankLimits.xlsx",
-      "sheet": "Sheet1",
-      "pos": "B54:H65",
-      "module": "BankLimits",
-      "project": "EPBDS-16450",
-      "projectId": "2YBNFAFB7DPGN"
-    },
-    {
       "id": "1H11C3EC8Z78G2YZ",
       "tableType": "Rules",
       "kind": "Rules",
@@ -51,8 +32,27 @@ Content-Type: application/json
       "signature": "BankLimitIndexDated (String bank, String bankRatingGroup)",
       "file": "EPBDS-16450/BankLimits.xlsx",
       "sheet": "Sheet1",
-      "pos": "B67:H79",
+      "pos": "B32:H44",
       "active": false,
+      "module": "BankLimits",
+      "project": "EPBDS-16450",
+      "projectId": "2YBNFAFB7DPGN"
+    },
+    {
+      "id": "ZF3SDJ8KGTVWREZC",
+      "tableType": "Rules",
+      "kind": "Rules",
+      "name": "BankLimitIndexDated",
+      "properties": {
+        "expirationDate": "2009-12-31T23:59:59.999",
+        "version": "0.0.2",
+        "effectiveDate": "2009-01-01T00:00:00.000"
+      },
+      "returnType": "Double",
+      "signature": "BankLimitIndexDated (String bank, String bankRatingGroup)",
+      "file": "EPBDS-16450/BankLimits.xlsx",
+      "sheet": "Sheet1",
+      "pos": "B46:H57",
       "module": "BankLimits",
       "project": "EPBDS-16450",
       "projectId": "2YBNFAFB7DPGN"

@@ -106,6 +106,28 @@ The destination decides only where the table is written. It never narrows what t
 exercise any executable table in the project that returns a value, whichever module holds it. Run can also exercise
 one returning nothing, because it calls without asserting a result.
 
+### Where on the sheet
+
+The tables of a sheet are laid out one under another. A new table, a copy included, follows that layout:
+
+- **Row** — under the lowest table of the sheet, after one empty row, the least that tells two tables apart. Cells
+  holding a value, merged cells and comments count, so the new table covers none of them. Rows that hold nothing
+  else, though Excel kept them for their height or their fill, do not push the table down.
+- **Column** — the left column of that lowest table, so the new table stands aligned with it. Of two lowest tables
+  ending on one row, the left one is followed. A table too wide to fit the sheet from that column starts in column B.
+- **An empty sheet** — the table starts at cell `B2`.
+
+A table that grows by rows stays where it stands. It grows into the empty rows under it as long as one empty row is left
+above the table below. When the new rows would leave none, every row of the sheet under the table moves down by the rows
+added, so the tables below keep their distance to it. The moved rows take along their formats, merged cells, comments
+and data validations, and the Excel formulas referring to them follow. The rows stay where they are when another table
+runs from the bottom row of the table into the rows under it, as moving them would cut that table in two, and when the
+rows under the table hold what cannot move along: an array formula, an Excel table or the auto filter, the data
+validations of an `.xls` sheet, or the data validations, the conditional formatting and the sparklines Excel 2010 and
+later keep apart. The growing table then moves under the lowest table of the sheet, placed as a new table is. A table
+growing by columns with no room on its right moves the same way. A table written row by row makes room once for all the
+rows it adds, and gives back the rows it did not take.
+
 ## Copying a table
 
 The **Copy** action on an editable table opens a modal titled with that table's name. Its settings use the same

@@ -20,10 +20,16 @@ Content-Type: application/json
       "kind": "Data",
       "name": "second",
       "pos": "B14:C18"
+    },
+    {
+      "id": "NTCY0YM9ND0YCXBC",
+      "kind": "Datatype",
+      "name": "Side",
+      "pos": "E6:F13"
     }
   ],
   "pageNumber": 0,
   "pageSize": 50,
-  "numberOfElements": 3,
-  "total": 3
+  "numberOfElements": 4,
+  "total": 4
 }

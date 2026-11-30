@@ -14,11 +14,17 @@ Content-Type: application/json
       "kind": "Spreadsheet",
       "name": "Calc",
       "pos": "B11:E16"
+    },
+    {
+      "id": "8SV8N0SQRR065AHG",
+      "kind": "Datatype",
+      "name": "Side",
+      "pos": "G2:H7"
     }
   ],
   "pageNumber": 0,
   "pageSize": 50,
-  "numberOfElements": 2,
-  "total": 2
+  "numberOfElements": 3,
+  "total": 3
 }
 

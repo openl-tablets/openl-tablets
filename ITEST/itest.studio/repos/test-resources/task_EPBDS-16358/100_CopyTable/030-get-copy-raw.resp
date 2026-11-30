@@ -6,11 +6,11 @@ Content-Type: application/json
     "tableType": "RawSource",
     "kind": "Rules",
     "name": "BankLimitIndexCopy",
-    "pos": "B42:H50",
+    "pos": "B32:H40",
     "source": [
         [
             {
-                "cell": "B42",
+                "cell": "B32",
                 "value": "Rules Double BankLimitIndexCopy (String bank, String bankRatingGroup)",
                 "colspan": 7
             },
@@ -35,228 +35,228 @@ Content-Type: application/json
         ],
         [
             {
-                "cell": "B43",
+                "cell": "B33",
                 "value": "Rule"
             },
             {
-                "cell": "C43",
+                "cell": "C33",
                 "value": "C1"
             },
             {
-                "cell": "D43",
+                "cell": "D33",
                 "value": "RET1"
             },
             {
-                "cell": "E43"
+                "cell": "E33"
             },
             {
-                "cell": "F43"
+                "cell": "F33"
             },
             {
-                "cell": "G43"
+                "cell": "G33"
             },
             {
-                "cell": "H43"
+                "cell": "H33"
             }
         ],
         [
             {
-                "cell": "B44"
+                "cell": "B34"
             },
             {
-                "cell": "C44",
+                "cell": "C34",
                 "value": "bankRatingGroup"
             },
             {
-                "cell": "D44"
+                "cell": "D34"
             },
             {
-                "cell": "E44"
+                "cell": "E34"
             },
             {
-                "cell": "F44"
+                "cell": "F34"
             },
             {
-                "cell": "G44"
+                "cell": "G34"
             },
             {
-                "cell": "H44"
+                "cell": "H34"
             }
         ],
         [
             {
-                "cell": "B45"
+                "cell": "B35"
             },
             {
-                "cell": "C45",
+                "cell": "C35",
                 "value": "String[]"
             },
             {
-                "cell": "D45"
+                "cell": "D35"
             },
             {
-                "cell": "E45"
+                "cell": "E35"
             },
             {
-                "cell": "F45"
+                "cell": "F35"
             },
             {
-                "cell": "G45"
+                "cell": "G35"
             },
             {
-                "cell": "H45"
+                "cell": "H35"
             }
         ],
         [
             {
-                "cell": "B46"
+                "cell": "B36"
             },
             {
-                "cell": "C46",
+                "cell": "C36",
                 "value": "Bank Rating Group /\nCountry, Financial Data"
             },
             {
-                "cell": "D46"
+                "cell": "D36"
             },
             {
-                "cell": "E46",
+                "cell": "E36",
                 "value": "RU, UA, KZ"
             },
             {
-                "cell": "F46"
+                "cell": "F36"
             },
             {
-                "cell": "G46"
+                "cell": "G36"
             },
             {
-                "cell": "H46"
+                "cell": "H36"
             }
         ],
         [
             {
-                "cell": "B47",
+                "cell": "B37",
                 "value": 7
             },
             {
-                "cell": "C47",
+                "cell": "C37",
                 "value": [
                     "R1"
                 ]
             },
             {
-                "cell": "D47",
+                "cell": "D37",
                 "value": 1
             },
             {
-                "cell": "E47",
+                "cell": "E37",
                 "value": 0.25
             },
             {
-                "cell": "F47",
+                "cell": "F37",
                 "value": 0.8
             },
             {
-                "cell": "G47",
+                "cell": "G37",
                 "value": 1
             },
             {
-                "cell": "H47",
+                "cell": "H37",
                 "value": 0.7
             }
         ],
         [
             {
-                "cell": "B48",
+                "cell": "B38",
                 "value": 8
             },
             {
-                "cell": "C48",
+                "cell": "C38",
                 "value": [
                     "R2"
                 ]
             },
             {
-                "cell": "D48",
+                "cell": "D38",
                 "value": 0.9
             },
             {
-                "cell": "E48",
+                "cell": "E38",
                 "value": 0.15
             },
             {
-                "cell": "F48",
+                "cell": "F38",
                 "value": 0.7
             },
             {
-                "cell": "G48",
+                "cell": "G38",
                 "value": 1
             },
             {
-                "cell": "H48",
+                "cell": "H38",
                 "value": 0.6
             }
         ],
         [
             {
-                "cell": "B49",
+                "cell": "B39",
                 "value": 9
             },
             {
-                "cell": "C49",
+                "cell": "C39",
                 "value": [
                     "R3"
                 ]
             },
             {
-                "cell": "D49",
+                "cell": "D39",
                 "value": 0.7
             },
             {
-                "cell": "E49",
+                "cell": "E39",
                 "value": 0.07
             },
             {
-                "cell": "F49",
+                "cell": "F39",
                 "value": 0.5
             },
             {
-                "cell": "G49",
+                "cell": "G39",
                 "value": 0.9
             },
             {
-                "cell": "H49",
+                "cell": "H39",
                 "value": 0.2
             }
         ],
         [
             {
-                "cell": "B50",
+                "cell": "B40",
                 "value": 10
             },
             {
-                "cell": "C50",
+                "cell": "C40",
                 "value": [
                     "R4"
                 ]
             },
             {
-                "cell": "D50",
+                "cell": "D40",
                 "value": 0.25
             },
             {
-                "cell": "E50",
+                "cell": "E40",
                 "value": 0.01
             },
             {
-                "cell": "F50",
+                "cell": "F40",
                 "value": 0.25
             },
             {
-                "cell": "G50",
+                "cell": "G40",
                 "value": 0.7
             },
             {
-                "cell": "H50",
+                "cell": "H40",
                 "value": 0.02
             }
         ]
