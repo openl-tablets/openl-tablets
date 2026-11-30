@@ -5,7 +5,7 @@ HTTP/1.1 200 OK
     "content": [
       {
         "type": "text",
-        "text": "{\"data\":{\"conflictGroups\":[{\"projectName\":\"McpTools\",\"projectPath\":\"McpTools\",\"files\":[\"McpTools/docs/notes.txt\"]}],\"fileAvailability\":{\"McpTools/docs/notes.txt\":{\"ours\":true,\"theirs\":true,\"base\":true,\"text\":true}},\"oursRevision\":{\"commit\":\"@\",\"branch\":\"master\",\"author\":\"Ada Admin\",\"modifiedAt\":\"#-#-#T#:#:#Z\",\"exists\":true},\"theirsRevision\":{\"commit\":\"@\",\"branch\":\"feature\",\"author\":\"Ada Admin\",\"modifiedAt\":\"#-#-#T#:#:#Z\",\"exists\":true},\"baseRevision\":{\"commit\":\"@\",\"author\":\"Ada Admin\",\"modifiedAt\":\"#-#-#T#:#:#Z\",\"exists\":true},\"defaultMessage\":\"Merge with commit @\\nConflicts:\\n\\tMcpTools/docs/notes.txt\"}}"
+        "text": "{\"data\":{\"conflictGroups\":[{\"projectId\":\"@@@\",\"projectName\":\"McpTools\",\"projectPath\":\"McpTools\",\"files\":[\"McpTools/docs/notes.txt\"]}],\"fileAvailability\":{\"McpTools/docs/notes.txt\":{\"ours\":true,\"theirs\":true,\"base\":true,\"text\":true}},\"oursRevision\":{\"commit\":\"@\",\"branch\":\"master\",\"author\":\"Ada Admin\",\"modifiedAt\":\"#-#-#T#:#:#Z\",\"exists\":true},\"theirsRevision\":{\"commit\":\"@\",\"branch\":\"feature\",\"author\":\"Ada Admin\",\"modifiedAt\":\"#-#-#T#:#:#Z\",\"exists\":true},\"baseRevision\":{\"commit\":\"@\",\"author\":\"Ada Admin\",\"modifiedAt\":\"#-#-#T#:#:#Z\",\"exists\":true},\"defaultMessage\":\"Merge with commit @\\nConflicts:\\n\\tMcpTools/docs/notes.txt\"}}"
       }
     ],
     "resultType": "complete",

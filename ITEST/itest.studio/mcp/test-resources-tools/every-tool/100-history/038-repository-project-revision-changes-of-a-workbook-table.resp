@@ -5,7 +5,7 @@ HTTP/1.1 200 OK
     "content": [
       {
         "type": "text",
-        "text": "No files.\n\n| compared | revision | date | author | comment | flags |\n| --- | --- | --- | --- | --- | --- |\n| base | @@@ | * | Ada Admin | Build the rules |  |\n| revision | working copy |  |  |  |  |"
+        "text": "rules/Main.xlsx: revision @@@ → revision @@@\n\n### Rules / SimpleRules Double AgeFactor(Integer age): added at B2:C6\n\n5 changes.\n\n- row 2: SimpleRules Double AgeFactor(Integer age)\n- row 3: Driver Age | Age Factor\n- row 4: < 25 | 1.5\n- row 5: 25 - 65 | 1\n- row 6: > 65 | 1.2"
       }
     ],
     "resultType": "complete",

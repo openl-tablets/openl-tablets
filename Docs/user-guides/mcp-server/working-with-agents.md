@@ -42,12 +42,21 @@ The tools also keep the agent from losing work:
 -   A project or a branch is deleted only when the agent repeats its exact name.
 -   Deleting a branch with changes that are not merged into the base branch needs a separate confirmation.
 -   When a merge finds conflicts, the agent shows the conflicting files and their versions, for a text file the
-    conflicting lines, and for a workbook the conflicting tables and cells, but does not choose which version wins:
+    conflicting lines, and for a workbook the conflicting tables with a link that opens your version against theirs in
+    the comparison window of OpenL Studio when the workbook belongs to a project, and the cells of a table you ask
+    about, but does not choose which version wins:
     the user decides, in OpenL Studio or by telling the agent the version of each file, group of lines, table or
     cell, or the lines or the value to type. The agent then resolves the conflicts as told, as **Merge line by line**
     and **Merge table by table** do in OpenL Studio. For more information, see [Resolving
     Conflicts](../openl-studio/project-branches.md#resolving-conflicts) in the OpenL Studio User Guide.
 -   A table write that would drop rows the agent has not read is refused.
+
+A change to a large workbook can span hundreds of tables, too many to read in a conversation. Asked what changed in a
+workbook, between two revisions or since the last save, the agent answers which tables were added, removed, or
+changed, with a link that opens the same comparison in OpenL Studio, where you see every cell. The agent reads the
+changed cells of a table only when you ask about that table. A link opens OpenL Studio under your own sign-in and
+carries no credential. For more information on the comparison window, see [Viewing the Changes of a
+Revision](../openl-studio/repository-editor.md#viewing-the-changes-of-a-revision) in the OpenL Studio User Guide.
 
 ### Giving the Agent Project Instructions
 
@@ -75,14 +84,16 @@ The tools of the MCP server have names that start with `openl_` and fall into th
 
 -   **Guidance** — learning how to work with OpenL Studio, reading the `AGENTS.md` files of a project, and reading the
     OpenL Tablets reference guides and what each release since 5.25 asks of Rules Authors in its migration notes.
--   **Repositories** — listing the design repositories, their branches and features, the revisions of a project, and
-    the files a revision changed or that changed between two revisions.
+-   **Repositories** — listing the design repositories, their branches and features, the revisions of a project, the
+    files a revision changed or that changed between two revisions, the tables of a workbook that changed with a link
+    to compare them in OpenL Studio, and the changed cells of one table.
 -   **Projects** — listing, creating, copying, opening, saving, and closing projects, checking how a project compiles,
     listing its modules and sheets, restoring a previous version of a module, and checking, reading, and changing the
     localization messages of a project by key, a page of keys at a time, without loading its localization files whole.
 -   **Branches and merges** — creating and deleting branches, checking whether two branches can be merged, merging
-    them, showing merge conflicts, a conflicting text file line by line and a conflicting workbook table by table and
-    cell by cell included, and resolving them as the user decides.
+    them, showing merge conflicts, a conflicting text file line by line and a conflicting workbook table by table with
+    a link to compare it in OpenL Studio, when it belongs to a project, and a table cell by cell included, and
+    resolving them as the user decides.
 -   **Tables** — listing, reading, creating, copying, changing, running, and deleting tables, adding or removing rows
     and columns, merging cells, listing the properties a table accepts, adding, changing, or removing the properties of
     a table without rewriting its cells, and showing the dependencies between tables.
@@ -129,6 +140,7 @@ Work with versions:
 ```
 Show the history of the project.
 Which files did the last revision change?
+What changed in Rates.xlsx in the last revision? Show the changed cells of AgeFactor.
 Create the branch feature/young-drivers for the project.
 Check whether feature/young-drivers can be merged into master, and merge it.
 Show the conflicting cells of Rates.xlsx. Take their rate of US, and keep everything else as merged.

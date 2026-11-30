@@ -5,6 +5,7 @@ Content-Type: application/json
   "status": "conflicts",
   "conflictGroups": [
     {
+      "projectId": "***",
       "projectName": "EPBDS-16462",
       "projectPath": "EPBDS-16462",
       "files": [

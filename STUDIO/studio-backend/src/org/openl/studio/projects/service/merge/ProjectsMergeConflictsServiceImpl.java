@@ -6,6 +6,7 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.Comparator;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -13,7 +14,6 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
-import java.util.TreeMap;
 import java.util.stream.Collectors;
 
 import lombok.Getter;
@@ -33,6 +33,7 @@ import org.springframework.stereotype.Service;
 import org.openl.rules.common.ProjectException;
 import org.openl.rules.project.abstraction.AProject;
 import org.openl.rules.project.abstraction.AProjectFolder;
+import org.openl.rules.project.abstraction.RulesProject;
 import org.openl.rules.project.impl.local.LocalRepository;
 import org.openl.rules.project.model.Module;
 import org.openl.rules.project.model.ProjectDescriptor;
@@ -203,44 +204,39 @@ public class ProjectsMergeConflictsServiceImpl implements ProjectsMergeConflicts
         return RevisionDetails.of(commit, branch, author, modifiedAt);
     }
 
+    /** The groups of conflicted files by project name in any case, then by folder; files of no project last. */
+    private static final Comparator<ConflictGroup> GROUP_ORDER = Comparator
+            .comparing((ConflictGroup group) -> group.getProjectName().isEmpty())
+            .thenComparing(ConflictGroup::getProjectName, String.CASE_INSENSITIVE_ORDER)
+            .thenComparing(ConflictGroup::getProjectPath);
+
     @Override
     public List<ConflictGroup> getMergeConflicts(MergeConflictInfo mergeConflictInfo) {
         if (mergeConflictInfo.details().getConflictedFiles().isEmpty()) {
             return List.of();
         }
-        var conflicts = new ArrayList<String>(mergeConflictInfo.details().getConflictedFiles());
-        var groups = new TreeMap<String, ConflictGroup>((p1, p2) -> {
-            if (p1.equals(p2)) {
-                return 0;
-            }
-            // Put empty project name to be latest.
-            if (p1.isEmpty()) {
-                return 1;
-            }
-            if (p2.isEmpty()) {
-                return -1;
-            }
-            return p1.compareToIgnoreCase(p2);
-        });
         var workspace = getUserWorkspace();
         var repositoryId = mergeConflictInfo.getRepositoryId();
-        for (String conflict : conflicts) {
-            var projectByPath = workspace.getProjectByPath(repositoryId, conflict);
-            String projectName;
-            String projectPath;
-            if (projectByPath.isPresent()) {
-                var project = projectByPath.get();
-                projectName = project.getName();
-                projectPath = project.getRealPath();
-            } else {
-                projectName = "";
-                projectPath = "";
-            }
-            var group = groups.computeIfAbsent(projectName, n -> new ConflictGroup(n, projectPath));
-            group.addFile(conflict);
+        // A project by its folder: two projects of one name, in folders apart, are two groups
+        var groups = new HashMap<String, ConflictGroup>();
+        for (String conflict : mergeConflictInfo.details().getConflictedFiles()) {
+            var project = workspace.getProjectByPath(repositoryId, conflict).orElse(null);
+            var folder = project == null ? "" : project.getRealPath();
+            groups.computeIfAbsent(folder, key -> groupOf(project)).addFile(conflict);
         }
+        return groups.values().stream().sorted(GROUP_ORDER).toList();
+    }
 
-        return new ArrayList<>(groups.values());
+    /**
+     * The group of the conflicted files of a project: named by the id the project endpoints take, and by its folder
+     * with '/' between its parts, as the conflicted files are named on every file system. Files of no project form a
+     * group without an id, a name or a folder.
+     */
+    private static ConflictGroup groupOf(@Nullable RulesProject project) {
+        return project == null
+                ? new ConflictGroup(null, "", "")
+                : new ConflictGroup(project.getProjectId(), project.getName(),
+                        project.getRealPath().replace('\\', '/'));
     }
 
     @Override

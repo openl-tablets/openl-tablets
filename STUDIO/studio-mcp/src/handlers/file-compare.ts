@@ -1,18 +1,23 @@
 /**
  * What changed in one file of a project between two of its versions: two revisions, or a revision and the working
- * copy. A workbook is compared table by table, as OpenL Studio compares it; any other text is told as a unified diff.
+ * copy. A workbook is summed up by the tables that differ, and one table at a time is told cell by cell, as OpenL
+ * Studio compares it; any other text is told as a unified diff. Every answer links the Compare window of Studio,
+ * where the user sees the whole comparison.
  *
  * A base of another history, as a revision of another branch is, is compared from the revision both histories parted
  * at, as a pull request shows what a branch changed: what the later side changed since then.
  */
 
+import { ProtocolError, ProtocolErrorCode } from '@modelcontextprotocol/server'
 import type { OpenLClient } from '../client.js'
+import { compareLine, compareLink } from '../compare-links.js'
+import { RESPONSE_LIMITS } from '../constants.js'
 import { isNotFoundError } from '../http.js'
-import { fitLines } from '../markdown-list.js'
+import { formatList, type ListPage } from '../markdown-list.js'
 import { firstCellOf } from '../table-grid.js'
 import { unifiedDiff } from '../text-diff.js'
-import { formatCount } from '../text.js'
 import { textOf } from '../transfer-links.js'
+import { DEFAULT_PAGE_SIZE } from '../schemas.js'
 import type * as Types from '../types.js'
 import { isWorkbook } from '../utils.js'
 import type { ToolHandlerExtra } from './common.js'
@@ -25,9 +30,6 @@ const COMPARISON_WAIT: WaitOptions = {
     timeoutMessage: 'The comparison of the two versions did not end in time.',
 }
 
-/** How many changes of one table are told; the rest are counted. */
-const CHANGES_PER_TABLE = 30
-
 /** What the comparison of a file is asked for. */
 export interface FileComparisonRequest {
     projectId: string
@@ -38,7 +40,10 @@ export interface FileComparisonRequest {
     revision?: string
     /** The branch the revisions of a workbook are read on; omitted for the one the project is on. */
     branch?: string
-    limit: number
+    /** A table of a workbook that differs, by its name as the summary lists it: its changes are told. */
+    table?: string
+    /** Items of a page; without it 50 tables, and the changes of a table or the lines of a diff fill an answer. */
+    limit?: number
     offset: number
 }
 
@@ -88,6 +93,29 @@ async function holds(client: OpenLClient, request: FileComparisonRequest, revisi
         .then(() => true, (error: unknown) => (isNotFoundError(error) ? false : Promise.reject(error)))
 }
 
+/** What the later version did to a file one version does not hold, which the Compare window needs to be told. */
+function changeOfFile(first: Version, second: Version): 'added' | 'deleted' | undefined {
+    if (!first.holds) {
+        return 'added'
+    }
+    return second.holds ? undefined : 'deleted'
+}
+
+/** An answer under its head lines, a blank line between them. */
+function under(head: string[], body: string): string {
+    return [...head, '', body].join('\n')
+}
+
+/** A page of a list under its head lines, the list cut to the room the answer has under them. */
+function pageUnder<T>(head: string[], page: ListPage<T>): string {
+    return under(head, formatList(page, RESPONSE_LIMITS.MAX_CHARACTERS - head.join('\n').length - 2))
+}
+
+/** The items of a page from `offset`: `limit` of them, or every item to the end without a limit. */
+function pageOf<T>(items: T[], offset: number, limit: number | undefined): Pick<ListPage<T>, 'items' | 'offset' | 'total'> {
+    return { items: items.slice(offset, limit === undefined ? undefined : offset + limit), offset, total: items.length }
+}
+
 /** A version as the answer names it. */
 function labelOf(version: Version): string {
     const name = version.revision === undefined ? 'the working copy' : `revision ${version.revision}`
@@ -95,15 +123,19 @@ function labelOf(version: Version): string {
 }
 
 /**
- * What changed in a file between two of its versions, as text: the tables of a workbook that differ, each with its
- * rows and columns added and removed and its cells changed, a page of them at a time; the unified diff of any other
- * text. A version that does not hold the file reads as empty, so the file is added or deleted whole.
+ * What changed in a file between two of its versions, as text, under a link to the same comparison in OpenL Studio:
+ * the tables of a workbook that differ, a page of them at a time, or the changes of the one table named; the unified
+ * diff of any other text, a page of its lines at a time. A version that does not hold the file reads as empty, so the
+ * file is added or deleted whole.
  */
 export async function compareProjectFile(
     client: OpenLClient,
     request: FileComparisonRequest,
     extra: ToolHandlerExtra | undefined
 ): Promise<string> {
+    if (request.table !== undefined && !isWorkbook(request.path)) {
+        throw new ProtocolError(ProtocolErrorCode.InvalidParams, `'${request.path}' is no workbook: it has no tables.`)
+    }
     const { base, revision, common } = await versionsOf(client, request)
     // A base of another branch is compared from the revision both parted at, as a pull request shows a branch
     const since = common ?? base
@@ -118,10 +150,17 @@ export async function compareProjectFile(
         throw new Error(`Neither ${labelOf({ ...first, holds: true })} nor ${labelOf({ ...second, holds: true })} holds '${request.path}'.`)
     }
     const parted = common === undefined ? '' : ` (where it and revision ${base} parted)`
-    const title = `${request.path}: ${labelOf(first)}${parted} → ${labelOf(second)}`
+    // The first revision of a project has no revision before it, and every file of it was added
+    const earlier = since === undefined ? 'no earlier revision' : labelOf(first)
+    const head = [`${request.path}: ${earlier}${parted} → ${labelOf(second)}`]
+    // The link is told once, with the first page of the file; the changes of a table follow the summary that told it.
+    // The window finds the revision both parted at itself, as it does for the revisions it lists
+    if (request.offset === 0 && request.table === undefined) {
+        head.push(...compareLine(compareLink(client, { ...request, base, revision, change: changeOfFile(first, second) })))
+    }
     return isWorkbook(request.path)
-        ? compareWorkbook(client, request, [first, second], title, extra)
-        : compareText(client, request, [first, second], title)
+        ? compareWorkbook(client, request, [first, second], head, extra)
+        : compareText(client, request, [first, second], head)
 }
 
 /** A side of a comparison of a workbook: the version read, or an empty workbook for one without the file. */
@@ -134,81 +173,150 @@ function sideOf(request: FileComparisonRequest, version: Version): Types.Compari
         : { path: request.path, revision: version.revision, branch: request.branch }
 }
 
-/** The tables two workbooks differ in, by sheet, the tables only pushed by rows inserted above them left out. */
-function changedTablesOf(comparison: Types.ComparisonView): Array<{ sheet: string, table: Types.ComparisonNodeView }> {
-    return comparison.sheets.flatMap((sheet) => (sheet.children ?? [])
-        .filter((table) => table.status !== 'equal')
-        .map((table) => ({ sheet: sheet.name ?? '', table })))
+/** A table that differs, with the sheet it is on and whether another table of the sheet has its name. */
+interface ChangedTable {
+    sheet: string
+    table: Types.ComparisonNodeView
+    twin: boolean
 }
 
+/** The tables two workbooks differ in, by sheet, the tables only pushed by rows inserted above them left out. */
+function changedTablesOf(comparison: Types.ComparisonView): ChangedTable[] {
+    const twins = twinsOf(comparison)
+    return comparison.sheets.flatMap((sheet) => (sheet.children ?? [])
+        .filter((table) => table.status !== 'equal')
+        .map((table) => ({ sheet: sheet.name ?? '', table, twin: twins.has(`${sheet.name ?? ''}\n${table.name ?? ''}`) })))
+}
+
+/**
+ * The tables of a workbook that differ, or the changes of the one table the request names. The comparison Studio
+ * made is dropped once read.
+ */
 async function compareWorkbook(
     client: OpenLClient,
     request: FileComparisonRequest,
     [first, second]: [Version, Version],
-    title: string,
+    head: string[],
     extra: ToolHandlerExtra | undefined
 ): Promise<string> {
     const id = await client.compareProjectFiles(request.projectId, sideOf(request, first), sideOf(request, second))
-    return tablesThatDiffer(client, id, request, title, extra, async (sheet, table, shown) => tableSection(sheet,
-        await waitForResult((read) => client.getComparisonTable(id, table.id ?? '', read), COMPARISON_WAIT, extra), shown))
-}
-
-/**
- * A page of the tables a comparison Studio made finds different, each told by the section it reads, and the
- * comparison dropped once read. The tables are cut to the size of an answer, and the next page then starts at the
- * first table left out.
- */
-async function tablesThatDiffer(
-    client: OpenLClient,
-    id: string,
-    request: FileComparisonRequest,
-    title: string,
-    extra: ToolHandlerExtra | undefined,
-    section: (sheet: string, table: Types.ComparisonNodeView, shown: Shown) => Promise<string>
-): Promise<string> {
     try {
         const comparison = await waitForResult((read) => client.getComparison(id, read), COMPARISON_WAIT, extra)
         const tables = changedTablesOf(comparison)
         if (tables.length === 0) {
             // Studio writes a whole workbook anew on every save, so a file changed and changed back is still modified
-            return `${title}\n\nNo table differs: the workbook changed outside its tables only, or was saved anew unchanged.`
+            return under(head, 'No table differs: the workbook changed outside its tables only, or was saved anew unchanged.')
         }
-        const twins = twinsOf(comparison)
-        const page = tables.slice(request.offset, request.offset + request.limit)
-        const whole = page.length === 1
-        const sections: string[] = []
-        for (const [at, { sheet, table }] of page.entries()) {
-            // One table after another: they are read from the one comparison Studio keeps for the client
-            const shown = { index: request.offset + at, whole, twin: twins.has(`${sheet}\n${table.name ?? ''}`) }
-            sections.push(await section(sheet, table, shown)) // NOSONAR typescript:S9382
+        if (request.table === undefined) {
+            return workbookSummary(comparison, tables, request, head)
         }
-        const end = request.offset + page.length
-        const more = end < tables.length ? `, the next page at offset=${end}` : ''
-        const verb = tables.length === 1 ? 'differs' : 'differ'
-        const summary = `${formatCount(tables.length, 'table')} ${verb}; ${request.offset + 1}–${end} below${more}.`
-        if (whole) {
-            // The one table of the page lists every change, cut by whole changes to the size of an answer
-            return fitLines({
-                head: [title, '', summary, ''],
-                lines: sections[0]?.split('\n') ?? [],
-                more: (left) => `… ${formatCount(left, 'more change')}, which the answer has no room for.`,
-            })
-        }
-        return fitLines({
-            head: [title, '', summary],
-            lines: sections.map((text) => `\n${text}`),
-            more: (left) => `\n… ${formatCount(left, 'more table')}: the next page at offset=${end - left}.`,
-        })
+        const { sheet, table, twin } = tableNamed(tables, request)
+        const view = await waitForResult((read) => client.getComparisonTable(id, table.id ?? '', read), COMPARISON_WAIT, extra)
+        return tableChanges(sheet, view, twin, request, head)
     } finally {
         await client.deleteComparison(id).catch(() => undefined)
     }
 }
 
-/** How a table of a page is told: its place in the list, whether it is the one table of the page, whether its name repeats. */
-interface Shown {
-    index: number
-    whole: boolean
-    twin: boolean
+/** How many tables or sheets are added, removed, changed or moved, as `2 added, 5 changed`, in that order. */
+function countsOf(statuses: Array<string | undefined>): string {
+    const counts = Map.groupBy(statuses, (status) => status ?? 'changed')
+    return ['added', 'removed', 'changed', 'moved'].flatMap((status) => {
+        const count = counts.get(status)?.length ?? 0
+        return count > 0 ? [`${count} ${status}`] : []
+    }).join(', ')
+}
+
+/** What became of a table, as the summary of a workbook tells it. */
+function changeOf(table: Types.ComparisonNodeView): string {
+    const change = table.formattingOnly ? 'formatting only' : table.status ?? 'changed'
+    return table.moved && table.status !== 'moved' ? `${change}, moved` : change
+}
+
+/** Where a table stands: in the later version, else in the earlier one, which alone holds a table removed. */
+function rangeOf(table: Pick<Types.ComparisonNodeView, 'firstRange' | 'secondRange'>): string | undefined {
+    return table.secondRange ?? table.firstRange
+}
+
+/** A table with the range it stands at, as `name [B2:C6]`, which tells apart tables of one name. */
+function rangedNameOf({ table }: ChangedTable): string {
+    const range = rangeOf(table)
+    return range ? `${table.name ?? ''} [${range}]` : table.name ?? ''
+}
+
+/** A table after its sheet, with its range, as `Rates / name [B2:C6]`, which tells apart tables of every sheet. */
+function sheetedNameOf(changed: ChangedTable): string {
+    return `${changed.sheet} / ${rangedNameOf(changed)}`
+}
+
+/** A table of the summary, with its range when another table of the sheet has its name, as the versions of a rule. */
+function summaryNameOf(changed: ChangedTable): string {
+    return changed.twin ? rangedNameOf(changed) : changed.table.name ?? ''
+}
+
+/**
+ * The tables a workbook differs in, a page of them, without their cells: the sheet of each, the name it is asked for
+ * by and what became of it, and the counts of the tables and the sheets by change. Its size is bound by the page,
+ * whatever the workbook holds.
+ */
+function workbookSummary(
+    comparison: Types.ComparisonView,
+    tables: ChangedTable[],
+    request: FileComparisonRequest,
+    head: string[]
+): string {
+    const sheets = comparison.sheets.filter((sheet) => sheet.status === 'added' || sheet.status === 'removed')
+    const counts = [
+        `Tables: ${countsOf(tables.map(({ table }) => table.status))}.`,
+        ...(sheets.length > 0 ? [`Sheets: ${countsOf(sheets.map((sheet) => sheet.status))}.`] : []),
+    ]
+    return pageUnder([...head, '', counts.join(' ')], {
+        noun: 'tables',
+        ...pageOf(tables, request.offset, request.limit ?? DEFAULT_PAGE_SIZE),
+        columns: [
+            { header: 'sheet', value: ({ sheet }) => sheet },
+            { header: 'table', value: summaryNameOf },
+            { header: 'change', value: ({ table }) => changeOf(table) },
+        ],
+        // Told once, with the first page
+        notes: request.offset === 0 ? ['The changed cells of a table: name it in table as listed, only when the user asks for that table.'] : [],
+    })
+}
+
+/**
+ * The name a table is called by in OpenL: the word before the parameters of its header, else the last word of the
+ * header without the type a datatype extends (`Datatype Driver extends Person`) or an alias datatype names
+ * (`Datatype Gender <String>`).
+ */
+function shortNameOf(header: string): string {
+    const declared = header.replace(/\s+extends\s.*$/, '').replace(/\s*<[^>]*>\s*$/, '')
+    return /(\S+)\s*\(/.exec(declared)?.[1] ?? declared.trim().split(/\s+/).at(-1) ?? ''
+}
+
+/**
+ * The table that differs a request names, in any case: by its name as the summary lists it, by its name with its
+ * range, alone or after its sheet (`Rates / name [B2:C6]`), by its header, or by its name in OpenL. A name several
+ * tables have, as the versions of a rule, is refused with the names that tell them apart. A table is never taken by
+ * its place in the comparison, which another table holds once the versions change between two calls.
+ */
+function tableNamed(tables: ChangedTable[], { table: wanted = '', path }: FileComparisonRequest): ChangedTable {
+    const name = wanted.toLowerCase()
+    const named = (changed: ChangedTable): boolean => {
+        const header = changed.table.name ?? ''
+        return [sheetedNameOf(changed), rangedNameOf(changed), header, shortNameOf(header)]
+            .some((candidate) => candidate.toLowerCase() === name)
+    }
+    const found = tables.filter(named)
+    if (found.length === 1) {
+        return found[0]
+    }
+    if (found.length === 0) {
+        throw new ProtocolError(ProtocolErrorCode.InvalidParams,
+            `No table that differs in '${path}' is named '${wanted}': list them without table.`)
+    }
+    const names = found.map((changed) => `'${sheetedNameOf(changed)}'`)
+    throw new ProtocolError(ProtocolErrorCode.InvalidParams,
+        `'${wanted}' names ${found.length} tables that differ in '${path}': ${names.join(', ')}. Name one as written here.`)
 }
 
 /** The tables of a sheet whose name another table of the sheet has too, such as the versions of a rule, by sheet and name. */
@@ -243,9 +351,9 @@ function propertiesOf(source: Types.RawTableCell[][] | undefined): string | unde
     return pairs.length > 0 ? pairs.join(', ') : undefined
 }
 
-/** The name of a table under which a section tells it: with its properties or its range when another table has the name. */
-function nameOf(name: string, shown: Shown, source: Types.RawTableCell[][] | undefined, range: string | undefined): string {
-    if (!shown.twin) {
+/** The name of a table under which its changes are told: with its properties or its range when another table has the name. */
+function nameOf(name: string, twin: boolean, source: Types.RawTableCell[][] | undefined, range: string | undefined): string {
+    if (!twin) {
         return name
     }
     const version = propertiesOf(source) ?? range
@@ -552,8 +660,17 @@ function wholeTable(view: Types.ComparisonTableView): string[] {
     return source.map((row, index) => `row ${corner.row + index}: ${rowValues(row)}`)
 }
 
-/** A table that differs, under its sheet and name: where it moved, whether its formatting changed, and its changes. */
-function tableSection(sheet: string, view: Types.ComparisonTableView, shown: Shown): string {
+/**
+ * The changes of a table that differs, under its sheet and name: where it moved, whether its formatting changed, and a
+ * page of its changes, cut to the size of an answer by whole changes.
+ */
+function tableChanges(
+    sheet: string,
+    view: Types.ComparisonTableView,
+    twin: boolean,
+    request: FileComparisonRequest,
+    head: string[]
+): string {
     const notes: string[] = []
     if (view.moved && view.firstRange && view.secondRange) {
         notes.push(`Moved from ${view.firstRange} to ${view.secondRange}.`)
@@ -561,8 +678,13 @@ function tableSection(sheet: string, view: Types.ComparisonTableView, shown: Sho
     if (view.formattingChanged) {
         notes.push('Formatting changed.')
     }
-    const name = nameOf(view.name, shown, (view.second ?? view.first)?.source, view.secondRange ?? view.firstRange)
-    return [`### ${sheet} / ${name}: ${statusOf(view)}`, ...notes, ...shownChanges(changeLinesOf(view), shown)].join('\n')
+    const name = nameOf(view.name, twin, (view.second ?? view.first)?.source, rangeOf(view))
+    // Without a limit the changes fill an answer: every page asks Studio to compare both workbooks again
+    return pageUnder([...head, '', `### ${sheet} / ${name}: ${statusOf(view)}`, ...notes], {
+        noun: 'changes',
+        ...pageOf(changeLinesOf(view), request.offset, request.limit),
+        render: (items) => items.map((change) => `- ${change}`).join('\n'),
+    })
 }
 
 /** What became of a table, with the range of a table only one version holds. */
@@ -577,19 +699,6 @@ function changeLinesOf(view: Types.ComparisonTableView): string[] {
     return view.status === 'added' || view.status === 'removed' ? wholeTable(view) : changesOf(view)
 }
 
-/**
- * The changes of a table as list items. A table told among others lists its first ones and counts the rest, which the
- * table alone on a page lists.
- */
-function shownChanges(changes: string[], shown: Shown): string[] {
-    const listed = shown.whole ? changes : changes.slice(0, CHANGES_PER_TABLE)
-    const items = listed.map((change) => `- ${change}`)
-    if (listed.length < changes.length) {
-        items.push(`- … ${formatCount(changes.length - listed.length, 'more change')}: offset=${shown.index} with limit=1 lists them all.`)
-    }
-    return items
-}
-
 /** A version of a text file, empty for a version without it; undefined for a file that is not text. */
 async function textAt(client: OpenLClient, request: FileComparisonRequest, version: Version): Promise<string | undefined> {
     if (!version.holds) {
@@ -598,28 +707,33 @@ async function textAt(client: OpenLClient, request: FileComparisonRequest, versi
     return textOf(await client.readProjectFile(request.projectId, request.path, { version: version.revision }))
 }
 
+/** The unified diff of two versions of a text, a page of its lines at a time, cut to the size of an answer. */
 async function compareText(
     client: OpenLClient,
     request: FileComparisonRequest,
     [first, second]: [Version, Version],
-    title: string
+    head: string[]
 ): Promise<string> {
     const [before, after] = await Promise.all([textAt(client, request, first), textAt(client, request, second)])
     if (before === undefined || after === undefined) {
-        return `${title}\n\nThe file is not text, so its versions are not compared line by line.`
+        return under(head, 'The file is not text, so its versions are not compared line by line.')
     }
     const diff = unifiedDiff(before, after)
     if (diff === undefined) {
-        return `${title}\n\nThe file is too long to compare line by line: read both versions with openl_read_project_file.`
+        return under(head, 'The file is too long to compare line by line: read both versions with openl_read_project_file.')
     }
     if (diff.length === 0) {
         const same = before === after ? 'Both versions read the same' : 'Only the line ends changed, such as the line break at the end of the file'
-        return `${title}\n\n${same}.`
+        return under(head, `${same}.`)
     }
-    return fitLines({
-        head: [title, '', '```diff'],
-        lines: diff,
-        tail: ['```'],
-        more: (left) => `… ${formatCount(left, 'more line')} of the diff.`,
+    // A page that starts inside a hunk repeats the line of the hunk, which tells where its lines stand in the file
+    const inside = request.offset > 0 && diff[request.offset]?.startsWith('@@') === false
+    const hunk = inside ? diff.slice(0, request.offset).findLast((line) => line.startsWith('@@')) : undefined
+    return pageUnder(head, {
+        noun: 'lines of the diff',
+        one: 'line of the diff',
+        // Without a limit the lines fill an answer, cut by size alone
+        ...pageOf(diff, request.offset, request.limit),
+        render: (lines) => ['```diff', ...(hunk ? [hunk] : []), ...lines, '```'].join('\n'),
     })
 }

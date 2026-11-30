@@ -4,6 +4,7 @@ Content-Type: application/json
 {
   "conflictGroups": [
     {
+      "projectId": "***",
       "projectName": "EPBDS-17019-markdown-merge",
       "projectPath": "EPBDS-17019-markdown-merge",
       "files": [

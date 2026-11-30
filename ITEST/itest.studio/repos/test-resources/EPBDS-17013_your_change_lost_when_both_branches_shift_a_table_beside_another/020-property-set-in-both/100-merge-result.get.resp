@@ -5,6 +5,7 @@ Content-Type: application/json
   "status": "conflicts",
   "conflictGroups": [
     {
+      "projectId": "***",
       "projectName": "EPBDS-17013-Lost-Change",
       "projectPath": "EPBDS-17013-Lost-Change",
       "files": [
