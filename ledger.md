@@ -2,7 +2,7 @@
 
 ## Resume point
 
-- #2642 open on `dead-code/sweep-2026-11-29`: maintain it first (CI, Sonar, review), then sweep.
+- No PR is open: #2642 merged. Cut a fresh branch off a re-fetched `origin/main` once a finding is proven.
 - Everything up to `origin/main` 3ec3bc241d is swept, Java included. A run is: sweep the delta since that SHA, then
   spend the rest on a NEW vein. With no delta, skip the reactor build: the last run's Error Prone/PMD still holds.
 - If `dead-code/ledger` is gone from the remote, a human deleted it on purpose: stop and report, never recreate it.
@@ -28,11 +28,11 @@
 
 ## Open PR
 
-- #2642 `dead-code/sweep-2026-11-29`: 39a3f4ddf1 AGENTS.md stale names (type 14); b7f4d515f8 TableSyntaxNodeKey.tsn.
+- None. Open the next one as soon as a finding is pushed, ready for review, and record it here.
 
 ## Merged PRs
 
-- #2120 (-487), #2129 (-1), #2134 (-87), #2135 (-54), #2145 (-2), #2152 (-4), #2166 (-8), #2184 (-7), #2212 (-72), #2257 (-2), #2284 (-7), #2305 (-1), #2348 (-1), #2393 (-3), #2465 (-2), #2488 (-4), #2542 (-12)
+- #2120 (-487), #2129 (-1), #2134 (-87), #2135 (-54), #2145 (-2), #2152 (-4), #2166 (-8), #2184 (-7), #2212 (-72), #2257 (-2), #2284 (-7), #2305 (-1), #2348 (-1), #2393 (-3), #2465 (-2), #2488 (-4), #2542 (-12), #2642 (-6)
   — each merged the day it opened on the PR body's evidence alone; a removal proven by unreachable behaviour
   rather than non-reference is accepted, and one straight off the body's 'Deliberately kept' line. The maintainer never merges red: rebase, wait for green, rebase-merge, branch
   auto-deletes.
@@ -297,4 +297,4 @@
 
 - 2026-11-15: delta 118 commits; every vein zero but tsc's 12 unused `import React` (production): #2542 (-12), merged.
 - 2026-11-22: delta 140 commits, cold `~/.m2` (reactor ~60 min); every vein zero incl. PMD on delta files. No PR.
-- 2026-11-29: delta 138 commits; 2 stale AGENTS.md names + 1 PMD write-only field: #2642 (-6) opened.
+- 2026-11-29: delta 138 commits; 2 stale AGENTS.md names + 1 PMD write-only field: #2642 (-6), merged.
