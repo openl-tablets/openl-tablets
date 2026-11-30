@@ -56,6 +56,7 @@ import org.openl.rules.repository.api.FileItem;
 import org.openl.rules.repository.api.MergeOutcome;
 import org.openl.rules.repository.git.MergeConflictDetails;
 import org.openl.rules.ui.WebStudio;
+import org.openl.rules.workspace.ProjectId;
 import org.openl.rules.workspace.ProjectIds;
 import org.openl.rules.workspace.WorkspaceUser;
 import org.openl.rules.workspace.dtr.DesignTimeRepository;
@@ -71,6 +72,7 @@ import org.openl.studio.common.exception.NotFoundException;
 import org.openl.studio.projects.model.merge.ConflictBase;
 import org.openl.studio.projects.model.merge.ConflictCellDecision;
 import org.openl.studio.projects.model.merge.ConflictCellsDecision;
+import org.openl.studio.projects.model.merge.ConflictGroup;
 import org.openl.studio.projects.model.merge.ConflictResolutionStatus;
 import org.openl.studio.projects.model.merge.ConflictResolutionStrategy;
 import org.openl.studio.projects.model.merge.ConflictSheetStatus;
@@ -149,6 +151,46 @@ class ProjectsMergeConflictsServiceImplTest {
         // A workbook is told by its name: its versions are not read.
         assertFalse(result.fileAvailability().get(FIRST_FILE).text());
         verify(repository, never()).readHistory(eq(FIRST_FILE), anyString());
+    }
+
+    /**
+     * The conflicted files are grouped by project, each named by the id the project endpoints take and by its folder
+     * with '/' between its parts, whatever the file system names it with; two projects of one name in folders apart are
+     * two groups, by name and then by folder, and files of no project form a group without an id, after the projects.
+     */
+    @Test
+    void groupsTheConflictedFilesByProjectWithItsIdAndFolder() throws Exception {
+        var root = "notes.txt";
+        var other = "other/rates/Rates.xlsx";
+        var context = createContext(mock(MergeChangesService.class), "base", root, FIRST_FILE, other, SECOND_FILE);
+        var rates = project("P1", "rules\\rates");
+        var otherRates = project("P2", "other/rates");
+        when(context.workspace().getProjectByPath("design", FIRST_FILE)).thenReturn(Optional.of(rates));
+        when(context.workspace().getProjectByPath("design", SECOND_FILE)).thenReturn(Optional.of(rates));
+        when(context.workspace().getProjectByPath("design", other)).thenReturn(Optional.of(otherRates));
+        when(context.workspace().getProjectByPath("design", root)).thenReturn(Optional.empty());
+
+        var groups = context.service().getMergeConflicts(context.conflict());
+
+        assertEquals(List.of(ProjectId.of("P2"), ProjectId.of("P1")),
+                groups.stream().limit(2).map(ConflictGroup::getProjectId).toList());
+        assertEquals(List.of("other/rates", "rules/rates", ""),
+                groups.stream().map(ConflictGroup::getProjectPath).toList());
+        assertEquals(List.of(FIRST_FILE, SECOND_FILE), groups.get(1).getFiles());
+        assertEquals(List.of(other), groups.getFirst().getFiles());
+        var none = groups.getLast();
+        assertNull(none.getProjectId());
+        assertEquals("", none.getProjectName());
+        assertEquals(List.of(root), none.getFiles());
+    }
+
+    /** A project named Rates of the workspace, at a folder. */
+    private static RulesProject project(String id, String folder) {
+        var project = mock(RulesProject.class);
+        when(project.getName()).thenReturn("Rates");
+        when(project.getRealPath()).thenReturn(folder);
+        when(project.getProjectId()).thenReturn(ProjectId.of(id));
+        return project;
     }
 
     @Test

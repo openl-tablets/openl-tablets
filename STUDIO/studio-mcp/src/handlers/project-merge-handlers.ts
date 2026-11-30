@@ -6,6 +6,7 @@
 import { ProtocolError, ProtocolErrorCode } from '@modelcontextprotocol/server'
 import type { z } from 'zod'
 import type { OpenLClient } from '../client.js'
+import { compareLink } from '../compare-links.js'
 import { isHttpError } from '../http.js'
 import * as schemas from '../schemas.js'
 import type * as Types from '../types.js'
@@ -288,7 +289,10 @@ function versionOf(version: Types.ConflictTableVersion | undefined, also: string
     }
 }
 
-/** The sheets of a conflicted workbook and their conflicting tables, without the cells of the tables. */
+/**
+ * The sheets of a conflicted workbook and their conflicting tables, without the cells of the tables: a table merged
+ * cell by cell counts its conflicting cells.
+ */
 function workbookOverview(file: string, workbook: Types.ConflictWorkbookView): Record<string, unknown> {
     return {
         file,
@@ -309,7 +313,8 @@ function workbookOverview(file: string, workbook: Types.ConflictWorkbookView): R
                     ...(table.theirs ? { theirs: table.theirs.range } : {}),
                     ...(table.merged ? { merged: table.merged.range } : {}),
                 },
-                ...(table.merged ? { conflictCells: conflictCellsOf(table.merged) } : {}),
+                // The cells are read with the table, only when the user asks for it: a workbook may hold hundreds
+                ...(table.merged ? { conflictCells: table.merged.conflicts.length } : {}),
             })),
         })),
     }
@@ -466,6 +471,42 @@ async function conflictVersion(
     return text === undefined ? formatResult(await downloadLink(client, link, response.data.length)) : textResult(text)
 }
 
+/**
+ * What their version did to a conflicted file since the base, as the Compare window compares the two versions from
+ * it: added where the base does not hold the file, deleted where their version does not. The window finds by itself
+ * whether your version holds it.
+ */
+function changeSinceBase(availability: Types.ConflictFileAvailability | undefined): 'added' | 'deleted' | undefined {
+    if (availability?.base === false) {
+        return 'added'
+    }
+    return availability?.theirs === false ? 'deleted' : undefined
+}
+
+/**
+ * The links of the Compare window to your version of each conflicted workbook against theirs, by the path the
+ * conflicts name the workbook: the user sees the whole comparison there, which no answer could hold. The window
+ * compares the revisions of both branches, so it opens under the user's own sign-in, where this client's pending
+ * conflicts are unknown. A file of no project, or outside the folder of its project, has no link.
+ */
+function workbookLinksOf(client: OpenLClient, conflicts: Types.ConflictDetailsResponse): Record<string, string> {
+    const { oursRevision: ours, theirsRevision: theirs } = conflicts
+    if (!ours?.commit || !theirs?.commit) {
+        return {}
+    }
+    const versions = { branch: ours.branch, base: ours.commit, revision: theirs.commit, yoursEarlier: true }
+    return Object.fromEntries((conflicts.conflictGroups ?? []).flatMap(({ projectId, projectPath, files = [] }) => {
+        const folder = projectPath ? `${projectPath}/` : ''
+        return projectId === undefined ? [] : files
+            .filter((file) => isWorkbook(file) && file.startsWith(folder))
+            .flatMap((file) => {
+                const change = changeSinceBase(conflicts.fileAvailability?.[file])
+                const link = compareLink(client, { ...versions, projectId, path: file.slice(folder.length), change })
+                return link ? [[file, link]] : []
+            })
+    }))
+}
+
 export function registerProjectMergeHandlers(): void {
     registerTool({
         name: 'list_project_branches',
@@ -567,7 +608,7 @@ export function registerProjectMergeHandlers(): void {
         name: 'get_merge_conflicts',
         title: 'Get Merge Conflicts',
         description:
-            "Get the pending merge conflicts of this client, after openl_merge_project_branches answered 'conflicts': the conflicted files in groups, fileAvailability (the versions holding each file, and whether it is UTF-8 text), the BASE, OURS and THEIRS revisions and the default commit message. Present them to the user, who decides how each file is resolved: in Studio, or through openl_resolve_merge_conflicts.",
+            "Get the pending merge conflicts of this client, after openl_merge_project_branches answered 'conflicts': the conflicted files in groups, fileAvailability (the versions holding each file, and whether it is UTF-8 text), the BASE, OURS and THEIRS revisions, the default commit message, and compareUrls: for each conflicted workbook, a link comparing your version with theirs in OpenL Studio. Present them to the user, a workbook by its link rather than its cells, who decides how each file is resolved: in Studio, or through openl_resolve_merge_conflicts.",
         schema: schemas.projectOnlySchema,
         annotations: {
             readOnlyHint: true,
@@ -576,7 +617,8 @@ export function registerProjectMergeHandlers(): void {
         },
         handler: async (args, client): Promise<ToolResponse> => {
             const conflicts = await client.getMergeConflicts(args.projectId)
-            return formatResult(conflicts)
+            const compareUrls = workbookLinksOf(client, conflicts)
+            return formatResult(Object.keys(compareUrls).length > 0 ? { ...conflicts, compareUrls } : conflicts)
         },
     })
 
@@ -584,7 +626,7 @@ export function registerProjectMergeHandlers(): void {
         name: 'read_merge_conflict',
         title: 'Read Merge Conflict',
         description:
-            "Read a conflicted file of the pending merge as evidence for the user's decision. A workbook all three versions hold: without table, the sheets a branch changed and the conflicting tables, a table with byCells: true with its conflictCells, each by its row and column in the merged table; with table, that table in your, the base and their version and merged, the header and the rows of changed cells only, keyed by position. A text file: the merged lines and each conflict, numbered from 0, with your, the base and their lines. side reads one whole version, a short text inline, else by a download link; a workbook both branches added has no base and takes a strategy.",
+            "Read a conflicted file of the pending merge as evidence for the user's decision. A workbook all three versions hold: without table, the sheets a branch changed and the conflicting tables, a table with byCells: true counting its conflictCells; with table, only when the user asks for that table, that table in your, the base and their version and merged, the header and the rows of changed cells only, keyed by position, and its conflicting cells by their row and column in the merged table. A text file: the merged lines and each conflict, numbered from 0, with your, the base and their lines. side reads one whole version, a short text inline, else by a download link; a workbook both branches added has no base and takes a strategy.",
         schema: schemas.readMergeConflictSchema,
         annotations: {
             readOnlyHint: true,

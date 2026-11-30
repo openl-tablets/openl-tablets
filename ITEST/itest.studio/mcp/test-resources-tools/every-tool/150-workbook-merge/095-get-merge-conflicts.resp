@@ -1,0 +1,22 @@
+HTTP/1.1 200 OK
+
+{
+  "result": {
+    "content": [
+      {
+        "type": "text",
+        "text": "{\"data\":{\"conflictGroups\":[{\"projectId\":\"@@@\",\"projectName\":\"McpTools\",\"projectPath\":\"McpTools\",\"files\":[\"McpTools/rules/Main.xlsx\",\"McpTools/docs/notes.txt\"]}],\"fileAvailability\":{\"McpTools/docs/notes.txt\":{\"ours\":true,\"theirs\":true,\"base\":true,\"text\":true},\"McpTools/rules/Main.xlsx\":{\"ours\":true,\"theirs\":true,\"base\":true,\"text\":false}},\"oursRevision\":{\"commit\":\"@@@\",\"branch\":\"master\",\"author\":\"Ada Admin\",\"modifiedAt\":\"#-#-#T#:#:#Z\",\"exists\":true},\"theirsRevision\":{\"commit\":\"@@@\",\"branch\":\"rates\",\"author\":\"Ada Admin\",\"modifiedAt\":\"#-#-#T#:#:#Z\",\"exists\":true},\"baseRevision\":{\"commit\":\"@@@\",\"author\":\"Ada Admin\",\"modifiedAt\":\"#-#-#T#:#:#Z\",\"exists\":true},\"defaultMessage\":\"Merge with commit @@@\\nConflicts:\\n\\tMcpTools/docs/notes.txt\\n\\tMcpTools/rules/Main.xlsx\",\"compareUrls\":{\"McpTools/rules/Main.xlsx\":\"http://example.com/compare?projectId=@@@&branch=master&base=@@@&revision=@@@&file=rules%2FMain.xlsx&yours=earlier\"}}}"
+      }
+    ],
+    "resultType": "complete",
+    "_meta": {
+      "io.modelcontextprotocol/serverInfo": {
+        "name": "studio-mcp",
+        "version": "*",
+        "description": "The MCP server built into OpenL Studio"
+      }
+    }
+  },
+  "jsonrpc": "2.0",
+  "id": 1
+}

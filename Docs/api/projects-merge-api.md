@@ -376,6 +376,7 @@ The API omits empty values, so a successful merge has no `conflictGroups`.
   "status": "conflicts",
   "conflictGroups": [
     {
+      "projectId": "NH4AP45E57NX1",
       "projectName": "MyProject",
       "projectPath": "MyProject",
       "files": [
@@ -493,6 +494,7 @@ conflicts.
 {
   "conflictGroups": [
     {
+      "projectId": "NH4AP45E57NX1",
       "projectName": "MyProject",
       "projectPath": "MyProject",
       "files": [
@@ -1262,15 +1264,18 @@ bound from the form fields of `org.openl.studio.projects.rest.model`.
 
 ### ConflictGroup
 
-| Field         | Type     | Description                                        |
-|---------------|----------|----------------------------------------------------|
-| `projectName` | string   | Project name                                       |
-| `projectPath` | string   | Repository path to project                         |
-| `files`       | string[] | Conflicted file paths, as the repository holds them |
+| Field         | Type     | Description                                                                 |
+|---------------|----------|-----------------------------------------------------------------------------|
+| `projectId`   | string   | Project id, as the project endpoints take it; absent for files of no project |
+| `projectName` | string   | Project name                                                                |
+| `projectPath` | string   | Repository path to project, its folders separated by `/`                    |
+| `files`       | string[] | Conflicted file paths, as the repository holds them                         |
 
 **Ordering**:
-- Groups are sorted by project name (case-insensitive)
+- A group is one project, by its folder: two projects of one name in different folders are two groups
+- Groups are sorted by project name (case-insensitive), then by folder
 - Files that belong to no project of the workspace form the last group, with an empty `projectName` and `projectPath`
+  and no `projectId`
 - Excel files appear first in a group
 - Remaining files sorted alphabetically (case-insensitive)
 

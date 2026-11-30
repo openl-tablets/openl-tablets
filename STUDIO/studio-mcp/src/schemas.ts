@@ -21,9 +21,15 @@ const STATUS_INCLUDE_NOTE =
     "'status' adds compileState: 'idle' means not compiled yet, not that it compiles; openl_project_status compiles it."
 
 
+/** How many items a page holds when a call names no limit. */
+export const DEFAULT_PAGE_SIZE = 50
+
+/** How many items a page holds at most. */
+const pageLimit = z.number().int().positive().max(200)
+
 // Pagination parameters, spread last into the arguments of a paged tool
 const paginationShape = {
-    limit: z.number().int().positive().max(200).default(50),
+    limit: pageLimit.default(DEFAULT_PAGE_SIZE),
     offset: z.number().int().nonnegative().default(0),
 }
 
@@ -802,8 +808,14 @@ export const getProjectRevisionChangesSchema = z.strictObject({
     revision: nonBlankString.optional().describe("Later revision, a 'revisionNo'; omit for the working copy."),
     base: nonBlankString.optional().describe("Earlier revision; omit for the one 'revision' was made on."),
     path: nonBlankString.optional().describe('A file: tell what changed in it.'),
+    table: nonBlankString.optional().describe('With path, a table of the workbook that differs, as listed: its changed cells, paged from offset 0.'),
     branch: z.string().optional().describe("Of the revisions of a workbook; omit for the project's."),
     ...paginationShape,
+    // The lines of a diff fill an answer unless a limit is named: 50 lines took several calls for a modest change
+    limit: pageLimit.optional().describe('Items of a page: 50 tables by default; the changes of a table or a diff fill an answer.'),
+}).refine((args) => args.table === undefined || args.path !== undefined, {
+    error: 'table is a table of the workbook path names: name the path.',
+    path: ['table'],
 })
 
 // =============================================================================
@@ -861,7 +873,7 @@ export const getTestResultsSchema = z.strictObject({
     caseId: nonBlankString.optional().describe('A test of tableId, to read with its inputs as JSON, whole up to 12,500 characters.'),
     failuresOnly: z.boolean().default(true).describe('Only the failed tests; without tableId at most 5 of each test table, the rest counted.'),
     offset: z.number().int().nonnegative().optional().describe('The test table to start from, or with tableId the test, as pagination.next_offset names it.'),
-    limit: z.number().int().positive().max(200).optional().describe('How many test tables a page holds, or with tableId how many tests, 50 by default.'),
+    limit: pageLimit.optional().describe('How many test tables a page holds, or with tableId how many tests, 50 by default.'),
 }).superRefine(checkTestResultOptions)
 
 // =============================================================================

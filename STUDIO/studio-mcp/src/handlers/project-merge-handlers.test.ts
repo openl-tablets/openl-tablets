@@ -254,6 +254,61 @@ describe('project branch and merge handlers', () => {
         })
         const project = { id: 'p1', name: 'Rating', repository: 'design', path: 'Rating', branch: 'main' }
 
+        it('links each conflicted workbook to the comparison of your version with theirs, of every project', async () => {
+            const conflicts = availability(false)
+            harness.mockHttp.onGet('/projects/p1/merge/conflicts').reply(200, {
+                ...conflicts,
+                // Their branch deleted one workbook, and both branches added another, which the base does not hold
+                fileAvailability: {
+                    ...conflicts.fileAvailability,
+                    'Rating/rules/Gone.xlsx': { ours: true, base: true, theirs: false, text: false },
+                    'rules/Bank/Bank.xlsx': { ours: true, base: false, theirs: true, text: false },
+                },
+                conflictGroups: [
+                    {
+                        projectId: 'p1',
+                        projectName: 'Rating',
+                        projectPath: 'Rating',
+                        files: ['Rating/rules/Main.xlsx', 'Rating/rules/Gone.xlsx', 'Rating/rules/config.txt', 'Elsewhere/Main.xlsx'],
+                    },
+                    { projectId: 'p2', projectName: 'Bank', projectPath: 'rules/Bank', files: ['rules/Bank/Bank.xlsx'] },
+                    { projectName: '', projectPath: '', files: ['Root.xlsx'] },
+                ],
+            })
+
+            const answer = dataOf(await executeTool('get_merge_conflicts', { projectId: 'p1' }, harness.client))
+
+            // A text has no link, nor has a workbook of no project or outside the folder of its project; the window is
+            // told which version, since the base, does not hold a workbook
+            expect(answer.compareUrls).toEqual({
+                'Rating/rules/Main.xlsx': 'http://localhost:8080/compare?projectId=p1&branch=main&base=abc&revision=def'
+                    + '&file=rules%2FMain.xlsx&yours=earlier',
+                'Rating/rules/Gone.xlsx': 'http://localhost:8080/compare?projectId=p1&branch=main&base=abc&revision=def'
+                    + '&file=rules%2FGone.xlsx&change=deleted&yours=earlier',
+                'rules/Bank/Bank.xlsx': 'http://localhost:8080/compare?projectId=p2&branch=main&base=abc&revision=def'
+                    + '&file=Bank.xlsx&change=added&yours=earlier',
+            })
+            expect(answer.oursRevision).toEqual({ branch: 'main', commit: 'abc', exists: true })
+            // The conflicts name every project: nothing else is read
+            expect(harness.mockHttp.history.get).toHaveLength(1)
+        })
+
+        it('answers the conflicts alone when no workbook conflicts, or the revisions are not known', async () => {
+            harness.mockHttp.onGet('/projects/p1/merge/conflicts').replyOnce(200, {
+                ...availability(true),
+                conflictGroups: [{ projectId: 'p1', projectName: 'Rating', files: ['Rating/rules/config.txt'] }],
+            })
+            harness.mockHttp.onGet('/projects/p1/merge/conflicts').reply(200, {
+                conflictGroups: [{ projectId: 'p1', projectName: 'Rating', files: ['Rating/rules/Main.xlsx'] }],
+            })
+
+            const texts = dataOf(await executeTool('get_merge_conflicts', { projectId: 'p1' }, harness.client))
+            const unknown = dataOf(await executeTool('get_merge_conflicts', { projectId: 'p1' }, harness.client))
+
+            expect(texts).not.toHaveProperty('compareUrls')
+            expect(unknown).not.toHaveProperty('compareUrls')
+        })
+
         it('is a transfer link for a binary version where Studio authenticates, read by no tool call', async () => {
             harness.mockHttp.onGet('/projects/p1/merge/conflicts').reply(200, availability(false))
             harness.mockHttp.onGet('/settings').reply(200, { userMode: 'INTERNAL' })
@@ -424,7 +479,7 @@ describe('project branch and merge handlers', () => {
             palette: false,
         }
 
-        it('lists the conflicting tables with the conflicting cells of a table merged cell by cell', async () => {
+        it('lists the conflicting tables, counting the conflicting cells of a table merged cell by cell', async () => {
             harness.mockHttp.onGet('/projects/p1/merge/conflicts/workbook').reply(200, workbook)
 
             const overview = dataOf(await executeTool('read_merge_conflict', {
@@ -446,15 +501,8 @@ describe('project branch and merge handlers', () => {
                     reason: 'cells',
                     byCells: true,
                     ranges: { ours: 'A1:B5', base: 'A1:B5', theirs: 'A1:B5', merged: 'A1:B5' },
-                    conflictCells: [{
-                        row: 3,
-                        column: 1,
-                        cell: 'B4',
-                        // The address in a version is named only where it moved the cell
-                        theirCell: 'B5',
-                        ours: { value: 10 },
-                        theirs: { value: 20 },
-                    }],
+                    // The cells themselves are read with the table
+                    conflictCells: 1,
                 },
                 {
                     id: 'Rules/A9:C12',
@@ -493,7 +541,15 @@ describe('project branch and merge handlers', () => {
                 changedCells: ['A3'],
                 rows: { ...header, 2: ['USA', 1], 3: ['CA', 1] },
             })
-            expect(table.merged.conflicts[0]).toMatchObject({ cell: 'B4', ours: { value: 10 }, theirs: { value: 20 } })
+            // The address in a version is named only where it moved the cell
+            expect(table.merged.conflicts).toEqual([{
+                row: 3,
+                column: 1,
+                cell: 'B4',
+                theirCell: 'B5',
+                ours: { value: 10 },
+                theirs: { value: 20 },
+            }])
         })
 
         it('names the rows of the conflict past the rows Studio sends of a version', async () => {

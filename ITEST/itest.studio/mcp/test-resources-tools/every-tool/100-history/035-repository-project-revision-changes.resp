@@ -5,7 +5,7 @@ HTTP/1.1 200 OK
     "content": [
       {
         "type": "text",
-        "text": "3 files.\n\n| path | change |\n| --- | --- |\n| rules/Main.xlsx | modified |\n| archive/notes.txt | added |\n| docs/notes.txt | added |\n\n| compared | revision | date | author | comment | flags |\n| --- | --- | --- | --- | --- | --- |\n| base | @@@ | * | Ada Admin | Create the project |  |\n| revision | @@@ | * | Ada Admin | Build the rules |  |"
+        "text": "3 files.\n\n| path | change |\n| --- | --- |\n| rules/Main.xlsx | modified |\n| archive/notes.txt | added |\n| docs/notes.txt | added |\n\n| compared | revision | date | author | comment | flags |\n| --- | --- | --- | --- | --- | --- |\n| base | @@@ | * | Ada Admin | Create the project |  |\n| revision | @@@ | * | Ada Admin | Build the rules |  |\n\nCompare in OpenL Studio: http://example.com/compare?projectId=@@@&base=@@@&revision=@@@"
       }
     ],
     "resultType": "complete",

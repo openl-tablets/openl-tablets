@@ -43,8 +43,17 @@ const rates = (rows: Array<[string, string | number]>) => ({
     ])],
 })
 
+/** The changes of the named tables of a workbook of project p1 against revision r1, read one table at a time. */
+const changesOfTables = async (path: string, tables: string[]): Promise<string> => {
+    const texts: string[] = []
+    for (const table of tables) {
+        texts.push(textOf(await executeTool('repository_project_revision_changes', { projectId: 'p1', path, base: 'r1', table }, harness.client)))
+    }
+    return texts.join('\n')
+}
+
 describe('openl_repository_project_revision_changes of a file', () => {
-    it('tells what a save would commit in a workbook: the tables that differ, row by row and cell by cell', async () => {
+    it('sums up what a save would commit in a workbook by its tables, and tells one table cell by cell when asked', async () => {
         harness.mockHttp.onGet('/projects/p1').reply(200, { id: 'p1', name: 'P', revision: 'r7' })
         answerMeta('rules/Rates.xlsx', 'r7')
         answerMeta('rules/Rates.xlsx', undefined)
@@ -55,7 +64,7 @@ describe('openl_repository_project_revision_changes of a file', () => {
             children: [
                 { id: '0-0', name: 'Rules rate', status: 'changed' },
                 { id: '0-1', name: 'Rules pushed', status: 'equal' },
-                { id: '0-2', name: 'Rules moved', status: 'moved' },
+                { id: '0-2', name: 'Rules moved', status: 'moved', moved: true },
             ],
         }]})
         harness.mockHttp.onGet('/compare/c1/tables/0-0').reply(200, {
@@ -88,22 +97,55 @@ describe('openl_repository_project_revision_changes of a file', () => {
         })
         harness.mockHttp.onDelete('/compare/c1').reply(204)
 
-        const text = textOf(await executeTool('repository_project_revision_changes', { projectId: 'p1', path: 'rules/Rates.xlsx' }, harness.client))
+        const summary = textOf(await executeTool('repository_project_revision_changes', { projectId: 'p1', path: 'rules/Rates.xlsx' }, harness.client))
 
         // The saved revision stands against the working copy, as the Save dialog compares them.
         expect(bodyOf(harness.mockHttp.history.post[0])).toEqual({
             first: { path: 'rules/Rates.xlsx', revision: 'r7' },
             second: { path: 'rules/Rates.xlsx' },
         })
-        expect(text).toBe([
+        expect(summary).toBe([
             'rules/Rates.xlsx: revision r7 → the working copy',
-            '2 tables differ; 1–2 below.',
-            '### Rates / Rules rate: changed\n- row 3 added: IT | 1.15\n- B4 (was B3, row FR): 1.2 → 1.25\n- old row 4 removed: ES | 1.3',
-            '### Rates / Rules moved: moved\nMoved from A16:B17 to E1:F2.\nFormatting changed.',
-        ].join('\n\n'))
-        // The comparison is let go once read.
+            'Compare in OpenL Studio: http://localhost:8080/compare?projectId=p1&base=r7&file=rules%2FRates.xlsx',
+            '',
+            'Tables: 1 changed, 1 moved.',
+            '',
+            '2 tables.',
+            '',
+            '| sheet | table | change |\n| --- | --- | --- |\n'
+            + '| Rates | Rules rate | changed |\n| Rates | Rules moved | moved |',
+            '',
+            'The changed cells of a table: name it in table as listed, only when the user asks for that table.',
+        ].join('\n'))
+        // No cell of a table is read for the summary, and the comparison is let go once read.
+        expect(harness.mockHttp.history.get.filter(({ url }) => url?.includes('/tables/'))).toHaveLength(0)
         expect(harness.mockHttp.history.delete).toHaveLength(1)
+
+        const rate = textOf(await executeTool('repository_project_revision_changes', {
+            projectId: 'p1',
+            path: 'rules/Rates.xlsx',
+            table: 'Rules rate',
+        }, harness.client))
+        const moved = textOf(await executeTool('repository_project_revision_changes', {
+            projectId: 'p1',
+            path: 'rules/Rates.xlsx',
+            table: 'moved',
+        }, harness.client))
+
+        expect(rate).toBe([
+            // The changes of a table follow the summary that gave the link
+            'rules/Rates.xlsx: revision r7 → the working copy',
+            '',
+            '### Rates / Rules rate: changed',
+            '',
+            '3 changes.',
+            '',
+            '- row 3 added: IT | 1.15\n- B4 (was B3, row FR): 1.2 → 1.25\n- old row 4 removed: ES | 1.3',
+        ].join('\n'))
+        expect(moved).toMatch(/\n### Rates \/ Rules moved: moved\nMoved from A16:B17 to E1:F2\.\nFormatting changed\.\n\nNo changes\.$/)
+        expect(harness.mockHttp.history.delete).toHaveLength(3)
     })
+
 
     it('tells a cell whose merging or note changed alone by what changed, and a cell the merge covered with it', async () => {
         answerChanges({ base: 'r1' })
@@ -140,14 +182,10 @@ describe('openl_repository_project_revision_changes of a file', () => {
         })
         harness.mockHttp.onDelete('/compare/c1').reply(204)
 
-        const text = textOf(await executeTool('repository_project_revision_changes', {
-            projectId: 'p1',
-            path: 'rules/Rates.xlsx',
-            base: 'r1',
-        }, harness.client))
+        const text = await changesOfTables('rules/Rates.xlsx', ['rate'])
 
         // B1 is the part of the header the merge covered: the header tells it
-        expect(text).toMatch(/### Rates \/ Rules rate: changed\n- A1: merged A1:B1 → not merged\n- B2 \(row US\): note '' → 'Checked'$/)
+        expect(text).toMatch(/### Rates \/ Rules rate: changed\n\n2 changes\.\n\n- A1: merged A1:B1 → not merged\n- B2 \(row US\): note '' → 'Checked'$/)
     })
 
     it('tells a kind changed, a cell emptied and a value holding a separator, and a rule by its properties', async () => {
@@ -185,19 +223,15 @@ describe('openl_repository_project_revision_changes of a file', () => {
         })
         harness.mockHttp.onDelete('/compare/c1').reply(204)
 
-        const text = textOf(await executeTool('repository_project_revision_changes', {
-            projectId: 'p1',
-            path: 'rules/Rates.xlsx',
-            base: 'r1',
-        }, harness.client))
+        const text = await changesOfTables('rules/Rates.xlsx', ['Rules rate'])
 
-        expect(text).toMatch(/### Rates \/ Rules rate \[state=NV\]: changed\n- C2 \(row property state\): CA → NV\n/)
+        expect(text).toMatch(/### Rates \/ Rules rate \[state=NV\]: changed\n\n4 changes\.\n\n- C2 \(row property state\): CA → NV\n/)
         expect(text).toMatch(/\n- B3 \(row US\): 1 \(text\) → 1 \(number\)\n/)
         expect(text).toMatch(/\n- C3 \(row US \/ 1\): a → "a \| b\\nc"\n/)
         expect(text).toMatch(/\n- B4 \(row DE\): 5 → \(empty\)$/)
     })
 
-    it('lists every change of a table alone on a page, and counts them past 30 among other tables', async () => {
+    it('pages the changes of a table, and refuses a table it does not find or cannot tell apart', async () => {
         answerChanges({ base: 'r1' })
         answerMeta('rules/Rates.xlsx', 'r1')
         answerMeta('rules/Rates.xlsx', undefined)
@@ -206,14 +240,14 @@ describe('openl_repository_project_revision_changes of a file', () => {
             name: 'Rates',
             status: 'changed',
             children: [
-                { id: '0-0', name: 'Rules rate', status: 'changed' },
-                { id: '0-1', name: 'Rules age', status: 'moved', moved: true },
+                { id: '0-0', name: 'Rules Double rate(String country)', status: 'changed', firstRange: 'A1:B41' },
+                { id: '0-1', name: 'Rules Double rate(String country)', status: 'changed', formattingOnly: true, secondRange: 'D1:E2' },
             ],
         }]})
         const countries = Array.from({ length: 40 }, (_, i): [string, number] => [`C${i}`, i])
         harness.mockHttp.onGet('/compare/c1/tables/0-0').reply(200, {
             id: '0-0',
-            name: 'Rules rate',
+            name: 'Rules Double rate(String country)',
             status: 'changed',
             firstRange: 'A1:B41',
             secondRange: 'A1:B41',
@@ -222,35 +256,74 @@ describe('openl_repository_project_revision_changes of a file', () => {
             rows: [0, ...countries.keys().map((i) => i + 1)].map((row) => ({ first: row, second: row, status: row === 0 ? 'equal' : 'changed' })),
             columns: [{ first: 0, second: 0, status: 'equal' }, { first: 1, second: 1, status: 'changed' }],
         })
-        harness.mockHttp.onGet('/compare/c1/tables/0-1').reply(200, {
-            id: '0-1',
-            name: 'Rules age',
-            status: 'moved',
-            moved: true,
-            firstRange: 'A50:B51',
-            secondRange: 'D1:E2',
-            rows: [],
-            columns: [],
-        })
         harness.mockHttp.onDelete('/compare/c1').reply(204)
-
-        const both = textOf(await executeTool('repository_project_revision_changes', {
+        const changesOf = async (args: object) => textOf(await executeTool('repository_project_revision_changes', {
             projectId: 'p1',
             path: 'rules/Rates.xlsx',
             base: 'r1',
-        }, harness.client))
-        const alone = textOf(await executeTool('repository_project_revision_changes', {
-            projectId: 'p1',
-            path: 'rules/Rates.xlsx',
-            base: 'r1',
-            limit: 1,
+            ...args,
         }, harness.client))
 
-        expect(both).toMatch(/\n- … 10 more changes: offset=0 with limit=1 lists them all\.\n/)
-        expect(alone).toMatch(/\n- B41 \(row C39\): 39 → 40$/)
+        const all = await changesOf({ table: 'Rules Double rate(String country) [A1:B41]' })
+        const first = await changesOf({ table: 'Rules Double rate(String country) [A1:B41]', limit: 30 })
+        const last = await changesOf({ table: 'Rules Double rate(String country) [A1:B41]', offset: 30 })
+
+        // A table whose name another table of its sheet has is told apart by its properties, or else by its range
+        expect(first).toContain('\n### Rates / Rules Double rate(String country) [A1:B41]: changed\n\n'
+            + '40 changes; 1–30 below, the next page at offset=30.\n\n- B2 (row C0): 0 → 1\n')
+        expect(first).toMatch(/\n- B31 \(row C29\): 29 → 30$/)
+        // Without a limit the changes fill the answer
+        expect(all).toContain('\n40 changes.\n')
+        expect(last).toContain('\n40 changes; 31–40 below.\n\n- B32 (row C30): 30 → 31\n')
+        await expect(changesOf({ table: 'rate' })).rejects.toThrow("'rate' names 2 tables that differ in 'rules/Rates.xlsx': "
+            + "'Rates / Rules Double rate(String country) [A1:B41]', 'Rates / Rules Double rate(String country) [D1:E2]'. "
+            + 'Name one as written here.')
+        // A place in the comparison names no table: another table holds it once the versions change
+        await expect(changesOf({ table: '0-0' })).rejects.toThrow("No table that differs in 'rules/Rates.xlsx' is named '0-0'")
+        await expect(changesOf({ table: 'premium' })).rejects.toThrow("No table that differs in 'rules/Rates.xlsx' is named 'premium'")
+        // The name the summary lists a version by tells it apart, in any case
+        const labelled = await changesOf({ table: 'rules double RATE(String country) [a1:b41]' })
+        expect(labelled).toContain('\n### Rates / Rules Double rate(String country) [A1:B41]: changed\n')
+        // Every comparison started is let go, the refused ones too
+        expect(harness.mockHttp.history.delete).toHaveLength(7)
     })
 
-    it('pages the tables of a workbook and tells a table one version holds row by row', async () => {
+    it('tells apart tables of one name and range on different sheets by their sheet', async () => {
+        answerChanges({ base: 'r1' })
+        answerMeta('rules/Rates.xlsx', 'r1')
+        answerMeta('rules/Rates.xlsx', undefined)
+        harness.mockHttp.onPost('/projects/p1/compare').reply(202, { id: 'c1' })
+        harness.mockHttp.onGet('/compare/c1').reply(200, { id: 'c1', identical: false, sheets: ['US', 'EU'].map((name, at) => ({
+            name,
+            status: 'changed',
+            children: [{ id: `${at}-0`, name: 'Rules rate', status: 'changed', firstRange: 'A1:B2', secondRange: 'A1:B2' }],
+        })) })
+        harness.mockHttp.onGet('/compare/c1/tables/1-0').reply(200, {
+            id: '1-0',
+            name: 'Rules rate',
+            status: 'changed',
+            firstRange: 'A1:B2',
+            secondRange: 'A1:B2',
+            first: { ...rates([['DE', 1]]), changedCells: ['B2'] },
+            second: { ...rates([['DE', 2]]), changedCells: ['B2'] },
+            rows: [{ first: 0, second: 0, status: 'equal' }, { first: 1, second: 1, status: 'changed' }],
+            columns: [{ first: 0, second: 0, status: 'equal' }, { first: 1, second: 1, status: 'changed' }],
+        })
+        harness.mockHttp.onDelete('/compare/c1').reply(204)
+        const changesOf = async (table: string) => textOf(await executeTool('repository_project_revision_changes', {
+            projectId: 'p1',
+            path: 'rules/Rates.xlsx',
+            base: 'r1',
+            table,
+        }, harness.client))
+
+        await expect(changesOf('Rules rate [A1:B2]')).rejects.toThrow(
+            "'Rules rate [A1:B2]' names 2 tables that differ in 'rules/Rates.xlsx': 'US / Rules rate [A1:B2]', "
+            + "'EU / Rules rate [A1:B2]'. Name one as written here.")
+        expect(await changesOf('eu / rules rate [a1:b2]')).toMatch(/\n### EU \/ Rules rate: changed\n\n1 change\.\n\n- B2 \(row DE\): 1 → 2$/)
+    })
+
+    it('pages the tables of a workbook, counts them and the sheets by change, and tells a table one version holds row by row', async () => {
         answerChanges({ base: 'r1', revision: 'r2' })
         answerMeta('rules/Rates.xlsx', 'r1', false)
         answerMeta('rules/Rates.xlsx', 'r2')
@@ -262,6 +335,10 @@ describe('openl_repository_project_revision_changes of a file', () => {
                 { id: '0-0', name: 'Rules rate', status: 'added' },
                 { id: '0-1', name: 'Rules age', status: 'added' },
             ],
+        }, {
+            name: 'Fees',
+            status: 'changed',
+            children: [{ id: '1-0', name: 'Rules fee', status: 'changed', moved: true }],
         }]})
         harness.mockHttp.onGet('/compare/c1/tables/0-0').reply(200, {
             id: '0-0',
@@ -271,24 +348,83 @@ describe('openl_repository_project_revision_changes of a file', () => {
             second: rates([['US', 1]]),
         })
         harness.mockHttp.onDelete('/compare/c1').reply(204)
+        const args = { projectId: 'p1', path: 'rules/Rates.xlsx', base: 'r1', revision: 'r2', branch: 'main' }
 
-        const text = textOf(await executeTool('repository_project_revision_changes', {
-            projectId: 'p1',
-            path: 'rules/Rates.xlsx',
-            base: 'r1',
-            revision: 'r2',
-            branch: 'main',
-            limit: 1,
-        }, harness.client))
+        const firstPage = textOf(await executeTool('repository_project_revision_changes', { ...args, limit: 1 }, harness.client))
+        const page = textOf(await executeTool('repository_project_revision_changes', { ...args, offset: 1, limit: 1 }, harness.client))
+        const rate = textOf(await executeTool('repository_project_revision_changes', { ...args, table: 'Rules rate' }, harness.client))
 
         // The base does not hold the file, so it is compared as an empty workbook.
         expect(bodyOf(harness.mockHttp.history.post[0])).toEqual({
             first: { path: 'rules/Rates.xlsx', absent: true },
             second: { path: 'rules/Rates.xlsx', revision: 'r2', branch: 'main' },
         })
-        expect(text).toBe('rules/Rates.xlsx: revision r1 (no file) → revision r2\n\n'
-            + '2 tables differ; 1–1 below, the next page at offset=1.\n\n'
-            + '### Rates / Rules rate: added at A3:B4\n- row 3: Rules rate\n- row 4: US | 1')
+        // The first page tells the link, the window told the base does not hold the file, which it reads as empty, and
+        // how to read a table; the next pages tell neither again
+        expect(firstPage).toContain('\nCompare in OpenL Studio: http://localhost:8080/compare?projectId=p1&branch=main&base=r1'
+            + '&revision=r2&file=rules%2FRates.xlsx&change=added\n')
+        expect(firstPage).toMatch(/\n\nThe changed cells of a table: name it in table as listed, only when the user asks for that table\.$/)
+        expect(page).toBe('rules/Rates.xlsx: revision r1 (no file) → revision r2\n\n'
+            + 'Tables: 2 added, 1 changed. Sheets: 1 added.\n\n'
+            + '3 tables; 2–2 below, the next page at offset=2.\n\n'
+            + '| sheet | table | change |\n| --- | --- | --- |\n| Rates | Rules age | added |')
+        expect(rate).toMatch(/\n### Rates \/ Rules rate: added at A3:B4\n\n2 changes\.\n\n- row 3: Rules rate\n- row 4: US \| 1$/)
+    })
+
+    it('tells a table moved and changed, and one whose formatting alone changed, in the summary', async () => {
+        answerChanges({ base: 'r1' })
+        answerMeta('rules/Rates.xlsx', 'r1')
+        answerMeta('rules/Rates.xlsx', undefined)
+        harness.mockHttp.onPost('/projects/p1/compare').reply(202, { id: 'c1' })
+        harness.mockHttp.onGet('/compare/c1').reply(200, { id: 'c1', identical: false, sheets: [{
+            name: 'Rates',
+            status: 'changed',
+            children: [
+                { id: '0-0', name: 'Rules rate', status: 'changed', moved: true },
+                { id: '0-1', name: 'Rules fee', status: 'changed', formattingOnly: true },
+                { id: '0-2', name: 'Rules tax', status: 'removed' },
+                { id: '0-3', name: 'Rules toll', status: 'changed', formattingOnly: true, moved: true },
+            ],
+        }, { name: 'Old', status: 'removed', children: [] }]})
+        harness.mockHttp.onDelete('/compare/c1').reply(204)
+
+        const text = textOf(await executeTool('repository_project_revision_changes', {
+            projectId: 'p1',
+            path: 'rules/Rates.xlsx',
+            base: 'r1',
+        }, harness.client))
+
+        expect(text).toContain('\nTables: 1 removed, 3 changed. Sheets: 1 removed.\n')
+        expect(text).toContain('| Rates | Rules rate | changed, moved |\n| Rates | Rules fee | formatting only |\n'
+            + '| Rates | Rules tax | removed |\n| Rates | Rules toll | formatting only, moved |')
+    })
+
+    it('says when no table of a workbook differs, and refuses a table of a file that is no workbook', async () => {
+        answerChanges({ base: 'r1' })
+        answerMeta('rules/Rates.xlsx', 'r1')
+        answerMeta('rules/Rates.xlsx', undefined)
+        answerMeta('notes.txt', 'r1')
+        answerMeta('notes.txt', undefined)
+        harness.mockHttp.onPost('/projects/p1/compare').reply(202, { id: 'c1' })
+        harness.mockHttp.onGet('/compare/c1').reply(200, { id: 'c1', identical: true, sheets: [{
+            name: 'Rates',
+            status: 'equal',
+            children: [{ id: '0-0', name: 'Rules rate', status: 'equal' }],
+        }]})
+        harness.mockHttp.onDelete('/compare/c1').reply(204)
+
+        const text = textOf(await executeTool('repository_project_revision_changes', {
+            projectId: 'p1',
+            path: 'rules/Rates.xlsx',
+            base: 'r1',
+            table: 'rate',
+        }, harness.client))
+
+        expect(text).toMatch(/\n\nNo table differs: the workbook changed outside its tables only, or was saved anew unchanged\.$/)
+        await expect(executeTool('repository_project_revision_changes', { projectId: 'p1', path: 'notes.txt', base: 'r1', table: 'rate' }, harness.client))
+            .rejects.toThrow("'notes.txt' is no workbook: it has no tables.")
+        await expect(executeTool('repository_project_revision_changes', { projectId: 'p1', table: 'rate' }, harness.client))
+            .rejects.toThrow('table is a table of the workbook path names: name the path.')
     })
 
     it('tells what a revision changed in a text file against the revision it was made on, as a unified diff', async () => {
@@ -301,7 +437,9 @@ describe('openl_repository_project_revision_changes of a file', () => {
 
         const text = textOf(await executeTool('repository_project_revision_changes', { projectId: 'p1', path: 'notes.txt', revision: 'r2' }, harness.client))
 
-        expect(text).toBe('notes.txt: revision r1 → revision r2\n\n```diff\n@@ -1,3 +1,3 @@\n one\n-two\n+2\n three\n```')
+        expect(text).toBe('notes.txt: revision r1 → revision r2\n'
+            + 'Compare in OpenL Studio: http://localhost:8080/compare?projectId=p1&base=r1&revision=r2&file=notes.txt\n\n'
+            + '5 lines of the diff.\n\n```diff\n@@ -1,3 +1,3 @@\n one\n-two\n+2\n three\n```')
     })
 
     it('says when both versions of a text read the same, and when a file is not text', async () => {
@@ -317,7 +455,7 @@ describe('openl_repository_project_revision_changes of a file', () => {
         const same = textOf(await executeTool('repository_project_revision_changes', { projectId: 'p1', path: 'notes.txt', base: 'r1' }, harness.client))
         const binary = textOf(await executeTool('repository_project_revision_changes', { projectId: 'p1', path: 'lib.jar', base: 'r1' }, harness.client))
 
-        expect(same).toBe('notes.txt: revision r1 → the working copy\n\nBoth versions read the same.')
+        expect(same).toMatch(/^notes\.txt: revision r1 → the working copy\nCompare in OpenL Studio: \S+\n\nBoth versions read the same\.$/)
         expect(binary).toMatch(/not text/)
     })
 
@@ -336,7 +474,10 @@ describe('openl_repository_project_revision_changes of a file', () => {
             base: 'r1',
         }, harness.client))
 
-        expect(text).toBe('rules.xml: revision r1 → revision f9e8d7\n\n```diff\n@@ -1 +1 @@\n-<project/>\n+<project name="P"/>\n```')
+        // The link names the revision as the history does too
+        expect(text).toBe('rules.xml: revision r1 → revision f9e8d7\n'
+            + 'Compare in OpenL Studio: http://localhost:8080/compare?projectId=p1&base=r1&revision=f9e8d7&file=rules.xml\n\n'
+            + '3 lines of the diff.\n\n```diff\n@@ -1 +1 @@\n-<project/>\n+<project name="P"/>\n```')
     })
 
     it('refuses a revision the history does not know instead of comparing a file it does not hold', async () => {
@@ -364,7 +505,7 @@ describe('openl_repository_project_revision_changes of a file', () => {
             name: 'Pets',
             status: 'changed',
             children: [
-                { id: '0-0', name: 'Datatype Pet', status: 'changed' },
+                { id: '0-0', name: 'Datatype Pet extends Animal', status: 'changed' },
                 { id: '0-1', name: 'Data Pet pets', status: 'changed' },
             ],
         }]})
@@ -406,11 +547,8 @@ describe('openl_repository_project_revision_changes of a file', () => {
         })
         harness.mockHttp.onDelete('/compare/c1').reply(204)
 
-        const text = textOf(await executeTool('repository_project_revision_changes', {
-            projectId: 'p1',
-            path: 'rules/Pets.xlsx',
-            base: 'r1',
-        }, harness.client))
+        // A datatype is named by itself, not by the type it extends, in any case
+        const text = await changesOfTables('rules/Pets.xlsx', ['pet', 'pets'])
 
         // The name of the field names it, a changed name names itself; a record is its id, not a field beside it
         expect(text).toMatch(/\n- A3 \(row ageYears\): Double → Integer\n- B3: age → ageYears\n/)
@@ -461,11 +599,7 @@ describe('openl_repository_project_revision_changes of a file', () => {
             [{ value: 'Double' }, { value: 'rate' }, { value: 1.25 }]))
         harness.mockHttp.onDelete('/compare/c1').reply(204)
 
-        const text = textOf(await executeTool('repository_project_revision_changes', {
-            projectId: 'p1',
-            path: 'rules/Calc.xlsx',
-            base: 'r1',
-        }, harness.client))
+        const text = await changesOfTables('rules/Calc.xlsx', ['Calc', 'Rate', 'Constants'])
 
         // The formula is the same: its result is not, as the cell it reads changed
         expect(text).toMatch(/\n- B3 \(\$Low\$Factor\): =C3\*2 \(4\) → =C3\*2 \(6\)\n- C3 \(\$High\$Factor\): 2 → 3\n/)
@@ -531,11 +665,7 @@ describe('openl_repository_project_revision_changes of a file', () => {
         })
         harness.mockHttp.onDelete('/compare/c1').reply(204)
 
-        const text = textOf(await executeTool('repository_project_revision_changes', {
-            projectId: 'p1',
-            path: 'rules/Rates.xlsx',
-            base: 'r1',
-        }, harness.client))
+        const text = await changesOfTables('rules/Rates.xlsx', ['Rate'])
 
         expect(text).toMatch(/\n- C3: Cat → Hamster\n/)
         expect(text).toMatch(/\n- E4 \(row 0-5, column Gold \/ Cat\): 4 → 5\n/)
@@ -551,8 +681,8 @@ describe('openl_repository_project_revision_changes of a file', () => {
 
         const text = textOf(await executeTool('repository_project_revision_changes', { projectId: 'p1', path: 'notes.txt', base: 'r1' }, harness.client))
 
-        expect(text).toBe('notes.txt: revision r1 → the working copy\n\n'
-            + 'Only the line ends changed, such as the line break at the end of the file.')
+        expect(text).toContain('notes.txt: revision r1 → the working copy\n')
+        expect(text).toContain('\n\nOnly the line ends changed, such as the line break at the end of the file.')
     })
 
     it('names an empty cell of a row added as empty', async () => {
@@ -578,11 +708,7 @@ describe('openl_repository_project_revision_changes of a file', () => {
         })
         harness.mockHttp.onDelete('/compare/c1').reply(204)
 
-        const text = textOf(await executeTool('repository_project_revision_changes', {
-            projectId: 'p1',
-            path: 'rules/Rates.xlsx',
-            base: 'r1',
-        }, harness.client))
+        const text = await changesOfTables('rules/Rates.xlsx', ['rate'])
 
         expect(text).toMatch(/\n- row 3 added: L10 \| \(empty\)$/)
     })
@@ -611,6 +737,40 @@ describe('openl_repository_project_revision_changes of a file', () => {
 
         // What the working copy changed since it and t1 parted, not the difference from t1 itself
         expect(text).toContain('notes.txt: revision c1 (where it and revision t1 parted) → the working copy')
+        // The window finds the revision both parted at itself
+        expect(text).toContain('\nCompare in OpenL Studio: http://localhost:8080/compare?projectId=p1&base=t1&file=notes.txt\n')
         expect(text).toContain('-two\n+three')
+    })
+
+    it('pages the lines of a long diff, and links a file the first revision of a project added', async () => {
+        harness.mockHttp.onGet('/projects/p1/history/changes').reply(200, { revision: { revisionNo: 'r1' }, files: [] })
+        answerMeta('notes.txt', 'r1')
+        answerText('notes.txt', 'r1', Array.from({ length: 80 }, (_, i) => `line ${i}\n`).join(''))
+
+        const whole = textOf(await executeTool('repository_project_revision_changes', { projectId: 'p1', path: 'notes.txt', revision: 'r1' }, harness.client))
+        const first = textOf(await executeTool('repository_project_revision_changes', {
+            projectId: 'p1',
+            path: 'notes.txt',
+            revision: 'r1',
+            limit: 50,
+        }, harness.client))
+        const next = textOf(await executeTool('repository_project_revision_changes', {
+            projectId: 'p1',
+            path: 'notes.txt',
+            revision: 'r1',
+            offset: 50,
+            limit: 50,
+        }, harness.client))
+
+        // Without a limit the lines fill an answer
+        expect(whole).toMatch(/\n81 lines of the diff\.\n\n```diff\n@@ -0,0 \+1,80 @@\n[^]*\+line 79\n```$/)
+
+        // Every line of the file was added, under the line of its hunk
+        expect(first).toBe('notes.txt: no earlier revision → revision r1\n'
+            + 'Compare in OpenL Studio: http://localhost:8080/compare?projectId=p1&after=r1&file=notes.txt&change=added\n\n'
+            + '81 lines of the diff; 1–50 below, the next page at offset=50.\n\n```diff\n@@ -0,0 +1,80 @@\n'
+            + Array.from({ length: 49 }, (_, i) => `+line ${i}\n`).join('') + '```')
+        // A page inside a hunk repeats the line of the hunk
+        expect(next).toMatch(/\n81 lines of the diff; 51–81 below\.\n\n```diff\n@@ -0,0 \+1,80 @@\n\+line 49\n[^]*\+line 79\n```$/)
     })
 })

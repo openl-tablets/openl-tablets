@@ -384,7 +384,10 @@ export interface CheckMergeResult {
 
 interface ConflictGroup {
     files?: string[]
+    /** The id of the project the files belong to, absent for files of no project. */
+    projectId?: string
     projectName?: string
+    /** The folder of the project in the repository, its parts separated by `/`. */
     projectPath?: string
 }
 
@@ -404,7 +407,7 @@ interface RevisionDetails {
 }
 
 /** Which versions hold a conflicted file, and whether it is UTF-8 text. */
-interface ConflictFileAvailability {
+export interface ConflictFileAvailability {
     ours: boolean
     base: boolean
     theirs: boolean

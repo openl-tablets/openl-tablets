@@ -4,6 +4,7 @@ Content-Type: application/json
 {
   "conflictGroups": [
     {
+      "projectId": "***",
       "projectName": "EPBDS-16637-Messages",
       "projectPath": "EPBDS-16637-Messages",
       "files": [

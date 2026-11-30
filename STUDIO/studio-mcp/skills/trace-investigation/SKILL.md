@@ -54,8 +54,10 @@ values, and an offer to apply the fix.
    concluding; for decision tables, dispatching and runtime context look the semantics up in
    the Reference Guide (`openl_list_guides` search `decision table`, `rule versioning`,
    `runtime context`) instead of guessing. Then read the history of the culprit table: list
-   the revisions (`openl_repository_project_revisions`) and compare its workbook with the one
-   before a recent revision (`openl_repository_project_revision_changes` with its `path`). A
+   the revisions (`openl_repository_project_revisions`) and compare the culprit table with the
+   one before a recent revision (`openl_repository_project_revision_changes` with its `path` and
+   the culprit in `table`: the investigation the user asked for asks for that table; without
+   `table` it lists only the tables that changed). A
    value a recent revision changed is the first candidate: propose the value before it when
    the expected outcome and the rule evidence support it, else derive the fix from that
    evidence or ask for the business rule — never infer it from a neighbouring row. Name that

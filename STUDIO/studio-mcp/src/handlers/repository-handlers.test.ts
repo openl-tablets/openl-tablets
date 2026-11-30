@@ -103,6 +103,7 @@ describe('repository tools', () => {
             + '| compared | revision | date | author | comment | flags |\n| --- | --- | --- | --- | --- | --- |\n'
             + '| base | abc123 | 2026-01-01T00:00:00Z | Ada Admin | Before |  |\n'
             + '| revision | def456 | 2026-01-01T00:00:00Z | Ada Admin | After | technical |')
+        // The link of the Compare window comes with the first page alone
     })
 
     it('openl_repository_project_revision_changes lists the files the working copy changed since it was saved', async () => {
@@ -129,7 +130,9 @@ describe('repository tools', () => {
 
         // What a save would commit: the working copy against the revision it was saved at, named where the later
         // revision stands, with nothing else told of it.
-        expect(textOf(result)).toMatch(/\| revision \| working copy \|  \|  \|  \|  \|$/)
+        expect(textOf(result)).toMatch(/\| revision \| working copy \|  \|  \|  \|  \|\n\n/)
+        // The window compares the saved revision with the working copy when no later revision is named
+        expect(textOf(result)).toMatch(/\nCompare in OpenL Studio: \S+&base=abc123$/)
         expect(textOf(result)).toMatch(/^1 file\./)
     })
 

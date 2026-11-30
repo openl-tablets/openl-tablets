@@ -3,6 +3,7 @@
  * a revision changed.
  */
 
+import { compareLine, compareLink } from '../compare-links.js'
 import * as schemas from '../schemas.js'
 import type * as Types from '../types.js'
 import { formatList, formatListOf, hasMoreItems, markdownTable, type Column } from '../markdown-list.js'
@@ -113,7 +114,7 @@ export function registerRepositoryHandlers(): void {
         name: 'repository_project_revision_changes',
         title: 'Get the Changes of a Revision',
         description:
-            "List the files a revision changed, by path and change, with the revisions compared in the columns of openl_repository_project_revisions: against the one it was made on (in Git its first parent: a merge lists what it brought in) or base. Without a revision, the working copy against its saved revision unless base is named: what a save commits. With a path, what changed in it: a workbook as tables that differ, a page at a time, with moves, formatting, rows and columns added or removed and cells as 'B7: before → after'; other text as a unified diff. A base of another branch adds the common revision; files and changes are then told since it, as a PR does, with merge conflicts. Files ignored or outside the project are not listed.",
+            "List the files a revision changed, by path and change, with the revisions compared in the columns of openl_repository_project_revisions: against the one it was made on (in Git its first parent: a merge lists what it brought in) or base. Without a revision, the working copy against its saved revision unless base is named: what a save commits. With a path, what changed in it: a workbook as the tables that differ, a page at a time, without cells; with table too, that table's changes as 'B7: before → after', only when the user asks for that table; other text as a unified diff, a page of lines at a time. Each answer links the comparison in OpenL Studio: give the link to the user rather than reading more. A base of another branch adds the common revision; files and changes are then told since it, as a PR does, with merge conflicts. Files ignored or outside the project are not listed.",
         schema: schemas.getProjectRevisionChangesSchema,
         annotations: {
             readOnlyHint: true,
@@ -142,11 +143,18 @@ export function registerRepositoryHandlers(): void {
                 later,
                 ...(common ? [{ ...common, side: 'common' }] : []),
             ]
-            return textResult(formatListOf(files, args.limit, args.offset, {
+            return textResult(formatListOf(files, args.limit ?? schemas.DEFAULT_PAGE_SIZE, args.offset, {
                 noun: 'files',
                 columns: [{ header: 'path', value: (file) => file.path }, { header: 'change', value: (file) => file.type }],
                 notes: [
                     markdownTable(compared, [{ header: 'compared', value: (side) => side.side }, ...REVISION_COLUMNS]),
+                    // Told once, with the first page
+                    ...(firstPage ? compareLine(compareLink(client, {
+                        projectId: args.projectId,
+                        base: base?.revisionNo,
+                        revision: revision?.revisionNo,
+                        branch: args.branch,
+                    })) : []),
                     // Sides of two histories are merged some day: whether that may conflict is estimated with them
                     ...(common && firstPage ? [mergeNoteOf(conflicts)] : []),
                 ],

@@ -5,7 +5,7 @@ HTTP/1.1 200 OK
     "content": [
       {
         "type": "text",
-        "text": "{\"data\":{\"status\":\"conflicts\",\"conflictGroups\":[{\"projectName\":\"McpTools\",\"projectPath\":\"McpTools\",\"files\":[\"McpTools/docs/notes.txt\"]}],\"nextAction\":\"Show the conflicts to the user: openl_get_merge_conflicts lists them; resolve each only as the user decides.\"}}"
+        "text": "{\"data\":{\"status\":\"conflicts\",\"conflictGroups\":[{\"projectId\":\"@@@\",\"projectName\":\"McpTools\",\"projectPath\":\"McpTools\",\"files\":[\"McpTools/docs/notes.txt\"]}],\"nextAction\":\"Show the conflicts to the user: openl_get_merge_conflicts lists them; resolve each only as the user decides.\"}}"
       }
     ],
     "resultType": "complete",
