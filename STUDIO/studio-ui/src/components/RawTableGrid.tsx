@@ -1,7 +1,7 @@
 import React from 'react'
 import { Tooltip } from 'antd'
 import { useTheme, useThemeMode } from 'antd-style'
-import { defaultRangeExtractor, type Range, useVirtualizer, type VirtualItem } from '@tanstack/react-virtual'
+import { useVirtualizer, type VirtualItem } from '@tanstack/react-virtual'
 import { shallow } from 'zustand/shallow'
 import type {
     RawTableCell,
@@ -22,6 +22,7 @@ import { usageInksOf } from '../styles/usageInks'
 import { type RawTableGridStyles, roleColoursOf, rowHeightOf, useStyles } from './RawTableGrid.styles'
 import { borders, collapsedBorders, indentOf, textDecoration } from './rawTableStyle'
 import { useLaidOut } from '../hooks/useLaidOut'
+import { keepDrawn, useNoScrollAnchoring } from '../hooks/useNoScrollAnchoring'
 import { useScrollMargin, windowRect } from '../hooks/useScrollMargin'
 import { useAppTheme } from '../providers/AppThemeProvider'
 import { useExcelFormatting } from '../hooks/useExcelFormatting'
@@ -839,18 +840,7 @@ export const RawTableGrid: React.FC<RawTableGridProps> = ({
     // not laid out yet, draws every row, and draws them as they scroll once it is laid out.
     const measurable = useLaidOut(scroller, 'height')
     const virtual = scroller !== undefined && measurable
-    // The table keeps the place the reader scrolled to by itself as the rows above it are measured, so the browser is
-    // not to move it a second time.
-    React.useEffect(() => {
-        if (!virtual || scroller == null) {
-            return undefined
-        }
-        const anchoring = scroller.style.overflowAnchor
-        scroller.style.overflowAnchor = 'none'
-        return () => {
-            scroller.style.overflowAnchor = anchoring
-        }
-    }, [scroller, virtual])
+    useNoScrollAnchoring(scroller, virtual)
     // The columns of the margin before the cells: the heading of a row, and the number of a case.
     const headed = origin !== undefined
     const numbered = layout !== undefined && !layout.transposed
@@ -964,10 +954,7 @@ export const RawTableGrid: React.FC<RawTableGridProps> = ({
     const estimateSize = React.useCallback((index: number) =>
         ((blocks[index]?.to ?? 0) - (blocks[index]?.from ?? 0)) * rowHeight, [blocks, rowHeight])
     const getItemKey = React.useCallback((index: number) => blocks[index]?.from ?? index, [blocks])
-    const rangeExtractor = React.useCallback((range: Range) => {
-        const indexes = defaultRangeExtractor(range)
-        return pinned < 0 || indexes.includes(pinned) ? indexes : [...indexes, pinned].sort((one, other) => one - other)
-    }, [pinned])
+    const rangeExtractor = React.useMemo(() => keepDrawn(pinned), [pinned])
     const virtualizer = useVirtualizer<HTMLElement, HTMLTableSectionElement>({
         count: blocks.length,
         enabled: virtual,

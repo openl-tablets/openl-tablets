@@ -22,8 +22,14 @@ vi.mock('react-i18next', () => {
 // isolated and fast. Each stub advertises its presence and the load-bearing prop.
 vi.mock('containers/TraceView/components/TraceTableView', () => ({
     __esModule: true,
-    default: ({ frameIndex, highlightCell }: { frameIndex: number; highlightCell?: string | null }) => (
-        <div data-testid="stub-table">table:{frameIndex}:{highlightCell ?? 'none'}</div>
+    default: ({ frameIndex, highlightCell, scroller }: {
+        frameIndex: number
+        highlightCell?: string | null
+        scroller?: HTMLElement | null
+    }) => (
+        <div data-scroller={scroller?.dataset['testid']} data-testid="stub-table">
+            table:{frameIndex}:{highlightCell ?? 'none'}
+        </div>
     ),
 }))
 vi.mock('containers/TraceView/components/SpreadsheetGrid', () => ({
@@ -99,6 +105,8 @@ describe('TraceDetails', () => {
         expect(screen.getByText('1.5')).toBeInTheDocument()
         // The traced source table is rendered for the selected frame index.
         expect(screen.getByTestId('stub-table')).toHaveTextContent('table:0')
+        // The table scrolls with the details, which draws only the rows of it in sight.
+        expect(screen.getByTestId('stub-table')).toHaveAttribute('data-scroller', 'debug-details')
     })
 
     it('adds the context to the parameter list when present', () => {

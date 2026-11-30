@@ -55,6 +55,21 @@ export const useStyles = createStyles(({ css, token }) => ({
         width: min-content;
         min-width: 100%;
     `,
+    // The rows drawn a screenful at a time: each row stands where its place in the tree puts it, and the rows keep
+    // the room of the whole tree. The rows stand out of the flow, so the box is kept from shrinking to the tree: it
+    // would let the tree scroll only as far as the rows drawn.
+    rowsInSight: css`
+        position: relative;
+        flex-shrink: 0;
+    `,
+    // A row drawn a screenful at a time: as wide as its content, and never narrower than the rows.
+    rowInSight: css`
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: max-content;
+        min-width: 100%;
+    `,
     row: css`
         display: flex;
         align-items: center;

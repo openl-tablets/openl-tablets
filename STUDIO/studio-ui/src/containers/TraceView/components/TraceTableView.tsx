@@ -17,6 +17,11 @@ interface TraceTableViewProps {
     highlightCell?: string | null | undefined
     /** Mute every non-highlighted cell to grey (the business view), so the highlights carry the colour. */
     dimOthers?: boolean | undefined
+    /**
+     * The element the table scrolls in, of which only the rows in sight are drawn; null while it is not drawn yet.
+     * Absent, every row is drawn.
+     */
+    scroller?: HTMLElement | null | undefined
 }
 
 /**
@@ -24,9 +29,10 @@ interface TraceTableViewProps {
  * (current line, result, matched/unmatched conditions) by A1 cell address — no HTML injection.
  *
  * The raw grid is immutable during a session, so it is cached per table: revisiting a frame is instant
- * and stepping never reloads the structure — only the small highlight overlay is refetched.
+ * and stepping never reloads the structure — only the small highlight overlay is refetched. Given the element it
+ * scrolls in, the table draws only the rows in sight of it: a table of thousands of rows opens as fast as a short one.
  */
-const TraceTableView: React.FC<TraceTableViewProps> = ({ frameIndex, highlightCell, dimOthers }) => {
+const TraceTableView: React.FC<TraceTableViewProps> = ({ frameIndex, highlightCell, dimOthers, scroller }) => {
     const { t } = useTranslation('trace')
     const excelFormatting = useExcelFormatting()
     const projectId = useTraceStore(s => s.projectId)
@@ -151,7 +157,7 @@ const TraceTableView: React.FC<TraceTableViewProps> = ({ frameIndex, highlightCe
     return (
         <Card className={styles.card} size="small" title={t('details.table')}>
             <div className={styles.content}>
-                <RawTableGrid decorate={decorate} roles={roles} rows={rows} testId="trace-table" />
+                <RawTableGrid decorate={decorate} roles={roles} rows={rows} scroller={scroller} testId="trace-table" />
             </div>
             {shownLegend.length > 0 && (
                 <div className={styles.legend} data-testid="trace-legend">
