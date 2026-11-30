@@ -6,7 +6,9 @@ every cell it covers. Now the cells of the table move as they are stored.
 
 `EPBDS-16991.zip` is a project written for this. The Data table `first` has another table, `second`, one row below
 it. Its field row holds ` id` with a leading space and its display row `Name ` with a trailing one, its ids are
-stored as Excel stores them, and its title is merged over both columns.
+stored as Excel stores them, and its title is merged over both columns. The Datatype `Side` stands beside it, from
+the row above its title down past its last row, so the rows under `first` cannot move down to make room: the table
+itself has to move.
 
 `010-setup` creates the project, opens it, and lists its tables — every one compiling.
 

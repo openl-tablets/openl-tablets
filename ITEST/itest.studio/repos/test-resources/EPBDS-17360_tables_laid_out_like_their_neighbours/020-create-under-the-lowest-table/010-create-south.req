@@ -1,0 +1,48 @@
+POST /rest/projects/{PROJECT_ID}/tables HTTP/1.1
+Authorization: ${ADMIN_AUTH_TOCKEN}
+Content-Type: application/json
+
+{
+  "moduleName": "Layout",
+  "sheetName": "Policies",
+  "table": {
+    "tableType": "RawSource",
+    "kind": "Other",
+    "name": "south",
+    "source": [
+      [
+        {
+          "value": "Data Policy south",
+          "colspan": 2
+        },
+        {
+          "covered": true
+        }
+      ],
+      [
+        {
+          "value": "state"
+        },
+        {
+          "value": "premium"
+        }
+      ],
+      [
+        {
+          "value": "State"
+        },
+        {
+          "value": "Premium"
+        }
+      ],
+      [
+        {
+          "value": "TX"
+        },
+        {
+          "value": "300"
+        }
+      ]
+    ]
+  }
+}

@@ -10,6 +10,6 @@ Content-Type: application/json
   "signature": "risk(String country, String state)",
   "file": "EPBDS-17011-Inserts/rules/Main.xlsx",
   "sheet": "Rules",
-  "pos": "B10:D17"
+  "pos": "B8:D15"
 }
 

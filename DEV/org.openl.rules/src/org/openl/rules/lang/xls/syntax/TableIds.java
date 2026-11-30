@@ -21,6 +21,7 @@ import org.jspecify.annotations.Nullable;
 import org.openl.exception.OpenLCompilationException;
 import org.openl.rules.lang.xls.XlsHelper;
 import org.openl.rules.lang.xls.XlsNodeTypes;
+import org.openl.rules.lang.xls.XlsSheetSourceCodeModule;
 import org.openl.rules.table.IGridRegion;
 import org.openl.rules.table.IGridTable;
 import org.openl.rules.table.ILogicalTable;
@@ -63,6 +64,8 @@ public final class TableIds {
     private static final int PINS = 1000;
     private static final String ID_PROPERTY = "id";
     private static final Pattern WHITESPACE = Pattern.compile("\\s+");
+    /** The top row and the left column at the end of a pin, after {@link #sheetPin}. */
+    private static final Pattern PINNED_CELL = Pattern.compile("(\\d+)!(\\d+)");
 
     /** Where a table that keeps its number stands, and what it is and the number it keeps there. */
     private static final Map<String, Numbered> PINNED = Collections.synchronizedMap(new LRUMap<>(PINS));
@@ -280,6 +283,46 @@ public final class TableIds {
                 PINNED.put(entry.pin(), numberedOf(entry.table()));
             }
         }
+    }
+
+    /**
+     * Keeps the numbers of the tables of a sheet as OpenL Studio moves its rows, to make room for a table growing
+     * above them or to give back the rows it did not take. A table that keeps its number and stands on a moved row
+     * keeps it at its new row.
+     *
+     * @param sheet    the sheet whose rows moved
+     * @param firstRow the first row that moved
+     * @param offset   how many rows down the rows moved, negative when they moved up
+     */
+    public static void rowsMoved(XlsSheetSourceCodeModule sheet, int firstRow, int offset) {
+        var file = fileOf(sheet.getWorkbookSource().getSource());
+        if (file == null) {
+            return;
+        }
+        var sheetName = sheet.getSheetName();
+        synchronized (PINNED) {
+            var moved = new LinkedHashMap<String, Numbered>();
+            for (var pin : List.copyOf(PINNED.keySet())) {
+                var movedPin = movedPin(pin, file, sheetName, firstRow, offset);
+                if (movedPin != null) {
+                    moved.put(movedPin, PINNED.remove(pin));
+                }
+            }
+            PINNED.putAll(moved);
+        }
+    }
+
+    /** Where a pin standing on a moved row of a sheet goes, or {@code null} for any other pin. */
+    private static @Nullable String movedPin(String pin, Path file, String sheet, int firstRow, int offset) {
+        var onSheet = sheetPin(file, sheet);
+        if (!pin.startsWith(onSheet)) {
+            return null;
+        }
+        var cell = PINNED_CELL.matcher(pin.substring(onSheet.length()));
+        if (!cell.matches() || Integer.parseInt(cell.group(1)) < firstRow) {
+            return null;
+        }
+        return pinAt(file, sheet, Integer.parseInt(cell.group(1)) + offset, Integer.parseInt(cell.group(2)));
     }
 
     /**
@@ -651,8 +694,17 @@ public final class TableIds {
 
     private static String pinAt(Path file, TableSyntaxNode table) {
         var region = table.getGridTable().getRegion();
-        return file + "!" + table.getXlsSheetSourceCodeModule().getSheetName() + "!" + region.getTop() + "!"
-                + region.getLeft();
+        return pinAt(file, table.getXlsSheetSourceCodeModule().getSheetName(), region.getTop(), region.getLeft());
+    }
+
+    /** Where a table stands, by its file, its sheet and its top-left cell. */
+    private static String pinAt(Path file, String sheet, int top, int left) {
+        return sheetPin(file, sheet) + top + "!" + left;
+    }
+
+    /** What the pins of the tables of a sheet start with. */
+    private static String sheetPin(Path file, String sheet) {
+        return file + "!" + sheet + "!";
     }
 
     /**

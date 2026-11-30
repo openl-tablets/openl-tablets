@@ -1,0 +1,26 @@
+HTTP/1.1 200
+Content-Type: application/json
+
+{
+  "content": [
+    {
+      "kind": "Data",
+      "name": "east",
+      "pos": "C15:D18"
+    },
+    {
+      "kind": "Datatype",
+      "name": "Policy",
+      "pos": "C3:D5"
+    },
+    {
+      "kind": "Data",
+      "name": "west",
+      "pos": "C8:D12"
+    }
+  ],
+  "pageNumber": 0,
+  "pageSize": 50,
+  "numberOfElements": 3,
+  "total": 3
+}

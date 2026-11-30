@@ -1,0 +1,13 @@
+HTTP/1.1 201
+Content-Type: application/json
+
+{
+  "id": "***",
+  "tableType": "Data",
+  "kind": "Data",
+  "name": "south",
+  "signature": "Policy south",
+  "file": "***",
+  "sheet": "Policies",
+  "pos": "C20:D23"
+}

@@ -13,5 +13,5 @@ Content-Type: application/json
   "signature": "BankLimitIndex (String bank, String bankRatingGroup)",
   "file": "EPBDS-16358/BankLimits.xlsx",
   "sheet": "Sheet1",
-  "pos": "B63:H72"
+  "pos": "B55:H64"
 }

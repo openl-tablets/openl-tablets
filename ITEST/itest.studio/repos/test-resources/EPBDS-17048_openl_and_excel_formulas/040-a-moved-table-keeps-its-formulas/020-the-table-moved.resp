@@ -14,11 +14,17 @@ Content-Type: application/json
       "kind": "Spreadsheet",
       "name": "CalcProduct",
       "pos": "B13:C20"
+    },
+    {
+      "id": "7YYBVWAKYVNFNN0B",
+      "kind": "Datatype",
+      "name": "Side",
+      "pos": "E2:F9"
     }
   ],
   "pageNumber": 0,
   "pageSize": 50,
-  "numberOfElements": 2,
-  "total": 2
+  "numberOfElements": 3,
+  "total": 3
 }
 

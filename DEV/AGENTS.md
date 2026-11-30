@@ -222,6 +222,21 @@ rewritten nor computed again, and conditional formatting and data validation are
 moving along a table and `CellMove.Transfer` a whole table moving; an insert of many rows reports one move for the
 whole block. A new operation that moves cells reports its move the same way.
 
+**Placing and growing tables.** `XlsSheetGridModel.findEmptyRect` places a new or moved table under the lowest table
+of its sheet, in that table's left column (column B when too wide for it), with an empty row between them; cells
+holding a value, merged regions and comments count, never a styled empty row. A table growing by rows makes room below first
+(`OtherTables.makeRoomBelow`): the rows of the sheet under it move down (`XlsSheetGridModel.moveRows`)
+unless another table runs across its bottom row, and only a table still without room is moved. A write that adds rows
+one by one holds the room it expects once (`OtherTables.holdRowsBelow`) and gives back what it did not take
+(`releaseRowsBelow`, rows moved up): every move rewrites the formulas of the whole workbook. The moves are Apache POI
+`Sheet.shiftRows` (`MovedRows`): the rows move as they are stored, and POI itself points the formulas, the defined
+names, the merges and the conditional formatting at them, so it reports no `CellMove`. `MovedRows` moves what POI
+leaves behind — the comments of rows holding nothing else, the data validations of an `.xlsx` — and keeps the rows
+where POI would lose or break something: an array formula, an Excel table or the auto filter, the validations of an
+`.xls`, the Excel 2010 extensions (x14 validations, conditional formatting, sparklines); the table moves then. Rows
+move up only over empty rows. The `OtherTables` of the edit follow the moved rows (`rowsMoved`), and so do the numbers
+`TableIds` pinned to their tables (`TableIds.rowsMoved`).
+
 A saved workbook says so (`XlsWorkbookSourceCodeModule.isSavedSinceRead()`): what was compiled from it no longer
 answers for the file. A compilation reads every workbook again, so the mark belongs to one compilation, and OpenL
 Studio tells by it whether what it compiled is out of date.

@@ -6,7 +6,8 @@ the cells they name, as in Excel, and a reference to a cell that stays keeps its
 
 `EPBDS-17087.zip` is a project written for this. The Spreadsheet `Calc` stands at `B2:D5` with the steps `Base`, whose
 `Value` is `10` and `Factor` is `2`, and `RETURN`, whose `Value` is `0`. The Datatype `Blocker` stands two rows under
-it, so the Spreadsheet has room for one more row in place.
+it, so the Spreadsheet has room for one more row in place. The Datatype `Side` stands at `G2:H7`, beside it and past
+its last row, so the rows under it cannot move down to make room for more: the Spreadsheet itself has to move.
 
 `010-setup` creates the project, opens it, lists its tables — every one compiling — and sets the value of `RETURN` to
 the Excel formula `=D4*3`, the factor of `Base` times three. `Calc` returns `6`.

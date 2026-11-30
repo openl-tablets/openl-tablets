@@ -145,12 +145,28 @@ public abstract class TableWriter<T extends TableView> {
     public void write(T tableView) {
         try {
             getGridTable().edit();
-            updateBusinessBody(tableView);
-            updateTableProperties(recorded(tableView.properties));
-            updateHeader(tableView);
+            writeParts(tableView);
             save();
         } finally {
             getGridTable().stopEditing();
+        }
+    }
+
+    /**
+     * Writes the body, the properties and the header of the table. The rows a table grows by are written one by one:
+     * the rows under it make room once for all of them, and the rows it did not take are given back, also when the
+     * write is refused.
+     */
+    private void writeParts(T tableView) {
+        if (isUpdateMode()) {
+            otherTables.holdRowsBelow(tableView.getHeight() - GridRegionUtils.height(originalTable.getRegion()));
+        }
+        try {
+            updateBusinessBody(tableView);
+            updateTableProperties(recorded(tableView.properties));
+            updateHeader(tableView);
+        } finally {
+            otherTables.releaseRowsBelow();
         }
     }
 
@@ -392,10 +408,7 @@ public abstract class TableWriter<T extends TableView> {
                 if (tableWidth < NUMBER_PROPERTIES_COLUMNS) {
                     nColsToInsert = NUMBER_PROPERTIES_COLUMNS - tableWidth;
                 }
-                if (!UndoableInsertRowsAction.canInsertRows(originalTable, 1, otherTables)
-                        || !UndoableInsertColumnsAction.canInsertColumns(originalTable, nColsToInsert, otherTables)) {
-                    UndoableEditTableAction.moveTable(originalTable, getMetaInfoWriter());
-                }
+                UndoableInsertRowsAction.makeRoom(originalTable, 1, nColsToInsert, otherTables, getMetaInfoWriter());
                 var allTable = new GridRegionAction(originalRegion,
                         UndoableEditTableAction.ROWS,
                         UndoableEditTableAction.INSERT,

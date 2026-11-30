@@ -11,6 +11,7 @@ import org.openl.rules.lang.xls.types.meta.EmptyMetaInfoWriter;
 import org.openl.rules.table.GridTable;
 import org.openl.rules.table.IOpenLTable;
 import org.openl.rules.table.IWritableGrid;
+import org.openl.studio.common.exception.ConflictException;
 import org.openl.studio.projects.model.tables.DataView;
 import org.openl.studio.projects.model.tables.DatatypeView;
 import org.openl.studio.projects.model.tables.LookupView;
@@ -47,6 +48,9 @@ public class TableWritersFactory {
     @SuppressWarnings("java:S1452")
     private static TableWriter<? extends TableView> newWriterOf(TableView tableView, IWritableGrid gridModel) {
         var rect = gridModel.findEmptyRect(tableView.getWidth(), tableView.getHeight());
+        if (rect == null) {
+            throw new ConflictException("table.sheet.no-room.message");
+        }
         var gridTable = new GridTable(rect, gridModel);
         return switch (tableView) {
             case DatatypeView ignored -> new DatatypeTableWriter(gridTable, EmptyMetaInfoWriter.getInstance());

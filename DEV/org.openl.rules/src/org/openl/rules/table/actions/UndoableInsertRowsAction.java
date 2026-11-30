@@ -61,6 +61,38 @@ public class UndoableInsertRowsAction extends UndoableInsertAction {
         return otherTables.isFree(newRegion);
     }
 
+    /**
+     * Makes room for a table to grow by rows and columns at once, as a new property row may need: the rows under the
+     * table move down as {@link OtherTables#makeRoomBelow} moves them, and a table that still has no room moves to an
+     * empty place of its sheet.
+     *
+     * @param nRows       how many rows the table grows by
+     * @param nCols       how many columns the table grows by
+     * @param otherTables the tables beside the one edited, shared by every insert of the edit
+     */
+    public static void makeRoom(IGridTable table,
+                                int nRows,
+                                int nCols,
+                                OtherTables otherTables,
+                                MetaInfoWriter metaInfoWriter) {
+        var hasColumns = UndoableInsertColumnsAction.canInsertColumns(table, nCols, otherTables);
+        if (hasColumns) {
+            otherTables.makeRoomBelow(nRows);
+        }
+        if (!hasColumns || !canInsertRows(table, nRows, otherTables)) {
+            moveTable(table, metaInfoWriter);
+        }
+    }
+
+    /**
+     * Moves the rows under the table down first, when the rows laid down need room there.
+     */
+    @Override
+    public void doAction(IGridTable table) {
+        otherTables.makeRoomBelow(lines);
+        super.doAction(table);
+    }
+
     @Override
     protected boolean canPerformAction(IGridTable table) {
         return UndoableInsertRowsAction.canInsertRows(table, lines, otherTables);
