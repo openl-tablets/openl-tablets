@@ -1180,13 +1180,57 @@ class RawTableWriterTest {
 
     @Test
     void updateRangeRefusesALineLeftBlankByTheSpanReplacingAMerge() {
-        apply(merge(1, 0, 2, 1));
-        // The merge goes, replaced by a span of one row, and nothing holds the second line any longer.
-        var update = updateRange(1, 0, List.of(List.of(new RawCellInput("long", 2, null, null), COVERED),
-                List.of(COVERED, COVERED)));
+        // The second row holds nothing but the lower half of the merge.
+        apply(List.of(merge(1, 0, 2, 1), updateCell(1, 1, null), updateCell(2, 1, null), updateCell(2, 2, null)));
+        // The merge goes, replaced by a span of one row, and nothing holds the second row any longer.
+        var update = updateRange(1, 0, List.of(List.of(new RawCellInput("long", 2, null, null), COVERED)));
 
         var refused = assertThrows(BadRequestException.class, () -> apply(update));
         assertEquals("openl.error.400.table.action.line.all-empty.message", refused.getErrorCode());
+        var source = reload(mainProject);
+        assertEquals(Integer.valueOf(2), source.get(1).getFirst().rowspan(), "the merge is kept");
+        assertEquals("String", value(source, 1, 0));
+    }
+
+    @Test
+    void updateRangeClearsPartOfAFilledColumn() {
+        // The column keeps "hour", and each cleared row keeps its other cells.
+        apply(updateRange(1, 1, List.of(row((Object) null), row((Object) null))));
+
+        var source = reload(mainProject);
+        assertNull(value(source, 1, 1));
+        assertNull(value(source, 2, 1));
+        assertEquals("hour", value(source, 3, 1));
+        assertEquals("alpha", value(source, 1, 2));
+    }
+
+    @Test
+    void updateRangeAndCellUpdatesClearAlike() throws IOException {
+        var byCells = writeProject("by-cells", new String[][]{
+                {HEADER, null, null},
+                {"String", "code", "alpha"},
+                {"String", "text", "beta"},
+                {"int", "hour", "gamma"}
+        });
+
+        // The row keeps its type, so clearing its other cells leaves it filled.
+        apply(updateRange(2, 1, List.of(row(null, null))));
+        apply(byCells, List.of(updateCell(2, 1, null), updateCell(2, 2, null)));
+
+        var byRange = TableTestProjects.rawSource(load(mainProject));
+        assertEquals(Arrays.asList("String", null, null), byRange.get(2));
+        assertEquals(TableTestProjects.rawSource(load(byCells)), byRange);
+    }
+
+    @Test
+    void updateRangeKeepsTheCellsItSendsNothingFor() {
+        // A missing cell writes nothing, so the row keeps its values and is not blank.
+        apply(updateRange(1, 0, List.of(Arrays.asList(null, null, input("omega")))));
+
+        var source = reload(mainProject);
+        assertEquals("String", value(source, 1, 0));
+        assertEquals("code", value(source, 1, 1));
+        assertEquals("omega", value(source, 1, 2));
     }
 
     @Test

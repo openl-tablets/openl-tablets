@@ -11,4 +11,5 @@ merge stays part of the table, so the blank-column cases need a header as writte
 - **030** — creating a raw table whose middle column is blank in every row is refused.
 - **040** — a complete raw update that blanks a middle column is refused, and the table stays as it was.
 - **050** — cell and range actions are refused once they would leave a whole row or column blank; the clears that
-  keep the line filled still go through.
+  keep the line filled still go through. A range of empty cells clears part of a row or of a column that keeps
+  other values, as cell updates do, since the check reads the whole line of the table (EPBDS-17372).
