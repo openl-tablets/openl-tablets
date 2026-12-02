@@ -74,7 +74,7 @@ public class LocalRepository extends FileSystemRepository {
     }
 
     @Override
-    public List<FileData> listFolders(String path) {
+    public List<FileData> listFolders(String path) throws IOException {
         var list = super.listFolders(path);
         list.removeIf(fileData -> fileData.getName().startsWith("."));
         return list;

@@ -13,11 +13,13 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.atomic.AtomicLong;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.concurrent.locks.Lock;
 import java.util.concurrent.locks.ReadWriteLock;
 import java.util.concurrent.locks.ReentrantLock;
 import java.util.concurrent.locks.ReentrantReadWriteLock;
+import java.util.function.Consumer;
 import java.util.function.Predicate;
 import java.util.stream.Collectors;
 
@@ -49,6 +51,7 @@ import org.openl.rules.repository.api.RevisionChanges;
 import org.openl.rules.repository.api.SearchableRepository;
 import org.openl.rules.repository.api.UserInfo;
 import org.openl.rules.workspace.dtr.FolderMapper;
+import org.openl.rules.workspace.dtr.ProjectsChangedOutside;
 import org.openl.util.FileTypeHelper;
 import org.openl.util.FileUtils;
 import org.openl.util.HashingUtils;
@@ -78,6 +81,27 @@ public final class MappedRepository implements BranchRepository, Closeable, Fold
     private final Lock rebuildLock = new ReentrantLock();
     /** The folders being saved under a new mapping. A rebuild keeps their mapping, which its scan may not find yet. */
     private final Set<FileData> foldersBeingMapped = ConcurrentHashMap.newKeySet();
+    /** The number of scans of the repository started so far. */
+    private final AtomicLong scansStarted = new AtomicLong();
+    /**
+     * The paths written through this repository, which may add a project. A scan started after the last write of a
+     * path is done forgets it.
+     */
+    private final Map<String, OwnChange> ownSaves = new ConcurrentHashMap<>();
+    /**
+     * The paths deleted through this repository, which may remove a project. A scan started after the last deletion
+     * of a path is done forgets it.
+     */
+    private final Map<String, OwnChange> ownDeletions = new ConcurrentHashMap<>();
+    /** The projects by folder the last scan found, or {@code null} before the first one. Guarded by rebuildLock. */
+    private @Nullable Map<String, String> lastScan;
+    /**
+     * Told of the projects a scan finds added or removed outside OpenL Studio, given when the repository is created. A
+     * repository without it, such as a view of another branch, keeps no track of them. Closing the repository stops
+     * telling.
+     */
+    private final AtomicReference<@Nullable Consumer<ProjectsChangedOutside>> outsideChangesListener =
+            new AtomicReference<>();
     private BoundedCache<String, ProjectIndex> indexesByTreeRevision =
             new BoundedCache<>(TREE_REVISION_CACHE_CAPACITY);
     private BoundedCache<String, String> projectNamesByDescriptorRevision =
@@ -94,15 +118,30 @@ public final class MappedRepository implements BranchRepository, Closeable, Fold
         return create(delegate, baseFolder, false);
     }
 
-    static Repository create(Repository delegate,
-                             String baseFolder,
-                             boolean includeExcelFilesInProjectDiscovery) {
+    static MappedRepository create(Repository delegate,
+                                   String baseFolder,
+                                   boolean includeExcelFilesInProjectDiscovery) {
+        return create(delegate, baseFolder, includeExcelFilesInProjectDiscovery, null);
+    }
+
+    /**
+     * Creates the repository and builds its first mapping.
+     *
+     * @param outsideChangesListener told of the projects later scans find added or removed outside OpenL Studio, or
+     *                               {@code null} to keep no track of them
+     */
+    static MappedRepository create(Repository delegate,
+                                   String baseFolder,
+                                   boolean includeExcelFilesInProjectDiscovery,
+                                   @Nullable Consumer<ProjectsChangedOutside> outsideChangesListener) {
         MappedRepository mappedRepository = null;
         try {
             mappedRepository = new MappedRepository();
             mappedRepository.setDelegate(delegate);
             mappedRepository.setBaseFolder(baseFolder);
             mappedRepository.setIncludeExcelFilesInProjectDiscovery(includeExcelFilesInProjectDiscovery);
+            // Before the first scan, which the scans after it are compared with
+            mappedRepository.outsideChangesListener.set(outsideChangesListener);
             mappedRepository.initialize();
         } catch (Exception e) {
             // If exception is thrown, we must close repository in this method and rethrow exception.
@@ -117,6 +156,7 @@ public final class MappedRepository implements BranchRepository, Closeable, Fold
 
     @Override
     public void close() throws IOException {
+        outsideChangesListener.set(null);
         indexLock.writeLock().lock();
         try {
             indexCache.set(new ProjectIndexCache(new ProjectIndex()));
@@ -178,7 +218,11 @@ public final class MappedRepository implements BranchRepository, Closeable, Fold
     @Override
     public FileData save(FileData data, InputStream stream) throws IOException {
         var mapping = getUpToDateMapping();
-        return toExternal(mapping, delegate.save(toInternal(mapping, data), stream));
+        var internal = toInternal(mapping, data);
+        return ownChange(ownSaves,
+                mapping,
+                List.of(internal),
+                current -> toExternal(current, delegate.save(internal, stream)));
     }
 
     @Override
@@ -187,19 +231,65 @@ public final class MappedRepository implements BranchRepository, Closeable, Fold
         var fileItemsInternal = fileItems.stream()
                 .map(fi -> new FileItem(toInternal(mapping, fi.getData()), fi.getStream()))
                 .toList();
-        var result = delegate.save(fileItemsInternal);
-
-        return toExternal(mapping, result);
+        var paths = fileItemsInternal.stream().map(FileItem::getData).toList();
+        return ownChange(ownSaves, mapping, paths, current -> toExternal(current, delegate.save(fileItemsInternal)));
     }
 
     @Override
     public boolean delete(FileData data) throws IOException {
         var mapping = getUpToDateMapping();
-        var deleted = delegate.delete(toInternal(mapping, data));
-        if (deleted) {
-            removeMapping(data.getName());
+        var internal = toInternal(mapping, data);
+        return ownChange(ownDeletions, mapping, List.of(internal), current -> {
+            var deleted = delegate.delete(internal);
+            if (deleted) {
+                removeMapping(data.getName());
+            }
+            return deleted;
+        });
+    }
+
+    /**
+     * Makes a change through this repository with the mapping given, noting its paths among the changes given. A scan
+     * during the change, or before the next scan starts, tells no project of those paths as added outside when the
+     * change writes them, or as removed outside when it deletes them, whether the change succeeds or not.
+     */
+    private <T> T ownChange(Map<String, OwnChange> changes,
+                            ProjectIndex mapping,
+                            List<FileData> paths,
+                            MappedCall<T> change) throws IOException {
+        if (outsideChangesListener.get() == null) {
+            return change.apply(mapping);
         }
-        return deleted;
+        var names = paths.stream().map(FileData::getName).map(MappedRepository::withoutSlash).toList();
+        names.forEach(name -> changes.merge(name, new OwnChange(1, 0), OwnChange::plus));
+        try {
+            return change.apply(mapping);
+        } finally {
+            var done = new OwnChange(-1, scansStarted.get());
+            names.forEach(name -> changes.merge(name, done, OwnChange::plus));
+        }
+    }
+
+    private static String withoutSlash(String path) {
+        return path.endsWith("/") ? path.substring(0, path.length() - 1) : path;
+    }
+
+    /**
+     * The changes of a path made through this repository.
+     *
+     * @param running the number of the changes being made
+     * @param done    the number of the scans started when the last change ended
+     */
+    private record OwnChange(int running, long done) {
+
+        OwnChange plus(OwnChange other) {
+            return new OwnChange(running + other.running, Math.max(done, other.done));
+        }
+
+        /** Whether a scan forgets the changes: none is being made, and the last one ended before the scan started. */
+        boolean forgottenBy(long scan) {
+            return running == 0 && done < scan;
+        }
     }
 
     @Override
@@ -343,11 +433,13 @@ public final class MappedRepository implements BranchRepository, Closeable, Fold
      */
     private <T> T withFolderMapping(FileData folderData, MappedCall<T> call) throws IOException {
         if (!isUpdateConfigNeeded(folderData)) {
-            return call.apply(getUpToDateMapping());
+            var mapping = getUpToDateMapping();
+            return ownChange(ownSaves, mapping, List.of(toInternal(mapping, folderData)), call);
         }
         foldersBeingMapped.add(folderData);
         try {
-            return call.apply(updateConfigFile(folderData));
+            var mapping = updateConfigFile(folderData);
+            return ownChange(ownSaves, mapping, List.of(toInternal(mapping, folderData)), call);
         } finally {
             stopKeepingMapping(folderData);
         }
@@ -493,8 +585,8 @@ public final class MappedRepository implements BranchRepository, Closeable, Fold
         }
 
         var fullName = internal + "/rules.xml";
-        // A descriptor deleted by another program after it was found names the project after its folder too
-        var descriptorItem = delegate.check(fullName) == null ? null : delegate.read(fullName);
+        // No descriptor, or one deleted by another program meanwhile, names the project after its folder
+        var descriptorItem = delegate.read(fullName);
         ProjectInfo project;
         if (descriptorItem != null) {
             try (var is = descriptorItem.getStream()) {
@@ -932,19 +1024,84 @@ public final class MappedRepository implements BranchRepository, Closeable, Fold
      *
      * <p>A save, a deletion or an added project may change the mapping during the scan. The scan is older than such a
      * change, so the repository is scanned again, and the change is kept.
+     *
+     * <p>The projects the scan finds or misses compared with the scan before it were added or removed outside OpenL
+     * Studio, such as by another program on disk: the listener given at the creation is told of them, in
+     * the order of the scans. A project found of the paths written through this repository, or missed of the paths
+     * deleted through it, during the scan or before it started, is not told. Nothing is told by the first scan, and a
+     * scan that fails changes nothing the next one is compared with.
      */
     private void rebuildIndex() throws IOException {
         rebuildLock.lock();
         try {
+            var listener = outsideChangesListener.get();
             ProjectIndexCache scannedOver;
             ProjectIndex index;
+            long scan;
+            Map<String, String> scanned = Map.of();
             do {
                 scannedOver = indexCache.get();
+                scan = scansStarted.incrementAndGet();
                 index = readExternalToInternalMap(delegate);
+                if (listener != null) {
+                    // Before the mapping in use adds the folders being saved, which the scan may not have found
+                    scanned = projectsByFolder(index);
+                }
             } while (!publish(scannedOver, index));
+            if (listener != null) {
+                var changes = changesSince(scanned, scan);
+                // Told while the lock is held, so the changes of two scans are told in their order
+                if (!changes.isEmpty()) {
+                    listener.accept(changes);
+                }
+            }
         } finally {
             rebuildLock.unlock();
         }
+    }
+
+    /**
+     * The projects the scan found and the last scan did not, and the other way round, told apart by their folders,
+     * but those found of the paths written through this repository and those missed of the paths deleted through it.
+     * The scan is kept for the next one, and the changes done before it started are forgotten.
+     *
+     * @return the changes, none for the first scan
+     */
+    private ProjectsChangedOutside changesSince(Map<String, String> scanned, long scan) {
+        var last = Objects.requireNonNullElse(lastScan, scanned);
+        lastScan = scanned;
+        var changes = new ProjectsChangedOutside(delegate.getId(),
+                leftOut(notIn(scanned, last), ownSaves),
+                leftOut(notIn(last, scanned), ownDeletions));
+        ownSaves.values().removeIf(change -> change.forgottenBy(scan));
+        ownDeletions.values().removeIf(change -> change.forgottenBy(scan));
+        return changes;
+    }
+
+    /** The projects but those whose folders, or paths in them, are among the changes made through this repository. */
+    private static List<ProjectsChangedOutside.Project> leftOut(List<ProjectsChangedOutside.Project> projects,
+                                                                Map<String, OwnChange> changes) {
+        return projects.stream()
+                .filter(project -> changes.keySet()
+                        .stream()
+                        .noneMatch(path -> path.equals(project.path()) || path.startsWith(project.path() + "/")))
+                .toList();
+    }
+
+    /** The projects, by folder, whose folders the other projects do not have. */
+    private static List<ProjectsChangedOutside.Project> notIn(Map<String, String> projects,
+                                                             Map<String, String> others) {
+        return projects.entrySet()
+                .stream()
+                .filter(project -> !others.containsKey(project.getKey()))
+                .map(project -> new ProjectsChangedOutside.Project(project.getValue(), project.getKey()))
+                .toList();
+    }
+
+    private static Map<String, String> projectsByFolder(ProjectIndex index) {
+        return index.getProjects()
+                .stream()
+                .collect(Collectors.toMap(ProjectInfo::getPath, ProjectInfo::getName, (first, next) -> first));
     }
 
     /**

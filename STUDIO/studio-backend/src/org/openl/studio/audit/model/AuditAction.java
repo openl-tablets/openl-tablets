@@ -113,6 +113,14 @@ public enum AuditAction {
     @JsonProperty("projectDeleted")
     PROJECT_DELETED(AuditCategory.PROJECT),
 
+    @Schema(description = "A project was added to a design repository outside OpenL Studio, such as on disk.")
+    @JsonProperty("projectAddedOutside")
+    PROJECT_ADDED_OUTSIDE(AuditCategory.PROJECT),
+
+    @Schema(description = "A project was removed from a design repository outside OpenL Studio, such as on disk.")
+    @JsonProperty("projectRemovedOutside")
+    PROJECT_REMOVED_OUTSIDE(AuditCategory.PROJECT),
+
     @Schema(description = "The lock another user held on a project was released by force.")
     @JsonProperty("projectUnlocked")
     PROJECT_UNLOCKED(AuditCategory.PROJECT),

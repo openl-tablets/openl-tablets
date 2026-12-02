@@ -16,6 +16,7 @@ import java.util.Set;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionStage;
 import java.util.concurrent.atomic.AtomicReference;
+import java.util.function.Consumer;
 import java.util.function.Predicate;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
@@ -52,6 +53,7 @@ import org.openl.rules.workspace.dtr.BranchedProjectIndexService;
 import org.openl.rules.workspace.dtr.DesignProject;
 import org.openl.rules.workspace.dtr.DesignTimeRepository;
 import org.openl.rules.workspace.dtr.DesignTimeRepositoryListener;
+import org.openl.rules.workspace.dtr.ProjectsChangedOutside;
 import org.openl.rules.workspace.dtr.RepositoryProjects;
 import org.openl.util.IOUtils;
 import org.openl.util.StringUtils;
@@ -159,7 +161,14 @@ public class DesignTimeRepositoryImpl implements DesignTimeRepository {
                 // each project as an archive, so it has no folder that the Excel detection could treat as a project.
                 var includeExcelFilesInProjectDiscovery = Boolean.parseBoolean(
                         propertyResolver.getProperty(PROJECT_DETECT_BY_EXCEL_FILES));
-                repo = MappedRepository.create(repo, baseFolder, includeExcelFilesInProjectDiscovery);
+                // Only a folder of this server is changed by this OpenL Studio alone. A repository other nodes write
+                // to, or one changed through views of its branches and by merges, gives no scan a way to tell what
+                // OpenL Studio did from what came from outside; Git names the author of every change anyway.
+                var local = repo.supports().isLocal() && !repo.supports().branches();
+                repo = MappedRepository.create(repo,
+                        baseFolder,
+                        includeExcelFilesInProjectDiscovery,
+                        local ? this::projectsChangedOutside : null);
             }
 
             return repo;
@@ -738,24 +747,33 @@ public class DesignTimeRepositoryImpl implements DesignTimeRepository {
     }
 
     private void notifyListeners(boolean contentChanged) {
-        List<DesignTimeRepositoryListener> localListeners;
-        synchronized (listeners) {
-            localListeners = new ArrayList<>(listeners);
-        }
-        for (DesignTimeRepositoryListener listener : localListeners) {
-            notifyListener(listener, contentChanged);
-        }
-    }
-
-    /** One listener that fails takes neither the others nor the notification behind them with it. */
-    private static void notifyListener(DesignTimeRepositoryListener listener, boolean contentChanged) {
-        try {
+        forEachListener(listener -> {
             listener.onRepositoryModified();
             if (contentChanged) {
                 listener.onRepositoryContentChanged();
             }
-        } catch (RuntimeException e) {
-            log.warn("A design repository listener failed to handle the change.", e);
+        });
+    }
+
+    /** Tells the listeners of the projects a scan of a repository found added or removed outside OpenL Studio. */
+    private void projectsChangedOutside(ProjectsChangedOutside changes) {
+        if (!destroyed) {
+            forEachListener(listener -> listener.onProjectsChangedOutside(changes));
+        }
+    }
+
+    /** Tells every listener. One that fails takes neither the others nor the notification behind them with it. */
+    private void forEachListener(Consumer<DesignTimeRepositoryListener> notification) {
+        List<DesignTimeRepositoryListener> localListeners;
+        synchronized (listeners) {
+            localListeners = new ArrayList<>(listeners);
+        }
+        for (var listener : localListeners) {
+            try {
+                notification.accept(listener);
+            } catch (RuntimeException e) {
+                log.warn("A design repository listener failed to handle the change.", e);
+            }
         }
     }
 

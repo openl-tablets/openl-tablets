@@ -19,4 +19,12 @@ public interface DesignTimeRepositoryListener extends EventListener {
     /** The repository holds something other than it did: what the sessions show is out of date. */
     default void onRepositoryContentChanged() {
     }
+
+    /**
+     * Projects were added to a repository on the file system of the server or removed from it outside OpenL Studio,
+     * such as by another program on disk. A scan of the repository found it; the projects OpenL Studio creates or
+     * deletes itself are not told here.
+     */
+    default void onProjectsChangedOutside(ProjectsChangedOutside changes) {
+    }
 }

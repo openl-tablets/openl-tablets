@@ -143,6 +143,14 @@ class FileSystemRepositoryIgnoredPathsTest {
     /** A link is followed: the path is matched as the file system resolves it. */
     @Test
     @DisabledOnOs(value = OS.WINDOWS, disabledReason = "Creating a link needs a privilege on Windows")
+    void anIgnoredBrokenLinkFailsNoListingOfFolders() throws IOException {
+        Files.createSymbolicLink(root.resolve("pom.xml"), root.resolve("pom.xml"));
+
+        assertTrue(namesOf(repository.listFolders("")).contains("p"));
+    }
+
+    @Test
+    @DisabledOnOs(value = OS.WINDOWS, disabledReason = "Creating a link needs a privilege on Windows")
     void aLinkToAnIgnoredFolderDoesNotGetAroundIt() throws IOException {
         Files.createSymbolicLink(root.resolve("p/config"), root.resolve(".git"));
 

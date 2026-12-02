@@ -20,6 +20,7 @@ import org.openl.rules.repository.api.BranchRepository;
 import org.openl.rules.repository.api.FileData;
 import org.openl.rules.rest.acl.service.AclRoleAuditor;
 import org.openl.rules.rest.acl.service.AclRoleAuditor.Place;
+import org.openl.rules.workspace.dtr.ProjectsChangedOutside;
 import org.openl.security.acl.permission.AclRole;
 import org.openl.studio.audit.model.AuditAction;
 import org.openl.studio.audit.model.AuditEvent;
@@ -28,7 +29,8 @@ import org.openl.studio.audit.model.AuditTargetType;
 /**
  * Announces the activity on projects to the audit log.
  *
- * <p>It covers the projects created, copied, saved, deleted, unlocked and deployed, and the branches of their
+ * <p>It covers the projects created, copied, saved, deleted, unlocked and deployed, the projects added to a design
+ * repository on the file system of the server or removed from it outside OpenL Studio, and the branches of their
  * repositories created, deleted, merged and bypassed. It also covers the role the creator of a project gets on it
  * and the roles that go with a deleted project.
  *
@@ -140,6 +142,39 @@ public final class ProjectAuditor {
             var place = Place.project(project.getRepository().getId(), project.getBusinessName(), path);
             roleAuditor.announce(place, AclRoleAuditor.rolesOf(removedPermissions), Map.of());
         });
+    }
+
+    /**
+     * Announces the projects added to a design repository on the file system of the server or removed from it outside
+     * OpenL Studio, such as by another program on disk.
+     *
+     * <p>OpenL Studio found them itself, maybe while it served a request, so the events name no user and no client.
+     */
+    public void changedOutside(ProjectsChangedOutside changes) {
+        asApplication(() -> {
+            changes.added().forEach(project -> outside(AuditAction.PROJECT_ADDED_OUTSIDE, changes, project));
+            changes.removed().forEach(project -> outside(AuditAction.PROJECT_REMOVED_OUTSIDE, changes, project));
+        });
+    }
+
+    private void outside(AuditAction action, ProjectsChangedOutside changes, ProjectsChangedOutside.Project project) {
+        quietly(action, () -> {
+            var details = new LinkedHashMap<String, @Nullable Object>();
+            details.put(REPOSITORY, changes.repositoryId());
+            details.put("path", project.path());
+            announce(action, AuditTargetType.PROJECT, project.name(), details);
+        });
+    }
+
+    /** Runs an announcement of what OpenL Studio does itself: its events name no user and no client. */
+    private static void asApplication(Runnable announcement) {
+        var context = SecurityContextHolder.getContext();
+        SecurityContextHolder.clearContext();
+        try {
+            AuditClient.runAsApplication(announcement);
+        } finally {
+            SecurityContextHolder.setContext(context);
+        }
     }
 
     /**

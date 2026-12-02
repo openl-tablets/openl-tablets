@@ -233,6 +233,8 @@ Where each action is announced, and what it targets:
 - `projectSaved` (project) — `WorkspaceProjectService.save`, an archive uploaded over a project, and the files chosen
   to resolve the conflicts of a save (`ProjectsMergeConflictsServiceImpl`).
 - `projectDeleted` (project) — `WorkspaceProjectService.delete`.
+- `projectAddedOutside`, `projectRemovedOutside` (project) — `ProjectsChangedOutsideAuditor`, see
+  [Projects Changed Outside](#projects-changed-outside).
 - `projectUnlocked` (project) — `WorkspaceProjectService.unlockProject`, when another user held the lock.
 - `branchCreated` (repository) — `WorkspaceProjectService.createBranch`, and `ProjectCreationTargetResolver` for a
   project created on a new branch.
@@ -272,6 +274,45 @@ What the events tell, and what they leave out:
 - **Not recorded**: a file written to a closed project through the files API, or to a design repository through its
   files mount, is a revision of the repository with its author (`AuthoringRepository`); the commit that formats the
   workbooks a merge combined belongs to the merge.
+
+### Projects Changed Outside
+
+A project another program adds to a design repository on the file system of the server (`repo-file`) or removes
+from it — a folder copied or deleted on disk — is no action of OpenL Studio, but the log tells of it all the same:
+
+- **Found by a scan.** `MappedRepository` compares the projects each scan of the repository finds with those the
+  scan before it found, by their folders — not with the mapping in use, which also holds what OpenL Studio is
+  saving — and tells `DesignTimeRepositoryImpl` of the difference
+  (`ProjectsChangedOutside`), which tells its listeners (`DesignTimeRepositoryListener.onProjectsChangedOutside`).
+  `ProjectsChangedOutsideAuditor`, one listener for the application, records `projectAddedOutside` and
+  `projectRemovedOutside`, the project as the target, with `repository` and `path`.
+- **What OpenL Studio does itself is left out.** A project OpenL Studio creates, copies or deletes is recorded as
+  `projectCreated`, `projectCopied` or `projectDeleted`. Every save and deletion through the mapping notes the paths
+  it writes or deletes (`MappedRepository.ownChange`), whether it succeeds or fails, until a scan that starts after
+  it is done. A project whose folder, or a path in it, is noted is left out of the difference: out of the projects
+  added when a save noted it, out of the projects removed when a deletion did. So a project another program deletes
+  right after OpenL Studio saves a file in it is still told as removed. A repository on the file system tells of its
+  change, and is scanned again, while the change is still being made, so the note is taken before the change starts.
+- **No user, no client, no transaction.** A scan runs when the repository tells of a change, and also inside a request
+  that finds a mapped project gone. The events are recorded on a thread of their own, one after another, so they
+  belong neither to the user nor to the transaction of that request, and name no client
+  (`ProjectAuditor.changedOutside`). The auditor stops before the audit log does, once it has recorded the events
+  told so far.
+- **Not every scan tells.** The first scan after a start has nothing to compare with, so a project added or removed
+  while OpenL Studio was stopped is not recorded. A scan that fails leaves the last scan to compare with, and a
+  repository being closed tells nothing more. A project whose name changes in its `rules.xml` keeps its folder, and
+  is no change.
+- **A scan that cannot read a folder fails.** `FileSystemRepository.listFolders` fails on a folder it cannot read,
+  rather than leaving out what the folder holds, which a scan would take for deleted projects. A folder deleted while
+  it is listed is left out. The changes of two scans are told in the order of the scans: the listener is told while
+  the scan still holds its lock, and the auditor records them one after another.
+- **Only a folder of the server.** `DesignTimeRepositoryImpl` listens to a local repository without branches only
+  (`Features.isLocal`). A Git repository is changed through the views of its branches, each with a mapping of its own,
+  and by merges; a repository in a cloud store, such as Azure Blob Storage, is written by every node of a cluster. A
+  scan of either cannot tell what OpenL Studio did from what came from outside, and the history of Git names the
+  author of every change anyway. A repository that keeps no folders, such as JDBC or AWS S3, has no scan at all. A
+  folder on the file system shared by the nodes of a cluster has the same limit: each node records what its own scans
+  find, the projects another node created or deleted included.
 
 ## Settings
 

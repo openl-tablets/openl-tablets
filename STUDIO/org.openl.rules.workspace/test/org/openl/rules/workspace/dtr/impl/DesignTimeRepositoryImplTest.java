@@ -19,6 +19,7 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Instant;
+import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashMap;
 import java.util.List;
@@ -48,7 +49,9 @@ import org.openl.rules.repository.api.UserInfo;
 import org.openl.rules.workspace.ProjectIds;
 import org.openl.rules.workspace.StaleIds;
 import org.openl.rules.workspace.dtr.BranchedProjectIndexService;
+import org.openl.rules.workspace.dtr.DesignTimeRepositoryListener;
 import org.openl.rules.workspace.dtr.FolderMapper;
+import org.openl.rules.workspace.dtr.ProjectsChangedOutside;
 import org.openl.rules.workspace.dtr.RepositoryProjects;
 
 class DesignTimeRepositoryImplTest {
@@ -59,13 +62,8 @@ class DesignTimeRepositoryImplTest {
         Files.createDirectories(project.getParent());
         Files.writeString(project, "test");
 
-        var values = new HashMap<>(Map.of(
-                "repository.design.factory", "repo-file",
-                "repository.design.name", "Design",
-                "repository.design.uri", root.toString()));
-        var properties = mock(PropertyResolver.class);
-        when(properties.getProperty(anyString())).thenAnswer(invocation -> values.get(invocation.getArgument(0)));
-        var designRepository = new DesignTimeRepositoryImpl(properties);
+        var values = fileRepositorySettings(root);
+        var designRepository = designRepositoryWith(values);
 
         try (var repository = designRepository.createRepo("design", "DESIGN/")) {
             assertTrue(repository.listFolders("DESIGN/").isEmpty(),
@@ -83,6 +81,54 @@ class DesignTimeRepositoryImplTest {
             assertEquals(1, repository.listFolders("DESIGN/").size(),
                     "The global setting must enable Excel-only project discovery");
         }
+    }
+
+    /** A project folder deleted on disk is told to the listeners once a listing scans the repository again. */
+    @Test
+    void tellsTheListenersOfAProjectRemovedOutside(@TempDir Path root) throws Exception {
+        for (var project : List.of("alpha/proj-a", "beta/proj-b")) {
+            Files.createDirectories(root.resolve(project));
+            Files.writeString(root.resolve(project + "/rules.xml"), "<project/>");
+        }
+        var designRepository = designRepositoryWith(fileRepositorySettings(root));
+        var told = new ArrayList<ProjectsChangedOutside>();
+        designRepository.addListener(new DesignTimeRepositoryListener() {
+            @Override
+            public void onRepositoryModified() {
+                // Only the projects changed outside are of interest here
+            }
+
+            @Override
+            public void onProjectsChangedOutside(ProjectsChangedOutside changes) {
+                told.add(changes);
+            }
+        });
+
+        try (var repository = designRepository.createRepo("design", "DESIGN/")) {
+            assertEquals(2, repository.listFolders("DESIGN/").size());
+            Files.delete(root.resolve("beta/proj-b/rules.xml"));
+            Files.delete(root.resolve("beta/proj-b"));
+
+            assertEquals(1, repository.listFolders("DESIGN/").size());
+        }
+
+        assertEquals(List.of(new ProjectsChangedOutside("design",
+                List.of(),
+                List.of(new ProjectsChangedOutside.Project("proj-b", "beta/proj-b")))), told);
+    }
+
+    /** The settings of a design repository on the file system, in the folder given; the test may change them. */
+    private static Map<String, String> fileRepositorySettings(Path root) {
+        return new HashMap<>(Map.of("repository.design.factory", "repo-file",
+                "repository.design.name", "Design",
+                "repository.design.uri", root.toString()));
+    }
+
+    /** A design repository read with the settings given, as they are when it reads them. */
+    private static DesignTimeRepositoryImpl designRepositoryWith(Map<String, String> settings) {
+        var properties = mock(PropertyResolver.class);
+        when(properties.getProperty(anyString())).thenAnswer(invocation -> settings.get(invocation.getArgument(0)));
+        return new DesignTimeRepositoryImpl(properties);
     }
 
     @Test

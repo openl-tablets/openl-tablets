@@ -204,6 +204,13 @@ public class RulesProject extends UserWorkspaceProject {
         unlock();
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * <p>A project edited in place is deleted through its design repository, the folder of which it is: the design
+     * repository forgets it at once and takes the deletion for its own, not for one made by another program. When the
+     * deletion fails, the project stays opened in place.
+     */
     @Override
     public void delete(CommonUser user, String comment) throws ProjectException {
         if (isLocalOnly()) {
@@ -212,8 +219,26 @@ public class RulesProject extends UserWorkspaceProject {
             } finally {
                 refresh();
             }
-        } else {
+            return;
+        }
+        if (!isInPlace()) {
             super.delete(user, comment);
+            return;
+        }
+        var repository = getRepository();
+        var folderPath = getFolderPath();
+        var historyVersion = getHistoryVersion();
+        setRepository(designRepository);
+        setFolderPath(designFolderName);
+        setHistoryVersion(null);
+        try {
+            super.delete(user, comment);
+        } catch (ProjectException | RuntimeException e) {
+            setRepository(repository);
+            setFolderPath(folderPath);
+            setHistoryVersion(historyVersion);
+            refresh();
+            throw e;
         }
     }
 

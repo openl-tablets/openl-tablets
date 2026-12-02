@@ -8,6 +8,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.doAnswer;
+import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.spy;
@@ -22,6 +23,7 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Duration;
+import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
@@ -53,6 +55,8 @@ import org.openl.rules.repository.api.Repository;
 import org.openl.rules.repository.api.RevisionChanges;
 import org.openl.rules.repository.file.FileSystemRepository;
 import org.openl.rules.workspace.dtr.FolderMapper;
+import org.openl.rules.workspace.dtr.ProjectsChangedOutside;
+import org.openl.util.FileUtils;
 
 class MappedRepositoryTest {
 
@@ -130,18 +134,7 @@ class MappedRepositoryTest {
     void aFolderDeletedWhileTheMappingIsBuiltIsLeftOut() throws IOException {
         writeProject("beta/gone", "<project><name>Gone</name></project>");
         writeProject("alpha/stays", "<project><name>Stays</name></project>");
-        var delegate = new FileSystemRepository() {
-            @Override
-            public @Nullable FileItem read(String name) throws IOException {
-                if (name.equals("beta/gone/rules.xml")) {
-                    // Deleted after the repository found it, before it is read
-                    Files.delete(root.resolve(name));
-                }
-                return super.read(name);
-            }
-        };
-        delegate.setRoot(root);
-        delegate.initialize();
+        var delegate = deletingOnRead("beta/gone/rules.xml", "beta/gone");
 
         var mapped = MappedRepository.create(delegate, "DESIGN/");
         try {
@@ -152,6 +145,151 @@ class MappedRepositoryTest {
         } finally {
             ((Closeable) mapped).close();
         }
+    }
+
+    /**
+     * A project another program adds to the repository or removes from it is told when the repository tells of the
+     * change (EPBDS-17364). The projects of the first scan and a project saved through the mapping itself are not.
+     */
+    @Test
+    void projectsAddedOrRemovedOutsideAreTold() throws Exception {
+        writeProject("alpha/proj-a", "<project><name>proj-a</name></project>");
+        writeProject("beta/proj-b", "<project><name>proj-b</name></project>");
+        var listener = new AtomicReference<Listener>();
+        var delegate = watchedRepository(listener);
+        delegate.setId("design");
+        var told = new ArrayList<ProjectsChangedOutside>();
+        var mapped = MappedRepository.create(delegate, "DESIGN/", false, told::add);
+        try {
+            mapped.setListener(() -> {
+            });
+            assertEquals(2, mapped.listFolders("DESIGN/").size());
+            var failure = new AtomicReference<Exception>();
+            saveSecondProject(mapped, failure);
+            assertNull(failure.get());
+            writeProject("delta/proj-d", "<project><name>proj-d</name></project>");
+            Files.delete(root.resolve("beta/proj-b/rules.xml"));
+            Files.delete(root.resolve("beta/proj-b"));
+
+            var onChange = Objects.requireNonNull(listener.get(), "The mapped repository listens to the repository");
+            onChange.onChange();
+            onChange.onChange();
+        } finally {
+            mapped.close();
+        }
+
+        assertEquals(List.of(new ProjectsChangedOutside("design",
+                List.of(new ProjectsChangedOutside.Project("proj-d", "delta/proj-d")),
+                List.of(new ProjectsChangedOutside.Project("proj-b", "beta/proj-b")))), told);
+    }
+
+    /**
+     * A project saved or deleted through the mapping is no change from outside, though the repository tells of the
+     * change and is scanned again before the mapping is updated, as a repository on the file system does.
+     */
+    @Test
+    void projectsSavedOrDeletedThroughTheMappingAreNotToldAsChangedOutside() throws Exception {
+        writeProject("rules/first", "<project><name>First</name></project>");
+        var listener = new AtomicReference<Listener>();
+        var delegate = watchedRepository(listener);
+        doAnswer(invocation -> {
+            var result = invocation.callRealMethod();
+            listener.get().onChange();
+            return result;
+        }).when(delegate).delete(any(FileData.class));
+        doAnswer(invocation -> {
+            var result = invocation.callRealMethod();
+            listener.get().onChange();
+            return result;
+        }).when(delegate).save(any(FileData.class), any(), any(ChangesetType.class));
+        var told = new ArrayList<ProjectsChangedOutside>();
+        var mapped = MappedRepository.create(delegate, "DESIGN/", false, told::add);
+        try {
+            mapped.setListener(() -> {
+            });
+            var first = mapped.listFolders("DESIGN/").getFirst();
+            var failure = new AtomicReference<Exception>();
+            saveSecondProject(mapped, failure);
+            assertNull(failure.get());
+
+            assertTrue(mapped.delete(first), "The project must be deleted");
+
+            assertEquals(List.of("Second"), businessNames(mapped.listFolders("DESIGN/")));
+        } finally {
+            mapped.close();
+        }
+        assertEquals(List.of(), told);
+    }
+
+    /**
+     * A project another program deletes right after OpenL Studio saves a file in it is told as removed: a save may
+     * only add a project, so it hides no removal.
+     */
+    @Test
+    void aProjectRemovedOutsideRightAfterASaveInItIsTold() throws Exception {
+        writeProject("rules/first", "<project><name>First</name></project>");
+        var listener = new AtomicReference<Listener>();
+        var delegate = watchedRepository(listener);
+        delegate.setId("design");
+        doAnswer(invocation -> {
+            var result = invocation.callRealMethod();
+            listener.get().onChange();
+            return result;
+        }).when(delegate).save(any(FileData.class), any(), any(ChangesetType.class));
+        var told = new ArrayList<ProjectsChangedOutside>();
+        try (var mapped = MappedRepository.create(delegate, "DESIGN/", false, told::add)) {
+            mapped.setListener(() -> {
+            });
+            var first = mapped.listFolders("DESIGN/").getFirst();
+            var main = new FileItem(first.getName() + "/Main.xlsx",
+                    new ByteArrayInputStream("edited".getBytes(StandardCharsets.UTF_8)));
+            mapped.save(first, List.of(main), ChangesetType.DIFF);
+            FileUtils.delete(root.resolve("rules/first"));
+
+            Objects.requireNonNull(listener.get(), "The mapped repository listens to the repository").onChange();
+        }
+
+        assertEquals(List.of(new ProjectsChangedOutside("design",
+                List.of(),
+                List.of(new ProjectsChangedOutside.Project("First", "rules/first")))), told);
+    }
+
+    /**
+     * A save that fails and a scan that fails are no change from outside: the project the save mapped before it failed
+     * is not told as removed, and the scan after a failed one tells only what changed on disk.
+     */
+    @Test
+    void aFailedSaveOrScanIsNoChangeFromOutside() throws Exception {
+        writeProject("rules/first", "<project><name>First</name></project>");
+        writeProject("rules/third", "<project><name>Third</name></project>");
+        var listener = new AtomicReference<Listener>();
+        var delegate = watchedRepository(listener);
+        doThrow(new IOException("The disk is full")).when(delegate)
+                .save(any(FileData.class), any(), any(ChangesetType.class));
+        var told = new ArrayList<ProjectsChangedOutside>();
+        var mapped = MappedRepository.create(delegate, "DESIGN/", false, told::add);
+        try {
+            mapped.setListener(() -> {
+            });
+            assertEquals(2, mapped.listFolders("DESIGN/").size());
+            var failure = new AtomicReference<Exception>();
+            saveSecondProject(mapped, failure);
+            assertEquals("The disk is full", failure.get().getMessage());
+            var onChange = Objects.requireNonNull(listener.get(), "The mapped repository listens to the repository");
+            onChange.onChange();
+            doThrow(new IOException("The repository cannot be read")).doCallRealMethod().when(delegate).listFolders("");
+            onChange.onChange();
+            Files.delete(root.resolve("rules/third/rules.xml"));
+            Files.delete(root.resolve("rules/third"));
+
+            onChange.onChange();
+        } finally {
+            mapped.close();
+        }
+
+        assertEquals(List.of(new ProjectsChangedOutside(null,
+                List.of(),
+                List.of(new ProjectsChangedOutside.Project("Third", "rules/third")))), told);
     }
 
     /**
@@ -685,18 +823,7 @@ class MappedRepositoryTest {
     /** A folder whose descriptor another program deletes while it is added is named after the folder (EPBDS-17364). */
     @Test
     void addedFolderWhoseDescriptorIsDeletedMeanwhileIsMappedByItsName() throws IOException {
-        var delegate = new FileSystemRepository() {
-            @Override
-            public @Nullable FileItem read(String name) throws IOException {
-                if (name.equals("rules/vanishing/rules.xml")) {
-                    // Deleted after the repository found it, before it is read
-                    Files.delete(root.resolve(name));
-                }
-                return super.read(name);
-            }
-        };
-        delegate.setRoot(root);
-        delegate.initialize();
+        var delegate = deletingOnRead("rules/vanishing/rules.xml", "rules/vanishing/rules.xml");
         var mapped = (FolderMapper) MappedRepository.create(delegate, "DESIGN/");
         try {
             writeProject("rules/vanishing", "<project><name>Vanishing</name></project>");
@@ -724,6 +851,25 @@ class MappedRepositoryTest {
 
     private static void await(CountDownLatch latch) throws InterruptedException {
         assertTrue(latch.await(5, TimeUnit.SECONDS), "The other thread did not get there in time");
+    }
+
+    /**
+     * A repository on the file system that deletes a file or a folder before it reads the file given, as another
+     * program may meanwhile.
+     */
+    private FileSystemRepository deletingOnRead(String read, String deleted) {
+        var delegate = new FileSystemRepository() {
+            @Override
+            public @Nullable FileItem read(String name) throws IOException {
+                if (name.equals(read)) {
+                    FileUtils.delete(root.resolve(deleted));
+                }
+                return super.read(name);
+            }
+        };
+        delegate.setRoot(root);
+        delegate.initialize();
+        return delegate;
     }
 
     /** A repository of {@link #root}, whose change listener the test notifies itself. */

@@ -73,6 +73,8 @@ i18next.addResourceBundle('en', 'audit', {
         projectCopied: 'Project copied',
         projectSaved: 'Project saved',
         projectDeleted: 'Project deleted',
+        projectAddedOutside: 'Project added outside',
+        projectRemovedOutside: 'Project removed outside',
         projectUnlocked: 'Project unlocked',
         branchCreated: 'Branch created',
         branchDeleted: 'Branch deleted',
