@@ -14,6 +14,7 @@ import java.net.URISyntaxException;
 import java.net.URL;
 import java.nio.file.FileVisitResult;
 import java.nio.file.Files;
+import java.nio.file.NoSuchFileException;
 import java.nio.file.Path;
 import java.nio.file.SimpleFileVisitor;
 import java.nio.file.StandardCopyOption;
@@ -31,6 +32,11 @@ import java.util.Objects;
 import java.util.Set;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.Predicate;
+import javax.xml.XMLConstants;
+import javax.xml.parsers.DocumentBuilderFactory;
+import javax.xml.parsers.ParserConfigurationException;
+import javax.xml.xpath.XPathExpressionException;
+import javax.xml.xpath.XPathFactory;
 import jakarta.xml.bind.JAXBException;
 import jakarta.xml.bind.Marshaller;
 import jakarta.xml.bind.annotation.XmlAccessType;
@@ -51,6 +57,9 @@ import lombok.SneakyThrows;
 import lombok.extern.slf4j.Slf4j;
 import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
+import org.xml.sax.SAXException;
+import org.xml.sax.SAXParseException;
+import org.xml.sax.helpers.DefaultHandler;
 
 import org.openl.excel.parser.markdown.MarkdownReader;
 import org.openl.util.CollectionUtils;
@@ -696,28 +705,137 @@ public class ProjectDescriptor {
     private record Found(String path, String name) {
     }
 
+    /**
+     * Reads the descriptor of a project.
+     *
+     * <p>The path is the folder of the project or its descriptor file.
+     *
+     * <p>A file that is not well-formed, such as one still being written, is logged in one line that names it.
+     *
+     * @param path the folder of the project or its descriptor file
+     * @return the descriptor, or {@code null} when there is no descriptor file or it cannot be read
+     */
     public static @Nullable ProjectDescriptor read(Path path) {
-        var file = Files.isDirectory(path) ? path.resolve(FILE_NAME) : path;
+        var file = fileOf(path);
         if (!Files.isRegularFile(file)) {
             return null;
         }
         try (var in = Files.newInputStream(file)) {
-            var descriptor = read(in);
-            if (descriptor != null) {
-                descriptor.setProjectFolder(file.getParent());
-            }
-            return descriptor;
+            return unmarshal(in, file);
+        } catch (JAXBException e) {
+            log.warn("Failed to parse '{}': {}", file, reasonOf(e));
+            return null;
+        } catch (NoSuchFileException e) {
+            log.debug("'{}' is deleted before it is read.", file);
+            return null;
         } catch (IOException e) {
             log.warn("Failed to read '{}'.", file, e);
             return null;
         }
     }
 
+    /**
+     * Reads the descriptor of a project, telling why it cannot be read.
+     *
+     * <p>The path is the folder of the project or its descriptor file.
+     *
+     * @param path the folder of the project or its descriptor file
+     * @return the descriptor
+     * @throws NoSuchFileException when there is no descriptor file
+     * @throws IOException         when the file cannot be read or is not a valid descriptor; the message of one that
+     *                             is not valid names the file by its name, and the reason
+     */
+    public static ProjectDescriptor load(Path path) throws IOException {
+        var file = fileOf(path);
+        try (var in = Files.newInputStream(file)) {
+            return unmarshal(in, file);
+        } catch (JAXBException e) {
+            throw new IOException("Failed to parse '%s': %s".formatted(file.getFileName(), reasonOf(e)), e);
+        }
+    }
+
+    private static Path fileOf(Path path) {
+        return Files.isDirectory(path) ? path.resolve(FILE_NAME) : path;
+    }
+
+    private static ProjectDescriptor unmarshal(InputStream in, Path file) throws JAXBException {
+        var descriptor = (ProjectDescriptor) SERIALIZER.unmarshal(in);
+        descriptor.setProjectFolder(file.getParent());
+        return descriptor;
+    }
+
+    /**
+     * Reads a descriptor.
+     *
+     * <p>A content that is not a valid descriptor is logged in one line.
+     *
+     * @return the descriptor, or {@code null} when the content is not a valid descriptor
+     */
     public static @Nullable ProjectDescriptor read(InputStream in) {
+        return read(in, FILE_NAME);
+    }
+
+    /**
+     * Reads a descriptor, naming the file it comes from when the content is not a valid descriptor.
+     *
+     * <p>A content that is not a valid descriptor, such as one still being written, is logged in one line that names
+     * the file.
+     *
+     * @param in   the content of the descriptor
+     * @param name the file the content comes from, such as its path in a repository
+     * @return the descriptor, or {@code null} when the content is not a valid descriptor
+     */
+    public static @Nullable ProjectDescriptor read(InputStream in, String name) {
         try {
             return (ProjectDescriptor) SERIALIZER.unmarshal(in);
         } catch (JAXBException e) {
-            log.warn("Failed to parse '{}'.", FILE_NAME, e);
+            log.warn("Failed to parse '{}': {}", name, reasonOf(e));
+            return null;
+        }
+    }
+
+    /**
+     * Tells why a descriptor is not parsed: the line and the column of the error when the parser gives them, and the
+     * message of the parser.
+     */
+    private static String reasonOf(JAXBException e) {
+        var cause = Objects.requireNonNullElse(e.getLinkedException(), e);
+        if (cause instanceof SAXParseException parse) {
+            return "line %d, column %d: %s".formatted(parse.getLineNumber(),
+                    parse.getColumnNumber(),
+                    parse.getMessage());
+        }
+        return Objects.requireNonNullElse(cause.getMessage(), cause.toString());
+    }
+
+    /**
+     * Reads the name a descriptor declares, without reading the rest of it.
+     *
+     * <p>The spaces in the name are collapsed and trimmed, as the whole descriptor is read: a name written as
+     * {@code "Claim "} is the name {@code "Claim"}. A descriptor that declares no name gives an empty name.
+     *
+     * <p>A content that is not well-formed XML, such as a descriptor still being written, gives no name and is not
+     * logged.
+     *
+     * @param in the content of a descriptor
+     * @return the name, or {@code null} when the content is not well-formed XML
+     */
+    public static @Nullable String readName(InputStream in) {
+        try {
+            // The parser of the JDK, whatever library on the class path offers another one: it knows the settings below
+            var factory = DocumentBuilderFactory.newDefaultInstance();
+            factory.setNamespaceAware(true);
+            // A DOCTYPE is read as JAXB reads it, but no external DTD, schema or entity is loaded
+            factory.setFeature(XMLConstants.FEATURE_SECURE_PROCESSING, true);
+            factory.setFeature("http://apache.org/xml/features/nonvalidating/load-external-dtd", false);
+            factory.setAttribute(XMLConstants.ACCESS_EXTERNAL_DTD, "");
+            factory.setAttribute(XMLConstants.ACCESS_EXTERNAL_SCHEMA, "");
+            var builder = factory.newDocumentBuilder();
+            // Not well-formed content is told by the exception alone, neither printed nor logged
+            builder.setErrorHandler(new DefaultHandler());
+            var document = builder.parse(in);
+            return XPathFactory.newDefaultInstance().newXPath().evaluate("normalize-space(/project/name)", document);
+        } catch (ParserConfigurationException | SAXException | IOException | XPathExpressionException e) {
             return null;
         }
     }

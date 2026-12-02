@@ -1,7 +1,6 @@
 package org.openl.rules.workspace.uw.impl;
 
 import java.io.IOException;
-import java.io.InputStream;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Comparator;
@@ -15,13 +14,10 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.concurrent.atomic.AtomicLong;
 import java.util.stream.Collectors;
-import javax.xml.xpath.XPathExpressionException;
-import javax.xml.xpath.XPathFactory;
 
 import lombok.Getter;
 import lombok.extern.slf4j.Slf4j;
 import org.jspecify.annotations.Nullable;
-import org.xml.sax.InputSource;
 
 import org.openl.rules.common.ProjectException;
 import org.openl.rules.common.ProjectVersion;
@@ -305,23 +301,11 @@ public class UserWorkspaceImpl implements UserWorkspace {
                     .getArtefact(ProjectDescriptor.FILE_NAME);
             if (artefact instanceof AProjectResource resource) {
                 try (var content = resource.getContent()) {
-                    return ProjectDescriptor.resolveName(getActualName(content), folderName);
+                    return ProjectDescriptor.resolveName(ProjectDescriptor.readName(content), folderName);
                 }
             }
         }
         return folderName;
-    }
-
-    private String getActualName(InputStream inputStream) {
-        try {
-            var inputSource = new InputSource(inputStream);
-            XPathFactory factory = XPathFactory.newInstance();
-            var xPath = factory.newXPath();
-            var xPathExpression = xPath.compile("/project/name");
-            return xPathExpression.evaluate(inputSource);
-        } catch (XPathExpressionException e) {
-            return null;
-        }
     }
 
     private void clearRulesProjectsCache() {

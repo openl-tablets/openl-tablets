@@ -1,5 +1,6 @@
 package org.openl.rules.project.abstraction;
 
+import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.io.InputStream;
 import java.util.HashMap;
@@ -43,8 +44,13 @@ public class ProjectTags {
         return readTags;
     }
 
+    /**
+     * Reads the tags of the project from its tags file.
+     *
+     * <p>A project without the file has no tags. So has a project whose file is deleted by another program while it
+     * is read, such as a project folder deleted on disk.
+     */
     private Map<String, String> readTags() {
-
         if (project.hasArtefact(TAGS_FILE_NAME)) {
             try {
                 var artefact = project.getArtefact(TAGS_FILE_NAME);
@@ -54,10 +60,19 @@ public class ProjectTags {
                     }
                 }
             } catch (ProjectException | IOException e) {
-                log.error(e.getMessage(), e);
+                logFailure(e);
                 return Map.of();
             }
         }
         return Map.of();
+    }
+
+    private static void logFailure(Exception e) {
+        // A file the repository does not hold any more, see AProjectResource.getContent
+        if (e.getCause() instanceof FileNotFoundException) {
+            log.debug("The tags file is deleted before it is read: {}", e.getMessage());
+        } else {
+            log.error(e.getMessage(), e);
+        }
     }
 }

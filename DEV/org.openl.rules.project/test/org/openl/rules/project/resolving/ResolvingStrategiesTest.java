@@ -3,15 +3,18 @@ package org.openl.rules.project.resolving;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.File;
 import java.nio.file.FileSystem;
 import java.nio.file.FileSystems;
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Map;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 
 import org.openl.util.ZipUtils;
 
@@ -81,4 +84,33 @@ class ResolvingStrategiesTest {
         }
     }
 
+
+    /**
+     * A descriptor still being written is told by the file, the line and the reason, not by a
+     * {@link NullPointerException} (EPBDS-17364).
+     */
+    @Test
+    void aDescriptorStillBeingWrittenIsToldByItsFile(@TempDir Path projectFolder) throws Exception {
+        var descriptor = projectFolder.resolve("rules.xml");
+        Files.writeString(descriptor, "<?xml version=\"1.0\"?>\n<project>\n    <name>proj-d</name>\n");
+        var strategy = new ProjectDescriptorBasedResolvingStrategy();
+
+        var failure = assertThrows(InvalidProjectDescriptorException.class,
+                () -> strategy.resolveProject(projectFolder));
+
+        assertEquals("""
+                Failed to parse 'rules.xml': line 4, column 1: \
+                XML document structures must start and end within the same entity.""", failure.getMessage());
+    }
+
+    /** A descriptor deleted after the project was found is told by the file it was in (EPBDS-17364). */
+    @Test
+    void aDeletedDescriptorIsToldByItsFile(@TempDir Path projectFolder) {
+        var strategy = new ProjectDescriptorBasedResolvingStrategy();
+
+        var failure = assertThrows(InvalidProjectDescriptorException.class,
+                () -> strategy.resolveProject(projectFolder));
+
+        assertEquals("Project descriptor is not found. File 'rules.xml' is missed.", failure.getMessage());
+    }
 }

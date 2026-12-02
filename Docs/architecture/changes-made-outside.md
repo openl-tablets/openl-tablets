@@ -170,6 +170,13 @@ folder. So the projects of a design repository on the file system are edited whe
   the change. A write the workbook refuses as
   changed outside (`409`) asks a person to refresh the project; the MCP server tells the agent to read the table again
   instead, as the session builds the module from its workbooks again after the refusal and no refresh call is needed.
+- **Folders added and deleted.** The repository watcher reports a project folder another program adds or deletes, and
+  the scan that follows lists the project or leaves it out (`.listener-timer-period` of the repository). Until then a
+  deleted project is still listed: `FileSystemRepository` takes a file deleted while it lists or reads it for one that
+  is not there, so the project shows no files and no tags, and nothing is logged as an error. A project whose
+  `rules.xml` is not well-formed, such as one still being copied, is listed under the name of its folder. `WebStudio`
+  leaves it out of the projects it compiles with and logs one line that names the file, the line and the reason, without
+  a stack trace; the other projects, the open one among them, keep working.
 - **Safety.** A write of a workbook is refused when another program changed the file since it was read (above), and
   a write of a table or a file based on an outdated read is refused by its version.
 - **Ignored paths.** The folder of the projects is often a working copy of a developer, with the `.git` folder, the

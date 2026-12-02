@@ -1,5 +1,6 @@
 package org.openl.rules.project.abstraction;
 
+import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.io.InputStream;
 import java.util.Date;
@@ -20,14 +21,23 @@ public class AProjectResource extends AProjectArtefact implements IProjectResour
         super(project, repository, fileData);
     }
 
+    /**
+     * Opens the content of the file.
+     *
+     * @throws ProjectException when the content cannot be read; a file the repository does not hold any more, such
+     *                          as one deleted by another program, is told by a {@link FileNotFoundException} cause
+     */
     @Override
     public InputStream getContent() throws ProjectException {
         try {
-            if (isHistoric()) {
-                return getRepository().readHistory(getFileData().getName(), getFileData().getVersion()).getStream();
-            } else {
-                return getRepository().read(getFileData().getName()).getStream();
+            var name = getFileData().getName();
+            var item = isHistoric()
+                    ? getRepository().readHistory(name, getFileData().getVersion())
+                    : getRepository().read(name);
+            if (item == null) {
+                throw new FileNotFoundException("File '%s' is not found.".formatted(name));
             }
+            return item.getStream();
         } catch (IOException ex) {
             throw new ProjectException(ex.getMessage(), ex);
         }

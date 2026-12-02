@@ -12,6 +12,7 @@ import java.nio.file.FileVisitResult;
 import java.nio.file.Files;
 import java.nio.file.InvalidPathException;
 import java.nio.file.LinkOption;
+import java.nio.file.NoSuchFileException;
 import java.nio.file.Path;
 import java.nio.file.SimpleFileVisitor;
 import java.nio.file.attribute.BasicFileAttributes;
@@ -59,7 +60,8 @@ import org.openl.util.FileUtils;
  *
  * <p>The changes made through one repository are made one at a time, and a reading waits for a change under way:
  * a folder saved whole is seen as it was or as it is saved, never half saved. A change made by another program is not
- * waited for.
+ * waited for: a file or a folder it deletes while the repository lists or reads it is not found, as if it was gone
+ * before.
  *
  * @author Yury Molchan
  */
@@ -143,6 +145,8 @@ public class FileSystemRepository implements Repository, IgnoringRepository, Clo
     /**
      * Walks the files of a folder the listings show: a file, or a link to one, whose path is not ignored. An ignored
      * folder is not read.
+     *
+     * <p>A file or a folder deleted by another program while the folder is walked is left out.
      */
     void walkListed(Path directory, Consumer<Path> onFile) throws IOException {
         Files.walkFileTree(directory, new SimpleFileVisitor<>() {
@@ -159,15 +163,33 @@ public class FileSystemRepository implements Repository, IgnoringRepository, Clo
                 }
                 return FileVisitResult.CONTINUE;
             }
+
+            @Override
+            public FileVisitResult visitFileFailed(Path file, IOException exc) throws IOException {
+                if (isMissing(exc)) {
+                    return FileVisitResult.CONTINUE;
+                }
+                throw exc;
+            }
         });
     }
 
+    /** Adds the data of a file or a folder to the list. One deleted by another program meanwhile is left out. */
     private void addFileData(List<FileData> list, Path file, Path directory) {
         try {
             list.add(getFileData(file));
         } catch (Exception ex) {
-            log.warn("Failed to resolve file '{}' in the directory '{}'.", file.getFileName(), directory, ex);
+            if (isMissing(ex)) {
+                log.debug("'{}' is deleted while the directory '{}' is listed.", file.getFileName(), directory);
+            } else {
+                log.warn("Failed to resolve '{}' in the directory '{}'.", file.getFileName(), directory, ex);
+            }
         }
+    }
+
+    /** Tells a failure caused by a file or a folder that does not exist, such as one deleted by another program. */
+    private static boolean isMissing(Exception e) {
+        return e instanceof NoSuchFileException || e instanceof FileNotFoundException;
     }
 
     @Override
@@ -175,7 +197,12 @@ public class FileSystemRepository implements Repository, IgnoringRepository, Clo
     public @Nullable FileData check(String name) throws IOException {
         var file = resolveInRoot(name);
         if (Files.exists(file) && !isIgnored(file)) {
-            return getFileData(file);
+            try {
+                return getFileData(file);
+            } catch (FileNotFoundException | NoSuchFileException e) {
+                // Deleted by another program after it was found
+                return null;
+            }
         }
         return null;
     }
@@ -185,9 +212,14 @@ public class FileSystemRepository implements Repository, IgnoringRepository, Clo
     public @Nullable FileItem read(String name) throws IOException {
         var file = resolveInRoot(name);
         if (Files.exists(file) && !isIgnored(file)) {
-            var data = getFileData(file);
-            var stream = Files.newInputStream(file);
-            return new FileItem(data, stream);
+            try {
+                var data = getFileData(file);
+                var stream = Files.newInputStream(file);
+                return new FileItem(data, stream);
+            } catch (FileNotFoundException | NoSuchFileException e) {
+                // Deleted by another program after it was found
+                return null;
+            }
         }
         return null;
     }
@@ -573,13 +605,10 @@ public class FileSystemRepository implements Repository, IgnoringRepository, Clo
         var directory = resolveInRoot(path);
         if (Files.isDirectory(directory)) {
             try (var stream = Files.list(directory)) {
-                stream.filter(file -> Files.isDirectory(file) && isListed(file)).forEach(file -> {
-                    try {
-                        files.add(getFileData(file));
-                    } catch (Exception ex) {
-                        log.warn("Failed to resolve folder '{}'.", directory, ex);
-                    }
-                });
+                stream.filter(file -> Files.isDirectory(file) && isListed(file))
+                        .forEach(file -> addFileData(files, file, directory));
+            } catch (NoSuchFileException e) {
+                log.debug("The directory '{}' is deleted while it is listed.", directory);
             } catch (IOException e) {
                 log.warn("Failed to list folders in directory '{}'.", directory, e);
             }

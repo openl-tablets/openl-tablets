@@ -34,6 +34,7 @@ import org.openl.rules.project.instantiation.ReloadType;
 import org.openl.rules.project.model.Module;
 import org.openl.rules.project.model.ProjectDescriptor;
 import org.openl.rules.project.model.RulesDeploy;
+import org.openl.rules.project.resolving.InvalidProjectDescriptorException;
 import org.openl.rules.project.resolving.ProjectResolver;
 import org.openl.rules.project.resolving.ProjectResolvingException;
 import org.openl.rules.repository.api.BranchRepository;
@@ -469,6 +470,10 @@ public class WebStudio implements DesignTimeRepositoryListener {
     /**
      * Resolves the descriptor of the project and adds it to the projects of its repository. A project that cannot be
      * resolved is logged and left out.
+     *
+     * <p>A project whose descriptor is missing or not valid, such as one deleted or still being copied by another
+     * program, is logged in one line that names the file and the reason. Any other failure is logged with its stack
+     * trace.
      */
     private void addProjectDescriptor(Map<String, List<ProjectDescriptor>> resolved,
                                       LocalWorkspace localWorkspace,
@@ -487,6 +492,8 @@ public class WebStudio implements DesignTimeRepositoryListener {
                 resolvedDescriptor.getModules().sort(MODULES_COMPARATOR);
                 projectDescriptors.add(resolvedDescriptor);
             }
+        } catch (InvalidProjectDescriptorException e) {
+            log.warn("Project '{}' is skipped. {}", project.getName(), e.getMessage());
         } catch (Exception e) {
             log.warn(e.getMessage(), e);
         }
