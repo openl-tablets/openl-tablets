@@ -12,6 +12,7 @@ import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
+import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.InvalidPathException;
@@ -19,6 +20,7 @@ import java.nio.file.Path;
 import java.nio.file.attribute.FileTime;
 import java.util.ArrayList;
 import java.util.Calendar;
+import java.util.Comparator;
 import java.util.Date;
 import java.util.List;
 import java.util.zip.ZipEntry;
@@ -230,6 +232,73 @@ class FileSystemRepositoryTest {
         // Valid relative paths keep working.
         assertList(repo, "", 1);
         assertList(repo, "folder/", 1);
+    }
+
+    /**
+     * A file another program deletes after the repository found it is not found: reading and checking it find
+     * nothing, and a listing leaves it out (EPBDS-17364).
+     */
+    @Test
+    void aFileDeletedAfterItIsFoundIsNotFound() throws IOException {
+        var repo = new FileSystemRepository() {
+            @Override
+            protected FileData getFileData(Path file) throws IOException {
+                if (file.getFileName().toString().startsWith("gone")) {
+                    Files.deleteIfExists(file);
+                }
+                return super.getFileData(file);
+            }
+        };
+        repo.setRoot(tmpDir);
+        repo.initialize();
+        Files.createDirectories(tmpDir.resolve("project/gone-folder"));
+        Files.createDirectories(tmpDir.resolve("project/folder"));
+        Files.writeString(tmpDir.resolve("project/gone.txt"), "deleted");
+        Files.writeString(tmpDir.resolve("project/stays.txt"), "stays");
+
+        assertNull(repo.check("project/gone.txt"));
+        Files.writeString(tmpDir.resolve("project/gone.txt"), "deleted");
+        assertNull(repo.read("project/gone.txt"));
+        Files.writeString(tmpDir.resolve("project/gone.txt"), "deleted");
+        assertEquals(List.of("project/stays.txt"), repo.list("project/").stream().map(FileData::getName).toList());
+        assertEquals(List.of("project/folder"),
+                repo.listFolders("project/").stream().map(FileData::getName).toList());
+    }
+
+    /**
+     * A file or a folder another program deletes while a folder is walked is left out, and so is the folder walked
+     * when it is deleted itself (EPBDS-17364).
+     */
+    @Test
+    void aFileDeletedWhileTheFolderIsWalkedIsLeftOut() throws IOException {
+        var repo = createRepository();
+        for (var name : List.of("a.txt", "b.txt", "c/d.txt", "e/f/g.txt")) {
+            assertSave(repo, "project/" + name, name);
+        }
+        var walked = new ArrayList<Path>();
+
+        repo.walkListed(tmpDir.resolve("project"), file -> {
+            if (walked.isEmpty()) {
+                deleteAllBut(tmpDir.resolve("project"), file);
+            }
+            walked.add(file);
+        });
+        repo.walkListed(tmpDir.resolve("absent"), walked::add);
+
+        assertEquals(1, walked.size(), "Only the file walked before the others were deleted: " + walked);
+    }
+
+    /** Deletes every file and folder of a folder, but the file and the folders it is in. */
+    private static void deleteAllBut(Path folder, Path kept) {
+        try (var tree = Files.walk(folder)) {
+            for (var path : tree.sorted(Comparator.reverseOrder()).toList()) {
+                if (!kept.startsWith(path)) {
+                    Files.delete(path);
+                }
+            }
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
     }
 
     private FileSystemRepository createRepository() {

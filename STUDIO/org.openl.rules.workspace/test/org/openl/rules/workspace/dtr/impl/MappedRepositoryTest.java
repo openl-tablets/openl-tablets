@@ -108,6 +108,53 @@ class MappedRepositoryTest {
     }
 
     /**
+     * A rules.xml that is not well-formed, such as one still being copied, maps its project under its folder name.
+     */
+    @Test
+    void aDescriptorStillBeingWrittenMapsTheFolderName() throws IOException {
+        writeProject("copying", "<?xml version=\"1.0\"?>\n<project>\n    <name>Copied");
+        writeProject("named-project", "<project><name>RealName</name></project>");
+
+        var mapped = listMappedFolders("DESIGN/");
+
+        assertEquals(2, mapped.size(), "Both projects must be mapped: " + mapped);
+        assertTrue(mapped.stream().anyMatch(name -> name.startsWith("DESIGN/copying:")),
+                "An unfinished rules.xml must fall back to the folder name, but was: " + mapped);
+    }
+
+    /**
+     * A project folder deleted by another program while the mapping is built is left out, and the other projects
+     * are still mapped (EPBDS-17364).
+     */
+    @Test
+    void aFolderDeletedWhileTheMappingIsBuiltIsLeftOut() throws IOException {
+        writeProject("beta/gone", "<project><name>Gone</name></project>");
+        writeProject("alpha/stays", "<project><name>Stays</name></project>");
+        var delegate = new FileSystemRepository() {
+            @Override
+            public @Nullable FileItem read(String name) throws IOException {
+                if (name.equals("beta/gone/rules.xml")) {
+                    // Deleted after the repository found it, before it is read
+                    Files.delete(root.resolve(name));
+                }
+                return super.read(name);
+            }
+        };
+        delegate.setRoot(root);
+        delegate.initialize();
+
+        var mapped = MappedRepository.create(delegate, "DESIGN/");
+        try {
+            var names = mapped.listFolders("DESIGN/").stream().map(FileData::getName).toList();
+
+            assertEquals(1, names.size(), "Only the project that stays must be mapped: " + names);
+            assertTrue(names.getFirst().startsWith("DESIGN/Stays:"), "The project that stays: " + names);
+        } finally {
+            ((Closeable) mapped).close();
+        }
+    }
+
+    /**
      * Two folders may declare the same project name, and both must keep it.
      *
      * A suffix invented to tell them apart shows a project no descriptor declares, and hides which folder that
@@ -630,6 +677,33 @@ class MappedRepositoryTest {
 
             assertEquals(List.of("Described", "plain"), businessNames(((Repository) mapped).listFolders("DESIGN/")));
             assertThrows(IOException.class, () -> mapped.addMapping("rules/described"));
+        } finally {
+            ((Closeable) mapped).close();
+        }
+    }
+
+    /** A folder whose descriptor another program deletes while it is added is named after the folder (EPBDS-17364). */
+    @Test
+    void addedFolderWhoseDescriptorIsDeletedMeanwhileIsMappedByItsName() throws IOException {
+        var delegate = new FileSystemRepository() {
+            @Override
+            public @Nullable FileItem read(String name) throws IOException {
+                if (name.equals("rules/vanishing/rules.xml")) {
+                    // Deleted after the repository found it, before it is read
+                    Files.delete(root.resolve(name));
+                }
+                return super.read(name);
+            }
+        };
+        delegate.setRoot(root);
+        delegate.initialize();
+        var mapped = (FolderMapper) MappedRepository.create(delegate, "DESIGN/");
+        try {
+            writeProject("rules/vanishing", "<project><name>Vanishing</name></project>");
+
+            mapped.addMapping("rules/vanishing");
+
+            assertEquals(List.of("vanishing"), businessNames(((Repository) mapped).listFolders("DESIGN/")));
         } finally {
             ((Closeable) mapped).close();
         }

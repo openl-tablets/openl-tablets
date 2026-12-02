@@ -20,8 +20,6 @@ import java.util.concurrent.locks.ReentrantLock;
 import java.util.concurrent.locks.ReentrantReadWriteLock;
 import java.util.function.Predicate;
 import java.util.stream.Collectors;
-import javax.xml.xpath.XPathExpressionException;
-import javax.xml.xpath.XPathFactory;
 
 import lombok.AccessLevel;
 import lombok.Getter;
@@ -29,7 +27,6 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 import lombok.extern.slf4j.Slf4j;
 import org.jspecify.annotations.Nullable;
-import org.xml.sax.InputSource;
 
 import org.openl.rules.project.abstraction.ArtefactProperties;
 import org.openl.rules.project.model.ProjectDescriptor;
@@ -496,10 +493,10 @@ public final class MappedRepository implements BranchRepository, Closeable, Fold
         }
 
         var fullName = internal + "/rules.xml";
-        var fileData = delegate.check(fullName);
+        // A descriptor deleted by another program after it was found names the project after its folder too
+        var descriptorItem = delegate.check(fullName) == null ? null : delegate.read(fullName);
         ProjectInfo project;
-        if (fileData != null) {
-            var descriptorItem = delegate.read(fullName);
+        if (descriptorItem != null) {
             try (var is = descriptorItem.getStream()) {
                 project = new ProjectInfo(getProjectName(is, internal), internal);
             }
@@ -850,13 +847,19 @@ public final class MappedRepository implements BranchRepository, Closeable, Fold
                 : projectNamesByDescriptorRevision.get(descriptorRevision);
         if (descriptorName == null) {
             var fileItem = delegate.read(descriptorPath);
+            if (fileItem == null) {
+                // Deleted by another program after it was found
+                return null;
+            }
+            String declaredName;
             try (var stream = fileItem.getStream()) {
                 // A nameless descriptor is cached as an empty name, so it is not read and parsed again.
-                descriptorName = Objects.requireNonNullElse(getProjectName(stream), "");
+                declaredName = Objects.requireNonNullElse(ProjectDescriptor.readName(stream), "");
             }
             if (descriptorRevision != null) {
-                projectNamesByDescriptorRevision.putIfAbsent(descriptorRevision, descriptorName);
+                projectNamesByDescriptorRevision.putIfAbsent(descriptorRevision, declaredName);
             }
+            descriptorName = declaredName;
         }
 
         var projectName = ProjectDescriptor.resolveName(descriptorName, FileUtils.getName(folderPath));
@@ -989,25 +992,6 @@ public final class MappedRepository implements BranchRepository, Closeable, Fold
                 () -> projectIndex.getProjects().add(new ProjectInfo(projectName, mappingData.getInternalPath())));
     }
 
-
-    /**
-     * The project name a rules.xml declares, with its whitespace collapsed as {@link ProjectDescriptor} reads it.
-     *
-     * <p>A name written with spaces around it, such as {@code "Claim "}, is the name {@code "Claim"}: the project is
-     * listed, opened and found under the one name its descriptor resolves to.
-     */
-    private String getProjectName(InputStream inputStream) {
-        try {
-            var inputSource = new InputSource(inputStream);
-            XPathFactory factory = XPathFactory.newInstance();
-            var xPath = factory.newXPath();
-            var xPathExpression = xPath.compile("normalize-space(/project/name)");
-            return xPathExpression.evaluate(inputSource);
-        } catch (XPathExpressionException e) {
-            return null;
-        }
-    }
-
     /**
      * Reads the project name from a rules.xml descriptor, or uses the folder name when the descriptor
      * has no project name. The naming rule is shared with {@link ProjectDescriptor#resolveName}.
@@ -1017,7 +1001,7 @@ public final class MappedRepository implements BranchRepository, Closeable, Fold
      * @return the project name, never blank
      */
     private String getProjectName(InputStream inputStream, String folderPath) {
-        return ProjectDescriptor.resolveName(getProjectName(inputStream), FileUtils.getName(folderPath));
+        return ProjectDescriptor.resolveName(ProjectDescriptor.readName(inputStream), FileUtils.getName(folderPath));
     }
 
     private boolean isUpdateConfigNeeded(FileData folderData) {

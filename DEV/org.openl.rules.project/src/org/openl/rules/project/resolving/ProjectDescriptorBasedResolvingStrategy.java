@@ -1,13 +1,15 @@
 package org.openl.rules.project.resolving;
 
-import java.io.FileNotFoundException;
+import java.io.IOException;
 import java.nio.file.Files;
+import java.nio.file.NoSuchFileException;
 import java.nio.file.Path;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashSet;
 import java.util.Set;
 import java.util.function.Predicate;
+import jakarta.xml.bind.JAXBException;
 
 import lombok.extern.slf4j.Slf4j;
 import org.jspecify.annotations.Nullable;
@@ -41,12 +43,19 @@ public class ProjectDescriptorBasedResolvingStrategy implements ResolvingStrateg
         return resolveProject(folder, file -> false);
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * <p>A descriptor file that is missing or not valid, such as one deleted or still being written by another
+     * program, is told by an {@link InvalidProjectDescriptorException} whose message names the file and the reason.
+     */
     @Override
     public ProjectDescriptor resolveProject(Path folder, Predicate<Path> ignored) throws ProjectResolvingException {
+        var declared = readDescriptor(folder);
         var globalErrorMessages = new LinkedHashSet<String>();
         var propertiesFileNameProcessorBuilder = new PropertiesFileNameProcessorBuilder();
         try {
-            var projectDescriptor = ProjectDescriptor.read(folder).expand(ignored);
+            var projectDescriptor = declared.expand(ignored);
             var processor = buildProcessor(propertiesFileNameProcessorBuilder, projectDescriptor, globalErrorMessages);
             globalErrorMessages.addAll(ModuleNames.duplicates(projectDescriptor.getModules()));
 
@@ -60,14 +69,24 @@ public class ProjectDescriptorBasedResolvingStrategy implements ResolvingStrateg
                 setModuleProperties(module, processor, globalErrorMessages, globalWarnMessages);
             }
             return projectDescriptor;
-        } catch (FileNotFoundException e) {
-            throw new ProjectResolvingException(
-                    "Project descriptor is not found. File '" + ProjectDescriptor.FILE_NAME + "' is missed.",
-                    e);
         } catch (Exception e) {
             throw new ProjectResolvingException("Failed to read project descriptor.", e);
         } finally {
             propertiesFileNameProcessorBuilder.destroy();
+        }
+    }
+
+    private static ProjectDescriptor readDescriptor(Path folder) throws ProjectResolvingException {
+        try {
+            return ProjectDescriptor.load(folder);
+        } catch (NoSuchFileException e) {
+            throw new InvalidProjectDescriptorException(
+                    "Project descriptor is not found. File '" + ProjectDescriptor.FILE_NAME + "' is missed.",
+                    e);
+        } catch (IOException e) {
+            throw e.getCause() instanceof JAXBException
+                    ? new InvalidProjectDescriptorException(e.getMessage(), e)
+                    : new ProjectResolvingException(e.getMessage(), e);
         }
     }
 

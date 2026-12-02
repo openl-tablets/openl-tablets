@@ -7,10 +7,13 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
 import java.io.IOException;
+import java.io.PrintStream;
 import java.net.URISyntaxException;
 import java.net.URL;
 import java.net.URLClassLoader;
@@ -18,6 +21,7 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.FileSystem;
 import java.nio.file.FileSystems;
 import java.nio.file.Files;
+import java.nio.file.NoSuchFileException;
 import java.nio.file.Path;
 import java.time.Duration;
 import java.util.ArrayList;
@@ -28,12 +32,20 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
+import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
 class ProjectDescriptorTest {
 
     private static final Path DESCRIPTOR_ZIP = Path.of("test-resources/descriptor.zip");
+
+    /** A descriptor another program is still writing: it ends before the elements it opened are closed. */
+    private static final String UNFINISHED = """
+            <?xml version="1.0" encoding="UTF-8"?>
+            <project>
+                <name>proj-d</name>
+            """;
 
     /** A Markdown file of a table: its text starts with a front matter that has the table key. */
     private static final byte[] TABLE = "---\ntable: Datatype Rate\n---\n".getBytes(StandardCharsets.UTF_8);
@@ -144,6 +156,75 @@ class ProjectDescriptorTest {
 
         // Spelled the way Windows does: read as the one path every consumer compares and resolves.
         assertEquals("rules/Algorithms.xlsx", descriptor.getModules().getFirst().getRulesRootPath());
+    }
+
+    /**
+     * A descriptor still being written is no descriptor: reading it gives nothing, and loading it tells the name of
+     * the file, the line and the reason in the message (EPBDS-17364).
+     */
+    @Test
+    void aDescriptorStillBeingWrittenIsNotRead(@TempDir Path projectFolder) throws IOException {
+        var file = projectFolder.resolve(ProjectDescriptor.FILE_NAME);
+        Files.writeString(file, UNFINISHED);
+
+        assertNull(ProjectDescriptor.read(projectFolder));
+        assertNull(ProjectDescriptor.read(new ByteArrayInputStream(UNFINISHED.getBytes(StandardCharsets.UTF_8)),
+                "delta/proj-d/rules.xml"));
+        var failure = assertThrows(IOException.class, () -> ProjectDescriptor.load(projectFolder));
+        assertEquals("Failed to parse 'rules.xml': line 4, column 1: "
+                + "XML document structures must start and end within the same entity.", failure.getMessage());
+    }
+
+    /** A missing descriptor is no descriptor, and loading it tells the file is missing (EPBDS-17364). */
+    @Test
+    void aMissingDescriptorIsNotRead(@TempDir Path projectFolder) {
+        assertNull(ProjectDescriptor.read(projectFolder));
+        assertNull(ProjectDescriptor.read(projectFolder.resolve(ProjectDescriptor.FILE_NAME)));
+        var failure = assertThrows(NoSuchFileException.class, () -> ProjectDescriptor.load(projectFolder));
+        assertEquals(projectFolder.resolve(ProjectDescriptor.FILE_NAME).toString(), failure.getFile());
+    }
+
+    @Test
+    void loadsTheDescriptorOfAFolder(@TempDir Path projectFolder) throws IOException {
+        Files.writeString(projectFolder.resolve(ProjectDescriptor.FILE_NAME), "<project><name>Loaded</name></project>");
+
+        var descriptor = ProjectDescriptor.load(projectFolder);
+
+        assertEquals("Loaded", descriptor.getName());
+        assertEquals(projectFolder, descriptor.getProjectFolder());
+    }
+
+    /**
+     * The name is read as the descriptor reads it: trimmed, its spaces collapsed, after a DOCTYPE too, whose external
+     * DTD is not loaded. A descriptor without a name gives an empty one, and one that is not well-formed XML gives
+     * none and prints nothing to the console.
+     */
+    @Test
+    void readsTheNameAlone() {
+        var console = System.err;
+        var printed = new ByteArrayOutputStream();
+        try (var err = new PrintStream(printed, true, StandardCharsets.UTF_8)) {
+            System.setErr(err);
+            assertEquals("Claim Auto", readName("<project><name>  Claim\n\t Auto </name><modules/></project>"));
+            assertEquals("", readName("<project><modules/></project>"));
+            assertEquals("Claims", readName("<!DOCTYPE project><project><name>Claims</name></project>"));
+            assertEquals("Claims", readName("<!DOCTYPE project SYSTEM \"http://localhost:1/project.dtd\">"
+                    + "<project><name>Claims</name></project>"));
+            var withEntity = "<!DOCTYPE project [<!ENTITY n 'Claims'>]><project><name>&n;</name></project>";
+            assertEquals("Claims", readName(withEntity), "an internal entity is expanded");
+            assertEquals("Claims",
+                    ProjectDescriptor.read(new ByteArrayInputStream(withEntity.getBytes(StandardCharsets.UTF_8)))
+                            .getName(),
+                    "as the whole descriptor is read");
+            assertNull(readName(UNFINISHED));
+        } finally {
+            System.setErr(console);
+        }
+        assertEquals("", printed.toString(StandardCharsets.UTF_8));
+    }
+
+    private static @Nullable String readName(String descriptor) {
+        return ProjectDescriptor.readName(new ByteArrayInputStream(descriptor.getBytes(StandardCharsets.UTF_8)));
     }
 
     @Test

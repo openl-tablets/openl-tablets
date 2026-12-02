@@ -65,7 +65,7 @@ public class ProjectDescriptorArtefactResolver {
             InputStream content = null;
             try {
                 content = resource.getContent();
-                descriptor = ProjectDescriptor.read(content);
+                descriptor = ProjectDescriptor.read(content, project.getRealPath() + "/" + ProjectDescriptor.FILE_NAME);
             } finally {
                 IOUtils.closeQuietly(content);
             }
