@@ -178,13 +178,14 @@ The following related properties have no field in the UI:
 
 #### Audit Log
 
-OpenL Studio keeps the audit log in its database in every user mode but Single-User. Two settings control it, set in
-the **Audit Log** section of the System page or as properties:
+OpenL Studio keeps the audit log in its database in every user mode but Single-User, which writes the events to the
+console only, by the `OpenL.audit` logger. Two settings control it, set in the **Audit Log** section of the System page
+or as properties:
 
 - **`audit.retention`** — how long an event is kept: a number with its unit, `90d` (days), `2w` (weeks), `6m`
   (months) or `1y` (years), or a period in ISO 8601, such as `P1Y6M`. Empty, the default, keeps the events forever.
 - **`audit.outputs.console`** — `true` also writes every event to the console, by the `OpenL.audit` logger. Off by
-  default. The database keeps the events either way.
+  default. The database keeps the events either way. Single-User mode writes them to the console whatever the value.
 
 A number without its unit, such as `90`, is not read as days: it is refused, as a period of zero or less, such as
 `0d`, is. The System page names the error under the field and saves nothing, and OpenL Studio does not start with
@@ -210,9 +211,9 @@ A JSON layout, such as the `ecs` format of the OpenL Studio Docker image, also w
 it was recorded, whatever happens to the database of OpenL Studio.
 
 A setting the environment sets — an environment variable, a system property or a properties file, as the values of a
-Helm chart are — is compared at every start with the one of the last start. The settings added, changed and removed
-are recorded by their names, never by their values: the home folder of the instance keeps only fingerprints of the
-values, in `settings-snapshot.properties`.
+Helm chart are — is compared at every start with the one of the last start, in every user mode but Single-User. The
+settings added, changed and removed are recorded by their names, never by their values: the home folder of the
+instance keeps only fingerprints of the values, in `settings-snapshot.properties`.
 
 The events themselves are described in
 [Reviewing the Audit Log](../openl-studio/administration/08-audit-log.md#reviewing-the-audit-log).

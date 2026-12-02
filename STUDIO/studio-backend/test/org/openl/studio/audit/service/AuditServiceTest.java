@@ -7,6 +7,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
+import java.io.ByteArrayOutputStream;
+import java.io.PrintStream;
+import java.nio.charset.StandardCharsets;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
@@ -308,14 +311,32 @@ class AuditServiceTest {
         assertEquals(Map.of("text", "{broken"), all().getFirst().details());
     }
 
+    /** The single-user mode keeps no log: its events go to the console only, though the copy to it is off. */
     @Test
-    void recordsNothingInSingleUserMode() {
+    void writesTheEventsOfTheSingleUserModeToTheConsoleOnly() {
         var singleUser = new AuditService(auditRecordDao, "single", false);
-
-        singleUser.recordEvent(AuditEvent.builder().action(AuditAction.SIGN_IN).build());
-        singleUser.recordUnlessRepeated(AuditEvent.builder().action(AuditAction.AUDIT_LOG_READ).build());
+        var console = System.err;
+        var printed = new ByteArrayOutputStream();
+        System.setErr(new PrintStream(printed, true, StandardCharsets.UTF_8));
+        try {
+            singleUser.recordEvent(AuditEvent.builder()
+                    .action(AuditAction.PROJECT_SAVED)
+                    .targetType(AuditTargetType.PROJECT)
+                    .target("Bank Rating")
+                    .build());
+            singleUser.recordUnlessRepeated(AuditEvent.builder().action(AuditAction.AUDIT_LOG_READ).build());
+        } finally {
+            System.setErr(console);
+        }
 
         assertTrue(all().isEmpty());
+        var lines = printed.toString(StandardCharsets.UTF_8)
+                .lines()
+                .filter(line -> line.contains("OpenL.audit"))
+                .toList();
+        assertEquals(1, lines.size(), "One line, for the event: " + lines);
+        assertTrue(lines.getFirst().endsWith(" projectSaved success targetType=project target=Bank Rating"),
+                lines.getFirst());
     }
 
     @Test
