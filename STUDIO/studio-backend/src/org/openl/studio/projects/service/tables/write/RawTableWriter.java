@@ -609,9 +609,10 @@ public class RawTableWriter extends TableWriter<RawTableView> {
      * replaces every merge starting in the area it covers, unless it spans the same cells. Only {@code unmerge}
      * splits a merged cell.
      *
-     * <p>Nothing is changed when a span leaves the table, when a cell under a span of the update has a value, or when
-     * a line would be left blank: a line whose only cells are covered, by a span of the update or by a merged cell it
-     * keeps, is not blank.
+     * <p>Nothing is changed when a span leaves the table, or when a cell under a span of the update has a value.
+     *
+     * <p>Empty cells of the update are not checked here. The save refuses the table the update leaves only when one of
+     * its rows or columns is blank as a whole, the cells the update does not reach included.
      */
     private void prepareUpdate(IGridTable developerView, List<PlacedLine> lines) {
         var spans = new ArrayList<IGridRegion>();
@@ -620,11 +621,7 @@ public class RawTableWriter extends TableWriter<RawTableView> {
         spans.forEach(span -> requireSpanInTable(span, tableRegion));
         lines.forEach(line -> requireNoValueUnderSpans(line, spans));
         var absoluteSpans = spans.stream().map(span -> toAbsolute(span, tableRegion)).toList();
-        var replaced = mergesReplaced(developerView.getGrid(), absoluteSpans);
-        for (var line : lines) {
-            requireLineFilled(developerView, line, absoluteSpans, replaced);
-        }
-        removeMerges(developerView, replaced);
+        removeMerges(developerView, mergesReplaced(developerView.getGrid(), absoluteSpans));
     }
 
     private static void requireSpanInTable(IGridRegion span, IGridRegion tableRegion) {
@@ -686,35 +683,6 @@ public class RawTableWriter extends TableWriter<RawTableView> {
     private static boolean isWritten(@Nullable RawCellInput cell) {
         return cell != null && !Boolean.TRUE.equals(cell.covered())
                 && hasWritableContent(cell.value(), cell.formula(), null, null);
-    }
-
-    /**
-     * Refuses a line of an update that would be left blank, which would split the table. A cell that writes nothing
-     * fills the line when a span of the update or a merged cell the update keeps covers it.
-     */
-    private static void requireLineFilled(IGridTable developerView, PlacedLine line, List<IGridRegion> spans,
-                                          List<IGridRegion> replaced) {
-        var filled = hasSomeContent(line.cells());
-        for (var i = 0; !filled && i < line.cells().size(); i++) {
-            filled = isHeldByMerge(developerView, line.rowOf(i), line.columnOf(i), spans, replaced);
-        }
-        if (!filled) {
-            throw new BadRequestException("table.action.line.all-empty.message");
-        }
-    }
-
-    /** Whether a span of the update, or a merged cell the update keeps, covers a cell other than its first one. */
-    private static boolean isHeldByMerge(IGridTable developerView, int row, int column, List<IGridRegion> spans,
-                                         List<IGridRegion> replaced) {
-        var tableRegion = developerView.getRegion();
-        var absColumn = tableRegion.getLeft() + column;
-        var absRow = tableRegion.getTop() + row;
-        if (spans.stream().anyMatch(span -> GridRegionUtils.contains(span, absColumn, absRow))) {
-            return true;
-        }
-        var merged = developerView.getGrid().getRegionContaining(absColumn, absRow);
-        return merged != null && (merged.getLeft() != absColumn || merged.getTop() != absRow)
-                && replaced.stream().noneMatch(region -> sameCells(region, merged));
     }
 
     /** Removes merged cells from the sheet; the save tells the layout their cells unless the write merges them again. */

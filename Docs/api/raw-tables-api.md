@@ -430,6 +430,8 @@ is refused with `400` and `openl.error.400.table.action.line.all-empty.message`,
 - The rule holds for every write: create, full update, append, and each cell, line, and range action.
 - It is checked against the table that the write produces, not only against the rows of the request. A single-cell
   update that empties the last filled cell of its row or column is refused like a blank row.
+- Empty cells clear part of a line. A `range` of `{"value": null}` cells is taken when each row and each column it
+  crosses keeps a value outside it, as the same cells cleared by `cell` updates are.
 - A cell that a merge spans into is not blank, so a line that an existing merge crosses stays valid.
 - Blank lines around the table are not affected.
 

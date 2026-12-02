@@ -1,0 +1,3 @@
+GET /rest/projects/PKZDAZ0PS11HY/tables/WGN4Y3TJMV5060DQ?raw=true&fields=source HTTP/1.1
+Authorization: ${ADMIN_AUTH_TOCKEN}
+
