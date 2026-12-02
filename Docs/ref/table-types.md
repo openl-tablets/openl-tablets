@@ -15,7 +15,8 @@ A table is a rectangular block of cells on a worksheet. Rows are read top to bot
 | Body             | always                          | The data: one rule, field, step, test case or value per row  |
 
 - **A blank row or column ends the table.** OpenL reads the block until the first empty line, so a blank line inside
-  a table splits it and drops everything below.
+  a table splits it and drops everything below. A row with nothing under the cells read above it ends the table too:
+  under a header of one cell, that is a row whose first cell is empty.
 - **The header cell is merged across the full width** of the table. The header is what identifies the table: its
   first word must be a keyword from [Table Type Keywords](#table-type-keywords), or the block is not a table at all.
 - **A block whose first cell is not a keyword is kept as-is** and shown under a shortened form of that cell's text.

@@ -395,6 +395,26 @@ class FormatOnSaveTest {
     }
 
     @Test
+    void createsATableWithNothingUnderItsHeaderOfOneCellOnceTheSaveMergesTheHeader() throws IOException {
+        // Written as sent, the header fills one cell and the empty corner under it would end the table at the header.
+        // The save merges the header across the table, so OpenL reads the table whole.
+        var view = RawTableView.builder()
+                .kind(TableKind.SPREADSHEET)
+                .name("Calc")
+                .source(List.of(
+                        List.of(cell("Spreadsheet SpreadsheetResult Calc()"), cell(null)),
+                        List.of(cell(null), cell("Value")),
+                        List.of(cell("Step1"), cell(1))))
+                .build();
+
+        creator(formattingOn()).createTable(new CreateNewTableRequest("Rules", SHEET, null, view, null), model);
+
+        var calc = TableTestProjects.table(TableTestProjects.projectModel(dir), "Calc").getGridTable();
+        assertEquals(3, calc.getHeight());
+        assertEquals(2, calc.getCell(0, 0).getWidth(), "The header is merged across the table");
+    }
+
+    @Test
     void savesATableOfTheTypeOtherCreatedWithNoRegionsAsWritten() throws IOException {
         var view = RawTableView.builder()
                 .kind(TableKind.OTHER)

@@ -28,6 +28,7 @@ import org.openl.rules.project.abstraction.RulesProject;
 import org.openl.rules.project.model.Module;
 import org.openl.rules.table.GridRegion;
 import org.openl.rules.table.GridRegionUtils;
+import org.openl.rules.table.GridTable;
 import org.openl.rules.table.IOpenLTable;
 import org.openl.rules.ui.ProjectModel;
 import org.openl.studio.common.exception.BadRequestException;
@@ -36,6 +37,7 @@ import org.openl.studio.projects.model.tables.RawTableView;
 import org.openl.studio.projects.model.tables.TableKind;
 import org.openl.studio.projects.service.files.ProjectFileRootFactory;
 import org.openl.studio.projects.service.files.ProjectFilesService;
+import org.openl.studio.projects.service.tables.write.TableWriter;
 
 /**
  * The files of the tables of a Markdown module, a table to a file.
@@ -124,7 +126,8 @@ public class MarkdownTableFiles {
      * Returns the text of the file of a table, laid out as a table is sent to be written.
      *
      * @param table the cells of the table, a merged range in its first cell
-     * @throws BadRequestException when a merged range reaches past the table or overlaps another
+     * @throws BadRequestException when a merged range reaches past the table or overlaps another, or when OpenL would
+     *                             not read the table whole
      * @throws org.openl.excel.parser.markdown.MarkdownWriteException when the table has no Markdown form, such as a
      *                                                                cell holding an Excel formula
      */
@@ -147,6 +150,8 @@ public class MarkdownTableFiles {
                 }
             }
         }
+        TableWriter.requireReadWhole(new GridTable(
+                new GridRegion(0, 0, table.source.size() - 1, table.getWidth() - 1), grid));
         try {
             grid.save();
         } catch (IOException e) {

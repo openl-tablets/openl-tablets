@@ -611,8 +611,8 @@ public class RawTableWriter extends TableWriter<RawTableView> {
      *
      * <p>Nothing is changed when a span leaves the table, or when a cell under a span of the update has a value.
      *
-     * <p>Empty cells of the update are not checked here. The save refuses the table the update leaves only when one of
-     * its rows or columns is blank as a whole, the cells the update does not reach included.
+     * <p>Empty cells of the update are not checked here. The save refuses the table the update leaves only when OpenL
+     * would not read it whole, the cells the update does not reach included.
      */
     private void prepareUpdate(IGridTable developerView, List<PlacedLine> lines) {
         var spans = new ArrayList<IGridRegion>();

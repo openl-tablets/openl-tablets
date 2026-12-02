@@ -11,15 +11,12 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
-import java.util.function.IntPredicate;
-import java.util.stream.IntStream;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.poi.ss.usermodel.BuiltinFormats;
 import org.apache.poi.ss.usermodel.Cell;
 import org.apache.poi.ss.usermodel.CellStyle;
-import org.apache.poi.ss.usermodel.CellType;
 import org.apache.poi.ss.usermodel.Sheet;
 import org.apache.poi.ss.usermodel.Workbook;
 import org.apache.poi.ss.util.CellRangeAddress;
@@ -37,6 +34,7 @@ import org.openl.rules.project.model.Module;
 import org.openl.rules.project.model.ProjectDescriptor;
 import org.openl.rules.table.GridRegion;
 import org.openl.rules.table.GridTable;
+import org.openl.rules.table.IGridTable;
 import org.openl.rules.table.IWritableGrid;
 import org.openl.rules.table.xls.Apostrophes;
 import org.openl.rules.table.xls.PoiExcelHelper;
@@ -343,12 +341,14 @@ public class TableCreatorService {
                     }
                 }
             }
-            requireNoBlankLine(sheet, stamped.getHeight(), stamped.getWidth());
-            PoiExcelHelper.evaluateFormulas(sheet, new GridRegion(TABLE_START_ROW, TABLE_START_COLUMN,
-                    TABLE_START_ROW + stamped.getHeight() - 1, TABLE_START_COLUMN + stamped.getWidth() - 1));
+            var area = new GridTable(new GridRegion(TABLE_START_ROW, TABLE_START_COLUMN,
+                    TABLE_START_ROW + stamped.getHeight() - 1, TABLE_START_COLUMN + stamped.getWidth() - 1),
+                    XlsSheetGridModel.of(sheet));
+            PoiExcelHelper.evaluateFormulas(sheet, area.getRegion());
             if (formatting.onSave()) {
-                format(sheet, builtRegions(request, table), table, stamped.getHeight(), stamped.getWidth());
+                format(area, builtRegions(request, table), table);
             }
+            TableWriter.requireReadWhole(area);
             workbook.write(output);
             return output.toByteArray();
         } catch (IOException e) {
@@ -388,12 +388,10 @@ public class TableCreatorService {
      * written: its header and the properties OpenL Studio stamped under it are laid out from the sheet. A table the
      * client built no regions for is formatted in the regions its text tells.
      *
-     * @param height how many rows the table has as written
-     * @param width  how many columns the table has as written
+     * @param area the area of the sheet the table was written into
      */
-    private static void format(Sheet sheet, @Nullable TableRegions built, RawTableView sent, int height, int width) {
-        var grid = TableWriter.filledPart(new GridTable(new GridRegion(TABLE_START_ROW, TABLE_START_COLUMN,
-                TABLE_START_ROW + height - 1, TABLE_START_COLUMN + width - 1), XlsSheetGridModel.of(sheet)));
+    private static void format(IGridTable area, @Nullable TableRegions built, RawTableView sent) {
+        var grid = TableWriter.filledPart(area);
         var layout = built == null
                 ? RegionShift.ofWritten(grid)
                 : RegionShift.of(built, sent.getHeight(), sent.getWidth());
@@ -503,70 +501,6 @@ public class TableCreatorService {
             row.add(RawTableCell.COVERED_CELL);
         }
         return row;
-    }
-
-    /**
-     * Rejects a table that reached the sheet with a blank row or a blank column.
-     *
-     * <p>OpenL reads a table only as far as its first blank line, so a blank row drops the rows below it and a
-     * blank column drops the columns beyond it. A payload whose rows are all filled can still leave a column
-     * empty across every one of them, and a row of nothing but covered cells reaches the sheet empty unless a
-     * merge declared above really spans into it.
-     *
-     * <p>Checked once the whole table is on the sheet: a line is only blank when no cell and no merge filled it.
-     *
-     * <p>Answers the same payload the same way as a write into an existing module, which reaches
-     * {@link TableWriter#hasBlankLineInside} over a grid instead of over a sheet.
-     *
-     * @param height number of rows the table declares
-     * @param width  number of columns the table declares
-     */
-    private static void requireNoBlankLine(Sheet sheet, int height, int width) {
-        // Read once: a sheet rebuilds its merged regions on every call, and a blank cell asks for them.
-        var merges = sheet.getMergedRegions();
-        IntPredicate rowFilled = row -> IntStream.range(0, width)
-                .anyMatch(column -> carriesContent(sheet, merges, column, row));
-        IntPredicate columnFilled = column -> IntStream.range(0, height)
-                .anyMatch(row -> carriesContent(sheet, merges, column, row));
-        if (TableWriter.hasBlankLineInside(0, height - 1, rowFilled)
-                || TableWriter.hasBlankLineInside(0, width - 1, columnFilled)) {
-            throw new BadRequestException("table.action.line.all-empty.message");
-        }
-    }
-
-    /**
-     * Tells whether OpenL reads the cell as part of the table.
-     *
-     * <p>A cell carries content when it holds a value of its own, or when a merge spanning it starts from a cell
-     * that holds one. Mirrors what the grid reports for a table already on a sheet, including that a text cell of
-     * nothing but whitespace is empty — a table that passed a laxer check here would be read back short.
-     *
-     * @param merges the sheet's merged regions
-     * @param column column of the cell, relative to the table
-     * @param row    row of the cell, relative to the table
-     */
-    private static boolean carriesContent(Sheet sheet, List<CellRangeAddress> merges, int column, int row) {
-        var cellRow = TABLE_START_ROW + row;
-        var cellColumn = TABLE_START_COLUMN + column;
-        if (!isBlank(cellAt(sheet, cellColumn, cellRow))) {
-            return true;
-        }
-        return merges.stream()
-                .filter(region -> region.isInRange(cellRow, cellColumn))
-                .anyMatch(region -> !isBlank(cellAt(sheet, region.getFirstColumn(), region.getFirstRow())));
-    }
-
-    private static @Nullable Cell cellAt(Sheet sheet, int column, int row) {
-        var sheetRow = sheet.getRow(row);
-        return sheetRow == null ? null : sheetRow.getCell(column);
-    }
-
-    /** Tells whether the cell holds nothing OpenL would read, as {@code XlsSheetGridModel} judges it. */
-    private static boolean isBlank(@Nullable Cell cell) {
-        if (cell == null || cell.getCellType() == CellType.BLANK) {
-            return true;
-        }
-        return cell.getCellType() == CellType.STRING && cell.getStringCellValue().isBlank();
     }
 
     /**

@@ -514,6 +514,9 @@ const empty = (cell: RawTableCell | undefined): boolean =>
  * <p>OpenL reads a table as the block of filled cells reachable from its corner, so a row or a column left
  * entirely blank would end the table there and drop everything beyond it. The server refuses such a write, and
  * the reader is told before it is sent.
+ *
+ * <p>A row left with nothing under the cells read above it ends the table too, such as a row whose first cell is
+ * empty under a header of one cell. Only the server tells that one, as it reads the table as saved.
  */
 export const blankLine = (state: EditedTable): 'row' | 'column' | null => {
     const addedRow = state.rowIds.some((id, index) =>

@@ -422,16 +422,26 @@ ZIP archive expanded into a project folder, is formatted too, and so is a ZIP ar
 `PUT /rest/repos/{repo-name}/projects/{project-name}?overwrite=true`. The upload is compiled once, with the project, to
 learn the roles of its tables. A file that cannot be compiled is stored as it was uploaded.
 
-### Blank Lines Are Refused
+### Writes That Cut the Table Off Are Refused
 
 OpenL reads a table only as far as its first entirely blank row or column. A write that would leave one inside the table
 is refused with `400` and `openl.error.400.table.action.line.all-empty.message`, and the workbook stays unchanged.
 
+OpenL also reads a table from the first filled cell of its top row and goes down only while a row holds something under
+the cells read above it. A table whose header fills one cell ends at the first row whose first cell is empty, unless a
+row above reaches further right. A write that would leave such a row is refused with `400` and
+`openl.error.400.table.action.line.cut-off.message`, which names the first cell of the row, and the workbook stays
+unchanged. Fill a cell of the row under the cells above it, or merge the header across the table.
+
+The table is checked as it is saved: while the system setting `table.format-on-save` is on, the header that the save
+merges across the table keeps the rows under it in the table.
+
 - The rule holds for every write: create, full update, append, and each cell, line, and range action.
 - It is checked against the table that the write produces, not only against the rows of the request. A single-cell
   update that empties the last filled cell of its row or column is refused like a blank row.
-- Empty cells clear part of a line. A `range` of `{"value": null}` cells is taken when each row and each column it
-  crosses keeps a value outside it, as the same cells cleared by `cell` updates are.
+- Empty cells clear part of a line. A `range` of `{"value": null}` cells is taken whenever OpenL still reads the table
+  whole, as the same cells cleared by `cell` updates are: each row and each column it crosses keeps a value, and no
+  row is left with nothing under the cells above it.
 - A cell that a merge spans into is not blank, so a line that an existing merge crosses stays valid.
 - Blank lines around the table are not affected.
 

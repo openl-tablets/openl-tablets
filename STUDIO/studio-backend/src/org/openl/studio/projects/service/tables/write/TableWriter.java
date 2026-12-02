@@ -19,6 +19,7 @@ import lombok.Setter;
 import org.apache.commons.lang3.StringUtils;
 import org.jspecify.annotations.Nullable;
 
+import org.openl.excel.parser.markdown.MarkdownGrid;
 import org.openl.rules.lang.xls.IXlsTableNames;
 import org.openl.rules.lang.xls.binding.XlsModuleOpenClass;
 import org.openl.rules.lang.xls.syntax.TableIds;
@@ -55,6 +56,7 @@ import org.openl.rules.table.actions.UndoableRemoveRowsAction;
 import org.openl.rules.table.actions.UndoableSetValueAction;
 import org.openl.rules.table.xls.PoiExcelHelper;
 import org.openl.rules.table.xls.XlsSheetGridModel;
+import org.openl.rules.table.xls.XlsUtil;
 import org.openl.rules.table.xls.writers.XlsCellArrayWriter;
 import org.openl.rules.tableeditor.model.TableEditorModel;
 import org.openl.studio.common.exception.BadRequestException;
@@ -797,10 +799,9 @@ public abstract class TableWriter<T extends TableView> {
         return metaInfoWriter;
     }
 
-    /** Persist the table that was written, refusing to leave it split by a blank line. */
+    /** Persist the table that was written, refusing a table that OpenL would not read whole as it is saved. */
     protected void save() {
         recordEdit();
-        requireNoBlankLine();
         // A new table is written into an area that may be wider or taller than what it holds.
         var written = isUpdateMode() ? originalTable : filledPart(originalTable);
         // The merges the write removed and did not lay again.
@@ -820,6 +821,7 @@ public abstract class TableWriter<T extends TableView> {
         // Read while the table is open for writing: the save closes it.
         var position = layout == null ? null : FormattedTables.positionOf(originalTable);
         var formatted = formatTable(written, position, shifted, bound);
+        requireReadWhole(getGridTable(IXlsTableNames.VIEW_DEVELOPER));
         // Read while the table is open for writing too: once saved, the sheet is read as it was compiled.
         writtenId = idAsWritten();
         var grid = (IWritableGrid) getGridTable().getGrid();
@@ -864,22 +866,52 @@ public abstract class TableWriter<T extends TableView> {
     }
 
     /**
-     * Rejects a write that leaves a blank row or a blank column inside the table.
+     * Rejects a table that OpenL would not read whole, as {@link GridSplitter#tableAt} reads it.
      *
-     * <p>OpenL reads a table as the block of filled cells reachable from its top-left corner, so a blank line
-     * inside it ends the table there. Everything beyond that line stops being part of the table and never
-     * compiles, while the write itself reports success.
+     * <p>Call it on the table as saved, after formatting: a header merged across the table keeps the rows under it
+     * in. Blank lines around the table leave it smaller than the area it was written into, which loses nothing. A
+     * table that reaches into a block next to it is not checked.
      *
-     * <p>A cell a merge spans into counts as filled, so a line that a merge declared elsewhere legitimately
-     * crosses is not blank.
+     * <p>A table split by a blank line is refused as one, a column left apart of a table read from an empty top-left
+     * cell included. A table cut off at a row that is not blank is refused with the address of the first cell of
+     * that row.
+     *
+     * <p>A Markdown file lays its header across the table whenever it is read, so only a blank line cuts such a
+     * table off.
+     *
+     * @param area the area the table was written into
      */
-    private void requireNoBlankLine() {
-        var view = getGridTable(IXlsTableNames.VIEW_DEVELOPER);
-        var region = view.getRegion();
-        if (hasBlankLineInside(region.getTop(), region.getBottom(), rowFilled(view))
-                || hasBlankLineInside(region.getLeft(), region.getRight(), columnFilled(view))) {
+    public static void requireReadWhole(IGridTable area) {
+        var read = GridSplitter.tableAt(area.getGrid(), area.getRegion());
+        if (readsAll(read, area)) {
+            return;
+        }
+        var table = filledPart(area);
+        if (readsAll(read, table)) {
+            return;
+        }
+        var written = table.getRegion();
+        if (read == null || hasBlankLineInside(written.getTop(), written.getBottom(), rowFilled(table))
+                || hasBlankLineInside(written.getLeft(), written.getRight(), columnFilled(table))) {
             throw new BadRequestException("table.action.line.all-empty.message");
         }
+        if (!(area.getGrid() instanceof MarkdownGrid)) {
+            throw new BadRequestException("table.action.line.cut-off.message",
+                    new Object[]{XlsUtil.xlsCellPresentation(written.getLeft(), read.getBottom() + 1)});
+        }
+    }
+
+    /** Whether the table read takes in every filled cell of a table: none lies left of it, below it or right of it. */
+    private static boolean readsAll(@Nullable IGridRegion read, IGridTable table) {
+        var region = table.getRegion();
+        return read != null && read.getBottom() >= region.getBottom() && read.getRight() >= region.getRight()
+                && IntStream.range(region.getLeft(), read.getLeft()).noneMatch(columnFilled(table));
+    }
+
+    /** Whether a blank line sits between two filled ones, which is what splits a table. */
+    private static boolean hasBlankLineInside(int from, int to, IntPredicate filled) {
+        var lines = IntStream.rangeClosed(from, to).filter(filled).summaryStatistics();
+        return lines.getCount() > 0 && lines.getMax() - lines.getMin() + 1 > lines.getCount();
     }
 
     /**
@@ -910,22 +942,6 @@ public abstract class TableWriter<T extends TableView> {
         var region = table.getRegion();
         return column -> IntStream.rangeClosed(region.getTop(), region.getBottom())
                 .anyMatch(row -> GridSplitter.containsCell(table.getGrid(), column, row));
-    }
-
-    /**
-     * Whether a blank line sits between two filled ones, which is what splits a table.
-     *
-     * <p>Only the block between the first and the last filled line counts. Blank lines around the table leave it
-     * smaller than the area it was written into, which loses nothing.
-     *
-     * <p>Shared with the writer that lays a table into a workbook of its own, which has no grid to scan and finds
-     * its filled lines over the sheet instead.
-     *
-     * @param filled tells whether the line at the given index carries content
-     */
-    public static boolean hasBlankLineInside(int from, int to, IntPredicate filled) {
-        var lines = IntStream.rangeClosed(from, to).filter(filled).summaryStatistics();
-        return lines.getCount() > 0 && lines.getMax() - lines.getMin() + 1 > lines.getCount();
     }
 
     /**

@@ -1638,6 +1638,65 @@ class RawTableWriterTest {
     }
 
     @Test
+    void rejectsCreateThatLeavesNothingUnderTheHeader() throws IOException {
+        // The header fills one cell and the first row holds nothing under it, so OpenL would read the header alone.
+        var project = writeProject("create-cut-under-header", new String[][]{{"Environment"}});
+        var cutUnderHeader = List.of(
+                List.of(cell("Datatype CutUnderHeader"), cell(null)),
+                List.of(cell(null), cell("String field1")),
+                List.of(cell("String"), cell("field2")));
+
+        var refused = assertThrows(BadRequestException.class,
+                () -> create(project, "CutUnderHeader", cutUnderHeader));
+        assertEquals("openl.error.400.table.action.line.cut-off.message", refused.getErrorCode());
+    }
+
+    @Test
+    void writesATableWhoseTopLeftCellIsEmpty() throws IOException {
+        // The rows under the header reach left of it, so OpenL reads the table from the empty cell beside the header.
+        var project = writeProject("empty-corner", new String[][]{
+                {null, "Datatype Greeting", null},
+                {"String", "code", "alpha"},
+                {"int", "hour", "gamma"}
+        });
+
+        apply(project, updateCell(1, 2, "omega"));
+
+        var source = reload(project);
+        assertNull(value(source, 0, 0));
+        assertEquals("omega", value(source, 1, 2));
+    }
+
+    @Test
+    void rejectsCellUpdateThatLeavesAColumnApartOfATableReadFromAnEmptyCorner() throws IOException {
+        // Only "code" joins the first column to the header. Cleared, it leaves the first column a table of its own.
+        var project = writeProject("empty-corner-apart", new String[][]{
+                {null, null, "Datatype Greeting"},
+                {"String", "code", "alpha"},
+                {"int", null, "gamma"}
+        });
+
+        var update = updateCell(1, 1, null);
+        var refused = assertThrows(BadRequestException.class, () -> apply(project, update));
+        assertEquals("openl.error.400.table.action.line.all-empty.message", refused.getErrorCode());
+        assertEquals("code", value(reload(project), 1, 1));
+    }
+
+    @Test
+    void rejectsCellUpdateThatLeavesNothingUnderTheHeader() {
+        // The header fills one cell. Cleared, the first cell of the first row would end the table at the header,
+        // though no row or column of the table is blank.
+        var update = updateCell(1, 0, null);
+        var refused = assertThrows(BadRequestException.class, () -> apply(update));
+        assertEquals("openl.error.400.table.action.line.cut-off.message", refused.getErrorCode());
+
+        var source = reload(mainProject);
+        assertEquals(4, source.size(), "the refused update must leave the table as it was");
+        assertEquals(3, width(source));
+        assertEquals("String", value(source, 1, 0));
+    }
+
+    @Test
     void rejectsCreateWithABlankColumn() throws IOException {
         // The table is laid out into a sheet of its own, and the middle column of the matrix reaches it blank.
         var project = writeProject("create-blank-column", new String[][]{{"Environment"}});

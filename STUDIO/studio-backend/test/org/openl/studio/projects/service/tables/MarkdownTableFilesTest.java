@@ -3,6 +3,7 @@ package org.openl.studio.projects.service.tables;
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
@@ -12,6 +13,7 @@ import static org.mockito.Mockito.when;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.List;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -20,6 +22,8 @@ import org.junit.jupiter.api.io.TempDir;
 import org.openl.rules.project.abstraction.RulesProject;
 import org.openl.rules.ui.ProjectModel;
 import org.openl.studio.common.exception.BadRequestException;
+import org.openl.studio.projects.model.tables.RawTableCell;
+import org.openl.studio.projects.model.tables.RawTableView;
 import org.openl.studio.projects.model.tables.TableKind;
 import org.openl.studio.projects.service.files.FileRoot;
 import org.openl.studio.projects.service.files.ProjectFileRootFactory;
@@ -209,6 +213,31 @@ class MarkdownTableFilesTest {
                     """);
         }
         return TableTestProjects.projectModel(project);
+    }
+
+    @Test
+    void tableWithNothingUnderItsHeaderOfOneCellIsWritten() {
+        // A workbook would end the table at its header, but a Markdown file lays the header across the table.
+        var table = RawTableView.builder()
+                .kind(TableKind.DATATYPE)
+                .name("Person")
+                .source(List.of(
+                        List.of(cell("Datatype Person"), cell(null)),
+                        List.of(cell(null), cell("name")),
+                        List.of(cell("String"), cell("age"))))
+                .build();
+
+        var text = MarkdownTableFiles.textOf(table);
+
+        assertTrue(text.contains("""
+                |  | name |
+                |---|---|
+                | String | age |
+                """), text);
+    }
+
+    private static RawTableCell cell(Object value) {
+        return RawTableCell.builder().value(value).build();
     }
 
     private Path fileFor(String sheetName, String tableName) {

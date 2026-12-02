@@ -12,4 +12,5 @@ merge stays part of the table, so the blank-column cases need a header as writte
 - **040** — a complete raw update that blanks a middle column is refused, and the table stays as it was.
 - **050** — cell and range actions are refused once they would leave a whole row or column blank; the clears that
   keep the line filled still go through. A range of empty cells clears part of a row or of a column that keeps
-  other values, as cell updates do, since the check reads the whole line of the table (EPBDS-17372).
+  other values, as cell updates do, since the check reads the whole line of the table (EPBDS-17372). Clearing the
+  first cell of the first row under a header of one cell is refused too: OpenL would end the table at the header.
