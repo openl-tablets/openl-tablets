@@ -6,6 +6,7 @@ import java.io.Closeable;
 import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.io.InputStream;
+import java.io.UncheckedIOException;
 import java.nio.file.AccessDeniedException;
 import java.nio.file.FileSystemException;
 import java.nio.file.FileVisitResult;
@@ -13,6 +14,7 @@ import java.nio.file.Files;
 import java.nio.file.InvalidPathException;
 import java.nio.file.LinkOption;
 import java.nio.file.NoSuchFileException;
+import java.nio.file.NotDirectoryException;
 import java.nio.file.Path;
 import java.nio.file.SimpleFileVisitor;
 import java.nio.file.attribute.BasicFileAttributes;
@@ -23,6 +25,7 @@ import java.util.Collections;
 import java.util.Date;
 import java.util.List;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.concurrent.locks.ReadWriteLock;
 import java.util.concurrent.locks.ReentrantReadWriteLock;
 import java.util.function.Consumer;
@@ -30,6 +33,7 @@ import java.util.function.Consumer;
 import lombok.Getter;
 import lombok.Locked;
 import lombok.Setter;
+import lombok.SneakyThrows;
 import lombok.extern.slf4j.Slf4j;
 import org.jspecify.annotations.Nullable;
 
@@ -174,21 +178,29 @@ public class FileSystemRepository implements Repository, IgnoringRepository, Clo
         });
     }
 
-    /** Adds the data of a file or a folder to the list. One deleted by another program meanwhile is left out. */
+    /** Adds the data of a file to the list. One deleted by another program meanwhile is left out. */
     private void addFileData(List<FileData> list, Path file, Path directory) {
         try {
-            list.add(getFileData(file));
+            Optional.ofNullable(fileDataIfExists(file)).ifPresent(list::add);
         } catch (Exception ex) {
-            if (isMissing(ex)) {
-                log.debug("'{}' is deleted while the directory '{}' is listed.", file.getFileName(), directory);
-            } else {
-                log.warn("Failed to resolve '{}' in the directory '{}'.", file.getFileName(), directory, ex);
-            }
+            log.warn("Failed to resolve '{}' in the directory '{}'.", file.getFileName(), directory, ex);
+        }
+    }
+
+    /**
+     * The data of a file or a folder, or {@code null} when it does not exist, such as one another program deleted after
+     * it was found.
+     */
+    private @Nullable FileData fileDataIfExists(Path file) throws IOException {
+        try {
+            return getFileData(file);
+        } catch (FileNotFoundException | NoSuchFileException e) {
+            return null;
         }
     }
 
     /** Tells a failure caused by a file or a folder that does not exist, such as one deleted by another program. */
-    private static boolean isMissing(Exception e) {
+    private static boolean isMissing(Throwable e) {
         return e instanceof NoSuchFileException || e instanceof FileNotFoundException;
     }
 
@@ -196,32 +208,23 @@ public class FileSystemRepository implements Repository, IgnoringRepository, Clo
     @Locked.Read("lock")
     public @Nullable FileData check(String name) throws IOException {
         var file = resolveInRoot(name);
-        if (Files.exists(file) && !isIgnored(file)) {
-            try {
-                return getFileData(file);
-            } catch (FileNotFoundException | NoSuchFileException e) {
-                // Deleted by another program after it was found
-                return null;
-            }
-        }
-        return null;
+        return isIgnored(file) ? null : fileDataIfExists(file);
     }
 
     @Override
     @Locked.Read("lock")
     public @Nullable FileItem read(String name) throws IOException {
         var file = resolveInRoot(name);
-        if (Files.exists(file) && !isIgnored(file)) {
-            try {
-                var data = getFileData(file);
-                var stream = Files.newInputStream(file);
-                return new FileItem(data, stream);
-            } catch (FileNotFoundException | NoSuchFileException e) {
-                // Deleted by another program after it was found
-                return null;
-            }
+        var data = isIgnored(file) ? null : fileDataIfExists(file);
+        if (data == null) {
+            return null;
         }
-        return null;
+        try {
+            return new FileItem(data, Files.newInputStream(file));
+        } catch (NoSuchFileException e) {
+            // Deleted by another program after it was found
+            return null;
+        }
     }
 
     /**
@@ -514,14 +517,12 @@ public class FileSystemRepository implements Repository, IgnoringRepository, Clo
     public List<FileData> listHistory(String name) {
         var file = resolveInRoot(name);
         try {
-            if (Files.exists(file) && !isIgnored(file)) {
-                var data = getFileData(file);
-                return Collections.singletonList(data);
-            }
+            var data = isIgnored(file) ? null : fileDataIfExists(file);
+            return data == null ? List.of() : List.of(data);
         } catch (Exception ex) {
             log.warn("Failed to resolve a file '{}'.", file, ex);
+            return List.of();
         }
-        return Collections.emptyList();
     }
 
     @Override
@@ -561,17 +562,42 @@ public class FileSystemRepository implements Repository, IgnoringRepository, Clo
         return new FeaturesBuilder(this).setVersions(false).setFolders(true).setComments(false).build();
     }
 
-    protected FileData getFileData(Path file) throws IOException {
-        if (!Files.exists(file)) {
-            throw new FileNotFoundException("File '%s' does not exist.".formatted(file));
+    /**
+     * The attributes of a file.
+     *
+     * <p>A file that is not there, a path under a file among them, fails with {@link NoSuchFileException}. A file
+     * that cannot be reached, such as one in a folder that cannot be traversed, fails otherwise: it is not taken for
+     * missing.
+     */
+    private static BasicFileAttributes attributesOf(Path file) throws IOException {
+        try {
+            return Files.readAttributes(file, BasicFileAttributes.class);
+        } catch (FileSystemException e) {
+            if (e instanceof NoSuchFileException || !isUnderAFile(file)) {
+                throw e;
+            }
+            throw new NoSuchFileException(file.toString());
         }
+    }
+
+    private static boolean isUnderAFile(Path file) {
+        for (var parent = file.getParent(); parent != null; parent = parent.getParent()) {
+            if (Files.isRegularFile(parent)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    protected FileData getFileData(Path file) throws IOException {
+        var attributes = attributesOf(file);
         var data = new FileData();
 
         data.setName(nameOf(file));
-        data.setModifiedAt(new Date(Files.getLastModifiedTime(file).toMillis()));
+        data.setModifiedAt(new Date(attributes.lastModifiedTime().toMillis()));
         data.setVersion(getVersion(file));
-        if (Files.isRegularFile(file)) {
-            data.setSize(Files.size(file));
+        if (attributes.isRegularFile()) {
+            data.setSize(attributes.size());
         }
         try {
             var owner = Files.getOwner(file);
@@ -598,22 +624,50 @@ public class FileSystemRepository implements Repository, IgnoringRepository, Clo
         }
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * <p>A folder deleted by another program while it is listed is left out. A folder that cannot be read fails the
+     * listing, rather than leaving out what it holds: a scan of the projects would take them for deleted.
+     */
     @Override
     @Locked.Read("lock")
-    public List<FileData> listFolders(String path) {
+    public List<FileData> listFolders(String path) throws IOException {
         var files = new ArrayList<FileData>();
-        var directory = resolveInRoot(path);
-        if (Files.isDirectory(directory)) {
-            try (var stream = Files.list(directory)) {
-                stream.filter(file -> Files.isDirectory(file) && isListed(file))
-                        .forEach(file -> addFileData(files, file, directory));
-            } catch (NoSuchFileException e) {
-                log.debug("The directory '{}' is deleted while it is listed.", directory);
-            } catch (IOException e) {
-                log.warn("Failed to list folders in directory '{}'.", directory, e);
-            }
+        for (var folder : foldersIn(resolveInRoot(path))) {
+            Optional.ofNullable(fileDataIfExists(folder)).ifPresent(files::add);
         }
         return files;
+    }
+
+    /**
+     * The listed folders of a directory; none when the directory does not exist, is deleted meanwhile or is a file. A
+     * directory or a folder in it that cannot be read fails the listing.
+     */
+    private List<Path> foldersIn(Path directory) throws IOException {
+        try (var stream = Files.list(directory)) {
+            // An ignored entry is never read, so a broken link among them fails nothing
+            return stream.filter(file -> isListed(file) && isFolder(file)).toList();
+        } catch (NoSuchFileException | NotDirectoryException e) {
+            // Missing, deleted by another program meanwhile, or a file
+            return List.of();
+        } catch (UncheckedIOException e) {
+            // A failure while the entries of the directory are read
+            if (isMissing(e.getCause())) {
+                return List.of();
+            }
+            throw e.getCause();
+        }
+    }
+
+    /** Whether a file is a folder. A file deleted meanwhile is not; one whose kind cannot be read fails the listing. */
+    @SneakyThrows(IOException.class)
+    private static boolean isFolder(Path file) {
+        try {
+            return Files.readAttributes(file, BasicFileAttributes.class).isDirectory();
+        } catch (NoSuchFileException e) {
+            return false;
+        }
     }
 
     // A plain folder keeps no versions; the local repository overrides it and reads the version of the file.

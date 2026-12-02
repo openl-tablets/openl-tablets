@@ -24,6 +24,8 @@ export const AUDIT_ACTIONS = {
         'projectCopied',
         'projectSaved',
         'projectDeleted',
+        'projectAddedOutside',
+        'projectRemovedOutside',
         'projectUnlocked',
         'branchCreated',
         'branchDeleted',

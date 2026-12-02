@@ -110,6 +110,11 @@ The log records these actions:
   the log.
 - **Project deleted** — a project deleted, with the comment. When no branch holds the project any longer, its access
   rights go with it, and each role it had is recorded as **Role revoked**.
+- **Project added outside**, **Project removed outside** — a project folder copied into or deleted from a design
+  repository on the file system of the server (`repo-file`) without OpenL Studio. OpenL Studio finds it when it reads
+  the repository again, so the event names no user; the details name the repository and the folder. A project that
+  came or went while OpenL Studio was stopped is not recorded, and neither is a change of any other repository: Git
+  names the author of every change in its history.
 - **Project unlocked** — the lock of another user released by force, naming that user.
 - **Branch created**, **Branch deleted** — a branch of a design repository, which is the object, created from a branch
   or a revision, or deleted with the projects only it held. The access rights of those projects go with them, and each

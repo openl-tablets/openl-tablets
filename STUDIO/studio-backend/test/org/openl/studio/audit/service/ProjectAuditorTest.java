@@ -6,9 +6,11 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 
+import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.security.acls.domain.GrantedAuthoritySid;
@@ -21,6 +23,7 @@ import org.openl.rules.repository.api.BranchRepository;
 import org.openl.rules.repository.api.FeaturesBuilder;
 import org.openl.rules.repository.api.FileData;
 import org.openl.rules.repository.api.Repository;
+import org.openl.rules.workspace.dtr.ProjectsChangedOutside;
 import org.openl.security.acl.permission.AclRole;
 import org.openl.studio.audit.model.AuditAction;
 import org.openl.studio.audit.model.AuditEvent;
@@ -172,6 +175,41 @@ class ProjectAuditorTest {
         assertEquals("sales/Pricing", events.get(1).details().get("path"));
         assertEquals("claims/Pricing", events.get(1).details().get("sourcePath"));
         assertEquals("sales/Pricing", events.get(2).details().get("projectPath"));
+    }
+
+    /**
+     * A project added or removed outside OpenL Studio is named with its repository and folder, and the events name no
+     * user and no client, though a request of a signed-in user found the change (EPBDS-17364).
+     */
+    @Test
+    void changedOutside_namesNoUserAndNoClient() {
+        SecurityContextHolder.getContext().setAuthentication(new TestingAuthenticationToken("jdoe", "secret"));
+        var signedIn = new ArrayList<@Nullable Object>();
+        var clients = new ArrayList<AuditClient>();
+        var outside = new ProjectAuditor(event -> {
+            events.add((AuditEvent) event);
+            signedIn.add(SecurityContextHolder.getContext().getAuthentication());
+            clients.add(AuditClient.current());
+        });
+
+        outside.changedOutside(new ProjectsChangedOutside("design",
+                List.of(new ProjectsChangedOutside.Project("proj-d", "delta/proj-d")),
+                List.of(new ProjectsChangedOutside.Project("proj-b", "beta/proj-b"))));
+
+        assertEquals(List.of(AuditAction.PROJECT_ADDED_OUTSIDE, AuditAction.PROJECT_REMOVED_OUTSIDE),
+                events.stream().map(AuditEvent::action).toList());
+        var added = events.getFirst();
+        assertEquals(AuditTargetType.PROJECT, added.targetType());
+        assertEquals("proj-d", added.target());
+        assertEquals(Map.of("repository", "design", "path", "delta/proj-d"), added.details());
+        var removed = events.getLast();
+        assertEquals(AuditTargetType.PROJECT, removed.targetType());
+        assertEquals("proj-b", removed.target());
+        assertEquals(Map.of("repository", "design", "path", "beta/proj-b"), removed.details());
+        assertEquals(Arrays.asList(null, null), signedIn);
+        assertEquals(List.of(AuditClient.builder().build(), AuditClient.builder().build()), clients);
+        assertEquals("jdoe", SecurityContextHolder.getContext().getAuthentication().getName(),
+                "The user is signed in again once the events are announced");
     }
 
     @Test

@@ -132,7 +132,9 @@ folder. So the projects of a design repository on the file system are edited whe
 - **State.** `RulesProject.isInPlace()` tells such a project. It is opened, never modified and has no local changes;
   `open`, `openVersion`, `save` and `close` change nothing on disk, and closing it through the API answers `409`
   `project.close.in-place.message`. Nothing is recorded about it in the metainfo registry of the user: the hooks of
-  `LocalRepository` (`noteModified`, `forgetProject`, `uniqueIdOf`, `baselineOf`) are left out.
+  `LocalRepository` (`noteModified`, `forgetProject`, `uniqueIdOf`, `baselineOf`) are left out. A deletion goes
+  through the design repository rather than `InPlaceRepository`: the mapping of the design repository forgets the
+  project at once, and its next scan takes the deletion for one of OpenL Studio, not for one made outside.
 - **Name and folder.** The project is named by its `rules.xml`, as a closed project is, while its folder keeps the
   name it has. `WebStudio` finds the project of a descriptor by the folder and then by the name the descriptor
   declares, takes the project found only when its path ends the folder of the descriptor (in a repository of nested
@@ -176,7 +178,9 @@ folder. So the projects of a design repository on the file system are edited whe
   is not there, so the project shows no files and no tags, and nothing is logged as an error. A project whose
   `rules.xml` is not well-formed, such as one still being copied, is listed under the name of its folder. `WebStudio`
   leaves it out of the projects it compiles with and logs one line that names the file, the line and the reason, without
-  a stack trace; the other projects, the open one among them, keep working.
+  a stack trace; the other projects, the open one among them, keep working. The scan records each project it finds
+  added or removed as `projectAddedOutside` or `projectRemovedOutside` of the audit log, which the Single-User mode
+  writes to the console ([Projects Changed Outside](audit-log.md#projects-changed-outside)).
 - **Safety.** A write of a workbook is refused when another program changed the file since it was read (above), and
   a write of a table or a file based on an outdated read is refused by its version.
 - **Ignored paths.** The folder of the projects is often a working copy of a developer, with the `.git` folder, the

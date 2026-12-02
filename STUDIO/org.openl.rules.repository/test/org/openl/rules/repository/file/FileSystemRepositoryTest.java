@@ -7,6 +7,7 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assumptions.assumeFalse;
+import static org.junit.jupiter.api.Assumptions.assumeTrue;
 
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
@@ -14,6 +15,7 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.AccessDeniedException;
 import java.nio.file.Files;
 import java.nio.file.InvalidPathException;
 import java.nio.file.Path;
@@ -286,6 +288,97 @@ class FileSystemRepositoryTest {
         repo.walkListed(tmpDir.resolve("absent"), walked::add);
 
         assertEquals(1, walked.size(), "Only the file walked before the others were deleted: " + walked);
+    }
+
+    /**
+     * A folder that cannot be read fails the listing of its folders, rather than giving none: a scan of the projects
+     * would take them for deleted (EPBDS-17364).
+     */
+    @Test
+    void aFolderThatCannotBeReadFailsTheListing() throws IOException {
+        var repo = createRepository();
+        assertSave(repo, "projects/first/rules.xml", "<project/>");
+        var folder = tmpDir.resolve("projects").toFile();
+        // Windows cannot take the permission away: there is nothing to fail then
+        assumeTrue(folder.setReadable(false));
+        try {
+            // An administrator reads a folder all the same: there is nothing to fail then
+            assumeFalse(Files.isReadable(folder.toPath()));
+
+            assertThrows(IOException.class, () -> repo.listFolders("projects/"));
+        } finally {
+            assertTrue(folder.setReadable(true));
+        }
+        assertEquals(List.of("projects/first"), repo.listFolders("projects/").stream().map(FileData::getName).toList());
+    }
+
+    @Test
+    void aFolderThatCannotBeReachedFailsTheListing() throws IOException {
+        var repo = createRepository();
+        assertSave(repo, "outer/projects/first/rules.xml", "<project/>");
+        var outer = tmpDir.resolve("outer").toFile();
+        // Windows cannot take the permission away: there is nothing to fail then
+        assumeTrue(outer.setExecutable(false));
+        try {
+            // An administrator reaches a folder all the same: there is nothing to fail then
+            assumeFalse(Files.exists(tmpDir.resolve("outer/projects")));
+
+            assertThrows(IOException.class, () -> repo.listFolders("outer/projects/"));
+        } finally {
+            assertTrue(outer.setExecutable(true));
+        }
+        assertEquals(List.of("outer/projects/first"),
+                repo.listFolders("outer/projects/").stream().map(FileData::getName).toList());
+    }
+
+    /**
+     * A folder that cannot be reached once it is listed, its parent having lost its permissions meanwhile, fails the
+     * listing rather than being left out: a scan of the projects would take it for deleted.
+     */
+    @Test
+    void aFolderThatCannotBeReachedOnceListedFailsTheListing() throws IOException {
+        var outer = tmpDir.resolve("outer").toFile();
+        var repo = new FileSystemRepository() {
+            @Override
+            protected FileData getFileData(Path file) throws IOException {
+                if (file.endsWith("first")) {
+                    assertTrue(outer.setExecutable(false));
+                }
+                return super.getFileData(file);
+            }
+        };
+        repo.setRoot(tmpDir);
+        repo.initialize();
+        Files.createDirectories(tmpDir.resolve("outer/projects/first"));
+        // Windows cannot take the permission away, and an administrator reaches a folder all the same
+        assumeTrue(outer.setExecutable(false));
+        var reached = Files.exists(tmpDir.resolve("outer/projects"));
+        assertTrue(outer.setExecutable(true));
+        assumeFalse(reached);
+        try {
+            assertThrows(AccessDeniedException.class, () -> repo.listFolders("outer/projects/"));
+        } finally {
+            assertTrue(outer.setExecutable(true));
+        }
+    }
+
+    /** A path under a file is not found, as any path that is not there (EPBDS-17364). */
+    @Test
+    void aPathUnderAFileIsNotFound() throws IOException {
+        var repo = createRepository();
+        assertSave(repo, "project", "a file, not a folder");
+
+        assertNull(repo.check("project/rules.xml"));
+        assertNull(repo.read("project/rules.xml"));
+    }
+
+    @Test
+    void aFileIsListedAsNoFolders() throws IOException {
+        var repo = createRepository();
+        assertSave(repo, "projects/rules.xml", "<project/>");
+
+        assertEquals(List.of(), repo.listFolders("projects/rules.xml"));
+        assertEquals(List.of(), repo.listFolders("missing/"));
     }
 
     /** Deletes every file and folder of a folder, but the file and the folders it is in. */

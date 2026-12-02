@@ -2,7 +2,12 @@ package org.openl.rules.project.abstraction;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.doThrow;
+import static org.mockito.Mockito.spy;
 
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
@@ -14,6 +19,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
+import org.openl.rules.common.ProjectException;
 import org.openl.rules.project.impl.local.DummyLockEngine;
 import org.openl.rules.project.impl.local.InPlaceRepository;
 import org.openl.rules.project.impl.local.MetainfoRegistry;
@@ -23,6 +29,7 @@ import org.openl.rules.repository.api.Repository;
 import org.openl.rules.repository.api.UserInfo;
 import org.openl.rules.repository.file.LocalRepository;
 import org.openl.rules.workspace.WorkspaceUserImpl;
+import org.openl.rules.workspace.dtr.FolderMapper;
 import org.openl.rules.workspace.dtr.impl.FileMappingData;
 import org.openl.rules.workspace.dtr.impl.MappedRepository;
 
@@ -101,6 +108,36 @@ class RulesProjectInPlaceTest {
         assertTrue(project.getLocalChanges().modified().isEmpty());
         assertTrue(registry.projects().isEmpty(), "nothing is recorded about the project in the workspace");
         assertFalse(Files.exists(userDir.resolve("bank-rating")), "the project is not copied into the workspace");
+    }
+
+    /**
+     * A project deleted in OpenL Studio is deleted through its design repository: the folder goes, and the design
+     * repository forgets the project at once, so its next scan takes the deletion for its own, not for one made by
+     * another program (EPBDS-17364).
+     */
+    @Test
+    void isDeletedThroughItsDesignRepository() throws Exception {
+        project.delete(USER, "EPBDS-17364 Deleted in OpenL Studio");
+
+        assertFalse(Files.exists(folder), "the folder of the project is deleted");
+        assertNull(((FolderMapper) design).findMappedName("bank-rating"), "the design repository forgets the project");
+    }
+
+    @Test
+    void staysOpenedInPlaceWhenItCannotBeDeleted() throws Exception {
+        var failing = spy(design);
+        doThrow(new IOException("Read-only file system")).when(failing).delete(any(FileData.class));
+        var localData = new FileData();
+        localData.setName("bank-rating");
+        localData.addAdditionalData(new FileMappingData(designData.getName(), "bank-rating"));
+        var undeletable = new RulesProject(USER, inPlace, localData, failing, designData, new DummyLockEngine());
+
+        assertThrows(ProjectException.class, () -> undeletable.delete(USER, "EPBDS-17364 Deleted in OpenL Studio"));
+
+        assertTrue(undeletable.isOpened(), "the project is still edited in place");
+        assertTrue(undeletable.isInPlace());
+        assertEquals("bank-rating", undeletable.getFolderPath());
+        assertTrue(Files.exists(folder.resolve("rules.xml")));
     }
 
     @Test
