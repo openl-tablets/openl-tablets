@@ -40,8 +40,11 @@ import org.openl.studio.audit.model.AuditTargetType;
  * <p>An event is recorded in the transaction of the caller, so a change and its event are saved together: an event
  * of a change that is rolled back is rolled back too. An event recorded outside a transaction is saved at once.
  *
- * <p>In the single-user mode nothing is recorded: there is no sign-in and no access control to account for. When
- * {@code audit.outputs.console} is on, every event is also written to the console, by the {@value #LOGGER_NAME} logger.
+ * <p>When {@code audit.outputs.console} is on, every event is also written to the console, by the
+ * {@value #LOGGER_NAME} logger.
+ *
+ * <p>The single-user mode keeps no log to read: there is no sign-in and no access control to account for. Its events
+ * are written to the console only.
  */
 @Service
 @RequiredArgsConstructor
@@ -82,7 +85,8 @@ public class AuditService {
     private final boolean consoleOutput;
 
     /**
-     * Tells whether events are recorded: everywhere but the single-user mode.
+     * Tells whether the events are kept in the log, to be read on the Audit Log page: everywhere but the single-user
+     * mode, which writes them to the console only.
      */
     public boolean isEnabled() {
         return !"single".equals(userMode);
@@ -123,10 +127,13 @@ public class AuditService {
     }
 
     /**
-     * Puts an event into the log, and copies it to the console when it is asked to.
+     * Puts an event into the log, and copies it to the console when it is asked to. The single-user mode writes it to
+     * the console only.
      */
     private void append(AuditEvent event) {
-        if (!isEnabled()) {
+        var kept = isEnabled();
+        var printed = (consoleOutput || !kept) && AUDIT_LOGGER.isInfoEnabled();
+        if (!kept && !printed) {
             return;
         }
         var client = AuditClient.current();
@@ -147,8 +154,10 @@ public class AuditService {
         auditRecord.setSubject(cut(event.subject(), AuditRecord.NAME_LENGTH));
         var details = detailsOf(event, client);
         auditRecord.setDetails(details.isEmpty() ? null : toJson(details));
-        auditRecordDao.save(auditRecord);
-        if (consoleOutput && AUDIT_LOGGER.isInfoEnabled()) {
+        if (kept) {
+            auditRecordDao.save(auditRecord);
+        }
+        if (printed) {
             copyToConsole(auditRecord);
         }
     }

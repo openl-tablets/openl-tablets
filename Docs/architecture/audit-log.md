@@ -44,7 +44,12 @@ get `via: mcp`, and `mcpClient`: the name and the version the MCP client reporte
 saved in the transaction of the caller, so a change and its event are saved together, and an event of a change that is
 rolled back is rolled back too. Outside a transaction the event is saved at once.
 
-In the Single-User mode `recordEvent` does nothing: there is no sign-in and no access control to account for.
+The Single-User mode keeps no log: there is no sign-in and no access control to account for, and no Audit Log page.
+`recordEvent` writes its events to the console only, by the `OpenL.audit` logger as below, whatever
+`audit.outputs.console` says (`AuditService.isEnabled` tells the log is not kept). What only the log needs is left
+out: the actions recorded once while they repeat, such as reading the log (`recordUnlessRepeated`), the sessions of
+the clients of credentials (`SignInAuditor`) and the settings of the deployment, which are not compared with the last
+start (`EnvironmentSettingsAuditor`).
 
 When `audit.outputs.console` is on, every event is also written to the console by the `OpenL.audit` logger at the
 `INFO` level, one line per event, for a log collector; the database keeps the events either way. A line holds the

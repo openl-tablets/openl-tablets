@@ -5,8 +5,8 @@ users, groups, personal access tokens and access rights, which requests were ref
 created, saved, deleted and deployed projects and changed the branches of their repositories, who changed the
 system settings and the tags configuration, when OpenL Studio started, restarted and stopped, and who read the log
 itself. OpenL Studio keeps it
-in its database in every user mode but Single-User, which has no sign-in. Only users with administrator privileges see
-it.
+in its database in every user mode but Single-User, which has no sign-in: there it writes the events to the server
+log only. Only users with administrator privileges see it.
 
 In the navigation menu, click **Audit Log**. The page lists the events, the newest first, a page at a time. The list
 counts up to 10,000 events: when more match, it shows `10000+` and pages through the newest 10,000. Narrow the
