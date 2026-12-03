@@ -14,7 +14,6 @@ import java.util.regex.Pattern;
 import java.util.stream.IntStream;
 
 import lombok.Getter;
-import lombok.Setter;
 import org.apache.commons.lang3.ArrayUtils;
 import org.apache.poi.ss.usermodel.DataFormatter;
 import org.jspecify.annotations.Nullable;
@@ -53,7 +52,6 @@ public class TestSuiteMethod extends ExecutableRulesMethod {
 
     private static final Pattern DASH_SEPARATOR = Pattern.compile("\\s-\\s");
     @Getter
-    @Setter
     private IOpenMethod testedMethod;
     private TestDescription[] tests;
     private Map<String, Integer> indexes;
