@@ -50,13 +50,21 @@ import org.openl.util.StringUtils;
  */
 @Service
 @RequiredArgsConstructor
-public class OpenApiRequestServiceImpl implements OpenApiRequestService {
+public class OpenApiRequestServiceImpl {
 
     private final OpenApiParameterService apiParameterService;
     private final OpenApiPropertyResolver propertyResolver;
 
-    @Override
-    public RequestBody generateRequestBody(OpenApiContext apiContext,
+    /**
+     * Generates RequestBody from request body parameter or creates request body if requested media type is form
+     *
+     * @param apiContext       curren OpenAPI context
+     * @param methodInfo       controller method info
+     * @param formParameters   the list of form parameters
+     * @param requestBodyParam request body or empty
+     * @return resolved request body or empty
+     */
+    RequestBody generateRequestBody(OpenApiContext apiContext,
                                            MethodInfo methodInfo,
                                            List<ParameterInfo> formParameters,
                                            ParameterInfo requestBodyParam) {
@@ -337,8 +345,7 @@ public class OpenApiRequestServiceImpl implements OpenApiRequestService {
      * @param target target request body
      * @param source source request body
      */
-    @Override
-    public void mergeRequestBody(RequestBody source, RequestBody target) {
+    void mergeRequestBody(RequestBody source, RequestBody target) {
         var targetContent = target.getContent();
         if (targetContent == null) {
             target.setContent(source.getContent());
@@ -358,8 +365,7 @@ public class OpenApiRequestServiceImpl implements OpenApiRequestService {
      * @param paramInfo method parameter
      * @return is request body or not
      */
-    @Override
-    public boolean isRequestBody(ParameterInfo paramInfo) {
+    boolean isRequestBody(ParameterInfo paramInfo) {
         return paramInfo.hasAnnotation(org.springframework.web.bind.annotation.RequestBody.class) || isRequestBodyType(
                 paramInfo.getType());
     }
@@ -577,8 +583,7 @@ public class OpenApiRequestServiceImpl implements OpenApiRequestService {
      * @param paramInfo method parameter
      * @return is model attribute or not
      */
-    @Override
-    public boolean isModelAttribute(ParameterInfo paramInfo) {
+    boolean isModelAttribute(ParameterInfo paramInfo) {
         return paramInfo.hasAnnotation(ModelAttribute.class);
     }
 }
