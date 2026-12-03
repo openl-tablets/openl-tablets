@@ -726,8 +726,11 @@ public abstract class AbstractDependencyManager implements IDependencyManager {
         dependencyRelations.add(dependencyRelation);
     }
 
-    @Override
-    public Map<String, Object> getExternalParameters() {
+    /**
+     * Some additional options for compilation defined externally(e.g. external dependencies, overridden system
+     * properties)
+     */
+    Map<String, Object> getExternalParameters() {
         return externalParameters;
     }
 
