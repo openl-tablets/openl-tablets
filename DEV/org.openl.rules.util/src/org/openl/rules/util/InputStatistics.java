@@ -61,10 +61,6 @@ final class InputStatistics {
     abstract static class InputStats<T extends Number> {
         T[] x;
         T[] y;
-
-        abstract T getAvgX();
-
-        abstract T getAvgY();
     }
 
     static class InputStatsDouble extends InputStats<Double> {
@@ -76,7 +72,6 @@ final class InputStatistics {
             y = new Double[len];
         }
 
-        @Override
         Double getAvgX() {
             if (avgX == null) {
                 avgX = Avg.avg(x);
@@ -84,7 +79,6 @@ final class InputStatistics {
             return avgX;
         }
 
-        @Override
         Double getAvgY() {
             if (avgY == null) {
                 avgY = Avg.avg(y);
@@ -102,7 +96,6 @@ final class InputStatistics {
             y = new BigDecimal[len];
         }
 
-        @Override
         BigDecimal getAvgX() {
             if (avgX == null) {
                 avgX = Avg.avg(x);
@@ -110,7 +103,6 @@ final class InputStatistics {
             return avgX;
         }
 
-        @Override
         BigDecimal getAvgY() {
             if (avgY == null) {
                 avgY = Avg.avg(y);
@@ -128,7 +120,6 @@ final class InputStatistics {
             y = new Float[len];
         }
 
-        @Override
         Float getAvgX() {
             if (avgX == null) {
                 avgX = Avg.avg(x);
@@ -136,7 +127,6 @@ final class InputStatistics {
             return avgX;
         }
 
-        @Override
         Float getAvgY() {
             if (avgY == null) {
                 avgY = Avg.avg(y);
