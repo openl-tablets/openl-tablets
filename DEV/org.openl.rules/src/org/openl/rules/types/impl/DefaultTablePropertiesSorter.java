@@ -12,7 +12,7 @@ import org.openl.rules.table.properties.PropertiesHelper;
 import org.openl.rules.table.properties.expressions.sequence.IntersectedPropertiesPriorityRule;
 import org.openl.types.IOpenMethod;
 
-public class DefaultTablePropertiesSorter implements ITablePropertiesSorter {
+public class DefaultTablePropertiesSorter {
     @Getter
     private final List<Comparator<ITableProperties>> maxMinPriorityRules = new ArrayList<>();
     private final List<Comparator<ITableProperties>> tablesPriorityRules = new ArrayList<>();
@@ -50,8 +50,7 @@ public class DefaultTablePropertiesSorter implements ITablePropertiesSorter {
         };
     }
 
-    @Override
-    public List<IOpenMethod> sort(Collection<IOpenMethod> candidates) {
+    List<IOpenMethod> sort(Collection<IOpenMethod> candidates) {
         var result = new ArrayList<IOpenMethod>(candidates);
         result.sort(methodsComparator);
         return result;
