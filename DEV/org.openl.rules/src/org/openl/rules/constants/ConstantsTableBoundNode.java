@@ -39,7 +39,6 @@ public class ConstantsTableBoundNode implements IMemberBoundNode {
 
     @Getter
     private final TableSyntaxNode tableSyntaxNode;
-    @Getter
     private final ModuleOpenClass moduleOpenClass;
     private final ILogicalTable table;
     @Getter
