@@ -23,7 +23,6 @@ public class TestUnitsResults implements INamedThing {
     private final TestSuite testSuite;
     private final ArrayList<ITestUnit> testUnits = new ArrayList<>();
 
-    @Getter
     @Setter
     private boolean testedRulesHaveErrors;
 
