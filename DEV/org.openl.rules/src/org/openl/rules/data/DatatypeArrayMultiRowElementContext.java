@@ -33,7 +33,6 @@ public class DatatypeArrayMultiRowElementContext {
     @Setter
     private int row;
 
-    @Getter
     @Setter
     private boolean rowValueIsTheSameAsPrevious;
 
