@@ -11,7 +11,5 @@ import org.openl.validation.IOpenLValidator;
  */
 public interface ICompileContext {
 
-    void addValidator(IOpenLValidator validator);
-
     Set<IOpenLValidator> getValidators();
 }

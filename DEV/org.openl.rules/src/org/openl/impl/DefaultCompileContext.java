@@ -17,10 +17,11 @@ public class DefaultCompileContext implements ICompileContext {
     private final Set<IOpenLValidator> validators = new CopyOnWriteArraySet<>();
 
     /**
-     * {@inheritDoc}
+     * Adds a validator to the ones the validation process runs.
+     *
+     * @param validator the validator to add
      */
-    @Override
-    public void addValidator(IOpenLValidator validator) {
+    protected void addValidator(IOpenLValidator validator) {
         validators.add(validator);
     }
 
