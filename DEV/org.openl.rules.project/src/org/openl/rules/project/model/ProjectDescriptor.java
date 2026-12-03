@@ -128,14 +128,6 @@ public class ProjectDescriptor {
     @XmlTransient
     private boolean classPathCleanupRegistered;
 
-    public String getRelativeUri() {
-        var parent = projectFolder.getParent();
-        if (parent == null) {
-            return projectFolder.toUri().toString();
-        }
-        return parent.toUri().relativize(projectFolder.toUri()).toString();
-    }
-
     public URL[] getClassPathUrls() {
         if (projectFolder == null) {
             return new URL[]{};

@@ -228,13 +228,6 @@ class ProjectDescriptorTest {
     }
 
     @Test
-    void testRelativeUri() {
-        var pd = new ProjectDescriptor();
-        pd.setProjectFolder(Path.of("test/rules/test xls"));
-        assertEquals("test%20xls", pd.getRelativeUri());
-    }
-
-    @Test
     void equalsAndHashCodeAreNullNameSafe() {
         // 'name' is nullable until expand() fills it - equals()/hashCode() must not throw on a null name
         var nullName1 = new ProjectDescriptor();

@@ -61,7 +61,6 @@ import org.openl.studio.projects.service.ProjectAccessService;
 import org.openl.studio.projects.service.history.ProjectHistoryService;
 import org.openl.studio.projects.service.protection.ProtectedBranchBypassService;
 import org.openl.util.CollectionUtils;
-import org.openl.util.StringTool;
 import org.openl.util.StringUtils;
 
 /**
@@ -795,79 +794,6 @@ public class WebStudio implements DesignTimeRepositoryListener {
             var userWorkspace = rulesUserSession.getUserWorkspace();
             userWorkspace.getDesignTimeRepository().removeListener(this);
         }
-    }
-
-    /**
-     * Normalizes page urls: inserts project and module names.
-     * <p/>
-     * Example: Page Url = create/ Normalized Url = #tutorial1/rules/create/
-     */
-    public @Nullable String url() {
-        return url(null, null);
-    }
-
-    public @Nullable String url(String pageUrl) {
-        return url(pageUrl, null);
-    }
-
-    public @Nullable String url(String pageUrl, @Nullable final String tableURI) {
-        String projectName;
-        String moduleName;
-        var repositoryId = currentRepositoryId;
-        if (tableURI == null) {
-            moduleName = getCurrentModule() == null ? null : getCurrentModule().getName();
-            projectName = getCurrentProjectDescriptor() == null ? null : getCurrentProjectDescriptor().getName();
-        } else {
-            // Get a project. The project and its repository are read from one reading of the projects: a compilation
-            // may drop and resolve them again in between.
-            var projectsByRepository = getProjects();
-            List<ProjectDescriptor> allProjects = sortedByName(projectsByRepository);
-            ProjectDescriptor project = CollectionUtils.findFirst(allProjects,
-                    projectDescriptor -> tableURI.startsWith(projectDescriptor.getRelativeUri()));
-            if (project == null) {
-                return null;
-            }
-
-            // Get a module
-            Module module = CollectionUtils.findFirst(project.getModules(), module1 -> module1.containsTable(tableURI));
-            repositoryId = projectsByRepository.entrySet()
-                    .stream()
-                    .filter(
-                            entry -> entry.getValue().stream().anyMatch(projectDescriptor -> projectDescriptor.equals(project)))
-                    .findFirst()
-                    .map(Map.Entry::getKey)
-                    .orElse(currentRepositoryId);
-
-            if (module != null) {
-                projectName = project.getName();
-                moduleName = module.getName();
-            } else {
-                // Eclipse project
-                moduleName = getCurrentModule().getName();
-                projectName = getCurrentProjectDescriptor().getName();
-            }
-        }
-        return toUrl(repositoryId, projectName, moduleName, pageUrl);
-    }
-
-    private static String toUrl(String repositoryId, String projectName, String moduleName, String pageUrl) {
-        if ((StringUtils.isBlank(projectName) || StringUtils.isBlank(moduleName)) && StringUtils.isNotBlank(pageUrl)) {
-            return "#" + pageUrl;
-        }
-        if (StringUtils.isBlank(projectName)) {
-            return "#"; // Current project is not selected. Show all projects
-            // list.
-        }
-        if (StringUtils.isBlank(moduleName)) {
-            return "#" + StringTool.encodeURL(repositoryId) + "/" + StringTool.encodeURL(projectName);
-        }
-        var moduleUrl = "#" + StringTool.encodeURL(repositoryId) + "/" + StringTool
-                .encodeURL(projectName) + "/" + StringTool.encodeURL(moduleName);
-        if (StringUtils.isBlank(pageUrl)) {
-            return moduleUrl;
-        }
-
-        return moduleUrl + "/" + pageUrl;
     }
 
     public boolean isSupportsBranches() {
