@@ -1211,16 +1211,6 @@ public class WorkspaceProjectService extends AbstractProjectService<RulesProject
                 Objects.requireNonNullElse(cause.getMessage(), cause.getClass().getSimpleName()));
     }
 
-    /**
-     * Close project
-     *
-     * @param project project
-     * @throws ProjectException if failed to close project
-     */
-    public void close(RulesProject project) throws ProjectException {
-        close(project, false);
-    }
-
     private void close(RulesProject project, boolean discardChanges) throws ProjectException {
         var webStudio = getWebStudio();
         requireGranted(project, BasePermission.READ);
