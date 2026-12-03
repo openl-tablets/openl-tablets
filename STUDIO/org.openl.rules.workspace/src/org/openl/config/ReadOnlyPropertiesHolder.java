@@ -1,7 +1,5 @@
 package org.openl.config;
 
-import java.util.Map;
-
 import lombok.Getter;
 import org.springframework.core.env.PropertyResolver;
 
@@ -34,11 +32,6 @@ public class ReadOnlyPropertiesHolder implements PropertiesHolder {
 
     @Override
     public void revertProperties(String... keys) {
-        throw new UnsupportedOperationException("Editing is not supported");
-    }
-
-    @Override
-    public Map<String, String> getConfig() {
         throw new UnsupportedOperationException("Editing is not supported");
     }
 }

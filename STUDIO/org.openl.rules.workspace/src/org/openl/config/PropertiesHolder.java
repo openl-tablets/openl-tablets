@@ -1,7 +1,5 @@
 package org.openl.config;
 
-import java.util.Map;
-
 import org.springframework.core.env.PropertyResolver;
 
 public interface PropertiesHolder {
@@ -10,8 +8,6 @@ public interface PropertiesHolder {
     String getProperty(String key);
 
     void revertProperties(String... keys);
-
-    Map<String, String> getConfig();
 
     PropertyResolver getPropertyResolver();
 }
