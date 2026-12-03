@@ -8,7 +8,6 @@ import java.util.Objects;
 import java.util.Set;
 
 import lombok.Getter;
-import lombok.Setter;
 import lombok.extern.slf4j.Slf4j;
 
 import org.openl.binding.IMemberBoundNode;
@@ -37,8 +36,7 @@ public abstract class BaseMetaInfoReader<T extends IMemberBoundNode> implements 
     private final Set<ConstantOpenField> constantOpenFields = new HashSet<>();
 
     @Getter
-    @Setter
-    private T boundNode;
+    private final T boundNode;
 
     protected BaseMetaInfoReader(T boundNode) {
         this.boundNode = boundNode;
