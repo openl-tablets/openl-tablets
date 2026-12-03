@@ -2,13 +2,12 @@ package org.openl.binding.impl;
 
 import lombok.Getter;
 
-import org.openl.binding.IBoundParameterDeclaration;
 import org.openl.syntax.ISyntaxNode;
 import org.openl.types.IOpenClass;
 import org.openl.types.IParameterDeclaration;
 import org.openl.vm.IRuntimeEnv;
 
-public class ParameterDeclarationNode extends ABoundNode implements IBoundParameterDeclaration {
+public class ParameterDeclarationNode extends ABoundNode {
 
     @Getter
     private final IParameterDeclaration parameterDeclaration;
