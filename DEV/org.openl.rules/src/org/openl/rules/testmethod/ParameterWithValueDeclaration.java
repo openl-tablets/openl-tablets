@@ -1,7 +1,6 @@
 package org.openl.rules.testmethod;
 
 import lombok.Getter;
-import lombok.Setter;
 
 import org.openl.types.IOpenClass;
 import org.openl.types.IOpenField;
@@ -9,15 +8,12 @@ import org.openl.types.NullOpenClass;
 import org.openl.types.impl.ParameterDeclaration;
 import org.openl.types.java.JavaOpenClass;
 
-// A parameter is equal by name and type; its test value and error change after creation, so they stay out.
+// A parameter is equal by name and type; its test value stays out.
 @SuppressWarnings("java:S2160")
 public class ParameterWithValueDeclaration extends ParameterDeclaration {
     public static final ParameterWithValueDeclaration[] EMPTY_ARRAY = new ParameterWithValueDeclaration[0];
     @Getter
     private Object value;
-    @Getter
-    @Setter
-    private String error;
 
     /**
      * The key field for the value. For example firstName for a Driver. Can be first field for an object. For now the
