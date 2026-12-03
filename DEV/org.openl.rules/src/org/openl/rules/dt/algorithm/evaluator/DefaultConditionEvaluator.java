@@ -62,11 +62,6 @@ public class DefaultConditionEvaluator implements IConditionEvaluator {
     }
 
     @Override
-    public void setOptimizedSourceCode(String code) {
-        // The evaluator keeps the source code as it is.
-    }
-
-    @Override
     public int getPriority() {
         return IConditionEvaluator.DEFAULT_CONDITION_PRIORITY;
     }

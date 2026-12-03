@@ -37,7 +37,5 @@ public interface IConditionEvaluator extends IBaseConditionEvaluator {
     // Added to support dependent parameters
     String getOptimizedSourceCode();
 
-    void setOptimizedSourceCode(String code);
-
     int getPriority();
 }

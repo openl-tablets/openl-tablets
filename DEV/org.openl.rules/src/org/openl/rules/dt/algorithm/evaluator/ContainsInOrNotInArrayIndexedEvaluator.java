@@ -245,11 +245,6 @@ public class ContainsInOrNotInArrayIndexedEvaluator implements IConditionEvaluat
     }
 
     @Override
-    public void setOptimizedSourceCode(String code) {
-        // The evaluator keeps the source code as it is.
-    }
-
-    @Override
     public int getPriority() {
         return IConditionEvaluator.ARRAY2_CONDITION_PRIORITY;
     }
