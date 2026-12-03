@@ -13,7 +13,6 @@ import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonTypeInfo;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.PropertyNamingStrategy;
-import lombok.Getter;
 import lombok.Setter;
 import org.jspecify.annotations.Nullable;
 import org.objectweb.asm.ClassVisitor;
@@ -56,7 +55,6 @@ public class ProjectJacksonObjectMapperFactoryBean {
     @Setter
     private XlsModuleOpenClass xlsModuleOpenClass;
 
-    @Getter
     @Setter
     private RulesDeploy rulesDeploy;
     @Setter
