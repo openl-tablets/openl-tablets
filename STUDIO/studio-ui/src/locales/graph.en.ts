@@ -21,6 +21,7 @@ i18next.addResourceBundle('en', 'graph', {
     legend: {
         show: 'Legend',
         hint: 'Click a kind to hide it on the graph',
+        resize_hint: 'Drag the handles of the selected box to resize it',
         dispatcher: 'Dispatcher — selects a version',
         isolated: 'Isolated — no links',
         cycle: 'In a cycle or recursive',
@@ -33,6 +34,7 @@ i18next.addResourceBundle('en', 'graph', {
     },
     panel: {
         open: 'Open in editor',
+        reset_size: 'Reset Size',
         uses: 'Uses',
         dependents: 'Used by',
         extends: 'Extends',

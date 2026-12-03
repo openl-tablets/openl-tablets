@@ -232,6 +232,70 @@ describe('entityLabel', () => {
         // The name is cut at 32 characters of its column, the line at 56.
         expect(label.split('\n')[2]).toBe('aFieldNameLongerThanThirtyTwoCh…  SomeDatatypeWithAVery…')
     })
+
+    it('lists a datatype of thirteen fields whole, as the count of the last one would take its line', () => {
+        const fields = Array.from({ length: 13 }, (_, index) => ({ name: `field${index}`, type: 'String' }))
+
+        expect(entityLabel({ id: 'full', name: 'Full', kind: 'Datatype', fields }).split('\n').slice(2)).toHaveLength(13)
+    })
+
+    it('fills the room of a box the reader resized: longer lines when wider, more fields when taller', () => {
+        const node = {
+            id: 'long',
+            name: 'Long',
+            kind: 'Datatype',
+            fields: [
+                { name: 'aFieldNameLongerThanThirtyTwoCharactersX', type: 'SomeDatatypeWithAVeryLongNameIndeedForSure' },
+                ...Array.from({ length: 14 }, (_, index) => ({ name: `field${index}`, type: 'String' })),
+            ],
+        }
+
+        const wide = entityLabel(node, { lineChars: 100, memberLines: 20 }).split('\n')
+        expect(wide[2]).toBe('aFieldNameLongerThanThirtyTwoCharactersX  SomeDatatypeWithAVeryLongNameIndeedForSure')
+        expect(wide).toHaveLength(17)
+
+        // a narrow box gives the name column the same share of a line, and counts the fields with no line left
+        const narrow = entityLabel(node, { lineChars: 28, memberLines: 3 }).split('\n')
+        expect(narrow).toEqual([
+            'Long',
+            '─'.repeat(28),
+            'aFieldNameLonge…  SomeDatat…',
+            'field0            String',
+            '… +13 more',
+        ])
+    })
+
+    it('lists the first values of a vocabulary a box has room for, and counts the rest', () => {
+        const node = {
+            id: 'score',
+            name: 'Score',
+            kind: 'Datatype',
+            tableType: 'Vocabulary',
+            vocabulary: { valueType: 'Integer', valueCount: 8, valuesPreview: [100, 200, 300, 600, 700, 800], truncated: true },
+        }
+
+        expect(entityLabel(node, { lineChars: 56, memberLines: 3 }).split('\n').slice(2)).toEqual(['100', '200', '… +6 more'])
+        // the last values of the preview do not follow the first ones, so they are counted with the gap
+        expect(entityLabel(node, { lineChars: 56, memberLines: 5 }).split('\n').slice(2)).toEqual(['100', '200', '300', '… +5 more'])
+        // seven lines hold the whole preview with its gap
+        expect(entityLabel(node, { lineChars: 56, memberLines: 7 }).split('\n')).toHaveLength(9)
+    })
+
+    it('gives a long field name the room a short type leaves in its line', () => {
+        const label = entityLabel({
+            id: 'n',
+            name: 'Names',
+            kind: 'Datatype',
+            fields: [{ name: 'aFieldNameLongerThanThirtyTwoCharactersX', type: 'String' }],
+        })
+
+        expect(label.split('\n')[2]).toBe('aFieldNameLongerThanThirtyTwoCharactersX  String')
+    })
+
+    it('cuts the name of a datatype to the width of its box', () => {
+        expect(entityLabel({ id: 'n', name: 'AVeryLongDatatypeName', kind: 'Datatype' }, { lineChars: 8, memberLines: 1 }))
+            .toBe('AVeryLo…')
+    })
 })
 
 describe('bridgeHiddenNodes', () => {

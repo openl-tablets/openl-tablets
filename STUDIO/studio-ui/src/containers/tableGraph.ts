@@ -82,11 +82,32 @@ const ENTITY_ROWS = 12
 /** How wide a line of an entity box grows before it is cut, in characters of its monospaced font. */
 export const ENTITY_LINE_CHARS = 56
 
+/** The size of the monospaced font an entity box is written in, in px. */
+export const ENTITY_FONT_SIZE = 10
+
+/** How wide a character of the monospaced fonts of an entity box is, in em: the widest of them, so that none wraps. */
+export const MONO_CHAR_WIDTH = 0.62
+
 const ELLIPSIS = '…'
 
-/** Cuts a line that would stretch the entity box past what a reader scans comfortably. */
-const clip = (line: string): string =>
-    line.length > ENTITY_LINE_CHARS ? line.slice(0, ENTITY_LINE_CHARS - 1) + ELLIPSIS : line
+/**
+ * What an entity box has room for: how many characters a line holds, at least two, and how many lines its members take
+ * under the name and the rule, at least one.
+ *
+ * A box of its own size holds {@link ENTITY_LINE_CHARS} characters a line and thirteen member lines: up to thirteen
+ * members, or {@link ENTITY_ROWS} and a count of the rest.
+ */
+export interface EntityRoom {
+    lineChars: number
+    memberLines: number
+}
+
+/** The room of an entity box of its own size. */
+const DEFAULT_ROOM: EntityRoom = { lineChars: ENTITY_LINE_CHARS, memberLines: ENTITY_ROWS + 1 }
+
+/** Cuts a line that would stretch the entity box past the characters a line holds. */
+const clip = (line: string, chars: number): string =>
+    line.length > chars ? line.slice(0, chars - 1) + ELLIPSIS : line
 
 /** States how many members the box leaves out, in the place they were left out of. */
 const more = (count: number): string => `${ELLIPSIS} +${count} more`
@@ -94,25 +115,46 @@ const more = (count: number): string => `${ELLIPSIS} +${count} more`
 /** A value of a vocabulary as the box prints it; an empty cell of the table prints as nothing. */
 export const vocabularyValue = (value: VocabularyValue): string => String(value ?? '')
 
-const vocabularyRows = (vocabulary: GraphVocabulary): string[] => {
-    const rows = (vocabulary.valuesPreview ?? []).map(vocabularyValue)
-    if (!vocabulary.truncated) {
+/**
+ * The values of a vocabulary, one a line. A truncated preview marks the values it leaves out between its first and its
+ * last values.
+ *
+ * A box with fewer lines than that lists the first values it has room for, never past the gap of a truncated preview,
+ * and counts the rest in its last line.
+ */
+const vocabularyRows = (vocabulary: GraphVocabulary, room: EntityRoom): string[] => {
+    const values = (vocabulary.valuesPreview ?? []).map(vocabularyValue)
+    // the preview is the first and the last values of the vocabulary: the rest were dropped between them
+    const head = vocabulary.truncated ? Math.ceil(values.length / 2) : values.length
+    const rows = vocabulary.truncated
+        ? [...values.slice(0, head), more(vocabulary.valueCount - values.length), ...values.slice(head)]
+        : values
+    if (rows.length <= room.memberLines) {
         return rows
     }
-    // the preview is the first and the last values of the vocabulary: the rest were dropped between them
-    const head = Math.ceil(rows.length / 2)
-    return [...rows.slice(0, head), more(vocabulary.valueCount - rows.length), ...rows.slice(head)]
+    // only the first values follow one another, so a box short of room lists them alone
+    const shown = values.slice(0, Math.min(room.memberLines - 1, head))
+    return [...shown, more(vocabulary.valueCount - shown.length)]
 }
 
-/** How wide the name column of an entity box grows before a longer name is cut, in characters. */
+/** The share of a line of {@link ENTITY_LINE_CHARS} characters the name column keeps however long the types are. */
 const NAME_COLUMN_CHARS = 32
 
-/** Fields as the two columns of an ER entity: the name, then the type it holds. */
-const fieldRows = (fields: GraphField[]): string[] => {
-    const shown = fields.slice(0, ENTITY_ROWS)
-    const width = Math.min(NAME_COLUMN_CHARS, Math.max(...shown.map(field => field.name.length)))
+/**
+ * Fields as the two columns of an ER entity: the name, then the type it holds.
+ *
+ * The fields that do not fit the lines of the box are counted in the last line. A name is cut only when it does not
+ * fit beside the longest type, and keeps a share of a line however long the types are.
+ */
+const fieldRows = (fields: GraphField[], room: EntityRoom): string[] => {
+    const fits = fields.length <= room.memberLines
+    const shown = fits ? fields : fields.slice(0, room.memberLines - 1)
+    // the names take what the line leaves after the longest type, and never less than their share of a line
+    const share = Math.floor(room.lineChars * NAME_COLUMN_CHARS / ENTITY_LINE_CHARS)
+    const left = room.lineChars - 2 - Math.max(0, ...shown.map(field => field.type.length))
+    const width = Math.min(Math.max(share, left), Math.max(0, ...shown.map(field => field.name.length)))
     const rows = shown.map(field => `${column(field.name, width)}  ${field.type}`)
-    return fields.length > ENTITY_ROWS ? [...rows, more(fields.length - ENTITY_ROWS)] : rows
+    return fits ? rows : [...rows, more(fields.length - shown.length)]
 }
 
 /** One cell of the name column: padded to the column width, or cut when it is wider than the column. */
@@ -126,11 +168,15 @@ const column = (name: string, width: number): string =>
  *
  * A box lists a bounded number of members and cuts an over-long line, so one wide type cannot take over the canvas.
  * Whatever it leaves out is counted in place, and the side panel lists the members in full.
+ *
+ * A box the reader resized is given its room: its lines hold as many characters, and its members as many lines, as fit
+ * in it.
  */
-export const entityLabel = (node: GraphNode): string => {
+export const entityLabel = (node: GraphNode, room: EntityRoom = DEFAULT_ROOM): string => {
     const vocabulary = node.vocabulary
-    const lines = [clip(vocabulary ? `${node.name}: ${vocabulary.valueType}` : node.name)]
-    const members = (vocabulary ? vocabularyRows(vocabulary) : fieldRows(node.fields ?? [])).map(clip)
+    const lines = [clip(vocabulary ? `${node.name}: ${vocabulary.valueType}` : node.name, room.lineChars)]
+    const members = (vocabulary ? vocabularyRows(vocabulary, room) : fieldRows(node.fields ?? [], room))
+        .map(line => clip(line, room.lineChars))
     if (members.length > 0) {
         const width = Math.max(...[...lines, ...members].map(line => line.length))
         lines.push('─'.repeat(width), ...members)

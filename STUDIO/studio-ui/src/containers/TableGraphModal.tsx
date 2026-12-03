@@ -4,6 +4,7 @@ import {
     AimOutlined,
     BgColorsOutlined,
     CloseOutlined,
+    ColumnWidthOutlined,
     ExportOutlined,
     PartitionOutlined,
     RetweetOutlined,
@@ -13,7 +14,7 @@ import {
 } from '@ant-design/icons'
 import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router'
-import type { Core, StylesheetCSS } from 'cytoscape'
+import type { Core, Position, StylesheetCSS } from 'cytoscape'
 import type { GlobalToken } from 'antd'
 import { useGlobalEvents } from '../hooks'
 import { apiCall, type ApiCallOptions } from '../services'
@@ -26,16 +27,20 @@ import {
     buildGraphModel,
     DATATYPE_KIND,
     DISPATCHER_KIND,
+    ENTITY_FONT_SIZE,
     ENTITY_LINE_CHARS,
     findCycles,
     type GraphCycle,
     type GraphNode,
     type GraphVocabulary,
     layoutBands,
+    MONO_CHAR_WIDTH,
     visibleNeighbours,
     vocabularyValue,
 } from './tableGraph'
 import { graphPalette, kindColor, kindRules } from './tableGraphTheme'
+import { type NodeSize, sizeNode, unsizeNode } from './tableGraphResize'
+import { TableGraphResizeHandles } from './TableGraphResizeHandles'
 
 /**
  * Cytoscape with its dagre layout. The two are loaded with the graph, from the server only the first time, so the entry
@@ -100,15 +105,9 @@ const dotGrid = (colour: string): string => `radial-gradient(circle, ${colour} 1
 
 /**
  * The widest a table block grows to fit the name of its table; a longer name ends in an ellipsis, and the panel of the
- * table shows it in full.
+ * table shows it in full. A block the reader resized wraps the name within its width instead.
  */
 const TABLE_LABEL_MAX_WIDTH = 240
-
-/** The size of the monospaced font an entity box is written in, in px. */
-const ENTITY_FONT_SIZE = 10
-
-/** How wide a character of the monospaced fonts of {@link MONO} is, in em: the widest of them, so that none wraps. */
-const MONO_CHAR_WIDTH = 0.62
 
 /**
  * The widest an entity box grows: room for the longest line it holds, cut at {@link ENTITY_LINE_CHARS} characters, so
@@ -344,6 +343,13 @@ export const TableGraphModal: React.FC = () => {
     const [scope, setScope] = useState<'module' | 'project'>('project')
     // The names a business user reads the table properties by, keyed by their technical names.
     const [propertyNames, setPropertyNames] = useState<Map<string, string>>(new Map())
+    // The graph as drawn, for the handles that resize its boxes.
+    const [graph, setGraph] = useState<Core>()
+    // The sizes the reader dragged boxes to, by table id. They last while the dialog is open, a new scope and a new
+    // appearance included, and are gone the next time it opens.
+    const [sizes, setSizes] = useState<ReadonlyMap<string, NodeSize>>(new Map())
+    // Where each resized box stood before its first drag on the graph as drawn, so Reset Size puts it back there.
+    const homesRef = useRef(new Map<string, Position>())
 
     const containerRef = useRef<HTMLDivElement>(null)
     const cyRef = useRef<Core | null>(null)
@@ -406,6 +412,7 @@ export const TableGraphModal: React.FC = () => {
         projectNameRef.current = detail.projectName
         // Preselect the table the user is editing; default to the opened module's slice when one is known.
         pendingSelectRef.current = tableIdFromHash()
+        setSizes(new Map())
         loadGraph(detail.module ? 'module' : 'project')
         // Without the names, a dimension is shown by its technical name.
         getProjectProperties(detail.projectId)
@@ -492,6 +499,16 @@ export const TableGraphModal: React.FC = () => {
     // The graph itself is built once and its taps are wired there, so the way out is read when a tap happens.
     const onOpenTable = useEffectEvent(openTable)
 
+    // A graph built anew gives the boxes the reader resized their sizes again before it is laid out around them.
+    const applySizes = useEffectEvent((cy: Core) => {
+        sizes.forEach((size, id) => {
+            const node = model.byId.get(id)
+            if (node) {
+                sizeNode(cy.getElementById(id), node, size)
+            }
+        })
+    })
+
     // Create the Cytoscape instance whenever the graph changes; wire selection and open-on-double-tap.
     useEffect(() => {
         if (!visible || loading || !cytoscape || !containerRef.current || model.elements.length === 0) {
@@ -499,7 +516,11 @@ export const TableGraphModal: React.FC = () => {
         }
         const cy = cytoscape({ container: containerRef.current, elements: model.elements, style: buildStyle(maxWeight, token) })
         cyRef.current = cy
+        // the graph is laid out anew, around the boxes at their sizes: that is where they stand now
+        homesRef.current.clear()
+        applySizes(cy)
         layoutBands(cy)
+        setGraph(cy)
 
         // Preselect the table that was open in the editor (focuses and centres it via the selection effect).
         if (pendingSelectRef.current && model.byId.has(pendingSelectRef.current)) {
@@ -538,6 +559,7 @@ export const TableGraphModal: React.FC = () => {
         return () => {
             cy.destroy()
             cyRef.current = null
+            setGraph(undefined)
         }
     }, [visible, loading, cytoscape, model, maxWeight, token])
 
@@ -613,6 +635,27 @@ export const TableGraphModal: React.FC = () => {
             return next
         })
     }, [])
+
+    const keepSize = useCallback((id: string, size: NodeSize, from: Position) => {
+        if (!homesRef.current.has(id)) {
+            homesRef.current.set(id, from)
+        }
+        setSizes(previous => new Map(previous).set(id, size))
+    }, [])
+
+    /** Gives a box the reader resized its own size back, in the place it stood before it was resized. */
+    const resetSize = (node: GraphNode) => {
+        const element = cyRef.current?.getElementById(node.id)
+        const home = homesRef.current.get(node.id)
+        if (element?.nonempty()) {
+            unsizeNode(element, node)
+            if (home) {
+                element.position(home)
+            }
+        }
+        homesRef.current.delete(node.id)
+        setSizes(previous => new Map([...previous].filter(([id]) => id !== node.id)))
+    }
 
     const zoomBy = useCallback((factor: number) => {
         const cy = cyRef.current
@@ -914,10 +957,21 @@ export const TableGraphModal: React.FC = () => {
                             icon={<ExportOutlined />}
                             onClick={() => openTable(node)}
                             size="small"
-                            style={{ marginBottom: token.marginXS }}
+                            style={{ marginBottom: token.marginXS, marginRight: token.marginXS }}
                             type="primary"
                         >
                             {t('graph:panel.open')}
+                        </Button>
+                    )}
+                    {sizes.has(node.id) && (
+                        <Button
+                            data-testid="table-graph-reset-size"
+                            icon={<ColumnWidthOutlined />}
+                            onClick={() => resetSize(node)}
+                            size="small"
+                            style={{ marginBottom: token.marginXS }}
+                        >
+                            {t('graph:panel.reset_size')}
                         </Button>
                     )}
                     <div style={{ display: 'flex', alignItems: 'center', gap: token.marginXS }}>
@@ -1078,6 +1132,9 @@ export const TableGraphModal: React.FC = () => {
                 <Typography.Text style={{ fontSize: 11, display: 'block', marginTop: 8 }} type="secondary">
                     {t('graph:legend.hint')}
                 </Typography.Text>
+                <Typography.Text style={{ fontSize: 11, display: 'block', marginTop: 4 }} type="secondary">
+                    {t('graph:legend.resize_hint')}
+                </Typography.Text>
             </div>
         )
     }
@@ -1169,15 +1226,24 @@ export const TableGraphModal: React.FC = () => {
                             )}
                         </Space>
                         <div style={{ display: 'flex', flex: 1, minHeight: 0, gap: 8 }}>
-                            <div style={{ position: 'relative', flex: 1, minWidth: 0 }}>
+                            {/* The frame of the canvas. It cuts the handles of a box panned past the canvas off with it,
+                                and the handles inside it are placed in the coordinates the graph is drawn in. */}
+                            <div
+                                style={{
+                                    position: 'relative',
+                                    flex: 1,
+                                    minWidth: 0,
+                                    overflow: 'hidden',
+                                    border: `1px solid ${palette.hairline}`,
+                                    borderRadius: 8,
+                                }}
+                            >
                                 <div
                                     ref={containerRef}
                                     data-testid="table-graph"
                                     style={{
                                         width: '100%',
                                         height: '100%',
-                                        border: `1px solid ${palette.hairline}`,
-                                        borderRadius: 8,
                                         // The colour is the longhand on purpose: the `background` shorthand resets the
                                         // image and its size, and a theme switch rewrites the colour alone, which would
                                         // leave the board without its dot grid.
@@ -1186,6 +1252,7 @@ export const TableGraphModal: React.FC = () => {
                                         backgroundSize: '18px 18px',
                                     }}
                                 />
+                                {selected && graph && <TableGraphResizeHandles cy={graph} node={selected} onResize={keepSize} scale={sizes.get(selected.id)?.scale} />}
                                 {legendOpen && renderLegend()}
                             </div>
                             {selected && (

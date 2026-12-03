@@ -95,9 +95,26 @@ shapes already mean. A datatype is a box, not a named dot:
   holds, or the values of a vocabulary one per line.
 - **A vocabulary is titled with the type it narrows** — `Region: String` — which is what tells it apart from a
   datatype, whose title is a name alone.
-- **A box is bounded.** It lists twelve members and cuts an over-long line, and says how many it left out
-  (`… +3 more`) in the place they were left out of — the first values of a truncated vocabulary, then the gap, then
-  the last ones. The side panel lists the members in full.
+- **A box is bounded.** It takes thirteen lines of members — every field of a datatype of up to thirteen, otherwise
+  twelve and a count of the rest — and cuts an over-long line, and says how many it left out (`… +3 more`) in the
+  place they were left out of — the first values of a truncated vocabulary, then the gap, then the last ones. The side
+  panel lists the members in full.
+- **A reader can resize a box.** Dragging a handle of the selected box moves the edges it sits on and keeps the ones
+  across in place; the pointer is read in the coordinates of the graph, so a pan or a zoom during the drag does not
+  throw the edge off it. The text always fits in what the box becomes:
+    - **A table block** has handles on its sides and takes a width alone. Its name wraps within it, breaking a name
+      with no spaces anywhere, and the block is as tall as the wrapped name.
+    - **An entity box** has handles on its corners and the middles of its edges. It is written anew for its room:
+      its lines hold as many characters, and its members as many lines, as fit; a field name is cut only where it does
+      not fit beside the longest type. Members with no line left — fields, or the values of a vocabulary after the first ones — are counted in
+      the last line. Its text is laid out at the size the browser drew it in before the box was first resized, so a
+      handle touched without a move leaves the text as it was. A drag stops a box at 30 px of the graph either way:
+      three lines high — the name, the rule and one member — and a few characters wide, the name cut short.
+- **A resized box keeps its size while the dialog is open.** The sizes are kept by table id, so a new appearance or
+  another scope draws the boxes at their sizes and lays the graph out around them; the next opening starts from the
+  boxes' own sizes. **Reset Size** gives a box its own size back, in the place it stood before it was first resized —
+  or where it stands, once the graph was laid out again around it. The lines follow a box, and the subject area grows
+  around it; the frame of a subject area is sized by its entities and has no handles.
 - **The frame of a box is even**, unlike a callable table's, whose border thickens with how much it is used. How
   many types are built on a datatype is not what a data model is read for, and a heavy frame would fight the
   members inside the box.
