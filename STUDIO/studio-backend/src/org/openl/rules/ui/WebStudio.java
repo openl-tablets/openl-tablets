@@ -498,10 +498,6 @@ public class WebStudio implements DesignTimeRepositoryListener {
         }
     }
 
-    public void compile() {
-        needCompile = true;
-    }
-
     /**
      * Asks for the module that is open to be built from its workbook again, and for nothing besides it.
      *
