@@ -245,21 +245,6 @@ public final class OpenLService {
         }
 
         /**
-         * Sets a new set of modules to the builder.
-         *
-         * @param modules
-         * @return
-         */
-        public OpenLServiceBuilder setModules(Collection<Module> modules) {
-            if (modules == null) {
-                this.modules = new ArrayList<>(0);
-            } else {
-                this.modules = new ArrayList<>(modules);
-            }
-            return this;
-        }
-
-        /**
          * Add modules to the builder.
          *
          * @param modules
