@@ -15,7 +15,6 @@ import java.util.Date;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
-import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.reflect.ConstructorUtils;
@@ -39,7 +38,6 @@ public class ObjectToDataConvertorFactory {
     @RequiredArgsConstructor
     public static class ClassCastPair {
         private final Class<?> from;
-        @Getter
         private final Class<?> to;
 
         @Override
