@@ -29,7 +29,6 @@ import org.openl.util.fast.FastStringReader;
 @Deprecated(since = "5.23.10")
 public class GridCellSourceCodeModule implements IOpenSourceCodeModule {
 
-    @Getter
     private IGridTable table;
     private String code;
 
