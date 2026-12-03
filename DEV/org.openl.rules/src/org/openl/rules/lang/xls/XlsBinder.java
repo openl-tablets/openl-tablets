@@ -903,7 +903,6 @@ public class XlsBinder implements IOpenBinder {
         final OpenMethodHeader openMethodHeader;
         boolean preBinding;
         final SyntaxNodeExceptionHolder syntaxNodeExceptionHolder;
-        @Getter
         boolean completed;
         @Getter
         final CustomSpreadsheetResultOpenClass customSpreadsheetResultOpenClass;

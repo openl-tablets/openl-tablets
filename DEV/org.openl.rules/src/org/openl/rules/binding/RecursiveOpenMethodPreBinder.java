@@ -38,6 +38,4 @@ public interface RecursiveOpenMethodPreBinder extends IOpenMethod {
 
     boolean isPreBindStarted();
 
-    boolean isCompleted();
-
 }
