@@ -111,11 +111,7 @@ class WrapperBeanClassGenerator extends POJOByteCodeGenerator {
     }
 
     @Override
-    protected void visitFieldVisitor(FieldVisitor fieldVisitor,
-                                     String fieldName,
-                                     FieldDescription field,
-                                     String javaType,
-                                     int index) {
+    protected void visitFieldVisitor(FieldVisitor fieldVisitor, int index) {
         var annotationVisitor = fieldVisitor.visitAnnotation(Type.getDescriptor(ParameterIndex.class),
                 true);
         annotationVisitor.visit("value", index);

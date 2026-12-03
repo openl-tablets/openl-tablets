@@ -224,7 +224,7 @@ public class POJOByteCodeGenerator {
             }
 
             visitJAXBAnnotationsOnField(fieldVisitor, field.getKey(), field.getValue(), fieldTypeName);
-            visitFieldVisitor(fieldVisitor, field.getKey(), field.getValue(), fieldTypeName, i);
+            visitFieldVisitor(fieldVisitor, i);
             i++;
         }
     }
@@ -240,12 +240,8 @@ public class POJOByteCodeGenerator {
         }
     }
 
-    protected void visitFieldVisitor(FieldVisitor fieldVisitor,
-                                     String fieldName,
-                                     FieldDescription field,
-                                     String javaType,
-                                     int index) {
-                                         // A hook for subclasses: the plain generator adds nothing.
+    protected void visitFieldVisitor(FieldVisitor fieldVisitor, int index) {
+        // A hook for subclasses: the plain generator adds nothing.
     }
 
     private void visitOpenLContextAnnotation(String fieldName, FieldVisitor fieldVisitor) {
