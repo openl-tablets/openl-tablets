@@ -263,7 +263,6 @@ public class ProjectJacksonObjectMapperFactoryBean {
     }
 
     public final ObjectMapper createJacksonObjectMapper() throws ClassNotFoundException {
-        applyBeforeProjectConfiguration();
         applyProjectConfiguration();
         applyAfterProjectConfiguration();
         return enhanceObjectMapper(delegate.createJacksonObjectMapper());
@@ -452,10 +451,6 @@ public class ProjectJacksonObjectMapperFactoryBean {
         } catch (Exception e1) {
             throw new RuntimeException(e1);
         }
-    }
-
-    protected void applyBeforeProjectConfiguration() {
-        // A hook for subclasses: nothing is applied by default.
     }
 
     protected void applyAfterProjectConfiguration() {
