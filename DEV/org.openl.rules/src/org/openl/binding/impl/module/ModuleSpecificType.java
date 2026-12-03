@@ -11,6 +11,4 @@ public interface ModuleSpecificType {
     void updateWithType(IOpenClass openClass);
 
     IOpenClass getClosestClass(ModuleSpecificType openClass);
-
-    IOpenClass getParentClass(ModuleSpecificType openClass);
 }

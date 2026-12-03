@@ -200,11 +200,6 @@ public class CustomSpreadsheetResultOpenClass extends ADynamicClass implements M
 
     @Override
     public @Nullable IOpenClass getClosestClass(ModuleSpecificType openClass) {
-        return getParentClass(openClass);
-    }
-
-    @Override
-    public @Nullable IOpenClass getParentClass(ModuleSpecificType openClass) {
         if (openClass instanceof CustomSpreadsheetResultOpenClass csroc) {
             if (getModule().isDependencyModule(csroc.getModule(), new IdentityHashMap<>())) {
                 return getModule().buildOrGetCombinedSpreadsheetResult(this, csroc);
