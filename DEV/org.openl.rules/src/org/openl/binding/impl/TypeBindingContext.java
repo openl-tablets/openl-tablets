@@ -39,10 +39,6 @@ public class TypeBindingContext extends BindingContextDelegator {
     @Getter
     private boolean variablesUsed;
 
-    public static TypeBindingContext create(IBindingContext delegate, ILocalVar localVar) {
-        return create(delegate, localVar, 1);
-    }
-
     public static TypeBindingContext create(IBindingContext delegate, ILocalVar localVar, int maxDepthLevel) {
         return new TypeBindingContext(delegate, localVar, createVariableFinder(localVar, maxDepthLevel), null);
     }
