@@ -118,7 +118,6 @@ public class DatatypeTableBoundNode implements IMemberBoundNode {
     private ILogicalTable table;
 
     @Getter(AccessLevel.PRIVATE)
-    @Setter
     private Map<String, FieldDescription> fields;
 
     // The field each row of the table declares, by the index of the row; null for a row that declares none.
