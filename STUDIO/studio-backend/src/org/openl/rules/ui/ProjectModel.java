@@ -40,7 +40,6 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.jspecify.annotations.Nullable;
 import org.springframework.context.ApplicationEventPublisher;
-import org.springframework.security.acls.domain.BasePermission;
 
 import org.openl.CompiledOpenClass;
 import org.openl.OpenClassUtil;
@@ -50,7 +49,6 @@ import org.openl.excel.grid.MarkdownFolderModule;
 import org.openl.message.OpenLMessage;
 import org.openl.message.OpenLMessagesUtils;
 import org.openl.message.Severity;
-import org.openl.rules.common.ProjectException;
 import org.openl.rules.lang.xls.OverloadedMethodsDictionary;
 import org.openl.rules.lang.xls.XlsHelper;
 import org.openl.rules.lang.xls.XlsNodeTypes;
@@ -66,7 +64,6 @@ import org.openl.rules.lang.xls.syntax.TableSyntaxNodeAdapter;
 import org.openl.rules.lang.xls.syntax.WorkbookSyntaxNode;
 import org.openl.rules.lang.xls.syntax.XlsModuleSyntaxNode;
 import org.openl.rules.method.ExecutableRulesMethod;
-import org.openl.rules.project.abstraction.AProjectArtefact;
 import org.openl.rules.project.abstraction.RulesProject;
 import org.openl.rules.project.dependencies.ProjectExternalDependenciesHelper;
 import org.openl.rules.project.impl.local.LocalRepository;
@@ -80,7 +77,6 @@ import org.openl.rules.project.model.Module;
 import org.openl.rules.project.model.ProjectDescriptor;
 import org.openl.rules.project.resolving.ProjectResolvingException;
 import org.openl.rules.project.validation.openapi.OpenApiProjectValidator;
-import org.openl.rules.repository.api.BranchRepository;
 import org.openl.rules.source.impl.VirtualSourceCodeModule;
 import org.openl.rules.table.CompositeGrid;
 import org.openl.rules.table.GridTableUtils;
@@ -824,51 +820,10 @@ public class ProjectModel {
     }
 
     /**
-     * Returns if current project or module is read only.
-     *
-     * @return <code>true</code> if project is read only.
-     */
-    public boolean isEditable() {
-        var currentProject = getProject();
-        if (currentProject != null) {
-            AProjectArtefact currentModule = null;
-            try {
-                if (studio.getCurrentModule() != null) {
-                    currentModule = currentProject.getArtefact(studio.getCurrentModule().getRulesRootPath());
-                }
-            } catch (ProjectException e) {
-                return false;
-            }
-            if (currentModule != null && !studio.getDesignRepositoryAclService()
-                    .isGranted(currentModule, List.of(BasePermission.WRITE))) {
-                return false;
-            }
-            return isEditableProject(currentProject);
-        }
-        return false;
-    }
-
-    private boolean isEditableProject(RulesProject rulesProject) {
-        return !isCurrentBranchProtected() && (rulesProject.isLocalOnly() || !rulesProject.isLocked() || rulesProject
-                .isOpenedForEditing());
-    }
-
-    /**
      * Check is the table is partial
      */
     public boolean isTablePart(String uri) {
         return GridTableUtils.isAssembledFromParts(getGridTable(uri));
-    }
-
-    private boolean isCurrentBranchProtected() {
-        var project = getProject();
-        if (project != null && !project.isLocalOnly()) {
-            var repo = project.getDesignRepository();
-            return repo.supports().branches()
-                    && studio.getBypassService().isProtectionEnforced(
-                            (BranchRepository) repo, project.getBranch(), project);
-        }
-        return false;
     }
 
     /**

@@ -15,7 +15,6 @@ import org.openl.rules.workspace.MultiUserWorkspaceManager;
 import org.openl.rules.workspace.uw.UserWorkspace;
 import org.openl.security.acl.repository.RepositoryAclService;
 import org.openl.studio.projects.service.ProjectAccessService;
-import org.openl.studio.projects.service.protection.ProtectedBranchBypassService;
 import org.openl.studio.security.CurrentUserInfo;
 import org.openl.studio.session.ClientSessionScope;
 
@@ -34,7 +33,6 @@ public class ServiceApiConfig {
                                              RepositoryAclService designRepositoryAclService,
                                              ProjectDescriptorArtefactResolver projectDescriptorArtefactResolver,
                                              ApplicationEventPublisher eventPublisher,
-                                             ProtectedBranchBypassService bypassService,
                                              ProjectAccessService projectAccessService,
                                              MavenDependencyResolver mavenDependencyResolver) {
         var rulesUserSession = new RulesUserSession();
@@ -47,7 +45,6 @@ public class ServiceApiConfig {
                 designRepositoryAclService,
                 projectDescriptorArtefactResolver,
                 eventPublisher,
-                bypassService,
                 projectAccessService,
                 mavenDependencyResolver);
         rulesUserSession.setWebStudio(webStudio);

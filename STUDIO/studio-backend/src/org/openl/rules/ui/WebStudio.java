@@ -59,7 +59,6 @@ import org.openl.security.acl.repository.RepositoryAclService;
 import org.openl.studio.common.exception.NotFoundException;
 import org.openl.studio.projects.service.ProjectAccessService;
 import org.openl.studio.projects.service.history.ProjectHistoryService;
-import org.openl.studio.projects.service.protection.ProtectedBranchBypassService;
 import org.openl.util.CollectionUtils;
 import org.openl.util.StringUtils;
 
@@ -134,8 +133,6 @@ public class WebStudio implements DesignTimeRepositoryListener {
 
     @Getter
     private final ApplicationEventPublisher eventPublisher;
-    @Getter
-    private final ProtectedBranchBypassService bypassService;
     private final ProjectAccessService projectAccessService;
     /** Downloads the dependencies a rules.xml names by Maven coordinates. */
     @Getter
@@ -152,7 +149,6 @@ public class WebStudio implements DesignTimeRepositoryListener {
                      RepositoryAclService designRepositoryAclService,
                      ProjectDescriptorArtefactResolver projectDescriptorArtefactResolver,
                      ApplicationEventPublisher eventPublisher,
-                     ProtectedBranchBypassService bypassService,
                      ProjectAccessService projectAccessService,
                      @Nullable MavenDependencyResolver mavenDependencyResolver) {
         model = new ProjectModel(this, testSuiteExecutor);
@@ -160,7 +156,6 @@ public class WebStudio implements DesignTimeRepositoryListener {
         this.pdArtefactResolver = projectDescriptorArtefactResolver;
         this.rulesUserSession = rulesUserSession;
         this.eventPublisher = eventPublisher;
-        this.bypassService = bypassService;
         this.projectAccessService = projectAccessService;
         this.mavenDependencyResolver = mavenDependencyResolver;
         authentication = SecurityContextHolder.getContext().getAuthentication();

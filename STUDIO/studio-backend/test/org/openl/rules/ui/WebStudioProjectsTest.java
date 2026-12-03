@@ -86,7 +86,7 @@ class WebStudioProjectsTest {
         var session = mock(RulesUserSession.class);
         when(session.getUserWorkspace()).thenReturn(userWorkspace);
 
-        var studio = new WebStudio(session, null, null, null, null, null, null, null);
+        var studio = new WebStudio(session, null, null, null, null, null, null);
 
         var projects = studio.getProjects().get(REPOSITORY_ID);
         assertEquals(List.of("Rates"), projects.stream().map(ProjectDescriptor::getName).toList());
@@ -117,7 +117,7 @@ class WebStudioProjectsTest {
         var session = mock(RulesUserSession.class);
         when(session.getUserWorkspace()).thenReturn(userWorkspace);
 
-        var studio = new WebStudio(session, null, null, null, null, null, null, null);
+        var studio = new WebStudio(session, null, null, null, null, null, null);
 
         var projects = studio.getProjects().get(REPOSITORY_ID);
         assertEquals(List.of("Bank Rating"), projects.stream().map(ProjectDescriptor::getName).toList());
@@ -155,7 +155,7 @@ class WebStudioProjectsTest {
         when(session.getUserWorkspace()).thenReturn(userWorkspace);
         var maven = new MavenDependencyResolver(root.resolve("remote").toUri().toString(), null, null,
                 root.resolve("maven").toString());
-        var studio = new WebStudio(session, null, null, null, null, null, null, maven);
+        var studio = new WebStudio(session, null, null, null, null, null, maven);
         var projects = studio.getProjects().get(REPOSITORY_ID);
         var downloaded = new ProjectDescriptor();
         downloaded.setProjectFolder(Files.createDirectories(root.resolve("maven/com/example/d/1.0.0/d-1.0.0-1")));
@@ -164,9 +164,9 @@ class WebStudioProjectsTest {
         assertEquals("<project>pom</project>", studio.pomOf(projects.getFirst()).text());
         assertNull(studio.pomOf(projects.getLast()), "neither its folder nor a project of the workspace has one");
         assertNull(studio.pomOf(downloaded), "it carries its libraries");
-        assertNull(new WebStudio(session, null, null, null, null, null, null, null).pomOf(projects.getFirst()),
+        assertNull(new WebStudio(session, null, null, null, null, null, null).pomOf(projects.getFirst()),
                 "nothing is read while OpenL Studio downloads no dependency");
-        assertNull(new WebStudio(session, null, null, null, null, null, null,
+        assertNull(new WebStudio(session, null, null, null, null, null,
                 new MavenDependencyResolver("", null, null, root.resolve("maven").toString()))
                 .pomOf(projects.getFirst()), "nor while no Maven repository is set");
     }
@@ -263,7 +263,7 @@ class WebStudioProjectsTest {
         WebStudio studio() {
             var session = mock(RulesUserSession.class);
             when(session.getUserWorkspace()).thenReturn(user);
-            return new WebStudio(session, null, null, null, null, null, null, null);
+            return new WebStudio(session, null, null, null, null, null, null);
         }
     }
 
@@ -271,7 +271,7 @@ class WebStudioProjectsTest {
     @Test
     void savingAProjectEditedInPlaceKeepsItsHistory() throws Exception {
         var session = mock(RulesUserSession.class);
-        var studio = new WebStudio(session, null, null, null, null, null, null, null);
+        var studio = new WebStudio(session, null, null, null, null, null, null);
         var project = mock(RulesProject.class);
         when(project.isInPlace()).thenReturn(true);
 
