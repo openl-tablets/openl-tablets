@@ -111,7 +111,6 @@ public class DtColumnsDefinitionMetaInfoReader extends BaseMetaInfoReader<ADtCol
                         end,
                         metaInfo.getDisplayName(INamedThing.SHORT),
                         metaInfo.getSourceUrl(),
-                        parameterType,
                         NodeType.DATATYPE));
             }
         }
@@ -144,7 +143,6 @@ public class DtColumnsDefinitionMetaInfoReader extends BaseMetaInfoReader<ADtCol
                 var nodeUsage = new SimpleNodeUsage(paramNodes[0],
                         metaInfo.getDisplayName(INamedThing.SHORT),
                         metaInfo.getSourceUrl(),
-                        type,
                         NodeType.DATATYPE);
                 return new CellMetaInfo(JavaOpenClass.STRING, false, List.of(nodeUsage));
             }

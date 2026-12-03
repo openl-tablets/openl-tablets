@@ -1188,7 +1188,6 @@ public class SpreadsheetStructureBuilder {
                 var nodeUsage = new SimpleNodeUsage(identifier,
                         typeMeta.getDisplayName(INamedThing.SHORT),
                         typeMeta.getSourceUrl(),
-                        type,
                         NodeType.DATATYPE);
                 nodeUsages.add(nodeUsage);
             }

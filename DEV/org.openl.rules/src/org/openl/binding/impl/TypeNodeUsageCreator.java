@@ -99,7 +99,6 @@ final class TypeNodeUsageCreator implements NodeUsageCreator {
                 pend,
                 typeMeta.getDisplayName(INamedThing.SHORT),
                 typeMeta.getSourceUrl(),
-                componentOpenClass,
                 NodeType.DATATYPE);
         return Optional.of(simpleNodeUsage);
     }

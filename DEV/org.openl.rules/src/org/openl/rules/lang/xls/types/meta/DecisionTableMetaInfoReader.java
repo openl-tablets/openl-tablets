@@ -796,7 +796,6 @@ public class DecisionTableMetaInfoReader extends AMethodMetaInfoReader<DecisionT
                     var nodeUsage = new SimpleNodeUsage(paramNodes[0],
                             metaInfo.getDisplayName(INamedThing.SHORT),
                             metaInfo.getSourceUrl(),
-                            typeForLink,
                             NodeType.DATATYPE);
                     return new CellMetaInfo(JavaOpenClass.STRING, false, List.of(nodeUsage));
                 }
