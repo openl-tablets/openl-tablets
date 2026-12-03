@@ -4,7 +4,6 @@ import org.apache.poi.ss.usermodel.BuiltinFormats;
 import org.apache.poi.ss.usermodel.DateUtil;
 
 import org.openl.rules.table.xls.PoiExcelHelper;
-import org.openl.rules.table.xls.XlsSheetGridModel;
 import org.openl.rules.table.xls.formatters.FormatConstants;
 
 /**
@@ -14,10 +13,6 @@ import org.openl.rules.table.xls.formatters.FormatConstants;
  * the same number, as {@link PoiExcelHelper#setNumber(org.apache.poi.ss.usermodel.Cell, Number)} writes it.
  */
 public class XlsCellNumberWriter extends AXlsCellWriter {
-
-    public XlsCellNumberWriter(XlsSheetGridModel xlsSheetGridModel) {
-        super(xlsSheetGridModel);
-    }
 
     @Override
     public void writeCellValue() {

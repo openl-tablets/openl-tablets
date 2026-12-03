@@ -120,14 +120,14 @@ public class XlsSheetGridModel extends AGrid implements IWritableGrid {
     @SuppressWarnings("java:S1135")
     // TODO: move to factory class.
     private void initCellWriters() {
-        cellWriters.put(AXlsCellWriter.ARRAY_WRITER, new XlsCellArrayWriter(this));
-        cellWriters.put(AXlsCellWriter.BOOLEAN_WRITER, new XlsCellBooleanWriter(this));
-        cellWriters.put(AXlsCellWriter.DATE_WRITER, new XlsCellDateWriter(this));
-        cellWriters.put(AXlsCellWriter.ENUM_ARRAY_WRITER, new XlsCellEnumArrayWriter(this));
-        cellWriters.put(AXlsCellWriter.ENUM_WRITER, new XlsCellEnumWriter(this));
-        cellWriters.put(AXlsCellWriter.FORMULA_WRITER, new XlsCellFormulaWriter(this));
-        cellWriters.put(AXlsCellWriter.NUMBER_WRITER, new XlsCellNumberWriter(this));
-        cellWriters.put(AXlsCellWriter.STRING_WRITER, new XlsCellStringWriter(this));
+        cellWriters.put(AXlsCellWriter.ARRAY_WRITER, new XlsCellArrayWriter());
+        cellWriters.put(AXlsCellWriter.BOOLEAN_WRITER, new XlsCellBooleanWriter());
+        cellWriters.put(AXlsCellWriter.DATE_WRITER, new XlsCellDateWriter());
+        cellWriters.put(AXlsCellWriter.ENUM_ARRAY_WRITER, new XlsCellEnumArrayWriter());
+        cellWriters.put(AXlsCellWriter.ENUM_WRITER, new XlsCellEnumWriter());
+        cellWriters.put(AXlsCellWriter.FORMULA_WRITER, new XlsCellFormulaWriter());
+        cellWriters.put(AXlsCellWriter.NUMBER_WRITER, new XlsCellNumberWriter());
+        cellWriters.put(AXlsCellWriter.STRING_WRITER, new XlsCellStringWriter());
     }
 
     /**

@@ -13,7 +13,6 @@ import org.apache.poi.ss.usermodel.Date1904Support;
 import org.apache.poi.ss.usermodel.DateUtil;
 import org.jspecify.annotations.Nullable;
 
-import org.openl.rules.table.xls.XlsSheetGridModel;
 import org.openl.rules.table.xls.formatters.FormatConstants;
 import org.openl.util.EnumUtils;
 import org.openl.util.StringUtils;
@@ -25,10 +24,6 @@ public class XlsCellArrayWriter extends AXlsCellWriter {
 
     // XlsDateFormatter parses textual Excel dates with the JVM default locale.
     private final DataFormatter dataFormatter = new DataFormatter(Locale.getDefault());
-
-    public XlsCellArrayWriter(XlsSheetGridModel xlsSheetGridModel) {
-        super(xlsSheetGridModel);
-    }
 
     @Override
     public void writeCellValue() {

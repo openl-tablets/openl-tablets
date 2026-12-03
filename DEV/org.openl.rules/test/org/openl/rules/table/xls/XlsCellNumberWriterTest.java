@@ -4,7 +4,6 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
-import static org.mockito.Mockito.RETURNS_DEEP_STUBS;
 import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
@@ -112,7 +111,7 @@ class XlsCellNumberWriterTest {
     void storesNumbersAsExcel(String written, String stored) throws IOException {
         try (var workbook = new XSSFWorkbook()) {
             var cell = workbook.createSheet().createRow(0).createCell(0);
-            var writer = new XlsCellNumberWriter(mock(XlsSheetGridModel.class));
+            var writer = new XlsCellNumberWriter();
             writer.setCellToWrite(cell);
             // The cast keeps the conditional from unboxing an Integer into a double.
             writer.setValueToWrite(written.contains(".") ? (Number) Double.valueOf(written) : Integer.valueOf(written));
@@ -234,9 +233,7 @@ class XlsCellNumberWriterTest {
     void storesWholeDaysAsExcel() throws IOException {
         try (var workbook = new XSSFWorkbook()) {
             var cell = workbook.createSheet().createRow(0).createCell(0);
-            var grid = mock(XlsSheetGridModel.class, RETURNS_DEEP_STUBS);
-            when(grid.getSheetSource().getSheet().getWorkbook()).thenReturn(workbook);
-            var writer = new XlsCellDateWriter(grid);
+            var writer = new XlsCellDateWriter();
             writer.setCellToWrite(cell);
             writer.setValueToWrite(new GregorianCalendar(2023, Calendar.MARCH, 15).getTime());
 
@@ -291,7 +288,7 @@ class XlsCellNumberWriterTest {
         try (var workbook = new XSSFWorkbook()) {
             var cell = workbook.createSheet().createRow(0).createCell(0);
             cell.setCellFormula("1+1");
-            var writer = new XlsCellNumberWriter(mock(XlsSheetGridModel.class));
+            var writer = new XlsCellNumberWriter();
             writer.setCellToWrite(cell);
             writer.setValueToWrite(Double.NaN);
             writer.writeCellValue();
@@ -311,7 +308,7 @@ class XlsCellNumberWriterTest {
     private static XSSFCell writeNumber(XSSFWorkbook workbook, Number value) {
         var sheet = workbook.getNumberOfSheets() == 0 ? workbook.createSheet() : workbook.getSheetAt(0);
         var cell = sheet.createRow(sheet.getPhysicalNumberOfRows()).createCell(0);
-        var writer = new XlsCellNumberWriter(mock(XlsSheetGridModel.class));
+        var writer = new XlsCellNumberWriter();
         writer.setCellToWrite(cell);
         writer.setValueToWrite(value);
         writer.writeCellValue();
@@ -343,7 +340,7 @@ class XlsCellNumberWriterTest {
     private void writeValue(Path path, Number value) throws IOException {
         var updatedPath = tempDir.resolve("updated-special-numbers.xlsx");
         try (var workbook = WorkbookFactory.create(path.toFile())) {
-            var writer = new XlsCellNumberWriter(mock(XlsSheetGridModel.class));
+            var writer = new XlsCellNumberWriter();
             writer.setCellToWrite(workbook.getSheetAt(0).getRow(5).getCell(2));
             writer.setValueToWrite(value);
             writer.writeCellValue();

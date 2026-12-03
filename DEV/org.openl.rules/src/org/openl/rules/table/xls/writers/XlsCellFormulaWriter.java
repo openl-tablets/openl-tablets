@@ -1,7 +1,6 @@
 package org.openl.rules.table.xls.writers;
 
 import org.openl.rules.table.xls.PoiExcelHelper;
-import org.openl.rules.table.xls.XlsSheetGridModel;
 
 /**
  * Writes an Excel formula, such as {@code =B2*C2}, into a cell.
@@ -10,10 +9,6 @@ import org.openl.rules.table.xls.XlsSheetGridModel;
  * compute, is refused, so it is never written as a text in its place.
  */
 public class XlsCellFormulaWriter extends XlsCellStringWriter {
-
-    public XlsCellFormulaWriter(XlsSheetGridModel xlsSheetGridModel) {
-        super(xlsSheetGridModel);
-    }
 
     /**
      * Writes the formula into the cell.

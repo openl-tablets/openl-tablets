@@ -68,9 +68,8 @@ class CellStylesCountTest {
     @Test
     void testXlsCellDateWriter() {
         var sheetSource = new XlsSheetSourceCodeModule(0, wbSrc);
-        var grid = new XlsSheetGridModel(sheetSource);
 
-        var writer = new XlsCellDateWriter(grid);
+        var writer = new XlsCellDateWriter();
         writer.setCellToWrite(PoiExcelHelper.getOrCreateCell(0, 0, sheetSource.getSheet()));
         writer.setValueToWrite(new Date());
         writer.writeCellValue();
