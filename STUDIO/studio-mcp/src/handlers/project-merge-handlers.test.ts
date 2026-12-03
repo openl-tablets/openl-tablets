@@ -425,7 +425,7 @@ describe('project branch and merge handlers', () => {
         const value = (content: unknown, more: Record<string, unknown> = {}) => ({ value: content, style: 0, ...more })
         // A rate table of three countries, the rate in Excel row `row` of a version being the one both branches changed
         const rows = (row: number, rate: number) => [
-            [value('Rules rate', { colspan: 2 }), { covered: true }],
+            [value('SimpleRules rate', { colspan: 2 }), { covered: true }],
             [value('Country'), value('Rate')],
             ...['US', 'CA', 'MX'].map((country, index) => [value(country), value(index + 3 === row ? rate : index + 1)]),
         ]
@@ -454,7 +454,7 @@ describe('project branch and merge handlers', () => {
                             reason: 'cells',
                             ours: version(10),
                             base: version(1),
-                            theirs: version(20, 5),
+                            theirs: { ...version(20, 5), changedCells: ['A3', 'B5'] },
                             merged: {
                                 range: 'A1:B5',
                                 cells: rows(4, 1).with(2, [value('USA'), value(1)]),
@@ -472,7 +472,13 @@ describe('project branch and merge handlers', () => {
                                 }],
                             },
                         },
-                        { id: 'Rules/A9:C12', name: 'Data Driver drivers', reason: 'rows', ours: version(3), base: version(2) },
+                        {
+                            id: 'Rules/A9:C12',
+                            name: 'Data Driver drivers',
+                            reason: 'rows',
+                            ours: { ...version(3), range: 'A9:B13', changedCells: ['B12'], conflictCells: ['B12'] },
+                            base: { ...version(2), changedCells: [] },
+                        },
                     ],
                 },
             ],
@@ -488,6 +494,7 @@ describe('project branch and merge handlers', () => {
             }, harness.client))
 
             expect(harness.mockHttp.history.get[0].params).toEqual({ file: 'rules/Main.xlsx' })
+            expect(overview.conflictingTables).toBe(2)
             expect(overview.sheets[0]).toEqual({
                 name: 'Notes',
                 status: 'theirs',
@@ -500,7 +507,8 @@ describe('project branch and merge handlers', () => {
                     name: 'Rules rate',
                     reason: 'cells',
                     byCells: true,
-                    ranges: { ours: 'A1:B5', base: 'A1:B5', theirs: 'A1:B5', merged: 'A1:B5' },
+                    // Every version holds the table at one place
+                    range: 'A1:B5',
                     // The cells themselves are read with the table
                     conflictCells: 1,
                 },
@@ -508,13 +516,89 @@ describe('project branch and merge handlers', () => {
                     id: 'Rules/A9:C12',
                     name: 'Data Driver drivers',
                     reason: 'rows',
-                    byCells: false,
-                    ranges: { ours: 'A1:B5', base: 'A1:B5' },
+                    ranges: { ours: 'A9:B13', base: 'A1:B5' },
                 },
             ])
         })
 
-        it('reads the rows of the conflict of one table in every version and merged, without the formatting of its cells', async () => {
+        it('lists the ranges by version of a table one version does not hold', async () => {
+            const deleted = { ...workbook.sheets[1].tables[1], ours: version(3) }
+            harness.mockHttp.onGet('/projects/p1/merge/conflicts/workbook').reply(200, {
+                ...workbook,
+                sheets: [{ ...workbook.sheets[1], tables: [deleted] }],
+            })
+
+            const overview = dataOf(await executeTool('read_merge_conflict', {
+                projectId: 'p1',
+                path: 'rules/Main.xlsx',
+            }, harness.client))
+
+            // Their version deleted the table: the missing key tells it
+            expect(overview.sheets[0].tables[0].ranges).toEqual({ ours: 'A1:B5', base: 'A1:B5' })
+        })
+
+        it('lists the sheets and the conflicting tables from one of them, a sheet of none counted as one', async () => {
+            harness.mockHttp.onGet('/projects/p1/merge/conflicts/workbook').reply(200, workbook)
+
+            // The sheet Notes is 0, the tables of the sheet Rules are 1 and 2
+            const overview = dataOf(await executeTool('read_merge_conflict', {
+                projectId: 'p1',
+                path: 'rules/Main.xlsx',
+                fromConflict: 2,
+            }, harness.client))
+
+            expect(overview).toMatchObject({ conflictingTables: 2, fromConflict: 2 })
+            expect(overview.sheets).toHaveLength(1)
+            expect(overview.sheets[0].tables.map((table: { id: string }) => table.id)).toEqual(['Rules/A9:C12'])
+            await expect(executeTool('read_merge_conflict', {
+                projectId: 'p1',
+                path: 'rules/Main.xlsx',
+                fromConflict: 3,
+            }, harness.client)).rejects.toThrow(/3 sheets and tables, numbered from 0: there is no sheet or table 3/)
+        })
+
+        it('cuts an overview of many sheets of no conflicting table by whole sheets', async () => {
+            const sheets = Array.from({ length: 600 }, (_, at) => ({
+                ...workbook.sheets[0],
+                name: `Notes of a long sheet name ${at}`,
+            }))
+            harness.mockHttp.onGet('/projects/p1/merge/conflicts/workbook').reply(200, { ...workbook, sheets })
+
+            const response = JSON.parse(textOf(await executeTool('read_merge_conflict', {
+                projectId: 'p1',
+                path: 'rules/Main.xlsx',
+            }, harness.client)))
+
+            expect(response.truncated).toBe(true)
+            const shown = response.data.sheets.length
+            expect(response.truncation_message).toContain(`read the overview on with fromConflict=${shown}`)
+        })
+
+        it('cuts an overview of many conflicting tables by whole tables, continued at the next one', async () => {
+            const tables = Array.from({ length: 400 }, (_, at) => ({
+                id: `Rules/A${at * 10 + 1}:B${at * 10 + 5}`,
+                name: `Rules rate${at}`,
+                reason: 'rows',
+                ours: version(3),
+                base: version(2),
+            }))
+            harness.mockHttp.onGet('/projects/p1/merge/conflicts/workbook').reply(200, {
+                ...workbook,
+                sheets: [{ ...workbook.sheets[1], tables }],
+            })
+
+            const response = JSON.parse(textOf(await executeTool('read_merge_conflict', {
+                projectId: 'p1',
+                path: 'rules/Main.xlsx',
+            }, harness.client)))
+
+            expect(response.truncated).toBe(true)
+            const shown = response.data.sheets[0].tables.length
+            expect(response.truncation_message).toContain(`read the overview on with fromConflict=${shown}`)
+            expect(response.data.conflictingTables).toBe(400)
+        })
+
+        it('reads the conflicting cells of a table with their row, the header of the table told once', async () => {
             harness.mockHttp.onGet('/projects/p1/merge/conflicts/workbook').reply(200, workbook)
 
             const table = dataOf(await executeTool('read_merge_conflict', {
@@ -523,42 +607,65 @@ describe('project branch and merge handlers', () => {
                 table: 'Rules/A1:B2',
             }, harness.client))
 
-            expect(table).toMatchObject({ sheet: 'Rules', id: 'Rules/A1:B2', byCells: true })
-            // Each version keeps the header rows and the row that holds the conflict in it
-            const header = { 0: ['Rules rate'], 1: ['Country', 'Rate'] }
-            expect(table.theirs).toEqual({
+            expect(table).toEqual({
+                file: 'rules/Main.xlsx',
+                sheet: 'Rules',
+                id: 'Rules/A1:B2',
+                name: 'Rules rate',
+                reason: 'cells',
+                byCells: true,
                 range: 'A1:B5',
                 totalRows: 5,
-                changedCells: ['B5'],
-                conflictCells: ['B5'],
-                formattingChanged: false,
-                rows: { ...header, 4: ['MX', 20] },
-                merges: [[0, 0, 1, 2]],
+                // The header rows of the merged table, told once instead of in every version
+                header: { rows: { 0: ['SimpleRules rate'], 1: ['Country', 'Rate'] }, merges: [[0, 0, 1, 2]] },
+                // The cell Studio took from the one branch that changed it, and the branch that changed it alone
+                mergedByItself: 1,
+                changedAlone: { ours: 0, theirs: 1 },
+                conflictCells: 1,
+                // The address in a version is named only where it moved the cell
+                conflicts: [{
+                    row: 3,
+                    column: 1,
+                    cell: 'B4',
+                    theirCell: 'B5',
+                    key: 'row CA',
+                    // The base cell Studio names at the place of the conflict in the base
+                    base: { value: 1 },
+                    ours: { value: 10 },
+                    theirs: { value: 20 },
+                }],
             })
-            expect(table.ours.rows).toEqual({ ...header, 3: ['CA', 10] })
-            expect(table.merged).toMatchObject({
-                totalRows: 5,
-                changedCells: ['A3'],
-                rows: { ...header, 2: ['USA', 1], 3: ['CA', 1] },
-            })
-            // The address in a version is named only where it moved the cell
-            expect(table.merged.conflicts).toEqual([{
-                row: 3,
-                column: 1,
-                cell: 'B4',
-                theirCell: 'B5',
-                ours: { value: 10 },
-                theirs: { value: 20 },
-            }])
         })
 
-        it('names the rows of the conflict past the rows Studio sends of a version', async () => {
+        it('names no row of a conflicting cell of the titles of the columns', async () => {
+            const merged = workbook.sheets[1].tables[0].merged!
+            const conflict = { ...merged.conflicts[0], row: 1, cell: 'B2', ourCell: 'B2', theirCell: 'B2' }
+            const title = { ...merged, conflicts: [conflict] }
+            harness.mockHttp.onGet('/projects/p1/merge/conflicts/workbook').reply(200, {
+                ...workbook,
+                sheets: [{ ...workbook.sheets[1], tables: [{ ...workbook.sheets[1].tables[0], merged: title }] }],
+            })
+
+            const table = dataOf(await executeTool('read_merge_conflict', {
+                projectId: 'p1',
+                path: 'rules/Main.xlsx',
+                table: 'Rules/A1:B2',
+            }, harness.client))
+
+            expect(table.conflicts[0]).not.toHaveProperty('key')
+        })
+
+        it('reads a conflicting cell past the rows Studio sends of a table without its row', async () => {
             // Studio sends the first rows of a long table: the conflict in Excel row 900 is in its conflicts alone
             const merged = workbook.sheets[1].tables[0].merged!
             const far = { ...merged, conflicts: [{ ...merged.conflicts[0], row: 899, cell: 'B900', ourCell: 'B900', theirCell: 'B900' }] }
             const long = { ...workbook, sheets: [workbook.sheets[0], {
                 ...workbook.sheets[1],
-                tables: [{ ...workbook.sheets[1].tables[0], ours: version(10, 900), merged: far }],
+                tables: [{
+                    ...workbook.sheets[1].tables[0],
+                    theirs: { ...version(20), formattingChanged: true },
+                    merged: far,
+                }],
             }] }
             harness.mockHttp.onGet('/projects/p1/merge/conflicts/workbook').reply(200, long)
 
@@ -568,9 +675,402 @@ describe('project branch and merge handlers', () => {
                 table: 'Rules/A1:B2',
             }, harness.client))
 
-            expect(table.ours.rows).toEqual({ 0: ['Rules rate'], 1: ['Country', 'Rate'] })
-            expect(table.ours.rowsNotSent).toEqual([899])
-            expect(table.merged.rowsNotSent).toEqual([899])
+            expect(table.conflicts).toEqual([
+                { row: 899, column: 1, cell: 'B900', ours: { value: 10 }, theirs: { value: 20 } },
+            ])
+            expect(table.formattingChanged).toEqual(['theirs'])
+        })
+
+        it('cuts the conflicting cells of a table by whole cells, continued at the next one', async () => {
+            const merged = workbook.sheets[1].tables[0].merged!
+            const conflicts = Array.from({ length: 300 }, (_, at) => ({
+                ...merged.conflicts[0],
+                ours: cell('B4', 'o'.repeat(200)),
+                theirs: cell('B5', `${at}`),
+            }))
+            const table = { ...workbook.sheets[1].tables[0], merged: { ...merged, conflicts } }
+            harness.mockHttp.onGet('/projects/p1/merge/conflicts/workbook').reply(200, {
+                ...workbook,
+                sheets: [{ ...workbook.sheets[1], tables: [table] }],
+            })
+
+            const response = JSON.parse(textOf(await executeTool('read_merge_conflict', {
+                projectId: 'p1',
+                path: 'rules/Main.xlsx',
+                table: 'Rules/A1:B2',
+            }, harness.client)))
+            const shown = response.data.conflicts.length
+            const next = Number(/read this table on with fromConflict=(\d+)/.exec(response.truncation_message)?.[1])
+            expect(next).toBe(shown)
+            // The next page starts with the cell right after the last one of this page
+            const following = dataOf(await executeTool('read_merge_conflict', {
+                projectId: 'p1',
+                path: 'rules/Main.xlsx',
+                table: 'Rules/A1:B2',
+                fromConflict: next,
+            }, harness.client))
+            const last = Number(response.data.conflicts.at(-1).theirs.value)
+            expect(following.conflicts[0].theirs.value).toBe(String(last + 1))
+
+            const rest = dataOf(await executeTool('read_merge_conflict', {
+                projectId: 'p1',
+                path: 'rules/Main.xlsx',
+                table: 'Rules/A1:B2',
+                fromConflict: 299,
+            }, harness.client))
+            expect(rest).toMatchObject({
+                conflictCells: 300,
+                fromConflict: 299,
+                conflicts: [{ theirs: { value: '299' } }],
+            })
+            await expect(executeTool('read_merge_conflict', {
+                projectId: 'p1',
+                path: 'rules/Main.xlsx',
+                table: 'Rules/A1:B2',
+                fromConflict: 300,
+            }, harness.client)).rejects.toThrow(/300 conflicting cells, numbered from 0: there is no conflicting cell/)
+        })
+
+        it('reads a table a version takes whole by the cells each version lists, paged over the versions', async () => {
+            harness.mockHttp.onGet('/projects/p1/merge/conflicts/workbook').reply(200, workbook)
+
+            const table = dataOf(await executeTool('read_merge_conflict', {
+                projectId: 'p1',
+                path: 'rules/Main.xlsx',
+                table: 'Rules/A9:C12',
+            }, harness.client))
+
+            expect(table).toEqual({
+                file: 'rules/Main.xlsx',
+                sheet: 'Rules',
+                id: 'Rules/A9:C12',
+                name: 'Data Driver drivers',
+                reason: 'rows',
+                byCells: false,
+                header: { rows: { 0: ['SimpleRules rate'], 1: ['Country', 'Rate'] }, merges: [[0, 0, 1, 2]] },
+                ours: { range: 'A9:B13', totalRows: 5 },
+                base: { range: 'A1:B5', totalRows: 5 },
+                listedCells: 2,
+                cells: [
+                    // B12 is the cell of the row of CA at the place of this version
+                    { version: 'ours', cell: 'B12', conflict: true, key: 'row CA', value: 3 },
+                    // The base holds the cell both versions changed at the same place in the table
+                    { version: 'base', cell: 'B4', conflict: true, key: 'row CA', value: 2 },
+                ],
+            })
+
+            const rest = dataOf(await executeTool('read_merge_conflict', {
+                projectId: 'p1',
+                path: 'rules/Main.xlsx',
+                table: 'Rules/A9:C12',
+                fromConflict: 1,
+            }, harness.client))
+            expect(rest).toMatchObject({ listedCells: 2, fromConflict: 1, cells: [{ version: 'base', cell: 'B4' }] })
+            expect(rest.cells).toHaveLength(1)
+            await expect(executeTool('read_merge_conflict', {
+                projectId: 'p1',
+                path: 'rules/Main.xlsx',
+                table: 'Rules/A9:C12',
+                fromConflict: 2,
+            }, harness.client)).rejects.toThrow(/2 listed cells, numbered from 0: there is no listed cell 2/)
+        })
+
+        it('tells what the cells a version of a table taken whole lists leave out of its changes', async () => {
+            const notListed = async (table: Record<string, unknown>) => {
+                harness.mockHttp.onGet('/projects/p1/merge/conflicts/workbook').replyOnce(200, {
+                    ...workbook,
+                    sheets: [{ ...workbook.sheets[1], tables: [{ id: 'Rules/A9:C12', name: 'Data', ...table }] }],
+                })
+                const read = dataOf(await executeTool('read_merge_conflict', {
+                    projectId: 'p1',
+                    path: 'rules/Main.xlsx',
+                    table: 'Rules/A9:C12',
+                }, harness.client))
+                return [read.ours?.notListed, read.theirs?.notListed]
+            }
+            const unchanged = { changedCells: [], conflictCells: [] }
+            const base = { ...version(2), ...unchanged }
+
+            // A deletion holds no cell, and Studio sends and compares the first rows of a long table alone
+            expect(await notListed({
+                reason: 'rows',
+                base,
+                ours: { ...version(3), ...unchanged, range: 'A1:B3', rows: 3, cells: rows(4, 3).slice(0, 3) },
+                theirs: { ...version(4), ...unchanged, rows: 900 },
+            })).toEqual([['the rows the version deleted'], ['the cells past row 5 of the table']])
+            // A version of other rows and other columns lists no cell; a range of one cell has one column
+            expect(await notListed({
+                reason: 'rowsAndColumns',
+                base,
+                ours: { ...version(3), ...unchanged, range: 'A1:C7', rows: 7 },
+                theirs: { ...version(4), ...unchanged, range: 'A1', rows: 1, cells: rows(4, 4).slice(0, 1) },
+            })).toEqual([
+                ['every cell: the version changed both the rows and the columns of the table'],
+                ['every cell: the version changed both the rows and the columns of the table'],
+            ])
+            // Both branches added a table at one place: the base has none
+            expect(await notListed({
+                reason: 'addedInBoth',
+                ours: { ...version(3), ...unchanged },
+                theirs: { ...version(4), ...unchanged, range: 'A1:A5' },
+            })).toEqual([['every cell: the base has no such table'], ['every cell: the base has no such table']])
+        })
+
+        it('names the rows of a table with properties by the titles under them', async () => {
+            const properties = [
+                [
+                    value('SmartLookup Double Rate(String country, String plan)', { colspan: 3 }),
+                    { covered: true },
+                    { covered: true },
+                ],
+                [value('properties', { rowspan: 2 }), value('state'), value('CA')],
+                [{ covered: true }, value('lob'), value('Auto')],
+                [value('Country'), value('Gold'), value('Silver')],
+                [value('US'), value(1), value(2)],
+            ]
+            const merged = workbook.sheets[1].tables[0].merged!
+            const conflicts = [3, 4].map((row) => ({ ...merged.conflicts[0], row, column: 1, cell: `B${row + 1}` }))
+            const table = {
+                ...workbook.sheets[1].tables[0],
+                merged: {
+                    ...merged,
+                    range: 'A1:C5',
+                    cells: properties,
+                    conflicts: [...conflicts, { ...conflicts[0], row: 2 }],
+                },
+            }
+            harness.mockHttp.onGet('/projects/p1/merge/conflicts/workbook').reply(200, {
+                ...workbook,
+                sheets: [{ ...workbook.sheets[1], tables: [table] }],
+            })
+
+            const read = dataOf(await executeTool('read_merge_conflict', {
+                projectId: 'p1',
+                path: 'rules/Main.xlsx',
+                table: 'Rules/A1:B2',
+            }, harness.client))
+
+            // The header and the titles, without the properties between them
+            expect(Object.keys(read.header.rows)).toEqual(['0', '3'])
+            // A title names no row, a value of a lookup is named by its row and its column, a property by its name
+            expect(read.conflicts.map((conflict: { key?: string }) => conflict.key))
+                .toEqual([undefined, 'row US, column Gold', 'row property lob'])
+        })
+
+        it('names the rows of a decision table and of a test table under the rows naming their columns', async () => {
+            const read = async (cells: unknown[][], rows: number[]) => {
+                const merged = workbook.sheets[1].tables[0].merged!
+                const conflicts = rows.map((row) => ({ ...merged.conflicts[0], row, column: 2, cell: `C${row + 1}` }))
+                harness.mockHttp.onGet('/projects/p1/merge/conflicts/workbook').replyOnce(200, {
+                    ...workbook,
+                    sheets: [{
+                        ...workbook.sheets[1],
+                        tables: [{
+                            ...workbook.sheets[1].tables[0],
+                            merged: { ...merged, range: 'A1:C9', cells, conflicts },
+                        }],
+                    }],
+                })
+                return dataOf(await executeTool('read_merge_conflict', {
+                    projectId: 'p1',
+                    path: 'rules/Main.xlsx',
+                    table: 'Rules/A1:B2',
+                }, harness.client))
+            }
+            const line = (...values: unknown[]) => values.map((content) => value(content))
+            const header = (text: string) => [value(text, { colspan: 3 }), { covered: true }, { covered: true }]
+
+            // Roles, expressions, parameters and titles name the columns of a decision table
+            const decision = await read([
+                header('DT String Greeting(Integer hour)'),
+                line('C1', 'C2', 'RET1'),
+                line('min <= hour', 'hour < max', 'greeting'),
+                line('Integer min', 'Integer max', 'String greeting'),
+                line('From', 'To', 'Greeting'),
+                line(0, 12, 'Good morning'),
+            ], [4, 5])
+            expect(Object.keys(decision.header.rows)).toEqual(['0', '1', '2', '3', '4'])
+            const keys = (read: { conflicts: Array<{ key?: string }> }) => read.conflicts.map((conflict) => conflict.key)
+            expect(keys(decision)).toEqual([undefined, 'row 0 / 12'])
+
+            // The fields and their titles name the columns of a test table
+            const test = await read([
+                header('Test IsAdequate IsAdequateTest'),
+                line('countryCode', 'isAdequate', '_res_'),
+                line('Country', 'Adequate', 'Score'),
+                line('CH', true, 1),
+            ], [2, 3])
+            expect(Object.keys(test.header.rows)).toEqual(['0', '1', '2'])
+            expect(keys(test)).toEqual([undefined, 'row CH'])
+        })
+
+        it('names the rows under titles spanning rows, and none of a rule table the other way round', async () => {
+            const read = async (cells: unknown[][], row: number) => {
+                const merged = workbook.sheets[1].tables[0].merged!
+                const conflict = { ...merged.conflicts[0], row, column: 1, cell: `B${row + 1}` }
+                harness.mockHttp.onGet('/projects/p1/merge/conflicts/workbook').replyOnce(200, {
+                    ...workbook,
+                    sheets: [{
+                        ...workbook.sheets[1],
+                        tables: [{
+                            ...workbook.sheets[1].tables[0],
+                            merged: { ...merged, range: 'A1:E9', cells, conflicts: [conflict] },
+                        }],
+                    }],
+                })
+                return dataOf(await executeTool('read_merge_conflict', {
+                    projectId: 'p1',
+                    path: 'rules/Main.xlsx',
+                    table: 'Rules/A1:B2',
+                }, harness.client))
+            }
+            const covered = { covered: true }
+            const line = (...values: unknown[]) => values.map((content) => value(content))
+            const header = (text: string) => [value(text, { colspan: 3 }), covered, covered]
+
+            // The title of the first column of a lookup spans every row of the titles of its other columns
+            const lookup = await read([
+                header('SmartLookup Double Deductible(String coverage, String region, String tier)'),
+                [value('Coverage', { rowspan: 3 }), value('North', { rowspan: 2 }), value('South', { rowspan: 2 })],
+                [covered, covered, covered],
+                [covered, value('Basic'), value('Basic')],
+                line('Collision', 100, 200),
+            ], 4)
+            expect(Object.keys(lookup.header.rows)).toEqual(['0', '1', '2', '3'])
+            expect(lookup.conflicts[0].key).toBe('row Collision, column North / Basic')
+
+            // A rule table whose titles take two rows
+            const decision = await read([
+                header('DT String Greeting(Integer hour)'),
+                line('C1', 'C2', 'RET1'),
+                line('min <= hour', 'hour < max', 'greeting'),
+                line('Integer min', 'Integer max', 'String greeting'),
+                [value('From', { rowspan: 2 }), value('To', { rowspan: 2 }), value('Greeting', { rowspan: 2 })],
+                [covered, covered, covered],
+                line(0, 12, 'Good morning'),
+            ], 6)
+            expect(Object.keys(decision.header.rows)).toEqual(['0', '1', '2', '3', '4', '5'])
+            expect(decision.conflicts[0].key).toBe('row 0')
+
+            // A rule table the other way round: a condition a row, a rule a column
+            const transposed = await read([
+                [value('DT String Greeting(Integer hour)', { colspan: 6 }), ...Array.from({ length: 5 }, () => covered)],
+                line('C1', 'min <= hour', 'Integer min', 'From', 0, 12),
+                line('RET1', 'greeting', 'String greeting', 'Greeting', 'Good morning', 'Good afternoon'),
+            ], 2)
+            expect(Object.keys(transposed.header.rows)).toEqual(['0'])
+            expect(transposed.conflicts[0]).not.toHaveProperty('key')
+        })
+
+        it('names the rows of a datatype, of a lookup of one argument, and equal titles of two cells', async () => {
+            const read = async (cells: unknown[][], row: number, column = 1) => {
+                const merged = workbook.sheets[1].tables[0].merged!
+                const conflict = { ...merged.conflicts[0], row, column, cell: `B${row + 1}` }
+                harness.mockHttp.onGet('/projects/p1/merge/conflicts/workbook').replyOnce(200, {
+                    ...workbook,
+                    sheets: [{
+                        ...workbook.sheets[1],
+                        tables: [{
+                            ...workbook.sheets[1].tables[0],
+                            merged: { ...merged, range: 'A1:C9', cells, conflicts: [conflict] },
+                        }],
+                    }],
+                })
+                return dataOf(await executeTool('read_merge_conflict', {
+                    projectId: 'p1',
+                    path: 'rules/Main.xlsx',
+                    table: 'Rules/A1:B2',
+                }, harness.client))
+            }
+            const covered = { covered: true }
+            const line = (...values: unknown[]) => values.map((content) => value(content))
+            const header = (text: string) => [value(text, { colspan: 3 }), covered, covered]
+
+            // The roles of the columns of a datatype in a row of their own
+            const policy = [header('Datatype Policy'), line('Type', 'Name', 'Default'), line('String', 'id', '')]
+            const roles = await read(policy, 1)
+            expect(Object.keys(roles.header.rows)).toEqual(['0', '1'])
+            expect(roles.conflicts[0]).not.toHaveProperty('key')
+            // A datatype of a type and a name alone starts its fields under the header: a type is named by its field
+            const state = [header('Datatype USState'), line('String', 'name'), line('String', 'code')]
+            const fields = await read(state, 1, 0)
+            expect(Object.keys(fields.header.rows)).toEqual(['0'])
+            expect(fields.conflicts[0].key).toBe('row name')
+
+            // A lookup of one argument has no titles: its first row is a rule
+            const oneArgument = await read([header('SimpleLookup Integer OneArg(String a)'), line('Text1', 1)], 1)
+            expect(Object.keys(oneArgument.header.rows)).toEqual(['0'])
+            expect(oneArgument.conflicts[0].key).toBe('row Text1')
+
+            // The same title in two rows of the titles, in two cells, names both levels
+            const levels = await read([
+                header('SmartLookup Double Rate(String coverage, String region, String tier)'),
+                [value('Coverage', { rowspan: 2 }), value('Basic'), value('North')],
+                [covered, value('Basic'), value('Basic')],
+                line('Collision', 100, 200),
+            ], 3)
+            expect(levels.conflicts[0].key).toBe('row Collision, column Basic / Basic')
+        })
+
+        it('lists no cell of a version that changed the columns of a table wider than Studio compares', async () => {
+            const wide = (range: string) => ({ ...version(3), range, changedCells: [], conflictCells: [] })
+            harness.mockHttp.onGet('/projects/p1/merge/conflicts/workbook').reply(200, {
+                ...workbook,
+                sheets: [{
+                    ...workbook.sheets[1],
+                    tables: [{
+                        id: 'Rules/A9:C12',
+                        name: 'Data',
+                        reason: 'rows',
+                        base: wide('A1:IP5'),
+                        ours: wide('A1:IQ5'),
+                        theirs: wide('A1:IP5'),
+                    }],
+                }],
+            })
+
+            const read = dataOf(await executeTool('read_merge_conflict', {
+                projectId: 'p1',
+                path: 'rules/Main.xlsx',
+                table: 'Rules/A9:C12',
+            }, harness.client))
+
+            expect(read.ours.notListed)
+                .toEqual(['every cell: the version changed the columns of a table wider than 200'])
+            expect(read.theirs).not.toHaveProperty('notListed')
+        })
+
+        it('tells how to read on past a first conflicting cell no answer holds', async () => {
+            const merged = workbook.sheets[1].tables[0].merged!
+            const huge = { ...merged.conflicts[0], ours: cell('B4', 'o'.repeat(30_000)) }
+            harness.mockHttp.onGet('/projects/p1/merge/conflicts/workbook').reply(200, {
+                ...workbook,
+                sheets: [{
+                    ...workbook.sheets[1],
+                    tables: [{
+                        ...workbook.sheets[1].tables[0],
+                        merged: { ...merged, conflicts: [huge, merged.conflicts[0]] },
+                    }],
+                }],
+            })
+
+            const response = JSON.parse(textOf(await executeTool('read_merge_conflict', {
+                projectId: 'p1',
+                path: 'rules/Main.xlsx',
+                table: 'Rules/A1:B2',
+            }, harness.client)))
+
+            expect(response.truncation_message).toContain('read this table on with fromConflict=1')
+        })
+
+        it('refuses a table of a file that is no workbook', async () => {
+            await expect(executeTool('read_merge_conflict', {
+                projectId: 'p1',
+                path: 'rules.xml',
+                table: 'Rules/A1:B2',
+                fromConflict: 1,
+            }, harness.client)).rejects.toThrow(/no workbook/)
+            expect(harness.mockHttp.history.get).toHaveLength(0)
         })
 
         it('refuses a table that is no conflict of the workbook', async () => {
@@ -671,6 +1171,27 @@ describe('project branch and merge handlers', () => {
             expect(response.truncated).toBe(true)
             expect(response.truncation_message).toMatch(/continue with fromConflict=\d/)
             expect(response.data.conflicts).toBe(5)
+        })
+
+        it('names no continuation that would answer the same conflict again', async () => {
+            // The merged lines before the conflict read on alone take more than an answer holds
+            const long = Array.from({ length: 3 }, () => `${'m'.repeat(12_000)}\n`).join('')
+            harness.mockHttp.onGet('/projects/p1/merge/conflicts/text').reply(200, {
+                blocks: [
+                    { kind: 'conflict', ours: 'a\n', base: '', theirs: 'b\n' },
+                    { kind: 'merged', text: long },
+                    { kind: 'conflict', ours: 'c\n', base: '', theirs: 'd\n' },
+                ],
+            })
+
+            const response = JSON.parse(textOf(await executeTool('read_merge_conflict', {
+                projectId: 'p1',
+                path: 'notes.txt',
+                fromConflict: 1,
+            }, harness.client)))
+
+            expect(response.truncated).toBe(true)
+            expect(response.truncation_message).not.toContain('fromConflict=1')
         })
 
         it('refuses decisions that are not one per conflict before resolving anything', async () => {

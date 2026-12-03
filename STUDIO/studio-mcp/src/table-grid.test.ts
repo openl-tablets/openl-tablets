@@ -55,6 +55,8 @@ describe('table grid', () => {
     it.each([
         ['B2:E920', 4],
         ['A1:AA3', 27],
+        // A table of one cell, which Excel names without a colon
+        ['B2', 1],
         [undefined, 0],
     ])('reads the width of a table at %s', (pos, width) => {
         expect(widthOf(pos)).toBe(width)

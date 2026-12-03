@@ -52,13 +52,15 @@ const NAMED_CUTS = 8
 /**
  * A response whose data does not fit even when cut by whole items, cut as JSON of the same structure: its long texts
  * shortened, its largest arrays cut in the middle, and the cuts named, so the agent reads what is left by the same paths.
+ * `after` tells how to read the items after the one a cut by whole items could not hold.
  */
-function cutJsonResponse(response: Response, charLimit: number): string {
+function cutJsonResponse(response: Response, charLimit: number, after = ''): string {
     const { data, ...metadata } = response
     const answer = (value: unknown, cuts: string[]): string => {
         const named = cuts.slice(0, NAMED_CUTS).join('; ')
         const more = cuts.length > NAMED_CUTS ? `; and ${cuts.length - NAMED_CUTS} more` : ''
-        const message = `${RESPONSE_LIMITS.TRUNCATION_MESSAGE} Cut: ${named}${more}. Narrow the request to read the rest.`
+        const message = `${RESPONSE_LIMITS.TRUNCATION_MESSAGE} Cut: ${named}${more}. `
+            + `Narrow the request to read the rest.${after}`
         return JSON.stringify({ ...metadata, data: value, truncated: true, truncation_message: message })
     }
     // The metadata and the note take their share of the limit: the data is cut again by what they take beyond it
@@ -92,7 +94,8 @@ export function formatResponse(data: unknown, options?: FormatOptions): string {
         return whole
     }
     const cut = truncation ?? listTruncation(data)
-    return (cut && fitLeadingItems(response, charLimit, cut)) ?? cutJsonResponse(response, charLimit)
+    return (cut && fitLeadingItems(response, charLimit, cut, truncation !== undefined))
+        ?? cutJsonResponse(response, charLimit)
 }
 
 /** The cut of a list: its leading items. */
@@ -110,9 +113,10 @@ function listTruncation(items: unknown): Truncation | undefined {
 
 /**
  * A response cut to the character limit by whole items: as many leading items as fit and a note on how to read the
- * rest, or a cut of the first item in its structure when not even it fits.
+ * rest, or a cut of the first item in its structure when not even it fits. `ownNote` tells whether the truncation is
+ * the tool's own, whose way of reading on the cut of the first item names too.
  */
-function fitLeadingItems(response: Response, charLimit: number, truncation: Truncation): string {
+function fitLeadingItems(response: Response, charLimit: number, truncation: Truncation, ownNote: boolean): string {
     const page = (count: number): Response => ({ ...response, data: truncation.cut(count), ...truncation.metadata?.(count) })
     const message = (count: number): string =>
         `${RESPONSE_LIMITS.TRUNCATION_MESSAGE} It holds ${count} of ${truncation.items} ${truncation.unit}; ${truncation.next(count)}.`
@@ -122,7 +126,13 @@ function fitLeadingItems(response: Response, charLimit: number, truncation: Trun
     while (fits * 2 < truncation.items && fit(fits * 2).length <= charLimit) {
         fits *= 2
     }
-    return largestFitting(fits, Math.min(fits * 2, truncation.items) - 1, fit, charLimit) ?? cutJsonResponse(page(1), charLimit)
+    // Not even the first item fits: it is cut in its structure, and the note still tells how to read the items after it
+    // A truncation of its own tells how to read on, which a plain list does by narrowing the request, as the note says.
+    // It is told only when it reads past the first item: one that names the same place again would answer this page
+    const readsOn = ownNote && truncation.items > 1 && truncation.next(1) !== truncation.next(0)
+    const after = readsOn ? ` Past the first of the ${truncation.items} ${truncation.unit}: ${truncation.next(1)}.` : ''
+    return largestFitting(fits, Math.min(fits * 2, truncation.items) - 1, fit, charLimit)
+        ?? cutJsonResponse(page(1), charLimit, after)
 }
 
 /**

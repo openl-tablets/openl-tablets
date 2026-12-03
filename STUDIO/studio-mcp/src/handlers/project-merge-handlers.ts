@@ -12,11 +12,12 @@ import * as schemas from '../schemas.js'
 import type * as Types from '../types.js'
 import type { Truncation } from '../formatters.js'
 import { formatListOf } from '../markdown-list.js'
-import { gridOf, rowIn, rowsAt, type Grid, type KeyedRows } from '../table-grid.js'
+import { gridOf, placeIn, rowsAt, widthOf, type KeyedRows } from '../table-grid.js'
 import { downloadLink, inlineText } from '../transfer-links.js'
 import { conflictCount, mergedTextOf } from '../text-merge.js'
 import { authorOf, headlineOf, isWorkbook } from '../utils.js'
 import { registerTool, formatResult, textResult, type ToolResponse } from './common.js'
+import { isTransposedRules, rowKeyOf, titleRowsOf } from './file-compare.js'
 import { waitForResult, type WaitOptions } from './wait.js'
 
 /** How long a merge may run in the background before the tool stops waiting: a large project takes minutes. */
@@ -205,9 +206,9 @@ function mergeRequest(
 
 /**
  * A cell as an agent reads it: its value, its formula, its comment and its merging, without its formatting, and
- * without its A1 address, which its place in the grid and the range of its version give.
+ * without its A1 address, which the cell it is told for gives.
  */
-function cellOf(cell: Types.ConflictWorkbookCell): Record<string, unknown> {
+function cellOf(cell: Types.ConflictWorkbookCell | Types.RawTableCell): Record<string, unknown> {
     if (cell.covered) return { covered: true }
     return {
         value: cell.value ?? null,
@@ -218,131 +219,400 @@ function cellOf(cell: Types.ConflictWorkbookCell): Record<string, unknown> {
     }
 }
 
-/** What a cell of a merged table both branches changed differently holds with either version. */
-function conflictCellsOf(merged: Types.ConflictTableMerge): Record<string, unknown>[] {
-    return merged.conflicts.map((conflict) => ({
+/** The cells of a version of a conflicting table as the table tools read them, without their formatting. */
+function rawCellsOf(cells: Types.ConflictWorkbookCell[][]): Types.RawTableCell[][] {
+    return cells.map((row) => row.map(({ style: _style, runs: _runs, type: _type, ...cell }) => (
+        cell as Types.RawTableCell
+    )))
+}
+
+/** The header a version of a table holds, whose first word is its kind, else the name Studio lists it by. */
+function headerTextOf(source: Types.RawTableCell[][], name: string): string {
+    const header = source[0]?.[0]?.value
+    return typeof header === 'string' && header ? header : name
+}
+
+/** The header of a conflicting table and the rows naming its columns, keyed by their positions, without properties. */
+function headerOf(source: Types.RawTableCell[][], range: string, name: string): KeyedRows {
+    const rows = [0, ...titleRowsOf(source, headerTextOf(source, name))].filter((row) => row < source.length)
+    return rowsAt(gridOf(source.slice(0, Math.max(0, ...rows) + 1), 0, range), rows)
+}
+
+/**
+ * What names a cell of a table, such as `row Dog / Basic`: nothing for a cell of the rows naming the columns, of a rule
+ * table written the other way round, whose rules are its columns, nor for a cell past the rows Studio sends.
+ */
+function keyOf(source: Types.RawTableCell[][], row: number, column: number, name: string): Record<string, string> {
+    const header = headerTextOf(source, name)
+    const named = row < source.length
+        && !isTransposedRules(source, header)
+        && !titleRowsOf(source, header).includes(row)
+    const key = named ? rowKeyOf(source, row, column, header) : ''
+    return key ? { key } : {}
+}
+
+/**
+ * A cell of a merged table both branches changed differently, with what your, their and, when known, the base version
+ * hold and what names its row. A cell past the rows Studio sends of a long table has no name.
+ */
+function conflictCellOf(
+    conflict: Types.ConflictCellView,
+    merged: Types.RawTableCell[][],
+    name: string,
+    base: Types.RawTableCell | undefined
+): Record<string, unknown> {
+    return {
         row: conflict.row,
         column: conflict.column,
         cell: conflict.cell,
         // The address of the cell in either version, only where the version moved it
         ...(conflict.ourCell === conflict.cell ? {} : { ourCell: conflict.ourCell }),
         ...(conflict.theirCell === conflict.cell ? {} : { theirCell: conflict.theirCell }),
+        ...keyOf(merged, conflict.row, conflict.column, name),
+        ...(base ? { base: cellOf(base) } : {}),
         ours: cellOf(conflict.ours),
         theirs: cellOf(conflict.theirs),
-    }))
-}
-
-/** The rows of a version of a conflicting table an answer holds: every row Studio sent, or the rows of the conflict. */
-type ConflictRows = Grid | (KeyedRows & { rowsNotSent?: number[] })
-
-/** The rows of a conflicting table that name it and its columns, kept beside the rows of the conflict. */
-const CONFLICT_HEADER_ROWS = 2
-
-/**
- * The rows of one version of a conflicting table that tell the conflict, in the shape openl_get_table reads rows found:
- * the header rows and the rows holding one of `addresses`, A1 cells of the sheet, keyed by their positions in the
- * version, without the formatting of the cells. Studio sends the first 200 rows of a version: the rows of the conflict
- * past them are named in `rowsNotSent`, their cells being in the conflicts alone. A version that names no such cell
- * answers every row sent. One conflicting cell of a lookup of hundreds of rows was four versions of every row sent.
- */
-function conflictRowsOf(cells: Types.ConflictWorkbookCell[][], range: string, addresses: string[]): ConflictRows {
-    const source = cells.map((row) => row.map(({ style: _style, runs: _runs, type: _type, ...cell }) => cell as Types.RawTableCell))
-    const grid = gridOf(source, 0, range)
-    const rows = new Set(addresses.flatMap((address) => {
-        const row = rowIn(address, range)
-        return row !== undefined && row >= CONFLICT_HEADER_ROWS ? [row] : []
-    }))
-    if (rows.size === 0) {
-        return grid
-    }
-    const notSent = [...rows].filter((row) => row >= cells.length).toSorted((a, b) => a - b)
-    return {
-        ...rowsAt(grid, cells.keys().filter((row) => row < CONFLICT_HEADER_ROWS || rows.has(row)).toArray()),
-        ...(notSent.length > 0 ? { rowsNotSent: notSent } : {}),
-    }
-}
-
-/** A version of a conflicting table, or the merged table, with the rows of its changed cells and of `cells`. */
-function tableRowsOf(
-    table: Pick<Types.ConflictTableVersion, 'range' | 'rows' | 'cells' | 'changedCells'>,
-    cells: string[]
-): ConflictRows & { range: string, totalRows: number, changedCells: string[] } {
-    const changedCells = table.changedCells ?? []
-    return {
-        range: table.range,
-        totalRows: table.rows,
-        changedCells,
-        ...conflictRowsOf(table.cells, table.range, [...changedCells, ...cells]),
-    }
-}
-
-/** A version of a conflicting table with the rows of its changed and conflicting cells, and of the cells `also` names. */
-function versionOf(version: Types.ConflictTableVersion | undefined, also: string[]): Record<string, unknown> | undefined {
-    if (!version) {
-        return undefined
-    }
-    const conflictCells = version.conflictCells ?? []
-    return {
-        conflictCells,
-        formattingChanged: version.formattingChanged ?? false,
-        ...tableRowsOf(version, [...conflictCells, ...also]),
     }
 }
 
 /**
- * The sheets of a conflicted workbook and their conflicting tables, without the cells of the tables: a table merged
- * cell by cell counts its conflicting cells.
+ * The base cell of each conflict of a table merged cell by cell, by the conflict: where all three versions have one
+ * size, Studio names the cells both branches changed differently at the same places of each version, in one order,
+ * which tells the cell of the base a conflict stands for. Its merged cell holds the base only in the parts of the cell
+ * both branches changed, so it tells no base. A conflict past the rows Studio sends has no base cell.
  */
-function workbookOverview(file: string, workbook: Types.ConflictWorkbookView): Record<string, unknown> {
-    return {
-        file,
-        palette: workbook.palette,
-        sheets: workbook.sheets.map((sheet) => ({
-            name: sheet.name,
-            status: sheet.status,
-            ...(sheet.reason ? { reason: sheet.reason } : {}),
-            inVersions: { ours: sheet.ours, base: sheet.base, theirs: sheet.theirs },
-            tables: sheet.tables.map((table) => ({
-                id: table.id,
-                name: table.name,
-                reason: table.reason,
-                byCells: Boolean(table.merged),
-                ranges: {
-                    ...(table.ours ? { ours: table.ours.range } : {}),
-                    ...(table.base ? { base: table.base.range } : {}),
-                    ...(table.theirs ? { theirs: table.theirs.range } : {}),
-                    ...(table.merged ? { merged: table.merged.range } : {}),
-                },
-                // The cells are read with the table, only when the user asks for it: a workbook may hold hundreds
-                ...(table.merged ? { conflictCells: table.merged.conflicts.length } : {}),
-            })),
-        })),
+function baseCellsOf(
+    table: Types.ConflictTableView
+): (conflict: Types.ConflictCellView) => Types.RawTableCell | undefined {
+    const { ours, base, theirs } = table
+    if (!ours || !base || !theirs) {
+        return () => undefined
+    }
+    const source = rawCellsOf(base.cells)
+    const places = new Map((ours.conflictCells ?? []).map((ourCell, at) => [
+        `${ourCell} ${theirs.conflictCells?.[at] ?? ''}`,
+        base.conflictCells?.[at],
+    ]))
+    return (conflict) => {
+        const address = places.get(`${conflict.ourCell} ${conflict.theirCell}`)
+        const place = address === undefined ? undefined : placeIn(address, base.range)
+        return place && source[place.row]?.[place.column]
     }
 }
 
-/** One conflicting table of a conflicted workbook in every version, and merged cell by cell when it merges so. */
-function workbookTable(file: string, workbook: Types.ConflictWorkbookView, id: string): Record<string, unknown> {
+/** The versions of a table whose formatting the branch changed, and the other branch has not alike. */
+function formattingChangedIn(table: Types.ConflictTableView): Record<string, string[]> {
+    const sides = (['ours', 'theirs'] as const).filter((side) => table[side]?.formattingChanged)
+    return sides.length > 0 ? { formattingChanged: sides } : {}
+}
+
+/** The cells a version changed against the base and the other version has not alike, but those of `conflicts`. */
+function changedAlone(version: Types.ConflictTableVersion | undefined, conflicts: string[]): string[] {
+    const conflicting = new Set(conflicts)
+    return (version?.changedCells ?? []).filter((address) => !conflicting.has(address))
+}
+
+/**
+ * How many cells of the first 200 rows of a table merged cell by cell, which alone Studio sends, each branch alone
+ * changed, at most: the merge takes them from it by itself, and a side taken for the whole table loses those of the
+ * other. A branch that inserted or deleted rows or columns counts every cell of the lines it changed, unchanged ones
+ * among them.
+ */
+function changedAloneOf(table: Types.ConflictTableView, merged: Types.ConflictTableMerge): Record<string, number> {
+    return {
+        ours: changedAlone(table.ours, merged.conflicts.map((conflict) => conflict.ourCell)).length,
+        theirs: changedAlone(table.theirs, merged.conflicts.map((conflict) => conflict.theirCell)).length,
+    }
+}
+
+/** What a list read from `fromConflict` counts: its items, one of them, and the read that goes on with it. */
+interface Counted {
+    unit: string
+    item: string
+    read: string
+}
+
+const TEXT_CONFLICTS: Counted = { unit: 'conflicts', item: 'conflict', read: 'the file' }
+const OVERVIEW_ITEMS: Counted = { unit: 'sheets and tables', item: 'sheet or table', read: 'the overview' }
+const CONFLICTING_CELLS: Counted = { unit: 'conflicting cells', item: 'conflicting cell', read: 'this table' }
+const LISTED_CELLS: Counted = { unit: 'listed cells', item: 'listed cell', read: 'this table' }
+
+/** Refuses to read on from an item a list does not have. */
+function checkFrom(id: string, items: number, fromConflict: number, counted: Counted): void {
+    if (fromConflict > 0 && fromConflict >= items) {
+        throw new ProtocolError(ProtocolErrorCode.InvalidParams,
+            `'${id}' has ${items} ${counted.unit}, numbered from 0: there is no ${counted.item} ${fromConflict}.`)
+    }
+}
+
+/** A list an answer tells from `fromConflict`, under the fields that hold for every page of it. */
+interface PagedList<T> {
+    /** What the list belongs to, as a refusal names it. */
+    id: string
+    all: T[]
+    fromConflict: number
+    counted: Counted
+    fixed: Record<string, unknown>
+    /** The field that holds the items of a page, written by `render`. */
+    key: string
+    render?: (items: T[]) => unknown
+}
+
+/**
+ * The answer of a list read from `fromConflict`, as a cut: every item from there, or the leading ones of them when the
+ * answer is over the size limit, continued at the next one by the same read.
+ */
+function pageFrom<T>(list: PagedList<T>): Truncation {
+    const { id, all, fromConflict, counted, fixed, key, render = (items: T[]): unknown => items } = list
+    checkFrom(id, all.length, fromConflict, counted)
+    const items = all.slice(fromConflict)
+    return {
+        items: items.length,
+        unit: counted.unit,
+        cut: (count) => ({
+            ...fixed,
+            ...(fromConflict > 0 ? { fromConflict } : {}),
+            [key]: render(items.slice(0, count)),
+        }),
+        next: (count) => `read ${counted.read} on with fromConflict=${String(fromConflict + count)}`,
+    }
+}
+
+/**
+ * A table merged cell by cell under `head`: its header once, and its conflicting cells from `fromConflict`, each with
+ * your and their value and the row it is in, and how many cells each branch alone changed.
+ */
+function cellsTable(
+    table: Types.ConflictTableView,
+    merged: Types.ConflictTableMerge,
+    fromConflict: number,
+    head: Record<string, unknown>
+): Truncation {
+    const source = rawCellsOf(merged.cells)
+    const baseOf = baseCellsOf(table)
+    return pageFrom({
+        id: table.id,
+        all: merged.conflicts.map((conflict) => conflictCellOf(conflict, source, table.name, baseOf(conflict))),
+        fromConflict,
+        counted: CONFLICTING_CELLS,
+        fixed: {
+            ...head,
+            range: merged.range,
+            totalRows: merged.rows,
+            header: headerOf(source, merged.range, table.name),
+            ...formattingChangedIn(table),
+            mergedByItself: merged.changedCells?.length ?? 0,
+            changedAlone: changedAloneOf(table, merged),
+            conflictCells: merged.conflicts.length,
+        },
+        key: 'conflicts',
+    })
+}
+
+/** A version of a table taken whole with its cells as the table tools read them, read once for all its cells. */
+interface WholeVersion {
+    side: 'ours' | 'base' | 'theirs'
+    version: Types.ConflictTableVersion
+    source: Types.RawTableCell[][]
+    conflicts: string[]
+}
+
+/** The versions of a table taken whole, in the order their cells are listed. */
+function wholeVersionsOf(table: Types.ConflictTableView): WholeVersion[] {
+    return (['ours', 'base', 'theirs'] as const).flatMap((side) => {
+        const version = table[side]
+        return version
+            ? [{ side, version, source: rawCellsOf(version.cells), conflicts: version.conflictCells ?? [] }]
+            : []
+    })
+}
+
+/** A cell a version of a table taken whole lists, with what it holds and what names its row. */
+function wholeCellOf(
+    { side, version, source }: WholeVersion,
+    address: string,
+    conflict: boolean,
+    name: string
+): Record<string, unknown> {
+    const { row, column } = placeIn(address, version.range) ?? { row: -1, column: -1 }
+    const cell = source[row]?.[column]
+    return {
+        version: side,
+        cell: address,
+        ...(conflict ? { conflict: true } : {}),
+        ...(cell ? { ...keyOf(source, row, column, name), ...cellOf(cell) } : {}),
+    }
+}
+
+/**
+ * The cells the versions of a table taken whole list. First the cells both branches changed differently, marked
+ * `conflict`, which all three versions name at the same places: each in your, the base and their version, one after
+ * another. Then the other cells your and their version changed against the base, the cells of the rows and the
+ * columns they inserted among them.
+ */
+function wholeCellsOf(versions: WholeVersion[], name: string): Record<string, unknown>[] {
+    const places = Math.max(0, ...versions.map(({ conflicts }) => conflicts.length))
+    const conflicting = Array.from({ length: places }, (_, at) => versions.flatMap((whole) => (
+        whole.conflicts[at] === undefined ? [] : [wholeCellOf(whole, whole.conflicts[at], true, name)]
+    ))).flat()
+    const changed = versions.flatMap((whole) => changedAlone(whole.version, whole.conflicts)
+        .map((address) => wholeCellOf(whole, address, false, name)))
+    return [...conflicting, ...changed]
+}
+
+/**
+ * How many columns of a table Studio compares at most, as `MAX_ROWS` of its `ConflictWorkbookMapper` says: past them,
+ * columns inserted or deleted leave the cells of a version unlisted.
+ */
+const STUDIO_COMPARED_COLUMNS = 200
+
+/**
+ * What the cells your or their version of a table taken whole lists leave out of its changes, which the user sees by
+ * the compareUrls link: every cell when the base has no such table, or the version changed both its rows and its
+ * columns, or the columns of a table wider than Studio compares, which Studio lists no cell of; the rows or the columns
+ * the version deleted, which hold no cell; and the rows past those Studio sends, which it compares no cell of.
+ */
+function notListedOf(version: Types.ConflictTableVersion, base: Types.ConflictTableVersion | undefined): string[] {
+    if (base === undefined) {
+        return ['every cell: the base has no such table']
+    }
+    const [columns, baseColumns] = [widthOf(version.range), widthOf(base.range)]
+    if (version.rows !== base.rows && columns !== baseColumns) {
+        return ['every cell: the version changed both the rows and the columns of the table']
+    }
+    if (columns !== baseColumns && Math.max(columns, baseColumns) > STUDIO_COMPARED_COLUMNS) {
+        return [`every cell: the version changed the columns of a table wider than ${STUDIO_COMPARED_COLUMNS}`]
+    }
+    return [
+        ...(version.rows < base.rows ? ['the rows the version deleted'] : []),
+        ...(columns < baseColumns ? ['the columns the version deleted'] : []),
+        ...(version.rows > version.cells.length ? [`the cells past row ${version.cells.length} of the table`] : []),
+    ]
+}
+
+/** A version of a table taken whole as its answer tells it: where it stands and what its cells leave out. */
+function wholeVersionOf({ side, version }: WholeVersion, base: Types.ConflictTableVersion | undefined): object {
+    const notListed = side === 'base' ? [] : notListedOf(version, base)
+    return {
+        range: version.range,
+        totalRows: version.rows,
+        ...(version.formattingChanged ? { formattingChanged: true } : {}),
+        ...(notListed.length > 0 ? { notListed } : {}),
+    }
+}
+
+/**
+ * A table a version takes whole under `head`: the header once, every version by its range with what its cells leave
+ * out, and the cells the versions list from `fromConflict`.
+ */
+function wholeTable(table: Types.ConflictTableView, fromConflict: number, head: Record<string, unknown>): Truncation {
+    const versions = wholeVersionsOf(table)
+    const all = wholeCellsOf(versions, table.name)
+    const header = versions.find(({ side }) => side === 'base') ?? versions[0]
+    return pageFrom({
+        id: table.id,
+        all,
+        fromConflict,
+        counted: LISTED_CELLS,
+        fixed: {
+            ...head,
+            ...(header ? { header: headerOf(header.source, header.version.range, table.name) } : {}),
+            ...Object.fromEntries(versions.map((whole) => [whole.side, wholeVersionOf(whole, table.base)])),
+            listedCells: all.length,
+        },
+        key: 'cells',
+    })
+}
+
+/**
+ * The range of a table in every version that holds it, or one range when every version holds it at one place: your,
+ * the base and their version, and the merged one of a table merged cell by cell.
+ */
+function rangesOf(table: Types.ConflictTableView): Record<string, unknown> {
+    const versions = ['ours', 'base', 'theirs', ...(table.merged ? ['merged'] as const : [])] as const
+    const ranges = Object.fromEntries(versions.flatMap((version) => {
+        const range = table[version]?.range
+        return range ? [[version, range]] : []
+    }))
+    const distinct = new Set(Object.values(ranges))
+    const everywhere = Object.keys(ranges).length === versions.length && distinct.size === 1
+    return everywhere ? { range: [...distinct][0] } : { ranges }
+}
+
+/** A conflicting table as the overview of a workbook lists it, without its cells. */
+function tableEntryOf(table: Types.ConflictTableView): Record<string, unknown> {
+    return {
+        id: table.id,
+        name: table.name,
+        reason: table.reason,
+        ...(table.merged ? { byCells: true } : {}),
+        ...rangesOf(table),
+        // The cells are read with the table, only when the user asks for it: a workbook may hold hundreds
+        ...(table.merged ? { conflictCells: table.merged.conflicts.length } : {}),
+    }
+}
+
+/** What the overview of a workbook lists: a conflicting table of a sheet, or a sheet without one, with no entry. */
+interface OverviewItem {
+    sheet: Types.ConflictSheetView
+    entry?: Record<string, unknown>
+}
+
+/** The items of the overview of a workbook in the order of its sheets: each conflicting table, each sheet of none. */
+function overviewItemsOf(workbook: Types.ConflictWorkbookView): OverviewItem[] {
+    return workbook.sheets.flatMap((sheet): OverviewItem[] => sheet.tables.length === 0
+        ? [{ sheet }]
+        : sheet.tables.map((table) => ({ sheet, entry: tableEntryOf(table) })))
+}
+
+/** The sheets `items` names, in the order of the workbook, each with its conflicting tables among them. */
+function sheetsOf(items: OverviewItem[]): Record<string, unknown>[] {
+    return [...Map.groupBy(items, (item) => item.sheet)].map(([sheet, own]) => ({
+        name: sheet.name,
+        status: sheet.status,
+        ...(sheet.reason ? { reason: sheet.reason } : {}),
+        inVersions: { ours: sheet.ours, base: sheet.base, theirs: sheet.theirs },
+        tables: own.flatMap((item) => item.entry ? [item.entry] : []),
+    }))
+}
+
+/**
+ * The sheets of a conflicted workbook and its conflicting tables from `fromConflict`, without the cells of the tables:
+ * a table merged cell by cell counts its conflicting cells. The conflicting tables and the sheets of none are numbered
+ * from 0 in the order of the sheets; an answer over the size limit is cut by them, and goes on from the next one.
+ */
+function workbookOverview(file: string, workbook: Types.ConflictWorkbookView, fromConflict: number): Truncation {
+    const all = overviewItemsOf(workbook)
+    return pageFrom({
+        id: file,
+        all,
+        fromConflict,
+        counted: OVERVIEW_ITEMS,
+        fixed: { file, palette: workbook.palette, conflictingTables: all.filter((item) => item.entry).length },
+        key: 'sheets',
+        render: sheetsOf,
+    })
+}
+
+/**
+ * One conflicting table of a conflicted workbook, without the rows of its versions, from `fromConflict`: a table
+ * merged cell by cell tells its conflicting cells, a table a version takes whole the cells each version lists. An
+ * answer over the size limit is cut by whole cells.
+ */
+function workbookTable(
+    file: string,
+    workbook: Types.ConflictWorkbookView,
+    id: string,
+    fromConflict: number
+): Truncation {
     for (const sheet of workbook.sheets) {
         const table = sheet.tables.find((candidate) => candidate.id === id)
         if (table) {
-            const conflicts = table.merged?.conflicts ?? []
-            return {
-                file,
-                sheet: sheet.name,
-                id: table.id,
-                name: table.name,
-                reason: table.reason,
-                byCells: Boolean(table.merged),
-                // A version without the table, and a table not merged cell by cell, are left out of the answer. Each version
-                // keeps the rows of the conflicting cells at its own address of them, which rows a branch inserted move
-                ours: versionOf(table.ours, conflicts.map((conflict) => conflict.ourCell)),
-                base: versionOf(table.base, conflicts.map((conflict) => conflict.cell)),
-                theirs: versionOf(table.theirs, conflicts.map((conflict) => conflict.theirCell)),
-                merged: table.merged && {
-                    ...tableRowsOf(table.merged, conflicts.map((conflict) => conflict.cell)),
-                    conflicts: conflictCellsOf(table.merged),
-                },
-            }
+            const byCells = Boolean(table.merged)
+            const head = { file, sheet: sheet.name, id: table.id, name: table.name, reason: table.reason, byCells }
+            return table.merged
+                ? cellsTable(table, table.merged, fromConflict, head)
+                : wholeTable(table, fromConflict, head)
         }
     }
     throw new ProtocolError(
@@ -379,11 +649,8 @@ function textOverview(
     const all = blocks.map((block) => block.kind === 'merged'
         ? { kind: 'merged', ...mergedLinesOf(block.text) }
         : { kind: 'conflict', conflict: conflict++, ours: block.ours, base: block.base, theirs: block.theirs })
+    checkFrom(file, conflict, fromConflict, TEXT_CONFLICTS)
     const at = all.findIndex((block) => block.conflict === fromConflict)
-    if (fromConflict > 0 && at < 0) {
-        throw new ProtocolError(ProtocolErrorCode.InvalidParams,
-            `'${file}' has ${conflict} conflicts, numbered from 0: there is no conflict ${fromConflict}.`)
-    }
     return { file, conflicts: conflict, blocks: all.slice(fromConflict > 0 ? Math.max(at - 1, 0) : 0) }
 }
 
@@ -626,7 +893,7 @@ export function registerProjectMergeHandlers(): void {
         name: 'read_merge_conflict',
         title: 'Read Merge Conflict',
         description:
-            "Read a conflicted file of the pending merge as evidence for the user's decision. A workbook all three versions hold: without table, the sheets a branch changed and the conflicting tables, a table with byCells: true counting its conflictCells; with table, only when the user asks for that table, that table in your, the base and their version and merged, the header and the rows of changed cells only, keyed by position, and its conflicting cells by their row and column in the merged table. A text file: the merged lines and each conflict, numbered from 0, with your, the base and their lines. side reads one whole version, a short text inline, else by a download link; a workbook both branches added has no base and takes a strategy.",
+            "Read a conflicted file of the pending merge as evidence for the user's decision. A workbook all three versions hold: without table, the sheets a branch changed and the conflicting tables, a table with byCells: true counting its conflictCells; with table, only when the user asks for that table, its header once and, for byCells, each conflicting cell by its row and column in the merged table with the row it names, your and their value and the base one where Studio places it, else one list of the cells both changed (conflict), with the base value, then of those each version changed, and notListed per version, what they leave out; fromConflict continues a cut answer. The user sees the whole tables by the compareUrls link. A text file: the merged lines and each conflict, numbered from 0, with your, the base and their lines. side reads one whole version, a short text inline, else by a download link; a workbook both branches added has no base and takes a strategy.",
         schema: schemas.readMergeConflictSchema,
         annotations: {
             readOnlyHint: true,
@@ -637,10 +904,18 @@ export function registerProjectMergeHandlers(): void {
             if (args.side) {
                 return conflictVersion(client, args.projectId, args.path, args.side)
             }
+            if (args.table !== undefined && !isWorkbook(args.path)) {
+                throw new ProtocolError(ProtocolErrorCode.InvalidParams,
+                    `'${args.path}' is no workbook: it has no tables.`)
+            }
             if (isWorkbook(args.path)) {
                 const [path, workbook] = await readConflicted(client, args.projectId, args.path,
                     (file) => client.getMergeConflictWorkbook(args.projectId, file))
-                return formatResult(args.table ? workbookTable(path, workbook, args.table) : workbookOverview(path, workbook))
+                const fromConflict = args.fromConflict ?? 0
+                const truncation = args.table
+                    ? workbookTable(path, workbook, args.table, fromConflict)
+                    : workbookOverview(path, workbook, fromConflict)
+                return formatResult(truncation.cut(truncation.items), { truncation })
             }
             const [path, { blocks }] = await readConflicted(client, args.projectId, args.path,
                 (file) => client.getMergeConflictText(args.projectId, file))
