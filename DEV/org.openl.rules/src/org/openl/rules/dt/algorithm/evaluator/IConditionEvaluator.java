@@ -24,7 +24,6 @@ public interface IConditionEvaluator extends IBaseConditionEvaluator {
     int RANGE_CONDITION_PRIORITY = 90;
 
     int DEFAULT_CONDITION_PRIORITY = 100;
-    int DECORATOR_CONDITION_PRIORITY = 100;
 
     IIntSelector getSelector(ICondition condition, Object target, Object[] dtparams, IRuntimeEnv env);
 
