@@ -121,7 +121,7 @@ class ProjectTablesGraphServiceTest {
 
     @Test
     void reachableTableIdsFollowDependenciesThroughDispatchers() {
-        var fromTheCall = service.reachableTableIds(projectModel, idOf("theCall"), GraphDirection.DEPENDENCIES, null);
+        var fromTheCall = service.reachableTableIds(projectModel, idOf("theCall"), GraphDirection.DEPENDENCIES);
         assertTrue(fromTheCall.contains(idOf("theCall")), "the root is included");
         // theCall reaches the overloaded versions through the dispatcher.
         assertTrue(fromTheCall.contains(idOf("mySPR [state=AR]")));
@@ -129,12 +129,12 @@ class ProjectTablesGraphServiceTest {
 
         // doSomething is a leaf: it reaches only itself, never the tables that call it.
         var fromDoSomething = service.reachableTableIds(projectModel, idOf("doSomething"),
-                GraphDirection.DEPENDENCIES, null);
+                GraphDirection.DEPENDENCIES);
         assertEquals(Set.of(idOf("doSomething")), fromDoSomething);
         assertFalse(fromDoSomething.contains(idOf("theCall")));
 
         // An unknown root yields nothing.
-        assertTrue(service.reachableTableIds(projectModel, "missing", GraphDirection.DEPENDENCIES, null).isEmpty());
+        assertTrue(service.reachableTableIds(projectModel, "missing", GraphDirection.DEPENDENCIES).isEmpty());
     }
 
     @Test

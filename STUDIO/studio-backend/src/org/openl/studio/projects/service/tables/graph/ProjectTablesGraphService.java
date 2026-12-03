@@ -451,20 +451,16 @@ public class ProjectTablesGraphService {
      * @param model       compiled project model
      * @param rootTableId table to traverse from
      * @param direction   which relations to follow
-     * @param maxDepth    maximum traversal depth from the root, or {@code null} for unlimited
      * @return reachable table ids, including the root
      */
-    public Set<String> reachableTableIds(ProjectModel model,
-                                         String rootTableId,
-                                         GraphDirection direction,
-                                         @Nullable Integer maxDepth) {
+    public Set<String> reachableTableIds(ProjectModel model, String rootTableId, GraphDirection direction) {
         var nodes = collectNodes(model, false, false, model.getTableSyntaxNodeProjects(),
                 TableModules.ofWorkspace(model));
         if (nodes.isEmpty()) {
             return Set.of();
         }
         linkDependents(nodes);
-        return reachable(nodes, rootTableId, direction, maxDepth);
+        return reachable(nodes, rootTableId, direction, null);
     }
 
     private void linkDependents(Map<String, RawNode> nodes) {

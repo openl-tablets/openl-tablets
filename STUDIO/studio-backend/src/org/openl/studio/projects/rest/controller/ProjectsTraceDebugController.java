@@ -423,8 +423,7 @@ public class ProjectsTraceDebugController {
         // table), fall back to every table.
         var session = sessionRegistry.find(project.getProjectId());
         Set<String> reachable = session == null ? Set.of()
-                : tablesGraphService.reachableTableIds(projectModel, session.getTableId(),
-                        GraphDirection.DEPENDENCIES, null);
+                : tablesGraphService.reachableTableIds(projectModel, session.getTableId(), GraphDirection.DEPENDENCIES);
         var limitToReachable = !reachable.isEmpty();
 
         // Distinct by name: one target per name, keyed by the name so a breakpoint stops on any same-named
