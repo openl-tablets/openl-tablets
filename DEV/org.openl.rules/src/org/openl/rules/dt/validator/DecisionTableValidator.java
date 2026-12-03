@@ -12,13 +12,12 @@ import org.openl.rules.dt.type.domains.IDomainAdaptor;
 import org.openl.rules.lang.xls.binding.XlsModuleOpenClass;
 import org.openl.rules.validator.IValidatedObject;
 import org.openl.rules.validator.IValidationResult;
-import org.openl.rules.validator.IValidator;
 import org.openl.types.IOpenClass;
 
 /**
  * @author snshor
  */
-public final class DecisionTableValidator implements IValidator {
+public final class DecisionTableValidator {
     private static final DecisionTableValidator INSTANCE = new DecisionTableValidator();
 
     private DecisionTableValidator() {
@@ -38,8 +37,7 @@ public final class DecisionTableValidator implements IValidator {
         return (DecisionTableValidationResult) getInstance().validate(validatedObject, openl);
     }
 
-    @Override
-    public IValidationResult validate(IValidatedObject validatedObject, OpenL openl) {
+    private IValidationResult validate(IValidatedObject validatedObject, OpenL openl) {
         return new ValidationAlgorithm((IDecisionTableValidatedObject) validatedObject, openl).validate();
     }
 
