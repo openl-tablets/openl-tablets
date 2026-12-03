@@ -112,11 +112,6 @@ public class Condition extends FunctionalRow implements ICondition {
     }
 
     @Override
-    public boolean isAction() {
-        return false;
-    }
-
-    @Override
     public boolean isCondition() {
         return true;
     }

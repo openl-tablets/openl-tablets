@@ -65,11 +65,6 @@ public class Action extends FunctionalRow implements IAction {
     }
 
     @Override
-    public boolean isAction() {
-        return true;
-    }
-
-    @Override
     public boolean isCondition() {
         return false;
     }

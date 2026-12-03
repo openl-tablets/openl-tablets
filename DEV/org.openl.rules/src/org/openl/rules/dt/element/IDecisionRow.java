@@ -35,8 +35,6 @@ public interface IDecisionRow extends IBaseDecisionRow {
 
     void clearExprs();
 
-    boolean isAction();
-
     boolean isCondition();
 
     ILogicalTable getInfoTable();
