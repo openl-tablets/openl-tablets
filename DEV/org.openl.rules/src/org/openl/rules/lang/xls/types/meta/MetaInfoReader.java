@@ -25,11 +25,6 @@ public interface MetaInfoReader {
     void prepare(IGridRegion region);
 
     /**
-     * Release meta info loaded in {@link #prepare(IGridRegion)}
-     */
-    void release();
-
-    /**
      * The parts of the table whose every cell holds the same thing, read from what the table declares rather
      * than from what stands in it.
      *

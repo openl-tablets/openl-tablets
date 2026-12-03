@@ -194,11 +194,6 @@ public class DecisionTableMetaInfoReader extends AMethodMetaInfoReader<DecisionT
     }
 
     @Override
-    public void release() {
-        preparedMetaInfos = null;
-    }
-
-    @Override
     public CellMetaInfo getBodyMetaInfo(int row, int col) {
         return getPreparedMetaInfo(row, col);
     }

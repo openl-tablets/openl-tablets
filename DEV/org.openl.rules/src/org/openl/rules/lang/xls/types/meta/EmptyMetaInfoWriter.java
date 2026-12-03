@@ -29,9 +29,4 @@ public final class EmptyMetaInfoWriter implements MetaInfoWriter {
         // The empty writer discards meta information.
     }
 
-    @Override
-    public void release() {
-        // The empty writer discards meta information.
-    }
-
 }

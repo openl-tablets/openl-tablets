@@ -137,11 +137,6 @@ public abstract class BaseMetaInfoReader<T extends IMemberBoundNode> implements 
         // It can be inefficient for some tables to store meta info for all cells.
     }
 
-    @Override
-    public void release() {
-        // By default, do nothing.
-    }
-
     protected abstract TableSyntaxNode getTableSyntaxNode();
 
     protected abstract CellMetaInfo getHeaderMetaInfo();
