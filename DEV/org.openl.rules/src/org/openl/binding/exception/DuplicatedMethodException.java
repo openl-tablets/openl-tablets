@@ -8,8 +8,6 @@ package org.openl.binding.exception;
 
 import java.io.Serial;
 
-import lombok.Getter;
-
 import org.openl.binding.MethodUtil;
 import org.openl.exception.OpenlNotCheckedException;
 import org.openl.types.IOpenMethod;
@@ -22,14 +20,10 @@ public class DuplicatedMethodException extends OpenlNotCheckedException {
     @Serial
     private static final long serialVersionUID = 4145939391957085009L;
 
-    @Getter
-    private final transient IOpenMethod existedMethod;
-
     private final transient IOpenMethod newMethod;
 
-    public DuplicatedMethodException(String msg, IOpenMethod existedMethod, IOpenMethod newMethod) {
+    public DuplicatedMethodException(String msg, IOpenMethod newMethod) {
         super(msg);
-        this.existedMethod = existedMethod;
         this.newMethod = newMethod;
     }
 

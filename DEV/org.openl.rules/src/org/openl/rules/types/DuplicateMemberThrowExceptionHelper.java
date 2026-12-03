@@ -69,7 +69,7 @@ public final class DuplicateMemberThrowExceptionHelper {
             // Case when the module names where set to the methods
             message = getModulesMessage(existedOpenMethod, modules, canBeDispatched);
         }
-        throw new DuplicatedMethodException(message, existedOpenMethod, newOpenMethod);
+        throw new DuplicatedMethodException(message, newOpenMethod);
     }
 
     /**

@@ -352,7 +352,7 @@ public abstract class AOpenClass implements IOpenClass {
         final var existMethod = putMethod(method);
         if (existMethod != null) {
             throw new DuplicatedMethodException("Method '%s' is already defined in class '%s'"
-                    .formatted(method, getName()), existMethod, method);
+                    .formatted(method, getName()), method);
         }
         invalidateInternalData();
     }

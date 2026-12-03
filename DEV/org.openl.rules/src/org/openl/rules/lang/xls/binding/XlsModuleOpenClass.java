@@ -657,7 +657,7 @@ public class XlsModuleOpenClass extends ModuleOpenClass implements ExtendableMod
             var message = "Method '%s' is already defined with another return type '%s'.".formatted(
                     MethodUtil.printSignature(m, INamedThing.REGULAR),
                     existedMethod.getType().getDisplayName(0));
-            throw new DuplicatedMethodException(message, existedMethod, method);
+            throw new DuplicatedMethodException(message, method);
         }
 
         // A dispatcher over the versions merged so far does not keep the context parameters; its versions do.
@@ -670,7 +670,7 @@ public class XlsModuleOpenClass extends ModuleOpenClass implements ExtendableMod
                     extractContextParameter(candidateMethodSignature, i))) {
                 var message = "Method '%s' is already defined with another set of context parameters.".formatted(
                         MethodUtil.printSignature(method, INamedThing.REGULAR));
-                throw new DuplicatedMethodException(message, existedMethod, method);
+                throw new DuplicatedMethodException(message, method);
             }
         }
 
