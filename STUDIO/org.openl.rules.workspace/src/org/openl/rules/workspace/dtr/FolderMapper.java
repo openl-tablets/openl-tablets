@@ -9,8 +9,6 @@ public interface FolderMapper {
 
     void addMapping(String internal) throws IOException;
 
-    void removeMapping(String external) throws IOException;
-
     String getRealPath(String externalPath);
 
     String getBusinessName(String mappedName);

@@ -31,11 +31,6 @@ public class SecureMappedRepository extends SecureBranchRepository implements Fo
     }
 
     @Override
-    public void removeMapping(String external) throws IOException {
-        mappedRepository.removeMapping(external);
-    }
-
-    @Override
     public String getRealPath(String externalPath) {
         return mappedRepository.getRealPath(externalPath);
     }
