@@ -25,10 +25,6 @@ public class NicePrinter {
     private final HashMap<Object, Integer> printedObjects = new HashMap<>();
     private int printedID;
 
-    public static String getTypeName(Object obj) {
-        return obj.getClass().getName();
-    }
-
     public static String print(Object obj) {
         var buf = new StringBuilder(100);
         print(obj, buf);
