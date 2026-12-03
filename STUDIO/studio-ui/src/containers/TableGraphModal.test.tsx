@@ -1,6 +1,6 @@
 import { MemoryRouter } from 'react-router'
 import React from 'react'
-import { act, render, screen, waitFor } from '@testing-library/react'
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { buildStyle, TableGraphModal } from 'containers/TableGraphModal'
 import { ENTITY_LINE_CHARS } from 'containers/tableGraph'
@@ -21,7 +21,28 @@ const cyMocks = vi.hoisted(() => {
     chain.removeClass.mockReturnValue(chain)
     chain.addClass.mockReturnValue(chain)
     chain.not.mockReturnValue(chain)
-    const node = { empty: () => false, hasClass: () => false, addClass: nodeAddClass, removeClass: nodeRemoveClass, closedNeighborhood: () => ({}) }
+    const nodeStyle = vi.fn()
+    const nodeRemoveStyle = vi.fn()
+    const nodePosition = vi.fn(() => ({ x: 100, y: 50 }))
+    const node = {
+        empty: () => false,
+        nonempty: () => true,
+        visible: () => true,
+        hasClass: () => false,
+        addClass: nodeAddClass,
+        removeClass: nodeRemoveClass,
+        closedNeighborhood: () => ({}),
+        // a box 60 × 20 px on the screen, 50 × 10 px inside its padding in the graph, centred at (100, 50)
+        renderedPosition: () => ({ x: 100, y: 50 }),
+        renderedOuterWidth: () => 60,
+        renderedOuterHeight: () => 20,
+        position: nodePosition,
+        width: () => 50,
+        height: () => 10,
+        style: nodeStyle,
+        removeStyle: nodeRemoveStyle,
+        data: vi.fn(),
+    }
     nodeRemoveClass.mockReturnValue(node)
     // An empty node collection that answers everything the band layout asks of one.
     const collection: Record<string, unknown> = {}
@@ -41,8 +62,16 @@ const cyMocks = vi.hoisted(() => {
     })
     return {
         nodeAddClass,
+        nodeStyle,
+        nodeRemoveStyle,
+        nodePosition,
         getElementById: vi.fn(() => node),
         on: vi.fn(),
+        off: vi.fn(),
+        destroyed: vi.fn(() => false),
+        pan: vi.fn(() => ({ x: 0, y: 0 })),
+        // the canvas element, at the top left of the page
+        container: vi.fn(() => ({ getBoundingClientRect: () => ({ left: 0, top: 0 }) })),
         destroy: vi.fn(),
         animate: vi.fn(),
         batch: vi.fn((fn: () => void) => fn()),
@@ -74,6 +103,10 @@ vi.mock('cytoscape', () => {
     const cy = Object.assign(
         vi.fn(() => ({
             on: cyMocks.on,
+            off: cyMocks.off,
+            destroyed: cyMocks.destroyed,
+            pan: cyMocks.pan,
+            container: cyMocks.container,
             destroy: cyMocks.destroy,
             animate: cyMocks.animate,
             batch: cyMocks.batch,
@@ -532,6 +565,132 @@ describe('TableGraphModal', () => {
         // ...and it starts with nothing hidden and nothing highlighted, so both must be laid over it again.
         await waitFor(() => expect(cyMocks.remove).toHaveBeenCalledWith('edge.bridge'))
         expect(cyMocks.nodeAddClass).toHaveBeenCalledWith('highlighted')
+    })
+
+    it('resizes the selected table by the handles on its sides, and gives it its size and its place back', async () => {
+        mockApiCall.mockResolvedValueOnce([
+            { id: 'a', name: 'Alpha' },
+            { id: 'b', name: 'Beta', dependencies: ['a'] },
+        ] as never)
+        render(<MemoryRouter><TableGraphModal /></MemoryRouter>)
+        await dispatchOpen({ projectId: 'proj-1' })
+        await waitFor(() => expect(mockCytoscape).toHaveBeenCalled())
+        expect(screen.queryByTestId('table-graph-resize-1:0')).not.toBeInTheDocument()
+
+        await userEvent.selectOptions(screen.getByTestId('table-graph-search'), 'Alpha')
+
+        // a table block is resized by its sides; the box is on the canvas at (70, 40)
+        const right = await screen.findByTestId('table-graph-resize-1:0')
+        expect(screen.getAllByTestId(/^table-graph-resize-/)).toHaveLength(2)
+        expect(right).toHaveStyle({ left: '126px', top: '46px' })
+        expect(cyMocks.on).toHaveBeenCalledWith('render', expect.any(Function))
+        expect(screen.queryByTestId('table-graph-reset-size')).not.toBeInTheDocument()
+
+        // dragged 20 px right while the graph pans 20 px left under it: the edge is 40 px further on the graph
+        right.setPointerCapture = vi.fn()
+        fireEvent.pointerDown(right, { pointerId: 1, isPrimary: true, button: 0, clientX: 200, clientY: 100 })
+        cyMocks.pan.mockReturnValueOnce({ x: -20, y: 0 })
+        fireEvent.pointerMove(right, { pointerId: 1, clientX: 220, clientY: 130 })
+        fireEvent.pointerUp(right, { pointerId: 1, clientX: 220, clientY: 130 })
+
+        expect(cyMocks.nodePosition).toHaveBeenCalledWith({ x: 120, y: 50 })
+        expect(cyMocks.nodeStyle).toHaveBeenLastCalledWith(expect.objectContaining({ width: 90, 'text-wrap': 'wrap' }))
+        expect(cyMocks.nodeStyle).toHaveBeenLastCalledWith(expect.not.objectContaining({ height: expect.anything() }))
+
+        cyMocks.nodePosition.mockClear()
+        await userEvent.click(await screen.findByTestId('table-graph-reset-size'))
+
+        expect(cyMocks.nodeRemoveStyle).toHaveBeenCalledWith('width height text-max-width text-wrap text-overflow-wrap')
+        expect(cyMocks.nodePosition).toHaveBeenCalledWith({ x: 100, y: 50 })
+        expect(screen.queryByTestId('table-graph-reset-size')).not.toBeInTheDocument()
+    })
+
+    it('resizes an entity box by its corners and edges, and keeps the size over a rebuilt graph', async () => {
+        localStorage.clear()
+        mockApiCall.mockResolvedValueOnce([
+            { id: 'policy', name: 'Policy', kind: 'Datatype', fields: [{ name: 'premium', type: 'Double' }] },
+        ] as never)
+        render(
+            <AppThemeProvider>
+                <MemoryRouter><TableGraphModal /><ThemeFlip /></MemoryRouter>
+            </AppThemeProvider>
+        )
+        await dispatchOpen({ projectId: 'proj-1' })
+        await waitFor(() => expect(mockCytoscape).toHaveBeenCalled())
+        await userEvent.selectOptions(screen.getByTestId('table-graph-search'), 'Policy')
+
+        const corner = await screen.findByTestId('table-graph-resize-1:1')
+        expect(screen.getAllByTestId(/^table-graph-resize-/)).toHaveLength(8)
+        corner.setPointerCapture = vi.fn()
+        fireEvent.pointerDown(corner, { pointerId: 1, isPrimary: true, button: 0, clientX: 200, clientY: 100 })
+        fireEvent.pointerMove(corner, { pointerId: 1, clientX: 240, clientY: 130 })
+        fireEvent.pointerUp(corner, { pointerId: 1 })
+
+        // the box grows from 50 × 10 to 90 × 40 and its top left corner stays in place
+        expect(cyMocks.nodePosition).toHaveBeenCalledWith({ x: 120, y: 65 })
+        expect(cyMocks.nodeStyle).toHaveBeenLastCalledWith({ 'width': 90, 'height': 40, 'text-max-width': '90px' })
+        expect(await screen.findByTestId('table-graph-reset-size')).toBeInTheDocument()
+
+        // a new appearance builds the graph anew, and the box gets its size again before it is laid out
+        cyMocks.nodeStyle.mockClear()
+        cyMocks.nodePosition.mockClear()
+        const builds = mockCytoscape.mock.calls.length
+        await userEvent.click(screen.getByText('flip'))
+        await waitFor(() => expect(mockCytoscape.mock.calls.length).toBeGreaterThan(builds))
+        expect(cyMocks.nodeStyle).toHaveBeenCalledWith(expect.objectContaining({ width: 90, height: 40 }))
+
+        // the graph was laid out around the box at its size, so a reset leaves it where it stands
+        await userEvent.click(screen.getByTestId('table-graph-reset-size'))
+        expect(cyMocks.nodeRemoveStyle).toHaveBeenCalled()
+        expect(cyMocks.nodePosition).not.toHaveBeenCalledWith(expect.anything())
+    })
+
+    it('resizes by the primary button alone, and keeps a drag the selection left unfinished', async () => {
+        mockApiCall.mockResolvedValueOnce([
+            { id: 'a', name: 'Alpha' },
+            { id: 'b', name: 'Beta', dependencies: ['a'] },
+        ] as never)
+        render(<MemoryRouter><TableGraphModal /></MemoryRouter>)
+        await dispatchOpen({ projectId: 'proj-1' })
+        await waitFor(() => expect(mockCytoscape).toHaveBeenCalled())
+        await userEvent.selectOptions(screen.getByTestId('table-graph-search'), 'Alpha')
+        const right = await screen.findByTestId('table-graph-resize-1:0')
+        right.setPointerCapture = vi.fn()
+
+        fireEvent.pointerDown(right, { pointerId: 1, isPrimary: true, button: 2, clientX: 200, clientY: 100 })
+        fireEvent.pointerMove(right, { pointerId: 1, clientX: 240, clientY: 100 })
+        expect(cyMocks.nodeStyle).not.toHaveBeenCalled()
+
+        // another table picked while the handle is held: the box keeps the size it reached, and the other has none
+        fireEvent.pointerDown(right, { pointerId: 1, isPrimary: true, button: 0, clientX: 200, clientY: 100 })
+        fireEvent.pointerMove(right, { pointerId: 1, clientX: 240, clientY: 100 })
+        await userEvent.selectOptions(screen.getByTestId('table-graph-search'), 'Beta')
+        expect(screen.queryByTestId('table-graph-reset-size')).not.toBeInTheDocument()
+
+        await userEvent.selectOptions(screen.getByTestId('table-graph-search'), 'Alpha')
+        expect(await screen.findByTestId('table-graph-reset-size')).toBeInTheDocument()
+    })
+
+    it('forgets the sizes of the boxes when the graph is opened again', async () => {
+        mockApiCall.mockResolvedValueOnce([{ id: 'a', name: 'Alpha' }] as never)
+        mockApiCall.mockResolvedValueOnce([{ id: 'a', name: 'Alpha' }] as never)
+        render(<MemoryRouter><TableGraphModal /></MemoryRouter>)
+        await dispatchOpen({ projectId: 'proj-1' })
+        await waitFor(() => expect(mockCytoscape).toHaveBeenCalled())
+        await userEvent.selectOptions(screen.getByTestId('table-graph-search'), 'Alpha')
+        const edge = await screen.findByTestId('table-graph-resize-1:0')
+        edge.setPointerCapture = vi.fn()
+        fireEvent.pointerDown(edge, { pointerId: 1, isPrimary: true, button: 0, clientX: 0, clientY: 0 })
+        fireEvent.pointerMove(edge, { pointerId: 1, clientX: 10, clientY: 0 })
+        fireEvent.pointerUp(edge, { pointerId: 1 })
+        expect(await screen.findByTestId('table-graph-reset-size')).toBeInTheDocument()
+
+        await dispatchOpen(null)
+        cyMocks.nodeStyle.mockClear()
+        await dispatchOpen({ projectId: 'proj-1' })
+        await waitFor(() => expect(mockCytoscape).toHaveBeenCalledTimes(2))
+
+        expect(cyMocks.nodeStyle).not.toHaveBeenCalled()
     })
 
     it('shows the empty state when there are no tables', async () => {
