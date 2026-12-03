@@ -6,7 +6,6 @@
 
 package org.openl.rules.lang.xls.syntax;
 
-import java.lang.annotation.Annotation;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.concurrent.atomic.AtomicReference;
@@ -16,7 +15,6 @@ import lombok.Setter;
 import org.jspecify.annotations.Nullable;
 
 import org.openl.meta.StringValue;
-import org.openl.rules.annotations.Executable;
 import org.openl.rules.lang.xls.XlsNodeTypes;
 import org.openl.rules.lang.xls.XlsSheetSourceCodeModule;
 import org.openl.rules.lang.xls.types.meta.EmptyMetaInfoReader;
@@ -237,20 +235,6 @@ public class TableSyntaxNode extends NaryNode {
      */
     public boolean hasPropertiesDefinedInTable() {
         return tableProperties != null && tableProperties.getPropertiesSection() != null;
-    }
-
-    public boolean isExecutableNode() {
-        if (getMember() != null) {
-            Class<?> memberClass = getMember().getClass();
-            var annotations = memberClass.getAnnotations();
-
-            for (Annotation annotation : annotations) {
-                if (annotation instanceof Executable) {
-                    return true;
-                }
-            }
-        }
-        return false;
     }
 
     /**
