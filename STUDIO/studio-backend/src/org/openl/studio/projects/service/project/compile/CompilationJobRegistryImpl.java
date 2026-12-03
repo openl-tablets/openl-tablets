@@ -93,8 +93,7 @@ public class CompilationJobRegistryImpl implements CompilationJobRegistry {
      * still running. The next {@link #acquire(ProjectId, ProjectModel)} registers a
      * fresh job.
      */
-    @Override
-    public synchronized void clear() {
+    private synchronized void clear() {
         var previous = ref.getAndSet(null);
         if (previous != null && !previous.job().isFinished()) {
             previous.job().future().cancel(false);
