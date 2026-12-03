@@ -79,6 +79,6 @@ public class Binder implements IOpenBinder {
         } finally {
             bindingContext.popLocalVarContext();
         }
-        return new BoundCode(parsedCode, boundNode, bindingContext.getErrors(), bindingContext.getMessages());
+        return new BoundCode(boundNode, bindingContext.getErrors(), bindingContext.getMessages());
     }
 }

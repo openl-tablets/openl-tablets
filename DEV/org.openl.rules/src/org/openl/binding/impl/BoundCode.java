@@ -14,7 +14,6 @@ import java.util.List;
 import org.openl.binding.IBoundCode;
 import org.openl.binding.IBoundNode;
 import org.openl.message.OpenLMessage;
-import org.openl.syntax.code.IParsedCode;
 import org.openl.syntax.exception.SyntaxNodeException;
 
 /**
@@ -22,16 +21,11 @@ import org.openl.syntax.exception.SyntaxNodeException;
  */
 public class BoundCode implements IBoundCode {
 
-    private final IParsedCode parsedCode;
     private final IBoundNode topNode;
     private final SyntaxNodeException[] errors;
     private final Collection<OpenLMessage> messages;
 
-    public BoundCode(IParsedCode parsedCode,
-                     IBoundNode topNode,
-                     SyntaxNodeException[] errors,
-                     Collection<OpenLMessage> messages) {
-        this.parsedCode = parsedCode;
+    public BoundCode(IBoundNode topNode, SyntaxNodeException[] errors, Collection<OpenLMessage> messages) {
         this.topNode = topNode;
         this.errors = errors;
         if (messages == null) {
@@ -54,16 +48,6 @@ public class BoundCode implements IBoundCode {
     @Override
     public Collection<OpenLMessage> getMessages() {
         return Collections.unmodifiableCollection(messages);
-    }
-
-    /*
-     * (non-Javadoc)
-     *
-     * @see org.openl.binding.IBoundCode#getParsedCode()
-     */
-    @Override
-    public IParsedCode getParsedCode() {
-        return parsedCode;
     }
 
     /*

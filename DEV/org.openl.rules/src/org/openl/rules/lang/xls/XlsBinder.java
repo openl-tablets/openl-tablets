@@ -216,7 +216,7 @@ public class XlsBinder implements IOpenBinder {
 
                 var boundNode = new ErrorBoundNode(moduleNode);
 
-                return new BoundCode(parsedCode, boundNode, new SyntaxNodeException[]{error}, null);
+                return new BoundCode(boundNode, new SyntaxNodeException[]{error}, null);
             }
         }
 
@@ -254,7 +254,7 @@ public class XlsBinder implements IOpenBinder {
             var rulesModuleBindingContext = moduleOpenClass.getRulesModuleBindingContext();
             var topNode = processBinding(moduleNode, openl, rulesModuleBindingContext, moduleOpenClass);
             ValidationManager.validate(compileContext, topNode.getType(), bindingContext);
-            return new BoundCode(parsedCode, topNode, bindingContext.getErrors(), bindingContext.getMessages());
+            return new BoundCode(topNode, bindingContext.getErrors(), bindingContext.getMessages());
         } finally {
             XlsModuleOpenClassHolder.getInstance().setXlsModuleOpenClass(oldXlsModuleOpenClass);
             if (ValidationManager.isValidationEnabled() && bindingContext.isExecutionMode()) {

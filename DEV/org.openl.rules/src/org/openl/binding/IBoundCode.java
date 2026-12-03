@@ -9,7 +9,6 @@ package org.openl.binding;
 import java.util.Collection;
 
 import org.openl.message.OpenLMessage;
-import org.openl.syntax.code.IParsedCode;
 import org.openl.syntax.exception.SyntaxNodeException;
 
 /**
@@ -27,13 +26,6 @@ public interface IBoundCode {
     SyntaxNodeException[] getErrors();
 
     Collection<OpenLMessage> getMessages();
-
-    /**
-     * Gets link to parsed code that was used in binding process.
-     *
-     * @return source code
-     */
-    IParsedCode getParsedCode();
 
     /**
      * Gets link to top node of bound code objects hierarchy. Bound code represented as a tree of bound code objects
