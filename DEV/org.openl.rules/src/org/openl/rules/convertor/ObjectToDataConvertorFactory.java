@@ -38,7 +38,6 @@ public class ObjectToDataConvertorFactory {
 
     @RequiredArgsConstructor
     public static class ClassCastPair {
-        @Getter
         private final Class<?> from;
         @Getter
         private final Class<?> to;
