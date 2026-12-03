@@ -10,7 +10,6 @@ import org.openl.types.impl.CompositeMethod;
 
 public class ObjectStorage implements IStorage {
 
-    @Getter
     private final Object[] values;
     private Expr[] exprValues;
     @Getter
