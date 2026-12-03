@@ -211,9 +211,6 @@ export interface DeclaredTableEditors extends TableEditorsBase {
 /** How the cells of a table take a value: the ways of entering one, and which cell asks for which. */
 export type TableEditors = RawTableEditors | DeclaredTableEditors
 
-/** The answer of a table nothing is known about: every cell of it is written as plain text. */
-export const NO_EDITORS: TableEditors = { cells: [], editors: [], kind: 'raw' }
-
 /**
  * How the cells of a window of a table take a value.
  *
