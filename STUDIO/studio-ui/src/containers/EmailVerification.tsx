@@ -21,9 +21,9 @@ export const EmailVerification = () => {
     const { t } = useTranslation()
     const { cx, styles } = useStyles()
 
-    // navigate and reload method
-    const navigateAndReload = (path: string) => {
-        void navigate(path)
+    // Opens the home page afresh, so the session reads the verified user again.
+    const reloadHome = () => {
+        void navigate('/')
         window.location.reload()
     }
     // Handle verification on mount
@@ -31,7 +31,7 @@ export const EmailVerification = () => {
         const queryParams = new URLSearchParams(location.search)
         const token = queryParams.get('token')
         if (!token) {
-            navigateAndReload('/')
+            reloadHome()
             return
         }
         setLoading(true)
@@ -48,7 +48,7 @@ export const EmailVerification = () => {
             const timer = setInterval(() => {
                 setRedirectCountdown((prev) => {
                     if (prev <= 1) {
-                        navigateAndReload('/')
+                        reloadHome()
                         return 0
                     }
                     return prev - 1
@@ -110,7 +110,7 @@ export const EmailVerification = () => {
                             {t('users:email_verified_redirect', { seconds: redirectCountdown })}
                         </span>
                     </div>
-                    <Button block onClick={() => navigateAndReload('/')} size="large" type="primary">
+                    <Button block onClick={() => reloadHome()} size="large" type="primary">
                         {t('users:go_to_main_page')}
                     </Button>
                 </div>
