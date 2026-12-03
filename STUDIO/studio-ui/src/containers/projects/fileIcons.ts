@@ -102,7 +102,7 @@ const FOLDER_TONES: Record<FolderRole, Tone> = {
 }
 
 /** An icon to draw and the colour to draw it in. */
-export interface FileIcon {
+interface FileIcon {
     Icon: IconComponent
     color: string
 }

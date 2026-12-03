@@ -3,7 +3,7 @@ import type { SyntaxHues } from './themes'
 import type { RawTableCellUsage } from 'types/tables'
 
 /** What a piece of a cell text names that is drawn in a colour of its own: a rule, a datatype or a field. */
-export type ColouredUsage = Extract<RawTableCellUsage['kind'], 'rule' | 'datatype' | 'field'>
+type ColouredUsage = Extract<RawTableCellUsage['kind'], 'rule' | 'datatype' | 'field'>
 
 /** The colour a piece of a cell text is drawn in by what it names. */
 export type UsageInks = Readonly<Record<ColouredUsage, string>>

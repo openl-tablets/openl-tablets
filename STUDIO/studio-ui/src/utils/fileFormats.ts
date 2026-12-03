@@ -11,7 +11,7 @@
  */
 
 /** How a file is shown: as text, as a picture the browser draws, or as bytes to download. */
-export type FileKind = 'text' | 'image' | 'binary'
+type FileKind = 'text' | 'image' | 'binary'
 
 /** The icon a format wears, which also tells what the file holds. */
 export type FormatIcon =
@@ -48,7 +48,7 @@ export type FormatIcon =
     | 'word'
     | 'xml'
 
-export interface FileFormat {
+interface FileFormat {
     kind: FileKind
     icon: FormatIcon
 }

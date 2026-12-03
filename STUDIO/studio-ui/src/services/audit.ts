@@ -52,7 +52,7 @@ export const AUDIT_OUTCOMES = ['success', 'failure', 'denied'] as const
 export const AUDIT_AUTHENTICATIONS = ['form', 'basic', 'token', 'bearer', 'oauth2', 'saml', 'link'] as const
 
 /** The area an audit event belongs to, as the REST API names it. */
-export type AuditCategory = keyof typeof AUDIT_ACTIONS
+type AuditCategory = keyof typeof AUDIT_ACTIONS
 
 /** What an audit event records, as the REST API names it. */
 export type AuditAction = (typeof AUDIT_ACTIONS)[AuditCategory][number]
@@ -81,7 +81,7 @@ export interface AuditEvent {
 }
 
 /** A page of the audit log, the newest events first. */
-export interface AuditEventsPage {
+interface AuditEventsPage {
     content?: AuditEvent[]
     pageNumber: number
     pageSize: number

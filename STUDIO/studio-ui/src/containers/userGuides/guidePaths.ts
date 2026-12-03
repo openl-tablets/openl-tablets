@@ -82,7 +82,7 @@ const decoded = (path: string): string => {
 }
 
 /** Where a link of a page leads: out of OpenL Studio, to a page of the viewer, or to a file of the guides. */
-export type GuideLinkTarget = { external: string } | { page: string } | { file: string } | Record<string, never>
+type GuideLinkTarget = { external: string } | { page: string } | { file: string } | Record<string, never>
 
 /**
  * Where a link of the given page leads.

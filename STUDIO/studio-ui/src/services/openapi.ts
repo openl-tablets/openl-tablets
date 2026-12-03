@@ -27,7 +27,7 @@ export interface OpenApiGenerationPlan {
 }
 
 /** What to generate the tables from, and where to put them. */
-export interface OpenApiGeneration {
+interface OpenApiGeneration {
     path: string
     algorithmModuleName: string
     algorithmModulePath: string

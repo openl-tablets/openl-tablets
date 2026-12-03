@@ -47,7 +47,7 @@ import {
 export type HeadingLine = { row: number } | { column: number }
 
 /** The headings of the sheet a table lies on, drawn above and beside the table as Excel draws them. */
-export interface SheetHeadings {
+interface SheetHeadings {
     /** The first cell drawn in A1 notation: `A9` heads the first column with A and the first row with 9. */
     from: string
     /** The rows and the columns the reader can pick by their headings, counted from 0 in the cells drawn. */

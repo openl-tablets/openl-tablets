@@ -20,7 +20,7 @@ export const rowHeightOf = (token: Pick<GlobalToken, 'fontSizeSM' | 'lineHeightS
     Math.round(token.fontSizeSM * token.lineHeightSM) + 2 * token.paddingXXS + 1 + 0.4 * token.fontSizeSM
 
 /** The colours the Studio look draws the roles of a table in. */
-export interface RoleColours {
+interface RoleColours {
     /** The text of a table. */
     text: string
     /** A text that matters less than the rules: the properties, the declarations, the keyword and the types. */

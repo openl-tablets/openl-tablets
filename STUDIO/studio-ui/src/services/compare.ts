@@ -207,10 +207,10 @@ export const getConflictText = async (projectId: string, path: string): Promise<
     ) as ConflictText
 
 /** How the merge takes a sheet of a conflicted workbook by itself. */
-export type ConflictSheetStatus = 'ours' | 'theirs' | 'merged' | 'conflict'
+type ConflictSheetStatus = 'ours' | 'theirs' | 'merged' | 'conflict'
 
 /** Why a sheet of a conflicted workbook is resolved only as a whole. */
-export type ConflictSheetReason =
+type ConflictSheetReason =
     | 'removedAndChanged'
     | 'addedInBoth'
     | 'visibility'
@@ -220,7 +220,7 @@ export type ConflictSheetReason =
     | 'movedContent'
 
 /** Why both branches changed a table of a workbook in ways the merge cannot combine. */
-export type ConflictTableReason =
+type ConflictTableReason =
     | 'cells'
     | 'rows'
     | 'rowsAndColumns'

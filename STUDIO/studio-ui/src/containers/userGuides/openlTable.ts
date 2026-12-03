@@ -6,7 +6,7 @@ import { type CsvCell, type CsvRow, csvRecords } from './csvRecords'
 const SEPARATOR = '---'
 
 /** An OpenL table as the table editor draws it. */
-export interface OpenLTableLayout {
+interface OpenLTableLayout {
     /** The cells, row by row, the table header first; a cell another one spans is covered. */
     rows: RawTableCell[][]
     /** How many rows are headers: the table header, then the column headers above the `---` line. */

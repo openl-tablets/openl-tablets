@@ -8,7 +8,7 @@ import { versionLabel } from '../../utils/tableVersion'
  *
  * Until this browser has chosen a view, the tree opens as `excelSheet`.
  */
-export type TableView = 'excelSheet' | 'type' | 'category' | 'categoryDetailed' | 'categoryInversed'
+type TableView = 'excelSheet' | 'type' | 'category' | 'categoryDetailed' | 'categoryInversed'
 
 export const TABLE_VIEWS: TableView[] = ['type', 'excelSheet', 'category', 'categoryDetailed', 'categoryInversed']
 

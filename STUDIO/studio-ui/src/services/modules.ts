@@ -172,7 +172,7 @@ export interface TableCellEditor {
 }
 
 /** One part of a table whose every cell takes the same way of entering a value. */
-export interface TableEditorArea {
+interface TableEditorArea {
     /** 0-based first row of the part in the matrix the raw read returns */
     row: number
     /** 0-based first column of the part */
@@ -192,7 +192,7 @@ interface TableEditorsBase {
 }
 
 /** A table that can only be read as the cells it holds: they are told one by one. */
-export interface RawTableEditors extends TableEditorsBase {
+interface RawTableEditors extends TableEditorsBase {
     kind: 'raw'
 }
 
@@ -203,7 +203,7 @@ export interface RawTableEditors extends TableEditorsBase {
  * <p>The part's editor holds for every cell of it, the ones nobody has written in yet included, and a cell of
  * its own is named only where that cell is written some other way than its part.
  */
-export interface DeclaredTableEditors extends TableEditorsBase {
+interface DeclaredTableEditors extends TableEditorsBase {
     kind: 'declared'
     areas: TableEditorArea[]
 }
@@ -381,10 +381,10 @@ export const cellScopeOf = (named: string | null): CellSearchScope => (named ===
  * The order the tables are answered in: by name, or the order the modules hold them in — workbook by workbook,
  * sheet by sheet, top to bottom within a sheet.
  */
-export type TableSort = 'name' | 'position'
+type TableSort = 'name' | 'position'
 
 /** What a search of the tables of a module asks for. Everything is optional: a search asking nothing lists them. */
-export interface TableSearchCriteria {
+interface TableSearchCriteria {
     /** The module the search is made through, and the one it covers unless the scope says wider. */
     module?: string | undefined
     /** How far the search reaches; the module named unless said otherwise. */

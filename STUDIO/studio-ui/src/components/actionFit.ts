@@ -2,7 +2,7 @@ import { useCallback, useLayoutEffect, useRef, useState, type DependencyList } f
 import { createStyles } from 'antd-style'
 
 /** Gap between the buttons of a bar, in px: the bars lay their buttons out with it, so the fit matches the layout. */
-export const ACTION_GAP = 8
+const ACTION_GAP = 8
 /** The look of a bar whose actions collapse into a menu, and of the copy of them it measures. */
 export const useActionBarStyles = createStyles(({ css, token }) => ({
     bar: css`

@@ -2,7 +2,7 @@ import type { ReactNode } from 'react'
 import { create } from 'zustand'
 
 /** One place the search can look, of the several a control lets the reader choose between. */
-export interface SearchChoice {
+interface SearchChoice {
     value: string
     label: string
 }

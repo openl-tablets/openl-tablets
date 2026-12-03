@@ -113,7 +113,7 @@ export interface ValueNodeTitle {
 export const LINES_PER_STEP = 100
 
 /** How far the reader has opened a value tree. */
-export interface ValueTreeReach {
+interface ValueTreeReach {
     /** The keys of the nodes the reader has opened. */
     open: ReadonlySet<Key>
     /** How many lines of a node the reader has had listed, by its key. A node not named lists one step of them. */
@@ -168,7 +168,7 @@ export const buildValueTreeData = (
 }
 
 /** How far a value read a level at a time has been read. */
-export interface LevelTreeReach {
+interface LevelTreeReach {
     /** The levels read so far, by the key of the node they open. */
     levels: ReadonlyMap<string, ValueLevel>
     /** The levels that could not be read, by the key of the node they open, with the reason. */

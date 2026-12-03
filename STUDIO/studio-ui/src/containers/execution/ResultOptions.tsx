@@ -53,7 +53,7 @@ export const CountSelect: React.FC<CountSelectProps> = ({
 }
 
 /** What the results show of the cases that failed: only those, and how many of one test table. */
-export interface FailuresChoice {
+interface FailuresChoice {
     failuresOnly: boolean
     failures: number
 }

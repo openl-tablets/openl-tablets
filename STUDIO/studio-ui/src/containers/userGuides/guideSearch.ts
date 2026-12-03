@@ -17,14 +17,14 @@ export interface PageToIndex {
 }
 
 /** A page of the guides with its text, to be searched. */
-export interface GuidePageText {
+interface GuidePageText {
     file: string
     title: string
     text: string
 }
 
 /** A part of a page a search finds: the text from one heading to the next, or before the first heading. */
-export interface GuideSection {
+interface GuideSection {
     id: string
     file: string
     /** The title of the page. */
@@ -37,7 +37,7 @@ export interface GuideSection {
 }
 
 /** A piece of the text shown for a result, telling whether it is a word the search matched. */
-export interface SnippetPart {
+interface SnippetPart {
     text: string
     match: boolean
     /** Where the piece starts in the text shown; no two pieces of a snippet start at the same place. */

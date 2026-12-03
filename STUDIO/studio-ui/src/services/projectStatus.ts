@@ -101,7 +101,7 @@ export interface FilePlace {
     endColumn: number
 }
 
-export interface ProjectStatusLocalizationMessageSource {
+interface ProjectStatusLocalizationMessageSource {
     type: 'localization'
     /** The path of the file, from the project folder. */
     path?: string

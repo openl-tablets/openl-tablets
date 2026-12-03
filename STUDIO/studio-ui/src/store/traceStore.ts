@@ -252,7 +252,7 @@ export const treeChildKey = (uri: string, instance: number, step: string): strin
  *
  * Returns the calls that name no parent: the root of `treeNodes`, or the calls of the step a branch was loaded for.
  */
-export const callsFromNodes = (nodes: CallNodeView[], dispatches?: DispatchInfo[] | null): CallNodeView[] => {
+const callsFromNodes = (nodes: CallNodeView[], dispatches?: DispatchInfo[] | null): CallNodeView[] => {
     const rebuilt = nodes.map(node => ({
         ...node,
         steps: node.steps.map(step => ({ ...step })),

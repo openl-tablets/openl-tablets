@@ -113,7 +113,7 @@ const openResultsWindow = (): boolean => {
 }
 
 /** What a launch says when the browser refuses what the results window needs. */
-export interface WindowRefusals {
+interface WindowRefusals {
     /** The browser would not open the window. */
     blocked: string
     /** The browser would not store the launch the window reads. */

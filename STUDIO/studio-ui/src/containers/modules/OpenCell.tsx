@@ -12,7 +12,7 @@ import { paperToken } from '../../styles/paper'
 import { useStyles } from './TableEditor.styles'
 
 /** Lays a mark over the selected piece of the text being written, or takes the marks off it with null. */
-export type Marker = (color: RawTextMarkColor | null) => void
+type Marker = (color: RawTextMarkColor | null) => void
 
 /**
  * Where the open cell leaves its marker for the band of actions.

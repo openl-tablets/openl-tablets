@@ -253,7 +253,7 @@ export const deleteTable = async (
 }
 
 /** What reformatting the Excel files of a project did; a list the server has nothing to put in is left out. */
-export interface TableFormatResult {
+interface TableFormatResult {
     /** The tables formatted */
     formatted?: string[]
     /** The tables left as they are, each written as several partial tables */

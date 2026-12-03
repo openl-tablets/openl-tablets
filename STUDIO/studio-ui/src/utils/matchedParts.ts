@@ -1,5 +1,5 @@
 /** A piece of a text, and whether it is what a search matched. */
-export interface MatchedPart {
+interface MatchedPart {
     text: string
     match: boolean
 }

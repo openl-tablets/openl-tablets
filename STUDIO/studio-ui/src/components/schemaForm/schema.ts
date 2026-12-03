@@ -57,7 +57,7 @@ export const resolveRef = (ref: string, root: JsonSchema): JsonSchema | undefine
 const isNullSchema = (schema: JsonSchema): boolean => schema.type === 'null'
 
 /** Whether a field accepts `null`: its type is `null` or lists it, or its union has a `null` branch. */
-export const acceptsNull = (schema: JsonSchema): boolean =>
+const acceptsNull = (schema: JsonSchema): boolean =>
     isNullSchema(schema)
     || (Array.isArray(schema.type) && schema.type.includes('null'))
     || [...(schema.anyOf ?? []), ...(schema.oneOf ?? [])].some(isNullSchema)

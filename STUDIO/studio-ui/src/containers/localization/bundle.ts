@@ -21,7 +21,7 @@ export interface BundleLanguage {
 }
 
 /** The project a text comes from, when the project being read depends on it. */
-export interface TextSource {
+interface TextSource {
     /** Its id, when the workspace holds it. */
     id?: string | undefined
     name: string

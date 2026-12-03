@@ -103,7 +103,7 @@ export interface ModuleOption {
 export type ModuleFormat = 'excel' | 'markdown'
 
 /** Whether the module is a folder of Markdown files, which takes a table as a file of its own. */
-export const isMarkdownFolder = (module: ModuleOption | undefined): boolean =>
+const isMarkdownFolder = (module: ModuleOption | undefined): boolean =>
     !!module?.path && !isWorkbookPath(module.path)
 
 /** What a table is written into: a module the project does not declare yet, a workbook, or a Markdown folder. */

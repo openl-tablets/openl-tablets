@@ -13,7 +13,7 @@ export const tagGroupId = (type: string): string => `tag:${type}`
  * they folded. Everything the rail does not know about — a tag type added since — falls in at its
  * natural place, so a stored arrangement never hides a new filter.
  */
-export interface FilterLayout {
+interface FilterLayout {
     order: string[]
     hidden: string[]
     collapsed: string[]

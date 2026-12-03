@@ -8,7 +8,7 @@ const CONTEXT_ROWS = 1
 export type ShownLine = { line: number } | { gap: number }
 
 /** The rows of a table drawn, each a row lined up or a gap, and the cell of each gap with the rows it leaves out. */
-export interface ShownGrid {
+interface ShownGrid {
     rows: RawTableCell[][]
     gaps: ReadonlyMap<RawTableCell, number>
 }

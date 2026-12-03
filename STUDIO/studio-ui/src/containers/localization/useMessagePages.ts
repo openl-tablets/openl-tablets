@@ -8,7 +8,7 @@ import { NO_FILTER } from './messageFilter'
 export const PAGE_SIZE = 250
 
 /** The keys of the table read so far, page by page. */
-export interface MessagePages {
+interface MessagePages {
     /** The languages of the project, or null until the first page is read. */
     languages: MessageLanguageView[] | null
     rows: MessageRow[]
@@ -92,7 +92,7 @@ export const useMessagePages = (projectId: string, query: MessageQuery, token: n
 }
 
 /** One key of the messages with its texts in every language, as its page shows it. */
-export interface MessageKeyPage {
+interface MessageKeyPage {
     languages: MessageLanguageView[] | null
     /** The key, or null for one neither the project nor a project it depends on gives; undefined while it is read. */
     row: MessageRow | null | undefined

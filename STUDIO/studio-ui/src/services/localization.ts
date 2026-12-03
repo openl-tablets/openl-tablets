@@ -98,7 +98,7 @@ export async function applyMessageActions(projectId: string, actions: Localizati
  * What the places of a problem of a localization file are counted from: the pieces of the text of the key, which a
  * screen of the texts marks, or the places of the file, which an editor of the file marks.
  */
-export type MessagePositions = 'text' | 'file'
+type MessagePositions = 'text' | 'file'
 
 /**
  * Checks the localization files of a project, without compiling it: what is wrong with each text, by its key and

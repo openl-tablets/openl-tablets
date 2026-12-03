@@ -16,7 +16,7 @@ interface KeyedRow {
 }
 
 /** The rows of a tree as {@link useRowsInSight} draws them, handed to {@link RowsInSight}. */
-export interface RowsView<R extends KeyedRow> {
+interface RowsView<R extends KeyedRow> {
     rows: R[]
     /** Whether the element the tree scrolls in is laid out, so only the rows in sight are drawn. */
     laidOut: boolean

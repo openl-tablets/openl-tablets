@@ -481,7 +481,7 @@ export const minimumRows = (preset: TablePreset, context: TableBuildContext): nu
  * `constructor`, `toString` — would otherwise resolve to the inherited function. A function is not nullish, so it
  * survives every `??` fallback and reaches code expecting the mapped type.
  */
-export const ownValue = <T>(map: Readonly<Record<string, T>>, key: string): T | undefined =>
+const ownValue = <T>(map: Readonly<Record<string, T>>, key: string): T | undefined =>
     Object.hasOwn(map, key) ? map[key] : undefined
 
 /**

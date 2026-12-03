@@ -10,7 +10,7 @@ import { GUIDES_ROUTE, routeOfFile } from './guidePaths'
 import { useStyles } from './UserGuides.styles'
 
 /** A heading of the page a reader can jump to, with the headings under it. */
-export interface OutlineItem {
+interface OutlineItem {
     key: string
     href: string
     title: string
