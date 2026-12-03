@@ -32,11 +32,6 @@ public interface ITypeAdaptor<T, C extends Comparable<C>> {
             return incrementString(value);
         }
 
-        @Override
-        public Class<String> getTargetType() {
-            return String.class;
-        }
-
     };
 
     static String incrementString(String value) {
@@ -71,11 +66,6 @@ public interface ITypeAdaptor<T, C extends Comparable<C>> {
             return (byte) (value + 1);
         }
 
-        @Override
-        public Class<Byte> getTargetType() {
-            return Byte.class;
-        }
-
     };
 
     ITypeAdaptor<Short, Short> SHORT = new NumberTypeAdaptor<Short, Short>() {
@@ -87,11 +77,6 @@ public interface ITypeAdaptor<T, C extends Comparable<C>> {
             }
 
             return (short) (value + 1);
-        }
-
-        @Override
-        public Class<Short> getTargetType() {
-            return Short.class;
         }
     };
 
@@ -106,11 +91,6 @@ public interface ITypeAdaptor<T, C extends Comparable<C>> {
             return value + 1;
         }
 
-        @Override
-        public Class<Integer> getTargetType() {
-            return Integer.class;
-        }
-
     };
 
     ITypeAdaptor<Long, Long> LONG = new NumberTypeAdaptor<Long, Long>() {
@@ -122,11 +102,6 @@ public interface ITypeAdaptor<T, C extends Comparable<C>> {
                 return null;
             }
             return value + 1;
-        }
-
-        @Override
-        public Class<Long> getTargetType() {
-            return Long.class;
         }
 
     };
@@ -144,11 +119,6 @@ public interface ITypeAdaptor<T, C extends Comparable<C>> {
             return value + Math.ulp(value);
         }
 
-        @Override
-        public Class<Double> getTargetType() {
-            return Double.class;
-        }
-
     };
 
     ITypeAdaptor<Float, Float> FLOAT = new NumberTypeAdaptor<Float, Float>() {
@@ -164,11 +134,6 @@ public interface ITypeAdaptor<T, C extends Comparable<C>> {
             return value + Math.ulp(value);
         }
 
-        @Override
-        public Class<Float> getTargetType() {
-            return Float.class;
-        }
-
     };
 
     ITypeAdaptor<BigInteger, BigInteger> BIGINTEGER = new NumberTypeAdaptor<BigInteger, BigInteger>() {
@@ -176,22 +141,12 @@ public interface ITypeAdaptor<T, C extends Comparable<C>> {
         public BigInteger increment(BigInteger value) {
             return value.add(BigInteger.ONE);
         }
-
-        @Override
-        public Class<BigInteger> getTargetType() {
-            return BigInteger.class;
-        }
     };
 
     ITypeAdaptor<BigDecimal, BigDecimal> BIGDECIMAL = new NumberTypeAdaptor<BigDecimal, BigDecimal>() {
         @Override
         public BigDecimal increment(BigDecimal value) {
             return value.add(value.ulp());
-        }
-
-        @Override
-        public Class<BigDecimal> getTargetType() {
-            return BigDecimal.class;
         }
 
     };
@@ -211,14 +166,7 @@ public interface ITypeAdaptor<T, C extends Comparable<C>> {
             return value + 1;
         }
 
-        @Override
-        public Class<Integer> getTargetType() {
-            return Integer.class;
-        }
-
     };
-
-    Class<C> getTargetType();
 
     private static void requireValue(Object value) {
         Objects.requireNonNull(value, "value cannot be null");
