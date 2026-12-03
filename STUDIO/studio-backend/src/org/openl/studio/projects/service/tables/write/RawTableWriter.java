@@ -489,7 +489,7 @@ public class RawTableWriter extends TableWriter<RawTableView> {
         requirePosition(position, 0, GridRegionUtils.height(developerView.getRegion()) - 1);
         requireLineLength(cells, GridRegionUtils.width(developerView.getRegion()), ROW_WIDTH_MESSAGE);
         prepareUpdate(developerView, List.of(PlacedLine.along(cells, position, true)));
-        writeRow(developerView, position, cells, true);
+        writeRow(developerView, position, cells);
     }
 
     private void updateColumn(int position, List<RawCellInput> cells) {
@@ -497,7 +497,7 @@ public class RawTableWriter extends TableWriter<RawTableView> {
         requirePosition(position, 0, GridRegionUtils.width(developerView.getRegion()) - 1);
         requireLineLength(cells, GridRegionUtils.height(developerView.getRegion()), COLUMN_HEIGHT_MESSAGE);
         prepareUpdate(developerView, List.of(PlacedLine.along(cells, position, false)));
-        writeColumn(developerView, position, cells, true);
+        writeColumn(developerView, position, cells);
     }
 
     private void updateCell(int row, int column, @Nullable Object value, @Nullable List<RawTextMark> marks,
@@ -879,27 +879,27 @@ public class RawTableWriter extends TableWriter<RawTableView> {
                 getMetaInfoWriter(), getOtherTables()));
     }
 
-    private void writeRow(IGridTable developerView, int row, List<RawCellInput> cells, boolean skipCovered) {
-        writeLine(developerView, cells, row, true, skipCovered);
+    private void writeRow(IGridTable developerView, int row, List<RawCellInput> cells) {
+        writeLine(developerView, cells, row, true);
     }
 
-    private void writeColumn(IGridTable developerView, int column, List<RawCellInput> cells, boolean skipCovered) {
-        writeLine(developerView, cells, column, false, skipCovered);
+    private void writeColumn(IGridTable developerView, int column, List<RawCellInput> cells) {
+        writeLine(developerView, cells, column, false);
     }
 
     /**
      * Write a line of raw cells, applying merge regions for spanning cells. A horizontal line keeps {@code fixedIndex}
      * as its row and walks the columns; a vertical line keeps it as its column and walks the rows. Covered cells are
-     * skipped because their value lives in the spanning origin cell.
+     * skipped because their value lives in the spanning origin cell, and a position an existing merge covers takes
+     * no value.
      */
-    private void writeLine(IGridTable developerView, List<RawCellInput> cells, int fixedIndex, boolean horizontal,
-                           boolean skipCovered) {
+    private void writeLine(IGridTable developerView, List<RawCellInput> cells, int fixedIndex, boolean horizontal) {
         // Appending writes one index past the edge, so the table grows by one along the line's axis.
         int spanWidth = horizontal ? GridRegionUtils.width(developerView.getRegion())
                 : Math.max(GridRegionUtils.width(developerView.getRegion()), fixedIndex + 1);
         int spanHeight = horizontal ? Math.max(GridRegionUtils.height(developerView.getRegion()), fixedIndex + 1)
                 : GridRegionUtils.height(developerView.getRegion());
-        var pass = new CellWritePass(developerView, skipCovered, spanWidth, spanHeight);
+        var pass = new CellWritePass(developerView, true, spanWidth, spanHeight);
         writeLineCells(pass, cells, fixedIndex, horizontal);
         finish(pass);
     }
