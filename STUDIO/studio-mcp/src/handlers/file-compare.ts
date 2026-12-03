@@ -31,7 +31,7 @@ const COMPARISON_WAIT: WaitOptions = {
 }
 
 /** What the comparison of a file is asked for. */
-export interface FileComparisonRequest {
+interface FileComparisonRequest {
     projectId: string
     path: string
     /** The earlier revision; omitted for the one the later revision was made on, or the saved revision. */

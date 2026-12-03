@@ -376,7 +376,7 @@ const tableGridShape = {
 // =============================================================================
 
 /** The edits of openl_edit_table, by the arguments each takes; a name ending in `?` may be left out. */
-export const EDIT_ACTIONS = {
+const EDIT_ACTIONS = {
     append_rows: ['cells'],
     append_columns: ['cells'],
     insert_rows: ['position', 'cells'],

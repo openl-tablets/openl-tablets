@@ -643,7 +643,7 @@ export interface ComparisonLine {
 }
 
 /** A table as one workbook of a comparison holds it: its cells, and the ones the other workbook reads differently. */
-export interface ComparisonTableSide {
+interface ComparisonTableSide {
     source: RawTableCell[][]
     changedCells?: string[]
 }
@@ -872,7 +872,7 @@ export interface RawCellInput {
  * insert/delete/update, `cells` for the new contents, `row`/`column` for a
  * single cell, `rowspan`/`colspan` for a merge).
  */
-export interface RawTableActionTarget {
+interface RawTableActionTarget {
     type: 'row' | 'column' | 'cell' | 'cells' | 'rows' | 'columns' | 'range'
     position?: number
     /** A single row/column is `RawCellInput[]`; a block (rows/columns/range) is `RawCellInput[][]`. */
@@ -1046,13 +1046,13 @@ export interface LocalizationLanguage {
 }
 
 /** What the check of the localization files warns about the value of a key in a language. */
-export interface LocalizationWarning {
+interface LocalizationWarning {
     language: string
     summary: string
 }
 
 /** The value a project the project depends on gives a key in a language. */
-export interface LocalizationSharedValue {
+interface LocalizationSharedValue {
     value: string
     project: string
     projectId?: string

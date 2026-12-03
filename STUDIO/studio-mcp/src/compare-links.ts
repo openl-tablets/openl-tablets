@@ -8,7 +8,7 @@ import type { OpenLClient } from './client.js'
 import { buildUrl } from './http.js'
 
 /** Two versions of a project, or of one of its files, as the Compare window takes them. */
-export interface ComparedVersions {
+interface ComparedVersions {
     projectId: string
     /** The earlier revision; without it, only a file of `path` the later revision added is shown. */
     base?: string

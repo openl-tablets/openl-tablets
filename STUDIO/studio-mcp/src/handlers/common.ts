@@ -109,7 +109,7 @@ const IDENTIFIER_HINTS: ReadonlyArray<[string, string]> = [
  * Add discovery hints for identifiers rejected before a handler can run, and the arguments a tool takes when the
  * caller named one it does not.
  */
-export function formatSchemaValidationError(name: string, error: z.ZodError): string {
+function formatSchemaValidationError(name: string, error: z.ZodError): string {
     const message = `Invalid arguments for ${name}:\n${z.prettifyError(error)}`
     const topLevelFields = new Set(error.issues.map((issue) => issue.path[0]))
     const hints = IDENTIFIER_HINTS.filter(([field]) => topLevelFields.has(field)).map(([, hint]) => hint)
