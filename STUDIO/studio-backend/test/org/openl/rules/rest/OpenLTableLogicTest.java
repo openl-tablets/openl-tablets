@@ -70,10 +70,10 @@ class OpenLTableLogicTest {
 
         assertFalse(OpenLTableLogic.getTargetTables(testTable, projectModel, false).isEmpty(),
                 "the fixture test table must name the rules it exercises");
-        assertFalse(OpenLTableLogic.testedRulesHaveErrors(testTable, projectModel, false));
+        assertFalse(OpenLTableLogic.testedRulesHaveErrors(testTable, projectModel));
 
         doReturn(List.of(mock(OpenLMessage.class))).when(projectModel).getErrorsByUri(anyString());
-        assertTrue(OpenLTableLogic.testedRulesHaveErrors(testTable, projectModel, false));
+        assertTrue(OpenLTableLogic.testedRulesHaveErrors(testTable, projectModel));
     }
 
     /**

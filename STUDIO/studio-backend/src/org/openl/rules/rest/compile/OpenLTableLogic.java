@@ -73,8 +73,8 @@ public final class OpenLTableLogic {
     }
 
     /** Returns whether a test or run table targets rules with compilation errors. */
-    public static boolean testedRulesHaveErrors(IOpenLTable table, ProjectModel model, boolean openedModule) {
-        return getTargetTables(table, model, openedModule).stream()
+    public static boolean testedRulesHaveErrors(IOpenLTable table, ProjectModel model) {
+        return getTargetTables(table, model, false).stream()
                 .anyMatch(targetTable -> !model.getErrorsByUri(targetTable.uri()).isEmpty());
     }
 }

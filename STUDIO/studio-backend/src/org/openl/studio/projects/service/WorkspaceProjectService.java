@@ -3656,7 +3656,7 @@ public class WorkspaceProjectService extends AbstractProjectService<RulesProject
             var messages = Stream.of(Severity.values())
                     .flatMap(severity -> module.getMessagesByTsn(tableUri, severity).stream())
                     .toList();
-            if (OpenLTableLogic.testedRulesHaveErrors(table, module, false)) {
+            if (OpenLTableLogic.testedRulesHaveErrors(table, module)) {
                 messages = new ArrayList<>(messages);
                 messages.add(new OpenLMessage("Tested rules have errors", Severity.WARN));
             }
