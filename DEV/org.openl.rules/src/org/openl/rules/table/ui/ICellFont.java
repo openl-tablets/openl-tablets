@@ -9,8 +9,6 @@ public interface ICellFont {
 
     String getName();
 
-    int getSize();
-
     boolean isBold();
 
     boolean isItalic();

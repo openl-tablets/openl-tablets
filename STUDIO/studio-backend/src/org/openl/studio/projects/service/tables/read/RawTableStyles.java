@@ -46,8 +46,8 @@ final class RawTableStyles {
     }
 
     /**
-     * Lays the attributes of a font into a style. Its name and its size are left out: a screen draws a table in its
-     * own font.
+     * Lays the attributes of a font into a style. Its name is left out: a screen draws a table in its own
+     * font.
      *
      * @param style the style to fill
      * @param font  the font

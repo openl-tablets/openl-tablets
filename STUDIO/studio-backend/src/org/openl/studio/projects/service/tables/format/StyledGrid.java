@@ -38,7 +38,7 @@ import org.openl.studio.projects.service.tables.format.WorkbookStyles.Edges;
  * is written in its pieces. The values of the cells, and every cell outside the table, are those of the grid.
  *
  * <p>The colours are the colours of the Office theme, the theme a workbook with no theme gets. A screen draws a table
- * in its own font, so the font of a cell names no face and no size.
+ * in its own font, so the font of a cell names no face.
  */
 public final class StyledGrid implements IGrid {
 
@@ -248,11 +248,6 @@ public final class StyledGrid implements IGrid {
         @Override
         public @Nullable String getName() {
             return null;
-        }
-
-        @Override
-        public int getSize() {
-            return 0;
         }
 
         @Override

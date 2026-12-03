@@ -27,11 +27,6 @@ class OpenLCellFont implements ICellFont {
     }
 
     @Override
-    public int getSize() {
-        return (short) (font.getFontHeight() / 20);
-    }
-
-    @Override
     public boolean isBold() {
         return font.getBoldWeight() == BOLDWEIGHT_BOLD;
     }

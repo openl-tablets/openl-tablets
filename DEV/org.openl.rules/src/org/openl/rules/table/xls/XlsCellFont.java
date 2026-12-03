@@ -23,11 +23,6 @@ public class XlsCellFont implements ICellFont {
     }
 
     @Override
-    public int getSize() {
-        return font.getFontHeightInPoints();
-    }
-
-    @Override
     public boolean isBold() {
         return font.getBold();
     }
