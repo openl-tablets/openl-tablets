@@ -8,18 +8,12 @@ import java.util.Objects;
 
 import lombok.Getter;
 
-import org.openl.rules.project.model.ProjectDescriptor;
-
 public final class ProjectResource {
     @Getter
     private final URL url;
 
-    @Getter
-    private final ProjectDescriptor projectDescriptor;
-
-    ProjectResource(ProjectDescriptor projectDescriptor, URL url) {
+    ProjectResource(URL url) {
         this.url = Objects.requireNonNull(url, "url cannot be null");
-        this.projectDescriptor = Objects.requireNonNull(projectDescriptor, "projectDescriptor cannot be null");
     }
 
     public String getFile() {

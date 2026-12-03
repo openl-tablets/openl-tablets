@@ -34,7 +34,7 @@ public class ProjectResourceLoader {
                 try (var urlClassLoader1 = new URLClassLoader(new URL[]{url})) {
                     var resourceURL = urlClassLoader1.getResource(name);
                     if (resourceURL != null) {
-                        projectResources.add(new ProjectResource(projectDescriptor, resourceURL));
+                        projectResources.add(new ProjectResource(resourceURL));
                     }
                 }
             } catch (IOException ignored) {
