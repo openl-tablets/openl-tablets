@@ -604,18 +604,6 @@ public class TableProperties implements ITableProperties {
      * {@inheritDoc}
      */
     @Override
-    public boolean isPropertyAppliedByDefault(String propertyName) {
-        var result = false;
-        if (getPropertyLevelDefinedOn(propertyName) == null && defaultProperties.containsKey(propertyName)) {
-            result = true;
-        }
-        return result;
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    @Override
     public ILogicalTable getPropertiesSection() {
         return propertySection;
     }

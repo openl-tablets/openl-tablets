@@ -107,18 +107,10 @@ public interface ITableProperties {
      * property is inherited or defined.
      *
      * @param propertyName Name of the property.
-     * @return level on which property is defined. <code>NULL</code> when there is no such property on all these levels.
-     * Or it can be set by default. So check is it applied as default. @see {@link #isPropertyAppliedByDefault(String)
+     * @return level on which property is defined. <code>NULL</code> when there is no such property on all these levels,
+     * as for a property applied by default.
      */
     InheritanceLevel getPropertyLevelDefinedOn(String propertyName);
-
-    /**
-     * Check if the property with given name is applied for current table by default.
-     *
-     * @param propertyName name of the property.
-     * @return <code>TRUE</code> if the property with given name is applied for current table by default.
-     */
-    boolean isPropertyAppliedByDefault(String propertyName);
 
     // <<< INSERT >>>
 

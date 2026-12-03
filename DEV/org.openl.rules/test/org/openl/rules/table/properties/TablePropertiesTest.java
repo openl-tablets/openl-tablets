@@ -163,9 +163,5 @@ class TablePropertiesTest extends BaseOpenlBuilderHelper {
         // checks that property PROPERTY_ACTIVE, that is applied by default,
         // doesn`t have defined level.
         assertNull(tableProperties.getPropertyLevelDefinedOn(PROPERTY_ACTIVE));
-
-        // checks that property PROPERTY_ACTIVE is applied by default.
-        assertTrue(tableProperties.isPropertyAppliedByDefault(PROPERTY_ACTIVE));
-
     }
 }
