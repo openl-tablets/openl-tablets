@@ -14,7 +14,6 @@ import org.junit.jupiter.api.Test;
 
 import org.openl.domain.EnumDomain;
 import org.openl.domain.IDomain;
-import org.openl.domain.IType;
 import org.openl.types.impl.DomainOpenClass;
 import org.openl.types.java.JavaOpenClass;
 import org.openl.vm.SimpleRuntimeEnv;
@@ -124,11 +123,6 @@ class TypeToAliasCastTest {
     private static final class CountingDomain implements IDomain<Object> {
         private final IDomain<Object> domain;
         private int lookups;
-
-        @Override
-        public IType getElementType() {
-            return domain.getElementType();
-        }
 
         @Override
         public boolean selectObject(Object obj) {

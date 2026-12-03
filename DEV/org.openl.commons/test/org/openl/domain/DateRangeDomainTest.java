@@ -56,7 +56,6 @@ class DateRangeDomainTest {
         assertTrue(dateRange.selectObject(createDate(2020, 3, 30)));
         assertFalse(dateRange.selectObject(createDate(2019, 12, 31)));
         assertFalse(dateRange.selectObject(createDate(2020, 4, 1)));
-        assertNull(dateRange.getElementType());
         assertNull(dateRange.getValue(100));
 
         final Iterator<Date> it = dateRange.iterator();

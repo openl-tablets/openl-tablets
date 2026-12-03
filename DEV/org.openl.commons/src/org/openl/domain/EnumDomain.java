@@ -29,11 +29,6 @@ public class EnumDomain<T> implements IDomain<T> {
         return index.contains(obj);
     }
 
-    @Override
-    public IType getElementType() {
-        return null;
-    }
-
     public T[] getAllObjects() {
         return index.toArray((T[]) Array.newInstance(componentType, 0));
     }

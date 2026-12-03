@@ -6,7 +6,6 @@
 package org.openl.domain;
 
 import java.util.Iterator;
-import jakarta.xml.bind.annotation.XmlTransient;
 
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
@@ -76,12 +75,6 @@ public class IntRangeDomain implements IDomain<Integer> {
         }
 
         return min == other.min && max == other.max;
-    }
-
-    @Override
-    @XmlTransient
-    public IType getElementType() {
-        return null;
     }
 
     @Override

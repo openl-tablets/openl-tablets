@@ -118,11 +118,6 @@ public class DateRangeDomain implements IDomain<Date> {
     }
 
     @Override
-    public IType getElementType() {
-        return null;
-    }
-
-    @Override
     public boolean selectObject(Date obj) {
         return obj.before(max.getTime()) && obj.after(min.getTime());
     }
