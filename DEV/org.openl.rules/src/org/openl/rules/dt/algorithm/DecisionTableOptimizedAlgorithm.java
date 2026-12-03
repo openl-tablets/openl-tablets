@@ -5,7 +5,6 @@ import java.util.Date;
 import java.util.Objects;
 
 import lombok.Getter;
-import lombok.Setter;
 
 import org.openl.binding.BindingDependencies;
 import org.openl.binding.IBindingContext;
@@ -579,7 +578,6 @@ public class DecisionTableOptimizedAlgorithm implements IDecisionTableAlgorithm 
         @Getter
         private final ICondition condition;
         @Getter
-        @Setter
         private IConditionEvaluator evaluator;
 
         ConditionToEvaluatorHolder(ICondition condition, IConditionEvaluator evaluator, IndexInfo localInfo) {
