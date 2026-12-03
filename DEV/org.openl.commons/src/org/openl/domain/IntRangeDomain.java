@@ -95,18 +95,13 @@ public class IntRangeDomain implements IDomain<Integer>, IIntDomain {
         return hashCode;
     }
 
-    @Override
-    public IIntIterator intIterator() {
-        return new RangeIterator(1);
-    }
-
     public IIntIterator iterate(int step) {
         return new RangeIterator(step);
     }
 
     @Override
     public Iterator<Integer> iterator() {
-        return intIterator();
+        return new RangeIterator(1);
     }
 
     @Override

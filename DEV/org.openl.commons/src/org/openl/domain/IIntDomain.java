@@ -15,8 +15,6 @@ public interface IIntDomain {
 
     int getMin();
 
-    IIntIterator intIterator();
-
     int size();
 
 }
