@@ -35,7 +35,6 @@ class ProjectUploaderTest {
 
         try (var creators = mockConstruction(ExcelFilesProjectCreator.class, (creator, context) -> {
             when(creator.createRulesProject()).thenReturn(rulesProject);
-            when(creator.getCreatedProjectName()).thenReturn("Project");
         })) {
             var uploader = new ProjectUploader(
                     repository,

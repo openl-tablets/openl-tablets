@@ -5,8 +5,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.function.Consumer;
 
-import lombok.Getter;
-
 import org.openl.rules.common.ProjectException;
 import org.openl.rules.project.abstraction.RulesProject;
 import org.openl.rules.repository.api.Repository;
@@ -32,8 +30,6 @@ public class ProjectUploader {
     private final String algorithmsModuleName;
     private final Consumer<RulesProject> finalizeProject;
     private final Runnable awaitProjectVisibility;
-    @Getter
-    private String createdProjectName;
     private final Map<String, String> tags;
 
     // The uploader takes the target repository, the project creation request and the services it uses.
@@ -114,7 +110,6 @@ public class ProjectUploader {
                         uploadedFiles.toArray(new ProjectFile[0]));
             }
             var rulesProject = projectCreator.createRulesProject();
-            createdProjectName = projectCreator.getCreatedProjectName();
             finalizeProject.accept(rulesProject);
             awaitProjectVisibility.run();
             // The controller applies the requested workspace status after the durable write. Resolving the project
