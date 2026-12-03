@@ -153,7 +153,7 @@ public class SequentialXlsLoader {
 
         var parsingErrors = errors.toArray(SyntaxNodeException.EMPTY_ARRAY);
 
-        return new ParsedCode(syntaxNode, source, parsingErrors, messages, dependencies.toArray(new IDependency[0]));
+        return new ParsedCode(syntaxNode, parsingErrors, messages, dependencies.toArray(new IDependency[0]));
     }
 
     private void preprocessEnvironmentTable(TableSyntaxNode tableSyntaxNode, XlsSheetSourceCodeModule source) {

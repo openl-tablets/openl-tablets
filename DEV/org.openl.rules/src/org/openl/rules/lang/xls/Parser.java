@@ -24,7 +24,7 @@ public class Parser implements IOpenParser {
         grammar.setModule(source);
         grammar.parseAsMethod(source.getCharacterStream());
 
-        return makeParsedCode(grammar, source);
+        return makeParsedCode(grammar);
     }
 
     /**
@@ -37,7 +37,7 @@ public class Parser implements IOpenParser {
         grammar.setModule(source);
         grammar.parseAsMethodHeader(source.getCharacterStream());
 
-        return makeParsedCode(grammar, source);
+        return makeParsedCode(grammar);
     }
 
     /**
@@ -50,7 +50,7 @@ public class Parser implements IOpenParser {
         grammar.setModule(source);
         grammar.parseAsModule(source.getCharacterStream());
 
-        return makeParsedCode(grammar, source);
+        return makeParsedCode(grammar);
     }
 
     /**
@@ -63,24 +63,23 @@ public class Parser implements IOpenParser {
         grammar.setModule(source);
         grammar.parseAsType(source.getCharacterStream());
 
-        return makeParsedCode(grammar, source);
+        return makeParsedCode(grammar);
     }
 
     /**
      * Creates {@link ParsedCode} object.
      *
      * @param grammar grammar
-     * @param source  source
      * @return new instance of {@link ParsedCode}
      */
-    private ParsedCode makeParsedCode(IGrammar grammar, IOpenSourceCodeModule source) {
+    private ParsedCode makeParsedCode(IGrammar grammar) {
 
         var node = grammar.getTopNode();
 
         var error = grammar.getError();
         SyntaxNodeException[] nonNullError = error == null ? SyntaxNodeException.EMPTY_ARRAY
                 : new SyntaxNodeException[]{error};
-        return new ParsedCode(node, source, nonNullError, null);
+        return new ParsedCode(node, nonNullError, null);
     }
 
     @Override
@@ -89,7 +88,7 @@ public class Parser implements IOpenParser {
         grammar.setModule(source);
         grammar.parseAsParamDeclaration(source.getCharacterStream());
 
-        return makeParsedCode(grammar, source);
+        return makeParsedCode(grammar);
     }
 
 

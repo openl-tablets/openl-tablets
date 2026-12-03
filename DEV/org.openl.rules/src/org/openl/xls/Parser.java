@@ -39,7 +39,7 @@ public class Parser implements IOpenParser {
         SyntaxNodeException error = SyntaxNodeExceptionUtils.createError(message, source);
         SyntaxNodeException[] errors = new SyntaxNodeException[]{error};
 
-        return new ParsedCode(null, source, errors, null);
+        return new ParsedCode(null, errors, null);
     }
 
     @Override
