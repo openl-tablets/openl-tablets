@@ -1,5 +1,7 @@
 package org.openl.rules.table.properties.expressions.sequence;
 
+import java.util.Comparator;
+
 import org.openl.rules.table.properties.ITableProperties;
 import org.openl.rules.table.properties.def.TablePropertyDefinitionUtils;
 
@@ -9,7 +11,7 @@ import org.openl.rules.table.properties.def.TablePropertyDefinitionUtils;
  *
  * @author PUdalau
  */
-public class FilledPropertiesPriorityRule implements IPriorityRule {
+public class FilledPropertiesPriorityRule implements Comparator<ITableProperties> {
 
     private static final String[] dimensionProperties = TablePropertyDefinitionUtils
             .getDimensionalTablePropertiesNames();
