@@ -12,21 +12,14 @@ import org.openl.message.OpenLMessage;
  */
 public class ProcessedCode {
 
-    public ProcessedCode(IParsedCode parsedCode,
-                         IBoundCode boundCode,
+    public ProcessedCode(IBoundCode boundCode,
                          Collection<OpenLMessage> allMessages,
                          Collection<OpenLMessage> messages) {
-        this.parsedCode = parsedCode;
         this.boundCode = boundCode;
         this.allMessages = allMessages != null ? Collections.unmodifiableCollection(allMessages)
                 : List.of();
         this.messages = messages != null ? Collections.unmodifiableCollection(messages) : List.of();
     }
-
-    /**
-     * {@link IParsedCode} instance.
-     */
-    private IParsedCode parsedCode;
 
     /**
      * {@link IBoundCode} instance.
@@ -36,15 +29,6 @@ public class ProcessedCode {
     private final Collection<OpenLMessage> allMessages;
 
     private final Collection<OpenLMessage> messages;
-
-    /**
-     * Gets parsed code.
-     *
-     * @return {@link IParsedCode} instance
-     */
-    public IParsedCode getParsedCode() {
-        return parsedCode;
-    }
 
     /**
      * Gets bound code.

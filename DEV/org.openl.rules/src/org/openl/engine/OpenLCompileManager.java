@@ -138,7 +138,7 @@ public class OpenLCompileManager {
         messages.addAll(OpenLMessagesUtils.newErrorMessages(bindingErrors));
         allMessages.addAll(messages);
 
-        return new ProcessedCode(parsedCode, boundCode, allMessages, messages);
+        return new ProcessedCode(boundCode, allMessages, messages);
     }
 
     private Set<ResolvedDependency> resolveDependencies(IOpenSourceCodeModule source,
