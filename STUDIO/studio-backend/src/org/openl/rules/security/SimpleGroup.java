@@ -35,10 +35,6 @@ public class SimpleGroup implements Group {
         return privileges;
     }
 
-    public void setPrivileges(Collection<GrantedAuthority> privileges) {
-        this.privileges = privileges;
-    }
-
     @Override
     public String getAuthority() {
         return name;
