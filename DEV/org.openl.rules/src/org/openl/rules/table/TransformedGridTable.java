@@ -1,6 +1,5 @@
 package org.openl.rules.table;
 
-import lombok.Getter;
 import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
 
@@ -14,7 +13,6 @@ import org.jspecify.annotations.Nullable;
  */
 public class TransformedGridTable extends AGridTableDecorator {
 
-    @Getter
     private final @NonNull CoordinatesTransformer transformer;
     /** Whether the table is a part of a transformed table, located on the sheet by its own cells. */
     private final boolean part;
