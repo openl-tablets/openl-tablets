@@ -15,7 +15,6 @@ interface UserDetailsTabProps {
     externalFlags?: UserExternalFlags | undefined
     showResendVerification?: boolean | undefined
     userProfile?: UserProfile | UserDetails | undefined
-    resendLoading?: boolean | undefined
     cooldown?: number | undefined
     onResendVerification?: (() => void) | undefined
     requireEmailAndDisplayName?: boolean | undefined
@@ -27,7 +26,6 @@ export const UserDetailsTab: FC<UserDetailsTabProps> = ({
     displayPasswordField = true,
     showResendVerification = false,
     userProfile,
-    resendLoading,
     cooldown,
     onResendVerification,
     requireEmailAndDisplayName = false,
@@ -47,7 +45,6 @@ export const UserDetailsTab: FC<UserDetailsTabProps> = ({
     // Use parent-provided resend logic if available, otherwise manage locally
     const [localResendLoading, setLocalResendLoading] = useState(false)
     const [localCooldown, setLocalCooldown] = useState(0)
-    const resendLoadingToUse = typeof resendLoading === 'boolean' ? resendLoading : localResendLoading
     const cooldownToUse = typeof cooldown === 'number' ? cooldown : localCooldown
 
     // The verification email goes to the address saved for the user, so it waits while the form holds another
@@ -173,7 +170,7 @@ export const UserDetailsTab: FC<UserDetailsTabProps> = ({
                         <div>
                             <Button
                                 disabled={cooldownToUse > 0 || isEmailChanged}
-                                loading={resendLoadingToUse}
+                                loading={localResendLoading}
                                 onClick={handleResend}
                                 type="primary"
                             >
