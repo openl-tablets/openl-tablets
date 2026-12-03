@@ -278,8 +278,6 @@ const ValueTreeFrame: React.FC<ValueTreeFrameProps> = ({ treeData, openKeys, onO
 interface ValueTreeProps extends ValueNodeTitle {
     /** The key of the root node, unique on the screen. */
     path: string
-    /** The value opens with its fields in view. */
-    open?: boolean | undefined
     styles: ValueStyles
 }
 
@@ -290,9 +288,9 @@ interface ValueTreeProps extends ValueNodeTitle {
  * whole value can hold millions of them, and a tree given all of them at once runs the browser out of memory
  * before the first one is read.
  */
-const ValueTree: React.FC<ValueTreeProps> = ({ name, value, type, summary, path, open, styles }) => {
+const ValueTree: React.FC<ValueTreeProps> = ({ name, value, type, summary, path, styles }) => {
     const { t } = useTranslation('common')
-    const [openKeys, setOpenKeys] = useRemembered<Key[]>(`${path}:open`, () => (open ? [path] : []))
+    const [openKeys, setOpenKeys] = useRemembered<Key[]>(`${path}:open`, () => [])
     const [listed, setListed] = useRemembered<ReadonlyMap<Key, number>>(`${path}:listed`, () => new Map())
     const treeData = useMemo(
         () => [buildValueTreeData(
@@ -453,8 +451,6 @@ interface ParameterValueTreeProps {
     paramKey: string
     /** Reads the value the API left out. Absent when the screen cannot read it. */
     onLoad?: (() => Promise<TraceParameterValue | undefined>) | undefined
-    /** The value opens with its fields in view, for a screen whose point is the value itself. */
-    open?: boolean | undefined
 }
 
 /**
@@ -463,7 +459,7 @@ interface ParameterValueTreeProps {
  * A value with inner structure becomes a tree that expands field by field. A value the API left out is a link
  * that reads it, and a spinner while it is read.
  */
-export const ParameterValueTree: React.FC<ParameterValueTreeProps> = ({ param, paramKey, onLoad, open }) => {
+export const ParameterValueTree: React.FC<ParameterValueTreeProps> = ({ param, paramKey, onLoad }) => {
     const { t } = useTranslation('common')
     const { styles } = useStyles()
     const state = useReadOnDemand(param.value, onLoad, { reference: param.parameterId })
@@ -486,7 +482,6 @@ export const ParameterValueTree: React.FC<ParameterValueTreeProps> = ({ param, p
     return (
         <ValueTree
             name={param.name}
-            open={open}
             path={paramKey}
             styles={styles}
             summary={label}
@@ -502,12 +497,10 @@ interface ParameterValueListProps {
     keyPrefix: string
     /** Reads the value of the parameter at the given position, for a value the API left out. */
     onLoad?: ((index: number) => Promise<TraceParameterValue | undefined>) | undefined
-    /** Every value opens with its fields in view, for a screen whose point is the values themselves. */
-    open?: boolean | undefined
 }
 
 /** The values of one execution as a list of `name (type) = value` lines, in the order they are declared. */
-export const ParameterValueList: React.FC<ParameterValueListProps> = ({ parameters, keyPrefix, onLoad, open }) => {
+export const ParameterValueList: React.FC<ParameterValueListProps> = ({ parameters, keyPrefix, onLoad }) => {
     const { styles } = useStyles()
     return (
         <div className={styles.list}>
@@ -515,7 +508,6 @@ export const ParameterValueList: React.FC<ParameterValueListProps> = ({ paramete
                 <ParameterValueTree
                     key={`${param.name}-${index}`}
                     onLoad={onLoad ? () => onLoad(index) : undefined}
-                    open={open}
                     param={param}
                     paramKey={`${keyPrefix}-${index}`}
                 />
