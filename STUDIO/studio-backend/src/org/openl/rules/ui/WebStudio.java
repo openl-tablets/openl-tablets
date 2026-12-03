@@ -57,7 +57,6 @@ import org.openl.rules.workspace.lw.LocalWorkspace;
 import org.openl.rules.workspace.uw.UserWorkspace;
 import org.openl.security.acl.repository.RepositoryAclService;
 import org.openl.studio.common.exception.NotFoundException;
-import org.openl.studio.projects.service.ProjectAccessService;
 import org.openl.studio.projects.service.history.ProjectHistoryService;
 import org.openl.util.CollectionUtils;
 import org.openl.util.StringUtils;
@@ -133,7 +132,6 @@ public class WebStudio implements DesignTimeRepositoryListener {
 
     @Getter
     private final ApplicationEventPublisher eventPublisher;
-    private final ProjectAccessService projectAccessService;
     /** Downloads the dependencies a rules.xml names by Maven coordinates. */
     @Getter
     private final @Nullable MavenDependencyResolver mavenDependencyResolver;
@@ -149,14 +147,12 @@ public class WebStudio implements DesignTimeRepositoryListener {
                      RepositoryAclService designRepositoryAclService,
                      ProjectDescriptorArtefactResolver projectDescriptorArtefactResolver,
                      ApplicationEventPublisher eventPublisher,
-                     ProjectAccessService projectAccessService,
                      @Nullable MavenDependencyResolver mavenDependencyResolver) {
         model = new ProjectModel(this, testSuiteExecutor);
         this.designRepositoryAclService = designRepositoryAclService;
         this.pdArtefactResolver = projectDescriptorArtefactResolver;
         this.rulesUserSession = rulesUserSession;
         this.eventPublisher = eventPublisher;
-        this.projectAccessService = projectAccessService;
         this.mavenDependencyResolver = mavenDependencyResolver;
         authentication = SecurityContextHolder.getContext().getAuthentication();
         initWorkspace(rulesUserSession.getUserWorkspace());
@@ -829,27 +825,6 @@ public class WebStudio implements DesignTimeRepositoryListener {
         }
 
         return null;
-    }
-
-    /**
-     * Whether the editor offers Copy for the project it has open.
-     *
-     * <p>The question is answered by the service the REST capabilities are built from, so the button and the
-     * dialog are offered on one rule rather than on two that can drift apart — see EPBDS-16414.
-     */
-    public boolean getCanCopy() {
-        var project = getCurrentProject();
-        if (project == null) {
-            return false;
-        }
-        try {
-            return projectAccessService.canCopyOrBranch(project);
-        } catch (RuntimeException e) {
-            // A page renders this on every request, and an unreachable repository fails it every time, so the
-            // cause is logged once per render at a level that does not bury the errors worth reading.
-            log.warn("Cannot tell whether project '{}' can be copied: {}", project.getName(), e.getMessage());
-            return false;
-        }
     }
 
     /**

@@ -121,24 +121,6 @@ public class ProjectAccessService {
         }
     }
 
-    /**
-     * Whether the Copy dialog has anything to offer for this project.
-     *
-     * <p>A copy is either a new project in some repository or a new branch of this one, so either right is
-     * enough. A local-only project is neither copied nor branched.
-     *
-     * <p>Answering this alone, rather than through {@link #computeCapabilities(AProject)}, keeps the two
-     * flags it reads from costing the eleven it does not — this is asked while a page renders.
-     */
-    public boolean canCopyOrBranch(UserWorkspaceProject project) {
-        if (project.isLocalOnly()) {
-            return false;
-        }
-        // One permission probe on the project, so it is asked before the repository scan: a page evaluates
-        // this on every render, and whoever is editing the project usually answers it here.
-        return canBranch(project, permission(project, BasePermission.WRITE)) || canCreateSomewhere();
-    }
-
     /** Whether a project may be created in any repository at all — the target list a copy picks from. */
     private boolean canCreateSomewhere() {
         return listingContext.canCreateInAnyRepository(designTimeRepositoryService::canCreateInAnyRepository);
