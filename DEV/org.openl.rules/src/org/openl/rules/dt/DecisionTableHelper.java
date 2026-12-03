@@ -2106,7 +2106,6 @@ public final class DecisionTableHelper {
                     conditionStatement,
                     typeOfColumns,
                     url,
-                    null,
                     false);
         }
     }
@@ -2194,7 +2193,6 @@ public final class DecisionTableHelper {
                             condition instanceof DeclaredDTHeader ddth ? ddth.getMatchedDefinition()
                                     .getDtColumnsDefinition()
                                     .getUri() : null,
-                            null,
                             true);
                 }
                 column = column + cell.getWidth();

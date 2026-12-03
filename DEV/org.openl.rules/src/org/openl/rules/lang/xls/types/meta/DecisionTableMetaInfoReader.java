@@ -251,12 +251,6 @@ public class DecisionTableMetaInfoReader extends AMethodMetaInfoReader<DecisionT
             }
             sb.append("Expression: ").append(statement.replace("\n", StringUtils.SPACE));
         }
-        if (!StringUtils.isEmpty(headerMetaInfo.getAdditionalDetails())) {
-            if (!sb.isEmpty()) {
-                sb.append("\n");
-            }
-            sb.append(headerMetaInfo.getAdditionalDetails());
-        }
         appendParameters(sb, parameterNames, columnTypes);
         return sb.toString();
     }
@@ -383,12 +377,11 @@ public class DecisionTableMetaInfoReader extends AMethodMetaInfoReader<DecisionT
                              String statement,
                              IOpenClass[] columnTypes,
                              String url,
-                             String additionalDetails,
                              boolean vertical) {
         var headerMetaInfos = getMetaInfos().getConditions()
                 .computeIfAbsent(CellKey.CellKeyFactory.getCellKey(col, row), e -> new ArrayList<>());
         headerMetaInfos
-                .add(new HeaderMetaInfo(header, parameterNames, statement, columnTypes, url, additionalDetails, vertical));
+                .add(new HeaderMetaInfo(header, parameterNames, statement, columnTypes, url, null, vertical));
     }
 
     public void addUnmatched(int row, int col) {
