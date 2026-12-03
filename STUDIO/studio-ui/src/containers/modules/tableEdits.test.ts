@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import type { RawTableCell, RawTextMark } from 'types/tables'
 import {
-    asRead,
     blankLine,
+    columnAsRead,
     compile,
     type EditStep,
     keyOf,
@@ -10,6 +10,7 @@ import {
     rangeOf,
     redo,
     replay,
+    rowAsRead,
     shownStyle,
     undo,
     valuesIn,
@@ -174,20 +175,22 @@ describe('tableEdits', () => {
         it('answers where a cell stood before a row moved it', () => {
             const state = after({ kind: 'insertRow', at: 1 })
 
-            expect(asRead(state, { row: 2, column: 1 })).toEqual({ row: 1, column: 1 })
+            expect(rowAsRead(state, 2)).toBe(1)
+            expect(columnAsRead(state, 1)).toBe(1)
         })
 
         it('answers where a cell stood before a column moved it', () => {
             const state = after({ kind: 'insertColumn', at: 0 })
 
-            expect(asRead(state, { row: 1, column: 1 })).toEqual({ row: 1, column: 0 })
+            expect(rowAsRead(state, 1)).toBe(1)
+            expect(columnAsRead(state, 1)).toBe(0)
         })
 
         it('answers nothing for a cell of a line the reader added', () => {
             const state = after({ kind: 'insertRow', at: 1 })
 
             // Nothing was read about it, so nothing is known: what it holds is written as plain text.
-            expect(asRead(state, { row: 1, column: 0 })).toBeNull()
+            expect(rowAsRead(state, 1)).toBeNull()
         })
     })
 

@@ -714,20 +714,13 @@ export const keyOf = (state: EditedTable, at: CellAt): string =>
     cellKey(state.rowIds[at.row] ?? '', state.columnIds[at.column] ?? '')
 
 /**
- * Where the cell now sitting here stood in the table that was read, or null when the reader added its line.
+ * Where the row now sitting here stood in the table that was read, or null when the reader laid it down.
  *
  * <p>What the compiler knows about a cell — the type it holds, the editor it asks for — was read with the
  * table and is addressed as the table was then. A row or a column laid down since has moved the cell, so
  * asking by where it sits now answers for whichever cell used to stand there: a decimal opens as a whole
  * number, and the value typed is saved without its point.
  */
-export const asRead = (state: EditedTable, at: CellAt): CellAt | null => {
-    const row = rowAsRead(state, at.row)
-    const column = columnAsRead(state, at.column)
-    return row === null || column === null ? null : { row, column }
-}
-
-/** Where the row now sitting here stood in the table that was read, or null when the reader laid it down. */
 export const rowAsRead = (state: EditedTable, row: number): number | null => readAt(state.rowIds[row] ?? '')
 
 /** Where the column now sitting here stood in the table that was read, or null when the reader laid it down. */
