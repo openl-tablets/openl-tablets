@@ -4,7 +4,6 @@ import {
     isMissingExecution,
     isOutdatedExecution,
     launchInWindow,
-    openExecutionWindow,
     publishExecution,
 } from './executionWindow'
 
@@ -23,15 +22,15 @@ describe('execution result window', () => {
 
     afterEach(() => vi.unstubAllGlobals())
 
-    it('reuses its named window and restores the latest result after refresh', () => {
+    it('reuses its named window and restores the latest result after refresh', async () => {
         const opened = browserWindow()
         const open = vi.spyOn(window, 'open').mockReturnValue(opened as unknown as Window)
         const first = { kind: 'tests' as const, projectId: 'p1', tableId: 't1', options: { failuresOnly: true } }
         const second = { kind: 'run' as const, projectId: 'p1', tableId: 't2', fileOptions: {} }
 
-        expect(openExecutionWindow(first)).toBe(true)
+        await launchInWindow('tests', () => Promise.resolve(first), REFUSALS)
         expect(opened.location.href).toBe('/webstudio/execution-results')
-        expect(openExecutionWindow(second)).toBe(true)
+        await launchInWindow('run', () => Promise.resolve(second), REFUSALS)
         expect(open).toHaveBeenCalledTimes(2)
         expect(open).toHaveBeenLastCalledWith(
             '', 'execution_results', 'width=1240,height=800,resizable=yes,scrollbars=yes'
@@ -40,11 +39,11 @@ describe('execution result window', () => {
         expect(currentExecution()).toEqual(second)
     })
 
-    it('focuses a window that shows the results already, without loading the page again', () => {
+    it('focuses a window that shows the results already, without loading the page again', async () => {
         const opened = browserWindow('/webstudio/execution-results')
         vi.spyOn(window, 'open').mockReturnValue(opened as unknown as Window)
 
-        expect(openExecutionWindow({ kind: 'starting', of: 'tests' })).toBe(true)
+        await launchInWindow('tests', () => Promise.resolve({ kind: 'tests', projectId: 'p1' }), REFUSALS)
 
         expect(opened.location.href).toBe('')
         expect(opened.focus).toHaveBeenCalledOnce()
@@ -130,13 +129,13 @@ describe('execution result window', () => {
         expect(isOutdatedExecution(null)).toBe(false)
     })
 
-    it('keeps the editor result usable when browser storage refuses writes', () => {
+    it('keeps the editor result usable when browser storage refuses writes', async () => {
         const request = { kind: 'run' as const, projectId: 'p1', tableId: 't1', fileOptions: {} }
         vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => { throw new DOMException('Storage disabled') })
         vi.spyOn(window, 'open').mockReturnValue(browserWindow() as unknown as Window)
 
         expect(publishExecution(request)).toBe(false)
         expect(currentExecution()).toBeNull()
-        expect(openExecutionWindow(request)).toBe(false)
+        await expect(launchInWindow('run', () => Promise.resolve(request), REFUSALS)).rejects.toThrow('Allow storage')
     })
 })

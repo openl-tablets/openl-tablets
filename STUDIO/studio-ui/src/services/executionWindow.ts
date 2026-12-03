@@ -112,15 +112,6 @@ const openResultsWindow = (): boolean => {
     return true
 }
 
-/**
- * Shows the request in the result window, opening or focusing it.
- *
- * Nothing is published when the browser refuses the window, so a window opened later shows what it showed before.
- * The page of a window just opened loads after the request is published, and reads it.
- */
-export const openExecutionWindow = (request: ExecutionWindowRequest): boolean =>
-    openResultsWindow() && publishExecution(request)
-
 /** What a launch says when the browser refuses what the results window needs. */
 export interface WindowRefusals {
     /** The browser would not open the window. */
