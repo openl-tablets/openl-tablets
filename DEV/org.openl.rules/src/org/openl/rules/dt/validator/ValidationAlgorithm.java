@@ -66,13 +66,12 @@ public class ValidationAlgorithm {
             List<Uncovered> completeness = tableChecker.checkCompleteness();
             List<Overlapping> overlappings = tableChecker.checkOverlappings();
 
-            result = new DecisionTableValidationResult(decisionTable,
-                    overlappings.toArray(new Overlapping[0]),
+            result = new DecisionTableValidationResult(overlappings.toArray(new Overlapping[0]),
                     completeness.toArray(new Uncovered[0]),
                     decisionTableToValidate.getTransformer(),
                     analyzer);
         } else {
-            result = new DecisionTableValidationResult(decisionTable);
+            result = new DecisionTableValidationResult();
         }
 
         return result;

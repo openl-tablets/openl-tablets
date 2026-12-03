@@ -13,7 +13,6 @@ import lombok.Getter;
 import org.openl.ie.constrainer.Overlapping;
 import org.openl.ie.constrainer.Overlapping.OverlappingStatus;
 import org.openl.ie.constrainer.Uncovered;
-import org.openl.rules.dt.IDecisionTable;
 import org.openl.rules.validator.IValidationResult;
 import org.openl.util.ArrayOfNamedValues;
 
@@ -23,25 +22,20 @@ import org.openl.util.ArrayOfNamedValues;
 public class DecisionTableValidationResult implements IValidationResult {
 
     @Getter
-    private final IDecisionTable decisionTable;
-    @Getter
     private final DecisionTableOverlapping[] overlappings;
     @Getter
     private final DecisionTableUncovered[] uncovered;
 
-    public DecisionTableValidationResult(IDecisionTable decisionTable) {
-        this.decisionTable = decisionTable;
+    public DecisionTableValidationResult() {
         this.overlappings = new DecisionTableOverlapping[]{};
         this.uncovered = new DecisionTableUncovered[]{};
     }
 
-    public DecisionTableValidationResult(IDecisionTable decisionTable,
-                                         Overlapping[] overlappings,
+    public DecisionTableValidationResult(Overlapping[] overlappings,
                                          Uncovered[] uncovered,
                                          IConditionTransformer transformer,
                                          DecisionTableAnalyzer analyzer) {
 
-        this.decisionTable = decisionTable;
         this.overlappings = convertOverlappings(overlappings, transformer, analyzer);
         this.uncovered = convertUncovered(uncovered, transformer, analyzer);
     }
