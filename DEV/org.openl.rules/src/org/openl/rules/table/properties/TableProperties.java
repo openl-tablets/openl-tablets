@@ -626,11 +626,6 @@ public class TableProperties implements ITableProperties {
     }
 
     @Override
-    public TableSyntaxNode getModulePropertiesTableSyntaxNode() {
-        return modulePropertiesTableSyntaxNode;
-    }
-
-    @Override
     public void setModulePropertiesTableSyntaxNode(TableSyntaxNode modulePropertiesTableSyntaxNode) {
         this.modulePropertiesTableSyntaxNode = modulePropertiesTableSyntaxNode;
     }
@@ -643,11 +638,6 @@ public class TableProperties implements ITableProperties {
     @Override
     public void setGlobalPropertiesTableSyntaxNode(TableSyntaxNode globalPropertiesTableSyntaxNode) {
         this.globalPropertiesTableSyntaxNode = globalPropertiesTableSyntaxNode;
-    }
-
-    @Override
-    public TableSyntaxNode getCategoryPropertiesTableSyntaxNode() {
-        return categoryPropertiesTableSyntaxNode;
     }
 
     @Override

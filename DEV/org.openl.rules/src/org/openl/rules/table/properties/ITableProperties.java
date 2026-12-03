@@ -92,15 +92,11 @@ public interface ITableProperties {
 
     void setPropertiesSection(ILogicalTable propertySection);
 
-    TableSyntaxNode getModulePropertiesTableSyntaxNode();
-
     TableSyntaxNode getGlobalPropertiesTableSyntaxNode();
 
     void setModulePropertiesTableSyntaxNode(TableSyntaxNode modulePropertiesTableSyntaxNode);
 
     void setGlobalPropertiesTableSyntaxNode(TableSyntaxNode globalPropertiesTableSyntaxNode);
-
-    TableSyntaxNode getCategoryPropertiesTableSyntaxNode();
 
     void setCategoryPropertiesTableSyntaxNode(TableSyntaxNode categoryPropertiesTableSyntaxNode);
 
