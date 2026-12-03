@@ -16,24 +16,15 @@ import type {
     WatchView,
 } from 'types/trace'
 
-/**
- * Configuration for retry behavior.
- */
-interface RetryConfig {
-    /** Maximum number of retry attempts (default: 3) */
-    maxAttempts?: number
-    /** Initial delay in milliseconds before first retry (default: 500) */
-    initialDelayMs?: number
-    /** Maximum delay in milliseconds between retries (default: 5000) */
-    maxDelayMs?: number
-    /** Multiplier for exponential backoff (default: 2) */
-    backoffMultiplier?: number
-}
-
-const DEFAULT_RETRY_CONFIG: Required<RetryConfig> = {
+/** How a call that failed on a transient error is tried again. */
+const RETRY = {
+    /** Maximum number of attempts */
     maxAttempts: 3,
+    /** Delay in milliseconds before the first retry */
     initialDelayMs: 500,
+    /** Maximum delay in milliseconds between retries */
     maxDelayMs: 5000,
+    /** Multiplier for exponential backoff */
     backoffMultiplier: 2,
 }
 
@@ -74,14 +65,12 @@ const delay = (ms: number): Promise<void> =>
 const retryApiCall = async <T>(
     url: string,
     params?: RequestInit,
-    options?: ApiCallOptions,
-    retryConfig?: RetryConfig
+    options?: ApiCallOptions
 ): Promise<T> => {
-    const config = { ...DEFAULT_RETRY_CONFIG, ...retryConfig }
     let lastError: unknown
-    let currentDelay = config.initialDelayMs
+    let currentDelay = RETRY.initialDelayMs
 
-    for (let attempt = 1; attempt <= config.maxAttempts; attempt++) {
+    for (let attempt = 1; attempt <= RETRY.maxAttempts; attempt++) {
         try {
             return await apiCall(url, params, options)
         } catch (error) {
@@ -90,19 +79,19 @@ const retryApiCall = async <T>(
             // Log the failure
             if (error instanceof Error) {
                 errorHandler.logError(error, {
-                    message: `API call failed (attempt ${attempt}/${config.maxAttempts}): ${url}`,
+                    message: `API call failed (attempt ${attempt}/${RETRY.maxAttempts}): ${url}`,
                 })
             }
 
             // Only retry on transient errors, and only if we have attempts left
-            if (!isTransientError(error) || attempt >= config.maxAttempts) {
+            if (!isTransientError(error) || attempt >= RETRY.maxAttempts) {
                 break
             }
 
             // Wait before retrying with exponential backoff
             // The retries back off one after another by design, so the wait cannot run in parallel.
             await delay(currentDelay) // NOSONAR typescript:S9382
-            currentDelay = Math.min(currentDelay * config.backoffMultiplier, config.maxDelayMs)
+            currentDelay = Math.min(currentDelay * RETRY.backoffMultiplier, RETRY.maxDelayMs)
         }
     }
 
