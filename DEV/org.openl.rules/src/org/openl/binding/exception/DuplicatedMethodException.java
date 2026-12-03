@@ -25,7 +25,6 @@ public class DuplicatedMethodException extends OpenlNotCheckedException {
     @Getter
     private final transient IOpenMethod existedMethod;
 
-    @Getter
     private final transient IOpenMethod newMethod;
 
     public DuplicatedMethodException(String msg, IOpenMethod existedMethod, IOpenMethod newMethod) {
