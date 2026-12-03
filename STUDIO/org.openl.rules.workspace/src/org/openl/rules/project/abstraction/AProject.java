@@ -243,7 +243,6 @@ public class AProject extends AProjectFolder implements IProject {
         }
     }
 
-    @Override
     public List<ProjectVersion> getVersions() {
         return getHistoryFileDatas().stream()
                 .map(this::createProjectVersion)

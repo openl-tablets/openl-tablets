@@ -1,12 +1,8 @@
 package org.openl.rules.project.abstraction;
 
 import java.io.IOException;
-import java.util.ArrayList;
-import java.util.Collection;
 import java.util.Date;
-import java.util.List;
 import java.util.Optional;
-import java.util.stream.Collectors;
 
 import lombok.Getter;
 import lombok.Setter;
@@ -21,7 +17,6 @@ import org.openl.rules.common.impl.RepositoryVersionInfoImpl;
 import org.openl.rules.lock.LockInfo;
 import org.openl.rules.repository.api.FileData;
 import org.openl.rules.repository.api.Repository;
-import org.openl.util.RuntimeExceptionWrapper;
 
 public class AProjectArtefact implements IProjectArtefact {
     @Getter
@@ -76,19 +71,6 @@ public class AProjectArtefact implements IProjectArtefact {
     // current version
     public ProjectVersion getVersion() {
         return createProjectVersion(getFileData());
-    }
-
-    public List<ProjectVersion> getVersions() {
-        if (getFileData() == null) {
-            return List.of();
-        }
-        Collection<FileData> fileDatas;
-        try {
-            fileDatas = getRepository().listHistory(getFileData().getName());
-        } catch (IOException ex) {
-            throw RuntimeExceptionWrapper.wrap(ex);
-        }
-        return fileDatas.stream().map(this::createProjectVersion).collect(Collectors.toCollection(ArrayList::new));
     }
 
     protected ProjectVersion createProjectVersion(FileData fileData) {
