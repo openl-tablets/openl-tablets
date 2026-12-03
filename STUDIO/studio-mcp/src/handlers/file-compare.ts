@@ -337,18 +337,22 @@ function twinsOf(comparison: Types.ComparisonView): Set<string> {
  */
 function propertiesOf(source: Types.RawTableCell[][] | undefined): string | undefined {
     const rows = source ?? []
-    if (textOfCell(rows[1]?.[0]).toLowerCase() !== 'properties') {
-        return undefined
-    }
-    const pairs: string[] = []
-    // The properties are the rows the merged cell of the word properties covers
-    for (let row = 1; row < rows.length && (row === 1 || rows[row]?.[0]?.covered); row++) {
-        const key = textOfCell(rows[row]?.[1])
-        if (key) {
-            pairs.push(`${key}=${textOfCell(rows[row]?.[2])}`)
-        }
-    }
+    const pairs = Array.from({ length: propertyRowsOf(rows) }, (_, at) => rows[1 + at] ?? [])
+        .filter((row) => textOfCell(row[1]))
+        .map((row) => `${textOfCell(row[1])}=${textOfCell(row[2])}`)
     return pairs.length > 0 ? pairs.join(', ') : undefined
+}
+
+/** How many rows under the header of a table set its properties: those the merged word properties covers. */
+function propertyRowsOf(source: Types.RawTableCell[][]): number {
+    if (textOfCell(source[1]?.[0]).toLowerCase() !== 'properties') {
+        return 0
+    }
+    let rows = 1
+    while (source[1 + rows]?.[0]?.covered) {
+        rows++
+    }
+    return rows
 }
 
 /** The name of a table under which its changes are told: with its properties or its range when another table has the name. */
@@ -519,7 +523,7 @@ interface CellPlaces {
 const KEY_VALUES = 3
 
 /** The kinds of tables whose rows are rules, told apart by the conditions that lead them. */
-const RULE_KINDS = new Set(['rules', 'simplerules', 'smartrules'])
+const RULE_KINDS = new Set(['rules', 'dt', 'simplerules', 'smartrules'])
 
 /** The kinds of tables that look a value up by its row and its column. */
 const LOOKUP_KINDS = new Set(['lookup', 'simplelookup', 'smartlookup'])
@@ -528,22 +532,106 @@ const LOOKUP_KINDS = new Set(['lookup', 'simplelookup', 'smartlookup'])
 const NAMED_KINDS = new Set(['datatype', 'constants'])
 
 /**
+ * How many rows under the header and the properties name the columns of a table, by its kind: the roles, the
+ * expressions, the parameters and the titles of a rule table, the fields and their titles of a data or a test table.
+ * A lookup has one or two, which its own rows tell.
+ */
+const TITLE_ROWS = new Map([
+    ['rules', 4],
+    ['dt', 4],
+    ['simplerules', 1],
+    ['smartrules', 1],
+    ['spreadsheet', 1],
+    ['data', 2],
+    ['test', 2],
+    ['testmethod', 2],
+    ['run', 2],
+    ['runmethod', 2],
+])
+
+/** The kind of a table: the first word of its header, in small letters. */
+function kindOf(header: string): string {
+    return header.split(' ', 1)[0]?.toLowerCase() ?? ''
+}
+
+/** The codes that head the columns of a rule table, as OpenL reads them: `C1`, `HC1`, `MC1`, `A1`, `RET1`, `KEY`… */
+const RULE_CODE = /^(?:[CA]\d+|[HM]C\d+|C?RET\d*|KEY\d*|RULE)$/
+
+/**
+ * Whether a rule table is written the other way round: its codes, expressions, parameters and titles in its first
+ * columns, one condition or return a row, and a rule a column.
+ *
+ * @param header the header of the table, whose first word is the kind of the table
+ */
+export function isTransposedRules(source: Types.RawTableCell[][], header: string): boolean {
+    const top = 1 + propertyRowsOf(source)
+    const kind = kindOf(header)
+    const coded = [top, top + 1].every((row) => RULE_CODE.test(textOfCell(source[row]?.[0])))
+    return (kind === 'rules' || kind === 'dt') && coded
+}
+
+/**
+ * The rows that name the columns of a table, under its header and its properties: as many lines as its kind has, one of
+ * a lookup, each as many rows as its cells merged down span, as the titles of a lookup that its conditions in several
+ * rows head. A table of other kinds, as a datatype, and a rule table written the other way round have none.
+ *
+ * @param header the header of the table, whose first word is the kind of the table
+ */
+export function titleRowsOf(source: Types.RawTableCell[][], header: string): number[] {
+    const top = 1 + propertyRowsOf(source)
+    const lines = titleLinesOf(source, header, top)
+    const rows: number[] = []
+    let row = top
+    for (let line = 0; line < lines && row < source.length; line++) {
+        const span = Math.max(1, ...(source[row] ?? []).map((cell) => cell.covered ? 1 : cell.rowspan ?? 1))
+        rows.push(...Array.from({ length: span }, (_, at) => row + at))
+        row += span
+    }
+    return rows
+}
+
+/**
+ * How many lines of titles a table has under its header and its properties. A lookup of one argument has no second
+ * axis, so its first row is a rule already; a datatype names the roles of its columns, `Type | Name | Default…`, only
+ * in a row of its own, which a datatype of a type and a name alone leaves out. A rule table written the other way round
+ * has none.
+ */
+function titleLinesOf(source: Types.RawTableCell[][], header: string, top: number): number {
+    const kind = kindOf(header)
+    if (LOOKUP_KINDS.has(kind)) {
+        return argumentsOf(header) > 1 ? 1 : 0
+    }
+    if (kind === 'datatype') {
+        const roles = [0, 1].map((column) => shownAt(source, top, column).toLowerCase())
+        return roles[0] === 'type' && roles[1] === 'name' ? 1 : 0
+    }
+    return isTransposedRules(source, header) ? 0 : TITLE_ROWS.get(kind) ?? 0
+}
+
+/** How many arguments the header of a table declares between its parentheses. */
+function argumentsOf(header: string): number {
+    const list = /\(([^)]*)\)/.exec(header)?.[1] ?? ''
+    return list.split(',').filter((argument) => argument.trim()).length
+}
+
+/**
  * What names a cell within its table. A rule is named by its conditions left of the cell, up to three, as
  * `row Dog / Basic`; a value of a lookup by its row and its column, as `row 6-10, column Cat`; a cell of a spreadsheet
  * as OpenL refers to it, `$High$Factor`; a field of a datatype or a constant by its name; a record or a test by its
  * first value. A row of the properties of a table is named by its property. A cell of the header row has none, nor
- * has a cell that names its row or its column itself.
+ * has a cell that names its row or its column itself. The titles of a spreadsheet and of a lookup are found under the
+ * properties.
  *
  * @param header the header of the table, whose first word is the kind of the table
  */
-function rowKeyOf(source: Types.RawTableCell[][], row: number, column: number, header: string): string {
+export function rowKeyOf(source: Types.RawTableCell[][], row: number, column: number, header: string): string {
     if (row === 0) {
         return ''
     }
     if (shownAt(source, row, 0).toLowerCase() === 'properties') {
         return `row property ${textOfCell(source[row]?.[1])}`
     }
-    const kind = header.split(' ', 1)[0]?.toLowerCase() ?? ''
+    const kind = kindOf(header)
     // A field of a datatype is its type and its name: the name names it, unless the name changed
     if (NAMED_KINDS.has(kind)) {
         return column === 1 ? '' : named([shownAt(source, row, 1)])
@@ -552,23 +640,28 @@ function rowKeyOf(source: Types.RawTableCell[][], row: number, column: number, h
         return ''
     }
     if (kind === 'spreadsheet') {
-        return row === 1 ? '' : `$${shownAt(source, 1, column)}$${shownAt(source, row, 0)}`
+        const [titles = 1] = titleRowsOf(source, header)
+        return row === titles ? '' : `$${shownAt(source, titles, column)}$${shownAt(source, row, 0)}`
     }
     if (LOOKUP_KINDS.has(kind)) {
-        return lookupKeyOf(source, row, column)
+        return lookupKeyOf(source, row, column, titleRowsOf(source, header))
     }
     const keys = RULE_KINDS.has(kind) ? Math.min(column, KEY_VALUES) : 1
     return named(Array.from({ length: keys }, (_, at) => shownAt(source, row, at)))
 }
 
-/** What names a cell of a lookup: the value of its row and the titles of its column; a title names nothing. */
-function lookupKeyOf(source: Types.RawTableCell[][], row: number, column: number): string {
+/** What names a cell of a lookup: the value of its row and the titles of its column, in the rows `titles`. */
+function lookupKeyOf(source: Types.RawTableCell[][], row: number, column: number, titles: number[]): string {
     // A title of a column names that column itself
-    if (titleRowsOf(source, row).includes(row)) {
+    if (titles.includes(row)) {
         return ''
     }
     const value = shownAt(source, row, 0)
-    const title = columnTitleOf(source, row, column)
+    // A title merged down over several rows of the titles is told once; equal titles of two cells are told both
+    const cells = titles.map((line) => shownCellAt(source, line, column))
+    const title = cells.filter((cell, at) => textOfCell(cell) && cell !== cells[at - 1])
+        .map((cell) => textOfCell(cell))
+        .join(' / ')
     return [value ? `row ${value}` : '', title ? `column ${title}` : ''].filter(Boolean).join(', ')
 }
 
@@ -578,23 +671,15 @@ function named(values: string[]): string {
     return filled.length === 0 ? '' : `row ${filled.join(' / ')}`
 }
 
-/**
- * The values that head a column of a lookup: of the row under the header, and of the next one too when it is a row of
- * the titles as well, the first cell of which the title of the conditions covers.
- */
-function columnTitleOf(source: Types.RawTableCell[][], row: number, column: number): string {
-    return titleRowsOf(source, row).map((line) => shownAt(source, line, column)).filter(Boolean).join(' / ')
-}
-
-/** The rows of the titles of the columns of a lookup: the row under the header, and the next one when it is a title too. */
-function titleRowsOf(source: Types.RawTableCell[][], row: number): number[] {
-    return row >= 2 && source[2]?.[0]?.covered ? [1, 2] : [1]
-}
-
 /** The value a cell shows: its own, or the one of the merged cell that covers it from above. */
 function shownAt(source: Types.RawTableCell[][], row: number, column: number): string {
+    return textOfCell(shownCellAt(source, row, column))
+}
+
+/** The cell whose value a cell shows: itself, or the merged cell that covers it. */
+function shownCellAt(source: Types.RawTableCell[][], row: number, column: number): Types.RawTableCell | undefined {
     const cell = source[row]?.[column]
-    return textOfCell(cell?.covered ? mergedCellOver(source, row, column) : cell)
+    return cell?.covered ? mergedCellOver(source, row, column) : cell
 }
 
 /** The merged cell that covers a cell, above it, left of it or both. */

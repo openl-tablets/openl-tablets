@@ -156,7 +156,11 @@ describe('argument validation', () => {
     it.each([
         ['project_status', { projectId: 'p1', timeoutMs: 600_001 }, /timeoutMs/],
         ['create_upload_link', { projectId: 'p1', path: 'a.bin', size: -1 }, /size/],
-        ['read_merge_conflict', { projectId: 'p1', path: 'rules/Main.xlsx', table: 'Rates/B2:C6', side: 'OURS' }, /give one of them/],
+        [
+            'read_merge_conflict',
+            { projectId: 'p1', path: 'rules/Main.xlsx', table: 'Rates/B2:C6', side: 'OURS' },
+            /side reads one whole version/,
+        ],
         ['get_test_results', { projectId: 'p1', summary: true, offset: 0 }, /A summary takes no tableId, offset or limit/],
         ['list_projects', { limit: 300 }, /Invalid arguments for list_projects.*limit/s],
         ['list_projects', { limit: 0 }, /Invalid arguments for list_projects.*limit/s],

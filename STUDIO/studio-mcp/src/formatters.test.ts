@@ -114,6 +114,8 @@ describe('formatters', () => {
             // The one item it holds is cut in its structure, its long text shortened
             expect(parsed.data[0].id).toBe('oversized')
             expect(parsed.data[0].longText.length).toBeLessThan(10_000)
+            // A list is read on by narrowing the request, which the note says once
+            expect(parsed.truncation_message).not.toContain('Past the first')
         })
 
         it('cuts a large single-object JSON response in its structure and names the cuts', () => {

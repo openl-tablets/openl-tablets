@@ -567,11 +567,16 @@ const conflictPathSchema = nonBlankString.describe('A conflicted file as openl_g
 export const readMergeConflictSchema = z.strictObject({
     projectId: projectIdSchema,
     path: conflictPathSchema,
-    table: nonBlankString.optional().describe('The id of a conflicting table the workbook overview lists, to read its rows.'),
-    fromConflict: z.number().int().min(0).optional().describe('The conflict of a text file to read on from, when an answer was cut.'),
+    table: nonBlankString.optional().describe(
+        'The id of a conflicting table the workbook overview lists, to read its conflicting cells.'
+    ),
+    fromConflict: z.number().int().min(0).optional().describe(
+        'Where an answer that was cut goes on, as its note names it, counted from 0: the conflict of a text file, '
+        + 'the sheet or table of a workbook overview, or the cell of the table.'
+    ),
     side: z.enum(['BASE', 'OURS', 'THEIRS']).optional().describe('One whole version: the common ancestor, the current branch or the other branch.'),
-}).refine((args) => [args.table, args.fromConflict, args.side].filter((given) => given !== undefined).length <= 1, {
-    error: 'table reads a workbook, fromConflict a text file, side one whole version: give one of them.',
+}).refine((args) => args.side === undefined || (args.table === undefined && args.fromConflict === undefined), {
+    error: 'side reads one whole version, without table or fromConflict.',
     path: ['side'],
 })
 

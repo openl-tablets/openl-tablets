@@ -276,10 +276,13 @@ The file tools and what each one answers:
   marked `false` holds no file and is refused, and a version that is not text is answered with a link without being
   read. A text version of up to 5,000 bytes is answered inline, a larger one with a link. Without `side` the tool
   reads a conflicted text file line by line, showing only the conflicting lines, and a workbook table by table: the
-  conflicting tables with the count of their conflicting cells, and with `table` the cells of one table, from which
-  they are decided; `side` is for a version read whole, a binary one above all. A conflict
-  names its file by the path in the repository, so the link answers that path as it is, with the branch of the side —
-  ours or theirs — and no branch for the base.
+  conflicting tables with the count of their conflicting cells, and with `table` only the cells of one table that
+  tell its conflict: of a table merged cell by cell its conflicting cells with your and their value, and of a table a
+  version takes whole the cells both changed, with the base value, the cells each version changed, and what they leave
+  out, such as deleted rows;
+  `fromConflict` pages a long overview and a long table. `side` is for a version read whole, a binary one above all. A
+  conflict names its file by the path in the repository, so the link answers that path as it is, with the branch of the
+  side — ours or theirs — and no branch for the base.
 
 No tool changes part of a text file: under D8 the agent sees a larger file only on disk, changes it there with its own
 tools, and sends it back by an upload link, which costs the context nothing either; a small file is read inline and

@@ -164,11 +164,14 @@ export function widthOf(pos: string | undefined): number {
     return range ? range.lastColumn - range.firstColumn + 1 : 0
 }
 
-/** The row of the cell at an A1 `address` in the table at `pos`, counted from 0 in the table, such as 826 of D828 in B2:E920. */
-export function rowIn(address: string, pos: string): number | undefined {
+/**
+ * The row and the column of the cell at an A1 `address` in the table at `pos`, counted from 0 in the table, such as
+ * row 826 and column 2 of D828 in B2:E920.
+ */
+export function placeIn(address: string, pos: string): { row: number, column: number } | undefined {
     const cell = firstCellOf(address)
     const origin = firstCellOf(pos)
-    return cell && origin && cell.row - origin.row
+    return cell && origin && { row: cell.row - origin.row, column: cell.column - origin.column }
 }
 
 /** The column and the row of the first cell of an A1 position, such as `B2` of `B2:E920`, from 1. */
@@ -188,11 +191,16 @@ function areaIn(area: string, origin: { column: number, row: number }): GridMerg
     ]
 }
 
-/** The first and the last row and column of an A1 range such as `B4:B299`, from 1. */
+/** The first and the last row and column of an A1 range such as `B4:B299`, or of one cell such as `B4`, from 1. */
 function rangeOf(range: string): { firstColumn: number, firstRow: number, lastColumn: number, lastRow: number } | undefined {
-    const match = /^([A-Z]+)(\d+):([A-Z]+)(\d+)$/.exec(range)
+    const match = /^([A-Z]+)(\d+)(?::([A-Z]+)(\d+))?$/.exec(range)
     return match
-        ? { firstColumn: columnIndex(match[1]), firstRow: Number(match[2]), lastColumn: columnIndex(match[3]), lastRow: Number(match[4]) }
+        ? {
+            firstColumn: columnIndex(match[1]),
+            firstRow: Number(match[2]),
+            lastColumn: columnIndex(match[3] ?? match[1]),
+            lastRow: Number(match[4] ?? match[2]),
+        }
         : undefined
 }
 

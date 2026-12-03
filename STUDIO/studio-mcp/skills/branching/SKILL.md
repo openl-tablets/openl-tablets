@@ -49,7 +49,8 @@ another or unknown branch, reopen on the task branch afterwards.
 ## Conflicts
 
 1. Read the conflicts; give the user each workbook's link (`compareUrls`) and its conflicting tables. Read the cells of
-   a table, comparing yours/theirs/base as evidence, only for a table the user asks about.
+   a table, comparing yours/theirs (and the base where the read gives it) as evidence, only for a table the
+   user asks about.
 2. Recommend per file or table: both changes needed and disjoint → merge cell by cell; one side already holds the other
    → take that side (a merge would duplicate it).
 3. The user decides every side — in Studio, or by telling you, then resolve exactly that. Or cancel the pending merge
