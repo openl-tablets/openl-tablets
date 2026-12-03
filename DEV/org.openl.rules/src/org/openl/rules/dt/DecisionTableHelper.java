@@ -2799,7 +2799,6 @@ public final class DecisionTableHelper {
                         fuzzyContext,
                         w,
                         h,
-                        hTitle,
                         sourceTableColumn + originalTable.getSource().getCell(sourceTableColumn, 0).getWidth(),
                         1,
                         1,
@@ -2821,7 +2820,6 @@ public final class DecisionTableHelper {
                         Objects.requireNonNull(fieldsChain);
                         dtHeaders.add(new FuzzyDTHeader(-1,
                                 null,
-                                mergedPartsTitle,
                                 fieldsChain,
                                 sourceTableColumn,
                                 sourceTableColumn + w,
@@ -2835,11 +2833,11 @@ public final class DecisionTableHelper {
                 }
             }
             if (!onlyReturns) {
-                addConditionDtHeaders(tokenizedTitleString, mergedPartsTitle, w, h, w0);
+                addConditionDtHeaders(tokenizedTitleString, w, h, w0);
             }
         }
 
-        private void addConditionDtHeaders(String tokenizedTitleString, String mergedPartsTitle, int w, int h, int w0) {
+        private void addConditionDtHeaders(String tokenizedTitleString, int w, int h, int w0) {
             var tokens = fuzzyContext.getParameterTokens().getTokens();
             if (numberOfColumnsUnderTitleCounter.get(sourceTableColumn) == 1) {
                 if (firstColumnForHCondition < 0 && numberOfHConditions > 0 && Arrays
@@ -2861,7 +2859,6 @@ public final class DecisionTableHelper {
                     fuzzyContext,
                     w,
                     h,
-                    mergedPartsTitle,
                     sourceTableColumn,
                     skipNextColumn ? w0 + originalTable.getSource().getCell(sourceTableColumn + w0, h).getWidth() : w0,
                     w0,
@@ -2884,7 +2881,6 @@ public final class DecisionTableHelper {
                                              FuzzyContext fuzzyContext,
                                              int w,
                                              int h,
-                                             String title,
                                              int sourceTableColumn,
                                              int w0,
                                              int widthForMerge,
@@ -2903,7 +2899,6 @@ public final class DecisionTableHelper {
                     var conditionStatement = buildConditionStatement(decisionTable, paramIndex, fieldsChain);
                     dtHeaders.add(new FuzzyDTHeader(paramIndex,
                             conditionStatement,
-                            title,
                             fieldsChain,
                             sourceTableColumn,
                             conditionColumn,
@@ -2915,7 +2910,6 @@ public final class DecisionTableHelper {
                             isHorizontal));
                 } else if (fuzzyResult.getToken() instanceof PredicateToken predicateToken) {
                     dtHeaders.add(new FuzzyDTHeader(predicateToken.isTrue() ? "true" : "false",
-                            title,
                             new IOpenField[]{},
                             sourceTableColumn,
                             predicateColumn,
@@ -4052,7 +4046,6 @@ public final class DecisionTableHelper {
                 if (!returnTypeFuzzyExtractResult.isEmpty()) {
                     dtHeaders.add(new FuzzyDTHeader(column,
                             null,
-                            titleForColumn,
                             null,
                             column,
                             column,

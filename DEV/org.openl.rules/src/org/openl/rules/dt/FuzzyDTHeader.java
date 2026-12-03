@@ -12,8 +12,6 @@ class FuzzyDTHeader extends DTHeader {
     @Getter(AccessLevel.PACKAGE)
     private final IOpenField[] fieldsChain;
     @Getter(AccessLevel.PACKAGE)
-    private final String title;
-    @Getter(AccessLevel.PACKAGE)
     private final FuzzyResult fuzzyResult;
     @Getter
     private final int topColumn;
@@ -23,7 +21,6 @@ class FuzzyDTHeader extends DTHeader {
     @SuppressWarnings("java:S107")
     FuzzyDTHeader(int methodParameterIndex,
                   String statement,
-                  String title,
                   IOpenField[] fieldsChain,
                   int topColumn,
                   int column,
@@ -37,14 +34,12 @@ class FuzzyDTHeader extends DTHeader {
         this.topColumn = topColumn;
         this.fieldsChain = fieldsChain;
         this.returnDTHeader = returnDTHeader;
-        this.title = title;
         this.fuzzyResult = fuzzyResult;
     }
 
     // The header keeps its position, size and the fuzzy match it comes from.
     @SuppressWarnings("java:S107")
     FuzzyDTHeader(String statement,
-                  String title,
                   IOpenField[] fieldsChain,
                   int topColumn,
                   int column,
@@ -58,7 +53,6 @@ class FuzzyDTHeader extends DTHeader {
         this.topColumn = topColumn;
         this.fieldsChain = fieldsChain;
         this.returnDTHeader = returnDTHeader;
-        this.title = title;
         this.fuzzyResult = fuzzyResult;
     }
 
