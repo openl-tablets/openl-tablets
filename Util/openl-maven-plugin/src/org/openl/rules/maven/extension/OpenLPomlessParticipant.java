@@ -392,7 +392,7 @@ public class OpenLPomlessParticipant extends AbstractMavenLifecycleParticipant {
         if (fromCli != null) {
             return Boolean.parseBoolean(fromCli.trim());
         }
-        return readBooleanConfig(anchorPlugin, PrepareRepositoryPomMojo.FLATTEN_GROUP_ID_PARAM, false);
+        return readBooleanConfig(anchorPlugin, PrepareRepositoryPomMojo.FLATTEN_GROUP_ID_PARAM);
     }
 
     private static String systemProperty(MavenSession session, String name) {
@@ -415,18 +415,15 @@ public class OpenLPomlessParticipant extends AbstractMavenLifecycleParticipant {
 
     /**
      * Reads a boolean child element from the plugin's {@code <configuration>} block. Returns
-     * {@code defaultValue} when the plugin isn't declared, has no configuration, or the named
-     * child is absent.
+     * {@code false} when the plugin isn't declared, has no configuration, or the named child is
+     * absent or blank.
      */
-    private static boolean readBooleanConfig(Plugin plugin, String paramName, boolean defaultValue) {
+    private static boolean readBooleanConfig(Plugin plugin, String paramName) {
         if (plugin == null || !(plugin.getConfiguration() instanceof Xpp3Dom dom)) {
-            return defaultValue;
+            return false;
         }
         var child = dom.getChild(paramName);
-        if (child == null || child.getValue() == null || child.getValue().isBlank()) {
-            return defaultValue;
-        }
-        return Boolean.parseBoolean(child.getValue().trim());
+        return child != null && child.getValue() != null && Boolean.parseBoolean(child.getValue().trim());
     }
 
     /**
