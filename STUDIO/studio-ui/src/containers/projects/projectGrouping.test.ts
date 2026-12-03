@@ -4,15 +4,17 @@ import {
     buildGroupTree,
     DEFAULT_GROUPING,
     GROUP_BY_BRANCH,
+    GROUP_BY_NONE,
     GROUP_BY_REPOSITORY,
     groupingSetting,
     groupKeys,
-    NO_GROUPING,
     projectRowOf,
     searchTree,
     type GroupingLevels,
 } from './projectGrouping'
 import type { Project } from '../../types/projects'
+
+const NO_GROUPING: GroupingLevels = [GROUP_BY_NONE, GROUP_BY_NONE, GROUP_BY_NONE]
 
 const project = (id: string, name: string, repository: string, tags: Record<string, string> = {}): Project =>
     ({ id, name, repository, tags } as unknown as Project)

@@ -12,8 +12,6 @@ export const GROUP_BY_NONE = ''
 /** What each of the three levels groups by: nothing, the repository, or a tag type name. */
 export type GroupingLevels = [string, string, string]
 
-export const NO_GROUPING: GroupingLevels = [GROUP_BY_NONE, GROUP_BY_NONE, GROUP_BY_NONE]
-
 /**
  * What a first-time visitor sees: the tree grouped by repository, so it opens as a handful of
  * repositories instead of a flat wall of every project. The user can still pick None, which is then
