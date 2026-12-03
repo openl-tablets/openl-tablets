@@ -288,7 +288,6 @@ public class DecisionTable extends ExecutableRulesMethod implements IDecisionTab
         return getName();
     }
 
-    @Override
     public void updateDependency(BindingDependencies dependencies) {
         if (conditionRows != null) {
             for (IBaseCondition condition : conditionRows) {

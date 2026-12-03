@@ -18,8 +18,6 @@ public interface IDecisionTable extends ITablePropertiesMethod {
 
     ILogicalTable getRuleTable(int row);
 
-    void updateDependency(BindingDependencies bd);
-
     IBaseCondition[] getConditionRows();
 
     int getNumberOfConditions();
