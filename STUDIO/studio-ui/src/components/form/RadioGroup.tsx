@@ -1,43 +1,25 @@
 import React, { useEffect, useState } from 'react'
 import { Form, Radio as AntdRadio } from 'antd'
-import type { FormItemProps, FormRule } from 'antd'
-import { useRules } from './hooks'
+import type { FormItemProps } from 'antd'
 
 interface RadioGroupProps {
     label?: string
     name: string
-    disabled?: boolean
     style?: React.CSSProperties;
-    formItemStyle?: React.CSSProperties
-    placeholder?: string
     options: { label: string; value: string }[]
-    required?: boolean
-    rules?: FormRule[]
     tooltip?: FormItemProps['tooltip']
 }
 
 const RadioGroup: React.FC<RadioGroupProps> = ({
     label,
     name,
-    disabled,
     style,
-    formItemStyle,
-    placeholder,
     options,
-    required,
-    rules = [],
     ...rest
 }) => {
     const form = Form.useFormInstance()
     const value = Form.useWatch(name, form)
-    const [isDisabled, setIsDisabled] = useState(disabled)
-    const { allRules } = useRules({ required, rules })
-
-    useEffect(() => {
-        if (disabled !== undefined) {
-            setIsDisabled(disabled)
-        }
-    }, [disabled])
+    const [isDisabled, setIsDisabled] = useState<boolean>()
 
     useEffect(() => {
         if (value !== null && typeof value === 'object') {
@@ -52,8 +34,6 @@ const RadioGroup: React.FC<RadioGroupProps> = ({
         <Form.Item
             label={label}
             name={name}
-            rules={allRules}
-            {...(formItemStyle !== undefined && { style: formItemStyle })}
             {...rest}
         >
             <AntdRadio.Group
