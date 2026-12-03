@@ -75,11 +75,6 @@ public class TableSyntaxNodeAdapter implements IOpenLTable {
     }
 
     @Override
-    public boolean isExecutable() {
-        return tsn.isExecutableNode();
-    }
-
-    @Override
     public String getUri() {
         return tsn.getUri();
     }
