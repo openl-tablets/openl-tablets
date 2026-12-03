@@ -5,7 +5,6 @@ import java.util.Comparator;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import org.openl.rules.lang.xls.syntax.TableSyntaxNode;
 import org.openl.rules.table.properties.DimensionPropertiesMethodKey;
 import org.openl.rules.table.properties.ITableProperties;
 import org.openl.rules.table.properties.PropertiesHelper;
@@ -35,10 +34,6 @@ public final class TableVersionComparator implements Comparator<ITableProperties
                     "Incomparable tables. Tables should have similar name, signature and dimension properties.");
         }
         return compare(PropertiesHelper.getTableProperties(first), PropertiesHelper.getTableProperties(second));
-    }
-
-    public int compare(TableSyntaxNode first, TableSyntaxNode second) {
-        return compare(first.getTableProperties(), second.getTableProperties());
     }
 
     @Override
