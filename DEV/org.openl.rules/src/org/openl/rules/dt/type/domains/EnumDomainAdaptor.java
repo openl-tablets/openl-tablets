@@ -9,7 +9,6 @@ import java.util.Comparator;
 import java.util.HashSet;
 
 import lombok.Getter;
-import lombok.Setter;
 
 import org.openl.domain.EnumDomain;
 
@@ -24,7 +23,6 @@ import org.openl.domain.EnumDomain;
 public class EnumDomainAdaptor implements IDomainAdaptor {
 
     @Getter
-    @Setter
     private Object[] values;
 
     /** Whether every value is a finite number, so the values are in ascending order. */
