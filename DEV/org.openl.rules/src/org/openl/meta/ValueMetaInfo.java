@@ -10,7 +10,6 @@ public class ValueMetaInfo implements IMetaInfo {
     @Getter
     @Setter
     private String shortName;
-    @Getter
     @Setter
     private String fullName;
     @Getter
