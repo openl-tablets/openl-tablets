@@ -40,7 +40,6 @@ public class DatatypeArrayMultiRowElementContext {
     /**
      * Whether the current row has blank cells for the collection element and the objects nested in it.
      */
-    @Getter
     @Setter
     private boolean rowValueIsEmpty;
 
