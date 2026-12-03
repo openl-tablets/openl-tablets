@@ -50,20 +50,6 @@ class DefaultRepositoryFactoryProxyTest {
     }
 
     @Test
-    void aRepositoryIsReachedAgainAfterItsConfigurationIsReleased() {
-        var environment = environmentWith("repo-does-not-exist");
-        var attempts = new AtomicInteger();
-        var proxy = new DefaultRepositoryFactoryProxy(new CountingEnvironment(environment, attempts),
-                RepositoryMode.PRODUCTION);
-
-        assertThrows(RuntimeException.class, () -> proxy.getRepositoryInstance(CONFIG));
-        proxy.releaseRepository(CONFIG);
-        assertThrows(RuntimeException.class, () -> proxy.getRepositoryInstance(CONFIG));
-
-        assertEquals(2, attempts.get(), "releasing the repository forgets that it refused");
-    }
-
-    @Test
     void aRepositoryThatWasBuiltIsHandedOutAgainWithoutBuildingIt(@TempDir Path root) {
         var environment = environmentWith("repo-file");
         environment.setProperty("repository." + CONFIG + ".uri", root.toString());

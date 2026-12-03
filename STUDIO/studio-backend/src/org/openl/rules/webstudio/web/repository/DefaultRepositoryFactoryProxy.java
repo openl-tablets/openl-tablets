@@ -128,18 +128,6 @@ public class DefaultRepositoryFactoryProxy implements RepositoryFactoryProxy {
     }
 
     @Override
-    public void releaseRepository(String configName) {
-        synchronized (this) {
-            refusals.remove(configName);
-            var repository = factories.remove(configName);
-            if (repository != null) {
-                // Close repo connection after validation
-                IOUtils.closeQuietly(repository);
-            }
-        }
-    }
-
-    @Override
     public void destroy() {
         synchronized (this) {
             for (Repository repository : factories.values()) {

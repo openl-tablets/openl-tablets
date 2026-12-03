@@ -24,11 +24,6 @@ public class SecuredRepositoryFactoryProxy implements RepositoryFactoryProxy {
     }
 
     @Override
-    public void releaseRepository(String configName) {
-        delegate.releaseRepository(configName);
-    }
-
-    @Override
     public void destroy() {
         delegate.destroy();
     }

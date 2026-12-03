@@ -25,13 +25,6 @@ public interface RepositoryFactoryProxy {
     Repository getRepositoryInstance(String configName);
 
     /**
-     * Releases resources associated with a repository configuration.
-     *
-     * @param configName the name of the repository configuration to release
-     */
-    void releaseRepository(String configName);
-
-    /**
      * Destroys the factory proxy and releases all associated resources.
      * Should be called when the proxy is no longer needed.
      */
