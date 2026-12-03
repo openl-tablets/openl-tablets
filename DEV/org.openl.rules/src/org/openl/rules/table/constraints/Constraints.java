@@ -12,53 +12,19 @@ import org.openl.util.CollectionUtils;
  */
 public class Constraints {
 
-    private List<Constraint> items = new ArrayList<>();
+    private final List<Constraint> items = new ArrayList<>();
     @Getter
-    private String constraintsStr;
-
-    public Constraints() {
-    }
-
-    public Constraints(List<Constraint> constraints) {
-        setAll(constraints);
-    }
+    private final String constraintsStr;
 
     public Constraints(String constraintsStr) {
-        setAll(constraintsStr);
-    }
-
-    public void setAll(String constraintsStr) {
         this.constraintsStr = constraintsStr;
-        setAll(ConstraintsParser.parse(constraintsStr));
-    }
-
-    public void setAll(List<Constraint> constraints) {
+        var constraints = ConstraintsParser.parse(constraintsStr);
         if (CollectionUtils.isNotEmpty(constraints)) {
-            this.items = new ArrayList<>(constraints);
+            items.addAll(constraints);
         }
     }
 
     public List<Constraint> getAll() {
         return new ArrayList<>(items);
-    }
-
-    public void add(Constraint constraint) {
-        items.add(constraint);
-    }
-
-    public Constraint get(int index) {
-        return items.get(index);
-    }
-
-    public void remove(Constraint constraint) {
-        items.remove(constraint);
-    }
-
-    public void remove(int index) {
-        items.remove(index);
-    }
-
-    public int size() {
-        return items.size();
     }
 }

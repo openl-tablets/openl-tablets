@@ -43,6 +43,6 @@ public class TablePropertyValidatorsWrapper {
     }
 
     public String getPropertyConstraints(Class<?> validatorClass) {
-        return constraints.get(validatorClasses.indexOf(validatorClass)).getValue();
+        return constraints.getAll().get(validatorClasses.indexOf(validatorClass)).getValue();
     }
 }
