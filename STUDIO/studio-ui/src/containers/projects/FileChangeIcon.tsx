@@ -32,7 +32,6 @@ const useStyles = createStyles(({ css, token }) => ({
 interface FileChangeIconProps {
     type: ProjectFileChangeType
     title: string
-    testId?: string
 }
 
 const iconByType = {
@@ -41,13 +40,13 @@ const iconByType = {
     deleted: DeleteOutlined,
 }
 
-export const FileChangeIcon = ({ type, title, testId }: FileChangeIconProps) => {
+export const FileChangeIcon = ({ type, title }: FileChangeIconProps) => {
     const { styles, cx } = useStyles()
     const Icon = iconByType[type]
 
     return (
         <Tooltip title={title}>
-            <span aria-label={title} className={cx(styles.icon, styles[type])} data-testid={testId}>
+            <span aria-label={title} className={cx(styles.icon, styles[type])}>
                 <Icon />
             </span>
         </Tooltip>
