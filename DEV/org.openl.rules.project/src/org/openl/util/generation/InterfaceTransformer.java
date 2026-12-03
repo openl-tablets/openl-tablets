@@ -283,11 +283,4 @@ public class InterfaceTransformer {
         }
     }
 
-    /**
-     * @return The name for new generated class.
-     */
-    public String getClassName() {
-        return className;
-    }
-
 }
