@@ -69,9 +69,8 @@ public class ArtefactPathImpl implements ArtefactPath {
     }
 
     /**
-     * {@inheritDoc}
+     * Gets the path as a collection of segments.
      */
-    @Override
     public Collection<String> getSegments() {
         return segments;
     }
