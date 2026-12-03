@@ -92,11 +92,6 @@ public final class ProjectMessages {
         return files;
     }
 
-    /** The file of a language. */
-    public Optional<MessageFile> fileOf(String tag) {
-        return files.stream().filter(file -> file.tag().equals(tag)).findFirst();
-    }
-
     /** The keys in the order they are written: those of the default file first, then the rest. */
     public List<String> keys() {
         return keys;
