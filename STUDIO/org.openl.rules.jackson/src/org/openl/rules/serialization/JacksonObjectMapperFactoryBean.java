@@ -46,7 +46,7 @@ import org.openl.util.StringUtils;
 import org.openl.util.generation.InterfaceTransformer;
 
 @Slf4j
-public class JacksonObjectMapperFactoryBean implements JacksonObjectMapperFactory {
+public class JacksonObjectMapperFactoryBean {
 
     private static final AtomicLong incrementer = new AtomicLong();
 
@@ -139,7 +139,6 @@ public class JacksonObjectMapperFactoryBean implements JacksonObjectMapperFactor
         }
     }
 
-    @Override
     public ObjectMapper createJacksonObjectMapper() throws ClassNotFoundException {
         ObjectMapper mapper = new ObjectMapper();
         mapper.setTimeZone(TimeZone.getDefault());

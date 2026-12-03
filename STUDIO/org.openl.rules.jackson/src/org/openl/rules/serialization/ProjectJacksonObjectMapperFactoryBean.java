@@ -32,7 +32,7 @@ import org.openl.types.IOpenClass;
 import org.openl.util.StringUtils;
 import org.openl.util.generation.InterfaceTransformer;
 
-public class ProjectJacksonObjectMapperFactoryBean implements JacksonObjectMapperFactory {
+public class ProjectJacksonObjectMapperFactoryBean {
 
     private static final String EXPECTED_STRING_VALUE = "Expected string value for '%s' in the configuration%s.";
 
@@ -264,7 +264,6 @@ public class ProjectJacksonObjectMapperFactoryBean implements JacksonObjectMappe
         }
     }
 
-    @Override
     public final ObjectMapper createJacksonObjectMapper() throws ClassNotFoundException {
         applyBeforeProjectConfiguration();
         applyProjectConfiguration();
