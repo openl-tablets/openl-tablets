@@ -10,7 +10,6 @@ import java.util.HashMap;
 import java.util.Map;
 
 import lombok.Getter;
-import lombok.Setter;
 
 import org.openl.types.IDynamicObject;
 import org.openl.types.IOpenClass;
@@ -23,7 +22,6 @@ import org.openl.util.print.NicePrinterAdaptor;
 public class DynamicObject implements IDynamicObject {
 
     @Getter
-    @Setter
     private IOpenClass type;
 
     private final HashMap<String, Object> fieldValues = new HashMap<>();
