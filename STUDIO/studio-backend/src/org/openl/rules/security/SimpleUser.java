@@ -16,13 +16,10 @@ public class SimpleUser implements User {
     private static final long serialVersionUID = 1L;
 
     @Getter
-    @Setter
     private String firstName;
     @Getter
-    @Setter
     private String lastName;
     @Getter
-    @Setter
     private String username;
     private String passwordHash;
     private Collection<? extends GrantedAuthority> privileges;
@@ -33,10 +30,8 @@ public class SimpleUser implements User {
     @Setter
     private String displayName;
     @Getter
-    @Setter
     private UserExternalFlags externalFlags;
     @Getter
-    @Setter
     private Instant lastLoginTime;
 
     public SimpleUser() {
