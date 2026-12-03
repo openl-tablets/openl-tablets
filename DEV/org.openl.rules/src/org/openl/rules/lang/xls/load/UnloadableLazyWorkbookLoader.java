@@ -71,9 +71,10 @@ public class UnloadableLazyWorkbookLoader implements WorkbookLoader {
     }
 
     /**
-     * {@inheritDoc}
+     * Whether the workbook can be unloaded.
+     *
+     * @see #setCanUnload(boolean)
      */
-    @Override
     public synchronized boolean isCanUnload() {
         return canUnload;
     }

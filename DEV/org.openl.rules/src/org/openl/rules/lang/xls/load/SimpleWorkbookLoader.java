@@ -21,7 +21,6 @@ public class SimpleWorkbookLoader implements WorkbookLoader {
      * object.
      *
      * @return previously loaded workbook
-     * @see #isCanUnload()
      */
     @Override
     public Workbook getWorkbook() {
@@ -42,16 +41,6 @@ public class SimpleWorkbookLoader implements WorkbookLoader {
     @Override
     public int getNumberOfSheets() {
         return workbook.getNumberOfSheets();
-    }
-
-    /**
-     * Always returns false
-     *
-     * @return false
-     */
-    @Override
-    public boolean isCanUnload() {
-        return false;
     }
 
     /**

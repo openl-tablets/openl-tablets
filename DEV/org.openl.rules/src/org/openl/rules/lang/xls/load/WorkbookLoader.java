@@ -9,11 +9,10 @@ import org.openl.rules.lang.xls.SpreadsheetConstants;
  */
 public interface WorkbookLoader {
     /**
-     * Get the workbook. Depending on implementation and {@link #isCanUnload()} state, when this method is repeatedly
-     * called, it can (but mustn't) return different instances of workbook java object.
+     * Get the workbook. Depending on implementation and {@link #setCanUnload(boolean)} state, when this method is
+     * repeatedly called, it can (but mustn't) return different instances of workbook java object.
      *
      * @return loaded workbook
-     * @see #isCanUnload()
      */
     Workbook getWorkbook();
 
@@ -33,27 +32,12 @@ public interface WorkbookLoader {
     int getNumberOfSheets();
 
     /**
-     * <p>
-     * If true - the workbook can (but mustn't) be unloaded (for example if there is no enough memory). In this case
-     * when the {@link #getWorkbook()} is repeatedly called, it can (but mustn't) return different instances of workbook
-     * java object.
-     * </p>
-     * <p>
-     * If false - the workbook is not unloaded and {@link #getWorkbook()} always returns the same Workbook instance.
-     * </p>
-     *
-     * @return the flag that this workbook can or cannot be unloaded.
-     * @see #setCanUnload(boolean)
-     */
-    boolean isCanUnload();
-
-    /**
      * Set the flag that this workbook can or cannot be unloaded. If workbook cannot be unloaded (for example when we
      * edit the workbook) internal implementation should always keep strong reference to workbook and
-     * {@link #getWorkbook()} always returns the same Workbook instance.
+     * {@link #getWorkbook()} always returns the same Workbook instance. A workbook that can be unloaded may be
+     * dropped, for example when there is not enough memory, so {@link #getWorkbook()} may return another instance.
      *
      * @param canUnload the flag that this workbook can or cannot be unloaded
-     * @see #isCanUnload()
      */
     void setCanUnload(boolean canUnload);
 
