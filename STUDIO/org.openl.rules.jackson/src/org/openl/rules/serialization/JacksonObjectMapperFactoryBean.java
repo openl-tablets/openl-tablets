@@ -60,7 +60,6 @@ public class JacksonObjectMapperFactoryBean {
     @Setter
     private DateFormat defaultDateFormat = new StdDateFormat();
 
-    @Getter
     @Setter
     private JsonInclude.Include serializationInclusion;
 
