@@ -15,7 +15,7 @@ import lombok.RequiredArgsConstructor;
  * @author snshor
  */
 @RequiredArgsConstructor
-public class IntRangeDomain implements IDomain<Integer>, IIntDomain {
+public class IntRangeDomain implements IDomain<Integer> {
     private class RangeIterator extends AIntIterator {
         private int current;
         private final int step;
@@ -58,7 +58,6 @@ public class IntRangeDomain implements IDomain<Integer>, IIntDomain {
     @Getter
     protected final int max;
 
-    @Override
     public boolean contains(int value) {
         return min <= value && value <= max;
     }
@@ -109,7 +108,6 @@ public class IntRangeDomain implements IDomain<Integer>, IIntDomain {
         return containsNumber(n);
     }
 
-    @Override
     public int size() {
         return max - min + 1;
     }
