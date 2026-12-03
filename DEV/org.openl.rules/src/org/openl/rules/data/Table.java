@@ -172,8 +172,7 @@ public class Table implements ITable {
         return logicalTable.getRow(row + 1).getSource();
     }
 
-    @Override
-    public int getSize() {
+    int getSize() {
         return Array.getLength(dataArray);
     }
 

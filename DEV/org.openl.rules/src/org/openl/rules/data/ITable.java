@@ -69,8 +69,6 @@ public interface ITable {
      */
     int firstRowOf(int index);
 
-    int getSize();
-
     TableSyntaxNode getTableSyntaxNode();
 
     Map<String, Integer> makeUniqueIndex(int idx, IBindingContext cxt);
