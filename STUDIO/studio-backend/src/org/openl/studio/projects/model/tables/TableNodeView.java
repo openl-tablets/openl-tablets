@@ -128,11 +128,6 @@ public abstract class TableNodeView {
             return self();
         }
 
-        public T tableType(String tableType) {
-            this.tableType = tableType;
-            return self();
-        }
-
         public T project(String project) {
             this.project = project;
             return self();
