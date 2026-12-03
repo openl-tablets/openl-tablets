@@ -19,11 +19,9 @@ public class CellStyle implements ICellStyle {
     private VerticalAlignment verticalAlignment = VerticalAlignment.TOP;
 
     @Getter
-    @Setter
     private short[] fillBackgroundColor;
 
     @Getter
-    @Setter
     private short[] fillForegroundColor;
 
     @Getter
@@ -40,7 +38,6 @@ public class CellStyle implements ICellStyle {
     private BorderStyle[] borderStyle;
 
     @Getter
-    @Setter
     private short[][] borderRGB;
     @Getter
     private int indent;
