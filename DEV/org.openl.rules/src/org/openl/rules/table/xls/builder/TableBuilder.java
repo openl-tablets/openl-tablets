@@ -166,7 +166,7 @@ public class TableBuilder {
         }
         for (var y = currentRow; y < height; y++) {
             for (var x = 0; x < width; x++) {
-                writeCell(x, y, 1, 1, "");
+                writeCell(x, y, "");
             }
         }
         region = null;
@@ -213,16 +213,14 @@ public class TableBuilder {
     }
 
     /**
-     * Writes cell.
+     * Writes a value into one cell, without a style.
      *
-     * @param x      cell x coordinate
-     * @param y      cell y coordinate
-     * @param width  cell width
-     * @param height cell height
-     * @param value  cell value
+     * @param x     cell x coordinate
+     * @param y     cell y coordinate
+     * @param value cell value
      */
-    private void writeCell(int x, int y, int width, int height, Object value) {
-        writeCell(x, y, width, height, value, null);
+    private void writeCell(int x, int y, Object value) {
+        writeCell(x, y, 1, 1, value, null);
     }
 
     /**
@@ -370,7 +368,7 @@ public class TableBuilder {
             for (var column = 0; column < values.size(); column++) {
                 var value = values.get(column);
                 if (value != null) {
-                    writeCell(column, currentRow + row, 1, 1, value);
+                    writeCell(column, currentRow + row, value);
                 }
             }
         }
