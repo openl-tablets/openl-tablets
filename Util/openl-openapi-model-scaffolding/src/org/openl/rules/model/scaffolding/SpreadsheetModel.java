@@ -33,7 +33,6 @@ public class SpreadsheetModel implements MethodModel {
         this.parameters = Optional.ofNullable(parameters).orElseGet(Collections::emptyList);
     }
 
-    @Override
     public String getType() {
         return type;
     }

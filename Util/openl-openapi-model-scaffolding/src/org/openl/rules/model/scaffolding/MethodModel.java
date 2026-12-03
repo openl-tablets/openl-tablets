@@ -6,8 +6,6 @@ public interface MethodModel extends Model {
 
     PathInfo getPathInfo();
 
-    String getType();
-
     List<InputParameter> getParameters();
 
     boolean isInclude();
