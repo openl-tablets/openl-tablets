@@ -283,7 +283,7 @@ public class OpenLOpenAPIUtils {
         if (allOperations != null) {
             for (Operation operation : allOperations) {
                 // Params:
-                visitParameters(openAPIRefResolver, operation.getParameters(), visitor, visitedSchemas, true, true);
+                visitParameters(openAPIRefResolver, operation.getParameters(), visitor, visitedSchemas, true);
 
                 // RequestBody:
                 RequestBody requestBody = resolve(openAPIRefResolver, operation.getRequestBody(), RequestBody::get$ref);
@@ -302,7 +302,7 @@ public class OpenLOpenAPIUtils {
             }
         }
         // Params:
-        visitParameters(openAPIRefResolver, pathItem.getParameters(), visitor, visitedSchemas, true, true);
+        visitParameters(openAPIRefResolver, pathItem.getParameters(), visitor, visitedSchemas, true);
     }
 
     private static void visitResponses(OpenAPIRefResolver openAPIRefResolver,
@@ -365,7 +365,7 @@ public class OpenLOpenAPIUtils {
         if (allOperations != null) {
             for (Operation operation : allOperations) {
                 // parameters there too
-                visitParameters(openAPIRefResolver, operation.getParameters(), visitor, visitedSchemas, false, true);
+                visitParameters(openAPIRefResolver, operation.getParameters(), visitor, visitedSchemas, false);
                 // RequestBody:
                 RequestBody requestBody = resolve(openAPIRefResolver, operation.getRequestBody(), RequestBody::get$ref);
                 if (requestBody != null) {
@@ -373,15 +373,14 @@ public class OpenLOpenAPIUtils {
                 }
             }
         }
-        visitParameters(openAPIRefResolver, pathItem.getParameters(), visitor, visitedSchemas, false, true);
+        visitParameters(openAPIRefResolver, pathItem.getParameters(), visitor, visitedSchemas, false);
     }
 
     private static void visitParameters(OpenAPIRefResolver openAPIRefResolver,
                                         List<Parameter> parameters,
                                         Consumer<Schema<?>> visitor,
                                         Set<String> visitedSchemas,
-                                        boolean visitInterfaces,
-                                        boolean visitProperties) {
+                                        boolean visitInterfaces) {
         if (parameters != null) {
             for (Parameter p : parameters) {
                 Parameter parameter = resolve(openAPIRefResolver, p, Parameter::get$ref);
@@ -393,7 +392,7 @@ public class OpenLOpenAPIUtils {
                                 visitedSchemas,
                                 visitor,
                                 visitInterfaces,
-                                visitProperties);
+                                true);
                     }
                     visitContent(openAPIRefResolver, parameter.getContent(), visitor, visitedSchemas, visitInterfaces);
                 } else {
