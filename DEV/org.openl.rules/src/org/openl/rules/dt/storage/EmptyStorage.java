@@ -38,28 +38,8 @@ class EmptyStorage implements IStorage {
     }
 
     @Override
-    public void setValue(int index, Object o) {
-        // An empty storage holds nothing.
-    }
-
-    @Override
     public Expr getExprValue(int index) {
         return null;
-    }
-
-    @Override
-    public void setSpace(int index) {
-        // An empty storage holds nothing.
-    }
-
-    @Override
-    public void setElse(int index) {
-        // An empty storage holds nothing.
-    }
-
-    @Override
-    public void setFormula(int index, Object formula) {
-        // An empty storage holds nothing.
     }
 
     @Override

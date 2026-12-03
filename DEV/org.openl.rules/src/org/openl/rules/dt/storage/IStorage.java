@@ -16,14 +16,6 @@ public interface IStorage {
 
     boolean isElse(int index);
 
-    void setValue(int index, Object o);
-
-    void setSpace(int index);
-
-    void setElse(int index);
-
-    void setFormula(int index, Object formula);
-
     Expr getExprValue(int index);
 
     void removeExprs();

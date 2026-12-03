@@ -46,23 +46,19 @@ public class ObjectStorage implements IStorage {
         return values[index] == ELSE;
     }
 
-    @Override
-    public void setValue(int index, Object o) {
+    void setValue(int index, Object o) {
         values[index] = o;
     }
 
-    @Override
-    public void setSpace(int index) {
+    void setSpace(int index) {
         values[index] = null;
     }
 
-    @Override
-    public void setElse(int index) {
+    void setElse(int index) {
         values[index] = ELSE;
     }
 
-    @Override
-    public void setFormula(int index, Object formula) {
+    void setFormula(int index, Object formula) {
         values[index] = formula;
         if (formula instanceof CompositeMethod method) {
             exprValues[index] = new Expr(method.getMethodBodyBoundNode());
