@@ -699,14 +699,6 @@ public class ProjectModel {
         return withCheckMessages(getCompiledOpenClass());
     }
 
-    /**
-     * What the compilation of the opened module raised, with the messages of the checks made apart from it about the
-     * module and the modules it depends on.
-     */
-    public Collection<OpenLMessage> getOpenedModuleMessages() {
-        return withCheckMessages(getOpenedModuleCompiledOpenClass());
-    }
-
     private Collection<OpenLMessage> withCheckMessages(@Nullable CompiledOpenClass compiled) {
         if (compiled == null) {
             return Collections.emptyList();
