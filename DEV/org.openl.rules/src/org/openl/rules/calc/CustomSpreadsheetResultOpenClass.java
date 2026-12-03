@@ -88,7 +88,6 @@ public class CustomSpreadsheetResultOpenClass extends ADynamicClass implements M
     private String[] columnNames;
     private String[] rowNamesForResultModel;
     private String[] columnNamesForResultModel;
-    @Getter
     private Map<String, Point> fieldsCoordinates;
     @Getter
     private final XlsModuleOpenClass module;
