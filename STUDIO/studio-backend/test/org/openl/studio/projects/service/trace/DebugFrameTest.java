@@ -21,7 +21,7 @@ class DebugFrameTest {
     @DisplayName("Keeps every executed step, however many the frame ran")
     void keepsEveryExecutedStep() {
         var descriptor = new SourceClassifier.FrameDescriptor(FrameKind.TBASIC, "uAlgo", "Algo", null);
-        var frame = new DebugFrame(descriptor, new Object(), null, new Object[0], null, 0);
+        var frame = new DebugFrame(descriptor, new Object(), new Object[0], null, 0);
         var executors = new ArrayList<Object>();
         for (int i = 0; i < STEPS; i++) {
             var executor = new Object();

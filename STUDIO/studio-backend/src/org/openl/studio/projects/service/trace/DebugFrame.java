@@ -30,7 +30,7 @@ import org.openl.studio.projects.model.trace.FrameKind;
 /**
  * One table invocation on the live execution stack.
  *
- * <p>A frame holds only live references to the running arguments, target, and context; nothing is
+ * <p>A frame holds only live references to the running arguments and context; nothing is
  * cloned when the frame is entered. Parameters are frozen lazily, on demand, while execution is
  * suspended. The frame is dropped from the stack as soon as its table returns, so memory stays bounded
  * by the live stack depth.
@@ -58,7 +58,6 @@ public final class DebugFrame {
     private final String uri;
     private final @Nullable String tableId;
     private final String name;
-    private final @Nullable Object target;
     private final Object[] params;
     private final @Nullable IRuntimeContext context;
     private final int depth;
@@ -97,7 +96,6 @@ public final class DebugFrame {
 
     public DebugFrame(SourceClassifier.FrameDescriptor descriptor,
                       Object source,
-                      @Nullable Object target,
                       Object @Nullable [] params,
                       @Nullable IRuntimeContext context,
                       int depth) {
@@ -106,7 +104,6 @@ public final class DebugFrame {
         this.tableId = descriptor.tableId();
         this.name = descriptor.name();
         this.source = source;
-        this.target = target;
         this.params = params == null ? new Object[0] : params;
         this.context = context;
         this.depth = depth;

@@ -568,7 +568,7 @@ class TraceDebugMapperTest {
         when(lookup.getNumberOfRules()).thenReturn(900);
         when(lookup.getRuleName(anyInt())).thenAnswer(rule -> "R" + ((int) rule.getArgument(0) + 1));
         var frame = spy(new DebugFrame(new SourceClassifier.FrameDescriptor(FrameKind.DECISION_TABLE, "uLookup", "Lookup", null),
-                lookup, null, new Object[0], null, 1));
+                lookup, new Object[0], null, 1));
         doReturn(new DispatchInfo(List.of(new DispatchInfo.Candidate("state: CA", true)))).when(frame).getDispatch();
 
         var full = TraceDebugMapper.toStackView(DebugStatus.SUSPENDED, List.of(frame), null, null, List.of(),
@@ -588,7 +588,7 @@ class TraceDebugMapperTest {
         when(collect.getNumberOfRules()).thenReturn(5);
         when(collect.getRuleName(anyInt())).thenAnswer(rule -> "R" + ((int) rule.getArgument(0) + 1));
         var frame = spy(new DebugFrame(new SourceClassifier.FrameDescriptor(FrameKind.DECISION_TABLE, "uCollect", "Collect", null),
-                collect, null, new Object[0], null, 1));
+                collect, new Object[0], null, 1));
         // One action fired two rules and returned: the run stopped on the way out of the table
         doReturn(Set.of(1, 3)).when(frame).getFiredRules();
 
@@ -650,7 +650,7 @@ class TraceDebugMapperTest {
 
     private static DebugFrame debugFrame(FrameKind kind, String uri, String name, int depth) {
         return new DebugFrame(new SourceClassifier.FrameDescriptor(kind, uri, name, null),
-                new Object(), null, new Object[0], null, depth);
+                new Object(), new Object[0], null, depth);
     }
 
     private static CallNode leaf(String uri, String name, long millis) {

@@ -285,7 +285,7 @@ final class DebugHookImpl implements DebugHook {
         var parkedAtEnter = parkedNanos;
         var nestedAtEnter = nestedStepNanos;
         var depth = stack.size() + 1;
-        var frame = new DebugFrame(descriptor, source, target, params,
+        var frame = new DebugFrame(descriptor, source, params,
                 env == null ? null : env.getContext(), depth);
         // Number each execution of the table so a watched cell's captures form a per-instance series. Counted
         // always (not only while watching), so instances stay correct even for a watch added mid-run.
