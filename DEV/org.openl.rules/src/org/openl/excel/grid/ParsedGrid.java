@@ -39,7 +39,6 @@ import org.openl.util.StringUtils;
 public class ParsedGrid extends AGrid {
 
     private final String workbookPath;
-    @Getter(AccessLevel.PROTECTED)
     private final Object[][] cells;
     @Getter
     private final String uri;
