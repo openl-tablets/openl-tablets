@@ -2,7 +2,6 @@ package org.openl.rules.property;
 
 import java.util.Map.Entry;
 
-import lombok.Getter;
 import lombok.Setter;
 
 import org.openl.binding.IBindingContext;
@@ -24,7 +23,6 @@ public class PropertyTableBoundNode extends ATableBoundNode implements IMemberBo
     private PropertiesOpenField field;
     @Setter
     private TableProperties propertiesInstance;
-    @Getter
     @Setter
     private String tableName;
 
