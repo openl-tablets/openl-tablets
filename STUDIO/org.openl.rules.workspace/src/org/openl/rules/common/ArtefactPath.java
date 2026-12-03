@@ -24,13 +24,4 @@ public interface ArtefactPath {
      */
     String getStringValue();
 
-    /**
-     * Gets the path as a single string, omitting first <code>skip</code> elements. All segments are concatenated by
-     * special delimiter '/'.
-     *
-     * @param skip number of elements to skip
-     * @return string with the path
-     */
-    String getStringValue(int skip);
-
 }

@@ -100,21 +100,6 @@ public class ArtefactPathImpl implements ArtefactPath {
     }
 
     @Override
-    public String getStringValue(int skip) {
-        var result = new StringBuilder();
-        if (skip < segmentCount()) {
-            Iterator<String> it = segments.iterator();
-            for (; skip > 0; --skip) {
-                it.next();
-            }
-            while (it.hasNext()) {
-                result.append(SEGMENT_DELIMITER).append(it.next());
-            }
-        }
-        return result.toString();
-    }
-
-    @Override
     public int hashCode() {
         return getStringValue().hashCode();
     }
