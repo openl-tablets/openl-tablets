@@ -115,16 +115,6 @@ public final class BranchedProjectIndexService implements AutoCloseable {
     }
 
     /**
-     * Returns the logical project the given name refers to.
-     *
-     * <p>A mapped name is matched on the folder it carries, so it finds the project whichever branch the name was
-     * taken from. A plain name is matched case-insensitively against the name each project is displayed under.
-     */
-    public Optional<ProjectSnapshot> getProject(String repositoryId, String projectName) {
-        return getSnapshot(repositoryId).project(projectName);
-    }
-
-    /**
      * The folder a mapped project name identifies, or {@code null} when the name identifies none.
      *
      * <p>A mapped repository names a project {@code businessName:folderHash}, so the folder is what the name ends
