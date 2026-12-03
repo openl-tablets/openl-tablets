@@ -797,11 +797,6 @@ public class TableProperties implements ITableProperties {
     }
 
     @Override
-    public String getCurrentTableType() {
-        return currentTableType;
-    }
-
-    @Override
     public Map<String, Object> getExternalProperties() {
         return externalModuleProperties;
     }

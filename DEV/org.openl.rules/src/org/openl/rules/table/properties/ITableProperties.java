@@ -306,6 +306,4 @@ public interface ITableProperties {
 
     void setCurrentTableType(String currentTableType);
 
-    String getCurrentTableType();
-
 }
