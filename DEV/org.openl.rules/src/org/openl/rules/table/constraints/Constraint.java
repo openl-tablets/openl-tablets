@@ -7,6 +7,4 @@ public interface Constraint {
 
     String getValue();
 
-    Object[] getParams();
-
 }

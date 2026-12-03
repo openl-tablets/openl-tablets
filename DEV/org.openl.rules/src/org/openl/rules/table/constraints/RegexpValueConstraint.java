@@ -47,9 +47,4 @@ public class RegexpValueConstraint extends AbstractConstraint {
             throw new IllegalArgumentException("Incorrect regular expression.");
         }
     }
-
-    @Override
-    public Object[] getParams() {
-        return new Object[]{String.class};
-    }
 }
