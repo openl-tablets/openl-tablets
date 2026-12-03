@@ -5,7 +5,6 @@ import lombok.Getter;
 import org.openl.binding.impl.cast.IOpenCast;
 
 public final class ConditionCasts {
-    @Getter
     private final IOpenCast castToInputType;
     @Getter
     private final IOpenCast castToConditionType;
