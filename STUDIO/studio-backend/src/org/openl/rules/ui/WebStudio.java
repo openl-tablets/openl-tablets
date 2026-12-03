@@ -797,18 +797,6 @@ public class WebStudio implements DesignTimeRepositoryListener {
         return project != null && project.isSupportsBranches();
     }
 
-    public boolean isBranchProtected() {
-        var project = getCurrentProject();
-        if (project == null || project.isLocalOnly()) {
-            return false;
-        }
-        var repo = project.getDesignRepository();
-        if (!repo.supports().branches()) {
-            return false;
-        }
-        return bypassService.isProtectionEnforced((BranchRepository) repo, project.getBranch(), project);
-    }
-
     private String setProjectBranch(ProjectDescriptor descriptor, String branch) {
         try {
             var project = projectOf(currentRepositoryId, descriptor);
