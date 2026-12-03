@@ -40,13 +40,6 @@ public final class DefaultProjectLayout {
         return descriptor(fileNames).toBytes();
     }
 
-    /** Creates the project descriptor for a named project whose workbooks use the standard layout. */
-    public static byte[] rulesXml(Collection<String> fileNames, String projectName) {
-        var descriptor = descriptor(fileNames);
-        descriptor.setName(projectName);
-        return descriptor.toBytes();
-    }
-
     private static ProjectDescriptor descriptor(Collection<String> fileNames) {
         var legacyModules = fileNames.stream()
                 .filter(DefaultProjectLayout::isWorkbook)
