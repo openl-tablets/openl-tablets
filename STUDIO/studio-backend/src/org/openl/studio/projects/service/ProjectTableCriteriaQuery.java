@@ -11,7 +11,7 @@ import org.openl.studio.projects.model.tables.TableSearchScope;
 import org.openl.studio.projects.model.tables.TableSort;
 
 /**
- * Project criteria query. Used to filter project tables in {@link ProjectService}.
+ * Project criteria query. Used to filter project tables in {@link AbstractProjectService}.
  *
  * @author Vladyslav Pikus
  */

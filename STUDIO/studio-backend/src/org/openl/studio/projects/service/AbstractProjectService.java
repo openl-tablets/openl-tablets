@@ -53,7 +53,7 @@ import org.openl.util.StringUtils;
 @ParametersAreNonnullByDefault
 @RequiredArgsConstructor
 @Slf4j
-public abstract class AbstractProjectService<T extends AProject> implements ProjectService {
+public abstract class AbstractProjectService<T extends AProject> {
 
     protected static final Comparator<AProject> PROJECT_BUSINESS_NAME_ORDER =
             Comparator.comparing(AProject::getBusinessName, String.CASE_INSENSITIVE_ORDER);
@@ -65,7 +65,6 @@ public abstract class AbstractProjectService<T extends AProject> implements Proj
     protected final RepositoryAclService designRepositoryAclService;
     protected final ProjectAccessService projectAccessService;
 
-    @Override
     @Nonnull
     public ProjectsPageResponse getProjects(ProjectCriteriaQuery query, Pageable page) {
         var scope = projectScope(query, true);

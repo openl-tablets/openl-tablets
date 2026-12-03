@@ -16,7 +16,7 @@ import org.openl.rules.workspace.ProjectId;
 import org.openl.studio.projects.model.ProjectInclude;
 
 /**
- * Project criteria query. Used to filter projects in {@link ProjectService}.
+ * Project criteria query. Used to filter projects in {@link AbstractProjectService}.
  *
  * @author Vladyslav Pikus
  */
