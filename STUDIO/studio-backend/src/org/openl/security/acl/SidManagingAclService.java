@@ -9,12 +9,9 @@ import org.springframework.security.acls.model.Permission;
 import org.springframework.security.acls.model.Sid;
 
 /**
- * A mutable ACL service that also deletes a security identity together with every entry granted to it, and finds the
- * permissions it is granted.
+ * A mutable ACL service that also finds the permissions a security identity is granted.
  */
 public interface SidManagingAclService extends MutableAclService {
-
-    void deleteSid(Sid sid);
 
     /**
      * The permissions granted to the security identity, by object, in the order the objects were made.

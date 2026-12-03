@@ -155,7 +155,9 @@ public class JdbcSidManagingAclService extends JdbcMutableAclService implements 
         }
     }
 
-    @Override
+    /**
+     * Deletes a security identity together with every entry granted to it.
+     */
     public void deleteSid(Sid sid) {
         var sidId = createOrRetrieveSidPrimaryKey(sid, false);
         if (sidId == null) {
