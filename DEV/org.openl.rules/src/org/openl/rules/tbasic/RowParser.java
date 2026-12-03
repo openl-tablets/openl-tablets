@@ -11,7 +11,7 @@ import org.openl.rules.tbasic.TableParserSpecificationBean.ValueNecessity;
 import org.openl.syntax.exception.SyntaxNodeException;
 import org.openl.syntax.exception.SyntaxNodeExceptionUtils;
 
-public class RowParser implements IRowParser {
+public class RowParser {
     private static final String COMMENTS_REGEXP = "^(//)(.*)|^(/\\*)(.*)(\\*/)$";
     private static final String CONDITION = "Condition";
     private static final String ACTION = "Action";
@@ -105,10 +105,9 @@ public class RowParser implements IRowParser {
         return multilines;
     }
 
-    @Override
     // Kept as an open refactoring task: it needs a design change beyond this cleanup.
     @SuppressWarnings("java:S1135")
-    public List<AlgorithmTreeNode> parse() throws SyntaxNodeException {
+    List<AlgorithmTreeNode> parse() throws SyntaxNodeException {
         List<AlgorithmTreeNode> nodes = prepareNodes();
 
         // TODO: refactor. Create AlgorithmNodeWithGuess decorator over the AlgorithmTreeNode
