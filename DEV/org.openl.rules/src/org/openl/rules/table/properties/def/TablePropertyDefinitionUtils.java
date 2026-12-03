@@ -130,21 +130,6 @@ public final class TablePropertyDefinitionUtils {
         return GLOBAL_PROPERTIES_MAP_TO_BE_SET_BY_DEFAULT;
     }
 
-    /**
-     * Gets the name of the property by the given display name
-     *
-     * @param displayName
-     * @return name
-     */
-    public static String getPropertyName(String displayName) {
-        for (TablePropertyDefinition propDefinition : DefaultPropertyDefinitions.getDefaultDefinitions()) {
-            if (propDefinition.getDisplayName().equals(displayName)) {
-                return propDefinition.getName();
-            }
-        }
-        return null;
-    }
-
     public static String getDefaultValueForProperty(String propertyName) {
         return Arrays.stream(DefaultPropertyDefinitions.getDefaultDefinitions())
                 .filter(e -> Objects.equals(e.getName(), propertyName))
