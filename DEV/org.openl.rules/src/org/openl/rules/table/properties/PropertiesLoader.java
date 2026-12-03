@@ -54,8 +54,7 @@ public class PropertiesLoader {
         ILogicalTable propertiesSection = PropertiesHelper.getPropertiesTableSection(tableSyntaxNode.getTable());
 
         if (propertiesSection != null) {
-            dataNodeBinder.processTable(module,
-                    propertyTable,
+            dataNodeBinder.processTable(propertyTable,
                     propertiesSection,
                     propertySectionName,
                     propertiesClass,

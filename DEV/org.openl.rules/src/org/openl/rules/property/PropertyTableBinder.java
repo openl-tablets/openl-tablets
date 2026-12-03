@@ -59,7 +59,7 @@ public class PropertyTableBinder extends DataNodeBinder {
         IOpenClass propertiesClass = JavaOpenClass.getOpenClass(TableProperties.class);
         var propTableBody = getTableBody(tsn);
 
-        processTable(module, propertyTable, propTableBody, tableName, propertiesClass, bindingContext, openl, false);
+        processTable(propertyTable, propTableBody, tableName, propertiesClass, bindingContext, openl, false);
 
         var propertiesInstance = ((TableProperties[]) propertyTable.getDataArray())[0];
         var propertiesSection = tsn.getTable().getRows(1); // Skip header

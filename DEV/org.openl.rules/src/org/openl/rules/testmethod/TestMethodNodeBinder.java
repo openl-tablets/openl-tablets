@@ -178,7 +178,7 @@ public class TestMethodNodeBinder extends DataNodeBinder {
                 String message = "Table '%s' is defined with errors.".formatted(methodName);
                 throw SyntaxNodeExceptionUtils.createError(message, parsedHeader[TESTED_METHOD_INDEX]);
             }
-            makeDataTable(current, tableSyntaxNode, tableName, module, bindingContext, openl);
+            makeDataTable(current, tableSyntaxNode, tableName, bindingContext, openl);
             current.testMethodBoundNode.setTable(current.dataTable);
 
             selection.add(current);
@@ -216,14 +216,12 @@ public class TestMethodNodeBinder extends DataNodeBinder {
     private void makeDataTable(TestedMethodBindingDetails current,
                                TableSyntaxNode tableSyntaxNode,
                                String tableName,
-                               XlsModuleOpenClass module,
                                RulesModuleBindingContext bindingContext,
                                OpenL openl) throws OpenLCompilationException {
         bindingContext.pushErrors();
         bindingContext.pushMessages();
         try {
-            current.dataTable = makeTable(module,
-                    tableSyntaxNode,
+            current.dataTable = makeTable(tableSyntaxNode,
                     tableName,
                     current.testMethodOpenClass,
                     bindingContext,

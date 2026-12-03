@@ -104,7 +104,7 @@ public class DataNodeBinder extends AXlsTableBinder {
             throw SyntaxNodeExceptionUtils.createError(message, parsedHeader[TYPE_INDEX]);
         }
 
-        var dataTable = makeTable(module, tableSyntaxNode, tableName, tableType, bindingContext, openl, true);
+        var dataTable = makeTable(tableSyntaxNode, tableName, tableType, bindingContext, openl, true);
         dataNode.setTable(dataTable);
 
         return dataNode;
@@ -182,7 +182,6 @@ public class DataNodeBinder extends AXlsTableBinder {
     /**
      * Populate the <code>ITable</code> with data from <code>ILogicalTable</code>.
      *
-     * @param xlsOpenClass      Open class representing OpenL module.
      * @param tableToProcess    Table to be processed.
      * @param tableBody         Body of the table (without header and properties sections). Its like a source to process
      *                          <code>ITable</code> with data.
@@ -192,10 +191,7 @@ public class DataNodeBinder extends AXlsTableBinder {
      * @param openl             OpenL instance.
      * @param hasColumnTitleRow Flag representing if tableBody has title row for columns.
      */
-    // Data, property and test tables bind through it with their table, body, type and binding state.
-    @SuppressWarnings("java:S107")
-    public void processTable(XlsModuleOpenClass xlsOpenClass,
-                             ITable tableToProcess,
+    public void processTable(ITable tableToProcess,
                              @Nullable ILogicalTable tableBody,
                              String tableName,
                              IOpenClass tableType,
@@ -339,20 +335,17 @@ public class DataNodeBinder extends AXlsTableBinder {
     /**
      * Default method. It is called during processing OpenL module. If you call this method, you want to process table
      * with cell title row set to <code>TRUE</code>. calls
-     * {@link #processTable(XlsModuleOpenClass, ITable, ILogicalTable, String, IOpenClass, RulesModuleBindingContext,
-     * OpenL, boolean)}
+     * {@link #processTable(ITable, ILogicalTable, String, IOpenClass, RulesModuleBindingContext, OpenL, boolean)}
      * to populate <code>ITable</code> with data. Also adds to <code>TableSyntaxNode</code> sub table for displaying on
      * business view.
      *
-     * @param xlsOpenClass    Open class representing OpenL module.
      * @param tableSyntaxNode <code>TableSyntaxNode</code> to be processed.
      * @param tableName       Name of the outcome table.
      * @param tableType       Type of the data in table.
      * @param bindingContext  OpenL context.
      * @param openl           OpenL instance.
      */
-    protected ITable makeTable(XlsModuleOpenClass xlsOpenClass,
-                               TableSyntaxNode tableSyntaxNode,
+    protected ITable makeTable(TableSyntaxNode tableSyntaxNode,
                                String tableName,
                                IOpenClass tableType,
                                RulesModuleBindingContext bindingContext,
@@ -367,7 +360,7 @@ public class DataNodeBinder extends AXlsTableBinder {
         }
         ILogicalTable tableBody = DataTableBindHelper.getTableBody(tableSyntaxNode);
 
-        processTable(xlsOpenClass, resultTable, tableBody, tableName, tableType, bindingContext, openl, true);
+        processTable(resultTable, tableBody, tableName, tableType, bindingContext, openl, true);
         putSubTableForBusinessView(tableSyntaxNode, tableType);
 
         return resultTable;
