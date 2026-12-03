@@ -1,4 +1,3 @@
-import type { CSSProperties } from 'react'
 import { useMemo, useState } from 'react'
 import { Select } from 'antd'
 import { BranchesOutlined } from '@ant-design/icons'
@@ -44,8 +43,6 @@ interface BranchSelectProps {
     /** The branches are still being read, so the field says so instead of reading as a repository without any. */
     loading?: boolean | undefined
     placeholder?: string | undefined
-    disabled?: boolean | undefined
-    style?: CSSProperties | undefined
     'data-testid'?: string | undefined
     'aria-label'?: string | undefined
 }
@@ -71,9 +68,7 @@ export const BranchSelect = ({
     marksOf,
     allowNew,
     loading,
-    style,
     placeholder,
-    disabled,
     ...rest
 }: BranchSelectProps) => {
     const { styles, cx } = useStyles()
@@ -123,7 +118,7 @@ export const BranchSelect = ({
             loading={!!loading}
             notFoundContent={loading ? <ListLoading /> : undefined}
             options={options}
-            style={{ minWidth: 0, width: '100%', ...style }}
+            style={{ minWidth: 0, width: '100%' }}
             suffix={loading ? undefined : <BranchesOutlined />}
             value={value || undefined}
             onChange={next => {
@@ -136,7 +131,6 @@ export const BranchSelect = ({
                 ...(allowNew ? { onSearch } : {}),
             }}
             {...(placeholder !== undefined && { placeholder })}
-            {...(disabled !== undefined && { disabled })}
         />
     )
 }
