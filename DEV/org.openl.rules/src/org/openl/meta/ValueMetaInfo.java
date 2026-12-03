@@ -7,7 +7,6 @@ import org.openl.source.IOpenSourceCodeModule;
 
 public class ValueMetaInfo implements IMetaInfo {
 
-    @Getter
     @Setter
     private String shortName;
     @Setter
