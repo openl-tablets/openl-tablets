@@ -16,13 +16,6 @@ public interface LocalWorkspace extends ProjectsContainer {
 
     String LOCAL_ID = "local";
 
-    /**
-     * Adds listener to the workspace that listens to workspace events.
-     *
-     * @param listener workspace listener.
-     */
-    void addWorkspaceListener(LocalWorkspaceListener listener);
-
     LocalRepository getRepository(String id);
 
     /**

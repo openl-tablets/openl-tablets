@@ -88,8 +88,12 @@ public class LocalWorkspaceImpl implements LocalWorkspace {
         localProjects.set(loadProjects());
     }
 
-    @Override
-    public void addWorkspaceListener(LocalWorkspaceListener listener) {
+    /**
+     * Adds listener to the workspace that listens to workspace events.
+     *
+     * @param listener workspace listener.
+     */
+    void addWorkspaceListener(LocalWorkspaceListener listener) {
         listeners.add(listener);
     }
 
