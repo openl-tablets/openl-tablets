@@ -120,13 +120,6 @@ public interface ITableProperties {
      */
     boolean isPropertyAppliedByDefault(String propertyName);
 
-    /**
-     * Checks that current table does not have properties.
-     *
-     * @return
-     */
-    boolean isPropertiesEmpty();
-
     // <<< INSERT >>>
 
     java.lang.String getName();

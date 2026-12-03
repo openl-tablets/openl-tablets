@@ -863,20 +863,6 @@ public class TableProperties implements ITableProperties {
         return Collections.unmodifiableMap(tmp);
     }
 
-    /**
-     * {@inheritDoc}
-     */
-    @Override
-    public boolean isPropertiesEmpty() {
-        Set<String> keys = getAllProperties().keySet();
-        for (String key : keys) {
-            if (getAllProperties().get(key) != null) {
-                return false;
-            }
-        }
-        return true;
-    }
-
     @Override
     public String toString() {
         var printer = new NicePrinter();
