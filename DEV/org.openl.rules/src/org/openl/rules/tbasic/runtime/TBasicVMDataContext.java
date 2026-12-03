@@ -48,15 +48,6 @@ public class TBasicVMDataContext {
     }
 
     /**
-     * Get labels register in context.
-     *
-     * @return The labels register.
-     */
-    public Map<String, RuntimeOperation> getLabels() {
-        return labels;
-    }
-
-    /**
      * Get the next operation in context after the specified.
      *
      * @param operation The current operation.
@@ -79,15 +70,6 @@ public class TBasicVMDataContext {
         }
 
         return nextOperation;
-    }
-
-    /**
-     * Get operations in context.
-     *
-     * @return The operations list.
-     */
-    public List<RuntimeOperation> getOperations() {
-        return operations;
     }
 
     /**
