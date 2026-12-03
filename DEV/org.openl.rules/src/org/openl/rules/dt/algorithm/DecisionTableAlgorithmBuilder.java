@@ -50,7 +50,7 @@ import org.openl.types.impl.ParameterMethodCaller;
 import org.openl.types.java.JavaOpenClass;
 import org.openl.util.StringUtils;
 
-public class DecisionTableAlgorithmBuilder implements IAlgorithmBuilder {
+public class DecisionTableAlgorithmBuilder {
 
     /**
      * See also "Using datatype arrays in rules by user defined index" in Reference Guide. Array can be accessed using
@@ -167,7 +167,6 @@ public class DecisionTableAlgorithmBuilder implements IAlgorithmBuilder {
         }
     }
 
-    @Override
     public IDecisionTableAlgorithm prepareAndBuildAlgorithm(IBindingContext bindingContext) throws SyntaxNodeException {
         prepareCondAndActionParams(bindingContext);
         var ruleExecutionType = new DecisionTableDataType(table,
