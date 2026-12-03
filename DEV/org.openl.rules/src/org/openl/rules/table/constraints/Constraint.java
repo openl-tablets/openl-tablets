@@ -9,6 +9,4 @@ public interface Constraint {
 
     Object[] getParams();
 
-    boolean check(Object... valuesToCheck);
-
 }

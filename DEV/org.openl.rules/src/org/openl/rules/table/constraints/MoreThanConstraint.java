@@ -33,18 +33,4 @@ public class MoreThanConstraint extends AbstractConstraint {
         return params;
     }
 
-    @Override
-    @SuppressWarnings("unchecked")
-    public boolean check(Object... valuesToCheck) {
-        if (valuesToCheck.length > 1) {
-            var value1 = valuesToCheck[0];
-            var value2 = valuesToCheck[1];
-            if (value1 instanceof Comparable && value2 instanceof Comparable) {
-                var compareResult = ((Comparable<Object>) value1).compareTo(value2);
-                return compareResult > 0;
-            }
-        }
-        return false;
-    }
-
 }

@@ -10,11 +10,6 @@ public class UniqueInModuleConstraint extends AbstractConstraint {
     }
 
     @Override
-    public boolean check(Object... valuesToCheck) {
-        return false;
-    }
-
-    @Override
     public Object[] getParams() {
         return NO_PARAMS;
     }

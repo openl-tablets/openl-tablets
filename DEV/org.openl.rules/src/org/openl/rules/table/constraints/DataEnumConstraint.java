@@ -14,11 +14,6 @@ public class DataEnumConstraint extends AbstractConstraint {
     }
 
     @Override
-    public boolean check(Object... valuesToCheck) {
-        return false;
-    }
-
-    @Override
     public Object[] getParams() {
 
         if (params == null) {

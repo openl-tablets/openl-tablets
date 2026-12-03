@@ -52,12 +52,4 @@ public class RegexpValueConstraint extends AbstractConstraint {
     public Object[] getParams() {
         return new Object[]{String.class};
     }
-
-    @Override
-    public boolean check(Object... valuesToCheck) {
-        if (valuesToCheck.length == 1 && valuesToCheck[0] instanceof String string) {
-            return string.matches(regexp);
-        }
-        return false;
-    }
 }
