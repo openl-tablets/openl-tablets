@@ -46,11 +46,6 @@ public class DataTableStyleImpl extends DefaultTableStyleImpl implements DataTab
     }
 
     @Override
-    public NameValueRowStyle getLastRowStyle() {
-        return rowStyle;
-    }
-
-    @Override
     public CellStyle getDateStyle() {
         return dateFieldStyle;
     }

@@ -11,6 +11,5 @@ public interface DataTypeTableStyle extends TableStyle {
     @Override
     DataTypeRowStyle getRowStyle();
 
-    @Override
     DataTypeRowStyle getLastRowStyle();
 }
