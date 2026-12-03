@@ -46,14 +46,6 @@ public interface IDependencyManager {
     void resetAll();
 
     /**
-     * Return flag, describing is it execution mode or not.<br>
-     * In execution mode all meta info that is not used in rules running is being cleaned.
-     *
-     * @return flag is it execution mode or not.
-     */
-    boolean isExecutionMode();
-
-    /**
      * Some additional options for compilation defined externally(e.g. external dependencies, overridden system
      * properties)
      */

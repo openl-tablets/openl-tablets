@@ -65,7 +65,7 @@ To compile an OpenL Tablets project in execution mode, proceed as follows:
 
 -   If `SimpleProjectEngineFactory` is used, call the `setExecutionMode(boolean)` method of its builder.
 -   If `RulesEngineFactory` is used, call its `setExecutionMode(boolean)` method.
--   If a dependency manager is created directly, pass the flag to its constructor. The manager reports it with the `isExecutionMode()` method.
+-   If a dependency manager is created directly, pass the flag to its constructor.
 
 ### System Overview
 The following diagram displays how OpenL Tablets is used by different types of users:

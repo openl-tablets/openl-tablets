@@ -720,14 +720,6 @@ public abstract class AbstractDependencyManager implements IDependencyManager {
         dependencyRelations.add(dependencyRelation);
     }
 
-    /**
-     * In execution mode all meta info that is not used in rules running is being cleaned.
-     */
-    @Override
-    public boolean isExecutionMode() {
-        return executionMode;
-    }
-
     @Override
     public Map<String, Object> getExternalParameters() {
         return externalParameters;
