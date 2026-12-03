@@ -44,9 +44,4 @@ public class ConditionsTableBoundNode extends ADtColumnsDefinitionTableBoundNode
         return false;
     }
 
-    @Override
-    protected boolean isReturns() {
-        return false;
-    }
-
 }

@@ -647,6 +647,4 @@ public abstract class ADtColumnsDefinitionTableBoundNode extends ATableBoundNode
     protected abstract boolean isConditions();
 
     protected abstract boolean isActions();
-
-    protected abstract boolean isReturns();
 }
