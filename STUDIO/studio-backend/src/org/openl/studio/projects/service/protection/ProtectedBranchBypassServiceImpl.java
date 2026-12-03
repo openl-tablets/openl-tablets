@@ -31,8 +31,14 @@ public class ProtectedBranchBypassServiceImpl implements ProtectedBranchBypassSe
         return aclProjectsHelper.hasPermission(project, BasePermission.ADMINISTRATION);
     }
 
-    @Override
-    public boolean isBypassEligible(String repoId) {
+    /**
+     * Repository-scoped eligibility, used when no project context exists yet
+     * (e.g. {@code createProjectFromZip}).
+     *
+     * @return {@code true} if the global setting is enabled AND the current user has
+     *         {@code ADMINISTRATION} on the given repository.
+     */
+    boolean isBypassEligible(String repoId) {
         if (!enabled || repoId == null) {
             return false;
         }

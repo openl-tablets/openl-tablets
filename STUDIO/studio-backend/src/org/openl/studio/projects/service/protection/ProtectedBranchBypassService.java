@@ -25,15 +25,6 @@ public interface ProtectedBranchBypassService {
     boolean isBypassEligible(AProject project);
 
     /**
-     * Repository-scoped eligibility, used when no project context exists yet
-     * (e.g. {@code createProjectFromZip}).
-     *
-     * @return {@code true} if the global setting is enabled AND the current user has
-     *         {@code ADMINISTRATION} on the given repository.
-     */
-    boolean isBypassEligible(String repoId);
-
-    /**
      * Central gate for protected-branch operations. Must be called before performing the
      * mutation.
      * <ul>
