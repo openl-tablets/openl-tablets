@@ -22,7 +22,6 @@ import org.openl.vm.IRuntimeEnv;
 public class PropertyTableBoundNode extends ATableBoundNode implements IMemberBoundNode {
 
     private PropertiesOpenField field;
-    @Getter
     @Setter
     private TableProperties propertiesInstance;
     @Getter
