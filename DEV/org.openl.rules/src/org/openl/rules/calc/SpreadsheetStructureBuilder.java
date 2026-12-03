@@ -1112,7 +1112,7 @@ public class SpreadsheetStructureBuilder {
             headerNameNode = new IdentifierNode(headerNameNode.getType(), location, headerName, headerNameNode.getModule());
         }
 
-        var parsed = new SymbolicTypeDefinition(headerNameNode, typeIdentifierNode, endsWithAsterisk, endsWithTilde, source);
+        var parsed = new SymbolicTypeDefinition(headerNameNode, typeIdentifierNode, endsWithAsterisk, endsWithTilde);
 
         if (!registered.add(headerName)) {
             // Register error if the Step name was already registered for the Spreadsheet.
