@@ -130,11 +130,6 @@ public class Table implements ITable {
     }
 
     @Override
-    public Object getData(int row) {
-        return Array.get(dataArray, row);
-    }
-
-    @Override
     public IGridTable getHeaderTable() {
         return logicalTable.getRow(0).getSource();
     }

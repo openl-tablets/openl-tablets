@@ -42,8 +42,6 @@ public interface ITable {
 
     int getColumnIndex(String columnName);
 
-    Object getData(int row);
-
     Object getDataArray();
 
     ITableModel getDataModel();
