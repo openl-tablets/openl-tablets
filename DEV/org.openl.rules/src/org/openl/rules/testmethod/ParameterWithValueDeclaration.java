@@ -14,7 +14,6 @@ import org.openl.types.java.JavaOpenClass;
 public class ParameterWithValueDeclaration extends ParameterDeclaration {
     public static final ParameterWithValueDeclaration[] EMPTY_ARRAY = new ParameterWithValueDeclaration[0];
     @Getter
-    @Setter
     private Object value;
     @Getter
     @Setter
