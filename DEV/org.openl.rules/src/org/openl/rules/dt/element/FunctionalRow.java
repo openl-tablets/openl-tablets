@@ -870,19 +870,6 @@ public abstract class FunctionalRow implements IDecisionRow {
     }
 
     @Override
-    public boolean isEqual(int rule1, int rule2) {
-        var n = getNumberOfParams();
-        for (var i = 0; i < n; i++) {
-            var p1 = getParamValue(i, rule1);
-            var p2 = getParamValue(i, rule2);
-            if (p1 != p2 && p1 != null && !p1.equals(p2)) {
-                return false;
-            }
-        }
-        return true;
-    }
-
-    @Override
     public String toString() {
         return name + " : " + codeTable;
     }

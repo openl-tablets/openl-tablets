@@ -58,6 +58,4 @@ public interface IDecisionRow extends IBaseDecisionRow {
 
     Object loadValue(int row, int ruleN, Object target, Object[] tableParams, IRuntimeEnv env);
 
-    boolean isEqual(int rule1, int rule2);
-
 }
