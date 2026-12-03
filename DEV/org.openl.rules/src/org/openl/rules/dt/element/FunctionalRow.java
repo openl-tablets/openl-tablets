@@ -189,8 +189,7 @@ public abstract class FunctionalRow implements IDecisionRow {
         return decisionTable;
     }
 
-    @Override
-    public boolean hasDeclaredParams() {
+    boolean hasDeclaredParams() {
         var res = false;
         for (var i = 0; i < paramsTable.getHeight(); i++) {
             var paramTable = paramsTable.getRow(i);
