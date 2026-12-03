@@ -15,7 +15,6 @@ import org.openl.rules.lang.xls.binding.TableVersionComparator;
 import org.openl.rules.lang.xls.binding.XlsModuleOpenClass;
 import org.openl.rules.lang.xls.binding.wrapper.IRulesMethodWrapper;
 import org.openl.rules.lang.xls.binding.wrapper.WrapperLogic;
-import org.openl.rules.lang.xls.syntax.TableSyntaxNode;
 import org.openl.rules.method.ITablePropertiesMethod;
 import org.openl.rules.table.properties.DimensionPropertiesMethodKey;
 import org.openl.runtime.IRuntimeContext;
@@ -339,6 +338,4 @@ public abstract class OpenMethodDispatcher implements IOpenMethod {
     public IOpenMethod getTargetMethod() {
         return this.candidates.getFirst();
     }
-
-    public abstract TableSyntaxNode getDispatcherTable();
 }

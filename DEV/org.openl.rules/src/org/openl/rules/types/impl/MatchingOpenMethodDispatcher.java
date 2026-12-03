@@ -87,7 +87,6 @@ public class MatchingOpenMethodDispatcher extends OpenMethodDispatcher {
 
     }
 
-    @Override
     public TableSyntaxNode getDispatcherTable() {
         if (decisionTableOpenMethod == null) {
             var moduleOpenClass = getDeclaringClass();
