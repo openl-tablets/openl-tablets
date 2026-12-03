@@ -13,11 +13,6 @@ import org.openl.rules.ruleservice.core.RuleServiceUndeployException;
  */
 public interface ServiceManager {
     /**
-     * Determine services to be deployed on start.
-     */
-    void start();
-
-    /**
      * Deploys the specified service.
      *
      * @param service Service to deploy.

@@ -90,7 +90,6 @@ public class ServiceManagerImpl implements ServiceManager, DataSourceListener, S
     /**
      * Determine services to be deployed on start.
      */
-    @Override
     public void start() {
         log.info("Assembling services after service manager start.");
         processServices();
