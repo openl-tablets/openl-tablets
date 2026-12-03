@@ -598,8 +598,14 @@ public abstract class AbstractDependencyManager implements IDependencyManager {
         }
     }
 
-    @Override
-    public synchronized void reset(ResolvedDependency dependency) {
+    /**
+     * Remove given dependency from cache.
+     *
+     * <p>A dependency this manager does not load has nothing cached and is left alone.
+     *
+     * @param dependency to be cleaned from cache.
+     */
+    protected synchronized void reset(ResolvedDependency dependency) {
         if (dependency == null) {
             return;
         }
