@@ -8,8 +8,4 @@ public interface IMatchingExpression {
 
     String getContextAttribute();
 
-    IMatchingExpression getContextAttributeExpression();
-
-    boolean isContextAttributeExpression();
-
 }

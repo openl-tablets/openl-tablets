@@ -8,13 +8,11 @@ import org.openl.util.StringUtils;
 
 public abstract class AMatchingExpression implements IMatchingExpression {
 
-    private String contextAttribute;
+    private final String contextAttribute;
     @Getter
     private String operation;
     @Getter
     private String operationName;
-    @Getter
-    private IMatchingExpression contextAttributeExpression;
 
     protected AMatchingExpression(String operationName, String operation, String contextAttribute) {
         this.contextAttribute = Objects.requireNonNull(contextAttribute, "contextAttribute cannot be null");
@@ -32,11 +30,7 @@ public abstract class AMatchingExpression implements IMatchingExpression {
 
     @Override
     public String getContextAttribute() {
-        if (!isContextAttributeExpression()) {
-            return contextAttribute;
-        } else {
-            return getContextAttributeExpression().getContextAttribute();
-        }
+        return contextAttribute;
     }
 
 }
