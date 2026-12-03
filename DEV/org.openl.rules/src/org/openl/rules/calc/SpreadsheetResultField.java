@@ -1,7 +1,6 @@
 package org.openl.rules.calc;
 
 import lombok.Getter;
-import lombok.Setter;
 
 import org.openl.base.INamedThing;
 import org.openl.binding.impl.NodeDescriptionHolder;
@@ -12,8 +11,7 @@ import org.openl.vm.IRuntimeEnv;
 
 public class SpreadsheetResultField extends AOpenField implements NodeDescriptionHolder {
     @Getter
-    @Setter
-    private IOpenClass declaringClass;
+    private final IOpenClass declaringClass;
 
     public SpreadsheetResultField(IOpenClass declaringClass, String name, IOpenClass type) {
         super(name, type);
