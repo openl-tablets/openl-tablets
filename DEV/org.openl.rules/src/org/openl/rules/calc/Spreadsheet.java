@@ -7,7 +7,6 @@ import org.apache.commons.collections4.BidiMap;
 import org.apache.commons.collections4.bidimap.DualLinkedHashBidiMap;
 
 import org.openl.binding.BindingDependencies;
-import org.openl.rules.annotations.Executable;
 import org.openl.rules.binding.RulesBindingDependencies;
 import org.openl.rules.calc.element.SpreadsheetCell;
 import org.openl.rules.calc.result.IResultBuilder;
@@ -18,7 +17,6 @@ import org.openl.types.IOpenMethodHeader;
 import org.openl.types.Invokable;
 import org.openl.vm.IRuntimeEnv;
 
-@Executable
 public class Spreadsheet extends ExecutableRulesMethod {
 
     public static final String SPREADSHEETRESULT_TYPE_PREFIX = "SpreadsheetResult";

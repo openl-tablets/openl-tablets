@@ -2,7 +2,6 @@ package org.openl.rules.method.table;
 
 import org.openl.binding.BindingDependencies;
 import org.openl.binding.IBoundMethodNode;
-import org.openl.rules.annotations.Executable;
 import org.openl.rules.binding.RulesBindingDependencies;
 import org.openl.rules.method.ExecutableRulesMethod;
 import org.openl.types.IOpenMethod;
@@ -17,7 +16,6 @@ import org.openl.vm.IRuntimeEnv;
 // Kept as an open refactoring task: it needs a design change beyond this cleanup.
 @SuppressWarnings("java:S1135")
 // TODO: rename to MethodTable.
-@Executable
 public class TableMethod extends ExecutableRulesMethod {
 
     private CompositeMethod method;

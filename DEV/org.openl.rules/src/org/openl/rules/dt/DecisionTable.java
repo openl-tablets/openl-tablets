@@ -17,7 +17,6 @@ import org.openl.OpenL;
 import org.openl.binding.BindingDependencies;
 import org.openl.binding.IBindingContext;
 import org.openl.binding.impl.module.ModuleOpenClass;
-import org.openl.rules.annotations.Executable;
 import org.openl.rules.binding.RulesBindingDependencies;
 import org.openl.rules.calc.CustomSpreadsheetResultOpenClass;
 import org.openl.rules.dt.algorithm.DecisionTableAlgorithmBuilder;
@@ -42,7 +41,6 @@ import org.openl.vm.IRuntimeEnv;
 /**
  * @author snshor
  */
-@Executable
 public class DecisionTable extends ExecutableRulesMethod implements IDecisionTable {
 
     @Getter

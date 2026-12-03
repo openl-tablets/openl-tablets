@@ -9,7 +9,6 @@ import lombok.Getter;
 import lombok.Setter;
 
 import org.openl.binding.BindingDependencies;
-import org.openl.rules.annotations.Executable;
 import org.openl.rules.binding.RulesBindingDependencies;
 import org.openl.rules.tbasic.runtime.operations.RuntimeOperation;
 import org.openl.types.IOpenClass;
@@ -22,7 +21,6 @@ import org.openl.vm.IRuntimeEnv;
  * <p>
  * Allows users to represent any algorithm in tables using simple TBasic syntax.
  */
-@Executable
 public class Algorithm extends AlgorithmFunction {
 
     /***************************************************************************

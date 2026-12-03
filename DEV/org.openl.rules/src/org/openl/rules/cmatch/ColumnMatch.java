@@ -6,7 +6,6 @@ import lombok.Getter;
 import lombok.Setter;
 
 import org.openl.binding.BindingDependencies;
-import org.openl.rules.annotations.Executable;
 import org.openl.rules.binding.RulesBindingDependencies;
 import org.openl.rules.cmatch.algorithm.IMatchAlgorithmExecutor;
 import org.openl.rules.method.ExecutableRulesMethod;
@@ -14,7 +13,6 @@ import org.openl.source.IOpenSourceCodeModule;
 import org.openl.types.IOpenMethodHeader;
 import org.openl.vm.IRuntimeEnv;
 
-@Executable
 public class ColumnMatch extends ExecutableRulesMethod {
     @Getter
     @Setter
