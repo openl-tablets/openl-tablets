@@ -41,11 +41,4 @@ public interface ArtefactPath {
      */
     String segment(int index);
 
-    /**
-     * Returns number of segments in the path
-     *
-     * @return integer number of segments
-     */
-    int segmentCount();
-
 }

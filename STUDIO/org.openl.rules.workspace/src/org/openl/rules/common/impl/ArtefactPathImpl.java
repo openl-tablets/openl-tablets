@@ -127,11 +127,7 @@ public class ArtefactPathImpl implements ArtefactPath {
         return segments.get(index);
     }
 
-    /**
-     * {@inheritDoc}
-     */
-    @Override
-    public int segmentCount() {
+    private int segmentCount() {
         return segments.size();
     }
 
