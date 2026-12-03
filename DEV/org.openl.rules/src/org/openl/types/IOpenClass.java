@@ -8,7 +8,7 @@ package org.openl.types;
 
 import java.util.Collection;
 
-import org.openl.binding.IOpenLibrary;
+import org.openl.binding.IMethodFactory;
 import org.openl.binding.exception.AmbiguousFieldException;
 import org.openl.domain.IType;
 import org.openl.meta.IMetaHolder;
@@ -23,7 +23,7 @@ import org.openl.vm.IRuntimeEnv;
  * <a href="https://www.w3.org/TR/owl2-syntax/#Classes">OWL:Class</a>.
  */
 
-public interface IOpenClass extends IType, IOpenLibrary, IMetaHolder {
+public interface IOpenClass extends IType, IMethodFactory, IMetaHolder {
 
     IOpenClass[] EMPTY = {};
 
@@ -37,6 +37,8 @@ public interface IOpenClass extends IType, IOpenLibrary, IMetaHolder {
     Collection<IOpenField> getDeclaredFields();
 
     IAggregateInfo getAggregateInfo();
+
+    IOpenField getVar(String name, boolean strictMatch) throws AmbiguousFieldException;
 
     IOpenField getField(String name);
 
