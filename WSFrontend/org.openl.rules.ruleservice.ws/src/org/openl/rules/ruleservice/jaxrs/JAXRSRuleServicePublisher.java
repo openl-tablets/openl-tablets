@@ -21,9 +21,7 @@ import org.apache.cxf.feature.Feature;
 import org.apache.cxf.jaxrs.lifecycle.SingletonResourceProvider;
 import org.apache.cxf.jaxrs.spring.JAXRSServerFactoryBeanDefinitionParser;
 import org.jspecify.annotations.Nullable;
-import org.springframework.beans.factory.ObjectFactory;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.env.Environment;
 
@@ -32,7 +30,6 @@ import org.openl.rules.ruleservice.core.OpenLService;
 import org.openl.rules.ruleservice.core.RuleServiceDeployException;
 import org.openl.rules.ruleservice.core.RuleServiceInstantiationException;
 import org.openl.rules.ruleservice.core.RuleServiceUndeployException;
-import org.openl.rules.ruleservice.core.ServiceDescription;
 import org.openl.rules.ruleservice.core.ServiceInvocationAdvice;
 import org.openl.rules.ruleservice.publish.RuleServicePublisher;
 import org.openl.rules.ruleservice.publish.URLHelper;
@@ -52,15 +49,10 @@ import org.openl.rules.ruleservice.storelogdata.StoreLogDataManager;
 public class JAXRSRuleServicePublisher implements RuleServicePublisher {
     public static final String REST_PREFIX = "REST/";
 
-
     private final Map<OpenLService, Server> runningServices = new ConcurrentHashMap<>();
 
     @Value("${ruleservice.authentication.enabled}")
     private final boolean authenticationEnabled;
-
-    @Getter
-    @Setter(onMethod_ = {@Autowired, @Qualifier("serviceDescriptionInProcess")})
-    private ObjectFactory<ServiceDescription> serviceDescriptionObjectFactory;
 
     @Getter
     @Setter(onMethod_ = @Autowired)
