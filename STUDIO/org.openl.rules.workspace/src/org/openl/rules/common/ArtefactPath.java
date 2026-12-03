@@ -33,12 +33,4 @@ public interface ArtefactPath {
      */
     String getStringValue(int skip);
 
-    /**
-     * Gets a segment in the path.
-     *
-     * @param index position of segment in the path
-     * @return value of segment
-     */
-    String segment(int index);
-
 }

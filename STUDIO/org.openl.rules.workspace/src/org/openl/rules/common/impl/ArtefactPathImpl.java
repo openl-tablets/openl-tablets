@@ -119,14 +119,6 @@ public class ArtefactPathImpl implements ArtefactPath {
         return getStringValue().hashCode();
     }
 
-    /**
-     * {@inheritDoc}
-     */
-    @Override
-    public String segment(int index) {
-        return segments.get(index);
-    }
-
     private int segmentCount() {
         return segments.size();
     }
