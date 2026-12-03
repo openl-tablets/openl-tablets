@@ -6,7 +6,7 @@ import org.openl.domain.IIntIterator;
 import org.openl.domain.IntArrayIterator;
 import org.openl.rules.dt.index.IRuleIndex;
 
-public class DecisionTableRuleNode implements IDecisionTableRuleNode {
+public class DecisionTableRuleNode {
 
     static final int[] ZERO_ARRAY = new int[0];
     private int[] rules;
@@ -26,7 +26,6 @@ public class DecisionTableRuleNode implements IDecisionTableRuleNode {
         }
     }
 
-    @Override
     public int[] getRules() {
         if (rules == null) {
             if (nextIndex == null) {
