@@ -7,7 +7,6 @@ import java.util.IdentityHashMap;
 import java.util.Map;
 import java.util.Set;
 
-import lombok.Getter;
 import lombok.Setter;
 import org.jspecify.annotations.Nullable;
 
@@ -29,7 +28,6 @@ public class DatatypeArrayMultiRowElementContext {
         return values != null && valuesOfRows.contains(values);
     }
 
-    @Getter
     @Setter
     private int row;
 
