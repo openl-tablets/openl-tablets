@@ -30,11 +30,4 @@ public interface IType extends INamedThing {
      * T2.isInstance(x)) -> T1.isInstance(x)
      */
     boolean isAssignableFrom(IType type);
-
-    /**
-     * @return true if the object belongs to this type
-     * <p>
-     * Please note how it is similar to selector or domain methods
-     */
-    boolean isInstance(Object obj);
 }

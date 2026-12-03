@@ -90,7 +90,6 @@ public interface IOpenClass extends IType, IMethodFactory, IMetaHolder {
      * Java primitives. Java spec says that a corresponding method of java.lang.Class will return false in case
      * of primitive types.
      */
-    @Override
     boolean isInstance(Object instance);
 
     /**
