@@ -20,8 +20,6 @@ public interface User extends UserDetails {
 
     String getEmail();
 
-    boolean hasPrivilege(String privilege);
-
     UserExternalFlags getExternalFlags();
 
     /**

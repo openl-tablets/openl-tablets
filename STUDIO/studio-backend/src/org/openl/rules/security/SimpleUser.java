@@ -91,7 +91,6 @@ public class SimpleUser implements User {
         return true;
     }
 
-    @Override
     public boolean hasPrivilege(String privilege) {
         for (var auth : privileges) {
             if (auth.getAuthority().equals(privilege)) {
