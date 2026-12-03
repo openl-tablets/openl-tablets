@@ -4,9 +4,9 @@ import { Link } from 'react-router'
 import { Button } from 'antd'
 import { createStyles } from 'antd-style'
 
-const DEFAULT_MAX_CHARS = 220
+const MAX_CHARS = 220
 // A multi-line message collapses to its first line — the subject — the way git shows a commit.
-const DEFAULT_MAX_LINES = 1
+const MAX_LINES = 1
 
 const useStyles = createStyles(({ css }) => ({
     root: css`
@@ -43,20 +43,18 @@ interface GitCommitMessageProps {
     message?: string | null
     /** A part of the message shown as a link, such as the project a copy was made from. */
     link?: MessageLink | undefined
-    maxChars?: number
-    maxLines?: number
     strong?: boolean
     testId?: string
 }
 
-const trimByLines = (message: string, maxLines: number): string => message.split(/\r?\n/).slice(0, maxLines).join('\n')
+const trimByLines = (message: string): string => message.split(/\r?\n/).slice(0, MAX_LINES).join('\n')
 
-const excerptOf = (message: string, maxChars: number, maxLines: number): string => {
-    const byLines = trimByLines(message, maxLines)
-    if (byLines.length <= maxChars) {
+const excerptOf = (message: string): string => {
+    const byLines = trimByLines(message)
+    if (byLines.length <= MAX_CHARS) {
         return byLines.trimEnd()
     }
-    return byLines.slice(0, maxChars).trimEnd()
+    return byLines.slice(0, MAX_CHARS).trimEnd()
 }
 
 /**
@@ -69,8 +67,6 @@ export const GitCommitMessage = ({
     className,
     message,
     link,
-    maxChars = DEFAULT_MAX_CHARS,
-    maxLines = DEFAULT_MAX_LINES,
     strong,
     testId,
 }: GitCommitMessageProps) => {
@@ -79,8 +75,8 @@ export const GitCommitMessage = ({
     const [expanded, setExpanded] = useState(false)
     const text = message?.trim() || '—'
     const lineCount = useMemo(() => text.split(/\r?\n/).length, [text])
-    const collapsible = text.length > maxChars || lineCount > maxLines
-    const visibleText = expanded || !collapsible ? text : `${excerptOf(text, maxChars, maxLines)}...`
+    const collapsible = text.length > MAX_CHARS || lineCount > MAX_LINES
+    const visibleText = expanded || !collapsible ? text : `${excerptOf(text)}...`
 
     return (
         <span className={cx(styles.root, className)} data-testid={testId}>
