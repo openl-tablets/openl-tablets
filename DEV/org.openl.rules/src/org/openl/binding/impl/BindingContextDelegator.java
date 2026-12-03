@@ -5,7 +5,6 @@ import java.util.List;
 import java.util.Map;
 
 import lombok.Getter;
-import lombok.Setter;
 
 import org.openl.OpenL;
 import org.openl.binding.IBindingContext;
@@ -31,7 +30,6 @@ import org.openl.types.IOpenField;
 public class BindingContextDelegator implements IBindingContextDelegator {
 
     @Getter
-    @Setter
     protected IBindingContext delegate;
 
     public BindingContextDelegator(IBindingContext delegate) {

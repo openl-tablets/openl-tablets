@@ -11,8 +11,6 @@ package org.openl.binding;
  */
 public interface IBindingContextDelegator extends IBindingContext {
 
-    void setDelegate(IBindingContext delegate);
-
     void setTopDelegate(IBindingContext delegate);
 
 }
