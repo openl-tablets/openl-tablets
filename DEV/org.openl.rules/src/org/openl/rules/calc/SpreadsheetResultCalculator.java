@@ -28,7 +28,6 @@ public class SpreadsheetResultCalculator implements IDynamicObject {
     /**
      * Copy of the call environment.
      */
-    @Getter
     protected final IRuntimeEnv env;
 
     private final Object[][] results;
