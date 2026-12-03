@@ -2927,7 +2927,7 @@ public final class DecisionTableHelper {
                             false,
                             isHorizontal));
                 } else if (sourceTableColumn == 0 && fuzzyResult.getToken() instanceof RuleToken) {
-                    dtHeaders.add(new FuzzyRulesDTHeader(title, sourceTableColumn, h, w0, fuzzyResult));
+                    dtHeaders.add(new FuzzyRulesDTHeader(sourceTableColumn, h, w0));
                 }
             }
 
