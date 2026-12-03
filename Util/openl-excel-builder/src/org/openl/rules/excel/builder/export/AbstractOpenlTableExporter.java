@@ -10,12 +10,11 @@ import org.apache.poi.ss.usermodel.Sheet;
 import org.apache.poi.ss.util.CellRangeAddress;
 
 import org.openl.rules.excel.builder.CellRangeSettings;
-import org.openl.rules.excel.builder.OpenlTableWriter;
 import org.openl.rules.excel.builder.template.TableStyle;
 import org.openl.rules.model.scaffolding.Model;
 import org.openl.rules.table.xls.PoiExcelHelper;
 
-public abstract class AbstractOpenlTableExporter<T extends Model> implements OpenlTableWriter<T> {
+public abstract class AbstractOpenlTableExporter<T extends Model> {
 
     public static final Cursor TOP_LEFT_POSITION = new Cursor(1, 2);
     public static final int DEFAULT_MARGIN = 3;
@@ -25,7 +24,6 @@ public abstract class AbstractOpenlTableExporter<T extends Model> implements Ope
     @Setter
     private TableStyle tableStyle;
 
-    @Override
     public Sheet export(Collection<T> models, Sheet sheet) {
         if (models == null || models.isEmpty()) {
             return null;
