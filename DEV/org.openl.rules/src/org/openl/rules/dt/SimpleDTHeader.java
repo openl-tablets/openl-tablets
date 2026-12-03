@@ -1,15 +1,9 @@
 package org.openl.rules.dt;
 
-import lombok.Getter;
-
 class SimpleDTHeader extends DTHeader {
 
-    @Getter
-    private String title;
-
-    SimpleDTHeader(int methodParameterIndex, String statement, String title, int column, int row, int width) {
+    SimpleDTHeader(int methodParameterIndex, String statement, int column, int row, int width) {
         super(new int[]{methodParameterIndex}, statement, column, row, width, width, false);
-        this.title = title;
     }
 
     SimpleDTHeader(int methodParameterIndex, String statement, int column, int row) {

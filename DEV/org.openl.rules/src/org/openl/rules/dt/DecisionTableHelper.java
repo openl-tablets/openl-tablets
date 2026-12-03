@@ -1496,7 +1496,6 @@ public final class DecisionTableHelper {
         SimpleReturnDTHeader simpleDTReturnHeader;
         if (dtHeader instanceof FuzzyDTHeader fuzzyDTHeader) {
             simpleDTReturnHeader = new SimpleReturnDTHeader(fuzzyDTHeader.getStatement(),
-                    fuzzyDTHeader.getTitle(),
                     fuzzyDTHeader.getColumn(),
                     0,
                     fuzzyDTHeader.getWidth());
@@ -4046,7 +4045,7 @@ public final class DecisionTableHelper {
         if (numberOfHConditions == 0) {
             String titleForColumn = getTitleForColumn(originalTable, firstColumnHeight, column);
             var width = originalTable.getSource().getCell(column, 0).getWidth();
-            lastSimpleReturnDTHeader = new SimpleReturnDTHeader(null, titleForColumn, column, row, width);
+            lastSimpleReturnDTHeader = new SimpleReturnDTHeader(null, column, row, width);
             if (fuzzyContext != null && fuzzyContext.isFuzzySupportsForReturnType()) {
                 var returnTypeFuzzyExtractResult = OpenLFuzzyUtils
                         .fuzzyExtract(titleForColumn, new Token[]{new Token(returnTokenString, -1)}, true);
@@ -4103,14 +4102,12 @@ public final class DecisionTableHelper {
         if (i < numberOfParameters - numberOfHConditions) {
             var simpleDTHeader = new SimpleDTHeader(i,
                     decisionTable.getSignature().getParameterName(i),
-                    null,
                     column,
                     row,
                     w);
             dtHeaders.add(simpleDTHeader);
         } else if (numberOfHConditions == 0) {
             var simpleReturnDTHeader = new SimpleReturnDTHeader(null,
-                    null,
                     column,
                     row,
                     w);
