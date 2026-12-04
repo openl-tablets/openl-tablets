@@ -463,10 +463,6 @@ public class XlsSheetGridModel extends AGrid implements IWritableGrid {
         return getSheet().getFirstRowNum();
     }
 
-    public String getName() {
-        return sheetSource.getSheetName();
-    }
-
     @Override
     public int getNumberOfMergedRegions() {
         try {
