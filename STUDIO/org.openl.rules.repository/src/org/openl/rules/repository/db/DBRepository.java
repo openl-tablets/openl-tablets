@@ -17,6 +17,7 @@ import java.util.Locale;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.concurrent.atomic.AtomicReference;
+import java.util.function.Function;
 
 import lombok.Getter;
 import lombok.Setter;
@@ -54,32 +55,7 @@ abstract class DBRepository implements Repository, Closeable {
 
     @Override
     public List<FileData> list(String path) throws IOException {
-        Connection connection = null;
-        PreparedStatement statement = null;
-        ResultSet rs = null;
-        try {
-            connection = getConnection();
-            statement = connection.prepareStatement(settings().selectAllMetaInfo);
-            statement.setString(1, makePathPattern(path));
-            rs = statement.executeQuery();
-
-            var filesData = new ArrayList<FileData>();
-            while (rs.next()) {
-                var fileData = createFileData(rs);
-                filesData.add(fileData);
-            }
-
-            rs.close();
-            statement.close();
-
-            return filesData;
-        } catch (SQLException e) {
-            throw new IOException(e);
-        } finally {
-            SqlDBUtils.safeClose(rs);
-            SqlDBUtils.safeClose(statement);
-            SqlDBUtils.safeClose(connection);
-        }
+        return query(s -> s.selectAllMetaInfo, st -> st.setString(1, makePathPattern(path)), this::readAllFileData);
     }
 
     @Override
@@ -89,31 +65,7 @@ abstract class DBRepository implements Repository, Closeable {
 
     @Override
     public FileItem read(String name) throws IOException {
-        Connection connection = null;
-        PreparedStatement statement = null;
-        ResultSet rs = null;
-        try {
-            connection = getConnection();
-            statement = connection.prepareStatement(settings().readActualFile);
-            statement.setString(1, name);
-            rs = statement.executeQuery();
-
-            FileItem fileItem = null;
-            if (rs.next()) {
-                fileItem = createFileItem(rs);
-            }
-
-            rs.close();
-            statement.close();
-
-            return fileItem;
-        } catch (SQLException e) {
-            throw new IOException(e);
-        } finally {
-            SqlDBUtils.safeClose(rs);
-            SqlDBUtils.safeClose(statement);
-            SqlDBUtils.safeClose(connection);
-        }
+        return query(s -> s.readActualFile, st -> st.setString(1, name), rs -> rs.next() ? createFileItem(rs) : null);
     }
 
     @Override
@@ -227,32 +179,7 @@ abstract class DBRepository implements Repository, Closeable {
 
     @Override
     public List<FileData> listHistory(String name) throws IOException {
-        Connection connection = null;
-        PreparedStatement statement = null;
-        ResultSet rs = null;
-        try {
-            connection = getConnection();
-            statement = connection.prepareStatement(settings().selectAllHistoryMetaInfo);
-            statement.setString(1, name);
-            rs = statement.executeQuery();
-
-            var filesData = new ArrayList<FileData>();
-            while (rs.next()) {
-                var fileData = createFileData(rs);
-                filesData.add(fileData);
-            }
-
-            rs.close();
-            statement.close();
-
-            return filesData;
-        } catch (SQLException e) {
-            throw new IOException(e);
-        } finally {
-            SqlDBUtils.safeClose(rs);
-            SqlDBUtils.safeClose(statement);
-            SqlDBUtils.safeClose(connection);
-        }
+        return query(s -> s.selectAllHistoryMetaInfo, st -> st.setString(1, name), this::readAllFileData);
     }
 
     @Override
@@ -273,32 +200,10 @@ abstract class DBRepository implements Repository, Closeable {
         if (versionId == null) {
             return null;
         }
-        Connection connection = null;
-        PreparedStatement statement = null;
-        ResultSet rs = null;
-        try {
-            connection = getConnection();
-            statement = connection.prepareStatement(settings().readHistoricFile);
-            statement.setLong(1, versionId);
-            statement.setString(2, name);
-            rs = statement.executeQuery();
-
-            FileItem fileItem = null;
-            if (rs.next()) {
-                fileItem = createFileItem(rs);
-            }
-
-            rs.close();
-            statement.close();
-
-            return fileItem;
-        } catch (SQLException e) {
-            throw new IOException(e);
-        } finally {
-            SqlDBUtils.safeClose(rs);
-            SqlDBUtils.safeClose(statement);
-            SqlDBUtils.safeClose(connection);
-        }
+        return query(s -> s.readHistoricFile, st -> {
+            st.setLong(1, versionId);
+            st.setString(2, name);
+        }, rs -> rs.next() ? createFileItem(rs) : null);
     }
 
     @Override
@@ -458,25 +363,35 @@ abstract class DBRepository implements Repository, Closeable {
     }
 
     private @Nullable FileData getHistoryVersionFileData(String name, long versionId) throws IOException {
+        return query(s -> s.readHistoricFileMetaInfo, st -> {
+            st.setLong(1, versionId);
+            st.setString(2, name);
+        }, rs -> rs.next() ? createFileData(rs) : null);
+    }
+
+    /**
+     * Runs a query on a connection of its own and reads its result.
+     *
+     * @param sql the statement to take from the settings, which exist only after the connection is open
+     */
+    private <T extends @Nullable Object> T query(Function<Settings, String> sql,
+                                                 Binder binder,
+                                                 Reader<T> reader) throws IOException {
         Connection connection = null;
         PreparedStatement statement = null;
         ResultSet rs = null;
         try {
             connection = getConnection();
-            statement = connection.prepareStatement(settings().readHistoricFileMetaInfo);
-            statement.setLong(1, versionId);
-            statement.setString(2, name);
+            statement = connection.prepareStatement(sql.apply(settings()));
+            binder.bind(statement);
             rs = statement.executeQuery();
 
-            FileData fileData = null;
-            if (rs.next()) {
-                fileData = createFileData(rs);
-            }
+            var result = reader.read(rs);
 
             rs.close();
             statement.close();
 
-            return fileData;
+            return result;
         } catch (SQLException e) {
             throw new IOException(e);
         } finally {
@@ -484,6 +399,24 @@ abstract class DBRepository implements Repository, Closeable {
             SqlDBUtils.safeClose(statement);
             SqlDBUtils.safeClose(connection);
         }
+    }
+
+    private List<FileData> readAllFileData(ResultSet rs) throws SQLException {
+        var filesData = new ArrayList<FileData>();
+        while (rs.next()) {
+            filesData.add(createFileData(rs));
+        }
+        return filesData;
+    }
+
+    @FunctionalInterface
+    private interface Binder {
+        void bind(PreparedStatement statement) throws SQLException;
+    }
+
+    @FunctionalInterface
+    private interface Reader<T> {
+        T read(ResultSet rs) throws SQLException;
     }
 
     private static FileNotFoundException versionNotFound(String name, String version) {
