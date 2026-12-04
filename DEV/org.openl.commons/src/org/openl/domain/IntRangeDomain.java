@@ -97,10 +97,6 @@ public class IntRangeDomain implements IDomain<Integer> {
         return containsNumber(n);
     }
 
-    public int size() {
-        return max - min + 1;
-    }
-
     @Override
     public String toString() {
         if (min == Integer.MIN_VALUE) {
