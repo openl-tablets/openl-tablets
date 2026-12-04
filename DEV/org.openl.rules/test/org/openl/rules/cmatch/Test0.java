@@ -1,22 +1,10 @@
 package org.openl.rules.cmatch;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-
 import static org.openl.rules.TestUtils.assertEx;
 
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 
-import org.openl.rules.TestUtils;
-import org.openl.rules.cmatch.algorithm.MatchAlgorithmCompilerBuilder;
-import org.openl.rules.cmatch.algorithm.MatchAlgorithmFactory;
-
 class Test0 {
-
-    @AfterEach
-    void restore() {
-        MatchAlgorithmFactory.setDefaultBuilder(new MatchAlgorithmCompilerBuilder());
-    }
 
     @Test
     void test1() {
@@ -49,12 +37,6 @@ class Test0 {
     }
 
     @Test
-    void test6() {
-        MatchAlgorithmFactory.setDefaultBuilder(null);
-        assertEx("test/rules/cmatch0/match0-6.xls", "Default algorithm builder is not defined.", "range=B3:L7");
-    }
-
-    @Test
     void test7() {
         assertEx("test/rules/cmatch0/match0-7.xls", "Illegal header format.", "range=B3:L7");
     }
@@ -62,19 +44,6 @@ class Test0 {
     @Test
     void test8() {
         assertEx("test/rules/cmatch0/match0-8.xls", "Insufficient rows.", "range=B3:L4");
-    }
-
-    @Test
-    void testCustom() {
-        MatchAlgorithmFactory.registerBuilder("ALGORITHM", new MatchAlgorithmCompilerBuilder());
-
-        ITestColumnMatch test = TestUtils.create("test/rules/ColumnMatch.xls", ITestColumnMatch.class);
-        var real = test.runColumnMatch("OO", "Y", 100);
-        assertEquals(2, real);
-    }
-
-    public interface ITestI {
-        int runColumnMatch(int i);
     }
 
 }

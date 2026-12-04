@@ -1,67 +1,27 @@
 package org.openl.rules.cmatch.algorithm;
 
-import java.util.LinkedHashMap;
-import java.util.Map;
-
-import lombok.Setter;
-
 public class MatchAlgorithmFactory {
 
     private MatchAlgorithmFactory() {
     }
 
-    private static final Map<String, IMatchAlgorithmCompilerBuilder> builders = new LinkedHashMap<>();
-    @Setter
-    private static IMatchAlgorithmCompilerBuilder defaultBuilder;
-
-    static {
-        // add well-known algorithms
-        var matchBuilder = new MatchAlgorithmCompilerBuilder();
-        registerBuilder("MATCH", matchBuilder);
-        registerBuilder("WEIGHTED", new WeightAlgorithmCompilerBuilder());
-        registerBuilder("SCORE", new ScoreAlgorithmCompilerBuilder());
-
-        setDefaultBuilder(matchBuilder);
-    }
-
     /**
      * Get compiler for algorithm by its name.
      * <p>
-     * You can pass {@literal null} as {@literal nameOfAlgorithm} to get compiler for default algorithm. But default
-     * algorithm may be undefined.
+     * You can pass {@literal null} as {@literal nameOfAlgorithm} to get compiler for default algorithm.
      *
      * @param nameOfAlgorithm name of algorithm
      * @return compiler for algorithm
      * @throws IllegalArgumentException if no algorithm is registered for that name
      */
     public static IMatchAlgorithmCompiler getAlgorithm(String nameOfAlgorithm) {
-        IMatchAlgorithmCompilerBuilder builder;
-        if (nameOfAlgorithm == null) {
-            if (defaultBuilder == null) {
-                throw new IllegalArgumentException("Default algorithm builder is not defined.");
-            }
-
-            builder = defaultBuilder;
-        } else {
-            builder = builders.get(nameOfAlgorithm);
-        }
-
-        if (builder == null) {
-            throw new IllegalArgumentException("Cannot find algorithm for name '%s'.".formatted(nameOfAlgorithm));
-        }
-
-        return builder.build();
-    }
-
-    /**
-     * Register algorithm compiler builder for specified algorithm name.
-     * <p>
-     * Note that if builder for such name was registered already it will be overwritten.
-     *
-     * @param nameOfAlgorithm algorithm name
-     * @param builder         compiler builder for algorithm
-     */
-    public static void registerBuilder(String nameOfAlgorithm, IMatchAlgorithmCompilerBuilder builder) {
-        builders.put(nameOfAlgorithm, builder);
+        return switch (nameOfAlgorithm) {
+            case "MATCH" -> new MatchAlgorithmCompiler();
+            case "WEIGHTED" -> new WeightAlgorithmCompiler();
+            case "SCORE" -> new ScoreAlgorithmCompiler();
+            case null -> new MatchAlgorithmCompiler();
+            default -> throw new IllegalArgumentException(
+                    "Cannot find algorithm for name '%s'.".formatted(nameOfAlgorithm));
+        };
     }
 }
