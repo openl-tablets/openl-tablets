@@ -224,6 +224,71 @@ class FirstCommitsTest {
     }
 
     /**
+     * A file of a listing is not deleted, and tells so without walking the history for its latest change.
+     */
+    @Test
+    void aListedFileTellsItIsNotDeletedWithoutItsHistory() throws Exception {
+        var walking = spy(repo);
+        var files = walking.list("a/");
+
+        assertEquals(1, files.size());
+        assertFalse(files.getFirst().isDeleted());
+        verify(walking, never()).findFirstCommits(any(), anySet(), any(), any());
+        verify(walking, never()).findFirstCommit(any(), any(), any());
+    }
+
+    /**
+     * A folder of a listing tells its version, the head of the branch, without walking the history for its latest
+     * change; its latest change is found once asked for.
+     */
+    @Test
+    void aListedFolderTellsItsVersionWithoutItsHistory() throws Exception {
+        var walking = spy(repo);
+        var folders = walking.listFolders("");
+
+        for (var folder : folders) {
+            assertEquals(head.getName(), folder.getVersion());
+        }
+        verify(walking, never()).findFirstCommits(any(), anySet(), any(), any());
+        verify(walking, never()).findFirstCommit(any(), any(), any());
+
+        var a = folders.stream().filter(folder -> "a".equals(folder.getName())).findFirst().orElseThrow();
+        assertEquals(changedA.getFullMessage(), a.getComment());
+        assertEquals(head.getName(), a.getVersion());
+    }
+
+    /**
+     * A version set to a folder stays, though its history cannot be read.
+     */
+    @Test
+    void aVersionSetToAFolderStays() throws Exception {
+        var walking = spy(repo);
+        var unreadable = new IOException("A pack cannot be read.");
+        doThrow(unreadable).when(walking).findFirstCommits(any(), anySet(), any(), any());
+        doThrow(unreadable).when(walking).findFirstCommit(any(), any(), any());
+        var folder = walking.listFolders("").getFirst();
+
+        folder.setVersion("Rules_7");
+
+        assertEquals("Rules_7", folder.getVersion());
+    }
+
+    /**
+     * A folder whose version cannot be read from its tags does not walk its history for it: the history would read
+     * the version from the same commit.
+     */
+    @Test
+    void aFolderWhoseTagsCannotBeReadDoesNotWalkItsHistory() throws Exception {
+        var walking = spy(repo);
+        doThrow(new IOException("The tags cannot be read.")).when(walking).versionOf(any(), any());
+        var folder = walking.listFolders("").getFirst();
+
+        assertNull(folder.getVersion());
+        verify(walking, never()).findFirstCommits(any(), anySet(), any(), any());
+        verify(walking, never()).findFirstCommit(any(), any(), any());
+    }
+
+    /**
      * A folder stands on the head of the branch it is read from, and tells its latest change: a folder read after the
      * walk finds its own.
      */
