@@ -30,7 +30,7 @@ public class DateRange extends Range<Date> {
     private final long lowerBound;
     private final long upperBound;
 
-    @Getter(onMethod_ = {@Transient})
+    @Getter(onMethod_ = @Transient)
     private final Type type;
 
     public DateRange(Date bound) {

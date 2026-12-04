@@ -18,7 +18,7 @@ public class StringRange extends Range<CharSequence> {
 
     private static final int TO_STRING_RANGE_CAST_DISTANCE = CastFactory.AFTER_FIRST_WAVE_CASTS_DISTANCE + 8;
 
-    @Getter(onMethod_ = {@Transient})
+    @Getter(onMethod_ = @Transient)
     private final Type type;
     @Getter
     private final NumericComparableString lowerBound;

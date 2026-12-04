@@ -19,7 +19,7 @@ import jakarta.validation.Payload;
  */
 @Documented
 @Constraint(validatedBy = RawTableHeaderConstraintValidator.class)
-@Target({ElementType.TYPE})
+@Target(ElementType.TYPE)
 @Retention(RetentionPolicy.RUNTIME)
 public @interface RawTableHeaderConstraint {
 

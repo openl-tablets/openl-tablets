@@ -22,7 +22,7 @@ public class CharRange extends Range<Character> {
     protected final Character min;
     @Getter
     protected final Character max;
-    @Getter(onMethod_ = {@Transient})
+    @Getter(onMethod_ = @Transient)
     protected final Type type;
 
     public CharRange(char min, char max) {

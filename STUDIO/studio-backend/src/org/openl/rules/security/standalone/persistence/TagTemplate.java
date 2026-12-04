@@ -15,7 +15,7 @@ import lombok.Setter;
 public class TagTemplate implements Serializable {
     @Serial
     private static final long serialVersionUID = 1L;
-    @Getter(onMethod_ = {@Id})
+    @Getter(onMethod_ = @Id)
     @Setter
     private String template;
     @Getter

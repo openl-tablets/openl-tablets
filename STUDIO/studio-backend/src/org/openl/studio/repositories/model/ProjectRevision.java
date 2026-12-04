@@ -31,7 +31,7 @@ public record ProjectRevision(
         String fullComment,
 
         @Parameter(description = "Author")
-        @JsonView({UserInfoModel.View.Short.class})
+        @JsonView(UserInfoModel.View.Short.class)
         UserInfoModel author,
 
         @Parameter(description = "Whether this revision removed what was asked about — the project, or the file when the history is read per file.", required = true)

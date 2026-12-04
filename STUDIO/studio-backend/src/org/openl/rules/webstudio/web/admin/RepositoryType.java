@@ -26,6 +26,6 @@ public enum RepositoryType {
         return null;
     }
 
-    @Getter(onMethod_ = {@JsonValue})
+    @Getter(onMethod_ = @JsonValue)
     public final String factoryId;
 }

@@ -61,7 +61,7 @@ public class SpreadsheetResult implements Serializable {
     /**
      * Spreadsheet open class. This field is used for output bean generation.
      */
-    @Getter(onMethod_ = {@XmlTransient})
+    @Getter(onMethod_ = @XmlTransient)
     @Setter
     private transient CustomSpreadsheetResultOpenClass customSpreadsheetResultOpenClass;
 

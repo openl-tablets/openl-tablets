@@ -15,7 +15,7 @@ import lombok.Setter;
 @Entity
 @Table(name = "OpenL_User2Group")
 public class UserGroup implements Serializable {
-    @Getter(onMethod_ = {@EmbeddedId})
+    @Getter(onMethod_ = @EmbeddedId)
     @Setter
     private UserGroupId id;
 

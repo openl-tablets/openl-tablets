@@ -11,7 +11,7 @@ import org.openl.rules.workspace.ProjectId;
 import org.openl.studio.common.model.GenericView;
 import org.openl.studio.projects.converter.ProjectStatusSerializer;
 
-@JsonPropertyOrder({"id"})
+@JsonPropertyOrder("id")
 public abstract class AProjectViewModel {
 
     @Parameter(description = "Project Name", required = true)

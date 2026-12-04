@@ -26,7 +26,7 @@ public class IntRange extends Range<Long> implements INumberRange {
     protected long min;
     @Getter
     protected long max;
-    @Getter(onMethod_ = {@Transient})
+    @Getter(onMethod_ = @Transient)
     protected final Type type;
 
     /**

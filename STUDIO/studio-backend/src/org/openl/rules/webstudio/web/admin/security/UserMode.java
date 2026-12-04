@@ -15,7 +15,7 @@ public enum UserMode {
     SAML("saml"),
     OAUTH2("oauth2");
 
-    @Getter(onMethod_ = {@JsonValue})
+    @Getter(onMethod_ = @JsonValue)
     private final String value;
 
     @JsonCreator

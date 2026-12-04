@@ -29,7 +29,7 @@ import org.springframework.security.access.prepost.PreAuthorize;
  * @author Vladyslav Pikus
  * @see org.springframework.security.access.prepost.PreAuthorize
  */
-@Target({ElementType.METHOD})
+@Target(ElementType.METHOD)
 @Retention(RetentionPolicy.RUNTIME)
 @PreAuthorize("""
         #username == authentication.name
