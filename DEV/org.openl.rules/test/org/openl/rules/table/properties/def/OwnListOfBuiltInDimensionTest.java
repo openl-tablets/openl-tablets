@@ -93,7 +93,7 @@ class OwnListOfBuiltInDimensionTest {
 
     @Test
     void constantAndCodeOfOneNameMatch() {
-        var check = new DispatchPlan.Check("country", "country", Role.IN);
+        var check = new DispatchPlan.Check("country", "country", Role.IN, List.of("US", "XK"));
         var codes = new TableProperties();
         codes.useDefinitions(PropertyDefinitions.of(OWN));
         codes.setPropertyValue("country", new String[]{ "US", "XK" });
