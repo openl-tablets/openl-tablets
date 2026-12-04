@@ -143,11 +143,7 @@ public class SimpleMultiModuleInstantiationStrategy implements RulesInstantiatio
         ClassLoader oldClassLoader = Thread.currentThread().getContextClassLoader();
         try {
             Thread.currentThread().setContextClassLoader(getClassLoader());
-            if (serviceClass != null) {
-                return serviceClass;
-            } else {
-                return getEngineFactory().getInterfaceClass();
-            }
+            return serviceClass != null ? serviceClass : getEngineFactory().getInterfaceClass();
         } finally {
             Thread.currentThread().setContextClassLoader(oldClassLoader);
         }

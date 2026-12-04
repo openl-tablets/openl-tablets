@@ -1103,13 +1103,7 @@ public class CastFactory implements ICastFactory {
             return typeCast;
         }
 
-        typeCast = findMethodCast(from, to, to);
-
-        if (typeCast != null) {
-            return typeCast;
-        }
-
-        return null;
+        return findMethodCast(from, to, to);
     }
 
     /**

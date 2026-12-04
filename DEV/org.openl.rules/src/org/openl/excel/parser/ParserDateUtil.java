@@ -2,6 +2,7 @@ package org.openl.excel.parser;
 
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Objects;
 
 import org.apache.poi.ss.usermodel.DateUtil;
 
@@ -37,17 +38,7 @@ public final class ParserDateUtil {
                 return false;
             }
             var other = (CacheKey) obj;
-            if (formatIndex != other.formatIndex) {
-                return false;
-            }
-            if (formatString == null) {
-                if (other.formatString != null) {
-                    return false;
-                }
-            } else if (!formatString.equals(other.formatString)) {
-                return false;
-            }
-            return true;
+            return formatIndex == other.formatIndex && Objects.equals(formatString, other.formatString);
         }
     }
 

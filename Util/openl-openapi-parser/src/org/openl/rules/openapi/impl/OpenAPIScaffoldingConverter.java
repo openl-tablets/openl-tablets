@@ -1033,7 +1033,7 @@ public class OpenAPIScaffoldingConverter implements OpenAPIModelConverter {
             fields = properties.entrySet().stream().filter(property -> {
                 var isIgnoredField = IGNORED_FIELDS.contains(property.getKey());
                 var ref = property.getValue().get$ref();
-                var isRuntimeContext = ref != null && ref.equals(LINK_TO_DEFAULT_RUNTIME_CONTEXT);
+                var isRuntimeContext = LINK_TO_DEFAULT_RUNTIME_CONTEXT.equals(ref);
                 return !(isIgnoredField || isRuntimeContext);
             }).map(p -> extractField(openAPIRefResolver, p)).toList();
         }

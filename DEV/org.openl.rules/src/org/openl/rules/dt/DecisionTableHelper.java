@@ -256,8 +256,8 @@ public final class DecisionTableHelper {
         }
         // If the new table header size bigger than the size of the old table we
         // use the new table size
-        int sizeOfVirtualGridTable = virtualGrid.getMaxColumnIndex(0) < originalTable.getSource()
-                .getWidth() ? originalTable.getSource().getWidth() - 1 : virtualGrid.getMaxColumnIndex(0) - 1;
+        var originalWidth = originalTable.getSource().getWidth();
+        var sizeOfVirtualGridTable = Math.max(virtualGrid.getMaxColumnIndex(0), originalWidth) - 1;
         var virtualGridTable = new GridTable(0,
                 0,
                 IDecisionTableConstants.SIMPLE_DT_HEADERS_HEIGHT - 1,
@@ -267,8 +267,7 @@ public final class DecisionTableHelper {
         var grid = new CompositeGrid(new IGridTable[]{virtualGridTable, originalTable.getSource()}, true);
         // If the new table header size bigger than the size of the old table we
         // use the new table size
-        int sizeofGrid = virtualGridTable.getWidth() < originalTable.getSource().getWidth() ? originalTable.getSource()
-                .getWidth() - 1 : virtualGridTable.getWidth() - 1;
+        var sizeofGrid = Math.max(virtualGridTable.getWidth(), originalWidth) - 1;
 
         return LogicalTableHelper.logicalTable(new GridTable(0,
                 0,
@@ -2905,7 +2904,7 @@ public final class DecisionTableHelper {
                             false,
                             isHorizontal));
                 } else if (fuzzyResult.getToken() instanceof PredicateToken predicateToken) {
-                    dtHeaders.add(new FuzzyDTHeader(predicateToken.isTrue() ? "true" : "false",
+                    dtHeaders.add(new FuzzyDTHeader(String.valueOf(predicateToken.isTrue()),
                             new IOpenField[]{},
                             sourceTableColumn,
                             predicateColumn,

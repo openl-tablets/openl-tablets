@@ -116,19 +116,12 @@ public class OpenAPIJavaClassGenerator {
     }
 
     private static boolean isNotDefaultProduces(PathInfo pathInfo) {
-        if (StringUtils.isNotBlank(pathInfo.getProduces())) {
-            final var typeInfo = pathInfo.getReturnType();
-            if (typeInfo.isReference() || typeInfo.getDimension() > 0) {
-                if (!DEFAULT_JSON_TYPE.equals(pathInfo.getProduces())) {
-                    // if return type is not simple, application/json by default
-                    return true;
-                }
-            } else if (!DEFAULT_SIMPLE_TYPE.equals(pathInfo.getProduces())) {
-                // if return type is simple, text/plain by default
-                return true;
-            }
+        if (StringUtils.isBlank(pathInfo.getProduces())) {
+            return false;
         }
-        return false;
+        // A result of a simple type is text/plain by default, any other is application/json
+        var defaultType = isSimple(pathInfo.getReturnType()) ? DEFAULT_SIMPLE_TYPE : DEFAULT_JSON_TYPE;
+        return !defaultType.equals(pathInfo.getProduces());
     }
 
     private boolean isNotDefaultConsumes(PathInfo pathInfo, List<InputParameter> parameters) {
@@ -136,76 +129,33 @@ public class OpenAPIJavaClassGenerator {
             return false;
         }
         if (projectModel.isRuntimeContextProvided()) {
-            if (!DEFAULT_JSON_TYPE.equals(pathInfo.getConsumes())) {
-                // if context, application/json by default
-                return true;
-            }
-            // runtime context param may be null when it's inside the request model
-            if (!parameters.isEmpty() && pathInfo
-                    .getRuntimeContextParameter() != null && !DEFAULT_RUNTIME_CTX_PARAM_NAME
-                    .equals(pathInfo.getRuntimeContextParameter().getFormattedName())) {
-                // if runtimeContext param name is not default
-                return true;
-            }
-        } else if (parameters.isEmpty()) {
-            if (!DEFAULT_SIMPLE_TYPE.equals(pathInfo.getConsumes())) {
-                // if no prams, text/plan by default
-                return true;
-            }
-        } else {
-            return isNotDefaultParametersConsumes(pathInfo, parameters);
+            // With the runtime context, application/json is the default. The runtime context parameter is null when
+            // it's inside the request model.
+            var runtimeContext = pathInfo.getRuntimeContextParameter();
+            return !DEFAULT_JSON_TYPE.equals(pathInfo.getConsumes()) || !parameters.isEmpty()
+                    && runtimeContext != null
+                    && !DEFAULT_RUNTIME_CTX_PARAM_NAME.equals(runtimeContext.getFormattedName());
         }
-        return false;
+        // A single parameter of a simple type, or none, is text/plain by default, any other is application/json
+        var simple = parameters.isEmpty() || parameters.size() == 1 && isSimple(parameters.getFirst().getType());
+        return !(simple ? DEFAULT_SIMPLE_TYPE : DEFAULT_JSON_TYPE).equals(pathInfo.getConsumes());
     }
 
-    private static boolean isNotDefaultParametersConsumes(PathInfo pathInfo, List<InputParameter> parameters) {
-        if (parameters.size() == 1) {
-            if (parameters.getFirst().getType().isReference() || parameters.getFirst().getType().getDimension() > 0) {
-                if (!DEFAULT_JSON_TYPE.equals(pathInfo.getConsumes())) {
-                    // if one not simple param, application/json by default
-                    return true;
-                }
-            } else if (!DEFAULT_SIMPLE_TYPE.equals(pathInfo.getConsumes())) {
-                // if one simple param, text/plain by default
-                return true;
-            }
-        } else if (!DEFAULT_JSON_TYPE.equals(pathInfo.getConsumes())) {
-            // if more than one param, application/json by default
-            return true;
-        }
-        return false;
+    private static boolean isSimple(TypeInfo type) {
+        return !type.isReference() && type.getDimension() == 0;
     }
 
-    // A when guard is allowed only on a pattern label, not on the constant labels this switch dispatches on.
-    @SuppressWarnings("java:S6916")
     private boolean isNotDefaultOperation(PathInfo pathInfo, List<InputParameter> parameters) {
-        switch (pathInfo.getOperation()) {
-            case GET -> {
-                if (projectModel.isRuntimeContextProvided()) {
-                    // if RuntimeContext is provided, POST by default.
-                    return true;
-                }
-                // if more than 3 parameters, or at least one non-primitive parameter, POST by default.
-                if (parameters.size() > JAXRSOpenLServiceEnhancerHelper.MAX_PARAMETERS_COUNT_FOR_GET
-                        || !parameters.stream().allMatch(p -> p.getType().getType() == TypeInfo.Type.PRIMITIVE)) {
-                    return true;
-                }
-            }
-            case POST -> {
-                // if no context and either empty params, or less than 3 parameters that are all primitive, GET by
-                // default.
-                if (!projectModel.isRuntimeContextProvided() && (parameters.isEmpty()
-                        || (parameters.size() <= JAXRSOpenLServiceEnhancerHelper.MAX_PARAMETERS_COUNT_FOR_GET
-                        && parameters.stream().allMatch(p -> p.getType().getType() == TypeInfo.Type.PRIMITIVE)))) {
-                    return true;
-                }
-            }
-            default -> {
-                // if not POST and not GET
-                return true;
-            }
-        }
-        return false;
+        // Without the runtime context, up to 3 parameters that are all primitive, or none, are GET by default.
+        // Anything else is POST by default.
+        var getByDefault = !projectModel.isRuntimeContextProvided()
+                && parameters.size() <= JAXRSOpenLServiceEnhancerHelper.MAX_PARAMETERS_COUNT_FOR_GET
+                && parameters.stream().allMatch(p -> p.getType().getType() == TypeInfo.Type.PRIMITIVE);
+        return switch (pathInfo.getOperation()) {
+            case GET -> !getByDefault;
+            case POST -> getByDefault;
+            default -> true;
+        };
     }
 
     public OpenAPIGeneratedClasses generate() {

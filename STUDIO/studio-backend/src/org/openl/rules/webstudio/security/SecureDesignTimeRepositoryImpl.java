@@ -328,13 +328,9 @@ public class SecureDesignTimeRepositoryImpl implements SecureDesignTimeRepositor
     }
 
     private Optional<AProject> secureVisibleProject(AProject project, List<Permission> permissions) {
-        var home = readableHome(project.getRepository().getId(), project.getName(), permissions);
-        if (home.isPresent()) {
-            return Optional.of(secureProject(home.get()));
-        }
-        return designRepositoryAclService.isGranted(project, permissions)
-                ? Optional.of(secureProject(project))
-                : Optional.empty();
+        return readableHome(project.getRepository().getId(), project.getName(), permissions)
+                .or(() -> Optional.of(project).filter(p -> designRepositoryAclService.isGranted(p, permissions)))
+                .map(this::secureProject);
     }
 
     /**

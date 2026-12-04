@@ -1,10 +1,9 @@
 package org.openl.rules.dt;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Objects;
-import java.util.Optional;
-import java.util.function.Function;
 import java.util.stream.Stream;
 
 import lombok.Getter;
@@ -362,10 +361,9 @@ public class DecisionTable extends ExecutableRulesMethod implements IDecisionTab
             algorithm.cleanParamValuesForIndexedConditions();
         }
 
-        final Function<IBaseDecisionRow[], Stream<IBaseDecisionRow>> toStream = row -> Optional.ofNullable(row)
-                .map(Stream::of)
-                .orElseGet(Stream::empty);
-        Stream.concat(toStream.apply(actionRows), toStream.apply(conditionRows))
+        Stream.of(actionRows, conditionRows)
+                .filter(Objects::nonNull)
+                .flatMap(Arrays::stream)
                 .forEach(IBaseDecisionRow::removeDebugInformation);
     }
 

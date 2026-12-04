@@ -543,7 +543,7 @@ public final class Strings {
         }
         final var replLength = searchString.length();
         var increase = replacement.length() - replLength;
-        increase = increase < 0 ? 0 : increase;
+        increase = Math.max(increase, 0);
         increase *= max < 0 ? 16 : Math.min(max, 64);
         final var buf = new StringBuilder(str.length() + increase);
         while (end != -1) {

@@ -631,11 +631,7 @@ public final class GridTool {
     }
 
     public static boolean tableWithoutPropertySection(String propsHeader) {
-        var containsPropSection = false;
-        if (PROPERTIES_SECTION_NAME.equals(propsHeader)) {
-            containsPropSection = true;
-        }
-        return !containsPropSection;
+        return !PROPERTIES_SECTION_NAME.equals(propsHeader);
     }
 
     private static List<IUndoableGridTableAction> clearCells(int startColumn,

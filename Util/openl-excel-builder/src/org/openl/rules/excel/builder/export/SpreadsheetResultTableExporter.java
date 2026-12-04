@@ -65,10 +65,7 @@ public class SpreadsheetResultTableExporter extends AbstractOpenlTableExporter<S
         Iterator<StepModel> iterator = model.getSteps().iterator();
         while (iterator.hasNext()) {
             var step = iterator.next();
-            var lastRow = false;
-            if (!iterator.hasNext()) {
-                lastRow = true;
-            }
+            var lastRow = !iterator.hasNext();
             var next = endPosition.moveDown(1);
 
             Cell stepNameCell = PoiExcelHelper.getOrCreateCell(next.getColumn(), next.getRow(), sheet);

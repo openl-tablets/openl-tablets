@@ -244,6 +244,6 @@ final class Decimal {
 
     // floor(log10(3/4 * 2^e))
     private static int flog10threeQuartersPow2(int e) {
-        return (int) (e * 661_971_961_083L + -274_743_187_321L >> 41);
+        return (int) (e * 661_971_961_083L - 274_743_187_321L >> 41);
     }
 }

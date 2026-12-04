@@ -38,8 +38,8 @@ public class IntRangeDomainAdaptor implements IDomainAdaptor {
         var min2 = a.irange.getMin();
         var max2 = a.irange.getMax();
 
-        int min = min1 < min2 ? min1 : min2;
-        int max = max1 > max2 ? max1 : max2;
+        var min = Math.min(min1, min2);
+        var max = Math.max(max1, max2);
 
         return new IntRangeDomainAdaptor(new IntRangeDomain(min, max));
     }

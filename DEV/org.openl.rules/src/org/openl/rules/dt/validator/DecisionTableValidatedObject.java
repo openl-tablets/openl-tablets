@@ -254,7 +254,7 @@ public class DecisionTableValidatedObject implements IDecisionTableValidatedObje
         Class<?> instanceClass = pd.getParameterDeclaration().getType().getInstanceClass();
 
         if (boolean.class == instanceClass || Boolean.class == instanceClass) {
-            return intValue == 1 ? "true" : "false";
+            return String.valueOf(intValue == 1);
         }
 
         // at first search domains in those that were defined by user.

@@ -1,5 +1,7 @@
 package org.openl.rules.fuzzy;
 
+import java.util.Objects;
+
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 
@@ -38,17 +40,7 @@ public class Token {
             return false;
         }
         var other = (Token) obj;
-        if (distance != other.distance) {
-            return false;
-        }
-        if (value == null) {
-            if (other.value != null) {
-                return false;
-            }
-        } else if (!value.equals(other.value)) {
-            return false;
-        }
-        return true;
+        return distance == other.distance && Objects.equals(value, other.value);
     }
 
     @Override

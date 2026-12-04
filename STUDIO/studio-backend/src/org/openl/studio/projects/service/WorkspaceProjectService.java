@@ -492,10 +492,9 @@ public class WorkspaceProjectService extends AbstractProjectService<RulesProject
             // (its rules.xml and its full file listing) would only re-supply fields already present.
             return localDescriptor;
         }
-        var repositoryDescriptor = resolveRepositoryProjectDescriptor(project);
-        return repositoryDescriptor.isPresent()
-                ? Optional.of(fillMissingDescriptorData(localDescriptor.get(), repositoryDescriptor.get()))
-                : localDescriptor;
+        return resolveRepositoryProjectDescriptor(project)
+                .map(repositoryDescriptor -> fillMissingDescriptorData(localDescriptor.get(), repositoryDescriptor))
+                .or(() -> localDescriptor);
     }
 
     /**

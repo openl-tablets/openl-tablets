@@ -40,23 +40,18 @@ public class EnvironmentTableExporter extends AbstractOpenlTableExporter<Environ
                              Iterator<String> importIterator,
                              String anImport) {
         while (importIterator.hasNext()) {
-            var lastRow = false;
             var dpd = importIterator.next();
-            if (!importIterator.hasNext()) {
-                lastRow = true;
-            }
+            var rowStyle = importIterator.hasNext() ? style.getRowStyle() : style.getLastRowStyle();
             var next = endPosition.moveDown(1);
             Cell nameCell = PoiExcelHelper.getOrCreateCell(next.getColumn(), next.getRow(), sheet);
             nameCell.setCellValue(anImport);
-            nameCell
-                    .setCellStyle(lastRow ? style.getLastRowStyle().getNameStyle() : style.getRowStyle().getNameStyle());
+            nameCell.setCellStyle(rowStyle.getNameStyle());
 
             next = next.moveRight(1);
 
             Cell valueCell = PoiExcelHelper.getOrCreateCell(next.getColumn(), next.getRow(), sheet);
             valueCell.setCellValue(dpd);
-            valueCell
-                    .setCellStyle(lastRow ? style.getLastRowStyle().getValueStyle() : style.getRowStyle().getValueStyle());
+            valueCell.setCellStyle(rowStyle.getValueStyle());
 
             endPosition = next.moveLeft(1);
         }

@@ -52,31 +52,25 @@ public class DatatypeTableExporter extends AbstractOpenlTableExporter<DatatypeMo
 
         Iterator<FieldModel> iterator = model.getFields().iterator();
         while (iterator.hasNext()) {
-            var lastRow = false;
             var field = iterator.next();
-            if (!iterator.hasNext()) {
-                lastRow = true;
-            }
+            var rowStyle = iterator.hasNext() ? style.getRowStyle() : style.getLastRowStyle();
             var next = endPosition.moveDown(1);
             Cell typeCell = PoiExcelHelper.getOrCreateCell(next.getColumn(), next.getRow(), sheet);
             var type = field.getType();
             typeCell.setCellValue(type);
-            typeCell
-                    .setCellStyle(lastRow ? style.getLastRowStyle().getTypeStyle() : style.getRowStyle().getTypeStyle());
+            typeCell.setCellStyle(rowStyle.getTypeStyle());
             next = next.moveRight(1);
 
             Cell nameCell = PoiExcelHelper.getOrCreateCell(next.getColumn(), next.getRow(), sheet);
             nameCell.setCellValue(field.getName());
-            nameCell
-                    .setCellStyle(lastRow ? style.getLastRowStyle().getNameStyle() : style.getRowStyle().getNameStyle());
+            nameCell.setCellStyle(rowStyle.getNameStyle());
             next = next.moveRight(1);
 
             Cell valueCell = PoiExcelHelper.getOrCreateCell(next.getColumn(), next.getRow(), sheet);
             writeDefaultValueToCell(model, field, valueCell, dateStyle, dateTimeStyle);
             var styleAfterWrite = valueCell.getCellStyle();
             if (styleAfterWrite.getDataFormat() == 0) {
-                valueCell.setCellStyle(
-                        lastRow ? style.getLastRowStyle().getValueStyle() : style.getRowStyle().getValueStyle());
+                valueCell.setCellStyle(rowStyle.getValueStyle());
             }
 
             endPosition = next.moveLeft(2);
