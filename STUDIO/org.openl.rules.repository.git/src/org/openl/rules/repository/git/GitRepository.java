@@ -2284,23 +2284,28 @@ public class GitRepository implements BranchRepository, IgnoringRepository, Clos
      * that tells who changed a project last. A technical revision, a commit that changes only the ignored files of a
      * folder and the protected files of its project, does not count.
      */
-    @Nullable RevCommit findFirstCommit(Git git,
-                                        ObjectId startCommit,
-                                        String path) throws IOException, GitAPIException {
-        return findFirstCommits(git, startCommit, Set.of(path)).get(path);
+    @Nullable RevCommit findFirstCommit(Git git, ObjectId startCommit, String path) throws IOException {
+        return findLatestChange(git, startCommit, path, protectedFiles);
     }
 
     /**
-     * The latest commit, from the given one back, that changes each of the paths, found in one walk over the history.
-     * A technical revision does not count.
+     * Goes on with a walk that finds the latest commit changing each of the paths, until the latest change of the
+     * wanted path is found or the history ends. A technical revision does not count.
      *
-     * @return the commits by path; a path that no commit changes is left out
-     * @see #findFirstCommit(Git, ObjectId, String)
+     * <p>The walk weighs every commit for all the paths, so it finds the latest changes of other paths on its way.
+     * It stops as soon as the wanted path is found, and the next call goes on from where it stopped: the history is
+     * read no deeper than the deepest path wanted.
+     *
+     * @param frontier the commits the walk goes on from, the commit it starts from at first. The call leaves in it the
+     *                 commits to go on from next time, and leaves it empty when the history ends
+     * @param paths    the paths whose latest change is not found yet; the wanted path is one of them
+     * @return the latest changes found by this call, by path
      */
     Map<String, RevCommit> findFirstCommits(Git git,
-                                            ObjectId startCommit,
-                                            Collection<String> paths) throws IOException, GitAPIException {
-        return findLatestChanges(git, startCommit, paths, protectedFiles);
+                                            Set<ObjectId> frontier,
+                                            Collection<String> paths,
+                                            String wanted) throws IOException {
+        return findLatestChanges(git, frontier, paths, protectedFiles, wanted);
     }
 
     /**
@@ -2308,28 +2313,65 @@ public class GitRepository implements BranchRepository, IgnoringRepository, Clos
      * protected files included. A save based on a commit that lacks it is merged, so that the protected files a save
      * writes as the user read them do not replace a later change of them, such as a version bump in {@code pom.xml}.
      */
-    private @Nullable RevCommit findLatestChange(Git git,
-                                                 ObjectId startCommit,
-                                                 String path) throws IOException, GitAPIException {
-        return findLatestChanges(git, startCommit, Set.of(path), PathPatterns.NONE).get(path);
+    private @Nullable RevCommit findLatestChange(Git git, ObjectId startCommit, String path) throws IOException {
+        return findLatestChange(git, startCommit, path, PathPatterns.NONE);
     }
 
     /**
-     * The latest commit, from the given one back, that changes each of the paths, found in one walk over the history.
+     * The latest commit, from the given one back, that changes the path.
      *
      * @param technical the protected files whose changes do not count, besides the ignored files
      */
+    private @Nullable RevCommit findLatestChange(Git git,
+                                                 ObjectId startCommit,
+                                                 String path,
+                                                 PathPatterns technical) throws IOException {
+        var frontier = new HashSet<ObjectId>();
+        frontier.add(startCommit);
+        return findLatestChanges(git, frontier, Set.of(path), technical, path).get(path);
+    }
+
+    /**
+     * The latest commit, from the frontier back, that changes each of the paths, found in one walk over the history.
+     *
+     * <p>On return the frontier holds the commits a later call goes on from to find the paths not found yet, and it is
+     * empty once the history ends. A commit weighed is not weighed again; only clock skew across two calls may bring
+     * one back, weighed with the same result.
+     *
+     * @param technical the protected files whose changes do not count, besides the ignored files
+     * @param wanted    the path whose latest change ends the walk
+     */
     private Map<String, RevCommit> findLatestChanges(Git git,
-                                                     ObjectId startCommit,
+                                                     Set<ObjectId> frontier,
                                                      Collection<String> paths,
-                                                     PathPatterns technical) throws IOException, GitAPIException {
+                                                     PathPatterns technical,
+                                                     String wanted) throws IOException {
         // We cannot use git.log().addPath(path) because jgit has some issues for some scenarios when merging commits so
         // some history elements aren't shown. So we iterate all commits and filter them out ourselves.
-        try (var or = git.getRepository().newObjectReader(); var walk = headersWalk(or)) {
-            var changes = new LatestChanges(or, walk, paths, technical);
-            var commits = new DescendantsFirstCommits(git.log().add(startCommit).call().iterator());
+        try (var or = git.getRepository().newObjectReader();
+             var walk = headersWalk(or);
+             var history = new RevWalk(or)) {
+            var changes = new LatestChanges(or, walk, paths, technical, wanted);
+            for (var commit : frontier) {
+                history.markStart(history.parseCommit(commit));
+            }
+            var weighed = history.newFlag("weighed");
+            var commits = new DescendantsFirstCommits(history.iterator());
             while (changes.isPending() && commits.hasNext()) {
-                changes.weigh(commits.next());
+                var commit = commits.next();
+                changes.weigh(commit);
+                commit.add(weighed);
+                frontier.remove(commit);
+                for (var parent : commit.getParents()) {
+                    // A parent weighed before its child, as clock skew may order them, stays out
+                    if (!parent.has(weighed)) {
+                        frontier.add(parent.copy());
+                    }
+                }
+            }
+            if (changes.isPending()) {
+                // The history has ended
+                frontier.clear();
             }
             return changes.commitsOf(paths);
         }
@@ -2341,9 +2383,15 @@ public class GitRepository implements BranchRepository, IgnoringRepository, Clos
      * <p>A path is known by its spelling in a path filter: without a slash at the end.
      */
     private final class LatestChanges {
+        private final ObjectReader reader;
         private final RevWalk walk;
-        /** The walk over the changes of each path whose latest change is not found yet. */
-        private final Map<String, TreeWalk> pending = new HashMap<>();
+        private final PathPatterns technical;
+        /** The path whose latest change ends the walk. */
+        private final String wanted;
+        /** The paths whose latest change is not found yet. */
+        private final Set<String> pending = new HashSet<>();
+        /** The walk over the changes of each pending path, made when a commit first touches the path. */
+        private final Map<String, TreeWalk> pathWalks = new HashMap<>();
         private final Map<String, RevCommit> found = new HashMap<>();
         /** The walk over the pending paths that differ between a commit and its parents. */
         private final TreeWalk touched;
@@ -2354,18 +2402,27 @@ public class GitRepository implements BranchRepository, IgnoringRepository, Clos
         /**
          * @param walk the walk to find the commit the parents of a merge parted at
          */
-        private LatestChanges(ObjectReader reader, RevWalk walk, Collection<String> paths, PathPatterns technical) {
+        private LatestChanges(ObjectReader reader,
+                              RevWalk walk,
+                              Collection<String> paths,
+                              PathPatterns technical,
+                              String wanted) {
+            this.reader = reader;
             this.walk = walk;
+            this.technical = technical;
+            this.wanted = spelled(wanted);
             for (var path : paths) {
-                var spelled = spelled(path);
-                pending.put(spelled, createTreeWalk(reader, spelled, technical));
+                pending.add(spelled(path));
             }
             touched = new TreeWalk(reader);
             touched.setRecursive(false);
         }
 
+        /**
+         * Whether the walk goes on: the latest change of the wanted path is not found yet.
+         */
         private boolean isPending() {
-            return !pending.isEmpty();
+            return pending.contains(wanted);
         }
 
         /**
@@ -2387,9 +2444,11 @@ public class GitRepository implements BranchRepository, IgnoringRepository, Clos
          */
         private void weigh(RevCommit commit) throws IOException {
             for (var path : touchedBy(commit)) {
-                if (hasChangesInPath(pending.get(path), walk, commit)) {
+                var pathWalk = pathWalks.computeIfAbsent(path, key -> createTreeWalk(reader, key, technical));
+                if (hasChangesInPath(pathWalk, walk, commit)) {
                     found.put(path, commit);
                     pending.remove(path);
+                    pathWalks.remove(path);
                     filterStale = true;
                 }
             }
@@ -2407,7 +2466,7 @@ public class GitRepository implements BranchRepository, IgnoringRepository, Clos
             var result = new ArrayList<String>();
             while (touched.next()) {
                 var path = touched.getPathString();
-                if (pending.containsKey(path)) {
+                if (pending.contains(path)) {
                     result.add(path);
                 }
                 if (touched.isSubtree() && ancestors.contains(path)) {
@@ -2418,10 +2477,10 @@ public class GitRepository implements BranchRepository, IgnoringRepository, Clos
         }
 
         private void updateFilter() {
-            touched.setFilter(AndTreeFilter.create(PathFilterGroup.createFromStrings(pending.keySet()),
+            touched.setFilter(AndTreeFilter.create(PathFilterGroup.createFromStrings(pending),
                     TreeFilter.ANY_DIFF));
             ancestors.clear();
-            for (var path : pending.keySet()) {
+            for (var path : pending) {
                 for (var slash = path.indexOf('/'); slash > 0; slash = path.indexOf('/', slash + 1)) {
                     ancestors.add(path.substring(0, slash));
                 }

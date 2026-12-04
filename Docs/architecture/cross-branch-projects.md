@@ -330,12 +330,17 @@ Snapshot projection must not resolve Git audit versions for every membership. Au
 completed lazy lookup must release retained commit references. Version-cache history reads must use disposable
 project views.
 
-The folders read from one commit of a `GitRepository` find their audit versions together (`FirstCommits`). The first
-lookup walks the history once for every folder read from that commit so far, rather than once per folder: a folder left
-unchanged for thousands of commits would otherwise walk them again for each project. A folder read after that walk
-joins a walk of its own. When the walk fails, each of its folders walks the history alone, so a failure is told for the
-folder it belongs to and the walk is not repeated for every folder. A found revision keeps the commit id, the
-committer and the message, not the commit, whose parents would retain the history walked. The audit version tells who
+The folders read from one commit of a `GitRepository` find their audit versions together (`FirstCommits`). One walk
+over the history weighs each commit for every folder read from that commit before the first lookup, rather than once
+per folder: a folder left unchanged for thousands of commits would otherwise walk them again for each project. A folder
+read after the first lookup joins a walk of its own. The walk goes no deeper than the lookups need: it stops once the
+folder looked up is found, and the next lookup of a folder not found yet goes on from the commits where it stopped. A
+branch whose listing shows one recent project reads only the history since its change, however old the other projects
+of the branch are. When the walk fails, each of its folders not found yet walks the history alone, so a failure is told
+for the folder it belongs to and the walk is not repeated for every folder. A walk ended by an error of the JVM or by an
+interruption keeps nothing it read: the next lookup walks those commits again, for every folder still unfound. A
+found revision keeps the commit id, the committer and the message, not the commit, whose parents would retain the
+history walked. The audit version tells who
 changed a folder last; the version a folder stands on is the commit it is read from, the head of the branch, whatever
 the head changes (`LazyFileData`).
 
