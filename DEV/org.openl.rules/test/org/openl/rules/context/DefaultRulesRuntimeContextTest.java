@@ -42,4 +42,18 @@ class DefaultRulesRuntimeContextTest {
         assertNull(cloned.getValue("lob"));
     }
 
+    @Test
+    void keepsAnAttributeAProjectDeclares() throws Exception {
+        var context = new DefaultRulesRuntimeContext();
+
+        context.setValue("channel", "WEB");
+
+        assertEquals("WEB", context.getValue("channel"));
+        assertEquals("WEB", ((DefaultRulesRuntimeContext) context.clone()).getValue("channel"));
+
+        context.setValue("channel", null);
+
+        assertNull(context.getValue("channel"));
+    }
+
 }

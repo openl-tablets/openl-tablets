@@ -16,6 +16,7 @@ import org.openl.rules.context.DefaultRulesRuntimeContext;
 import org.openl.rules.enumeration.OriginsEnum;
 import org.openl.rules.enumeration.UsStatesEnum;
 import org.openl.rules.table.properties.TableProperties;
+import org.openl.rules.table.properties.model.PropertyModel;
 import org.openl.rules.table.properties.model.PropertyModelLoader;
 import org.openl.rules.table.properties.model.Role;
 
@@ -177,6 +178,17 @@ class DispatchPlanTest {
         assertTrue(plan.comparePriority(lob("a"), new TableProperties()) < 0);
         assertTrue(plan.comparePriority(table(properties -> properties.setLob()), lob("a")) > 0);
         assertEquals(0, plan.comparePriority(lob("a"), lob("b")));
+    }
+
+    @Test
+    void attributeOfAProjectTakesPartInItsCheck() {
+        var model = PropertyModelLoader.load(List.of(PropertyModel.builtIn()), Map.of("channel.properties", "WEB=Web\n"));
+        var plan = new DispatchPlan(model);
+        var context = new DefaultRulesRuntimeContext();
+        context.setValue("channel", "WEB");
+
+        assertEquals(List.of(new DispatchPlan.Check("channel", "channel", Role.IN)), plan.checks(context));
+        assertEquals(List.of(), PLAN.checks(context));
     }
 
     @Test
