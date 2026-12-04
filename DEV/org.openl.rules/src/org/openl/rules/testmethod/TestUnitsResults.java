@@ -2,6 +2,7 @@ package org.openl.rules.testmethod;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.Predicate;
 
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
@@ -86,33 +87,19 @@ public class TestUnitsResults implements INamedThing {
         if (testedRulesHaveErrors) {
             return getTestSuite().getTests().length;
         }
-        var cnt = 0;
-        for (var i = 0; i < getNumberOfTestUnits(); i++) {
-            if (testUnits.get(i).getResultStatus() != TestStatus.TR_OK) {
-                ++cnt;
-            }
-        }
-        return cnt;
+        return count(status -> status != TestStatus.TR_OK);
     }
 
     public int getNumberOfErrors() {
-        var cnt = 0;
-        for (var i = 0; i < getNumberOfTestUnits(); i++) {
-            if (testUnits.get(i).getResultStatus() == TestStatus.TR_EXCEPTION) {
-                ++cnt;
-            }
-        }
-        return cnt;
+        return count(status -> status == TestStatus.TR_EXCEPTION);
     }
 
     public int getNumberOfAssertionFailures() {
-        var cnt = 0;
-        for (var i = 0; i < getNumberOfTestUnits(); i++) {
-            if (testUnits.get(i).getResultStatus() == TestStatus.TR_NEQ) {
-                ++cnt;
-            }
-        }
-        return cnt;
+        return count(status -> status == TestStatus.TR_NEQ);
+    }
+
+    private int count(Predicate<TestStatus> status) {
+        return (int) testUnits.stream().filter(testUnit -> status.test(testUnit.getResultStatus())).count();
     }
 
     public int getNumberOfTestUnits() {

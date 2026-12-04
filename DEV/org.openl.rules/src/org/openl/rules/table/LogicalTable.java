@@ -55,28 +55,24 @@ public class LogicalTable extends ALogicalTable {
 
     @Override
     public int findColumnStart(int gridOffset) {
-        for (var i = 0; i < columnOffset.length - 1; i++) {
-            if (columnOffset[i] == gridOffset) {
-                return i;
-            }
-            if (columnOffset[i] > gridOffset) {
-                throw new TableException("gridOffset does not match column start");
-            }
-        }
-        throw new TableException("gridOffset is higher than table's width");
+        return findStart(columnOffset, gridOffset, "column", "width");
     }
 
     @Override
     public int findRowStart(int gridOffset) {
-        for (var i = 0; i < rowOffset.length - 1; i++) {
-            if (rowOffset[i] == gridOffset) {
+        return findStart(rowOffset, gridOffset, "row", "height");
+    }
+
+    private static int findStart(int[] offsets, int gridOffset, String line, String size) {
+        for (var i = 0; i < offsets.length - 1; i++) {
+            if (offsets[i] == gridOffset) {
                 return i;
             }
-            if (rowOffset[i] > gridOffset) {
-                throw new TableException("gridOffset does not match row start");
+            if (offsets[i] > gridOffset) {
+                throw new TableException("gridOffset does not match %s start".formatted(line));
             }
         }
-        throw new TableException("gridOffset is higher than table's height");
+        throw new TableException("gridOffset is higher than table's %s".formatted(size));
     }
 
     @Override

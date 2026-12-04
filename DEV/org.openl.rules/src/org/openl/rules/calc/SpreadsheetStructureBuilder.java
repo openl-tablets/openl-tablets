@@ -1466,23 +1466,19 @@ public class SpreadsheetStructureBuilder {
     }
 
     public BidiMap<Integer, Integer> getRowOffsets() {
-        var rowOffsets = new DualHashBidiMap<Integer, Integer>();
-        var index = 0;
-        for (Integer rowIndex : rowHeaders.keySet()) {
-            rowOffsets.put(index, rowIndex);
-            index++;
-        }
-        return rowOffsets;
+        return offsets(rowHeaders.keySet());
     }
 
     public BidiMap<Integer, Integer> getColumnOffsets() {
-        var columnOffsets = new DualHashBidiMap<Integer, Integer>();
-        var index = 0;
-        for (Integer rowIndex : columnHeaders.keySet()) {
-            columnOffsets.put(index, rowIndex);
-            index++;
+        return offsets(columnHeaders.keySet());
+    }
+
+    private static BidiMap<Integer, Integer> offsets(Collection<Integer> headerIndexes) {
+        var offsets = new DualHashBidiMap<Integer, Integer>();
+        for (Integer headerIndex : headerIndexes) {
+            offsets.put(offsets.size(), headerIndex);
         }
-        return columnOffsets;
+        return offsets;
     }
 
     public BidiMap<Integer, Integer> getRowDescriptions() {
