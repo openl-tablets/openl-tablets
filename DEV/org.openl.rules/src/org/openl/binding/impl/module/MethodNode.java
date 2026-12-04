@@ -71,10 +71,6 @@ public class MethodNode extends ABoundNode implements IBoundMethodNode, IMemberB
         return 0;
     }
 
-    public String getName() {
-        return deferredMethod.getName();
-    }
-
     /*
      * (non-Javadoc)
      *
