@@ -191,7 +191,6 @@ public class OpenApiSpringMvcReaderImpl {
                 case DELETE -> path.getDelete();
                 case OPTIONS -> path.getOptions();
                 case TRACE -> path.getTrace();
-                default -> null;
             };
         }).orElseGet(Operation::new);
 

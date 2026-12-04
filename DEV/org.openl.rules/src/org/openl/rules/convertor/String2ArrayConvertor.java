@@ -35,7 +35,7 @@ class String2ArrayConvertor<C, T> implements IString2DataConvertor<T>, IString2D
         String[] elementValues = ArraySplitter.split(data);
         var resultArray = (T) Array.newInstance(componentType, elementValues.length);
 
-        var converter = String2DataConvertorFactory.<C>getConvertor(componentType);
+        var converter = String2DataConvertorFactory.getConvertor(componentType);
         var i = 0;
         for (String elementValue : elementValues) {
             Object element;

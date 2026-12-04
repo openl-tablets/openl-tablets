@@ -123,7 +123,7 @@ public final class ServiceInvocationAdvice extends AbstractOpenLMethodHandler<Me
         }
 
         final var mapper = configureObjectMapper(applicationContext, rulesDeploy, serviceClassLoader, (XlsModuleOpenClass) openClass);
-        serializer = (Object x) -> {
+        serializer = x -> {
             try {
                 Object object;
                 if (x instanceof Throwable ex) {

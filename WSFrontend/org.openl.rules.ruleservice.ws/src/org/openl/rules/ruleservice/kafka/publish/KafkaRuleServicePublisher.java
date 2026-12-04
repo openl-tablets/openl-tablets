@@ -161,7 +161,7 @@ public class KafkaRuleServicePublisher implements RuleServicePublisher {
         @SuppressWarnings("unchecked")
         var clazz = (Class<T>) service.getClassLoader().loadClass(className);
         try {
-            var constructor = clazz.<T>getConstructor(OpenLService.class, ObjectMapper.class, Method.class);
+            var constructor = clazz.getConstructor(OpenLService.class, ObjectMapper.class, Method.class);
             return constructor.newInstance(service, objectMapper, method);
         } catch (NoSuchMethodException e) {
             return clazz.getDeclaredConstructor().newInstance();
@@ -178,7 +178,7 @@ public class KafkaRuleServicePublisher implements RuleServicePublisher {
         @SuppressWarnings("unchecked")
         var clazz = (Class<T>) service.getClassLoader().loadClass(className);
         try {
-            var constructor = clazz.<T>getConstructor(OpenLService.class, ObjectMapper.class);
+            var constructor = clazz.getConstructor(OpenLService.class, ObjectMapper.class);
             return constructor.newInstance(service, objectMapper);
         } catch (NoSuchMethodException e) {
             return clazz.getDeclaredConstructor().newInstance();

@@ -297,7 +297,6 @@ public class OpenAPIJavaClassGenerator {
             case QUERY -> QueryParam.class;
             case COOKIE -> CookieParam.class;
             case HEADER -> HeaderParam.class;
-            default -> throw new IllegalStateException("Unable to find param annotation.");
         };
     }
 }

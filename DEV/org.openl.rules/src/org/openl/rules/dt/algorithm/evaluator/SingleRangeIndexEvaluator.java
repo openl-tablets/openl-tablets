@@ -36,8 +36,8 @@ public class SingleRangeIndexEvaluator extends ARangeIndexEvaluator {
             }
 
             var origVal = condition.getParamValue(0, ruleN);
-            var vFrom = rangeAdaptor.<Object>getMin(origVal);
-            var vTo = rangeAdaptor.<Object>getMax(origVal);
+            var vFrom = rangeAdaptor.getMin(origVal);
+            var vTo = rangeAdaptor.getMax(origVal);
             if (vFrom != null) {
                 nodes.add(new IndexNode(vFrom, ruleN));
                 isNaturalOrder = true;

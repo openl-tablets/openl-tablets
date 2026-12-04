@@ -7,7 +7,7 @@ import org.apache.poi.ss.usermodel.RichTextString;
 import org.openl.rules.excel.builder.CellRangeSettings;
 import org.openl.rules.excel.builder.template.row.NameValueRowStyle;
 
-public class EnvironmentTableStyleImpl extends DefaultTableStyleImpl implements TableStyle {
+public class EnvironmentTableStyleImpl extends DefaultTableStyleImpl {
 
     @Getter
     private final NameValueRowStyle rowStyle;

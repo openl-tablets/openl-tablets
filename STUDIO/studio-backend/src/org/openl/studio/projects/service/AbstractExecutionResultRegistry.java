@@ -55,7 +55,7 @@ public abstract class AbstractExecutionResultRegistry<T> {
         Objects.requireNonNull(task, "task");
 
         outdated.set(null);
-        var previous = ref.<T>getAndSet(new Entry<T>(projectId, tableId, task));
+        var previous = ref.getAndSet(new Entry<>(projectId, tableId, task));
         if (previous != null && !previous.task.isDone()) {
             previous.task.cancel(true);
         }
@@ -88,7 +88,7 @@ public abstract class AbstractExecutionResultRegistry<T> {
      * Cancels the task if it's still running.
      */
     public synchronized void clear() {
-        var e = ref.<T>getAndSet(null);
+        var e = ref.getAndSet(null);
         if (e != null && !e.task().isDone()) {
             e.task().cancel(true);
         }

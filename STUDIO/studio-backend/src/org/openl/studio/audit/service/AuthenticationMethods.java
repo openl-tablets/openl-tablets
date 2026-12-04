@@ -41,7 +41,6 @@ final class AuthenticationMethods {
      */
     static @Nullable AuditAuthentication of(@Nullable Authentication authentication) {
         return switch (authentication) {
-            case null -> null;
             case PatAuthenticationToken ignored -> AuditAuthentication.TOKEN;
             case BearerTokenAuthenticationToken ignored -> AuditAuthentication.BEARER;
             case AbstractOAuth2TokenAuthenticationToken<?> ignored -> AuditAuthentication.BEARER;
@@ -51,7 +50,7 @@ final class AuthenticationMethods {
             case Saml2Authentication ignored -> AuditAuthentication.SAML;
             case TransferLinkAuthentication ignored -> AuditAuthentication.LINK;
             case UsernamePasswordAuthenticationToken ignored -> passwordAuthentication();
-            default -> null;
+            case null, default -> null;
         };
     }
 

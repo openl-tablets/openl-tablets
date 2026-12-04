@@ -1091,7 +1091,7 @@ public class ProjectModel {
         return Optional.ofNullable(studio.getCurrentProjectDescriptor())
                 .map(ProjectDescriptor::getName)
                 .map(this::getModuleSyntaxNodesByProject)
-                .<Set<TableSyntaxNode>>map(nodes -> tablesOf(nodes.stream().filter(Objects::nonNull)))
+                .map(nodes -> tablesOf(nodes.stream().filter(Objects::nonNull)))
                 .orElse(Collections.emptySet());
     }
 

@@ -42,7 +42,7 @@ final class CellStyleCarrier {
         if (lookalike != null) {
             return lookalike;
         }
-        var carried = PoiExcelHelper.<CellStyle> createCellStyle(destination);
+        var carried = PoiExcelHelper.createCellStyle(destination);
         layOut(carried, source);
         paint(carried, wanted);
         return carried;

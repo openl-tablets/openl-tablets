@@ -23,7 +23,7 @@ import org.openl.source.IOpenSourceCodeModule;
 import org.openl.source.impl.StringSourceCodeModule;
 import org.openl.vm.IRuntimeEnv;
 
-public abstract class ARangeIndexEvaluator extends AConditionEvaluator implements IConditionEvaluator {
+public abstract class ARangeIndexEvaluator extends AConditionEvaluator {
 
     final IRangeAdaptor<Object, ? extends Comparable<Object>> rangeAdaptor;
     final int nparams;

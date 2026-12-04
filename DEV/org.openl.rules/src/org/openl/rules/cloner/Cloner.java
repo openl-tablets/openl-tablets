@@ -25,7 +25,6 @@ import java.time.Year;
 import java.time.YearMonth;
 import java.time.ZonedDateTime;
 import java.util.ArrayList;
-import java.util.Collection;
 import java.util.Collections;
 import java.util.Date;
 import java.util.Deque;
@@ -163,7 +162,7 @@ public class Cloner {
         cloners.put(Timestamp.class, ICloner.<Date>create(x1 -> new Timestamp(x1.getTime())));
         cloners.put(java.sql.Date.class, ICloner.<Date>create(x1 -> new java.sql.Date(x1.getTime())));
 
-        var listCloner = CollectionCloner.<Collection<Object>>create(x -> new ArrayList<>(x.size()));
+        var listCloner = CollectionCloner.create(x -> new ArrayList<>(x.size()));
         var linkedListCloner = CollectionCloner.<Deque<Object>>create(x -> new LinkedList<>());
         var setCloner = CollectionCloner.<Set<Object>>create(x -> HashSet.newHashSet(x.size()));
         var linkedHashSetCloner = CollectionCloner.<Set<Object>>create(x -> LinkedHashSet.newLinkedHashSet(x.size()));
@@ -203,12 +202,12 @@ public class Cloner {
 
         registerCloner("java.util.Collections$UnmodifiableCollection", UnmodifiableCloner.create(Collections::unmodifiableCollection, listCloner));
         registerCloner("java.util.Collections$UnmodifiableRandomAccessList", UnmodifiableCloner.<List<Object>>create(Collections::unmodifiableList, listCloner));
-        registerCloner("java.util.Collections$UnmodifiableSet", UnmodifiableCloner.<Set<Object>>create(Collections::unmodifiableSet, setCloner));
+        registerCloner("java.util.Collections$UnmodifiableSet", UnmodifiableCloner.create(Collections::unmodifiableSet, setCloner));
         registerCloner("java.util.Collections$UnmodifiableNavigableSet", UnmodifiableCloner.<NavigableSet<Object>>create(Collections::unmodifiableNavigableSet, treeSetCloner));
-        registerCloner("java.util.Collections$UnmodifiableSortedSet", UnmodifiableCloner.<SortedSet<Object>>create(Collections::unmodifiableSortedSet, treeSetCloner));
+        registerCloner("java.util.Collections$UnmodifiableSortedSet", UnmodifiableCloner.create(Collections::unmodifiableSortedSet, treeSetCloner));
         registerCloner("java.util.Collections$UnmodifiableMap", UnmodifiableCloner.create(Collections::unmodifiableMap, mapCloner));
         registerCloner("java.util.Collections$UnmodifiableNavigableMap", UnmodifiableCloner.<NavigableMap<Object, Object>>create(Collections::unmodifiableNavigableMap, treeMapCloner));
-        registerCloner("java.util.Collections$UnmodifiableSortedMap", UnmodifiableCloner.<SortedMap<Object, Object>>create(Collections::unmodifiableSortedMap, treeMapCloner));
+        registerCloner("java.util.Collections$UnmodifiableSortedMap", UnmodifiableCloner.create(Collections::unmodifiableSortedMap, treeMapCloner));
     }
 
     private static void registerCloner(String privateClass, ICloner<?> fastCloner) {

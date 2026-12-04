@@ -78,7 +78,7 @@ public final class StyledGrid implements IGrid {
                 .stream()
                 .filter(region -> region.holds(at, across))
                 .findFirst()
-                .<ICell>map(region -> styled(cell, region, at, across))
+                .map(region -> styled(cell, region, at, across))
                 .orElse(cell);
     }
 

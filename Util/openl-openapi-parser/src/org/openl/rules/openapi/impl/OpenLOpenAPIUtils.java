@@ -159,7 +159,7 @@ public class OpenLOpenAPIUtils {
 
     public static Map<String, Integer> getAllUsedSchemaRefs(Paths paths, OpenAPIRefResolver openAPIRefResolver) {
         var types = new HashMap<String, Integer>();
-        visitOpenAPI(paths, openAPIRefResolver, (Schema<?> s) -> {
+        visitOpenAPI(paths, openAPIRefResolver, s -> {
             var ref = s.get$ref();
             if (ref != null) {
                 var x = (Schema<?>) OpenLOpenAPIUtils.resolveByRef(openAPIRefResolver, ref);
@@ -178,7 +178,7 @@ public class OpenLOpenAPIUtils {
         var visitedSchemas = new HashSet<String>();
         if (CollectionUtils.isNotEmpty(paths)) {
             for (Map.Entry<String, PathItem> pathWithItem : paths.entrySet()) {
-                visitPathItemRequests(pathWithItem.getValue(), openAPIRefResolver, (Schema<?> s) -> {
+                visitPathItemRequests(pathWithItem.getValue(), openAPIRefResolver, s -> {
                     var ref = s.get$ref();
                     if (ref != null) {
                         var x = (Schema<?>) OpenLOpenAPIUtils.resolveByRef(openAPIRefResolver, ref);
@@ -248,7 +248,7 @@ public class OpenLOpenAPIUtils {
                                           boolean visitProperties) {
         var result = new HashSet<String>();
         var visitedSchema = new HashSet<String>();
-        visitSchema(openAPIRefResolver, schema, null, visitedSchema, (Schema<?> x) -> {
+        visitSchema(openAPIRefResolver, schema, null, visitedSchema, x -> {
             var ref = x.get$ref();
             if (ref != null) {
                 var s = (Schema<?>) OpenLOpenAPIUtils.resolveByRef(openAPIRefResolver, ref);

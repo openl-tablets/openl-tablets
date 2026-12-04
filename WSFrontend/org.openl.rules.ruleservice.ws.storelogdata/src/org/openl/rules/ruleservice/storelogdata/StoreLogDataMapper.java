@@ -381,7 +381,6 @@ public class StoreLogDataMapper {
                         .contains(org.openl.rules.ruleservice.storelogdata.annotation.PublisherType.KAFKA);
             case RESTFUL -> Arrays.asList(value)
                         .contains(org.openl.rules.ruleservice.storelogdata.annotation.PublisherType.RESTFUL);
-            default -> false;
         };
     }
 }

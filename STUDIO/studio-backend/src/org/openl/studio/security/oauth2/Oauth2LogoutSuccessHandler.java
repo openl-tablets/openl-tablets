@@ -9,7 +9,6 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.oauth2.client.oidc.web.logout.OidcClientInitiatedLogoutSuccessHandler;
 import org.springframework.security.oauth2.client.registration.ClientRegistrationRepository;
-import org.springframework.security.web.authentication.logout.LogoutHandler;
 import org.springframework.security.web.authentication.logout.SecurityContextLogoutHandler;
 
 /**
@@ -18,7 +17,7 @@ import org.springframework.security.web.authentication.logout.SecurityContextLog
  * @author Eugene Biruk
  */
 @Slf4j
-public class Oauth2LogoutSuccessHandler extends SecurityContextLogoutHandler implements LogoutHandler {
+public class Oauth2LogoutSuccessHandler extends SecurityContextLogoutHandler {
 
 
     private final OidcClientInitiatedLogoutSuccessHandler logoutHandler;

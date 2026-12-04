@@ -302,8 +302,6 @@ public final class Dates {
             case MONTHS_FRACTIONAL -> interval.toMonths(Scale.FRAC);
             case YEARS_FRACTIONAL -> interval.toYears(Scale.FRAC);
             case MONTHS_FRACTIONAL_EXCLUDE_YEARS -> interval.toMonthsExcludeYears(Scale.FRAC);
-            // should never be happened
-            default -> throw new IllegalArgumentException("Unsupported unit '%s'".formatted(unitName));
         };
     }
 

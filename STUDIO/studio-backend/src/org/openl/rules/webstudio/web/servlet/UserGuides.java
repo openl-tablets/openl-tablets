@@ -140,7 +140,7 @@ record UserGuides(Set<String> files, Entry contents) {
         /** The entry of a folder, collecting the files it holds. */
         Entry folder(String folder) {
             var paths = new TreeSet<>(NAMES);
-            paths.addAll(requireNonNullElse(context.getResourcePaths(folder), Set.<String>of()));
+            paths.addAll(requireNonNullElse(context.getResourcePaths(folder), Set.of()));
             var pages = new ArrayList<Entry>();
             var folders = new ArrayList<Entry>();
             var releases = new ArrayList<Entry>();

@@ -9,7 +9,7 @@ import java.util.Set;
 import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
 
-public interface BranchRepository extends Repository, SearchableRepository {
+public interface BranchRepository extends SearchableRepository {
     boolean isMergedInto(String from, String to) throws IOException;
 
     /**

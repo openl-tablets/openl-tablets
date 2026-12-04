@@ -16,7 +16,7 @@ public class ClassMinMaxMatcher<T extends Comparable<? super T>> implements IMat
 
     @Override
     public Object fromString(String checkValue) {
-        var converter = String2DataConvertorFactory.<T>getConvertor(clazz);
+        var converter = String2DataConvertorFactory.getConvertor(clazz);
         return converter.parse(checkValue, null);
     }
 
