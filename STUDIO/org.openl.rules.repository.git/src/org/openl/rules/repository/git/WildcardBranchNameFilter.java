@@ -3,8 +3,6 @@ package org.openl.rules.repository.git;
 import java.util.function.Predicate;
 import java.util.stream.Stream;
 
-import org.eclipse.jgit.lib.Constants;
-
 import org.openl.util.StringUtils;
 
 /**
@@ -14,7 +12,6 @@ import org.openl.util.StringUtils;
 public interface WildcardBranchNameFilter extends Predicate<String> {
 
     WildcardBranchNameFilter NO_MATCH = branch -> false;
-    WildcardBranchNameFilter MASTER = Constants.MASTER::equals;
 
     default boolean accept(String branch) {
         return test(branch);
