@@ -314,7 +314,8 @@ public class RulesModuleBindingContext extends ModuleBindingContext {
                 && !csrOpenClass.isIgnoreCompilation()) {
             preBindSpreadsheetsOf(csrOpenClass);
         }
-        return openClass;
+        // A type of the project or an imported class of the name wins over a list of values
+        return openClass != null ? openClass : getModule().getPropertyDefinitions().valueType(typeName);
     }
 
     public void addDataTableBinder(String uri, Runnable binder) {

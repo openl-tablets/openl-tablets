@@ -9,6 +9,7 @@ import org.jspecify.annotations.NullMarked;
 import org.jspecify.annotations.Nullable;
 
 import org.openl.rules.table.properties.model.PropertyModel;
+import org.openl.types.IOpenClass;
 
 /**
  * The definitions of the table properties of one project: the properties of OpenL and the business properties
@@ -22,11 +23,14 @@ import org.openl.rules.table.properties.model.PropertyModel;
 public final class PropertyDefinitions {
 
     private static final PropertyDefinitions BUILT_IN = new PropertyDefinitions(
-        DefaultPropertyDefinitions.getDefaultDefinitions());
+        DefaultPropertyDefinitions.getDefaultDefinitions(),
+        Map.of());
 
     private final Map<String, TablePropertyDefinition> definitions = new LinkedHashMap<>();
+    private final Map<String, IOpenClass> valueTypes;
 
-    private PropertyDefinitions(TablePropertyDefinition[] definitions) {
+    private PropertyDefinitions(TablePropertyDefinition[] definitions, Map<String, IOpenClass> valueTypes) {
+        this.valueTypes = valueTypes;
         for (var definition : definitions) {
             this.definitions.put(definition.getName(), definition);
         }
@@ -40,12 +44,21 @@ public final class PropertyDefinitions {
     /** The definitions of the properties of a model. */
     public static PropertyDefinitions of(PropertyModel model) {
         return model == PropertyModel.builtIn() ? BUILT_IN
-                : new PropertyDefinitions(DefaultPropertyDefinitions.definitions(model));
+                : new PropertyDefinitions(DefaultPropertyDefinitions.definitions(model), ValueTypes.of(model));
     }
 
     /** The definition of the property, or {@code null} when the project has no such property. */
     public @Nullable TablePropertyDefinition byName(String name) {
         return definitions.get(name);
+    }
+
+    /**
+     * The value type of the name, such as {@code Channel}: the type of one value of a list the project declares.
+     *
+     * @return the type, or {@code null} when no list of the project gives a type of the name
+     */
+    public @Nullable IOpenClass valueType(String name) {
+        return valueTypes.get(name);
     }
 
     /** Every definition, in the order the properties are listed in. */
