@@ -15,6 +15,7 @@ import org.openl.rules.table.properties.model.PriorityRule;
 import org.openl.rules.table.properties.model.PropertyModel;
 import org.openl.rules.table.properties.model.Role;
 import org.openl.rules.table.properties.model.Status;
+import org.openl.rules.table.properties.model.Value;
 
 /**
  * How the tables overloaded by business properties are told apart, as a model of the business properties declares.
@@ -39,13 +40,14 @@ public final class DispatchPlan {
             dimension.properties()
                 .stream()
                 .filter(property -> property.role() != Role.LABEL && dimension.status() != Status.DISABLED)
-                .forEach(property -> compared.add(new Check(property.name(), dimension.name(), property.role())));
+                .forEach(property -> compared
+                    .add(new Check(property.name(), dimension.name(), property.role(), codes(dimension))));
         }
         this.checks = List.copyOf(compared);
         this.priority = model.priority()
             .stream()
             .filter(rule -> !isDisabled(model.dimensionOf(rule.property())))
-            .map(DispatchPlan::comparator)
+            .map(rule -> comparator(rule, codes(model.dimensionOf(rule.property()))))
             .toList();
         Comparator<ITableProperties> rules = this::comparePriority;
         this.order = rules.thenComparing(new IntersectedPropertiesPriorityRule(this));
@@ -91,21 +93,46 @@ public final class DispatchPlan {
         return order;
     }
 
-    private static Comparator<ITableProperties> comparator(PriorityRule rule) {
+    /** The codes of the dimension in the order of its file; none for a dimension that takes any value. */
+    private static List<String> codes(@Nullable Dimension dimension) {
+        return dimension == null ? List.of() : dimension.values().stream().map(Value::code).toList();
+    }
+
+    private static Comparator<ITableProperties> comparator(PriorityRule rule, List<String> codes) {
         var name = rule.property();
+        Comparator<Object> values = (first, second) -> compare(codes, first, second);
         return switch (rule.kind()) {
-            case MAX -> Comparator.comparing(properties -> comparable(properties.getPropertyValue(name)),
-                Comparator.nullsLast(Comparator.reverseOrder()));
-            case MIN -> Comparator.comparing(properties -> comparable(properties.getPropertyValue(name)),
-                Comparator.nullsLast(Comparator.naturalOrder()));
+            case MAX -> Comparator.comparing(properties -> properties.getPropertyValue(name),
+                Comparator.nullsLast(values.reversed()));
+            case MIN -> Comparator.comparing(properties -> properties.getPropertyValue(name),
+                Comparator.nullsLast(values));
             case SPECIFIC -> Comparator.comparing(properties -> size(properties.getPropertyValue(name)),
                 Comparator.nullsLast(Comparator.naturalOrder()));
         };
     }
 
+    /**
+     * Compares two values of one dimension. Two codes of the list go by their order in it: a later code is
+     * greater. Any other values go by their natural order.
+     *
+     * <p>A constant of a built-in enum and a code are the same value when the code is the name of the constant, so
+     * a table compiled with the enum and a context filled with a code still match.
+     */
     @SuppressWarnings("unchecked")
-    private static @Nullable Comparable<Object> comparable(@Nullable Object value) {
-        return (Comparable<Object>) value;
+    private static int compare(List<String> codes, Object value, Object expected) {
+        var first = codes.indexOf(code(value));
+        var second = first < 0 ? -1 : codes.indexOf(code(expected));
+        if (second >= 0) {
+            return Integer.compare(first, second);
+        }
+        if (value instanceof Enum<?> != expected instanceof Enum<?>) {
+            return code(value).compareTo(code(expected));
+        }
+        return ((Comparable<Object>) value).compareTo(expected);
+    }
+
+    private static String code(Object value) {
+        return value instanceof Enum<?> constant ? constant.name() : value.toString();
     }
 
     /** The number of the listed values; a table that lists none has no size and loses. */
@@ -143,8 +170,10 @@ public final class DispatchPlan {
      * @param property  the name of the table property
      * @param attribute the name of the context attribute
      * @param role      how the property is compared with the attribute
+     * @param codes     the codes of the dimension in their order, which is the order of a range; empty when the
+     *                  dimension takes any value
      */
-    public record Check(String property, String attribute, Role role) {
+    public record Check(String property, String attribute, Role role, List<String> codes) {
 
         /**
          * Tells whether a table fits the context by this property.
@@ -159,9 +188,9 @@ public final class DispatchPlan {
                 return true;
             }
             return switch (role) {
-                case FROM -> compare(value, expected) <= 0;
-                case TO -> compare(value, expected) >= 0;
-                case IS -> compare(value, expected) == 0;
+                case FROM -> compare(codes, value, expected) <= 0;
+                case TO -> compare(codes, value, expected) >= 0;
+                case IS -> same(value, expected);
                 case IN -> ((Object[]) value).length == 0 || contains((Object[]) value, expected);
                 case LABEL -> true;
             };
@@ -189,7 +218,7 @@ public final class DispatchPlan {
                 return IntersectionType.NESTED;
             }
             if (role == Role.IS) {
-                return compare(firstValue, secondValue) == 0 ? IntersectionType.EQUALS
+                return same(firstValue, secondValue) ? IntersectionType.EQUALS
                         : IntersectionType.NO_INTERSECTION;
             }
             return intersection((Object[]) firstValue, (Object[]) secondValue);
@@ -215,28 +244,16 @@ public final class DispatchPlan {
 
         private static boolean contains(Object[] values, Object expected) {
             for (var value : values) {
-                if (compare(value, expected) == 0) {
+                if (same(value, expected)) {
                     return true;
                 }
             }
             return false;
         }
 
-        /**
-         * Compares two values of one dimension. A constant of a built-in enum and a code are the same value when
-         * the code is the name of the constant, so a table compiled with the enum and a context filled with a code
-         * still match.
-         */
-        @SuppressWarnings("unchecked")
-        private static int compare(Object value, Object expected) {
-            if (value instanceof Enum<?> != expected instanceof Enum<?>) {
-                return code(value).compareTo(code(expected));
-            }
-            return ((Comparable<Object>) value).compareTo(expected);
-        }
-
-        private static String code(Object value) {
-            return value instanceof Enum<?> constant ? constant.name() : value.toString();
+        /** Whether the two are one value of the dimension, whatever its order. */
+        private static boolean same(Object value, Object expected) {
+            return compare(List.of(), value, expected) == 0;
         }
     }
 }
