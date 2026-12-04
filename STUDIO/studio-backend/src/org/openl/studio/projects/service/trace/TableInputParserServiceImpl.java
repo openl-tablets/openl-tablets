@@ -44,9 +44,6 @@ public class TableInputParserServiceImpl implements TableInputParserService {
 
     private static final String PARAMS_FIELD = "params";
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public ParseResult parseInput(String inputJson, IOpenMethod method, ObjectMapper mapper) {
         if (StringUtils.isBlank(inputJson)) {

@@ -281,9 +281,6 @@ public class RuleServiceOpenLServiceInstantiationFactoryImpl implements RuleServ
         return serviceClass;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public OpenLService createService(final ServiceDescription serviceDescription) {
         log.debug("Resolving modules for service '{}'.", serviceDescription.getDeployPath());

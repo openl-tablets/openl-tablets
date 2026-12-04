@@ -13,9 +13,6 @@ public final class IntRangeAdaptor implements IRangeAdaptor<IntRange, Long> {
         return INSTANCE;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public Long getMax(IntRange range) {
         if (range == null) {
@@ -31,9 +28,6 @@ public final class IntRangeAdaptor implements IRangeAdaptor<IntRange, Long> {
         return max;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public Long getMin(IntRange range) {
         if (range == null) {

@@ -14,9 +14,6 @@ import org.openl.syntax.grammar.IGrammar;
  */
 public class Parser implements IOpenParser {
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public IParsedCode parseAsMethodBody(IOpenSourceCodeModule source) {
 
@@ -27,9 +24,6 @@ public class Parser implements IOpenParser {
         return makeParsedCode(grammar);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public IParsedCode parseAsMethodHeader(IOpenSourceCodeModule source) {
 
@@ -40,9 +34,6 @@ public class Parser implements IOpenParser {
         return makeParsedCode(grammar);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public IParsedCode parseAsModule(IOpenSourceCodeModule source) {
 
@@ -53,9 +44,6 @@ public class Parser implements IOpenParser {
         return makeParsedCode(grammar);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public IParsedCode parseAsType(IOpenSourceCodeModule source) {
 

@@ -73,9 +73,6 @@ public class RuleServiceLoaderImpl implements RuleServiceLoader {
         this.repository = repository;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public ProjectDescriptor resolveProject(String deploymentName,
                                             CommonVersion deploymentVersion,
@@ -152,9 +149,6 @@ public class RuleServiceLoaderImpl implements RuleServiceLoader {
         return loadedDeployment;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public Collection<IDeployment> getDeployments() {
         List<FileData> fileData;

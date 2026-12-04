@@ -24,9 +24,6 @@ public class SimpleSheetLoader implements SheetLoader {
         return sheet;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public String getSheetName() {
         if (sheetName == null) {
@@ -35,9 +32,6 @@ public class SimpleSheetLoader implements SheetLoader {
         return sheetName;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public CellLoader getCellLoader(int column, int row) {
         Cell cell = PoiExcelHelper.getCell(column, row, sheet);

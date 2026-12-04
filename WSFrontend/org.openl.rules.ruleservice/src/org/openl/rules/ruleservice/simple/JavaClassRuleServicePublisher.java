@@ -27,18 +27,12 @@ public class JavaClassRuleServicePublisher implements RuleServicePublisher {
 
     private final Map<String, OpenLService> runningServices = new HashMap<>();
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public OpenLService getServiceByDeploy(String deployPath) {
         Objects.requireNonNull(deployPath, "deployPath cannot be null");
         return runningServices.get(deployPath);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void deploy(OpenLService service) throws RuleServiceDeployException {
         Objects.requireNonNull(service, "service cannot be null");

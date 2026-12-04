@@ -25,9 +25,6 @@ public class LazySheetLoader implements SheetLoader {
         return workbookLoader.getWorkbook().getSheetAt(sheetIndex);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public String getSheetName() {
         if (sheetName == null) {
@@ -36,9 +33,6 @@ public class LazySheetLoader implements SheetLoader {
         return sheetName;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public CellLoader getCellLoader(int column, int row) {
         return new LazyCellLoader(this, column, row);

@@ -48,9 +48,6 @@ public class LastVersionProjectsServiceConfigurer implements ServiceConfigurer, 
     private DeploymentNameMatcher deploymentMatcher = DeploymentNameMatcher.DEFAULT;
     private Collection<String> defaultPublishers = List.of();
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public final Collection<ServiceDescription> getServicesToBeDeployed(RuleServiceLoader ruleServiceLoader) {
         log.debug("Calculate services to be deployed...");

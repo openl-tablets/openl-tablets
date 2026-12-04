@@ -27,17 +27,11 @@ public class SimpleWorkbookLoader implements WorkbookLoader {
         return workbook;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public SheetLoader getSheetLoader(int sheetIndex) {
         return new SimpleSheetLoader(workbook.getSheetAt(sheetIndex));
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public int getNumberOfSheets() {
         return workbook.getNumberOfSheets();

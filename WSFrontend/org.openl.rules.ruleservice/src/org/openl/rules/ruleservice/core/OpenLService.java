@@ -148,9 +148,6 @@ public final class OpenLService {
         return compiledOpenClass != null ? compiledOpenClass.getOpenClass() : null;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public int hashCode() {
         final var prime = 31;
@@ -159,9 +156,6 @@ public final class OpenLService {
         return result;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public boolean equals(Object obj) {
         if (this == obj) {

@@ -75,9 +75,6 @@ public class ArtefactPathImpl implements ArtefactPath {
         return segments;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public String getStringValue() {
         if (stringValue == null) {

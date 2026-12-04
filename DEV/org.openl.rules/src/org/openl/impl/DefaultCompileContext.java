@@ -25,9 +25,6 @@ public class DefaultCompileContext implements ICompileContext {
         validators.add(validator);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public Set<IOpenLValidator> getValidators() {
         return validators;

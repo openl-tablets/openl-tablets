@@ -303,9 +303,6 @@ public class KafkaRuleServicePublisher implements RuleServicePublisher {
         kafkaService.start();
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void deploy(OpenLService service) throws RuleServiceDeployException {
         Objects.requireNonNull(service, "service cannot be null");
@@ -505,9 +502,6 @@ public class KafkaRuleServicePublisher implements RuleServicePublisher {
         }
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public OpenLService getServiceByDeploy(String deployPath) {
         Objects.requireNonNull(deployPath, "deployPath cannot null.");

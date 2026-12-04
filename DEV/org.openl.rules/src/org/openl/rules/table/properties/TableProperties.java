@@ -532,17 +532,11 @@ public class TableProperties implements ITableProperties {
     }
     // <<< END INSERT >>>
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public Object getPropertyValue(String key) {
         return getAllProperties().get(key);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public String getPropertyValueAsString(String key) {
         var propValue = getPropertyValue(key);
@@ -582,9 +576,6 @@ public class TableProperties implements ITableProperties {
         return result;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public InheritanceLevel getPropertyLevelDefinedOn(String propertyName) {
         InheritanceLevel result = null;
@@ -600,9 +591,6 @@ public class TableProperties implements ITableProperties {
         return result;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public ILogicalTable getPropertiesSection() {
         return propertySection;
@@ -647,9 +635,6 @@ public class TableProperties implements ITableProperties {
 
     private Map<String, Object> allDimensionalProperties;
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public Map<String, Object> getAllProperties() {
         if (allProperties != null) {
@@ -673,17 +658,11 @@ public class TableProperties implements ITableProperties {
         fieldValues.put(name, preprocess(name, value));
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public Map<String, Object> getTableProperties() {
         return Collections.unmodifiableMap(fieldValues);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public Map<String, Object> getAllDimensionalProperties() {
         if (allDimensionalProperties == null) {
@@ -716,9 +695,6 @@ public class TableProperties implements ITableProperties {
         reset();
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public Map<String, Object> getCategoryProperties() {
         return categoryProperties;
@@ -744,17 +720,11 @@ public class TableProperties implements ITableProperties {
         reset();
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public Map<String, Object> getModuleProperties() {
         return moduleProperties;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public Map<String, Object> getGlobalProperties() {
         return globalProperties;
@@ -770,9 +740,6 @@ public class TableProperties implements ITableProperties {
         reset();
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public Map<String, Object> getDefaultProperties() {
         return defaultProperties;

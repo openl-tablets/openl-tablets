@@ -29,9 +29,6 @@ public class RulesFrontendImpl implements RulesFrontend {
 
     private final Map<String, OpenLService> runningServices = new ConcurrentHashMap<>();
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void registerService(OpenLService service) {
         Objects.requireNonNull(service, "service cannot be null");
@@ -41,9 +38,6 @@ public class RulesFrontendImpl implements RulesFrontend {
         }
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public void unregisterService(String serviceName) {
         Objects.requireNonNull(serviceName, SERVICE_NAME_REQUIRED);
@@ -66,9 +60,6 @@ public class RulesFrontendImpl implements RulesFrontend {
         return getService(serviceName);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public Object execute(String serviceName,
                           String ruleName,
@@ -137,9 +128,6 @@ public class RulesFrontendImpl implements RulesFrontend {
         }
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public Object execute(String serviceName, String ruleName, Object... params) throws MethodInvocationException {
         Objects.requireNonNull(serviceName, SERVICE_NAME_REQUIRED);
@@ -154,9 +142,6 @@ public class RulesFrontendImpl implements RulesFrontend {
         return execute(serviceName, ruleName, paramTypes, params);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public Object getValue(String serviceName, String fieldName) throws MethodInvocationException {
         Objects.requireNonNull(serviceName, SERVICE_NAME_REQUIRED);

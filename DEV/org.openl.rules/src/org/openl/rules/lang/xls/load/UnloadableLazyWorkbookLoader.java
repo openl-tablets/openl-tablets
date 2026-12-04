@@ -62,9 +62,6 @@ public class UnloadableLazyWorkbookLoader implements WorkbookLoader {
         return WorkbookLoadUtils.loadWorkbook(fileSource);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public SheetLoader getSheetLoader(int sheetIndex) {
         return new LazySheetLoader(this, sheetIndex);
@@ -79,9 +76,6 @@ public class UnloadableLazyWorkbookLoader implements WorkbookLoader {
         return canUnload;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public synchronized void setCanUnload(boolean canUnload) {
         this.canUnload = canUnload;
@@ -90,9 +84,6 @@ public class UnloadableLazyWorkbookLoader implements WorkbookLoader {
         }
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public synchronized void setModified(boolean modified) {
         this.modified = modified;
@@ -105,9 +96,6 @@ public class UnloadableLazyWorkbookLoader implements WorkbookLoader {
         }
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Override
     public synchronized int getNumberOfSheets() {
         var numberOfSheets = numberOfSheetsCache;
