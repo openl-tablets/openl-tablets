@@ -61,10 +61,9 @@ public class ParameterDeclaration implements IParameterDeclaration {
 
     @Override
     public boolean equals(Object obj) {
-        if (!(obj instanceof ParameterDeclaration)) {
+        if (!(obj instanceof ParameterDeclaration paramDecl)) {
             return false;
         }
-        var paramDecl = (ParameterDeclaration) obj;
 
         return Objects.equals(name, paramDecl.name) && Objects.equals(type, paramDecl.getType());
     }

@@ -20,11 +20,10 @@ public class DeployID {
         if (this == o) {
             return true;
         }
-        if (!(o instanceof DeployID)) {
+        if (!(o instanceof DeployID deployID)) {
             return false;
         }
 
-        var deployID = (DeployID) o;
         return key.equals(deployID.key);
     }
 

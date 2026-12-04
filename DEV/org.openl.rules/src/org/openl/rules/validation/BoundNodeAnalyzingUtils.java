@@ -65,10 +65,9 @@ final class BoundNodeAnalyzingUtils {
     }
 
     private static Object computeConstantExpression(IBoundNode conditionNode) {
-        if (!(conditionNode instanceof LiteralBoundNode)) {
+        if (!(conditionNode instanceof LiteralBoundNode literalNode)) {
             return null;
         }
-        var literalNode = (LiteralBoundNode) conditionNode;
         return literalNode.getValue();
     }
 

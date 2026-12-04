@@ -429,10 +429,9 @@ public class ColumnDescriptor {
     }
 
     private IOpenField getTargetField() {
-        if (!(field instanceof FieldChain)) {
+        if (!(field instanceof FieldChain fieldChain)) {
             return null;
         }
-        var fieldChain = (FieldChain) field;
         var fields = fieldChain.getFields();
         if (fields.length == 0) {
             return null;

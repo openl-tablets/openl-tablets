@@ -47,10 +47,9 @@ public class ObjectToDataConvertorFactory {
 
         @Override
         public boolean equals(Object obj) {
-            if (!(obj instanceof ClassCastPair)) {
+            if (!(obj instanceof ClassCastPair pair)) {
                 return false;
             }
-            var pair = (ClassCastPair) obj;
             return from == pair.from && to == pair.to;
         }
     }

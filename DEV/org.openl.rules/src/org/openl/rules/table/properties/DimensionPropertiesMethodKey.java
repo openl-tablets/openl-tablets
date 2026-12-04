@@ -30,10 +30,9 @@ public final class DimensionPropertiesMethodKey {
 
     @Override
     public boolean equals(Object obj) {
-        if (!(obj instanceof DimensionPropertiesMethodKey)) {
+        if (!(obj instanceof DimensionPropertiesMethodKey key)) {
             return false;
         }
-        var key = (DimensionPropertiesMethodKey) obj;
 
         if (!new MethodKey(method).equals(new MethodKey(key.getMethod()))) {
             return false;

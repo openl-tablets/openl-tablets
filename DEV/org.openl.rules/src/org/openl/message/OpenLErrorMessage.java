@@ -62,11 +62,9 @@ public class OpenLErrorMessage extends OpenLMessage {
 
     private static String getOpenLExceptionMessage(OpenLException ex) {
 
-        if (!(ex instanceof Throwable)) {
+        if (!(ex instanceof Throwable t)) {
             return null;
         }
-
-        var t = (Throwable) ex;
 
         var cause = ex;
         while (t != null) {

@@ -86,7 +86,7 @@ public class UserErrorOpenClass extends ADynamicClass {
                 return null;
             } else if (target instanceof Entry entry1) {
                 var o = ((Map<?, ?>) entry1.value).get(getName());
-                if (o instanceof Entry entry && ((Entry) o).value instanceof String) {
+                if (o instanceof Entry entry && entry.value instanceof String) {
                     return entry.value;
                 }
                 return o;
