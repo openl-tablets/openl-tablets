@@ -75,7 +75,7 @@ export const listProjectsSchema = z.strictObject({
     dependsOn: z.string().optional().describe('A projectId: list the projects depending on it.'),
     name: z.string().optional().describe('Part of the name, in any case.'),
     author: z.string().optional().describe("Part of the last author's name, in any case."),
-    branch: z.string().optional().describe('Part of the branch name, in any case.'),
+    branch: z.string().optional().describe('A branch holding the project, by its exact name.'),
     sort: z.enum(['name', 'status', 'updated']).optional().describe("'updated' adds the last change of each project."),
     include: z.array(z.enum([...PROJECT_INCLUDES, 'details'])).optional().describe(`'details' adds the last change of each project. ${STATUS_INCLUDE_NOTE}`),
     tags: z.record(z.string(), z.string()).optional().describe("Tag values by tag name, such as {version: '1.0'}."),

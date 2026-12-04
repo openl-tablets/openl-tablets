@@ -320,6 +320,8 @@ public class ProjectDependencyResolverImpl implements ProjectDependencyResolver 
      *
      * <p>A project of another repository always counts, since the branches of two repositories are not kept
      * in step and neither of them can stand for the other.
+     *
+     * <p>The dependency picker of the {@code rules.xml} editor in studio-ui offers projects by the same rule.
      */
     private boolean visibleTo(RulesProject project, String repositoryId, @Nullable String branch) {
         return !project.getRepository().getId().equals(repositoryId) || containedInBranch(project, branch);

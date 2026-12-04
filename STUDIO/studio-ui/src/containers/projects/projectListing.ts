@@ -152,7 +152,7 @@ const matchesTags = (project: Project, wanted: Map<string, Set<string>>): boolea
  * The repository facet a project is filtered and counted under. A local project belongs to the Local facet, not to
  * the repository it was checked out from, so the count of a facet and the rows it lists always agree.
  */
-const repositoryFacetOf = (project: Project): string =>
+export const repositoryFacetOf = (project: Project): string =>
     project.status === ProjectStatus.Local ? LOCAL_REPO_KEY : project.repository
 
 const matchesRepositories = (project: Project, repositories: Set<string>): boolean =>

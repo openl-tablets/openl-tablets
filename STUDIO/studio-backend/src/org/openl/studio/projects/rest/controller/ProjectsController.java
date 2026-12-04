@@ -258,7 +258,8 @@ public class ProjectsController {
                                                       @RequestParam(value = "branch", required = false) String branch,
                                                       @RequestParam(value = "sort", required = false) @Nullable String sort,
                                                       @RequestParam(value = "include", required = false) List<ProjectInclude> includes,
-                                                      @PaginationDefault Pageable page) {
+                                                      @PaginationDefault Pageable page,
+                                                      HttpServletRequest request) {
         var queryBuilder = ProjectCriteriaQuery.builder()
                 .repositoryIds(repositories)
                 .statuses(statuses)
@@ -266,7 +267,8 @@ public class ProjectsController {
                 .author(author)
                 .branch(branch)
                 .sort(sort)
-                .includes(ProjectInclude.normalize(includes));
+                .includes(ProjectInclude.normalize(includes))
+                .selection(fieldProjection.selectionOf(request));
 
         if (StringUtils.isNotEmpty(dependsOn)) {
             queryBuilder.dependsOn(ProjectIds.parse(dependsOn)

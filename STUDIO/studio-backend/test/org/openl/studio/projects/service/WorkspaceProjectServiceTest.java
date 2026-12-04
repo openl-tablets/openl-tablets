@@ -377,7 +377,7 @@ class WorkspaceProjectServiceTest {
     }
 
     @Test
-    void branch_filter_matches_every_actual_project_branch() throws Exception {
+    void branch_filter_matches_every_actual_project_branch_by_its_exact_name() throws Exception {
         var acl = mock(RepositoryAclService.class);
         var project = projectWithSimpleExcelModule();
         when(project.isSupportsBranches()).thenReturn(true);
@@ -387,6 +387,9 @@ class WorkspaceProjectServiceTest {
         var service = newService(acl, mock(ProtectedBranchBypassService.class), workspace);
 
         var matching = service.getProjects(
+                ProjectCriteriaQuery.builder().branch("feature/rates").build(),
+                Pageable.unpaged());
+        var partial = service.getProjects(
                 ProjectCriteriaQuery.builder().branch("rates").build(),
                 Pageable.unpaged());
         var missing = service.getProjects(
@@ -394,7 +397,23 @@ class WorkspaceProjectServiceTest {
                 Pageable.unpaged());
 
         assertEquals(1, matching.getNumberOfElements());
+        assertEquals(0, partial.getNumberOfElements());
         assertEquals(0, missing.getNumberOfElements());
+    }
+
+    /** A list that leaves out the dependencies and the libraries does not read the descriptors to build them. */
+    @Test
+    void list_reads_no_dependencies_or_libraries_the_selection_leaves_out() throws Exception {
+        var acl = mock(RepositoryAclService.class);
+        var project = projectWithSimpleExcelModule();
+        when(acl.isGranted(project, List.of(BasePermission.READ))).thenReturn(true);
+        var service = newService(acl, mock(ProtectedBranchBypassService.class), workspaceFor(project));
+        var selection = new FieldProjectionSupport().parseSelection("name");
+
+        service.getProjects(ProjectCriteriaQuery.builder().selection(selection).build(), Pageable.unpaged());
+
+        verify(resolverOf(service), never()).getDependencies(any(), anyBoolean());
+        verify(resolverOf(service), never()).getLibraries(any());
     }
 
     @Test

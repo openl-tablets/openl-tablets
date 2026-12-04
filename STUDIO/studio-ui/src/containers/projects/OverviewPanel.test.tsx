@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { App } from 'antd'
 import { MemoryRouter } from 'react-router'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { getProjectFiles } from '../../services/repositories'
+import { getProjectFiles, getProjects } from '../../services/repositories'
 import { OverviewPanel, withProject } from './OverviewPanel'
 import { ProjectStatus } from '../../constants/project'
 import { getFileContent, uploadFile, writeRootFile } from '../../services/files'
@@ -54,12 +54,19 @@ vi.mock('../../services/repositories', () => ({
         { type: 'file', path: 'rules/Main.xlsx' },
     ]),
     getTagTypes: vi.fn().mockResolvedValue([]),
+    // The projects of the own repository that the branch of the project holds, as the server tells them.
+    getProjects: vi.fn().mockResolvedValue({ content: [{ name: 'Common Datatypes' }] }),
 }))
 
+// The projects the tree lists: the other repositories are offered from them, whatever branch they are on.
 vi.mock('../../services/projectIndex', () => ({
     PROJECT_INDEX_TTL_MS: 300_000,
     getProjectIndex: vi.fn().mockResolvedValue({
-        projects: [{ name: 'Common Datatypes' }, { name: 'Rates' }],
+        projects: [
+            { name: 'Rates', repository: 'shared', branch: 'release', status: 'CLOSED' },
+            { name: 'Side Feature', repository: 'design', branch: 'side', status: 'CLOSED' },
+            { name: 'Gone', repository: 'shared', branch: 'main', status: 'DELETED' },
+        ],
         statuses: [],
         projectIndexHealth: {},
     }),
@@ -553,8 +560,14 @@ describe('OverviewPanel', () => {
                     <MemoryRouter>
                         <OverviewPanel
                             onUnlock={() => {}}
-                            project={{ ...base, capabilities: { canWrite: true }, descriptor: { sources: ['groovy/'], sourcesDefault: false } }}
                             repoLabel="design"
+                            project={{
+                                ...base,
+                                branch: 'master',
+                                status: ProjectStatus.Opened,
+                                capabilities: { canWrite: true },
+                                descriptor: { sources: ['groovy/'], sourcesDefault: false },
+                            }}
                         />
                     </MemoryRouter>
                 </App>
@@ -570,8 +583,16 @@ describe('OverviewPanel', () => {
         // A dependency is picked from the existing projects, not typed by hand.
         await user.click(screen.getByTestId('edit-dependency-add'))
         fireEvent.mouseDown(within(screen.getByTestId('edit-dependency-0')).getByRole('combobox'))
+        // The own repository offers what the branch of the project holds; another repository offers any branch.
         expect(await screen.findByRole('option', { name: 'Common Datatypes' })).toBeInTheDocument()
         expect(screen.getByRole('option', { name: 'Rates' })).toBeInTheDocument()
+        // A project of the own repository on another branch, and a deleted one, are not offered.
+        expect(screen.queryByRole('option', { name: 'Side Feature' })).toBeNull()
+        expect(screen.queryByRole('option', { name: 'Gone' })).toBeNull()
+        expect(getProjects).toHaveBeenCalledWith(
+            expect.objectContaining({ repositories: ['design'], branch: 'master' }),
+            expect.anything()
+        )
 
         await user.click(screen.getByTestId('overview-save'))
 
@@ -583,6 +604,33 @@ describe('OverviewPanel', () => {
 
 
 
+
+    it('reads the dependency candidates again when the edited project moves to another branch', async () => {
+        setRulesXml('<project><name>P</name></project>')
+        // The answer for the first branch comes last: it must not replace the list of the branch now shown.
+        let answerOldBranch!: (page: unknown) => void
+        vi.mocked(getProjects)
+            .mockImplementationOnce(() => new Promise(resolve => { answerOldBranch = resolve }) as never)
+            .mockResolvedValueOnce({ content: [{ name: 'Side Only' }] } as never)
+        const project = { ...base, branch: 'master', status: ProjectStatus.Opened, capabilities: { canWrite: true } }
+        const result = await renderPanel(project)
+
+        await user.click(screen.getByTestId('overview-edit'))
+        await act(async () => {
+            result.rerender(panel({ ...project, branch: 'side' }, { reloadToken: 1 }))
+            await Promise.resolve()
+            await Promise.resolve()
+        })
+        await act(async () => {
+            answerOldBranch({ content: [{ name: 'Master Only' }] })
+            await Promise.resolve()
+        })
+
+        await user.click(screen.getByTestId('edit-dependency-add'))
+        fireEvent.mouseDown(within(screen.getByTestId('edit-dependency-0')).getByRole('combobox'))
+        expect(await screen.findByRole('option', { name: 'Side Only' })).toBeInTheDocument()
+        expect(screen.queryByRole('option', { name: 'Master Only' })).toBeNull()
+    })
 
     it('configures the OpenAPI file and mode inline, the way the legacy editor did', async () => {
         setRulesXml('<project><name>P</name></project>')

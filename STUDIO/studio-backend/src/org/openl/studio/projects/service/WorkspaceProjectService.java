@@ -402,14 +402,11 @@ public class WorkspaceProjectService extends AbstractProjectService<RulesProject
     public ProjectViewModel getProject(RulesProject project, Collection<ProjectInclude> includes,
                                        FieldNode selection) {
         var normalizedIncludes = ProjectInclude.normalize(includes);
-        // The dependencies read the pom.xml of every project they reach: a client asking for the status alone
-        // skips them
         var builder = mapWorkspaceProjectResponse(project,
                 Map.of(),
                 normalizedIncludes.contains(ProjectInclude.DESCRIPTOR),
-                selection.selects("dependencies")
-                        ? projectDependencyResolver.getDependencies(project, true)
-                        : List.of());
+                true,
+                selection);
         if (selection.selects("usedBy")) {
             addUsedBy(project, builder);
         }
@@ -842,16 +839,23 @@ public class WorkspaceProjectService extends AbstractProjectService<RulesProject
                                                           ProjectCriteriaQuery query,
                                                           Map<AProject, ProjectStatus> statuses) {
         // Only the pom.xml of an opened project gives coordinates: a closed one would be read for every row
-        return mapWorkspaceProjectResponse(src,
-                statuses,
-                query.includeDescriptor(),
-                projectDependencyResolver.getDependencies(src, false));
+        return mapWorkspaceProjectResponse(src, statuses, query.includeDescriptor(), false, query.selection());
     }
 
+    /**
+     * Maps a project of the workspace. The dependencies and the libraries are read only when the selection keeps
+     * them: they read the descriptor of the project, and the dependencies the pom.xml of every project they reach.
+     *
+     * @param everyPom whether the pom.xml of a closed project gives coordinates too, as one project shown does
+     */
     private ProjectViewModel.Builder mapWorkspaceProjectResponse(RulesProject src,
                                                                  Map<AProject, ProjectStatus> statuses,
                                                                  boolean includeDescriptor,
-                                                                 List<ProjectDependency> dependencies) {
+                                                                 boolean everyPom,
+                                                                 FieldNode selection) {
+        var dependencies = selection.selects("dependencies")
+                ? projectDependencyResolver.getDependencies(src, everyPom)
+                : List.<ProjectDependency>of();
         var builder = super.mapProjectResponse(src, statuses);
         builder.branchProtected(src.isBranchProtected());
         builder.branchDefault(src.isBranchDefault());
@@ -868,7 +872,9 @@ public class WorkspaceProjectService extends AbstractProjectService<RulesProject
                 .map(dependency -> mapProjectDependency(dependency, opened))
                 .map(ProjectDependencyViewModel.Builder::build)
                 .forEach(builder::addDependency);
-        builder.libraries(projectDependencyResolver.getLibraries(src));
+        if (selection.selects("libraries")) {
+            builder.libraries(projectDependencyResolver.getLibraries(src));
+        }
         if (includeDescriptor) {
             resolveProjectDescriptor(src).ifPresent(descriptor -> builder.descriptor(mapDescriptor(descriptor)));
         }

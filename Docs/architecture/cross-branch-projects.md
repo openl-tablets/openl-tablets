@@ -152,7 +152,9 @@ server takes them along whenever it opens a project with its dependencies or put
 
 Another repository is the exception to the scope: nothing keeps the branches of two repositories in step, so a
 match there counts whatever branch it is on. The same rule decides which projects a project reports as its
-dependents.
+dependents, and which projects the editor of its `rules.xml` offers as a new dependency: the projects of its own
+repository that its branch holds, found by the exact branch name (`branch` of the project list), and the projects of
+other repositories on any branch. A project its branch cannot resolve is never offered.
 
 The declared dependencies and everything they pull in are both reported, and each says which of the two it is, so
 the list can be read against the `rules.xml` that declares only the direct ones.
