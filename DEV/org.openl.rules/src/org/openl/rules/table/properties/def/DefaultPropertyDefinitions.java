@@ -115,6 +115,11 @@ public final class DefaultPropertyDefinitions {
         definition.setFormat(dimension.type() == ValueType.DATE ? DATE_TIME_FORMAT : null);
         definition.setExpression(expression(dimension, property.role()));
         definition.setConstraints(constraints(dimension, property.role()));
+        definition.setDeprecation(switch (dimension.status()) {
+            case ACTIVE -> null;
+            case DEPRECATED -> "deprecated";
+            case DISABLED -> TablePropertyDefinition.DISABLED;
+        });
         definition.setInheritanceLevel(
             new InheritanceLevel[]{ InheritanceLevel.MODULE, InheritanceLevel.CATEGORY, InheritanceLevel.TABLE });
         definition.setTableType(new XlsNodeTypes[]{ XlsNodeTypes.XLS_DT,

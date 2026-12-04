@@ -82,7 +82,7 @@ public final class PropertiesChecker {
     }
 
     /**
-     * Checks if properties were deprecated.
+     * Checks if properties were deprecated. A property of a dimension the project disabled is an error.
      */
     private static void checkForDeprecation(IBindingContext bindingContext,
                                             Set<String> propertyNamesToCheck,
@@ -91,7 +91,13 @@ public final class PropertiesChecker {
                                             PropertyDefinitions definitions) {
         for (String propertyNameToCheck : propertyNamesToCheck) {
             TablePropertyDefinition propertyDefinition = definitions.byName(propertyNameToCheck);
-            if (propertyDefinition != null && propertyDefinition.getDeprecation() != null && !propertyDefinition
+            if (propertyDefinition != null && TablePropertyDefinition.DISABLED
+                    .equals(propertyDefinition.getDeprecation())) {
+                var message = "Property '%s' is disabled in the project. Please remove it."
+                        .formatted(propertyNameToCheck);
+                bindingContext.addError(SyntaxNodeExceptionUtils.createError(message,
+                        propertyNameNode(propertiesSection, propertyNameToCheck, tableSyntaxNode)));
+            } else if (propertyDefinition != null && propertyDefinition.getDeprecation() != null && !propertyDefinition
                     .getDeprecation()
                     .isEmpty()) {
                 var message = "Property '%s' was deprecated. Please remove it.".formatted(propertyNameToCheck);
