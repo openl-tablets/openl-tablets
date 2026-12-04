@@ -26,7 +26,6 @@ import org.openl.rules.table.properties.def.TablePropertyDefinitionUtils;
 import org.openl.syntax.exception.SyntaxNodeExceptionUtils;
 import org.openl.types.IOpenClass;
 import org.openl.validation.ValidationResult;
-import org.openl.validation.ValidationStatus;
 
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class ValidationUtils {
@@ -35,15 +34,11 @@ public final class ValidationUtils {
         if (messages == null || messages.isEmpty()) {
             return validationSuccess();
         }
-        var errorMessages = OpenLMessagesUtils.filterMessagesBySeverity(messages, Severity.ERROR);
-        if (errorMessages.isEmpty()) {
-            return new ValidationResult(ValidationStatus.SUCCESS, messages);
-        }
-        return new ValidationResult(ValidationStatus.FAIL, messages);
+        return new ValidationResult(messages);
     }
 
     public static ValidationResult validationSuccess() {
-        return new ValidationResult(ValidationStatus.SUCCESS);
+        return new ValidationResult();
     }
 
     /**

@@ -60,7 +60,7 @@ public class ValidationManager {
                     result = validator.validate(openClass);
                     results.add(result);
                 } catch (Exception e) {
-                    result = new ValidationResult(ValidationStatus.FAIL,
+                    result = new ValidationResult(
                             List.of(
                                     OpenLMessagesUtils.newErrorMessage("Failed to execute validator: %s. %s".formatted(
                                             validator.getClass().getTypeName(),

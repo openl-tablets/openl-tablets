@@ -16,40 +16,22 @@ import org.openl.message.OpenLMessage;
 public class ValidationResult {
 
     /**
-     * Validation status.
-     */
-    private final ValidationStatus status;
-
-    /**
      * Messages of validation process.
      */
     private Collection<OpenLMessage> messages;
 
     /**
-     * Creates new instance of validation result.
-     *
-     * @param status status value
+     * Creates a validation result without messages.
      */
-    public ValidationResult(ValidationStatus status) {
-        this.status = status;
+    public ValidationResult() {
     }
 
-    public ValidationResult(ValidationStatus status, Collection<OpenLMessage> messages) {
-        this.status = status;
+    public ValidationResult(Collection<OpenLMessage> messages) {
         if (messages == null) {
             this.messages = List.of();
         } else {
             this.messages = new LinkedHashSet<>(messages);
         }
-    }
-
-    /**
-     * Gets status of validation.
-     *
-     * @return status value
-     */
-    public ValidationStatus getStatus() {
-        return status;
     }
 
     /**
