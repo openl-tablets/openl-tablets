@@ -11,6 +11,7 @@ public class AlgorithmRow {
     private StringValue label;
     @Setter
     private StringValue description;
+    @Getter
     @Setter
     private StringValue operation;
     @Setter
@@ -68,13 +69,6 @@ public class AlgorithmRow {
             label = new StringValue(StringUtils.EMPTY);
         }
         return label;
-    }
-
-    public StringValue getOperation() {
-        if (description == null) {
-            description = new StringValue(StringUtils.EMPTY);
-        }
-        return operation;
     }
 
     @Override
