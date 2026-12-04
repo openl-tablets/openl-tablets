@@ -10,10 +10,14 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 
+import lombok.Getter;
+import lombok.Setter;
 import org.jspecify.annotations.Nullable;
 
 @Entity
 @Table(name = "OpenL_Tag_Types")
+@Getter
+@Setter
 public class TagType implements Serializable {
     @Serial
     private static final long serialVersionUID = 1L;
@@ -30,36 +34,12 @@ public class TagType implements Serializable {
         return id;
     }
 
-    public void setId(Long id) {
-        this.id = id;
-    }
-
     /**
      * Tag type name.
      */
     @Column(name = "name", unique = true, nullable = false)
     public String getName() {
         return name;
-    }
-
-    public void setName(String name) {
-        this.name = name;
-    }
-
-    public boolean isExtensible() {
-        return extensible;
-    }
-
-    public void setExtensible(boolean extensible) {
-        this.extensible = extensible;
-    }
-
-    public boolean isNullable() {
-        return nullable;
-    }
-
-    public void setNullable(boolean nullable) {
-        this.nullable = nullable;
     }
 
     /**

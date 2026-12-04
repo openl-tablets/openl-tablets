@@ -1,8 +1,12 @@
 package org.openl.generated.epbds7084;
 
+import lombok.Getter;
+import lombok.Setter;
 import java.util.Objects;
 
 public class BeanB extends BeanA {
+    @Getter
+    @Setter
     private String txt = "message";
 
     public BeanB() {
@@ -10,14 +14,6 @@ public class BeanB extends BeanA {
 
     public BeanB(int a, int b, int aa, int aB, int ba, int BB, int xB, String txt) {
         super(a, b, aa, aB, ba, BB, xB);
-        this.txt = txt;
-    }
-
-    public String getTxt() {
-        return txt;
-    }
-
-    public void setTxt(String txt) {
         this.txt = txt;
     }
 

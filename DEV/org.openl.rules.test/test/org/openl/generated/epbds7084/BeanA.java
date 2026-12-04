@@ -1,13 +1,27 @@
 package org.openl.generated.epbds7084;
 
+import lombok.Getter;
+import lombok.Setter;
 import java.util.Objects;
 
 public class BeanA {
+    @Getter
+    @Setter
     protected int a = 1;
+    @Getter
+    @Setter
     protected int B = 2;
+    @Getter
+    @Setter
     protected int aa = 4;
+    @Getter
+    @Setter
     protected int aB = 8;
+    @Getter
+    @Setter
     protected int Ba = 16;
+    @Getter
+    @Setter
     protected int BB = 32;
     protected int xB = 64;
 
@@ -22,54 +36,6 @@ public class BeanA {
         Ba = ba;
         this.BB = BB;
         this.xB = xB;
-    }
-
-    public int getA() {
-        return a;
-    }
-
-    public void setA(int a) {
-        this.a = a;
-    }
-
-    public int getB() {
-        return B;
-    }
-
-    public void setB(int b) {
-        B = b;
-    }
-
-    public int getAa() {
-        return aa;
-    }
-
-    public void setAa(int aa) {
-        this.aa = aa;
-    }
-
-    public int getAB() {
-        return aB;
-    }
-
-    public void setAB(int aB) {
-        this.aB = aB;
-    }
-
-    public int getBa() {
-        return Ba;
-    }
-
-    public void setBa(int ba) {
-        Ba = ba;
-    }
-
-    public int getBB() {
-        return BB;
-    }
-
-    public void setBB(int BB) {
-        this.BB = BB;
     }
 
     public int getxB() {

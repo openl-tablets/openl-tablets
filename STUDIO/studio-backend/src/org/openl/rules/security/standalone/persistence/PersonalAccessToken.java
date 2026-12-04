@@ -9,6 +9,8 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 
+import lombok.Setter;
+
 /**
  * Entity representing a Personal Access Token (PAT) for user authentication.
  * Tokens are identified by base62-encoded public IDs and store secret hashes
@@ -16,6 +18,7 @@ import jakarta.persistence.Table;
  */
 @Entity
 @Table(name = "OpenL_PAT_Tokens")
+@Setter
 public class PersonalAccessToken implements Serializable {
 
     @Serial
@@ -50,10 +53,6 @@ public class PersonalAccessToken implements Serializable {
         return publicId;
     }
 
-    public void setPublicId(String publicId) {
-        this.publicId = publicId;
-    }
-
     /**
      * Secret identifier hash of the token secret.
      * Used for secure validation without storing the actual secret.
@@ -64,10 +63,6 @@ public class PersonalAccessToken implements Serializable {
         return secretHash;
     }
 
-    public void setSecretHash(String secretHash) {
-        this.secretHash = secretHash;
-    }
-
     /**
      * Timestamp when the token was created.
      *
@@ -75,10 +70,6 @@ public class PersonalAccessToken implements Serializable {
      */
     public Instant getCreatedAt() {
         return createdAt;
-    }
-
-    public void setCreatedAt(Instant createdAt) {
-        this.createdAt = createdAt;
     }
 
     /**
@@ -91,10 +82,6 @@ public class PersonalAccessToken implements Serializable {
         return expiresAt;
     }
 
-    public void setExpiresAt(Instant expiresAt) {
-        this.expiresAt = expiresAt;
-    }
-
     /**
      * Login name of the user who owns this token.
      *
@@ -102,10 +89,6 @@ public class PersonalAccessToken implements Serializable {
      */
     public String getLoginName() {
         return loginName;
-    }
-
-    public void setLoginName(String loginName) {
-        this.loginName = loginName;
     }
 
     /**
@@ -116,10 +99,6 @@ public class PersonalAccessToken implements Serializable {
      */
     public String getName() {
         return name;
-    }
-
-    public void setName(String name) {
-        this.name = name;
     }
 
     @Override

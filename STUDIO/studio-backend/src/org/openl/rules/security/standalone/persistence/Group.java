@@ -15,6 +15,8 @@ import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.Table;
 
+import lombok.Setter;
+
 /**
  * Group.
  *
@@ -22,6 +24,7 @@ import jakarta.persistence.Table;
  */
 @Entity
 @Table(name = "OpenL_Groups")
+@Setter
 public class Group implements Serializable {
     @Serial
     private static final long serialVersionUID = 1L;
@@ -47,10 +50,6 @@ public class Group implements Serializable {
         return id;
     }
 
-    public void setId(Long id) {
-        this.id = id;
-    }
-
     /**
      * Group name.
      */
@@ -67,18 +66,6 @@ public class Group implements Serializable {
     @Column(length = 40, name = "authority", unique = true, nullable = false)
     public Set<String> getPrivileges() {
         return privileges;
-    }
-
-    public void setDescription(String description) {
-        this.description = description;
-    }
-
-    public void setName(String name) {
-        this.name = name;
-    }
-
-    public void setPrivileges(Set<String> privileges) {
-        this.privileges = privileges;
     }
 
     @Override

@@ -10,6 +10,8 @@ import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 import jakarta.persistence.Transient;
 
+import lombok.Setter;
+
 import org.openl.rules.security.UserExternalFlags;
 
 /**
@@ -19,6 +21,7 @@ import org.openl.rules.security.UserExternalFlags;
  */
 @Entity
 @Table(name = "OpenL_Users") // "USER" is a reserved word in SQL92/SQL99
+@Setter
 public class User implements Serializable {
     @Serial
     private static final long serialVersionUID = 1L;
@@ -76,26 +79,14 @@ public class User implements Serializable {
         return email;
     }
 
-    public void setEmail(String email) {
-        this.email = email;
-    }
-
     @Column(name = "displayName", length = DISPLAY_NAME_LENGTH)
     public String getDisplayName() {
         return displayName;
     }
 
-    public void setDisplayName(String displayName) {
-        this.displayName = displayName;
-    }
-
     @Column(name = "flags")
     public int getFlags() {
         return flags;
-    }
-
-    public void setFlags(int flags) {
-        this.flags = flags;
     }
 
     /**
@@ -106,29 +97,9 @@ public class User implements Serializable {
         return lastLoginTime;
     }
 
-    public void setLastLoginTime(Instant lastLoginTime) {
-        this.lastLoginTime = lastLoginTime;
-    }
-
     @Transient
     public UserExternalFlags getUserExternalFlags() {
         return UserExternalFlags.builder(flags).build();
-    }
-
-    public void setFirstName(String firstName) {
-        this.firstName = firstName;
-    }
-
-    public void setLoginName(String loginName) {
-        this.loginName = loginName;
-    }
-
-    public void setPasswordHash(String passwordHash) {
-        this.passwordHash = passwordHash;
-    }
-
-    public void setSurname(String surname) {
-        this.surname = surname;
     }
 
     @Override

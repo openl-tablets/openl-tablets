@@ -13,8 +13,11 @@ import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 
+import lombok.Setter;
+
 @Entity
 @Table(name = "OpenL_Tags")
+@Setter
 public class Tag implements Serializable {
     @Serial
     private static final long serialVersionUID = 1L;
@@ -29,10 +32,6 @@ public class Tag implements Serializable {
         return id;
     }
 
-    public void setId(Long id) {
-        this.id = id;
-    }
-
     /**
      * Tag value
      */
@@ -41,18 +40,10 @@ public class Tag implements Serializable {
         return name;
     }
 
-    public void setName(String name) {
-        this.name = name;
-    }
-
     @ManyToOne(targetEntity = TagType.class, fetch = FetchType.EAGER)
     @JoinColumn(name = "tag_type_id")
     public TagType getType() {
         return type;
-    }
-
-    public void setType(TagType type) {
-        this.type = type;
     }
 
     @Override

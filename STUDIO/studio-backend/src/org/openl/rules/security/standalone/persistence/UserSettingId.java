@@ -5,7 +5,10 @@ import java.util.Objects;
 import jakarta.persistence.Column;
 import jakarta.persistence.Embeddable;
 
+import lombok.Setter;
+
 @Embeddable
+@Setter
 public class UserSettingId implements Serializable {
     private String loginName;
     private String settingKey;
@@ -23,17 +26,9 @@ public class UserSettingId implements Serializable {
         return loginName;
     }
 
-    public void setLoginName(String loginName) {
-        this.loginName = loginName;
-    }
-
     @Column(name = "settingKey", nullable = false, length = 64)
     public String getSettingKey() {
         return settingKey;
-    }
-
-    public void setSettingKey(String key) {
-        this.settingKey = key;
     }
 
     @Override

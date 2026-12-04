@@ -2,6 +2,8 @@ package org.openl.rules.datatype.binding;
 
 import java.util.Date;
 
+import lombok.Setter;
+
 import org.openl.rules.table.GridRegion;
 import org.openl.rules.table.ICell;
 import org.openl.rules.table.ICellComment;
@@ -9,6 +11,7 @@ import org.openl.rules.table.IGridRegion;
 import org.openl.rules.table.ui.ICellFont;
 import org.openl.rules.table.ui.ICellStyle;
 
+@Setter
 public class Cell implements ICell {
 
     private int row;
@@ -58,17 +61,9 @@ public class Cell implements ICell {
         return row;
     }
 
-    public void setRow(int row) {
-        this.row = row;
-    }
-
     @Override
     public int getColumn() {
         return column;
-    }
-
-    public void setColumn(int col) {
-        this.column = col;
     }
 
     @Override
@@ -76,17 +71,9 @@ public class Cell implements ICell {
         return width;
     }
 
-    public void setWidth(int width) {
-        this.width = width;
-    }
-
     @Override
     public int getHeight() {
         return height;
-    }
-
-    public void setHeight(int height) {
-        this.height = height;
     }
 
     @Override
@@ -94,17 +81,9 @@ public class Cell implements ICell {
         return style;
     }
 
-    public void setStyle(ICellStyle style) {
-        this.style = style;
-    }
-
     @Override
     public Object getObjectValue() {
         return objectValue;
-    }
-
-    public void setObjectValue(Object objectValue) {
-        this.objectValue = objectValue;
     }
 
     @Override
@@ -112,17 +91,9 @@ public class Cell implements ICell {
         return stringValue;
     }
 
-    public void setStringValue(String stringValue) {
-        this.stringValue = stringValue;
-    }
-
     @Override
     public ICellFont getFont() {
         return font;
-    }
-
-    public void setFont(ICellFont font) {
-        this.font = font;
     }
 
     @Override
@@ -130,17 +101,9 @@ public class Cell implements ICell {
         return region;
     }
 
-    public void setRegion(IGridRegion region) {
-        this.region = region;
-    }
-
     @Override
     public String getFormula() {
         return formula;
-    }
-
-    public void setFormula(String formula) {
-        this.formula = formula;
     }
 
     @Override
@@ -148,17 +111,9 @@ public class Cell implements ICell {
         return type;
     }
 
-    public void setType(int type) {
-        this.type = type;
-    }
-
     @Override
     public String getUri() {
         return uri;
-    }
-
-    public void setUri(String uri) {
-        this.uri = uri;
     }
 
     @Override
@@ -186,14 +141,9 @@ public class Cell implements ICell {
         return comment;
     }
 
-    public void setComment(ICellComment comment) {
-        this.comment = comment;
-    }
-
     @Override
     public ICell getTopLeftCellFromRegion() {
         // TODO Auto-generated method stub
         return null;
     }
-
 }

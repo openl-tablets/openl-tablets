@@ -1,17 +1,13 @@
 package org.openl.generated.epbds6830;
 
+import lombok.Getter;
+import lombok.Setter;
 import java.util.Objects;
 
 public class BeanB extends BeanA {
+    @Getter
+    @Setter
     private String txt = "msg";
-
-    public String getTxt() {
-        return txt;
-    }
-
-    public void setTxt(String txt) {
-        this.txt = txt;
-    }
 
     @Override
     public boolean equals(Object o) {

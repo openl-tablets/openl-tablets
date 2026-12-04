@@ -11,10 +11,15 @@ import jakarta.persistence.Index;
 import jakarta.persistence.SequenceGenerator;
 import jakarta.persistence.Table;
 
+import lombok.Getter;
+import lombok.Setter;
+
 import org.openl.rules.ruleservice.storelogdata.annotation.Value;
 
 @Entity(name = "openl_logging_hello_entity9")
 @Table(indexes = @Index(columnList = HOUR, unique = true))
+@Getter
+@Setter
 public class HelloEntity9 {
 
     @Id
@@ -25,20 +30,4 @@ public class HelloEntity9 {
     @Value("hour")
     @Column(name = HOUR)
     private Integer hour;
-
-    public Long getId() {
-        return id;
-    }
-
-    public void setId(Long id) {
-        this.id = id;
-    }
-
-    public Integer getHour() {
-        return hour;
-    }
-
-    public void setHour(Integer hour) {
-        this.hour = hour;
-    }
 }

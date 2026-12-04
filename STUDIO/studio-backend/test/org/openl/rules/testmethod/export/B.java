@@ -1,21 +1,19 @@
 package org.openl.rules.testmethod.export;
 
+import lombok.Getter;
+import lombok.Setter;
+
 public class B {
+    @Getter
+    @Setter
     private String id;
     private A[] aValues;
+    @Getter
     private B[] childBValues;
 
     public B(String id, A... aValues) {
         this.id = id;
         this.aValues = aValues;
-    }
-
-    public String getId() {
-        return id;
-    }
-
-    public void setId(String id) {
-        this.id = id;
     }
 
     public A[] getaValues() {
@@ -24,10 +22,6 @@ public class B {
 
     public void setaValues(A[] aValues) {
         this.aValues = aValues;
-    }
-
-    public B[] getChildBValues() {
-        return childBValues;
     }
 
     public void setChildBValues(B... childBValues) {

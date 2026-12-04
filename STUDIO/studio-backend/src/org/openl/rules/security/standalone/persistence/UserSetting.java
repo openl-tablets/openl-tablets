@@ -7,11 +7,14 @@ import jakarta.persistence.EmbeddedId;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Table;
 
+import lombok.Setter;
+
 /**
  * This class contains user setting.
  */
 @Entity
 @Table(name = "OpenL_UserSettings")
+@Setter
 public class UserSetting implements Serializable {
     private UserSettingId id;
     private String settingValue;
@@ -21,17 +24,9 @@ public class UserSetting implements Serializable {
         return id;
     }
 
-    public void setId(UserSettingId id) {
-        this.id = id;
-    }
-
     @Column(name = "settingValue", nullable = false, length = 16)
     public String getSettingValue() {
         return settingValue;
-    }
-
-    public void setSettingValue(String value) {
-        this.settingValue = value;
     }
 
     @Override

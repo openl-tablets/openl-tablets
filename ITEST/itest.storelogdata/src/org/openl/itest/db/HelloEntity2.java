@@ -12,6 +12,9 @@ import jakarta.persistence.Id;
 import jakarta.persistence.Lob;
 import jakarta.persistence.SequenceGenerator;
 
+import lombok.Getter;
+import lombok.Setter;
+
 import org.openl.rules.ruleservice.storelogdata.annotation.IncomingTime;
 import org.openl.rules.ruleservice.storelogdata.annotation.MethodName;
 import org.openl.rules.ruleservice.storelogdata.annotation.OutcomingTime;
@@ -23,6 +26,8 @@ import org.openl.rules.ruleservice.storelogdata.annotation.Url;
 import org.openl.rules.ruleservice.storelogdata.annotation.Value;
 
 @Entity(name = "openl_logging_hello_entity2")
+@Getter
+@Setter
 public class HelloEntity2 {
     @Id
     @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "openl_logging_hello_entity2_generator")
@@ -64,90 +69,6 @@ public class HelloEntity2 {
 
     private String result;
 
-    public Long getId() {
-        return id;
-    }
-
-    public void setId(Long id) {
-        this.id = id;
-    }
-
-    public ZonedDateTime getIncomingTime() {
-        return incomingTime;
-    }
-
-    public void setIncomingTime(ZonedDateTime incomingTime) {
-        this.incomingTime = incomingTime;
-    }
-
-    public ZonedDateTime getOutcomingTime() {
-        return outcomingTime;
-    }
-
-    public void setOutcomingTime(ZonedDateTime outcomingTime) {
-        this.outcomingTime = outcomingTime;
-    }
-
-    public String getRequest() {
-        return request;
-    }
-
-    public void setRequest(String request) {
-        this.request = request;
-    }
-
-    public String getResponse() {
-        return response;
-    }
-
-    public void setResponse(String response) {
-        this.response = response;
-    }
-
-    public String getServiceName() {
-        return serviceName;
-    }
-
-    public void setServiceName(String serviceName) {
-        this.serviceName = serviceName;
-    }
-
-    public String getUrl() {
-        return url;
-    }
-
-    public void setUrl(String url) {
-        this.url = url;
-    }
-
-    public String getMethodName() {
-        return methodName;
-    }
-
-    public void setMethodName(String methodName) {
-        this.methodName = methodName;
-    }
-
-    public String getPublisherType() {
-        return publisherType;
-    }
-
-    public void setPublisherType(String publisherType) {
-        this.publisherType = publisherType;
-    }
-
-    public void setHour(Integer hour) {
-        this.hour = hour;
-    }
-
-    public Integer getHour() {
-        return hour;
-    }
-
-    public String getValue() {
-        return value;
-    }
-
     @Value("value1")
     public void setValue(String value) {
         this.value = value;
@@ -158,13 +79,8 @@ public class HelloEntity2 {
         return result;
     }
 
-    public void setResult(String result) {
-        this.result = result;
-    }
-
     @Override
     public String toString() {
         return "HelloEntity2 [id=" + id + "]";
     }
-
 }

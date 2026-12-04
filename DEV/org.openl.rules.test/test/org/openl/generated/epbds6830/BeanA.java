@@ -1,55 +1,33 @@
 package org.openl.generated.epbds6830;
 
+import lombok.Getter;
+import lombok.Setter;
 import java.util.Objects;
 import jakarta.xml.bind.annotation.XmlTransient;
 
 public class BeanA {
+    @Getter
     private int a = 1;
+    @Getter
+    @Setter
     protected int B = 2;
+    @Getter
+    @Setter
     private int aa = 4;
+    @Setter
     protected int aB = 8;
+    @Getter
+    @Setter
     @XmlTransient
     protected transient int Ba = 16;
     protected int xB = 64;
-
-    public int getA() {
-        return a;
-    }
 
     protected void setA(int a) {
         this.a = a;
     }
 
-    public int getB() {
-        return B;
-    }
-
-    public void setB(int b) {
-        B = b;
-    }
-
-    public int getAa() {
-        return aa;
-    }
-
-    public void setAa(int aa) {
-        this.aa = aa;
-    }
-
     private int getAB() {
         return aB;
-    }
-
-    public void setAB(int aB) {
-        this.aB = aB;
-    }
-
-    public int getBa() {
-        return Ba;
-    }
-
-    public void setBa(int ba) {
-        Ba = ba;
     }
 
     public int getxB() {
