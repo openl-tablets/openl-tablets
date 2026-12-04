@@ -38,8 +38,6 @@ public interface IOpenClass extends IType, IMethodFactory, IMetaHolder {
 
     IAggregateInfo getAggregateInfo();
 
-    IOpenField getVar(String name, boolean strictMatch) throws AmbiguousFieldException;
-
     IOpenField getField(String name);
 
     /**

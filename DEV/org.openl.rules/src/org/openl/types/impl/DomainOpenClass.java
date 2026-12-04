@@ -133,11 +133,6 @@ public class DomainOpenClass implements IOpenClass, BelongsToModuleOpenClass {
     }
 
     @Override
-    public IOpenField getVar(String vname, boolean strictMatch) throws AmbiguousFieldException {
-        return baseClass.getVar(vname, strictMatch);
-    }
-
-    @Override
     public boolean isAbstract() {
         return baseClass.isAbstract();
     }

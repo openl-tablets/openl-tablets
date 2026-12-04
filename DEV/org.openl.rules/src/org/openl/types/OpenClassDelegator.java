@@ -53,11 +53,6 @@ public class OpenClassDelegator implements IOpenClass {
     }
 
     @Override
-    public IOpenField getVar(String name, boolean strictMatch) throws AmbiguousFieldException {
-        return delegate.getVar(name, strictMatch);
-    }
-
-    @Override
     public IMetaInfo getMetaInfo() {
         return delegate.getMetaInfo();
     }

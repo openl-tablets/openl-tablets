@@ -63,12 +63,6 @@ public class StaticOpenClass implements IOpenClass {
     }
 
     @Override
-    public IOpenField getVar(String name, boolean strictMatch) throws AmbiguousFieldException {
-        var staticVar = delegate.getVar(name, strictMatch);
-        return staticVar != null && staticVar.isStatic() ? staticVar : null;
-    }
-
-    @Override
     public IMetaInfo getMetaInfo() {
         return delegate.getMetaInfo();
     }

@@ -142,11 +142,6 @@ public final class NullOpenClass implements IOpenClass {
     }
 
     @Override
-    public IOpenField getVar(String fname, boolean strictMatch) {
-        return null;
-    }
-
-    @Override
     public boolean isAbstract() {
         return false;
     }

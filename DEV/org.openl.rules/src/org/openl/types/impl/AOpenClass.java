@@ -220,11 +220,6 @@ public abstract class AOpenClass implements IOpenClass {
     }
 
     @Override
-    public IOpenField getVar(String name, boolean strictMatch) throws AmbiguousFieldException {
-        return getField(name, strictMatch);
-    }
-
-    @Override
     public boolean isAbstract() {
         return false;
     }
