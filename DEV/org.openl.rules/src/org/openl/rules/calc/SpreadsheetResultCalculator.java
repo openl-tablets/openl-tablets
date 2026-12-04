@@ -118,10 +118,6 @@ public class SpreadsheetResultCalculator implements IDynamicObject {
         return result;
     }
 
-    public void setValue(int row, int column, Object res) {
-        results[row][column] = res;
-    }
-
     private int height() {
         return spreadsheet.getHeight();
     }
