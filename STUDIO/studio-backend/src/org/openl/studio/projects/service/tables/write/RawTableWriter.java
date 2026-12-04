@@ -30,13 +30,6 @@ import org.openl.rules.table.actions.IUndoableGridTableAction;
 import org.openl.rules.table.actions.RemoveMergedRegionsAction;
 import org.openl.rules.table.actions.UndoableInsertColumnsAction;
 import org.openl.rules.table.actions.UndoableInsertRowsAction;
-import org.openl.rules.table.actions.style.SetAlignmentAction;
-import org.openl.rules.table.actions.style.SetFillColorAction;
-import org.openl.rules.table.actions.style.SetIndentAction;
-import org.openl.rules.table.actions.style.font.SetBoldAction;
-import org.openl.rules.table.actions.style.font.SetColorAction;
-import org.openl.rules.table.actions.style.font.SetItalicAction;
-import org.openl.rules.table.actions.style.font.SetUnderlineAction;
 import org.openl.rules.table.xls.PoiExcelHelper;
 import org.openl.rules.table.xls.XlsSheetGridModel;
 import org.openl.studio.common.exception.BadRequestException;
@@ -802,31 +795,35 @@ public class RawTableWriter extends TableWriter<RawTableView> {
      * the colour after them keeps the colour the request asked for.
      */
     private void styleCell(IGridTable developerView, int col, int row, RawCellStyleInput style) {
-        var metaInfoWriter = getMetaInfoWriter();
+        var grid = (IWritableGrid) developerView.getGrid();
         if (style.background() instanceof RawCellColor background) {
-            run(developerView, background.theme() != null
-                    ? new SetFillColorAction(col, row, background.themed(), metaInfoWriter)
-                    : new SetFillColorAction(col, row, PoiExcelHelper.toRgb(background.rgb()), metaInfoWriter));
+            if (background.theme() != null) {
+                grid.setCellFillColor(col, row, background.themed());
+            } else {
+                grid.setCellFillColor(col, row, PoiExcelHelper.toRgb(background.rgb()));
+            }
         }
         if (style.align() != null) {
-            run(developerView, new SetAlignmentAction(col, row, alignment(style.align()), metaInfoWriter));
+            grid.setCellAlignment(col, row, alignment(style.align()));
         }
         if (style.indent() != null) {
-            run(developerView, new SetIndentAction(col, row, style.indent(), metaInfoWriter));
+            grid.setCellIndent(col, row, style.indent());
         }
         if (style.bold() != null) {
-            run(developerView, new SetBoldAction(col, row, style.bold(), metaInfoWriter));
+            grid.setCellFontBold(col, row, style.bold());
         }
         if (style.italic() != null) {
-            run(developerView, new SetItalicAction(col, row, style.italic(), metaInfoWriter));
+            grid.setCellFontItalic(col, row, style.italic());
         }
         if (style.underline() != null) {
-            run(developerView, new SetUnderlineAction(col, row, style.underline(), metaInfoWriter));
+            grid.setCellFontUnderline(col, row, style.underline());
         }
         if (style.color() instanceof RawCellColor color) {
-            run(developerView, color.theme() != null
-                    ? new SetColorAction(col, row, color.themed(), metaInfoWriter)
-                    : new SetColorAction(col, row, PoiExcelHelper.toRgb(color.rgb()), metaInfoWriter));
+            if (color.theme() != null) {
+                grid.setCellFontColor(col, row, color.themed());
+            } else {
+                grid.setCellFontColor(col, row, PoiExcelHelper.toRgb(color.rgb()));
+            }
         }
     }
 

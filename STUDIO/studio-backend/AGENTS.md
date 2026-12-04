@@ -422,7 +422,7 @@ Other (`XLS_OTHER`, and `XLS_TABLEPART`, which the screen shows as Other) is lai
 - **A style edit follows the setting and the palette.** While `table.format-on-save` is on, `RawTableWriter` refuses
   a `style` operation that names anything but `indent` (`TableWriter.isFormattingOnSave`, set by
   `formatOnSave(boolean)` even when the save formats nothing this time). A colour (`RawCellColor`) is a theme colour,
-  `{theme, tint}`, written through the `ThemedColor` overloads of `SetFillColorAction`/`SetColorAction` (an `.xls`
+  `{theme, tint}`, written through the `ThemedColor` overloads of `IWritableGrid.setCellFillColor`/`setCellFontColor` (an `.xls`
   workbook, which has no theme, takes the Office RGB, `ThemedColor.toOfficeRgb`), or one of the ten standard colours,
   `{rgb}`; any other RGB is refused. The editor reads the setting from `GET /settings` (`formatTablesOnSave`).
 - **A read sends each fact once.** `RawTableReader` names the styles of a read in a dictionary
