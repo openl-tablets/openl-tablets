@@ -124,7 +124,6 @@ public class WebStudio implements DesignTimeRepositoryListener {
 
     private final RulesUserSession rulesUserSession;
 
-    @Getter
     private final RepositoryAclService designRepositoryAclService;
 
     private final Authentication authentication;
