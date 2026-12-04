@@ -24,7 +24,7 @@ public final class PropertyDefinitions {
 
     private static final PropertyDefinitions BUILT_IN = new PropertyDefinitions(
         DefaultPropertyDefinitions.getDefaultDefinitions(),
-        Map.of());
+        ValueTypes.of(PropertyModel.builtIn()));
 
     private final Map<String, TablePropertyDefinition> definitions = new LinkedHashMap<>();
     private final Map<String, IOpenClass> valueTypes;
@@ -53,9 +53,10 @@ public final class PropertyDefinitions {
     }
 
     /**
-     * The value type of the name, such as {@code Channel}: the type of one value of a list the project declares.
+     * The value type of the name, such as {@code Channel} or {@code Country}: the type of one value of a list of
+     * values.
      *
-     * @return the type, or {@code null} when no list of the project gives a type of the name
+     * @return the type, or {@code null} when no list gives a type of the name
      */
     public @Nullable IOpenClass valueType(String name) {
         return valueTypes.get(name);

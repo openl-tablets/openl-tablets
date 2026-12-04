@@ -5,14 +5,16 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Map;
 
 import org.junit.jupiter.api.Test;
 
 import org.openl.rules.context.ContextAttributes;
+import org.openl.rules.enumeration.CountriesEnum;
+import org.openl.rules.enumeration.UsStatesEnum;
 import org.openl.rules.table.properties.model.PropertyModel;
 import org.openl.rules.table.properties.model.PropertyModelLoader;
 import org.openl.types.impl.DomainOpenClass;
@@ -33,18 +35,28 @@ class ValueTypesTest {
     void listOfAProjectGivesATypeNamedAfterItsDimension() {
         var types = ValueTypes.of(OWN);
 
-        assertEquals(List.of("Channel", "Tier"), List.copyOf(types.keySet()));
+        assertTrue(types.keySet().containsAll(List.of("Channel", "Tier")));
         assertEquals(String.class, types.get("Channel").getInstanceClass());
         assertArrayEquals(new String[]{ "WEB", "AGENT" }, DomainOpenClass.vocabularyValues(types.get("Channel")));
         assertEquals("Channel", ValueTypes.name(OWN.dimension("channel")));
     }
 
     @Test
-    void builtInListsAndFreeValuesGiveNoType() {
-        assertEquals(Map.of(), ValueTypes.of(PropertyModel.builtIn()));
-        assertNull(ValueTypes.of(OWN.dimension("usState")));
+    void builtInListIsNamedAfterItsDimensionAndKeepsItsEnum() {
+        var types = ValueTypes.of(PropertyModel.builtIn());
+
+        assertEquals(List.of("CaRegion", "CaProvince", "Country", "Region", "Currency", "Lang", "Origin", "UsRegion",
+            "UsState"), List.copyOf(types.keySet()));
+        assertEquals(UsStatesEnum.class, types.get("UsState").getInstanceClass());
+        assertEquals(CountriesEnum.class, PropertyDefinitions.builtIn().valueType("Country").getInstanceClass());
+        assertNull(PropertyDefinitions.builtIn().valueType("CountriesEnum"));
+    }
+
+    @Test
+    void freeValuesGiveNoType() {
         assertNull(ValueTypes.of(OWN.dimension("lob")));
         assertNull(ValueTypes.of(OWN.dimension("age")));
+        assertNull(ValueTypes.of(OWN.dimension("currentDate")));
     }
 
     @Test
