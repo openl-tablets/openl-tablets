@@ -342,7 +342,9 @@ interruption keeps nothing it read: the next lookup walks those commits again, f
 found revision keeps the commit id, the committer and the message, not the commit, whose parents would retain the
 history walked. The audit version tells who
 changed a folder last; the version a folder stands on is the commit it is read from, the head of the branch, whatever
-the head changes (`LazyFileData`).
+the head changes (`LazyFileData`). A folder tells that version, and a file of a listing tells that it is not deleted,
+without reading its history: only the author, the date and the comment of the latest change need the walk, and a
+technical revision reads its history to tell whether it is deleted.
 
 The version of a commit is the name of its tag, or its id when it has none (`TagNames`). Every branch of a Git
 repository shares the names, read from the tags once and kept until the tags change: a save that adds a tag, a fetch

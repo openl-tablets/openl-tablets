@@ -40,6 +40,7 @@ class LazyFileData extends FileData {
     private @Nullable ObjectId fileId;
 
     private boolean loaded;
+    private boolean versionLoaded;
     private boolean deleteStatusLoaded;
 
     /**
@@ -140,22 +141,37 @@ class LazyFileData extends FileData {
         super.setModifiedAt(modifiedAt);
     }
 
+    /**
+     * The version of the data. A folder tells it without reading its history: its version is the commit it stands on,
+     * whatever its latest change is.
+     */
     @Override
     public String getVersion() {
-        verifyLoaded();
+        if (!readStandingVersion()) {
+            verifyLoaded();
+        }
         return super.getVersion();
     }
 
     @Override
     public void setVersion(String version) {
         verifyLoaded();
-        super.setVersion(version);
+        synchronized (this) {
+            super.setVersion(version);
+            versionLoaded = true;
+        }
     }
 
+    /**
+     * Whether the file is deleted. Only a technical revision reads its history to tell it: any other data is deleted
+     * only when marked so, and is answered without reading its history.
+     */
     @Override
     public boolean isDeleted() {
-        // The history is read without holding the data, and the status read under it, as it is written
-        verifyLoaded();
+        if (isTechnicalRevision()) {
+            // The history is read without holding the data, and the status read under it, as it is written
+            verifyLoaded();
+        }
         return deleteStatus();
     }
 
@@ -181,10 +197,43 @@ class LazyFileData extends FileData {
         deleteStatusLoaded = true;
     }
 
+    /**
+     * Reads the version of the data from the commit it stands on, when it stands on one. A version that cannot be read
+     * so is logged and left unknown: the history would read it from the same commit.
+     *
+     * @return {@code false} when the version is known only from the history of the data
+     */
+    private boolean readStandingVersion() {
+        @Nullable ObjectId standing;
+        synchronized (this) {
+            // A loaded data has its version too
+            if (versionLoaded) {
+                return true;
+            }
+            standing = standsOn;
+        }
+        if (standing == null) {
+            return false;
+        }
+        try (var git = gitRepo.getClosableGit()) {
+            var version = resolveVersionName(git, standing);
+            synchronized (this) {
+                if (!versionLoaded) {
+                    super.setVersion(version);
+                    versionLoaded = true;
+                }
+            }
+        } catch (IOException | RuntimeException e) {
+            log.error(e.getMessage(), e);
+        }
+        return true;
+    }
+
     private void verifyLoaded() {
         @Nullable RevCommit known;
         @Nullable FirstCommits commits;
         @Nullable ObjectId standing;
+        @Nullable String knownVersion;
         synchronized (this) {
             if (loaded) {
                 return;
@@ -192,6 +241,7 @@ class LazyFileData extends FileData {
             known = fileCommit;
             commits = firstCommits;
             standing = standsOn;
+            knownVersion = versionLoaded ? super.getVersion() : null;
         }
 
         try (var git = gitRepo.getClosableGit()) {
@@ -200,7 +250,9 @@ class LazyFileData extends FileData {
                 throw new IllegalStateException("Cannot find revision for the file " + fullPath);
             }
             var committerIdent = revision.committer();
-            var version = resolveVersionName(git, standing == null ? revision.id() : standing);
+            var version = knownVersion != null
+                    ? knownVersion
+                    : resolveVersionName(git, standing == null ? revision.id() : standing);
             var history = isTechnicalRevision() ? gitRepo.checkHistory(fullPath, version) : null;
             synchronized (this) {
                 if (loaded) {
@@ -209,7 +261,10 @@ class LazyFileData extends FileData {
                 super.setComment(revision.message());
                 super.setAuthor(new UserInfo(null, committerIdent.getEmailAddress(), committerIdent.getName()));
                 super.setModifiedAt(committerIdent.getWhen());
-                super.setVersion(version);
+                if (!versionLoaded) {
+                    super.setVersion(version);
+                    versionLoaded = true;
+                }
                 if (isTechnicalRevision()) {
                     super.setDeleted(history == null || history.isDeleted());
                     deleteStatusLoaded = true;
