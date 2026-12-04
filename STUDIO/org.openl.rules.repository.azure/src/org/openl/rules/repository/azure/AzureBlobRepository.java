@@ -12,7 +12,6 @@ import java.util.ArrayList;
 import java.util.Date;
 import java.util.HashSet;
 import java.util.List;
-import java.util.Objects;
 import java.util.Optional;
 import java.util.concurrent.TimeUnit;
 
@@ -30,9 +29,7 @@ import com.azure.storage.blob.models.ListBlobsOptions;
 import com.azure.storage.blob.options.BlobParallelUploadOptions;
 import com.azure.storage.common.StorageSharedKeyCredential;
 import com.fasterxml.jackson.dataformat.yaml.YAMLMapper;
-import lombok.AccessLevel;
 import lombok.Getter;
-import lombok.RequiredArgsConstructor;
 import lombok.Setter;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.collections4.map.PassiveExpiringMap;
@@ -795,22 +792,6 @@ public class AzureBlobRepository implements Repository {
         this.blobContainerClient = client;
     }
 
-    @RequiredArgsConstructor(access = AccessLevel.PRIVATE)
-    private static final class CacheKey {
-        final String name;
-        final String version;
-
-        @Override
-        public boolean equals(Object o) {
-            if (this == o) return true;
-            if (o == null || getClass() != o.getClass()) return false;
-            var cacheKey = (CacheKey) o;
-            return name.equals(cacheKey.name) && version.equals(cacheKey.version);
-        }
-
-        @Override
-        public int hashCode() {
-            return Objects.hash(name, version);
-        }
+    private record CacheKey(String name, String version) {
     }
 }

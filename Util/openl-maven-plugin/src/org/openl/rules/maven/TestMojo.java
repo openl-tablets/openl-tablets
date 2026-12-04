@@ -14,7 +14,6 @@ import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
-import java.util.Collections;
 import java.util.Comparator;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -23,8 +22,6 @@ import java.util.Map;
 import java.util.Objects;
 import javax.xml.stream.XMLStreamException;
 
-import lombok.AccessLevel;
-import lombok.Getter;
 import org.apache.commons.lang3.exception.ExceptionUtils;
 import org.apache.maven.plugin.MojoFailureException;
 import org.apache.maven.plugins.annotations.LifecyclePhase;
@@ -137,32 +134,32 @@ public final class TestMojo extends TestsSkippingMojo {
 
         info("");
         info("Results:");
-        if (summary.getFailedTests() > 0) {
+        if (summary.failedTests() > 0) {
             info("");
             info("Failed Tests:");
-            for (String failure : summary.getSummaryFailures()) {
+            for (String failure : summary.summaryFailures()) {
                 info("  ", failure);
             }
         }
-        if (summary.getErrors() > 0) {
+        if (summary.errors() > 0) {
             info("");
             info("Tests in error:");
-            for (String error : summary.getSummaryErrors()) {
+            for (String error : summary.summaryErrors()) {
                 info("  ", error);
             }
         }
 
         info("");
         info("Total tests run: ",
-                summary.getRunTests(),
+                summary.runTests(),
                 ", Failures: ",
-                summary.getFailedTests(),
+                summary.failedTests(),
                 ", Errors: ",
-                summary.getErrors());
+                summary.errors());
         info("");
-        if (summary.getFailedTests() > 0 || summary.getErrors() > 0) {
+        if (summary.failedTests() > 0 || summary.errors() > 0) {
             throw new MojoFailureException("There are errors in the OpenL tests.");
-        } else if (summary.isHasCompilationErrors()) {
+        } else if (summary.hasCompilationErrors()) {
             throw new MojoFailureException("There are compilation errors in the OpenL tests.");
         }
     }
@@ -282,12 +279,12 @@ public final class TestMojo extends TestsSkippingMojo {
                     }
                 }
                 var summary = executeTests(compiledOpenClass);
-                runTests += summary.getRunTests();
-                failedTests += summary.getFailedTests();
-                errors += summary.getErrors();
-                summaryFailures.addAll(summary.getSummaryFailures());
-                summaryErrors.addAll(summary.getSummaryErrors());
-                hasCompilationErrors |= summary.isHasCompilationErrors();
+                runTests += summary.runTests();
+                failedTests += summary.failedTests();
+                errors += summary.errors();
+                summaryFailures.addAll(summary.summaryFailures());
+                summaryErrors.addAll(summary.summaryErrors());
+                hasCompilationErrors |= summary.hasCompilationErrors();
             } finally {
                 queueToReset.add(dependency);
                 while (queueToReset.size() > maxModulesInMemory) {
@@ -573,32 +570,11 @@ public final class TestMojo extends TestsSkippingMojo {
         return new TestSuiteExecutor(threads);
     }
 
-    private static final class Summary {
-        @Getter(AccessLevel.PRIVATE)
-        private final int runTests;
-        @Getter(AccessLevel.PRIVATE)
-        private final int failedTests;
-        @Getter(AccessLevel.PRIVATE)
-        private final int errors;
-        @Getter(AccessLevel.PRIVATE)
-        private final List<String> summaryFailures;
-        @Getter(AccessLevel.PRIVATE)
-        private final List<String> summaryErrors;
-        @Getter(AccessLevel.PRIVATE)
-        private final boolean hasCompilationErrors;
-
-        private Summary(int runTests,
-                       int failedTests,
-                       int errors,
-                       List<String> summaryFailures,
-                       List<String> summaryErrors,
-                       boolean hasCompilationErrors) {
-            this.runTests = runTests;
-            this.failedTests = failedTests;
-            this.errors = errors;
-            this.summaryFailures = Collections.unmodifiableList(summaryFailures);
-            this.summaryErrors = Collections.unmodifiableList(summaryErrors);
-            this.hasCompilationErrors = hasCompilationErrors;
-        }
+    private record Summary(int runTests,
+                           int failedTests,
+                           int errors,
+                           List<String> summaryFailures,
+                           List<String> summaryErrors,
+                           boolean hasCompilationErrors) {
     }
 }

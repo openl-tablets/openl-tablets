@@ -25,30 +25,7 @@ public class EntityManagerOperations implements RuleServicePublisherListener {
 
     private final HibernateSessionFactoryBuilder hibernateSessionFactoryBuilder;
 
-    private static class Key {
-        final Set<Class<?>> entityClasses;
-
-        private Key(Class<?>[] entityClasses) {
-            this.entityClasses = Set.of(Objects.requireNonNull(entityClasses, "entityClasses cannot be null"));
-        }
-
-        @Override
-        public boolean equals(Object o) {
-            if (this == o)
-                return true;
-            if (!(o instanceof Key key))
-                return false;
-
-            return entityClasses.equals(key.entityClasses);
-        }
-
-        @Override
-        public int hashCode() {
-            return entityClasses.hashCode();
-        }
-    }
-
-    private final AtomicReference<Map<Key, SessionFactory>> entityManagers = new AtomicReference<>(
+    private final AtomicReference<Map<Set<Class<?>>, SessionFactory>> entityManagers = new AtomicReference<>(
             Collections.unmodifiableMap(new HashMap<>()));
 
     public void save(Class<?>[] entityClasses, Object entity) {
@@ -72,11 +49,11 @@ public class EntityManagerOperations implements RuleServicePublisherListener {
 
     public SessionFactory getSessionFactory(Class<?>[] entityClasses) {
         SessionFactory entityManagerFactory = null;
-        Map<Key, SessionFactory> current;
-        Map<Key, SessionFactory> next;
+        Map<Set<Class<?>>, SessionFactory> current;
+        Map<Set<Class<?>>, SessionFactory> next;
         do {
             current = entityManagers.get();
-            var key = new Key(entityClasses);
+            var key = Set.of(Objects.requireNonNull(entityClasses, "entityClasses cannot be null"));
             var currentEntityManager = current.get(key);
             if (currentEntityManager != null) {
                 return currentEntityManager;

@@ -57,8 +57,6 @@ import io.swagger.v3.oas.models.responses.ApiResponse;
 import io.swagger.v3.oas.models.responses.ApiResponses;
 import io.swagger.v3.parser.core.models.ParseOptions;
 import io.swagger.v3.parser.util.RefUtils;
-import lombok.AccessLevel;
-import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.tuple.Pair;
 import org.jspecify.annotations.Nullable;
@@ -1585,54 +1583,10 @@ public class OpenApiProjectValidator {
         }
     }
 
-    @RequiredArgsConstructor(access = AccessLevel.PRIVATE)
-    private static class KeyBySchemasRef {
-        private final IOpenClass openClass;
-        private final String actualSchemaRef;
-        private final String expectedSchemaRef;
-
-        @Override
-        public boolean equals(Object o) {
-            if (this == o)
-                return true;
-            if (!(o instanceof KeyBySchemasRef key))
-                return false;
-            return Objects.equals(openClass, key.openClass) && Objects.equals(actualSchemaRef,
-                    key.actualSchemaRef) && Objects.equals(expectedSchemaRef, key.expectedSchemaRef);
-        }
-
-        @Override
-        public int hashCode() {
-            return Objects.hash(openClass, actualSchemaRef, expectedSchemaRef);
-        }
+    private record KeyBySchemasRef(IOpenClass openClass, String actualSchemaRef, String expectedSchemaRef) {
     }
 
-    @RequiredArgsConstructor(access = AccessLevel.PRIVATE)
-    private static class KeyByFieldType {
-        private final IOpenClass openClass;
-        private final IOpenClass openFieldType;
-        private final String expectedSchemaRef;
-
-        @Override
-        public boolean equals(Object o) {
-            if (this == o)
-                return true;
-            if (!(o instanceof KeyByFieldType key))
-                return false;
-            if (!Objects.equals(openClass, key.openClass))
-                return false;
-            if (!Objects.equals(openFieldType, key.openFieldType))
-                return false;
-            return Objects.equals(expectedSchemaRef, key.expectedSchemaRef);
-        }
-
-        @Override
-        public int hashCode() {
-            int result = openClass != null ? openClass.hashCode() : 0;
-            result = 31 * result + (openFieldType != null ? openFieldType.hashCode() : 0);
-            result = 31 * result + (expectedSchemaRef != null ? expectedSchemaRef.hashCode() : 0);
-            return result;
-        }
+    private record KeyByFieldType(IOpenClass openClass, IOpenClass openFieldType, String expectedSchemaRef) {
     }
 
     @SuppressWarnings("rawtypes")
