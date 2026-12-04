@@ -78,14 +78,4 @@ public class AnnotationDescriptionBuilder {
         return new AnnotationDescriptionBuilder(annotationType.getName());
     }
 
-    /**
-     * Create annotation builder from custom type
-     *
-     * @param annotationType annotation type
-     * @return annotation builder
-     */
-    public static AnnotationDescriptionBuilder create(String annotationType) {
-        return new AnnotationDescriptionBuilder(annotationType);
-    }
-
 }
