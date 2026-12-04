@@ -8,13 +8,13 @@ package org.openl.rules.lang.xls.syntax;
 
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Objects;
 import java.util.concurrent.atomic.AtomicReference;
 
 import lombok.Getter;
 import lombok.Setter;
 import org.jspecify.annotations.Nullable;
 
-import org.openl.meta.StringValue;
 import org.openl.rules.lang.xls.XlsNodeTypes;
 import org.openl.rules.lang.xls.XlsSheetSourceCodeModule;
 import org.openl.rules.lang.xls.types.meta.EmptyMetaInfoReader;
@@ -22,7 +22,6 @@ import org.openl.rules.lang.xls.types.meta.MetaInfoReader;
 import org.openl.rules.table.IGridTable;
 import org.openl.rules.table.ILogicalTable;
 import org.openl.rules.table.LogicalTableHelper;
-import org.openl.rules.table.openl.GridCellSourceCodeModule;
 import org.openl.rules.table.properties.ITableProperties;
 import org.openl.rules.table.syntax.GridLocation;
 import org.openl.rules.table.xls.XlsUrlParser;
@@ -92,13 +91,11 @@ public class TableSyntaxNode extends NaryNode {
         return headerNode;
     }
 
-    public StringValue getHeaderLineValue() {
-        var value = table.getSource().getCell(0, 0).getStringValue();
-
-        if (value == null) {
-            return new StringValue("");
-        }
-        return new StringValue(value, value, value, new GridCellSourceCodeModule(table.getSource(), 0, 0, null));
+    /**
+     * The text of the header cell of the table, empty when the cell is empty.
+     */
+    public String getHeaderLineValue() {
+        return Objects.requireNonNullElse(table.getSource().getCell(0, 0).getStringValue(), "");
     }
 
     public @Nullable ILogicalTable getTable(String view) {

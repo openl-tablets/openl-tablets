@@ -329,8 +329,7 @@ public final class ConversionRulesController {
                 specification.getPredecessorOperations(),
                 groupedOperationNames);
         var errorSource = theFirstNode.getAlgorithmRow()
-                .getOperation()
-                .asSourceCodeModule();
+                .getOperation();
         BindHelper.processError(errorMessage, errorSource, bindingContext);
         return null;
     }

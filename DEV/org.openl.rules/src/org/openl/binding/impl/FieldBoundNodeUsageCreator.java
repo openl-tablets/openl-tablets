@@ -81,7 +81,7 @@ final class FieldBoundNodeUsageCreator implements NodeUsageCreator {
             final var foreignTable = field.getTable();
             var tableSyntaxNode = foreignTable.getTableSyntaxNode();
             return new FieldUsage(syntaxNode,
-                    tableSyntaxNode.getHeaderLineValue().getValue(),
+                    tableSyntaxNode.getHeaderLineValue(),
                     tableSyntaxNode.getUri());
         }
         if (type instanceof XlsModuleOpenClass && boundField instanceof ConstantOpenField constantOpenField) {

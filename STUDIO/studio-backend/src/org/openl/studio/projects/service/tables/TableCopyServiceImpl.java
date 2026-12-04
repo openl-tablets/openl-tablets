@@ -391,7 +391,7 @@ public class TableCopyServiceImpl implements TableCopyService {
         if (copyName == null) {
             throw new BadRequestException("table.name.required.message");
         }
-        var header = node.getHeaderLineValue().getValue();
+        var header = node.getHeaderLineValue();
         // The name, bounded by a start or a space before it and a space, an opening parenthesis or the end after it.
         var matcher = Pattern.compile("(^|\\s)(" + Pattern.quote(sourceName) + ")(?=\\s|\\(|$)").matcher(header);
         var start = -1;

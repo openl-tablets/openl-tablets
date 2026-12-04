@@ -13,7 +13,6 @@ import org.openl.binding.IBindingContext;
 import org.openl.binding.impl.BindHelper;
 import org.openl.binding.impl.component.ComponentBindingContext;
 import org.openl.engine.OpenLManager;
-import org.openl.meta.StringValue;
 import org.openl.rules.binding.RulesModuleBindingContextHelper;
 import org.openl.rules.tbasic.Algorithm;
 import org.openl.rules.tbasic.AlgorithmSubroutineMethod;
@@ -90,8 +89,8 @@ public class AlgorithmCompiler {
                                                CompileContext methodContext,
                                                IBindingContext bindingContext) {
         // method name will be at every label
-        for (StringValue label : nodesToCompile.getFirst().getLabels()) {
-            var methodName = label.getValue();
+        for (IOpenSourceCodeModule label : nodesToCompile.getFirst().getLabels()) {
+            var methodName = label.getCode();
             var methodHeader = new OpenMethodHeader(methodName,
                     returnType,
                     IMethodSignature.VOID,
@@ -140,17 +139,16 @@ public class AlgorithmCompiler {
 
     // Kept as an open refactoring task: it needs a design change beyond this cleanup.
     @SuppressWarnings("java:S1135")
-    public IOpenClass getTypeOfField(StringValue fieldContent) {
+    public IOpenClass getTypeOfField(IOpenSourceCodeModule fieldContent) {
         // TODO: make rational type detecting(without creating of
         // CompositeMethod)
-        var src = fieldContent.asSourceCodeModule();
         var openl = context.getOpenL();
         var signature = header.getSignature();
 
         return OpenLManager
                 .makeMethodWithUnknownType(openl,
-                        src,
-                        "cell_" + fieldContent.getValue(),
+                        fieldContent,
+                        "cell_" + fieldContent.getCode(),
                         signature,
                         thisTargetClass,
                         getAlgorithmBindingContext())
@@ -245,8 +243,7 @@ public class AlgorithmCompiler {
             if (preprocessor == null) {
                 var errorSource = nodesToCompile.getFirst()
                         .getAlgorithmRow()
-                        .getOperation()
-                        .asSourceCodeModule();
+                        .getOperation();
                 BindHelper.processError("Unknown compilation instruction %s".formatted(operationType),
                         errorSource,
                         bindingContext);
@@ -293,11 +290,11 @@ public class AlgorithmCompiler {
                                IBindingContext bindingContext) {
             var variableNameParameter = conversionStep.getOperationParam1();
             var variableAssignmentParameter = conversionStep.getOperationParam2();
-            StringValue variableName = AlgorithmCompilerTool
+            IOpenSourceCodeModule variableName = AlgorithmCompilerTool
                     .getCellContent(nodesToCompile, variableNameParameter, bindingContext);
             var variableType = getTypeOfField(
                     AlgorithmCompilerTool.getCellContent(nodesToCompile, variableAssignmentParameter, bindingContext));
-            initNewInternalVariable(variableName.getValue(), variableType);
+            initNewInternalVariable(variableName.getCode(), variableType);
         }
     }
 
@@ -321,7 +318,7 @@ public class AlgorithmCompiler {
 
             // Extract the element name
             //
-            StringValue elementName = AlgorithmCompilerTool
+            IOpenSourceCodeModule elementName = AlgorithmCompilerTool
                     .getCellContent(nodesToCompile, elementNameParameter, bindingContext);
 
             // Extract the type of the iterable array
@@ -331,14 +328,13 @@ public class AlgorithmCompiler {
             if (!iterableArrayType.isArray()) {
                 var errorSource = nodesToCompile.getFirst()
                         .getAlgorithmRow()
-                        .getAction()
-                        .asSourceCodeModule();
+                        .getAction();
                 BindHelper.processError("Compilation failure. The cell should be of the array type",
                         errorSource,
                         bindingContext);
             }
             var elementType = iterableArrayType.getComponentClass();
-            initNewInternalVariable(elementName.getValue(), elementType);
+            initNewInternalVariable(elementName.getCode(), elementType);
         }
     }
 

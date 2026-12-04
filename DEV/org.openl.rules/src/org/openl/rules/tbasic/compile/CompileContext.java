@@ -41,7 +41,7 @@ public class CompileContext {
 
     public void registerNewLabel(String labelName, AlgorithmTreeNode sourceNode, IBindingContext bindingContext) {
         if (isLabelRegistered(labelName)) {
-            var errorSource = sourceNode.getAlgorithmRow().getOperation().asSourceCodeModule();
+            var errorSource = sourceNode.getAlgorithmRow().getOperation();
             BindHelper.processError("Such label has been already declared : '" + labelName + "'.",
                     errorSource,
                     bindingContext);

@@ -43,14 +43,13 @@ public class AlgorithmFunctionCompiler {
             var i = 0;
             for (AlgorithmTreeNode algorithmTreeNode : functionBody) {
                 var operation = algorithmTreeNode.getAlgorithmRow().getOperation();
-                if (operation != null && TBasicSpecificationKey.RETURN.toString().equals(operation.toString())) {
+                if (operation != null && TBasicSpecificationKey.RETURN.toString().equals(operation.getCode())) {
                     var status = new ReturnAnalyzer(getReturnType(), compiler)
                             .analyze(functionBody.get(i).getChildren(), bindingContext);
                     if (status == SuitablityAsReturn.NONE) {
                         var errorSource = functionBody.get(i)
                                 .getAlgorithmRow()
-                                .getOperation()
-                                .asSourceCodeModule();
+                                .getOperation();
                         BindHelper
                                 .processError(
                                         "The method must return value of type '" + getReturnType()

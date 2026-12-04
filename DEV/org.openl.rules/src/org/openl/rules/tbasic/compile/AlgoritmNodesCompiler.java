@@ -5,11 +5,12 @@ import java.util.List;
 
 import org.openl.binding.IBindingContext;
 import org.openl.binding.impl.BindHelper;
-import org.openl.meta.StringValue;
 import org.openl.rules.tbasic.AlgorithmTreeNode;
 import org.openl.rules.tbasic.TBasicSpecificationKey;
 import org.openl.rules.tbasic.runtime.operations.RuntimeOperation;
+import org.openl.source.IOpenSourceCodeModule;
 import org.openl.types.IOpenClass;
+import org.openl.util.StringUtils;
 
 /**
  * The <code>AlgoritmNodesCompiler</code> class compiles sequence of nodes inside the specified context.
@@ -62,8 +63,7 @@ public class AlgoritmNodesCompiler {
             if (hasUnreachableCode(nodesToProcess, i)) {
                 var errorSource = nodesToProcess.get(i + 1)
                         .getAlgorithmRow()
-                        .getOperation()
-                        .asSourceCodeModule();
+                        .getOperation();
                 BindHelper.processError("Unreachable code. Operations after BREAK,CONTINUE not allowed.",
                         errorSource,
                         bindingContext);
@@ -120,10 +120,11 @@ public class AlgoritmNodesCompiler {
 
         // apply user defined label to the first emitted operation
         // label can be defined only for the first operation in the group
-        List<StringValue> userDefinedLabels = nodesToCompile.getFirst().getLabels();
+        List<IOpenSourceCodeModule> userDefinedLabels = nodesToCompile.getFirst().getLabels();
         if (!userDefinedLabels.isEmpty() && !emittedOperations.isEmpty()) {
-            for (StringValue userDefinedLabel : userDefinedLabels) {
-                currentCompileContext.setLabel(userDefinedLabel.getValue(), emittedOperations.getFirst(), bindingContext);
+            for (IOpenSourceCodeModule userDefinedLabel : userDefinedLabels) {
+                currentCompileContext
+                        .setLabel(userDefinedLabel.getCode(), emittedOperations.getFirst(), bindingContext);
             }
         }
 
@@ -137,12 +138,12 @@ public class AlgoritmNodesCompiler {
                                                               IBindingContext bindingContext) {
         var param = nodesToCompile.getFirst()
                 .getAlgorithmRow()
-                .getOperation() + AlgorithmCompilerTool.FIELD_SEPARATOR + fieldName;
+                .getOperation().getCode() + AlgorithmCompilerTool.FIELD_SEPARATOR + fieldName;
 
-        StringValue content = AlgorithmCompilerTool.getCellContent(nodesToCompile, param, bindingContext);
+        var content = AlgorithmCompilerTool.getCellContent(nodesToCompile, param, bindingContext);
         RuntimeOperation operation = null;
 
-        if (content.getValue() != null && !content.getValue().trim().isEmpty()) {
+        if (StringUtils.isNotBlank(content.getCode())) {
             var conversionStep = ConversionRuleStep.builder()
                     .operationType("Perform")
                     .operationParam1(param)
@@ -254,8 +255,7 @@ public class AlgoritmNodesCompiler {
             if (!currentCompileContext.isLabelRegistered(labelName)) {
                 var errorSource = nodesToCompile.getFirst()
                         .getAlgorithmRow()
-                        .getOperation()
-                        .asSourceCodeModule();
+                        .getOperation();
                 var errorMessage = "Such label is not available from this place: '%s'.".formatted(labelName);
                 BindHelper.processError(errorMessage, errorSource, bindingContext);
             }

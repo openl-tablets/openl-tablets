@@ -50,7 +50,7 @@ public class ScoreAlgorithmCompiler extends MatchAlgorithmCompiler {
                 rootNode.add(node);
             } else {
                 var msg = "Sub node are prohibited here.";
-                throw SyntaxNodeExceptionUtils.createError(msg, nameSV.getStringValue().asSourceCodeModule());
+                throw SyntaxNodeExceptionUtils.createError(msg, nameSV.getSource());
             }
         }
 
@@ -89,7 +89,7 @@ public class ScoreAlgorithmCompiler extends MatchAlgorithmCompiler {
         var operationSV = scoreRow.get(OPERATION)[0];
         if (!"".equals(operationSV.getString())) {
             var msg = "Column " + OPERATION + " of special row " + ROW_SCORE + " must be empty.";
-            throw SyntaxNodeExceptionUtils.createError(msg, operationSV.getStringValue().asSourceCodeModule());
+            throw SyntaxNodeExceptionUtils.createError(msg, operationSV.getSource());
         }
 
         // score(s)

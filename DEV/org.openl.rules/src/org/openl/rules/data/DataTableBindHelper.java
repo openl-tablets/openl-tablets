@@ -18,7 +18,6 @@ import org.openl.OpenL;
 import org.openl.binding.IBindingContext;
 import org.openl.binding.MethodUtil;
 import org.openl.exception.OpenLCompilationException;
-import org.openl.meta.StringValue;
 import org.openl.rules.calc.SpreadsheetResult;
 import org.openl.rules.calc.SpreadsheetResultField;
 import org.openl.rules.convertor.String2DataConvertorFactory;
@@ -527,34 +526,16 @@ public class DataTableBindHelper {
      *                          header section (consists from header row + property section) and descriptor section (consists from
      *                          JavaBean name obligatory + optional index row, see {@link #hasForeignKeysRow(ILogicalTable)}).<br>
      *                          This part of table may consists from optional first title row and followed data rows.
-     * @param bindingContext    is used for optimization {@link GridCellSourceCodeModule} in execution mode. Can be
-     *                          <code>null</code>.
      * @param column            Number of column in data table.
      * @param hasColumnTitleRow Flag shows if data table has column tytle row.
      * @return Column title (aka Display name).
      */
-    public static StringValue makeColumnTitle(IBindingContext bindingContext,
-                                              ILogicalTable dataWithTitleRows,
-                                              int column,
-                                              boolean hasColumnTitleRow) {
-
-        var value = StringUtils.EMPTY;
-
-        if (hasColumnTitleRow) {
-
-            var titleCell = dataWithTitleRows.getSubtable(column, 0, 1, 1);
-            value = titleCell.getSource().getCell(0, 0).getStringValue();
-
-            // remove extra spaces
-            value = StringUtils.trimToEmpty(value);
-
-            return new StringValue(value,
-                    value,
-                    value,
-                    new GridCellSourceCodeModule(titleCell.getSource(), bindingContext));
+    private static String makeColumnTitle(ILogicalTable dataWithTitleRows, int column, boolean hasColumnTitleRow) {
+        if (!hasColumnTitleRow) {
+            return StringUtils.EMPTY;
         }
-
-        return new StringValue(value, value, value, null);
+        var titleCell = dataWithTitleRows.getSubtable(column, 0, 1, 1);
+        return StringUtils.trimToEmpty(titleCell.getSource().getCell(0, 0).getStringValue());
     }
 
     /**
@@ -601,8 +582,7 @@ public class DataTableBindHelper {
                 var foreignKey = hasForeignKeysRow ? parseForeignKey(bindingContext, descriptorRows, columnNum)
                         : ForeignKey.NONE;
 
-                StringValue header = DataTableBindHelper
-                        .makeColumnTitle(bindingContext, dataWithTitleRows, columnNum, hasColumnTitleRow);
+                var header = makeColumnTitle(dataWithTitleRows, columnNum, hasColumnTitleRow);
 
                 ColumnDescriptor currentColumnDescriptor = getColumnDescriptor(openl,
                         descriptorField,
@@ -809,7 +789,7 @@ public class DataTableBindHelper {
                                                         IdentifierNode foreignKey,
                                                         IdentifierNode[] foreignKeyTableAccessorChainTokens,
                                                         ICell foreignKeyCell,
-                                                        StringValue header,
+                                                        String header,
                                                         IdentifierNode[] fieldChainTokens,
                                                         int columnNum) {
         ColumnDescriptor currentColumnDescriptor;

@@ -18,7 +18,6 @@ import org.openl.OpenL;
 import org.openl.binding.IBindingContext;
 import org.openl.binding.impl.cast.IOpenCast;
 import org.openl.domain.EnumDomain;
-import org.openl.meta.StringValue;
 import org.openl.rules.convertor.IObjectToDataConvertor;
 import org.openl.rules.convertor.ObjectToDataConvertorFactory;
 import org.openl.rules.helpers.ArraySplitter;
@@ -64,13 +63,13 @@ public class ForeignKeyColumnDescriptor extends ColumnDescriptor {
                                       IdentifierNode foreignKey,
                                       IdentifierNode[] foreignKeyTableAccessorChainTokens,
                                       ICell foreignKeyCell,
-                                      StringValue displayValue,
+                                      String displayName,
                                       OpenL openl,
                                       boolean constructor,
                                       IdentifierNode[] fieldChainTokens,
                                       int columnNum) {
 
-        super(field, displayValue, openl, constructor, fieldChainTokens, columnNum, false);
+        super(field, displayName, openl, constructor, fieldChainTokens, columnNum, false);
 
         this.foreignKeyTable = foreignKeyTable;
         this.foreignKey = foreignKey;

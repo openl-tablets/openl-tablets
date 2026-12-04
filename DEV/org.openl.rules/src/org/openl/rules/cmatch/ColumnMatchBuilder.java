@@ -7,7 +7,6 @@ import java.util.List;
 import lombok.RequiredArgsConstructor;
 
 import org.openl.binding.IBindingContext;
-import org.openl.meta.StringValue;
 import org.openl.rules.cmatch.algorithm.IMatchAlgorithmCompiler;
 import org.openl.rules.cmatch.algorithm.MatchAlgorithmFactory;
 import org.openl.rules.lang.xls.syntax.TableSyntaxNode;
@@ -85,20 +84,20 @@ public class ColumnMatchBuilder {
             var grid = data.getSource();
 
             for (var r = 0; r < data.getHeight(); r++) {
-                var values = createSV(column, grid, r, subColumns);
+                var values = createSV(grid, r, subColumns);
                 rows.get(r + 1).add(column.getId(), values);
             }
 
             // 0-th row
             grid = colTable.getSource();
-            var values = createSV(column, grid, 0, subColumns);
+            var values = createSV(grid, 0, subColumns);
             rows.getFirst().add(column.getId(), values);
         }
 
         return rows;
     }
 
-    private SubValue[] createSV(TableColumn column, IGridTable grid, int r, int subColumns) {
+    private SubValue[] createSV(IGridTable grid, int r, int subColumns) {
         SubValue[] values = new SubValue[subColumns];
 
         for (var c = 0; c < subColumns; c++) {
@@ -111,12 +110,8 @@ public class ColumnMatchBuilder {
                 value = value.trim();
             }
 
-            var cellName = "cell" + r + "_" + column.getColumnIndex() + "_" + c;
-            var sv = new StringValue(value,
-                    cellName,
-                    cellName,
-                    new GridCellSourceCodeModule(grid, c, r, bindingContext));
-            values[c] = new SubValue(sv, grid.getCell(c, r).getStyle());
+            var cell = new GridCellSourceCodeModule(grid, c, r, bindingContext);
+            values[c] = new SubValue(value, cell, grid.getCell(c, r).getStyle());
             var lr = grid.getSubtable(c, r, 1, 1);
             values[c].setGridRegion(lr.getRegion());
         }

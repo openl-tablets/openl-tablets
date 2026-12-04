@@ -5,8 +5,8 @@ import java.util.Map;
 
 import org.openl.binding.IBindingContext;
 import org.openl.binding.impl.BindHelper;
-import org.openl.meta.StringValue;
 import org.openl.rules.tbasic.AlgorithmTreeNode;
+import org.openl.source.IOpenSourceCodeModule;
 import org.openl.types.IMethodCaller;
 import org.openl.types.IOpenClass;
 
@@ -46,8 +46,7 @@ public class ParameterConverterManager {
         if (converter == null) {
             var errorSource = nodesToCompile.getFirst()
                     .getAlgorithmRow()
-                    .getOperation()
-                    .asSourceCodeModule();
+                    .getOperation();
             BindHelper.processError("Compilation failure. Cannot convert parameter %s to type %s".formatted(
                     operationParam,
                     clazz.toString()), errorSource, bindingContext);
@@ -70,10 +69,10 @@ public class ParameterConverterManager {
             if (labelManager.isLabelInstruction(operationParam)) {
                 return labelManager.getLabelByInstruction(operationParam);
             } else if (AlgorithmCompilerTool.isOperationFieldInstruction(operationParam)) {
-                StringValue content = AlgorithmCompilerTool
+                IOpenSourceCodeModule content = AlgorithmCompilerTool
                         .getCellContent(nodesToCompile, operationParam, bindingContext);
 
-                return content.getValue();
+                return content.getCode();
             } else {
                 // any other parameter is a literal value
                 return operationParam;
@@ -101,7 +100,7 @@ public class ParameterConverterManager {
                 return null;
             }
 
-            StringValue cellContent = AlgorithmCompilerTool
+            IOpenSourceCodeModule cellContent = AlgorithmCompilerTool
                     .getCellContent(nodesToCompile, operationParam, bindingContext);
 
             AlgorithmTreeNode executionNode = AlgorithmCompilerTool
@@ -109,14 +108,13 @@ public class ParameterConverterManager {
             var methodName = "%s_row_%s"
                     .formatted(operationParam.replace('.', '_'), executionNode.getAlgorithmRow().getRowNumber());
 
-            var src = cellContent.getMetaInfo().getSource();
             // return statements for the whole Algorithm(TBasic) should be casted to the return type of
             // whole Algorithm rule
             if (labelManager.isReturnInstruction(operationParam)) {
                 /** create method and cast its value to the appropriate return type */
-                return compiler.makeMethodWithCast(src, methodName, returnType);
+                return compiler.makeMethodWithCast(cellContent, methodName, returnType);
             } else {
-                return compiler.makeMethod(src, methodName);
+                return compiler.makeMethod(cellContent, methodName);
             }
         }
     }

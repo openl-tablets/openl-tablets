@@ -71,7 +71,7 @@ public class MatchAlgorithmCompiler implements IMatchAlgorithmCompiler {
                 } else if (indent > prevIndent + 1) {
                     // can increase by +1 only
                     String msg = MessageFormat.format("Illegal indent. 0..{0} expected.", prevIndent + 1);
-                    throw SyntaxNodeExceptionUtils.createError(msg, nameSV.getStringValue().asSourceCodeModule());
+                    throw SyntaxNodeExceptionUtils.createError(msg, nameSV.getSource());
                 } else {
                     // indent == prevIndent, or indent is within 1..prevIndent-1
                     lastForIndent[indent].getParent().add(node);
@@ -117,7 +117,7 @@ public class MatchAlgorithmCompiler implements IMatchAlgorithmCompiler {
         var sv = row.get(NAMES)[0];
         if (!expectedName.equalsIgnoreCase(sv.getString())) {
             var msg = "Expects " + expectedName + " here.";
-            throw SyntaxNodeExceptionUtils.createError(msg, sv.getStringValue().asSourceCodeModule());
+            throw SyntaxNodeExceptionUtils.createError(msg, sv.getSource());
         }
     }
 
@@ -156,7 +156,7 @@ public class MatchAlgorithmCompiler implements IMatchAlgorithmCompiler {
         } else {
             var msg = "All sub nodes must be leaves. Sub nodes are allowed for single child only.";
             throw SyntaxNodeExceptionUtils.createError(msg,
-                    rows.get(parent.getRowIndex()).get(NAMES)[0].getStringValue().asSourceCodeModule());
+                    rows.get(parent.getRowIndex()).get(NAMES)[0].getSource());
         }
     }
 
@@ -287,7 +287,7 @@ public class MatchAlgorithmCompiler implements IMatchAlgorithmCompiler {
                 }
             } catch (Exception | LinkageError ex) {
                 TextInterval location = LocationUtils.createTextInterval(s);
-                throw SyntaxNodeExceptionUtils.createError(ex, location, sv.getStringValue().asSourceCodeModule());
+                throw SyntaxNodeExceptionUtils.createError(ex, location, sv.getSource());
             }
         }
 
@@ -332,13 +332,13 @@ public class MatchAlgorithmCompiler implements IMatchAlgorithmCompiler {
 
             if (varName.isEmpty()) {
                 var msg = "Name cannot be empty.";
-                throw SyntaxNodeExceptionUtils.createError(msg, nameSV.getStringValue().asSourceCodeModule());
+                throw SyntaxNodeExceptionUtils.createError(msg, nameSV.getSource());
             }
 
             var arg = argumentsHelper.getTypeByName(varName);
             if (arg == null) {
                 var msg = "Failed to bind name '" + varName + "'.";
-                throw SyntaxNodeExceptionUtils.createError(msg, nameSV.getStringValue().asSourceCodeModule());
+                throw SyntaxNodeExceptionUtils.createError(msg, nameSV.getSource());
             } else if (arg.getField() != null && !Objects.equals(arg.getField().getName(), varName)) {
                 bindingContext.addMessage(
                         OpenLMessagesUtils.newWarnMessage("Case insensitive matching to '%s'.".formatted(varName),
@@ -351,7 +351,7 @@ public class MatchAlgorithmCompiler implements IMatchAlgorithmCompiler {
             IMatcher matcher = MatcherFactory.getMatcher(operationName, arg.getType());
             if (matcher == null) {
                 var msg = "No matcher is found for operation " + operationName + " and type " + arg.getType();
-                throw SyntaxNodeExceptionUtils.createError(msg, operationSV.getStringValue().asSourceCodeModule());
+                throw SyntaxNodeExceptionUtils.createError(msg, operationSV.getSource());
             }
 
             var node = new MatchNode(i);

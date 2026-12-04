@@ -20,7 +20,6 @@ import org.jspecify.annotations.Nullable;
 
 import org.openl.OpenL;
 import org.openl.binding.IBindingContext;
-import org.openl.meta.StringValue;
 import org.openl.rules.OpenlToolAdaptor;
 import org.openl.rules.binding.RuleRowHelper;
 import org.openl.rules.lang.xls.types.DatatypeOpenField;
@@ -40,7 +39,8 @@ public class ColumnDescriptor {
 
     @Getter(AccessLevel.PROTECTED)
     private final IOpenField field;
-    private final StringValue displayValue;
+    @Getter
+    private final String displayName;
     private final OpenL openl;
     @Getter
     private final boolean valuesAnArray;
@@ -76,14 +76,14 @@ public class ColumnDescriptor {
     private final boolean primaryKey; // true if current descriptor is PK
 
     public ColumnDescriptor(@Nullable IOpenField field,
-                            StringValue displayValue,
+                            String displayName,
                             OpenL openl,
                             boolean constructor,
                             IdentifierNode[] fieldChainTokens,
                             int columnIdx,
                             boolean primaryKey) {
         this.field = field;
-        this.displayValue = displayValue;
+        this.displayName = displayName;
         this.openl = openl;
         this.constructor = constructor;
         this.fieldChainTokens = fieldChainTokens;
@@ -157,10 +157,6 @@ public class ColumnDescriptor {
 
     public Object getColumnValue(Object target) {
         return field == null ? target : field.get(target, getRuntimeEnv());
-    }
-
-    public String getDisplayName() {
-        return displayValue.getValue();
     }
 
     /**

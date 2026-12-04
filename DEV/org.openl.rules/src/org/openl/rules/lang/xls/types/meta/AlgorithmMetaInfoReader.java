@@ -5,7 +5,6 @@ import java.util.List;
 import lombok.Setter;
 import lombok.extern.slf4j.Slf4j;
 
-import org.openl.meta.StringValue;
 import org.openl.rules.lang.xls.types.CellMetaInfo;
 import org.openl.rules.table.openl.GridCellSourceCodeModule;
 import org.openl.rules.tbasic.AlgorithmBoundNode;
@@ -13,6 +12,7 @@ import org.openl.rules.tbasic.AlgorithmBuilder;
 import org.openl.rules.tbasic.AlgorithmSubroutineMethod;
 import org.openl.rules.tbasic.runtime.operations.OpenLEvaluationOperation;
 import org.openl.rules.tbasic.runtime.operations.RuntimeOperation;
+import org.openl.source.IOpenSourceCodeModule;
 import org.openl.types.impl.CompositeMethod;
 import org.openl.types.java.JavaOpenClass;
 
@@ -80,9 +80,8 @@ public class AlgorithmMetaInfoReader extends AMethodMetaInfoReader<AlgorithmBoun
         return NOT_FOUND;
     }
 
-    private CellMetaInfo checkMetaInfo(int row, int col, RuntimeOperation step, StringValue algorithmCell) {
-        var sourceModule = algorithmCell.getMetaInfo().getSource();
-        if (sourceModule instanceof GridCellSourceCodeModule module) {
+    private CellMetaInfo checkMetaInfo(int row, int col, RuntimeOperation step, IOpenSourceCodeModule algorithmCell) {
+        if (algorithmCell instanceof GridCellSourceCodeModule module) {
             var cell = module.getCell();
             if (isNeededCell(cell, row, col)) {
                 // Found the cell. Return either meta info or null.
@@ -90,7 +89,7 @@ public class AlgorithmMetaInfoReader extends AMethodMetaInfoReader<AlgorithmBoun
                     var methodCaller = operation.getOpenLStatement();
                     if (methodCaller instanceof CompositeMethod method) {
                         var nodeUsages = MetaInfoReaderUtils
-                                .getNodeUsages(method, sourceModule.getCode(), 0);
+                                .getNodeUsages(method, module.getCode(), 0);
 
                         return new CellMetaInfo(JavaOpenClass.STRING, false, nodeUsages);
                     }

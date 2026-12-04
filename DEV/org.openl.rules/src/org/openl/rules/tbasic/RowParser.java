@@ -6,10 +6,11 @@ import java.util.List;
 import java.util.Objects;
 
 import org.openl.exception.OpenlNotCheckedException;
-import org.openl.meta.StringValue;
 import org.openl.rules.tbasic.TableParserSpecificationBean.ValueNecessity;
+import org.openl.source.IOpenSourceCodeModule;
 import org.openl.syntax.exception.SyntaxNodeException;
 import org.openl.syntax.exception.SyntaxNodeExceptionUtils;
+import org.openl.util.StringUtils;
 
 public class RowParser {
     private static final String COMMENTS_REGEXP = "^(//)(.*)|^(/\\*)(.*)(\\*/)$";
@@ -25,33 +26,32 @@ public class RowParser {
         this.specifications = Objects.requireNonNull(specifications, "specifications cannot be null");
     }
 
-    private void checkRowValue(StringValue operation,
+    private void checkRowValue(IOpenSourceCodeModule operation,
                                String columnName,
-                               StringValue columnValue,
+                               IOpenSourceCodeModule columnValue,
                                ValueNecessity columnNecessity) throws SyntaxNodeException {
 
-        if (columnNecessity == ValueNecessity.REQUIRED && columnValue.isEmpty()) {
-            var source = columnValue.asSourceCodeModule();
-            if (source.getUri() == null) {
+        if (columnNecessity == ValueNecessity.REQUIRED && StringUtils.isBlank(columnValue.getCode())) {
+            if (columnValue.getUri() == null) {
                 // Column <columnName> is absent. Point to <operation> cell instead.
-                var errMsg = "%s is required for operation %s.".formatted(columnName, operation);
-                throw SyntaxNodeExceptionUtils.createError(errMsg, operation.asSourceCodeModule());
+                var errMsg = "%s is required for operation %s.".formatted(columnName, operation.getCode());
+                throw SyntaxNodeExceptionUtils.createError(errMsg, operation);
             } else {
                 // Column <columnName> exists but still is empty. Point to empty <columnValue> cell.
                 var errMsg = "Operation must have value in %s.".formatted(columnName);
-                throw SyntaxNodeExceptionUtils.createError(errMsg, source);
+                throw SyntaxNodeExceptionUtils.createError(errMsg, columnValue);
             }
         }
 
-        if (columnNecessity == ValueNecessity.PROHIBITED && !columnValue.isEmpty()) {
+        if (columnNecessity == ValueNecessity.PROHIBITED && StringUtils.isNotBlank(columnValue.getCode())) {
             var errMsg = "Operation must not have value in %s.".formatted(columnName);
-            throw SyntaxNodeExceptionUtils.createError(errMsg, columnValue.asSourceCodeModule());
+            throw SyntaxNodeExceptionUtils.createError(errMsg, columnValue);
         }
     }
 
-    private TableParserSpecificationBean getSpecification(StringValue operation,
+    private TableParserSpecificationBean getSpecification(IOpenSourceCodeModule operation,
                                                           boolean multiline) throws SyntaxNodeException {
-        var operationName = operation.getValue();
+        var operationName = operation.getCode();
         var foundButNotMatch = false;
         for (TableParserSpecificationBean specification : specifications) {
             var specKeyword = specification.getKeyword();
@@ -76,11 +76,11 @@ public class RowParser {
                 errorMessage = "Operation %s cannot be singleline.";
             }
             throw SyntaxNodeExceptionUtils.createError(errorMessage.formatted(operationName),
-                    operation.asSourceCodeModule());
+                    operation);
         }
 
         var errMsg = "No such operation: " + operationName;
-        throw SyntaxNodeExceptionUtils.createError(errMsg, operation.asSourceCodeModule());
+        throw SyntaxNodeExceptionUtils.createError(errMsg, operation);
     }
 
     /**
@@ -134,11 +134,11 @@ public class RowParser {
                 var operation = row.getOperation();
                 if (indent > prevIndent + 1) {
                     var errMsg = "Incorrect operation indention! Expected %d.".formatted(prevIndent + 1);
-                    throw SyntaxNodeExceptionUtils.createError(errMsg, operation.asSourceCodeModule());
+                    throw SyntaxNodeExceptionUtils.createError(errMsg, operation);
                 }
                 if (parentTree.isEmpty()) {
                     var errMsg = "Incorrect operation indention! Could not find parent operation with 0 indention.";
-                    throw SyntaxNodeExceptionUtils.createError(errMsg, operation.asSourceCodeModule());
+                    throw SyntaxNodeExceptionUtils.createError(errMsg, operation);
                 }
 
                 parentTree.get(indent - 1).add(node);
@@ -161,15 +161,15 @@ public class RowParser {
 
             if (operation == null) {
                 throw new OpenlNotCheckedException(
-                        "There is no operations in row '%s'".formatted(row.getDescription()));
+                        "There is no operations in row '%s'".formatted(row.getDescription().getCode()));
             }
 
-            if (operation.isEmpty()) {
-                if (!label.isEmpty()) {
+            if (StringUtils.isBlank(operation.getCode())) {
+                if (StringUtils.isNotBlank(label.getCode())) {
                     // stack up labels
                     lastNode.addLabel(label);
                 }
-            } else if (operation.getValue().matches(COMMENTS_REGEXP)) {
+            } else if (operation.getCode().matches(COMMENTS_REGEXP)) {
                 // ignore
             } else {
                 // has some operation
@@ -188,8 +188,8 @@ public class RowParser {
         return nodes;
     }
 
-    private static void addOperationLabel(AlgorithmTreeNode lastNode, StringValue label) {
-        if (!label.isEmpty()) {
+    private static void addOperationLabel(AlgorithmTreeNode lastNode, IOpenSourceCodeModule label) {
+        if (StringUtils.isNotBlank(label.getCode())) {
             lastNode.addLabel(label);
         } else {
             // if no labels at all
@@ -206,9 +206,9 @@ public class RowParser {
         var spec = getSpecification(operation, guessedMultiline);
 
         // check Label
-        if (spec.getLabel() == ValueNecessity.REQUIRED && row.getLabel().isEmpty()) {
+        if (spec.getLabel() == ValueNecessity.REQUIRED && StringUtils.isBlank(row.getLabel().getCode())) {
             var errMsg = "Label is obligatory for this operation.";
-            throw SyntaxNodeExceptionUtils.createError(errMsg, row.getLabel().asSourceCodeModule());
+            throw SyntaxNodeExceptionUtils.createError(errMsg, row.getLabel());
         }
 
         checkRowValue(operation, CONDITION, row.getCondition(), spec.getCondition());
@@ -221,11 +221,11 @@ public class RowParser {
         var specTopLevel = spec.getTopLevel();
         if (specTopLevel == ValueNecessity.PROHIBITED && indent == 0) {
             throw SyntaxNodeExceptionUtils.createError("Operation cannot be a top level element! It should be nested.",
-                    operation.asSourceCodeModule());
+                    operation);
         }
         if (specTopLevel == ValueNecessity.REQUIRED && indent > 0) {
             throw SyntaxNodeExceptionUtils.createError("Operation can be a top level only.",
-                    operation.asSourceCodeModule());
+                    operation);
         }
 
         // passed

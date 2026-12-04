@@ -210,7 +210,7 @@ public class DataTableMetaInfoReader extends BaseMetaInfoReader<DataTableBoundNo
                     var foreignTable = db.getTable(foreignKeyTable.getIdentifier());
                     if (foreignTable != null) {
                         var nodeUsage = new SimpleNodeUsage(foreignKeyTable,
-                                foreignTable.getTableSyntaxNode().getHeaderLineValue().getValue(),
+                                foreignTable.getTableSyntaxNode().getHeaderLineValue(),
                                 foreignTable.getTableSyntaxNode().getUri(),
                                 NodeType.DATA);
                         return new CellMetaInfo(JavaOpenClass.STRING, false, List.of(nodeUsage));

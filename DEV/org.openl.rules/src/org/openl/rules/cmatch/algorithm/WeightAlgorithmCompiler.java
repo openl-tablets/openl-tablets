@@ -53,7 +53,7 @@ public class WeightAlgorithmCompiler extends MatchAlgorithmCompiler {
                 rootNode.add(node);
             } else {
                 var msg = "Sub node are prohibited here.";
-                throw SyntaxNodeExceptionUtils.createError(msg, nameSV.getStringValue().asSourceCodeModule());
+                throw SyntaxNodeExceptionUtils.createError(msg, nameSV.getSource());
             }
         }
 
@@ -95,7 +95,7 @@ public class WeightAlgorithmCompiler extends MatchAlgorithmCompiler {
                 JavaOpenClass.getOpenClass(Integer.class));
         if (totalScoreMatcher == null) {
             var msg = "Column " + OPERATION + " of special row " + ROW_TOTAL_SCORE + " must be defined.";
-            throw SyntaxNodeExceptionUtils.createError(msg, operationSV.getStringValue().asSourceCodeModule());
+            throw SyntaxNodeExceptionUtils.createError(msg, operationSV.getSource());
         }
         totalScore.setMatcher(totalScoreMatcher);
 
@@ -107,7 +107,7 @@ public class WeightAlgorithmCompiler extends MatchAlgorithmCompiler {
         operationSV = scoreRow.get(OPERATION)[0];
         if (!"".equals(operationSV.getString())) {
             var msg = "Column " + OPERATION + " of special row " + ROW_SCORE + " must be empty.";
-            throw SyntaxNodeExceptionUtils.createError(msg, operationSV.getStringValue().asSourceCodeModule());
+            throw SyntaxNodeExceptionUtils.createError(msg, operationSV.getSource());
         }
 
         // score(s)

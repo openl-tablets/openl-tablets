@@ -22,9 +22,7 @@ import org.openl.binding.impl.SimpleNodeUsage;
 import org.openl.binding.impl.component.ComponentBindingContext;
 import org.openl.domain.IDomain;
 import org.openl.exception.OpenLCompilationException;
-import org.openl.meta.IMetaHolder;
 import org.openl.meta.IMetaInfo;
-import org.openl.meta.ValueMetaInfo;
 import org.openl.rules.OpenlToolAdaptor;
 import org.openl.rules.constants.ConstantOpenField;
 import org.openl.rules.convertor.IObjectToDataConvertor;
@@ -210,10 +208,6 @@ public final class RuleRowHelper {
                 paramType)) {
             try {
                 Object res = loadNativeValue(theValueCell, paramType);
-
-                if (res instanceof IMetaHolder holder) {
-                    setMetaInfo(holder, table, paramName, ruleName, openlAdapter.getBindingContext());
-                }
 
                 if (res != null) {
                     var validationMessage = OpenClassUtils.isValidValue(res, paramType);
@@ -483,10 +477,6 @@ public final class RuleRowHelper {
             BindHelper.processError(message, e, cellSourceCodeModule, bindingContext);
         }
 
-        if (result instanceof IMetaHolder holder) {
-            setMetaInfo(holder, cell, paramName, ruleName, bindingContext);
-        }
-
         var validationMessage = OpenClassUtils.isValidValue(result, paramType);
         if (validationMessage != null) {
             var cellSourceCodeModule = new GridCellSourceCodeModule(cell.getSource(),
@@ -538,21 +528,6 @@ public final class RuleRowHelper {
                 metaInfo.getSourceUrl(),
                 nodeType);
         return new CellMetaInfo(JavaOpenClass.STRING, false, List.of(nodeUsage));
-    }
-
-    private static void setMetaInfo(IMetaHolder holder,
-                                    ILogicalTable cell,
-                                    String paramName,
-                                    String ruleName,
-                                    IBindingContext bindingContext) {
-        if (!bindingContext.isExecutionMode()) {
-            var valueMetaInfo = new ValueMetaInfo();
-            valueMetaInfo.setShortName(paramName);
-            valueMetaInfo.setFullName(ruleName == null ? paramName : ruleName + "." + paramName);
-            valueMetaInfo.setSource(new GridCellSourceCodeModule(cell.getSource(), bindingContext));
-
-            holder.setMetaInfo(valueMetaInfo);
-        }
     }
 
     @SuppressWarnings("unchecked")

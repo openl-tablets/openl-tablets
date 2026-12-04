@@ -5,12 +5,13 @@ import java.util.List;
 import org.openl.base.INamedThing;
 import org.openl.binding.IBindingContext;
 import org.openl.binding.impl.BindHelper;
-import org.openl.meta.StringValue;
 import org.openl.rules.tbasic.AlgorithmTreeNode;
 import org.openl.rules.tbasic.TBasicSpecificationKey;
+import org.openl.source.IOpenSourceCodeModule;
 import org.openl.syntax.exception.SyntaxNodeException;
 import org.openl.types.IOpenClass;
 import org.openl.types.java.JavaOpenClass;
+import org.openl.util.StringUtils;
 
 /**
  * The <code>ReturnAnalyzer</code> class analyzes body of some TBasic function for correctness of returns sequence and
@@ -72,7 +73,7 @@ public class ReturnAnalyzer {
             if (hasTypeAsReturn(nodeToAnalyze.getAlgorithmRow().getCondition())) {
                 return SuitablityAsReturn.RETURN;
             } else {
-                var errorSource = nodeToAnalyze.getAlgorithmRow().getCondition().asSourceCodeModule();
+                var errorSource = nodeToAnalyze.getAlgorithmRow().getCondition();
                 BindHelper
                         .processError(
                                 "Incorrect return type. Return type of function declared as '" + returnType
@@ -117,8 +118,7 @@ public class ReturnAnalyzer {
             if (result == SuitablityAsReturn.RETURN && i + linkedNodesGroupSize < nodesToAnalyze.size()) {
                 var errorSource = nodesToAnalyze.get(i + linkedNodesGroupSize)
                         .getAlgorithmRow()
-                        .getOperation()
-                        .asSourceCodeModule();
+                        .getOperation();
                 BindHelper.processError("Unreachable code. Operations after RETURN not allowed.",
                         errorSource,
                         bindingContext);
@@ -135,10 +135,10 @@ public class ReturnAnalyzer {
         return operationNamesToGroup != null;
     }
 
-    private boolean hasTypeAsReturn(StringValue fieldContent) {
+    private boolean hasTypeAsReturn(IOpenSourceCodeModule fieldContent) {
         if (returnType == JavaOpenClass.VOID) {
             // for void functions return must be empty
-            return fieldContent.getValue().equals("");
+            return StringUtils.isEmpty(fieldContent.getCode());
         }
         var typeOfField = compiler.getTypeOfField(fieldContent);
         return returnType.equals(typeOfField);

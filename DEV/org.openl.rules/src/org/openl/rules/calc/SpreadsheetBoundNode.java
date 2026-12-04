@@ -204,8 +204,7 @@ public class SpreadsheetBoundNode extends AMethodBasedNode {
      * is named as OpenL resolves it, so {@code String} and {@code java.lang.String} are the same type.
      */
     private @Nullable String signatureOf(TableSyntaxNode node) {
-        var header = node.getHeaderLineValue();
-        var text = header == null ? "" : header.getValue().strip();
+        var text = node.getHeaderLineValue().strip();
         var open = text.indexOf('(');
         if (open < 0 || !text.endsWith(")")) {
             return null;

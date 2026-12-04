@@ -3,78 +3,40 @@ package org.openl.rules.tbasic;
 import lombok.Getter;
 import lombok.Setter;
 
-import org.openl.meta.StringValue;
-import org.openl.util.StringUtils;
+import org.openl.source.IOpenSourceCodeModule;
+import org.openl.source.impl.StringSourceCodeModule;
 
+/**
+ * A row of an algorithm table. Each cell is kept as its source: the text of the cell and where it is.
+ *
+ * <p>A column the table does not have reads as an empty text without a place. The operation is the exception: it
+ * stays {@code null}.
+ */
+@Getter
+@Setter
 public class AlgorithmRow {
-    @Setter
-    private StringValue label;
-    @Setter
-    private StringValue description;
-    @Getter
-    @Setter
-    private StringValue operation;
-    @Setter
-    private StringValue condition;
-    @Setter
-    private StringValue action;
-    @Setter
-    private StringValue before;
-    @Setter
-    private StringValue after;
-    @Getter
-    @Setter
+    private IOpenSourceCodeModule label = empty();
+    private IOpenSourceCodeModule description = empty();
+    private IOpenSourceCodeModule operation;
+    private IOpenSourceCodeModule condition = empty();
+    private IOpenSourceCodeModule action = empty();
+    private IOpenSourceCodeModule before = empty();
+    private IOpenSourceCodeModule after = empty();
     private int operationLevel;
-    @Getter
-    @Setter
     private int rowNumber;
 
-    public StringValue getAction() {
-        if (action == null) {
-            action = new StringValue(StringUtils.EMPTY);
-        }
-        return action;
-    }
-
-    public StringValue getAfter() {
-        if (after == null) {
-            after = new StringValue(StringUtils.EMPTY);
-        }
-        return after;
-    }
-
-    public StringValue getBefore() {
-        if (before == null) {
-            before = new StringValue(StringUtils.EMPTY);
-        }
-        return before;
-    }
-
-    public StringValue getCondition() {
-        if (condition == null) {
-            condition = new StringValue(StringUtils.EMPTY);
-        }
-        return condition;
-    }
-
-    public StringValue getDescription() {
-        if (description == null) {
-            description = new StringValue(StringUtils.EMPTY);
-        }
-        return description;
-    }
-
-    public StringValue getLabel() {
-        if (label == null) {
-            label = new StringValue(StringUtils.EMPTY);
-        }
-        return label;
+    private static IOpenSourceCodeModule empty() {
+        return new StringSourceCodeModule("", null);
     }
 
     @Override
     public String toString() {
-        var delimeter = " | ";
-        return label + delimeter + description + delimeter + operation + delimeter + condition + delimeter + action
-                + delimeter;
+        var delimiter = " | ";
+        return String.join(delimiter,
+                label.getCode(),
+                description.getCode(),
+                operation == null ? "null" : operation.getCode(),
+                condition.getCode(),
+                action.getCode()) + delimiter;
     }
 }

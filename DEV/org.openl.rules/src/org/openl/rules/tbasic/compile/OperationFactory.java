@@ -68,8 +68,7 @@ public class OperationFactory {
         } catch (Exception e) {
             var errorSource = nodesToCompile.getFirst()
                     .getAlgorithmRow()
-                    .getOperation()
-                    .asSourceCodeModule();
+                    .getOperation();
             BindHelper.processError(e, errorSource, bindingContext);
             return null;
         }

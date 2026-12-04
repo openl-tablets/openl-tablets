@@ -6,7 +6,6 @@ import static org.mockito.Mockito.when;
 
 import org.junit.jupiter.api.Test;
 
-import org.openl.meta.StringValue;
 import org.openl.rules.lang.xls.syntax.TableSyntaxNode;
 import org.openl.rules.testmethod.TestSuiteMethod;
 import org.openl.types.IOpenMethod;
@@ -19,7 +18,7 @@ class ReportNamesTest {
     /** A test table with the given header, of the given name as the engine knows it. */
     private static TestSuiteMethod test(String module, String header, String name, String tested) {
         var syntaxNode = mock(TableSyntaxNode.class);
-        when(syntaxNode.getHeaderLineValue()).thenReturn(new StringValue(header));
+        when(syntaxNode.getHeaderLineValue()).thenReturn(header);
         var testedMethod = mock(IOpenMethod.class);
         when(testedMethod.getName()).thenReturn(tested);
         var test = mock(TestSuiteMethod.class);

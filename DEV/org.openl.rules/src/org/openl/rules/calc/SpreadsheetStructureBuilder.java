@@ -39,8 +39,6 @@ import org.openl.engine.OpenLManager;
 import org.openl.exception.OpenLCompilationException;
 import org.openl.message.OpenLMessage;
 import org.openl.message.OpenLMessagesUtils;
-import org.openl.meta.IMetaHolder;
-import org.openl.meta.ValueMetaInfo;
 import org.openl.rules.binding.RuleRowHelper;
 import org.openl.rules.calc.element.SpreadsheetCell;
 import org.openl.rules.calc.element.SpreadsheetCellField;
@@ -401,7 +399,7 @@ public class SpreadsheetStructureBuilder {
                 spreadsheetBindingContext.addError(SyntaxNodeExceptionUtils.createError(message, e, null, source));
             }
         } else {
-            extractValue(spreadsheetCell, cell, source, name, rowBindingContext, physicalRow, physicalCol);
+            extractValue(spreadsheetCell, cell, source, rowBindingContext, physicalRow, physicalCol);
         }
         extracted[logicalRow][logicalCol] = true;
     }
@@ -602,7 +600,6 @@ public class SpreadsheetStructureBuilder {
     private void extractValue(SpreadsheetCell spreadsheetCell,
                               ICell cell,
                               CellSourceCodeModule source,
-                              String name,
                               IBindingContext rowBindingContext,
                               int physicalRow,
                               int physicalCol) {
@@ -626,11 +623,6 @@ public class SpreadsheetStructureBuilder {
                 if (result == null) {
                     result = String2DataConvertorFactory.parse(instanceClass, code, columnBindingContext);
                 }
-            }
-
-            if (columnBindingContext.isExecutionMode() && result instanceof IMetaHolder holder) {
-                var meta = new ValueMetaInfo(name, null, source);
-                holder.setMetaInfo(meta);
             }
 
             var openCast = columnBindingContext.getCast(JavaOpenClass.getOpenClass(instanceClass), type);

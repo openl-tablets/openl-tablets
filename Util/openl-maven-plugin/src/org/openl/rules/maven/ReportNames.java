@@ -32,7 +32,7 @@ class ReportNames {
     private static boolean isUnnamed(TestSuiteMethod test) {
         var syntaxNode = test.getSyntaxNode();
         return syntaxNode != null && test.getTestedMethod() != null
-                && WORDS.split(syntaxNode.getHeaderLineValue().getValue().strip()).length == 2;
+                && WORDS.split(syntaxNode.getHeaderLineValue().strip()).length == 2;
     }
 
     /** The name of the suite the reports of a test table are written under, {@code OpenL.<module>.<test>}. */

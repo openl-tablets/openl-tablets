@@ -8,10 +8,11 @@ import java.util.regex.Pattern;
 
 import org.openl.binding.IBindingContext;
 import org.openl.binding.impl.BindHelper;
-import org.openl.meta.StringValue;
 import org.openl.rules.tbasic.AlgorithmRow;
 import org.openl.rules.tbasic.AlgorithmTreeNode;
 import org.openl.rules.tbasic.TBasicSpecificationKey;
+import org.openl.source.IOpenSourceCodeModule;
+import org.openl.source.impl.StringSourceCodeModule;
 import org.openl.syntax.exception.SyntaxNodeException;
 import org.openl.types.java.JavaOpenClass;
 
@@ -56,8 +57,7 @@ public final class AlgorithmCompilerTool {
         if (operationNode == null) {
             var errorSource = candidateNodes.getFirst()
                     .getAlgorithmRow()
-                    .getOperation()
-                    .asSourceCodeModule();
+                    .getOperation();
             BindHelper.processError("Compilation failure. Cannot find %s in operations sequence %s"
                     .formatted(operationName, candidateNodes),
                     errorSource,
@@ -67,14 +67,14 @@ public final class AlgorithmCompilerTool {
     }
 
     private static boolean isOperationNode(String operationName, AlgorithmTreeNode node) {
-        return operationName.equalsIgnoreCase(node.getAlgorithmRow().getOperation().getValue());
+        return operationName.equalsIgnoreCase(node.getAlgorithmRow().getOperation().getCode());
     }
 
     public static Map<String, AlgorithmTreeNode> getAllDeclaredLables(List<AlgorithmTreeNode> nodesToSearch) {
         var labels = new HashMap<String, AlgorithmTreeNode>();
         for (AlgorithmTreeNode node : nodesToSearch) {
-            for (StringValue labelOfNode : node.getLabels()) {
-                labels.put(labelOfNode.getValue(), node);
+            for (IOpenSourceCodeModule labelOfNode : node.getLabels()) {
+                labels.put(labelOfNode.getCode(), node);
             }
             labels.putAll(getAllDeclaredLables(node.getChildren()));
         }
@@ -87,9 +87,9 @@ public final class AlgorithmCompilerTool {
      * @return
      * @throws SyntaxNodeException
      */
-    public static StringValue getCellContent(List<AlgorithmTreeNode> candidateNodes,
-                                             String instruction,
-                                             IBindingContext bindingContext) {
+    public static IOpenSourceCodeModule getCellContent(List<AlgorithmTreeNode> candidateNodes,
+                                                       String instruction,
+                                                       IBindingContext bindingContext) {
         // Field of the AlgorithmRow.class, that also is the column in the TBasic table
         //
         String fieldName = extractFieldName(instruction);
@@ -99,19 +99,18 @@ public final class AlgorithmCompilerTool {
         if (codeField == null) {
             var errorSource = candidateNodes.getFirst()
                     .getAlgorithmRow()
-                    .getOperation()
-                    .asSourceCodeModule();
+                    .getOperation();
             BindHelper.processError("Compilation failure. Cannot find '%s' field".formatted(fieldName),
                     errorSource,
                     bindingContext);
-            return new StringValue("");
+            return new StringSourceCodeModule("", null);
         }
 
         // Get the operation node from the candidate nodes, that suits to the given instruction
         //
         AlgorithmTreeNode executionNode = extractOperationNode(candidateNodes, instruction, bindingContext);
 
-        return (StringValue) codeField.get(executionNode.getAlgorithmRow(), null);
+        return (IOpenSourceCodeModule) codeField.get(executionNode.getAlgorithmRow(), null);
     }
 
     /**

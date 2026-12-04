@@ -16,7 +16,6 @@ import lombok.extern.slf4j.Slf4j;
 
 import org.openl.binding.IBindingContext;
 import org.openl.domain.EnumDomain;
-import org.openl.meta.StringValue;
 import org.openl.rules.lang.xls.syntax.TableSyntaxNode;
 import org.openl.rules.lang.xls.types.CellMetaInfo;
 import org.openl.rules.lang.xls.types.meta.AlgorithmMetaInfoReader;
@@ -24,11 +23,11 @@ import org.openl.rules.table.IGridTable;
 import org.openl.rules.table.ILogicalTable;
 import org.openl.rules.table.openl.GridCellSourceCodeModule;
 import org.openl.rules.tbasic.compile.AlgorithmCompiler;
+import org.openl.source.IOpenSourceCodeModule;
 import org.openl.syntax.exception.SyntaxNodeException;
 import org.openl.syntax.exception.SyntaxNodeExceptionUtils;
 import org.openl.types.impl.DomainOpenClass;
 import org.openl.types.java.JavaOpenClass;
-import org.openl.util.StringUtils;
 
 @RequiredArgsConstructor
 @Slf4j
@@ -44,8 +43,6 @@ public class AlgorithmBuilder {
     public static final String ACTION = "action";
     private static final String BEFORE = "before";
     private static final String AFTER = "after";
-    private static final String CELL = "cell";
-    private static final String UNDERSCORE = "_";
 
     private static final TableParserSpecificationBean[] algSpecifications = new TableParserSpecificationBean[]{
             TableParserSpecificationBean.builder()
@@ -319,19 +316,7 @@ public class AlgorithmBuilder {
             for (AlgorithmColumn column : columns.values()) {
                 var c = column.columnIndex;
 
-                var value = grid.getCell(c, r)
-                    .getStringValue();
-
-                if (value == null) {
-                    value = StringUtils.EMPTY;
-                }
-
-                var sv = new StringValue(value,
-                        CELL + r + UNDERSCORE + c,
-                        null,
-                        new GridCellSourceCodeModule(grid, c, r, bindingContext));
-
-                setRowField(aRow, column.id, sv);
+                setRowField(aRow, column.id, new GridCellSourceCodeModule(grid, c, r, bindingContext));
                 if (OPERATION.equalsIgnoreCase(column.id)) {
                     readOperationCell(aRow, grid, c, r);
                 }
@@ -392,7 +377,7 @@ public class AlgorithmBuilder {
         return id;
     }
 
-    private void setRowField(AlgorithmRow row, String column, StringValue sv) throws SyntaxNodeException {
+    private void setRowField(AlgorithmRow row, String column, IOpenSourceCodeModule sv) throws SyntaxNodeException {
         if (LABEL.equalsIgnoreCase(column)) {
             row.setLabel(sv);
         } else if (DESCRIPTION.equalsIgnoreCase(column)) {

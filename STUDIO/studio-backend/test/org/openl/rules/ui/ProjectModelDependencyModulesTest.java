@@ -30,6 +30,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
 import org.openl.dependency.CompiledDependency;
+import org.openl.rules.lang.xls.syntax.TableSyntaxNode;
 import org.openl.rules.project.instantiation.AbstractDependencyManager;
 import org.openl.rules.project.instantiation.IDependencyLoader;
 import org.openl.rules.project.model.ProjectDescriptor;
@@ -98,7 +99,7 @@ class ProjectModelDependencyModulesTest {
         assertCounted(2, "the module opened and the one module of the first project it uses");
         var tables = model.getAllTableSyntaxNodes()
                 .stream()
-                .map(table -> table.getHeaderLineValue().getValue())
+                .map(TableSyntaxNode::getHeaderLineValue)
                 .collect(Collectors.toSet());
         assertEquals(Set.of("Environment", "Method Double premium()", "Method Double rate()"), tables,
                 "the tables of the modules compiled for the first project alone are left out");

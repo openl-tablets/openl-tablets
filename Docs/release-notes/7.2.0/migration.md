@@ -36,3 +36,8 @@ code that uses that type, as listed for the developers.
   `org.openl.rules.binding.TablePropertiesImpl` then. Recompile the Java code that uses the type, such as a client of
   the service. Code that created it with `new TableProperties(properties)` no longer compiles: the properties come
   from rules only.
+* **`org.openl.meta.StringValue` is removed.** It was the last of the value types with meta information, and the
+  engine no longer used it for the values of rules. A table that names the `StringValue` type works as before: the
+  name has meant `String` since those types were replaced. Java code that uses the class, such as a field of a bean,
+  no longer compiles: use `String`. `org.openl.meta.ValueMetaInfo` is removed with it.
+  `TableSyntaxNode.getHeaderLineValue()` returns the text of the header as a `String`.

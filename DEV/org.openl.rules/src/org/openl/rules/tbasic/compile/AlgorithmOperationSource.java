@@ -17,11 +17,11 @@ public class AlgorithmOperationSource {
     private final String operationFieldName;
 
     public IOpenSourceCodeModule getSourceModule() {
-        return sourceNode.getAlgorithmRow().getOperation().asSourceCodeModule();
+        return sourceNode.getAlgorithmRow().getOperation();
     }
 
     public String getSourceUri() {
-        return sourceNode.getAlgorithmRow().getOperation().asSourceCodeModule().getUri();
+        return sourceNode.getAlgorithmRow().getOperation().getUri();
     }
 
     public AlgorithmRow getAlgorithmRow() {

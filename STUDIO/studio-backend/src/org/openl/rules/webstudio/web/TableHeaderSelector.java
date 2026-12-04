@@ -18,7 +18,7 @@ public class TableHeaderSelector implements Predicate<TableSyntaxNode> {
             return true;
         }
 
-        var header = node.getHeaderLineValue().getValue();
+        var header = node.getHeaderLineValue();
 
         return StringUtils.containsIgnoreCase(header, value);
     }
