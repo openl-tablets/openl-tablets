@@ -17,9 +17,9 @@ import lombok.RequiredArgsConstructor;
 
 import org.openl.binding.ILocalVar;
 import org.openl.binding.exception.DuplicatedVarException;
-import org.openl.types.IMemberMetaInfo;
 import org.openl.types.IOpenClass;
 import org.openl.types.NullOpenClass;
+import org.openl.types.impl.ADefaultOpenField;
 import org.openl.vm.IRuntimeEnv;
 
 /**
@@ -27,7 +27,7 @@ import org.openl.vm.IRuntimeEnv;
  */
 public class LocalFrameBuilder {
     @RequiredArgsConstructor(access = AccessLevel.PRIVATE)
-    private static class LocalVar implements ILocalVar {
+    private static class LocalVar extends ADefaultOpenField implements ILocalVar {
         private final String namespace;
         private final String name;
         private final int indexInLocalFrame;
@@ -47,18 +47,8 @@ public class LocalFrameBuilder {
         }
 
         @Override
-        public String getDisplayName(int mode) {
-            return name;
-        }
-
-        @Override
         public int getIndexInLocalFrame() {
             return indexInLocalFrame;
-        }
-
-        @Override
-        public IMemberMetaInfo getInfo() {
-            return null;
         }
 
         @Override
@@ -74,21 +64,6 @@ public class LocalFrameBuilder {
         @Override
         public IOpenClass getType() {
             return type;
-        }
-
-        @Override
-        public boolean isConst() {
-            return false;
-        }
-
-        @Override
-        public boolean isReadable() {
-            return true;
-        }
-
-        @Override
-        public boolean isStatic() {
-            return false;
         }
 
         @Override

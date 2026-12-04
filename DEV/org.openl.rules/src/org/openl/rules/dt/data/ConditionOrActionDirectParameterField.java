@@ -8,12 +8,11 @@ import org.openl.rules.calc.SpreadsheetStructureBuilder;
 import org.openl.rules.dt.DecisionTable;
 import org.openl.rules.dt.IBaseDecisionRow;
 import org.openl.rules.dt.element.IDecisionRow;
-import org.openl.types.IMemberMetaInfo;
 import org.openl.types.IOpenClass;
-import org.openl.types.IOpenField;
+import org.openl.types.impl.ADefaultOpenField;
 import org.openl.vm.IRuntimeEnv;
 
-public class ConditionOrActionDirectParameterField implements IOpenField {
+public class ConditionOrActionDirectParameterField extends ADefaultOpenField {
 
     private final int numberOfTableParameters;
     private final IDecisionRow decisionRow;
@@ -58,38 +57,13 @@ public class ConditionOrActionDirectParameterField implements IOpenField {
     }
 
     @Override
-    public boolean isReadable() {
-        return true;
-    }
-
-    @Override
-    public boolean isWritable() {
-        return false;
-    }
-
-    @Override
-    public void set(Object target, Object value, IRuntimeEnv env) {
-        throw new UnsupportedOperationException();
-    }
-
-    @Override
     public IOpenClass getDeclaringClass() {
         return decisionTableDataType;
     }
 
     @Override
-    public IMemberMetaInfo getInfo() {
-        return null;
-    }
-
-    @Override
     public IOpenClass getType() {
         return decisionRow.getParams()[paramNum].getType();
-    }
-
-    @Override
-    public boolean isStatic() {
-        return false;
     }
 
     @Override
@@ -101,5 +75,4 @@ public class ConditionOrActionDirectParameterField implements IOpenField {
     public String getName() {
         return decisionRow.getParams()[paramNum].getName();
     }
-
 }

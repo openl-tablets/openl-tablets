@@ -12,16 +12,15 @@ import java.lang.reflect.Modifier;
 import lombok.Getter;
 
 import org.openl.rules.annotations.ContextProperty;
-import org.openl.types.IMemberMetaInfo;
 import org.openl.types.IOpenClass;
-import org.openl.types.IOpenField;
+import org.openl.types.impl.ADefaultOpenField;
 import org.openl.util.RuntimeExceptionWrapper;
 import org.openl.vm.IRuntimeEnv;
 
 /**
  * @author snshor
  */
-public class JavaOpenField implements IOpenField {
+public class JavaOpenField extends ADefaultOpenField {
 
     private final Field field;
     @Getter
@@ -53,16 +52,6 @@ public class JavaOpenField implements IOpenField {
     }
 
     @Override
-    public String getDisplayName(int mode) {
-        return getName();
-    }
-
-    @Override
-    public IMemberMetaInfo getInfo() {
-        return null;
-    }
-
-    @Override
     public String getName() {
         return field.getName();
     }
@@ -75,11 +64,6 @@ public class JavaOpenField implements IOpenField {
     @Override
     public boolean isConst() {
         return Modifier.isFinal(field.getModifiers());
-    }
-
-    @Override
-    public boolean isReadable() {
-        return true;
     }
 
     @Override

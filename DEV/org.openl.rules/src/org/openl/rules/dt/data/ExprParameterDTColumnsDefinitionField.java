@@ -6,11 +6,11 @@ import org.openl.rules.dt.DTColumnsDefinitionField;
 import org.openl.rules.dt.Expr;
 import org.openl.types.IMemberMetaInfo;
 import org.openl.types.IOpenClass;
-import org.openl.types.IOpenField;
+import org.openl.types.impl.ADefaultOpenField;
 import org.openl.vm.IRuntimeEnv;
 
 @RequiredArgsConstructor
-public class ExprParameterDTColumnsDefinitionField implements IOpenField {
+public class ExprParameterDTColumnsDefinitionField extends ADefaultOpenField {
     private final DTColumnsDefinitionField dtColumnsDefinitionField;
 
     @Override
@@ -26,11 +26,6 @@ public class ExprParameterDTColumnsDefinitionField implements IOpenField {
     @Override
     public IOpenClass getType() {
         return Expr.EXPR_JAVA_OPEN_CLASS;
-    }
-
-    @Override
-    public boolean isStatic() {
-        return false;
     }
 
     @Override
@@ -51,20 +46,5 @@ public class ExprParameterDTColumnsDefinitionField implements IOpenField {
     @Override
     public void set(Object target, Object value, IRuntimeEnv env) {
         dtColumnsDefinitionField.set(target, value, env);
-    }
-
-    @Override
-    public boolean isConst() {
-        return false;
-    }
-
-    @Override
-    public boolean isReadable() {
-        return true;
-    }
-
-    @Override
-    public boolean isWritable() {
-        return false;
     }
 }

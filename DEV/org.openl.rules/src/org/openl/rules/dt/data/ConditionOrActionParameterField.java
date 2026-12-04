@@ -5,13 +5,12 @@ import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 
 import org.openl.rules.dt.IBaseDecisionRow;
-import org.openl.types.IMemberMetaInfo;
 import org.openl.types.IOpenClass;
-import org.openl.types.IOpenField;
+import org.openl.types.impl.ADefaultOpenField;
 import org.openl.vm.IRuntimeEnv;
 
 @RequiredArgsConstructor(access = AccessLevel.PACKAGE)
-public class ConditionOrActionParameterField implements IOpenField {
+public class ConditionOrActionParameterField extends ADefaultOpenField {
 
     @Getter
     private final IBaseDecisionRow conditionOrAction;
@@ -32,43 +31,8 @@ public class ConditionOrActionParameterField implements IOpenField {
     }
 
     @Override
-    public boolean isReadable() {
-        return true;
-    }
-
-    @Override
-    public boolean isWritable() {
-        return false;
-    }
-
-    @Override
-    public void set(Object target, Object value, IRuntimeEnv env) {
-        throw new UnsupportedOperationException();
-    }
-
-    @Override
-    public IOpenClass getDeclaringClass() {
-        return null;
-    }
-
-    @Override
-    public IMemberMetaInfo getInfo() {
-        return null;
-    }
-
-    @Override
     public IOpenClass getType() {
         return conditionOrAction.getParams()[paramNum].getType();
-    }
-
-    @Override
-    public boolean isStatic() {
-        return false;
-    }
-
-    @Override
-    public String getDisplayName(int mode) {
-        return getName();
     }
 
     @Override

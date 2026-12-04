@@ -2,12 +2,12 @@ package org.openl.rules.dt.data;
 
 import org.openl.rules.dt.Expr;
 import org.openl.rules.dt.IBaseDecisionRow;
-import org.openl.types.IMemberMetaInfo;
 import org.openl.types.IOpenClass;
 import org.openl.types.IOpenField;
+import org.openl.types.impl.ADefaultOpenField;
 import org.openl.vm.IRuntimeEnv;
 
-class ExprParameterField implements IOpenField {
+class ExprParameterField extends ADefaultOpenField {
     private final IBaseDecisionRow conditionOrAction;
     private final int paramNum;
     private final IOpenField delegate;
@@ -33,26 +33,6 @@ class ExprParameterField implements IOpenField {
     }
 
     @Override
-    public void set(Object target, Object value, IRuntimeEnv env) {
-        throw new UnsupportedOperationException();
-    }
-
-    @Override
-    public boolean isConst() {
-        return false;
-    }
-
-    @Override
-    public boolean isReadable() {
-        return true;
-    }
-
-    @Override
-    public boolean isWritable() {
-        return false;
-    }
-
-    @Override
     public String getDisplayName(int mode) {
         return delegate.getDisplayName(mode);
     }
@@ -65,20 +45,5 @@ class ExprParameterField implements IOpenField {
     @Override
     public IOpenClass getType() {
         return Expr.EXPR_JAVA_OPEN_CLASS;
-    }
-
-    @Override
-    public boolean isStatic() {
-        return false;
-    }
-
-    @Override
-    public IMemberMetaInfo getInfo() {
-        return null;
-    }
-
-    @Override
-    public IOpenClass getDeclaringClass() {
-        return null;
     }
 }

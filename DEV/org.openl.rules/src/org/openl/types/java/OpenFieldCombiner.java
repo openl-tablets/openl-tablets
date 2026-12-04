@@ -2,13 +2,13 @@ package org.openl.types.java;
 
 import lombok.RequiredArgsConstructor;
 
-import org.openl.types.IMemberMetaInfo;
 import org.openl.types.IOpenClass;
 import org.openl.types.IOpenField;
+import org.openl.types.impl.ADefaultOpenField;
 import org.openl.vm.IRuntimeEnv;
 
 @RequiredArgsConstructor
-public class OpenFieldCombiner implements IOpenField {
+public class OpenFieldCombiner extends ADefaultOpenField {
 
     private final IOpenField origReadField;
     private final IOpenField origWriteField;
@@ -21,11 +21,6 @@ public class OpenFieldCombiner implements IOpenField {
     @Override
     public void set(Object target, Object value, IRuntimeEnv env) {
         origWriteField.set(target, value, env);
-    }
-
-    @Override
-    public boolean isConst() {
-        return false;
     }
 
     @Override
@@ -44,23 +39,8 @@ public class OpenFieldCombiner implements IOpenField {
     }
 
     @Override
-    public boolean isStatic() {
-        return false;
-    }
-
-    @Override
-    public IMemberMetaInfo getInfo() {
-        return null; // STUB
-    }
-
-    @Override
     public IOpenClass getDeclaringClass() {
         return origReadField.getDeclaringClass();
-    }
-
-    @Override
-    public String getDisplayName(int mode) {
-        return getName();
     }
 
     @Override

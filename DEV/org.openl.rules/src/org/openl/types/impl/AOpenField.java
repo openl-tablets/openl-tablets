@@ -9,17 +9,14 @@ package org.openl.types.impl;
 import lombok.Getter;
 import lombok.Setter;
 
-import org.openl.types.IMemberMetaInfo;
 import org.openl.types.IOpenClass;
-import org.openl.types.IOpenField;
 import org.openl.types.java.JavaOpenClass;
-import org.openl.vm.IRuntimeEnv;
 
 /**
  * @author snshor
  */
 @Getter
-public abstract class AOpenField implements IOpenField {
+public abstract class AOpenField extends ADefaultOpenField {
     private final String name;
 
     @Setter
@@ -33,43 +30,8 @@ public abstract class AOpenField implements IOpenField {
     }
 
     @Override
-    public IOpenClass getDeclaringClass() {
-        return null;
-    }
-
-    @Override
     public String getDisplayName(int mode) {
         return name;
-    }
-
-    @Override
-    public IMemberMetaInfo getInfo() {
-        return null;
-    }
-
-    @Override
-    public boolean isConst() {
-        return false;
-    }
-
-    @Override
-    public boolean isReadable() {
-        return true;
-    }
-
-    @Override
-    public boolean isStatic() {
-        return false;
-    }
-
-    @Override
-    public boolean isWritable() {
-        return false;
-    }
-
-    @Override
-    public void set(Object target, Object value, IRuntimeEnv env) {
-        throw new UnsupportedOperationException();
     }
 
     @Override

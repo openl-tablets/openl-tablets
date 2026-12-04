@@ -14,6 +14,7 @@ import org.openl.rules.annotations.ContextProperty;
 import org.openl.types.IMemberMetaInfo;
 import org.openl.types.IOpenClass;
 import org.openl.types.IOpenField;
+import org.openl.types.impl.ADefaultOpenField;
 import org.openl.util.ArrayTool;
 import org.openl.util.ClassUtils;
 import org.openl.util.RuntimeExceptionWrapper;
@@ -24,7 +25,7 @@ import org.openl.vm.IRuntimeEnv;
  * @author snshor
  */
 @Slf4j
-public final class BeanOpenField implements IOpenField {
+public final class BeanOpenField extends ADefaultOpenField {
 
     private final PropertyDescriptor descriptor;
     /** The getter of the property, or {@code null} if it is written only. */
@@ -135,11 +136,6 @@ public final class BeanOpenField implements IOpenField {
     }
 
     @Override
-    public String getDisplayName(int mode) {
-        return getName();
-    }
-
-    @Override
     public @Nullable IMemberMetaInfo getInfo() {
         return null;
     }
@@ -155,18 +151,8 @@ public final class BeanOpenField implements IOpenField {
     }
 
     @Override
-    public boolean isConst() {
-        return false;
-    }
-
-    @Override
     public boolean isReadable() {
         return readMethod != null;
-    }
-
-    @Override
-    public boolean isStatic() {
-        return false;
     }
 
     @Override
@@ -194,5 +180,4 @@ public final class BeanOpenField implements IOpenField {
     public boolean isContextProperty() {
         return contextProperty != null;
     }
-
 }

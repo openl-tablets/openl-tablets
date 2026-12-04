@@ -1,11 +1,10 @@
 package org.openl.rules.tbasic;
 
-import org.openl.types.IMemberMetaInfo;
 import org.openl.types.IOpenClass;
-import org.openl.types.IOpenField;
+import org.openl.types.impl.ADefaultOpenField;
 import org.openl.vm.IRuntimeEnv;
 
-public class NoParamMethodField implements IOpenField {
+public class NoParamMethodField extends ADefaultOpenField {
 
     private final String fieldName;
     private final AlgorithmSubroutineMethod methodToInvoke;
@@ -35,11 +34,6 @@ public class NoParamMethodField implements IOpenField {
     }
 
     @Override
-    public IMemberMetaInfo getInfo() {
-        return null;
-    }
-
-    @Override
     public String getName() {
         return fieldName;
     }
@@ -50,23 +44,8 @@ public class NoParamMethodField implements IOpenField {
     }
 
     @Override
-    public boolean isConst() {
-        return false;
-    }
-
-    @Override
-    public boolean isReadable() {
-        return true;
-    }
-
-    @Override
     public boolean isStatic() {
         return methodToInvoke.isStatic();
-    }
-
-    @Override
-    public boolean isWritable() {
-        return false;
     }
 
     @Override
@@ -74,5 +53,4 @@ public class NoParamMethodField implements IOpenField {
         throw new UnsupportedOperationException(
                 "Set operation is not supported for method proxy field '%s'".formatted(fieldName));
     }
-
 }

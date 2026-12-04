@@ -4,43 +4,17 @@ import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 
 import org.openl.rules.dt.Expr;
-import org.openl.types.IMemberMetaInfo;
 import org.openl.types.IOpenClass;
-import org.openl.types.IOpenField;
+import org.openl.types.impl.ADefaultOpenField;
 import org.openl.vm.IRuntimeEnv;
 
 @RequiredArgsConstructor(access = AccessLevel.PACKAGE)
-class ExprConditionOrActionField implements IOpenField {
+class ExprConditionOrActionField extends ADefaultOpenField {
     private final DecisionRowField decisionRowField;
 
     @Override
     public Object get(Object target, IRuntimeEnv env) {
         return decisionRowField.getConditionOrAction().getExpr();
-    }
-
-    @Override
-    public void set(Object target, Object value, IRuntimeEnv env) {
-        throw new UnsupportedOperationException();
-    }
-
-    @Override
-    public boolean isConst() {
-        return false;
-    }
-
-    @Override
-    public boolean isReadable() {
-        return true;
-    }
-
-    @Override
-    public boolean isWritable() {
-        return false;
-    }
-
-    @Override
-    public String getDisplayName(int mode) {
-        return getName();
     }
 
     @Override
@@ -51,20 +25,5 @@ class ExprConditionOrActionField implements IOpenField {
     @Override
     public IOpenClass getType() {
         return Expr.EXPR_JAVA_OPEN_CLASS;
-    }
-
-    @Override
-    public boolean isStatic() {
-        return false;
-    }
-
-    @Override
-    public IMemberMetaInfo getInfo() {
-        return null;
-    }
-
-    @Override
-    public IOpenClass getDeclaringClass() {
-        return null;
     }
 }
