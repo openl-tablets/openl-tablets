@@ -354,6 +354,19 @@ the tag list. A version a file is read at is taken to its commit, a commit id or
 names read: a tag made outside OpenL Studio is found before the names are read again, and so is a commit id given out
 before a tag named the commit.
 
+The dependencies a listing shows come from the `rules.xml` of the revision of each project
+(`ProjectDescriptorArtefactResolver`). In a repository of folders and versions, as Git and Azure Blob Storage are,
+the file is read by its path in the revision rather than by listing the files of the project. Its descriptor is kept
+in the `committedProjectDescriptors` cache by the folder of the revision until the capacity of the cache evicts it: a
+committed `rules.xml` never changes, a revision asked again reads nothing from the repository, and the branches that
+hold the same project folder share the descriptor. A folder is known by the id of its content, the tree of Git, or
+else by its version: a tag moved to another commit names another folder. The descriptors are shared by every user, so
+the permission to read the `rules.xml` is asked once before a kept one is taken: a `rules.xml` the user may not read
+counts as none, as a listing of the project leaves it out. Other repositories keep the descriptor in
+`projectDescriptors` for 30 minutes by the project and its revision. A modified working copy is read fresh, as its
+`rules.xml` changes without a new revision. A project whose `rules.xml` cannot be read is left out of the projects
+that use another, and the rest are listed.
+
 ## Authorization
 
 Authorization must be evaluated per branch entry because ACL identities use `(repositoryId, internalPath)` and mapped

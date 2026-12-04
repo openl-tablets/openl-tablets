@@ -30,11 +30,6 @@ public class ProjectListingContext {
     private final Map<String, String> repositoryTypes = new HashMap<>();
     private final Map<String, Boolean> branchMembership = new HashMap<>();
 
-    @FunctionalInterface
-    public interface CheckedSupplier<T, E extends Exception> {
-        T get() throws E;
-    }
-
     /** The workspace dependency index, computed once per request. */
     @SuppressWarnings("unchecked")
     public <T> T dependencyIndex(Supplier<T> compute) {
@@ -46,7 +41,7 @@ public class ProjectListingContext {
 
     /** The reverse dependency index, computed once per request. */
     @SuppressWarnings("unchecked")
-    public <T, E extends Exception> T usedByIndex(CheckedSupplier<T, E> compute) throws E {
+    public <T> T usedByIndex(Supplier<T> compute) {
         if (usedByIndex == null) {
             usedByIndex = compute.get();
         }

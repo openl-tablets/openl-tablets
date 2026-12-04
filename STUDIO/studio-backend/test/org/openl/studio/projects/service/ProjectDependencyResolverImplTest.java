@@ -16,6 +16,7 @@ import java.util.Map;
 
 import org.junit.jupiter.api.Test;
 
+import org.openl.rules.common.ProjectException;
 import org.openl.rules.project.abstraction.RulesProject;
 import org.openl.rules.project.model.ProjectDependencyDescriptor;
 import org.openl.rules.repository.api.Repository;
@@ -285,6 +286,23 @@ class ProjectDependencyResolverImplTest {
 
         assertEquals(List.of(sameBranch, otherRepository),
                 resolver(descriptorResolver, workspace).getDependsOnProject(target));
+    }
+
+    @Test
+    void usedByLeavesOutOnlyAProjectWhoseDescriptorCannotBeRead() throws Exception {
+        RulesProject target = project("Offer API", "master");
+        RulesProject unreadable = project("Broken Offer", "master");
+        RulesProject dependent = project("ACC Master Offer", "master");
+        ProjectDependencyDescriptor declared = dependency("Offer API");
+
+        ProjectDescriptorArtefactResolver descriptorResolver = mockDescriptorResolver();
+        when(descriptorResolver.getDependencies(target)).thenReturn(List.of());
+        when(descriptorResolver.getDependencies(unreadable)).thenThrow(new ProjectException("Cannot read rules.xml"));
+        when(descriptorResolver.getDependencies(dependent)).thenReturn(List.of(declared));
+
+        UserWorkspace workspace = workspace(target, unreadable, dependent);
+
+        assertEquals(List.of(dependent), resolver(descriptorResolver, workspace).getDependsOnProject(target));
     }
 
     @Test
