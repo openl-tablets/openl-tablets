@@ -213,6 +213,28 @@ class BusinessPropertiesProjectTest {
     }
 
     @Test
+    void ruleReadsThePropertyOfAProjectItIsWrittenFor() throws Exception {
+        write("main/business-properties/channel.properties", "WEB=Web\nAGENT=Agent\n");
+        try (var workbook = new XSSFWorkbook();
+                var output = Files.newOutputStream(workspace.resolve("main/rules.xlsx"))) {
+            var sheet = workbook.createSheet("Rules");
+            writeTable(sheet, 1, "greet", "channel", "WEB", "= $properties.channel[0]");
+            writeTable(sheet,
+                7,
+                "greet",
+                "channel",
+                "AGENT",
+                "= $dispatchingProperties[0].channel[0] + $dispatchingProperties[1].channel[0]");
+            workbook.write(output);
+        }
+        var factory = factory();
+
+        assertEquals(List.of(), errors(factory));
+        assertEquals("WEB", greet(factory, "WEB"));
+        assertEquals("WEBAGENT", greet(factory, "AGENT"));
+    }
+
+    @Test
     void propertyNoProjectDeclaresIsAnError() throws Exception {
         writeWorkbook("main", "greet", "channel", "WEB", "AGENT");
 
@@ -349,10 +371,15 @@ class BusinessPropertiesProjectTest {
     }
 
     private static void writeTable(Sheet sheet, int row, String rule, String property, String value) {
+        writeTable(sheet, row, rule, property, value, value);
+    }
+
+    /** Writes a rule with one property; the rule answers the result, which may be a formula. */
+    private static void writeTable(Sheet sheet, int row, String rule, String property, String value, String result) {
         var rows = new String[][]{ { "SimpleRules String " + rule + "()", "", "" },
                 { "properties", property, value },
                 { "Result", "", "" },
-                { value, "", "" } };
+                { result, "", "" } };
         for (var i = 0; i < rows.length; i++) {
             var line = sheet.createRow(row + i);
             for (var j = 0; j < rows[i].length; j++) {
