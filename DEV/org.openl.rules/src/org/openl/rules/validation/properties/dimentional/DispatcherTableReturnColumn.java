@@ -1,5 +1,8 @@
 package org.openl.rules.validation.properties.dimentional;
 
+import java.util.stream.Collectors;
+import java.util.stream.IntStream;
+
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
@@ -44,28 +47,11 @@ public class DispatcherTableReturnColumn {
     }
 
     public String getRuleValue(int ruleIndex) {
-        final var builder = new StringBuilder(128);
-        builder.append('=')
-                .append(methodName)
-                .append(TableSyntaxNodeDispatcherBuilder.AUXILIARY_METHOD_DELIMETER)
-                .append(ruleIndex)
-                .append('(');
-
-        var prependComma = false;
-        final var numberOfParameters = originalSignature.getNumberOfParameters();
-        for (var i = 0; i < numberOfParameters; i++) {
-            final var parameterName = originalSignature.getParameterName(i);
-            final String parameter = TableSyntaxNodeDispatcherBuilder
-                    .getDispatcherParameterNameForOriginalParameter(parameterName);
-            if (prependComma) {
-                builder.append(',');
-            }
-            builder.append(parameter);
-            prependComma = true;
-        }
-
-        builder.append(')');
-        return builder.toString();
+        var parameters = IntStream.range(0, originalSignature.getNumberOfParameters())
+                .mapToObj(originalSignature::getParameterName)
+                .map(TableSyntaxNodeDispatcherBuilder::getDispatcherParameterNameForOriginalParameter)
+                .collect(Collectors.joining(",", "(", ")"));
+        return "=" + methodName + TableSyntaxNodeDispatcherBuilder.AUXILIARY_METHOD_DELIMETER + ruleIndex + parameters;
     }
 
     public IOpenClass getReturnType() {

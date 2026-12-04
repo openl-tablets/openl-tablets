@@ -5,8 +5,8 @@ import java.util.Collection;
 import java.util.Comparator;
 import java.util.HashSet;
 import java.util.List;
-import java.util.Map.Entry;
 import java.util.Set;
+import java.util.stream.Collectors;
 
 import lombok.Setter;
 
@@ -260,37 +260,14 @@ public class MatchingOpenMethodDispatcher extends OpenMethodDispatcher {
     }
 
     private String toString(Collection<IOpenMethod> methods) {
-
-        var builder = new StringBuilder();
-        builder.append("Candidates: {\n");
-
-        var g = false;
-
-        for (IOpenMethod method : methods) {
-            if (g) {
-                builder.append(",\n");
-            } else {
-                g = true;
-            }
-            builder.append("{");
+        return methods.stream().map(method -> {
             ITableProperties tableProperties = PropertiesHelper.getTableProperties(method);
-            var f = false;
-            for (Entry<String, Object> entry : tableProperties.getAllDimensionalProperties().entrySet()) {
-                if (f) {
-                    builder.append(", ");
-                } else {
-                    f = true;
-                }
-                builder.append(entry.getKey());
-                builder.append(": ");
-                builder.append(tableProperties.getPropertyValueAsString(entry.getKey()));
-            }
-            builder.append("}");
-        }
-
-        builder.append("\n}\n");
-
-        return builder.toString();
+            return tableProperties.getAllDimensionalProperties()
+                    .keySet()
+                    .stream()
+                    .map(name -> name + ": " + tableProperties.getPropertyValueAsString(name))
+                    .collect(Collectors.joining(", ", "{", "}"));
+        }).collect(Collectors.joining(",\n", "Candidates: {\n", "\n}\n"));
     }
 
     @Override

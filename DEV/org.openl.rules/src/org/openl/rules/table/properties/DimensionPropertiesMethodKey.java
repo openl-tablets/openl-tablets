@@ -5,6 +5,8 @@ import java.util.Arrays;
 import java.util.Map;
 import java.util.Map.Entry;
 import java.util.Objects;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
@@ -88,22 +90,11 @@ public final class DimensionPropertiesMethodKey {
 
     @Override
     public String toString() {
-        var stringBuilder = new StringBuilder();
-        stringBuilder.append(new MethodKey(method));
-        String[] dimensionalPropertyNames = TablePropertyDefinitionUtils.getDimensionalTablePropertiesNames();
-
-        stringBuilder.append('[');
-        if (PropertiesHelper.getMethodProperties(method) != null) {
-            for (var i = 0; i < dimensionalPropertyNames.length; i++) {
-                if (i != 0) {
-                    stringBuilder.append(',');
-                }
-                stringBuilder.append(dimensionalPropertyNames[i]).append('=');
-                stringBuilder.append(
-                        PropertiesHelper.getTableProperties(method).getPropertyValueAsString(dimensionalPropertyNames[i]));
-            }
-        }
-        return stringBuilder.append(']').toString();
+        var properties = PropertiesHelper.getMethodProperties(method) == null ? Stream.<String>empty()
+                : Arrays.stream(TablePropertyDefinitionUtils.getDimensionalTablePropertiesNames())
+                        .map(name -> name + '=' + PropertiesHelper.getTableProperties(method)
+                                .getPropertyValueAsString(name));
+        return new MethodKey(method) + properties.collect(Collectors.joining(",", "[", "]"));
     }
 
     /**

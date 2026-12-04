@@ -2,6 +2,7 @@ package org.openl.rules.validation.properties.dimentional;
 
 import java.util.List;
 import java.util.Map;
+import java.util.StringJoiner;
 
 import org.openl.rules.dt.DecisionTableColumnHeaders;
 import org.openl.rules.dt.DecisionTableHelper;
@@ -37,15 +38,7 @@ public class DecisionTableBuilder {
     private static String buildMethodHeader(String tableName, DispatcherTableReturnColumn returnColumn) {
 
         final var originalSignature = returnColumn.getOriginalSignature();
-        final var builder = new StringBuilder(64);
-        builder.append(IXlsTableNames.DECISION_TABLE2)
-                .append(' ')
-                .append(returnColumn.getReturnType().getDisplayName(0))
-                .append(' ')
-                .append(tableName)
-                .append('(');
-
-        var prependComma = false;
+        var parameters = new StringJoiner(",", "(", ")");
         // add original parameters of the method
         //
         for (var j = 0; j < originalSignature.getNumberOfParameters(); j++) {
@@ -56,29 +49,19 @@ public class DecisionTableBuilder {
                  * causes NullPointerException. On compare we don`t need to build and execute validation tables at all
                  * during binding.
                  */
-                if (prependComma) {
-                    builder.append(',');
-                }
                 final var type = parameterType.getInstanceClass().getSimpleName();
-                builder.append(type).append(" arg_").append(originalSignature.getParameterName(j));
-                prependComma = true;
+                parameters.add(type + " arg_" + originalSignature.getParameterName(j));
             }
         }
 
         // add new income parameters
         //
         for (Map.Entry<String, IOpenClass> param : TableSyntaxNodeDispatcherBuilder.INCOME_PARAMS.entrySet()) {
-            if (prependComma) {
-                builder.append(',');
-            }
-            final var type = param.getValue().getInstanceClass().getSimpleName();
-            final var name = param.getKey();
-            builder.append(type).append(' ').append(name);
-            prependComma = true;
+            parameters.add(param.getValue().getInstanceClass().getSimpleName() + ' ' + param.getKey());
         }
 
-        builder.append(')');
-        return builder.toString();
+        return IXlsTableNames.DECISION_TABLE2 + ' ' + returnColumn.getReturnType()
+                .getDisplayName(0) + ' ' + tableName + parameters;
     }
 
     void setConditions(List<IDecisionTableColumn> conditions) {
