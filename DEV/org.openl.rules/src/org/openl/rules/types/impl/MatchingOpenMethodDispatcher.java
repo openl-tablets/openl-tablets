@@ -8,7 +8,6 @@ import java.util.List;
 import java.util.Map.Entry;
 import java.util.Set;
 
-import lombok.Getter;
 import lombok.Setter;
 
 import org.openl.exception.OpenLRuntimeException;
@@ -41,7 +40,6 @@ public class MatchingOpenMethodDispatcher extends OpenMethodDispatcher {
 
     private List<IOpenMethod> candidatesSorted;
 
-    @Getter
     @Setter
     private IOpenMethod decisionTableOpenMethod;
 

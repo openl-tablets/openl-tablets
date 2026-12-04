@@ -25,11 +25,6 @@ public abstract class AbstractMatchingOpenMethodDispatcherWrapper extends Matchi
     }
 
     @Override
-    public IOpenMethod getDecisionTableOpenMethod() {
-        return delegate.getDecisionTableOpenMethod();
-    }
-
-    @Override
     public void setDecisionTableOpenMethod(IOpenMethod decisionTableOpenMethod) {
         delegate.setDecisionTableOpenMethod(decisionTableOpenMethod);
     }
