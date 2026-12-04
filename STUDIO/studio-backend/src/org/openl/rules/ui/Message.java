@@ -11,8 +11,4 @@ public class Message extends RuntimeException {
         super(message);
     }
 
-    public Message(String message, Throwable cause) {
-        super(message, cause);
-    }
-
 }
