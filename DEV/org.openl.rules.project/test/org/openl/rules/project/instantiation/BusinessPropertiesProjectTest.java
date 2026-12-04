@@ -22,11 +22,14 @@ import org.openl.message.OpenLMessage;
 import org.openl.message.Severity;
 import org.openl.rules.context.DefaultRulesRuntimeContext;
 import org.openl.rules.lang.xls.binding.XlsModuleOpenClass;
+import org.openl.rules.lang.xls.syntax.TableSyntaxNode;
 import org.openl.rules.project.instantiation.SimpleProjectEngineFactory.SimpleProjectEngineFactoryBuilder;
 import org.openl.rules.table.properties.model.PropertyModel;
 import org.openl.rules.testmethod.TestUnitsResults;
+import org.openl.rules.validation.properties.dimentional.DispatcherTablesBuilder;
 import org.openl.rules.vm.SimpleRulesVM;
 import org.openl.types.IOpenClass;
+import org.openl.types.IOpenMethod;
 
 /**
  * Checks that a project is compiled with the business properties of its folder and of the projects it depends on.
@@ -185,6 +188,28 @@ class BusinessPropertiesProjectTest {
         assertTrue(warnings.contains("File 'rules-old.xlsx' does not match file name pattern 'rules-%minAge%'."),
             warnings::toString);
         assertFalse(errors(factory).contains("Found unsupported property 'minAge' in file name pattern."));
+    }
+
+    @Test
+    void dispatcherTableChecksThePropertyOfAProject() throws Exception {
+        write("main/business-properties/channel.properties", "WEB=Web\nAGENT=Agent\n");
+        writeWorkbook("main", "greet", "channel", "WEB", "AGENT");
+        var factory = factory(false);
+        var module = module(factory);
+
+        var table = (TableSyntaxNode) module.getMethod("greet", IOpenClass.EMPTY).getInfo().getSyntaxNode();
+        var dispatcher = (IOpenMethod) table.getMember();
+        var signature = dispatcher.getSignature();
+        var arguments = new Object[signature.getNumberOfParameters()];
+        for (var i = 0; i < arguments.length; i++) {
+            arguments[i] = "channel".equals(signature.getParameterName(i)) ? "AGENT" : null;
+        }
+        var env = new SimpleRulesVM().getRuntimeEnv();
+
+        assertEquals(List.of(), errors(factory));
+        assertTrue(DispatcherTablesBuilder.isDispatcherTable(table));
+        assertTrue(table.getGridTable().getCell(0, 0).getStringValue().contains("String channel"));
+        assertEquals("AGENT", dispatcher.invoke(module.newInstance(env), arguments, env));
     }
 
     @Test
