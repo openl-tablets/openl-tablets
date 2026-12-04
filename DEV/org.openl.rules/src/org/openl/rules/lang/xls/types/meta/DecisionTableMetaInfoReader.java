@@ -368,20 +368,17 @@ public class DecisionTableMetaInfoReader extends AMethodMetaInfoReader<DecisionT
         }
     }
 
-    // The meta information keeps the cell position and every detail of the column it describes.
-    @SuppressWarnings("java:S107")
     public void addCondition(int row,
                              int col,
                              String header,
                              String[] parameterNames,
                              String statement,
                              IOpenClass[] columnTypes,
-                             String url,
-                             boolean vertical) {
+                             String url) {
         var headerMetaInfos = getMetaInfos().getConditions()
                 .computeIfAbsent(CellKey.CellKeyFactory.getCellKey(col, row), e -> new ArrayList<>());
         headerMetaInfos
-                .add(new HeaderMetaInfo(header, parameterNames, statement, columnTypes, url, null, vertical));
+                .add(new HeaderMetaInfo(header, parameterNames, statement, columnTypes, url, null));
     }
 
     public void addUnmatched(int row, int col) {
@@ -404,7 +401,7 @@ public class DecisionTableMetaInfoReader extends AMethodMetaInfoReader<DecisionT
                           String additionalInfo) {
         getMetaInfos().getActions()
                 .put(CellKey.CellKeyFactory.getCellKey(col, row),
-                        new HeaderMetaInfo(header, parameterNames, statement, columnTypes, url, additionalInfo, false));
+                        new HeaderMetaInfo(header, parameterNames, statement, columnTypes, url, additionalInfo));
     }
 
     public void addReturn(int row, int col, String details, String uri) {
@@ -858,16 +855,13 @@ public class DecisionTableMetaInfoReader extends AMethodMetaInfoReader<DecisionT
         String additionalDetails;
         @Getter
         String url;
-        @Getter
-        boolean vertical;
 
         public HeaderMetaInfo(String headerName,
                               String[] parameterNames,
                               String conditionStatement,
                               IOpenClass[] columnTypes,
                               String url,
-                              String additionalDetails,
-                              boolean vertical) {
+                              String additionalDetails) {
             if (parameterNames != null && columnTypes != null && parameterNames.length != columnTypes.length) {
                 throw new IllegalArgumentException();
             }
@@ -877,7 +871,6 @@ public class DecisionTableMetaInfoReader extends AMethodMetaInfoReader<DecisionT
             this.columnTypes = columnTypes;
             this.additionalDetails = additionalDetails;
             this.url = url;
-            this.vertical = vertical;
         }
 
         public String getConditionStatement() {
