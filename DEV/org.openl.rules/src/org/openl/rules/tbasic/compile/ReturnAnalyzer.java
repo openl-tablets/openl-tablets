@@ -135,13 +135,6 @@ public class ReturnAnalyzer {
         return operationNamesToGroup != null;
     }
 
-    /**
-     * @return Expected return type of function
-     */
-    public IOpenClass getReturnType() {
-        return returnType;
-    }
-
     private boolean hasTypeAsReturn(StringValue fieldContent) {
         if (returnType == JavaOpenClass.VOID) {
             // for void functions return must be empty
