@@ -4,7 +4,8 @@ How a project declares its own table properties, their values, their rules of us
 in, as text and with no code.
 
 > [!Note]
-> This is a design. Nothing of it is implemented yet. It answers
+> This is a design, implemented by [stages](#stages). Stage 1 is done: the built-in files and the model that reads
+> them. Nothing reads the model yet, so no behavior has changed. It answers
 > [EPBDS-9930](https://jira.eisgroup.com/browse/EPBDS-9930) and
 > [EPBDS-7115](https://jira.eisgroup.com/browse/EPBDS-7115).
 
@@ -611,12 +612,16 @@ flowchart LR
     M --> V
 ```
 
+- **The classes** — `PropertyModel`, `PropertyModelLoader` and the records of a dimension live in
+  `org.openl.rules.table.properties.model`. `PropertyModel.builtIn()` gives the built-in model.
+- **The built-in folder** is `org/openl/rules/business-properties` of the `org.openl.rules` jar. A jar cannot be
+  listed, so `PropertyModel` names the files it holds, and a test keeps the names and the folder alike.
 - **Where it is read** — `org.openl.rules.project` finds the folder with `rules.xml` and the folders of the
   dependencies. The loader and the model live in `org.openl.rules`, which must read the built-in folder with no
   project around. The files are read with `PropertiesUtils`, which keeps the order of the lines.
 - **How it reaches the compilation** — as an external parameter of the compilation, the way the properties a file
   name gives arrive today. `RulesModuleBindingContext` hands it to the binders and `XlsModuleOpenClass` keeps it.
-- **One instance for the default** — a project with no folder anywhere in its layers shares `PropertyModel.DEFAULT`.
+- **One instance for the default** — a project with no folder anywhere in its layers shares `PropertyModel.builtIn()`.
   Its memory and its speed do not change.
 - **A workbook compiled alone** — through `RulesEngineFactory`, with no project — takes the default model.
 - **The execution mode** keeps the model: the dispatching needs it. Of the texts it reads the `~pattern.message` only,
@@ -626,7 +631,7 @@ flowchart LR
 
 | Generated today | Becomes |
 |---|---|
-| `DefaultPropertyDefinitions` | Plain source for the OpenL properties. Its list also gives the business properties of `PropertyModel.DEFAULT`, for the callers outside the engine |
+| `DefaultPropertyDefinitions` | Plain source for the OpenL properties. Its list also gives the business properties of `PropertyModel.builtIn()`, for the callers outside the engine |
 | `TablePropertyDefinitionUtils` statics | Methods of `PropertyModel`; the statics stay as views of the default model and are deprecated |
 | `ITableProperties`, `TableProperties` accessors | Plain source, frozen: the built-in properties only. A custom property is read with `getPropertyValue(name)`, which the typed getters already call |
 | `binding.TableProperties`, `TablePropertiesImpl` | Plain source, frozen. `$properties` of a project with custom properties is a type of the model that adds them as fields |
@@ -755,7 +760,7 @@ The runtime context of a request is read by Jackson into the bean `DefaultRulesR
 
 Each stage is one change that builds and passes on its own.
 
-1. **The built-in folder.** Write the files of the business properties from the workbook and the CSV files. Add
+1. **The built-in folder.** Done. Write the files of the business properties from the workbook and the CSV files. Add
    `PropertyModel` and its loader. A test compares the model with the business definitions of
    `DefaultPropertyDefinitions`, the enums and the priority rules of today, entry by entry.
 2. **The model behind the statics.** `DefaultPropertyDefinitions` keeps the OpenL properties as plain source and
