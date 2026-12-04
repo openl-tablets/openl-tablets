@@ -396,7 +396,7 @@ public final class PoiExcelHelper {
      * @param color      the colour as {@code 0xRRGGBB}, as it is drawn, or {@code null} for the automatic colour
      * @param themed     the colour of the theme the font is coloured by, or {@code null} for a colour of its own
      */
-    @Builder(toBuilder = true)
+    @Builder
     public record FontAttributes(String name,
                                  short height,
                                  @With boolean bold,
