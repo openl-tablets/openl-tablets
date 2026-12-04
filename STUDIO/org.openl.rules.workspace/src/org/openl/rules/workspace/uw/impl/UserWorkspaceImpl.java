@@ -233,14 +233,6 @@ public class UserWorkspaceImpl implements UserWorkspace {
     }
 
     @Override
-    public boolean hasProject(String repositoryId, String name) {
-        refreshIfNeeded(false);
-        synchronized (userRulesProjects) {
-            return userRulesProjects.containsKey(ProjectKey.byName(repositoryId, name));
-        }
-    }
-
-    @Override
     public void refresh() {
         localWorkspace.refresh();
         scheduleProjectsRefresh();

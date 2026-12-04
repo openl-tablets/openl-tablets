@@ -29,16 +29,6 @@ public class SecureUserWorkspaceImpl implements UserWorkspace {
     private final RepositoryAclService designRepositoryAclService;
 
     @Override
-    public boolean hasProject(String repositoryId, String name) {
-        try {
-            var project = userWorkspace.getProject(repositoryId, name);
-            return designRepositoryAclService.isGranted(project, List.of(BasePermission.READ));
-        } catch (ProjectException e) {
-            return false;
-        }
-    }
-
-    @Override
     public List<RulesProject> getProjects(String repositoryId) {
         return userWorkspace.getProjects(repositoryId)
                 .stream()

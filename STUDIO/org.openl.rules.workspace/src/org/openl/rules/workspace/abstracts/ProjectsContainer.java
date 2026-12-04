@@ -31,14 +31,6 @@ public interface ProjectsContainer {
     @SuppressWarnings("java:S1452")
     Collection<? extends AProject> getProjects();
 
-    /**
-     * Returns <code>true</code> if there is a project with given name.
-     *
-     * @param name name of a project whose presence in the container is to be tested
-     * @return if there is a project with given name
-     */
-    boolean hasProject(String repositoryId, String name);
-
     // Sub-interfaces narrow the type of the projects, as UserWorkspace does to RulesProject.
     @SuppressWarnings("java:S1452")
     Collection<? extends AProject> getProjects(String repositoryId);

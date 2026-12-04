@@ -123,7 +123,11 @@ public class LocalWorkspaceImpl implements LocalWorkspace {
 
     @Override
     public AProject getProject(String repositoryId, String name) throws ProjectException {
-        return findProject(repositoryId, name)
+        return snapshot().projects()
+                .stream()
+                .filter(p -> (repositoryId == null || repositoryId.equals(p.getRepository().getId())) && p.getName()
+                        .equalsIgnoreCase(name))
+                .findFirst()
                 .orElseThrow(() -> new ProjectException("Cannot find project ''{0}''.", null, name));
     }
 
@@ -143,19 +147,6 @@ public class LocalWorkspaceImpl implements LocalWorkspace {
                 .stream()
                 .filter(project -> Objects.equals(repositoryId, project.getRepository().getId()))
                 .toList();
-    }
-
-    @Override
-    public boolean hasProject(String repositoryId, String name) {
-        return findProject(repositoryId, name).isPresent();
-    }
-
-    private Optional<AProject> findProject(String repositoryId, String name) {
-        return snapshot().projects()
-                .stream()
-                .filter(p -> (repositoryId == null || repositoryId.equals(p.getRepository().getId())) && p.getName()
-                        .equalsIgnoreCase(name))
-                .findFirst();
     }
 
     /**

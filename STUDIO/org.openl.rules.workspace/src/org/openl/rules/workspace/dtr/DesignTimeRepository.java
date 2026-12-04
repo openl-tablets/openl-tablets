@@ -27,6 +27,14 @@ import org.openl.rules.workspace.abstracts.ProjectsContainer;
 public interface DesignTimeRepository extends ProjectsContainer {
 
     /**
+     * Returns <code>true</code> if there is a project with given name.
+     *
+     * @param name name of a project whose presence in the container is to be tested
+     * @return if there is a project with given name
+     */
+    boolean hasProject(String repositoryId, String name);
+
+    /**
      * Returns whether a logical project exists, including entries hidden from the current security view.
      *
      * <p>This method is intended for name-collision checks. Callers must report only a generic conflict and must not
