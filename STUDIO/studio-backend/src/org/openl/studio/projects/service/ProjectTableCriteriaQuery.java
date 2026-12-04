@@ -48,7 +48,7 @@ public class ProjectTableCriteriaQuery {
         this.header = builder.header;
         this.text = builder.text;
         this.scope = builder.scope;
-        this.properties = builder.properties == null ? Map.of() : Map.copyOf(builder.properties);
+        this.properties = Map.copyOf(builder.properties);
         this.includeOther = builder.includeOther;
         this.sort = builder.sort;
     }
@@ -107,7 +107,7 @@ public class ProjectTableCriteriaQuery {
         private String header;
         private String text;
         private TableSearchScope scope;
-        private Map<String, Object> properties = new HashMap<>();
+        private final Map<String, Object> properties = new HashMap<>();
         private boolean includeOther;
         private TableSort sort = TableSort.NAME;
 

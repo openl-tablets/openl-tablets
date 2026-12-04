@@ -36,7 +36,7 @@ public class LazyInMemoryRelyingPartyRegistrationRepository implements RelyingPa
 
 
     private InMemoryRelyingPartyRegistrationRepository relyingPartyRegistrationRepository;
-    private PropertyResolver propertyResolver;
+    private final PropertyResolver propertyResolver;
 
     public LazyInMemoryRelyingPartyRegistrationRepository(PropertyResolver propertyResolver) {
         this.propertyResolver = propertyResolver;

@@ -48,7 +48,7 @@ public final class OpenLService {
     private final Set<String> publishers;
     @Setter(AccessLevel.PACKAGE)
     private ClassLoader classLoader;
-    private OpenLServiceInitializer initializer;
+    private final OpenLServiceInitializer initializer;
     @Getter
     @Setter
     private @Nullable Throwable exception;

@@ -30,7 +30,7 @@ public abstract class AProjectCreator {
     private final UserWorkspace userWorkspace;
     @Getter
     private String createdProjectName;
-    private Map<String, String> tags;
+    private final Map<String, String> tags;
 
     protected AProjectCreator(String projectName, String projectFolder, UserWorkspace userWorkspace, Map<String, String> tags) {
         this.projectName = projectName;

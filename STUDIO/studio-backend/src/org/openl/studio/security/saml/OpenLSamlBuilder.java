@@ -55,7 +55,7 @@ public class OpenLSamlBuilder {
         });
     }
 
-    private LazyInMemoryRelyingPartyRegistrationRepository relyingPartyRegistrationRepository;
+    private final LazyInMemoryRelyingPartyRegistrationRepository relyingPartyRegistrationRepository;
 
     // The static field feeds the marshaller registered once per JVM; see the comment on the field.
     @SuppressWarnings("java:S3010")

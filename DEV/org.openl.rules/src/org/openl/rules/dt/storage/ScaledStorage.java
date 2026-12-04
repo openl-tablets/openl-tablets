@@ -6,7 +6,7 @@ import org.openl.rules.dt.Expr;
 public class ScaledStorage extends ReadOnlyStorage {
 
     private final RowScale scale;
-    private IStorage s;
+    private final IStorage s;
 
     ScaledStorage(RowScale scale, IStorage s, StorageInfo info) {
         super(info);
