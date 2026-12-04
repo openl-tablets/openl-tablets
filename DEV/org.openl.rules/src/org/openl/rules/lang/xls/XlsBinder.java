@@ -183,11 +183,6 @@ public class XlsBinder implements IOpenBinder {
         return null;
     }
 
-    /*
-     * (non-Javadoc)
-     *
-     * @see org.openl.IOpenBinder#makeBindingContext()
-     */
     @Override
     public IBindingContext makeBindingContext() {
         return new BindingContext(null, JavaOpenClass.VOID, null);

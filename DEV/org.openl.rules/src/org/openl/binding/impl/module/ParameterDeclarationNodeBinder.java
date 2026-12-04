@@ -31,11 +31,6 @@ public class ParameterDeclarationNodeBinder extends ANodeBinder {
         return new ParameterNode(node, name, type);
     }
 
-    /*
-     * (non-Javadoc)
-     *
-     * @see org.openl.binding.INodeBinder#bind(org.openl.syntax.ISyntaxNode, org.openl.binding.IBindingContext)
-     */
     @Override
     public final IBoundNode bind(ISyntaxNode node, IBindingContext bindingContext) throws Exception {
         IBoundNode typeNode = bindChildNode(node.getChild(0), bindingContext);

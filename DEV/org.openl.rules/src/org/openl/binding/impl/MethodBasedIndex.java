@@ -12,21 +12,11 @@ public class MethodBasedIndex implements IOpenIndex {
     private final IMethodCaller reader;
     private final IMethodCaller writer;
 
-    /*
-     * (non-Javadoc)
-     *
-     * @see org.openl.types.IOpenIndex#getElementType()
-     */
     @Override
     public IOpenClass getElementType() {
         return reader.getMethod().getType();
     }
 
-    /*
-     * (non-Javadoc)
-     *
-     * @see org.openl.types.IOpenIndex#getValue(java.lang.Object, java.lang.Object)
-     */
     @Override
     @SuppressWarnings("unchecked")
     public Object getValue(Object container, Object index) {
@@ -40,11 +30,6 @@ public class MethodBasedIndex implements IOpenIndex {
         }
     }
 
-    /*
-     * (non-Javadoc)
-     *
-     * @see org.openl.types.IOpenIndex#isWritable()
-     */
     @Override
     public boolean isWritable() {
         return writer != null;

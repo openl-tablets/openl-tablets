@@ -17,21 +17,11 @@ public abstract class TerminalNode extends ASyntaxNode {
         super(type, location, module);
     }
 
-    /*
-     * (non-Javadoc)
-     *
-     * @see org.openl.parser.SyntaxNode#getChild(int)
-     */
     @Override
     public ISyntaxNode getChild(int i) {
         return null;
     }
 
-    /*
-     * (non-Javadoc)
-     *
-     * @see org.openl.parser.SyntaxNode#getNumberOfChildren()
-     */
     @Override
     public int getNumberOfChildren() {
         return 0;

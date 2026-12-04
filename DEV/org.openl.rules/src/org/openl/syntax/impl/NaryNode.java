@@ -33,21 +33,11 @@ public class NaryNode extends ASyntaxNode {
         }
     }
 
-    /*
-     * (non-Javadoc)
-     *
-     * @see org.openl.parser.SyntaxNode#getNumberOfChildren()
-     */
     @Override
     public int getNumberOfChildren() {
         return nodes.length;
     }
 
-    /*
-     * (non-Javadoc)
-     *
-     * @see org.openl.parser.SyntaxNode#getChild(int)
-     */
     @Override
     public ISyntaxNode getChild(int i) {
         return nodes[i];

@@ -64,21 +64,11 @@ final class JavaDownCast implements IOpenCast {
         return to.getInstanceClass().cast(from);
     }
 
-    /*
-     * (non-Javadoc)
-     *
-     * @see org.openl.types.IOpenCast#getDistance(org.openl.types.IOpenClass, org.openl.types.IOpenClass)
-     */
     @Override
     public int getDistance() {
         return CastFactory.JAVA_DOWN_CAST_DISTANCE;
     }
 
-    /*
-     * (non-Javadoc)
-     *
-     * @see org.openl.types.IOpenCast#isImplicit()
-     */
     @Override
     public boolean isImplicit() {
         return false;

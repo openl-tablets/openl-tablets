@@ -12,11 +12,6 @@ public class MemberBlockNode extends BlockNode implements IMemberBoundNode {
         super(node, 0, children);
     }
 
-    /*
-     * (non-Javadoc)
-     *
-     * @see org.openl.binding.impl.module.IMemberBoundNode#addTo(org.openl.binding.impl.module.ModuleOpenClass)
-     */
     @Override
     public void addTo(ModuleOpenClass openClass) {
         for (IBoundNode child : children) {
@@ -24,11 +19,6 @@ public class MemberBlockNode extends BlockNode implements IMemberBoundNode {
         }
     }
 
-    /*
-     * (non-Javadoc)
-     *
-     * @see org.openl.binding.impl.module.IMemberBoundNode#finalizeBind(org.openl.binding.IBindingContext)
-     */
     @Override
     public void finalizeBind(IBindingContext cxt) throws Exception {
         // The node is bound completely on creation.

@@ -1,6 +1,3 @@
-/**
- *
- */
 package org.openl.rules.tbasic.runtime.operations;
 
 import lombok.Getter;

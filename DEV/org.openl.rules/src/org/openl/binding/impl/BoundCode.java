@@ -35,11 +35,6 @@ public class BoundCode implements IBoundCode {
         }
     }
 
-    /*
-     * (non-Javadoc)
-     *
-     * @see org.openl.binding.IBoundCode#getError()
-     */
     @Override
     public SyntaxNodeException[] getErrors() {
         return errors;
@@ -50,11 +45,6 @@ public class BoundCode implements IBoundCode {
         return Collections.unmodifiableCollection(messages);
     }
 
-    /*
-     * (non-Javadoc)
-     *
-     * @see org.openl.binding.IBoundCode#getTopNode()
-     */
     @Override
     public IBoundNode getTopNode() {
         return topNode;

@@ -70,11 +70,6 @@ public class BindingContext implements IBindingContext {
         throw new UnsupportedOperationException();
     }
 
-    /*
-     * (non-Javadoc)
-     *
-     * @see org.openl.binding.IBindingContext#addVar(java.lang.String, java.lang.String)
-     */
     @Override
     public ILocalVar addVar(String namespace, String name, IOpenClass type) throws DuplicatedVarException {
         return localFrame.addVar(namespace, name, type);
@@ -102,11 +97,6 @@ public class BindingContext implements IBindingContext {
         }
     }
 
-    /*
-     * (non-Javadoc)
-     *
-     * @see org.openl.binding.IBindingContext#findType(java.lang.String, java.lang.String)
-     */
     @Override
     public IOpenClass findType(String typeName) throws AmbiguousTypeException {
         return binder.getTypeFactory().getType(typeName);
@@ -127,11 +117,6 @@ public class BindingContext implements IBindingContext {
         return binder.getVarFactory().getVar(namespace, name, strictMatch);
     }
 
-    /*
-     * (non-Javadoc)
-     *
-     * @see org.openl.binding.IBindingContext#getBinder()
-     */
     public IOpenBinder getBinder() {
         return binder;
     }
@@ -188,11 +173,6 @@ public class BindingContext implements IBindingContext {
         return tmp;
     }
 
-    /*
-     * (non-Javadoc)
-     *
-     * @see org.openl.binding.IBindingContext#popLocalVarcontext()
-     */
     @Override
     public void popLocalVarContext() {
         localFrame.popLocalVarcontext();
@@ -210,11 +190,6 @@ public class BindingContext implements IBindingContext {
         messages = new LinkedHashSet<>();
     }
 
-    /*
-     * (non-Javadoc)
-     *
-     * @see org.openl.binding.IBindingContext#pushLocalVarContext(org.openl.binding .ILocalVarContext)
-     */
     @Override
     public void pushLocalVarContext() {
         localFrame.pushLocalVarContext();

@@ -1,6 +1,3 @@
-/**
- *
- */
 package org.openl.rules.tbasic.runtime.operations;
 
 import org.openl.rules.tbasic.runtime.Result;
@@ -25,12 +22,6 @@ public class GotoOperation extends RuntimeOperation {
         this.label = label;
     }
 
-    /*
-     * (non-Javadoc)
-     *
-     * @see org.openl.rules.tbasic.runtime.RuntimeOperation#execute(org.openl.rules.tbasic.runtime.TBasicContext,
-     * java.lang.Object[])
-     */
     @Override
     public Result execute(TBasicContextHolderEnv environment, Object param) {
         return new Result(ReturnType.GOTO, label);

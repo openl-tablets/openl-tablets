@@ -21,11 +21,6 @@ public class MethodHeaderNodeBinder extends ANodeBinder {
     private static final int METHOD_NAME_NODE = 1;
     private static final int PARAMETERS_NODE = 2;
 
-    /*
-     * (non-Javadoc)
-     *
-     * @see org.openl.binding.INodeBinder#bind(org.openl.syntax.ISyntaxNode, org.openl.binding.IBindingContext)
-     */
     @Override
     public IBoundNode bind(ISyntaxNode node, IBindingContext bindingContext) throws Exception {
 

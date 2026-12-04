@@ -31,21 +31,11 @@ public class IndexNode extends ATargetBoundNode {
         return index.getValue(getTarget(env), children[0].evaluate(env));
     }
 
-    /*
-     * (non-Javadoc)
-     *
-     * @see org.openl.binding.IBoundNode#getType()
-     */
     @Override
     public IOpenClass getType() {
         return index.getElementType();
     }
 
-    /*
-     * (non-Javadoc)
-     *
-     * @see org.openl.binding.IBoundNode#isLvalue()
-     */
     @Override
     public boolean isLvalue() {
         return index.isWritable();

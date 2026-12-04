@@ -14,11 +14,6 @@ import org.openl.IOpenVM;
  */
 public class SimpleVM implements IOpenVM {
 
-    /*
-     * (non-Javadoc)
-     *
-     * @see org.openl.IOpenVM#run(org.openl.binding.IBoundCode)
-     */
     @Override
     public IOpenRunner getRunner() {
         return SimpleRunner.SIMPLE_RUNNER;

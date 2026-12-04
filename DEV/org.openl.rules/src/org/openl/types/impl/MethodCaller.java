@@ -22,11 +22,6 @@ public class MethodCaller implements IMethodCaller {
     @Getter
     private final IOpenMethod method;
 
-    /*
-     * (non-Javadoc)
-     *
-     * @see org.openl.types.IMethodCaller#invoke(java.lang.Object[])
-     */
     @Override
     public Object invoke(Object target, Object[] params, IRuntimeEnv env) {
         return method.invoke(target, params, env);

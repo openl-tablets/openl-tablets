@@ -11,11 +11,6 @@ public class ParameterDeclarationNodeBinder extends ANodeBinder {
     private static final int TYPE_NODE = 0;
     private static final int NAME_NODE = 1;
 
-    /*
-     * (non-Javadoc)
-     *
-     * @see org.openl.binding.INodeBinder#bind(org.openl.syntax.ISyntaxNode, org.openl.binding.IBindingContext)
-     */
     @Override
     public IBoundNode bind(ISyntaxNode node, IBindingContext bindingContext) throws Exception {
         IBoundNode typeNode = bindChildNode(node.getChild(TYPE_NODE), bindingContext);

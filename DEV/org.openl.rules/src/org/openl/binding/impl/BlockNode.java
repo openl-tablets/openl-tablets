@@ -28,21 +28,11 @@ public class BlockNode extends ABoundNode implements IBoundMethodNode {
         return res;
     }
 
-    /*
-     * (non-Javadoc)
-     *
-     * @see org.openl.binding.IBoundMethodNode#getLocalFrameSize()
-     */
     @Override
     public int getLocalFrameSize() {
         return localFrameSize;
     }
 
-    /*
-     * (non-Javadoc)
-     *
-     * @see org.openl.binding.IBoundNode#getType()
-     */
     @Override
     public IOpenClass getType() {
         return children == null || children.length == 0 ? NullOpenClass.the : children[children.length - 1].getType();

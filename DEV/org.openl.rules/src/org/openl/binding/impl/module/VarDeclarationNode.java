@@ -24,11 +24,6 @@ public final class VarDeclarationNode extends ABoundNode implements IMemberBound
         this.cast = cast;
     }
 
-    /*
-     * (non-Javadoc)
-     *
-     * @see org.openl.binding.impl.module.IMemberBoundNode#addTo(org.openl.binding.impl.module.ModuleOpenClass)
-     */
     @Override
     public void addTo(ModuleOpenClass openClass) {
         openClass.addField(field);
@@ -48,21 +43,11 @@ public final class VarDeclarationNode extends ABoundNode implements IMemberBound
         return null;
     }
 
-    /*
-     * (non-Javadoc)
-     *
-     * @see org.openl.binding.impl.module.IMemberBoundNode#finalizeBind(org.openl.binding.IBindingContext)
-     */
     @Override
     public void finalizeBind(IBindingContext cxt) throws Exception {
         // The node is bound completely on creation.
     }
 
-    /*
-     * (non-Javadoc)
-     *
-     * @see org.openl.binding.IBoundNode#getType()
-     */
     @Override
     public IOpenClass getType() {
         return JavaOpenClass.VOID;

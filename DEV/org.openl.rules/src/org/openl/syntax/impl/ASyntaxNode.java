@@ -6,7 +6,6 @@
 
 package org.openl.syntax.impl;
 
-
 import java.util.Objects;
 
 import lombok.Getter;
@@ -97,11 +96,6 @@ public abstract class ASyntaxNode implements ISyntaxNode {
                 sourceLocation.getEnd().getAbsolutePosition(info) + 1);
     }
 
-    /*
-     * (non-Javadoc)
-     *
-     * @see org.openl.parser.SyntaxNode#getType()
-     */
     @Override
     public String getType() {
         return type;

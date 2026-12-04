@@ -20,11 +20,6 @@ public class IndexNodeBinder extends ANodeBinder {
 
     public static final String INDEX_METHOD_NAME = "index";
 
-    /*
-     * (non-Javadoc)
-     *
-     * @see org.openl.binding.INodeBinder#bind(org.openl.syntax.ISyntaxNode, org.openl.binding.IBindingContext)
-     */
     @Override
     public IBoundNode bind(ISyntaxNode node, IBindingContext bindingContext) throws Exception {
         return makeErrorNode("This node always binds  with target", node, bindingContext);

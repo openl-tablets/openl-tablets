@@ -57,31 +57,16 @@ public class JavaOpenField implements IOpenField {
         return getName();
     }
 
-    /*
-     * (non-Javadoc)
-     *
-     * @see org.openl.types.IOpenMember#getInfo()
-     */
     @Override
     public IMemberMetaInfo getInfo() {
         return null;
     }
 
-    /*
-     * (non-Javadoc)
-     *
-     * @see org.openl.base.INamedThing#getName()
-     */
     @Override
     public String getName() {
         return field.getName();
     }
 
-    /*
-     * (non-Javadoc)
-     *
-     * @see org.openl.types.IOpenMember#getType()
-     */
     @Override
     public IOpenClass getType() {
         return JavaOpenClass.getOpenClass(field.getType());
@@ -97,11 +82,6 @@ public class JavaOpenField implements IOpenField {
         return true;
     }
 
-    /*
-     * (non-Javadoc)
-     *
-     * @see org.openl.types.IOpenMember#isStatic()
-     */
     @Override
     public boolean isStatic() {
         return Modifier.isStatic(field.getModifiers());

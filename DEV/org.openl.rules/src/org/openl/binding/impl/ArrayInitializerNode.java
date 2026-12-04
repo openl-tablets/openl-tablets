@@ -40,11 +40,6 @@ public class ArrayInitializerNode extends ABoundNode {
         return ary;
     }
 
-    /*
-     * (non-Javadoc)
-     *
-     * @see org.openl.binding.IBoundNode#getType()
-     */
     @Override
     public IOpenClass getType() {
         return type;

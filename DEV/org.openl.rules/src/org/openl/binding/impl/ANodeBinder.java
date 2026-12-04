@@ -251,12 +251,6 @@ public abstract class ANodeBinder implements INodeBinder {
         }
     }
 
-    /*
-     * (non-Javadoc)
-     *
-     * @see org.openl.binding.INodeBinder#bindTarget(org.openl.syntax.ISyntaxNode, org.openl.binding.IBindingContext,
-     * org.openl.types.IOpenClass)
-     */
     @Override
     public IBoundNode bindTarget(ISyntaxNode node,
                                  IBindingContext bindingContext,
@@ -264,12 +258,6 @@ public abstract class ANodeBinder implements INodeBinder {
         return makeErrorNode("This node does not support target binding.", node, bindingContext);
     }
 
-    /*
-     * (non-Javadoc)
-     *
-     * @see org.openl.binding.INodeBinder#bindType(org.openl.syntax.ISyntaxNode, org.openl.binding.IBindingContext,
-     * org.openl.types.IOpenClass)
-     */
     @Override
     public IBoundNode bindType(ISyntaxNode node, IBindingContext bindingContext, IOpenClass type) throws Exception {
 

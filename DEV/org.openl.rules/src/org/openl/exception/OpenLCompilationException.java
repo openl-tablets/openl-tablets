@@ -59,11 +59,6 @@ public class OpenLCompilationException extends Exception implements OpenLExcepti
         return insideCause;
     }
 
-    /*
-     * (non-Javadoc)
-     *
-     * @see org.openl.exception.OpenLException#getLocation()
-     */
     @Override
     public ILocation getLocation() {
         return location;

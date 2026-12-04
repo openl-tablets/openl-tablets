@@ -28,12 +28,6 @@ public class ConditionalGotoOperation extends GotoOperation {
         this.expectedCondition = expectedCondition;
     }
 
-    /*
-     * (non-Javadoc)
-     *
-     * @see org.openl.rules.tbasic.runtime.RuntimeOperation#execute(org.openl.rules .tbasic.runtime.TBasicContext,
-     * java.lang.Object[])
-     */
     @Override
     public Result execute(TBasicContextHolderEnv environment, Object param) {
         Objects.requireNonNull(param, "param cannot be null");

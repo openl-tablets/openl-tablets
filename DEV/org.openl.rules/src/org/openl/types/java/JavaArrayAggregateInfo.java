@@ -22,11 +22,6 @@ public class JavaArrayAggregateInfo extends AAggregateInfo {
 
     public static final IAggregateInfo ARRAY_AGGREGATE = new JavaArrayAggregateInfo();
 
-    /*
-     * (non-Javadoc)
-     *
-     * @see org.openl.types.IAggregateInfo#getComponentType(org.openl.types.IOpenClass)
-     */
     @Override
     public IOpenClass getComponentType(IOpenClass aggregateType) {
         Class<?> c = aggregateType.getInstanceClass().getComponentType();

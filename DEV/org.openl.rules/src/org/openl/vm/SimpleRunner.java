@@ -11,11 +11,6 @@ class SimpleRunner implements IOpenRunner {
     private SimpleRunner() {
     }
 
-    /*
-     * (non-Javadoc)
-     *
-     * @see org.openl.IOpenRunner#run(java.lang.Object[])
-     */
     @Override
     public Object run(IBoundMethodNode node, Object[] params) {
         var frameSize = node.getLocalFrameSize();

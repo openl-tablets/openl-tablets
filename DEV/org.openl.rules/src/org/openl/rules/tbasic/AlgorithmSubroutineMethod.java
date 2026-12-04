@@ -42,11 +42,6 @@ public class AlgorithmSubroutineMethod extends AlgorithmFunction {
         return sourceUrl;
     }
 
-    /*
-     * (non-Javadoc)
-     *
-     * @see org.openl.types.IMethodCaller#invoke(java.lang.Object, java.lang.Object[], org.openl.vm.IRuntimeEnv)
-     */
     @Override
     protected Object innerInvoke(Object target, Object[] params, IRuntimeEnv env) {
         assert env instanceof TBasicContextHolderEnv;

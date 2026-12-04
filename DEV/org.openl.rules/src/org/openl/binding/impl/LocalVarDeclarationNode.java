@@ -40,11 +40,6 @@ public final class LocalVarDeclarationNode extends ABoundNode {
         return null;
     }
 
-    /*
-     * (non-Javadoc)
-     *
-     * @see org.openl.binding.IBoundNode#getType()
-     */
     @Override
     public IOpenClass getType() {
         return JavaOpenClass.VOID;

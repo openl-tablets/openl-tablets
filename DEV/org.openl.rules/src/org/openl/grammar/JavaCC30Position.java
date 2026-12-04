@@ -14,11 +14,6 @@ public class JavaCC30Position implements IPosition {
         this.jcc30line = jcc30line;
     }
 
-    /*
-     * (non-Javadoc)
-     *
-     * @see org.openl.util.text.Position#getAbsolutePosition(org.openl.util.text.TextInfo)
-     */
     @Override
     public int getAbsolutePosition(TextInfo info) {
 
@@ -33,11 +28,6 @@ public class JavaCC30Position implements IPosition {
         return linePos + colPos;
     }
 
-    /*
-     * (non-Javadoc)
-     *
-     * @see org.openl.util.text.Position#getColumn(org.openl.util.text.TextInfo, int)
-     */
     @Override
     public int getColumn(TextInfo info) {
 
@@ -51,11 +41,6 @@ public class JavaCC30Position implements IPosition {
         return colPos + 1;
     }
 
-    /*
-     * (non-Javadoc)
-     *
-     * @see org.openl.util.text.Position#getLine(org.openl.util.text.TextInfo)
-     */
     @Override
     public int getLine(TextInfo info) {
 

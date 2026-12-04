@@ -13,11 +13,6 @@ public class XlsMetaInfo implements IMetaInfo {
         this.xlsModuleNode = xlsModuleNode;
     }
 
-    /*
-     * (non-Javadoc)
-     *
-     * @see org.openl.meta.IMetaInfo#getDisplayName(int)
-     */
     @Override
     public String getDisplayName(int mode) {
         return null;

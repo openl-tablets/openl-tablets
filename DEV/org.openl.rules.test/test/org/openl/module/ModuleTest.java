@@ -208,11 +208,6 @@ class ModuleTest {
         return OpenLManager.makeMethod(op, src, methodHeader, moduleBindingContext);
     }
 
-    /*
-     * (non-Javadoc)
-     *
-     * @see junit.framework.TestCase#setUp()
-     */
     @BeforeEach
     void setUp() {
         var person = new Person();

@@ -156,11 +156,6 @@ public final class NullOpenClass implements IOpenClass {
         return null;
     }
 
-    /*
-     * (non-Javadoc)
-     *
-     * @see org.openl.types.IOpenClass#isAssignableFrom(org.openl.types.IOpenClass)
-     */
     @Override
     public boolean isAssignableFrom(IOpenClass ioc) {
         return ioc == this;
@@ -176,11 +171,6 @@ public final class NullOpenClass implements IOpenClass {
         return true;
     }
 
-    /*
-     * (non-Javadoc)
-     *
-     * @see org.openl.types.IOpenClass#newInstance()
-     */
     @Override
     public Object newInstance(IRuntimeEnv env) {
         return null;

@@ -20,11 +20,6 @@ public class MethodDeclarationNodeBinder extends ANodeBinder {
     private static final int PARAMETERS_NODE = 2;
     private static final int BODY_NODE = 3;
 
-    /*
-     * (non-Javadoc)
-     *
-     * @see org.openl.binding.INodeBinder#bind(org.openl.syntax.ISyntaxNode, org.openl.binding.IBindingContext)
-     */
     @Override
     public IBoundNode bind(ISyntaxNode node, IBindingContext bindingContext) throws Exception {
 

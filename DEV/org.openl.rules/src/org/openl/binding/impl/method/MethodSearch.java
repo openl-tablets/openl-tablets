@@ -1226,12 +1226,6 @@ public final class MethodSearch {
     private record Penalties(int penalty1, int penalty2) {
     }
 
-    /*
-     * (non-Javadoc)
-     *
-     * @see org.openl.binding.IMethodFactory#getMethod(java.lang.String, org.openl.types.IOpenClass[],
-     * org.openl.binding.ICastFactory)
-     */
     public static IMethodCaller findMethod(String name,
                                            IOpenClass[] params,
                                            ICastFactory castFactory,

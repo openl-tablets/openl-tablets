@@ -15,11 +15,6 @@ import org.openl.syntax.ISyntaxNode;
  * @author snshor
  */
 public class MethodParametersNodeBinder extends ANodeBinder {
-    /*
-     * (non-Javadoc)
-     *
-     * @see org.openl.binding.INodeBinder#bind(org.openl.syntax.ISyntaxNode, org.openl.binding.IBindingContext)
-     */
     @Override
     public IBoundNode bind(ISyntaxNode node, IBindingContext bindingContext) throws Exception {
         IBoundNode[] children = bindChildren(node, bindingContext);

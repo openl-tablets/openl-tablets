@@ -1,6 +1,3 @@
-/**
- *
- */
 package org.openl.rules.tbasic;
 
 import org.openl.types.IMemberMetaInfo;

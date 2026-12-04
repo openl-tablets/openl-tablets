@@ -1,6 +1,3 @@
-/**
- *
- */
 package org.openl.rules.helpers;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;

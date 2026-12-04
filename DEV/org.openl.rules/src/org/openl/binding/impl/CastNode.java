@@ -23,11 +23,6 @@ public class CastNode extends ABoundNode {
         this.castedType = castedType;
     }
 
-    /*
-     * (non-Javadoc)
-     *
-     * @see org.openl.binding.IBoundNode#assign(java.lang.Object, org.openl.vm.IRuntimeEnv)
-     */
     @Override
     public void assign(Object value, IRuntimeEnv env) {
         children[0].assign(value, env);
@@ -39,31 +34,16 @@ public class CastNode extends ABoundNode {
         return cast.convert(res);
     }
 
-    /*
-     * (non-Javadoc)
-     *
-     * @see org.openl.binding.IBoundNode#getTargetNode()
-     */
     @Override
     public IBoundNode getTargetNode() {
         return null;
     }
 
-    /*
-     * (non-Javadoc)
-     *
-     * @see org.openl.binding.IBoundNode#getType()
-     */
     @Override
     public IOpenClass getType() {
         return castedType;
     }
 
-    /*
-     * (non-Javadoc)
-     *
-     * @see org.openl.binding.IBoundNode#isLvalue()
-     */
     @Override
     public boolean isLvalue() {
         return children[0].isLvalue();

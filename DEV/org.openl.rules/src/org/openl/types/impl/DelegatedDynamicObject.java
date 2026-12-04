@@ -1,6 +1,3 @@
-/**
- *
- */
 package org.openl.types.impl;
 
 import org.openl.types.IDynamicObject;

@@ -74,11 +74,6 @@ public class OpenFieldDelegator implements IOpenField {
         return delegate.getType();
     }
 
-    /*
-     * (non-Javadoc)
-     *
-     * @see java.lang.Object#hashCode()
-     */
     @Override
     public int hashCode() {
         return delegate.hashCode();

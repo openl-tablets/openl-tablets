@@ -64,7 +64,6 @@ public class SimpleRuntimeEnv implements IRuntimeEnv {
         return RulesRuntimeContextFactory.buildRulesRuntimeContext();
     }
 
-
     public void pushAction(RecursiveAction action) {
         if (actionStack == null) {
             actionStack = new LinkedList<>();
@@ -102,11 +101,6 @@ public class SimpleRuntimeEnv implements IRuntimeEnv {
         this.actionStack = null;
     }
 
-    /*
-     * (non-Javadoc)
-     *
-     * @see org.openl.vm.IRuntimeEnv#getLocalFrame()
-     */
     @Override
     public Object[] getLocalFrame() {
         return frameStack.peek();

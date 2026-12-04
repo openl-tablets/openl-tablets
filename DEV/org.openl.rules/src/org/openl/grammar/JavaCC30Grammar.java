@@ -31,21 +31,11 @@ public abstract class JavaCC30Grammar implements IGrammar {
     protected SyntaxNodeException syntaxError;
     protected IOpenSourceCodeModule module;
 
-    /*
-     * (non-Javadoc)
-     *
-     * @see org.openl.syntax.IGrammar#getError()
-     */
     @Override
     public SyntaxNodeException getError() {
         return syntaxError;
     }
 
-    /*
-     * (non-Javadoc)
-     *
-     * @see org.openl.syntax.IGrammar#setModule(org.openl.IOpenSourceCodeModule)
-     */
     @Override
     public void setModule(IOpenSourceCodeModule module) {
 

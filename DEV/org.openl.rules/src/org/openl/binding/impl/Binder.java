@@ -60,11 +60,6 @@ public class Binder implements IOpenBinder {
         return bind(parsedCode, null);
     }
 
-    /*
-     * (non-Javadoc)
-     *
-     * @see org.openl.IOpenBinder#bind(org.openl.syntax.IParsedCode)
-     */
     @Override
     public IBoundCode bind(IParsedCode parsedCode, IBindingContext bindingContext) {
         if (bindingContext == null) {

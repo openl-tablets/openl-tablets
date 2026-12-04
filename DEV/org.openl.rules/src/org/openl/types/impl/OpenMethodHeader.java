@@ -48,11 +48,6 @@ public class OpenMethodHeader implements IOpenMethodHeader {
         this.declaringClass = declaringClass;
     }
 
-    /*
-     * (non-Javadoc)
-     *
-     * @see org.openl.types.IOpenMember#getDeclaringClass()
-     */
     @Override
     public IOpenClass getDeclaringClass() {
         return declaringClass;
@@ -63,21 +58,11 @@ public class OpenMethodHeader implements IOpenMethodHeader {
         return MethodUtil.printSignature(this, mode);
     }
 
-    /*
-     * (non-Javadoc)
-     *
-     * @see org.openl.types.IOpenMember#getInfo()
-     */
     @Override
     public IMemberMetaInfo getInfo() {
         return null;
     }
 
-    /*
-     * (non-Javadoc)
-     *
-     * @see org.openl.base.INamedThing#getName()
-     */
     @Override
     public String getName() {
         return name;
@@ -88,21 +73,11 @@ public class OpenMethodHeader implements IOpenMethodHeader {
         return signature;
     }
 
-    /*
-     * (non-Javadoc)
-     *
-     * @see org.openl.types.IOpenMember#getType()
-     */
     @Override
     public IOpenClass getType() {
         return typeClass;
     }
 
-    /*
-     * (non-Javadoc)
-     *
-     * @see org.openl.types.IOpenMember#isStatic()
-     */
     @Override
     public boolean isStatic() {
         return false;

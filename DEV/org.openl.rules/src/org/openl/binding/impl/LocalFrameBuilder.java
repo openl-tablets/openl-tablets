@@ -33,11 +33,6 @@ public class LocalFrameBuilder {
         private final int indexInLocalFrame;
         private final IOpenClass type;
 
-        /*
-         * (non-Javadoc)
-         *
-         * @see org.openl.types.IOpenField#get(java.lang.Object)
-         */
         @Override
         public Object get(Object target, IRuntimeEnv env) {
             var res = env.getLocalFrame()[indexInLocalFrame];
@@ -46,11 +41,6 @@ public class LocalFrameBuilder {
 
         }
 
-        /*
-         * (non-Javadoc)
-         *
-         * @see org.openl.types.IOpenMember#getDeclaringClass()
-         */
         @Override
         public IOpenClass getDeclaringClass() {
             return NullOpenClass.the;
@@ -66,21 +56,11 @@ public class LocalFrameBuilder {
             return indexInLocalFrame;
         }
 
-        /*
-         * (non-Javadoc)
-         *
-         * @see org.openl.types.IOpenMember#getInfo()
-         */
         @Override
         public IMemberMetaInfo getInfo() {
             return null;
         }
 
-        /*
-         * (non-Javadoc)
-         *
-         * @see org.openl.base.INamedThing#getName()
-         */
         @Override
         public String getName() {
             return name;
@@ -91,61 +71,31 @@ public class LocalFrameBuilder {
             return namespace;
         }
 
-        /*
-         * (non-Javadoc)
-         *
-         * @see org.openl.types.IOpenMember#getType()
-         */
         @Override
         public IOpenClass getType() {
             return type;
         }
 
-        /*
-         * (non-Javadoc)
-         *
-         * @see org.openl.types.IOpenField#isConst()
-         */
         @Override
         public boolean isConst() {
             return false;
         }
 
-        /*
-         * (non-Javadoc)
-         *
-         * @see org.openl.types.IOpenField#isReadable()
-         */
         @Override
         public boolean isReadable() {
             return true;
         }
 
-        /*
-         * (non-Javadoc)
-         *
-         * @see org.openl.types.IOpenMember#isStatic()
-         */
         @Override
         public boolean isStatic() {
             return false;
         }
 
-        /*
-         * (non-Javadoc)
-         *
-         * @see org.openl.types.IOpenField#isWritable()
-         */
         @Override
         public boolean isWritable() {
             return true;
         }
 
-        /*
-         * (non-Javadoc)
-         *
-         * @see org.openl.types.IOpenField#set(java.lang.Object, java.lang.Object)
-         */
         @Override
         public void set(Object target, Object value, IRuntimeEnv env) {
             env.getLocalFrame()[indexInLocalFrame] = value;
@@ -162,11 +112,6 @@ public class LocalFrameBuilder {
     @Getter
     private int localVarFrameSize;
 
-    /*
-     * (non-Javadoc)
-     *
-     * @see org.openl.binding.IBindingContext#addVar(java.lang.String, java.lang.String)
-     */
     public ILocalVar addVar(String namespace, String name, IOpenClass type) throws DuplicatedVarException {
         var localVar = findLocalVar(namespace, name, true);
         if (localVar != null) {
@@ -205,21 +150,11 @@ public class LocalFrameBuilder {
         return localFrames.peek();
     }
 
-    /*
-     * (non-Javadoc)
-     *
-     * @see org.openl.binding.IBindingContext#popLocalVarcontext()
-     */
     public void popLocalVarcontext() {
         localVarFrameSize = Math.max(localVarFrameSize, currentFrameSize());
         localFrames.pop();
     }
 
-    /*
-     * (non-Javadoc)
-     *
-     * @see org.openl.binding.IBindingContext#pushLocalVarContext(org.openl.binding.ILocalVarContext)
-     */
     public void pushLocalVarContext() {
         localFrames.push(new ArrayList<>());
     }

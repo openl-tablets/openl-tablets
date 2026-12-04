@@ -28,11 +28,6 @@ public class JavaOpenConstructor implements IOpenMethod, IMethodSignature {
 
     private IOpenClass[] parameterTypes;
 
-    /*
-     * (non-Javadoc)
-     *
-     * @see org.openl.types.IOpenMember#getDeclaringClass()
-     */
     @Override
     public IOpenClass getDeclaringClass() {
         return JavaOpenClass.getOpenClass(constructor.getDeclaringClass());
@@ -43,31 +38,16 @@ public class JavaOpenConstructor implements IOpenMethod, IMethodSignature {
         return MethodUtil.printSignature(this, mode);
     }
 
-    /*
-     * (non-Javadoc)
-     *
-     * @see org.openl.types.IOpenMember#getInfo()
-     */
     @Override
     public IMemberMetaInfo getInfo() {
         return null;
     }
 
-    /*
-     * (non-Javadoc)
-     *
-     * @see org.openl.types.IMethodCaller#getMethod()
-     */
     @Override
     public IOpenMethod getMethod() {
         return this;
     }
 
-    /*
-     * (non-Javadoc)
-     *
-     * @see org.openl.base.INamedThing#getName()
-     */
     @Override
     public String getName() {
         return "<init>";
@@ -78,21 +58,11 @@ public class JavaOpenConstructor implements IOpenMethod, IMethodSignature {
         return getParameterTypes().length;
     }
 
-    /*
-     * (non-Javadoc)
-     *
-     * @see org.openl.types.IMethodSignature#getParameterName(int)
-     */
     @Override
     public String getParameterName(int i) {
         return "p" + i;
     }
 
-    /*
-     * (non-Javadoc)
-     *
-     * @see org.openl.types.IMethodSignature#getParameterType(int)
-     */
     @Override
     public IOpenClass getParameterType(int i) {
         return getParameterTypes()[i];
@@ -107,31 +77,16 @@ public class JavaOpenConstructor implements IOpenMethod, IMethodSignature {
         return parameterTypes;
     }
 
-    /*
-     * (non-Javadoc)
-     *
-     * @see org.openl.types.IOpenMethodHeader#getSignature()
-     */
     @Override
     public IMethodSignature getSignature() {
         return this;
     }
 
-    /*
-     * (non-Javadoc)
-     *
-     * @see org.openl.types.IOpenMember#getType()
-     */
     @Override
     public IOpenClass getType() {
         return getDeclaringClass();
     }
 
-    /*
-     * (non-Javadoc)
-     *
-     * @see org.openl.types.IMethodCaller#invoke(java.lang.Object, java.lang.Object[])
-     */
     @Override
     public Object invoke(Object target, Object[] params, IRuntimeEnv env) {
         try {
@@ -141,11 +96,6 @@ public class JavaOpenConstructor implements IOpenMethod, IMethodSignature {
         }
     }
 
-    /*
-     * (non-Javadoc)
-     *
-     * @see org.openl.types.IOpenMember#isStatic()
-     */
     @Override
     public boolean isStatic() {
         return true;

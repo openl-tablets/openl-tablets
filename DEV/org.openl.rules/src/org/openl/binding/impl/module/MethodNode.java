@@ -24,11 +24,6 @@ public class MethodNode extends ABoundNode implements IBoundMethodNode, IMemberB
         this.deferredMethod = deferredMethod;
     }
 
-    /*
-     * (non-Javadoc)
-     *
-     * @see org.openl.binding.impl.module.IMemberBoundNode#addTo(org.openl.binding.impl.module.ModuleOpenClass)
-     */
     @Override
     public void addTo(ModuleOpenClass openClass) {
         openClass.addMethod(deferredMethod);
@@ -46,11 +41,6 @@ public class MethodNode extends ABoundNode implements IBoundMethodNode, IMemberB
         }
     }
 
-    /*
-     * (non-Javadoc)
-     *
-     * @see org.openl.binding.impl.module.IMemberBoundNode#finalizeBind(org.openl.binding.IBindingContext)
-     */
     @Override
     public void finalizeBind(IBindingContext cxt) throws Exception {
         var mbc = new MethodBindingContext(deferredMethod, cxt);
@@ -61,21 +51,11 @@ public class MethodNode extends ABoundNode implements IBoundMethodNode, IMemberB
         deferredMethod.setMethodBodyBoundNode((IBoundMethodNode) boundBodyNode);
     }
 
-    /*
-     * (non-Javadoc)
-     *
-     * @see org.openl.binding.IBoundMethodNode#getLocalFrameSize()
-     */
     @Override
     public int getLocalFrameSize() {
         return 0;
     }
 
-    /*
-     * (non-Javadoc)
-     *
-     * @see org.openl.binding.IBoundNode#getType()
-     */
     @Override
     public IOpenClass getType() {
         return deferredMethod.getType();
