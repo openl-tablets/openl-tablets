@@ -75,6 +75,11 @@ public class PropertiesLoader {
                     propertiesSection,
                     InheritanceLevel.TABLE,
                     definitions);
+            PropertiesChecker.checkTexts(bindingContext,
+                    propertiesInstance.getTableProperties(),
+                    tableSyntaxNode,
+                    propertiesSection,
+                    module.getPropertyModel());
 
             propertiesInstance.setCurrentTableType(tableType);
 
