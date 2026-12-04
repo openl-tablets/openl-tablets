@@ -11,6 +11,7 @@ import org.jspecify.annotations.Nullable;
 import org.openl.rules.table.properties.def.ValueTypes;
 import org.openl.rules.table.properties.model.Dimension;
 import org.openl.rules.table.properties.model.PropertyModel;
+import org.openl.rules.table.properties.model.ValueType;
 import org.openl.types.IOpenClass;
 import org.openl.types.IOpenField;
 import org.openl.types.impl.AOpenField;
@@ -40,8 +41,8 @@ public final class ContextAttributes {
         var attributes = new TreeMap<>(DefaultRulesRuntimeContext.CONTEXT_PROPERTIES);
         model.dimensions()
             .stream()
-            .filter(dimension -> !dimension.isLabel())
-            .forEach(dimension -> attributes.putIfAbsent(dimension.name(), type(dimension)));
+            .filter(dimension -> !dimension.isLabel() && (isCodes(dimension) || !attributes.containsKey(dimension.name())))
+            .forEach(dimension -> attributes.put(dimension.name(), type(dimension)));
         return Collections.unmodifiableMap(attributes);
     }
 
@@ -60,6 +61,11 @@ public final class ContextAttributes {
                 : new ContextOpenClass(model);
     }
 
+    /** Whether the attribute holds a code of a list a project gave in place of a built-in one. */
+    private static boolean isCodes(Dimension dimension) {
+        return dimension.type() == ValueType.ENUM && dimension.ownList();
+    }
+
     private static Class<?> type(Dimension dimension) {
         return switch (dimension.type()) {
             case DATE -> Date.class;
@@ -75,8 +81,12 @@ public final class ContextAttributes {
         ContextOpenClass(PropertyModel model) {
             super(DefaultRulesRuntimeContext.class);
             var own = new TreeMap<>(super.fieldMap());
-            of(model).forEach((name, type) -> own
-                .computeIfAbsent(name, key -> new AttributeField(this, key, type(model, key, type))));
+            of(model).forEach((name, type) -> {
+                // The typed accessor of the context cannot take a code of a list of the project
+                if (!own.containsKey(name) || type != DefaultRulesRuntimeContext.CONTEXT_PROPERTIES.get(name)) {
+                    own.put(name, new AttributeField(this, name, type(model, name, type)));
+                }
+            });
             this.fields = Map.copyOf(own);
         }
 

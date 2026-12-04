@@ -823,8 +823,17 @@ Each stage is one change that builds and passes on its own.
       `UsState` is `UsStatesEnum`. The name of the enum stays.
     - A rule that names one of these nine types and declares none of the name got the error `Type 'Country' is
       not found`. It now compiles against the built-in list.
-    - Still to do: the warning of a clash of names, a list of the project for a built-in dimension with matching
-      by codes, the codes in file name patterns with `Any`, and the order of the codes in `<` and `max`.
+    - A project that gives a built-in dimension a list of its own, such as `country.properties` with its
+      countries, gets the codes of that list: `Dimension.ownList` tells it, whatever the list holds. The table
+      property and the attribute of the context take the type `Country` of the codes, and `CountriesEnum` stays the
+      enum of the jar.
+    - `DispatchPlan` compares a constant of an enum and a code by the name of the constant, so a table of a
+      dependency compiled with the enum and a context filled with a code match.
+    - `DefaultRulesRuntimeContext.setValue` takes a code for an attribute of a built-in enum. `getValue` gives the
+      code, and the typed getter the constant of the code, or `null` for a code the enum does not have. The typed
+      getters of `TableProperties` give the constants of the codes the same way and leave the other codes out.
+    - Still to do: the warning of a clash of names, the codes in file name patterns with `Any` and `CW`, and the
+      order of the codes in `<` and `max`.
     - `PropertiesChecker.checkTexts` checks each text a table or a Properties table sets for a `String` dimension
       against its list of values, such as a list a project gives `lob`, and its `@pattern`. The error is
       `Value '<text>' of the property '<name>' is not valid.` followed by `Its list of values has no such code.`,
