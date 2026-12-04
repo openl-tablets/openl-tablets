@@ -3,7 +3,9 @@ package org.openl.rules.project.instantiation;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.LinkedHashSet;
+import java.util.Map;
 import java.util.Objects;
+import java.util.Set;
 import java.util.concurrent.atomic.AtomicReference;
 
 import lombok.Getter;
@@ -20,6 +22,8 @@ import org.openl.rules.project.model.Module;
 import org.openl.rules.project.model.ProjectDescriptor;
 import org.openl.rules.runtime.RulesEngineFactory;
 import org.openl.rules.source.impl.VirtualSourceCodeModule;
+import org.openl.rules.table.properties.model.PropertyModel;
+import org.openl.rules.table.properties.model.PropertyModelException;
 import org.openl.source.IOpenSourceCodeModule;
 import org.openl.syntax.code.IDependency;
 import org.openl.validation.ValidationManager;
@@ -89,6 +93,23 @@ public class SimpleDependencyLoader implements IDependencyLoader {
         return true;
     }
 
+    /**
+     * Gives the compilation the business properties of the project. A mistake of their files is an error of the
+     * compilation, which then goes on with the built-in properties.
+     */
+    private void putPropertyModel(Map<String, Object> parameters) {
+        try {
+            parameters.put(PropertyModel.EXTERNAL_PARAMETER, dependencyManager.getPropertyModel(project));
+        } catch (PropertyModelException e) {
+            var errors = new LinkedHashSet<String>();
+            if (parameters.get(OpenLCompileManager.ADDITIONAL_ERROR_MESSAGES_KEY) instanceof Set<?> messages) {
+                messages.forEach(message -> errors.add(String.valueOf(message)));
+            }
+            errors.add("%s/%s".formatted(BusinessProperties.FOLDER, e.getMessage()));
+            parameters.put(OpenLCompileManager.ADDITIONAL_ERROR_MESSAGES_KEY, errors);
+        }
+    }
+
     protected CompiledDependency compileDependency() throws OpenLCompilationException {
         var classLoader = dependencyManager.getExternalJarsClassLoader(getProject());
 
@@ -115,6 +136,7 @@ public class SimpleDependencyLoader implements IDependencyLoader {
                 parameters.putAll(module.getProperties());
             }
         }
+        putPropertyModel(parameters);
         source.setParams(parameters);
 
         var oldValidationState = ValidationManager.isValidationEnabled();
