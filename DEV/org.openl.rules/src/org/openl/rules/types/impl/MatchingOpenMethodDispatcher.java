@@ -242,7 +242,6 @@ public class MatchingOpenMethodDispatcher extends OpenMethodDispatcher {
         return candidates;
     }
 
-    // <<< INSERT MatchingProperties >>>
     private List<String> getNotNullPropertyNames(IRulesRuntimeContext context) {
         var propNames = new ArrayList<String>();
 
@@ -292,5 +291,4 @@ public class MatchingOpenMethodDispatcher extends OpenMethodDispatcher {
         return propNames;
     }
 
-    // <<< END INSERT MatchingProperties >>>
 }

@@ -14,7 +14,6 @@
         <module>org.openl.commons</module>
         <module>org.openl.rules.annotations</module>
         <module>org.openl.rules.util</module>
-        <module>org.openl.rules.gen</module>
         <module>org.openl.rules</module>
         <module>org.openl.rules.project</module>
         <module>org.openl.spring</module>
