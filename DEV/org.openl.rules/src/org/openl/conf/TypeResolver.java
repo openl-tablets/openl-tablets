@@ -406,14 +406,11 @@ public class TypeResolver implements INameSpacedTypeFactory {
             foundTypes.add(cls2);
         }
 
-        switch (foundTypes.size()) {
-            case 0:
-                return null;
-            case 1:
-                return foundTypes.iterator().next();
-            default:
-                throw new AmbiguousTypeException(name, new ArrayList<>(foundTypes));
-        }
+        return switch (foundTypes.size()) {
+            case 0 -> null;
+            case 1 -> foundTypes.iterator().next();
+            default -> throw new AmbiguousTypeException(name, new ArrayList<>(foundTypes));
+        };
     }
 
     /**

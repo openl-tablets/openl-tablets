@@ -19,24 +19,13 @@ public class LiteralNodeBinder extends ANodeBinder {
     public IBoundNode bind(ISyntaxNode node, IBindingContext bindingContext) {
 
         var s = node.getText();
-
-        if (s.equals("null")) {
-            return new LiteralBoundNode(node, null, NullOpenClass.the);
-        }
-
-        if (s.equals("true")) {
-            return new LiteralBoundNode(node, Boolean.TRUE, JavaOpenClass.BOOLEAN);
-        }
-
-        if (s.equals("false")) {
-            return new LiteralBoundNode(node, Boolean.FALSE, JavaOpenClass.BOOLEAN);
-        }
-
-        if (s.equals("(") || s.equals(")") || s.equals("[") || s.equals("]")) {
-            return new LiteralBoundNode(node, s.charAt(0), JavaOpenClass.CHAR);
-        }
-
-        return makeErrorNode("Literal <" + s + "> cannot be resolved", node, bindingContext);
+        return switch (s) {
+            case "null" -> new LiteralBoundNode(node, null, NullOpenClass.the);
+            case "true" -> new LiteralBoundNode(node, Boolean.TRUE, JavaOpenClass.BOOLEAN);
+            case "false" -> new LiteralBoundNode(node, Boolean.FALSE, JavaOpenClass.BOOLEAN);
+            case "(", ")", "[", "]" -> new LiteralBoundNode(node, s.charAt(0), JavaOpenClass.CHAR);
+            default -> makeErrorNode("Literal <" + s + "> cannot be resolved", node, bindingContext);
+        };
     }
 
 }

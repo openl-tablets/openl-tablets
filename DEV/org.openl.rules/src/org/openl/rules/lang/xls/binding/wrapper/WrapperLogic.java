@@ -142,53 +142,27 @@ public final class WrapperLogic {
             return openMethod;
         }
 
-        var contextPropertiesInjector = new ContextPropertiesInjector(openMethod.getSignature(),
+        var injector = new ContextPropertiesInjector(openMethod.getSignature(),
                 xlsModuleOpenClass.getRulesModuleBindingContext());
 
-        if (openMethod instanceof MatchingOpenMethodDispatcher dispatcher) {
-            return new MatchingOpenMethodDispatcherWrapper(xlsModuleOpenClass,
-                    dispatcher,
-                    contextPropertiesInjector,
-                    externalMethodCall);
-        }
-        if (openMethod instanceof Algorithm algorithm) {
-            return new AlgorithmWrapper(xlsModuleOpenClass,
-                    algorithm,
-                    contextPropertiesInjector,
-                    externalMethodCall);
-        }
-        if (openMethod instanceof AlgorithmSubroutineMethod method) {
-            return new AlgorithmSubroutineMethodWrapper(xlsModuleOpenClass,
-                    method,
-                    contextPropertiesInjector,
-                    externalMethodCall);
-        }
-        if (openMethod instanceof DecisionTable table) {
-            return new DecisionTableWrapper(xlsModuleOpenClass,
-                    table,
-                    contextPropertiesInjector,
-                    externalMethodCall);
-        }
-        if (openMethod instanceof ColumnMatch match) {
-            return new ColumnMatchWrapper(xlsModuleOpenClass,
-                    match,
-                    contextPropertiesInjector,
-                    externalMethodCall);
-        }
-        if (openMethod instanceof Spreadsheet spreadsheet) {
-            return new SpreadsheetWrapper(xlsModuleOpenClass,
-                    spreadsheet,
-                    contextPropertiesInjector,
-                    externalMethodCall);
-        }
-        if (openMethod instanceof TableMethod method) {
-            return new TableMethodWrapper(xlsModuleOpenClass,
-                    method,
-                    contextPropertiesInjector,
-                    externalMethodCall);
-        }
-
-        return openMethod;
+        return switch (openMethod) {
+            case MatchingOpenMethodDispatcher dispatcher ->
+                    new MatchingOpenMethodDispatcherWrapper(xlsModuleOpenClass, dispatcher, injector,
+                            externalMethodCall);
+            case Algorithm algorithm ->
+                    new AlgorithmWrapper(xlsModuleOpenClass, algorithm, injector, externalMethodCall);
+            case AlgorithmSubroutineMethod method ->
+                    new AlgorithmSubroutineMethodWrapper(xlsModuleOpenClass, method, injector, externalMethodCall);
+            case DecisionTable table ->
+                    new DecisionTableWrapper(xlsModuleOpenClass, table, injector, externalMethodCall);
+            case ColumnMatch match ->
+                    new ColumnMatchWrapper(xlsModuleOpenClass, match, injector, externalMethodCall);
+            case Spreadsheet spreadsheet ->
+                    new SpreadsheetWrapper(xlsModuleOpenClass, spreadsheet, injector, externalMethodCall);
+            case TableMethod method ->
+                    new TableMethodWrapper(xlsModuleOpenClass, method, injector, externalMethodCall);
+            default -> openMethod;
+        };
     }
 
     private static Object invokeExternalMethod(IRulesMethodWrapper wrapper,

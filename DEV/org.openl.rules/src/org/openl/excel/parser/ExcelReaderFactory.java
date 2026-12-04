@@ -94,14 +94,11 @@ public abstract class ExcelReaderFactory {
         private static boolean isXlsx(InputStream is) throws IOException {
             FileMagic fm = FileMagic.valueOf(is);
 
-            switch (fm) {
-                case OLE2:
-                    return false;
-                case OOXML:
-                    return true;
-                default:
-                    throw new ExcelParseException("Unknown file format");
-            }
+            return switch (fm) {
+                case OLE2 -> false;
+                case OOXML -> true;
+                default -> throw new ExcelParseException("Unknown file format");
+            };
         }
     }
 }

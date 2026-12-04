@@ -72,28 +72,13 @@ public class NicePrinter {
 
         printedObjects.put(obj, newID);
 
-        if (obj instanceof Enum) {
-            adaptor.printPrimitive(obj, this);
-            return;
+        switch (obj) {
+            case Enum<?> ignored -> adaptor.printPrimitive(obj, this);
+            case Map<?, ?> map -> adaptor.printMap((Map<Object, Object>) map, null, this);
+            case Collection<?> collection -> adaptor.printCollection(collection, this);
+            case Object array when array.getClass().isArray() -> adaptor.printArray(array, this);
+            default -> adaptor.printObject(obj, newID, this);
         }
-
-        if (obj instanceof Map) {
-            adaptor.printMap((Map<Object, Object>) obj, null, this);
-            return;
-        }
-
-        if (obj instanceof Collection<?> collection) {
-            adaptor.printCollection(collection, this);
-            return;
-        }
-
-        if (obj.getClass().isArray()) {
-            adaptor.printArray(obj, this);
-            return;
-        }
-
-        adaptor.printObject(obj, newID, this);
-
     }
 
     public void startNewLine() {

@@ -2544,23 +2544,14 @@ public final class DecisionTableHelper {
                                            IOpenMethodHeader header,
                                            int i,
                                            IBindingContext bindingContext) {
-        boolean predicate;
         var openCast = bindingContext.getCast(header.getSignature().getParameterType(i), type);
-        switch (mt) {
-            case METHOD_ARGS_RENAMED_CASTED:
-                predicate = openCast != null && openCast.isImplicit();
-                break;
-            case STRICT_CASTED:
-                predicate = openCast != null && openCast.isImplicit() && param
-                        .equalsIgnoreCase(header.getSignature().getParameterName(i));
-                break;
-            case METHOD_ARGS_RENAMED:
-                predicate = type.isAssignableFrom(header.getSignature().getParameterType(i));
-                break;
-            default:
-                throw new IllegalStateException();
-        }
-        return predicate;
+        return switch (mt) {
+            case METHOD_ARGS_RENAMED_CASTED -> openCast != null && openCast.isImplicit();
+            case STRICT_CASTED -> openCast != null && openCast.isImplicit() && param
+                    .equalsIgnoreCase(header.getSignature().getParameterName(i));
+            case METHOD_ARGS_RENAMED -> type.isAssignableFrom(header.getSignature().getParameterType(i));
+            default -> throw new IllegalStateException();
+        };
     }
 
     private static String getMatchedParameterName(MatchType mt,

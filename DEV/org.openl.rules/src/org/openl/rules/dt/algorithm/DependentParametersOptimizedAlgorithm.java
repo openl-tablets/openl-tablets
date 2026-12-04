@@ -704,14 +704,11 @@ class DependentParametersOptimizedAlgorithm {
                 if (parsedExpression == null) {
                     return null;
                 }
-                switch (parsedExpression.getMiddle()) {
-                    case EQ:
-                        return makeOneParameterEqualsFactory(parsedExpression, condition, signature);
-                    case IN:
-                        return makeOneParameterContainsFactory(parsedExpression, condition, signature, conditions);
-                    default:
-                        return makeOneParameterRangeFactory(parsedExpression, condition, signature);
-                }
+                return switch (parsedExpression.getMiddle()) {
+                    case EQ -> makeOneParameterEqualsFactory(parsedExpression, condition, signature);
+                    case IN -> makeOneParameterContainsFactory(parsedExpression, condition, signature, conditions);
+                    default -> makeOneParameterRangeFactory(parsedExpression, condition, signature);
+                };
             case 2:
                 var parsedExpressionWithTwoParams = twoParameterExpressionParse(
                         condition,
@@ -955,20 +952,14 @@ class DependentParametersOptimizedAlgorithm {
         final Bound incBound;
 
         public RelationType oposite() {
-            switch (this) {
-                case LT:
-                    return GT;
-                case GT:
-                    return LT;
-                case LE:
-                    return GE;
-                case GE:
-                    return LE;
-                case EQ:
-                    return EQ;
-                default:
-                    throw new IllegalStateException();
-            }
+            return switch (this) {
+                case LT -> GT;
+                case GT -> LT;
+                case LE -> GE;
+                case GE -> LE;
+                case EQ -> EQ;
+                case IN -> throw new IllegalStateException();
+            };
         }
     }
 

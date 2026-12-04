@@ -61,26 +61,26 @@ public class MethodUnreachableStatementValidator implements IOpenLValidator {
     }
 
     private void visitStatement(IBoundNode blockNode, List<OpenLMessage> messages) {
-        if (blockNode == null) {
-            return;
+        switch (blockNode) {
+            case LoopNode loop -> visitStatement(loop.getBlockCodeNode(), messages);
+            case IfNode ifNode -> {
+                visitStatement(ifNode.getThenNode(), messages);
+                visitStatement(ifNode.getElseNode(), messages);
+            }
+            case CastNode cast -> visitStatement(cast.getChildren()[0], messages);
+            case BlockNode block -> visitBlock(block.getChildren(), messages);
+            case null, default -> {
+                // Other statements hold no statements to check
+            }
         }
-        if (blockNode instanceof LoopNode node1) {
-            visitStatement(node1.getBlockCodeNode(), messages);
-        } else if (blockNode instanceof IfNode node) {
-            visitStatement(node.getThenNode(), messages);
-            visitStatement(node.getElseNode(), messages);
-        } else if (blockNode instanceof CastNode) {
-            visitStatement(blockNode.getChildren()[0], messages);
-        } else if (blockNode instanceof BlockNode) {
-            final var children = blockNode.getChildren();
-            if (children.length == 0) {
-                return;
-            }
-            for (var i = 0; i < children.length - 1; i++) {
+    }
+
+    private void visitBlock(IBoundNode[] children, List<OpenLMessage> messages) {
+        for (var i = 0; i < children.length; i++) {
+            if (i + 1 < children.length) {
                 checkPair(children[i], children[i + 1], messages);
-                visitStatement(children[i], messages);
             }
-            visitStatement(children[children.length - 1], messages);
+            visitStatement(children[i], messages);
         }
     }
 

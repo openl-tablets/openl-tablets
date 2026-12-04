@@ -569,19 +569,13 @@ public final class Strings {
      * @return the text, or {@code null} for an empty value
      */
     public static String toString(Object obj) {
-        if (obj == null) {
-            return null;
-        }
-        if (obj instanceof Number number) {
-            return Numbers.toString(number);
-        }
-        if (obj instanceof Date date) {
-            return Dates.toString(date, "yyyy-MM-dd");
-        }
-        if (obj.getClass().isArray()) {
-            return arrayToString(obj);
-        }
-        return obj.toString();
+        return switch (obj) {
+            case null -> null;
+            case Number number -> Numbers.toString(number);
+            case Date date -> Dates.toString(date, "yyyy-MM-dd");
+            case Object array when array.getClass().isArray() -> arrayToString(array);
+            case Object value -> value.toString();
+        };
     }
 
     private static String arrayToString(Object array) {

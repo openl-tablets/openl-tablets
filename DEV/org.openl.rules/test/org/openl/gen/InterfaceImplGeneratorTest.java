@@ -163,6 +163,19 @@ class InterfaceImplGeneratorTest {
         assertEquals(beanA.hashCode(), beanB.hashCode());
     }
 
+    @Test
+    void theScriptOfTheStubMethodsReturnsTheDefaultOfEachType() {
+        var script = new InterfaceImplBuilder(IBean.class).scriptText();
+
+        assertTrue(script.contains("void someMethod( ) {" + System.lineSeparator() + "\t\treturn ;"), script);
+        assertTrue(script.contains("return null;"), script);
+        assertTrue(script.contains("return false;"), script);
+        assertTrue(script.contains("return 0;"), script);
+        assertTrue(script.contains("return 0L;"), script);
+        assertTrue(script.contains("return 0.0f;"), script);
+        assertTrue(script.contains("return 0.0;"), script);
+    }
+
     private static <T> T newBean(Class<T> clazzInterface) throws ReflectiveOperationException {
         return clazzInterface.cast(getBeanClass(clazzInterface).getDeclaredConstructor().newInstance());
     }

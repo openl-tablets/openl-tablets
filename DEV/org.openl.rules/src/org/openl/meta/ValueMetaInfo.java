@@ -31,14 +31,10 @@ public class ValueMetaInfo implements IMetaInfo {
      */
     @Override
     public String getDisplayName(int mode) {
-        switch (mode) {
-            case SHORT, REGULAR:
-                return shortName;
-            case LONG:
-            default:
-                return fullName == null ? shortName : fullName;
-
-        }
+        return switch (mode) {
+            case SHORT, REGULAR -> shortName;
+            default -> fullName == null ? shortName : fullName;
+        };
     }
 
     @Override

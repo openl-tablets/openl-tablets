@@ -93,22 +93,15 @@ public class GroovyMethodWriter extends ChainedGroovyScriptWriter {
     }
 
     private Object getDefaultValue(String type) {
-        switch (type) {
-            case "void":
-                return "";
-            case "byte", "short", "int", "char":
-                return "0";
-            case "boolean":
-                return "false";
-            case "long":
-                return "0L";
-            case "float":
-                return "0.0f";
-            case "double":
-                return "0.0";
-            default:
-                return "null";
-        }
+        return switch (type) {
+            case "void" -> "";
+            case "byte", "short", "int", "char" -> "0";
+            case "boolean" -> "false";
+            case "long" -> "0L";
+            case "float" -> "0.0f";
+            case "double" -> "0.0";
+            default -> "null";
+        };
     }
 
 }

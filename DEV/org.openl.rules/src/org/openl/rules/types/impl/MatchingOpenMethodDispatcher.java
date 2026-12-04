@@ -65,24 +65,19 @@ public class MatchingOpenMethodDispatcher extends OpenMethodDispatcher {
         selectCandidates(selected, (IRulesRuntimeContext) context);
         maxMinSelectCandidates(selected, (IRulesRuntimeContext) context);
 
-        switch (selected.size()) {
-            case 0:
-                var candidateMethod = candidates.getFirst();
-                throw new OpenLRuntimeException("No matching methods with name '%3$s' for the context. Details: \n%1$s\nContext: %2$s".formatted(
-                        toString(candidates),
-                        context.toString(),
-                        candidateMethod.getName()));
-            case 1:
-                return selected.iterator().next();
-            default:
-                var method = selected.iterator().next();
-                throw new OpenLRuntimeException(
-                        "Ambiguous dispatch for method '%3$s'. Details: \n%1$s\nContext: %2$s".formatted(
-                                toString(selected),
-                                context.toString(),
-                                method.getName()));
-        }
-
+        return switch (selected.size()) {
+            case 0 -> throw new OpenLRuntimeException(
+                    "No matching methods with name '%3$s' for the context. Details: \n%1$s\nContext: %2$s".formatted(
+                            toString(candidates),
+                            context.toString(),
+                            candidates.getFirst().getName()));
+            case 1 -> selected.iterator().next();
+            default -> throw new OpenLRuntimeException(
+                    "Ambiguous dispatch for method '%3$s'. Details: \n%1$s\nContext: %2$s".formatted(
+                            toString(selected),
+                            context.toString(),
+                            selected.iterator().next().getName()));
+        };
     }
 
     public TableSyntaxNode getDispatcherTable() {

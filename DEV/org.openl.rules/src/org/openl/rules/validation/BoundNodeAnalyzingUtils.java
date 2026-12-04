@@ -17,21 +17,14 @@ final class BoundNodeAnalyzingUtils {
     }
 
     public static boolean nodeMayCompleteNormally(IBoundNode node) {
-        if (node == null) {
-            return true;
-        }
-        if (node instanceof ReturnNode) {
-            return false;
-        } else if (node instanceof LoopNode loopNode) {
-            return loopNodeMayCompleteNormally(loopNode);
-        } else if (node instanceof IfNode ifNode) {
-            return ifNodeMayCompleteNormally(ifNode);
-        } else if (node instanceof CastNode) {
-            return nodeMayCompleteNormally(node.getChildren()[0]);
-        } else if (node instanceof BlockNode blockNode) {
-            return blockNodeMayCompleteNormally(blockNode);
-        }
-        return true;
+        return switch (node) {
+            case ReturnNode ignored -> false;
+            case LoopNode loopNode -> loopNodeMayCompleteNormally(loopNode);
+            case IfNode ifNode -> ifNodeMayCompleteNormally(ifNode);
+            case CastNode castNode -> nodeMayCompleteNormally(castNode.getChildren()[0]);
+            case BlockNode blockNode -> blockNodeMayCompleteNormally(blockNode);
+            case null, default -> true;
+        };
     }
 
     private static boolean loopNodeMayCompleteNormally(LoopNode loopNode) {

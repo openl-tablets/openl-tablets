@@ -38,19 +38,17 @@ public class DecisionTableUtils {
         for (var i = 0; i < node.getNumberOfChildren(); i++) {
             final var child = node.getChild(i);
             final var childType = child.getType();
-            if ("identifier".equals(childType) || "identifier.sequence".equals(childType)) {
-                collectIdentifierNode(child, childType, chain, inChain, identifierNodes);
-            } else if ("chain".equals(childType)) {
-                var f = chain.booleanValue();
-                parseAndCollectIdentifierNodes(child, chain, true, identifierNodes);
-                chain.setValue(f);
-            } else if ("function".equals(childType)) {
-                parseAndCollectIdentifierNodes(child, new MutableBoolean(false), false, identifierNodes);
-            } else if ("selectfirst.index".equals(childType) || "selectall.index".equals(childType) || "transform.index"
-                    .equals(childType) || "transformunique.index".equals(childType)) {
-                parseAndCollectIdentifierNodes(child, new MutableBoolean(false), false, identifierNodes);
-            } else {
-                parseAndCollectIdentifierNodes(node.getChild(i), chain, inChain, identifierNodes);
+            switch (childType) {
+                case "identifier", "identifier.sequence" ->
+                        collectIdentifierNode(child, childType, chain, inChain, identifierNodes);
+                case "chain" -> {
+                    var f = chain.booleanValue();
+                    parseAndCollectIdentifierNodes(child, chain, true, identifierNodes);
+                    chain.setValue(f);
+                }
+                case "function", "selectfirst.index", "selectall.index", "transform.index", "transformunique.index" ->
+                        parseAndCollectIdentifierNodes(child, new MutableBoolean(false), false, identifierNodes);
+                case null, default -> parseAndCollectIdentifierNodes(child, chain, inChain, identifierNodes);
             }
         }
     }

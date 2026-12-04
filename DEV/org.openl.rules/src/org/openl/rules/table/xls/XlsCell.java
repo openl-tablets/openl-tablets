@@ -253,21 +253,14 @@ public class XlsCell implements ICell {
     }
 
     private int getIGridCellType(CellType cellType) {
-        switch (cellType) {
-            case NUMERIC:
-                return IGrid.CELL_TYPE_NUMERIC;
-            case STRING:
-                return IGrid.CELL_TYPE_STRING;
-            case FORMULA:
-                return IGrid.CELL_TYPE_FORMULA;
-            case BLANK:
-                return IGrid.CELL_TYPE_BLANK;
-            case BOOLEAN:
-                return IGrid.CELL_TYPE_BOOLEAN;
-            case ERROR:
-                return IGrid.CELL_TYPE_ERROR;
-            default:
-                throw new IllegalArgumentException("Unsupported cell type " + cellType);
-        }
+        return switch (cellType) {
+            case NUMERIC -> IGrid.CELL_TYPE_NUMERIC;
+            case STRING -> IGrid.CELL_TYPE_STRING;
+            case FORMULA -> IGrid.CELL_TYPE_FORMULA;
+            case BLANK -> IGrid.CELL_TYPE_BLANK;
+            case BOOLEAN -> IGrid.CELL_TYPE_BOOLEAN;
+            case ERROR -> IGrid.CELL_TYPE_ERROR;
+            default -> throw new IllegalArgumentException("Unsupported cell type " + cellType);
+        };
     }
 }

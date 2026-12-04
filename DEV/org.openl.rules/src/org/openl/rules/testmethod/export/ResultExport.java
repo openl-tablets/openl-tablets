@@ -149,21 +149,11 @@ public abstract class ResultExport extends BaseExport {
 
         // Status
         if (hasExpected) {
-            String status;
-            switch (testStatus) {
-                case TR_OK:
-                    status = "Passed";
-                    break;
-                case TR_NEQ:
-                    status = "Failed";
-                    break;
-                case TR_EXCEPTION:
-                    status = "Error";
-                    break;
-                default:
-                    throw new UnsupportedOperationException();
-
-            }
+            var status = switch (testStatus) {
+                case TR_OK -> "Passed";
+                case TR_NEQ -> "Failed";
+                case TR_EXCEPTION -> "Error";
+            };
             createCell(row, colNum++, status, ok ? styles.resultSuccessStatus : styles.resultFailureStatus);
         }
 

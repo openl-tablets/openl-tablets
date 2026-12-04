@@ -9,6 +9,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import java.io.IOException;
 import java.util.Calendar;
 
+import org.apache.poi.ss.usermodel.FormulaError;
 import org.apache.poi.ss.util.CellRangeAddress;
 import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 import org.junit.jupiter.api.BeforeEach;
@@ -172,6 +173,21 @@ class XlsCellTest {
             assertNull(grid.getCell(0, 0).getFormula());
             assertNull(grid.getCell(1, 1).getFormula());
             assertEquals(IGrid.CELL_TYPE_BLANK, grid.getCell(1, 1).getType());
+        }
+    }
+
+    @Test
+    void aFormulaAndAnErrorKeepTheirTypes() throws IOException {
+        try (var workbook = new XSSFWorkbook()) {
+            var row = workbook.createSheet().createRow(0);
+            row.createCell(0).setCellFormula("1+1");
+            row.createCell(1).setCellErrorValue(FormulaError.DIV0);
+            var source = new XlsWorkbookSourceCodeModule(new URLSourceCodeModule("./test/rules/XlsCellTest.xls"),
+                    new SimpleWorkbookLoader(workbook));
+            var grid = new XlsSheetGridModel(new XlsSheetSourceCodeModule(0, source));
+
+            assertEquals(IGrid.CELL_TYPE_FORMULA, grid.getCell(0, 0).getType());
+            assertEquals(IGrid.CELL_TYPE_ERROR, grid.getCell(1, 0).getType());
         }
     }
 

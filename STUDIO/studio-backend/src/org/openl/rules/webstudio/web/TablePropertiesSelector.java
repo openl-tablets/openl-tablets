@@ -46,25 +46,16 @@ public class TablePropertiesSelector implements Predicate<TableSyntaxNode> {
 
     @SuppressWarnings({"unchecked", "rawtypes"})
     private boolean valuesEqual(Object searchValue, Object value) {
-        var result = false;
-
-        if (value.getClass().equals(searchValue.getClass())) {
-            if (value instanceof String string) {
-                result = StringUtils.containsIgnoreCase(string, (String) searchValue);
-
-            } else if (value instanceof Date date) {
-                result = DateUtils.isSameDay((Date) searchValue, date);
-
-            } else if (value instanceof Comparable comparable) {
-                result = comparable.compareTo(searchValue) == 0;
-
-            } else if (value instanceof Object[] values) {
+        return value.getClass().equals(searchValue.getClass()) && switch (value) {
+            case String string -> StringUtils.containsIgnoreCase(string, (String) searchValue);
+            case Date date -> DateUtils.isSameDay((Date) searchValue, date);
+            case Comparable comparable -> comparable.compareTo(searchValue) == 0;
+            case Object[] values -> {
                 var declared = Arrays.asList(values);
-                result = Arrays.stream((Object[]) searchValue).anyMatch(declared::contains);
+                yield Arrays.stream((Object[]) searchValue).anyMatch(declared::contains);
             }
-        }
-
-        return result;
+            default -> false;
+        };
     }
 
 }

@@ -26,25 +26,17 @@ public final class NumberUtils {
     }
 
     public static Double convertToDouble(Object object) {
-        if (object instanceof Float) {
-            return Double.parseDouble(object.toString());
-        } else if (object instanceof Double double1) {
-            return double1;
-        } else if (object instanceof BigDecimal decimal) {
-            return decimal.doubleValue();
-        } else if (object instanceof Byte byte1) {
-            return byte1.doubleValue();
-        } else if (object instanceof Short short1) {
-            return short1.doubleValue();
-        } else if (object instanceof Integer integer1) {
-            return integer1.doubleValue();
-        } else if (object instanceof Long long1) {
-            return long1.doubleValue();
-        } else if (object instanceof BigInteger integer) {
-            return integer.doubleValue();
-        } else {
-            return null;
-        }
+        return switch (object) {
+            case Float value -> Double.parseDouble(value.toString());
+            case Double value -> value;
+            case BigDecimal value -> value.doubleValue();
+            case Byte value -> value.doubleValue();
+            case Short value -> value.doubleValue();
+            case Integer value -> value.doubleValue();
+            case Long value -> value.doubleValue();
+            case BigInteger value -> value.doubleValue();
+            case null, default -> null;
+        };
     }
 
     /**

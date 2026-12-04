@@ -80,17 +80,13 @@ public class ParsedCell implements ICell {
 
     @Override
     public String getStringValue() {
-        var cellValue = getObjectValue();
-        if (cellValue == null) {
-            return null;
-        } else  if (cellValue instanceof Date date) {
-            return ISO8601DateFormater.format(date);
-        } else if (cellValue instanceof Double number && NumberUtils.isExactWhole(number)) {
+        return switch (getObjectValue()) {
+            case null -> null;
+            case Date date -> ISO8601DateFormater.format(date);
             // A whole number too large for an int is written as the cell shows it: 5100800601, not 5.100800601E9.
-            return Long.toString(number.longValue());
-        } else {
-            return cellValue.toString();
-        }
+            case Double number when NumberUtils.isExactWhole(number) -> Long.toString(number.longValue());
+            case Object value -> value.toString();
+        };
     }
 
     @Override
@@ -156,21 +152,12 @@ public class ParsedCell implements ICell {
 
     @Override
     public Date getNativeDate() {
-        var cellValue = getObjectValue();
-
-        if (cellValue == null) {
-            return null;
-        }
-        if (cellValue instanceof Date date) {
-            return date;
-        }
-        if (cellValue instanceof Number number) {
-            return DateUtil.getJavaDate(number.doubleValue(), grid.isUse1904Windowing());
-        }
-        if (cellValue instanceof String string) {
-            return DateUtil.getJavaDate(Double.parseDouble(string), grid.isUse1904Windowing());
-        }
-        return null;
+        return switch (getObjectValue()) {
+            case Date date -> date;
+            case Number number -> DateUtil.getJavaDate(number.doubleValue(), grid.isUse1904Windowing());
+            case String string -> DateUtil.getJavaDate(Double.parseDouble(string), grid.isUse1904Windowing());
+            case null, default -> null;
+        };
     }
 
     @Override

@@ -590,21 +590,18 @@ public final class PoiExcelHelper {
     // The array is one RGB color, not a list: null stands for no color, which table views keep as missing.
     @SuppressWarnings("java:S1168")
     public static short @Nullable [] toRgb(@Nullable Color color) {
-        if (color == null) {
-            return null;
-        }
+        return switch (color) {
+            case HSSFColor hssfColor -> hssfColor.getTriplet();
+            case XSSFColor xssfColor -> tintedRgb(xssfColor);
+            case null, default -> null;
+        };
+    }
 
-        if (color instanceof HSSFColor fColor1) {
-            return fColor1.getTriplet();
-
-        } else if (color instanceof XSSFColor fColor) {
-            var rgb = fColor.getRGB();
-            if (rgb != null) {
-                return applyTint(new short[]{toShort(rgb[0]), toShort(rgb[1]), toShort(rgb[2])}, fColor.getTint());
-            }
-        }
-
-        return null;
+    @SuppressWarnings("java:S1168")
+    private static short @Nullable [] tintedRgb(XSSFColor color) {
+        var rgb = color.getRGB();
+        return rgb == null ? null
+                : applyTint(new short[]{toShort(rgb[0]), toShort(rgb[1]), toShort(rgb[2])}, color.getTint());
     }
 
     /**
