@@ -2669,8 +2669,7 @@ public class GitRepository implements BranchRepository, IgnoringRepository, Clos
         return root;
     }
 
-    @Override
-    public void pull(UserInfo author) throws IOException {
+    void pull(UserInfo author) throws IOException {
         initializeGit(true);
 
         if (!remote) {

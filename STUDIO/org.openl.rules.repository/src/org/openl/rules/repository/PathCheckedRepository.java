@@ -384,11 +384,6 @@ public class PathCheckedRepository implements BranchRepository {
     }
 
     @Override
-    public void pull(UserInfo author) throws IOException {
-        ((BranchRepository) delegate).pull(author);
-    }
-
-    @Override
     public List<FileData> listHistory(String name, String globalFilter, boolean techRevs, Pageable pageable) throws IOException {
         return isIgnored(name)
                 ? List.of()

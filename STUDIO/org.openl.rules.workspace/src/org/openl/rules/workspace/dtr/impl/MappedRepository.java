@@ -508,11 +508,6 @@ public final class MappedRepository implements BranchRepository, Closeable, Fold
     }
 
     @Override
-    public void pull(UserInfo author) throws IOException {
-        ((BranchRepository) delegate).pull(author);
-    }
-
-    @Override
     public boolean isMergedInto(String from, String to) throws IOException {
         return ((BranchRepository) delegate).isMergedInto(from, to);
     }

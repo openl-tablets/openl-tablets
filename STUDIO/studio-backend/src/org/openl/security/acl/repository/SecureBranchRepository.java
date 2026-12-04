@@ -170,11 +170,6 @@ public class SecureBranchRepository extends SecureRepository implements BranchRe
     }
 
     @Override
-    public void pull(UserInfo author) throws IOException {
-        branchRepository.pull(author);
-    }
-
-    @Override
     public List<FileData> listHistory(String name,
                                       String globalFilter,
                                       boolean techRevs,

@@ -168,6 +168,4 @@ public interface BranchRepository extends Repository, SearchableRepository {
     MergeOutcome merge(String branchFrom, UserInfo author, ConflictResolveData conflictResolveData) throws IOException;
 
     String getBaseBranch();
-
-    void pull(UserInfo author) throws IOException;
 }
