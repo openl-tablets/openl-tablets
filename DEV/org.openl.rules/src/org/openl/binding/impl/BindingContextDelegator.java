@@ -8,7 +8,6 @@ import lombok.Getter;
 
 import org.openl.OpenL;
 import org.openl.binding.IBindingContext;
-import org.openl.binding.IBindingContextDelegator;
 import org.openl.binding.ILocalVar;
 import org.openl.binding.exception.AmbiguousFieldException;
 import org.openl.binding.exception.AmbiguousMethodException;
@@ -27,10 +26,10 @@ import org.openl.types.IOpenField;
 /**
  * @author snshor
  */
-public class BindingContextDelegator implements IBindingContextDelegator {
+public class BindingContextDelegator implements IBindingContext {
 
     @Getter
-    protected IBindingContext delegate;
+    protected final IBindingContext delegate;
 
     public BindingContextDelegator(IBindingContext delegate) {
         this.delegate = delegate;
@@ -154,23 +153,6 @@ public class BindingContextDelegator implements IBindingContextDelegator {
     @Override
     public void setReturnType(IOpenClass type) {
         delegate.setReturnType(type);
-    }
-
-    /*
-     * (non-Javadoc)
-     *
-     * @see org.openl.binding.IBindingContextDelegator#setTopDelegate(org.openl. binding .IBindingContext)
-     */
-    @Override
-    public void setTopDelegate(IBindingContext delegate) {
-        if (this.delegate == null) {
-            this.delegate = delegate;
-            return;
-        }
-
-        if (this.delegate instanceof IBindingContextDelegator delegator) {
-            delegator.setTopDelegate(delegate);
-        }
     }
 
     @Override
