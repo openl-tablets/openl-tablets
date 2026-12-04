@@ -4,11 +4,13 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 
 import org.junit.jupiter.api.Test;
 
+import org.openl.rules.helpers.IntRange;
+
 class String2IntRangeConvertorTest {
 
     @Test
     void testParseNull() {
-        var converter = new String2IntRangeConvertor();
+        var converter = String2DataConvertorFactory.getConvertor(IntRange.class);
         assertNull(converter.parse(null, null));
     }
 

@@ -13,7 +13,7 @@ import org.junit.jupiter.params.provider.ValueSource;
 
 class String2ZonedDateTimeConvertorTest {
 
-    private final String2ZonedDateTimeConvertor converter = new String2ZonedDateTimeConvertor();
+    private final IString2DataConvertor<ZonedDateTime> converter = String2TemporalConvertor.ZONED_DATE_TIME;
 
     // The US form takes a month and a day of one or two digits and an hour of 1 to 12 with AM or PM
     @ParameterizedTest

@@ -13,7 +13,7 @@ import org.junit.jupiter.params.provider.ValueSource;
 
 class String2LocalTimeConvertorTest {
 
-    private final String2LocalTimeConvertor converter = new String2LocalTimeConvertor();
+    private final IString2DataConvertor<LocalTime> converter = String2TemporalConvertor.LOCAL_TIME;
 
     // The US form takes an hour of 1 to 12 with AM or PM
     @ParameterizedTest

@@ -26,7 +26,6 @@ public class String2LocalDateTimeConvertor implements IString2DataConvertor<Loca
             DateTimeFormatter.ISO_LOCAL_DATE_TIME,
             DateTimeFormatter.ofPattern("M/d/uuuu h:mm a", Locale.US).withResolverStyle(ResolverStyle.STRICT));
 
-    private static final String2LocalDateConvertor DATE_CONVERTOR = new String2LocalDateConvertor();
 
     @Override
     public @Nullable LocalDateTime parse(String data, String format) {
@@ -42,7 +41,7 @@ public class String2LocalDateTimeConvertor implements IString2DataConvertor<Loca
             }
         }
         try {
-            return DATE_CONVERTOR.parse(data, format).atStartOfDay();
+            return String2TemporalConvertor.LOCAL_DATE.parse(data, format).atStartOfDay();
         } catch (IllegalArgumentException e) {
             throw new IllegalArgumentException("Cannot convert '%s' to LocalDateTime type".formatted(data), e);
         }

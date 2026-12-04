@@ -25,6 +25,7 @@ import java.util.WeakHashMap;
 import java.util.concurrent.locks.Lock;
 import java.util.concurrent.locks.ReadWriteLock;
 import java.util.concurrent.locks.ReentrantReadWriteLock;
+import java.util.function.Function;
 
 import org.openl.binding.IBindingContext;
 import org.openl.classloader.OpenLClassLoader;
@@ -77,21 +78,21 @@ public class String2DataConvertorFactory {
         convertors.put(Long.class, new String2LongConvertor());
         convertors.put(String.class, new String2StringConvertor());
         convertors.put(Date.class, new String2DateConvertor());
-        convertors.put(LocalDate.class, new String2LocalDateConvertor());
+        convertors.put(LocalDate.class, String2TemporalConvertor.LOCAL_DATE);
         convertors.put(LocalDateTime.class, new String2LocalDateTimeConvertor());
-        convertors.put(LocalTime.class, new String2LocalTimeConvertor());
-        convertors.put(ZonedDateTime.class, new String2ZonedDateTimeConvertor());
-        convertors.put(Instant.class, new String2InstantConverter());
+        convertors.put(LocalTime.class, String2TemporalConvertor.LOCAL_TIME);
+        convertors.put(ZonedDateTime.class, String2TemporalConvertor.ZONED_DATE_TIME);
+        convertors.put(Instant.class, String2TemporalConvertor.INSTANT);
         convertors.put(Calendar.class, new String2CalendarConvertor());
         convertors.put(Class.class, new String2ClassConvertor());
         convertors.put(IOpenClass.class, new String2OpenClassConvertor());
-        convertors.put(IntRange.class, new String2IntRangeConvertor());
-        convertors.put(DoubleRange.class, new String2DoubleRangeConvertor());
-        convertors.put(CharRange.class, new String2CharRangeConvertor());
-        convertors.put(StringRange.class, new String2StringRangeConvertor());
+        convertors.put(IntRange.class, nullSafe(IntRange::new));
+        convertors.put(DoubleRange.class, nullSafe(DoubleRange::new));
+        convertors.put(CharRange.class, nullSafe(CharRange::new));
+        convertors.put(StringRange.class, nullSafe(StringRange::new));
         convertors.put(BigInteger.class, new String2BigIntegerConvertor());
         convertors.put(BigDecimal.class, new String2BigDecimalConvertor());
-        convertors.put(Locale.class, new String2LocaleConverter());
+        convertors.put(Locale.class, nullSafe(Locale::forLanguageTag));
         Lock writeLock = convertorsLock.writeLock();
         try {
             writeLock.lock();
@@ -150,6 +151,10 @@ public class String2DataConvertorFactory {
         }
 
         return convertor;
+    }
+
+    private static <T> IString2DataConvertor<T> nullSafe(Function<String, T> parser) {
+        return (data, format) -> data == null ? null : parser.apply(data);
     }
 
     /**

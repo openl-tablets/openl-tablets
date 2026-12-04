@@ -13,7 +13,7 @@ import org.junit.jupiter.params.provider.ValueSource;
 
 class String2InstantConverterTest {
 
-    private final String2InstantConverter converter = new String2InstantConverter();
+    private final IString2DataConvertor<Instant> converter = String2TemporalConvertor.INSTANT;
 
     // The US form takes a month and a day of one or two digits and an hour of 1 to 12 with AM or PM
     @ParameterizedTest

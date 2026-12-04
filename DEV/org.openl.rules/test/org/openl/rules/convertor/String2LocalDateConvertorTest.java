@@ -13,7 +13,7 @@ import org.junit.jupiter.params.provider.ValueSource;
 
 class String2LocalDateConvertorTest {
 
-    private final String2LocalDateConvertor converter = new String2LocalDateConvertor();
+    private final IString2DataConvertor<LocalDate> converter = String2TemporalConvertor.LOCAL_DATE;
 
     // The US form takes a month and a day of one or two digits
     @ParameterizedTest
