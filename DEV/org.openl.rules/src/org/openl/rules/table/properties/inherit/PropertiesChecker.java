@@ -3,8 +3,7 @@ package org.openl.rules.table.properties.inherit;
 import java.util.Arrays;
 import java.util.Set;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import lombok.extern.slf4j.Slf4j;
 
 import org.openl.binding.IBindingContext;
 import org.openl.message.OpenLMessagesUtils;
@@ -25,6 +24,7 @@ import org.openl.syntax.impl.IdentifierNode;
  *
  * @author DLiauchuk
  */
+@Slf4j
 public final class PropertiesChecker {
 
     private PropertiesChecker() {
@@ -123,7 +123,6 @@ public final class PropertiesChecker {
      * @return true if property with income name can be defined in income level.
      */
     public static boolean isPropertySuitableForLevel(InheritanceLevel currentLevel, String propertyName) {
-        final Logger log = LoggerFactory.getLogger(PropertiesChecker.class);
         var result = false;
         TablePropertyDefinition propertyDefinition = TablePropertyDefinitionUtils.getPropertyByName(propertyName);
         if (propertyDefinition != null) {

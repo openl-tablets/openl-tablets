@@ -5,8 +5,10 @@ import java.net.URISyntaxException;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 
-import org.slf4j.LoggerFactory;
+import lombok.extern.slf4j.Slf4j;
 
+
+@Slf4j
 public final class URLHelper {
 
     private URLHelper() {
@@ -33,7 +35,7 @@ public final class URLHelper {
             uri = uri.normalize();
             return uri.toString();
         } catch (URISyntaxException e) {
-            LoggerFactory.getLogger(URLHelper.class).error("URL processing has been failed.", e);
+            log.error("URL processing has been failed.", e);
             return url;
         }
     }

@@ -2,8 +2,7 @@ package org.openl.rules.lang.xls.binding;
 
 import java.util.Comparator;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import lombok.extern.slf4j.Slf4j;
 
 import org.openl.rules.table.properties.DimensionPropertiesMethodKey;
 import org.openl.rules.table.properties.ITableProperties;
@@ -17,6 +16,7 @@ import org.openl.util.conf.Version;
  * @return -1 if the first later or "active", 1 if second later "active" and 0 if tables are "inactive" and have similar
  * versions
  */
+@Slf4j
 public final class TableVersionComparator implements Comparator<ITableProperties> {
 
     private static final TableVersionComparator INSTANCE = new TableVersionComparator();
@@ -60,7 +60,6 @@ public final class TableVersionComparator implements Comparator<ITableProperties
         try {
             return Version.parseVersion(version, 0, "..");
         } catch (RuntimeException e) {
-            Logger log = LoggerFactory.getLogger(TableVersionComparator.class);
             // it is just fix to avoid tree crashing.
             // we need to validate format of the versions, during compilation of
             // Openl and also on UI.

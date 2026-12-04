@@ -11,14 +11,13 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 
+import lombok.extern.slf4j.Slf4j;
 import org.jspecify.annotations.Nullable;
 import org.objectweb.asm.ClassVisitor;
 import org.objectweb.asm.ClassWriter;
 import org.objectweb.asm.MethodVisitor;
 import org.objectweb.asm.Opcodes;
 import org.objectweb.asm.Type;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
 import org.openl.binding.MethodUtil;
 import org.openl.classloader.ClassLoaderUtils;
@@ -30,6 +29,7 @@ import org.openl.rules.ruleservice.core.annotations.ServiceExtraMethod;
 import org.openl.types.IOpenClass;
 import org.openl.util.generation.InterfaceTransformer;
 
+@Slf4j
 public final class DynamicInterfaceAnnotationEnhancerHelper {
 
     private DynamicInterfaceAnnotationEnhancerHelper() {
@@ -248,7 +248,6 @@ public final class DynamicInterfaceAnnotationEnhancerHelper {
 
     private static void logMissedMethods(
             DynamicInterfaceAnnotationEnhancerClassVisitor dynamicInterfaceAnnotationEnhancerClassVisitor) {
-        final Logger log = LoggerFactory.getLogger(DynamicInterfaceAnnotationEnhancerHelper.class);
         if (log.isWarnEnabled()) {
             for (Method method : dynamicInterfaceAnnotationEnhancerClassVisitor.getMissedMethods()) {
                 if (method.getDeclaringClass() == Object.class) {

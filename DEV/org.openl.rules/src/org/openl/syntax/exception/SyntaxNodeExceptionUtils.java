@@ -3,8 +3,7 @@ package org.openl.syntax.exception;
 import java.util.HashMap;
 import java.util.Map;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import lombok.extern.slf4j.Slf4j;
 
 import org.openl.source.IOpenSourceCodeModule;
 import org.openl.syntax.ISyntaxNode;
@@ -15,6 +14,7 @@ import org.openl.syntax.exception.formatter.NoClassDefFoundErrorFormatter;
 import org.openl.syntax.exception.formatter.NullPointerExceptionFormatter;
 import org.openl.util.text.ILocation;
 
+@Slf4j
 public class SyntaxNodeExceptionUtils {
 
     private static final Map<Class<?>, ExceptionMessageFormatter> formatters = new HashMap<>();
@@ -41,8 +41,7 @@ public class SyntaxNodeExceptionUtils {
                                                   Throwable ex,
                                                   ILocation location,
                                                   IOpenSourceCodeModule source) {
-        Logger logger = LoggerFactory.getLogger(SyntaxNodeExceptionUtils.class);
-        logger.debug(message, ex);
+        log.debug(message, ex);
         return new SyntaxNodeException(message, ex, location, source);
     }
 
@@ -51,8 +50,7 @@ public class SyntaxNodeExceptionUtils {
     }
 
     public static SyntaxNodeException createError(String message, Throwable ex, ISyntaxNode syntaxNode) {
-        Logger logger = LoggerFactory.getLogger(SyntaxNodeExceptionUtils.class);
-        logger.debug(message, ex);
+        log.debug(message, ex);
         return new SyntaxNodeException(message, ex, syntaxNode);
     }
 

@@ -2,8 +2,7 @@ package org.openl.rules.testmethod;
 
 import java.util.ArrayList;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import lombok.extern.slf4j.Slf4j;
 
 import org.openl.CompiledOpenClass;
 import org.openl.rules.types.OpenMethodDispatcher;
@@ -14,6 +13,7 @@ import org.openl.types.impl.MethodDelegator;
 /**
  * @author snshor
  */
+@Slf4j
 public final class ProjectHelper {
 
     private ProjectHelper() {
@@ -46,7 +46,6 @@ public final class ProjectHelper {
             try {
                 return !testSuiteMethod.isRunMethod() && testSuiteMethod.hasChecks();
             } catch (Exception e) {
-                Logger log = LoggerFactory.getLogger(ProjectHelper.class);
                 log.error(e.getMessage(), e);
                 return false;
             }

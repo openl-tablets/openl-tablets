@@ -13,8 +13,8 @@ import java.util.function.Consumer;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.Setter;
+import lombok.extern.slf4j.Slf4j;
 import org.jspecify.annotations.Nullable;
-import org.slf4j.LoggerFactory;
 
 import org.openl.binding.IBindingContext;
 import org.openl.binding.exception.AmbiguousFieldException;
@@ -64,6 +64,7 @@ import org.openl.vm.SimpleRuntimeEnv;
  *
  * @author DLiauchuk
  */
+@Slf4j
 public class RulesModuleBindingContext extends ModuleBindingContext {
     private static final String CIRCULAR_REFERENCE = "Type '%s' compilation failed with circular reference issue.";
 
@@ -592,8 +593,7 @@ public class RulesModuleBindingContext extends ModuleBindingContext {
             try {
                 return context.clone();
             } catch (CloneNotSupportedException e) {
-                LoggerFactory.getLogger(RulesModuleBindingContext.class)
-                        .warn("Failed to clone runtime context. Runtime context managing may work incorrectly.", e);
+                log.warn("Failed to clone runtime context. Runtime context managing may work incorrectly.", e);
                 return context;
             }
         }
@@ -626,8 +626,7 @@ public class RulesModuleBindingContext extends ModuleBindingContext {
             if (env.isContextManagingSupported()) {
                 env.popContext();
             } else {
-                LoggerFactory.getLogger(RulesModuleBindingContext.class)
-                        .warn("Failed to restore runtime context. Runtime context does not support context modifications.");
+                log.warn("Failed to restore runtime context. Runtime context does not support context modifications.");
             }
             return null;
         }
@@ -649,8 +648,7 @@ public class RulesModuleBindingContext extends ModuleBindingContext {
                 var runtimeContext = (IRulesRuntimeContext) params[0];
                 env.pushContext(runtimeContext);
             } else {
-                LoggerFactory.getLogger(RulesModuleBindingContext.class)
-                        .warn("Failed to set runtime context. Runtime context does not support context modifications.");
+                log.warn("Failed to set runtime context. Runtime context does not support context modifications.");
             }
             return null;
         }
@@ -689,8 +687,7 @@ public class RulesModuleBindingContext extends ModuleBindingContext {
                     // a runtime context is Cloneable (see IRuntimeContext), so cloning it does not fail
                 }
             } else {
-                LoggerFactory.getLogger(RulesModuleBindingContext.class)
-                        .warn("Failed to modify runtime context. Runtime context does not support context modifications.");
+                log.warn("Failed to modify runtime context. Runtime context does not support context modifications.");
             }
             return null;
         }

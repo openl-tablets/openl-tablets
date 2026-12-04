@@ -6,8 +6,8 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
 
+import lombok.extern.slf4j.Slf4j;
 import org.jspecify.annotations.Nullable;
-import org.slf4j.LoggerFactory;
 
 import org.openl.exception.OpenLCompilationException;
 import org.openl.rules.lang.xls.syntax.HeaderSyntaxNode;
@@ -25,6 +25,7 @@ import org.openl.types.IModuleInfo;
 import org.openl.util.FileUtils;
 import org.openl.util.text.TextInterval;
 
+@Slf4j
 public final class XlsHelper {
     private XlsHelper() {
     }
@@ -128,7 +129,7 @@ public final class XlsHelper {
             return "VirtualModule";
         }
         if (!hasScheme(uri)) {
-            LoggerFactory.getLogger(XlsHelper.class).error("Failed URI conversation to module name: {}", uri);
+            log.error("Failed URI conversation to module name: {}", uri);
             return "UndefinedXlsType";
         }
         // The address is read as written: a space or another character a URI escapes may stand in it

@@ -5,8 +5,7 @@ import java.lang.reflect.Parameter;
 import java.util.Arrays;
 import java.util.HashSet;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import lombok.extern.slf4j.Slf4j;
 
 import org.openl.binding.MethodUtil;
 import org.openl.rules.context.IRulesRuntimeContext;
@@ -20,6 +19,7 @@ import org.openl.types.java.JavaOpenClass;
 import org.openl.util.ClassUtils;
 import org.openl.util.JavaKeywordUtils;
 
+@Slf4j
 public final class MethodUtils {
     private static final JavaOpenClass JAVA_OPEN_CLASS_RUNTIME_CONTEXT = JavaOpenClass.getOpenClass(IRulesRuntimeContext.class);
 
@@ -115,7 +115,6 @@ public final class MethodUtils {
                 if (!name.value().isEmpty() && !JavaKeywordUtils.isJavaKeyword(name.value())) {
                     parameterNames[i] = name.value();
                 } else {
-                    Logger log = LoggerFactory.getLogger(MethodUtils.class);
                     if (log.isWarnEnabled()) {
                         log.warn("Invalid parameter name '{}' is used in @Name annotation for the method '{}.{}'.",
                                 name.value(),
