@@ -1029,11 +1029,17 @@ class DependentParametersOptimizedAlgorithm {
             this.expression = expression;
         }
 
-        public abstract boolean hasMin();
+        public boolean hasMin() {
+            throw new UnsupportedOperationException();
+        }
 
-        public abstract boolean hasMax();
+        public boolean hasMax() {
+            throw new UnsupportedOperationException();
+        }
 
-        public abstract boolean needsIncrement(Bound bound);
+        public boolean needsIncrement(Bound bound) {
+            throw new UnsupportedOperationException();
+        }
 
         IOpenClass getExpressionType() {
             return DecisionTableAlgorithmBuilder.findExpressionType(signatureParam.getType(), expression);
@@ -1045,21 +1051,6 @@ class DependentParametersOptimizedAlgorithm {
 
         public OneParameterContainsInFactory(IParameterDeclaration signatureParam, String expression) {
             super(signatureParam, expression);
-        }
-
-        @Override
-        public boolean hasMin() {
-            throw new UnsupportedOperationException();
-        }
-
-        @Override
-        public boolean hasMax() {
-            throw new UnsupportedOperationException();
-        }
-
-        @Override
-        public boolean needsIncrement(Bound bound) {
-            throw new UnsupportedOperationException();
         }
     }
 
@@ -1089,43 +1080,12 @@ class DependentParametersOptimizedAlgorithm {
         public OneParameterContainsInInputArrayFactory(IParameterDeclaration signatureParam, String expression) {
             super(signatureParam, expression);
         }
-
-        @Override
-        public boolean hasMin() {
-            throw new UnsupportedOperationException();
-        }
-
-        @Override
-        public boolean hasMax() {
-            throw new UnsupportedOperationException();
-        }
-
-        @Override
-        public boolean needsIncrement(Bound bound) {
-            throw new UnsupportedOperationException();
-        }
     }
 
     static class OneParameterEqualsFactory extends EvaluatorFactory {
         public OneParameterEqualsFactory(IParameterDeclaration signatureParam, String expression) {
             super(signatureParam, expression);
         }
-
-        @Override
-        public boolean hasMin() {
-            throw new UnsupportedOperationException();
-        }
-
-        @Override
-        public boolean hasMax() {
-            throw new UnsupportedOperationException();
-        }
-
-        @Override
-        public boolean needsIncrement(Bound bound) {
-            throw new UnsupportedOperationException();
-        }
-
     }
 
     static class OneParameterRangeFactory extends EvaluatorFactory {
