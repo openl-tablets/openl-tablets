@@ -35,8 +35,7 @@ public final class OpenLService {
     private final String url;
     @Getter
     private final String deployPath;
-    @Setter(AccessLevel.PACKAGE)
-    private String serviceClassName;
+    private final String serviceClassName;
     @Setter(AccessLevel.PACKAGE)
     private Class<?> serviceClass;
     @Setter(AccessLevel.PACKAGE)
