@@ -428,10 +428,6 @@ public class SpreadsheetBoundNode extends AMethodBasedNode {
         }
     }
 
-    public Spreadsheet getSpreadsheet() {
-        return (Spreadsheet) getMethod();
-    }
-
     /**
      * How the body of the Spreadsheet was read: its steps, its columns and the header whose value it returns.
      *
