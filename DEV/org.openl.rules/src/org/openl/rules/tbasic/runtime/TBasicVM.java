@@ -22,9 +22,6 @@ public class TBasicVM {
     /**
      * Create an instance of <code>TBasicVM</code> initialized with main Algorithm method operations and labels
      * register.
-     *
-     * @param operations
-     * @param labels
      */
     public TBasicVM(IOpenClass tbasicType, List<RuntimeOperation> operations, Map<String, RuntimeOperation> labels) {
         this.tbasicType = tbasicType;

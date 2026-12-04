@@ -16,7 +16,6 @@ public interface ServiceManager {
      * Deploys the specified service.
      *
      * @param service Service to deploy.
-     * @throws RuleServiceDeployException
      */
     void deploy(OpenLService service) throws RuleServiceDeployException;
 
@@ -24,7 +23,6 @@ public interface ServiceManager {
      * Undeploys currently running service.
      *
      * @param deployPath deployPath of the service to undeploy.
-     * @throws RuleServiceDeployException
      */
     void undeploy(String deployPath) throws RuleServiceUndeployException;
 

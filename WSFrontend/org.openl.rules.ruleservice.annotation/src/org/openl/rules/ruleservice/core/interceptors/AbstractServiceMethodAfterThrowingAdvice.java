@@ -7,8 +7,6 @@ import java.lang.reflect.Method;
  * situation. After returning situation is implemented.
  *
  * @author Marat Kamalov
- *
- * @param <T>
  */
 public abstract class AbstractServiceMethodAfterThrowingAdvice<T> implements ServiceMethodAfterAdvice<T> {
 

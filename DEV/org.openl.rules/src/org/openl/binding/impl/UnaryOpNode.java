@@ -14,11 +14,6 @@ import org.openl.types.IMethodCaller;
  * @author snshor
  */
 public class UnaryOpNode extends MethodBoundNode {
-    /**
-     * @param syntaxNode
-     * @param child
-     * @param method
-     */
     public UnaryOpNode(ISyntaxNode syntaxNode, IBoundNode[] child, IMethodCaller method) {
         super(syntaxNode, method, child);
     }

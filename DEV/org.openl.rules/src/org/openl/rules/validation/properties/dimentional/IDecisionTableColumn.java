@@ -137,8 +137,6 @@ public interface IDecisionTableColumn {
      * </tr>
      *
      * </table>
-     *
-     * @return
      */
     int getNumberOfLocalParameters();
 

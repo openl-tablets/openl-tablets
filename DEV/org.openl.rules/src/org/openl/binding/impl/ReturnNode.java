@@ -11,10 +11,6 @@ import org.openl.vm.IRuntimeEnv;
  */
 public class ReturnNode extends ABoundNode {
 
-    /**
-     * @param syntaxNode
-     * @param children
-     */
     public ReturnNode(ISyntaxNode syntaxNode, IBoundNode[] children) {
         super(syntaxNode, children);
     }

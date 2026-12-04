@@ -38,9 +38,6 @@ public interface IOpenClass extends IType, IMethodFactory, IMetaHolder {
      * case of strictMatch == false, the search will be case-insensitive and may produce AmbiguousVarException. In the
      * future we might implement more sophisticated matching techniques to help users to deal with typos in their code
      *
-     * @param name
-     * @param strictMatch
-     * @return
      * @since 5.0
      */
     IOpenField getField(String name, boolean strictMatch) throws AmbiguousFieldException;
@@ -87,8 +84,6 @@ public interface IOpenClass extends IType, IMethodFactory, IMetaHolder {
      * <p>
      * We do not provide (yet) an automatic discovery mechanism for "simple" classes, so it is developer's
      * responsibility to extends OpenL set of simple classes with his own
-     *
-     * @return
      */
     boolean isSimple();
 

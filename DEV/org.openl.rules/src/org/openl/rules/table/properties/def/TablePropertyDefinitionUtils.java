@@ -141,7 +141,6 @@ public final class TablePropertyDefinitionUtils {
     /**
      * Gets the display name of the property by the given name
      *
-     * @param name
      * @return diplayName
      */
     public static String getPropertyDisplayName(String name) {
@@ -156,7 +155,6 @@ public final class TablePropertyDefinitionUtils {
     /**
      * Gets the property by its given name
      *
-     * @param name
      * @return property definition
      */
     public static TablePropertyDefinition getPropertyByName(String name) {

@@ -58,7 +58,6 @@ public final class Tokenizer {
      *
      * @param source source
      * @return {@link IdentifierNode} object that represents first token in source
-     * @throws OpenLCompilationException
      */
     private IdentifierNode firstToken(IOpenSourceCodeModule source) throws OpenLCompilationException {
         try {

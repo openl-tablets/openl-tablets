@@ -97,7 +97,6 @@ public class CombinedSpreadsheetResultOpenClass extends CustomSpreadsheetResultO
     /**
      * Convert this type to a type belongs to provided module.
      *
-     * @param module
      * @return converted type
      */
     @Override

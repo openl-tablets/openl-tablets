@@ -1,6 +1,3 @@
-/**
- *
- */
 package org.openl.rules.tbasic.runtime;
 
 import java.io.Serial;
@@ -16,9 +13,6 @@ public class OpenLAlgorithmExecutionException extends RuntimeException {
     public OpenLAlgorithmExecutionException() {
     }
 
-    /**
-     * @param message
-     */
     public OpenLAlgorithmExecutionException(String message) {
         super(message);
     }

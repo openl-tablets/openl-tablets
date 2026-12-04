@@ -17,8 +17,6 @@ public interface RuleServiceLoader {
 
     /**
      * Adds a lister to data source.
-     *
-     * @param dataSourceListener
      */
     void setListener(DataSourceListener dataSourceListener);
 
@@ -29,12 +27,6 @@ public interface RuleServiceLoader {
      */
     Collection<IDeployment> getDeployments();
 
-    /**
-     * @param deploymentName
-     * @param deploymentVersion
-     * @param projectName
-     * @return
-     */
     ProjectDescriptor resolveProject(String deploymentName, CommonVersion deploymentVersion, String projectName) throws ProjectResolvingException;
 
     /**

@@ -17,7 +17,6 @@ public interface RulesInstantiationStrategy {
      * Compiles module.
      *
      * @return CompiledOpenClass that represents overall info about module rules.
-     * @throws RulesInstantiationException
      */
     CompiledOpenClass compile() throws RulesInstantiationException;
 
@@ -26,7 +25,6 @@ public interface RulesInstantiationStrategy {
      * {@link #getInstanceClass()()}.
      *
      * @return instance of {@link #getInstanceClass()} result.
-     * @throws RulesInstantiationException
      */
     Object instantiate() throws RulesInstantiationException;
 
@@ -36,7 +34,6 @@ public interface RulesInstantiationStrategy {
      *
      * @param ignoreCompilationErrors if true instantiate an instance even if a compilation has errors
      * @return instance of {@link #getInstanceClass()} result.
-     * @throws RulesInstantiationException
      */
     Object instantiate(boolean ignoreCompilationErrors) throws RulesInstantiationException;
 
@@ -63,7 +60,6 @@ public interface RulesInstantiationStrategy {
      * first one is not defined.
      *
      * @return class of instance.
-     * @throws RulesInstantiationException
      */
     Class<?> getInstanceClass() throws RulesInstantiationException;
 

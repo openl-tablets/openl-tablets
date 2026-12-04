@@ -83,8 +83,6 @@ public class FieldDescriptionBuilder {
 
     /**
      * Returns the actual type of the field. Is never null.
-     *
-     * @return
      */
     private Class<?> getType() {
         Class<?> cl = CLASSMAP.get(typeName);

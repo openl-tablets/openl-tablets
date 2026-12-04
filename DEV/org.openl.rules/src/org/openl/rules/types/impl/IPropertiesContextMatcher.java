@@ -9,11 +9,6 @@ public interface IPropertiesContextMatcher {
      * Matcher compares a single Table property and returns one of the 3 values NO_MATCH, if a property does not match
      * with a context variable MATCH_BY_DEFAULT, for example, context has value for LOB, but properties have empty value
      * MATCH
-     *
-     * @param propertyName
-     * @param tableProperties
-     * @param context
-     * @return
      */
     MatchingResult match(String propertyName, ITableProperties tableProperties, IRulesRuntimeContext context);
 

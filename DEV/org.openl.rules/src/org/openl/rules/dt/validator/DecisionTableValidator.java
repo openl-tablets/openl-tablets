@@ -43,10 +43,6 @@ public final class DecisionTableValidator {
 
     /**
      * Provides unique name for Condition parameters
-     *
-     * @param condition
-     * @param pname
-     * @return
      */
 
     public static String getUniqueConditionParamName(IBaseCondition condition, String pname) {

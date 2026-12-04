@@ -13,7 +13,6 @@ import org.openl.rules.tbasic.AlgorithmTreeNode;
 import org.openl.rules.tbasic.TBasicSpecificationKey;
 import org.openl.source.IOpenSourceCodeModule;
 import org.openl.source.impl.StringSourceCodeModule;
-import org.openl.syntax.exception.SyntaxNodeException;
 import org.openl.types.java.JavaOpenClass;
 
 public final class AlgorithmCompilerTool {
@@ -34,10 +33,7 @@ public final class AlgorithmCompilerTool {
     }
 
     /**
-     * @param candidateNodes
-     * @param instruction
      * @return The {@link org.openl.rules.tbasic.AlgorithmTreeNode} that suits the given instruction name
-     * @throws SyntaxNodeException
      */
     public static AlgorithmTreeNode extractOperationNode(List<AlgorithmTreeNode> candidateNodes,
                                                          String instruction,
@@ -81,12 +77,6 @@ public final class AlgorithmCompilerTool {
         return labels;
     }
 
-    /**
-     * @param candidateNodes
-     * @param instruction
-     * @return
-     * @throws SyntaxNodeException
-     */
     public static IOpenSourceCodeModule getCellContent(List<AlgorithmTreeNode> candidateNodes,
                                                        String instruction,
                                                        IBindingContext bindingContext) {
@@ -113,10 +103,6 @@ public final class AlgorithmCompilerTool {
         return (IOpenSourceCodeModule) codeField.get(executionNode.getAlgorithmRow(), null);
     }
 
-    /**
-     * @param nodes
-     * @return
-     */
     public static AlgorithmTreeNode getLastExecutableOperation(List<AlgorithmTreeNode> nodes) {
         var lastOperation = nodes.getLast();
         var keyword = lastOperation.getSpecificationKeyword();
@@ -128,11 +114,6 @@ public final class AlgorithmCompilerTool {
         return lastOperation;
     }
 
-    /**
-     * @param nodesToProcess
-     * @param firstNodeIndex
-     * @return
-     */
     public static int getLinkedNodesGroupSize(List<AlgorithmTreeNode> nodesToProcess, int firstNodeIndex) {
         var linkedNodesGroupSize = 1; // just one operation by default
 
@@ -155,10 +136,6 @@ public final class AlgorithmCompilerTool {
         return linkedNodesGroupSize;
     }
 
-    /**
-     * @param candidateNodes
-     * @return
-     */
     public static List<AlgorithmTreeNode> getNestedInstructionsBlock(List<AlgorithmTreeNode> candidateNodes,
                                                                      String instruction,
                                                                      IBindingContext bindingContext) {
@@ -168,11 +145,6 @@ public final class AlgorithmCompilerTool {
         return executionNode.getChildren();
     }
 
-    /**
-     * @param nodesToCompile
-     * @param instruction
-     * @return
-     */
     public static AlgorithmOperationSource getOperationSource(List<AlgorithmTreeNode> nodesToCompile,
                                                               String instruction,
                                                               IBindingContext bindingContext) {
@@ -191,10 +163,6 @@ public final class AlgorithmCompilerTool {
         return new AlgorithmOperationSource(sourceNode, operationValueName);
     }
 
-    /**
-     * @param instruction
-     * @return
-     */
     public static boolean isOperationFieldInstruction(String instruction) {
         var isInstruction = false;
 

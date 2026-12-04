@@ -1,6 +1,3 @@
-/**
- *
- */
 package org.openl.rules.tbasic.runtime.operations;
 
 import java.util.Objects;
@@ -53,19 +50,12 @@ public class ConditionalGotoOperation extends GotoOperation {
         return result;
     }
 
-    /**
-     * @param environment
-     * @return
-     */
     private Result executeGoto(TBasicContextHolderEnv environment) {
         Result result;
         result = super.execute(environment, null);
         return result;
     }
 
-    /**
-     * @return
-     */
     private static Result skipGoto() {
         Result result;
         result = new Result(ReturnType.NEXT);

@@ -15,7 +15,6 @@ public interface RuleServicePublisher {
      * Deploys the specified service.
      *
      * @param service Service to deploy.
-     * @throws RuleServiceDeployException
      */
     void deploy(OpenLService service) throws RuleServiceDeployException;
 
@@ -23,7 +22,6 @@ public interface RuleServicePublisher {
      * Undeploys currently running service.
      *
      * @param service Service to undeploy.
-     * @throws RuleServiceDeployException
      */
     void undeploy(OpenLService service) throws RuleServiceUndeployException;
 

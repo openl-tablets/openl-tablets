@@ -6,7 +6,6 @@ import lombok.Setter;
 import org.openl.binding.impl.Binder;
 import org.openl.binding.impl.cast.CastFactory;
 import org.openl.conf.LibrariesRegistry;
-import org.openl.conf.OpenLConfigurationException;
 import org.openl.conf.TypeResolver;
 import org.openl.rules.lang.xls.Parser;
 import org.openl.rules.vm.SimpleRulesVM;
@@ -49,7 +48,6 @@ public class OpenL {
      * Gets instance of <code>OpenL</code> with given name.
      *
      * @return instance of OpenL
-     * @throws OpenLConfigurationException
      */
     // Its removal is planned for 7.0.0 (Docs/architecture/legacy-system-map.md).
     @SuppressWarnings("java:S1135")

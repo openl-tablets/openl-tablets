@@ -1,6 +1,3 @@
-/**
- *
- */
 package org.openl.rules.tbasic.runtime;
 
 import lombok.Getter;
@@ -29,11 +26,6 @@ public class TBasicContextHolderEnv implements IRuntimeEnv {
     /**
      * Create an instance of <code>TBasicContextHolderEnv</code> initialized with environment,
      * <code>DelegatedDynamicObject</code> for variables,execution VM and parameters.
-     *
-     * @param env
-     * @param tbasicTarget
-     * @param params
-     * @param tbasicVM
      */
     public TBasicContextHolderEnv(IRuntimeEnv env,
                                   DelegatedDynamicObject tbasicTarget,

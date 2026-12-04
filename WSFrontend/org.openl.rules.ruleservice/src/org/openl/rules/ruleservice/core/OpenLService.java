@@ -114,8 +114,6 @@ public final class OpenLService {
 
     /**
      * Returns a class name for service.
-     *
-     * @return
      */
     public String getServiceClassName() throws RuleServiceInstantiationException {
         ensureInitialization();
@@ -124,8 +122,6 @@ public final class OpenLService {
 
     /**
      * Returns service class.
-     *
-     * @return
      */
     public Class<?> getServiceClass() throws RuleServiceInstantiationException {
         ensureInitialization();
@@ -196,9 +192,6 @@ public final class OpenLService {
 
         /**
          * Sets name to the builder.
-         *
-         * @param name
-         * @return
          */
         public OpenLServiceBuilder setName(String name) {
             this.name = Objects.requireNonNull(name, "name cannot be null");
@@ -207,9 +200,6 @@ public final class OpenLService {
 
         /**
          * Sets class name to the builder.
-         *
-         * @param serviceClassName
-         * @return
          */
         public OpenLServiceBuilder setServiceClassName(String serviceClassName) {
             this.serviceClassName = serviceClassName;
@@ -218,9 +208,6 @@ public final class OpenLService {
 
         /**
          * Sets provideRuntimeContext to the builder.
-         *
-         * @param provideRuntimeContext
-         * @return
          */
         public OpenLServiceBuilder setProvideRuntimeContext(boolean provideRuntimeContext) {
             this.provideRuntimeContext = provideRuntimeContext;
@@ -229,9 +216,6 @@ public final class OpenLService {
 
         /**
          * Add modules to the builder.
-         *
-         * @param modules
-         * @return
          */
         public OpenLServiceBuilder addModules(Collection<Module> modules) {
             if (this.modules == null) {
@@ -243,9 +227,6 @@ public final class OpenLService {
 
         /**
          * Sets deployPath to the builder.
-         *
-         * @param deployPath
-         * @return
          */
         public OpenLServiceBuilder setDeployPath(String deployPath) {
             this.deployPath = deployPath;
@@ -254,9 +235,6 @@ public final class OpenLService {
 
         /**
          * Sets url to the builder.
-         *
-         * @param url
-         * @return
          */
         public OpenLServiceBuilder setUrl(String url) {
             this.url = url;
@@ -275,8 +253,6 @@ public final class OpenLService {
 
         /**
          * Builds OpenLService.
-         *
-         * @return
          */
         public OpenLService build(OpenLServiceInitializer initializer) {
             if (name == null) {

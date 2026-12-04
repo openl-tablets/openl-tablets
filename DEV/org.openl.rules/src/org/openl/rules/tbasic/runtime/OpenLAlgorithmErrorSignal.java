@@ -1,6 +1,3 @@
-/**
- *
- */
 package org.openl.rules.tbasic.runtime;
 
 import org.openl.binding.impl.ControlSignal;
@@ -11,9 +8,6 @@ import org.openl.binding.impl.ControlSignal;
 @SuppressWarnings("serial")
 public class OpenLAlgorithmErrorSignal extends ControlSignal {
 
-    /**
-     * @param cause
-     */
     public OpenLAlgorithmErrorSignal(Throwable cause) {
         super(cause);
     }

@@ -35,7 +35,6 @@ public abstract class UndoableRemoveAction extends UndoableEditTableAction {
     /**
      * Checks if action can be performed.
      *
-     * @param gridRegion
      * @return true if action can be performed.
      */
     protected abstract boolean canPerformAction(IGridRegion gridRegion);
@@ -43,7 +42,6 @@ public abstract class UndoableRemoveAction extends UndoableEditTableAction {
     /**
      * Get actual number of rows or columns to be removed. It depends whether the cell is merged or not.
      *
-     * @param table
      * @return actual number to be removed.
      */
     protected abstract int getNumberToRemove(IGridTable table);
@@ -51,9 +49,6 @@ public abstract class UndoableRemoveAction extends UndoableEditTableAction {
     /**
      * Perform action for removing rows or columns.
      *
-     * @param numberToRemove
-     * @param fullTableRegion
-     * @param table
      * @return action for removing rows or columns.
      */
     protected abstract IUndoableGridTableAction performAction(int numberToRemove,

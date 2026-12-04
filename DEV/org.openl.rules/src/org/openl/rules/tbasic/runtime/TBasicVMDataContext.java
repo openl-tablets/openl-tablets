@@ -23,9 +23,6 @@ public class TBasicVMDataContext {
 
     /**
      * Create a new instance of <code>TBasicVMDataContext</code>.
-     *
-     * @param operations
-     * @param labels
      */
     public TBasicVMDataContext(List<RuntimeOperation> operations,
                                Map<String, RuntimeOperation> labels,

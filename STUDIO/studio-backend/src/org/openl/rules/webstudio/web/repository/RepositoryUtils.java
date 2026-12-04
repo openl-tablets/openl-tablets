@@ -100,7 +100,6 @@ public final class RepositoryUtils {
      * @param in       project input stream
      * @param out      target output stream
      * @param manifest manifest file to include
-     * @throws IOException
      */
     public static void includeManifestAndRepackArchive(InputStream in,
                                                        OutputStream out,

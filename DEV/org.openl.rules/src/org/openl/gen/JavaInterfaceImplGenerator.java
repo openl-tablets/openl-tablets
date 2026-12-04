@@ -57,8 +57,6 @@ class JavaInterfaceImplGenerator extends POJOByteCodeGenerator {
      * Generates method stubs <br/>
      * If method has return type as any object, generated stub will return NULL value<br/>
      * If method has return type as any primitive, generated stub will return default values for them<br/>
-     *
-     * @param classWriter
      */
     @Override
     protected void visitExtraByteCodeGeneration(ClassWriter classWriter) {
@@ -146,9 +144,6 @@ class JavaInterfaceImplGenerator extends POJOByteCodeGenerator {
      * double - 0D <br/>
      * Object - null <br/>
      * </p>
-     *
-     * @param methodVisitor
-     * @param type
      */
     private static void visitDefaultTypeValue(MethodVisitor methodVisitor, String type) {
         switch (type) {

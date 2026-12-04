@@ -39,7 +39,6 @@ public class AnnotationDescriptionBuilder {
      *
      * @param propertyName    property name
      * @param typeDescription java type description (when we need to write {@code Object.class} as value)
-     * @return
      */
     public AnnotationDescriptionBuilder withProperty(String propertyName, TypeDescription typeDescription) {
         properties.add(new AnnotationProperty(propertyName, typeDescription));

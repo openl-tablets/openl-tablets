@@ -15,7 +15,6 @@ public interface ServiceMethodBeforeAdvice extends ServiceMethodAdvice {
      * @param interfaceMethod service method
      * @param serviceTarget   service bean
      * @param args            method arguments
-     * @throws Throwable
      */
     // Customer extension point: an implementation may throw any exception, which reaches the service caller.
     @SuppressWarnings("java:S112")

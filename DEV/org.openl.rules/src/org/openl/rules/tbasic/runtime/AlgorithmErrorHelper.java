@@ -38,8 +38,6 @@ final class AlgorithmErrorHelper {
      * Try to process specified error occurred within environment.<br>
      * Function "ON ERROR" must be specified to handle error by user.
      *
-     * @param error
-     * @param environment
      * @return Result of the execution "ON ERROR" method(if specified).
      */
     public static Object processError(Throwable error, TBasicContextHolderEnv environment) {

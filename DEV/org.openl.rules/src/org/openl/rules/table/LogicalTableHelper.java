@@ -92,10 +92,6 @@ public class LogicalTableHelper {
      * tables. Rows in a new table will be defined by rows in leftRows table, and columns by the columns topColumns
      * table. "Left" and "top" points to relative location of defining tables. It should be used only with "normal"
      * orientation
-     *
-     * @param leftRows
-     * @param topColumns
-     * @return
      */
     public static ILogicalTable mergeBounds(ILogicalTable leftRows, ILogicalTable topColumns) {
         var leftRowsGrid = leftRows.getSource();

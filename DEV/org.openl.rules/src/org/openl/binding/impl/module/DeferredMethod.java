@@ -28,11 +28,6 @@ public class DeferredMethod extends AMethod {
     @Setter
     private IBoundMethodNode methodBodyBoundNode;
 
-    /**
-     * @param name
-     * @param typeClass
-     * @param declaringClass
-     */
     public DeferredMethod(String name,
                           IOpenClass typeClass,
                           IMethodSignature signature,

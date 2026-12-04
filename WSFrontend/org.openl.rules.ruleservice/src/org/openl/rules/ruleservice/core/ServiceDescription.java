@@ -136,8 +136,6 @@ public final class ServiceDescription {
 
         /**
          * Sets annotation template class name
-         *
-         * @param annotationTemplateClassName
          */
         public ServiceDescriptionBuilder setAnnotationTemplateClassName(String annotationTemplateClassName) {
             this.annotationTemplateClassName = annotationTemplateClassName;
@@ -146,9 +144,6 @@ public final class ServiceDescription {
 
         /**
          * Sets name to the builder.
-         *
-         * @param name
-         * @return
          */
         public ServiceDescriptionBuilder setName(String name) {
             this.name = Objects.requireNonNull(name, "name cannot be null");
@@ -157,9 +152,6 @@ public final class ServiceDescription {
 
         /**
          * Sets url to the builder.
-         *
-         * @param url
-         * @return
          */
         public ServiceDescriptionBuilder setUrl(String url) {
             this.url = url;
@@ -168,9 +160,6 @@ public final class ServiceDescription {
 
         /**
          * Sets servicePath to the builder.
-         *
-         * @param servicePath
-         * @return
          */
         public ServiceDescriptionBuilder setServicePath(String servicePath) {
             this.servicePath = servicePath;
@@ -179,9 +168,6 @@ public final class ServiceDescription {
 
         /**
          * Set a new set of modules to the builder.
-         *
-         * @param modules
-         * @return
          */
         public ServiceDescriptionBuilder setModules(Collection<Module> modules) {
             if (modules == null) {
@@ -194,9 +180,6 @@ public final class ServiceDescription {
 
         /**
          * Sets provideRuntimeContext to the builder.
-         *
-         * @param provideRuntimeContext
-         * @return
          */
         public ServiceDescriptionBuilder setProvideRuntimeContext(boolean provideRuntimeContext) {
             this.provideRuntimeContext = provideRuntimeContext;
@@ -205,9 +188,6 @@ public final class ServiceDescription {
 
         /**
          * Sets class name to the builder. (Optional)
-         *
-         * @param serviceClassName
-         * @return
          */
         public ServiceDescriptionBuilder setServiceClassName(String serviceClassName) {
             this.serviceClassName = serviceClassName;
@@ -236,8 +216,6 @@ public final class ServiceDescription {
 
         /**
          * Builds ServiceDescription.
-         *
-         * @return
          */
         public ServiceDescription build() {
             if (this.name == null) {

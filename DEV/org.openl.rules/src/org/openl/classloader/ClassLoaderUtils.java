@@ -35,7 +35,6 @@ public final class ClassLoaderUtils {
      * @param bytes the byte code of the class
      * @param loader OpenLClassLoader instance
      * @return initialized class
-     * @throws ClassNotFoundException
      */
     public static Class<?> defineClass(String className, byte[] bytes, ClassLoader loader) throws ClassNotFoundException {
         var openLClassLoader = loader instanceof OpenLClassLoader olcl ? olcl : new OpenLClassLoader(loader);

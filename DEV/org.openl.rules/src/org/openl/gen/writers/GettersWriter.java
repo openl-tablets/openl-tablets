@@ -40,10 +40,6 @@ public class GettersWriter extends DefaultBeanByteCodeWriter {
 
     /**
      * Generates getter for the fieldEntry.
-     *
-     * @param classWriter
-     * @param fieldName
-     * @param fieldDescription
      */
     protected void generateGetter(ClassWriter classWriter, String fieldName, FieldDescription fieldDescription) {
         MethodVisitor methodVisitor;

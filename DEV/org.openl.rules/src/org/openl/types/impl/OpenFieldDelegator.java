@@ -44,18 +44,11 @@ public class OpenFieldDelegator implements IOpenField {
         return super.equals(obj);
     }
 
-    /**
-     * @param target
-     * @return
-     */
     @Override
     public Object get(Object target, IRuntimeEnv env) {
         return delegate.get(target, env);
     }
 
-    /**
-     * @return
-     */
     @Override
     public IOpenClass getDeclaringClass() {
         return delegate.getDeclaringClass();
@@ -66,25 +59,16 @@ public class OpenFieldDelegator implements IOpenField {
         return delegate.getDisplayName(mode);
     }
 
-    /**
-     * @return
-     */
     @Override
     public IMemberMetaInfo getInfo() {
         return delegate.getInfo();
     }
 
-    /**
-     * @return
-     */
     @Override
     public String getName() {
         return delegate.getName();
     }
 
-    /**
-     * @return
-     */
     @Override
     public IOpenClass getType() {
         return delegate.getType();
@@ -100,42 +84,26 @@ public class OpenFieldDelegator implements IOpenField {
         return delegate.hashCode();
     }
 
-    /**
-     * @return
-     */
     @Override
     public boolean isConst() {
         return delegate.isConst();
     }
 
-    /**
-     * @return
-     */
     @Override
     public boolean isReadable() {
         return delegate.isReadable();
     }
 
-    /**
-     * @return
-     */
     @Override
     public boolean isStatic() {
         return delegate.isStatic();
     }
 
-    /**
-     * @return
-     */
     @Override
     public boolean isWritable() {
         return delegate.isWritable();
     }
 
-    /**
-     * @param target
-     * @param value
-     */
     @Override
     public void set(Object target, Object value, IRuntimeEnv env) {
         delegate.set(target, value, env);

@@ -25,10 +25,6 @@ public class SettersWriter extends DefaultBeanByteCodeWriter {
 
     /**
      * Generates setter for the fieldEntry.
-     *
-     * @param classWriter
-     * @param fieldName
-     * @param fieldDescription
      */
     protected void generateSetter(ClassWriter classWriter, String fieldName, FieldDescription fieldDescription) {
         final String fieldType = fieldDescription.getTypeDescriptor();

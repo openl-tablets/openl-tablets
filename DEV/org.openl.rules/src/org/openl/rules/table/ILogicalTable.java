@@ -30,18 +30,12 @@ public interface ILogicalTable extends ITable<ILogicalTable> {
     /**
      * Calculates # of the column starting exactly at gridOffset. Throws TableException if gridOffset does not match any
      * column's start.
-     *
-     * @param gridOffset
-     * @return
      */
     int findColumnStart(int gridOffset);
 
     /**
      * Calculates # of the row starting exactly at gridOffset. Throws TableException if gridOffset does not match any
      * row's start.
-     *
-     * @param gridOffset
-     * @return
      */
     int findRowStart(int gridOffset);
 

@@ -67,9 +67,6 @@ public class ExcelFileBuilder {
 
     /**
      * Writing models to Excel file with styles from template.
-     *
-     * @param projectModel
-     * @param outputStream
      */
     private static void writeDataTypes(ProjectModel projectModel, OutputStream outputStream) {
         try (SXSSFWorkbook workbook = ExcelTemplateUtils.getTemplate()) {
@@ -183,8 +180,6 @@ public class ExcelFileBuilder {
 
     /**
      * Normalize the width of the column.
-     *
-     * @param sheet
      */
     private static void autoSizeColumns(SXSSFSheet sheet) {
         var row = sheet.getRow(sheet.getLastRowNum());

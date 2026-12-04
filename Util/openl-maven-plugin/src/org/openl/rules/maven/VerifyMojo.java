@@ -125,7 +125,6 @@ public class VerifyMojo extends TestsSkippingMojo {
      *
      * @param artifactId - groupId:artifactId
      * @return a set of downloaded jars
-     * @throws DependencyResolutionException
      */
     private Map<String, File> getJars(String artifactId) throws DependencyResolutionException {
         // Find an artifact inside the openl-maven-plugin

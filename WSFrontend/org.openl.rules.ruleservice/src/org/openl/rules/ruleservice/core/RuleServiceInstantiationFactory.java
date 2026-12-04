@@ -10,10 +10,6 @@ public interface RuleServiceInstantiationFactory {
 
     /**
      * Returns fully instantiated OpenLService object from ServiceDesctiption.
-     *
-     * @param serviceDescription
-     * @return
-     * @throws RuleServiceInstantiationException
      */
     OpenLService createService(ServiceDescription serviceDescription) throws RuleServiceInstantiationException;
 

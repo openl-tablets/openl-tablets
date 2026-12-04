@@ -1,6 +1,3 @@
-/**
- *
- */
 package org.openl.rules.tbasic.compile;
 
 import java.util.HashMap;
@@ -172,7 +169,6 @@ public class LabelManager {
     /**
      * Checks if the label instructions represents are return instruction.
      *
-     * @param labelInstruction
      * @return true if label instruction is a return one.
      */
     public boolean isReturnInstruction(String labelInstruction) {
