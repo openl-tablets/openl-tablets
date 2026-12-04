@@ -11,7 +11,6 @@ import org.openl.binding.exception.AmbiguousTypeException;
 import org.openl.binding.exception.DuplicatedTypeException;
 import org.openl.binding.exception.DuplicatedVarException;
 import org.openl.binding.exception.TypesCombinationNotSupportedException;
-import org.openl.binding.impl.cast.IOpenCast;
 import org.openl.exception.OpenLCompilationException;
 import org.openl.message.OpenLMessage;
 import org.openl.syntax.exception.SyntaxNodeException;
@@ -63,9 +62,6 @@ public interface IBindingContext extends ICastFactory {
      */
 
     IOpenField findRange(String namespace, String rangeStartName, String rangeEndName) throws OpenLCompilationException;
-
-    @Override
-    IOpenCast getCast(IOpenClass from, IOpenClass to);
 
     SyntaxNodeException[] getErrors();
 
