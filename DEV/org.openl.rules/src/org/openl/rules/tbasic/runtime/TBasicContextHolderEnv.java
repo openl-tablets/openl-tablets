@@ -6,7 +6,6 @@ package org.openl.rules.tbasic.runtime;
 import lombok.Getter;
 
 import org.openl.IOpenRunner;
-import org.openl.rules.cloner.Cloner;
 import org.openl.runtime.IRuntimeContext;
 import org.openl.types.impl.DelegatedDynamicObject;
 import org.openl.vm.CheckedAliasValues;
@@ -114,21 +113,6 @@ public class TBasicContextHolderEnv implements IRuntimeEnv {
     @Override
     public void pushContext(IRuntimeContext context) {
         env.pushContext(context);
-    }
-
-    @Override
-    public IRuntimeEnv copy() {
-        var copiedParams = tbasicParams;
-        try {
-            copiedParams = Cloner.clone(tbasicParams);
-        } catch (Exception ignored) {
-            // ignore
-        }
-        return new TBasicContextHolderEnv(env.copy(),
-                tbasicTarget,
-                copiedParams,
-                tbasicVm
-        );
     }
 
     @Override

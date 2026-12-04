@@ -47,8 +47,6 @@ public interface IRuntimeEnv {
 
     void pushContext(IRuntimeContext context);
 
-    IRuntimeEnv copy();
-
     /**
      * The tracer observing this execution — the no-op {@link Tracer#NONE} unless a tracing caller attached one.
      *

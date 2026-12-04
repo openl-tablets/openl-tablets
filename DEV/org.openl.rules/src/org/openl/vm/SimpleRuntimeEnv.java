@@ -174,7 +174,6 @@ public class SimpleRuntimeEnv implements IRuntimeEnv {
         return copy();
     }
 
-    @Override
     public SimpleRuntimeEnv copy() {
         return new SimpleRuntimeEnv(this);
     }
