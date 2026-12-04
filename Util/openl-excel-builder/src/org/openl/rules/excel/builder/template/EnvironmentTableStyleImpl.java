@@ -23,14 +23,4 @@ public class EnvironmentTableStyleImpl extends DefaultTableStyleImpl implements 
         this.rowStyle = rowStyle;
         this.lastRowStyle = lastRowStyle;
     }
-
-    @Override
-    public CellStyle getDateStyle() {
-        return getHeaderStyle();
-    }
-
-    @Override
-    public CellStyle getDateTimeStyle() {
-        return getHeaderStyle();
-    }
 }

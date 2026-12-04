@@ -15,8 +15,4 @@ public interface TableStyle {
     CellRangeSettings getHeaderSizeSettings();
 
     NameValueRowStyle getRowStyle();
-
-    CellStyle getDateStyle();
-
-    CellStyle getDateTimeStyle();
 }

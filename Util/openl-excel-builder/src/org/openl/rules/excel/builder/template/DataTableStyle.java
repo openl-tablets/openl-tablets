@@ -12,4 +12,8 @@ public interface DataTableStyle extends TableStyle {
     CellStyle getSubheaderStyle();
 
     CellStyle getColumnHeaderStyle();
+
+    CellStyle getDateStyle();
+
+    CellStyle getDateTimeStyle();
 }

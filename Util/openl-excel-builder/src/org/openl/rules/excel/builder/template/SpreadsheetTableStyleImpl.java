@@ -21,8 +21,6 @@ public class SpreadsheetTableStyleImpl extends DefaultTableStyleImpl implements 
     private final NameValueRowStyle rowStyle;
     @Getter
     private final NameValueRowStyle lastRowStyle;
-    private final CellStyle dateFieldStyle;
-    private final CellStyle dateTimeFieldStyle;
 
     // The style keeps every cell style and font of the table template.
     @SuppressWarnings("java:S107")
@@ -33,26 +31,12 @@ public class SpreadsheetTableStyleImpl extends DefaultTableStyleImpl implements 
                                      String stepHeaderText,
                                      String valueHeaderText,
                                      NameValueRowStyle rowStyle,
-                                     NameValueRowStyle lastRowStyle,
-                                     CellStyle dateFieldStyle,
-                                     CellStyle dateTimeFieldStyle) {
+                                     NameValueRowStyle lastRowStyle) {
         super(headerTextTemplate, headerStyle, headerSettings);
         this.headerRowStyle = headerRowStyle;
         this.stepHeaderText = stepHeaderText;
         this.valueHeaderText = valueHeaderText;
         this.rowStyle = rowStyle;
         this.lastRowStyle = lastRowStyle;
-        this.dateFieldStyle = dateFieldStyle;
-        this.dateTimeFieldStyle = dateTimeFieldStyle;
-    }
-
-    @Override
-    public CellStyle getDateStyle() {
-        return dateFieldStyle;
-    }
-
-    @Override
-    public CellStyle getDateTimeStyle() {
-        return dateTimeFieldStyle;
     }
 }

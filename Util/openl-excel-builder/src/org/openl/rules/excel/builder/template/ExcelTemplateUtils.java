@@ -135,12 +135,6 @@ public final class ExcelTemplateUtils {
         CellStyle targetValueStyle = copyCellStyle(targetWorkbook, sprFieldValue);
         var rowStyle = new SpreadsheetTableRowStyleImpl(targetFieldStyle, targetValueStyle);
 
-        CellStyle dateStyle = copyCellStyle(targetWorkbook, sprFieldValue);
-        dateStyle.setDataFormat(DATE_FORMAT);
-
-        CellStyle dateTimeStyle = copyCellStyle(targetWorkbook, sprFieldValue);
-        dateTimeStyle.setDataFormat(DATE_TIME_FORMAT);
-
         var lastSprRow = sprResultSheet.getRow(TOP_MARGIN + 3);
 
         var lastFieldName = lastSprRow.getCell(LEFT_MARGIN);
@@ -157,9 +151,7 @@ public final class ExcelTemplateUtils {
                 stepHeader,
                 valueHeader,
                 rowStyle,
-                lastRowStyle,
-                dateStyle,
-                dateTimeStyle);
+                lastRowStyle);
     }
 
     private static TableStyle extractDatatypeStyle(Sheet dataTypeSheet, Workbook targetWorkbook) {
