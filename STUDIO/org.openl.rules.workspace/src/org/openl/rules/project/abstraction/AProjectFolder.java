@@ -563,10 +563,6 @@ public class AProjectFolder extends AProjectArtefact implements IProjectFolder {
         refresh();
     }
 
-    public boolean hasArtefacts() {
-        return !getArtefacts().isEmpty();
-    }
-
     /** Every file under the folder, however deep. A folder holding no file adds none. */
     public List<AProjectArtefact> filesUnder() {
         var files = new ArrayList<AProjectArtefact>();

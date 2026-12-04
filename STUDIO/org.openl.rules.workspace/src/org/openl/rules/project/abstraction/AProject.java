@@ -590,10 +590,4 @@ public class AProject extends AProjectFolder implements IProject {
         // The root of the project
         return "";
     }
-
-    @Override
-    public boolean hasArtefacts() {
-        return isFolder() ? super.hasArtefacts() : (getFileData().getSize() != 0);
-    }
-
 }
