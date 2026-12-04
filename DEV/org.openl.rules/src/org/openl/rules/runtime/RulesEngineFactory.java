@@ -51,13 +51,13 @@ public class RulesEngineFactory<T> {
     @Setter
     private InterfaceClassGenerator interfaceClassGenerator = new InterfaceClassGenerator();
     @Setter
-    private Class<T> interfaceClass;
-    private CompiledOpenClass compiledOpenClass;
+    private @Nullable Class<T> interfaceClass;
+    private @Nullable CompiledOpenClass compiledOpenClass;
     @Getter
     @Setter
     private boolean executionMode;
     @Setter
-    private IDependencyManager dependencyManager;
+    private @Nullable IDependencyManager dependencyManager;
     private final IRuntimeEnvBuilder runtimeEnvBuilder = () -> new SimpleRulesVM().getRuntimeEnv();
     // Published atomically for the double-checked locking in getOpenL()
     private final AtomicReference<OpenL> openl = new AtomicReference<>();
@@ -66,7 +66,7 @@ public class RulesEngineFactory<T> {
         sourceCode = new URLSourceCodeModule(sourceFile);
     }
 
-    public RulesEngineFactory(String sourceFile, Class<T> interfaceClass) {
+    public RulesEngineFactory(String sourceFile, @Nullable Class<T> interfaceClass) {
         this.sourceCode = new URLSourceCodeModule(sourceFile);
         this.interfaceClass = interfaceClass;
     }
@@ -75,7 +75,7 @@ public class RulesEngineFactory<T> {
         this.sourceCode = sourceCodeModule;
     }
 
-    public RulesEngineFactory(IOpenSourceCodeModule sourceCodeModule, Class<T> interfaceClass) {
+    public RulesEngineFactory(IOpenSourceCodeModule sourceCodeModule, @Nullable Class<T> interfaceClass) {
         this.sourceCode = sourceCodeModule;
         this.interfaceClass = interfaceClass;
     }
@@ -84,7 +84,7 @@ public class RulesEngineFactory<T> {
         this.sourceCode = new URLSourceCodeModule(source);
     }
 
-    public RulesEngineFactory(URL source, Class<T> interfaceClass) {
+    public RulesEngineFactory(URL source, @Nullable Class<T> interfaceClass) {
         this.sourceCode = new URLSourceCodeModule(source);
         this.interfaceClass = interfaceClass;
     }
@@ -208,9 +208,8 @@ public class RulesEngineFactory<T> {
 
     public T newEngineInstance(boolean ignoreCompilationErrors) {
         try {
-            compiledOpenClass = getCompiledOpenClass();
-            var openClass = ignoreCompilationErrors ? compiledOpenClass.getOpenClassWithErrors()
-                    : compiledOpenClass.getOpenClass();
+            var compiled = getCompiledOpenClass();
+            var openClass = ignoreCompilationErrors ? compiled.getOpenClassWithErrors() : compiled.getOpenClass();
             var clz = getInterfaceClass();
             var methodMap = prepareMethodMap(clz, openClass);
             var openClassInstance = openClass.newInstance(runtimeEnvBuilder.buildRuntimeEnv());

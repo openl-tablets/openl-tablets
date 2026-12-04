@@ -8,6 +8,8 @@ import java.util.Objects;
 import java.util.Set;
 import java.util.regex.Pattern;
 
+import org.jspecify.annotations.Nullable;
+
 import org.openl.binding.impl.component.ComponentOpenClass;
 import org.openl.classloader.ClassLoaderUtils;
 import org.openl.gen.InterfaceByteCodeBuilder;
@@ -27,22 +29,24 @@ import org.openl.types.impl.MethodKey;
 import org.openl.types.java.JavaOpenConstructor;
 import org.openl.util.ClassUtils;
 import org.openl.util.FileUtils;
+import org.openl.util.StringUtils;
 
 public class InterfaceClassGenerator {
 
-    private String[] includes;
-    private String[] excludes;
-    private Collection<String> nameIncludes;
-    private Collection<String> nameExcludes;
-    private boolean provideRuntimeContext;
+    private final String[] includes;
+    private final String[] excludes;
+    private final @Nullable Collection<String> nameIncludes;
+    private final @Nullable Collection<String> nameExcludes;
+    private final boolean provideRuntimeContext;
 
     public InterfaceClassGenerator() {
+        this(StringUtils.EMPTY_STRING_ARRAY, StringUtils.EMPTY_STRING_ARRAY, null, null, false);
     }
 
     public InterfaceClassGenerator(String[] includes,
                                    String[] excludes,
-                                   Collection<String> nameIncludes,
-                                   Collection<String> nameExcludes,
+                                   @Nullable Collection<String> nameIncludes,
+                                   @Nullable Collection<String> nameExcludes,
                                    boolean provideRuntimeContext) {
         this.includes = Objects.requireNonNull(includes, "includes cannot be null");
         this.excludes = Objects.requireNonNull(excludes, "excludes cannot be null");
@@ -205,7 +209,7 @@ public class InterfaceClassGenerator {
         var methodSignature = getMethodSignature(name, returnType, parameterTypes);
 
         var isMember = true;
-        if (includes != null && includes.length > 0) {
+        if (includes.length > 0) {
             isMember = false;
             for (String pattern : includes) {
                 if (Pattern.matches(pattern, methodSignature)) {
@@ -213,7 +217,7 @@ public class InterfaceClassGenerator {
                 }
             }
         }
-        if (excludes != null && excludes.length > 0 && isMember) {
+        if (excludes.length > 0 && isMember) {
             for (String pattern : excludes) {
                 if (Pattern.matches(pattern, methodSignature)) {
                     isMember = false;

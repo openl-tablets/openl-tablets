@@ -27,6 +27,7 @@ import org.openl.rules.source.impl.VirtualSourceCodeModule;
 import org.openl.source.IOpenSourceCodeModule;
 import org.openl.syntax.code.IDependency;
 import org.openl.util.IOUtils;
+import org.openl.util.StringUtils;
 
 /**
  * The simplest way of multimodule instantiation strategy. There will be created virtual module that depends on each
@@ -39,7 +40,7 @@ public class SimpleMultiModuleInstantiationStrategy implements RulesInstantiatio
     /**
      * <code>Class</code> object of interface or class corresponding to rules with all published methods and fields.
      */
-    private Class<?> serviceClass;
+    private @Nullable Class<?> serviceClass;
 
     private final Collection<Module> modules;
     /**
@@ -190,25 +191,13 @@ public class SimpleMultiModuleInstantiationStrategy implements RulesInstantiatio
             Collection<String> allIncludes = new HashSet<>();
             Collection<String> allExcludes = new HashSet<>();
             collectMethodFilters(allIncludes, allExcludes);
-            String[] includes = {};
-            String[] excludes = {};
-            if (!allIncludes.isEmpty() || !allExcludes.isEmpty()) {
-                includes = allIncludes.toArray(includes);
-                excludes = allExcludes.toArray(excludes);
-            }
+            var includes = allIncludes.toArray(StringUtils.EMPTY_STRING_ARRAY);
+            var excludes = allExcludes.toArray(StringUtils.EMPTY_STRING_ARRAY);
 
             // Project-level exposed methods filter (glob on method name only)
-            Collection<String> nameIncludes = null;
-            Collection<String> nameExcludes = null;
             var exposedMethods = getProjectExposedMethods();
-            if (exposedMethods != null) {
-                if (exposedMethods.getIncludes() != null) {
-                    nameIncludes = exposedMethods.getIncludes();
-                }
-                if (exposedMethods.getExcludes() != null) {
-                    nameExcludes = exposedMethods.getExcludes();
-                }
-            }
+            var nameIncludes = exposedMethods == null ? null : exposedMethods.getIncludes();
+            var nameExcludes = exposedMethods == null ? null : exposedMethods.getExcludes();
 
             engineFactory = new RulesEngineFactory<>(createSource(), serviceClass);
             engineFactory.setInterfaceClassGenerator(
