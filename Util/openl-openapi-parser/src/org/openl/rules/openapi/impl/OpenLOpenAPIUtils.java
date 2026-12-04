@@ -122,11 +122,11 @@ public class OpenLOpenAPIUtils {
         if (response == null || CollectionUtils.isEmpty(response.getContent())) {
             return null;
         }
-        MediaTypeInfo mediaType = OpenLOpenAPIUtils.getMediaType(response.getContent());
+        MediaType mediaType = OpenLOpenAPIUtils.getMediaType(response.getContent());
         if (mediaType == null) {
             return null;
         }
-        return mediaType.getContent().getSchema();
+        return mediaType.getSchema();
     }
 
     public static ApiResponse getResponse(OpenAPIRefResolver openAPIRefResolver, ApiResponses apiResponses) {
@@ -146,19 +146,14 @@ public class OpenLOpenAPIUtils {
         return resolve(openAPIRefResolver, result, ApiResponse::get$ref);
     }
 
-    public static MediaTypeInfo getMediaType(Content content) {
+    public static MediaType getMediaType(Content content) {
         Set<String> mediaTypes = content.keySet();
         if (mediaTypes.contains(APPLICATION_JSON)) {
-            return new MediaTypeInfo(content.get(APPLICATION_JSON), APPLICATION_JSON);
+            return content.get(APPLICATION_JSON);
         } else if (mediaTypes.contains(TEXT_PLAIN)) {
-            return new MediaTypeInfo(content.get(TEXT_PLAIN), TEXT_PLAIN);
+            return content.get(TEXT_PLAIN);
         } else {
-            Optional<Map.Entry<String, MediaType>> mediaType = content.entrySet().stream().findFirst();
-            if (mediaType.isPresent()) {
-                Map.Entry<String, MediaType> e = mediaType.get();
-                return new MediaTypeInfo(e.getValue(), e.getKey());
-            }
-            return null;
+            return content.values().stream().findFirst().orElse(null);
         }
     }
 
@@ -659,10 +654,9 @@ public class OpenLOpenAPIUtils {
                     satisfyingOperation.getRequestBody(),
                     RequestBody::get$ref);
             if (requestBody != null && CollectionUtils.isNotEmpty(requestBody.getContent())) {
-                MediaTypeInfo mediaType = OpenLOpenAPIUtils.getMediaType(requestBody.getContent());
+                MediaType mediaType = OpenLOpenAPIUtils.getMediaType(requestBody.getContent());
                 if (mediaType != null) {
-                    var content = mediaType.getContent();
-                    var resSchema = resolve(openAPIRefResolver, content.getSchema(), Schema::get$ref);
+                    var resSchema = resolve(openAPIRefResolver, mediaType.getSchema(), Schema::get$ref);
                     parameterModels.addAll(collectInputParams(openAPIRefResolver,
                             refsToExpand,
                             mediaType,
@@ -778,7 +772,7 @@ public class OpenLOpenAPIUtils {
 
     private static List<InputParameter> collectInputParams(OpenAPIRefResolver openAPIRefResolver,
                                                            Set<String> refsToExpand,
-                                                           MediaTypeInfo mediaType,
+                                                           MediaType mediaType,
                                                            Schema<?> resSchema,
                                                            boolean parametersArePresented) {
         List<InputParameter> result = new ArrayList<>();
@@ -792,7 +786,7 @@ public class OpenLOpenAPIUtils {
                     refsToExpand.remove(internalModel);
                 }
             }
-            var ref = mediaType.getContent().getSchema().get$ref();
+            var ref = mediaType.getSchema().get$ref();
             var refIsPresented = ref != null;
             if (parametersArePresented && refIsPresented) {
                 refsToExpand.remove(ref);
@@ -814,9 +808,9 @@ public class OpenLOpenAPIUtils {
      * @return the parameter, or no parameters when the body has no type name
      */
     private static List<InputParameter> collectBodyParameter(OpenAPIRefResolver openAPIRefResolver,
-                                                             MediaTypeInfo mediaType) {
+                                                             MediaType mediaType) {
         TypeInfo typeInfo = OpenAPITypeUtils
-                .extractType(openAPIRefResolver, mediaType.getContent().getSchema(), false);
+                .extractType(openAPIRefResolver, mediaType.getSchema(), false);
         var type = typeInfo.getSimpleName();
         if (StringUtils.isBlank(type)) {
             return List.of();
