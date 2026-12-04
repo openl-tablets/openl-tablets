@@ -49,14 +49,6 @@ public class DelegatedDynamicObject extends DynamicObject {
         }
     }
 
-    public Object getFieldValue(String name, boolean ignoreDelegate) {
-        if (ignoreDelegate) {
-            return super.getFieldValue(name);
-        } else {
-            return this.getFieldValue(name);
-        }
-    }
-
     public void setFieldValue(String name, Object value, boolean ignoreDeligate) {
         if (ignoreDeligate) {
             super.setFieldValue(name, value);
