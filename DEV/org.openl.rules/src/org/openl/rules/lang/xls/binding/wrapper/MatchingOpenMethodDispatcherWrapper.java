@@ -7,6 +7,8 @@ import org.openl.rules.lang.xls.binding.wrapper.base.AbstractMatchingOpenMethodD
 import org.openl.rules.types.impl.MatchingOpenMethodDispatcher;
 import org.openl.types.IOpenMethod;
 
+// Wrappers are equal when they wrap the same method, as their base class says.
+@SuppressWarnings("java:S2160")
 public final class MatchingOpenMethodDispatcherWrapper extends AbstractMatchingOpenMethodDispatcherWrapper implements IRulesMethodWrapper {
 
     @Delegate
@@ -33,20 +35,5 @@ public final class MatchingOpenMethodDispatcherWrapper extends AbstractMatchingO
     public void addMethod(IOpenMethod candidate) {
         delegate.addMethod(candidate);
         support.refresh(delegate);
-    }
-
-    @Override
-    public boolean equals(Object o) {
-        if (this == o)
-            return true;
-        if (o == null || getClass() != o.getClass())
-            return false;
-        var that = (MatchingOpenMethodDispatcherWrapper) o;
-        return delegate.equals(that.delegate);
-    }
-
-    @Override
-    public int hashCode() {
-        return delegate.hashCode();
     }
 }

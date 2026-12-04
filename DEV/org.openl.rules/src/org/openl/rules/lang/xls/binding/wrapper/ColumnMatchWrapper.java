@@ -8,7 +8,8 @@ import org.openl.rules.lang.xls.binding.wrapper.base.AbstractColumnMatchWrapper;
 import org.openl.types.IOpenMethod;
 
 // A wrapper is the table method it wraps, and the hierarchy of the engine methods is that deep already.
-@SuppressWarnings("java:S110")
+// Wrappers are equal when they wrap the same method, as their base class says.
+@SuppressWarnings({"java:S110", "java:S2160"})
 public final class ColumnMatchWrapper extends AbstractColumnMatchWrapper implements IRulesMethodWrapper {
 
     @Delegate
@@ -29,22 +30,5 @@ public final class ColumnMatchWrapper extends AbstractColumnMatchWrapper impleme
     @Override
     public IOpenMethod getDelegate() {
         return delegate;
-    }
-
-    @Override
-    public boolean equals(Object o) {
-        if (this == o) {
-            return true;
-        }
-        if (o == null || getClass() != o.getClass()) {
-            return false;
-        }
-        var that = (ColumnMatchWrapper) o;
-        return delegate.equals(that.delegate);
-    }
-
-    @Override
-    public int hashCode() {
-        return delegate.hashCode();
     }
 }
