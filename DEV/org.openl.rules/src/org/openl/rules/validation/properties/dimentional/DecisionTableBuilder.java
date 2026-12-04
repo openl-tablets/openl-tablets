@@ -1,6 +1,5 @@
 package org.openl.rules.validation.properties.dimentional;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
@@ -103,26 +102,16 @@ public class DecisionTableBuilder {
         XlsSheetGridModel sheetWithTable = DecisionTableHelper.createVirtualGrid();
 
         // column index that is free for further writing
-        var conditionsNumber = 0;
-        var conditionBuilders = new ArrayList<IDecisionTableColumnBuilder>();
-        for (IDecisionTableColumn condition : conditions) {
-            if (condition.getNumberOfLocalParameters() > 0) {
-                // process only conditions that have local parameters, other ones skip
-                //
-                conditionsNumber++;
-                if (condition.getNumberOfLocalParameters() > 1) {
-                    conditionBuilders.add(new ArrayConditionBuilder(condition, conditionsNumber));
-                } else {
-                    conditionBuilders.add(new SimpleConditionBuilder(condition, conditionsNumber));
-                }
-            }
-
-        }
-
         var column = 0;
-        for (IDecisionTableColumnBuilder conditionBuilder : conditionBuilders) {
-            var columnUsedForCondition = conditionBuilder.build(sheetWithTable, rulesNumber, column, 0);
-            column += columnUsedForCondition;
+        for (IDecisionTableColumn condition : conditions) {
+            sheetWithTable.setCellValue(column, COLUMN_TYPE_ROW_INDEX, condition.getColumnType() + (column + 1));
+            sheetWithTable.setCellValue(column, CODE_EXPRESSION_ROW_INDEX, condition.getCodeExpression());
+            sheetWithTable.setCellValue(column, PARAMETER_DECLARATION_ROW_INDEX, condition.getParameterDeclaration());
+            sheetWithTable.setCellValue(column, CONDITION_TITLE_ROW_INDEX, condition.getTitle());
+            for (var i = 0; i < rulesNumber; i++) {
+                sheetWithTable.setCellValue(column, i + DECISION_TABLE_HEADER_ROWS_NUMBER, condition.getRuleValue(i));
+            }
+            column++;
         }
 
         sheetWithTable.setCellValue(column, COLUMN_TYPE_ROW_INDEX, DecisionTableColumnHeaders.RETURN.getHeaderKey());
