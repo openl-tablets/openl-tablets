@@ -5,6 +5,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Objects;
 import java.util.Set;
 import java.util.TimeZone;
 import java.util.concurrent.atomic.AtomicLong;
@@ -316,11 +317,7 @@ public class JacksonObjectMapperFactoryBean {
     }
 
     public void setDefaultTypingMode(DefaultTypingMode defaultTypingMode) {
-        if (defaultTypingMode == null) {
-            this.defaultTypingMode = DEFAULT_VALUE_FOR_DEFAULT_TYPING_MODE;
-        } else {
-            this.defaultTypingMode = defaultTypingMode;
-        }
+        this.defaultTypingMode = Objects.requireNonNullElse(defaultTypingMode, DEFAULT_VALUE_FOR_DEFAULT_TYPING_MODE);
     }
 
     public ClassLoader getClassLoader() {

@@ -276,8 +276,7 @@ final class LineAlignment {
     private static Map<Long, Integer> uniqueLines(long[] lines, int from, int to) {
         var unique = new HashMap<Long, Integer>();
         for (var i = from; i < to; i++) {
-            var line = i;
-            unique.merge(lines[i], line, (first, again) -> -1);
+            unique.merge(lines[i], i, (first, again) -> -1);
         }
         return unique;
     }

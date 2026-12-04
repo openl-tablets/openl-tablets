@@ -195,62 +195,30 @@ class ClassUtilsTest {
         assertNull(setFieldInBean("y", null).e);
         assertEquals(10, setFieldInBean("i", 10).i);
 
-        assertThrows(IllegalAccessException.class, () -> {
-            setFieldInBean("b", "value");
-        });
-        assertThrows(IllegalAccessException.class, () -> {
-            setFieldInBean("d", "value");
-        });
-        assertThrows(IllegalAccessException.class, () -> {
-            setFieldInBean("e", "value");
-        });
-        assertThrows(IllegalAccessException.class, () -> {
-            setFieldInBean("f", "value");
-        });
-        assertThrows(IllegalArgumentException.class, () -> {
-            setFieldInBean("a", 10);
-        });
-        assertThrows(IllegalArgumentException.class, () -> {
-            setFieldInBean("c", 10);
-        });
-        assertThrows(IllegalArgumentException.class, () -> {
-            setFieldInBean("i", "10");
-        });
-        assertThrows(IllegalArgumentException.class, () -> {
-            setFieldInBean("i", null);
-        });
-        assertThrows(UnsupportedOperationException.class, () -> {
-            setFieldInBean("x", "not a number");
-        });
-        assertThrows(IllegalArgumentException.class, () -> {
-            setFieldInBean("y", "not a number");
-        });
-        assertThrows(UnsupportedOperationException.class, () -> {
-            setFieldInBean("z", null);
-        });
+        assertThrows(IllegalAccessException.class, () -> setFieldInBean("b", "value"));
+        assertThrows(IllegalAccessException.class, () -> setFieldInBean("d", "value"));
+        assertThrows(IllegalAccessException.class, () -> setFieldInBean("e", "value"));
+        assertThrows(IllegalAccessException.class, () -> setFieldInBean("f", "value"));
+        assertThrows(IllegalArgumentException.class, () -> setFieldInBean("a", 10));
+        assertThrows(IllegalArgumentException.class, () -> setFieldInBean("c", 10));
+        assertThrows(IllegalArgumentException.class, () -> setFieldInBean("i", "10"));
+        assertThrows(IllegalArgumentException.class, () -> setFieldInBean("i", null));
+        assertThrows(UnsupportedOperationException.class, () -> setFieldInBean("x", "not a number"));
+        assertThrows(IllegalArgumentException.class, () -> setFieldInBean("y", "not a number"));
+        assertThrows(UnsupportedOperationException.class, () -> setFieldInBean("z", null));
     }
 
     @Test
     void testGet() throws Exception {
         assertEquals("getter", getFieldInBean("a"));
-        assertThrows(IllegalAccessException.class, () -> {
-            getFieldInBean("b");
-        });
+        assertThrows(IllegalAccessException.class, () -> getFieldInBean("b"));
         assertEquals("public", getFieldInBean("c"));
         assertEquals("final", getFieldInBean("d"));
-        assertThrows(IllegalAccessException.class, () -> {
-            getFieldInBean("e");
-        });
-        assertThrows(IllegalAccessException.class, () -> {
-            getFieldInBean("f");
-        });
+        assertThrows(IllegalAccessException.class, () -> getFieldInBean("e"));
+        assertThrows(IllegalAccessException.class, () -> getFieldInBean("f"));
         assertEquals(10, getFieldInBean("x"));
-        assertThrows(IllegalAccessException.class, () -> {
-            getFieldInBean("y");
-        });
-        assertThrows(IllegalAccessException.class, () -> {
-            getFieldInBean("z");
-        });
+        assertThrows(IllegalAccessException.class, () -> getFieldInBean("y"));
+        assertThrows(IllegalAccessException.class, () -> getFieldInBean("z"));
     }
 
     @Test

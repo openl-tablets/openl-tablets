@@ -22,9 +22,7 @@ class NumberUtilsTest {
 
     @Test
     void testGetDoubleScaleNull() {
-        assertThrows(NullPointerException.class, () -> {
-            NumberUtils.getScale(null);
-        });
+        assertThrows(NullPointerException.class, () -> NumberUtils.getScale(null));
     }
 
     @Test
@@ -39,9 +37,7 @@ class NumberUtilsTest {
 
     @Test
     void testGetNumberScaleNull() {
-        assertThrows(NullPointerException.class, () -> {
-            NumberUtils.getScale((Number) null);
-        });
+        assertThrows(NullPointerException.class, () -> NumberUtils.getScale((Number) null));
     }
 
     @Test

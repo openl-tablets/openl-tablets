@@ -24,9 +24,8 @@ class OpenLServiceTest {
     @Test
     void callNoService() {
         assertNull(OpenLService.rulesFrontend.get());
-        var ex = assertThrows(IllegalArgumentException.class, () -> {
-            OpenLService.call("OpenLRulesService", "worldHello");
-        });
+        var ex = assertThrows(IllegalArgumentException.class,
+                () -> OpenLService.call("OpenLRulesService", "worldHello"));
         assertEquals("Service 'OpenLRulesService' is not found.", ex.getMessage());
         assertNotNull(OpenLService.rulesFrontend.get());
         assertTrue(OpenLService.rulesFrontend.get().getServiceNames().isEmpty());
@@ -42,9 +41,8 @@ class OpenLServiceTest {
         assertNull(OpenLService.rulesFrontend.get());
 
         assertEquals("World, Good Morning!", OpenLService.call("RulesFrontendTest_multimodule", "worldHello", 10));
-        Exception ex = assertThrows(IllegalArgumentException.class, () -> {
-            OpenLService.call("RulesFrontendTest_multimodule", "worldHello", (Object) null);
-        });
+        Exception ex = assertThrows(IllegalArgumentException.class,
+                () -> OpenLService.call("RulesFrontendTest_multimodule", "worldHello", (Object) null));
         assertEquals("Method 'worldHello(null-class)' is not found in service 'RulesFrontendTest_multimodule'.", ex.getMessage());
         assertEquals("i: 5 s: World", OpenLService.call("RulesFrontendTest_multimodule", "worldHello", 5, "World"));
         assertEquals("i: null s: World", OpenLService.call("RulesFrontendTest_multimodule", "worldHello", null, "World"));
@@ -61,9 +59,8 @@ class OpenLServiceTest {
         // Reset with changing to another OpenL repository
         OpenLService.reset();
         System.setProperty("production-repository.uri", "test-resources/MultipleProjectsInDeploymentTest");
-        ex = assertThrows(IllegalArgumentException.class, () -> {
-            OpenLService.call("RulesFrontendTest_multimodule", "worldHello", 10);
-        });
+        ex = assertThrows(IllegalArgumentException.class,
+                () -> OpenLService.call("RulesFrontendTest_multimodule", "worldHello", 10));
         assertEquals("Service 'RulesFrontendTest_multimodule' is not found.", ex.getMessage());
         assertEquals(Arrays.asList("first-hello", "second-hello", "third-hello"), OpenLService.rulesFrontend.get().getServiceNames());
         assertEquals("Hello First world", OpenLService.call("first-hello", "sayHello"));
@@ -74,14 +71,11 @@ class OpenLServiceTest {
         OpenLService.reset();
         System.setProperty("production-repository.uri", "no repo");
 
-        ex = assertThrows(IllegalArgumentException.class, () -> {
-            OpenLService.call("RulesFrontendTest_multimodule", "worldHello", 10);
-        });
+        ex = assertThrows(IllegalArgumentException.class,
+                () -> OpenLService.call("RulesFrontendTest_multimodule", "worldHello", 10));
         assertEquals("Service 'RulesFrontendTest_multimodule' is not found.", ex.getMessage());
 
-        ex = assertThrows(IllegalArgumentException.class, () -> {
-            OpenLService.call("first-hello", "sayHello");
-        });
+        ex = assertThrows(IllegalArgumentException.class, () -> OpenLService.call("first-hello", "sayHello"));
         assertEquals("Service 'first-hello' is not found.", ex.getMessage());
 
         assertTrue(OpenLService.rulesFrontend.get().getServiceNames().isEmpty());
@@ -99,9 +93,8 @@ class OpenLServiceTest {
         assertNull(OpenLService.rulesFrontend.get());
 
         assertEquals("Good Morning", OpenLService.callJSON("RulesFrontendTest_multimodule", "baseHello", "10"));
-        var ex = assertThrows(IllegalArgumentException.class, () -> {
-            OpenLService.callJSON("RulesFrontendTest_multimodule", "worldHello", "10");
-        });
+        var ex = assertThrows(IllegalArgumentException.class,
+                () -> OpenLService.callJSON("RulesFrontendTest_multimodule", "worldHello", "10"));
         assertEquals("Non-unique 'worldHello' method name in service 'RulesFrontendTest_multimodule'. There are 2 methods with the same name.", ex.getMessage());
 
         assertNull(OpenLService.callJSON("RulesFrontendTest_multimodule", "oneArg", null));
@@ -126,9 +119,8 @@ class OpenLServiceTest {
         OpenLService.reset();
         System.setProperty("production-repository.uri", "no repo");
 
-        ex = assertThrows(IllegalArgumentException.class, () -> {
-            OpenLService.callJSON("RulesFrontendTest_multimodule", "worldHello", "10");
-        });
+        ex = assertThrows(IllegalArgumentException.class,
+                () -> OpenLService.callJSON("RulesFrontendTest_multimodule", "worldHello", "10"));
         assertEquals("Service 'RulesFrontendTest_multimodule' is not found.", ex.getMessage());
 
         // Free resources
@@ -233,9 +225,8 @@ class OpenLServiceTest {
         OpenLService.reset();
         System.setProperty("production-repository.uri", "no repo");
 
-        var ex = assertThrows(IllegalArgumentException.class, () -> {
-            OpenLService.callJSONArgs("RulesFrontendTest_multimodule", "worldHello", "10");
-        });
+        var ex = assertThrows(IllegalArgumentException.class,
+                () -> OpenLService.callJSONArgs("RulesFrontendTest_multimodule", "worldHello", "10"));
         assertEquals("Service 'RulesFrontendTest_multimodule' is not found.", ex.getMessage());
 
         // Free resources
@@ -250,29 +241,24 @@ class OpenLServiceTest {
     void callJsonArrayServiceWithWrongArguments() {
         assertNull(OpenLService.rulesFrontend.get());
 
-        var ex = assertThrows(IllegalArgumentException.class, () -> {
-            OpenLService.callJSONArgs("RulesFrontendTest_multimodule", "twoArgs");
-        });
+        var ex = assertThrows(IllegalArgumentException.class,
+                () -> OpenLService.callJSONArgs("RulesFrontendTest_multimodule", "twoArgs"));
         assertEquals("Method 'twoArgs' with 0 input arguments is not found in service 'RulesFrontendTest_multimodule'.", ex.getMessage());
 
-        ex = assertThrows(IllegalArgumentException.class, () -> {
-            OpenLService.callJSONArgs("RulesFrontendTest_multimodule", "twoArgs", (String) null);
-        });
+        ex = assertThrows(IllegalArgumentException.class,
+                () -> OpenLService.callJSONArgs("RulesFrontendTest_multimodule", "twoArgs", (String) null));
         assertEquals("Method 'twoArgs' with 1 input arguments is not found in service 'RulesFrontendTest_multimodule'.", ex.getMessage());
 
-        ex = assertThrows(IllegalArgumentException.class, () -> {
-            OpenLService.callJSONArgs("RulesFrontendTest_multimodule", "twoArgs", "a1");
-        });
+        ex = assertThrows(IllegalArgumentException.class,
+                () -> OpenLService.callJSONArgs("RulesFrontendTest_multimodule", "twoArgs", "a1"));
         assertEquals("Method 'twoArgs' with 1 input arguments is not found in service 'RulesFrontendTest_multimodule'.", ex.getMessage());
 
-        ex = assertThrows(IllegalArgumentException.class, () -> {
-            OpenLService.callJSONArgs("RulesFrontendTest_multimodule", "twoArgs", "a1", "a2", "a3");
-        });
+        ex = assertThrows(IllegalArgumentException.class,
+                () -> OpenLService.callJSONArgs("RulesFrontendTest_multimodule", "twoArgs", "a1", "a2", "a3"));
         assertEquals("Method 'twoArgs' with 3 input arguments is not found in service 'RulesFrontendTest_multimodule'.", ex.getMessage());
 
-        assertThrows(Exception.class, () -> {
-            OpenLService.callJSONArgs("RulesFrontendTest_multimodule", "twoArgs", "Mike", "80");
-        });
+        assertThrows(Exception.class,
+                () -> OpenLService.callJSONArgs("RulesFrontendTest_multimodule", "twoArgs", "Mike", "80"));
 
         // Free resources
         OpenLService.reset();
@@ -327,17 +313,13 @@ class OpenLServiceTest {
 
         assertTrue(serviceBean.toString().startsWith("org.openl.generated.interfaces.VirtualModule$$Proxy"));
 
-        var ex = assertThrows(IllegalArgumentException.class, () -> {
-            serviceBean.absent("Hello");
-        });
+        var ex = assertThrows(IllegalArgumentException.class, () -> serviceBean.absent("Hello"));
         assertEquals("Method 'absent(java.lang.String)' is not found in service 'RulesFrontendTest_multimodule'.", ex.getMessage());
 
         OpenLService.reset();
         System.setProperty("production-repository.uri", "no repo");
 
-        ex = assertThrows(IllegalArgumentException.class, () -> {
-            serviceBean.worldHello(8, "Peace");
-        });
+        ex = assertThrows(IllegalArgumentException.class, () -> serviceBean.worldHello(8, "Peace"));
         assertEquals("Service 'RulesFrontendTest_multimodule' is not found.", ex.getMessage());
 
         // Free resources

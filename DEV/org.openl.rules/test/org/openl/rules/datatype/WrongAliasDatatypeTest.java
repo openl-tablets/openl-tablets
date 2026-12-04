@@ -17,57 +17,41 @@ class WrongAliasDatatypeTest {
 
     @Test
     void test2() {
-        assertThrows(Exception.class, () -> {
-            TestUtils.create("test/rules/datatype/WrongAliasDatatype2Test.xlsx");
-        });
+        assertThrows(Exception.class, () -> TestUtils.create("test/rules/datatype/WrongAliasDatatype2Test.xlsx"));
     }
 
     @Test
     void test3() {
-        assertThrows(Exception.class, () -> {
-            TestUtils.create("test/rules/datatype/WrongAliasDatatype3Test.xlsx");
-        });
+        assertThrows(Exception.class, () -> TestUtils.create("test/rules/datatype/WrongAliasDatatype3Test.xlsx"));
     }
 
     @Test
     void test4() {
-        assertThrows(Exception.class, () -> {
-            TestUtils.create("test/rules/datatype/WrongAliasDatatype4Test.xlsx");
-        });
+        assertThrows(Exception.class, () -> TestUtils.create("test/rules/datatype/WrongAliasDatatype4Test.xlsx"));
     }
 
     @Test
     void test6() {
-        assertThrows(Exception.class, () -> {
-            TestUtils.create("test/rules/datatype/WrongAliasDatatypeUsage2Test.xlsx");
-        });
+        assertThrows(Exception.class, () -> TestUtils.create("test/rules/datatype/WrongAliasDatatypeUsage2Test.xlsx"));
     }
 
     @Test
     void test7() {
-        assertThrows(Exception.class, () -> {
-            TestUtils.create("test/rules/datatype/WrongAliasDatatypeUsage3Test.xlsx");
-        });
+        assertThrows(Exception.class, () -> TestUtils.create("test/rules/datatype/WrongAliasDatatypeUsage3Test.xlsx"));
     }
 
     @Test
     void test8() {
-        assertThrows(Exception.class, () -> {
-            TestUtils.create("test/rules/datatype/WrongAliasDatatypeUsage4Test.xlsx");
-        });
+        assertThrows(Exception.class, () -> TestUtils.create("test/rules/datatype/WrongAliasDatatypeUsage4Test.xlsx"));
     }
 
     @Test
     void test9() {
-        assertThrows(Exception.class, () -> {
-            TestUtils.create("test/rules/datatype/WrongAliasDatatypeUsage5Test.xlsx");
-        });
+        assertThrows(Exception.class, () -> TestUtils.create("test/rules/datatype/WrongAliasDatatypeUsage5Test.xlsx"));
     }
 
     @Test
     void test10() {
-        assertThrows(Exception.class, () -> {
-            TestUtils.create("test/rules/datatype/WrongAliasDatatypeUsage6Test.xlsx");
-        });
+        assertThrows(Exception.class, () -> TestUtils.create("test/rules/datatype/WrongAliasDatatypeUsage6Test.xlsx"));
     }
 }

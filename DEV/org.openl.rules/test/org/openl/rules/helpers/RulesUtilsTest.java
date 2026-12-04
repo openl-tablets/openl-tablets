@@ -2018,9 +2018,7 @@ class RulesUtilsTest {
 
     @Test
     void testError() {
-        assertThrows(OpenLRuntimeException.class, () -> {
-            instance.testError("Ya oshibka, trololo :)");
-        });
+        assertThrows(OpenLRuntimeException.class, () -> instance.testError("Ya oshibka, trololo :)"));
     }
 
     @Test
@@ -2952,9 +2950,8 @@ class RulesUtilsTest {
 
     @Test
     void testRemoveBooleanType_whenArrayOutOfIndex() {
-        assertThrows(OpenLRuntimeException.class, () -> {
-            instance.testBooleanTypeRemove(new boolean[]{true, false, true}, 9);
-        });
+        assertThrows(OpenLRuntimeException.class,
+                () -> instance.testBooleanTypeRemove(new boolean[]{true, false, true}, 9));
     }
 
     @Test
@@ -2971,9 +2968,8 @@ class RulesUtilsTest {
 
     @Test
     void testRemoveBoolean_whenArrayOutOfIndex() {
-        assertThrows(OpenLRuntimeException.class, () -> {
-            instance.testBooleanRemove(new Boolean[]{true, false, true}, 9);
-        });
+        assertThrows(OpenLRuntimeException.class,
+                () -> instance.testBooleanRemove(new Boolean[]{true, false, true}, 9));
     }
 
     @Test
@@ -2990,9 +2986,7 @@ class RulesUtilsTest {
 
     @Test
     void testByteTypeRemove_whenArrayOutOfIndex() {
-        assertThrows(OpenLRuntimeException.class, () -> {
-            instance.testByteTypeRemove(new byte[]{1, 2, 3}, 9);
-        });
+        assertThrows(OpenLRuntimeException.class, () -> instance.testByteTypeRemove(new byte[]{1, 2, 3}, 9));
     }
 
     @Test
@@ -3009,9 +3003,7 @@ class RulesUtilsTest {
 
     @Test
     void testByteRemove_whenArrayOutOfIndex() {
-        assertThrows(OpenLRuntimeException.class, () -> {
-            instance.testByteRemove(new Byte[]{1, 2, 3}, 9);
-        });
+        assertThrows(OpenLRuntimeException.class, () -> instance.testByteRemove(new Byte[]{1, 2, 3}, 9));
     }
 
     @Test
@@ -3028,9 +3020,7 @@ class RulesUtilsTest {
 
     @Test
     void testCharTypeRemove_whenArrayOutOfIndex() {
-        assertThrows(OpenLRuntimeException.class, () -> {
-            instance.testCharTypeRemove(new char[]{'1', '2', '3'}, 9);
-        });
+        assertThrows(OpenLRuntimeException.class, () -> instance.testCharTypeRemove(new char[]{'1', '2', '3'}, 9));
     }
 
     @Test
@@ -3047,9 +3037,7 @@ class RulesUtilsTest {
 
     @Test
     void testCharRemove_whenArrayOutOfIndex() {
-        assertThrows(OpenLRuntimeException.class, () -> {
-            instance.testCharRemove(new Character[]{'1', '2', '3'}, 9);
-        });
+        assertThrows(OpenLRuntimeException.class, () -> instance.testCharRemove(new Character[]{'1', '2', '3'}, 9));
     }
 
     @Test
@@ -3066,9 +3054,7 @@ class RulesUtilsTest {
 
     @Test
     void testDoubleTypeRemove_whenArrayOutOfIndex() {
-        assertThrows(OpenLRuntimeException.class, () -> {
-            instance.testDoubleTypeRemove(new double[]{1, 2, 3}, 9);
-        });
+        assertThrows(OpenLRuntimeException.class, () -> instance.testDoubleTypeRemove(new double[]{1, 2, 3}, 9));
     }
 
     @Test
@@ -3085,9 +3071,7 @@ class RulesUtilsTest {
 
     @Test
     void testDoubleRemove_whenArrayOutOfIndex() {
-        assertThrows(OpenLRuntimeException.class, () -> {
-            instance.testDoubleRemove(new Double[]{1., 2., 3.}, 9);
-        });
+        assertThrows(OpenLRuntimeException.class, () -> instance.testDoubleRemove(new Double[]{1., 2., 3.}, 9));
     }
 
     @Test
@@ -3104,9 +3088,7 @@ class RulesUtilsTest {
 
     @Test
     void testFloatTypeRemove_whenArrayOutOfIndex() {
-        assertThrows(OpenLRuntimeException.class, () -> {
-            instance.testFloatTypeRemove(new float[]{1, 2, 3}, 9);
-        });
+        assertThrows(OpenLRuntimeException.class, () -> instance.testFloatTypeRemove(new float[]{1, 2, 3}, 9));
     }
 
     @Test
@@ -3123,9 +3105,7 @@ class RulesUtilsTest {
 
     @Test
     void testFloatRemove_whenArrayOutOfIndex() {
-        assertThrows(OpenLRuntimeException.class, () -> {
-            instance.testFloatRemove(new Float[]{1f, 2f, 3f}, 9);
-        });
+        assertThrows(OpenLRuntimeException.class, () -> instance.testFloatRemove(new Float[]{1f, 2f, 3f}, 9));
     }
 
     @Test
@@ -3142,9 +3122,7 @@ class RulesUtilsTest {
 
     @Test
     void testIntegerTypeRemove_whenArrayOutOfIndex() {
-        assertThrows(OpenLRuntimeException.class, () -> {
-            instance.testIntegerTypeRemove(new int[]{1, 2, 3}, 9);
-        });
+        assertThrows(OpenLRuntimeException.class, () -> instance.testIntegerTypeRemove(new int[]{1, 2, 3}, 9));
     }
 
     @Test
@@ -3161,9 +3139,7 @@ class RulesUtilsTest {
 
     @Test
     void testIntegerRemove_whenArrayOutOfIndex() {
-        assertThrows(OpenLRuntimeException.class, () -> {
-            instance.testIntegerRemove(new Integer[]{1, 2, 3}, 9);
-        });
+        assertThrows(OpenLRuntimeException.class, () -> instance.testIntegerRemove(new Integer[]{1, 2, 3}, 9));
     }
 
     @Test
@@ -3180,9 +3156,7 @@ class RulesUtilsTest {
 
     @Test
     void testLongTypeRemove_whenArrayOutOfIndex() {
-        assertThrows(OpenLRuntimeException.class, () -> {
-            instance.testLongTypeRemove(new long[]{1, 2, 3}, 9);
-        });
+        assertThrows(OpenLRuntimeException.class, () -> instance.testLongTypeRemove(new long[]{1, 2, 3}, 9));
     }
 
     @Test
@@ -3199,9 +3173,7 @@ class RulesUtilsTest {
 
     @Test
     void testLongRemove_whenArrayOutOfIndex() {
-        assertThrows(OpenLRuntimeException.class, () -> {
-            instance.testLongRemove(new Long[]{1L, 2L, 3L}, 9);
-        });
+        assertThrows(OpenLRuntimeException.class, () -> instance.testLongRemove(new Long[]{1L, 2L, 3L}, 9));
     }
 
     @Test
@@ -3218,9 +3190,7 @@ class RulesUtilsTest {
 
     @Test
     void testObjectTypeRemove_whenArrayOutOfIndex() {
-        assertThrows(OpenLRuntimeException.class, () -> {
-            instance.testObjectTypeRemove(new Object[]{1, 2, 3}, 9);
-        });
+        assertThrows(OpenLRuntimeException.class, () -> instance.testObjectTypeRemove(new Object[]{1, 2, 3}, 9));
     }
 
     @Test
@@ -3237,9 +3207,7 @@ class RulesUtilsTest {
 
     @Test
     void testShortTypeRemove_whenArrayOutOfIndex() {
-        assertThrows(OpenLRuntimeException.class, () -> {
-            instance.testShortTypeRemove(new short[]{1, 2, 3}, 9);
-        });
+        assertThrows(OpenLRuntimeException.class, () -> instance.testShortTypeRemove(new short[]{1, 2, 3}, 9));
     }
 
     @Test
@@ -3256,9 +3224,7 @@ class RulesUtilsTest {
 
     @Test
     void testShortRemove_whenArrayOutOfIndex() {
-        assertThrows(OpenLRuntimeException.class, () -> {
-            instance.testShortRemove(new Short[]{1, 2, 3}, 9);
-        });
+        assertThrows(OpenLRuntimeException.class, () -> instance.testShortRemove(new Short[]{1, 2, 3}, 9));
     }
 
     @Test

@@ -193,9 +193,8 @@ public class SAXReader implements ExcelReader {
         }
         var items = readItemRuns(r, stylesTable, new HashSet<>(sharedStrings.values()));
         var runs = new HashMap<CellAddress, List<TextRun>>();
-        sharedStrings.forEach((cell, index) -> {
-            Optional.ofNullable(items.get(index)).ifPresent(textRuns -> runs.put(cell, textRuns));
-        });
+        sharedStrings.forEach((cell, index) -> Optional.ofNullable(items.get(index))
+                .ifPresent(textRuns -> runs.put(cell, textRuns)));
         return runs;
     }
 
@@ -297,7 +296,7 @@ public class SAXReader implements ExcelReader {
 
             var commentRelList = sheetPart
                     .getRelationshipsByType(XSSFRelation.SHEET_COMMENTS.getRelation());
-            if (commentRelList.size() > 0) {
+            if (!commentRelList.isEmpty()) {
                 // Comments have only one relationship
                 var commentRel = commentRelList.getRelationship(0);
                 var commentPart = pkg.getPart(PackagingURIHelper.createPartName(commentRel.getTargetURI()));

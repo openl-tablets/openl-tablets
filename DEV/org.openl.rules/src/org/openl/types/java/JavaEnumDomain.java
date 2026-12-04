@@ -50,7 +50,7 @@ public class JavaEnumDomain implements IDomain<Object> {
             }
             sb.append(v.toString());
         }
-        return "[" + sb.toString() + "]";
+        return "[" + sb + "]";
     }
 
     @Override

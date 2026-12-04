@@ -1,7 +1,5 @@
 package org.openl.studio.projects.model.merge;
 
-import java.util.ArrayList;
-import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
 import java.util.TreeSet;
@@ -55,7 +53,7 @@ public class ConflictGroup {
     }
 
     public List<String> getFiles() {
-        return Collections.unmodifiableList(new ArrayList<>(files));
+        return List.copyOf(files);
     }
 
     public void addFile(String file) {

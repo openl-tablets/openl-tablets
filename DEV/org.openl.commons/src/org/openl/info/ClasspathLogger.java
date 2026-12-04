@@ -38,7 +38,7 @@ final class ClasspathLogger extends OpenLLogger {
         try {
             Class<?> cls = clazz.getMethod("toString").getDeclaringClass();
             if (cls != Object.class) {
-                name = classLoader.toString() + "  Class: " + name + " #" + System.identityHashCode(classLoader);
+                name = classLoader + "  Class: " + name + " #" + System.identityHashCode(classLoader);
             }
         } catch (NoSuchMethodException e) {
             // Ignore
@@ -48,7 +48,7 @@ final class ClasspathLogger extends OpenLLogger {
             var getName = clazz.getMethod("getName");
             var getNameStr = getName.invoke(classLoader);
             if (getNameStr != null) {
-                name += "  Name: " + getNameStr.toString();
+                name += "  Name: " + getNameStr;
             }
         } catch (Exception e) {
             log.debug("Ignored error: ", e);

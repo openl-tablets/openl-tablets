@@ -111,7 +111,7 @@ public final class Strings {
      * @return the <code>true</code> if any of the chars are found, <code>false</code> if no match or null input
      */
     public static boolean containsAny(String str, char... chars) {
-        if (isEmpty0(str) || chars == null || chars.length == 0) {
+        if (isEmpty0(str) || chars == null) {
             return false;
         }
         for (char ch : chars) {

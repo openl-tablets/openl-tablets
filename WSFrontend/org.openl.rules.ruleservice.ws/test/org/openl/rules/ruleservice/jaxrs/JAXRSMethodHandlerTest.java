@@ -22,17 +22,13 @@ class JAXRSMethodHandlerTest {
 
     @Test
     void checkNullTargetConstructorArgument() {
-        assertThrows(NullPointerException.class, () -> {
-            new JAXRSMethodHandler(null, new HashMap<>());
-        });
+        assertThrows(NullPointerException.class, () -> new JAXRSMethodHandler(null, new HashMap<>()));
     }
 
     @Test
     void checkNullMethodsConstructorArgument() {
         var target = new Object();
-        assertThrows(NullPointerException.class, () -> {
-            new JAXRSMethodHandler(target, null);
-        });
+        assertThrows(NullPointerException.class, () -> new JAXRSMethodHandler(target, null));
     }
 
     @Test

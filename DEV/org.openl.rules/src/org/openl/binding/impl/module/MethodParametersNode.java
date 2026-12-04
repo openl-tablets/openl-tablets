@@ -48,11 +48,9 @@ public class MethodParametersNode extends ABoundNode {
                 params[i] = new ParameterDeclaration(children[i].getType(), null, null, null);
             }
         }
-        checkConflicts.entrySet().stream().filter(e -> e.getValue() > 1).forEach(e -> {
-            bindingContext.addError(SyntaxNodeExceptionUtils.createError(
-                    "Multiple method parameters refer to the same context property '%s'.".formatted(e.getKey()),
-                    getSyntaxNode()));
-        });
+        checkConflicts.entrySet().stream().filter(e -> e.getValue() > 1).forEach(e -> bindingContext.addError(SyntaxNodeExceptionUtils.createError(
+                "Multiple method parameters refer to the same context property '%s'.".formatted(e.getKey()),
+                getSyntaxNode())));
         return new MethodSignature(params);
 
     }

@@ -462,11 +462,9 @@ public class Table implements ITable {
     }
 
     private boolean isSupportMultirow() {
-        if (dataModel.getDescriptors().length > 0) {
-            for (ColumnDescriptor descriptor : dataModel.getDescriptors()) {
-                if (descriptor.isSupportMultirows()) {
-                    return true;
-                }
+        for (ColumnDescriptor descriptor : dataModel.getDescriptors()) {
+            if (descriptor.isSupportMultirows()) {
+                return true;
             }
         }
         return false;

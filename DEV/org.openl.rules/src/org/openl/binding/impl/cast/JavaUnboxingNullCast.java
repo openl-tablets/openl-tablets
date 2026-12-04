@@ -1,7 +1,5 @@
 package org.openl.binding.impl.cast;
 
-import java.util.Collections;
-import java.util.HashMap;
 import java.util.Map;
 
 import lombok.AccessLevel;
@@ -13,21 +11,16 @@ import org.openl.types.java.JavaOpenClass;
 @RequiredArgsConstructor(access = AccessLevel.PRIVATE)
 public class JavaUnboxingNullCast implements IOpenCast {
 
-    private static final Map<Class<?>, JavaUnboxingNullCast> FACTORY;
-
-    static {
-        var factory = new HashMap<Class<?>, JavaUnboxingNullCast>();
-        factory.put(void.class, new JavaUnboxingNullCast(JavaOpenClass.getOpenClass(void.class)));
-        factory.put(boolean.class, new JavaUnboxingNullCast(JavaOpenClass.getOpenClass(boolean.class)));
-        factory.put(byte.class, new JavaUnboxingNullCast(JavaOpenClass.getOpenClass(byte.class)));
-        factory.put(short.class, new JavaUnboxingNullCast(JavaOpenClass.getOpenClass(short.class)));
-        factory.put(char.class, new JavaUnboxingNullCast(JavaOpenClass.getOpenClass(char.class)));
-        factory.put(int.class, new JavaUnboxingNullCast(JavaOpenClass.getOpenClass(int.class)));
-        factory.put(long.class, new JavaUnboxingNullCast(JavaOpenClass.getOpenClass(long.class)));
-        factory.put(float.class, new JavaUnboxingNullCast(JavaOpenClass.getOpenClass(float.class)));
-        factory.put(double.class, new JavaUnboxingNullCast(JavaOpenClass.getOpenClass(double.class)));
-        FACTORY = Collections.unmodifiableMap(factory);
-    }
+    private static final Map<Class<?>, JavaUnboxingNullCast> FACTORY = Map.of(
+            void.class, new JavaUnboxingNullCast(JavaOpenClass.getOpenClass(void.class)),
+            boolean.class, new JavaUnboxingNullCast(JavaOpenClass.getOpenClass(boolean.class)),
+            byte.class, new JavaUnboxingNullCast(JavaOpenClass.getOpenClass(byte.class)),
+            short.class, new JavaUnboxingNullCast(JavaOpenClass.getOpenClass(short.class)),
+            char.class, new JavaUnboxingNullCast(JavaOpenClass.getOpenClass(char.class)),
+            int.class, new JavaUnboxingNullCast(JavaOpenClass.getOpenClass(int.class)),
+            long.class, new JavaUnboxingNullCast(JavaOpenClass.getOpenClass(long.class)),
+            float.class, new JavaUnboxingNullCast(JavaOpenClass.getOpenClass(float.class)),
+            double.class, new JavaUnboxingNullCast(JavaOpenClass.getOpenClass(double.class)));
 
     private final IOpenClass primitiveOpenType;
 

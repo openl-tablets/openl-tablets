@@ -33,9 +33,8 @@ class ProjectUploaderTest {
         var finalizeProject = (Consumer<RulesProject>) mock(Consumer.class);
         var awaitVisibility = mock(Runnable.class);
 
-        try (var creators = mockConstruction(ExcelFilesProjectCreator.class, (creator, context) -> {
-            when(creator.createRulesProject()).thenReturn(rulesProject);
-        })) {
+        try (var creators = mockConstruction(ExcelFilesProjectCreator.class,
+                (creator, context) -> when(creator.createRulesProject()).thenReturn(rulesProject))) {
             var uploader = new ProjectUploader(
                     repository,
                     List.of(new ProjectFile("rules.xlsx", InputStream.nullInputStream())),

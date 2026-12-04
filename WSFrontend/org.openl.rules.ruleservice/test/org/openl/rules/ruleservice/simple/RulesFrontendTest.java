@@ -45,9 +45,8 @@ class RulesFrontendTest {
     @Test
     void testProxyServices() throws MethodInvocationException {
         assertEquals("World, Good Morning!", frontend.execute("RulesFrontendTest_multimodule", "worldHello", 10));
-        assertThrows(MethodInvocationException.class, () -> {
-            frontend.execute("RulesFrontendTest_multimodule", "worldHello", (Object) null);
-        });
+        assertThrows(MethodInvocationException.class,
+                () -> frontend.execute("RulesFrontendTest_multimodule", "worldHello", (Object) null));
 
         assertEquals("i: 5 s: World", frontend.execute("RulesFrontendTest_multimodule", "worldHello", 5, "World"));
         assertEquals("i: null s: World", frontend.execute("RulesFrontendTest_multimodule", "worldHello", null, "World"));
@@ -57,9 +56,8 @@ class RulesFrontendTest {
 
     @Test
     void testProxyServicesNotExistedMethod() {
-        assertThrows(MethodInvocationException.class, () -> {
-            frontend.execute("RulesFrontendTest_multimodule", "notExistedMethod", 10);
-        });
+        assertThrows(MethodInvocationException.class,
+                () -> frontend.execute("RulesFrontendTest_multimodule", "notExistedMethod", 10));
     }
 
     @Test

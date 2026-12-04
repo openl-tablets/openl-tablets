@@ -72,15 +72,12 @@ public class TextPlainMessageProvider implements MessageBodyWriter, MessageBodyR
                            MediaType mediaType,
                            MultivaluedMap multivaluedMap,
                            InputStream inputStream) throws IOException, WebApplicationException {
-        try {
+        // Without closing the stream it is not working as expected. Other implementations from CXF also close the
+        // stream implicitly. But in the interface pointed that it should be done by a caller, not inside
+        // implementations.
+        try (inputStream) {
             final var str = new String(inputStream.readAllBytes(), StandardCharsets.UTF_8);
             return objectMapper.readValue(quote(str), aClass);
-        } finally {
-        /*
-        Without closing the stream it is not working as expected. Other implementations from CXF also close the stream
-        implicitly. But in the interface pointed that it should be done by a caller, not inside implementations.
-         */
-            inputStream.close();
         }
     }
 

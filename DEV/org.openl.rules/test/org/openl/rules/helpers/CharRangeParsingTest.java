@@ -91,9 +91,7 @@ class CharRangeParsingTest {
 
     @Test
     void testParseException() {
-        assertThrows(RuntimeException.class, () -> {
-            new StringRange(null);
-        });
+        assertThrows(RuntimeException.class, () -> new StringRange(null));
     }
 
 }

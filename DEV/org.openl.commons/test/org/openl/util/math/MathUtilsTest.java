@@ -214,12 +214,8 @@ class MathUtilsTest {
         assertEquals((byte)22, MathUtils.big(values, 3));
         assertEquals((byte)10, MathUtils.big(values, 4));
         assertEquals((byte)4, MathUtils.big(values, 5));
-        assertThrows(IllegalArgumentException.class, () -> {
-            MathUtils.big(values, 0);
-        });
-        assertThrows(IllegalArgumentException.class, () -> {
-            MathUtils.big(values, 6);
-        });
+        assertThrows(IllegalArgumentException.class, () -> MathUtils.big(values, 0));
+        assertThrows(IllegalArgumentException.class, () -> MathUtils.big(values, 6));
         assertNull(MathUtils.big((byte[])null, 1));
     }
 
@@ -231,12 +227,8 @@ class MathUtilsTest {
         assertEquals((short)22, MathUtils.big(values, 3));
         assertEquals((short)10, MathUtils.big(values, 4));
         assertEquals((short)4, MathUtils.big(values, 5));
-        assertThrows(IllegalArgumentException.class, () -> {
-            MathUtils.big(values, 0);
-        });
-        assertThrows(IllegalArgumentException.class, () -> {
-            MathUtils.big(values, 6);
-        });
+        assertThrows(IllegalArgumentException.class, () -> MathUtils.big(values, 0));
+        assertThrows(IllegalArgumentException.class, () -> MathUtils.big(values, 6));
         assertNull(MathUtils.big((short[])null, 1));
     }
 
@@ -248,12 +240,8 @@ class MathUtilsTest {
         assertEquals(22, MathUtils.big(values, 3));
         assertEquals(10, MathUtils.big(values, 4));
         assertEquals(4, MathUtils.big(values, 5));
-        assertThrows(IllegalArgumentException.class, () -> {
-            MathUtils.big(values, 0);
-        });
-        assertThrows(IllegalArgumentException.class, () -> {
-            MathUtils.big(values, 6);
-        });
+        assertThrows(IllegalArgumentException.class, () -> MathUtils.big(values, 0));
+        assertThrows(IllegalArgumentException.class, () -> MathUtils.big(values, 6));
         assertNull(MathUtils.big((int[])null, 1));
     }
 
@@ -265,12 +253,8 @@ class MathUtilsTest {
         assertEquals(22, MathUtils.big(values, 3));
         assertEquals(10, MathUtils.big(values, 4));
         assertEquals(4, MathUtils.big(values, 5));
-        assertThrows(IllegalArgumentException.class, () -> {
-            MathUtils.big(values, 0);
-        });
-        assertThrows(IllegalArgumentException.class, () -> {
-            MathUtils.big(values, 6);
-        });
+        assertThrows(IllegalArgumentException.class, () -> MathUtils.big(values, 0));
+        assertThrows(IllegalArgumentException.class, () -> MathUtils.big(values, 6));
         assertNull(MathUtils.big((long[])null, 1));
     }
 
@@ -282,12 +266,8 @@ class MathUtilsTest {
         assertEquals(22, MathUtils.big(values, 3));
         assertEquals(10, MathUtils.big(values, 4));
         assertEquals(4, MathUtils.big(values, 5));
-        assertThrows(IllegalArgumentException.class, () -> {
-            MathUtils.big(values, 0);
-        });
-        assertThrows(IllegalArgumentException.class, () -> {
-            MathUtils.big(values, 6);
-        });
+        assertThrows(IllegalArgumentException.class, () -> MathUtils.big(values, 0));
+        assertThrows(IllegalArgumentException.class, () -> MathUtils.big(values, 6));
         assertNull(MathUtils.big((float[]) null, 1));
     }
 
@@ -299,12 +279,8 @@ class MathUtilsTest {
         assertEquals(22, MathUtils.big(values, 3));
         assertEquals(10, MathUtils.big(values, 4));
         assertEquals(4, MathUtils.big(values, 5));
-        assertThrows(IllegalArgumentException.class, () -> {
-            MathUtils.big(values, 0);
-        });
-        assertThrows(IllegalArgumentException.class, () -> {
-            MathUtils.big(values, 6);
-        });
+        assertThrows(IllegalArgumentException.class, () -> MathUtils.big(values, 0));
+        assertThrows(IllegalArgumentException.class, () -> MathUtils.big(values, 6));
         assertNull(MathUtils.big((double[]) null, 1));
     }
 
@@ -345,12 +321,8 @@ class MathUtilsTest {
         assertEquals((byte)22, MathUtils.small(values, 3));
         assertEquals((byte)44, MathUtils.small(values, 4));
         assertEquals((byte)45, MathUtils.small(values, 5));
-        assertThrows(IllegalArgumentException.class, () -> {
-            MathUtils.small(values, 0);
-        });
-        assertThrows(IllegalArgumentException.class, () -> {
-            MathUtils.small(values, 6);
-        });
+        assertThrows(IllegalArgumentException.class, () -> MathUtils.small(values, 0));
+        assertThrows(IllegalArgumentException.class, () -> MathUtils.small(values, 6));
         assertNull(MathUtils.small((byte[]) null, 1));
     }
 
@@ -362,12 +334,8 @@ class MathUtilsTest {
         assertEquals((short)22, MathUtils.small(values, 3));
         assertEquals((short)44, MathUtils.small(values, 4));
         assertEquals((short)45, MathUtils.small(values, 5));
-        assertThrows(IllegalArgumentException.class, () -> {
-            MathUtils.small(values, 0);
-        });
-        assertThrows(IllegalArgumentException.class, () -> {
-            MathUtils.small(values, 6);
-        });
+        assertThrows(IllegalArgumentException.class, () -> MathUtils.small(values, 0));
+        assertThrows(IllegalArgumentException.class, () -> MathUtils.small(values, 6));
         assertNull(MathUtils.small((short[]) null, 1));
     }
 
@@ -379,12 +347,8 @@ class MathUtilsTest {
         assertEquals(22, MathUtils.small(values, 3));
         assertEquals(44, MathUtils.small(values, 4));
         assertEquals(45, MathUtils.small(values, 5));
-        assertThrows(IllegalArgumentException.class, () -> {
-            MathUtils.small(values, 0);
-        });
-        assertThrows(IllegalArgumentException.class, () -> {
-            MathUtils.small(values, 6);
-        });
+        assertThrows(IllegalArgumentException.class, () -> MathUtils.small(values, 0));
+        assertThrows(IllegalArgumentException.class, () -> MathUtils.small(values, 6));
         assertNull(MathUtils.small((int[]) null, 1));
     }
 
@@ -396,12 +360,8 @@ class MathUtilsTest {
         assertEquals(22, MathUtils.small(values, 3));
         assertEquals(44, MathUtils.small(values, 4));
         assertEquals(45, MathUtils.small(values, 5));
-        assertThrows(IllegalArgumentException.class, () -> {
-            MathUtils.small(values, 0);
-        });
-        assertThrows(IllegalArgumentException.class, () -> {
-            MathUtils.small(values, 6);
-        });
+        assertThrows(IllegalArgumentException.class, () -> MathUtils.small(values, 0));
+        assertThrows(IllegalArgumentException.class, () -> MathUtils.small(values, 6));
         assertNull(MathUtils.small((long[]) null, 1));
     }
 
@@ -413,12 +373,8 @@ class MathUtilsTest {
         assertEquals(22, MathUtils.small(values, 3));
         assertEquals(44, MathUtils.small(values, 4));
         assertEquals(45, MathUtils.small(values, 5));
-        assertThrows(IllegalArgumentException.class, () -> {
-            MathUtils.small(values, 0);
-        });
-        assertThrows(IllegalArgumentException.class, () -> {
-            MathUtils.small(values, 6);
-        });
+        assertThrows(IllegalArgumentException.class, () -> MathUtils.small(values, 0));
+        assertThrows(IllegalArgumentException.class, () -> MathUtils.small(values, 6));
         assertNull(MathUtils.small((float[]) null, 1));
     }
 
@@ -430,12 +386,8 @@ class MathUtilsTest {
         assertEquals(22, MathUtils.small(values, 3));
         assertEquals(44, MathUtils.small(values, 4));
         assertEquals(45, MathUtils.small(values, 5));
-        assertThrows(IllegalArgumentException.class, () -> {
-            MathUtils.small(values, 0);
-        });
-        assertThrows(IllegalArgumentException.class, () -> {
-            MathUtils.small(values, 6);
-        });
+        assertThrows(IllegalArgumentException.class, () -> MathUtils.small(values, 0));
+        assertThrows(IllegalArgumentException.class, () -> MathUtils.small(values, 6));
         assertNull(MathUtils.small((double[]) null, 1));
     }
 

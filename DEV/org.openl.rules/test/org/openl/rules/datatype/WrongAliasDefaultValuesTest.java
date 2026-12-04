@@ -10,30 +10,22 @@ class WrongAliasDefaultValuesTest {
 
     @Test
     void test1() {
-        assertThrows(Exception.class, () -> {
-            TestUtils.create("test/rules/datatype/WrongAliasDefaultValues1.xls");
-        });
+        assertThrows(Exception.class, () -> TestUtils.create("test/rules/datatype/WrongAliasDefaultValues1.xls"));
     }
 
     @Test
     void test2() {
-        assertThrows(Exception.class, () -> {
-            TestUtils.create("test/rules/datatype/WrongAliasDefaultValues2.xls");
-        });
+        assertThrows(Exception.class, () -> TestUtils.create("test/rules/datatype/WrongAliasDefaultValues2.xls"));
     }
 
     @Test
     void test3() {
-        assertThrows(Exception.class, () -> {
-            TestUtils.create("test/rules/datatype/WrongAliasDefaultValues3.xls");
-        });
+        assertThrows(Exception.class, () -> TestUtils.create("test/rules/datatype/WrongAliasDefaultValues3.xls"));
     }
 
     @Test
     void test4() {
-        assertThrows(Exception.class, () -> {
-            TestUtils.create("test/rules/datatype/WrongAliasDefaultValues4.xls");
-        });
+        assertThrows(Exception.class, () -> TestUtils.create("test/rules/datatype/WrongAliasDefaultValues4.xls"));
     }
 
 }

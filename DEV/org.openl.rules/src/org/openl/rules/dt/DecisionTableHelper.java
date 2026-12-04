@@ -128,7 +128,6 @@ public final class DecisionTableHelper {
     private static final List<Class<?>> DOUBLE_TYPES = Arrays
             .asList(float.class, double.class, java.lang.Float.class, java.lang.Double.class, BigDecimal.class);
     private static final List<Class<?>> CHAR_TYPES = Arrays.asList(char.class, Character.class);
-    private static final List<Class<?>> STRING_TYPES = Arrays.asList(String.class);
     private static final List<Class<?>> DATE_TYPES = Collections.singletonList(Date.class);
     private static final List<Class<?>> RANGE_TYPES = Arrays
             .asList(IntRange.class, DoubleRange.class, CharRange.class, StringRange.class, DateRange.class);
@@ -4682,7 +4681,7 @@ public final class DecisionTableHelper {
             this.isDoubleType = DOUBLE_TYPES.contains(type.getInstanceClass());
             this.isCharType = CHAR_TYPES.contains(type.getInstanceClass());
             this.isDateType = DATE_TYPES.contains(type.getInstanceClass());
-            this.isStringType = STRING_TYPES.contains(type.getInstanceClass());
+            this.isStringType = type.getInstanceClass() == String.class;
             this.isRangeType = RANGE_TYPES.contains(type.getInstanceClass());
         }
 

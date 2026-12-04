@@ -384,9 +384,7 @@ class StringRangeParsingTest {
 
     @Test
     void testParseException() {
-        assertThrows(RuntimeException.class, () -> {
-            new StringRange(null);
-        });
+        assertThrows(RuntimeException.class, () -> new StringRange(null));
     }
 
     private void assertInclude(StringRange range, String... args) {

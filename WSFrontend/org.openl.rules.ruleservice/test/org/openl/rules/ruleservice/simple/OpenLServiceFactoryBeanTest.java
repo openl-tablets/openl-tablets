@@ -62,9 +62,7 @@ class OpenLServiceFactoryBeanTest {
 
     @Test
     void testAbsentMethods() {
-        assertThrows(MethodInvocationRuntimeException.class, () -> {
-            ruleService1.absent("X");
-        });
+        assertThrows(MethodInvocationRuntimeException.class, () -> ruleService1.absent("X"));
     }
 
     @Test

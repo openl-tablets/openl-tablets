@@ -8,8 +8,6 @@ import java.lang.reflect.Method;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.Collections;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Map.Entry;
 import java.util.Set;
@@ -41,28 +39,16 @@ import org.openl.util.ClassUtils;
 @Slf4j
 public class StoreLogDataMapper {
 
-
-    private static final Set<Class<? extends Annotation>> CUSTOM_ANNOTATIONS;
-    private static final Set<Class<? extends Annotation>> MAPPING_ANNOTATIONS;
-
-    static {
-        Set<Class<? extends Annotation>> customAnnotations = new HashSet<>();
-        customAnnotations.add(Value.class);
-        CUSTOM_ANNOTATIONS = Collections.unmodifiableSet(customAnnotations);
-
-        Set<Class<? extends Annotation>> mappingAnnotations = new HashSet<>(Set.of(
-                Publisher.class,
-                IncomingTime.class,
-                OutcomingTime.class,
-                MethodName.class,
-                Url.class,
-                Request.class,
-                Response.class,
-                ServiceName.class,
-                KafkaMessageHeader.class));
-
-        MAPPING_ANNOTATIONS = Collections.unmodifiableSet(mappingAnnotations);
-    }
+    private static final Set<Class<? extends Annotation>> CUSTOM_ANNOTATIONS = Set.of(Value.class);
+    private static final Set<Class<? extends Annotation>> MAPPING_ANNOTATIONS = Set.of(Publisher.class,
+            IncomingTime.class,
+            OutcomingTime.class,
+            MethodName.class,
+            Url.class,
+            Request.class,
+            Response.class,
+            ServiceName.class,
+            KafkaMessageHeader.class);
 
     public void map(StoreLogData storeLogData, Object target) {
         if (target == null) {

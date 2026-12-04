@@ -40,15 +40,11 @@ class String2ConstructorConvertorTest {
 
     @Test
     void testParseNoConstructor() {
-        assertThrows(IllegalArgumentException.class, () -> {
-            new String2ConstructorConvertor<>(Object.class);
-        });
+        assertThrows(IllegalArgumentException.class, () -> new String2ConstructorConvertor<>(Object.class));
     }
 
     @Test
     void testFormatNoConstructor() {
-        assertThrows(IllegalArgumentException.class, () -> {
-            new String2ConstructorConvertor<>(Object.class);
-        });
+        assertThrows(IllegalArgumentException.class, () -> new String2ConstructorConvertor<>(Object.class));
     }
 }

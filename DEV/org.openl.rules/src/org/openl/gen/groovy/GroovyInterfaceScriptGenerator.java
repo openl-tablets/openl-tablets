@@ -80,7 +80,7 @@ public class GroovyInterfaceScriptGenerator {
     }
 
     private String writeInterface() {
-        StringBuilder s = new StringBuilder("");
+        StringBuilder s = new StringBuilder();
         s.append("package")
                 .append(" ")
                 .append(packageName)

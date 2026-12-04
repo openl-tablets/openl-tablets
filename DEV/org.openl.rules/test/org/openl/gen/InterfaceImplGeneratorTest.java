@@ -138,9 +138,7 @@ class InterfaceImplGeneratorTest {
 
     @Test
     void testNotInterfaceGeneration() {
-        assertThrows(IllegalArgumentException.class, () -> {
-            new InterfaceImplBuilder(Date.class);
-        });
+        assertThrows(IllegalArgumentException.class, () -> new InterfaceImplBuilder(Date.class));
     }
 
     @Test

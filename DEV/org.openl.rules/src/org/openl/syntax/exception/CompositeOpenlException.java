@@ -72,7 +72,7 @@ public class CompositeOpenlException extends RuntimeException {
 
         printWriter.close();
 
-        return superMessage + stringWriter.toString();
+        return superMessage + stringWriter;
     }
 
     public OpenLMessage[] getErrorMessages() {

@@ -181,17 +181,15 @@ public class OpenApiSpringMvcReaderImpl {
     private void parseMethod(OpenApiContext apiContext,
                              MethodInfo methodInfo,
                              List<ControllerAdviceInfo> controllerAdviceInfos) {
-        final var operation = Optional.ofNullable(apiContext.getPaths().get(methodInfo.getPathPattern())).map(path -> {
-            return switch (methodInfo.getRequestMethod()) {
-                case GET -> path.getGet();
-                case HEAD -> path.getHead();
-                case POST -> path.getPost();
-                case PUT -> path.getPut();
-                case PATCH -> path.getPatch();
-                case DELETE -> path.getDelete();
-                case OPTIONS -> path.getOptions();
-                case TRACE -> path.getTrace();
-            };
+        final var operation = Optional.ofNullable(apiContext.getPaths().get(methodInfo.getPathPattern())).map(path -> switch (methodInfo.getRequestMethod()) {
+            case GET -> path.getGet();
+            case HEAD -> path.getHead();
+            case POST -> path.getPost();
+            case PUT -> path.getPut();
+            case PATCH -> path.getPatch();
+            case DELETE -> path.getDelete();
+            case OPTIONS -> path.getOptions();
+            case TRACE -> path.getTrace();
         }).orElseGet(Operation::new);
 
         if (isDeprecatedMethod(methodInfo.getMethod())) {

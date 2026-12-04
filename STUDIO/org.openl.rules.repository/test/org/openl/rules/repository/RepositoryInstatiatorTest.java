@@ -31,9 +31,7 @@ class RepositoryInstatiatorTest {
 
     @Test
     void illegal() {
-        assertThrows(InvalidPathException.class, () -> {
-            repo.list("target/../../");
-        });
+        assertThrows(InvalidPathException.class, () -> repo.list("target/../../"));
     }
 
     @Test

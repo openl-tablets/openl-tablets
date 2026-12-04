@@ -35,11 +35,8 @@ class ZipSpringConfigurationServiceManagerTest {
 
     @Test
     void testExceptionFramework() {
-        assertThrows(MethodInvocationException.class, () -> {
-            frontend.execute("ErrorTest_ErrorTest",
-                    "vehicleEligibilityScore",
-                    "test");
-        });
+        assertThrows(MethodInvocationException.class,
+                () -> frontend.execute("ErrorTest_ErrorTest", "vehicleEligibilityScore", "test"));
     }
 
 }

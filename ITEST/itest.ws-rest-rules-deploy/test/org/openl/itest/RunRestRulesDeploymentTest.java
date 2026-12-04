@@ -50,9 +50,7 @@ class RunRestRulesDeploymentTest {
         client.send("EPBDS-8758/doSomething_v1.deploy.post");
         client.send("EPBDS-8758/doSomething_v1.get");
 
-        AsyncExecutor executor = new AsyncExecutor(() -> {
-            client.send("EPBDS-8758/doSomething.get");
-        });
+        AsyncExecutor executor = new AsyncExecutor(() -> client.send("EPBDS-8758/doSomething.get"));
         TaskScheduler taskScheduler = new TaskScheduler();
 
         executor.start();
@@ -86,9 +84,7 @@ class RunRestRulesDeploymentTest {
         client.send("EPBDS-8758/doSomething_v1.deploy.post");
         client.send("EPBDS-8758/doSomething_v1.get");
 
-        AsyncExecutor executor = new AsyncExecutor(() -> {
-            client.send("EPBDS-8758/doSomething.get");
-        });
+        AsyncExecutor executor = new AsyncExecutor(() -> client.send("EPBDS-8758/doSomething.get"));
         executor.start();
 
         AsyncExecutor deployers = AsyncExecutor.start(() -> client.send("EPBDS-8758/doSomething_v2.deploy.post"),

@@ -201,7 +201,7 @@ class DependentParametersOptimizedAlgorithm {
         var values = factory instanceof ContainsInInputArrayChainFactory chain ? chain.getValues()
                 : List.<ConditionParameter>of();
         var valueType = values.isEmpty() ? conditionParamType
-                : values.get(0).condition().getParams()[values.get(0).index()].getType();
+                : values.getFirst().condition().getParams()[values.getFirst().index()].getType();
         var evaluator = makeContainsInInputArrayEvaluator(expressionType, valueType, values, bindingContext);
         if (evaluator != null) {
             evaluator.setOptimizedSourceCode(factory.getExpression());
@@ -580,7 +580,7 @@ class DependentParametersOptimizedAlgorithm {
             List<Triple<String, RelationType, String>> chain,
             IMethodSignature signature,
             ICondition[] conditions) {
-        var inputPath = chain.get(0).getLeft();
+        var inputPath = chain.getFirst().getLeft();
         IParameterDeclaration signatureParam = getParameter(inputPath, signature);
         if (signatureParam == null || findColumnParameter(inputPath, conditions) != null) {
             // the array is searched in, so it must come from the inputs of the table and not from a column

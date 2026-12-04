@@ -70,7 +70,7 @@ public class POJOByteCodeGenerator {
 
         this.writers = new ArrayList<>();
         writers.add(new DefaultConstructorWriter(beanNameWithPackage, parentType, this.fields));
-        if (additionalConstructor && allFields.size() > 0 && isFollowJavaSpecification(
+        if (additionalConstructor && !allFields.isEmpty() && isFollowJavaSpecification(
                 allFields) && !OBJECT_TYPE_DESCRIPTION.getTypeName().equals(parentType.getTypeDescriptor())) {
             // Generate constructor with parameters only in case where there are
             // less than 256 arguments.

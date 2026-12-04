@@ -128,7 +128,7 @@ final class FieldBoundNodeUsageCreator implements NodeUsageCreator {
                     .filter(e -> e.getField(boundField.getName()) != null)
                     .collect(Collectors.groupingBy(c -> c.getField(boundField.getName()).getType()));
             var classNames = new StringBuilder();
-            if (groupedByTypes.keySet().size() > 1) {
+            if (groupedByTypes.size() > 1) {
                 for (Map.Entry<IOpenClass, List<CustomSpreadsheetResultOpenClass>> e : groupedByTypes.entrySet()) {
                     classNames.append("\n").append(MethodUtil.printType(e.getKey())).append(" in ");
                     classNames.append(concatenateSpreadsheetResultTables(new ArrayList<>(e.getValue())));

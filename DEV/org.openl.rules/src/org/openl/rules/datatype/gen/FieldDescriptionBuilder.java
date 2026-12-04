@@ -1,7 +1,5 @@
 package org.openl.rules.datatype.gen;
 
-import java.util.Collections;
-import java.util.HashMap;
 import java.util.Map;
 
 import org.openl.gen.FieldDescription;
@@ -11,20 +9,15 @@ import org.openl.rules.convertor.String2DataConvertorFactory;
 
 public class FieldDescriptionBuilder {
 
-    private static final Map<String, Class<?>> CLASSMAP;
-
-    static {
-        Map<String, Class<?>> classMap = new HashMap<>();
-        classMap.put("int", int.class);
-        classMap.put("long", long.class);
-        classMap.put("char", char.class);
-        classMap.put("short", short.class);
-        classMap.put("byte", byte.class);
-        classMap.put("double", double.class);
-        classMap.put("float", float.class);
-        classMap.put("boolean", boolean.class);
-        CLASSMAP = Collections.unmodifiableMap(classMap);
-    }
+    private static final Map<String, Class<?>> CLASSMAP = Map.of(
+            "int", int.class,
+            "long", long.class,
+            "char", char.class,
+            "short", short.class,
+            "byte", byte.class,
+            "double", double.class,
+            "float", float.class,
+            "boolean", boolean.class);
 
     private final String typeName;
     private String defaultValueAsString;

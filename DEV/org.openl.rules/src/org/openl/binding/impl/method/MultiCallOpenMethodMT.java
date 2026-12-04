@@ -24,9 +24,14 @@ public class MultiCallOpenMethodMT extends MultiCallOpenMethod {
             super.invokeMethodAndSetResultToArray(target, env, callParameters, results, resultLength, index);
         } else {
             final var callParameters1 = callParameters.clone();
-            ServiceMT.getInstance().execute(env, e -> {
-                super.invokeMethodAndSetResultToArray(target, e, callParameters1, results, resultLength, index);
-            });
+            ServiceMT.getInstance()
+                    .execute(env,
+                            e -> super.invokeMethodAndSetResultToArray(target,
+                                    e,
+                                    callParameters1,
+                                    results,
+                                    resultLength,
+                                    index));
         }
     }
 

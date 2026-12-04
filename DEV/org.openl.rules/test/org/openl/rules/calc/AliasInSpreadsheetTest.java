@@ -11,8 +11,7 @@ class AliasInSpreadsheetTest {
 
     @Test
     void test() {
-        assertThrows(OutsideOfValidDomainException.class, () -> {
-            TestUtils.invoke("test/rules/calc1/AliasInSpreadsheet.xlsx", "test");
-        });
+        assertThrows(OutsideOfValidDomainException.class,
+                () -> TestUtils.invoke("test/rules/calc1/AliasInSpreadsheet.xlsx", "test"));
     }
 }

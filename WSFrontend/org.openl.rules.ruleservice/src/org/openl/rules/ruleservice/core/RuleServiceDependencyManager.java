@@ -73,7 +73,7 @@ public class RuleServiceDependencyManager extends AbstractDependencyManager {
     public CompiledDependency loadDependency(final ResolvedDependency dependency) throws OpenLCompilationException {
         try {
             return MaxThreadsForCompileSemaphore.getInstance()
-                    .run(() -> RuleServiceDependencyManager.super.loadDependency(dependency));
+                    .run(() -> super.loadDependency(dependency));
         } catch (OpenLCompilationException e) {
             throw e;
         } catch (Exception e) {
