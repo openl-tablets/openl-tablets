@@ -2,7 +2,6 @@ package org.openl.rules.project.model;
 
 import static org.openl.rules.project.model.ProjectDependencyDescriptor.DEPENDENCY_TAG;
 
-import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.FileNotFoundException;
 import java.io.IOException;
@@ -833,13 +832,7 @@ public class ProjectDescriptor {
     }
 
     public byte[] toBytes() {
-        var outputStream = new ByteArrayOutputStream();
-        try {
-            SERIALIZER.marshal(this, outputStream);
-        } catch (JAXBException e) {
-            throw new IllegalStateException(e);
-        }
-        return outputStream.toByteArray();
+        return SERIALIZER.toBytes(this);
     }
 
     @SuppressWarnings("unused")

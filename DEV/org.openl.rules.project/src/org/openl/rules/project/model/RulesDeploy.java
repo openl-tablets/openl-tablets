@@ -1,6 +1,5 @@
 package org.openl.rules.project.model;
 
-import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.file.Files;
@@ -94,13 +93,7 @@ public class RulesDeploy {
     }
 
     public byte[] toBytes() {
-        var outputStream = new ByteArrayOutputStream();
-        try {
-            SERIALIZER.marshal(this, outputStream);
-        } catch (JAXBException e) {
-            throw new IllegalStateException(e);
-        }
-        return outputStream.toByteArray();
+        return SERIALIZER.toBytes(this);
     }
 
     /**

@@ -31,6 +31,6 @@ public final class ConfigProjectCwProcessorMigrator extends AbstractMigrator {
     @Override
     public List<Path> migrate(Path sourceFolder, MigrationContext context)
             throws IOException {
-        return ConfigProjectIO.roundtrip(this, sourceFolder, RulesXmlMigrations::cwProcessor);
+        return ConfigIO.project(this, sourceFolder, RulesXmlMigrations::cwProcessor);
     }
 }

@@ -30,6 +30,6 @@ public final class ConfigProjectClasspathMigrator extends AbstractMigrator {
 
     @Override
     public List<Path> migrate(Path sourceFolder, MigrationContext context) throws IOException {
-        return ConfigProjectIO.roundtrip(this, sourceFolder, RulesXmlMigrations::classpath);
+        return ConfigIO.project(this, sourceFolder, RulesXmlMigrations::classpath);
     }
 }

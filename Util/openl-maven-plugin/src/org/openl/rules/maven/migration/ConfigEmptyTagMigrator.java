@@ -39,9 +39,9 @@ public final class ConfigEmptyTagMigrator extends AbstractMigrator {
     public List<Path> migrate(Path sourceFolder, MigrationContext context)
             throws IOException {
         var changed = new ArrayList<Path>();
-        changed.addAll(ConfigProjectIO.roundtrip(this, sourceFolder, descriptor -> {
+        changed.addAll(ConfigIO.project(this, sourceFolder, descriptor -> {
         }));
-        changed.addAll(ConfigDeployIO.roundtrip(this, sourceFolder, rulesDeploy -> {
+        changed.addAll(ConfigIO.deploy(this, sourceFolder, rulesDeploy -> {
         }));
         return List.copyOf(changed);
     }

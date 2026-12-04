@@ -32,6 +32,6 @@ public final class ConfigDeployJacksonTypingMigrator extends AbstractMigrator {
 
     @Override
     public List<Path> migrate(Path sourceFolder, MigrationContext context) throws IOException {
-        return ConfigDeployIO.roundtrip(this, sourceFolder, RulesDeployMigrations::jacksonTyping);
+        return ConfigIO.deploy(this, sourceFolder, RulesDeployMigrations::jacksonTyping);
     }
 }

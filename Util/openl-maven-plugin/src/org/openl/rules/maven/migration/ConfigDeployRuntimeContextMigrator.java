@@ -31,6 +31,6 @@ public final class ConfigDeployRuntimeContextMigrator extends AbstractMigrator {
     @Override
     public List<Path> migrate(Path sourceFolder, MigrationContext context)
             throws IOException {
-        return ConfigDeployIO.roundtrip(this, sourceFolder, RulesDeployMigrations::runtimeContext);
+        return ConfigIO.deploy(this, sourceFolder, RulesDeployMigrations::runtimeContext);
     }
 }

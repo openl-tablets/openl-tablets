@@ -309,7 +309,7 @@ public final class ConfigProjectMethodFilterMigrator extends AbstractMigrator {
     @Override
     public List<Path> migrate(Path sourceFolder, MigrationContext context)
             throws IOException {
-        return ConfigProjectIO.roundtrip(this, sourceFolder,
+        return ConfigIO.project(this, sourceFolder,
                 descriptor -> transform(descriptor, context.generatedInterface()));
     }
 }

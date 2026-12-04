@@ -36,6 +36,6 @@ public final class ConfigDeployTemplateClassMigrator extends AbstractMigrator {
     @Override
     public List<Path> migrate(Path sourceFolder, MigrationContext context)
             throws IOException {
-        return ConfigDeployIO.roundtrip(this, sourceFolder, RulesDeployMigrations::templateClass);
+        return ConfigIO.deploy(this, sourceFolder, RulesDeployMigrations::templateClass);
     }
 }

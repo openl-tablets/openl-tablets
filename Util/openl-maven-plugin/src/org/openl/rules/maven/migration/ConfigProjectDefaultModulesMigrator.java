@@ -39,7 +39,7 @@ public final class ConfigProjectDefaultModulesMigrator extends AbstractMigrator 
     @Override
     public List<Path> migrate(Path sourceFolder, MigrationContext context) throws IOException {
         var files = projectFiles(sourceFolder);
-        return ConfigProjectIO.roundtrip(this, sourceFolder, descriptor -> transformAndGuard(descriptor, files));
+        return ConfigIO.project(this, sourceFolder, descriptor -> transformAndGuard(descriptor, files));
     }
 
     /**

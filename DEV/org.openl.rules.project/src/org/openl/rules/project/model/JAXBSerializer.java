@@ -1,5 +1,6 @@
 package org.openl.rules.project.model;
 
+import java.io.ByteArrayOutputStream;
 import java.io.FilterOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
@@ -19,11 +20,17 @@ class JAXBSerializer {
         }
     }
 
-    public void marshal(Object object, OutputStream outputStream) throws JAXBException {
-        var marshaller = jaxbContext.createMarshaller();
-        marshaller.setProperty(Marshaller.JAXB_FORMATTED_OUTPUT, true);
-        marshaller.setProperty(Marshaller.JAXB_FRAGMENT, true); // excludes header
-        marshaller.marshal(object, new SkipUntilBracketOutputStream(outputStream));
+    public byte[] toBytes(Object object) {
+        var outputStream = new ByteArrayOutputStream();
+        try {
+            var marshaller = jaxbContext.createMarshaller();
+            marshaller.setProperty(Marshaller.JAXB_FORMATTED_OUTPUT, true);
+            marshaller.setProperty(Marshaller.JAXB_FRAGMENT, true); // excludes header
+            marshaller.marshal(object, new SkipUntilBracketOutputStream(outputStream));
+        } catch (JAXBException e) {
+            throw new IllegalStateException(e);
+        }
+        return outputStream.toByteArray();
     }
 
     public Object unmarshal(InputStream inputStream) throws JAXBException {
