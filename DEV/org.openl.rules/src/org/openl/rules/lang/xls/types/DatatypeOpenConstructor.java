@@ -1,20 +1,21 @@
 package org.openl.rules.lang.xls.types;
 
-import java.lang.reflect.Constructor;
 import java.util.Objects;
 
 import lombok.Getter;
+import lombok.experimental.Delegate;
 
-import org.openl.types.IMemberMetaInfo;
+import org.openl.types.IMethodSignature;
 import org.openl.types.IOpenClass;
+import org.openl.types.IOpenMethod;
 import org.openl.types.IParameterDeclaration;
 import org.openl.types.java.JavaOpenConstructor;
-import org.openl.vm.IRuntimeEnv;
 
 public class DatatypeOpenConstructor extends JavaOpenConstructor {
 
     private static final IParameterDeclaration[] EMPTY = IParameterDeclaration.EMPTY;
 
+    @Delegate(excludes = NotForwarded.class)
     private final JavaOpenConstructor delegator;
     @Getter
     private final IOpenClass declaringClass;
@@ -31,21 +32,6 @@ public class DatatypeOpenConstructor extends JavaOpenConstructor {
         this.delegator = delegator;
         this.declaringClass = declaringClass;
         this.parameters = Objects.requireNonNull(parameters);
-    }
-
-    @Override
-    public String getDisplayName(int mode) {
-        return delegator.getDisplayName(mode);
-    }
-
-    @Override
-    public IMemberMetaInfo getInfo() {
-        return delegator.getInfo();
-    }
-
-    @Override
-    public String getName() {
-        return delegator.getName();
     }
 
     @Override
@@ -81,27 +67,14 @@ public class DatatypeOpenConstructor extends JavaOpenConstructor {
     }
 
     @Override
-    public Object invoke(Object target, Object[] params, IRuntimeEnv env) {
-        return delegator.invoke(target, params, env);
-    }
-
-    @Override
-    public boolean isStatic() {
-        return delegator.isStatic();
-    }
-
-    @Override
-    public boolean isConstructor() {
-        return delegator.isConstructor();
-    }
-
-    @Override
     public String toString() {
         return getDeclaringClass().getName();
     }
 
-    @Override
-    public Constructor<?> getJavaConstructor() {
-        return delegator.getJavaConstructor();
+    /** The methods the delegate is not asked for. */
+    private interface NotForwarded {
+        IOpenMethod getMethod();
+
+        IMethodSignature getSignature();
     }
 }

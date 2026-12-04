@@ -4,8 +4,8 @@ import java.lang.reflect.Array;
 
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
+import lombok.experimental.Delegate;
 
-import org.openl.types.IMemberMetaInfo;
 import org.openl.types.IOpenClass;
 import org.openl.types.IOpenField;
 import org.openl.util.ArrayElements;
@@ -15,20 +15,11 @@ import org.openl.vm.IRuntimeEnv;
 public class ArrayOpenField implements IOpenField {
 
     /** The field of an element that the field reads from every element of the array. */
+    @Delegate(excludes = NotForwarded.class)
     @Getter
     private final IOpenField field;
     private IOpenClass type;
     private final int dimension;
-
-    @Override
-    public String getDisplayName(int mode) {
-        return field.getDisplayName(mode);
-    }
-
-    @Override
-    public String getName() {
-        return field.getName();
-    }
 
     @Override
     public Object get(Object target, IRuntimeEnv env) {
@@ -52,26 +43,6 @@ public class ArrayOpenField implements IOpenField {
     }
 
     @Override
-    public void set(Object target, Object value, IRuntimeEnv env) {
-        field.set(target, value, env);
-    }
-
-    @Override
-    public boolean isConst() {
-        return field.isConst();
-    }
-
-    @Override
-    public boolean isReadable() {
-        return field.isReadable();
-    }
-
-    @Override
-    public boolean isWritable() {
-        return field.isWritable();
-    }
-
-    @Override
     public IOpenClass getType() {
         if (type == null) {
             type = field.getType().getArrayType(dimension);
@@ -80,17 +51,14 @@ public class ArrayOpenField implements IOpenField {
     }
 
     @Override
-    public boolean isStatic() {
-        return field.isStatic();
-    }
-
-    @Override
-    public IMemberMetaInfo getInfo() {
-        return field.getInfo();
-    }
-
-    @Override
     public IOpenClass getDeclaringClass() {
         return field.getDeclaringClass().getArrayType(dimension);
+    }
+
+    /** The methods the delegate is not asked for. */
+    private interface NotForwarded {
+        boolean isContextProperty();
+
+        String getContextProperty();
     }
 }

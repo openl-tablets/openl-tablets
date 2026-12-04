@@ -1,13 +1,9 @@
 package org.openl.rules.table;
 
-import java.util.Date;
-import java.util.List;
 
 import lombok.Getter;
+import lombok.experimental.Delegate;
 
-import org.openl.rules.table.ui.ICellFont;
-import org.openl.rules.table.ui.ICellStyle;
-import org.openl.rules.table.ui.TextRun;
 
 class GridTableCell implements ICell {
 
@@ -16,12 +12,8 @@ class GridTableCell implements ICell {
     @Getter
     private final int row;
     private final IGridTable table;
+    @Delegate
     private final ICell cell;
-
-    @Override
-    public ICell getTopLeftCellFromRegion() {
-        return cell.getTopLeftCellFromRegion();
-    }
 
     public GridTableCell(int column, int row, IGridTable table) {
         this.column = column;
@@ -33,98 +25,13 @@ class GridTableCell implements ICell {
     }
 
     @Override
-    public int getAbsoluteColumn() {
-        return cell.getAbsoluteColumn();
-    }
-
-    @Override
-    public int getAbsoluteRow() {
-        return cell.getAbsoluteRow();
-    }
-
-    @Override
-    public IGridRegion getAbsoluteRegion() {
-        return cell.getAbsoluteRegion();
-    }
-
-    @Override
-    public IGridRegion getRegion() {
-        return cell.getRegion();
-    }
-
-    @Override
-    public ICellStyle getStyle() {
-        return cell.getStyle();
-    }
-
-    @Override
-    public ICellFont getFont() {
-        return cell.getFont();
-    }
-
-    @Override
-    public List<TextRun> getTextRuns() {
-        return cell.getTextRuns();
-    }
-
-    @Override
     public int getHeight() {
         return table.isNormalOrientation() ? cell.getHeight() : cell.getWidth();
     }
 
     @Override
-    public Object getObjectValue() {
-        return cell.getObjectValue();
-    }
-
-    @Override
-    public String getStringValue() {
-        return cell.getStringValue();
-    }
-
-    @Override
     public int getWidth() {
         return table.isNormalOrientation() ? cell.getWidth() : cell.getHeight();
-    }
-
-    @Override
-    public String getFormula() {
-        return cell.getFormula();
-    }
-
-    @Override
-    public int getType() {
-        return cell.getType();
-    }
-
-    @Override
-    public String getUri() {
-        return cell.getUri();
-    }
-
-    @Override
-    public double getNativeNumber() {
-        return cell.getNativeNumber();
-    }
-
-    @Override
-    public int getNativeType() {
-        return cell.getNativeType();
-    }
-
-    @Override
-    public boolean hasNativeType() {
-        return cell.hasNativeType();
-    }
-
-    @Override
-    public Date getNativeDate() {
-        return cell.getNativeDate();
-    }
-
-    @Override
-    public ICellComment getComment() {
-        return cell.getComment();
     }
 
 }

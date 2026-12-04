@@ -1,13 +1,9 @@
 package org.openl.rules.table;
 
-import java.util.Date;
-import java.util.List;
 
 import lombok.Getter;
+import lombok.experimental.Delegate;
 
-import org.openl.rules.table.ui.ICellFont;
-import org.openl.rules.table.ui.ICellStyle;
-import org.openl.rules.table.ui.TextRun;
 
 public class CompositeCell implements ICell {
 
@@ -17,13 +13,9 @@ public class CompositeCell implements ICell {
     private final int row;
     @Getter
     private final IGridRegion region;
+    @Delegate
     private final ICell delegate;
     private final IGridTable gridTable;
-
-    @Override
-    public ICell getTopLeftCellFromRegion() {
-        return delegate.getTopLeftCellFromRegion();
-    }
 
     /**
      * parameters column and row are different from inner column and row in cell delegate.
@@ -37,34 +29,9 @@ public class CompositeCell implements ICell {
     }
 
     @Override
-    public int getAbsoluteColumn() {
-        return delegate.getAbsoluteColumn();
-    }
-
-    @Override
-    public int getAbsoluteRow() {
-        return delegate.getAbsoluteRow();
-    }
-
-    @Override
     public IGridRegion getAbsoluteRegion() {
         // the region of the sheet the cell covers: the merge it belongs to, as the cell of the sheet tells it
         return delegate.getAbsoluteRegion();
-    }
-
-    @Override
-    public ICellStyle getStyle() {
-        return delegate.getStyle();
-    }
-
-    @Override
-    public ICellFont getFont() {
-        return delegate.getFont();
-    }
-
-    @Override
-    public List<TextRun> getTextRuns() {
-        return delegate.getTextRuns();
     }
 
     /**
@@ -89,56 +56,6 @@ public class CompositeCell implements ICell {
             return GridRegionUtils.width(region);
         }
         return gridTable.isNormalOrientation() ? delegate.getWidth() : delegate.getHeight();
-    }
-
-    @Override
-    public Object getObjectValue() {
-        return delegate.getObjectValue();
-    }
-
-    @Override
-    public String getStringValue() {
-        return delegate.getStringValue();
-    }
-
-    @Override
-    public String getFormula() {
-        return delegate.getFormula();
-    }
-
-    @Override
-    public int getType() {
-        return delegate.getType();
-    }
-
-    @Override
-    public String getUri() {
-        return delegate.getUri();
-    }
-
-    @Override
-    public double getNativeNumber() {
-        return delegate.getNativeNumber();
-    }
-
-    @Override
-    public int getNativeType() {
-        return delegate.getNativeType();
-    }
-
-    @Override
-    public boolean hasNativeType() {
-        return delegate.hasNativeType();
-    }
-
-    @Override
-    public Date getNativeDate() {
-        return delegate.getNativeDate();
-    }
-
-    @Override
-    public ICellComment getComment() {
-        return delegate.getComment();
     }
 
 }

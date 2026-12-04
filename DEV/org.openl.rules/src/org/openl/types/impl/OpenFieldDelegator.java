@@ -7,16 +7,15 @@
 package org.openl.types.impl;
 
 import lombok.Getter;
+import lombok.experimental.Delegate;
 
-import org.openl.types.IMemberMetaInfo;
-import org.openl.types.IOpenClass;
 import org.openl.types.IOpenField;
-import org.openl.vm.IRuntimeEnv;
 
 /**
  * @author snshor
  */
 public class OpenFieldDelegator implements IOpenField {
+    @Delegate(excludes = NotForwarded.class)
     @Getter
     protected final IOpenField delegate;
 
@@ -45,63 +44,8 @@ public class OpenFieldDelegator implements IOpenField {
     }
 
     @Override
-    public Object get(Object target, IRuntimeEnv env) {
-        return delegate.get(target, env);
-    }
-
-    @Override
-    public IOpenClass getDeclaringClass() {
-        return delegate.getDeclaringClass();
-    }
-
-    @Override
-    public String getDisplayName(int mode) {
-        return delegate.getDisplayName(mode);
-    }
-
-    @Override
-    public IMemberMetaInfo getInfo() {
-        return delegate.getInfo();
-    }
-
-    @Override
-    public String getName() {
-        return delegate.getName();
-    }
-
-    @Override
-    public IOpenClass getType() {
-        return delegate.getType();
-    }
-
-    @Override
     public int hashCode() {
         return delegate.hashCode();
-    }
-
-    @Override
-    public boolean isConst() {
-        return delegate.isConst();
-    }
-
-    @Override
-    public boolean isReadable() {
-        return delegate.isReadable();
-    }
-
-    @Override
-    public boolean isStatic() {
-        return delegate.isStatic();
-    }
-
-    @Override
-    public boolean isWritable() {
-        return delegate.isWritable();
-    }
-
-    @Override
-    public void set(Object target, Object value, IRuntimeEnv env) {
-        delegate.set(target, value, env);
     }
 
     @Override
@@ -109,4 +53,10 @@ public class OpenFieldDelegator implements IOpenField {
         return delegate.toString();
     }
 
+    /** The methods the delegate is not asked for. */
+    private interface NotForwarded {
+        boolean isContextProperty();
+
+        String getContextProperty();
+    }
 }

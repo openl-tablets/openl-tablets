@@ -7,17 +7,17 @@ import java.util.stream.Collectors;
 import java.util.stream.StreamSupport;
 
 import lombok.Getter;
+import lombok.experimental.Delegate;
 
 import org.openl.binding.exception.AmbiguousFieldException;
 import org.openl.binding.exception.AmbiguousMethodException;
-import org.openl.domain.IDomain;
 import org.openl.domain.IType;
-import org.openl.meta.IMetaInfo;
 import org.openl.types.java.JavaOpenClass;
 import org.openl.vm.IRuntimeEnv;
 
 public class StaticOpenClass implements IOpenClass {
 
+    @Delegate
     @Getter
     private final IOpenClass delegate;
 
@@ -33,11 +33,6 @@ public class StaticOpenClass implements IOpenClass {
     @Override
     public String getName() {
         return "Reference<" + delegate.getName() + ">";
-    }
-
-    @Override
-    public IDomain<?> getDomain() {
-        return delegate.getDomain();
     }
 
     @Override
@@ -63,43 +58,13 @@ public class StaticOpenClass implements IOpenClass {
     }
 
     @Override
-    public IMetaInfo getMetaInfo() {
-        return delegate.getMetaInfo();
-    }
-
-    @Override
-    public void setMetaInfo(IMetaInfo info) {
-        delegate.setMetaInfo(info);
-    }
-
-    @Override
     public Collection<IOpenField> getFields() {
         return delegate.getStaticFields();
     }
 
     @Override
-    public IAggregateInfo getAggregateInfo() {
-        return delegate.getAggregateInfo();
-    }
-
-    @Override
     public IOpenField getField(String name) {
         return delegate.getStaticField(name);
-    }
-
-    @Override
-    public IOpenField getStaticField(String name) {
-        return delegate.getStaticField(name);
-    }
-
-    @Override
-    public IOpenField getStaticField(String name, boolean strictMatch) {
-        return delegate.getStaticField(name, strictMatch);
-    }
-
-    @Override
-    public Collection<IOpenField> getStaticFields() {
-        return delegate.getStaticFields();
     }
 
     @Override
@@ -120,11 +85,6 @@ public class StaticOpenClass implements IOpenClass {
     @Override
     public String getJavaName() {
         return JavaOpenClass.CLASS.getJavaName();
-    }
-
-    @Override
-    public String getPackageName() {
-        return delegate.getPackageName();
     }
 
     @Override

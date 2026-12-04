@@ -7,14 +7,13 @@ import java.util.concurrent.atomic.AtomicReference;
 
 import lombok.Getter;
 import lombok.Setter;
+import lombok.experimental.Delegate;
 import org.jspecify.annotations.Nullable;
 
-import org.openl.binding.exception.AmbiguousFieldException;
 import org.openl.binding.exception.AmbiguousMethodException;
 import org.openl.binding.impl.cast.IOpenCast;
 import org.openl.binding.impl.module.ModuleOpenClass;
 import org.openl.domain.IDomain;
-import org.openl.domain.IType;
 import org.openl.meta.IMetaInfo;
 import org.openl.types.DomainOpenClassAggregateInfo;
 import org.openl.types.IAggregateInfo;
@@ -23,7 +22,6 @@ import org.openl.types.IOpenField;
 import org.openl.types.IOpenMethod;
 import org.openl.types.StaticOpenClass;
 import org.openl.util.DomainUtils;
-import org.openl.vm.IRuntimeEnv;
 
 /**
  * {@link IOpenClass} implementation, that adds restriction for instances of this class by {@link IDomain}
@@ -36,6 +34,7 @@ public class DomainOpenClass implements IOpenClass, BelongsToModuleOpenClass {
     private final IDomain<?> domain;
 
     private IAggregateInfo aggregateInfo;
+    @Delegate
     @Getter
     private final IOpenClass baseClass;
     @Getter
@@ -93,48 +92,8 @@ public class DomainOpenClass implements IOpenClass, BelongsToModuleOpenClass {
     }
 
     @Override
-    public IOpenField getField(String fname) {
-        return baseClass.getField(fname);
-    }
-
-    @Override
-    public IOpenField getField(String fname, boolean strictMatch) throws AmbiguousFieldException {
-        return baseClass.getField(fname, strictMatch);
-    }
-
-    @Override
-    public IOpenField getIndexField() {
-        return baseClass.getIndexField();
-    }
-
-    @Override
-    public Class<?> getInstanceClass() {
-        return baseClass.getInstanceClass();
-    }
-
-    @Override
     public @Nullable IOpenMethod getConstructor(IOpenClass[] params) throws AmbiguousMethodException {
         return null;
-    }
-
-    @Override
-    public IOpenMethod getMethod(String mname, IOpenClass[] classes) {
-        return baseClass.getMethod(mname, classes);
-    }
-
-    @Override
-    public String getJavaName() {
-        return baseClass.getJavaName();
-    }
-
-    @Override
-    public String getPackageName() {
-        return baseClass.getPackageName();
-    }
-
-    @Override
-    public boolean isAbstract() {
-        return baseClass.isAbstract();
     }
 
     @SuppressWarnings("unchecked")
@@ -163,38 +122,8 @@ public class DomainOpenClass implements IOpenClass, BelongsToModuleOpenClass {
     }
 
     @Override
-    public boolean isAssignableFrom(IType type) {
-        return baseClass.isAssignableFrom(type);
-    }
-
-    @Override
-    public boolean isSimple() {
-        return baseClass.isSimple();
-    }
-
-    @Override
-    public boolean isArray() {
-        return baseClass.isArray();
-    }
-
-    @Override
     public IOpenClass getComponentClass() {
         return getAggregateInfo().getComponentType(this);
-    }
-
-    @Override
-    public Object newInstance(IRuntimeEnv env) {
-        return baseClass.newInstance(env);
-    }
-
-    @Override
-    public Object nullObject() {
-        return baseClass.nullObject();
-    }
-
-    @Override
-    public Collection<IOpenClass> superClasses() {
-        return baseClass.superClasses();
     }
 
     @Override
@@ -215,23 +144,8 @@ public class DomainOpenClass implements IOpenClass, BelongsToModuleOpenClass {
     }
 
     @Override
-    public Collection<IOpenField> getFields() {
-        return baseClass.getFields();
-    }
-
-    @Override
-    public Collection<IOpenMethod> getMethods() {
-        return baseClass.getMethods();
-    }
-
-    @Override
     public Collection<IOpenMethod> getDeclaredMethods() {
         return baseClass.getMethods();
-    }
-
-    @Override
-    public Iterable<IOpenMethod> methods(String name) {
-        return baseClass.methods(name);
     }
 
     @Override
