@@ -192,6 +192,17 @@ class DispatchPlanTest {
     }
 
     @Test
+    void disabledDimensionHasNoCheckAndNoPriorityRule() {
+        var model = PropertyModelLoader.load(List.of(PropertyModel.builtIn()),
+            Map.of("lob.properties", "@status=disabled\n", "priority.conf", "specific lob\n"));
+        var plan = new DispatchPlan(model);
+
+        assertTrue(plan.checks().stream().noneMatch(check -> "lob".equals(check.property())));
+        assertTrue(plan.checks().stream().anyMatch(check -> "state".equals(check.property())));
+        assertEquals(0, plan.comparePriority(lob("a"), lob("b", "c")));
+    }
+
+    @Test
     void labelHasNoCheck() {
         assertTrue(PLAN.checks().stream().noneMatch(check -> "origin".equals(check.property())));
     }

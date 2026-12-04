@@ -82,6 +82,18 @@ class PropertyDefinitionsTest {
     }
 
     @Test
+    void statusOfADimensionIsTheDeprecationOfItsProperties() {
+        var files = new LinkedHashMap<String, String>();
+        files.put("lob.properties", "@status=disabled\n");
+        files.put("country.properties", "@status=deprecated\n");
+        var definitions = PropertyDefinitions.of(PropertyModelLoader.load(List.of(PropertyModel.builtIn()), files));
+
+        assertEquals(TablePropertyDefinition.DISABLED, definitions.byName("lob").getDeprecation());
+        assertEquals("deprecated", definitions.byName("country").getDeprecation());
+        assertNull(definitions.byName("state").getDeprecation());
+    }
+
+    @Test
     void propertiesOfAProjectFollowTheBuiltInBusinessOnes() {
         var names = OWN.all().stream().map(TablePropertyDefinition::getName).toList();
 
