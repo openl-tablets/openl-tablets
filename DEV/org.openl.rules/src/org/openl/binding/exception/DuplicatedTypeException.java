@@ -16,10 +16,6 @@ public class DuplicatedTypeException extends OpenlNotCheckedException {
         this.type = type;
     }
 
-    public String getFieldName() {
-        return type;
-    }
-
     @Override
     public String getMessage() {
         var sb = new StringBuilder();
