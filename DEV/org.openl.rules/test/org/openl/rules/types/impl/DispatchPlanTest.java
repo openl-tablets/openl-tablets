@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.Date;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -173,7 +174,7 @@ class DispatchPlanTest {
             "specific lob\n"), Set.of());
         var plan = new DispatchPlan(model);
 
-        assertEquals(List.of(new DispatchPlan.Check("lob", "lob", Role.IN)), plan.checks());
+        assertEquals(List.of(new DispatchPlan.Check("lob", "lob", Role.IN, List.of())), plan.checks());
         assertTrue(plan.comparePriority(lob("a"), lob("b", "c")) < 0);
         assertTrue(plan.comparePriority(lob("a"), new TableProperties()) < 0);
         assertTrue(plan.comparePriority(table(properties -> properties.setLob()), lob("a")) > 0);
@@ -187,7 +188,7 @@ class DispatchPlanTest {
         var context = new DefaultRulesRuntimeContext();
         context.setValue("channel", "WEB");
 
-        assertEquals(List.of(new DispatchPlan.Check("channel", "channel", Role.IN)), plan.checks(context));
+        assertEquals(List.of(new DispatchPlan.Check("channel", "channel", Role.IN, List.of("WEB"))), plan.checks(context));
         assertEquals(List.of(), PLAN.checks(context));
     }
 
@@ -205,6 +206,50 @@ class DispatchPlanTest {
     @Test
     void labelHasNoCheck() {
         assertTrue(PLAN.checks().stream().noneMatch(check -> "origin".equals(check.property())));
+    }
+
+    @Test
+    void rangeOfCodesGoesByTheirOrderInTheFile() {
+        var plan = new DispatchPlan(tiers("@from=minRiskTier\n@to=maxRiskTier\n", Map.of()));
+        var context = new DefaultRulesRuntimeContext();
+        context.setValue("riskTier", "HIGH");
+
+        assertTrue(fits(plan, tier("minRiskTier", "MEDIUM"), context));
+        assertTrue(fits(plan, tier("minRiskTier", "HIGH"), context));
+        assertTrue(fits(plan, tier("maxRiskTier", "HIGH"), context));
+        assertFalse(fits(plan, tier("maxRiskTier", "MEDIUM"), context));
+        context.setValue("riskTier", "LOW");
+        assertFalse(fits(plan, tier("minRiskTier", "MEDIUM"), context));
+        assertTrue(fits(plan, tier("maxRiskTier", "MEDIUM"), context));
+    }
+
+    @Test
+    void maxAndMinRulesGoByTheOrderOfTheCodes() {
+        var max = new DispatchPlan(tiers("@from=minRiskTier\n", Map.of("priority.conf", "max minRiskTier\n")));
+        var min = new DispatchPlan(tiers("@from=minRiskTier\n", Map.of("priority.conf", "min minRiskTier\n")));
+        var medium = tier("minRiskTier", "MEDIUM");
+        var high = tier("minRiskTier", "HIGH");
+
+        assertTrue(max.comparePriority(high, medium) < 0);
+        assertTrue(max.comparePriority(medium, high) > 0);
+        assertTrue(min.comparePriority(medium, high) < 0);
+        assertTrue(max.comparePriority(medium, new TableProperties()) < 0);
+        assertEquals(0, max.comparePriority(high, tier("minRiskTier", "HIGH")));
+    }
+
+    /** A dimension whose codes are not in the order of the alphabet. */
+    private static PropertyModel tiers(String settings, Map<String, String> more) {
+        var files = new HashMap<>(more);
+        files.put("riskTier.properties", "@type=Enum\n" + settings + "LOW=Low\nMEDIUM=Medium\nHIGH=High\n");
+        return PropertyModelLoader.load(List.of(PropertyModel.builtIn()), files);
+    }
+
+    private static TableProperties tier(String property, String code) {
+        return table(properties -> properties.setFieldValue(property, code));
+    }
+
+    private static boolean fits(DispatchPlan plan, TableProperties table, DefaultRulesRuntimeContext context) {
+        return plan.checks().stream().allMatch(check -> check.fits(table, context));
     }
 
     private static DispatchPlan.Check check(String property) {

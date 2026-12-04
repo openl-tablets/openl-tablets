@@ -418,6 +418,20 @@ class BusinessPropertiesProjectTest {
     }
 
     @Test
+    void rangeAndPriorityOfCodesGoByTheirOrderInTheFile() throws Exception {
+        write("main/business-properties/riskTier.properties",
+            "@type=Enum\n@from=minRiskTier\nLOW=Low\nMEDIUM=Medium\nHIGH=High\n");
+        write("main/business-properties/priority.conf", "max minRiskTier\n");
+        writeWorkbook("main", "greet", "minRiskTier", "LOW", "HIGH");
+        var factory = factory();
+
+        assertEquals(List.of(), errors(factory));
+        assertEquals("LOW", greet(factory, "riskTier", "LOW"));
+        assertEquals("LOW", greet(factory, "riskTier", "MEDIUM"));
+        assertEquals("HIGH", greet(factory, "riskTier", "HIGH"));
+    }
+
+    @Test
     void propertyNoProjectDeclaresIsAnError() throws Exception {
         writeWorkbook("main", "greet", "channel", "WEB", "AGENT");
 

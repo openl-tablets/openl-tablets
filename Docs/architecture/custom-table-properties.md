@@ -832,8 +832,11 @@ Each stage is one change that builds and passes on its own.
     - `DefaultRulesRuntimeContext.setValue` takes a code for an attribute of a built-in enum. `getValue` gives the
       code, and the typed getter the constant of the code, or `null` for a code the enum does not have. The typed
       getters of `TableProperties` give the constants of the codes the same way and leave the other codes out.
+    - `DispatchPlan` orders two codes of a dimension by their place in its list: a `@from` or a `@to` property
+      fits a call by it, and so does a `max` or a `min` priority rule. A value out of the list, and a dimension with
+      no list, keep the natural order of the type.
     - Still to do: the warning of a clash of names, the codes in file name patterns with `Any` and `CW`, and the
-      order of the codes in `<` and `max`.
+      order of the codes in the `<` of a rule and in the dispatcher table, which still compare the codes as texts.
     - `PropertiesChecker.checkTexts` checks each text a table or a Properties table sets for a `String` dimension
       against its list of values, such as a list a project gives `lob`, and its `@pattern`. The error is
       `Value '<text>' of the property '<name>' is not valid.` followed by `Its list of values has no such code.`,
