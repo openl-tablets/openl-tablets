@@ -31,7 +31,6 @@ public class SpreadsheetCell implements Invokable {
     private IOpenClass type;
 
     @Getter
-    @Setter
     private IOpenMethod method;
 
     @Getter
