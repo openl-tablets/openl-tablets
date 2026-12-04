@@ -8,6 +8,8 @@ import com.fasterxml.jackson.annotation.JsonSubTypes;
 import com.fasterxml.jackson.annotation.JsonView;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.media.Schema;
+import lombok.Getter;
+import lombok.Setter;
 
 import org.openl.config.PropertiesHolder;
 import org.openl.rules.repository.RepositoryMode;
@@ -48,23 +50,29 @@ public abstract class RepositorySettings implements ConfigPrefixSettingsHolder {
     @SettingPropertyName(suffix = COMMENT_VALIDATION_PATTERN_SUFFIX)
     @RegexpConstraint(groups = Validation.Design.class)
     @JsonView(Views.Design.class)
+    @Getter
     private String commentValidationPattern;
 
     @Parameter(description = "This message is shown to the user if the user's message does not match the regular expression used in the validation pattern.")
     @NotBlank(message = "Invalid user message hint cannot be empty.", groups = Validation.Design.class)
     @SettingPropertyName(suffix = INVALID_COMMENT_MESSAGE_SUFFIX)
     @JsonView(Views.Design.class)
+    @Getter
+    @Setter
     private String invalidCommentMessage;
 
     @Parameter(description = "Path")
     @PathConstraint(allowTrailingSlash = true)
     @SettingPropertyName(suffix = BASE_PATH_SUFFIX)
     @JsonView(Views.Base.class)
+    @Getter
     private String basePath;
 
     @Parameter(description = "Deployment Branch")
     @SettingPropertyName(suffix = DEPLOY_FROM_MAIN_BRANCH_SUFFIX)
     @JsonView(Views.Production.class)
+    @Getter
+    @Setter
     private boolean mainBranchOnly;
 
     @JsonIgnore
@@ -84,36 +92,12 @@ public abstract class RepositorySettings implements ConfigPrefixSettingsHolder {
         load(propertyResolver);
     }
 
-    public String getCommentValidationPattern() {
-        return commentValidationPattern;
-    }
-
     /**
      * Sets the pattern a commit comment must match. The spaces around it are dropped, as the comments are checked
      * against the pattern without them, so the pattern is validated and stored as it is applied.
      */
     public void setCommentValidationPattern(String commentValidationPattern) {
         this.commentValidationPattern = StringUtils.trim(commentValidationPattern);
-    }
-
-    public String getInvalidCommentMessage() {
-        return invalidCommentMessage;
-    }
-
-    public void setInvalidCommentMessage(String invalidCommentMessage) {
-        this.invalidCommentMessage = invalidCommentMessage;
-    }
-
-    public boolean isMainBranchOnly() {
-        return mainBranchOnly;
-    }
-
-    public void setMainBranchOnly(boolean mainBranchOnly) {
-        this.mainBranchOnly = mainBranchOnly;
-    }
-
-    public String getBasePath() {
-        return basePath;
     }
 
     public void setBasePath(String basePath) {

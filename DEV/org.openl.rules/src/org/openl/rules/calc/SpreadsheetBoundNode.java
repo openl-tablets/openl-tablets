@@ -46,6 +46,11 @@ import org.openl.util.ClassUtils;
 // Extract all the binding and build code to the SpreadsheetBinder
 public class SpreadsheetBoundNode extends AMethodBasedNode {
 
+    /**
+     * How the body of the Spreadsheet was read: its steps, its columns and the header whose value it returns.
+     * {@code null} before the Spreadsheet is bound.
+     */
+    @Getter
     private SpreadsheetStructureBuilder structureBuilder;
     private SpreadsheetOpenClass spreadsheetOpenClass;
     @Getter
@@ -426,15 +431,6 @@ public class SpreadsheetBoundNode extends AMethodBasedNode {
             var message = "Spreadsheet has empty body. Spreadsheet table should has at least 2x3 cells.";
             BindHelper.processWarn(message, tableSyntaxNode, bindingContext);
         }
-    }
-
-    /**
-     * How the body of the Spreadsheet was read: its steps, its columns and the header whose value it returns.
-     *
-     * @return the builder of the structure, or {@code null} before the Spreadsheet is bound
-     */
-    public SpreadsheetStructureBuilder getStructureBuilder() {
-        return structureBuilder;
     }
 
     @Override

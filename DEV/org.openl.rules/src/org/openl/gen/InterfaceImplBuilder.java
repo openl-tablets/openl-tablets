@@ -13,6 +13,7 @@ import java.util.TreeSet;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.stream.Collectors;
 
+import lombok.Getter;
 import org.jspecify.annotations.NullMarked;
 import org.jspecify.annotations.Nullable;
 import org.objectweb.asm.Type;
@@ -53,7 +54,9 @@ public class InterfaceImplBuilder {
     }
 
     private final Class<?> clazzInterface;
+    @Getter
     private final String beanName;
+    @Getter
     private final String scriptName;
     private final Map<String, Class<?>> propertyTypes = new TreeMap<>();
     private final List<MethodDescription> beanStubMethods = new ArrayList<>();
@@ -174,14 +177,6 @@ public class InterfaceImplBuilder {
                 || valueType.isAssignableFrom(methodType)
                 || ClassUtils.primitiveToWrapper(methodType) == valueType
                 || ClassUtils.primitiveToWrapper(valueType) == methodType;
-    }
-
-    public String getBeanName() {
-        return beanName;
-    }
-
-    public String getScriptName() {
-        return scriptName;
     }
 
     public byte[] byteCode() {

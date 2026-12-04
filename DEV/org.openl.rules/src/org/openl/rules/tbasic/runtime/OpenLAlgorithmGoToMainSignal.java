@@ -1,5 +1,7 @@
 package org.openl.rules.tbasic.runtime;
 
+import lombok.Getter;
+
 import org.openl.binding.impl.ControlSignal;
 
 /**
@@ -11,6 +13,7 @@ import org.openl.binding.impl.ControlSignal;
 @SuppressWarnings("serial")
 public class OpenLAlgorithmGoToMainSignal extends ControlSignal {
 
+    @Getter
     private final String label;
 
     /**
@@ -18,12 +21,5 @@ public class OpenLAlgorithmGoToMainSignal extends ControlSignal {
      */
     public OpenLAlgorithmGoToMainSignal(String label) {
         this.label = label;
-    }
-
-    /**
-     * @return the label
-     */
-    public String getLabel() {
-        return label;
     }
 }

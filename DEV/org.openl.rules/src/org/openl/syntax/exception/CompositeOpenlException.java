@@ -5,6 +5,8 @@ import java.io.StringWriter;
 import java.util.ArrayList;
 import java.util.Collection;
 
+import lombok.Getter;
+
 import org.openl.message.OpenLMessage;
 
 /**
@@ -19,6 +21,7 @@ public class CompositeOpenlException extends RuntimeException {
     /**
      * Syntax errors.
      */
+    @Getter
     private final SyntaxNodeException[] errors;
     private final transient Collection<OpenLMessage> errorMessages;
 
@@ -74,14 +77,5 @@ public class CompositeOpenlException extends RuntimeException {
 
     public OpenLMessage[] getErrorMessages() {
         return new ArrayList<>(errorMessages).toArray(new OpenLMessage[errorMessages.size()]);
-    }
-
-    /**
-     * Gets syntax errors.
-     *
-     * @return syntax errors
-     */
-    public SyntaxNodeException[] getErrors() {
-        return errors;
     }
 }

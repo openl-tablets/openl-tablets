@@ -4,12 +4,11 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
 
-public class ProjectIndex {
-    private List<ProjectInfo> projects = new ArrayList<>();
+import lombok.Getter;
 
-    public List<ProjectInfo> getProjects() {
-        return projects;
-    }
+public class ProjectIndex {
+    @Getter
+    private List<ProjectInfo> projects = new ArrayList<>();
 
     public void setProjects(List<ProjectInfo> projects) {
         this.projects = projects == null ? new ArrayList<>() : projects;

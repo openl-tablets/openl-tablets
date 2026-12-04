@@ -1,5 +1,7 @@
 package org.openl.rules.tableeditor.model.ui;
 
+import lombok.Getter;
+
 import org.openl.rules.lang.xls.types.meta.MetaInfoReader;
 import org.openl.rules.table.GridRegion;
 import org.openl.rules.table.IGridTable;
@@ -11,10 +13,13 @@ import org.openl.rules.table.ui.ICellStyle;
  */
 public class TableModel {
 
+    @Getter
     private final ICellModel[][] cells;
 
+    @Getter
     private final IGridTable gridTable;
 
+    @Getter
     private final int height;
 
     /**
@@ -100,19 +105,6 @@ public class TableModel {
 
     }
 
-    /**
-     * Cells property getter
-     *
-     * @return cells
-     */
-    public ICellModel[][] getCells() {
-        return cells;
-    }
-
-    public IGridTable getGridTable() {
-        return gridTable;
-    }
-
     boolean hasCell(int r, int c) {
         // This is the correct case if we add empty rows to the display of the table,
         // in place of the deleted ones, when comparing tables.
@@ -120,9 +112,5 @@ public class TableModel {
             return false;
         }
         return cells[r][c] != null;
-    }
-
-    public int getHeight() {
-        return height;
     }
 }

@@ -3,6 +3,7 @@ package org.openl.binding.impl;
 import java.util.Collection;
 
 import lombok.AccessLevel;
+import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 
 import org.openl.binding.ICastFactory;
@@ -17,31 +18,20 @@ import org.openl.types.java.JavaOpenClass;
  */
 @RequiredArgsConstructor(access = AccessLevel.PRIVATE)
 public final class CastToWiderType {
+    @Getter
     private final IOpenClass widerType;
+
+    /**
+     * The cast from type1 to {@link #widerType}, or {@code null} when no cast is needed.
+     */
+    @Getter
     private final IOpenCast cast1;
+
+    /**
+     * The cast from type2 to {@link #widerType}, or {@code null} when no cast is needed.
+     */
+    @Getter
     private final IOpenCast cast2;
-
-    public IOpenClass getWiderType() {
-        return widerType;
-    }
-
-    /**
-     * The cast from type1 to {@link #widerType}
-     *
-     * @return Type cast. Can be null if cast is not needed
-     */
-    public IOpenCast getCast1() {
-        return cast1;
-    }
-
-    /**
-     * The cast from type2 to {@link #widerType}
-     *
-     * @return Type cast. Can be null if cast is not needed
-     */
-    public IOpenCast getCast2() {
-        return cast2;
-    }
 
     /**
      * Find wider type for types type1 and type 2 and needed casts for them.

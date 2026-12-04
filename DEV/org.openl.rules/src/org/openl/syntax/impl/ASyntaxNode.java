@@ -9,6 +9,8 @@ package org.openl.syntax.impl;
 
 import java.util.Objects;
 
+import lombok.Getter;
+
 import org.openl.source.IOpenSourceCodeModule;
 import org.openl.source.impl.SubTextSourceCodeModule;
 import org.openl.syntax.ISyntaxNode;
@@ -27,6 +29,7 @@ public abstract class ASyntaxNode implements ISyntaxNode {
 
     private ISyntaxNode parent;
 
+    @Getter
     private final ILocation location;
 
     protected ASyntaxNode(String type, ILocation location, IOpenSourceCodeModule module) {
@@ -39,10 +42,6 @@ public abstract class ASyntaxNode implements ISyntaxNode {
         for (var j = 0; j < level; j++) {
             buf.append("  ");
         }
-    }
-
-    public ILocation getLocation() {
-        return location;
     }
 
     @Override

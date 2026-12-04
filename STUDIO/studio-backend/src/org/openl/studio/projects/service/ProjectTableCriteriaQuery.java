@@ -7,6 +7,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
+import lombok.Getter;
+
 import org.openl.studio.projects.model.tables.TableSearchScope;
 import org.openl.studio.projects.model.tables.TableSort;
 
@@ -17,14 +19,25 @@ import org.openl.studio.projects.model.tables.TableSort;
  */
 public class ProjectTableCriteriaQuery {
 
+    @Getter
     private final Collection<String> kinds;
     private final String name;
     private final String module;
     private final String header;
     private final String text;
     private final TableSearchScope scope;
+    @Getter
     private final Map<String, Object> properties;
+    /**
+     * Whether free-form tables take part in a search that names no kind.
+     *
+     * <p>They are left out by default: a table OpenL does not recognize has no signature and no properties to match
+     * on, so it only adds noise to a browsing query. A search that names kinds says for itself what takes part.
+     */
+    @Getter
     private final boolean includeOther;
+    /** The order the tables are answered in; by name unless the request asks otherwise. */
+    @Getter
     private final TableSort sort;
 
     private ProjectTableCriteriaQuery(Builder builder) {
@@ -38,25 +51,6 @@ public class ProjectTableCriteriaQuery {
         this.properties = builder.properties == null ? Map.of() : Map.copyOf(builder.properties);
         this.includeOther = builder.includeOther;
         this.sort = builder.sort;
-    }
-
-    public Collection<String> getKinds() {
-        return kinds;
-    }
-
-    /**
-     * Tells whether free-form tables take part in a search that names no kind.
-     *
-     * <p>They are left out by default: a table OpenL does not recognize has no signature and no properties to match
-     * on, so it only adds noise to a browsing query. A search that names kinds says for itself what takes part.
-     */
-    public boolean isIncludeOther() {
-        return includeOther;
-    }
-
-    /** The order the tables are answered in; by name unless the request asks otherwise. */
-    public TableSort getSort() {
-        return sort;
     }
 
     public Optional<String> getName() {
@@ -100,10 +94,6 @@ public class ProjectTableCriteriaQuery {
      */
     public Optional<TableSearchScope> getScope() {
         return Optional.ofNullable(scope);
-    }
-
-    public Map<String, Object> getProperties() {
-        return properties;
     }
 
     public static Builder builder() {

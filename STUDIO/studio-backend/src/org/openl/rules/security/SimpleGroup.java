@@ -3,6 +3,7 @@ package org.openl.rules.security;
 import java.io.Serial;
 import java.util.Collection;
 
+import lombok.Setter;
 import org.springframework.security.core.GrantedAuthority;
 
 public class SimpleGroup implements Group {
@@ -10,6 +11,7 @@ public class SimpleGroup implements Group {
     @Serial
     private static final long serialVersionUID = 1L;
 
+    @Setter
     private String name;
     private Collection<GrantedAuthority> privileges;
 
@@ -24,10 +26,6 @@ public class SimpleGroup implements Group {
     public SimpleGroup(String name, Collection<GrantedAuthority> privileges) {
         this.name = name;
         this.privileges = privileges;
-    }
-
-    public void setName(String name) {
-        this.name = name;
     }
 
     @Override

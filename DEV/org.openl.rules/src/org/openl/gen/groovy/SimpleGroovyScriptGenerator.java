@@ -10,11 +10,14 @@ import jakarta.xml.bind.annotation.XmlAccessorType;
 import jakarta.xml.bind.annotation.XmlRootElement;
 import jakarta.xml.bind.annotation.XmlType;
 
+import lombok.Getter;
+
 import org.openl.gen.AnnotationDescription;
 
 public class SimpleGroovyScriptGenerator {
 
     private final String packageName;
+    @Getter
     private final String simpleClassName;
 
     public SimpleGroovyScriptGenerator(String beanFullName) {
@@ -22,10 +25,6 @@ public class SimpleGroovyScriptGenerator {
         String[] dividedName = {beanFullName.substring(0, lastDot), beanFullName.substring(lastDot + 1)};
         this.packageName = dividedName[0];
         this.simpleClassName = dividedName[1];
-    }
-
-    public String getSimpleClassName() {
-        return simpleClassName;
     }
 
     public String scriptText() {

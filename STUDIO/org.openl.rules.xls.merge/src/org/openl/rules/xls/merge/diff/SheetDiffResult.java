@@ -4,6 +4,7 @@ import java.util.Collection;
 import java.util.Map;
 import java.util.Set;
 
+import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 
 /**
@@ -18,8 +19,10 @@ public class SheetDiffResult {
      */
     private final Map<DiffStatus, Set<String>> diffResults;
     /**
-     * Cell by cell merge plans of the sheets changed in both revisions
+     * Cell by cell merge plans of the sheets changed in both revisions, by the names of the sheets with
+     * {@link DiffStatus#MERGED} decision.
      */
+    @Getter
     private final Map<String, SheetMergePlan> mergePlans;
 
     /**
@@ -62,15 +65,6 @@ public class SheetDiffResult {
      */
     public Collection<String> getDiffSheets(DiffStatus diff) {
         return diffResults.getOrDefault(diff, Set.of());
-    }
-
-    /**
-     * Get the cell by cell merge plans of the sheets changed in both revisions
-     *
-     * @return merge plans by the names of the sheets with {@link DiffStatus#MERGED} decision
-     */
-    public Map<String, SheetMergePlan> getMergePlans() {
-        return mergePlans;
     }
 
 }

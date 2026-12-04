@@ -6,6 +6,8 @@
 
 package org.openl.types.impl;
 
+import lombok.Setter;
+
 import org.openl.types.IMemberMetaInfo;
 import org.openl.types.IOpenClass;
 import org.openl.types.IOpenField;
@@ -17,6 +19,7 @@ import org.openl.types.java.JavaOpenClass;
 public abstract class AOpenField implements IOpenField {
     private final String name;
 
+    @Setter
     private IOpenClass type = JavaOpenClass.OBJECT;
 
     protected AOpenField(String name, IOpenClass type) {
@@ -99,10 +102,6 @@ public abstract class AOpenField implements IOpenField {
     @Override
     public boolean isWritable() {
         return false;
-    }
-
-    public void setType(IOpenClass class1) {
-        type = class1;
     }
 
     @Override

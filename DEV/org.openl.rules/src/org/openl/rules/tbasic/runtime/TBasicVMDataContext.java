@@ -4,6 +4,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 
+import lombok.Getter;
+
 import org.openl.rules.tbasic.runtime.operations.RuntimeOperation;
 
 /**
@@ -12,6 +14,11 @@ import org.openl.rules.tbasic.runtime.operations.RuntimeOperation;
 public class TBasicVMDataContext {
     private final List<RuntimeOperation> operations;
     private final Map<String, RuntimeOperation> labels;
+
+    /**
+     * Whether the context is the one of the main method.
+     */
+    @Getter
     private final boolean isMainMethodContext;
 
     /**
@@ -80,14 +87,5 @@ public class TBasicVMDataContext {
      */
     public boolean isLabelInContext(String label) {
         return labels.containsKey(label);
-    }
-
-    /**
-     * Get whether context is main method's one.
-     *
-     * @return Whether context is main method's one.
-     */
-    public boolean isMainMethodContext() {
-        return isMainMethodContext;
     }
 }

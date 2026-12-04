@@ -3,6 +3,8 @@ package org.openl.rules.tbasic;
 import java.util.List;
 import java.util.Map;
 
+import lombok.Getter;
+
 import org.openl.binding.BindingDependencies;
 import org.openl.rules.lang.xls.syntax.TableSyntaxNode;
 import org.openl.rules.tbasic.runtime.TBasicContextHolderEnv;
@@ -19,6 +21,7 @@ public class AlgorithmSubroutineMethod extends AlgorithmFunction {
     /***************************************************************************
      * Compile artifacts
      **************************************************************************/
+    @Getter
     private List<RuntimeOperation> algorithmSteps;
     private Map<String, RuntimeOperation> labels;
 
@@ -57,10 +60,6 @@ public class AlgorithmSubroutineMethod extends AlgorithmFunction {
     @Override
     public void setAlgorithmSteps(List<RuntimeOperation> operations) {
         algorithmSteps = operations;
-    }
-
-    public List<RuntimeOperation> getAlgorithmSteps() {
-        return algorithmSteps;
     }
 
     @Override

@@ -3,6 +3,8 @@ package org.openl.gen;
 import java.util.Objects;
 import java.util.Optional;
 
+import lombok.Getter;
+
 /**
  * Annotation description.
  *
@@ -13,7 +15,16 @@ public class AnnotationDescription {
     static final AnnotationProperty[] EMPTY_PROPS = new AnnotationProperty[0];
     static final AnnotationDescription[] EMPTY_ANNOTATIONS = new AnnotationDescription[0];
 
+    /**
+     * Annotation type description.
+     */
+    @Getter
     private final TypeDescription annotationType;
+
+    /**
+     * Annotation properties.
+     */
+    @Getter
     private final AnnotationProperty[] properties;
 
     /**
@@ -34,33 +45,34 @@ public class AnnotationDescription {
     }
 
     /**
-     * Get annotation type description
-     *
-     * @return annotation type description
-     */
-    public TypeDescription getAnnotationType() {
-        return annotationType;
-    }
-
-    /**
-     * Get annotation properties
-     *
-     * @return annotation properties
-     */
-    public AnnotationProperty[] getProperties() {
-        return properties;
-    }
-
-    /**
      * Annotation property description.
      *
      * @author Vladyslav Pikus
      */
     public static class AnnotationProperty {
 
+        /**
+         * Annotation property name.
+         */
+        @Getter
         private final String name;
+
+        /**
+         * Annotation property value.
+         */
+        @Getter
         private final Object value;
+
+        /**
+         * An array identificator.
+         */
+        @Getter
         private final boolean array;
+
+        /**
+         * Java class type identificator.
+         */
+        @Getter
         private final boolean type;
 
         /**
@@ -102,42 +114,6 @@ public class AnnotationDescription {
             this.value = Objects.requireNonNull(value, "Annotation property value is null.");
             this.array = array;
             this.type = type;
-        }
-
-        /**
-         * Get annotation property name
-         *
-         * @return annotation property name
-         */
-        public String getName() {
-            return name;
-        }
-
-        /**
-         * Get annotation property value
-         *
-         * @return annotation property value
-         */
-        public Object getValue() {
-            return value;
-        }
-
-        /**
-         * Get an array identificator
-         *
-         * @return an array identificator
-         */
-        public boolean isArray() {
-            return array;
-        }
-
-        /**
-         * Get java class type identificator
-         *
-         * @return java class type identificator
-         */
-        public boolean isType() {
-            return type;
         }
     }
 }

@@ -2,6 +2,7 @@ package org.openl.rules.lang.xls.types.meta;
 
 import java.util.List;
 
+import lombok.Setter;
 import lombok.extern.slf4j.Slf4j;
 
 import org.openl.meta.StringValue;
@@ -18,17 +19,12 @@ import org.openl.types.java.JavaOpenClass;
 @Slf4j
 public class AlgorithmMetaInfoReader extends AMethodMetaInfoReader<AlgorithmBoundNode> {
 
+    /** The column of the operations, set by the binder; -1 until then. */
+    @Setter
     private int operationColumn = -1;
 
     public AlgorithmMetaInfoReader(AlgorithmBoundNode boundNode) {
         super(boundNode);
-    }
-
-    /**
-     * Is invoked from binder
-     */
-    public void setOperationColumn(int operationColumn) {
-        this.operationColumn = operationColumn;
     }
 
     @Override

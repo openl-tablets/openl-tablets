@@ -3,6 +3,7 @@ package org.openl.gen;
 import java.util.Objects;
 import java.util.Optional;
 
+import lombok.Getter;
 import org.objectweb.asm.Type;
 
 /**
@@ -12,9 +13,24 @@ import org.objectweb.asm.Type;
  */
 public class TypeDescription {
 
+    /**
+     * Original type name.
+     */
+    @Getter
     private final String typeName;
+    @Getter
     private final String canonicalName;
+
+    /**
+     * Type descriptor.
+     */
+    @Getter
     private final String typeDescriptor;
+
+    /**
+     * Type annotations.
+     */
+    @Getter
     private final AnnotationDescription[] annotations;
 
     /**
@@ -39,37 +55,6 @@ public class TypeDescription {
         this.canonicalName = Type.getObjectType(typeName).getClassName();
         this.typeDescriptor = ByteCodeUtils.toTypeDescriptor(typeName);
         this.annotations = Optional.ofNullable(annotations).orElse(AnnotationDescription.EMPTY_ANNOTATIONS);
-    }
-
-    /**
-     * Get original type name
-     *
-     * @return original type name
-     */
-    public String getTypeName() {
-        return typeName;
-    }
-
-    /**
-     * Get type descriptor
-     *
-     * @return type descriptor
-     */
-    public String getTypeDescriptor() {
-        return typeDescriptor;
-    }
-
-    /**
-     * Get type annotations
-     *
-     * @return type annotations
-     */
-    public AnnotationDescription[] getAnnotations() {
-        return annotations;
-    }
-
-    public String getCanonicalName() {
-        return canonicalName;
     }
 
     @Override

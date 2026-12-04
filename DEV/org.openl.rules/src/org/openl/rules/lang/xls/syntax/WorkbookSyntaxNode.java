@@ -3,12 +3,15 @@ package org.openl.rules.lang.xls.syntax;
 import java.util.ArrayList;
 import java.util.Arrays;
 
+import lombok.Getter;
+
 import org.openl.rules.lang.xls.XlsNodeTypes;
 import org.openl.rules.lang.xls.XlsWorkbookSourceCodeModule;
 import org.openl.syntax.impl.NaryNode;
 
 public class WorkbookSyntaxNode extends NaryNode {
 
+    @Getter
     private final TableSyntaxNode[] mergedTableParts;
 
     public WorkbookSyntaxNode(WorksheetSyntaxNode[] nodes,
@@ -25,10 +28,6 @@ public class WorkbookSyntaxNode extends NaryNode {
     private TableSyntaxNode[] tableSyntaxNodes;
 
     /** The tables gathered from parts written on several sheets of the workbook. */
-    public TableSyntaxNode[] getMergedTableParts() {
-        return mergedTableParts;
-    }
-
     public TableSyntaxNode[] getTableSyntaxNodes() {
         if (tableSyntaxNodes == null) {
             buildTableSyntaxNodes();

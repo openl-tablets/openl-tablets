@@ -7,6 +7,7 @@ import jakarta.xml.bind.annotation.XmlRootElement;
 import jakarta.xml.bind.annotation.adapters.XmlAdapter;
 import jakarta.xml.bind.annotation.adapters.XmlJavaTypeAdapter;
 
+import lombok.Getter;
 import lombok.extern.slf4j.Slf4j;
 
 import org.openl.meta.StringValue.StringValueAdapter;
@@ -23,6 +24,11 @@ import org.openl.util.ArrayTool;
 public class StringValue implements IMetaHolder, CharSequence, Comparable<StringValue> {
 
     private ValueMetaInfo metaInfo;
+
+    /**
+     * The value of current StringValue variable
+     */
+    @Getter
     private final String value;
 
     public static class StringValueAdapter extends XmlAdapter<String, StringValue> {
@@ -97,13 +103,6 @@ public class StringValue implements IMetaHolder, CharSequence, Comparable<String
     @Override
     public ValueMetaInfo getMetaInfo() {
         return metaInfo;
-    }
-
-    /**
-     * @return the value of current StringValue variable
-     */
-    public String getValue() {
-        return value;
     }
 
     @Override

@@ -3,12 +3,15 @@ package org.openl.rules.cmatch.algorithm;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
+import lombok.Setter;
+
 public class MatchAlgorithmFactory {
 
     private MatchAlgorithmFactory() {
     }
 
     private static final Map<String, IMatchAlgorithmCompilerBuilder> builders = new LinkedHashMap<>();
+    @Setter
     private static IMatchAlgorithmCompilerBuilder defaultBuilder;
 
     static {
@@ -60,9 +63,5 @@ public class MatchAlgorithmFactory {
      */
     public static void registerBuilder(String nameOfAlgorithm, IMatchAlgorithmCompilerBuilder builder) {
         builders.put(nameOfAlgorithm, builder);
-    }
-
-    public static void setDefaultBuilder(IMatchAlgorithmCompilerBuilder builder) {
-        defaultBuilder = builder;
     }
 }

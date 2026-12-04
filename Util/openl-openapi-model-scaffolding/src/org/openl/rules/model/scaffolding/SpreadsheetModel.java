@@ -6,22 +6,27 @@ import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 
+import lombok.Getter;
+import lombok.Setter;
+
 public class SpreadsheetModel implements MethodModel {
 
+    @Setter
     private String name;
     private List<InputParameter> parameters;
+    @Getter
+    @Setter
     private String type;
+    @Getter
+    @Setter
     private List<StepModel> steps = new ArrayList<>();
+    @Setter
     private PathInfo pathInfo;
     private boolean include;
 
     @Override
     public String getName() {
         return name;
-    }
-
-    public void setName(String name) {
-        this.name = name;
     }
 
     @Override
@@ -33,29 +38,9 @@ public class SpreadsheetModel implements MethodModel {
         this.parameters = Optional.ofNullable(parameters).orElseGet(Collections::emptyList);
     }
 
-    public String getType() {
-        return type;
-    }
-
-    public void setType(String type) {
-        this.type = type;
-    }
-
-    public List<StepModel> getSteps() {
-        return steps;
-    }
-
-    public void setSteps(List<StepModel> steps) {
-        this.steps = steps;
-    }
-
     @Override
     public PathInfo getPathInfo() {
         return pathInfo;
-    }
-
-    public void setPathInfo(PathInfo pathInfo) {
-        this.pathInfo = pathInfo;
     }
 
     @Override

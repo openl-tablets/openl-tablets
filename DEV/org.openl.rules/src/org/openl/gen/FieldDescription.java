@@ -3,6 +3,7 @@ package org.openl.gen;
 import java.util.Collection;
 import java.util.function.Consumer;
 
+import lombok.Getter;
 import org.objectweb.asm.FieldVisitor;
 import org.objectweb.asm.MethodVisitor;
 
@@ -12,16 +13,27 @@ import org.openl.util.StringUtils;
 public class FieldDescription {
 
     private final TypeDescription typeDescription;
+    @Getter
     private String defaultValueAsString;
+    @Getter
     private Object defaultValue;
+    @Getter
     private String contextPropertyName;
+    @Getter
     private String xmlName;
+    @Getter
     private boolean isTransient;
+    @Getter
     private String description;
+    @Getter
     private String[] allowableValues;
+    @Getter
     private String example;
+    @Getter
     private boolean mandatory;
+    @Getter
     private final Collection<Consumer<FieldVisitor>> fieldVisitorWriters;
+    @Getter
     private final Collection<Consumer<MethodVisitor>> getterVisitorWriters;
 
     public FieldDescription(String typeName) {
@@ -65,33 +77,13 @@ public class FieldDescription {
         return typeDescription.getTypeDescriptor();
     }
 
-    public String getDefaultValueAsString() {
-        return defaultValueAsString;
-    }
-
     public boolean isContextProperty() {
         return contextPropertyName != null;
-    }
-
-    public String getContextPropertyName() {
-        return contextPropertyName;
-    }
-
-    public String getXmlName() {
-        return xmlName;
-    }
-
-    public boolean isTransient() {
-        return isTransient;
     }
 
     @Override
     public String toString() {
         return typeDescription.toString();
-    }
-
-    public Object getDefaultValue() {
-        return defaultValue;
     }
 
     public boolean hasDefaultValue() {
@@ -100,29 +92,5 @@ public class FieldDescription {
 
     public boolean hasDefaultKeyWord() {
         return hasDefaultValue() && DefaultValue.DEFAULT.equals(getDefaultValue());
-    }
-
-    public Collection<Consumer<FieldVisitor>> getFieldVisitorWriters() {
-        return fieldVisitorWriters;
-    }
-
-    public Collection<Consumer<MethodVisitor>> getGetterVisitorWriters() {
-        return getterVisitorWriters;
-    }
-
-    public String getDescription() {
-        return description;
-    }
-
-    public String[] getAllowableValues() {
-        return allowableValues;
-    }
-
-    public String getExample() {
-        return example;
-    }
-
-    public boolean isMandatory() {
-        return mandatory;
     }
 }

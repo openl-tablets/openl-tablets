@@ -4,6 +4,7 @@ import jakarta.validation.constraints.NotBlank;
 
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.media.Schema;
+import lombok.Getter;
 
 import org.openl.config.PropertiesHolder;
 import org.openl.rules.repository.RepositoryMode;
@@ -19,6 +20,7 @@ public class LocalRepositorySettings extends RepositorySettings {
     @Parameter(description = "Local path")
     @SettingPropertyName(URI_SUFFIX)
     @NotBlank
+    @Getter
     private String uri;
 
     private final String uriProperty;
@@ -49,10 +51,6 @@ public class LocalRepositorySettings extends RepositorySettings {
 
         properties.revertProperties(uriProperty, baseDeployPathProperty);
         loadProperties(properties);
-    }
-
-    public String getUri() {
-        return uri;
     }
 
     public void setUri(String uri) {

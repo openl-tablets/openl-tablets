@@ -239,14 +239,11 @@ public class BaseTestUnit implements ITestUnit {
 
     public static final class Builder implements ITestResultBuilder {
 
+        @Getter
         private static final Builder instance = new Builder();
 
         private Builder() {
             /* NON */
-        }
-
-        public static Builder getInstance() {
-            return instance;
         }
 
         @Override

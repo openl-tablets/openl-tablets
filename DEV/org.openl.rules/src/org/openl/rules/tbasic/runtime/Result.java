@@ -1,5 +1,7 @@
 package org.openl.rules.tbasic.runtime;
 
+import lombok.Getter;
+
 /**
  * The <code>Result</code> class stores result of execution some operation and command for VM which operation must be
  * next.
@@ -7,6 +9,11 @@ package org.openl.rules.tbasic.runtime;
 public class Result {
 
     private final ReturnType type;
+
+    /**
+     * Result of execution of operation.
+     */
+    @Getter
     private Object value;
 
     /**
@@ -36,13 +43,6 @@ public class Result {
      */
     public ReturnType getReturnType() {
         return type;
-    }
-
-    /**
-     * @return Result of execution of operation.
-     */
-    public Object getValue() {
-        return value;
     }
 
 }

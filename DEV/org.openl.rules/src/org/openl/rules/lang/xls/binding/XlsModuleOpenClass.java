@@ -20,6 +20,7 @@ import java.util.Set;
 import java.util.concurrent.ConcurrentLinkedQueue;
 import java.util.concurrent.atomic.AtomicLong;
 
+import lombok.Getter;
 import lombok.extern.slf4j.Slf4j;
 
 import org.openl.OpenL;
@@ -81,29 +82,32 @@ public class XlsModuleOpenClass extends ModuleOpenClass implements ExtendableMod
 
     private final boolean dispatchingValidationEnabled;
 
+    @Getter
     private Collection<String> imports = Set.of();
 
+    @Getter
     private final ClassLoader classLoader;
 
+    @Getter
     private final OpenLClassLoader classGenerationClassLoader;
 
+    @Getter
     private RulesModuleBindingContext rulesModuleBindingContext;
 
+    @Getter
     private final XlsDefinitions xlsDefinitions = new XlsDefinitions();
 
     private SpreadsheetResultOpenClass spreadsheetResultOpenClass;
 
+    @Getter
     private ITableProperties globalTableProperties;
 
     private final Map<String, List<IOpenField>> hiddenFields = new HashMap<>();
     private final Map<String, List<IOpenField>> hiddenLowerCasedFields = new HashMap<>();
     private final Collection<XlsModuleOpenClass> externalXlsModuleOpenClasses = new HashSet<>();
 
+    @Getter
     private final ObjectToDataOpenCastConvertor objectToDataOpenCastConvertor = new ObjectToDataOpenCastConvertor();
-
-    public RulesModuleBindingContext getRulesModuleBindingContext() {
-        return rulesModuleBindingContext;
-    }
 
     public final Map<CustomSpreadsheetResultOpenClassesKey, CombinedSpreadsheetResultOpenClass> combinedSpreadsheetResultOpenClasses = new HashMap<>();
     /** The combined types this thread keeps apart from the modules while it binds a table alone. */
@@ -113,14 +117,17 @@ public class XlsModuleOpenClass extends ModuleOpenClass implements ExtendableMod
     private static final Comparator<CustomSpreadsheetResultOpenClass> COMBINATION_ORDER = Comparator
             .comparing(CustomSpreadsheetResultOpenClass::getName)
             .thenComparing(t -> t.getModule().getName());
+    @Getter
     private final AtomicLong combinedSpreadsheetResultOpenClassesCounter = new AtomicLong(0);
     private final Set<String> uniqueCombinedSpreadsheetResultClassNames = new HashSet<>();
 
+    @Getter
     private final OpenLMessageSource messageSource;
 
     /** The calls of msg the tables of the module write a key in, checked once the whole compilation is known. */
     private final Collection<MessageCall> messageCalls = new ConcurrentLinkedQueue<>();
 
+    @Getter
     private final boolean appliedChangesToClasspath;
 
     /**
@@ -236,10 +243,6 @@ public class XlsModuleOpenClass extends ModuleOpenClass implements ExtendableMod
         return type;
     }
 
-    public AtomicLong getCombinedSpreadsheetResultOpenClassesCounter() {
-        return combinedSpreadsheetResultOpenClassesCounter;
-    }
-
     public synchronized String generateUniqueCombinedSpreadsheetResultClassName(String name) {
         var d = name;
         var i = 0;
@@ -255,14 +258,6 @@ public class XlsModuleOpenClass extends ModuleOpenClass implements ExtendableMod
         return new ArrayList<>(combinedSpreadsheetResultOpenClasses.values());
     }
 
-    public ITableProperties getGlobalTableProperties() {
-        return globalTableProperties;
-    }
-
-    public ObjectToDataOpenCastConvertor getObjectToDataOpenCastConvertor() {
-        return objectToDataOpenCastConvertor;
-    }
-
     public void addGlobalTableProperties(ITableProperties globalProperties) {
         if (globalProperties != null) {
             if (this.getGlobalTableProperties().getPriority() < globalProperties.getPriority()) {
@@ -275,14 +270,6 @@ public class XlsModuleOpenClass extends ModuleOpenClass implements ExtendableMod
                         .buildGlobalTableProperties(mergedTableProperties);
             }
         }
-    }
-
-    public ClassLoader getClassLoader() {
-        return classLoader;
-    }
-
-    public OpenLClassLoader getClassGenerationClassLoader() {
-        return classGenerationClassLoader;
     }
 
     private void initImports(XlsModuleSyntaxNode xlsModuleSyntaxNode) {
@@ -301,10 +288,6 @@ public class XlsModuleOpenClass extends ModuleOpenClass implements ExtendableMod
         if (openClass instanceof XlsModuleOpenClass xlsModuleOpenClass) {
             this.xlsDefinitions.addAll(xlsModuleOpenClass.getXlsDefinitions());
         }
-    }
-
-    public XlsDefinitions getXlsDefinitions() {
-        return xlsDefinitions;
     }
 
     @Override
@@ -506,10 +489,6 @@ public class XlsModuleOpenClass extends ModuleOpenClass implements ExtendableMod
                 }
             }
         }
-    }
-
-    public Collection<String> getImports() {
-        return imports;
     }
 
     private static boolean isDependencyMethodInheritable(IOpenMethod openMethod) {
@@ -762,10 +741,6 @@ public class XlsModuleOpenClass extends ModuleOpenClass implements ExtendableMod
         }
     }
 
-    public boolean isAppliedChangesToClasspath() {
-        return appliedChangesToClasspath;
-    }
-
     @Override
     public void addType(IOpenClass type) {
         validateType(type);
@@ -824,10 +799,6 @@ public class XlsModuleOpenClass extends ModuleOpenClass implements ExtendableMod
     @Override
     public int hashCode() {
         return super.hashCode();
-    }
-
-    public OpenLMessageSource getMessageSource() {
-        return messageSource;
     }
 
     /**

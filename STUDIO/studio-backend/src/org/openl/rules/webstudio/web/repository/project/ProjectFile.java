@@ -7,6 +7,7 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.nio.file.Files;
 
+import lombok.Getter;
 import lombok.extern.slf4j.Slf4j;
 
 import org.openl.util.FileUtils;
@@ -18,8 +19,10 @@ public class ProjectFile {
     /** The largest upload accepted, applied while a streamed upload is saved to disk. */
     public static final long MAX_UPLOAD_SIZE = 1000L * 1024 * 1024;
 
+    @Getter
     private final String name;
     private InputStream input;
+    @Getter
     private long size;
     private File tempFile;
 
@@ -45,10 +48,6 @@ public class ProjectFile {
             throw e;
         }
         return file;
-    }
-
-    public String getName() {
-        return name;
     }
 
     public InputStream getInput() throws IOException {
@@ -94,10 +93,6 @@ public class ProjectFile {
                 output.write(buffer, 0, read);
             }
         }
-    }
-
-    public long getSize() {
-        return size;
     }
 
     /**

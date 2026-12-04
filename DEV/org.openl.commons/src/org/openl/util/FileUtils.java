@@ -19,6 +19,7 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
 
+import lombok.Getter;
 import org.slf4j.LoggerFactory;
 
 /**
@@ -125,18 +126,15 @@ public class FileUtils {
      */
     public static class ContentTooLargeException extends IOException {
 
+        /**
+         * The largest content the copy would have accepted.
+         */
+        @Getter
         private final long maxBytes;
 
         ContentTooLargeException(long maxBytes) {
             super("The content is longer than " + maxBytes + " bytes.");
             this.maxBytes = maxBytes;
-        }
-
-        /**
-         * The largest content the copy would have accepted.
-         */
-        public long getMaxBytes() {
-            return maxBytes;
         }
     }
 

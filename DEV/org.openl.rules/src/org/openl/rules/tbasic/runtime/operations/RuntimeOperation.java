@@ -1,5 +1,8 @@
 package org.openl.rules.tbasic.runtime.operations;
 
+import lombok.Getter;
+import lombok.Setter;
+
 import org.openl.rules.tbasic.compile.AlgorithmOperationSource;
 import org.openl.rules.tbasic.runtime.Result;
 import org.openl.rules.tbasic.runtime.TBasicContextHolderEnv;
@@ -10,8 +13,12 @@ import org.openl.types.Invokable;
  * can be executed with debug mode.
  */
 public abstract class RuntimeOperation implements Invokable<Object, TBasicContextHolderEnv> {
+    @Getter
+    @Setter
     private AlgorithmOperationSource sourceCode;
 
+    @Getter
+    @Setter
     private String nameForDebug;
 
     /**
@@ -22,31 +29,6 @@ public abstract class RuntimeOperation implements Invokable<Object, TBasicContex
      * @return The result of operation
      */
     public abstract Result execute(TBasicContextHolderEnv environment, Object param);
-
-    /**
-     * @return the nameForDebug
-     */
-    public String getNameForDebug() {
-        return nameForDebug;
-    }
-
-    /**
-     * @return the source code
-     */
-    public AlgorithmOperationSource getSourceCode() {
-        return sourceCode;
-    }
-
-    /**
-     * @param nameForDebug the nameForDebug to set
-     */
-    public void setNameForDebug(String nameForDebug) {
-        this.nameForDebug = nameForDebug;
-    }
-
-    public void setSourceCode(AlgorithmOperationSource sourceCode) {
-        this.sourceCode = sourceCode;
-    }
 
     @Override
     public Result invoke(Object target, Object[] params, TBasicContextHolderEnv env) {

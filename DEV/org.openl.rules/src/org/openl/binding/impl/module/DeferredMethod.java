@@ -6,6 +6,9 @@
 
 package org.openl.binding.impl.module;
 
+import lombok.Getter;
+import lombok.Setter;
+
 import org.openl.binding.IBoundMethodNode;
 import org.openl.binding.impl.ControlSignalReturn;
 import org.openl.syntax.ISyntaxNode;
@@ -19,8 +22,10 @@ import org.openl.vm.IRuntimeEnv;
  * @author snshor
  */
 public class DeferredMethod extends AMethod {
+    @Getter
     private final ISyntaxNode methodBodyNode;
 
+    @Setter
     private IBoundMethodNode methodBodyBoundNode;
 
     /**
@@ -37,13 +42,6 @@ public class DeferredMethod extends AMethod {
         this.methodBodyNode = methodBodyNode;
     }
 
-    /**
-     * @return
-     */
-    public ISyntaxNode getMethodBodyNode() {
-        return methodBodyNode;
-    }
-
     @Override
     public Object invoke(Object target, Object[] params, IRuntimeEnv env) {
         try {
@@ -57,10 +55,6 @@ public class DeferredMethod extends AMethod {
             env.popThis();
         }
 
-    }
-
-    public void setMethodBodyBoundNode(IBoundMethodNode bnode) {
-        methodBodyBoundNode = bnode;
     }
 
     @Override

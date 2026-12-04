@@ -6,6 +6,7 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 
+import lombok.Getter;
 import org.jspecify.annotations.Nullable;
 
 import org.openl.OpenL;
@@ -74,9 +75,19 @@ public abstract class FunctionalRow implements IDecisionRow {
     protected IStorage[] storage;
 
     private ILogicalTable decisionTable;
+    @Getter
     private ILogicalTable paramsTable;
+    @Getter
     private ILogicalTable codeTable;
     private ILogicalTable infoTable;
+
+    /**
+     * The titles the row is shown under, one for each parameter the table gives a title of its own.
+     *
+     * <p>A title stands where the parameter's values are written, so it says where a parameter is written even
+     * in a table no rule has been written in yet. {@code null} once the debug information is removed.
+     */
+    @Getter
     private ILogicalTable presentationTable;
 
     private final DTScale.RowScale scale;
@@ -558,24 +569,6 @@ public abstract class FunctionalRow implements IDecisionRow {
     @Override
     public ILogicalTable getValueCell(int column) {
         return decisionTable.getSubtable(column + IDecisionTableConstants.SERVICE_COLUMNS_NUMBER, row, 1, 1);
-    }
-
-    public ILogicalTable getCodeTable() {
-        return codeTable;
-    }
-
-    public ILogicalTable getParamsTable() {
-        return paramsTable;
-    }
-
-    /**
-     * The titles the row is shown under, one for each parameter the table gives a title of its own.
-     *
-     * <p>A title stands where the parameter's values are written, so it says where a parameter is written even
-     * in a table no rule has been written in yet. {@code null} once the debug information is removed.
-     */
-    public ILogicalTable getPresentationTable() {
-        return presentationTable;
     }
 
     public int nValues() {

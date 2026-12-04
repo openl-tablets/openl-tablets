@@ -9,6 +9,9 @@ package org.openl.types.impl;
 import java.util.Map;
 import java.util.Optional;
 
+import lombok.Getter;
+import lombok.Setter;
+
 import org.openl.binding.BindingDependencies;
 import org.openl.binding.IBoundMethodNode;
 import org.openl.syntax.ISyntaxNode;
@@ -20,6 +23,8 @@ import org.openl.vm.IRuntimeEnv;
 
 public class CompositeMethod extends ExecutableMethod {
 
+    @Getter
+    @Setter
     private IBoundMethodNode methodBodyBoundNode;
     private Boolean invokable;
     /**
@@ -27,23 +32,13 @@ public class CompositeMethod extends ExecutableMethod {
      */
     private Invokable invoker;
 
+    @Getter
+    @Setter
     private IOpenClass bodyType;
 
     public CompositeMethod(IOpenMethodHeader header, IBoundMethodNode methodBodyBoundNode) {
         super(header);
         this.methodBodyBoundNode = methodBodyBoundNode;
-    }
-
-    public IOpenClass getBodyType() {
-        return bodyType;
-    }
-
-    public void setBodyType(IOpenClass bodyType) {
-        this.bodyType = bodyType;
-    }
-
-    public IBoundMethodNode getMethodBodyBoundNode() {
-        return methodBodyBoundNode;
     }
 
     public boolean isInvokable() {
@@ -77,10 +72,6 @@ public class CompositeMethod extends ExecutableMethod {
                 Optional.ofNullable(paramDeclaration).ifPresent(IParameterDeclaration::removeDebugInformation);
             }
         }
-    }
-
-    public void setMethodBodyBoundNode(IBoundMethodNode node) {
-        this.methodBodyBoundNode = node;
     }
 
     public void updateDependency(BindingDependencies dependencies) {

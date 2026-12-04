@@ -1,6 +1,7 @@
 package org.openl.rules.repository.api;
 
 import lombok.AccessLevel;
+import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 
 /**
@@ -16,6 +17,11 @@ public final class Features {
     private final boolean versions;
     private final boolean mappedFolders;
     private final boolean uniqueFileId;
+
+    /**
+     * If true, repository located in local file system and doesn't support "/deploy" as base path
+     */
+    @Getter
     private final boolean local;
     private final boolean searchable;
     private final boolean comments;
@@ -55,13 +61,6 @@ public final class Features {
      */
     public boolean uniqueFileId() {
         return uniqueFileId;
-    }
-
-    /**
-     * If true, repository located in local file system and doesn't support "/deploy" as base path
-     */
-    public boolean isLocal() {
-        return local;
     }
 
     public boolean searchable() {

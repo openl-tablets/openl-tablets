@@ -6,41 +6,27 @@ import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
 
+import lombok.Getter;
+
 import org.openl.binding.IBindingContext;
 import org.openl.binding.impl.BindHelper;
 import org.openl.rules.tbasic.AlgorithmTreeNode;
 import org.openl.rules.tbasic.runtime.operations.RuntimeOperation;
 
 public class CompileContext {
-    /***************************************************************************
-     * Compiler output
-     **************************************************************************/
+    /** The compiler output. */
+    @Getter
     private final List<RuntimeOperation> operations;
+
+    @Getter
     private final Map<String, RuntimeOperation> localLabelsRegister;
+    @Getter
     private final Map<String, AlgorithmTreeNode> existingLables;
 
     public CompileContext() {
         operations = new ArrayList<>();
         localLabelsRegister = new HashMap<>();
         existingLables = new HashMap<>();
-    }
-
-    public Map<String, AlgorithmTreeNode> getExistingLables() {
-        return existingLables;
-    }
-
-    /**
-     * @return the localLabelsRegister
-     */
-    public Map<String, RuntimeOperation> getLocalLabelsRegister() {
-        return localLabelsRegister;
-    }
-
-    /**
-     * @return the operations
-     */
-    public List<RuntimeOperation> getOperations() {
-        return operations;
     }
 
     public boolean isLabelRegistered(String labelName) {

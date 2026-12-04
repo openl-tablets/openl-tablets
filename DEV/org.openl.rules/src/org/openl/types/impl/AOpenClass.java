@@ -17,6 +17,7 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.concurrent.atomic.AtomicReference;
 
+import lombok.Setter;
 import lombok.extern.slf4j.Slf4j;
 
 import org.openl.binding.exception.AmbiguousFieldException;
@@ -39,6 +40,7 @@ public abstract class AOpenClass implements IOpenClass {
 
 
     protected static final Map<MethodKey, IOpenMethod> STUB = Map.of();
+    @Setter
     private IOpenField indexField;
 
     protected IMetaInfo xlsMetaInfo;
@@ -406,10 +408,6 @@ public abstract class AOpenClass implements IOpenClass {
     @Override
     public Object nullObject() {
         return null;
-    }
-
-    public void setIndexField(IOpenField field) {
-        this.indexField = field;
     }
 
     @Override

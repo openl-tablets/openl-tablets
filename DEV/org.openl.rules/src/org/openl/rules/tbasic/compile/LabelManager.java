@@ -7,6 +7,8 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Stack;
 
+import lombok.Getter;
+
 import org.openl.rules.tbasic.TBasicSpecificationKey;
 
 /**
@@ -14,7 +16,10 @@ import org.openl.rules.tbasic.TBasicSpecificationKey;
  */
 public class LabelManager {
     private static class LabelType {
+        @Getter
         private boolean loopLabel;
+
+        @Getter
         private String name;
 
         @Override
@@ -28,23 +33,9 @@ public class LabelManager {
             return name.equals(otherLabelType.name) && loopLabel == otherLabelType.loopLabel;
         }
 
-        /**
-         * @return the labelType
-         */
-        public String getName() {
-            return name;
-        }
-
         @Override
         public int hashCode() {
             return name.hashCode() + (loopLabel ? 11 : 0);
-        }
-
-        /**
-         * @return the isLoopLabel
-         */
-        public boolean isLoopLabel() {
-            return loopLabel;
         }
 
         /**

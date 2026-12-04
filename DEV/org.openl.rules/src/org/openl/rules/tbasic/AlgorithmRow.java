@@ -1,17 +1,31 @@
 package org.openl.rules.tbasic;
 
+import lombok.Getter;
+import lombok.Setter;
+
 import org.openl.meta.StringValue;
 import org.openl.util.StringUtils;
 
 public class AlgorithmRow {
+    @Setter
     private StringValue label;
+    @Setter
     private StringValue description;
+    @Setter
     private StringValue operation;
+    @Setter
     private StringValue condition;
+    @Setter
     private StringValue action;
+    @Setter
     private StringValue before;
+    @Setter
     private StringValue after;
+    @Getter
+    @Setter
     private int operationLevel;
+    @Getter
+    @Setter
     private int rowNumber;
 
     public StringValue getAction() {
@@ -61,56 +75,6 @@ public class AlgorithmRow {
             description = new StringValue(StringUtils.EMPTY);
         }
         return operation;
-    }
-
-    public int getOperationLevel() {
-        return operationLevel;
-    }
-
-    /**
-     * @return the rowNumber
-     */
-    public int getRowNumber() {
-        return rowNumber;
-    }
-
-    public void setAction(StringValue action) {
-        this.action = action;
-    }
-
-    public void setAfter(StringValue after) {
-        this.after = after;
-    }
-
-    public void setBefore(StringValue before) {
-        this.before = before;
-    }
-
-    public void setCondition(StringValue condition) {
-        this.condition = condition;
-    }
-
-    public void setDescription(StringValue description) {
-        this.description = description;
-    }
-
-    public void setLabel(StringValue label) {
-        this.label = label;
-    }
-
-    public void setOperation(StringValue operation) {
-        this.operation = operation;
-    }
-
-    public void setOperationLevel(int operationLevel) {
-        this.operationLevel = operationLevel;
-    }
-
-    /**
-     * @param rowNumber the rowNumber to set
-     */
-    public void setRowNumber(int rowNumber) {
-        this.rowNumber = rowNumber;
     }
 
     @Override

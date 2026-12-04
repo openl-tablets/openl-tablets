@@ -10,6 +10,8 @@ import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
 
+import lombok.Setter;
+
 import org.openl.IOpenBinder;
 import org.openl.OpenL;
 import org.openl.binding.IBindingContext;
@@ -35,8 +37,10 @@ import org.openl.types.impl.MethodKey;
 public class BindingContext implements IBindingContext {
     private static final Object NOT_FOUND = "NOT_FOUND";
 
+    @Setter
     private IOpenBinder binder;
     private IOpenClass returnType;
+    @Setter
     private OpenL openl;
 
     private final LocalFrameBuilder localFrame = new LocalFrameBuilder();
@@ -268,13 +272,5 @@ public class BindingContext implements IBindingContext {
         for (OpenLMessage message : messages) {
             addMessage(message);
         }
-    }
-
-    public void setOpenl(OpenL openl) {
-        this.openl = openl;
-    }
-
-    public void setBinder(IOpenBinder binder) {
-        this.binder = binder;
     }
 }

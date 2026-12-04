@@ -1,5 +1,7 @@
 package org.openl.rules.lang.xls.syntax;
 
+import lombok.Getter;
+
 import org.openl.rules.method.ExecutableRulesMethod;
 import org.openl.rules.table.properties.DimensionPropertiesMethodKey;
 
@@ -10,17 +12,14 @@ import org.openl.rules.table.properties.DimensionPropertiesMethodKey;
  * @author PUdalau
  */
 public class TableSyntaxNodeKey {
+    /**
+     * {@link DimensionPropertiesMethodKey} for {@link TableSyntaxNode} member.
+     */
+    @Getter
     private final DimensionPropertiesMethodKey methodKey;
 
     public TableSyntaxNodeKey(TableSyntaxNode tsn) {
         this.methodKey = new DimensionPropertiesMethodKey((ExecutableRulesMethod) tsn.getMember());
-    }
-
-    /**
-     * @return {@link DimensionPropertiesMethodKey} for {@link TableSyntaxNode} member.
-     */
-    public DimensionPropertiesMethodKey getMethodKey() {
-        return methodKey;
     }
 
     @Override

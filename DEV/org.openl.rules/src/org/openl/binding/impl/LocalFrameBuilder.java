@@ -11,6 +11,7 @@ import java.util.LinkedList;
 import java.util.Objects;
 
 import lombok.AccessLevel;
+import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 
 import org.openl.binding.ILocalVar;
@@ -160,6 +161,7 @@ public class LocalFrameBuilder {
     }
 
     private final LinkedList<LocalVarFrameElement> localFrames = new LinkedList<>();
+    @Getter
     private int localVarFrameSize;
 
     /*
@@ -199,10 +201,6 @@ public class LocalFrameBuilder {
 
         return null;
 
-    }
-
-    public int getLocalVarFrameSize() {
-        return localVarFrameSize;
     }
 
     public LocalVarFrameElement getTopFrame() {

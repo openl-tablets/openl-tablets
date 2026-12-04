@@ -1,5 +1,8 @@
 package org.openl.types.impl;
 
+import lombok.Getter;
+import lombok.Setter;
+
 import org.openl.base.INamedThing;
 import org.openl.binding.MethodUtil;
 import org.openl.types.IMemberMetaInfo;
@@ -15,10 +18,16 @@ public class OpenMethodHeader implements IOpenMethodHeader {
 
     private final String name;
     private final IMethodSignature signature;
+    @Setter
     private IOpenClass declaringClass;
+    @Setter
     private IOpenClass typeClass;
 
+    @Getter
+    @Setter
     private ILocation typeLocation;
+    @Getter
+    @Setter
     private ILocation[] paramTypeLocations;
 
     public OpenMethodHeader(String name,
@@ -99,33 +108,9 @@ public class OpenMethodHeader implements IOpenMethodHeader {
         return false;
     }
 
-    public void setDeclaringClass(IOpenClass declaringClass) {
-        this.declaringClass = declaringClass;
-    }
-
-    public void setTypeClass(IOpenClass typeClass) {
-        this.typeClass = typeClass;
-    }
-
-    public ILocation getTypeLocation() {
-        return typeLocation;
-    }
-
-    public ILocation[] getParamTypeLocations() {
-        return paramTypeLocations;
-    }
-
     @Override
     public String toString() {
         return (getType() != null ? getType().getName() : "null") + ' ' + MethodUtil.printSignature(this,
                 INamedThing.SHORT);
-    }
-
-    public void setTypeLocation(ILocation typeLocation) {
-        this.typeLocation = typeLocation;
-    }
-
-    public void setParamTypeLocations(ILocation[] paramTypeLocations) {
-        this.paramTypeLocations = paramTypeLocations;
     }
 }

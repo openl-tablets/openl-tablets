@@ -23,6 +23,8 @@ import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
+import lombok.AccessLevel;
+import lombok.Getter;
 import lombok.extern.slf4j.Slf4j;
 import org.jspecify.annotations.Nullable;
 
@@ -62,6 +64,12 @@ public abstract class AbstractDependencyManager implements IDependencyManager {
     /** Whether the provided libraries of the projects loaded are in the provided class loader. */
     private boolean providedLibrariesRead;
     protected boolean executionMode;
+
+    /**
+     * Some additional options for compilation defined externally(e.g. external dependencies, overridden system
+     * properties)
+     */
+    @Getter(AccessLevel.PACKAGE)
     private Map<String, Object> externalParameters;
 
     public static ResolvedDependency buildResolvedDependency(String projectName) {
@@ -724,14 +732,6 @@ public abstract class AbstractDependencyManager implements IDependencyManager {
 
     protected synchronized void addDependencyRelation(DependencyRelation dependencyRelation) {
         dependencyRelations.add(dependencyRelation);
-    }
-
-    /**
-     * Some additional options for compilation defined externally(e.g. external dependencies, overridden system
-     * properties)
-     */
-    Map<String, Object> getExternalParameters() {
-        return externalParameters;
     }
 
 }

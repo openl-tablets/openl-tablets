@@ -3,6 +3,8 @@ package org.openl.rules.testmethod;
 import java.util.ArrayList;
 import java.util.List;
 
+import lombok.Getter;
+
 import org.openl.message.OpenLMessage;
 import org.openl.message.OpenLMessagesUtils;
 import org.openl.rules.testmethod.result.ComparedResult;
@@ -100,14 +102,11 @@ public class TestUnit extends BaseTestUnit {
 
     public static class Builder implements ITestResultBuilder {
 
+        @Getter
         private static final Builder instance = new Builder();
 
         private Builder() {
             /* NON */
-        }
-
-        public static Builder getInstance() {
-            return instance;
         }
 
         @Override

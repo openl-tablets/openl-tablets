@@ -5,6 +5,8 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.stream.Stream;
 
+import lombok.Getter;
+
 import org.openl.util.StringUtils;
 
 /**
@@ -16,11 +18,34 @@ public class MethodDescription {
 
     static final TypeDescription[] NO_ARGS = new TypeDescription[0];
 
+    /**
+     * Method name.
+     */
+    @Getter
     private final String name;
+
+    /**
+     * Method return type.
+     */
+    @Getter
     private final TypeDescription returnType;
+
+    /**
+     * Method parameter descriptions.
+     */
+    @Getter
     private final TypeDescription[] argsTypes;
+
+    /**
+     * Method annotation description.
+     */
+    @Getter
     private final AnnotationDescription[] annotations;
 
+    /**
+     * Method parameter names.
+     */
+    @Getter
     private final String[] argsNames;
 
     /**
@@ -75,49 +100,6 @@ public class MethodDescription {
         this.argsTypes = Optional.ofNullable(argsTypes).orElse(NO_ARGS);
         this.annotations = Optional.ofNullable(annotations).orElse(AnnotationDescription.EMPTY_ANNOTATIONS);
         this.argsNames = Optional.ofNullable(argsNames).orElse(StringUtils.EMPTY_STRING_ARRAY);
-    }
-
-    /**
-     * Get method return type
-     *
-     * @return method return type
-     */
-    public TypeDescription getReturnType() {
-        return returnType;
-    }
-
-    /**
-     * Get method parameter descriptions
-     *
-     * @return method parameter descriptions
-     */
-    public TypeDescription[] getArgsTypes() {
-        return argsTypes;
-    }
-
-    /**
-     * Get method parameter names
-     */
-    public String[] getArgsNames() {
-        return argsNames;
-    }
-
-    /**
-     * Get method name
-     *
-     * @return method name
-     */
-    public String getName() {
-        return name;
-    }
-
-    /**
-     * Get method annotation description
-     *
-     * @return method annotation descriptionW
-     */
-    public AnnotationDescription[] getAnnotations() {
-        return annotations;
     }
 
     @Override

@@ -32,6 +32,7 @@ import com.azure.storage.common.StorageSharedKeyCredential;
 import com.fasterxml.jackson.dataformat.yaml.YAMLMapper;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
+import lombok.Setter;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.collections4.map.PassiveExpiringMap;
 
@@ -68,42 +69,24 @@ public class AzureBlobRepository implements Repository {
     private static final String PATH_SEPARATOR = "/";
 
 
+    @Setter
     private String id;
+    @Setter
     private String name;
     private ChangesMonitor monitor;
+    @Setter
     private int listenerTimerPeriod = 10;
+    @Setter
     private String uri;
+    @Setter
     private String accountName;
+    @Setter
     private String accountKey;
 
     private BlobContainerClient blobContainerClient;
     private PassiveExpiringMap<CacheKey, AzureCommit> commitsCache;
 
     private final YAMLMapper mapper = YamlMapperFactory.getYamlMapper();
-
-    public void setId(String id) {
-        this.id = id;
-    }
-
-    public void setName(String name) {
-        this.name = name;
-    }
-
-    public void setListenerTimerPeriod(int listenerTimerPeriod) {
-        this.listenerTimerPeriod = listenerTimerPeriod;
-    }
-
-    public void setUri(String uri) {
-        this.uri = uri;
-    }
-
-    public void setAccountName(String accountName) {
-        this.accountName = accountName;
-    }
-
-    public void setAccountKey(String accountKey) {
-        this.accountKey = accountKey;
-    }
 
     public void initialize() {
         if (blobContainerClient == null) {

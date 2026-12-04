@@ -1,5 +1,6 @@
 package org.openl.rules.table.actions;
 
+import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 
 import org.openl.rules.lang.xls.types.meta.MetaInfoWriter;
@@ -16,15 +17,12 @@ import org.openl.rules.table.IGridTable;
 @RequiredArgsConstructor
 public class UndoableMoveTableAction extends UndoableEditTableAction {
 
+    /**
+     * New region after moving.
+     */
+    @Getter
     private IGridRegion newRegion;
     private final MetaInfoWriter metaInfoWriter;
-
-    /**
-     * @return New region after moving.
-     */
-    public IGridRegion getNewRegion() {
-        return newRegion;
-    }
 
     @Override
     public void doAction(IGridTable table) {

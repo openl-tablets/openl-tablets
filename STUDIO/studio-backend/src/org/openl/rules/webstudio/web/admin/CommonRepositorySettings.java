@@ -5,6 +5,8 @@ import jakarta.validation.constraints.NotBlank;
 import com.fasterxml.jackson.annotation.JsonView;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.media.Schema;
+import lombok.Getter;
+import lombok.Setter;
 
 import org.openl.config.PropertiesHolder;
 import org.openl.rules.repository.RepositoryMode;
@@ -21,21 +23,28 @@ public class CommonRepositorySettings extends RepositorySettings {
     @Parameter(description = "Login")
     @SettingPropertyName(suffix = LOGIN_PATH_SUFFIX)
     @JsonView(Views.Base.class)
+    @Getter
+    @Setter
     private String login;
 
     @Parameter(description = "Password")
     @SettingPropertyName(suffix = PASSWORD_PATH_SUFFIX, secret = true)
     @JsonView(Views.Base.class)
+    @Getter
+    @Setter
     private String password;
 
     @Parameter(description = "URL")
     @SettingPropertyName(suffix = URI_PATH_SUFFIX)
     @JsonView(Views.Base.class)
     @NotBlank(message = "URL is required")
+    @Getter
     private String uri;
 
     @Parameter(description = "Secure connection")
     @JsonView(Views.Base.class)
+    @Getter
+    @Setter
     private boolean secure;
 
     private final String uriPath;
@@ -58,36 +67,8 @@ public class CommonRepositorySettings extends RepositorySettings {
         secure = StringUtils.isNotEmpty(getLogin());
     }
 
-    public String getUri() {
-        return uri;
-    }
-
     public void setUri(String uri) {
         this.uri = StringUtils.trimToEmpty(uri);
-    }
-
-    public String getLogin() {
-        return login;
-    }
-
-    public void setLogin(String login) {
-        this.login = login;
-    }
-
-    public String getPassword() {
-        return password;
-    }
-
-    public void setPassword(String pass) {
-        this.password = pass;
-    }
-
-    public boolean isSecure() {
-        return secure;
-    }
-
-    public void setSecure(boolean secure) {
-        this.secure = secure;
     }
 
     @Override

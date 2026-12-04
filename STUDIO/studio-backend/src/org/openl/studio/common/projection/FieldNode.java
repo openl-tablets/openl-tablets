@@ -3,6 +3,8 @@ package org.openl.studio.common.projection;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
+import lombok.Getter;
+
 /**
  * A node in the parsed {@code ?fields=} selection tree.
  *
@@ -16,6 +18,16 @@ import java.util.Map;
 public final class FieldNode {
 
     private final Map<String, FieldNode> children = new LinkedHashMap<>();
+
+    /**
+     * Whether this field was explicitly selected as a whole value -- i.e. by name without a nested
+     * {@code (...)} sub-selection somewhere in the query.
+     *
+     * <p>Whole always wins over partial: in {@code fields=owner,owner(email)} (and the reverse), the
+     * leaf selection is preserved and {@code owner} is returned in full even though sub-selections
+     * were also parsed for the same name.
+     */
+    @Getter
     private boolean whole;
 
     public boolean hasChildren() {
@@ -29,18 +41,6 @@ public final class FieldNode {
      */
     public boolean isEmpty() {
         return children.isEmpty();
-    }
-
-    /**
-     * Whether this field was explicitly selected as a whole value -- i.e. by name without a nested
-     * {@code (...)} sub-selection somewhere in the query.
-     *
-     * <p>Whole always wins over partial: in {@code fields=owner,owner(email)} (and the reverse), the
-     * leaf selection is preserved and {@code owner} is returned in full even though sub-selections
-     * were also parsed for the same name.
-     */
-    public boolean isWhole() {
-        return whole;
     }
 
     public boolean contains(String name) {

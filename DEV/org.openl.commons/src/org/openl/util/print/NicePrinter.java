@@ -11,6 +11,7 @@ import java.util.Collection;
 import java.util.HashMap;
 import java.util.Map;
 
+import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 
 /**
@@ -20,6 +21,7 @@ import lombok.RequiredArgsConstructor;
 public class NicePrinter {
 
     private static final int DEF_IDENT_STEP = 2;
+    @Getter
     private final StringBuilder buffer;
     private int ident;
     private final HashMap<Object, Integer> printedObjects = new HashMap<>();
@@ -42,13 +44,6 @@ public class NicePrinter {
 
     public void decIdent() {
         --ident;
-    }
-
-    /**
-     * @return Returns the buffer.
-     */
-    public StringBuilder getBuffer() {
-        return buffer;
     }
 
     public void incIdent() {

@@ -2,6 +2,7 @@ package org.openl.message;
 
 import java.util.concurrent.atomic.AtomicLong;
 
+import lombok.Getter;
 import org.jspecify.annotations.Nullable;
 
 import org.openl.source.SourceRange;
@@ -15,16 +16,19 @@ public class OpenLMessage {
 
     private static final AtomicLong idCounter = new AtomicLong(0);
 
+    @Getter
     private final long id = idCounter.incrementAndGet();
 
     /**
      * Message's brief information.
      */
+    @Getter
     private final String summary;
 
     /**
      * Message's severity.
      */
+    @Getter
     private final Severity severity;
 
     /**
@@ -36,24 +40,6 @@ public class OpenLMessage {
     public OpenLMessage(String summary, Severity severity) {
         this.summary = summary;
         this.severity = severity;
-    }
-
-    /**
-     * Gets message summary.
-     *
-     * @return message summary
-     */
-    public String getSummary() {
-        return summary;
-    }
-
-    /**
-     * Gets message severity.
-     *
-     * @return message severity
-     */
-    public Severity getSeverity() {
-        return severity;
     }
 
     public boolean isError() {
@@ -76,9 +62,5 @@ public class OpenLMessage {
      */
     public @Nullable SourceRange getSourceRange() {
         return null;
-    }
-
-    public long getId() {
-        return id;
     }
 }

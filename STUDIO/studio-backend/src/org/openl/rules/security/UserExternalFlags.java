@@ -6,6 +6,7 @@ import java.io.Serializable;
 
 import io.swagger.v3.oas.annotations.Parameter;
 import lombok.AccessLevel;
+import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 
 /**
@@ -84,6 +85,10 @@ public class UserExternalFlags implements Serializable {
         EXTERNAL_DISPLAY_NAME(false, 3),
         EMAIL_VERIFIED(false, 4);
 
+        /**
+         * The mask of the feature: always 2 to the power of N, where 0 <= N < 32.
+         */
+        @Getter
         private final int mask;
         private final boolean defaultState;
 
@@ -94,15 +99,6 @@ public class UserExternalFlags implements Serializable {
         Feature(boolean defaultState, int pos) {
             this.defaultState = defaultState;
             this.mask = (1 << pos);
-        }
-
-        /**
-         * Return mask for given feature. The value is always 2 power N. Where 0 <= N < 32
-         *
-         * @return feature mask
-         */
-        public int getMask() {
-            return mask;
         }
 
         /**

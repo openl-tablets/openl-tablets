@@ -1,5 +1,8 @@
 package org.openl;
 
+import lombok.Getter;
+import lombok.Setter;
+
 import org.openl.binding.impl.Binder;
 import org.openl.binding.impl.cast.CastFactory;
 import org.openl.conf.LibrariesRegistry;
@@ -21,10 +24,25 @@ import org.openl.rules.vm.SimpleRulesVM;
  * @author snshor
  */
 public class OpenL {
+    /**
+     * The parser configured for this OpenL instance.
+     */
+    @Getter
+    @Setter
     private IOpenParser parser;
 
+    /**
+     * The binder configured for this OpenL instance.
+     */
+    @Getter
+    @Setter
     private IOpenBinder binder;
 
+    /**
+     * The virtual machine that runs the rules.
+     */
+    @Getter
+    @Setter
     private IOpenVM vm;
 
     /**
@@ -50,59 +68,5 @@ public class OpenL {
         op.setBinder(new Binder(methodFactory, castFactory, varFactory, typeFactory, op));
         op.setVm(new SimpleRulesVM());
         return op;
-    }
-
-    /**
-     * Gets parser that configured for current OpenL instance.
-     *
-     * @return {@link IOpenParser} instance
-     */
-    public IOpenParser getParser() {
-        return parser;
-    }
-
-    /**
-     * Sets parser to current OpenL instance.
-     *
-     * @param parser {@link IOpenParser} instance
-     */
-    public void setParser(IOpenParser parser) {
-        this.parser = parser;
-    }
-
-    /**
-     * Gets virtual machine which used during rules execution.
-     *
-     * @return {@link IOpenVM} instance
-     */
-    public IOpenVM getVm() {
-        return vm;
-    }
-
-    /**
-     * Sets virtual machine.
-     *
-     * @param openVM {@link IOpenVM} instance
-     */
-    public void setVm(IOpenVM openVM) {
-        vm = openVM;
-    }
-
-    /**
-     * Gets binder that configured for current OpenL instance.
-     *
-     * @return {@link IOpenBinder} instance
-     */
-    public IOpenBinder getBinder() {
-        return binder;
-    }
-
-    /**
-     * Sets binder to current OpenL instance.
-     *
-     * @param binder {@link IOpenBinder} instance
-     */
-    public void setBinder(IOpenBinder binder) {
-        this.binder = binder;
     }
 }

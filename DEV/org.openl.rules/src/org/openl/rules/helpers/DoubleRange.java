@@ -5,6 +5,8 @@ import java.math.BigDecimal;
 import java.math.BigInteger;
 import jakarta.xml.bind.annotation.XmlRootElement;
 
+import lombok.Getter;
+
 import org.openl.binding.impl.cast.CastFactory;
 import org.openl.rules.range.Range;
 import org.openl.rules.range.RangeParser;
@@ -24,7 +26,9 @@ import org.openl.rules.range.RangeParser;
 @XmlRootElement
 public class DoubleRange extends Range<Double> implements INumberRange {
     private static final int TO_DOUBLE_RANGE_CAST_DISTANCE = CastFactory.AFTER_FIRST_WAVE_CASTS_DISTANCE + 8;
+    @Getter
     private double lowerBound;
+    @Getter
     private double upperBound;
 
     private final Type type;
@@ -140,20 +144,6 @@ public class DoubleRange extends Range<Double> implements INumberRange {
     @Override
     protected int compare(Double left, Double right) {
         return Double.compare(left, right);
-    }
-
-    /**
-     * @return Returns the lowerBound.
-     */
-    public double getLowerBound() {
-        return lowerBound;
-    }
-
-    /**
-     * @return Returns the upperBound.
-     */
-    public double getUpperBound() {
-        return upperBound;
     }
 
     public static DoubleRange autocast(byte x, DoubleRange y) {

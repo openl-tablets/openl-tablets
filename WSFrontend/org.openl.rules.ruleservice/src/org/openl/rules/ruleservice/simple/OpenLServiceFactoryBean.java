@@ -1,5 +1,6 @@
 package org.openl.rules.ruleservice.simple;
 
+import lombok.Setter;
 import org.springframework.beans.factory.FactoryBean;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
@@ -14,6 +15,7 @@ import org.openl.runtime.ASMProxyFactory;
 public class OpenLServiceFactoryBean<T> implements FactoryBean<T> {
     private final Class<T> proxyInterface;
     private final String serviceName;
+    @Setter
     private ClassLoader classLoader;
     private RulesFrontend rulesFrontend;
 
@@ -57,10 +59,6 @@ public class OpenLServiceFactoryBean<T> implements FactoryBean<T> {
     @Qualifier("frontend")
     public void setRulesFrontend(RulesFrontend rulesFrontend) {
         this.rulesFrontend = rulesFrontend;
-    }
-
-    public void setClassLoader(ClassLoader classLoader) {
-        this.classLoader = classLoader;
     }
 
 }

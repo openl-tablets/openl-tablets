@@ -12,6 +12,7 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Random;
 
+import lombok.Getter;
 import org.slf4j.LoggerFactory;
 
 import org.openl.util.PropertiesUtils;
@@ -32,6 +33,11 @@ public final class OpenLVersion {
     private static final String BUILD_DATE;
     private static final String BUILD_NUMBER;
     private static final Map<String, String> info;
+
+    /**
+     * Custom build information from {@code build-info.properties} files and default OpenL information
+     */
+    @Getter
     private static final Map<Object, Object> buildInfo;
 
     static {
@@ -106,12 +112,5 @@ public final class OpenLVersion {
 
     public static Map<String, String> get() {
         return info;
-    }
-
-    /**
-     * Custom build information from {@code build-info.properties} files and default OpenL information
-     */
-    public static Map<Object, Object> getBuildInfo() {
-        return buildInfo;
     }
 }
