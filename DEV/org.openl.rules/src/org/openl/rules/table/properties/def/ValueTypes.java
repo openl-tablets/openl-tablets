@@ -19,11 +19,12 @@ import org.openl.types.java.JavaOpenClass;
 /**
  * The value types of the business dimensions of a project: the types the rules see the lists of values as.
  *
- * <p>A dimension with a list of values of the project gives a type named after it, with the first letter in upper
- * case: {@code Channel} for {@code channel}. The type is a text limited to the codes of the list, as a Datatype
- * table declares with {@code Datatype Channel <String>}.
+ * <p>A dimension with a list of values gives a type named after it, with the first letter in upper case:
+ * {@code Channel} for {@code channel}, {@code UsState} for {@code usState}.
  *
- * <p>A built-in list keeps its Java enum and gives no type here.
+ * <p>The type of a list of a project is a text limited to the codes of the list, as a Datatype table declares with
+ * {@code Datatype Channel <String>}. The type of a built-in list is its Java enum, so {@code Country} is another
+ * name of {@code CountriesEnum}.
  *
  * @author Yury Molchan
  */
@@ -39,10 +40,14 @@ public final class ValueTypes {
         return Character.toUpperCase(name.charAt(0)) + name.substring(1);
     }
 
-    /** The value type of a dimension, or {@code null} when the dimension has no list of values of a project. */
+    /** The value type of a dimension, or {@code null} when the dimension has no list of values. */
     public static @Nullable IOpenClass of(Dimension dimension) {
-        if (dimension.type() != ValueType.ENUM || DefaultPropertyDefinitions.ENUMS.containsKey(dimension.name())) {
+        if (dimension.type() != ValueType.ENUM) {
             return null;
+        }
+        var builtIn = DefaultPropertyDefinitions.ENUMS.get(dimension.name());
+        if (builtIn != null) {
+            return JavaOpenClass.getOpenClass(builtIn);
         }
         var codes = dimension.values().stream().map(Value::code).toArray(String[]::new);
         return new DomainOpenClass(name(dimension), JavaOpenClass.STRING, new EnumDomain<>(codes), null, null);
@@ -51,12 +56,10 @@ public final class ValueTypes {
     /** The value types of a model by their names, in the order of the dimensions. */
     public static Map<String, IOpenClass> of(PropertyModel model) {
         var types = new LinkedHashMap<String, IOpenClass>();
-        if (model != PropertyModel.builtIn()) {
-            for (var dimension : model.dimensions()) {
-                var type = of(dimension);
-                if (type != null) {
-                    types.put(type.getName(), type);
-                }
+        for (var dimension : model.dimensions()) {
+            var type = of(dimension);
+            if (type != null) {
+                types.put(name(dimension), type);
             }
         }
         return Collections.unmodifiableMap(types);
