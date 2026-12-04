@@ -103,11 +103,6 @@ class GridTableCell implements ICell {
     }
 
     @Override
-    public boolean getNativeBoolean() {
-        return cell.getNativeBoolean();
-    }
-
-    @Override
     public double getNativeNumber() {
         return cell.getNativeNumber();
     }

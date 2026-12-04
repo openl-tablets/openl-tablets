@@ -129,11 +129,6 @@ final class TransformedCell implements ICell {
     }
 
     @Override
-    public boolean getNativeBoolean() {
-        return !empty && cell.getNativeBoolean();
-    }
-
-    @Override
     public @Nullable Date getNativeDate() {
         return empty ? null : cell.getNativeDate();
     }

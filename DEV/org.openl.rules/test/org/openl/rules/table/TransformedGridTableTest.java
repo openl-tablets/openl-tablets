@@ -71,7 +71,6 @@ class TransformedGridTableTest {
         assertNull(empty.getComment());
         assertNull(empty.getNativeDate());
         assertEquals(0, empty.getNativeNumber());
-        assertFalse(empty.getNativeBoolean());
         assertFalse(empty.hasNativeType());
         assertEquals(IGrid.CELL_TYPE_BLANK, empty.getType());
         assertEquals(IGrid.CELL_TYPE_BLANK, empty.getNativeType());

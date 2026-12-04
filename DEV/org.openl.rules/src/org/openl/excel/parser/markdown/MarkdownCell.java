@@ -101,11 +101,6 @@ final class MarkdownCell implements ICell {
     }
 
     @Override
-    public boolean getNativeBoolean() {
-        return false;
-    }
-
-    @Override
     public @Nullable Date getNativeDate() {
         return null;
     }

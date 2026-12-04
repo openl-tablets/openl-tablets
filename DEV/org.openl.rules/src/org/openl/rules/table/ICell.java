@@ -105,8 +105,6 @@ public interface ICell {
 
     double getNativeNumber();
 
-    boolean getNativeBoolean();
-
     Date getNativeDate();
 
     ICellComment getComment();

@@ -246,11 +246,6 @@ public final class StyledGrid implements IGrid {
         }
 
         @Override
-        public @Nullable String getName() {
-            return null;
-        }
-
-        @Override
         public boolean isBold() {
             return bold;
         }

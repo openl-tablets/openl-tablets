@@ -7,8 +7,6 @@ public interface ICellFont {
 
     short[] getFontColor();
 
-    String getName();
-
     boolean isBold();
 
     boolean isItalic();

@@ -173,11 +173,6 @@ public class XlsCell implements ICell {
     }
 
     @Override
-    public boolean getNativeBoolean() {
-        return true;
-    }
-
-    @Override
     public double getNativeNumber() {
         var cell = getCell();
         if (cell == null) {

@@ -145,12 +145,6 @@ public class ParsedCell implements ICell {
     }
 
     @Override
-    public boolean getNativeBoolean() {
-        var cellValue = getObjectValue();
-        return cellValue != null && (Boolean) cellValue;
-    }
-
-    @Override
     public Date getNativeDate() {
         return switch (getObjectValue()) {
             case Date date -> date;

@@ -117,11 +117,6 @@ public class CompositeCell implements ICell {
     }
 
     @Override
-    public boolean getNativeBoolean() {
-        return delegate.getNativeBoolean();
-    }
-
-    @Override
     public double getNativeNumber() {
         return delegate.getNativeNumber();
     }

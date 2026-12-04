@@ -18,11 +18,6 @@ public class XlsCellFont implements ICellFont {
     }
 
     @Override
-    public String getName() {
-        return font.getFontName();
-    }
-
-    @Override
     public boolean isBold() {
         return font.getBold();
     }

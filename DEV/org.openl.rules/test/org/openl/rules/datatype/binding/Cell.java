@@ -162,11 +162,6 @@ public class Cell implements ICell {
     }
 
     @Override
-    public boolean getNativeBoolean() {
-        throw new UnsupportedOperationException();
-    }
-
-    @Override
     public Date getNativeDate() {
         throw new UnsupportedOperationException();
     }

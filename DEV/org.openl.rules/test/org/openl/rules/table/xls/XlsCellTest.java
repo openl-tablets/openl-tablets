@@ -1,6 +1,7 @@
 package org.openl.rules.table.xls;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -83,8 +84,6 @@ class XlsCellTest {
         // test data.
         assertNull(cell.getFormula());
 
-        assertTrue(cell.getNativeBoolean());
-
         assertTrue(cell.hasNativeType());
         assertEquals(IGrid.CELL_TYPE_STRING, cell.getNativeType());
         assertEquals(IGrid.CELL_TYPE_STRING, cell.getType());
@@ -98,8 +97,7 @@ class XlsCellTest {
         // can`t get numeric values from string cell
         assertEquals("Cannot get a NUMERIC value from a STRING cell", e.getMessage());
 
-        var font = cell.getFont();
-        assertEquals("Arial", font.getName());
+        assertNotNull(cell.getFont());
 
         var objectValue = cell.getObjectValue();
         assertTrue(objectValue instanceof String);
@@ -135,8 +133,6 @@ class XlsCellTest {
         // test data.
         assertNull(cell.getFormula());
 
-        assertTrue(cell.getNativeBoolean());
-
         assertTrue(cell.hasNativeType());
         assertEquals(IGrid.CELL_TYPE_BLANK, cell.getNativeType());
         assertEquals(IGrid.CELL_TYPE_NUMERIC, cell.getType());
@@ -149,8 +145,7 @@ class XlsCellTest {
         var doubleVaue = cell.getNativeNumber();
         assertEquals(0.0, doubleVaue, 0.001); // the native value of this cell in excel is 0.
 
-        var font = cell.getFont();
-        assertEquals("Arial", font.getName());
+        assertNotNull(cell.getFont());
 
         var objectValue = cell.getObjectValue();
         assertTrue(objectValue instanceof Double);
