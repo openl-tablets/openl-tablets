@@ -17,10 +17,10 @@ export type ConflictResolutionStrategy = 'BASE' | 'OURS' | 'THEIRS' | 'CUSTOM'
 export type { ConflictSide as FileSide } from '../../services/compare'
 
 // Check merge status
-export type CheckMergeStatus = 'mergeable' | 'up-to-date'
+type CheckMergeStatus = 'mergeable' | 'up-to-date'
 
 // Merge result status: a cancelled merge was stopped on request before it committed anything
-export type MergeResultStatus = 'success' | 'conflicts' | 'cancelled'
+type MergeResultStatus = 'success' | 'conflicts' | 'cancelled'
 
 /**
  * What stands between the user and the merge they asked about. Reported next to the status: whether the
@@ -42,7 +42,7 @@ export interface CheckMergeResult {
 }
 
 /** Which branch a sheet of a workbook merged automatically was taken from. */
-export type SheetOrigin = 'target' | 'source' | 'both'
+type SheetOrigin = 'target' | 'source' | 'both'
 
 /**
  * A project a merge changes. The files outside any project form a group of their own, which names no project and
