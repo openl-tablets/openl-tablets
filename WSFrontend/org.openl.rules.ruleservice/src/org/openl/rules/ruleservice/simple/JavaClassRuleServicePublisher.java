@@ -4,7 +4,6 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
 
-import lombok.Getter;
 import lombok.Setter;
 import lombok.extern.slf4j.Slf4j;
 
@@ -23,7 +22,6 @@ import org.openl.rules.ruleservice.publish.RuleServicePublisher;
 public class JavaClassRuleServicePublisher implements RuleServicePublisher {
 
 
-    @Getter
     @Setter
     private RulesFrontend frontend = new RulesFrontendImpl();
 
