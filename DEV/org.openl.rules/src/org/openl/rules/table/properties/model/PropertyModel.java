@@ -1,0 +1,134 @@
+package org.openl.rules.table.properties.model;
+
+import java.io.IOException;
+import java.io.UncheckedIOException;
+import java.nio.charset.StandardCharsets;
+import java.util.Arrays;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.stream.Collectors;
+
+import org.jspecify.annotations.Nullable;
+
+import org.openl.rules.table.properties.def.DefaultPropertyDefinitions;
+import org.openl.rules.table.properties.def.TablePropertyDefinition;
+
+/**
+ * The business properties of a project: its dimensions and labels, and the order the tables that fit one call are
+ * compared in.
+ *
+ * <p>The model is immutable. {@link #builtIn()} gives the one OpenL Tablets ships, which a project with no files
+ * of its own uses.
+ *
+ * @author Yury Molchan
+ */
+public final class PropertyModel {
+
+    /** The folder of the built-in files on the classpath. */
+    static final String BUILT_IN_FOLDER = "/org/openl/rules/business-properties/";
+
+    /** The built-in files. A jar cannot be listed, so the files it holds are named here. */
+    static final List<String> BUILT_IN_FILES = List.of("currentDate.properties",
+            "requestDate.properties",
+            "caRegion.properties",
+            "caProvince.properties",
+            "country.properties",
+            "region.properties",
+            "currency.properties",
+            "lang.properties",
+            "lob.properties",
+            "usRegion.properties",
+            "usState.properties",
+            "nature.properties",
+            "origin.properties",
+            PropertyModelLoader.PRIORITY_FILE);
+
+    private final Map<String, Dimension> dimensions;
+    private final Map<String, Dimension> dimensionsByProperty;
+    private final List<PriorityRule> priority;
+
+    PropertyModel(List<Dimension> dimensions, List<PriorityRule> priority) {
+        this.dimensions = new LinkedHashMap<>();
+        this.dimensionsByProperty = new LinkedHashMap<>();
+        for (var dimension : dimensions) {
+            this.dimensions.put(dimension.name(), dimension);
+            dimension.properties().forEach(property -> dimensionsByProperty.put(property.name(), dimension));
+        }
+        this.priority = List.copyOf(priority);
+    }
+
+    /** The model of the business properties OpenL Tablets ships. */
+    public static PropertyModel builtIn() {
+        return BuiltIn.MODEL;
+    }
+
+    /** The dimensions and the labels, in the order they were declared. */
+    public List<Dimension> dimensions() {
+        return List.copyOf(dimensions.values());
+    }
+
+    /** The dimension or the label of the name, or {@code null} when the model has none. */
+    public @Nullable Dimension dimension(String name) {
+        return dimensions.get(name);
+    }
+
+    /** The dimension or the label the table property belongs to, or {@code null} when no one declares it. */
+    public @Nullable Dimension dimensionOf(String property) {
+        return dimensionsByProperty.get(property);
+    }
+
+    /** The table property of the name, or {@code null} when no dimension declares it. */
+    public @Nullable TableProperty property(String name) {
+        var dimension = dimensionsByProperty.get(name);
+        if (dimension == null) {
+            return null;
+        }
+        return dimension.properties()
+                .stream()
+                .filter(property -> property.name().equals(name))
+                .findFirst()
+                .orElseThrow();
+    }
+
+    /** The names of the table properties of every dimension and label, in the order they were declared. */
+    public Set<String> propertyNames() {
+        return Set.copyOf(dimensionsByProperty.keySet());
+    }
+
+    /** The rules the tables that fit one call are compared by, in their order. */
+    public List<PriorityRule> priority() {
+        return priority;
+    }
+
+    private static final class BuiltIn {
+
+        private static final PropertyModel MODEL = load();
+
+        private static PropertyModel load() {
+            var files = new LinkedHashMap<String, String>();
+            BUILT_IN_FILES.forEach(file -> files.put(file, read(file)));
+            return PropertyModelLoader.load(files, openlPropertyNames());
+        }
+
+        private static String read(String file) {
+            try (var input = PropertyModel.class.getResourceAsStream(BUILT_IN_FOLDER + file)) {
+                if (input == null) {
+                    throw new IllegalStateException("The built-in file '%s' is not found.".formatted(file));
+                }
+                return new String(input.readAllBytes(), StandardCharsets.UTF_8);
+            } catch (IOException e) {
+                throw new UncheckedIOException(e);
+            }
+        }
+
+        /** The names of the properties OpenL defines in Java, which no file may take. */
+        private static Set<String> openlPropertyNames() {
+            return Arrays.stream(DefaultPropertyDefinitions.getDefaultDefinitions())
+                    .filter(definition -> !definition.isDimensional())
+                    .map(TablePropertyDefinition::getName)
+                    .collect(Collectors.toUnmodifiableSet());
+        }
+    }
+}
