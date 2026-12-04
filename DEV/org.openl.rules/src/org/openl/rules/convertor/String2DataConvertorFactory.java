@@ -14,17 +14,12 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.time.ZonedDateTime;
-import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.Date;
 import java.util.HashMap;
-import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.WeakHashMap;
-import java.util.concurrent.locks.Lock;
-import java.util.concurrent.locks.ReadWriteLock;
-import java.util.concurrent.locks.ReentrantReadWriteLock;
 import java.util.function.Function;
 
 import org.openl.binding.IBindingContext;
@@ -51,7 +46,6 @@ public class String2DataConvertorFactory {
 
     @SuppressWarnings("rawtypes")
     private static final Map<Class<?>, IString2DataConvertor> convertorsCache = new WeakHashMap<>();
-    private static final ReadWriteLock convertorsLock = new ReentrantReadWriteLock();
 
     static {
         convertors = new HashMap<>();
@@ -93,13 +87,7 @@ public class String2DataConvertorFactory {
         convertors.put(BigInteger.class, new String2BigIntegerConvertor());
         convertors.put(BigDecimal.class, new String2BigDecimalConvertor());
         convertors.put(Locale.class, nullSafe(Locale::forLanguageTag));
-        Lock writeLock = convertorsLock.writeLock();
-        try {
-            writeLock.lock();
-            convertorsCache.putAll(convertors);
-        } finally {
-            writeLock.unlock();
-        }
+        convertorsCache.putAll(convertors);
     }
 
     public static <T> T parse(Class<T> clazz, String data, IBindingContext bindingContext) {
@@ -119,14 +107,8 @@ public class String2DataConvertorFactory {
     @SuppressWarnings({"unchecked", "rawtypes"})
     public static synchronized <T> IString2DataConvertor<T> getConvertor(Class<T> clazz) {
 
-        Lock readLock = convertorsLock.readLock();
-        try {
-            readLock.lock();
-            if (convertorsCache.containsKey(clazz)) {
-                return convertorsCache.get(clazz);
-            }
-        } finally {
-            readLock.unlock();
+        if (convertorsCache.containsKey(clazz)) {
+            return convertorsCache.get(clazz);
         }
 
         IString2DataConvertor<T> convertor;
@@ -142,13 +124,7 @@ public class String2DataConvertorFactory {
             convertor = new String2ConstructorConvertor<>(clazz);
         }
 
-        Lock writeLock = convertorsLock.writeLock();
-        try {
-            writeLock.lock();
-            convertorsCache.put(clazz, convertor);
-        } finally {
-            writeLock.unlock();
-        }
+        convertorsCache.put(clazz, convertor);
 
         return convertor;
     }
@@ -158,48 +134,17 @@ public class String2DataConvertorFactory {
     }
 
     /**
-     * Removes the specified Class from convertors cache.
-     *
-     * @param clazz Class to unregister.
-     */
-    private static void unregisterConvertorForClass(Class<?> clazz) {
-        Lock writeLock = convertorsLock.writeLock();
-        try {
-            writeLock.lock();
-            convertorsCache.remove(clazz);
-        } finally {
-            writeLock.unlock();
-        }
-    }
-
-    /**
      * Unregister all Classes from the specified class loader.
      *
      * @param classLoader ClassLoader to unregister.
      */
-    public static void unregisterClassLoader(ClassLoader classLoader) {
-        Lock writeLock = convertorsLock.writeLock();
-        try {
-            writeLock.lock();
-            List<Class<?>> toRemove = new ArrayList<>();
-            for (Class<?> clazz : convertorsCache.keySet()) {
-                if (convertors.containsKey(clazz)) {
-                    // Don't remove common converters
-                    continue;
-                }
-                ClassLoader cl = clazz.getClassLoader();
-                if (cl == classLoader) {
-                    toRemove.add(clazz);
-                }
-                if (classLoader instanceof OpenLClassLoader loader && loader.containsClassLoader(cl)) {
-                    toRemove.add(clazz);
-                }
-            }
-            for (Class<?> clazz : toRemove) {
-                unregisterConvertorForClass(clazz);
-            }
-        } finally {
-            writeLock.unlock();
-        }
+    public static synchronized void unregisterClassLoader(ClassLoader classLoader) {
+        // Don't remove common converters
+        convertorsCache.keySet()
+                .removeIf(clazz -> !convertors.containsKey(clazz) && isLoadedBy(clazz.getClassLoader(), classLoader));
+    }
+
+    private static boolean isLoadedBy(ClassLoader cl, ClassLoader classLoader) {
+        return cl == classLoader || classLoader instanceof OpenLClassLoader loader && loader.containsClassLoader(cl);
     }
 }
