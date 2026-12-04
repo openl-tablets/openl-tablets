@@ -192,11 +192,6 @@ public abstract class ADynamicClass extends AOpenClass {
     }
 
     @Override
-    public boolean isInstance(Object instance) {
-        return getInstanceClass().isInstance(instance);
-    }
-
-    @Override
     public Collection<IOpenClass> superClasses() {
         return List.of();
     }

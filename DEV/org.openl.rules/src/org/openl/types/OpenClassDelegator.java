@@ -123,11 +123,6 @@ public class OpenClassDelegator implements IOpenClass {
     }
 
     @Override
-    public boolean isInstance(Object instance) {
-        return delegate.isInstance(instance);
-    }
-
-    @Override
     public boolean isSimple() {
         return delegate.isSimple();
     }

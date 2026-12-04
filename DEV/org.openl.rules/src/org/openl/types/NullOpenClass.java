@@ -172,11 +172,6 @@ public final class NullOpenClass implements IOpenClass {
     }
 
     @Override
-    public boolean isInstance(Object instance) {
-        return instance == null;
-    }
-
-    @Override
     public boolean isSimple() {
         return true;
     }

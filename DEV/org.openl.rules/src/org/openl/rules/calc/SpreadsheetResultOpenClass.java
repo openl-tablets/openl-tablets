@@ -268,18 +268,6 @@ public final class SpreadsheetResultOpenClass extends JavaOpenClass {
     }
 
     @Override
-    public boolean isInstance(Object instance) {
-        if (instance instanceof SpreadsheetResult spreadsheetResult) {
-            if (getModule() == null) {
-                return spreadsheetResult.getCustomSpreadsheetResultOpenClass() == null;
-            } else {
-                return spreadsheetResult.getCustomSpreadsheetResultOpenClass() == toCustomSpreadsheetResultOpenClass();
-            }
-        }
-        return false;
-    }
-
-    @Override
     protected IOpenMethod processConstructor(JavaOpenConstructor constructor) {
         return new AOpenMethodDelegator(super.processConstructor(constructor)) {
 

@@ -168,11 +168,6 @@ public class DomainOpenClass implements IOpenClass, BelongsToModuleOpenClass {
     }
 
     @Override
-    public boolean isInstance(Object instance) {
-        return baseClass.isInstance(instance);
-    }
-
-    @Override
     public boolean isSimple() {
         return baseClass.isSimple();
     }

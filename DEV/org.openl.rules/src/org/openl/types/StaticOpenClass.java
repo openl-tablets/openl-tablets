@@ -149,11 +149,6 @@ public class StaticOpenClass implements IOpenClass {
     }
 
     @Override
-    public boolean isInstance(Object instance) {
-        return JavaOpenClass.CLASS.isInstance(instance);
-    }
-
-    @Override
     public boolean isSimple() {
         return JavaOpenClass.CLASS.isSimple();
     }

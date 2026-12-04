@@ -84,13 +84,6 @@ public interface IOpenClass extends IType, IMethodFactory, IMetaHolder {
     boolean isAssignableFrom(IOpenClass ioc);
 
     /**
-     * @return true if instance is one of the class or it's superclasses. Warning: there may be a confusion in case of
-     * Java primitives. Java spec says that a corresponding method of java.lang.Class will return false in case
-     * of primitive types.
-     */
-    boolean isInstance(Object instance);
-
-    /**
      * This is analog of Java Class.isPrimitive(). We have a little bit different perspective on the things, and
      * consider classes as java.util.Date, java.lang.String and java.lang.Class also primitive. In general, a class is
      * considered primitive if a) it can be easily serialized/deserialized to string b) does not have read/write

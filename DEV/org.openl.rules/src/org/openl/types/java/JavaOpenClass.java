@@ -255,11 +255,6 @@ public class JavaOpenClass extends AOpenClass {
         return getInstanceClass().isAssignableFrom(ioc.getInstanceClass());
     }
 
-    @Override
-    public boolean isInstance(Object instance) {
-        return getInstanceClass().isInstance(instance);
-    }
-
     protected boolean isPublic(Class<?> declaringClass) {
         return Modifier.isPublic(declaringClass.getModifiers());
     }

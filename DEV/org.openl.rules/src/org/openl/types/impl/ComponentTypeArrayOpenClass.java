@@ -94,8 +94,7 @@ public class ComponentTypeArrayOpenClass extends AOpenClass {
         return arrayClass != null && arrayClass.isAssignableFrom(ioc.getInstanceClass());
     }
 
-    @Override
-    public boolean isInstance(Object instance) {
+    boolean isInstance(Object instance) {
         var arrayClass = getInstanceClass();
         return arrayClass != null && arrayClass.isInstance(instance);
     }
