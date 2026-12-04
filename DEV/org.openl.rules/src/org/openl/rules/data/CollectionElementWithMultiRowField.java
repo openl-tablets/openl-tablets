@@ -125,7 +125,7 @@ public class CollectionElementWithMultiRowField extends AOpenField {
     private void setForList(Object target, Object value, IRuntimeEnv env, Object v, int elementIndex) {
         if (v == null) {
             if (!isPkField()) {
-                var list = new ArrayList<Object>();
+                var list = new ArrayList<>();
                 while (list.size() <= elementIndex) {
                     list.add(getType().nullObject());
                 }

@@ -41,7 +41,6 @@ import org.openl.studio.projects.service.tables.read.SummaryTableReader;
 import org.openl.studio.projects.service.tables.read.VocabularyTableReader;
 import org.openl.types.IOpenClass;
 import org.openl.types.IOpenField;
-import org.openl.types.IOpenMethod;
 import org.openl.types.impl.DomainOpenClass;
 import org.openl.types.impl.ExecutableMethod;
 import org.openl.types.impl.InternalDatatypeClass;
@@ -172,7 +171,7 @@ public class ProjectTablesGraphService {
         var methodNodesDictionary = withDetails ? model.getAllMethodNodesDictionary() : null;
 
         var candidateToDispatcher = new LinkedHashMap<String, String>();
-        var queue = new ArrayDeque<IOpenMethod>(methods);
+        var queue = new ArrayDeque<>(methods);
         while (!queue.isEmpty()) {
             var method = queue.poll();
             if (method instanceof OpenMethodDispatcher dispatcher) {

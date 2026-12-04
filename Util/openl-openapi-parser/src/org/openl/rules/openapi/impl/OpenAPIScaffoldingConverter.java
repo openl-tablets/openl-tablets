@@ -205,7 +205,7 @@ public class OpenAPIScaffoldingConverter implements OpenAPIModelConverter {
         datatypeRefs.addAll(dtToAdd);
         refSpreadsheets.removeAll(dtToAdd);
 
-        var dts = new LinkedHashSet<DatatypeModel>(extractDataTypeModels(openAPIRefResolver, openAPI, datatypeRefs));
+        var dts = new LinkedHashSet<>(extractDataTypeModels(openAPIRefResolver, openAPI, datatypeRefs));
         dts.addAll(extractDataTypeModels(openAPIRefResolver, openAPI, allUnusedRefs));
 
         var notUsedDataTypeWithRefToSpreadsheet = removeLostSpreadsheets(dts, refSpreadsheets);
@@ -252,7 +252,7 @@ public class OpenAPIScaffoldingConverter implements OpenAPIModelConverter {
 
     private Set<String> retrieveAllFieldsRefs(Set<String> datatypeRefs, Map<String, Set<String>> refsWithFields) {
         var allFieldsRefs = new HashSet<String>();
-        var queue = new ArrayDeque<String>(datatypeRefs);
+        var queue = new ArrayDeque<>(datatypeRefs);
         while (!queue.isEmpty()) {
             final var dtRef = queue.poll();
             refsWithFields.getOrDefault(dtRef, Set.of())
@@ -573,7 +573,7 @@ public class OpenAPIScaffoldingConverter implements OpenAPIModelConverter {
                                                          Set<String> datatypeNames) {
         // return type + spreadsheet name
         var sprResultNames = new HashSet<Pair<String, String>>();
-        var reservedWords = new HashSet<String>(datatypeNames);
+        var reservedWords = new HashSet<>(datatypeNames);
         var spreadsheetWithParameterNames = new HashMap<String, Set<String>>();
 
         for (SpreadsheetParserModel model : models) {

@@ -120,7 +120,7 @@ public abstract class AbstractDataTableReader<T extends AbstractDataView, R exte
         var width = tableBody.getWidth();
 
         for (var row = startRow; row < height; row++) {
-            var values = new ArrayList<Object>();
+            var values = new ArrayList<>();
             for (var col = 0; col < width; col++) {
                 var cell = tableBody.getCell(col, row);
                 values.add(cellValueReader.apply(cell));

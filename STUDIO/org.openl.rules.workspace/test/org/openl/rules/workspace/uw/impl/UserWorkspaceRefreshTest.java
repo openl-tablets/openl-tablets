@@ -125,7 +125,7 @@ class UserWorkspaceRefreshTest {
         when(designRepository.check(anyString())).thenThrow(new IOException("The repository is unreachable."));
         seedOpenedCopy("design", null, false);
 
-        var projects = new ArrayList<RulesProject>(userWorkspace.getProjects(true));
+        var projects = new ArrayList<>(userWorkspace.getProjects(true));
 
         assertEquals(1, projects.size());
         var project = projects.getFirst();
@@ -141,7 +141,7 @@ class UserWorkspaceRefreshTest {
         mockEmptyDesign();
         seedOpenedCopy("design", null, false);
 
-        var projects = new ArrayList<RulesProject>(userWorkspace.getProjects(true));
+        var projects = new ArrayList<>(userWorkspace.getProjects(true));
 
         assertTrue(projects.isEmpty(), "The unchanged copy of the deleted project must be closed.");
         assertFalse(Files.exists(userDir.resolve(PROJECT)), "The unchanged copy must be deleted.");
@@ -154,7 +154,7 @@ class UserWorkspaceRefreshTest {
         mockEmptyDesign();
         seedOpenedCopy("design", null, true);
 
-        var projects = new ArrayList<RulesProject>(userWorkspace.getProjects(true));
+        var projects = new ArrayList<>(userWorkspace.getProjects(true));
 
         assertTrue(projects.isEmpty(), "The modified copy of the deleted project must be closed.");
         assertFalse(Files.exists(userDir.resolve(PROJECT)), "The copied data must not outlive the project.");
@@ -167,7 +167,7 @@ class UserWorkspaceRefreshTest {
         when(designRepository.check(anyString())).thenThrow(new IOException("The repository is unreachable."));
         seedOpenedCopy("design", null, true);
 
-        var projects = new ArrayList<RulesProject>(userWorkspace.getProjects(true));
+        var projects = new ArrayList<>(userWorkspace.getProjects(true));
 
         assertEquals(1, projects.size());
         var project = projects.getFirst();
@@ -187,7 +187,7 @@ class UserWorkspaceRefreshTest {
         when(designRepository.check(DESIGN_PATH)).thenReturn(archived);
         seedOpenedCopy("design", null, false);
 
-        var projects = new ArrayList<RulesProject>(userWorkspace.getProjects(true));
+        var projects = new ArrayList<>(userWorkspace.getProjects(true));
 
         assertTrue(projects.isEmpty(), "The unchanged copy of the archived project must be closed.");
         assertFalse(Files.exists(userDir.resolve(PROJECT)), "The unchanged copy must be deleted.");
@@ -198,7 +198,7 @@ class UserWorkspaceRefreshTest {
         mockDesignWithProjectInBranch("feature");
         seedOpenedCopy("design", "feature", false);
 
-        var projects = new ArrayList<RulesProject>(userWorkspace.getProjects(true));
+        var projects = new ArrayList<>(userWorkspace.getProjects(true));
 
         assertEquals(1, projects.size());
         assertEquals("feature", projects.getFirst().getBranch());
@@ -219,7 +219,7 @@ class UserWorkspaceRefreshTest {
         Files.createDirectories(history);
         Files.writeString(history.resolve("edit"), "unsaved");
 
-        var projects = new ArrayList<RulesProject>(userWorkspace.getProjects(true));
+        var projects = new ArrayList<>(userWorkspace.getProjects(true));
 
         assertEquals(1, projects.size());
         assertEquals("feature", projects.getFirst().getBranch());
@@ -235,7 +235,7 @@ class UserWorkspaceRefreshTest {
         when(projectsLockEngine.getLockInfo("design", null, DESIGN_PATH))
                 .thenThrow(new IllegalStateException("The lock storage is unavailable."));
 
-        var projects = new ArrayList<RulesProject>(userWorkspace.getProjects(true));
+        var projects = new ArrayList<>(userWorkspace.getProjects(true));
 
         assertTrue(projects.isEmpty());
         assertFalse(Files.exists(userDir.resolve(PROJECT)), "The lock failure must not prevent cleanup.");
@@ -268,7 +268,7 @@ class UserWorkspaceRefreshTest {
         when(branched.branchExists("dead")).thenReturn(false);
         seedOpenedCopy("design", "dead", false);
 
-        var projects = new ArrayList<RulesProject>(userWorkspace.getProjects(true));
+        var projects = new ArrayList<>(userWorkspace.getProjects(true));
 
         assertTrue(projects.isEmpty(), "The unchanged copy of the removed branch must be closed.");
         assertFalse(Files.exists(userDir.resolve(PROJECT)), "The unchanged copy must be deleted.");
@@ -281,7 +281,7 @@ class UserWorkspaceRefreshTest {
         mockEmptyDesign();
         seedOpenedCopy("design", null, false, null);
 
-        var projects = new ArrayList<RulesProject>(userWorkspace.getProjects(true));
+        var projects = new ArrayList<>(userWorkspace.getProjects(true));
 
         assertTrue(projects.isEmpty());
         assertNull(registry.get(PROJECT), "The versionless record must be removed.");
@@ -323,7 +323,7 @@ class UserWorkspaceRefreshTest {
         Files.createDirectories(history);
         Files.writeString(history.resolve("edit"), "unsaved");
 
-        var projects = new ArrayList<RulesProject>(userWorkspace.getProjects(true));
+        var projects = new ArrayList<>(userWorkspace.getProjects(true));
 
         assertTrue(projects.isEmpty(), "A removed repository must not leave linked copies in the workspace.");
         assertFalse(Files.exists(userDir.resolve(PROJECT)), "The modified copy must be deleted.");
@@ -341,7 +341,7 @@ class UserWorkspaceRefreshTest {
         when(designTimeRepository.getProjects()).thenAnswer(invocation -> List.of());
         seedOpenedCopy("design", null, false, null);
 
-        var projects = new ArrayList<RulesProject>(userWorkspace.getProjects(true));
+        var projects = new ArrayList<>(userWorkspace.getProjects(true));
 
         assertTrue(projects.isEmpty(), "A removed repository must evict versionless linked copies too.");
         assertFalse(Files.exists(userDir.resolve(PROJECT)), "The versionless copy must be deleted.");
@@ -353,7 +353,7 @@ class UserWorkspaceRefreshTest {
         when(designTimeRepository.getProjects()).thenAnswer(invocation -> List.of());
         seedOpenedCopy("local", null, false);
 
-        var projects = new ArrayList<RulesProject>(userWorkspace.getProjects(true));
+        var projects = new ArrayList<>(userWorkspace.getProjects(true));
 
         assertEquals(1, projects.size());
         assertTrue(projects.getFirst().isLocalOnly());
@@ -534,7 +534,7 @@ class UserWorkspaceRefreshTest {
         // The workspace tells the copy under a key its folder does not match, so the folder finds no copy.
         whenTheWorkspaceTellsTheCopyElsewhere();
 
-        var listed = new ArrayList<RulesProject>(userWorkspace.getProjects(true));
+        var listed = new ArrayList<>(userWorkspace.getProjects(true));
 
         assertEquals(1, listed.size(), "The folder of the design project is listed once.");
         assertTrue(listed.getFirst().isOpened(), "A copy of the folder is the copy of the project.");
@@ -595,7 +595,7 @@ class UserWorkspaceRefreshTest {
         // The copy is on a branch only the first project holds: the second one would close it as a stranger.
         seedOpenedCopy("design", "feature/rates", true);
 
-        var listed = new ArrayList<RulesProject>(userWorkspace.getProjects(true));
+        var listed = new ArrayList<>(userWorkspace.getProjects(true));
 
         assertEquals(1, listed.size(), "A folder is listed once.");
         assertTrue(listed.getFirst().isOpened(), "The first project keeps the copy.");
@@ -678,7 +678,7 @@ class UserWorkspaceRefreshTest {
     void projectOutsideTheDefaultBranchIsNotMarked() {
         mockDesignWithProjectInBranch("feature");
 
-        var projects = new ArrayList<RulesProject>(userWorkspace.getProjects(true));
+        var projects = new ArrayList<>(userWorkspace.getProjects(true));
 
         assertEquals(1, projects.size());
         assertFalse(projects.getFirst().isInDefaultBranch());
@@ -856,7 +856,7 @@ class UserWorkspaceRefreshTest {
         mockBranchedDesign(true);
         seedOpenedCopy("design", "dead", true);
 
-        var projects = new ArrayList<RulesProject>(userWorkspace.getProjects(true));
+        var projects = new ArrayList<>(userWorkspace.getProjects(true));
 
         assertEquals(1, projects.size());
         assertFalse(projects.getFirst().isOpened(), "The modified copy must be closed.");
@@ -869,7 +869,7 @@ class UserWorkspaceRefreshTest {
         mockBranchedDesign(true);
         seedOpenedCopy("design", "dead", false);
 
-        var projects = new ArrayList<RulesProject>(userWorkspace.getProjects(true));
+        var projects = new ArrayList<>(userWorkspace.getProjects(true));
 
         assertEquals(1, projects.size());
         assertFalse(projects.getFirst().isOpened(), "The unchanged copy must be closed.");
@@ -881,7 +881,7 @@ class UserWorkspaceRefreshTest {
         mockBranchedDesign(false);
         seedOpenedCopy("design", "dead", true);
 
-        var projects = new ArrayList<RulesProject>(userWorkspace.getProjects(true));
+        var projects = new ArrayList<>(userWorkspace.getProjects(true));
 
         assertEquals(1, projects.size());
         assertFalse(projects.getFirst().isOpened(), "The modified copy must be closed.");
@@ -894,7 +894,7 @@ class UserWorkspaceRefreshTest {
         mockBranchedDesign(false);
         seedOpenedCopy("design", "dead", false);
 
-        var projects = new ArrayList<RulesProject>(userWorkspace.getProjects(true));
+        var projects = new ArrayList<>(userWorkspace.getProjects(true));
 
         assertEquals(1, projects.size());
         assertFalse(projects.getFirst().isOpened(), "The unchanged copy must be closed.");

@@ -295,7 +295,7 @@ class RulesDeployerServiceTest {
 
     private void assertMultipleDeployment(Set<String> expectedNames, List<FileItem> actualFileDatas) {
         assertFalse(actualFileDatas.isEmpty());
-        var namesToVerify = new HashSet<String>(expectedNames);
+        var namesToVerify = new HashSet<>(expectedNames);
         var unexpectedNames = new HashSet<String>();
         for (FileItem actualFileItem : actualFileDatas) {
             final var actualFileData = actualFileItem.getData();

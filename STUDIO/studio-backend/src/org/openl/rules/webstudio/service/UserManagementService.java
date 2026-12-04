@@ -250,7 +250,7 @@ public class UserManagementService {
 
     @Transactional
     public void updateAuthorities(final String user, final Set<String> authorities, final boolean leaveAdminGroups) {
-        var fullAuthorities = new HashSet<String>(authorities);
+        var fullAuthorities = new HashSet<>(authorities);
         var currentGroups = userDao.getGroupsForUser(user);
         if (leaveAdminGroups) {
             var currentAdminGroups = getCurrentAdminGroups(currentGroups);

@@ -1433,7 +1433,7 @@ public final class RulesUtils {
     public static @Nullable Object flatten(Object... data) {
         var flattenMethodDetails = (FlattenMethodDetails) MethodDetailsMethodCaller.getMethodDetails();
         var dims = flattenMethodDetails.getDims();
-        var values = new ArrayList<Object>();
+        var values = new ArrayList<>();
         var missing = true;
         for (var i = 0; i < data.length; i++) {
             missing &= dims[i] > 0 && data[i] == null;
@@ -1458,7 +1458,7 @@ public final class RulesUtils {
         if (v == null || Array.getLength(v) == 0) {
             return Collections.emptyList();
         }
-        var values = new ArrayList<Object>();
+        var values = new ArrayList<>();
         for (var i = 0; i < Array.getLength(v); i++) {
             values.addAll(flattenInternal(dim - 1, ArrayElements.get(v, i)));
         }

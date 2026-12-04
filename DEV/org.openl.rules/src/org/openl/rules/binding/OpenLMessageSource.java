@@ -127,7 +127,7 @@ public class OpenLMessageSource {
         var variant = locale.getVariant();
         var temp = new StringBuilder(basename);
 
-        var properties = new HashMap<String, String>(getProperties(basename));
+        var properties = new HashMap<>(getProperties(basename));
 
         temp.append('_');
         if (StringUtils.isNotEmpty(language)) {

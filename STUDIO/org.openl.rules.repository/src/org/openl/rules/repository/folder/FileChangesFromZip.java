@@ -19,7 +19,7 @@ public class FileChangesFromZip implements Iterable<FileItem> {
 
     @Override
     public Iterator<FileItem> iterator() {
-        return new Iterator<FileItem>() {
+        return new Iterator<>() {
             private ZipEntry entry;
             private boolean walked;
 

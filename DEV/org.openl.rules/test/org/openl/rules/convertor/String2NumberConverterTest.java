@@ -243,7 +243,7 @@ class String2NumberConverterTest {
     }
 
     private String2NumberConverter<Number> getNumberConverter() {
-        return new String2NumberConverter<Number>() {
+        return new String2NumberConverter<>() {
             @Override
             Number convert(Number number, String data) {
                 return number;

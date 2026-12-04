@@ -18,7 +18,7 @@ class OptimizedDTConditionBuildingTest {
 
     @BeforeEach
     void initEngine() {
-        var engineFactory = new RulesEngineFactory<DTConditionBuilding>(SRC,
+        var engineFactory = new RulesEngineFactory<>(SRC,
                 DTConditionBuilding.class);
 
         instance = engineFactory.newEngineInstance();

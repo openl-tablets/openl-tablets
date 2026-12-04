@@ -600,7 +600,7 @@ public class OpenLOpenAPIUtils {
         var schemas = getSchemas(openAPI);
         if (CollectionUtils.isNotEmpty(schemas)) {
             for (Map.Entry<String, Schema> schema : schemas.entrySet()) {
-                var schemaRefs = new HashSet<String>(visitSchema(openAPIRefResolver, schema.getValue(), false, true));
+                var schemaRefs = new HashSet<>(visitSchema(openAPIRefResolver, schema.getValue(), false, true));
                 if (CollectionUtils.isNotEmpty(schemaRefs)) {
                     refs.put(SCHEMAS_LINK + schema.getKey(), schemaRefs);
                 }

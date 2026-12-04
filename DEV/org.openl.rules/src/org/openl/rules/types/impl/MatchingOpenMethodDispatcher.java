@@ -60,7 +60,7 @@ public class MatchingOpenMethodDispatcher extends OpenMethodDispatcher {
     @SuppressWarnings("java:S3457")
     @Override
     protected IOpenMethod findMatchingMethod(List<IOpenMethod> candidates, IRuntimeContext context) {
-        var selected = new HashSet<IOpenMethod>(candidates);
+        var selected = new HashSet<>(candidates);
 
         selectCandidates(selected, (IRulesRuntimeContext) context);
         maxMinSelectCandidates(selected, (IRulesRuntimeContext) context);

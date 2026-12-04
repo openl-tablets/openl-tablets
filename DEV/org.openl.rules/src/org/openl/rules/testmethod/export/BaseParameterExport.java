@@ -98,7 +98,7 @@ abstract class BaseParameterExport extends BaseExport {
     }
 
     private List<Object> valuesForAllCases(TestDescription[] testDescriptions, int paramNum) {
-        var values = new ArrayList<Object>();
+        var values = new ArrayList<>();
         for (TestDescription description : testDescriptions) {
             var executionParams = description.getExecutionParams();
             if (executionParams.length > 0) {

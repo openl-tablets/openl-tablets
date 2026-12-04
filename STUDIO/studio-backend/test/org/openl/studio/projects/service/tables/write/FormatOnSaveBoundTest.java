@@ -208,7 +208,7 @@ class FormatOnSaveBoundTest {
 
     /** A Spreadsheet of more steps than a probe binds, none marked to return, returning the given type. */
     private static String[][] manySteps(String returned) {
-        var lines = new ArrayList<String[]>(List.of(
+        var lines = new ArrayList<>(List.of(
                 new String[]{"Spreadsheet " + returned + " Steps(Double a)"}, new String[]{"Step", "Value"}));
         IntStream.range(0, RULES).forEach(step -> lines.add(new String[]{"Step" + step, "= a + " + step}));
         return lines.toArray(String[][]::new);
@@ -216,7 +216,7 @@ class FormatOnSaveBoundTest {
 
     /** A Rules table of a condition on the score, a condition on the level and a return. */
     private static String[][] rules() {
-        var lines = new ArrayList<String[]>(List.of(
+        var lines = new ArrayList<>(List.of(
                 new String[]{"Rules String Grade(Integer score, String level)"},
                 new String[]{"C1", "C2", "RET1"},
                 new String[]{"score >= min", "level == l", "r"},
@@ -230,7 +230,7 @@ class FormatOnSaveBoundTest {
 
     /** A decision table of a condition on the score, a condition on the level and the grade it returns. */
     private static String[][] grades(String header) {
-        var lines = new ArrayList<String[]>(List.of(new String[]{header}, new String[]{"Score", "Level", "Grade"}));
+        var lines = new ArrayList<>(List.of(new String[]{header}, new String[]{"Score", "Level", "Grade"}));
         IntStream.range(0, RULES)
                 .forEach(rule -> lines.add(new String[]{">= " + rule, rule % 2 == 0 ? "high" : "low", "G" + rule}));
         return lines.toArray(String[][]::new);
@@ -241,7 +241,7 @@ class FormatOnSaveBoundTest {
 
     /** A lookup table of the regions down its first column, a second column and the ages across its first row. */
     private static String[][] lookup(String header, String first, String second) {
-        var lines = new ArrayList<String[]>(List.of(new String[]{header}, new String[]{first, second, "30", "50"}));
+        var lines = new ArrayList<>(List.of(new String[]{header}, new String[]{first, second, "30", "50"}));
         IntStream.range(0, RULES)
                 .forEach(rule -> lines.add(new String[]{"R" + rule, String.valueOf(rule), "1", "2"}));
         return lines.toArray(String[][]::new);
@@ -262,7 +262,7 @@ class FormatOnSaveBoundTest {
 
     /** A Data table of people, read by the name in its first column. */
     private static String[][] people() {
-        var lines = new ArrayList<String[]>(List.of(new String[]{"Data Person people"}, new String[]{"name", "age"},
+        var lines = new ArrayList<>(List.of(new String[]{"Data Person people"}, new String[]{"name", "age"},
                 new String[]{"Name", "Age"}));
         IntStream.range(0, RULES).forEach(person -> lines.add(new String[]{"P" + person, String.valueOf(person)}));
         return lines.toArray(String[][]::new);

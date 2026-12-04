@@ -88,7 +88,7 @@ public class EnumDomainAdaptor implements IDomainAdaptor {
         var v1 = getValues();
         var v2 = a.getValues();
 
-        var set = new HashSet<Object>(v1.length + v2.length);
+        var set = new HashSet<>(v1.length + v2.length);
 
         set.addAll(Arrays.asList(v1));
 

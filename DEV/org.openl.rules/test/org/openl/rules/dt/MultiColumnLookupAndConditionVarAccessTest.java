@@ -22,7 +22,7 @@ class MultiColumnLookupAndConditionVarAccessTest {
 
     @BeforeEach
     void setUp() {
-        var engineFactory = new RulesEngineFactory<IMultiColumnLookupTest>(SRC,
+        var engineFactory = new RulesEngineFactory<>(SRC,
                 IMultiColumnLookupTest.class);
 
         instance = engineFactory.newEngineInstance();

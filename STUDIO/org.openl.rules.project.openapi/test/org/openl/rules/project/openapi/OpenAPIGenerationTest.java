@@ -91,7 +91,7 @@ class OpenAPIGenerationTest {
             RulesInstantiationStrategy instantiationStrategy;
             if (file.isDirectory()) {
                 try {
-                    var engineFactoryBuilder = new SimpleProjectEngineFactory.SimpleProjectEngineFactoryBuilder<Object>();
+                    var engineFactoryBuilder = new SimpleProjectEngineFactory.SimpleProjectEngineFactoryBuilder<>();
                     engineFactoryBuilder.setExecutionMode(true);
                     engineFactoryBuilder.setProject(file.getPath());
                     SimpleProjectEngineFactory<Object> engineFactory = engineFactoryBuilder.build();

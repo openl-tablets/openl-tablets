@@ -43,7 +43,7 @@ class LocalParametersDeclarationTest {
 
     @BeforeEach
     void setUp() {
-        var engineFactory = new RulesEngineFactory<ILocalParametersDeclarationTest>(SRC,
+        var engineFactory = new RulesEngineFactory<>(SRC,
                 ILocalParametersDeclarationTest.class);
 
         instance = engineFactory.newEngineInstance();

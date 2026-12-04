@@ -245,7 +245,7 @@ public class Cloner {
         if (source == null) {
             return null;
         }
-        var clones = new IdentityHashMap<Object, Object>();
+        var clones = new IdentityHashMap<>();
         return clone(source, clones);
     }
 

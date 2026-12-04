@@ -414,7 +414,7 @@ public class OpenApiParameterServiceImpl implements OpenApiParameterService, Dis
         if (cl == null) {
             cl = Object.class;
         }
-        var possibleMediaTypes = new TreeSet<MediaType>(
+        var possibleMediaTypes = new TreeSet<>(
                 MediaType.SPECIFICITY_COMPARATOR.thenComparing(MediaType.QUALITY_VALUE_COMPARATOR));
         for (var converter : mappingHandlerAdapter.getMessageConverters()) {
             possibleMediaTypes.addAll(converter.getSupportedMediaTypes(cl));

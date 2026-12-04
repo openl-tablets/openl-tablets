@@ -1403,7 +1403,7 @@ class WorkspaceProjectServiceTest {
         var projectStateValidator = mock(ProjectStateValidator.class);
         var webStudio = mock(WebStudio.class);
         when(webStudio.getModel()).thenReturn(mock(ProjectModel.class));
-        var events = new ArrayList<Object>();
+        var events = new ArrayList<>();
         var service = newService(acl, mock(ProtectedBranchBypassService.class), userWorkspaceWithNonDirectoryParent(),
                 projectStateValidator, webStudio, aclProjectsHelper, events::add);
         var repository = repository();

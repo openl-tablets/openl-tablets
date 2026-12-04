@@ -616,7 +616,7 @@ public class CastFactory implements ICastFactory {
         }
 
         if (!notConvertible.isEmpty()) {
-            var newCandidates = new LinkedHashSet<IOpenClass>(notConvertible);
+            var newCandidates = new LinkedHashSet<>(notConvertible);
             newCandidates.add(ret);
 
             if (newCandidates.size() == openClassCandidates.size()) {

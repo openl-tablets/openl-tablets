@@ -2306,7 +2306,7 @@ public final class DecisionTableHelper {
 
         final var code = definition.getExpression();
 
-        var usedParamIndexes = new HashSet<Integer>(usedMethodParameterIndexes);
+        var usedParamIndexes = new HashSet<>(usedMethodParameterIndexes);
         usedParamIndexes.addAll(usedParamIndexesByField);
 
         int[] usedMethodParameterIndexesArray = ArrayUtils.toPrimitive(usedParamIndexes.toArray(new Integer[0]));
@@ -2768,7 +2768,7 @@ public final class DecisionTableHelper {
         }
 
         private void addHorizontalTitlesDtHeaders(int w, int h, String d) {
-            var hTitles = new ArrayList<String>(parts);
+            var hTitles = new ArrayList<>(parts);
             var p = d;
             if (WithVerticalTitles.SLASH_IN_TITLE.equals(withVerticalTitles)) {
                 p = d.substring(d.indexOf(HORIZONTAL_VERTICAL_CONDITIONS_SPLITTER) + 1).trim();
@@ -3034,7 +3034,7 @@ public final class DecisionTableHelper {
         }
 
         private void addFit() {
-            var fit = new ArrayList<DTHeader>(used);
+            var fit = new ArrayList<>(used);
             while (!fit.isEmpty() && (fit.getLast() instanceof UnmatchedDtHeader)) {
                 fit.removeLast();
             }
@@ -3116,7 +3116,7 @@ public final class DecisionTableHelper {
                                   int counter) {
             var dtHeader = dtHeaders.get(index);
             var isFuzzyReturn = isFuzzyReturn(dtHeader);
-            var usedParameterIndexesTo = new HashSet<Integer>(usedParameterIndexes);
+            var usedParameterIndexesTo = new HashSet<>(usedParameterIndexes);
             for (int i : dtHeader.getMethodParameterIndexes()) {
                 usedParameterIndexesTo.add(i);
             }
@@ -3268,7 +3268,7 @@ public final class DecisionTableHelper {
             index++;
         }
 
-        var indexes = new HashSet<Integer>(matchIndexes);
+        var indexes = new HashSet<>(matchIndexes);
         indexes.addAll(functionIndexes);
         return indexes.stream().map(fits::get).collect(Collectors.toCollection(ArrayList::new));
     }
@@ -3295,7 +3295,7 @@ public final class DecisionTableHelper {
             }
             index++;
         }
-        var indexes = new HashSet<Integer>(matchIndexes);
+        var indexes = new HashSet<>(matchIndexes);
         indexes.addAll(functionIndexes);
         return indexes.stream().map(fits::get).collect(Collectors.toCollection(ArrayList::new));
     }
@@ -4117,7 +4117,7 @@ public final class DecisionTableHelper {
             column--;
         }
 
-        var fitHCond = new ArrayList<DTHeader>(fit);
+        var fitHCond = new ArrayList<>(fit);
         addUnmatchedHConditionHeaders(fitHCond, layout.numberOfColumnsUnderTitleCounter(), maxColumnMatched, column);
 
         boolean[] parameterIsUsed = new boolean[numberOfParameters];

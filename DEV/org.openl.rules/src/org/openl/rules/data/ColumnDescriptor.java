@@ -376,7 +376,7 @@ public class ColumnDescriptor {
         // get height of table without empty cells at the end
         //
         var valuesTableHeight = RuleRowHelper.calculateHeight(logicalTable);
-        var values = new ArrayList<Object>(valuesTableHeight);
+        var values = new ArrayList<>(valuesTableHeight);
 
         for (var i = 0; i < valuesTableHeight; i++) {
             var res = getSingleValue(logicalTable.getRow(i), openlAdaptor, paramType);

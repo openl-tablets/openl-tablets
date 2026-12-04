@@ -256,7 +256,7 @@ class BigTablesBindPerfTest {
     /** A SmartRules table of the given number of text conditions. */
     private static Case wideSmartCase(int conditions, int rules) {
         var parameters = new ArrayList<String>();
-        var titles = new ArrayList<Object>();
+        var titles = new ArrayList<>();
         for (var c = 0; c < conditions; c++) {
             parameters.add("String p" + c);
             titles.add("P" + c);

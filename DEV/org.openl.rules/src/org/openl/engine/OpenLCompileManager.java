@@ -96,7 +96,7 @@ public class OpenLCompileManager {
         // compile source dependencies
         var dependencies = resolveDependencies(source, parsedCode, dependencyManager, allMessages);
 
-        var sortedResolvedDependencies = new ArrayList<ResolvedDependency>(dependencies);
+        var sortedResolvedDependencies = new ArrayList<>(dependencies);
         sortedResolvedDependencies.sort(COMP);
 
         var compiledDependencies = loadDependencies(sortedResolvedDependencies,
@@ -147,7 +147,7 @@ public class OpenLCompileManager {
                                                         Set<OpenLMessage> allMessages) {
         var dependencies = new LinkedHashSet<ResolvedDependency>();
         if (dependencyManager != null) {
-            var allDeps = new LinkedHashSet<IDependency>(Arrays.asList(parsedCode.getDependencies()));
+            var allDeps = new LinkedHashSet<>(Arrays.asList(parsedCode.getDependencies()));
             allDeps.addAll(getExternalDependencies(source));
             for (IDependency dependency : allDeps) {
                 try {

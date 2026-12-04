@@ -3894,7 +3894,7 @@ public class GitRepository implements BranchRepository, IgnoringRepository, Clos
     }
 
     private TreeSet<String> getAvailableBranches(Git git) throws GitAPIException {
-        var branchNames = new TreeSet<String>(String.CASE_INSENSITIVE_ORDER);
+        var branchNames = new TreeSet<>(String.CASE_INSENSITIVE_ORDER);
 
         List<Ref> refs = git.branchList().call();
         for (Ref ref : refs) {

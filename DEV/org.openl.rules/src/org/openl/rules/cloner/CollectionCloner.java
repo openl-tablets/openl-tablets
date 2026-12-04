@@ -10,7 +10,7 @@ import java.util.function.UnaryOperator;
  */
 abstract class CollectionCloner<T extends Collection<Object>> implements ICloner<T> {
     static <T extends Collection<Object>> CollectionCloner<T> create(UnaryOperator<T> instantiator) {
-        return new CollectionCloner<T>() {
+        return new CollectionCloner<>() {
             @Override
             public T getInstance(T source) {
                 return instantiator.apply(source);

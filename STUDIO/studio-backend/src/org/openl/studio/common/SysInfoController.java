@@ -44,7 +44,7 @@ public class SysInfoController {
     @GetMapping("/public/info/http.json")
     public Map<Object, Object> getHttpInfo(HttpServletRequest request,
                                            @Parameter(hidden = true) @RequestHeader HttpHeaders headers) {
-        var info = new LinkedHashMap<Object, Object>();
+        var info = new LinkedHashMap<>();
 
         info.put("Protocol", request.getProtocol());
         info.put("Method", request.getMethod());
@@ -70,7 +70,7 @@ public class SysInfoController {
         info.put("Parameters", request.getParameterMap());
 
         var servletContext = request.getServletContext();
-        var context = new LinkedHashMap<Object, Object>();
+        var context = new LinkedHashMap<>();
         context.put("ContextPath", servletContext.getContextPath());
         context.put("ServerInfo", servletContext.getServerInfo());
         context.put("ServletContextName", servletContext.getServletContextName());

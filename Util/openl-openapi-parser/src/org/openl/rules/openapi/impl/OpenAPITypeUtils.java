@@ -348,7 +348,7 @@ public class OpenAPITypeUtils {
     }
 
     public static Map<String, Schema> getAllProperties(ComposedSchema cs, OpenAPI openAPI) {
-        var allProperties = new HashMap<String, Schema>(getFieldsOfChild(cs));
+        var allProperties = new HashMap<>(getFieldsOfChild(cs));
         String parentName = getParentName(cs, openAPI);
         Schema<?> parentSchema = OpenLOpenAPIUtils.getSchemas(openAPI).get(parentName);
         if (parentSchema != null) {

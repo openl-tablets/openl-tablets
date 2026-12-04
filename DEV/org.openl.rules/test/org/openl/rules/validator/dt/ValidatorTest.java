@@ -107,7 +107,7 @@ class ValidatorTest extends BaseOpenlBuilderHelper {
     void testString() {
         var tableName = "Rules void helloString(String stringValue)";
         var domains = new HashMap<String, IDomainAdaptor>();
-        var stringDomain = new EnumDomain<String>(new String[]{"value1", "value2", "value3"});
+        var stringDomain = new EnumDomain<>(new String[]{"value1", "value2", "value3"});
         var enumDomainStrAdaptor = new EnumDomainAdaptor(stringDomain);
 
         domains.put("stringValue", enumDomainStrAdaptor);
@@ -189,7 +189,7 @@ class ValidatorTest extends BaseOpenlBuilderHelper {
         var tableName = "Rules void testCountries(CountriesEnum country)";
         var domains = new HashMap<String, IDomainAdaptor>();
 
-        var enumDomain1 = new EnumDomain<CountriesEnum>(
+        var enumDomain1 = new EnumDomain<>(
                 new CountriesEnum[]{CountriesEnum.AR, CountriesEnum.AU, CountriesEnum.BR, CountriesEnum.CA});
         var enumDomainAdaptor1 = new EnumDomainAdaptor(enumDomain1);
         domains.put("country", enumDomainAdaptor1);

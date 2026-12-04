@@ -10,28 +10,28 @@ class String2EnumConvertorTest {
 
     @Test
     void testParse() {
-        var converter = new String2EnumConvertor<EnumVal>(EnumVal.class);
+        var converter = new String2EnumConvertor<>(EnumVal.class);
         var result = converter.parse("Val3", null);
         assertEquals(EnumVal.Val3, result);
     }
 
     @Test
     void testParseCaseInsensetive() {
-        var converter = new String2EnumConvertor<EnumVal>(EnumVal.class);
+        var converter = new String2EnumConvertor<>(EnumVal.class);
         var result = converter.parse("vAl3", null);
         assertEquals(EnumVal.Val3, result);
     }
 
     @Test
     void testParseOtherEnum() {
-        var converter = new String2EnumConvertor<EnumRes>(EnumRes.class);
+        var converter = new String2EnumConvertor<>(EnumRes.class);
         var result = converter.parse("Val3", null);
         assertEquals(EnumRes.Val3, result);
     }
 
     @Test
     void testParseNotPresent() {
-        var converter = new String2EnumConvertor<EnumRes>(EnumRes.class);
+        var converter = new String2EnumConvertor<>(EnumRes.class);
         assertThrows(IllegalArgumentException.class, () -> converter.parse("Val4", null));
     }
 

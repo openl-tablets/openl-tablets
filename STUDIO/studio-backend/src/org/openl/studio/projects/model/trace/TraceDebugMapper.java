@@ -175,7 +175,7 @@ public class TraceDebugMapper {
             for (WatchCapture capture : captures) {
                 byKey.computeIfAbsent(capture.name() + ' ' + capture.tableUri(), k -> new ArrayList<>()).add(capture);
             }
-            var clones = new IdentityHashMap<Object, Object>();
+            var clones = new IdentityHashMap<>();
             var series = new ArrayList<WatchSeriesView>(byKey.size());
             byKey.forEach((key, group) -> {
                 var first = group.getFirst();
@@ -309,7 +309,7 @@ public class TraceDebugMapper {
             Thread.currentThread().setContextClassLoader(classLoader);
         }
         try {
-            var clones = new IdentityHashMap<Object, Object>();
+            var clones = new IdentityHashMap<>();
             return DebugFrameVariables.builder()
                     .parameters(freezeParameters(frame, clones, includeSchema))
                     .context(freezeContext(frame, clones, includeSchema))
@@ -810,7 +810,7 @@ public class TraceDebugMapper {
             for (DebugFrame.ExecutedStep step : frame.getExecutedSteps()) {
                 executed.put(step.ref(), step.value());
             }
-            var clones = new IdentityHashMap<Object, Object>();
+            var clones = new IdentityHashMap<>();
             List<ParameterValue> inputs = cell.getMethod() instanceof CompositeMethod composite
                     ? formulaInputs(composite, frame, spreadsheet, executed, clones, includeSchema)
                     : List.of();

@@ -41,7 +41,7 @@ public final class Statistics {
      * Returns the value that beats all the others. The first NaN value beats any number.
      */
     private static <T> @Nullable T pick(@Nullable T @Nullable [] values, BiPredicate<T, T> beats) {
-        return process(values, new Result<T, T>() {
+        return process(values, new Result<>() {
             @Override
             public void processNonNull(T value) {
                 if (current == null || (!isNaN(current) && (isNaN(value) || beats.test(value, current)))) {

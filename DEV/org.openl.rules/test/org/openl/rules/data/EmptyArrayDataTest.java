@@ -12,7 +12,7 @@ class EmptyArrayDataTest {
 
     @Test
     void testMultiRowArrayLoad() throws Exception {
-        var engineFactory = new RulesEngineFactory<Object>(SRC);
+        var engineFactory = new RulesEngineFactory<>(SRC);
         engineFactory.setExecutionMode(true);
 
         var instance = engineFactory.newEngineInstance();

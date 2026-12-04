@@ -110,7 +110,7 @@ public class ForeignKeyColumnDescriptor extends ColumnDescriptor {
 
         var valuesHeight = valuesTable.getHeight();
 
-        var values = new ArrayList<Object>(valuesHeight);
+        var values = new ArrayList<>(valuesHeight);
 
         if (valuesHeight == 1) {
             // load array of values as comma separated parameters
@@ -266,7 +266,7 @@ public class ForeignKeyColumnDescriptor extends ColumnDescriptor {
 
         } else {
 
-            var values = new ArrayList<Object>();
+            var values = new ArrayList<>();
             var valuesHeight = valuesTable.getHeight();
 
             for (var i = 0; i < valuesHeight; i++) {
@@ -640,7 +640,7 @@ public class ForeignKeyColumnDescriptor extends ColumnDescriptor {
             }
             i++;
         }
-        var domain = new EnumDomain<Object>(foreignArray);
+        var domain = new EnumDomain<>(foreignArray);
         return new DomainOpenClass(getField().getName(), columnType, domain, null, null);
     }
 

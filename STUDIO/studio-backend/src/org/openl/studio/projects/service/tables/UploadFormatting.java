@@ -179,7 +179,7 @@ public class UploadFormatting {
                 write(inStage(stage, file.getKey()), file.getValue());
             }
             var formatted = formatStaged(stage, uploaded.keySet(), studio);
-            var written = new LinkedHashMap<String, byte[]>(uploaded);
+            var written = new LinkedHashMap<>(uploaded);
             for (var path : formatted) {
                 written.put(path, Files.readAllBytes(inStage(stage, path)));
             }

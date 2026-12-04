@@ -27,7 +27,7 @@ class LookupTableTest {
 
     @BeforeEach
     void initEngine() {
-        var engineFactory = new RulesEngineFactory<ILookupTableTest>(SRC, ILookupTableTest.class);
+        var engineFactory = new RulesEngineFactory<>(SRC, ILookupTableTest.class);
 
         instance = engineFactory.newEngineInstance();
     }

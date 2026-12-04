@@ -246,7 +246,7 @@ public final class ProjectLocalization {
      * on, directly or through others, each with its libraries.
      */
     private static URL[] classPathOf(ProjectDescriptor project, Collection<ProjectDescriptor> workspace) {
-        var urls = new ArrayList<URL>(Arrays.asList(project.getClassPathUrls()));
+        var urls = new ArrayList<>(Arrays.asList(project.getClassPathUrls()));
         dependenciesOf(project, workspace)
                 .forEach(dependency -> urls.addAll(Arrays.asList(dependency.getClassPathUrls())));
         return urls.toArray(URL[]::new);

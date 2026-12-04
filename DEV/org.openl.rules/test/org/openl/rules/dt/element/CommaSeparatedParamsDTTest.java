@@ -15,7 +15,7 @@ class CommaSeparatedParamsDTTest {
 
     @BeforeEach
     void initEngine() {
-        var engineFactory = new RulesEngineFactory<CommaSeparatedTest>(SRC, CommaSeparatedTest.class);
+        var engineFactory = new RulesEngineFactory<>(SRC, CommaSeparatedTest.class);
 
         instance = engineFactory.newEngineInstance();
     }

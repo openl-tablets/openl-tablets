@@ -130,7 +130,7 @@ public class CollectionElementField extends AOpenField {
     @SuppressWarnings("unchecked")
     private void setForList(Object target, Object value, IRuntimeEnv env, Object v) {
         if (v == null) {
-            var list = new ArrayList<Object>();
+            var list = new ArrayList<>();
             while (list.size() <= elementIndex) {
                 list.add(getType().nullObject());
             }
@@ -148,7 +148,7 @@ public class CollectionElementField extends AOpenField {
     @SuppressWarnings("unchecked")
     private void setForMap(Object target, Object value, IRuntimeEnv env, Object v) {
         if (v == null) {
-            var map = new HashMap<Object, Object>();
+            var map = new HashMap<>();
             map.put(mapKey, value);
             setIntoTarget(target, map, env);
         } else {

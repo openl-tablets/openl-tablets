@@ -33,7 +33,7 @@ class DataTableTest extends BaseOpenlBuilderHelper {
         assertNotNull(member);
         var stringData = (String[]) member.getTable().getDataArray();
         assertEquals(5, stringData.length);
-        var dataList = new ArrayList<String>(Arrays.asList(stringData));
+        var dataList = new ArrayList<>(Arrays.asList(stringData));
         assertTrue(dataList.contains("StringValue1"));
         assertTrue(dataList.contains("StringValue2"));
         assertTrue(dataList.contains("StringValue3"));
@@ -125,7 +125,7 @@ class DataTableTest extends BaseOpenlBuilderHelper {
         assertNotNull(member);
         var typeWitharray = (TypeWithArray[]) member.getTable().getDataArray();
         assertEquals(2, typeWitharray[0].getStringArray().length);
-        var dataList = new ArrayList<String>(Arrays.asList(typeWitharray[0].getStringArray()));
+        var dataList = new ArrayList<>(Arrays.asList(typeWitharray[0].getStringArray()));
         assertTrue(dataList.contains("Hello Denis! My name is vova."));
         assertTrue(dataList.contains("Yeah you are right."));
     }
@@ -139,7 +139,7 @@ class DataTableTest extends BaseOpenlBuilderHelper {
         assertNotNull(member);
         var typeWitharray = (TypeWithArray[]) member.getTable().getDataArray();
         assertEquals(4, typeWitharray[0].getStringArray().length);
-        var dataList = new ArrayList<String>(Arrays.asList(typeWitharray[0].getStringArray()));
+        var dataList = new ArrayList<>(Arrays.asList(typeWitharray[0].getStringArray()));
         assertTrue(dataList.contains("One"));
         assertTrue(dataList.contains("two"));
         assertTrue(dataList.contains("three,continue this"));
@@ -155,7 +155,7 @@ class DataTableTest extends BaseOpenlBuilderHelper {
         assertNotNull(member);
         var typeWitharray = (TypeWithArray[]) member.getTable().getDataArray();
         assertEquals(4, typeWitharray[0].getStringArray().length);
-        var dataList = new ArrayList<String>(Arrays.asList(typeWitharray[0].getStringArray()));
+        var dataList = new ArrayList<>(Arrays.asList(typeWitharray[0].getStringArray()));
         assertTrue(dataList.contains("One"));
         assertTrue(dataList.contains("two"));
         assertTrue(dataList.contains("three,continue this"));

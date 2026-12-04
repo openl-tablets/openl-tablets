@@ -329,7 +329,7 @@ public final class DebugFrame {
      * matched or not), then the rule the table returned. Reproduces the legacy detailed-trace breakdown.
      */
     private List<CallNode.Step> decisionSteps(IDecisionTable decisionTable, UnaryOperator<String> intern) {
-        var steps = new ArrayList<CallNode.Step>(conditionSteps(decisionTable, intern));
+        var steps = new ArrayList<>(conditionSteps(decisionTable, intern));
         appendReturnedRules(steps, conditionSubCalls(), intern);
         return steps;
     }
@@ -373,7 +373,7 @@ public final class DebugFrame {
         var attachedConditionCalls = false;
         for (ExecutedStep step : executedSteps) {
             if (covered.add(step.ref())) {
-                var children = new ArrayList<CallNode>(childrenOf(step.ref()));
+                var children = new ArrayList<>(childrenOf(step.ref()));
                 if (!attachedConditionCalls) {
                     children.addAll(conditionCalls);
                     attachedConditionCalls = true;

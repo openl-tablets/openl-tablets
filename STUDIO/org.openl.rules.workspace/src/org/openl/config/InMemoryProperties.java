@@ -56,7 +56,7 @@ public class InMemoryProperties extends ReadOnlyPropertiesHolder {
     }
 
     public Map<String, String> getConfig() {
-        var config = new HashMap<String, String>(changes);
+        var config = new HashMap<>(changes);
         for (String revert : reverts) {
             config.put(revert, null);
         }

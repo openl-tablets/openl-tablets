@@ -296,8 +296,8 @@ class ClonerTest {
 
     @Test
     void testCloneWithCycles() {
-        var list1 = new ArrayList<Object>();
-        var list2 = new ArrayList<Object>();
+        var list1 = new ArrayList<>();
+        var list2 = new ArrayList<>();
         list1.add(list2);
         list2.add(list1);
 

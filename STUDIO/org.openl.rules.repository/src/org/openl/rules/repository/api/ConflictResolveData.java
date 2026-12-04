@@ -17,7 +17,7 @@ public class ConflictResolveData implements AdditionalData<ConflictResolveData> 
 
     @Override
     public ConflictResolveData convertPaths(final UnaryOperator<String> converter) {
-        Iterable<FileItem> convertedFolders = () -> new Iterator<FileItem>() {
+        Iterable<FileItem> convertedFolders = () -> new Iterator<>() {
             private final Iterator<FileItem> delegate = resolvedFiles.iterator();
 
             @Override

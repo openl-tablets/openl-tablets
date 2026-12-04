@@ -642,7 +642,7 @@ public final class Migrator {
 
         try {
             // depth 3 - WorkSpace/UserDir/ProjectName
-            Files.walkFileTree(workspace, EnumSet.noneOf(FileVisitOption.class), 3, new SimpleFileVisitor<Path>() {
+            Files.walkFileTree(workspace, EnumSet.noneOf(FileVisitOption.class), 3, new SimpleFileVisitor<>() {
                 @Override
                 public FileVisitResult preVisitDirectory(Path dir, BasicFileAttributes attrs) throws IOException {
                     var version = dir.resolve(".studioProps/.version");
@@ -689,7 +689,7 @@ public final class Migrator {
         Path projectLocks = Path.of(Props.text(AdministrationSettings.USER_WORKSPACE_HOME), ".locks/rules");
         if (Files.exists(projectLocks)) {
             try {
-                Files.walkFileTree(projectLocks, new SimpleFileVisitor<Path>() {
+                Files.walkFileTree(projectLocks, new SimpleFileVisitor<>() {
                     @Override
                     public FileVisitResult visitFile(Path file, BasicFileAttributes attrs) throws IOException {
                         var lockPath = projectLocks.relativize(file);

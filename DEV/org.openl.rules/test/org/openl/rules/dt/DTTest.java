@@ -174,13 +174,13 @@ class DTTest {
     }
 
     private static Collection<Object> buildCollection(Object... values) {
-        var ret = new ArrayList<Object>();
+        var ret = new ArrayList<>();
         Collections.addAll(ret, values);
         return ret;
     }
 
     private static Set<Object> buildSet(Object... values) {
-        var ret = new HashSet<Object>();
+        var ret = new HashSet<>();
         Collections.addAll(ret, values);
         return ret;
     }

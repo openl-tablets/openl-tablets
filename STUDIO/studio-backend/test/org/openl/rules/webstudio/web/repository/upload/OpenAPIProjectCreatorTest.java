@@ -215,7 +215,7 @@ class OpenAPIProjectCreatorTest {
 
                     Path projectFolderPath = createProject(sourceFile, projectFile);
                     assertDefaultProjectLayout(projectFolderPath, sourceFile);
-                    var engineFactoryBuilder = new SimpleProjectEngineFactory.SimpleProjectEngineFactoryBuilder<Object>();
+                    var engineFactoryBuilder = new SimpleProjectEngineFactory.SimpleProjectEngineFactoryBuilder<>();
                     engineFactoryBuilder.setExecutionMode(false);
                     engineFactoryBuilder.setProject(projectFolderPath.toAbsolutePath().toFile().getPath());
                     SimpleProjectEngineFactory<Object> engineFactory = engineFactoryBuilder.build();
@@ -256,7 +256,7 @@ class OpenAPIProjectCreatorTest {
                 }
 
                 var unexpectedMessages = new LinkedHashSet<OpenLMessage>();
-                var restMessages = new ArrayList<String>(expectedMessages);
+                var restMessages = new ArrayList<>(expectedMessages);
                 for (OpenLMessage msg : compiledOpenClass.getAllMessages()) {
                     var actual = msg.getSeverity() + ": " + msg.getSummary();
                     if (msg.getSeverity().equals(Severity.ERROR)) {

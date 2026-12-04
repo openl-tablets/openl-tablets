@@ -11,7 +11,7 @@ import java.util.function.UnaryOperator;
  */
 abstract class MapCloner<T extends Map<Object, Object>> implements ICloner<T> {
     static <T extends Map<Object, Object>, R extends T> MapCloner<T> create(Function<T, R> instantiator) {
-        return new MapCloner<T>() {
+        return new MapCloner<>() {
             @Override
             public R getInstance(T source) {
                 return instantiator.apply(source);

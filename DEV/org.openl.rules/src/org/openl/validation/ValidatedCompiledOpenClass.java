@@ -57,7 +57,7 @@ public final class ValidatedCompiledOpenClass extends CompiledOpenClass {
 
     @Override
     public Collection<OpenLMessage> getAllMessages() {
-        var messages = new LinkedHashSet<OpenLMessage>(delegate.getAllMessages());
+        var messages = new LinkedHashSet<>(delegate.getAllMessages());
         messages.addAll(validationMessages);
         return messages;
     }

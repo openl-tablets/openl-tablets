@@ -655,7 +655,7 @@ public class TableProperties implements ITableProperties {
         if (allProperties != null) {
             return allProperties;
         }
-        var tableAndCategoryProp = mergeLevelProperties(new HashMap<String, Object>(fieldValues), categoryProperties);
+        var tableAndCategoryProp = mergeLevelProperties(new HashMap<>(fieldValues), categoryProperties);
         var tableAndCategoryAndModuleProp = mergeLevelProperties(tableAndCategoryProp,
                 moduleProperties);
         var tableAndCategoryAndModuleAndGlobalProp = mergeLevelProperties(tableAndCategoryAndModuleProp,

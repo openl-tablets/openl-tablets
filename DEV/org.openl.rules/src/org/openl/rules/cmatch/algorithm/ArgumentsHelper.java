@@ -44,7 +44,7 @@ public class ArgumentsHelper {
     }
 
     public DomainOpenClass generateDomainClassByArgNames() {
-        var argNames = new HashSet<String>(argTypes.keySet());
+        var argNames = new HashSet<>(argTypes.keySet());
 
         var paramTypes = methodSignature.getParameterTypes();
         for (var i = 0; i < methodSignature.getNumberOfParameters(); i++) {

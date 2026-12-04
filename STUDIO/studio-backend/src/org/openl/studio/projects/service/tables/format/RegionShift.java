@@ -494,7 +494,7 @@ public final class RegionShift {
         fitRows(columns);
         dropLoneGroups();
         transpose();
-        var body = new ArrayList<RawTableRegion>(head.regions());
+        var body = new ArrayList<>(head.regions());
         for (var region : regions) {
             if (region.bottom() >= head.height()) {
                 body.add(rows(region, Math.max(region.top(), head.height()), region.bottom()));

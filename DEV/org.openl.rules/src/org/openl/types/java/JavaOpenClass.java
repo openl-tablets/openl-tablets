@@ -344,7 +344,7 @@ public class JavaOpenClass extends AOpenClass {
 
     @Override
     public Collection<IOpenField> getFields() {
-        var fields = new HashMap<String, IOpenField>(fieldMap());
+        var fields = new HashMap<>(fieldMap());
         for (IOpenClass superClass : superClasses()) {
             if (superClass.isInterface() && !isAbstract()) {
                 // no need to add fields from interface if current instance is not abstract class
@@ -500,7 +500,7 @@ public class JavaOpenClass extends AOpenClass {
 
     @Override
     public Collection<IOpenField> getStaticFields() {
-        var ret = new ArrayList<IOpenField>(fieldMaps().staticFields().values());
+        var ret = new ArrayList<>(fieldMaps().staticFields().values());
         for (IOpenClass superClass : superClasses()) {
             if (!superClass.isInterface()) {
                 Collection<IOpenField> staticFields = superClass.getStaticFields();

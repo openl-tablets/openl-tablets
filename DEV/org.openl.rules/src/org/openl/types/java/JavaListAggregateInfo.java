@@ -85,7 +85,7 @@ public class JavaListAggregateInfo extends AAggregateInfo {
 
     @Override
     public Object makeIndexedAggregate(IOpenClass componentClass, int size) {
-        var list = new ArrayList<Object>(size);
+        var list = new ArrayList<>(size);
         for (var i = 0; i < size; i++) {
             list.add(null);
         }

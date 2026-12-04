@@ -47,7 +47,7 @@ class SelectAllIndexNode extends ABoundNode {
         if (target == null) {
             return null;
         }
-        var firedElements = new ArrayList<Object>();
+        var firedElements = new ArrayList<>();
         variables.forEach(targetNode.getType().getAggregateInfo().getIterator(target), env, (element, value) -> {
             if (BooleanUtils.toBoolean(condition.evaluate(env))) {
                 firedElements.add(sourceIsArray ? element : value);

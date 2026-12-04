@@ -51,7 +51,7 @@ public class DefaultTablePropertiesSorter {
     }
 
     List<IOpenMethod> sort(Collection<IOpenMethod> candidates) {
-        var result = new ArrayList<IOpenMethod>(candidates);
+        var result = new ArrayList<>(candidates);
         result.sort(methodsComparator);
         return result;
     }

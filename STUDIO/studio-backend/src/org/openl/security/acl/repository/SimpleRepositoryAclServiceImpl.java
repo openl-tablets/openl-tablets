@@ -220,7 +220,7 @@ public class SimpleRepositoryAclServiceImpl implements SimpleRepositoryAclServic
         for (Map.Entry<Sid, List<Permission>> entry : permissions.entrySet()) {
             if (entry.getKey() != null) {
                 var sid = entry.getKey();
-                var uniquePermissions = new LinkedHashSet<Permission>(entry.getValue());
+                var uniquePermissions = new LinkedHashSet<>(entry.getValue());
                 LinkedHashSet<Permission> p = existingPermissions.get(sid);
                 for (Permission permission : uniquePermissions) {
                     if (p == null || !p.contains(permission)) {

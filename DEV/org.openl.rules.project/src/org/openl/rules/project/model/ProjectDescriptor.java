@@ -178,7 +178,7 @@ public class ProjectDescriptor {
     private URL[] resolveClassPathUrls(URL projectUrl) {
         var urls = new ArrayList<URL>();
         urls.add(projectUrl);
-        var originalUrls = new ArrayList<URL>(urls);
+        var originalUrls = new ArrayList<>(urls);
         for (String path : processClasspathPathPatterns()) {
             var entry = toClassPathEntry(projectUrl, path.replace('\\', '/'));
             if (entry != null && originalUrls.stream().noneMatch(url -> url.sameFile(entry.originalUrl()))) {
@@ -349,7 +349,7 @@ public class ProjectDescriptor {
 
     private void resolve(Path folder, Collection<String> pathEntries, String pathPattern, Path rootFolder) {
         try {
-            Files.walkFileTree(folder, new SimpleFileVisitor<Path>() {
+            Files.walkFileTree(folder, new SimpleFileVisitor<>() {
                 @Override
                 public FileVisitResult visitFile(Path file, BasicFileAttributes attrs) {
                     if (attrs.isDirectory()) {

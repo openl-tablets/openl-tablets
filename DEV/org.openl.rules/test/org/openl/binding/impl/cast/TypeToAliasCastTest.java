@@ -21,7 +21,7 @@ import org.openl.vm.SimpleRuntimeEnv;
 class TypeToAliasCastTest {
     @Test
     void testSingle() {
-        var strDomain = new EnumDomain<String>(new String[]{"Val1", "Val2"});
+        var strDomain = new EnumDomain<>(new String[]{"Val1", "Val2"});
         var domain = new DomainOpenClass("TestDomain", JavaOpenClass.STRING, strDomain, null, null);
         var cast = new TypeToAliasCast(domain);
 

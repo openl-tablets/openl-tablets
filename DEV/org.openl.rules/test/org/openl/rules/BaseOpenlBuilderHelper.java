@@ -23,7 +23,7 @@ public abstract class BaseOpenlBuilderHelper {
     private final CompiledOpenClass compiledOpenClass;
 
     public BaseOpenlBuilderHelper(String src) {
-        var engineFactory = new RulesEngineFactory<Object>(src);
+        var engineFactory = new RulesEngineFactory<>(src);
         compiledOpenClass = engineFactory.getCompiledOpenClass();
     }
 

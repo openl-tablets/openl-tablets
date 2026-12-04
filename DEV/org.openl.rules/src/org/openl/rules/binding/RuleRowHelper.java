@@ -89,7 +89,7 @@ public final class RuleRowHelper {
         if (src != null) {
 
             String[] tokens = ArraySplitter.split(src);
-            var values = new ArrayList<Object>(tokens.length);
+            var values = new ArrayList<>(tokens.length);
 
             for (String token : tokens) {
 
@@ -674,7 +674,7 @@ public final class RuleRowHelper {
                                           OpenlToolAdaptor openlAdaptor,
                                           IOpenClass aggregateType,
                                           IOpenClass paramType) {
-        var values = new ArrayList<Object>();
+        var values = new ArrayList<>();
         // 1 dim array
         var hasFormulas = loadOneDimValues(dataTable, openlAdaptor, paramType, values);
         // For backward compatibility

@@ -56,7 +56,7 @@ public final class DynamicInterfaceAnnotationEnhancerHelper {
         }
 
         private Method[] getMissedMethods() {
-            var tmp = new HashSet<Method>(Arrays.asList(templateClass.getMethods()));
+            var tmp = new HashSet<>(Arrays.asList(templateClass.getMethods()));
             tmp.removeAll(foundMethods);
             return tmp.toArray(new Method[]{});
         }

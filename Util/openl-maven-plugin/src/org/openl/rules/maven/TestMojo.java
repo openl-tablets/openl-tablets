@@ -238,7 +238,7 @@ public final class TestMojo extends TestsSkippingMojo {
         var summaryErrors = new ArrayList<String>();
         var hasCompilationErrors = false;
 
-        var modules = new ArrayList<Module>(pd.getModules());
+        var modules = new ArrayList<>(pd.getModules());
         modules.sort(Comparator.comparing(Module::getName));
 
         var urls = toURLs(classpath);

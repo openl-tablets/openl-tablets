@@ -64,7 +64,7 @@ public class CopyProjectTransformer implements ResourceTransformer {
     public List<FileItem> transformChangedFiles(String rootPath, List<FileItem> changes) {
         Optional<FileItem> tagsFile = changes.stream().filter(fileItem -> fileItem.getData().getName().equals(TAGS_FILE_NAME)).findFirst();
         if (!tags.isEmpty() || tagsFile.isPresent()) {
-            var changesWithTags = new ArrayList<FileItem>(changes);
+            var changesWithTags = new ArrayList<>(changes);
             tagsFile.ifPresent(file -> IOUtils.closeQuietly(file.getStream()));
             tagsFile.ifPresent(changesWithTags::remove);
             try (var byteArrayOutputStream = new ByteArrayOutputStream()) {

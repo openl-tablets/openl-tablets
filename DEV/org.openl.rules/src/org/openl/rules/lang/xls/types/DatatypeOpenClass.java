@@ -220,7 +220,7 @@ public class DatatypeOpenClass extends ADynamicClass implements BelongsToModuleO
     @Override
     protected Map<MethodKey, IOpenMethod> initMethodMap() {
         Map<MethodKey, IOpenMethod> methods = super.initMethodMap();
-        var methodMap = new HashMap<MethodKey, IOpenMethod>(OBJECT_CLASS_METHODS);
+        var methodMap = new HashMap<>(OBJECT_CLASS_METHODS);
 
         for (Entry<MethodKey, IOpenMethod> m : methods.entrySet()) {
             var m1 = wrapDatatypeOpenMethod(m.getValue());

@@ -427,7 +427,7 @@ public class Table implements ITable {
 
         if (tableSyntaxNode.getNodeType() == XlsNodeTypes.XLS_DATA && isSupportMultirow()) {
             // process not merged rows as merged if they have the same value in first column
-            var resultContainer = new ArrayList<Object>();
+            var resultContainer = new ArrayList<>();
             var dataContexts = new ArrayList<DatatypeArrayMultiRowElementContext>();
 
             processMultirowDataTable(resultContainer, openlAdapter, dataContexts, startRow, rows);

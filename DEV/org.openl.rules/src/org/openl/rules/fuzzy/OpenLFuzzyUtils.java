@@ -77,7 +77,7 @@ public final class OpenLFuzzyUtils {
                 map = buildTokensMapToOpenClassFieldsRecursively(openClass, startLevel, writable);
             } else {
                 map = buildTokensMapToOpenClassFieldsRecursively(openClass, startLevel, writable);
-                var updatedMap = new HashMap<Token, LinkedList<LinkedList<IOpenField>>>(map);
+                var updatedMap = new HashMap<>(map);
                 for (Entry<Token, LinkedList<LinkedList<IOpenField>>> entry : map.entrySet()) {
                     var updatedToken = new Token(toTokenString(tokenizedPrefix + " " + entry.getKey().getValue()),
                             entry.getKey().getDistance());
@@ -197,7 +197,7 @@ public final class OpenLFuzzyUtils {
                                            LinkedList<LinkedList<IOpenField>> paths,
                                            IOpenField field) {
         for (LinkedList<IOpenField> y : paths) {
-            var y1 = new LinkedList<IOpenField>(y);
+            var y1 = new LinkedList<>(y);
             y1.addFirst(field);
             v.add(y1);
         }

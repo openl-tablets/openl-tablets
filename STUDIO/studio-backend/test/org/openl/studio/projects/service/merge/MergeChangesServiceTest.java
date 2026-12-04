@@ -73,7 +73,7 @@ class MergeChangesServiceTest {
 
         aclService = mock(RepositoryAclService.class);
         when(aclService.filterGranted(any(), anyList())).thenAnswer(invocation -> {
-            var granted = new HashSet<AProject>(invocation.<Collection<AProject>>getArgument(0));
+            var granted = new HashSet<>(invocation.<Collection<AProject>>getArgument(0));
             granted.removeAll(unreadable);
             return granted;
         });

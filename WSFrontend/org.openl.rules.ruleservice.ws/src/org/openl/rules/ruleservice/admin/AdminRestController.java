@@ -48,7 +48,7 @@ public class AdminRestController {
     @GET
     @Path("/ui/info")
     public Response getServiceInfoWithSettings() {
-        var info = new HashMap<String, Object>(uiConfig);
+        var info = new HashMap<>(uiConfig);
         info.put("services", serviceManager.getServicesInfo());
         return Response.ok(info).build();
     }

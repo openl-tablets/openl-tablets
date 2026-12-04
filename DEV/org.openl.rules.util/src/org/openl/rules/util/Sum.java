@@ -36,7 +36,7 @@ public final class Sum {
      * Returns the sum of values.
      */
     public static Float sum(Float... values) {
-        return process(values, new Result<Float, Float>() {
+        return process(values, new Result<>() {
             @Override
             public void processNonNull(Float value) {
                 current = current == null ? value : current + value;
@@ -48,7 +48,7 @@ public final class Sum {
      * Returns the sum of values.
      */
     public static Long sum(Long... values) {
-        return process(values, new Result<Long, Long>() {
+        return process(values, new Result<>() {
             @Override
             public void processNonNull(Long value) {
                 current = current == null ? value : current + value;
@@ -60,7 +60,7 @@ public final class Sum {
      * Returns the sum of values.
      */
     public static Integer sum(Integer... values) {
-        return process(values, new Result<Integer, Integer>() {
+        return process(values, new Result<>() {
             @Override
             public void processNonNull(Integer value) {
                 current = current == null ? value : current + value;
@@ -72,7 +72,7 @@ public final class Sum {
      * Returns the sum of values.
      */
     public static Integer sum(Short... values) {
-        return process(values, new Result<Short, Integer>() {
+        return process(values, new Result<>() {
             @Override
             public void processNonNull(Short value) {
                 current = current == null ? value : current + value;
@@ -84,7 +84,7 @@ public final class Sum {
      * Returns the sum of values.
      */
     public static Integer sum(Byte... values) {
-        return process(values, new Result<Byte, Integer>() {
+        return process(values, new Result<>() {
             @Override
             public void processNonNull(Byte value) {
                 current = current == null ? value : current + value;
@@ -96,7 +96,7 @@ public final class Sum {
      * Returns the sum of values.
      */
     public static BigDecimal sum(BigDecimal... values) {
-        return process(values, new Result<BigDecimal, BigDecimal>() {
+        return process(values, new Result<>() {
             @Override
             public void processNonNull(BigDecimal value) {
                 current = current == null ? value : current.add(value);
@@ -108,7 +108,7 @@ public final class Sum {
      * Returns the sum of values.
      */
     public static BigInteger sum(BigInteger... values) {
-        return process(values, new Result<BigInteger, BigInteger>() {
+        return process(values, new Result<>() {
             @Override
             public void processNonNull(BigInteger value) {
                 current = current == null ? value : current.add(value);

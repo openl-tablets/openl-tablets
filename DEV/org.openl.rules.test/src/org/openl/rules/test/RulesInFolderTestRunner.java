@@ -189,7 +189,7 @@ public class RulesInFolderTestRunner {
          * module and of the modules it uses, checked against the messages of the module.
          */
         private static List<OpenLMessage> messagesOf(CompiledOpenClass compiledOpenClass) {
-            var messages = new ArrayList<OpenLMessage>(compiledOpenClass.getAllMessages());
+            var messages = new ArrayList<>(compiledOpenClass.getAllMessages());
             var module = ValidationUtils.moduleOf(compiledOpenClass);
             if (module != null) {
                 var source = module.getMessageSource();

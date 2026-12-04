@@ -103,7 +103,7 @@ public class DBStoreLogDataService extends AbstractStoreLogDataService {
     private static List<Object> createEntities(StoreLogData storeLogData,
                                                StoreLogDataToDB storeLogDataToDBAnnotation,
                                                @Nullable Method serviceMethod) throws StoreLogDataException {
-        var entities = new ArrayList<Object>();
+        var entities = new ArrayList<>();
         if (storeLogDataToDBAnnotation.value().length == 0) {
             if (!storeLogData.isIgnorable(DefaultEntity.class)) {
                 entities.add(new DefaultEntity());

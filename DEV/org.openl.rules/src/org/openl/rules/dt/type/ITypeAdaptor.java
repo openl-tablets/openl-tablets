@@ -20,7 +20,7 @@ public interface ITypeAdaptor<T, C extends Comparable<C>> {
 
     }
 
-    ITypeAdaptor<String, String> STRING = new ITypeAdaptor<String, String>() {
+    ITypeAdaptor<String, String> STRING = new ITypeAdaptor<>() {
 
         @Override
         public String convert(String param) {
@@ -56,7 +56,7 @@ public interface ITypeAdaptor<T, C extends Comparable<C>> {
         return sb.toString();
     }
 
-    ITypeAdaptor<Byte, Byte> BYTE = new NumberTypeAdaptor<Byte, Byte>() {
+    ITypeAdaptor<Byte, Byte> BYTE = new NumberTypeAdaptor<>() {
         @Override
         public Byte increment(Byte value) {
             requireValue(value);
@@ -68,7 +68,7 @@ public interface ITypeAdaptor<T, C extends Comparable<C>> {
 
     };
 
-    ITypeAdaptor<Short, Short> SHORT = new NumberTypeAdaptor<Short, Short>() {
+    ITypeAdaptor<Short, Short> SHORT = new NumberTypeAdaptor<>() {
         @Override
         public Short increment(Short value) {
             requireValue(value);
@@ -80,7 +80,7 @@ public interface ITypeAdaptor<T, C extends Comparable<C>> {
         }
     };
 
-    ITypeAdaptor<Integer, Integer> INT = new NumberTypeAdaptor<Integer, Integer>() {
+    ITypeAdaptor<Integer, Integer> INT = new NumberTypeAdaptor<>() {
 
         @Override
         public Integer increment(Integer value) {
@@ -93,7 +93,7 @@ public interface ITypeAdaptor<T, C extends Comparable<C>> {
 
     };
 
-    ITypeAdaptor<Long, Long> LONG = new NumberTypeAdaptor<Long, Long>() {
+    ITypeAdaptor<Long, Long> LONG = new NumberTypeAdaptor<>() {
 
         @Override
         public Long increment(Long value) {
@@ -106,7 +106,7 @@ public interface ITypeAdaptor<T, C extends Comparable<C>> {
 
     };
 
-    ITypeAdaptor<Double, Double> DOUBLE = new NumberTypeAdaptor<Double, Double>() {
+    ITypeAdaptor<Double, Double> DOUBLE = new NumberTypeAdaptor<>() {
 
         @Override
         public Double increment(Double value) {
@@ -121,7 +121,7 @@ public interface ITypeAdaptor<T, C extends Comparable<C>> {
 
     };
 
-    ITypeAdaptor<Float, Float> FLOAT = new NumberTypeAdaptor<Float, Float>() {
+    ITypeAdaptor<Float, Float> FLOAT = new NumberTypeAdaptor<>() {
 
         @Override
         public Float increment(Float value) {
@@ -136,14 +136,14 @@ public interface ITypeAdaptor<T, C extends Comparable<C>> {
 
     };
 
-    ITypeAdaptor<BigInteger, BigInteger> BIGINTEGER = new NumberTypeAdaptor<BigInteger, BigInteger>() {
+    ITypeAdaptor<BigInteger, BigInteger> BIGINTEGER = new NumberTypeAdaptor<>() {
         @Override
         public BigInteger increment(BigInteger value) {
             return value.add(BigInteger.ONE);
         }
     };
 
-    ITypeAdaptor<BigDecimal, BigDecimal> BIGDECIMAL = new NumberTypeAdaptor<BigDecimal, BigDecimal>() {
+    ITypeAdaptor<BigDecimal, BigDecimal> BIGDECIMAL = new NumberTypeAdaptor<>() {
         @Override
         public BigDecimal increment(BigDecimal value) {
             return value.add(value.ulp());
@@ -151,7 +151,7 @@ public interface ITypeAdaptor<T, C extends Comparable<C>> {
 
     };
 
-    ITypeAdaptor<Date, Integer> DATE = new ITypeAdaptor<Date, Integer>() {
+    ITypeAdaptor<Date, Integer> DATE = new ITypeAdaptor<>() {
 
         static final long MS_IN_DAY = 1000 * 3600 * 24L;
 

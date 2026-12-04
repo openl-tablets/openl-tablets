@@ -43,7 +43,7 @@ final class OpenLTest {
 
     @Test
     void checkTestBehavior() throws Exception {
-        var simpleProjectEngineFactoryBuilder = new SimpleProjectEngineFactory.SimpleProjectEngineFactoryBuilder<Object>();
+        var simpleProjectEngineFactoryBuilder = new SimpleProjectEngineFactory.SimpleProjectEngineFactoryBuilder<>();
         SimpleProjectEngineFactory<Object> simpleProjectEngineFactory = simpleProjectEngineFactoryBuilder
                 .setExecutionMode(false)
                 .setProject("test-resources/check-openl-test")

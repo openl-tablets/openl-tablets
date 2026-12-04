@@ -316,7 +316,7 @@ public class TableCopyServiceImpl implements TableCopyService {
      * stands — such a copy is a duplicate of the source rather than a table written anew.
      */
     private Map<String, Object> stamped(Map<String, Object> declared) {
-        var properties = new LinkedHashMap<String, Object>(systemPropertiesService.onCreate());
+        var properties = new LinkedHashMap<>(systemPropertiesService.onCreate());
         declared.forEach(properties::putIfAbsent);
         return properties;
     }

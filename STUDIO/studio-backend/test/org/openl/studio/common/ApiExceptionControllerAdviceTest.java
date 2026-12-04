@@ -68,7 +68,7 @@ class ApiExceptionControllerAdviceTest {
 
     @Test
     void forbiddenRequest_isRecordedInTheAuditLog() {
-        var events = new ArrayList<Object>();
+        var events = new ArrayList<>();
         var httpRequest = new MockHttpServletRequest("DELETE", "/studio/rest/users/jdoe");
         httpRequest.setContextPath("/studio");
 
@@ -86,7 +86,7 @@ class ApiExceptionControllerAdviceTest {
 
     @Test
     void securityError_isRecordedInTheAuditLog() {
-        var events = new ArrayList<Object>();
+        var events = new ArrayList<>();
         var httpRequest = new MockHttpServletRequest("GET", "/rest/admin/settings");
 
         var response = advice(events::add).handleSecurityErrors(new AccessDeniedException("Access Denied"),
@@ -114,7 +114,7 @@ class ApiExceptionControllerAdviceTest {
 
     @Test
     void otherErrors_areNotRecordedInTheAuditLog() {
-        var events = new ArrayList<Object>();
+        var events = new ArrayList<>();
         var request = new ServletWebRequest(new MockHttpServletRequest("GET", "/rest/users/nobody"));
 
         var response = advice(events::add).handleAllRestRuntimeExceptions(new NotFoundException("users.message"),

@@ -58,7 +58,7 @@ public class SimpleXlsResolvingStrategy implements ResolvingStrategy {
         var modules = new TreeMap<String, Module>();
         try {
             var project = createDescriptor(folder);
-            Files.walkFileTree(folder, EnumSet.noneOf(FileVisitOption.class), 1, new SimpleFileVisitor<Path>() {
+            Files.walkFileTree(folder, EnumSet.noneOf(FileVisitOption.class), 1, new SimpleFileVisitor<>() {
                 @Override
                 public FileVisitResult visitFile(Path f, BasicFileAttributes attrs) throws IOException {
                     final var fileName = f.getFileName().toString();

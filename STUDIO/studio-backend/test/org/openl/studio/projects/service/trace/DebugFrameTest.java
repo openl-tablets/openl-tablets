@@ -22,7 +22,7 @@ class DebugFrameTest {
     void keepsEveryExecutedStep() {
         var descriptor = new SourceClassifier.FrameDescriptor(FrameKind.TBASIC, "uAlgo", "Algo", null);
         var frame = new DebugFrame(descriptor, new Object(), new Object[0], null, 0);
-        var executors = new ArrayList<Object>();
+        var executors = new ArrayList<>();
         for (int i = 0; i < STEPS; i++) {
             var executor = new Object();
             executors.add(executor);

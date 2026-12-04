@@ -263,7 +263,7 @@ public class DefaultPropertiesFileNameProcessor implements PropertiesFileNamePro
 
     private Object[] toArray(String propertyName, String sourceValue, Class<?> componentClass) {
         var values = sourceValue.split(ARRAY_SEPARATOR, -1);
-        var arrObject = new ArrayList<Object>(values.length);
+        var arrObject = new ArrayList<>(values.length);
         for (String str : values) {
             var arrayValue = getObject(propertyName, str, componentClass);
             arrObject.add(arrayValue);

@@ -27,7 +27,7 @@ public final class MethodUtils {
     }
 
     private static void validateAndUpdateParameterNames(String[] parameterNames) {
-        var allNames = new HashSet<String>(Arrays.asList(parameterNames));
+        var allNames = new HashSet<>(Arrays.asList(parameterNames));
         var usedNames = new HashSet<String>();
         for (var i = 0; i < parameterNames.length; i++) {
             if (allNames.contains(parameterNames[i])) {

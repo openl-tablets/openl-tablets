@@ -56,7 +56,7 @@ public class FileChangesFromFolder implements Iterable<FileItem>, AutoCloseable 
 
     @Override
     public Iterator<FileItem> iterator() {
-        return new Iterator<FileItem>() {
+        return new Iterator<>() {
             private final Iterator<Path> it = stream.iterator();
 
             @Override

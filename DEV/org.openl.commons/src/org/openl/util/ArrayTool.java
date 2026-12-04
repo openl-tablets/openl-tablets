@@ -68,7 +68,7 @@ public final class ArrayTool {
         if (container == null || testArray == null) {
             return false;
         }
-        var it = new ArrayIterator<T>(testArray);
+        var it = new ArrayIterator<>(testArray);
         while (it.hasNext()) {
             if (!contains(container, it.next())) {
                 return false;

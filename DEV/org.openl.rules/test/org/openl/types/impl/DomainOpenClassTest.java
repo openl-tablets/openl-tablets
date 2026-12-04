@@ -16,7 +16,7 @@ class DomainOpenClassTest {
     @Test
     void testNotArray() {
         var baseClass = JavaOpenClass.STRING;
-        var domain = new EnumDomain<String>(new String[]{"Value1", "Value2"});
+        var domain = new EnumDomain<>(new String[]{"Value1", "Value2"});
         var domainClass = new DomainOpenClass("TestClass", baseClass, domain, null, null);
         assertEquals(DomainOpenClassAggregateInfo.DOMAIN_AGGREGATE, domainClass.getAggregateInfo());
 
@@ -38,7 +38,7 @@ class DomainOpenClassTest {
     @Test
     void testArray() {
         var baseClass = JavaOpenClass.STRING.getAggregateInfo().getIndexedAggregateType(JavaOpenClass.STRING);
-        var domain = new EnumDomain<String>(new String[]{"Value1", "Value2"});
+        var domain = new EnumDomain<>(new String[]{"Value1", "Value2"});
         var domainClass = new DomainOpenClass("TestClass[]", baseClass, domain, null, null);
         assertEquals(DomainOpenClassAggregateInfo.DOMAIN_AGGREGATE, domainClass.getAggregateInfo());
 

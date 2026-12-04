@@ -36,7 +36,7 @@ public final class Product {
      * Returns the product of values.
      */
     public static Long product(Long... values) {
-        return process(values, new Result<Long, Long>() {
+        return process(values, new Result<>() {
             @Override
             public void processNonNull(Long value) {
                 current = current == null ? value : current * value;
@@ -48,7 +48,7 @@ public final class Product {
      * Returns the product of values.
      */
     public static BigDecimal product(BigDecimal... values) {
-        return process(values, new Result<BigDecimal, BigDecimal>() {
+        return process(values, new Result<>() {
             @Override
             public void processNonNull(BigDecimal value) {
                 current = current == null ? value : current.multiply(value);
@@ -60,7 +60,7 @@ public final class Product {
      * Returns the product of values.
      */
     public static BigInteger product(BigInteger... values) {
-        return process(values, new Result<BigInteger, BigInteger>() {
+        return process(values, new Result<>() {
             @Override
             public void processNonNull(BigInteger value) {
                 current = current == null ? value : current.multiply(value);

@@ -248,7 +248,7 @@ public class DimensionalPropertyValidator implements IOpenLValidator {
     }
 
     private Set<Object> arrayToSet(Object array, int length) {
-        var set = new HashSet<Object>();
+        var set = new HashSet<>();
         for (var k = 0; k < length; k++) {
             set.add(Array.get(array, k));
         }

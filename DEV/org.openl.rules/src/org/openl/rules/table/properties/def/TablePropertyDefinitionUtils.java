@@ -243,8 +243,8 @@ public final class TablePropertyDefinitionUtils {
         if (properties2 == null) {
             return properties1;
         }
-        var mergedGlobalProperties = new HashMap<String, Object>(properties1);
-        var keys = new HashSet<String>(properties1.keySet());
+        var mergedGlobalProperties = new HashMap<>(properties1);
+        var keys = new HashSet<>(properties1.keySet());
         keys.addAll(properties2.keySet());
         for (String key : keys) {
             var v1 = properties1.get(key);

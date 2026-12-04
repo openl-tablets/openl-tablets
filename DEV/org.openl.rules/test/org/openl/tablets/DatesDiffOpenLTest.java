@@ -21,7 +21,7 @@ class DatesDiffOpenLTest {
 
     @BeforeEach
     void initEngine() {
-        var engineFactory = new RulesEngineFactory<IDateDifferenceTest>(SRC,
+        var engineFactory = new RulesEngineFactory<>(SRC,
                 IDateDifferenceTest.class);
 
         instance = engineFactory.newEngineInstance();

@@ -56,7 +56,7 @@ final class ExportUtils {
      * described by.
      */
     static List<Object> flatten(List<?> list) {
-        var result = new ArrayList<Object>();
+        var result = new ArrayList<>();
         for (Object element : list) {
             if (element instanceof Collection<?> collection) {
                 result.addAll(collection);

@@ -352,7 +352,7 @@ public class RulesDeployerService implements Closeable {
     }
 
     private static void zipFolder(Path folder, ZipOutputStream target) throws IOException {
-        Files.walkFileTree(folder, new SimpleFileVisitor<Path>() {
+        Files.walkFileTree(folder, new SimpleFileVisitor<>() {
             @Override
             public FileVisitResult visitFile(Path p, BasicFileAttributes attr) throws IOException {
                 if (!attr.isRegularFile()) {

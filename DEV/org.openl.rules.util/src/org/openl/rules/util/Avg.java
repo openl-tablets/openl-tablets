@@ -29,7 +29,7 @@ public final class Avg {
      * Returns the average of values.
      */
     public static Float avg(Float... values) {
-        return process(values, new Result<Float, Float>() {
+        return process(values, new Result<>() {
             @Override
             public void processNonNull(Float value) {
                 current = current == null ? value : (current + value);
@@ -46,7 +46,7 @@ public final class Avg {
      * Returns the average of values.
      */
     public static BigDecimal avg(BigDecimal... values) {
-        return process(values, new Result<BigDecimal, BigDecimal>() {
+        return process(values, new Result<>() {
             @Override
             public void processNonNull(BigDecimal value) {
                 current = current == null ? value : current.add(value);
@@ -63,7 +63,7 @@ public final class Avg {
      * Returns the average of values.
      */
     public static BigDecimal avg(BigInteger... values) {
-        return process(values, new Result<BigInteger, BigDecimal>() {
+        return process(values, new Result<>() {
             @Override
             public void processNonNull(BigInteger value) {
                 var bigDecimal = new BigDecimal(value);

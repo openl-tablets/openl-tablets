@@ -106,7 +106,7 @@ public class JavaOpenInterface extends JavaOpenClass {
 
     @Override
     protected Map<MethodKey, IOpenMethod> initMethodMap() {
-        var methodMap = new HashMap<MethodKey, IOpenMethod>(super.initMethodMap());
+        var methodMap = new HashMap<>(super.initMethodMap());
 
         // Any interface has the methods of Object, such as toString().
         for (IOpenMethod om : JavaOpenClass.OBJECT.getMethods()) {

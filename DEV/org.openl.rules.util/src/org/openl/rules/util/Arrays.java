@@ -198,7 +198,7 @@ public final class Arrays {
         if (elements == null) {
             return array;
         }
-        var result = new ArrayList<T>(java.util.Arrays.asList(array));
+        var result = new ArrayList<>(java.util.Arrays.asList(array));
         java.util.Arrays.stream(elements).forEach(result::remove);
         return (T[]) result.toArray();
     }

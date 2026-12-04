@@ -54,14 +54,14 @@ class OrderByIndexNode<T extends Comparable<T>> extends ABoundNode {
             return null;
         }
 
-        var map = new TreeMap<T, Object>(
+        var map = new TreeMap<>(
                 Comparator.<T>nullsLast(isDecreasing ? Comparator.reverseOrder() : Comparator.naturalOrder()));
 
         variables.forEach(targetNode.getType().getAggregateInfo().getIterator(target),
                 env,
                 (element, value) -> putElement(map, (T) orderBy.evaluate(env), sourceIsArray ? element : value));
 
-        var objects = new ArrayList<Object>();
+        var objects = new ArrayList<>();
         for (Object element : map.values()) {
             if (element instanceof OrderList list) {
                 objects.addAll(list);
