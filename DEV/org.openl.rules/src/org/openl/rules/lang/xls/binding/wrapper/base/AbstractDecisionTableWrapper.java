@@ -54,16 +54,6 @@ public abstract class AbstractDecisionTableWrapper extends DecisionTable {
     }
 
     @Override
-    public int getColumns() {
-        return delegate.getColumns();
-    }
-
-    @Override
-    public void setColumns(int columns) {
-        delegate.setColumns(columns);
-    }
-
-    @Override
     public IBaseCondition[] getConditionRows() {
         return delegate.getConditionRows();
     }

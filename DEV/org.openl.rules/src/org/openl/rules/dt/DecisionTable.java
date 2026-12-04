@@ -54,8 +54,6 @@ public class DecisionTable extends ExecutableRulesMethod implements IDecisionTab
     @Getter
     private RuleRow ruleRow;
 
-    @Getter
-    @Setter
     private int columns;
 
     @Getter
