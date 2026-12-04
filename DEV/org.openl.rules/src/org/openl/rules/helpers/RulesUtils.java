@@ -1530,7 +1530,7 @@ public final class RulesUtils {
         for (var i = 0; i < arrays.length; i++) {
             if (!addAllMethodDetails.getParamsAsElement()[i]) {
                 if (arrays[i] != null) {
-                    totalLength = totalLength + Array.getLength(arrays[i]);
+                    totalLength += Array.getLength(arrays[i]);
                 }
             } else {
                 totalLength++;

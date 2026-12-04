@@ -34,9 +34,9 @@ public class WorkbookSyntaxNode extends NaryNode {
         } else {
             var expectedSize = 0;
             for (WorksheetSyntaxNode sheetNode : getWorksheetSyntaxNodes()) {
-                expectedSize = expectedSize + sheetNode.getTableSyntaxNodes().length;
+                expectedSize += sheetNode.getTableSyntaxNodes().length;
             }
-            expectedSize = expectedSize + mergedTableParts.length;
+            expectedSize += mergedTableParts.length;
             if (expectedSize != tableSyntaxNodes.length) {
                 buildTableSyntaxNodes();
             }

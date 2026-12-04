@@ -638,11 +638,11 @@ public class DecisionTableMetaInfoReader extends AMethodMetaInfoReader<DecisionT
         var offsetByValueCell = 0;
         var j = 0;
         for (var i = 0; i < paramsCount; i++) {
-            offsetByParamTable = offsetByParamTable + lineLength(paramTable, i);
+            offsetByParamTable += lineLength(paramTable, i);
             var storageValue = funcRow.getStorageValue(i, rule);
             var d = 0;
             while (offsetByValueCell < offsetByParamTable) {
-                offsetByValueCell = offsetByValueCell + lineLength(valueCell, j);
+                offsetByValueCell += lineLength(valueCell, j);
                 d++;
                 j++;
             }

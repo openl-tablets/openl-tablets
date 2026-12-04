@@ -222,7 +222,7 @@ public class DecisionTableLookupConvertor {
                     retOffsets.add(columnIndex);
                 }
             }
-            columnIndex = columnIndex + cell.getWidth();
+            columnIndex += cell.getWidth();
         }
         hcOffsets.addAll(retOffsets);
         return hcOffsets.stream().mapToInt(Integer::intValue).toArray();
@@ -257,7 +257,7 @@ public class DecisionTableLookupConvertor {
         var w = 0;
         var c = 0;
         while (w < firstLookupColumn) {
-            w = w + hcRowTable.getColumn(c).getSource().getWidth();
+            w += hcRowTable.getColumn(c).getSource().getWidth();
             c++;
         }
         var hcHeaderTable = hcRowTable.getSubtable(c, 0, hcRowTable.getWidth() - c, hcRowTable.getHeight());
@@ -314,7 +314,7 @@ public class DecisionTableLookupConvertor {
         var w = 0;
         var c = 0;
         while (w < firstLookupColumn) {
-            w = w + originalTable.getColumn(c).getSource().getWidth();
+            w += originalTable.getColumn(c).getSource().getWidth();
             c++;
         }
         var hcRowTable = originalTable.getRows(DISPLAY_ROW).getRow(0);
@@ -497,7 +497,7 @@ public class DecisionTableLookupConvertor {
             if (d >= firstLookupColumn) {
                 loadHorizConditionOrReturnColumn(hTable, d);
             }
-            d = d + hTable.getCell(0, 0).getWidth();
+            d += hTable.getCell(0, 0).getWidth();
         }
     }
 

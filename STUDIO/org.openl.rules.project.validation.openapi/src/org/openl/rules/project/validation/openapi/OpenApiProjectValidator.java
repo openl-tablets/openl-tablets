@@ -894,7 +894,7 @@ public class OpenApiProjectValidator {
         if (openMethod != null) {
             var i = index;
             if (context.isProvideRuntimeContext()) {
-                i = i - 1;
+                i -= 1;
             }
             if (i >= 0 && i < openMethod.getSignature().getNumberOfParameters()) {
                 parameterType = openMethod.getSignature().getParameterType(i);
@@ -1248,7 +1248,7 @@ public class OpenApiProjectValidator {
     private Pair<String, IOpenClass> findParameter(Context context, Method method, int i) {
         var index = i;
         if (context.isProvideRuntimeContext()) {
-            index = index - 1;
+            index -= 1;
         }
         var parameterName = method.getParameters()[i].getName();
         IOpenClass parameterType = JavaOpenClass.getOpenClass(method.getParameterTypes()[i]);
@@ -1271,7 +1271,7 @@ public class OpenApiProjectValidator {
             var parameterIndex = javaOpenField.getJavaField().getAnnotation(ParameterIndex.class);
             var index = parameterIndex.value();
             if (context.isProvideRuntimeContext()) {
-                index = index - 1;
+                index -= 1;
             }
             if (index >= 0 && index < context.getOpenMethod().getSignature().getNumberOfParameters()) {
                 parameterName = context.getOpenMethod().getSignature().getParameterName(index);

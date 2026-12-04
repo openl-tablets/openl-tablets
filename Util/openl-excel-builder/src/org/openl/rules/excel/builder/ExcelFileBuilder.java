@@ -123,7 +123,7 @@ public class ExcelFileBuilder {
 
     private static String makeName(String text, Set<String> reservedWords) {
         if (CollectionUtils.isNotEmpty(reservedWords) && reservedWords.contains(text)) {
-            text = text + "1";
+            text += "1";
             return makeName(text, reservedWords);
         }
         return text;

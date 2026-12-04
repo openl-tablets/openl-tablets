@@ -55,8 +55,8 @@ public class SmartNumberFormatter implements IFormatter {
             var bestScale = scale;
             var best = d;
             for (var i = 0; i < 2; i++) {
-                d1 = d1 - Math.ulp(d1);
-                d2 = d2 + Math.ulp(d2);
+                d1 -= Math.ulp(d1);
+                d2 += Math.ulp(d2);
                 var s = NumberUtils.getScale(d1);
                 if (s < bestScale) {
                     bestScale = s;
@@ -100,8 +100,8 @@ public class SmartNumberFormatter implements IFormatter {
             var scale = NumberUtils.getScale(d);
             var bestScale = scale;
             for (var i = 0; i < 2; i++) {
-                d1 = d1 - Math.ulp(d1);
-                d2 = d2 + Math.ulp(d2);
+                d1 -= Math.ulp(d1);
+                d2 += Math.ulp(d2);
                 var s = NumberUtils.getScale(d1);
                 if (s < bestScale) {
                     bestScale = s;

@@ -702,7 +702,7 @@ public class OpenAPIScaffoldingConverter implements OpenAPIModelConverter {
 
     private String makeName(String candidate, final Set<String> reservedWords) {
         if (CollectionUtils.isNotEmpty(reservedWords) && reservedWords.contains(candidate.toLowerCase(Locale.ROOT))) {
-            candidate = candidate + "1";
+            candidate += "1";
             return makeName(candidate, reservedWords);
         }
         return candidate;

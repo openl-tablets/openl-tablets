@@ -304,7 +304,7 @@ public final class DecisionTableHelper {
                 if (cell.getHeight() != firstCellHeight || StringUtils.isNotBlank(cell.getStringValue())) {
                     return false;
                 }
-                w = w + cell.getWidth();
+                w += cell.getWidth();
             }
             if (firstCellHeight < originalTable.getSource().getHeight()) {
                 return originalTable.getSource().getCell(0, firstCellHeight).getWidth() != width;
@@ -823,8 +823,8 @@ public final class DecisionTableHelper {
             var tmpC = c;
             for (var i = 0; i < excessColumns; i++) {
                 var w2 = originalTable.getSource().getCell(tmpC, h).getWidth();
-                w1 = w1 + w2;
-                tmpC = tmpC + w2;
+                w1 += w2;
+                tmpC += w2;
             }
         }
         if (w1 > 1) {
@@ -862,7 +862,7 @@ public final class DecisionTableHelper {
         var maxColumn = c + originalTable.getSource().getCell(column, 0).getWidth();
         while (column < maxColumn) {
             var h = originalTable.getSource().getCell(column, 0).getHeight();
-            column = column + originalTable.getSource().getCell(column, h).getWidth();
+            column += originalTable.getSource().getCell(column, h).getWidth();
             totalColumnsUnder++;
         }
         return totalColumnsUnder;
@@ -1553,7 +1553,7 @@ public final class DecisionTableHelper {
                     grid.addMergedRegion(new GridRegion(2, column, 2, column + w1 - 1));
                 }
                 lastParamFirstColumn = column;
-                column = column + w1;
+                column += w1;
             }
         }
 
@@ -1623,7 +1623,7 @@ public final class DecisionTableHelper {
                         typeOfColumns.toArray(IOpenClass.EMPTY),
                         declaredDtHeader.getMatchedDefinition().getDtColumnsDefinition().getUri());
             }
-            column1 = column1 + originalTable.getSource().getCell(column1, declaredDtHeader.getRow()).getWidth();
+            column1 += originalTable.getSource().getCell(column1, declaredDtHeader.getRow()).getWidth();
         }
     }
 
@@ -1720,7 +1720,7 @@ public final class DecisionTableHelper {
                     t2++;
                 }
             } finally {
-                h = h + cell1.getHeight();
+                h += cell1.getHeight();
             }
         }
         return t1 <= t2;
@@ -2191,9 +2191,9 @@ public final class DecisionTableHelper {
                                     .getDtColumnsDefinition()
                                     .getUri() : null);
                 }
-                column = column + cell.getWidth();
+                column += cell.getWidth();
             }
-            j = j + originalTable.getSource().getCell(originalTable.getSource().getWidth() - 1, j).getHeight();
+            j += originalTable.getSource().getCell(originalTable.getSource().getWidth() - 1, j).getHeight();
             numOfCondition++;
         }
     }
@@ -2746,7 +2746,7 @@ public final class DecisionTableHelper {
                 while (w2 < w + w0) {
                     var w1 = gridTable.getCell(w2, h + h0).getWidth();
                     match(w2, h + h0);
-                    w2 = w2 + w1;
+                    w2 += w1;
                 }
             } else {
                 addDtHeaders(mergedPartsTitle, w, h, w0);
@@ -3354,7 +3354,7 @@ public final class DecisionTableHelper {
         if (maxColumn > 0 && twoColumnsInReturn) {
             w = originalTable.getSource().getCell(maxColumn - 1, 0).getWidth();
             if (maxColumn - w > 0) {
-                w = w + originalTable.getSource().getCell(maxColumn - 1 - w, 0).getWidth();
+                w += originalTable.getSource().getCell(maxColumn - 1 - w, 0).getWidth();
             }
         }
         // The last columns a condition or an action leaves to the return, none when the table returns nothing
@@ -3746,7 +3746,7 @@ public final class DecisionTableHelper {
             if (rowsCount > 1 && rowsCount == numberOfHConditions && ret < 0) {
                 ret = column;
             }
-            column = column + originalTable.getSource().getCell(column, 0).getWidth();
+            column += originalTable.getSource().getCell(column, 0).getWidth();
         }
 
         if (isSmartLookup && ret < w - 1) {
@@ -3779,7 +3779,7 @@ public final class DecisionTableHelper {
                     return verticalTitles;
                 }
             }
-            i = i + originalTable.getSource().getCell(i, 0).getWidth();
+            i += originalTable.getSource().getCell(i, 0).getWidth();
         }
         return begin > 0 ? findTitlesColumn(originalTable, begin, firstColumnHeight) : null;
     }
@@ -3810,7 +3810,7 @@ public final class DecisionTableHelper {
                 // a blank title or a filled rule cell: the column holds values of the horizontal conditions
                 return null;
             }
-            h = h + cell.getHeight();
+            h += cell.getHeight();
         }
         return Pair.of(next, WithVerticalTitles.EMPTY_COLUMN);
     }
@@ -3851,7 +3851,7 @@ public final class DecisionTableHelper {
                 c++;
             }
             t++;
-            h = h + cell.getHeight();
+            h += cell.getHeight();
         }
         return c <= t / 2 + t % 2;
     }
@@ -3938,7 +3938,7 @@ public final class DecisionTableHelper {
                     matchSimpleTableColumn(decisionTable, layout, fuzzyContext, column, lastColumn, dtHeaders, i);
                 }
             }
-            column = column + w;
+            column += w;
             i++;
         }
 
@@ -3991,7 +3991,7 @@ public final class DecisionTableHelper {
         while (column < lastColumn) {
             var w = originalTable.getSource().getCell(column, 0).getWidth();
             matchWithDtColumnsDefinitions(decisionTable, layout, column, xlsDefinitions, dtHeaders, bindingContext);
-            column = column + w;
+            column += w;
         }
     }
 
@@ -4161,7 +4161,7 @@ public final class DecisionTableHelper {
             for (var j = 0; j < num; j++) {
                 var width = numberOfColumnsUnderTitleCounter.getWidth(c, j);
                 fitHCond.add(new UnmatchedDtHeader(StringUtils.EMPTY, col1, 0, width, false));
-                col1 = col1 + width;
+                col1 += width;
             }
         }
     }
@@ -4347,9 +4347,9 @@ public final class DecisionTableHelper {
                 titles.remove(extractedTitle.getMiddle());
             }
             matchColumnParameters();
-            i = i + 1;
+            i += 1;
             var w = originalTable.getSource().getCell(x, 0).getWidth();
-            x = x + w;
+            x += w;
             lastExtractedTitle = extractedTitle;
             extractedTitle = extractTokenizedVerticalTitleString(originalTable,
                     x,
@@ -4477,7 +4477,7 @@ public final class DecisionTableHelper {
                     }
                 }
             }
-            h = h + h0;
+            h += h0;
             x++;
         }
     }
@@ -5387,7 +5387,7 @@ public final class DecisionTableHelper {
             var w1 = new ArrayList<Integer>();
             while (i < w) {
                 var w0 = logicalTable.getSource().getCell(column + i, firstColumnHeight).getWidth();
-                i = i + w0;
+                i += w0;
                 w1.add(w0);
             }
             return w1;

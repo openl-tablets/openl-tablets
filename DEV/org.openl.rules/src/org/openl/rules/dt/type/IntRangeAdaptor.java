@@ -25,7 +25,7 @@ public final class IntRangeAdaptor implements IRangeAdaptor<IntRange, Long> {
         long max = range.getMax();
 
         if (max != Long.MAX_VALUE && range.getType().right == Range.Bound.CLOSED) {
-            max = max + 1;
+            max += 1;
         }
 
         return max;

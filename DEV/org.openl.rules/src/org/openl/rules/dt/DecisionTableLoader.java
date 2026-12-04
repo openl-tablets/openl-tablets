@@ -135,7 +135,7 @@ public class DecisionTableLoader {
                 if (c > 1) {
                     return true;
                 }
-                i = i + tableBody.getSource().getCell(i, 0).getWidth();
+                i += tableBody.getSource().getCell(i, 0).getWidth();
             }
         }
         return false;

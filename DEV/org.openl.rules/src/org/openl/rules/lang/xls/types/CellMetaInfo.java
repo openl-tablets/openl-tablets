@@ -35,10 +35,10 @@ public class CellMetaInfo {
         this.domain = domain;
         this.usedNodes = usedNodes;
         if (multiValue) {
-            this.flags = this.flags | MULTI;
+            this.flags |= MULTI;
         }
         if (returnHeader) {
-            this.flags = this.flags | RETURN_CELL;
+            this.flags |= RETURN_CELL;
         }
     }
 

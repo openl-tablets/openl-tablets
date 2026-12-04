@@ -132,7 +132,7 @@ public abstract class ADtColumnsDefinitionTableBoundNode extends ATableBoundNode
         var h = tableBody.getSource().getHeight();
 
         while (i < h) {
-            i = i + preBindDefinition(tableBody, tableStructure, headerIndexes, i);
+            i += preBindDefinition(tableBody, tableStructure, headerIndexes, i);
         }
     }
 
@@ -236,10 +236,10 @@ public abstract class ADtColumnsDefinitionTableBoundNode extends ATableBoundNode
                 if (title == null) {
                     return Optional.empty();
                 }
-                j1 = j1 + tCodeTable.getCell(0, 0).getHeight();
+                j1 += tCodeTable.getCell(0, 0).getHeight();
             }
 
-            j = j + pCodeTable.getCell(0, 0).getHeight();
+            j += pCodeTable.getCell(0, 0).getHeight();
             if (j1 <= j || j >= height) {
                 parameters.put(title, parametersForMergedTitle);
                 parametersForMergedTitle = new ArrayList<>();
@@ -465,7 +465,7 @@ public abstract class ADtColumnsDefinitionTableBoundNode extends ATableBoundNode
         var t = new ArrayList<Integer>();
         while (i < w) {
             t.add(i);
-            i = i + originalTable.getSource().getCell(i, h - 1).getWidth();
+            i += originalTable.getSource().getCell(i, h - 1).getWidth();
         }
         return ArrayUtils.toPrimitive(t.toArray(new Integer[]{}));
     }

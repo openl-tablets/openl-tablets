@@ -58,7 +58,7 @@ public class RuleServiceDependencyManager extends AbstractDependencyManager {
 
             if (!compilationInfoStack.isEmpty()) {
                 var compilationInfoParent = compilationInfoStack.peek();
-                compilationInfoParent.embeddedTime = compilationInfoParent.embeddedTime + t;
+                compilationInfoParent.embeddedTime += t;
             }
         } catch (Exception e) {
             log.error("Unexpected exception.", e);

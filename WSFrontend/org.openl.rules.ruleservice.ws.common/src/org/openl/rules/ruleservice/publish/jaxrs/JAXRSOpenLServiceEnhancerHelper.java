@@ -307,7 +307,7 @@ public final class JAXRSOpenLServiceEnhancerHelper {
         private String registerRequestParameterName(Method originalMethod, int suffix) {
             var requestParameterName = StringUtils.capitalize(originalMethod.getName()) + REQUEST_PARAMETER_SUFFIX;
             if (suffix > 0) {
-                requestParameterName = requestParameterName + suffix;
+                requestParameterName += suffix;
             }
             var nonConflictedRequestParameterName = requestParameterName;
             var s = new StringBuilder("0");

@@ -174,7 +174,7 @@ public final class XlsHelper {
                 var i = 3;
                 collectParameters.add(headerTokens[i].getIdentifier());
                 if (headerTokens[i + 1].getIdentifier().equals(IXlsTableNames.COLLECT_AND)) {
-                    i = i + 2;
+                    i += 2;
                     collectParameters.add(headerTokens[i].getIdentifier());
                 }
                 var location = new TextInterval(headerToken.getLocation().getStart(),

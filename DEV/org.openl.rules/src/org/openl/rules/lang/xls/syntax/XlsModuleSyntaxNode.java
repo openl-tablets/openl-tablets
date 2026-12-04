@@ -46,7 +46,7 @@ public class XlsModuleSyntaxNode extends NaryNode {
         } else {
             var expectedSize = 0;
             for (WorkbookSyntaxNode wbsn : getWorkbookSyntaxNodes()) {
-                expectedSize = expectedSize + wbsn.getTableSyntaxNodes().length;
+                expectedSize += wbsn.getTableSyntaxNodes().length;
             }
             if (expectedSize != tableSyntaxNodes.length) {
                 buildXlsTableSyntaxNodes();

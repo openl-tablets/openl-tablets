@@ -365,7 +365,7 @@ public class RangeParser {
         }
         // shift boundaries for searching a separator.
         // the first and the last symbols are always values between which separator is defined.
-        start = start + 1;
+        start += 1;
         for (var i = start; i < end; i++) {
             if (isSeparator(text, i, end)) {
                 return i;

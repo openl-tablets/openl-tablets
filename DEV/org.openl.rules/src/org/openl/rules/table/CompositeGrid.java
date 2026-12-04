@@ -108,8 +108,8 @@ public class CompositeGrid extends AGrid {
             var w = 0;
             for (IGridTable gridTable : gridTables) {
                 if (isGenerated(gridTable.getGrid())) {
-                    h = h + gridTable.getHeight();
-                    w = w + gridTable.getWidth();
+                    h += gridTable.getHeight();
+                    w += gridTable.getWidth();
                 } else {
                     Transform g1;
                     Transform g2;

@@ -320,8 +320,8 @@ public final class OpenLFuzzyUtils {
             }
             var j = t;
             while (j != s) {
-                edgesMatrix[m[j]][j] = edgesMatrix[m[j]][j] - 1;
-                edgesMatrix[j][m[j]] = edgesMatrix[j][m[j]] + 1;
+                edgesMatrix[m[j]][j] -= 1;
+                edgesMatrix[j][m[j]] += 1;
                 j = m[j];
             }
         }
