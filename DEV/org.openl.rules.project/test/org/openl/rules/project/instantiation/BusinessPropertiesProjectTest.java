@@ -23,6 +23,7 @@ import org.openl.rules.context.DefaultRulesRuntimeContext;
 import org.openl.rules.lang.xls.binding.XlsModuleOpenClass;
 import org.openl.rules.project.instantiation.SimpleProjectEngineFactory.SimpleProjectEngineFactoryBuilder;
 import org.openl.rules.table.properties.model.PropertyModel;
+import org.openl.rules.testmethod.TestUnitsResults;
 import org.openl.rules.vm.SimpleRulesVM;
 import org.openl.types.IOpenClass;
 
@@ -110,6 +111,33 @@ class BusinessPropertiesProjectTest {
     }
 
     @Test
+    void testTableFillsTheAttributeOfAProjectInItsContext() throws Exception {
+        write("main/business-properties/channel.properties", "WEB=Web\nAGENT=Agent\n");
+        writeWorkbook("main", "greet", "channel", "WEB", "AGENT");
+        writeTest("main", "channel", "WEB", "AGENT");
+        var factory = factory(false);
+        var module = module(factory);
+        var env = new SimpleRulesVM().getRuntimeEnv();
+
+        var results = (TestUnitsResults) module.getMethod("greetTest", IOpenClass.EMPTY)
+            .invoke(module.newInstance(env), new Object[0], env);
+
+        assertEquals(List.of(), errors(factory));
+        assertEquals(2, results.getNumberOfTestUnits());
+        assertEquals(0, results.getNumberOfFailures());
+    }
+
+    @Test
+    void attributeNoProjectDeclaresIsAnErrorOfATestTable() throws Exception {
+        writeWorkbook("main", "greet", "origin", "Base", "Deviation");
+        writeTest("main", "channel", "Base", "Deviation");
+
+        var errors = errors(factory(false));
+
+        assertTrue(errors.stream().anyMatch(error -> error.contains("'channel' is not found")), errors::toString);
+    }
+
+    @Test
     void propertyNoProjectDeclaresIsAnError() throws Exception {
         writeWorkbook("main", "greet", "channel", "WEB", "AGENT");
 
@@ -139,8 +167,14 @@ class BusinessPropertiesProjectTest {
     }
 
     private SimpleProjectEngineFactory<Object> factory() {
+        return factory(true);
+    }
+
+    /** Test tables are compiled only when the project is not compiled for execution. */
+    private SimpleProjectEngineFactory<Object> factory(boolean executionMode) {
         return new SimpleProjectEngineFactoryBuilder<>().setProject(workspace.resolve("main").toString())
             .setWorkspace(workspace.toString())
+            .setExecutionMode(executionMode)
             .build();
     }
 
@@ -178,6 +212,30 @@ class BusinessPropertiesProjectTest {
             writeTable(sheet, 1, rule, property, first);
             writeTable(sheet, 7, rule, property, second);
             workbook.write(output);
+        }
+    }
+
+    /** Adds a test of the rule to the workbook of a project; each case sets one attribute of the context. */
+    private void writeTest(String project, String attribute, String first, String second) throws IOException {
+        var file = workspace.resolve(project + "/rules.xlsx");
+        try (var workbook = new XSSFWorkbook(Files.newInputStream(file))) {
+            writeTestTable(workbook.getSheetAt(0), 20, "greet", attribute, first, second);
+            try (var output = Files.newOutputStream(file)) {
+                workbook.write(output);
+            }
+        }
+    }
+
+    private static void writeTestTable(Sheet sheet, int row, String rule, String attribute, String... expected) {
+        var header = sheet.createRow(row);
+        header.createCell(1).setCellValue("Test " + rule + " " + rule + "Test");
+        sheet.addMergedRegion(new CellRangeAddress(row, row, 1, 2));
+        var rows = new String[][]{ { "_context_." + attribute, "_res_" }, { "Channel", "Result" } };
+        for (var i = 0; i < rows.length + expected.length; i++) {
+            var line = sheet.createRow(row + 1 + i);
+            var cells = i < rows.length ? rows[i] : new String[]{ expected[i - rows.length], expected[i - rows.length] };
+            line.createCell(1).setCellValue(cells[0]);
+            line.createCell(2).setCellValue(cells[1]);
         }
     }
 

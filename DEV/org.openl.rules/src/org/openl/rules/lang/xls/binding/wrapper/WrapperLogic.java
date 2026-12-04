@@ -7,10 +7,12 @@ import org.openl.rules.calc.Spreadsheet;
 import org.openl.rules.calc.SpreadsheetResult;
 import org.openl.rules.calc.SpreadsheetResultOpenClass;
 import org.openl.rules.cmatch.ColumnMatch;
+import org.openl.rules.context.ContextAttributes;
 import org.openl.rules.dt.DecisionTable;
 import org.openl.rules.lang.xls.XlsModuleOpenClassHolder;
 import org.openl.rules.lang.xls.binding.XlsModuleOpenClass;
 import org.openl.rules.method.table.TableMethod;
+import org.openl.rules.table.properties.model.PropertyModel;
 import org.openl.rules.tbasic.Algorithm;
 import org.openl.rules.tbasic.AlgorithmSubroutineMethod;
 import org.openl.rules.tbasic.runtime.TBasicContextHolderEnv;
@@ -142,8 +144,11 @@ public final class WrapperLogic {
             return openMethod;
         }
 
+        // The methods a module is born with are added before it takes the model of its project
+        var model = xlsModuleOpenClass.getPropertyModel();
         var injector = new ContextPropertiesInjector(openMethod.getSignature(),
-                xlsModuleOpenClass.getRulesModuleBindingContext());
+                xlsModuleOpenClass.getRulesModuleBindingContext(),
+                ContextAttributes.of(model == null ? PropertyModel.builtIn() : model));
 
         return switch (openMethod) {
             case MatchingOpenMethodDispatcher dispatcher ->

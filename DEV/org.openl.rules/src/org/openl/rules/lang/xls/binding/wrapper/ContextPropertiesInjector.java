@@ -1,6 +1,7 @@
 package org.openl.rules.lang.xls.binding.wrapper;
 
 import java.util.LinkedHashMap;
+import java.util.Map;
 
 import lombok.extern.slf4j.Slf4j;
 
@@ -8,7 +9,6 @@ import org.openl.binding.ICastFactory;
 import org.openl.binding.impl.cast.EnumToStringCast;
 import org.openl.binding.impl.cast.StringToEnumCast;
 import org.openl.binding.impl.module.ContextPropertyBinderUtils;
-import org.openl.rules.context.DefaultRulesRuntimeContext;
 import org.openl.rules.context.IRulesRuntimeContext;
 import org.openl.types.IMethodSignature;
 import org.openl.types.IOpenClass;
@@ -23,7 +23,9 @@ class ContextPropertiesInjector {
     private static final AbstractContextPropertyInjector[] PROPERTY_INJECTIONS = new AbstractContextPropertyInjector[0];
     private final AbstractContextPropertyInjector[] contextPropertyInjections;
 
-    public ContextPropertiesInjector(IMethodSignature methodSignature, ICastFactory castFactory) {
+    public ContextPropertiesInjector(IMethodSignature methodSignature,
+                                     ICastFactory castFactory,
+                                     Map<String, Class<?>> attributes) {
         var paramTypes = methodSignature.getParameterTypes();
         var i = 0;
         var contextInjections = new LinkedHashMap<String, AbstractContextPropertyInjector>();
@@ -34,7 +36,7 @@ class ContextPropertiesInjector {
                         .stream()
                         .filter(IOpenField::isContextProperty)
                         .forEach(field -> contextInjections.put(field.getContextProperty(),
-                                createFieldContextPropertyInjection(paramIndex, field, castFactory)));
+                                createFieldContextPropertyInjection(paramIndex, field, castFactory, attributes)));
             } catch (Exception | LinkageError e) {
                 log.debug("Ignored error: ", e);
             }
@@ -46,7 +48,8 @@ class ContextPropertiesInjector {
                             createParameterContextPropertyInjection(paramIndex,
                                     methodSignature.getParameterType(i),
                                     contextParameter,
-                                    castFactory));
+                                    castFactory,
+                                    attributes));
                 }
             }
             i++;
@@ -58,10 +61,11 @@ class ContextPropertiesInjector {
     }
 
     private static AbstractContextPropertyInjector createParameterContextPropertyInjection(int paramIndex,
-                                                                                           IOpenClass type,
-                                                                                           String contextProperty,
-                                                                                           ICastFactory castFactory) {
-        Class<?> contextType = DefaultRulesRuntimeContext.CONTEXT_PROPERTIES.get(contextProperty);
+                                                                                     IOpenClass type,
+                                                                                     String contextProperty,
+                                                                                     ICastFactory castFactory,
+                                                                                     Map<String, Class<?>> attributes) {
+        Class<?> contextType = attributes.get(contextProperty);
         if (contextType == null) {
             throw new IllegalStateException("Context property '%s' is not found.".formatted(contextProperty));
         }
@@ -79,9 +83,10 @@ class ContextPropertiesInjector {
     }
 
     private static AbstractContextPropertyInjector createFieldContextPropertyInjection(int paramIndex,
-                                                                                       IOpenField field,
-                                                                                       ICastFactory castFactory) {
-        Class<?> contextType = DefaultRulesRuntimeContext.CONTEXT_PROPERTIES.get(field.getContextProperty());
+                                                                                 IOpenField field,
+                                                                                 ICastFactory castFactory,
+                                                                                 Map<String, Class<?>> attributes) {
+        Class<?> contextType = attributes.get(field.getContextProperty());
         if (contextType == null) {
             throw new IllegalStateException(
                     "Context property '%s' is not found.".formatted(field.getContextProperty()));

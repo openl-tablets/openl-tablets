@@ -30,7 +30,7 @@ import org.openl.meta.TableMetaInfo;
 import org.openl.rules.calc.CustomSpreadsheetResultOpenClass;
 import org.openl.rules.calc.Spreadsheet;
 import org.openl.rules.calc.SpreadsheetResultOpenClass;
-import org.openl.rules.context.DefaultRulesRuntimeContext;
+import org.openl.rules.context.ContextAttributes;
 import org.openl.rules.context.IRulesRuntimeContext;
 import org.openl.rules.context.RulesRuntimeContextFactory;
 import org.openl.rules.convertor.String2DataConvertorFactory;
@@ -115,7 +115,7 @@ public class RulesModuleBindingContext extends ModuleBindingContext {
         internalMethods.add(new EmptyRuntimeContextMethod());
         internalMethods.add(new RestoreRuntimeContextMethod());
         internalMethods.add(new SetRuntimeContextMethod());
-        internalMethods.add(new ModifyRuntimeContextMethod());
+        internalMethods.add(new ModifyRuntimeContextMethod(ContextAttributes.of(module.getPropertyModel())));
         internalMethods.add(new MessageSourceResourceMethod(module, keepsMessageCalls));
 
         var tablePropertiesOpenField = new TablePropertiesOpenField();
@@ -652,19 +652,22 @@ public class RulesModuleBindingContext extends ModuleBindingContext {
     public static final class ModifyRuntimeContextMethod extends RuntimeContextMethod {
         static final String MODIFY_CONTEXT_METHOD_NAME = "modifyContext";
 
-        ModifyRuntimeContextMethod() {
+        private final Map<String, Class<?>> attributes;
+
+        ModifyRuntimeContextMethod(Map<String, Class<?>> attributes) {
             super(MODIFY_CONTEXT_METHOD_NAME,
                     JavaOpenClass.VOID,
                     new MethodSignature(new ParameterDeclaration(JavaOpenClass.STRING, "property"),
                             new ParameterDeclaration(JavaOpenClass.OBJECT, "value")));
+            this.attributes = attributes;
         }
 
         /**
          * A text given for a property of another type, such as a state or a date, is read as a value of that type,
          * the way a cell of a table is.
          */
-        private static @Nullable Object propertyValue(String propertyName, @Nullable Object value) {
-            var type = DefaultRulesRuntimeContext.CONTEXT_PROPERTIES.get(propertyName);
+        private @Nullable Object propertyValue(String propertyName, @Nullable Object value) {
+            var type = attributes.get(propertyName);
             return value instanceof String text && type != null && type != String.class
                     ? String2DataConvertorFactory.parse(type, text, null)
                     : value;
