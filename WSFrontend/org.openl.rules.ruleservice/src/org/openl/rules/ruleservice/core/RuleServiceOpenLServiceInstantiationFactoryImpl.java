@@ -48,11 +48,9 @@ public class RuleServiceOpenLServiceInstantiationFactoryImpl implements RuleServ
     private static final String SPRING_CONFIG = "spring.SpringConfig";
     private static final String SPRING_CONFIG_PATH = ClassUtils.convertClassNameToResourcePath(SPRING_CONFIG);
 
-    @Getter
     @Setter
     private RuleServiceLoader ruleServiceLoader;
 
-    @Getter
     @Setter
     private Map<String, Object> externalParameters;
 
