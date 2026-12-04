@@ -90,7 +90,7 @@ public class LocalFrameBuilder {
     public ILocalVar addVar(String namespace, String name, IOpenClass type) throws DuplicatedVarException {
         var localVar = findLocalVar(namespace, name, true);
         if (localVar != null) {
-            throw new DuplicatedVarException(null, name);
+            throw new DuplicatedVarException(name);
         }
 
         localVar = new LocalVar(namespace, name, currentFrameSize(), type);

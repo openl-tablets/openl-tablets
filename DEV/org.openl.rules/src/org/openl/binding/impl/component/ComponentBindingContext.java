@@ -52,7 +52,7 @@ public class ComponentBindingContext extends BindingContextDelegator {
                 return type;
             }
             if (openClass.getPackageName().equals(type.getPackageName())) {
-                throw new DuplicatedTypeException(null, typeName);
+                throw new DuplicatedTypeException(typeName);
             }
         }
 

@@ -52,7 +52,7 @@ public class AlgorithmOpenClass extends ComponentOpenClass {
             super.addField(field);
         } catch (DuplicatedFieldException e) {
             log.debug("Error occurred: ", e);
-            throw new DuplicatedVarException("", e.getFieldName());
+            throw new DuplicatedVarException(e.getFieldName());
         }
     }
 

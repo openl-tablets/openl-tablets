@@ -18,22 +18,8 @@ public class DuplicatedVarException extends OpenlNotCheckedException {
     @Serial
     private static final long serialVersionUID = 1L;
 
-    private final String variableName;
-
-    public DuplicatedVarException(String msg, String variableName) {
-        super(msg);
-        this.variableName = variableName;
-    }
-
-    @Override
-    public String getMessage() {
-        var sb = new StringBuilder();
-        if (super.getMessage() != null) {
-            sb.append(super.getMessage());
-        }
-
-        sb.append("Variable '%s' is already defined.".formatted(variableName));
-        return sb.toString();
+    public DuplicatedVarException(String variableName) {
+        super("Variable '%s' is already defined.".formatted(variableName));
     }
 
 }

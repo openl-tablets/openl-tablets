@@ -14,8 +14,6 @@ public class DuplicatedFieldException extends OpenlNotCheckedException {
     @Getter
     private final String fieldName;
 
-    private final String kind;
-
     public DuplicatedFieldException(String fieldName) {
         this("Field", fieldName);
     }
@@ -25,13 +23,8 @@ public class DuplicatedFieldException extends OpenlNotCheckedException {
      * @param fieldName the name defined twice
      */
     public DuplicatedFieldException(String kind, String fieldName) {
-        this.kind = kind;
+        super("%s '%s' has already been defined.".formatted(kind, fieldName));
         this.fieldName = fieldName;
-    }
-
-    @Override
-    public String getMessage() {
-        return "%s '%s' has already been defined.".formatted(kind, fieldName);
     }
 
 }

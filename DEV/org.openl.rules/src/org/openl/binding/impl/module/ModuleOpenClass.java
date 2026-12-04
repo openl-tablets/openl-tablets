@@ -121,7 +121,7 @@ public class ModuleOpenClass extends ComponentOpenClass {
     protected void addType(String name, IOpenClass type, boolean overwrite) {
         var openClass = internalTypes.put(name, type);
         if (!overwrite && openClass != null && !openClass.equals(type)) {
-            throw new DuplicatedTypeException(null, type.getName());
+            throw new DuplicatedTypeException(type.getName());
         }
     }
 

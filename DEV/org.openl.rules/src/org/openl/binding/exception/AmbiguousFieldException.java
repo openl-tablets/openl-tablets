@@ -9,6 +9,7 @@ package org.openl.binding.exception;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
+import java.util.stream.Collectors;
 
 import lombok.Getter;
 
@@ -34,24 +35,10 @@ public class AmbiguousFieldException extends OpenlNotCheckedException {
 
     @Override
     public String getMessage() {
-        var sb = new StringBuilder();
-
-        sb.append("Field '").append(fieldName).append("' is ambiguous");
-        if (matchingFields != null) {
-            sb.append(":\nMatching fields:\n");
-            var first = true;
-            var declaringClasses = matchingFields.stream().map(IOpenField::getDeclaringClass).distinct().count();
-            for (IOpenField f : matchingFields) {
-                if (!first) {
-                    sb.append(", ");
-                }
-                sb.append(declaringClasses == 1 ? "" : qualifierOf(f)).append(f.getDisplayName(INamedThing.SHORT));
-                first = false;
-            }
-        } else {
-            sb.append(".");
-        }
-        return sb.toString();
+        var declaringClasses = matchingFields.stream().map(IOpenField::getDeclaringClass).distinct().count();
+        return matchingFields.stream()
+                .map(f -> (declaringClasses == 1 ? "" : qualifierOf(f)) + f.getDisplayName(INamedThing.SHORT))
+                .collect(Collectors.joining(", ", "Field '" + fieldName + "' is ambiguous:\nMatching fields:\n", ""));
     }
 
     /**
