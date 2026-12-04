@@ -28,15 +28,4 @@ public class AlgorithmRow {
     private static IOpenSourceCodeModule empty() {
         return new StringSourceCodeModule("", null);
     }
-
-    @Override
-    public String toString() {
-        var delimiter = " | ";
-        return String.join(delimiter,
-                label.getCode(),
-                description.getCode(),
-                operation == null ? "null" : operation.getCode(),
-                condition.getCode(),
-                action.getCode()) + delimiter;
-    }
 }
