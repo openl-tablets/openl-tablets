@@ -52,10 +52,6 @@ public class TableMethod extends ExecutableRulesMethod {
                 : readExpressionText(body.getRow(0), "return");
     }
 
-    public MethodTableBoundNode getMethodTableBoundNode() {
-        return (MethodTableBoundNode) getBoundNode();
-    }
-
     @Override
     protected Object innerInvoke(Object target, Object[] params, IRuntimeEnv env) {
         if (invoker == null) {

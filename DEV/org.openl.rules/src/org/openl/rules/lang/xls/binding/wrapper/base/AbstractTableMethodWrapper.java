@@ -6,7 +6,6 @@ import java.util.Objects;
 import org.openl.binding.BindingDependencies;
 import org.openl.rules.lang.xls.binding.ATableBoundNode;
 import org.openl.rules.lang.xls.syntax.TableSyntaxNode;
-import org.openl.rules.method.table.MethodTableBoundNode;
 import org.openl.rules.method.table.TableMethod;
 import org.openl.rules.table.properties.ITableProperties;
 import org.openl.types.IMemberMetaInfo;
@@ -27,11 +26,6 @@ public abstract class AbstractTableMethodWrapper extends TableMethod {
 
     protected AbstractTableMethodWrapper(TableMethod delegate) {
         this.delegate = Objects.requireNonNull(delegate, "delegate cannot be null");
-    }
-
-    @Override
-    public MethodTableBoundNode getMethodTableBoundNode() {
-        return delegate.getMethodTableBoundNode();
     }
 
     @Override
