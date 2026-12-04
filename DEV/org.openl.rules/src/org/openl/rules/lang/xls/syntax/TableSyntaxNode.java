@@ -80,10 +80,6 @@ public class TableSyntaxNode extends NaryNode {
         header.setParent(this);
     }
 
-    public void setTable(IGridTable gridTable) {
-        table = LogicalTableHelper.logicalTable(gridTable);
-    }
-
     public String getDisplayName() {
         return table.getSource().getCell(0, 0).getStringValue();
     }
