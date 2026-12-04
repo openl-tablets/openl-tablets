@@ -10,9 +10,11 @@ import org.jspecify.annotations.Nullable;
 import org.openl.rules.context.IRulesRuntimeContext;
 import org.openl.rules.table.properties.ITableProperties;
 import org.openl.rules.table.properties.expressions.sequence.IntersectedPropertiesPriorityRule;
+import org.openl.rules.table.properties.model.Dimension;
 import org.openl.rules.table.properties.model.PriorityRule;
 import org.openl.rules.table.properties.model.PropertyModel;
 import org.openl.rules.table.properties.model.Role;
+import org.openl.rules.table.properties.model.Status;
 
 /**
  * How the tables overloaded by business properties are told apart, as a model of the business properties declares.
@@ -36,13 +38,21 @@ public final class DispatchPlan {
         for (var dimension : model.dimensions()) {
             dimension.properties()
                 .stream()
-                .filter(property -> property.role() != Role.LABEL)
+                .filter(property -> property.role() != Role.LABEL && dimension.status() != Status.DISABLED)
                 .forEach(property -> compared.add(new Check(property.name(), dimension.name(), property.role())));
         }
         this.checks = List.copyOf(compared);
-        this.priority = model.priority().stream().map(DispatchPlan::comparator).toList();
+        this.priority = model.priority()
+            .stream()
+            .filter(rule -> !isDisabled(model.dimensionOf(rule.property())))
+            .map(DispatchPlan::comparator)
+            .toList();
         Comparator<ITableProperties> rules = this::comparePriority;
         this.order = rules.thenComparing(new IntersectedPropertiesPriorityRule(this));
+    }
+
+    private static boolean isDisabled(@Nullable Dimension dimension) {
+        return dimension != null && dimension.status() == Status.DISABLED;
     }
 
     /** The plan of the business properties OpenL Tablets ships. */

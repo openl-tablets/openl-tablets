@@ -178,12 +178,7 @@ class BusinessPropertiesProjectTest {
         writeModules("%minAge%", "18", "old");
         var factory = factory();
 
-        var warnings = factory.getCompiledOpenClass()
-            .getAllMessages()
-            .stream()
-            .filter(message -> message.getSeverity() == Severity.WARN)
-            .map(OpenLMessage::getSummary)
-            .toList();
+        var warnings = warnings(factory);
 
         assertTrue(warnings.contains("File 'rules-old.xlsx' does not match file name pattern 'rules-%minAge%'."),
             warnings::toString);
@@ -235,6 +230,27 @@ class BusinessPropertiesProjectTest {
     }
 
     @Test
+    void propertyOfADeprecatedDimensionIsAWarning() throws Exception {
+        write("main/business-properties/channel.properties", "@status=deprecated\nWEB=Web\nAGENT=Agent\n");
+        writeWorkbook("main", "greet", "channel", "WEB", "AGENT");
+        var factory = factory();
+
+        assertEquals(List.of(), errors(factory));
+        assertTrue(warnings(factory).contains("Property 'channel' was deprecated. Please remove it."));
+        assertEquals("AGENT", greet(factory, "AGENT"));
+    }
+
+    @Test
+    void propertyOfADisabledDimensionIsAnError() throws Exception {
+        write("main/business-properties/lob.properties", "@status=disabled\n");
+        writeWorkbook("main", "greet", "lob", "auto", "home");
+
+        var errors = errors(factory());
+
+        assertTrue(errors.contains("Property 'lob' is disabled in the project. Please remove it."), errors::toString);
+    }
+
+    @Test
     void propertyNoProjectDeclaresIsAnError() throws Exception {
         writeWorkbook("main", "greet", "channel", "WEB", "AGENT");
 
@@ -244,10 +260,19 @@ class BusinessPropertiesProjectTest {
     }
 
     private static List<String> errors(SimpleProjectEngineFactory<Object> factory) throws Exception {
+        return messages(factory, Severity.ERROR);
+    }
+
+    private static List<String> warnings(SimpleProjectEngineFactory<Object> factory) throws Exception {
+        return messages(factory, Severity.WARN);
+    }
+
+    private static List<String> messages(SimpleProjectEngineFactory<Object> factory, Severity severity)
+            throws Exception {
         return factory.getCompiledOpenClass()
             .getAllMessages()
             .stream()
-            .filter(message -> message.getSeverity() == Severity.ERROR)
+            .filter(message -> message.getSeverity() == severity)
             .map(OpenLMessage::getSummary)
             .toList();
     }
