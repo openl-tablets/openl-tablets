@@ -8,6 +8,7 @@ package org.openl.binding.impl;
 
 import java.util.ArrayList;
 import java.util.LinkedList;
+import java.util.List;
 import java.util.Objects;
 
 import lombok.AccessLevel;
@@ -157,10 +158,7 @@ public class LocalFrameBuilder {
 
     }
 
-    public static class LocalVarFrameElement extends ArrayList<ILocalVar> {
-    }
-
-    private final LinkedList<LocalVarFrameElement> localFrames = new LinkedList<>();
+    private final LinkedList<List<ILocalVar>> localFrames = new LinkedList<>();
     @Getter
     private int localVarFrameSize;
 
@@ -182,14 +180,14 @@ public class LocalFrameBuilder {
 
     public int currentFrameSize() {
         var sum = 0;
-        for (LocalVarFrameElement element : localFrames) {
+        for (List<ILocalVar> element : localFrames) {
             sum += element.size();
         }
         return sum;
     }
 
     public ILocalVar findLocalVar(String namespace, String varname, boolean strictMatch) {
-        for (LocalVarFrameElement frame : localFrames) {
+        for (List<ILocalVar> frame : localFrames) {
             for (ILocalVar localVar : frame) {
                 var s1 = localVar.getNamespace();
                 if ((strictMatch && localVar.getName().equals(varname) || !strictMatch && localVar.getName()
@@ -203,7 +201,7 @@ public class LocalFrameBuilder {
 
     }
 
-    public LocalVarFrameElement getTopFrame() {
+    public List<ILocalVar> getTopFrame() {
         return localFrames.peek();
     }
 
@@ -223,7 +221,7 @@ public class LocalFrameBuilder {
      * @see org.openl.binding.IBindingContext#pushLocalVarContext(org.openl.binding.ILocalVarContext)
      */
     public void pushLocalVarContext() {
-        localFrames.push(new LocalVarFrameElement());
+        localFrames.push(new ArrayList<>());
     }
 
 }
