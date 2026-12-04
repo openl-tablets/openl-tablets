@@ -6,6 +6,7 @@ import java.io.InputStream;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.HashMap;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
@@ -505,6 +506,28 @@ public final class MappedRepository implements BranchRepository, Closeable, Fold
             internalPath = toInternal(getUpToDateMapping(), path);
         }
         return ((BranchRepository) delegate).getBranchTreeRevisions(branches, internalPath);
+    }
+
+    /**
+     * Tells which of the given project paths exist in each commit. Every path is translated to its internal folder
+     * by the mapping of the branch this repository serves, so a project is looked for in the same folder in every
+     * commit.
+     */
+    @Override
+    public Map<String, Set<String>> getPresentPaths(Collection<String> commits,
+                                                    Collection<String> paths) throws IOException {
+        var mapping = getUpToDateMapping();
+        var externalByInternal = new HashMap<String, List<String>>();
+        for (var path : paths) {
+            externalByInternal.computeIfAbsent(toInternal(mapping, path), ignored -> new ArrayList<>()).add(path);
+        }
+        var present = ((BranchRepository) delegate).getPresentPaths(commits, externalByInternal.keySet());
+        var result = new HashMap<String, Set<String>>();
+        present.forEach((commit, internalPaths) -> result.put(commit,
+                internalPaths.stream()
+                        .flatMap(internal -> externalByInternal.getOrDefault(internal, List.of()).stream())
+                        .collect(Collectors.toSet())));
+        return result;
     }
 
     @Override

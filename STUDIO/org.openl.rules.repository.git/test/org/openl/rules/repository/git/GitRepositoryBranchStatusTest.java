@@ -119,6 +119,58 @@ class GitRepositoryBranchStatusTest {
     }
 
     @Test
+    void tellsWhichPathsEachCommitHolds() throws IOException {
+        var branch = repo.forBranch(BRANCH);
+        branch.save(createFileData("rules/project1/rules.xml", "one"), IOUtils.toInputStream("one"));
+        branch.save(createFileData("rules/project1/nested/rules.xml", "two"), IOUtils.toInputStream("two"));
+        repo.save(createFileData("rules/project2/rules.xml", "three"), IOUtils.toInputStream("three"));
+        var baseTip = tipOf(BASE);
+        var branchTip = tipOf(BRANCH);
+        var paths = List.of("rules/project1",
+                "rules/project1/nested/",
+                "rules/project2",
+                "rules/project1/rules.xml",
+                "rules/absent",
+                "file-in-master",
+                "");
+
+        var present = repo.getPresentPaths(List.of(baseTip, branchTip), paths);
+
+        assertEquals(Set.of("rules/project2", "file-in-master", ""), present.get(baseTip));
+        assertEquals(Set.of("rules/project1",
+                        "rules/project1/nested/",
+                        "rules/project1/rules.xml",
+                        "file-in-master",
+                        ""),
+                present.get(branchTip),
+                "A folder inside another one looked for is found, and a path is told as it was given.");
+    }
+
+    @Test
+    void tellsThePathsOfAnEarlierCommitAndOmitsWhatNamesNoCommit() throws IOException {
+        var branch = repo.forBranch(BRANCH);
+        branch.save(createFileData("rules/project1/rules.xml", "one"), IOUtils.toInputStream("one"));
+        var before = tipOf(BRANCH);
+        branch.delete(createFileData("rules/project1/rules.xml", "two"));
+        var after = tipOf(BRANCH);
+        var unknown = "0".repeat(40);
+        var abbreviated = before.substring(0, 10);
+
+        var present = repo.getPresentPaths(List.of(before, after, unknown, abbreviated, BRANCH, "HEAD"),
+                List.of("rules/project1"));
+
+        assertEquals(Set.of("rules/project1"), present.get(before), "The earlier commit still holds the project");
+        assertEquals(Set.of(), present.get(after), "The branch tip no longer holds it");
+        assertEquals(Set.of(before, after), present.keySet(),
+                "An unknown or abbreviated id, a branch name and any other reference name no commit");
+        assertTrue(repo.getPresentPaths(List.of(), List.of("rules")).isEmpty());
+    }
+
+    private String tipOf(String branch) throws IOException {
+        return Objects.requireNonNull(repo.getBranchStatuses(List.of(branch)).get(branch)).lastCommitRevision();
+    }
+
+    @Test
     void keepsTreeRevisionWhenCommitChangesOutsideDiscoveryPath() throws IOException {
         var branch = repo.forBranch(BRANCH);
         branch.save(createFileData("rules/project1/rules.xml", "one"), IOUtils.toInputStream("one"));

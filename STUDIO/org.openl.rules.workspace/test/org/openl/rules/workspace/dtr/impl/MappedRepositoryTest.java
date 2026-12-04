@@ -455,6 +455,25 @@ class MappedRepositoryTest {
     }
 
     /**
+     * A project is looked for in the folder it lives in, by the mapping of the branch the repository serves, and is
+     * told by the path it was asked for.
+     */
+    @Test
+    void tellsTheProjectsPresentInEachRevisionByTheirInternalFolders() throws Exception {
+        var repository = branchRepository("main", "rules/project", "Project");
+        when(repository.getPresentPaths(List.of("feature", "merge-base"), Set.of("rules/project", "")))
+                .thenReturn(Map.of("feature", Set.of("rules/project", ""), "merge-base", Set.of("")));
+
+        try (var mapped = (MappedRepository) MappedRepository.create(repository, "DESIGN/")) {
+            var project = mapped.listFolders("DESIGN/").getFirst().getName();
+
+            var present = mapped.getPresentPaths(List.of("feature", "merge-base"), List.of(project, ""));
+
+            assertEquals(Map.of("feature", Set.of(project, ""), "merge-base", Set.of("")), present);
+        }
+    }
+
+    /**
      * The root of the repository holds the projects, so no project maps it: a save of the files of several projects
      * writes the root as it is and answers it with the commit that holds them.
      */

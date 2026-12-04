@@ -132,6 +132,15 @@ public class SecureBranchRepository extends SecureRepository implements BranchRe
     }
 
     @Override
+    public Map<String, Set<String>> getPresentPaths(Collection<String> commits,
+                                                    Collection<String> paths) throws IOException {
+        if (simpleRepositoryAclService.isGranted(getId(), null, List.of(BasePermission.READ))) {
+            return branchRepository.getPresentPaths(commits, paths);
+        }
+        return Map.of();
+    }
+
+    @Override
     public BranchRepository forBranch(String branch) throws IOException {
         return (BranchRepository) SecuredRepositoryFactory
                 .wrapToSecureRepo(branchRepository.forBranch(branch), simpleRepositoryAclService);

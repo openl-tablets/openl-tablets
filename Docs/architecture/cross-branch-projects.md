@@ -168,6 +168,10 @@ the list can be read against the `rules.xml` that declares only the direct ones.
   repository configuration protects it. Protection is what the home branch rule ranks by, so it must come from the
   same read rather than from a separate query per branch.
 - `getBranchTreeRevisions(branches, path)` resolves branch and tree state in one batched read.
+- `getPresentPaths(commits, paths)` tells which of many paths exist in each commit, with one tree read per
+  commit. A commit is named by its full id, such as a branch tip or the commit a branch split off at. A path the
+  repository does not accept or ignores is absent and does not fail the read. A mapped repository looks for each
+  project in its internal folder, by the mapping of the branch it serves.
 - `createRepositoryBranch(branch, startPoint)` creates a whole Git ref.
 - `deleteRepositoryBranch(branch)` deletes a whole Git ref.
 - `forBranch(branch)` returns a repository view scoped to that branch.
@@ -192,7 +196,8 @@ writes through a branch-scoped repository view.
 ### Branch-specific mappings
 
 Every branch-scoped `MappedRepository` must build its own `ProjectIndexCache` from that branch tree. A project that is
-added, moved, renamed or remapped in one branch must be discovered without using another branch's mapping.
+added, moved, renamed or remapped in one branch must be discovered without using another branch's mapping. The
+early snapshot of the [refresh lifecycle](#refresh-lifecycle) is the only exception, and the full scan replaces it.
 
 `generateExternalToInternalMap()` must scan the physical repository root. The configured rules location is a virtual
 external prefix and must not limit the physical discovery tree.
@@ -274,6 +279,13 @@ Refreshes must run outside request threads and follow these rules:
   are not confined to the default branch while the rest of the scan runs. Projects that live only on non-default
   branches appear when that scan completes. A build that already has a published snapshot to serve must not
   repeat this early pass.
+- The early pass must find the branches that hold the default branch's projects with one `getPresentPaths` read
+  of the branch tips, not with one lookup per project; branches that share a tip share its read. A branch whose
+  discovery tree revision equals the default branch's holds every project of the default branch, and a branch
+  without the discovery folder holds none, so neither needs a read. When the read fails, those projects stay on
+  the default branch until the full scan lists them. The early pass is the one place where another branch's mapping is
+  used: it finds a default-branch project by its folder and lists it under its default-branch name until the branch
+  is scanned with its own mapping.
 - The configured-branch listing must remain available only until the first snapshot is published; afterwards the
   published snapshot is served even while its health is still `INDEXING`.
 - Repository change events must mark the repository dirty and schedule a batched status check.

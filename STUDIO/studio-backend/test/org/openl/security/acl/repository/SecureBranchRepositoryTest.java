@@ -120,6 +120,20 @@ class SecureBranchRepositoryTest {
     }
 
     @Test
+    void tellsThePresentPathsOnlyWithRepositoryReadPermission() throws Exception {
+        var revisions = List.of("main");
+        var paths = List.of("DESIGN/rules/Project");
+        var present = Map.of("main", Set.of("DESIGN/rules/Project"));
+        when(delegate.getPresentPaths(revisions, paths)).thenReturn(present);
+
+        assertEquals(Map.of(), repository.getPresentPaths(revisions, paths));
+        verify(delegate, never()).getPresentPaths(revisions, paths);
+
+        when(aclService.isGranted(REPOSITORY_ID, null, List.of(BasePermission.READ))).thenReturn(true);
+        assertEquals(present, repository.getPresentPaths(revisions, paths));
+    }
+
+    @Test
     void createsAndDeletesRepositoryBranchesWithWritePermission() throws Exception {
         when(aclService.isGranted(REPOSITORY_ID, null, List.of(BasePermission.WRITE))).thenReturn(true);
 

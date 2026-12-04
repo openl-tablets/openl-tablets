@@ -2506,11 +2506,7 @@ public class GitRepository implements BranchRepository, IgnoringRepository, Clos
             touched.setFilter(AndTreeFilter.create(PathFilterGroup.createFromStrings(pending),
                     TreeFilter.ANY_DIFF));
             ancestors.clear();
-            for (var path : pending) {
-                for (var slash = path.indexOf('/'); slash > 0; slash = path.indexOf('/', slash + 1)) {
-                    ancestors.add(path.substring(0, slash));
-                }
-            }
+            pending.forEach(path -> addAncestors(path, ancestors));
             filterStale = false;
         }
     }
@@ -3615,6 +3611,107 @@ public class GitRepository implements BranchRepository, IgnoringRepository, Clos
             return result;
         } finally {
             readLock.unlock();
+        }
+    }
+
+    @Override
+    public Map<String, Set<String>> getPresentPaths(Collection<String> commits,
+                                                    Collection<String> paths) throws IOException {
+        if (commits.isEmpty()) {
+            return Map.of();
+        }
+        initializeGit(true);
+
+        var lookup = new PathLookup(paths);
+        var readLock = repositoryLock.readLock();
+        readLock.lock();
+        try (var walk = new RevWalk(git().getRepository())) {
+            // One reader serves every commit, so the trees the commits share are read once.
+            var reader = walk.getObjectReader();
+            var result = new HashMap<String, Set<String>>();
+            for (String commitId : commits) {
+                try {
+                    var commit = findCommit(walk, commitId);
+                    if (commit != null) {
+                        result.put(commitId, lookup.presentIn(reader, commit));
+                    }
+                } catch (IOException | RuntimeException e) {
+                    log.warn("Failed to read the paths of commit '{}'", commitId, e);
+                }
+            }
+            return result;
+        } finally {
+            readLock.unlock();
+        }
+    }
+
+    /**
+     * The commit a commit id names.
+     *
+     * @return the commit, or {@code null} when the value is not a commit id or names no commit
+     */
+    private static @Nullable RevCommit findCommit(RevWalk walk, String commitId) throws IOException {
+        if (!ObjectId.isId(commitId)) {
+            return null;
+        }
+        try {
+            return walk.parseCommit(ObjectId.fromString(commitId));
+        } catch (MissingObjectException | IncorrectObjectTypeException e) {
+            log.debug("Commit '{}' is not found.", commitId, e);
+            return null;
+        }
+    }
+
+    /** Adds every folder that leads to the path, from the root down, without the path itself. */
+    private static void addAncestors(String path, Set<String> ancestors) {
+        for (var slash = path.indexOf('/'); slash > 0; slash = path.indexOf('/', slash + 1)) {
+            ancestors.add(path.substring(0, slash));
+        }
+    }
+
+    /**
+     * The paths one {@link #getPresentPaths} call looks for, prepared once and checked against each commit with one
+     * walk of its tree. The walk enters only the folders that lead to a path looked for.
+     */
+    private static final class PathLookup {
+        private final Map<String, List<String>> givenByPath = new HashMap<>();
+        private final Set<String> ancestors = new HashSet<>();
+        private final List<String> rootPaths = new ArrayList<>();
+        private final @Nullable TreeFilter filter;
+
+        PathLookup(Collection<String> paths) {
+            for (var given : paths) {
+                var path = given.endsWith("/") ? given.substring(0, given.length() - 1) : given;
+                if (path.isEmpty()) {
+                    rootPaths.add(given);
+                } else {
+                    givenByPath.computeIfAbsent(path, ignored -> new ArrayList<>()).add(given);
+                    addAncestors(path, ancestors);
+                }
+            }
+            filter = givenByPath.isEmpty() ? null : PathFilterGroup.createFromStrings(givenByPath.keySet());
+        }
+
+        Set<String> presentIn(ObjectReader reader, RevCommit commit) throws IOException {
+            var present = new HashSet<>(rootPaths);
+            if (filter == null) {
+                return present;
+            }
+            try (var treeWalk = new TreeWalk(reader)) {
+                treeWalk.addTree(commit.getTree());
+                treeWalk.setFilter(filter);
+                while (treeWalk.next()) {
+                    var path = treeWalk.getPathString();
+                    var given = givenByPath.get(path);
+                    if (given != null) {
+                        present.addAll(given);
+                    }
+                    if (treeWalk.isSubtree() && ancestors.contains(path)) {
+                        treeWalk.enterSubtree();
+                    }
+                }
+            }
+            return present;
         }
     }
 

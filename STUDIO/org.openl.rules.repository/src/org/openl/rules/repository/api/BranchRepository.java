@@ -133,6 +133,25 @@ public interface BranchRepository extends Repository, SearchableRepository {
                                                            @NonNull String path) throws IOException;
 
     /**
+     * Tells which of the given paths exist in each of the given commits.
+     *
+     * <p>A commit is named by its full id, such as the tip of a branch or the commit a branch split off at. A path is
+     * a file or a folder from the root of the repository. An empty path is the whole repository, so it exists in
+     * every commit.
+     *
+     * <p>Every commit found has an entry, which is empty when none of the paths exist there. The paths are reported
+     * as they were given. A commit that is not found is omitted. A path the repository does not accept or does not
+     * show is never present, and it does not fail the lookup of the other paths.
+     *
+     * @param commits full commit ids
+     * @param paths   repository-relative paths to look for
+     * @return the paths present in each commit found, keyed by the commit id as it was given
+     * @throws IOException if the repository cannot be read
+     */
+    Map<String, Set<String>> getPresentPaths(@NonNull Collection<@NonNull String> commits,
+                                             @NonNull Collection<@NonNull String> paths) throws IOException;
+
+    /**
      * Returns a repository view scoped to the requested branch.
      *
      * <p>An empty repository may return a view for a valid branch whose first commit has not been created yet.
