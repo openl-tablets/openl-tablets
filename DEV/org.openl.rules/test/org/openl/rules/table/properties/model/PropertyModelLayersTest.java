@@ -85,6 +85,17 @@ class PropertyModelLayersTest {
     }
 
     @Test
+    void aFileOfASubfolderIsAMistake() {
+        var files = Map.of("channel.properties", "AGENT=Agent\n", "old/channel.properties", "");
+
+        var error = assertThrows(PropertyModelException.class,
+            () -> PropertyModelLoader.load(List.of(BUILT_IN), files));
+
+        assertEquals("old/channel.properties: A file in a subfolder is not allowed: move it up to the folder.",
+            error.getMessage());
+    }
+
+    @Test
     void theRulesOfTheProjectReplaceTheLowerOnes() {
         var model = over(BUILT_IN, "priority.conf", "# The states first\nspecific state\nmax effectiveDate\n");
 

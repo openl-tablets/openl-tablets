@@ -27,7 +27,7 @@ import org.openl.util.PropertiesUtils;
  * <p>A file {@code <name>.properties} declares one dimension or one label. A line that starts with {@code @} is a
  * setting, a line that starts with {@code ~} is a text a person reads, and any other line is a value.
  * {@code priority.conf} lists the rules the tables are compared by, one per line. A file of another extension is
- * not read.
+ * not read, and a file of a subfolder is a mistake.
  *
  * <p>A file {@code <name>_<locale>.properties} gives the texts and the display names of a dimension in a language.
  *
@@ -90,11 +90,15 @@ public final class PropertyModelLoader {
      * <p>A project with no file of its own, over one model, takes that model as it is.
      *
      * @param lower the models of the projects the project depends on, in their order, or the built-in model alone
-     * @param files the text of each file of the folder by its name
+     * @param files the text of each file of the folder by its name; a file of a subfolder by its path in the
+     *              folder, which is a mistake
      * @throws PropertyModelException when a file has a mistake, or two lower models disagree on what the project
      *                                does not give itself
      */
     public static PropertyModel load(List<PropertyModel> lower, Map<String, String> files) {
+        files.keySet().stream().filter(file -> file.indexOf('/') >= 0).findFirst().ifPresent(file -> {
+            throw new PropertyModelException(file, "A file in a subfolder is not allowed: move it up to the folder.");
+        });
         var first = lower.getFirst();
         var own = files.keySet().stream().anyMatch(file -> file.endsWith(EXTENSION) || PRIORITY_FILE.equals(file));
         if (!own && lower.stream().allMatch(model -> model == first)) {

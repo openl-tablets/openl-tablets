@@ -27,6 +27,9 @@ import org.openl.rules.table.properties.def.TablePropertyDefinition;
  */
 public final class PropertyModel {
 
+    /** The key of the external parameter of a compilation that gives the model of the project. */
+    public static final String EXTERNAL_PARAMETER = "business-properties-model";
+
     /** The folder of the built-in files on the classpath. */
     static final String BUILT_IN_FOLDER = "/org/openl/rules/business-properties/";
 

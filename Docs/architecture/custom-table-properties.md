@@ -627,6 +627,9 @@ flowchart LR
 - **One instance for the default** — a project with no folder anywhere in its layers shares `PropertyModel.builtIn()`.
   Its memory and its speed do not change.
 - **A workbook compiled alone** — through `RulesEngineFactory`, with no project — takes the default model.
+- **A module made of other modules** with no project of its own — the one a service of several modules is compiled
+  into — takes the model of the modules it is made of. Modules of projects with different models in one such
+  module are not told apart yet: the first model that is not the built-in one is taken.
 - **The execution mode** keeps the model: the dispatching needs it. Of the texts it reads the `~pattern.message` only,
   in every locale: the titles, the hints and the display names are for OpenL Studio.
 
@@ -777,9 +780,16 @@ Each stage is one change that builds and passes on its own.
    `@pattern` in stage 4: the built-in files declare none.
 4. **A model per project.** Read the folder of a project and of its dependencies, layer, check, pass it to the
    compilation. Custom properties in tables, in `$properties`, in `_context_`, in the dispatcher table and in file
-   name patterns. The context keeps custom attributes. Done so far: `PropertyModelLoader.load(lower, files)` reads
-   a folder over the models under it, with the checks of the layers and of the files of a language. Nothing calls
-   it for a project yet.
+   name patterns. The context keeps custom attributes. Done so far:
+    - `PropertyModelLoader.load(lower, files)` reads a folder over the models under it, with the checks of the
+      layers and of the files of a language.
+    - `AbstractDependencyManager.getPropertyModel(project)` reads the folder of a project over the models of its
+      dependencies, once per project, and `SimpleDependencyLoader` gives it to every compilation of the project as
+      the external parameter `PropertyModel.EXTERNAL_PARAMETER`. A mistake of a file is an error of the compilation.
+    - `XlsModuleOpenClass` keeps the model and the `DispatchPlan` built from it, and a dispatcher takes the plan of
+      its module. So `priority.conf` of a project already decides its dispatching.
+    - Still to do: custom properties in tables, in `$properties`, in `_context_`, in the dispatcher table and in
+      file name patterns; custom attributes of the context.
 5. **Value types.** The type of a property with values, the aliases of the built-in enums, a list of the
    project for a built-in property; matching by codes.
 6. **Priority.** `priority.conf` and `specific`.
