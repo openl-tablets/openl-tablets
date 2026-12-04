@@ -22,7 +22,7 @@ export const STATUS_SUMMARY_QUERY = {
 } as const
 
 /** What the status in short tells: nothing at all for a project Studio answers with no status. */
-export type ProjectStatusSummary = Partial<Pick<Types.ProjectStatusView, 'compileState' | 'changedOnDisk'>>
+type ProjectStatusSummary = Partial<Pick<Types.ProjectStatusView, 'compileState' | 'changedOnDisk'>>
 
 /**
  * Repository identifier for local (non-remote) repositories.

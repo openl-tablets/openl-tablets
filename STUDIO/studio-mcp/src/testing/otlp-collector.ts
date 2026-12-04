@@ -11,7 +11,7 @@ interface OtlpAttribute {
     value: { stringValue?: string }
 }
 
-export interface OtlpSpan {
+interface OtlpSpan {
     name: string
     traceId: string
     attributes: OtlpAttribute[]

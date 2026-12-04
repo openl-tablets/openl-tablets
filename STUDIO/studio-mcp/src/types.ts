@@ -100,7 +100,7 @@ export interface ProjectViewModel {
 }
 
 /** The lifecycle operations a project takes; the ones left out do not apply to it. */
-export interface ProjectCapabilities {
+interface ProjectCapabilities {
     canOpen?: boolean
     canSave?: boolean
     canClose?: boolean
@@ -561,7 +561,7 @@ export interface Repository {
 }
 
 /** Repository features (from OpenAPI) */
-export interface RepositoryFeatures {
+interface RepositoryFeatures {
     branches?: boolean
     /** Whether project changes can carry a comment. */
     comments?: boolean
@@ -570,7 +570,7 @@ export interface RepositoryFeatures {
 }
 
 /** What became of a file of a project in a revision. */
-export interface ProjectFileChange {
+interface ProjectFileChange {
     /** The path of the file inside the project. */
     path: string
     type: FileChangeType
@@ -633,7 +633,7 @@ export interface ComparisonNodeView {
 }
 
 /** What became of a sheet, a table, a row or a column from the first workbook to the second. */
-export type ComparisonStatus = 'equal' | 'changed' | 'moved' | 'added' | 'removed'
+type ComparisonStatus = 'equal' | 'changed' | 'moved' | 'added' | 'removed'
 
 /** A row or a column of a table lined up with its pair: its place in each workbook, absent for the one without it. */
 export interface ComparisonLine {
@@ -700,7 +700,7 @@ export interface DeployProjectRequest {
 }
 
 /** Where a deployment takes a dependency project both a design repository and the Maven repository have. */
-export type DependencySource = 'REPOSITORY' | 'MAVEN'
+type DependencySource = 'REPOSITORY' | 'MAVEN'
 
 /** Redeploy project request (OpenAPI 3.0.1) */
 export interface RedeployProjectRequest {

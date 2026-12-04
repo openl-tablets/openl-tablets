@@ -21,7 +21,7 @@ type GridMerge = [row: number, column: number, rowspan: number, columns: number]
 type GridEntry<T> = [row: number, column: number, entry: T]
 
 /** The cells of a table, as the table tools read and write them. */
-export interface Grid {
+interface Grid {
     /** Every row the answer holds, one value per column; a row ends at its last value that is not null. */
     rows: GridValue[][]
     merges?: GridMerge[]
