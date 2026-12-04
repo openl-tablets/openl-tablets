@@ -32,27 +32,6 @@ public class ConditionalGotoOperation extends GotoOperation {
     public Result execute(TBasicContextHolderEnv environment, Object param) {
         Objects.requireNonNull(param, "param cannot be null");
 
-        var condition = (boolean) param;
-        Result result;
-
-        if (condition == expectedCondition) {
-            result = executeGoto(environment);
-        } else {
-            result = skipGoto();
-        }
-
-        return result;
-    }
-
-    private Result executeGoto(TBasicContextHolderEnv environment) {
-        Result result;
-        result = super.execute(environment, null);
-        return result;
-    }
-
-    private static Result skipGoto() {
-        Result result;
-        result = new Result(ReturnType.NEXT);
-        return result;
+        return (boolean) param == expectedCondition ? super.execute(environment, null) : new Result(ReturnType.NEXT);
     }
 }

@@ -27,13 +27,7 @@ public class ReturnOperation extends OpenLEvaluationOperation {
 
     @Override
     public Result execute(TBasicContextHolderEnv environment, Object param) {
-        Object resultValue = null;
-
-        if (hasReturnValue) {
-            resultValue = evaluateStatement(environment);
-        }
-
-        return new Result(ReturnType.RETURN, resultValue);
+        return new Result(ReturnType.RETURN, hasReturnValue ? evaluateStatement(environment) : null);
     }
 
 }

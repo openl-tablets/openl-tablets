@@ -16,7 +16,6 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
 import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.reflect.ConstructorUtils;
 import org.apache.commons.lang3.reflect.MethodUtils;
 
@@ -28,7 +27,6 @@ import org.openl.util.RuntimeExceptionWrapper;
  *
  * @author PUdalau
  */
-@Slf4j
 public class ObjectToDataConvertorFactory {
 
     private ObjectToDataConvertorFactory() {
@@ -96,56 +94,45 @@ public class ObjectToDataConvertorFactory {
         }
     }
 
-    public static class CopyConvertor implements IObjectToDataConvertor {
-        @Override
-        public Object convert(Object data) {
-            return data;
-        }
-
-        public static final CopyConvertor the = new CopyConvertor();
-    }
+    private static final IObjectToDataConvertor COPY = data -> data;
 
     private static final Map<ClassCastPair, IObjectToDataConvertor> converters = new ConcurrentHashMap<>();
 
     static {
-        try {
-            converters.put(new ClassCastPair(Integer.class, IntRange.class), e -> new IntRange((Integer) e));
+        converters.put(new ClassCastPair(Integer.class, IntRange.class), e -> new IntRange((Integer) e));
 
-            converters.put(new ClassCastPair(int.class, IntRange.class), e -> new IntRange((Integer) e));
+        converters.put(new ClassCastPair(int.class, IntRange.class), e -> new IntRange((Integer) e));
 
-            converters.put(new ClassCastPair(Double.class, double.class), CopyConvertor.the);
-            converters.put(new ClassCastPair(double.class, Double.class), CopyConvertor.the);
-            converters.put(new ClassCastPair(int.class, Integer.class), CopyConvertor.the);
-            converters.put(new ClassCastPair(Integer.class, int.class), CopyConvertor.the);
-            converters.put(new ClassCastPair(Long.class, long.class), CopyConvertor.the);
-            converters.put(new ClassCastPair(Long.class, BigInteger.class), e -> BigInteger.valueOf((Long) e));
+        converters.put(new ClassCastPair(Double.class, double.class), COPY);
+        converters.put(new ClassCastPair(double.class, Double.class), COPY);
+        converters.put(new ClassCastPair(int.class, Integer.class), COPY);
+        converters.put(new ClassCastPair(Integer.class, int.class), COPY);
+        converters.put(new ClassCastPair(Long.class, long.class), COPY);
+        converters.put(new ClassCastPair(Long.class, BigInteger.class), e -> BigInteger.valueOf((Long) e));
 
-            converters.put(new ClassCastPair(Date.class, Calendar.class), e -> {
-                Calendar cal = Calendar.getInstance(LocaleDependConvertor.getLocale());
-                cal.setTime((Date) e);
-                return cal;
-            });
+        converters.put(new ClassCastPair(Date.class, Calendar.class), e -> {
+            Calendar cal = Calendar.getInstance(LocaleDependConvertor.getLocale());
+            cal.setTime((Date) e);
+            return cal;
+        });
 
-            converters.put(new ClassCastPair(Date.class, LocalDate.class), e -> Instant.ofEpochMilli(((Date) e).getTime())
-                    .atZone(ZoneId.systemDefault())
-                    .toLocalDate());
+        converters.put(new ClassCastPair(Date.class, LocalDate.class), e -> Instant.ofEpochMilli(((Date) e).getTime())
+                .atZone(ZoneId.systemDefault())
+                .toLocalDate());
 
-            converters.put(new ClassCastPair(Date.class, ZonedDateTime.class), e -> ZonedDateTime.ofInstant(Instant.ofEpochMilli(((Date) e).getTime()),
-                    ZoneId.systemDefault()));
+        converters.put(new ClassCastPair(Date.class, ZonedDateTime.class), e -> ZonedDateTime.ofInstant(Instant.ofEpochMilli(((Date) e).getTime()),
+                ZoneId.systemDefault()));
 
-            converters.put(new ClassCastPair(Date.class, Instant.class), e -> ((Date) e).toInstant());
+        converters.put(new ClassCastPair(Date.class, Instant.class), e -> ((Date) e).toInstant());
 
-            converters.put(new ClassCastPair(Date.class, LocalTime.class), e -> Instant.ofEpochMilli(((Date) e).getTime())
-                    .atZone(ZoneId.systemDefault())
-                    .toLocalTime());
+        converters.put(new ClassCastPair(Date.class, LocalTime.class), e -> Instant.ofEpochMilli(((Date) e).getTime())
+                .atZone(ZoneId.systemDefault())
+                .toLocalTime());
 
-            converters.put(new ClassCastPair(Date.class, LocalDateTime.class), e -> Instant.ofEpochMilli(((Date) e).getTime())
-                    .atZone(ZoneId.systemDefault())
-                    .toLocalDateTime());
+        converters.put(new ClassCastPair(Date.class, LocalDateTime.class), e -> Instant.ofEpochMilli(((Date) e).getTime())
+                .atZone(ZoneId.systemDefault())
+                .toLocalDateTime());
 
-        } catch (Exception e) {
-            log.error("Failed to register the built-in convertors", e);
-        }
     }
 
     public static final IObjectToDataConvertor NO_Convertor = e -> new UnsupportedOperationException();
@@ -155,7 +142,7 @@ public class ObjectToDataConvertorFactory {
      */
     public static IObjectToDataConvertor getConvertor(Class<?> toClass, Class<?> fromClass) {
         if (toClass == fromClass) {
-            return CopyConvertor.the;
+            return COPY;
         }
         var pair = new ClassCastPair(fromClass, toClass);
 
