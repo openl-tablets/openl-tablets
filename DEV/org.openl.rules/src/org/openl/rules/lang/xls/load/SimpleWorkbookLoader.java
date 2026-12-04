@@ -1,5 +1,6 @@
 package org.openl.rules.lang.xls.load;
 
+import lombok.Getter;
 import org.apache.poi.ss.usermodel.Workbook;
 
 import org.openl.rules.lang.xls.SpreadsheetConstants;
@@ -9,6 +10,7 @@ import org.openl.rules.lang.xls.SpreadsheetConstants;
  */
 public class SimpleWorkbookLoader implements WorkbookLoader {
     private final Workbook workbook;
+    @Getter
     private final SpreadsheetConstants spreadsheetConstants;
 
     public SimpleWorkbookLoader(Workbook workbook) {
@@ -53,10 +55,5 @@ public class SimpleWorkbookLoader implements WorkbookLoader {
     @Override
     public void setModified(boolean modified) {
         //nothing to do
-    }
-
-    @Override
-    public SpreadsheetConstants getSpreadsheetConstants() {
-        return spreadsheetConstants;
     }
 }

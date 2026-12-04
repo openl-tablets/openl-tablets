@@ -61,14 +61,18 @@ public abstract class FunctionalRow implements IDecisionRow {
     private static final String NO_PARAM = "P";
     private static final Object[] NO_PARAMS = new Object[0];
 
+    @Getter
     private final String name;
     private final int row;
 
+    @Getter
     protected CompositeMethod method;
+    @Getter
     protected Expr expr;
 
     protected IOpenClass ruleExecutionType;
 
+    @Getter
     protected IParameterDeclaration[] params;
     protected BitSet paramInitialized;
     protected Set<String> paramsUniqueNames;
@@ -79,6 +83,7 @@ public abstract class FunctionalRow implements IDecisionRow {
     private ILogicalTable paramsTable;
     @Getter
     private ILogicalTable codeTable;
+    @Getter
     private ILogicalTable infoTable;
 
     /**
@@ -111,26 +116,6 @@ public abstract class FunctionalRow implements IDecisionRow {
         this.params = new IParameterDeclaration[paramsTable.getHeight()];
         this.paramInitialized = new BitSet(paramsTable.getHeight());
         this.paramsUniqueNames = new HashSet<>();
-    }
-
-    @Override
-    public ILogicalTable getInfoTable() {
-        return infoTable;
-    }
-
-    @Override
-    public String getName() {
-        return name;
-    }
-
-    @Override
-    public CompositeMethod getMethod() {
-        return method;
-    }
-
-    @Override
-    public IParameterDeclaration[] getParams() {
-        return params;
     }
 
     @Override
@@ -257,11 +242,6 @@ public abstract class FunctionalRow implements IDecisionRow {
         var methodHeader = new OpenMethodHeader(null, methodType, newSignature, null);
         RulesModuleBindingContextHelper.compileAllTypesInSignature(methodHeader.getSignature(), bindingContext);
         return OpenLManager.makeMethod(openl, source, methodHeader, bindingContext);
-    }
-
-    @Override
-    public Expr getExpr() {
-        return expr;
     }
 
     protected void prepareParams(IOpenClass declaringClass,
@@ -856,5 +836,4 @@ public abstract class FunctionalRow implements IDecisionRow {
     public String toString() {
         return name + " : " + codeTable;
     }
-
 }

@@ -11,6 +11,8 @@ import java.util.Collections;
 import java.util.LinkedHashSet;
 import java.util.List;
 
+import lombok.Getter;
+
 import org.openl.binding.IBoundCode;
 import org.openl.binding.IBoundNode;
 import org.openl.message.OpenLMessage;
@@ -19,6 +21,7 @@ import org.openl.syntax.exception.SyntaxNodeException;
 /**
  * @author snshor
  */
+@Getter
 public class BoundCode implements IBoundCode {
 
     private final IBoundNode topNode;
@@ -36,18 +39,7 @@ public class BoundCode implements IBoundCode {
     }
 
     @Override
-    public SyntaxNodeException[] getErrors() {
-        return errors;
-    }
-
-    @Override
     public Collection<OpenLMessage> getMessages() {
         return Collections.unmodifiableCollection(messages);
     }
-
-    @Override
-    public IBoundNode getTopNode() {
-        return topNode;
-    }
-
 }

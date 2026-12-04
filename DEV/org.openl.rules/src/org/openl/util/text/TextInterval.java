@@ -6,9 +6,12 @@
 
 package org.openl.util.text;
 
+import lombok.Getter;
+
 /**
  * @author snshor
  */
+@Getter
 public class TextInterval implements ILocation {
 
     private final IPosition start;
@@ -17,16 +20,6 @@ public class TextInterval implements ILocation {
     public TextInterval(IPosition start, IPosition end) {
         this.start = start;
         this.end = end;
-    }
-
-    @Override
-    public IPosition getEnd() {
-        return end;
-    }
-
-    @Override
-    public IPosition getStart() {
-        return start;
     }
 
     @Override

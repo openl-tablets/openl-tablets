@@ -11,6 +11,9 @@ import java.util.Map;
 import java.util.Map.Entry;
 import java.util.Set;
 
+import lombok.Getter;
+import lombok.Setter;
+
 import org.openl.rules.lang.xls.syntax.TableSyntaxNode;
 import org.openl.rules.table.ILogicalTable;
 import org.openl.rules.table.properties.def.TablePropertyDefinition;
@@ -36,20 +39,28 @@ public class TableProperties implements ITableProperties {
      */
     private ILogicalTable propertySection;
 
+    @Getter
+    @Setter
     private TableSyntaxNode globalPropertiesTableSyntaxNode;
 
+    @Setter
     private TableSyntaxNode modulePropertiesTableSyntaxNode;
 
+    @Setter
     private TableSyntaxNode categoryPropertiesTableSyntaxNode;
 
+    @Getter
     private Map<String, Object> categoryProperties = Map.of();
 
     private Map<String, Object> externalModuleProperties = Map.of();
 
+    @Getter
     private Map<String, Object> moduleProperties = Map.of();
 
+    @Getter
     private Map<String, Object> globalProperties = Map.of();
 
+    @Getter
     private Map<String, Object> defaultProperties = Map.of();
 
     /**
@@ -602,26 +613,6 @@ public class TableProperties implements ITableProperties {
     }
 
     @Override
-    public void setModulePropertiesTableSyntaxNode(TableSyntaxNode modulePropertiesTableSyntaxNode) {
-        this.modulePropertiesTableSyntaxNode = modulePropertiesTableSyntaxNode;
-    }
-
-    @Override
-    public TableSyntaxNode getGlobalPropertiesTableSyntaxNode() {
-        return globalPropertiesTableSyntaxNode;
-    }
-
-    @Override
-    public void setGlobalPropertiesTableSyntaxNode(TableSyntaxNode globalPropertiesTableSyntaxNode) {
-        this.globalPropertiesTableSyntaxNode = globalPropertiesTableSyntaxNode;
-    }
-
-    @Override
-    public void setCategoryPropertiesTableSyntaxNode(TableSyntaxNode categoryPropertiesTableSyntaxNode) {
-        this.categoryPropertiesTableSyntaxNode = categoryPropertiesTableSyntaxNode;
-    }
-
-    @Override
     public TableSyntaxNode getInheritedPropertiesTableSyntaxNode(InheritanceLevel inheritanceLevel) {
         if (InheritanceLevel.MODULE.equals(inheritanceLevel)) {
             return modulePropertiesTableSyntaxNode;
@@ -696,11 +687,6 @@ public class TableProperties implements ITableProperties {
     }
 
     @Override
-    public Map<String, Object> getCategoryProperties() {
-        return categoryProperties;
-    }
-
-    @Override
     public void setModuleProperties(Map<String, Object> moduleProperties) {
         if (moduleProperties == null) {
             this.moduleProperties = Map.of();
@@ -721,16 +707,6 @@ public class TableProperties implements ITableProperties {
     }
 
     @Override
-    public Map<String, Object> getModuleProperties() {
-        return moduleProperties;
-    }
-
-    @Override
-    public Map<String, Object> getGlobalProperties() {
-        return globalProperties;
-    }
-
-    @Override
     public void setDefaultProperties(Map<String, Object> defaultProperties) {
         if (defaultProperties == null) {
             this.defaultProperties = Map.of();
@@ -738,11 +714,6 @@ public class TableProperties implements ITableProperties {
             this.defaultProperties = Collections.unmodifiableMap(defaultProperties);
         }
         reset();
-    }
-
-    @Override
-    public Map<String, Object> getDefaultProperties() {
-        return defaultProperties;
     }
 
     @Override

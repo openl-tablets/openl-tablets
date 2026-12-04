@@ -4,6 +4,7 @@ import java.util.List;
 import java.util.Map;
 
 import lombok.Getter;
+import lombok.Setter;
 
 import org.openl.binding.BindingDependencies;
 import org.openl.rules.lang.xls.syntax.TableSyntaxNode;
@@ -16,6 +17,7 @@ import org.openl.vm.IRuntimeEnv;
  * Table Basic Algorithm component for internal subroutines and functions. It can be run only inside call hierarchy of
  * parent Algorithm. However, it does not have any links to parent Algorithm, but relies on invocation arguments.
  */
+@Setter
 public class AlgorithmSubroutineMethod extends AlgorithmFunction {
 
     /***************************************************************************
@@ -53,16 +55,6 @@ public class AlgorithmSubroutineMethod extends AlgorithmFunction {
     }
 
     @Override
-    public void setAlgorithmSteps(List<RuntimeOperation> operations) {
-        algorithmSteps = operations;
-    }
-
-    @Override
-    public void setLabels(Map<String, RuntimeOperation> localLabelsRegister) {
-        labels = localLabelsRegister;
-    }
-
-    @Override
     public BindingDependencies getDependencies() {
         return null;
     }
@@ -78,5 +70,4 @@ public class AlgorithmSubroutineMethod extends AlgorithmFunction {
     public TableSyntaxNode getSyntaxNode() {
         return null;
     }
-
 }

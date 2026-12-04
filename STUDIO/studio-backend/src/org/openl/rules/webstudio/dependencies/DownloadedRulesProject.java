@@ -1,5 +1,7 @@
 package org.openl.rules.webstudio.dependencies;
 
+import lombok.Getter;
+
 import org.openl.rules.project.abstraction.LockEngine;
 import org.openl.rules.project.abstraction.RulesProject;
 import org.openl.rules.project.model.ProjectDescriptor;
@@ -15,6 +17,7 @@ import org.openl.rules.workspace.WorkspaceUser;
  */
 final class DownloadedRulesProject extends RulesProject {
 
+    @Getter
     private final String name;
 
     /**
@@ -35,11 +38,6 @@ final class DownloadedRulesProject extends RulesProject {
         var fileData = new FileData();
         fileData.setName(descriptor.getProjectFolder().getFileName().toString());
         return fileData;
-    }
-
-    @Override
-    public String getName() {
-        return name;
     }
 
     @Override

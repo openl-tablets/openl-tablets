@@ -6,6 +6,7 @@
 
 package org.openl.types.impl;
 
+import lombok.Getter;
 import lombok.Setter;
 
 import org.openl.types.IMemberMetaInfo;
@@ -17,6 +18,7 @@ import org.openl.vm.IRuntimeEnv;
 /**
  * @author snshor
  */
+@Getter
 public abstract class AOpenField implements IOpenField {
     private final String name;
 
@@ -43,16 +45,6 @@ public abstract class AOpenField implements IOpenField {
     @Override
     public IMemberMetaInfo getInfo() {
         return null;
-    }
-
-    @Override
-    public String getName() {
-        return name;
-    }
-
-    @Override
-    public IOpenClass getType() {
-        return type;
     }
 
     @Override

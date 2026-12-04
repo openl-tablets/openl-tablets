@@ -10,6 +10,7 @@ import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
 
+import lombok.Getter;
 import lombok.Setter;
 
 import org.openl.IOpenBinder;
@@ -37,8 +38,10 @@ import org.openl.types.impl.MethodKey;
 public class BindingContext implements IBindingContext {
     private static final Object NOT_FOUND = "NOT_FOUND";
 
+    @Getter
     @Setter
     private IOpenBinder binder;
+    @Getter
     private IOpenClass returnType;
     @Setter
     private OpenL openl;
@@ -47,11 +50,14 @@ public class BindingContext implements IBindingContext {
     private List<SyntaxNodeException> errors = new ArrayList<>();
     private final LinkedList<List<SyntaxNodeException>> errorStack = new LinkedList<>();
 
+    @Getter
     private Map<String, Object> externalParams = new HashMap<>();
 
     private Collection<OpenLMessage> messages = new LinkedHashSet<>();
     private final LinkedList<Collection<OpenLMessage>> messagesStack = new LinkedList<>();
 
+    @Getter
+    @Setter
     private boolean executionMode;
 
     public BindingContext(IOpenBinder binder, IOpenClass returnType, OpenL openl) {
@@ -117,10 +123,6 @@ public class BindingContext implements IBindingContext {
         return binder.getVarFactory().getVar(namespace, name, strictMatch);
     }
 
-    public IOpenBinder getBinder() {
-        return binder;
-    }
-
     @Override
     public IOpenCast getCast(IOpenClass from, IOpenClass to) {
 
@@ -152,11 +154,6 @@ public class BindingContext implements IBindingContext {
     @Override
     public OpenL getOpenL() {
         return openl;
-    }
-
-    @Override
-    public IOpenClass getReturnType() {
-        return returnType;
     }
 
     @Override
@@ -201,21 +198,6 @@ public class BindingContext implements IBindingContext {
             throw new IllegalStateException("Cannot override return type " + returnType.getName());
         }
         returnType = type;
-    }
-
-    @Override
-    public boolean isExecutionMode() {
-        return executionMode;
-    }
-
-    @Override
-    public void setExecutionMode(boolean exectionMode) {
-        this.executionMode = exectionMode;
-    }
-
-    @Override
-    public Map<String, Object> getExternalParams() {
-        return externalParams;
     }
 
     @Override

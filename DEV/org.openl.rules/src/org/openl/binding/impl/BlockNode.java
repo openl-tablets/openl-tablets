@@ -1,5 +1,7 @@
 package org.openl.binding.impl;
 
+import lombok.Getter;
+
 import org.openl.binding.IBoundMethodNode;
 import org.openl.binding.IBoundNode;
 import org.openl.syntax.ISyntaxNode;
@@ -12,6 +14,7 @@ import org.openl.vm.IRuntimeEnv;
  */
 public class BlockNode extends ABoundNode implements IBoundMethodNode {
 
+    @Getter
     private final int localFrameSize;
 
     public BlockNode(ISyntaxNode node, int localFrameSize, IBoundNode... children) {
@@ -29,13 +32,7 @@ public class BlockNode extends ABoundNode implements IBoundMethodNode {
     }
 
     @Override
-    public int getLocalFrameSize() {
-        return localFrameSize;
-    }
-
-    @Override
     public IOpenClass getType() {
         return children == null || children.length == 0 ? NullOpenClass.the : children[children.length - 1].getType();
     }
-
 }

@@ -11,8 +11,10 @@ import lombok.Setter;
 
 public class SpreadsheetModel implements MethodModel {
 
+    @Getter
     @Setter
     private String name;
+    @Getter
     private List<InputParameter> parameters;
     @Getter
     @Setter
@@ -20,37 +22,15 @@ public class SpreadsheetModel implements MethodModel {
     @Getter
     @Setter
     private List<StepModel> steps = new ArrayList<>();
+    @Getter
     @Setter
     private PathInfo pathInfo;
+    @Getter
+    @Setter
     private boolean include;
-
-    @Override
-    public String getName() {
-        return name;
-    }
-
-    @Override
-    public List<InputParameter> getParameters() {
-        return parameters;
-    }
 
     public void setParameters(List<InputParameter> parameters) {
         this.parameters = Optional.ofNullable(parameters).orElseGet(Collections::emptyList);
-    }
-
-    @Override
-    public PathInfo getPathInfo() {
-        return pathInfo;
-    }
-
-    @Override
-    public boolean isInclude() {
-        return include;
-    }
-
-    @Override
-    public void setInclude(boolean include) {
-        this.include = include;
     }
 
     @Override

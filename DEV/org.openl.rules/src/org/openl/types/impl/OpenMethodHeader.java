@@ -16,8 +16,11 @@ import org.openl.util.text.ILocation;
  */
 public class OpenMethodHeader implements IOpenMethodHeader {
 
+    @Getter
     private final String name;
+    @Getter
     private final IMethodSignature signature;
+    @Getter
     @Setter
     private IOpenClass declaringClass;
     @Setter
@@ -49,11 +52,6 @@ public class OpenMethodHeader implements IOpenMethodHeader {
     }
 
     @Override
-    public IOpenClass getDeclaringClass() {
-        return declaringClass;
-    }
-
-    @Override
     public String getDisplayName(int mode) {
         return MethodUtil.printSignature(this, mode);
     }
@@ -61,16 +59,6 @@ public class OpenMethodHeader implements IOpenMethodHeader {
     @Override
     public IMemberMetaInfo getInfo() {
         return null;
-    }
-
-    @Override
-    public String getName() {
-        return name;
-    }
-
-    @Override
-    public IMethodSignature getSignature() {
-        return signature;
     }
 
     @Override

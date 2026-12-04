@@ -4,6 +4,7 @@ import java.io.PrintWriter;
 import java.io.Serial;
 import java.io.StringWriter;
 
+import lombok.Getter;
 import org.apache.commons.lang3.exception.ExceptionUtils;
 
 import org.openl.main.SourceCodeURLTool;
@@ -18,9 +19,13 @@ public class OpenLCompilationException extends Exception implements OpenLExcepti
     private static final long serialVersionUID = -8075090606797764194L;
 
     private final Throwable insideCause;
+    @Getter
     private final transient ILocation location;
+    @Getter
     private final String sourceLocation;
+    @Getter
     private final String sourceCode;
+    @Getter
     private final SourceRange sourceRange;
 
     public OpenLCompilationException(String message,
@@ -60,28 +65,8 @@ public class OpenLCompilationException extends Exception implements OpenLExcepti
     }
 
     @Override
-    public ILocation getLocation() {
-        return location;
-    }
-
-    @Override
     public synchronized Throwable getCause() {
         return getOriginalCause();
-    }
-
-    @Override
-    public String getSourceCode() {
-        return sourceCode;
-    }
-
-    @Override
-    public String getSourceLocation() {
-        return sourceLocation;
-    }
-
-    @Override
-    public SourceRange getSourceRange() {
-        return sourceRange;
     }
 
     @Override
@@ -124,5 +109,4 @@ public class OpenLCompilationException extends Exception implements OpenLExcepti
             error.getCause().printStackTrace(writer);
         }
     }
-
 }

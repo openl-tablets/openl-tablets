@@ -1,5 +1,7 @@
 package org.openl.binding.impl;
 
+import lombok.Getter;
+
 import org.openl.binding.IBoundNode;
 import org.openl.binding.impl.cast.IOpenCast;
 import org.openl.syntax.ISyntaxNode;
@@ -12,6 +14,7 @@ import org.openl.vm.IRuntimeEnv;
  */
 public class ArrayInitializerNode extends ABoundNode {
 
+    @Getter
     private final IOpenClass type;
     private final IOpenCast[] casts;
 
@@ -39,10 +42,4 @@ public class ArrayInitializerNode extends ABoundNode {
 
         return ary;
     }
-
-    @Override
-    public IOpenClass getType() {
-        return type;
-    }
-
 }

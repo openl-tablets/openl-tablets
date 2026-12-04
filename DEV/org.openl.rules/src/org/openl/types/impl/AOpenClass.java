@@ -17,6 +17,7 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.concurrent.atomic.AtomicReference;
 
+import lombok.Getter;
 import lombok.Setter;
 import lombok.extern.slf4j.Slf4j;
 
@@ -40,6 +41,7 @@ public abstract class AOpenClass implements IOpenClass {
 
 
     protected static final Map<MethodKey, IOpenMethod> STUB = Map.of();
+    @Getter
     @Setter
     private IOpenField indexField;
 
@@ -172,11 +174,6 @@ public abstract class AOpenClass implements IOpenClass {
             }
         }
         return null;
-    }
-
-    @Override
-    public IOpenField getIndexField() {
-        return indexField;
     }
 
     @Override

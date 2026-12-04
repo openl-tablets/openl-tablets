@@ -12,6 +12,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
+import lombok.Getter;
+
 import org.openl.dependency.CompiledDependency;
 import org.openl.message.OpenLMessage;
 import org.openl.syntax.ISyntaxNode;
@@ -24,13 +26,17 @@ import org.openl.syntax.exception.SyntaxNodeException;
  */
 public class ParsedCode implements IParsedCode {
 
+    @Getter
     private final ISyntaxNode topNode;
     private final SyntaxNodeException[] syntaxErrors;
+    @Getter
     private final Collection<OpenLMessage> messages;
 
     private Map<String, Object> params;
+    @Getter
     private final IDependency[] dependencies;
 
+    @Getter
     private Set<CompiledDependency> compiledDependencies = new HashSet<>();
 
     public ParsedCode(ISyntaxNode topNode,
@@ -59,16 +65,6 @@ public class ParsedCode implements IParsedCode {
     }
 
     @Override
-    public Collection<OpenLMessage> getMessages() {
-        return messages;
-    }
-
-    @Override
-    public ISyntaxNode getTopNode() {
-        return topNode;
-    }
-
-    @Override
     public Map<String, Object> getExternalParams() {
         return params;
     }
@@ -79,17 +75,7 @@ public class ParsedCode implements IParsedCode {
     }
 
     @Override
-    public Set<CompiledDependency> getCompiledDependencies() {
-        return compiledDependencies;
-    }
-
-    @Override
     public void setCompiledDependencies(Set<CompiledDependency> compiledDependencies) {
         this.compiledDependencies = Collections.unmodifiableSet(new LinkedHashSet<>(compiledDependencies));
-    }
-
-    @Override
-    public IDependency[] getDependencies() {
-        return dependencies;
     }
 }

@@ -31,6 +31,7 @@ import com.azure.storage.blob.options.BlobParallelUploadOptions;
 import com.azure.storage.common.StorageSharedKeyCredential;
 import com.fasterxml.jackson.dataformat.yaml.YAMLMapper;
 import lombok.AccessLevel;
+import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import lombok.Setter;
 import lombok.extern.slf4j.Slf4j;
@@ -69,8 +70,10 @@ public class AzureBlobRepository implements Repository {
     private static final String PATH_SEPARATOR = "/";
 
 
+    @Getter
     @Setter
     private String id;
+    @Getter
     @Setter
     private String name;
     private ChangesMonitor monitor;
@@ -236,16 +239,6 @@ public class AzureBlobRepository implements Repository {
                 }
             }
         }
-    }
-
-    @Override
-    public String getId() {
-        return id;
-    }
-
-    @Override
-    public String getName() {
-        return name;
     }
 
     @Override

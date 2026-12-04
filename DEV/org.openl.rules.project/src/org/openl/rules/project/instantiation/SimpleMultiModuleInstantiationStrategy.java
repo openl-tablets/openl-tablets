@@ -61,6 +61,7 @@ public class SimpleMultiModuleInstantiationStrategy implements RulesInstantiatio
      */
     private final IDependencyManager dependencyManager;
 
+    @Setter
     private Map<String, Object> externalParameters;
 
     /**
@@ -167,11 +168,6 @@ public class SimpleMultiModuleInstantiationStrategy implements RulesInstantiatio
     }
 
     @Override
-    public void setExternalParameters(Map<String, Object> parameters) {
-        this.externalParameters = parameters;
-    }
-
-    @Override
     public CompiledOpenClass compile() throws RulesInstantiationException {
         ClassLoader oldClassLoader = Thread.currentThread().getContextClassLoader();
         Thread.currentThread().setContextClassLoader(getClassLoader());
@@ -271,5 +267,4 @@ public class SimpleMultiModuleInstantiationStrategy implements RulesInstantiatio
         source.setParams(params);
         return source;
     }
-
 }

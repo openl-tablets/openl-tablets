@@ -9,6 +9,7 @@ package org.openl.syntax.impl;
 import java.util.Objects;
 
 import lombok.Getter;
+import lombok.Setter;
 
 import org.openl.source.IOpenSourceCodeModule;
 import org.openl.source.impl.SubTextSourceCodeModule;
@@ -22,10 +23,13 @@ import org.openl.util.text.TextInterval;
  */
 public abstract class ASyntaxNode implements ISyntaxNode {
 
+    @Getter
     private final String type;
 
     private final IOpenSourceCodeModule module;
 
+    @Getter
+    @Setter
     private ISyntaxNode parent;
 
     @Getter
@@ -50,16 +54,6 @@ public abstract class ASyntaxNode implements ISyntaxNode {
             return parent.getModule();
         }
         return null;
-    }
-
-    @Override
-    public ISyntaxNode getParent() {
-        return parent;
-    }
-
-    @Override
-    public void setParent(ISyntaxNode parent) {
-        this.parent = parent;
     }
 
     @Override
@@ -94,11 +88,6 @@ public abstract class ASyntaxNode implements ISyntaxNode {
         return new SubTextSourceCodeModule(sourceModule,
                 sourceLocation.getStart().getAbsolutePosition(info),
                 sourceLocation.getEnd().getAbsolutePosition(info) + 1);
-    }
-
-    @Override
-    public String getType() {
-        return type;
     }
 
     @Override

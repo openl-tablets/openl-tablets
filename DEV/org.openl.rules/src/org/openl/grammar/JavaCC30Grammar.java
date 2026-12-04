@@ -7,6 +7,8 @@ package org.openl.grammar;
 import java.io.Reader;
 import java.util.LinkedList;
 
+import lombok.Setter;
+
 import org.openl.source.IOpenSourceCodeModule;
 import org.openl.syntax.ISyntaxNode;
 import org.openl.syntax.exception.SyntaxNodeException;
@@ -29,17 +31,12 @@ import org.openl.util.text.TextInterval;
  */
 public abstract class JavaCC30Grammar implements IGrammar {
     protected SyntaxNodeException syntaxError;
+    @Setter
     protected IOpenSourceCodeModule module;
 
     @Override
     public SyntaxNodeException getError() {
         return syntaxError;
-    }
-
-    @Override
-    public void setModule(IOpenSourceCodeModule module) {
-
-        this.module = module;
     }
 
     @Override

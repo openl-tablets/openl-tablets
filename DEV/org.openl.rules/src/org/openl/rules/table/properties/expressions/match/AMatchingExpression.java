@@ -8,6 +8,7 @@ import org.openl.util.StringUtils;
 
 public abstract class AMatchingExpression implements IMatchingExpression {
 
+    @Getter
     private final String contextAttribute;
     @Getter
     private String operation;
@@ -27,10 +28,4 @@ public abstract class AMatchingExpression implements IMatchingExpression {
         }
         return null;
     }
-
-    @Override
-    public String getContextAttribute() {
-        return contextAttribute;
-    }
-
 }
