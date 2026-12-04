@@ -22,14 +22,12 @@ import org.openl.util.fast.FastStringReader;
  * @author snshor
  */
 @RequiredArgsConstructor
+@Getter
 public class StringSourceCodeModule implements IOpenSourceCodeModule {
 
-    @Getter
     private final String code;
-    @Getter
     private final String uri;
 
-    @Getter
     @Setter
     private Map<String, Object> params;
 

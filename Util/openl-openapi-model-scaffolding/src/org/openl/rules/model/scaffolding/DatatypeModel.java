@@ -6,16 +6,12 @@ import java.util.Objects;
 import lombok.Getter;
 import lombok.Setter;
 
+@Getter
+@Setter
 public class DatatypeModel implements Model {
 
-    @Getter
-    @Setter
     private String parent;
-    @Getter
-    @Setter
     private String name;
-    @Getter
-    @Setter
     private List<FieldModel> fields;
 
     public DatatypeModel(String name) {

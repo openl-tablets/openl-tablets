@@ -6,20 +6,16 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.Getter;
 import lombok.Setter;
 
+@Getter
+@Setter
 public class BaseKafkaConfig {
-    @Getter
     @JsonProperty("consumer.configs")
-    @Setter
     private Properties consumerConfigs = new Properties();
 
-    @Getter
     @JsonProperty("producer.configs")
-    @Setter
     private Properties producerConfigs = new Properties();
 
-    @Getter
     @JsonProperty("dlt.producer.configs")
-    @Setter
     private Properties dltProducerConfigs = new Properties();
 
 }

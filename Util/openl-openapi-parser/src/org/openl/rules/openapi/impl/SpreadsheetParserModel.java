@@ -7,14 +7,12 @@ import lombok.Setter;
 
 import org.openl.rules.model.scaffolding.SpreadsheetModel;
 
+@Getter
 public class SpreadsheetParserModel {
-    @Getter
     @Setter
     private SpreadsheetModel model;
-    @Getter
     @Setter
     private String returnRef;
-    @Getter
     private boolean refIsDataType;
 
     public void setStoreInModels(boolean hasSelfLink) {

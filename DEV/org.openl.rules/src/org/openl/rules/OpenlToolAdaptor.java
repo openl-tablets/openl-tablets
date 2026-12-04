@@ -20,16 +20,13 @@ import org.openl.types.impl.CompositeMethod;
  * @author snshor
  */
 @RequiredArgsConstructor
+@Getter
 public class OpenlToolAdaptor {
 
-    @Getter
     private final OpenL openl;
-    @Getter
     @Setter
     private IOpenMethodHeader header;
-    @Getter
     private final IBindingContext bindingContext;
-    @Getter
     private final TableSyntaxNode tableSyntaxNode;
 
     public CompositeMethod makeMethod(IOpenSourceCodeModule src) {

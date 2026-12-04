@@ -22,6 +22,7 @@ import org.openl.studio.settings.model.constraint.PeriodConstraint;
  *
  * @author NSamatov
  */
+@Setter
 public final class AdministrationSettings implements SettingsHolder {
 
     public static final String USER_WORKSPACE_HOME = "user.workspace.home";
@@ -39,14 +40,12 @@ public final class AdministrationSettings implements SettingsHolder {
 
     @Getter
     @Parameter(description = "The maximum count of saved changes for each project per user.")
-    @Setter
     @Min(0)
     @SettingPropertyName(PROJECT_HISTORY_COUNT)
     private Integer projectHistoryCount;
 
     @Getter
     @Parameter(description = "Whether folders without rules.xml can be discovered as projects from Excel files in their root. Enabling this setting slows down the Repository tab.")
-    @Setter
     @SettingPropertyName(PROJECT_DETECT_BY_EXCEL_FILES)
     private Boolean detectProjectsByExcelFiles;
 
@@ -55,13 +54,11 @@ public final class AdministrationSettings implements SettingsHolder {
             The paths no repository shows or changes, such as build files or the files of a version \
             control system: Ant-style patterns relative to the repository root, separated by commas. The .git \
             folder is always ignored.""")
-    @Setter
     @SettingPropertyName(IgnoredPaths.PROPERTY)
     private String ignoredPaths;
 
     @Getter
     @Parameter(description = "Update table properties ('createdOn', 'modifiedBy' etc.) on editing.")
-    @Setter
     @SettingPropertyName(UPDATE_SYSTEM_PROPERTIES)
     private Boolean updateSystemProperties;
 
@@ -70,26 +67,22 @@ public final class AdministrationSettings implements SettingsHolder {
             Format a table with the OpenL table style every time it is saved, created or copied, \
             and every Excel file uploaded into a project. While it is on, a table edit sets no styling but the \
             indent.""")
-    @Setter
     @SettingPropertyName(FORMAT_TABLES_ON_SAVE)
     private Boolean formatTablesOnSave;
 
     @Getter
     @Parameter(description = "Thread number for tests.")
-    @Setter
     @Min(1)
     @SettingPropertyName(TEST_RUN_THREAD_COUNT_PROPERTY)
     private Integer testRunThreadCount;
 
     @Getter
     @Parameter(description = "Turn on/off the Dispatching Validation feature.")
-    @Setter
     @SettingPropertyName(OpenLSystemProperties.DISPATCHING_VALIDATION)
     private Boolean dispatchingValidationEnabled;
 
     @Getter
     @Parameter(description = "Turn on/off verification on edit.")
-    @Setter
     @SettingPropertyName(AUTO_COMPILE)
     private Boolean autoCompile;
 
@@ -97,21 +90,18 @@ public final class AdministrationSettings implements SettingsHolder {
     @Parameter(description = """
             How long the audit log keeps an event: a number with its unit, such as 90d, 2w, 6m or 1y, or a period \
             in ISO 8601, such as P1Y6M. A number without its unit is refused. Empty keeps the events forever.""")
-    @Setter
     @PeriodConstraint
     @SettingPropertyName(AUDIT_RETENTION)
     private String auditRetention;
 
     @Getter
     @Parameter(description = "Copy every event of the audit log to the server log, by the OpenL.audit logger.")
-    @Setter
     @SettingPropertyName(AUDIT_OUTPUTS_CONSOLE)
     private Boolean auditOutputsConsole;
 
     @Getter
     @Valid
     @NotNull
-    @Setter
     @JsonMerge
     private DBSettings db;
 

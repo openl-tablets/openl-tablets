@@ -8,12 +8,10 @@ import lombok.Setter;
 
 import org.openl.util.StringUtils;
 
+@Setter
 public class JdbcDBRepository extends DBRepository {
-    @Setter
     private String uri;
-    @Setter
     private String login;
-    @Setter
     private String password;
 
     @Override

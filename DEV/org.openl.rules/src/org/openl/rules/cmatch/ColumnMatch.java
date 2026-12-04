@@ -13,30 +13,24 @@ import org.openl.source.IOpenSourceCodeModule;
 import org.openl.types.IOpenMethodHeader;
 import org.openl.vm.IRuntimeEnv;
 
+@Setter
 public class ColumnMatch extends ExecutableRulesMethod {
     @Getter
-    @Setter
     private List<TableColumn> columns;
     @Getter
-    @Setter
     private List<TableRow> rows;
 
     @Getter
-    @Setter
     private Object[] returnValues;
     @Getter
-    @Setter
     private MatchNode checkTree;
 
-    @Setter
     private IMatchAlgorithmExecutor algorithmExecutor;
 
     // WEIGHT algorithm
     @Getter
-    @Setter
     private MatchNode totalScore;
     @Getter
-    @Setter
     private int[] columnScores;
 
     public ColumnMatch() {

@@ -8,6 +8,8 @@ import org.openl.config.PropertiesHolder;
 import org.openl.rules.webstudio.web.admin.SettingsHolder;
 import org.openl.studio.settings.converter.SettingPropertyName;
 
+@Getter
+@Setter
 public class SAMLAttributesSettings implements SettingsHolder {
 
     private static final String ATTR_USERNAME = "security.saml.attribute.username";
@@ -17,39 +19,27 @@ public class SAMLAttributesSettings implements SettingsHolder {
     private static final String ATTR_EMAIL = "security.saml.attribute.email";
     private static final String ATTR_GROUPS = "security.saml.attribute.groups";
 
-    @Getter
     @Parameter(description = "SAML attribute for username.")
-    @Setter
     @SettingPropertyName(ATTR_USERNAME)
     private String username;
 
-    @Getter
     @Parameter(description = "SAML attribute for first name.")
-    @Setter
     @SettingPropertyName(ATTR_FIRST_NAME)
     private String firstName;
 
-    @Getter
     @Parameter(description = "SAML attribute for last name.")
-    @Setter
     @SettingPropertyName(ATTR_LAST_NAME)
     private String lastName;
 
-    @Getter
     @Parameter(description = "SAML attribute for display name.")
-    @Setter
     @SettingPropertyName(ATTR_DISPLAY_NAME)
     private String displayName;
 
-    @Getter
     @Parameter(description = "SAML attribute for email.")
-    @Setter
     @SettingPropertyName(ATTR_EMAIL)
     private String email;
 
-    @Getter
     @Parameter(description = "SAML attribute for groups.")
-    @Setter
     @SettingPropertyName(ATTR_GROUPS)
     private String groups;
 

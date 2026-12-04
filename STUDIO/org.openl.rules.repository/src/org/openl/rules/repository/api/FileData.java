@@ -11,6 +11,7 @@ import lombok.Setter;
 /**
  * @author Yury Molchan
  */
+@Getter
 public class FileData {
     /**
      * If file size cannot be determined in some rare cases this constant should be used.
@@ -24,7 +25,6 @@ public class FileData {
      *
      * The full path name from the root folder.
      */
-    @Getter
     private String name;
     @Setter
     /**
@@ -33,7 +33,6 @@ public class FileData {
      *
      * The file size.
      */
-    @Getter
     private long size = UNDEFINED_SIZE;
     @Setter
     /**
@@ -41,7 +40,6 @@ public class FileData {
      *
      * The author of the last modification.
      */
-    @Getter
     private UserInfo author;
     @Setter
     /**
@@ -49,7 +47,6 @@ public class FileData {
      *
      * The file comment.
      */
-    @Getter
     private String comment;
     @Setter
     /**
@@ -59,7 +56,6 @@ public class FileData {
      *
      * The time the file was last modified.
      */
-    @Getter
     private Date modifiedAt;
     @Setter
     /**
@@ -70,7 +66,6 @@ public class FileData {
      *
      * The version (revision) of the file.
      */
-    @Getter
     private String version;
     @Setter
     /**
@@ -80,7 +75,6 @@ public class FileData {
      *
      * True if the file was deleted.
      */
-    @Getter
     private boolean deleted;
     @Setter
     /**
@@ -88,7 +82,6 @@ public class FileData {
      *
      * Branch name
      */
-    @Getter
     private String branch;
     @Setter
     /**
@@ -100,15 +93,11 @@ public class FileData {
      *
      * The id, or {@code null} when the repository gives none
      */
-    @Getter
     private String uniqueId;
     @Setter
-    @Getter
     private Path path;
     @Setter
-    @Getter
     private boolean technicalRevision;
-    @Getter
     private final Map<Class<? extends AdditionalData>, AdditionalData> additionalData = new HashMap<>();
 
     public void addAdditionalData(AdditionalData data) {

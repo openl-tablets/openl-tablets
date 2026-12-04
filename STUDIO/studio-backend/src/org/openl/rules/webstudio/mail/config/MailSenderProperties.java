@@ -6,13 +6,11 @@ import lombok.RequiredArgsConstructor;
 import org.openl.util.StringUtils;
 
 @RequiredArgsConstructor
+@Getter
 public class MailSenderProperties {
 
-    @Getter
     private final String url;
-    @Getter
     private final String user;
-    @Getter
     private final String password;
 
     public boolean isValidEmailSettings() {

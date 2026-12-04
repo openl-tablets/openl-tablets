@@ -22,26 +22,22 @@ import org.openl.rules.vm.SimpleRulesVM;
  *
  * @author snshor
  */
+@Getter
+@Setter
 public class OpenL {
     /**
      * The parser configured for this OpenL instance.
      */
-    @Getter
-    @Setter
     private IOpenParser parser;
 
     /**
      * The binder configured for this OpenL instance.
      */
-    @Getter
-    @Setter
     private IOpenBinder binder;
 
     /**
      * The virtual machine that runs the rules.
      */
-    @Getter
-    @Setter
     private IOpenVM vm;
 
     /**

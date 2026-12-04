@@ -12,6 +12,8 @@ import org.openl.config.PropertiesHolder;
 import org.openl.rules.webstudio.web.admin.SettingsHolder;
 import org.openl.studio.settings.converter.SettingPropertyName;
 
+@Getter
+@Setter
 public class NOPUserSettings implements SettingsHolder {
 
     public static final String SINGLE_USERNAME = "security.single.username";
@@ -20,40 +22,30 @@ public class NOPUserSettings implements SettingsHolder {
     public static final String SINGLE_LAST_NAME = "security.single.last-name";
     public static final String SINGLE_DISPLAY_NAME = "security.single.display-name";
 
-    @Getter
     @Parameter(description = "Username", example = "DEFAULT")
-    @Setter
     @SettingPropertyName(SINGLE_USERNAME)
     @NotBlank
     @Size(min = 1, max = 125)
     private String username;
 
     @Parameter(description = "Email", example = "default@example.com")
-    @Setter
     @SettingPropertyName(SINGLE_EMAIL)
     @Email
-    @Getter
     private String email;
 
-    @Getter
     @Parameter(description = "First name", example = "DE")
-    @Setter
     @SettingPropertyName(SINGLE_FIRST_NAME)
     @NotBlank
     @Size(min = 1, max = 125)
     private String firstName;
 
-    @Getter
     @Parameter(description = "Last name", example = "FAULT")
-    @Setter
     @SettingPropertyName(SINGLE_LAST_NAME)
     @NotBlank
     @Size(min = 1, max = 125)
     private String lastName;
 
-    @Getter
     @Parameter(description = "Display name", example = "DEFAULT")
-    @Setter
     @SettingPropertyName(SINGLE_DISPLAY_NAME)
     @NotBlank
     @Size(min = 1, max = 255)

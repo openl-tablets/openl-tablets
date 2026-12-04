@@ -6,13 +6,11 @@ import org.openl.domain.IDomain;
 import org.openl.types.IOpenClass;
 import org.openl.types.IParameterDeclaration;
 
+@Getter
 public class DecisionTableParamDescription {
 
-    @Getter
     private final IParameterDeclaration parameterDeclaration;
-    @Getter
     private final IDomain<?> domain;
-    @Getter
     private final IOpenClass newType;
 
     public DecisionTableParamDescription(IParameterDeclaration parameterDeclaration, IOpenClass newType) {

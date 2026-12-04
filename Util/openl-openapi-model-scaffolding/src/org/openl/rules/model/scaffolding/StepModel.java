@@ -5,18 +5,12 @@ import java.util.Objects;
 import lombok.Getter;
 import lombok.Setter;
 
+@Getter
+@Setter
 public class StepModel {
-    @Getter
-    @Setter
     private String name;
-    @Getter
-    @Setter
     private String type;
-    @Getter
-    @Setter
     private String description;
-    @Getter
-    @Setter
     private String value;
 
     public StepModel() {

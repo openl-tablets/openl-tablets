@@ -9,13 +9,11 @@ import org.openl.CompiledOpenClass;
 /**
  * Simple bean that handles compiled dependency.
  */
+@Getter
 public class CompiledDependency {
 
-    @Getter
     private final ResolvedDependency dependency;
-    @Getter
     private final CompiledOpenClass compiledOpenClass;
-    @Getter
     private final DependencyType dependencyType;
 
     public CompiledDependency(ResolvedDependency dependency,

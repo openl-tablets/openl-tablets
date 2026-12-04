@@ -11,17 +11,13 @@ import org.openl.rules.model.scaffolding.InputParameter;
 import org.openl.rules.model.scaffolding.MethodModel;
 import org.openl.rules.model.scaffolding.PathInfo;
 
+@Getter
 public class DataModel implements MethodModel {
 
-    @Getter
     private final String name;
-    @Getter
     private final String type;
-    @Getter
     private final PathInfo pathInfo;
-    @Getter
     private final DatatypeModel datatypeModel;
-    @Getter
     @Setter
     private boolean include;
 

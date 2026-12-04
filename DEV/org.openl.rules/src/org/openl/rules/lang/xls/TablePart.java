@@ -7,24 +7,19 @@ import lombok.Setter;
 import org.openl.rules.table.IGridTable;
 
 @RequiredArgsConstructor
+@Getter
 public class TablePart {
 
-    @Getter
     @Setter
     String partName;
-    @Getter
     @Setter
     int part;
-    @Getter
     @Setter
     boolean vertical;
-    @Getter
     @Setter
     int size;
 
-    @Getter
     final IGridTable table;
-    @Getter
     final XlsSheetSourceCodeModule source;
 
 }

@@ -13,14 +13,12 @@ import org.openl.binding.impl.BindHelper;
 import org.openl.rules.tbasic.AlgorithmTreeNode;
 import org.openl.rules.tbasic.runtime.operations.RuntimeOperation;
 
+@Getter
 public class CompileContext {
     /** The compiler output. */
-    @Getter
     private final List<RuntimeOperation> operations;
 
-    @Getter
     private final Map<String, RuntimeOperation> localLabelsRegister;
-    @Getter
     private final Map<String, AlgorithmTreeNode> existingLables;
 
     public CompileContext() {

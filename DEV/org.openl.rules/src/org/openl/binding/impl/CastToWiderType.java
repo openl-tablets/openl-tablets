@@ -17,20 +17,18 @@ import org.openl.types.java.JavaOpenClass;
  * Contains information needed to cast two types to wider type
  */
 @RequiredArgsConstructor(access = AccessLevel.PRIVATE)
+@Getter
 public final class CastToWiderType {
-    @Getter
     private final IOpenClass widerType;
 
     /**
      * The cast from type1 to {@link #widerType}, or {@code null} when no cast is needed.
      */
-    @Getter
     private final IOpenCast cast1;
 
     /**
      * The cast from type2 to {@link #widerType}, or {@code null} when no cast is needed.
      */
-    @Getter
     private final IOpenCast cast2;
 
     /**

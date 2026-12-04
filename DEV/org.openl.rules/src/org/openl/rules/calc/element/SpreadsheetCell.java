@@ -14,26 +14,19 @@ import org.openl.types.java.JavaOpenClass;
 import org.openl.vm.IRuntimeEnv;
 
 @RequiredArgsConstructor
+@Getter
 public class SpreadsheetCell implements Invokable {
 
-    @Getter
     private final int rowIndex;
-    @Getter
     private final int columnIndex;
-    @Getter
     private final ICell sourceCell;
 
-    @Getter
     private final SpreadsheetCellType spreadsheetCellType;
-    @Getter
     private Object value;
-    @Getter
     private IOpenClass type;
 
-    @Getter
     private IOpenMethod method;
 
-    @Getter
     @Setter
     private boolean returnCell;
 

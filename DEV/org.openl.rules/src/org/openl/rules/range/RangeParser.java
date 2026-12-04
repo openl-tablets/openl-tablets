@@ -23,13 +23,11 @@ import org.openl.util.StringUtils;
  *
  * @author Yury Molchan
  */
+@Getter
 public class RangeParser {
 
-    @Getter
     Range.Type type;
-    @Getter
     String left;
-    @Getter
     String right;
 
     private RangeParser(Range.Type type, String left, String right) {

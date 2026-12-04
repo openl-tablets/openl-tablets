@@ -8,18 +8,14 @@ import org.apache.poi.ss.usermodel.RichTextString;
 import org.openl.rules.excel.builder.CellRangeSettings;
 import org.openl.rules.excel.builder.template.row.NameValueRowStyle;
 
+@Getter
 public class SpreadsheetTableStyleImpl extends DefaultTableStyleImpl implements SpreadsheetTableStyle {
 
-    @Getter
     private final NameValueRowStyle headerRowStyle;
-    @Getter
     private final String stepHeaderText;
-    @Getter
     @Setter
     private String valueHeaderText;
-    @Getter
     private final NameValueRowStyle rowStyle;
-    @Getter
     private final NameValueRowStyle lastRowStyle;
 
     // The style keeps every cell style and font of the table template.

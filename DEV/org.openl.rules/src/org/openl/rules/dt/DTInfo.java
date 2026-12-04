@@ -2,15 +2,12 @@ package org.openl.rules.dt;
 
 import lombok.Getter;
 
+@Getter
 public class DTInfo {
 
-    @Getter
     private final int numberHConditions;
-    @Getter
     private final int numberVConditions;
-    @Getter
     private DTScale scale = DTScale.STANDARD;
-    @Getter
     private boolean transposed;
 
     DTInfo(int numberHConditions, int numberVConditions, DTScale scale, boolean transposed) {

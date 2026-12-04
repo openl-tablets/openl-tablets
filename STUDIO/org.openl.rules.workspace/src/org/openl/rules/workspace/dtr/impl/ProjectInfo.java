@@ -7,13 +7,11 @@ import lombok.Getter;
 import lombok.Setter;
 
 @JsonIgnoreProperties(ignoreUnknown = true)
+@Getter
 public class ProjectInfo {
-    @Getter
     @Setter
     private String name;
-    @Getter
     private String path;
-    @Getter
     @Setter
     private Date modifiedAt;
 

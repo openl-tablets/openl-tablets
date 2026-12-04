@@ -11,15 +11,13 @@ import org.openl.rules.table.ui.ICellStyle;
  * A table as it is laid out: every place of its grid, with the spans, the style and the borders of the cell that
  * stands there.
  */
+@Getter
 public class TableModel {
 
-    @Getter
     private final ICellModel[][] cells;
 
-    @Getter
     private final IGridTable gridTable;
 
-    @Getter
     private final int height;
 
     /**

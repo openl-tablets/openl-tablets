@@ -4,13 +4,11 @@ import java.util.Objects;
 
 import lombok.Getter;
 
+@Getter
 public class GroovyScriptFile {
 
-    @Getter
     private final String nameWithPackage;
-    @Getter
     private final String path;
-    @Getter
     private final String scriptText;
 
     public GroovyScriptFile(String nameWithPackage, String scriptText) {

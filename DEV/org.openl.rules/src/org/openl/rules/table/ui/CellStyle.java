@@ -10,46 +10,33 @@ import org.apache.poi.ss.usermodel.VerticalAlignment;
 /**
  * @author snshor
  */
+@Getter
 public class CellStyle implements ICellStyle {
 
-    @Getter
     private HorizontalAlignment horizontalAlignment = HorizontalAlignment.GENERAL;
 
-    @Getter
     private VerticalAlignment verticalAlignment = VerticalAlignment.TOP;
 
-    @Getter
     private short[] fillBackgroundColor;
 
-    @Getter
     private short[] fillForegroundColor;
 
-    @Getter
     private short fillBackgroundColorIndex;
 
-    @Getter
     private short fillForegroundColorIndex;
 
-    @Getter
     private FillPatternType fillPattern;
 
-    @Getter
     @Setter
     private BorderStyle[] borderStyle;
 
-    @Getter
     private short[][] borderRGB;
-    @Getter
     private int indent;
 
-    @Getter
     private boolean wrappedText;
 
-    @Getter
     private int rotation;
-    @Getter
     private short formatIndex;
-    @Getter
     private String formatString;
 
     public CellStyle(ICellStyle cellStyle) {

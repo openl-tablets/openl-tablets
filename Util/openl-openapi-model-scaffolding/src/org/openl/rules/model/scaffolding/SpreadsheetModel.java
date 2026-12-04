@@ -9,23 +9,18 @@ import java.util.Optional;
 import lombok.Getter;
 import lombok.Setter;
 
+@Getter
 public class SpreadsheetModel implements MethodModel {
 
-    @Getter
     @Setter
     private String name;
-    @Getter
     private List<InputParameter> parameters;
-    @Getter
     @Setter
     private String type;
-    @Getter
     @Setter
     private List<StepModel> steps = new ArrayList<>();
-    @Getter
     @Setter
     private PathInfo pathInfo;
-    @Getter
     @Setter
     private boolean include;
 

@@ -4,12 +4,10 @@ import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 
 @RequiredArgsConstructor
+@Getter
 public class OperationInfo {
-    @Getter
     private final String method;
-    @Getter
     private final String produces;
-    @Getter
     private final String consumes;
 
 }

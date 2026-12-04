@@ -10,13 +10,11 @@ import org.openl.vm.IRuntimeEnv;
 /**
  * @author snshor
  */
+@Getter
 public class ParameterNode extends ABoundNode {
 
-    @Getter
     protected final String name;
-    @Getter
     protected final IOpenClass type;
-    @Getter
     protected final String contextProperty;
 
     ParameterNode(ISyntaxNode syntaxNode, String name, IOpenClass type) {

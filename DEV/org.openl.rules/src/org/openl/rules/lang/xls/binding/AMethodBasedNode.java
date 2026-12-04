@@ -26,15 +26,12 @@ import org.openl.util.text.ILocation;
 import org.openl.util.text.TextInfo;
 import org.openl.vm.IRuntimeEnv;
 
+@Getter
 public abstract class AMethodBasedNode extends ATableBoundNode implements IMemberBoundNode {
 
-    @Getter
     private final OpenL openl;
-    @Getter
     private final IOpenMethodHeader header;
-    @Getter
     private ExecutableRulesMethod method;
-    @Getter
     private final ModuleOpenClass module;
 
     protected AMethodBasedNode(TableSyntaxNode methodNode, OpenL openl, IOpenMethodHeader header, ModuleOpenClass module) {

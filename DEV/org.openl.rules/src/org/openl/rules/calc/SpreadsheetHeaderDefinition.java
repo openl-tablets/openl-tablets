@@ -5,17 +5,14 @@ import lombok.Setter;
 
 import org.openl.types.IOpenClass;
 
+@Getter
 public class SpreadsheetHeaderDefinition {
 
-    @Getter
     private final int row;
-    @Getter
     private final int column;
 
-    @Getter
     @Setter
     private IOpenClass type;
-    @Getter
     private final SymbolicTypeDefinition definition;
 
     public SpreadsheetHeaderDefinition(SymbolicTypeDefinition definition, int row, int column) {

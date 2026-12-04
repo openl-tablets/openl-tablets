@@ -21,54 +21,38 @@ import org.openl.rules.ruleservice.storelogdata.annotation.ServiceName;
 import org.openl.rules.ruleservice.storelogdata.annotation.Url;
 
 @Entity(name = "openl_log_data")
+@Getter
+@Setter
 public class DefaultEntity {
     @Id
     @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "openl_log_data_generator")
-    @Getter
     @SequenceGenerator(name = "openl_log_data_generator", sequenceName = "openl_log_data_generator", allocationSize = 50)
-    @Setter
     private Long id;
 
-    @Getter
     @IncomingTime
-    @Setter
     private ZonedDateTime incomingTime;
 
-    @Getter
     @OutcomingTime
-    @Setter
     private ZonedDateTime outcomingTime;
 
-    @Getter
     @Request
-    @Setter
     @Lob
     private String request;
 
-    @Getter
     @Response
-    @Setter
     @Lob
     private String response;
 
-    @Getter
     @ServiceName
-    @Setter
     private String serviceName;
 
-    @Getter
-    @Setter
     @Url
     private String url;
 
-    @Getter
     @MethodName
-    @Setter
     private String methodName;
 
-    @Getter
     @Publisher
-    @Setter
     private String publisherType;
 
     @Override

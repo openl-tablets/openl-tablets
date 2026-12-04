@@ -14,6 +14,8 @@ import org.openl.studio.settings.converter.SettingPropertyName;
 import org.openl.studio.settings.model.constraint.DBConnectionConstraint;
 
 @DBConnectionConstraint
+@Getter
+@Setter
 public class DBSettings implements SettingsHolder {
 
     private static final String DB_URL = "db.url";
@@ -21,29 +23,21 @@ public class DBSettings implements SettingsHolder {
     private static final String DB_PASSWORD = "db.password";
     private static final String DB_MAX_POOL_SIZE = "db.maximumPoolSize";
 
-    @Getter
     @Parameter(description = "Database URL", example = "jdbc:postgresql://localhost:5432/studio")
-    @Setter
     @SettingPropertyName(DB_URL)
     @NotBlank(message = "Database URL cannot be blank.")
     private String url;
 
-    @Getter
     @Parameter(description = "Database user", example = "root")
-    @Setter
     @SettingPropertyName(DB_USER)
     @Size(max = 100, message = "Username length must be less than 100.")
     private String user;
 
-    @Getter
     @Parameter(description = "Database password", example = "password")
-    @Setter
     @SettingPropertyName(value = DB_PASSWORD, secret = true)
     private String password;
 
-    @Getter
     @Parameter(description = "Maximum pool size", example = "10")
-    @Setter
     @SettingPropertyName(DB_MAX_POOL_SIZE)
     @Min(value = 1, message = "Maximum pool size must be greater than 0.")
     private Integer maximumPoolSize;

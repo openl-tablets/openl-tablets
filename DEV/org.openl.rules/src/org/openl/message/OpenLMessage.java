@@ -12,23 +12,21 @@ import org.openl.util.StringUtils;
  * The <code>OpenLMessage</code> class defines a message abstraction. Messages used in the OpenL engine as warnings,
  * errors or information statements to ease communication between engine and end user.
  */
+@Getter
 public class OpenLMessage {
 
     private static final AtomicLong idCounter = new AtomicLong(0);
 
-    @Getter
     private final long id = idCounter.incrementAndGet();
 
     /**
      * Message's brief information.
      */
-    @Getter
     private final String summary;
 
     /**
      * Message's severity.
      */
-    @Getter
     private final Severity severity;
 
     /**

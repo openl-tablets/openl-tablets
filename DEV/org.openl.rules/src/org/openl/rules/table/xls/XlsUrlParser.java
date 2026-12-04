@@ -19,20 +19,16 @@ import org.openl.rules.table.IGridRegion;
 import org.openl.util.RuntimeExceptionWrapper;
 import org.openl.util.StringTool;
 
+@Getter
 public class XlsUrlParser {
 
     private static final String VIRTUAL_GRID_FOLDER = "/unexistingPath/";
 
-    @Getter
     private final String wbPath;
-    @Getter
     private final String wbName;
-    @Getter
     private final String wsName;
 
-    @Getter
     private final String range;
-    @Getter
     private final String cell;
 
     public XlsUrlParser(String url) {

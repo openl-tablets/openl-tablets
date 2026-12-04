@@ -24,20 +24,18 @@ import org.openl.rules.workspace.dtr.DesignTimeRepository;
 import org.openl.util.StringUtils;
 
 @Slf4j
+@Setter
 public class ProjectVersionCacheManager implements InitializingBean {
 
 
-    @Setter
     private DesignTimeRepository designRepository;
 
-    @Setter
     private ProjectVersionH2CacheDB projectVersionCacheDB;
 
     /**
      * Whether the design repository is indexed at all. Nothing is looked up while it is not: without an index
      * every lookup would hash the deployed project only to find nothing.
      */
-    @Setter
     private boolean enabled = true;
 
     /**

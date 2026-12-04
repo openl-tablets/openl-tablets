@@ -9,12 +9,10 @@ import org.openl.types.IOpenClass;
 /**
  * Implementation of {@link MethodDetails} for flatten method from {@link RulesUtils}.
  */
+@Getter
 public class FlattenMethodDetails implements MethodDetails {
-    @Getter
     private final IOpenClass type;
-    @Getter
     private final int[] dims;
-    @Getter
     private final IOpenCast[] openCasts;
 
     public FlattenMethodDetails(IOpenClass type, int[] dims, IOpenCast[] openCasts) {

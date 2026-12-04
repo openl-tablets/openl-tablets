@@ -7,15 +7,12 @@ import lombok.RequiredArgsConstructor;
 import lombok.Setter;
 
 @RequiredArgsConstructor
+@Getter
 public class ParameterModel implements InputParameter {
 
-    @Getter
     private final TypeInfo type;
-    @Getter
     private final String formattedName;
-    @Getter
     private final String originalName;
-    @Getter
     @Setter
     private In in;
 

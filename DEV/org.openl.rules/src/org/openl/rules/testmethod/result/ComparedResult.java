@@ -6,14 +6,11 @@ import lombok.RequiredArgsConstructor;
 import org.openl.rules.testmethod.TestStatus;
 
 @RequiredArgsConstructor
+@Getter
 public class ComparedResult {
 
-    @Getter
     private final String fieldName;
-    @Getter
     private final Object expectedValue;
-    @Getter
     private final Object actualValue;
-    @Getter
     private final TestStatus status;
 }

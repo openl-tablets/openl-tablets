@@ -10,15 +10,12 @@ import org.openl.vm.IRuntimeEnv;
  * The <code>TBasicContextHolderEnv</code> contains full context for execution of Algorithm: runtime environment, VM,
  * variables and parameters to run with.
  */
+@Getter
 public class TBasicContextHolderEnv implements IRuntimeEnv {
     @Delegate
-    @Getter
     private final IRuntimeEnv env;
-    @Getter
     private final TBasicVM tbasicVm;
-    @Getter
     private final DelegatedDynamicObject tbasicTarget;
-    @Getter
     private final Object[] tbasicParams;
 
     /**

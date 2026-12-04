@@ -19,22 +19,20 @@ import org.openl.security.acl.repository.AclRepositoryType;
 
 @Schema(description = "Identifies the target resource to apply ACL rules")
 @JsonDeserialize(builder = AclResourceRef.Builder.class)
+@Getter
 public class AclResourceRef {
 
     public static final Comparator<AclResourceRef> COMPARATOR = Comparator.comparing(AclResourceRef::getRepositoryType)
             .thenComparing(AclResourceRef::getRepositoryId, Comparator.nullsFirst(Comparator.naturalOrder()))
             .thenComparing(AclResourceRef::getProjectName, Comparator.nullsFirst(Comparator.naturalOrder()));
 
-    @Getter
     @Parameter(description = "Type of the repository (e.g., DESIGN, PROD)")
     @NotNull
     private final AclRepositoryType repositoryType;
 
-    @Getter
     @Parameter(description = "Repository ID")
     private final String repositoryId;
 
-    @Getter
     @Parameter(description = "Optional project name inside the repository")
     private final String projectName;
 

@@ -6,13 +6,11 @@ import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 
 @RequiredArgsConstructor
+@Getter
 public class Token {
 
-    @Getter
     private final String value;
-    @Getter
     private final int distance;
-    @Getter
     private final int minMatchedTokens;
 
     public Token(String value, int distance) {

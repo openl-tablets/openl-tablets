@@ -7,12 +7,10 @@ import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 
 @RequiredArgsConstructor
+@Getter
 public class ConflictResolveData implements AdditionalData<ConflictResolveData> {
-    @Getter
     private final String commitToMerge;
-    @Getter
     private final Iterable<FileItem> resolvedFiles;
-    @Getter
     private final String mergeMessage;
 
     @Override

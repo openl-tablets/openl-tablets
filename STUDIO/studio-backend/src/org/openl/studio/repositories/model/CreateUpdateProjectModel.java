@@ -8,28 +8,22 @@ import org.openl.rules.rest.validation.PathConstraint;
 import org.openl.rules.rest.validation.ProjectNameConstraint;
 import org.openl.util.StringUtils;
 
+@Getter
 public class CreateUpdateProjectModel {
 
-    @Getter
     @NotBlank
     private final String repoName;
-    @Getter
     @NotBlank
     private final String author;
 
-    @Getter
     @NotBlank(message = "{openl.constraints.not-blank.project-name.message}")
     @ProjectNameConstraint
     private final String projectName;
 
-    @Getter
     @PathConstraint
     private final String path;
-    @Getter
     private final String comment;
-    @Getter
     private final boolean overwrite;
-    @Getter
     private final String branch;
 
     public CreateUpdateProjectModel(String repoName,

@@ -10,16 +10,12 @@ import org.openl.util.text.TextInfo;
 /**
  * @author nsamatov.
  */
+@Getter
 public class SimpleNodeUsage implements NodeUsage {
-    @Getter
     private final int start;
-    @Getter
     private final int end;
-    @Getter
     private final String description;
-    @Getter
     private final String uri;
-    @Getter
     private final NodeType nodeType;
 
     /**

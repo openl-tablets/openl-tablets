@@ -14,6 +14,8 @@ import org.openl.config.PropertiesHolder;
 import org.openl.studio.settings.converter.SettingPropertyName;
 
 @Schema(allOf = AuthenticationSettings.class)
+@Getter
+@Setter
 public class OAuth2AuthenticationSettings extends InheritedAuthenticationSettings {
 
     private static final String CLIENT_ID = "security.oauth2.client-id";
@@ -22,43 +24,31 @@ public class OAuth2AuthenticationSettings extends InheritedAuthenticationSetting
     private static final String SCOPE_PROPERTY = "security.oauth2.scope";
     private static final String GRANT_TYPE = "security.oauth2.grant-type";
 
-    @Getter
     @Parameter(description = "OAuth2 client ID registered in the identity provider.")
-    @Setter
     @SettingPropertyName(CLIENT_ID)
     @NotBlank
     private String clientId;
 
-    @Getter
     @Parameter(description = "Client secret used for authenticating to the OAuth2 server.")
-    @Setter
     @SettingPropertyName(value = CLIENT_SECRET, secret = true)
     @NotBlank
     private String clientSecret;
 
-    @Getter
     @Parameter(description = "OAuth2 issuer URI (authorization server metadata URL).")
-    @Setter
     @SettingPropertyName(ISSUER_URI)
     @NotBlank
     private String issuerUri;
 
-    @Getter
     @Parameter(description = "Requested scopes for authorization (e.g., openid, profile, email).")
-    @Setter
     @SettingPropertyName(SCOPE_PROPERTY)
     @NotBlank
     private String scope;
 
-    @Getter
     @Parameter(description = "OAuth2 grant type (e.g., authorization_code).")
-    @Setter
     @SettingPropertyName(GRANT_TYPE)
     private String grantType;
 
-    @Getter
     @Parameter(description = "OAuth2 attributes settings.")
-    @Setter
     @Valid
     @NotNull
     @JsonMerge

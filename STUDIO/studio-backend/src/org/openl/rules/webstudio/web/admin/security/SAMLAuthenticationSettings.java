@@ -17,6 +17,8 @@ import org.openl.studio.settings.converter.SettingPropertyName;
 import org.openl.studio.settings.model.constraint.CertificateConstraint;
 
 @Schema(allOf = AuthenticationSettings.class)
+@Getter
+@Setter
 public class SAMLAuthenticationSettings extends InheritedAuthenticationSettings {
 
     private static final String ENTITY_ID = "security.saml.entity-id";
@@ -26,36 +28,26 @@ public class SAMLAuthenticationSettings extends InheritedAuthenticationSettings 
     private static final String LOCAL_KEY = "security.saml.local-key";
     private static final String LOCAL_CERTIFICATE = "security.saml.local-certificate";
 
-    @Getter
     @Parameter(description = "SAML Entity ID. Must match the client ID or SP entity ID in the IdP.")
-    @Setter
     @SettingPropertyName(ENTITY_ID)
     @NotBlank
     private String entityId;
 
-    @Getter
     @Parameter(description = "SAML server metadata URL (XML format) used for autoconfiguration.")
-    @Setter
     @SettingPropertyName(METADATA_URL)
     @NotBlank
     private String metadataUrl;
 
     @Parameter(description = "Base64-encoded public key of the SAML IdP server.")
-    @Setter
     @SettingPropertyName(SERVER_CERTIFICATE)
     @CertificateConstraint
-    @Getter
     private String serverCertificate;
 
-    @Getter
     @Parameter(description = "If true, IdP forces the user to reauthenticate.")
-    @Setter
     @SettingPropertyName(FORCE_AUTHN)
     private boolean forceAuthN;
 
-    @Getter
     @Parameter(description = "SAML attributes settings.")
-    @Setter
     @Valid
     @NotNull
     @JsonMerge

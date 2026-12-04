@@ -10,15 +10,12 @@ import lombok.Setter;
 
 import org.openl.util.StringUtils;
 
+@Setter
 public class DatasourceDBRepository extends DBRepository {
 
-    @Setter
     private DataSource dataSource;
-    @Setter
     private String uri;
-    @Setter
     private String login;
-    @Setter
     private String password;
 
     @Override

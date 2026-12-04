@@ -5,16 +5,14 @@ import lombok.Getter;
 
 import org.openl.rules.security.UserExternalFlags;
 
+@Getter
 public class UserProfileModel extends UserInfoModel {
 
-    @Getter
     @Parameter(description = "Username")
     private String username;
 
-    @Getter
     private UserExternalFlags externalFlags;
 
-    @Getter
     private boolean administrator;
 
     public UserProfileModel setUsername(String username) {

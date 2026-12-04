@@ -7,13 +7,11 @@ import lombok.Getter;
 
 import org.openl.syntax.impl.IdentifierNode;
 
+@Getter
 public class IdentifierNodesBucket {
 
-    @Getter
     private final IdentifierNode[] node;
-    @Getter
     private int length;
-    @Getter
     private String[] ids;
 
     public IdentifierNodesBucket(IdentifierNode[] node) {

@@ -12,6 +12,7 @@ import org.openl.message.OpenLMessage;
 /**
  * Class that used as a container and provides information about processed code.
  */
+@Getter
 public class ProcessedCode {
 
     public ProcessedCode(IBoundCode boundCode,
@@ -23,12 +24,9 @@ public class ProcessedCode {
         this.messages = messages != null ? Collections.unmodifiableCollection(messages) : List.of();
     }
 
-    @Getter
     private final IBoundCode boundCode;
 
-    @Getter
     private final Collection<OpenLMessage> allMessages;
 
-    @Getter
     private final Collection<OpenLMessage> messages;
 }

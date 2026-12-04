@@ -3,19 +3,13 @@ package org.openl.rules.table;
 import lombok.Getter;
 import lombok.Setter;
 
+@Getter
+@Setter
 public class GridRegion implements IGridRegion {
 
-    @Getter
-    @Setter
     private int top;
-    @Getter
-    @Setter
     private int left;
-    @Getter
-    @Setter
     private int bottom;
-    @Getter
-    @Setter
     private int right;
 
     public GridRegion(IGridRegion g) {

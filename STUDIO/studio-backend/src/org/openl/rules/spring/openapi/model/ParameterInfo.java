@@ -16,20 +16,15 @@ import org.openl.rules.spring.openapi.OpenApiUtils;
 /**
  * Information holder for parameters of methods of Spring REST Controllers
  */
+@Getter
 public class ParameterInfo {
 
-    @Getter
     private final MethodInfo methodInfo;
-    @Getter
     private final MethodParameter methodParameter;
-    @Getter
     private final int index;
-    @Getter
     private final Type type;
-    @Getter
     @Setter
     private Parameter parameter;
-    @Getter
     private final JsonView jsonView;
 
     public ParameterInfo(MethodInfo methodInfo, MethodParameter methodParameter, int index) {

@@ -12,15 +12,12 @@ import org.openl.vm.IRuntimeEnv;
  *
  * @author Yury Molchan
  */
+@Getter
 public class IfNode extends ABoundNode {
 
-    @Getter
     private final IBoundNode conditionNode;
-    @Getter
     private final IBoundNode elseNode;
-    @Getter
     private final IBoundNode thenNode;
-    @Getter
     private final IOpenClass type;
 
     IfNode(ISyntaxNode syntaxNode, IBoundNode conditionNode, IBoundNode thenNode, IOpenClass type) {

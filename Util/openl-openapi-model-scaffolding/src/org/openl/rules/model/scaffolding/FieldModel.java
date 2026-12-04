@@ -6,13 +6,11 @@ import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 
 @RequiredArgsConstructor
+@Getter
 public class FieldModel {
 
-    @Getter
     private final String name;
-    @Getter
     private final String type;
-    @Getter
     private Object defaultValue;
 
     public FieldModel(String name, String type, Object defaultValue) {

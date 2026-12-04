@@ -9,17 +9,14 @@ import lombok.Setter;
 
 import org.openl.source.IOpenSourceCodeModule;
 
+@Getter
 public class AlgorithmTreeNode {
 
-    @Getter
     @Setter
     private AlgorithmRow algorithmRow;
-    @Getter
     @Setter
     private TableParserSpecificationBean specification;
-    @Getter
     private final List<IOpenSourceCodeModule> labels;
-    @Getter
     private final List<AlgorithmTreeNode> children;
 
     public AlgorithmTreeNode() {

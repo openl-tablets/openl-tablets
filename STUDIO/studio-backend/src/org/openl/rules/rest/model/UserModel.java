@@ -8,35 +8,28 @@ import lombok.Getter;
 
 import org.openl.rules.security.UserExternalFlags;
 
+@Getter
 public class UserModel extends UserCreateModel {
 
-    @Getter
     @Parameter(description = "Current user marker")
     private boolean currentUser;
 
-    @Getter
     @Parameter(description = "Superuser marker")
     private boolean superUser;
 
-    @Getter
     @Parameter(description = "Unsafe password marker")
     private boolean unsafePassword;
-    @Getter
     private UserExternalFlags externalFlags;
 
-    @Getter
     @Parameter(description = "Number of external groups which is unknown by OpenL Studio")
     private Long notMatchedExternalGroupsCount;
 
-    @Getter
     @Parameter(description = "User online marker")
     private boolean online;
 
-    @Getter
     @Parameter(description = "Time of the last successful sign-in")
     private Instant lastLoginTime;
 
-    @Getter
     private Set<GroupModel> userGroups;
 
     public UserModel setUserGroups(Set<GroupModel> userGroups) {
