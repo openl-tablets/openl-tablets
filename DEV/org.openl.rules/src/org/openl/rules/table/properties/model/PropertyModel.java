@@ -4,6 +4,7 @@ import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -48,8 +49,15 @@ public final class PropertyModel {
     private final Map<String, Dimension> dimensions;
     private final Map<String, Dimension> dimensionsByProperty;
     private final List<PriorityRule> priority;
+    private final Map<String, PropertyModelLoader.Source> sources;
+    private final Set<String> reservedNames;
 
-    PropertyModel(List<Dimension> dimensions, List<PriorityRule> priority) {
+    PropertyModel(List<Dimension> dimensions,
+                  List<PriorityRule> priority,
+                  Map<String, PropertyModelLoader.Source> sources,
+                  Set<String> reservedNames) {
+        this.sources = Collections.unmodifiableMap(new LinkedHashMap<>(sources));
+        this.reservedNames = Set.copyOf(reservedNames);
         this.dimensions = new LinkedHashMap<>();
         this.dimensionsByProperty = new LinkedHashMap<>();
         for (var dimension : dimensions) {
@@ -100,6 +108,16 @@ public final class PropertyModel {
     /** The rules the tables that fit one call are compared by, in their order. */
     public List<PriorityRule> priority() {
         return priority;
+    }
+
+    /** The lines each dimension was read from, for the layers put over this model. */
+    Map<String, PropertyModelLoader.Source> sources() {
+        return sources;
+    }
+
+    /** The names of the properties OpenL defines itself, which no file may take. */
+    Set<String> reservedNames() {
+        return reservedNames;
     }
 
     private static final class BuiltIn {
