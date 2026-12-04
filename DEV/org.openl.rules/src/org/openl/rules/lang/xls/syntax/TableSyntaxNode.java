@@ -53,10 +53,6 @@ public class TableSyntaxNode extends NaryNode {
 
     @Getter
     @Setter
-    private Object validationResult;
-
-    @Getter
-    @Setter
     private MetaInfoReader metaInfoReader = EmptyMetaInfoReader.getInstance();
 
     /**

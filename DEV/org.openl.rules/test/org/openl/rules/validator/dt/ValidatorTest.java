@@ -82,10 +82,6 @@ class ValidatorTest extends BaseOpenlBuilderHelper {
             var dt = (IDecisionTable) resultTsn.getMember();
             try {
                 result = DecisionTableValidator.validateTable(dt, domains, getCompiledOpenClass().getOpenClass());
-
-                if (result.hasProblems()) {
-                    resultTsn.setValidationResult(result);
-                }
             } catch (Exception t) {
                 fail();
             }

@@ -64,7 +64,6 @@ public class GapOverlapValidator extends TablesValidator {
                 var decisionTable = (IDecisionTable) executableMethod;
                 var dtValidResult = validate(messages, openClass, decisionTable);
                 if (dtValidResult != null && dtValidResult.hasProblems()) {
-                    decisionTable.getSyntaxNode().setValidationResult(dtValidResult);
                     if (dtValidResult.hasErrors()) {
                         addError(messages, decisionTable.getSyntaxNode(), dtValidResult.toString());
                     } else {
@@ -82,9 +81,9 @@ public class GapOverlapValidator extends TablesValidator {
         messages.add(OpenLMessagesUtils.newErrorMessage(sne));
     }
 
-    private DecisionTableValidationResult validate(Collection<OpenLMessage> messages,
-                                                   IOpenClass openClass,
-                                                   IDecisionTable decisionTable) {
+    @Nullable DecisionTableValidationResult validate(Collection<OpenLMessage> messages,
+                                                     IOpenClass openClass,
+                                                     IDecisionTable decisionTable) {
         DecisionTableValidationResult dtValidResult = null;
         if (testsExpressionOfNumbers(decisionTable)) {
             messages.add(OpenLMessagesUtils.newWarnMessage(UNSUPPORTED_CONDITION, decisionTable.getSyntaxNode()));
