@@ -25,6 +25,7 @@ const cyMocks = vi.hoisted(() => {
     const nodeRemoveStyle = vi.fn()
     const nodePosition = vi.fn(() => ({ x: 100, y: 50 }))
     const nodeVisible = vi.fn(() => true)
+    const nodeWidth = vi.fn(() => 50)
     const node = {
         empty: () => false,
         nonempty: () => true,
@@ -38,7 +39,7 @@ const cyMocks = vi.hoisted(() => {
         renderedOuterWidth: () => 60,
         renderedOuterHeight: () => 20,
         position: nodePosition,
-        width: () => 50,
+        width: nodeWidth,
         height: () => 10,
         style: nodeStyle,
         removeStyle: nodeRemoveStyle,
@@ -67,11 +68,13 @@ const cyMocks = vi.hoisted(() => {
         nodeRemoveStyle,
         nodePosition,
         nodeVisible,
+        nodeWidth,
         getElementById: vi.fn(() => node),
         on: vi.fn(),
         off: vi.fn(),
         destroyed: vi.fn(() => false),
         pan: vi.fn(() => ({ x: 0, y: 0 })),
+        panBy: vi.fn(),
         // the canvas element, at the top left of the page
         container: vi.fn(() => ({ getBoundingClientRect: () => ({ left: 0, top: 0 }) })),
         destroy: vi.fn(),
@@ -108,6 +111,7 @@ vi.mock('cytoscape', () => {
             off: cyMocks.off,
             destroyed: cyMocks.destroyed,
             pan: cyMocks.pan,
+            panBy: cyMocks.panBy,
             container: cyMocks.container,
             destroy: cyMocks.destroy,
             animate: cyMocks.animate,
@@ -189,8 +193,10 @@ const PRESS = { pointerId: 1, isPrimary: true, button: 0, clientX: 200, clientY:
 describe('TableGraphModal', () => {
     beforeEach(() => {
         vi.clearAllMocks()
-        // a test that hides the box gets it shown again
+        // a test that hides the box or narrows it gets it back as it was
         cyMocks.nodeVisible.mockReset()
+        cyMocks.nodeWidth.mockReset()
+        cyMocks.width.mockReset()
         window.location.hash = ''
     })
 
@@ -741,6 +747,61 @@ describe('TableGraphModal', () => {
         cyMocks.nodeStyle.mockClear()
         fireEvent.pointerMove(shown, { pointerId: 1, clientX: 260, clientY: 100 })
         expect(cyMocks.nodeStyle).not.toHaveBeenCalled()
+    })
+
+    it('resizes by the arrow keys along the edges of a focused handle', async () => {
+        const right = await openOnAlpha()
+        expect(right).toBe(screen.getByRole('button', { name: 'resize.right' }))
+        expect(right).toHaveAttribute('type', 'button')
+        expect(right).toHaveAttribute('aria-roledescription', 'resize.handle')
+        expect(screen.getByRole('button', { name: 'resize.left' })).toBeInTheDocument()
+        // a handle that takes the focus past the edge of the canvas does not scroll the canvas
+        expect(screen.getByTestId('table-graph').parentElement).toHaveStyle({ overflow: 'clip' })
+
+        // an arrow across the edge leaves the box be, and so does one with a modifier key, left to the browser
+        fireEvent.keyDown(right, { key: 'ArrowUp' })
+        expect(fireEvent.keyDown(right, { key: 'ArrowRight', altKey: true })).toBe(true)
+        fireEvent.keyDown(right, { key: 'ArrowRight', ctrlKey: true })
+        fireEvent.keyDown(right, { key: 'ArrowRight', metaKey: true })
+        fireEvent.keyDown(right, { key: 'ArrowRight', shiftKey: true })
+        expect(cyMocks.nodeStyle).not.toHaveBeenCalled()
+
+        // one along the edge moves it a line of text
+        fireEvent.keyDown(right, { key: 'ArrowRight' })
+
+        expect(cyMocks.nodePosition).toHaveBeenCalledWith({ x: 105, y: 50 })
+        expect(cyMocks.nodeStyle).toHaveBeenLastCalledWith(expect.objectContaining({ width: 60 }))
+        expect(await screen.findByTestId('table-graph-reset-size')).toBeInTheDocument()
+        // the handle is in sight of the canvas, so the graph stays where it is
+        expect(cyMocks.panBy).not.toHaveBeenCalled()
+    })
+
+    it('pans a handle the focus lands on past the edge of the canvas back into sight', async () => {
+        const right = await openOnAlpha()
+        // the right edge of the box, at 130 px, lies past a canvas 120 px wide
+        cyMocks.width.mockReturnValue(120)
+
+        fireEvent.focus(right)
+        expect(cyMocks.panBy).toHaveBeenCalledWith({ x: -18, y: 0 })
+
+        // a handle in sight takes the focus where it is
+        cyMocks.panBy.mockClear()
+        fireEvent.focus(screen.getByTestId('table-graph-resize--1:0'))
+        expect(cyMocks.panBy).not.toHaveBeenCalled()
+    })
+
+    it('takes neither a key nor a drag for a resize when the box shrinks no more', async () => {
+        const right = await openOnAlpha()
+
+        // a block already narrower than the least size keeps its width
+        cyMocks.nodeWidth.mockReturnValue(25)
+        fireEvent.keyDown(right, { key: 'ArrowLeft' })
+        fireEvent.pointerDown(right, PRESS)
+        fireEvent.pointerMove(right, { pointerId: 1, clientX: 180, clientY: 100 })
+        fireEvent.pointerUp(right, { pointerId: 1 })
+
+        expect(cyMocks.nodeStyle).not.toHaveBeenCalled()
+        expect(screen.queryByTestId('table-graph-reset-size')).not.toBeInTheDocument()
     })
 
     it('forgets the sizes of the boxes when the graph is opened again', async () => {
