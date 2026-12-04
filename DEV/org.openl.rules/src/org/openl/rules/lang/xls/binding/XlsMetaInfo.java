@@ -1,15 +1,13 @@
 package org.openl.rules.lang.xls.binding;
 
 import lombok.Getter;
-import lombok.Setter;
 
 import org.openl.meta.IMetaInfo;
 import org.openl.rules.lang.xls.syntax.XlsModuleSyntaxNode;
 
 public class XlsMetaInfo implements IMetaInfo {
     @Getter
-    @Setter
-    XlsModuleSyntaxNode xlsModuleNode;
+    private final XlsModuleSyntaxNode xlsModuleNode;
 
     public XlsMetaInfo(XlsModuleSyntaxNode xlsModuleNode) {
         this.xlsModuleNode = xlsModuleNode;
