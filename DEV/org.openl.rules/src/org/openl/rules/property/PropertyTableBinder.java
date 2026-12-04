@@ -70,6 +70,11 @@ public class PropertyTableBinder extends DataNodeBinder {
                 propertiesSection,
                 InheritanceLevel.getEnumByValue(propertiesInstance.getPropertyValueAsString(SCOPE_PROPERTY_NAME)),
                 definitions);
+        PropertiesChecker.checkTexts(bindingContext,
+                propertiesInstance.getTableProperties(),
+                tsn,
+                propertiesSection,
+                module.getPropertyModel());
         tsn.setTableProperties(propertiesInstance);
 
         analysePropertiesNode(tsn, propertiesInstance, bindingContext);
