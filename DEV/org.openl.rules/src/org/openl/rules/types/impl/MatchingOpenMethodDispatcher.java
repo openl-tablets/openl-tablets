@@ -34,9 +34,9 @@ public class MatchingOpenMethodDispatcher extends OpenMethodDispatcher {
     // to hold a new instance of that objects for every of thousands of
     // MatchingOpenMethodDispatchers. That's why
     // they were made static.
-    private static final DefaultPropertiesContextMatcher matcher = new DefaultPropertiesContextMatcher();
-    private static final DefaultTablePropertiesSorter prioritySorter = new DefaultTablePropertiesSorter();
-    private static final DefaultPropertiesIntersectionFinder intersectionMatcher = new DefaultPropertiesIntersectionFinder();
+    private static final DispatchPlan plan = DispatchPlan.builtIn();
+    private static final Comparator<IOpenMethod> order = Comparator.comparing(PropertiesHelper::getTableProperties,
+            plan.order());
 
     private List<IOpenMethod> candidatesSorted;
 
@@ -110,7 +110,7 @@ public class MatchingOpenMethodDispatcher extends OpenMethodDispatcher {
         if (selected.size() > 1) {
             var notPriorMethods = new ArrayList<IOpenMethod>();
 
-            var notNullPropertyNames = getNotNullPropertyNames(context);
+            var checks = plan.checks(context);
             // Find the most high priority method
             var mostPriority = new ArrayList<IOpenMethod>();
             selectMaxMinPriority(selected, mostPriority, notPriorMethods);
@@ -119,10 +119,10 @@ public class MatchingOpenMethodDispatcher extends OpenMethodDispatcher {
                 notPriorMethods.clear();
                 mostPriority.clear();
                 for (IOpenMethod candidate : selected) {
-                    if (mostPriority.isEmpty() || notNullPropertyNames.isEmpty()) {
+                    if (mostPriority.isEmpty() || checks.isEmpty()) {
                         mostPriority.add(candidate);
                     } else {
-                        selectByProperties(candidate, mostPriority, notPriorMethods, notNullPropertyNames);
+                        selectByProperties(candidate, mostPriority, notPriorMethods, checks);
                     }
                 }
             }
@@ -144,7 +144,7 @@ public class MatchingOpenMethodDispatcher extends OpenMethodDispatcher {
                 mostPriorityProperties = PropertiesHelper.getTableProperties(candidate);
             } else {
                 ITableProperties candidateProperties = PropertiesHelper.getTableProperties(candidate);
-                var cmp = compareMaxMinPriorities(candidateProperties, mostPriorityProperties);
+                var cmp = plan.comparePriority(candidateProperties, mostPriorityProperties);
                 if (cmp < 0) {
                     notPriorMethods.addAll(mostPriority);
                     mostPriority.clear();
@@ -166,13 +166,13 @@ public class MatchingOpenMethodDispatcher extends OpenMethodDispatcher {
     private void selectByProperties(IOpenMethod candidate,
                                     List<IOpenMethod> mostPriority,
                                     List<IOpenMethod> notPriorMethods,
-                                    List<String> notNullPropertyNames) {
+                                    List<DispatchPlan.Check> checks) {
         ITableProperties candidateProperties = PropertiesHelper.getTableProperties(candidate);
         var higherCount = 0;
         var lowerCount = 0;
         for (IOpenMethod m : mostPriority) {
             ITableProperties mProperties = PropertiesHelper.getTableProperties(m);
-            var priority = intersectionMatcher.compareNesting(notNullPropertyNames, candidateProperties, mProperties);
+            var priority = DispatchPlan.compareNesting(checks, candidateProperties, mProperties);
             if (priority < 0) {
                 higherCount++;
             } else if (priority > 0) {
@@ -190,31 +190,15 @@ public class MatchingOpenMethodDispatcher extends OpenMethodDispatcher {
         }
     }
 
-    private int compareMaxMinPriorities(ITableProperties properties1, ITableProperties properties2) {
-        for (Comparator<ITableProperties> comparator : prioritySorter.getMaxMinPriorityRules()) {
-            var cmp = comparator.compare(properties1, properties2);
-            if (cmp != 0) {
-                return cmp;
-            }
-        }
-        return 0;
-    }
-
     private void selectCandidates(Set<IOpenMethod> selected, IRulesRuntimeContext context) {
         var nomatched = new ArrayList<IOpenMethod>();
 
-        var notNullPropertyNames = getNotNullPropertyNames(context);
+        var checks = plan.checks(context);
 
         for (IOpenMethod method : selected) {
             ITableProperties props = PropertiesHelper.getTableProperties(method);
-
-            for (String propName : notNullPropertyNames) {
-                var res = matcher.match(propName, props, context);
-
-                if (MatchingResult.NO_MATCH.equals(res)) {
-                    nomatched.add(method);
-                    break;
-                }
+            if (!checks.stream().allMatch(check -> check.fits(props, context))) {
+                nomatched.add(method);
             }
         }
 
@@ -236,59 +220,11 @@ public class MatchingOpenMethodDispatcher extends OpenMethodDispatcher {
     public List<IOpenMethod> getCandidates() {
         var candidates = candidatesSorted;
         if (candidates == null) {
-            candidates = prioritySorter.sort(super.getCandidates());
+            candidates = new ArrayList<>(super.getCandidates());
+            candidates.sort(order);
             candidatesSorted = candidates;
         }
         return candidates;
-    }
-
-    private List<String> getNotNullPropertyNames(IRulesRuntimeContext context) {
-        var propNames = new ArrayList<String>();
-
-        if (context.getCurrentDate() != null) {
-            propNames.add("effectiveDate");
-        }
-        if (context.getCurrentDate() != null) {
-            propNames.add("expirationDate");
-        }
-        if (context.getRequestDate() != null) {
-            propNames.add("startRequestDate");
-        }
-        if (context.getRequestDate() != null) {
-            propNames.add("endRequestDate");
-        }
-        if (context.getCaRegion() != null) {
-            propNames.add("caRegions");
-        }
-        if (context.getCaProvince() != null) {
-            propNames.add("caProvinces");
-        }
-        if (context.getCountry() != null) {
-            propNames.add("country");
-        }
-        if (context.getRegion() != null) {
-            propNames.add("region");
-        }
-        if (context.getCurrency() != null) {
-            propNames.add("currency");
-        }
-        if (context.getLang() != null) {
-            propNames.add("lang");
-        }
-        if (context.getLob() != null) {
-            propNames.add("lob");
-        }
-        if (context.getUsRegion() != null) {
-            propNames.add("usregion");
-        }
-        if (context.getUsState() != null) {
-            propNames.add("state");
-        }
-        if (context.getNature() != null) {
-            propNames.add("nature");
-        }
-
-        return propNames;
     }
 
 }

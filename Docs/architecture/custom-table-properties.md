@@ -4,15 +4,15 @@ How a project declares its own table properties, their values, their rules of us
 in, as text and with no code.
 
 > [!Note]
-> This is a design, implemented by [stages](#stages). Stages 1 and 2 are done: the built-in files, the model
-> that reads them and the definitions of the business properties built from that model. The workbook, the CSV files
-> and the generator are deleted, and no behavior has changed. It answers
+> This is a design, implemented by [stages](#stages). Stages 1 to 3 are done: the built-in files, the model
+> that reads them, the definitions of the business properties and the dispatching built from that model. The
+> workbook, the CSV files and the generator are deleted, and no behavior has changed. It answers
 > [EPBDS-9930](https://jira.eisgroup.com/browse/EPBDS-9930) and
 > [EPBDS-7115](https://jira.eisgroup.com/browse/EPBDS-7115).
 
 ## Today
 
-The table properties are fixed when OpenL Tablets is built. Until stage 2 they were generated:
+The table properties are fixed when OpenL Tablets is built. Before this work they were generated:
 
 ```mermaid
 flowchart LR
@@ -681,9 +681,9 @@ The steps do not change. Only their source does.
 
 - **Which model decides** — the model of the module that holds the dispatcher. A table of a dependency called
   through a project is dispatched by the model of the project.
-- **Speed** — a dispatcher is asked once per context: the context caches the table it chose. The plan compares
-  through arrays built at compilation — per table, the values of its dimensions as codes — so the first call reads
-  no map by a property name. The performance tests of the engine must show no change for the default model.
+- **Speed** — a dispatcher is asked once per context: the context caches the table it chose. A check reads the
+  property of a table and the attribute of the context by their names, which is what the typed getters it replaces
+  did. The performance tests of the engine must show no change for the default model.
 - **Messages** — the texts of the errors and the list of the candidates stay as they are.
 
 ## OpenL Studio
@@ -769,8 +769,10 @@ Each stage is one change that builds and passes on its own.
    `org.openl.rules.gen`, the workbook and the CSV files; the `INSERT` marks go. Done: `OpenLPropertyDefinitions`
    holds the OpenL properties. The definitions keep their order and attributes, but for the `list:` constraint of
    `lob` and `nature`, the primary key and the security filter of the business ones, which nothing read.
-3. **Dispatching from the model.** `DispatchPlan` replaces the generated matcher, intersection finder and sorter, and
-   the validators are registered from the constraints. Still the default model only. The performance tests decide.
+3. **Dispatching from the model.** Done. `DispatchPlan` replaces the generated matcher, intersection finder and
+   sorter: a check per compared table property and the rules of `priority.conf`. Still the default model only, held
+   in a static field of `MatchingOpenMethodDispatcher`. The validators of the business properties come with
+   `@pattern` in stage 4: the built-in files declare none.
 4. **A model per project.** Read the folder of a project and of its dependencies, layer, check, pass it to the
    compilation. Custom properties in tables, in `$properties`, in `_context_`, in the dispatcher table and in file
    name patterns. The context keeps custom attributes.
