@@ -340,11 +340,6 @@ public class JavaOpenInterface extends JavaOpenClass {
             return delegate.getContextProperty();
         }
 
-        @Override
-        public boolean isTransient() {
-            return delegate.isTransient();
-        }
-
         // Unlike the delegator, it equals no field but itself.
         @Override
         public boolean equals(@Nullable Object obj) {

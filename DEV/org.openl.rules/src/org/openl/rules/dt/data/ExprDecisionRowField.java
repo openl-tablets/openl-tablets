@@ -54,11 +54,6 @@ class ExprDecisionRowField implements IOpenField {
     }
 
     @Override
-    public boolean isTransient() {
-        return false;
-    }
-
-    @Override
     public String getDisplayName(int mode) {
         return null;
     }

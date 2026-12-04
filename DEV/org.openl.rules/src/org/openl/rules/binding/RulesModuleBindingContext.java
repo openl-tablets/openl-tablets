@@ -537,11 +537,6 @@ public class RulesModuleBindingContext extends ModuleBindingContext {
         }
 
         @Override
-        public boolean isTransient() {
-            return false;
-        }
-
-        @Override
         public String getDisplayName(int mode) {
             return getName();
         }
@@ -618,11 +613,6 @@ public class RulesModuleBindingContext extends ModuleBindingContext {
 
         @Override
         public boolean isWritable() {
-            return false;
-        }
-
-        @Override
-        public boolean isTransient() {
             return false;
         }
 

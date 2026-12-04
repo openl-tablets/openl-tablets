@@ -49,11 +49,6 @@ class ExprConditionOrActionField implements IOpenField {
     }
 
     @Override
-    public boolean isTransient() {
-        return false;
-    }
-
-    @Override
     public String getDisplayName(int mode) {
         return getName();
     }

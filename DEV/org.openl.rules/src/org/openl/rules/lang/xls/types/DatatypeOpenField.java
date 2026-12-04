@@ -43,8 +43,6 @@ public class DatatypeOpenField extends AOpenField {
     }
 
     @Getter
-    private final boolean isTransient;
-    @Getter
     private final IOpenClass declaringClass;
     @Getter
     private final String contextProperty;
@@ -52,12 +50,10 @@ public class DatatypeOpenField extends AOpenField {
     public DatatypeOpenField(IOpenClass declaringClass,
                              String name,
                              IOpenClass type,
-                             String contextProperty,
-                             boolean isTransient) {
+                             String contextProperty) {
         super(name, type);
         this.declaringClass = declaringClass;
         this.contextProperty = contextProperty;
-        this.isTransient = isTransient;
     }
 
     @Override

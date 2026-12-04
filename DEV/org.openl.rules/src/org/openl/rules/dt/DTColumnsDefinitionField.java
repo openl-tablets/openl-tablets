@@ -102,9 +102,4 @@ public class DTColumnsDefinitionField implements IOpenField {
     public boolean isWritable() {
         return false;
     }
-
-    @Override
-    public boolean isTransient() {
-        return false;
-    }
 }

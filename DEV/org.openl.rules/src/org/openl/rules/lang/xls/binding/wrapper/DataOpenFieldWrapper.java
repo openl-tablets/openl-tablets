@@ -33,11 +33,6 @@ public class DataOpenFieldWrapper extends DataOpenField {
     }
 
     @Override
-    public boolean isTransient() {
-        return delegate.isTransient();
-    }
-
-    @Override
     public String getDisplayName(int mode) {
         return delegate.getDisplayName(mode);
     }

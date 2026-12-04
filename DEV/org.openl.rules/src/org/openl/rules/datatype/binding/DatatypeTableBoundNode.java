@@ -819,7 +819,7 @@ public class DatatypeTableBoundNode implements IMemberBoundNode {
                 fields,
                 bindingContext);
 
-        var field = new DatatypeOpenField(dataType, fieldName, fieldType, contextProperty, isTransient);
+        var field = new DatatypeOpenField(dataType, fieldName, fieldType, contextProperty);
         dataType.addField(field);
         return field;
     }
