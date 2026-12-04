@@ -74,16 +74,6 @@ public class MethodNode extends ABoundNode implements IBoundMethodNode, IMemberB
     /*
      * (non-Javadoc)
      *
-     * @see org.openl.binding.IBoundMethodNode#getParametersSize()
-     */
-    @Override
-    public int getParametersSize() {
-        return 0;
-    }
-
-    /*
-     * (non-Javadoc)
-     *
      * @see org.openl.binding.IBoundNode#getType()
      */
     @Override

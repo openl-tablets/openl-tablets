@@ -13,6 +13,4 @@ public interface IBoundMethodNode extends IBoundNode {
 
     int getLocalFrameSize();
 
-    int getParametersSize();
-
 }

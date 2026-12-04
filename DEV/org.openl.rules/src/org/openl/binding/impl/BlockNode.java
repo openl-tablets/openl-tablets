@@ -41,16 +41,6 @@ public class BlockNode extends ABoundNode implements IBoundMethodNode {
     /*
      * (non-Javadoc)
      *
-     * @see org.openl.binding.IBoundMethodNode#getParametersSize()
-     */
-    @Override
-    public int getParametersSize() {
-        return 0;
-    }
-
-    /*
-     * (non-Javadoc)
-     *
      * @see org.openl.binding.IBoundNode#getType()
      */
     @Override

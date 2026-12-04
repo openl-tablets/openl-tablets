@@ -15,9 +15,4 @@ public class MethodCastNode extends CastNode implements IBoundMethodNode {
     public int getLocalFrameSize() {
         return ((IBoundMethodNode) children[0]).getLocalFrameSize();
     }
-
-    @Override
-    public int getParametersSize() {
-        return ((IBoundMethodNode) children[0]).getParametersSize();
-    }
 }
