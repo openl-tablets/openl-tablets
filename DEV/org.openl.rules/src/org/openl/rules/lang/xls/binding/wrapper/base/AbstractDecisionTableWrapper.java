@@ -59,11 +59,6 @@ public abstract class AbstractDecisionTableWrapper extends DecisionTable {
     }
 
     @Override
-    public void setConditionRows(IBaseCondition[] conditionRows) {
-        delegate.setConditionRows(conditionRows);
-    }
-
-    @Override
     public String getDisplayName(int mode) {
         return delegate.getDisplayName(mode);
     }

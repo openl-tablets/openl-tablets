@@ -43,7 +43,6 @@ import org.openl.vm.IRuntimeEnv;
 public class DecisionTable extends ExecutableRulesMethod implements IDecisionTable {
 
     @Getter
-    @Setter
     private IBaseCondition[] conditionRows;
     @Getter
     private IBaseAction[] actionRows;

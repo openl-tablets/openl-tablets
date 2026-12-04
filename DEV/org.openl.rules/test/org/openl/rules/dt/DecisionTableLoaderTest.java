@@ -49,8 +49,12 @@ class DecisionTableLoaderTest {
     void startsEachReadingFromATableHoldingNothing() {
         // What an earlier reading loaded is gone, so a reading that fails before it binds its rows leaves none.
         var table = new DecisionTable();
-        table.setConditionRows(new IBaseCondition[]{mock(IBaseCondition.class)});
-        table.setDtInfo(new DTInfo(1, 1, true));
+        table.restore(new DecisionTable.Loaded(new IBaseCondition[]{mock(IBaseCondition.class)},
+                null,
+                null,
+                0,
+                null,
+                new DTInfo(1, 1, true)));
 
         table.restore(DecisionTable.Loaded.NONE);
 
