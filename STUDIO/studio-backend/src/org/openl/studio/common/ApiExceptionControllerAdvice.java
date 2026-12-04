@@ -1,15 +1,10 @@
 package org.openl.studio.common;
 
 import java.nio.file.InvalidPathException;
-import java.util.Date;
 import java.util.LinkedHashMap;
-import java.util.List;
 import java.util.Optional;
 import jakarta.validation.ConstraintViolationException;
 
-import com.fasterxml.jackson.databind.JsonMappingException;
-import com.fasterxml.jackson.databind.exc.InvalidFormatException;
-import com.fasterxml.jackson.databind.exc.UnrecognizedPropertyException;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.exception.ExceptionUtils;
@@ -39,6 +34,7 @@ import org.springframework.web.util.WebUtils;
 
 import org.openl.excel.parser.markdown.MarkdownWriteException;
 import org.openl.rules.lang.xls.WorkbookChangedOutsideException;
+import org.openl.rules.serialization.JsonErrorMessages;
 import org.openl.studio.audit.model.AuditAction;
 import org.openl.studio.audit.model.AuditEvent;
 import org.openl.studio.audit.model.AuditOutcome;
@@ -244,7 +240,7 @@ public class ApiExceptionControllerAdvice extends ResponseEntityExceptionHandler
         log.debug(e.getMessage(), e);
         var body = BaseError.builder()
                 .code(exceptionMappingService.buildDefaultErrorCode(status))
-                .message(describeJsonError(e.getCause()))
+                .message(JsonErrorMessages.describe(e.getCause()))
                 .build();
         return handleExceptionInternal(e, body, new HttpHeaders(), status, request);
     }
@@ -337,61 +333,6 @@ public class ApiExceptionControllerAdvice extends ResponseEntityExceptionHandler
             return null;
         }
         return new ResponseEntity<>(exceptionMappingService.processException(ex), handledEx.getHeaders(), handledEx.getStatusCode());
-    }
-
-    /**
-     * Builds a sanitized, user-friendly message for a malformed JSON request body. Raw Jackson
-     * messages are deliberately discarded — they expose internal class names, package paths and
-     * framework details. Mirrors the rule services' {@code JsonProcessingExceptionMapper}.
-     */
-    static String describeJsonError(Throwable cause) {
-        if (cause instanceof UnrecognizedPropertyException upe) {
-            var field = formatPath(upe.getPath());
-            return field.isEmpty() ? "Unknown field in request" : "Unknown field '%s'".formatted(field);
-        }
-        if (cause instanceof InvalidFormatException ife) {
-            var field = formatPath(ife.getPath());
-            var typeName = friendlyType(ife.getTargetType());
-            return field.isEmpty() ? "Invalid %s format".formatted(typeName)
-                    : "Invalid %s format for field '%s'".formatted(typeName, field);
-        }
-        if (cause instanceof JsonMappingException jme) {
-            var field = formatPath(jme.getPath());
-            return field.isEmpty() ? "Invalid request body" : "Invalid value for field '%s'".formatted(field);
-        }
-        return "Request body is malformed";
-    }
-
-    private static String formatPath(List<JsonMappingException.Reference> path) {
-        if (path == null || path.isEmpty()) {
-            return "";
-        }
-        var sb = new StringBuilder();
-        for (var ref : path) {
-            var name = ref.getFieldName();
-            if (name != null) {
-                if (!sb.isEmpty()) {
-                    sb.append('.');
-                }
-                sb.append(name);
-            } else if (ref.getIndex() >= 0) {
-                sb.append('[').append(ref.getIndex()).append(']');
-            }
-        }
-        return sb.toString();
-    }
-
-    private static String friendlyType(Class<?> type) {
-        return switch (type) {
-            case Class<?> t when Date.class.isAssignableFrom(t) || t.getName().startsWith("java.time.") -> "date";
-            case Class<?> t when t == Boolean.class || t == boolean.class -> "boolean";
-            case Class<?> t when Number.class.isAssignableFrom(t) || t.isPrimitive() && t != char.class && t != void.class ->
-                    "number";
-            case Class<?> t when CharSequence.class.isAssignableFrom(t) || t == char.class || t == Character.class ->
-                    "string";
-            case Class<?> t when t.isEnum() -> "enum";
-            case null, default -> "value";
-        };
     }
 
 }

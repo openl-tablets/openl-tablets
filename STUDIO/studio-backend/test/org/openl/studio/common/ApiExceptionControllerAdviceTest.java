@@ -31,8 +31,6 @@ import jakarta.validation.Validation;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.Size;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.springframework.beans.TypeMismatchException;
@@ -337,35 +335,6 @@ class ApiExceptionControllerAdviceTest {
         assertEquals("The user with such SID does not exist.", error.getErrors().getFirst().message);
     }
 
-    @Test
-    void invalidEnumValue_givesFriendlyMessage() {
-        assertEquals("Invalid enum format for field 'color'", describeParseFailure("{\"color\":\"PURPLE\"}"));
-    }
-
-    @Test
-    void wrongType_givesFriendlyMessage() {
-        assertEquals("Invalid number format for field 'count'", describeParseFailure("{\"count\":\"abc\"}"));
-    }
-
-    @Test
-    void unknownField_givesFriendlyMessage() {
-        assertEquals("Unknown field 'extra'", describeParseFailure("{\"extra\":1}"));
-    }
-
-    @Test
-    void malformedJson_givesGenericMessage() {
-        assertEquals("Request body is malformed", describeParseFailure("{"));
-    }
-
-    private static String describeParseFailure(String json) {
-        try {
-            new ObjectMapper().readValue(json, Holder.class);
-            throw new AssertionError("expected a parse failure for: " + json);
-        } catch (JsonProcessingException e) {
-            return ApiExceptionControllerAdvice.describeJsonError(e);
-        }
-    }
-
     private static ApiExceptionControllerAdvice advice() {
         return advice(event -> {
         });
@@ -376,15 +345,6 @@ class ApiExceptionControllerAdviceTest {
         messageSource.setBasename("classpath:ValidationMessages");
         messageSource.setDefaultEncoding("UTF-8");
         return new ApiExceptionControllerAdvice(new ExceptionMappingService(messageSource), eventPublisher);
-    }
-
-    private enum Color {
-        RED, GREEN
-    }
-
-    private static final class Holder {
-        public Color color;
-        public int count;
     }
 
     static class Endpoint {
