@@ -206,10 +206,6 @@ public class Spreadsheet extends ExecutableRulesMethod {
         return current;
     }
 
-    public void setInvoker(SpreadsheetInvoker invoker) {
-        this.invoker.set(invoker);
-    }
-
     private final AtomicReference<Map<String, Point>> fieldsCoordinates = new AtomicReference<>();
 
     public Map<String, Point> getFieldsCoordinates() {

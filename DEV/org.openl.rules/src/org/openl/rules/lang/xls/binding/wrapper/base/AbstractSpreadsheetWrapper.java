@@ -9,7 +9,6 @@ import org.openl.binding.BindingDependencies;
 import org.openl.rules.calc.CustomSpreadsheetResultOpenClass;
 import org.openl.rules.calc.Spreadsheet;
 import org.openl.rules.calc.SpreadsheetBoundNode;
-import org.openl.rules.calc.SpreadsheetInvoker;
 import org.openl.rules.calc.SpreadsheetOpenClass;
 import org.openl.rules.calc.element.SpreadsheetCell;
 import org.openl.rules.calc.result.IResultBuilder;
@@ -146,11 +145,6 @@ public class AbstractSpreadsheetWrapper extends Spreadsheet {
     @Override
     public String[] getColumnNames() {
         return delegate.getColumnNames();
-    }
-
-    @Override
-    public void setInvoker(SpreadsheetInvoker invoker) {
-        delegate.setInvoker(invoker);
     }
 
     @Override
