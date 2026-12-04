@@ -28,6 +28,13 @@ From Spring Boot it takes only the condition annotations of `spring-boot-autocon
   condition that weighs it (`ProjectAccessService.computeCapabilities` is the worked example). The same
   applies in the large: never ask per branch, per file or per artefact what one question about the project
   answers, and never repeat a question a pass over the same set has already answered.
+- **Roles add up, and Delete is asked one level up.** A role on a project adds to the role on its repository and never
+  takes away what that one grants: no deny entry is written. Delete on a project deletes what is inside it, not the
+  project; deleting the project takes Delete on the level holding it, except for its creator, who owns its access
+  list (`AclProjectsHelper`). Both are intended — keep them. The `itest.studio/acl` suites
+  `EPBDS-15630_roles_add_up_and_delete_one_level_up` and `EPBDS-14733` (the creator) hold the behaviour, and the user
+  guide describes it in
+  [Role Inheritance and Conflict Resolution](../Docs/user-guides/openl-studio/administration/04-user-information/01-groups.md#role-inheritance-and-conflict-resolution).
 - **Third-party licenses**: the About dialog of the user menu lists the libraries OpenL Studio ships from three files
   under `/licenses`. Vite writes `frontend-licenses.json` (`build.license`: the libraries bundled into the pages, with
   their license texts); the war build writes `backend-licenses.json` (`license-maven-plugin` `add-third-party` through

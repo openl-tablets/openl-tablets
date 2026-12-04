@@ -36,7 +36,8 @@ public class AclProjectsHelperImpl implements AclProjectsHelper {
             if (!allowProjectCreateDelete) {
                 return false;
             }
-            // if user is project owner, then check permissions on current resource
+            // Deleting a project takes Delete on the level holding it: Delete on the project deletes only its content.
+            // Its creator, who owns its access list, deletes it with Delete on the project itself. Intended.
             var useParentStrategy = !aclService.isOwner(project);
             return aclService.isGranted(project, useParentStrategy, BasePermission.DELETE);
         }
@@ -49,7 +50,8 @@ public class AclProjectsHelperImpl implements AclProjectsHelper {
             return hasPermission(project, permission);
         }
         var aclService = aclServiceProvider.getDesignRepoAclService();
-        // if user is project owner, then check delete permissions on current resource
+        // Deleting a file or a folder takes Delete on what holds it. The owner of an access list of the artefact itself
+        // is asked on the artefact. Intended: see AclProjectsHelper.
         var useParentStrategy = permission.getMask() == BasePermission.DELETE.getMask() && !aclService.isOwner(child);
         return aclService.isGranted(child, useParentStrategy, permission);
     }

@@ -786,8 +786,8 @@ need to sign in again.
 Keep in mind:
 
 -   Revoking removes only the role assigned on the project. The user keeps the access that comes from a role on the
-    repository, from a group, or from the Default Group. A role assigned on the project takes precedence over the
-    one inherited from the repository, as described in
+    repository, from a group, or from the Default Group. Roles add up: a role assigned on the project only adds to
+    the one inherited from the repository and never takes away what that one grants, as described in
     [Role Inheritance and Conflict Resolution](administration/04-user-information/01-groups.md#role-inheritance-and-conflict-resolution).
 -   A role from the **Repository** is listed only to a Manager of that repository. It applies to every project of the
     repository, so it is read-only here and is changed by an Administrator in the **Administration** panel.
