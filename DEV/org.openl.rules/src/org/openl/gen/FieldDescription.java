@@ -73,10 +73,6 @@ public class FieldDescription {
         return contextPropertyName != null;
     }
 
-    public boolean isArray() {
-        return typeDescription.isArray();
-    }
-
     public String getContextPropertyName() {
         return contextPropertyName;
     }

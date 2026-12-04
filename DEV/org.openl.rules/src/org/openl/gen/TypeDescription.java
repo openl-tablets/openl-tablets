@@ -60,15 +60,6 @@ public class TypeDescription {
     }
 
     /**
-     * Check if type is an array
-     *
-     * @return {@code true} if type is an array, otherwise {@code false}
-     */
-    public boolean isArray() {
-        return typeName.indexOf('[') >= 0;
-    }
-
-    /**
      * Get type annotations
      *
      * @return type annotations
