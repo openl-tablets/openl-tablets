@@ -7,7 +7,9 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 
+import lombok.AccessLevel;
 import lombok.Getter;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
 import org.openl.binding.IMemberBoundNode;
@@ -29,6 +31,7 @@ import org.openl.rules.table.properties.TableProperties;
 import org.openl.types.java.JavaOpenClass;
 
 @Slf4j
+@RequiredArgsConstructor(access = AccessLevel.PROTECTED)
 public abstract class BaseMetaInfoReader<T extends IMemberBoundNode> implements MetaInfoReader {
     protected static final CellMetaInfo NOT_FOUND = new CellMetaInfo(null, false);
 
@@ -37,10 +40,6 @@ public abstract class BaseMetaInfoReader<T extends IMemberBoundNode> implements 
 
     @Getter
     private final T boundNode;
-
-    protected BaseMetaInfoReader(T boundNode) {
-        this.boundNode = boundNode;
-    }
 
     public void addConstant(ICell cell, ConstantOpenField constantOpenField) {
         var row = cell.getAbsoluteRow();

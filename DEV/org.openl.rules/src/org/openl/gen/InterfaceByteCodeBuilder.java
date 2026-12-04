@@ -4,6 +4,9 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 
+import lombok.AccessLevel;
+import lombok.RequiredArgsConstructor;
+
 import org.openl.gen.groovy.GroovyInterfaceScriptGenerator;
 import org.openl.util.StringUtils;
 
@@ -12,14 +15,11 @@ import org.openl.util.StringUtils;
  *
  * @author Vladyslav Pikus
  */
+@RequiredArgsConstructor(access = AccessLevel.PRIVATE)
 public class InterfaceByteCodeBuilder {
 
     private final String nameWithPackage;
     private final List<MethodDescription> methods = new ArrayList<>();
-
-    private InterfaceByteCodeBuilder(String nameWithPackage) {
-        this.nameWithPackage = nameWithPackage;
-    }
 
     /**
      * Build {@link JavaInterfaceByteCodeGenerator} object

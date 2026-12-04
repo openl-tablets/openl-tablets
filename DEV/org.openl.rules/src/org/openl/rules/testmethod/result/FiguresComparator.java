@@ -3,6 +3,9 @@ package org.openl.rules.testmethod.result;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 
+import lombok.AccessLevel;
+import lombok.RequiredArgsConstructor;
+
 import org.openl.rules.helpers.NumberUtils;
 
 /**
@@ -22,13 +25,10 @@ import org.openl.rules.helpers.NumberUtils;
  *
  * @author Yury Molchan
  */
+@RequiredArgsConstructor(access = AccessLevel.PACKAGE)
 class FiguresComparator implements TestResultComparator {
 
     private final Tolerance.Figures figures;
-
-    FiguresComparator(Tolerance.Figures figures) {
-        this.figures = figures;
-    }
 
     @Override
     public boolean isEqual(Object expectedResult, Object actualResult) {

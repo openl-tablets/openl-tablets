@@ -1,6 +1,8 @@
 package org.openl.rules.dt.data;
 
+import lombok.AccessLevel;
 import lombok.Getter;
+import lombok.RequiredArgsConstructor;
 
 import org.openl.rules.dt.IBaseDecisionRow;
 import org.openl.types.IMemberMetaInfo;
@@ -8,17 +10,13 @@ import org.openl.types.IOpenClass;
 import org.openl.types.IOpenField;
 import org.openl.vm.IRuntimeEnv;
 
+@RequiredArgsConstructor(access = AccessLevel.PACKAGE)
 public class ConditionOrActionParameterField implements IOpenField {
 
     @Getter
     private final IBaseDecisionRow conditionOrAction;
     @Getter
     private final int paramNum;
-
-    ConditionOrActionParameterField(IBaseDecisionRow conditionOrAction, int paramNum) {
-        this.conditionOrAction = conditionOrAction;
-        this.paramNum = paramNum;
-    }
 
     @Override
     public Object get(Object target, IRuntimeEnv env) {
@@ -77,5 +75,4 @@ public class ConditionOrActionParameterField implements IOpenField {
     public String getName() {
         return conditionOrAction.getParams()[paramNum].getName();
     }
-
 }

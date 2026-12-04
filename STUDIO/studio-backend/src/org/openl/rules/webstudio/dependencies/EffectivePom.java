@@ -5,6 +5,8 @@ import java.util.Objects;
 import java.util.Properties;
 import java.util.Set;
 
+import lombok.AccessLevel;
+import lombok.RequiredArgsConstructor;
 import org.apache.maven.model.Model;
 import org.apache.maven.model.building.DefaultModelBuilderFactory;
 import org.apache.maven.model.building.DefaultModelBuildingRequest;
@@ -32,6 +34,7 @@ import org.jspecify.annotations.Nullable;
  *
  * @author Yury Molchan
  */
+@RequiredArgsConstructor(access = AccessLevel.PRIVATE)
 final class EffectivePom {
 
     /** The groups OpenL Studio and OpenL Rule Services bring themselves, which no project takes as a library. */
@@ -51,11 +54,6 @@ final class EffectivePom {
 
     private final Model model;
     private final ArtifactTypeRegistry types;
-
-    private EffectivePom(Model model, ArtifactTypeRegistry types) {
-        this.model = model;
-        this.types = types;
-    }
 
     /**
      * Builds the model of the {@code pom.xml}.

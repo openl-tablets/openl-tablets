@@ -2,11 +2,15 @@ package org.openl.rules.datatype.gen;
 
 import java.util.Map;
 
+import lombok.AccessLevel;
+import lombok.RequiredArgsConstructor;
+
 import org.openl.gen.FieldDescription;
 import org.openl.gen.writers.DefaultValue;
 import org.openl.rules.convertor.IString2DataConvertor;
 import org.openl.rules.convertor.String2DataConvertorFactory;
 
+@RequiredArgsConstructor(access = AccessLevel.PRIVATE)
 public class FieldDescriptionBuilder {
 
     private static final Map<String, Class<?>> CLASSMAP = Map.of(
@@ -28,10 +32,6 @@ public class FieldDescriptionBuilder {
     private String[] allowableValues;
     private String example;
     private Boolean mandatory;
-
-    private FieldDescriptionBuilder(String typeName) {
-        this.typeName = typeName;
-    }
 
     public static FieldDescriptionBuilder create(String typeName) {
         return new FieldDescriptionBuilder(typeName);

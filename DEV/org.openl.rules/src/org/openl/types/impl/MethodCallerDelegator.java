@@ -1,15 +1,14 @@
 package org.openl.types.impl;
 
+import lombok.RequiredArgsConstructor;
+
 import org.openl.types.IMethodCaller;
 import org.openl.types.IOpenMethod;
 import org.openl.vm.IRuntimeEnv;
 
+@RequiredArgsConstructor
 public class MethodCallerDelegator implements IMethodCaller {
     private final IMethodCaller delegate;
-
-    public MethodCallerDelegator(IMethodCaller delegate) {
-        this.delegate = delegate;
-    }
 
     @Override
     public IOpenMethod getMethod() {
@@ -20,5 +19,4 @@ public class MethodCallerDelegator implements IMethodCaller {
     public Object invoke(Object target, Object[] params, IRuntimeEnv env) {
         return delegate.invoke(target, params, env);
     }
-
 }

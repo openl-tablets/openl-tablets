@@ -10,6 +10,8 @@ import java.util.Map;
 import java.util.NoSuchElementException;
 import java.util.PriorityQueue;
 
+import lombok.AccessLevel;
+import lombok.RequiredArgsConstructor;
 import org.eclipse.jgit.revwalk.RevCommit;
 import org.jspecify.annotations.Nullable;
 
@@ -34,6 +36,7 @@ import org.jspecify.annotations.Nullable;
  * <p>
  * The underlying walk is read once, so the iterator cannot be restarted.
  */
+@RequiredArgsConstructor(access = AccessLevel.PACKAGE)
 final class DescendantsFirstCommits implements Iterator<RevCommit> {
 
     private final Iterator<RevCommit> commits;
@@ -43,10 +46,6 @@ final class DescendantsFirstCommits implements Iterator<RevCommit> {
      * The first commit of the next run, already read from the walk but not reported yet.
      */
     private @Nullable RevCommit nextRunStart;
-
-    DescendantsFirstCommits(Iterator<RevCommit> commits) {
-        this.commits = commits;
-    }
 
     @Override
     public boolean hasNext() {

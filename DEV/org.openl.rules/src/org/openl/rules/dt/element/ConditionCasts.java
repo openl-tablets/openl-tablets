@@ -1,18 +1,16 @@
 package org.openl.rules.dt.element;
 
+import lombok.AccessLevel;
 import lombok.Getter;
+import lombok.RequiredArgsConstructor;
 
 import org.openl.binding.impl.cast.IOpenCast;
 
+@RequiredArgsConstructor(access = AccessLevel.PACKAGE)
 public final class ConditionCasts {
     private final IOpenCast castToInputType;
     @Getter
     private final IOpenCast castToConditionType;
-
-    ConditionCasts(IOpenCast castToInputType, IOpenCast castToConditionType) {
-        this.castToInputType = castToInputType;
-        this.castToConditionType = castToConditionType;
-    }
 
     public boolean atLeastOneExists() {
         return castToInputType != null || castToConditionType != null;
@@ -39,5 +37,4 @@ public final class ConditionCasts {
         }
         return value;
     }
-
 }

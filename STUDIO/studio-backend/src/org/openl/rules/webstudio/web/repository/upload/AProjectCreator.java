@@ -8,6 +8,7 @@ import java.util.Map;
 
 import lombok.AccessLevel;
 import lombok.Getter;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
 import org.openl.rules.common.ProjectException;
@@ -19,6 +20,7 @@ import org.openl.studio.common.exception.RestRuntimeException;
 import org.openl.util.IOUtils;
 
 @Slf4j
+@RequiredArgsConstructor(access = AccessLevel.PROTECTED)
 public abstract class AProjectCreator {
 
 
@@ -31,13 +33,6 @@ public abstract class AProjectCreator {
     @Getter
     private String createdProjectName;
     private final Map<String, String> tags;
-
-    protected AProjectCreator(String projectName, String projectFolder, UserWorkspace userWorkspace, Map<String, String> tags) {
-        this.projectName = projectName;
-        this.projectFolder = projectFolder;
-        this.userWorkspace = userWorkspace;
-        this.tags = tags;
-    }
 
     /**
      * @return created project
@@ -106,5 +101,4 @@ public abstract class AProjectCreator {
     protected abstract RulesProjectBuilder getProjectBuilder() throws ProjectException;
 
     public abstract void destroy();
-
 }

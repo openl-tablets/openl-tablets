@@ -1,6 +1,7 @@
 package org.openl.rules.tableeditor.model.ui;
 
 import lombok.Getter;
+import lombok.RequiredArgsConstructor;
 import lombok.Setter;
 
 import org.openl.rules.table.ui.ICellFont;
@@ -10,6 +11,7 @@ import org.openl.rules.table.ui.ICellFont;
  */
 @Getter
 @Setter
+@RequiredArgsConstructor
 public final class CellModel implements ICellModel {
 
     private final int row;
@@ -25,11 +27,6 @@ public final class CellModel implements ICellModel {
     private BorderStyle[] borderStyle;
 
     private ICellFont font;
-
-    public CellModel(int row, int column) {
-        this.row = row;
-        this.column = column;
-    }
 
     /**
      * Set border style for a cell
