@@ -29,8 +29,6 @@ public interface IGrid {
 
     ICell getCell(int column, int row);
 
-    int getColumnWidth(int col);
-
     int getMaxColumnIndex(int row);
 
     int getMaxRowIndex();

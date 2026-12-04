@@ -66,12 +66,6 @@ public class CompositeGrid extends AGrid {
     }
 
     @Override
-    public int getColumnWidth(int col) {
-        var t = transform(col, 0);
-        return t == null ? 100 : t.grid().getColumnWidth(t.getCol());
-    }
-
-    @Override
     public int getMaxColumnIndex(int row) {
         return width - 1;
     }

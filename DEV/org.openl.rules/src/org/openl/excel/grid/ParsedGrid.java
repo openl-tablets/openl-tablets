@@ -84,11 +84,6 @@ public class ParsedGrid extends AGrid {
     }
 
     @Override
-    public int getColumnWidth(int i) {
-        return 0;
-    }
-
-    @Override
     public int getMaxColumnIndex(int row) {
         var internalRow = row - getFirstRowNum();
 

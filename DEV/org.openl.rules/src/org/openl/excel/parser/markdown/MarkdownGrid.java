@@ -351,11 +351,6 @@ public final class MarkdownGrid extends AGrid implements IWritableGrid {
     }
 
     @Override
-    public int getColumnWidth(int col) {
-        return 0;
-    }
-
-    @Override
     public int getMaxColumnIndex(int row) {
         return row < rows.size() ? rows.get(row).size() - 1 : 0;
     }

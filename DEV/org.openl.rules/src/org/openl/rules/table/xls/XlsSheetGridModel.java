@@ -427,16 +427,6 @@ public class XlsSheetGridModel extends AGrid implements IWritableGrid {
     }
 
     @Override
-    public int getColumnWidth(int col) {
-        var sheet = getSheet();
-        var w = sheet.getColumnWidth((short) col);
-        if (w == sheet.getDefaultColumnWidth()) {
-            return 79;
-        }
-        return w / 40;
-    }
-
-    @Override
     public int getMaxColumnIndex(int rownum) {
         var row = getSheet().getRow(rownum);
         return row == null ? 0 : row.getLastCellNum();

@@ -194,11 +194,6 @@ public class MockGridTable extends AGridTable {
         }
 
         @Override
-        public int getColumnWidth(int col) {
-            return 0;
-        }
-
-        @Override
         public int getMaxColumnIndex(int row) {
             return 0;
         }
