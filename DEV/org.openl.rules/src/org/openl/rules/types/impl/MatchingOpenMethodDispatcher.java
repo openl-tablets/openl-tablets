@@ -105,42 +105,6 @@ public class MatchingOpenMethodDispatcher extends OpenMethodDispatcher {
         return getDispatcherTable().getMember().getInfo();
     }
 
-    private enum MethodDispatchingPriority {
-        HIGHER,
-        LOWER,
-        EQUAL
-    }
-
-    private MethodDispatchingPriority compareMethodProperties(ITableProperties candidateProperties,
-                                                              ITableProperties mostPriorityProperties,
-                                                              List<String> notNullPropertyNames) {
-        var nested = false;
-        var contains = false;
-        for (String propName : notNullPropertyNames) {
-            switch (intersectionMatcher.match(propName, candidateProperties, mostPriorityProperties)) {
-                case NESTED:
-                    nested = true;
-                    break;
-                case CONTAINS:
-                    contains = true;
-                    break;
-                case EQUALS, UNKNOWN:
-                    // do nothing
-                    break;
-                case NO_INTERSECTION, PARTLY_INTERSECTS:
-                    return MethodDispatchingPriority.EQUAL;
-            }
-        }
-
-        if (nested && !contains) {
-            return MethodDispatchingPriority.HIGHER;
-        } else if (contains && !nested) {
-            return MethodDispatchingPriority.LOWER;
-        } else {
-            return MethodDispatchingPriority.EQUAL;
-        }
-    }
-
     private void maxMinSelectCandidates(Set<IOpenMethod> selected, IRulesRuntimeContext context) {
         // If more that one method
         if (selected.size() > 1) {
@@ -208,12 +172,10 @@ public class MatchingOpenMethodDispatcher extends OpenMethodDispatcher {
         var lowerCount = 0;
         for (IOpenMethod m : mostPriority) {
             ITableProperties mProperties = PropertiesHelper.getTableProperties(m);
-            var priority = compareMethodProperties(candidateProperties,
-                    mProperties,
-                    notNullPropertyNames);
-            if (priority == MethodDispatchingPriority.HIGHER) {
+            var priority = intersectionMatcher.compareNesting(notNullPropertyNames, candidateProperties, mProperties);
+            if (priority < 0) {
                 higherCount++;
-            } else if (priority == MethodDispatchingPriority.LOWER) {
+            } else if (priority > 0) {
                 lowerCount++;
             }
         }

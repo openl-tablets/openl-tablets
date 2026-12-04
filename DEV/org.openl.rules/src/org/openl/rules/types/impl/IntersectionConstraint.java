@@ -1,17 +1,21 @@
 package org.openl.rules.types.impl;
 
+import java.util.function.BiFunction;
+import java.util.function.Function;
+
+import lombok.RequiredArgsConstructor;
+
 import org.openl.rules.table.properties.ITableProperties;
 
-public abstract class IntersectionConstraint<P> {
+@RequiredArgsConstructor
+public class IntersectionConstraint<P> {
 
-    protected abstract IntersectionType matchNotNulls(P firstValue, P secondValue);
-
-    protected abstract P getPropertyValue(ITableProperties secondProperties);
+    private final Function<ITableProperties, P> propertyValue;
+    private final BiFunction<P, P, IntersectionType> notNullsMatcher;
 
     public IntersectionType match(ITableProperties firstProperties, ITableProperties secondProperties) {
-        var firstValue = getPropertyValue(firstProperties);
-        var secondValue = getPropertyValue(secondProperties);
-
+        var firstValue = propertyValue.apply(firstProperties);
+        var secondValue = propertyValue.apply(secondProperties);
         return matchValues(firstValue, secondValue);
     }
 
@@ -27,7 +31,7 @@ public abstract class IntersectionConstraint<P> {
             return IntersectionType.NESTED;
         }
 
-        return matchNotNulls(firstValue, secondValue);
+        return notNullsMatcher.apply(firstValue, secondValue);
     }
 
     @SuppressWarnings("unchecked")
@@ -52,7 +56,7 @@ public abstract class IntersectionConstraint<P> {
         var hasEqualElements = false;
         var hasAbsentElements = false;
         for (Comparable<T> value : firstValue) {
-            if (containsElement(secondValue, value)) {
+            if (MatchingConstraint.contains(secondValue, value)) {
                 hasEqualElements = true;
             } else {
                 hasAbsentElements = true;
@@ -63,17 +67,5 @@ public abstract class IntersectionConstraint<P> {
         }
 
         return hasEqualElements ? IntersectionType.PARTLY_INTERSECTS : IntersectionType.NO_INTERSECTION;
-    }
-
-    @SuppressWarnings("unchecked")
-    private static <T> boolean containsElement(Comparable<T>[] cmp1, Comparable<T> cmp2) {
-
-        for (Comparable<T> element : cmp1) {
-            if (element.compareTo((T) cmp2) == 0) {
-                return true;
-            }
-        }
-
-        return false;
     }
 }

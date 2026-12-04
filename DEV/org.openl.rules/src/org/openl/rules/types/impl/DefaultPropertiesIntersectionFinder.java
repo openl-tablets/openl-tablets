@@ -23,128 +23,62 @@ public class DefaultPropertiesIntersectionFinder {
         return mc.match(props1, props2);
     }
 
+    /**
+     * Compares the tables by how the given dimensional properties intersect: the table whose properties are nested
+     * into the properties of the other table goes first.
+     *
+     * @return {@code -1} or {@code 1} for nested properties, or {@code 0} when the properties are equal, not
+     * intersected, partly intersected, or nested both ways
+     */
+    public int compareNesting(Iterable<String> propNames, ITableProperties props1, ITableProperties props2) {
+        var nested = false;
+        var contains = false;
+        for (String propName : propNames) {
+            switch (match(propName, props1, props2)) {
+                case NESTED -> nested = true;
+                case CONTAINS -> contains = true;
+                case NO_INTERSECTION, PARTLY_INTERSECTS -> {
+                    return 0;
+                }
+                // an equal or unknown intersection does not affect the order
+                default -> { }
+            }
+        }
+        return nested == contains ? 0 : nested ? -1 : 1;
+    }
+
     protected void initialize() {
         // <<< INSERT >>>
-        constraints.put("caRegions", new IntersectionConstraint<org.openl.rules.enumeration.CaRegionsEnum[]>() {
-
-            @Override
-            protected org.openl.rules.enumeration.CaRegionsEnum[] getPropertyValue(ITableProperties properties) {
-                return properties.getCaRegions();
-            }
-
-            @Override
-            protected IntersectionType matchNotNulls(org.openl.rules.enumeration.CaRegionsEnum[] firstValue, org.openl.rules.enumeration.CaRegionsEnum[] secondValue) {
-                return intersectionForCONTAINS(firstValue, secondValue);
-            }
-        });
-        constraints.put("caProvinces", new IntersectionConstraint<org.openl.rules.enumeration.CaProvincesEnum[]>() {
-
-            @Override
-            protected org.openl.rules.enumeration.CaProvincesEnum[] getPropertyValue(ITableProperties properties) {
-                return properties.getCaProvinces();
-            }
-
-            @Override
-            protected IntersectionType matchNotNulls(org.openl.rules.enumeration.CaProvincesEnum[] firstValue, org.openl.rules.enumeration.CaProvincesEnum[] secondValue) {
-                return intersectionForCONTAINS(firstValue, secondValue);
-            }
-        });
-        constraints.put("country", new IntersectionConstraint<org.openl.rules.enumeration.CountriesEnum[]>() {
-
-            @Override
-            protected org.openl.rules.enumeration.CountriesEnum[] getPropertyValue(ITableProperties properties) {
-                return properties.getCountry();
-            }
-
-            @Override
-            protected IntersectionType matchNotNulls(org.openl.rules.enumeration.CountriesEnum[] firstValue, org.openl.rules.enumeration.CountriesEnum[] secondValue) {
-                return intersectionForCONTAINS(firstValue, secondValue);
-            }
-        });
-        constraints.put("region", new IntersectionConstraint<org.openl.rules.enumeration.RegionsEnum[]>() {
-
-            @Override
-            protected org.openl.rules.enumeration.RegionsEnum[] getPropertyValue(ITableProperties properties) {
-                return properties.getRegion();
-            }
-
-            @Override
-            protected IntersectionType matchNotNulls(org.openl.rules.enumeration.RegionsEnum[] firstValue, org.openl.rules.enumeration.RegionsEnum[] secondValue) {
-                return intersectionForCONTAINS(firstValue, secondValue);
-            }
-        });
-        constraints.put("currency", new IntersectionConstraint<org.openl.rules.enumeration.CurrenciesEnum[]>() {
-
-            @Override
-            protected org.openl.rules.enumeration.CurrenciesEnum[] getPropertyValue(ITableProperties properties) {
-                return properties.getCurrency();
-            }
-
-            @Override
-            protected IntersectionType matchNotNulls(org.openl.rules.enumeration.CurrenciesEnum[] firstValue, org.openl.rules.enumeration.CurrenciesEnum[] secondValue) {
-                return intersectionForCONTAINS(firstValue, secondValue);
-            }
-        });
-        constraints.put("lang", new IntersectionConstraint<org.openl.rules.enumeration.LanguagesEnum[]>() {
-
-            @Override
-            protected org.openl.rules.enumeration.LanguagesEnum[] getPropertyValue(ITableProperties properties) {
-                return properties.getLang();
-            }
-
-            @Override
-            protected IntersectionType matchNotNulls(org.openl.rules.enumeration.LanguagesEnum[] firstValue, org.openl.rules.enumeration.LanguagesEnum[] secondValue) {
-                return intersectionForCONTAINS(firstValue, secondValue);
-            }
-        });
-        constraints.put("lob", new IntersectionConstraint<java.lang.String[]>() {
-
-            @Override
-            protected java.lang.String[] getPropertyValue(ITableProperties properties) {
-                return properties.getLob();
-            }
-
-            @Override
-            protected IntersectionType matchNotNulls(java.lang.String[] firstValue, java.lang.String[] secondValue) {
-                return intersectionForCONTAINS(firstValue, secondValue);
-            }
-        });
-        constraints.put("usregion", new IntersectionConstraint<org.openl.rules.enumeration.UsRegionsEnum[]>() {
-
-            @Override
-            protected org.openl.rules.enumeration.UsRegionsEnum[] getPropertyValue(ITableProperties properties) {
-                return properties.getUsregion();
-            }
-
-            @Override
-            protected IntersectionType matchNotNulls(org.openl.rules.enumeration.UsRegionsEnum[] firstValue, org.openl.rules.enumeration.UsRegionsEnum[] secondValue) {
-                return intersectionForCONTAINS(firstValue, secondValue);
-            }
-        });
-        constraints.put("state", new IntersectionConstraint<org.openl.rules.enumeration.UsStatesEnum[]>() {
-
-            @Override
-            protected org.openl.rules.enumeration.UsStatesEnum[] getPropertyValue(ITableProperties properties) {
-                return properties.getState();
-            }
-
-            @Override
-            protected IntersectionType matchNotNulls(org.openl.rules.enumeration.UsStatesEnum[] firstValue, org.openl.rules.enumeration.UsStatesEnum[] secondValue) {
-                return intersectionForCONTAINS(firstValue, secondValue);
-            }
-        });
-        constraints.put("nature", new IntersectionConstraint<java.lang.String>() {
-
-            @Override
-            protected java.lang.String getPropertyValue(ITableProperties properties) {
-                return properties.getNature();
-            }
-
-            @Override
-            protected IntersectionType matchNotNulls(java.lang.String firstValue, java.lang.String secondValue) {
-                return intersectionForEQ(firstValue, secondValue);
-            }
-        });
+        constraints.put("caRegions",
+                new IntersectionConstraint<>(ITableProperties::getCaRegions,
+                        IntersectionConstraint::intersectionForCONTAINS));
+        constraints.put("caProvinces",
+                new IntersectionConstraint<>(ITableProperties::getCaProvinces,
+                        IntersectionConstraint::intersectionForCONTAINS));
+        constraints.put("country",
+                new IntersectionConstraint<>(ITableProperties::getCountry,
+                        IntersectionConstraint::intersectionForCONTAINS));
+        constraints.put("region",
+                new IntersectionConstraint<>(ITableProperties::getRegion,
+                        IntersectionConstraint::intersectionForCONTAINS));
+        constraints.put("currency",
+                new IntersectionConstraint<>(ITableProperties::getCurrency,
+                        IntersectionConstraint::intersectionForCONTAINS));
+        constraints.put("lang",
+                new IntersectionConstraint<>(ITableProperties::getLang,
+                        IntersectionConstraint::intersectionForCONTAINS));
+        constraints.put("lob",
+                new IntersectionConstraint<>(ITableProperties::getLob,
+                        IntersectionConstraint::intersectionForCONTAINS));
+        constraints.put("usregion",
+                new IntersectionConstraint<>(ITableProperties::getUsregion,
+                        IntersectionConstraint::intersectionForCONTAINS));
+        constraints.put("state",
+                new IntersectionConstraint<>(ITableProperties::getState,
+                        IntersectionConstraint::intersectionForCONTAINS));
+        constraints.put("nature",
+                new IntersectionConstraint<>(ITableProperties::getNature,
+                        IntersectionConstraint::intersectionForEQ));
         // <<< END INSERT >>>
     }
 

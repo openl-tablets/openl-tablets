@@ -1,17 +1,24 @@
 package org.openl.rules.types.impl;
 
 import java.lang.reflect.Array;
+import java.util.function.BiPredicate;
+import java.util.function.Function;
+
+import lombok.RequiredArgsConstructor;
 
 import org.openl.rules.context.IRulesRuntimeContext;
 import org.openl.rules.table.properties.ITableProperties;
 
-public abstract class MatchingConstraint<P, C> {
+@RequiredArgsConstructor
+public class MatchingConstraint<P, C> {
+
+    private final Function<ITableProperties, P> propertyValue;
+    private final Function<IRulesRuntimeContext, C> contextValue;
+    private final BiPredicate<P, C> notNullsMatcher;
 
     public MatchingResult match(ITableProperties properties, IRulesRuntimeContext context) {
-
-        var contextValue = getContextValue(context);
-        var propertyValue = getPropertyValue(properties);
-
+        var contextValue = this.contextValue.apply(context);
+        var propertyValue = this.propertyValue.apply(properties);
         return matchValues(propertyValue, contextValue);
     }
 
@@ -25,18 +32,12 @@ public abstract class MatchingConstraint<P, C> {
             return MatchingResult.MATCH_BY_DEFAULT;
         }
 
-        if (matchNotNulls(propertyValue, contextValue)) {
+        if (notNullsMatcher.test(propertyValue, contextValue)) {
             return MatchingResult.MATCH;
         }
 
         return MatchingResult.NO_MATCH;
     }
-
-    protected abstract P getPropertyValue(ITableProperties properties);
-
-    protected abstract C getContextValue(IRulesRuntimeContext context);
-
-    protected abstract boolean matchNotNulls(P propValue, C contextValue);
 
     @SuppressWarnings("unchecked")
     public static <T> boolean le(Comparable<T> cmp1, Comparable<T> cmp2) {
