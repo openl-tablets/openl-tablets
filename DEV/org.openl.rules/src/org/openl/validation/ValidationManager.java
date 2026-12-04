@@ -58,7 +58,6 @@ public class ValidationManager {
                 ValidationResult result;
                 try {
                     result = validator.validate(openClass);
-                    results.add(result);
                 } catch (Exception e) {
                     result = new ValidationResult(
                             List.of(
