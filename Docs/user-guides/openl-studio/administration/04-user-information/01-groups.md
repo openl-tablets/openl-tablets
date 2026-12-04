@@ -54,30 +54,39 @@ deployment repository. A Viewer role on the deployment repository alone is not s
 
 ###### Role Inheritance and Conflict Resolution
 
-Roles can be assigned at two levels: the **repository** level and the **project** level. When a role is assigned at the
-repository level, it applies to all projects within that repository unless a more specific project-level role is also
-configured.
+Roles can be assigned at two levels: the **repository** level and the **project** level. A role assigned at the
+repository level applies to all projects within that repository.
 
 The following rules apply when resolving a user's effective access:
 
-- **Project-level role takes precedence over repository-level role.** When a role is explicitly assigned on a project,
-  that role determines the user's access to that project, regardless of what role the user has on the parent repository.
+- **Roles add up.** The roles a user has on a project and on its repository combine, and the user gets every permission
+  any of them grants. A lower role on a project does not restrict a higher role inherited from the repository.
 
-- **Repository-level role is inherited when no project-level role is set.** If no explicit ACL entry exists for a
-  project, the user's access falls back to the role assigned at the repository level.
+- **A project-level role extends access to that project only.** A Viewer of the repository who has the Contributor role
+  on one project edits that project and only views the other projects of the repository.
 
 - **When a user belongs to multiple groups, the most permissive role applies.** If a user is a member of two groups and
   one group has Viewer access and the other has Contributor access on the same resource, the user effectively has
   Contributor access.
 
+- **The creator of a project gets the Contributor role on it.** The role is listed among the project roles of the user
+  and is changed or revoked like any other role.
+
 **Examples:**
 
-| Repository Role | Project Role | Effective Access on the Project                                           |
-|-----------------|--------------|---------------------------------------------------------------------------|
-| Viewer          | Contributor  | **Contributor** — the explicit project role overrides the repository role |
-| Contributor     | Viewer       | **Viewer** — the explicit project role overrides the repository role      |
-| Contributor     | *(none)*     | **Contributor** — the repository role is inherited                        |
-| *(none)*        | Viewer       | **Viewer** — only the project-level role applies                          |
+| Repository Role | Project Role | Effective Access on the Project                                                  |
+|-----------------|--------------|----------------------------------------------------------------------------------|
+| Viewer          | Contributor  | **Contributor** — the project role adds Create, Edit and Delete on the project   |
+| Contributor     | Viewer       | **Contributor** — the repository role still grants Create, Edit and Delete       |
+| Contributor     | *(none)*     | **Contributor** — the repository role is inherited                               |
+| *(none)*        | Viewer       | **Viewer** — only the project-level role applies                                 |
+
+Deleting is decided at the level above the deleted resource:
+
+- **Deleting folders and files of a project** takes the **Delete** permission on the project. Folders and files have no
+  roles of their own: whoever added them, they are deleted under the role on the project.
+- **Deleting a project** takes the **Delete** permission on its repository. The creator of the project can also delete
+  it with the **Delete** permission on the project itself, which the Contributor role they get includes.
 
 ##### Understanding the Default Group
 

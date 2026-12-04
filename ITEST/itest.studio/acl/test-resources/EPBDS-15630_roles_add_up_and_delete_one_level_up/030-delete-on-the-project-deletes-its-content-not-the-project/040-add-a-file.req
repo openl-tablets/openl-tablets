@@ -1,0 +1,10 @@
+POST /rest/projects/{PROJECT_ID}/files/docs/ HTTP/1.1
+Authorization: ${USER_AUTH}
+Content-Type: multipart/form-data; boundary=MULTIBOUND
+
+--MULTIBOUND
+Content-Disposition: form-data; name="file"; filename="project.txt"
+Content-Type: text/plain
+
+A file the user adds
+--MULTIBOUND--

@@ -1,0 +1,3 @@
+DELETE /rest/projects/{PROJECT_ID}/files/docs/project.txt HTTP/1.1
+Authorization: ${USER_AUTH}
+
