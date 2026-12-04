@@ -795,8 +795,7 @@ Each stage is one change that builds and passes on its own.
       the properties of the project to the ones of the Java class. So a property a project declares is set in a
       table and in a Properties table, is checked as a built-in business one, tells the versions of a table apart
       and takes part in the dispatching.
-    - Until stage 5 a value of a list of the project is kept as its code, a `String`, and is not checked against
-      the list.
+    - A value of a list of the project is kept as its code, a `String`.
     - `@status` is the `deprecation` of the definitions of the dimension. A table that sets a property of a
       `deprecated` dimension gets a warning, and one of a `disabled` dimension an error. `DispatchPlan` has no
       check and no priority rule for a `disabled` dimension, and the dispatcher table no condition.
@@ -814,7 +813,15 @@ Each stage is one change that builds and passes on its own.
     - A rule reads the properties of the project it is written for through `$properties` and
       `$dispatchingProperties`, as it reads the built-in ones: `$properties.channel`. Rules only read them.
 5. **Value types.** The type of a property with values, the aliases of the built-in enums, a list of the
-   project for a built-in property; matching by codes.
+   project for a built-in property; matching by codes. In progress.
+    - `ValueTypes` gives a type per list of values a project declares: `Channel` for `channel.properties`, a text
+      limited to the codes. The table property and the attribute of the context take it, so a code out of the list
+      is an error of the table, of the Properties table and of the `_context_` column of a Test table.
+    - `RulesModuleBindingContext` finds the type by its name after the types of the project and the imported
+      classes, so a Datatype table or a class of the same name wins. A rule declares parameters of it.
+    - Still to do: the warning of a clash of names, the names of the built-in lists (`Country` for
+      `CountriesEnum`), a list of the project for a built-in dimension with matching by codes, `@pattern`, the
+      codes in file name patterns with `Any`, and the order of the codes in `<` and `max`.
 6. **Priority.** `priority.conf` and `specific`.
 7. **OpenL Rule Services.** Requests, the OpenAPI schema with the new names of the value types, logging.
 8. **OpenL Studio.** The REST definitions from the model, the editors, the MCP tool.

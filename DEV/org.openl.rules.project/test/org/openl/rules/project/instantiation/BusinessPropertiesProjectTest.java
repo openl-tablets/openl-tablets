@@ -251,6 +251,65 @@ class BusinessPropertiesProjectTest {
     }
 
     @Test
+    void valueOutOfTheListOfAProjectIsAnErrorOfTheTable() throws Exception {
+        write("main/business-properties/channel.properties", "WEB=Web\nAGENT=Agent\n");
+        writeWorkbook("main", "greet", "channel", "WEB", "PHONE");
+
+        var errors = errors(factory());
+
+        assertTrue(errors.stream().anyMatch(error -> error.contains("PHONE")), errors::toString);
+    }
+
+    @Test
+    void valueOutOfTheListOfAProjectIsAnErrorOfATestTable() throws Exception {
+        write("main/business-properties/channel.properties", "WEB=Web\nAGENT=Agent\n");
+        writeWorkbook("main", "greet", "channel", "WEB", "AGENT");
+        writeTest("main", "channel", "WEB", "PHONE");
+
+        var errors = errors(factory(false));
+
+        assertTrue(errors.stream().anyMatch(error -> error.contains("PHONE")), errors::toString);
+    }
+
+    @Test
+    void listOfAProjectIsATypeOfItsRules() throws Exception {
+        write("main/business-properties/channel.properties", "WEB=Web\nAGENT=Agent\n");
+        try (var workbook = new XSSFWorkbook();
+                var output = Files.newOutputStream(workspace.resolve("main/rules.xlsx"))) {
+            var sheet = workbook.createSheet("Rules");
+            writeTable(sheet, 1, "greet", "channel", "WEB", "= first($properties.channel)");
+            writeMethod(sheet, 7, "String first(Channel[] channels)", "return channels[0];");
+            workbook.write(output);
+        }
+        var factory = factory();
+
+        assertEquals(List.of(), errors(factory));
+        assertEquals("WEB", greet(factory, "WEB"));
+    }
+
+    @Test
+    void datatypeOfAProjectWinsOverTheNameOfAList() throws Exception {
+        write("main/business-properties/channel.properties", "WEB=Web\nAGENT=Agent\n");
+        try (var workbook = new XSSFWorkbook();
+                var output = Files.newOutputStream(workspace.resolve("main/rules.xlsx"))) {
+            var sheet = workbook.createSheet("Rules");
+            writeTable(sheet, 1, "greet", "channel", "WEB", "= name(new Channel())");
+            writeMethod(sheet, 7, "String name(Channel channel)", "return \"datatype\";");
+            var header = sheet.createRow(14);
+            header.createCell(1).setCellValue("Datatype Channel");
+            sheet.addMergedRegion(new CellRangeAddress(14, 14, 1, 2));
+            var field = sheet.createRow(15);
+            field.createCell(1).setCellValue("String");
+            field.createCell(2).setCellValue("title");
+            workbook.write(output);
+        }
+        var factory = factory();
+
+        assertEquals(List.of(), errors(factory));
+        assertEquals("datatype", greet(factory, "WEB"));
+    }
+
+    @Test
     void propertyNoProjectDeclaresIsAnError() throws Exception {
         writeWorkbook("main", "greet", "channel", "WEB", "AGENT");
 
@@ -414,6 +473,11 @@ class BusinessPropertiesProjectTest {
                 sheet.addMergedRegion(new CellRangeAddress(row + i, row + i, 1, 3));
             }
         }
+    }
+
+    private static void writeMethod(Sheet sheet, int row, String header, String body) {
+        sheet.createRow(row).createCell(1).setCellValue("Method " + header);
+        sheet.createRow(row + 1).createCell(1).setCellValue(body);
     }
 
     private void write(String file, String text) throws IOException {

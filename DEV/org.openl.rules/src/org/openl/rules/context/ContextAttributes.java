@@ -8,6 +8,7 @@ import java.util.TreeMap;
 import org.jspecify.annotations.NullMarked;
 import org.jspecify.annotations.Nullable;
 
+import org.openl.rules.table.properties.def.ValueTypes;
 import org.openl.rules.table.properties.model.Dimension;
 import org.openl.rules.table.properties.model.PropertyModel;
 import org.openl.types.IOpenClass;
@@ -56,7 +57,7 @@ public final class ContextAttributes {
      */
     public static IOpenClass openClass(PropertyModel model) {
         return model == PropertyModel.builtIn() ? JavaOpenClass.getOpenClass(DefaultRulesRuntimeContext.class)
-                : new ContextOpenClass(of(model));
+                : new ContextOpenClass(model);
     }
 
     private static Class<?> type(Dimension dimension) {
@@ -71,12 +72,19 @@ public final class ContextAttributes {
 
         private final Map<String, IOpenField> fields;
 
-        ContextOpenClass(Map<String, Class<?>> attributes) {
+        ContextOpenClass(PropertyModel model) {
             super(DefaultRulesRuntimeContext.class);
             var own = new TreeMap<>(super.fieldMap());
-            attributes.forEach((name, type) -> own
-                .computeIfAbsent(name, key -> new AttributeField(this, key, JavaOpenClass.getOpenClass(type))));
+            of(model).forEach((name, type) -> own
+                .computeIfAbsent(name, key -> new AttributeField(this, key, type(model, key, type))));
             this.fields = Map.copyOf(own);
+        }
+
+        /** The value type of the list of the project the attribute takes its values from, or its Java type. */
+        private static IOpenClass type(PropertyModel model, String name, Class<?> javaType) {
+            var dimension = model.dimension(name);
+            var valueType = dimension == null ? null : ValueTypes.of(dimension);
+            return valueType != null ? valueType : JavaOpenClass.getOpenClass(javaType);
         }
 
         @Override
