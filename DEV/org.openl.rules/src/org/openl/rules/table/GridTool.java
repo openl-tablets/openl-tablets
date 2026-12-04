@@ -1,5 +1,10 @@
 package org.openl.rules.table;
 
+import static org.openl.rules.table.actions.UndoableEditTableAction.COLUMNS;
+import static org.openl.rules.table.actions.UndoableEditTableAction.INSERT;
+import static org.openl.rules.table.actions.UndoableEditTableAction.REMOVE;
+import static org.openl.rules.table.actions.UndoableEditTableAction.ROWS;
+
 import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.IntStream;
@@ -32,10 +37,6 @@ import org.openl.rules.table.ui.CellStyle;
 public final class GridTool {
 
     private static final String PROPERTIES_SECTION_NAME = "properties";
-    private static final boolean COLUMNS = true;
-    private static final boolean ROWS = false;
-    private static final boolean INSERT = true;
-    private static final boolean REMOVE = false;
 
     /**
      * Searches all merged regions inside the specified region of table for regions that grow over inserted lines.
