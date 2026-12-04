@@ -138,12 +138,21 @@ class ProjectFileRootTest {
     }
 
     @Test
-    void fileOfAProjectKeptAsAnArchiveStaysInTheArchive() throws Exception {
+    void fileOfAClosedProjectKeptAsAnArchiveIsWrittenThroughTheArchive() throws Exception {
         var archive = mock(Repository.class);
-        var file = new AProjectResource(project, archive, named("Project1/rules.xml"));
-        when(project.getArtefacts()).thenReturn(List.of(file));
+        when(project.getArtefacts()).thenReturn(List.of(new AProjectResource(project, archive,
+                named("Project1/rules.xml"))));
 
-        assertSame(file, root.readFolder(null).getArtefact("rules.xml"));
+        var file = root.readFolder(null).getArtefact("rules.xml");
+
+        assertInstanceOf(ArchivedProjectRepository.class, file.getRepository());
+        assertInstanceOf(ArchivedProjectRepository.class, root.writeFolder().getRepository());
+    }
+
+    @Test
+    void fileOfAnOpenedProjectKeptAsAnArchiveIsWrittenToItsWorkingCopy() {
+        when(project.isOpened()).thenReturn(true);
+
         assertSame(project, root.writeFolder());
     }
 

@@ -285,6 +285,7 @@ class ProjectFilesEditLockTest {
 
     private void closedProject() {
         when(project.isOpened()).thenReturn(false);
+        when(project.isFolder()).thenReturn(true);
         when(project.isLockedByMe()).thenReturn(true);
     }
 

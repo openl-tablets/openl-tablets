@@ -113,19 +113,29 @@ public class ProjectFileRoot implements FileRoot {
      * The current state of the project, as it is read and written, built on first use.
      *
      * <p>An opened project is written to its working copy, and the user names the change when the project
-     * is saved. A closed project kept in folders is committed straight to the design repository, so each of
-     * its writes becomes a commit of the current user, with a message naming the write.
-     *
-     * <p>A project kept as an archive is written through its archive, as it always is.
+     * is saved. A closed project is committed straight to the design repository, so each of its writes becomes a
+     * commit of the current user, with a message naming the write. A closed project kept as an archive is written
+     * through its archive: each write is a commit of the whole archive.
      */
     private synchronized AProject current() {
         if (current == null) {
-            var repository = project.getRepository();
-            current = !project.isOpened() && project.isFolder() && repository instanceof BranchRepository design
-                    ? new AuthoredProject(project, new AuthoringRepository(design, author))
-                    : project;
+            current = writtenAs();
         }
         return current;
+    }
+
+    private AProject writtenAs() {
+        if (project.isOpened()) {
+            return project;
+        }
+        var repository = project.getRepository();
+        if (!project.isFolder()) {
+            return new AuthoredProject(project,
+                    new ArchivedProjectRepository(repository, project.getFolderPath(), author));
+        }
+        return repository instanceof BranchRepository design
+                ? new AuthoredProject(project, new AuthoringRepository(design, author))
+                : project;
     }
 
     @Override
@@ -199,7 +209,7 @@ public class ProjectFileRoot implements FileRoot {
             // copy of an opened project ignores the author and stamps it on check-in instead.
             folderData.setAuthor(author.get());
             try {
-                project.getRepository().save(folderData, repoItems, changesetType);
+                current().getRepository().save(folderData, repoItems, changesetType);
             } catch (IOException e) {
                 // The cause says why the repository refused the commit, for a caller that logs the conflict.
                 var conflict = new ConflictException("file.archive.upload.failed.message");
@@ -207,7 +217,7 @@ public class ProjectFileRoot implements FileRoot {
                 throw conflict;
             }
             // The save bypasses the artefact tree, so drop its cached state.
-            project.refresh();
+            forgetFiles();
             awaitIndex();
         } finally {
             unlockIfClosed();
