@@ -202,11 +202,6 @@ public final class NullOpenClass implements IOpenClass {
     }
 
     @Override
-    public void addType(IOpenClass type) {
-        // The null type carries nothing.
-    }
-
-    @Override
     public IOpenClass findType(String typeName) {
         // Default implementation
         return null;

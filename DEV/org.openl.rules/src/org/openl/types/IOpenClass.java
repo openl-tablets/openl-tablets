@@ -126,16 +126,6 @@ public interface IOpenClass extends IType, IMethodFactory, IMetaHolder {
      */
     Collection<IOpenClass> superClasses();
 
-    /**
-     * Add new type to internal types list. If the type with the same name already exists exception will be thrown.
-     *
-     * @param type IOpenClass instance
-     * @throws Exception if an error had occurred.
-     */
-    // IOpenClass keeps its method signatures, as DEV/AGENTS.md requires for the type system interfaces.
-    @SuppressWarnings("java:S112")
-    void addType(IOpenClass type) throws Exception;
-
     IOpenClass findType(String name);
 
     /**

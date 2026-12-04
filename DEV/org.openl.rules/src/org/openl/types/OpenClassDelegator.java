@@ -158,11 +158,6 @@ public class OpenClassDelegator implements IOpenClass {
     }
 
     @Override
-    public void addType(IOpenClass type) throws Exception {
-        delegate.addType(type);
-    }
-
-    @Override
     public IOpenClass findType(String name) {
         return delegate.findType(name);
     }

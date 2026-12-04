@@ -184,11 +184,6 @@ public class StaticOpenClass implements IOpenClass {
     }
 
     @Override
-    public void addType(IOpenClass type) throws Exception {
-        throw new UnsupportedOperationException();
-    }
-
-    @Override
     public IOpenClass findType(String name) {
         return new StaticOpenClass(delegate.findType(name));
     }

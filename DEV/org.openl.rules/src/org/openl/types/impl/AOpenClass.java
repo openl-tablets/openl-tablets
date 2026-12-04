@@ -422,15 +422,6 @@ public abstract class AOpenClass implements IOpenClass {
         return getName();
     }
 
-    /**
-     * Default implementation.
-     *
-     * @param type IOpenClass instance
-     */
-    @Override
-    public void addType(IOpenClass type) {
-    }
-
     @Override
     public IOpenClass findType(String name) {
         return null;

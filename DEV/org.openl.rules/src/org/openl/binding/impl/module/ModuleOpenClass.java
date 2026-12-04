@@ -113,7 +113,6 @@ public class ModuleOpenClass extends ComponentOpenClass {
      *
      * @param type IOpenClass instance
      */
-    @Override
     public void addType(IOpenClass type) {
         addType(type.getName(), type, true);
         addType(type.getJavaName(), type, false);
