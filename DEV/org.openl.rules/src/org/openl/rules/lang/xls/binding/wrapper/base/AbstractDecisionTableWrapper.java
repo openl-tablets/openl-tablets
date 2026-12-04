@@ -99,11 +99,6 @@ public abstract class AbstractDecisionTableWrapper extends DecisionTable {
     }
 
     @Override
-    public void setRuleRow(RuleRow ruleRow) {
-        delegate.setRuleRow(ruleRow);
-    }
-
-    @Override
     public ILogicalTable getRuleTable(int ruleIndex) {
         return delegate.getRuleTable(ruleIndex);
     }

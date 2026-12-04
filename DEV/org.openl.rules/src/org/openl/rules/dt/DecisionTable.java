@@ -52,7 +52,6 @@ public class DecisionTable extends ExecutableRulesMethod implements IDecisionTab
      * Optional non-functional row with rule indexes.
      */
     @Getter
-    @Setter
     private RuleRow ruleRow;
 
     @Getter
