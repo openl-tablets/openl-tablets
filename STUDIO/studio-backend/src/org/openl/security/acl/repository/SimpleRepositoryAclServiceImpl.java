@@ -8,6 +8,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.function.Predicate;
 import java.util.function.UnaryOperator;
 
 import lombok.extern.slf4j.Slf4j;
@@ -276,11 +277,17 @@ public class SimpleRepositoryAclServiceImpl implements SimpleRepositoryAclServic
     }
 
     protected void removePermissions(ObjectIdentity objectIdentity) {
+        removeAces(objectIdentity, ace -> true);
+    }
+
+    private void removeAces(ObjectIdentity objectIdentity, Predicate<AccessControlEntry> removed) {
         try {
             evictCache(objectIdentity);
             var acl = (MutableAcl) aclService.readAclById(objectIdentity);
             for (var i = acl.getEntries().size() - 1; i >= 0; i--) {
-                acl.deleteAce(i);
+                if (removed.test(acl.getEntries().get(i))) {
+                    acl.deleteAce(i);
+                }
             }
             aclService.updateAcl(acl);
         } catch (NotFoundException ignored) {
@@ -316,19 +323,7 @@ public class SimpleRepositoryAclServiceImpl implements SimpleRepositoryAclServic
         if (sids == null) {
             return;
         }
-        try {
-            evictCache(objectIdentity);
-            var acl = (MutableAcl) aclService.readAclById(objectIdentity);
-            for (var i = acl.getEntries().size() - 1; i >= 0; i--) {
-                var ace = acl.getEntries().get(i);
-                if (sids.contains(ace.getSid())) {
-                    acl.deleteAce(i);
-                }
-            }
-            aclService.updateAcl(acl);
-        } catch (NotFoundException ignored) {
-            // no ACL entry exists for this object; nothing to remove
-        }
+        removeAces(objectIdentity, ace -> sids.contains(ace.getSid()));
     }
 
     @Override
@@ -346,22 +341,10 @@ public class SimpleRepositoryAclServiceImpl implements SimpleRepositoryAclServic
         if (permissions == null) {
             return;
         }
-        try {
-            evictCache(objectIdentity);
-            var acl = (MutableAcl) aclService.readAclById(objectIdentity);
-            for (var i = acl.getEntries().size() - 1; i >= 0; i--) {
-                var ace = acl.getEntries().get(i);
-                if (ace.isGranting()) {
-                    List<Permission> p = permissions.get(ace.getSid());
-                    if (p != null && p.contains(ace.getPermission())) {
-                        acl.deleteAce(i);
-                    }
-                }
-            }
-            aclService.updateAcl(acl);
-        } catch (NotFoundException ignored) {
-            // no ACL entry exists for this object; nothing to remove
-        }
+        removeAces(objectIdentity, ace -> {
+            List<Permission> p = ace.isGranting() ? permissions.get(ace.getSid()) : null;
+            return p != null && p.contains(ace.getPermission());
+        });
     }
 
     @Override
