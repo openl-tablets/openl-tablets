@@ -35,6 +35,15 @@ public interface DesignTimeRepository extends ProjectsContainer {
     boolean hasProject(String repositoryId, String name);
 
     /**
+     * Returns a project by its name.
+     *
+     * @param name project name
+     * @return project by name
+     * @throws ProjectException if the repository does not hold a project with given name
+     */
+    AProject getProject(String repositoryId, String name) throws ProjectException;
+
+    /**
      * Returns whether a logical project exists, including entries hidden from the current security view.
      *
      * <p>This method is intended for name-collision checks. Callers must report only a generic conflict and must not

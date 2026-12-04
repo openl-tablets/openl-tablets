@@ -46,7 +46,13 @@ public interface UserWorkspace extends ProjectsContainer {
 
     WorkspaceUser getUser();
 
-    @Override
+    /**
+     * Returns a project by its name.
+     *
+     * @param name project name
+     * @return project by name
+     * @throws ProjectException if the workspace does not hold a project with given name
+     */
     RulesProject getProject(String repositoryId, String name) throws ProjectException;
 
     RulesProject getProject(String repositoryId, String name, boolean refreshBefore) throws ProjectException;

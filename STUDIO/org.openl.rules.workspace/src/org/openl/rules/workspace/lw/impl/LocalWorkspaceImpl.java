@@ -18,7 +18,6 @@ import lombok.AccessLevel;
 import lombok.Getter;
 import org.jspecify.annotations.Nullable;
 
-import org.openl.rules.common.ProjectException;
 import org.openl.rules.project.abstraction.AProject;
 import org.openl.rules.project.impl.local.InPlaceRepository;
 import org.openl.rules.project.impl.local.LocalRepository;
@@ -119,16 +118,6 @@ public class LocalWorkspaceImpl implements LocalWorkspace {
         }
         repository.initialize();
         return repository;
-    }
-
-    @Override
-    public AProject getProject(String repositoryId, String name) throws ProjectException {
-        return snapshot().projects()
-                .stream()
-                .filter(p -> (repositoryId == null || repositoryId.equals(p.getRepository().getId())) && p.getName()
-                        .equalsIgnoreCase(name))
-                .findFirst()
-                .orElseThrow(() -> new ProjectException("Cannot find project ''{0}''.", null, name));
     }
 
     @Override
