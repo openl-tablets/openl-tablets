@@ -149,25 +149,22 @@ abstract class DBRepository implements Repository, Closeable {
     }
 
     private FileData copy(String srcName, FileData destData) throws IOException {
-        Connection connection = null;
-        PreparedStatement statement = null;
         try {
-            connection = getConnection();
-            var username = Optional.ofNullable(destData.getAuthor()).map(UserInfo::getUsername).orElse(null);
-            statement = connection.prepareStatement(settings().copyFile);
-            statement.setString(1, destData.getName());
-            statement.setString(2, username);
-            statement.setString(3, destData.getComment());
-            statement.setString(4, srcName);
-            statement.executeUpdate();
+            update(s -> s.copyFile, statement -> {
+                statement.setString(1, destData.getName());
+                statement.setString(2, usernameOf(destData));
+                statement.setString(3, destData.getComment());
+                statement.setString(4, srcName);
+            });
         } catch (SQLException e) {
             throw new IOException(e);
-        } finally {
-            SqlDBUtils.safeClose(statement);
-            SqlDBUtils.safeClose(connection);
         }
         invokeListener();
         return destData;
+    }
+
+    private static @Nullable String usernameOf(FileData data) {
+        return Optional.ofNullable(data.getAuthor()).map(UserInfo::getUsername).orElse(null);
     }
 
     @Override
@@ -210,50 +207,27 @@ abstract class DBRepository implements Repository, Closeable {
     public boolean deleteHistory(FileData data) throws IOException {
         var dataName = data.getName();
         var version = data.getVersion();
-
-        Connection connection = null;
-        PreparedStatement statement = null;
-        if (version == null) {
-            try {
-                connection = getConnection();
-                statement = connection.prepareStatement(settings().deleteAllHistory);
-                statement.setString(1, dataName);
-                var rows = statement.executeUpdate();
-
-                if (rows > 0) {
-                    invokeListener();
-                    return true;
+        try {
+            int rows;
+            if (version == null) {
+                rows = update(s -> s.deleteAllHistory, statement -> statement.setString(1, dataName));
+            } else {
+                var versionId = versionIdOf(version);
+                if (versionId == null) {
+                    return false;
                 }
-                return false;
-            } catch (SQLException e) {
-                throw new IOException(e.getMessage(), e);
-            } finally {
-                SqlDBUtils.safeClose(statement);
-                SqlDBUtils.safeClose(connection);
+                rows = update(s -> s.deleteVersion, statement -> {
+                    statement.setLong(1, versionId);
+                    statement.setString(2, dataName);
+                });
             }
-        } else {
-            var versionId = versionIdOf(version);
-            if (versionId == null) {
-                return false;
+            if (rows > 0) {
+                invokeListener();
+                return true;
             }
-            try {
-                connection = getConnection();
-                statement = connection.prepareStatement(settings().deleteVersion);
-                statement.setLong(1, versionId);
-                statement.setString(2, dataName);
-                var rows = statement.executeUpdate();
-
-                if (rows > 0) {
-                    invokeListener();
-                    return true;
-                }
-                return false;
-            } catch (SQLException e) {
-                throw new IOException(e.getMessage(), e);
-            } finally {
-                SqlDBUtils.safeClose(statement);
-                SqlDBUtils.safeClose(connection);
-            }
+            return false;
+        } catch (SQLException e) {
+            throw new IOException(e.getMessage(), e);
         }
     }
 
@@ -266,27 +240,32 @@ abstract class DBRepository implements Repository, Closeable {
         if (versionId == null) {
             throw versionNotFound(srcName, version);
         }
-
-        Connection connection = null;
-        PreparedStatement statement = null;
         try {
-            connection = getConnection();
-            var username = Optional.ofNullable(destData.getAuthor()).map(UserInfo::getUsername).orElse(null);
-            statement = connection.prepareStatement(settings().copyHistory);
-            statement.setString(1, destData.getName());
-            statement.setString(2, username);
-            statement.setString(3, destData.getComment());
-
-            statement.setLong(4, versionId);
-            statement.setString(5, srcName);
-            if (statement.executeUpdate() == 0) {
+            var rows = update(s -> s.copyHistory, statement -> {
+                statement.setString(1, destData.getName());
+                statement.setString(2, usernameOf(destData));
+                statement.setString(3, destData.getComment());
+                statement.setLong(4, versionId);
+                statement.setString(5, srcName);
+            });
+            if (rows == 0) {
                 throw versionNotFound(srcName, version);
             }
-
             invokeListener();
             return destData;
         } catch (SQLException e) {
             throw new IOException(e);
+        }
+    }
+
+    private int update(Function<Settings, String> sql, Binder binder) throws SQLException, IOException {
+        Connection connection = null;
+        PreparedStatement statement = null;
+        try {
+            connection = getConnection();
+            statement = connection.prepareStatement(sql.apply(settings()));
+            binder.bind(statement);
+            return statement.executeUpdate();
         } finally {
             SqlDBUtils.safeClose(statement);
             SqlDBUtils.safeClose(connection);
@@ -512,9 +491,8 @@ abstract class DBRepository implements Repository, Closeable {
         PreparedStatement statement = null;
         try {
             statement = connection.prepareStatement(settings().insertFile);
-            var username = Optional.ofNullable(data.getAuthor()).map(UserInfo::getUsername).orElse(null);
             statement.setString(1, data.getName());
-            statement.setString(2, username);
+            statement.setString(2, usernameOf(data));
             statement.setString(3, data.getComment());
             if (stream != null) {
                 statement.setBinaryStream(4, stream);
