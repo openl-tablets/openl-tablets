@@ -455,7 +455,9 @@ flowchart TB
   they depend on, which `rules.xml` already declares.
 - **Dependencies in the order of `rules.xml`.** Each gives its own model, already built over the layers under it.
 - **Two dependencies that disagree** — another value of one key of a dimension, or another content of a list — are
-  an error, unless the project gives that key, or that list, itself and so decides.
+  an error, unless the project gives that key, or that list, itself and so decides. A dependency that leaves a
+  key or a list as the built-in model has it does not disagree with one that changes it.
+- **An empty setting takes a lower one away.** `@pattern=` with no value drops the pattern a lower layer gives.
 - **Only business properties** are layered. An
   [OpenL property](#business-properties-and-openl-properties) is the same in every project.
 
@@ -775,7 +777,9 @@ Each stage is one change that builds and passes on its own.
    `@pattern` in stage 4: the built-in files declare none.
 4. **A model per project.** Read the folder of a project and of its dependencies, layer, check, pass it to the
    compilation. Custom properties in tables, in `$properties`, in `_context_`, in the dispatcher table and in file
-   name patterns. The context keeps custom attributes.
+   name patterns. The context keeps custom attributes. Done so far: `PropertyModelLoader.load(lower, files)` reads
+   a folder over the models under it, with the checks of the layers and of the files of a language. Nothing calls
+   it for a project yet.
 5. **Value types.** The type of a property with values, the aliases of the built-in enums, a list of the
    project for a built-in property; matching by codes.
 6. **Priority.** `priority.conf` and `specific`.
