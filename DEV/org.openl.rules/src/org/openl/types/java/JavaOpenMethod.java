@@ -52,11 +52,6 @@ public class JavaOpenMethod implements IOpenMethod, IMethodSignature {
     }
 
     @Override
-    public IOpenMethod getMethod() {
-        return this;
-    }
-
-    @Override
     public String getName() {
         return method.getName();
     }
@@ -128,10 +123,5 @@ public class JavaOpenMethod implements IOpenMethod, IMethodSignature {
     @Override
     public String toString() {
         return MethodUtil.printMethod(getName(), getParameterTypes());
-    }
-
-    @Override
-    public boolean isConstructor() {
-        return false;
     }
 }

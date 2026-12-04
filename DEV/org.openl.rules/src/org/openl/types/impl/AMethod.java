@@ -40,11 +40,6 @@ public abstract class AMethod implements IOpenMethod {
     }
 
     @Override
-    public IOpenMethod getMethod() {
-        return this;
-    }
-
-    @Override
     public String getName() {
         return header.getName();
     }
@@ -63,5 +58,4 @@ public abstract class AMethod implements IOpenMethod {
     public boolean isStatic() {
         return header.isStatic();
     }
-
 }

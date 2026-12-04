@@ -44,11 +44,6 @@ public class JavaOpenConstructor implements IOpenMethod, IMethodSignature {
     }
 
     @Override
-    public IOpenMethod getMethod() {
-        return this;
-    }
-
-    @Override
     public String getName() {
         return "<init>";
     }

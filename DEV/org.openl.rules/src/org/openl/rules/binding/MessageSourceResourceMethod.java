@@ -170,11 +170,6 @@ public class MessageSourceResourceMethod implements IOpenMethod {
     }
 
     @Override
-    public IOpenMethod getMethod() {
-        return this;
-    }
-
-    @Override
     public IOpenClass getType() {
         return JavaOpenClass.STRING;
     }
@@ -192,11 +187,6 @@ public class MessageSourceResourceMethod implements IOpenMethod {
     @Override
     public @Nullable IOpenClass getDeclaringClass() {
         return null;
-    }
-
-    @Override
-    public boolean isConstructor() {
-        return false;
     }
 
     @Override

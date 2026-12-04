@@ -87,7 +87,6 @@ import org.openl.types.IMemberMetaInfo;
 import org.openl.types.IMethodSignature;
 import org.openl.types.IOpenClass;
 import org.openl.types.IOpenField;
-import org.openl.types.IOpenMethod;
 import org.openl.types.impl.OpenMethodHeader;
 import org.openl.types.java.JavaOpenClass;
 import org.openl.util.RuntimeExceptionWrapper;
@@ -945,11 +944,6 @@ public class XlsBinder implements IOpenBinder {
         }
 
         @Override
-        public IOpenMethod getMethod() {
-            return this;
-        }
-
-        @Override
         public IMethodSignature getSignature() {
             return openMethodHeader.getSignature();
         }
@@ -972,11 +966,6 @@ public class XlsBinder implements IOpenBinder {
         @Override
         public boolean isStatic() {
             return openMethodHeader.isStatic();
-        }
-
-        @Override
-        public boolean isConstructor() {
-            return false;
         }
 
         @Override

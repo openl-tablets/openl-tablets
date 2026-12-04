@@ -97,11 +97,6 @@ public class ComponentOpenClass extends ADynamicClass {
         }
 
         @Override
-        public IOpenMethod getMethod() {
-            return this;
-        }
-
-        @Override
         public String getName() {
             return ComponentOpenClass.this.getName();
         }
@@ -161,11 +156,6 @@ public class ComponentOpenClass extends ADynamicClass {
         }
 
         @Override
-        public IOpenMethod getMethod() {
-            return this;
-        }
-
-        @Override
         public String getName() {
             return "getOpenClass";
         }
@@ -187,11 +177,6 @@ public class ComponentOpenClass extends ADynamicClass {
 
         @Override
         public boolean isStatic() {
-            return false;
-        }
-
-        @Override
-        public boolean isConstructor() {
             return false;
         }
     }

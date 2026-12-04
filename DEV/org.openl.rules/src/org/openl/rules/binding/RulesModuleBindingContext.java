@@ -571,11 +571,6 @@ public class RulesModuleBindingContext extends ModuleBindingContext {
         public String getDisplayName(int mode) {
             return getName();
         }
-
-        @Override
-        public boolean isConstructor() {
-            return false;
-        }
     }
 
     public static final class CurrentRuntimeContextMethod extends RuntimeContextMethod {
@@ -712,5 +707,4 @@ public class RulesModuleBindingContext extends ModuleBindingContext {
         }
         return false;
     }
-
 }

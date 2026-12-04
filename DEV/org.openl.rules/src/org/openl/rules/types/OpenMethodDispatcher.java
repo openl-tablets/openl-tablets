@@ -123,11 +123,6 @@ public abstract class OpenMethodDispatcher implements IOpenMethod {
         return delegate.isStatic();
     }
 
-    @Override
-    public boolean isConstructor() {
-        return false;
-    }
-
     /**
      * Gets the user-friendly name.
      */
@@ -147,11 +142,6 @@ public abstract class OpenMethodDispatcher implements IOpenMethod {
     /**
      * Gets <code>this</code>. The decorator cannot resolve which overloaded method should be returned.
      */
-    @Override
-    public IOpenMethod getMethod() {
-        return this;
-    }
-
     public List<IOpenMethod> getCandidates() {
         return Collections.unmodifiableList(candidates);
     }

@@ -40,11 +40,6 @@ public abstract class AOpenMethodDelegator implements IOpenMethod, IMethodSignat
     }
 
     @Override
-    public IOpenMethod getMethod() {
-        return this;
-    }
-
-    @Override
     public String getName() {
         return getDelegate().getName();
     }

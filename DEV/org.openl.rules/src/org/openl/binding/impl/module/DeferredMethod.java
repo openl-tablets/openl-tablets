@@ -51,9 +51,4 @@ public class DeferredMethod extends AMethod {
         }
 
     }
-
-    @Override
-    public boolean isConstructor() {
-        return false;
-    }
 }
