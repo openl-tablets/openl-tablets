@@ -347,6 +347,21 @@ class BusinessPropertiesProjectTest {
     }
 
     @Test
+    void builtInListIsATypeNamedAfterItsDimension() throws Exception {
+        try (var workbook = new XSSFWorkbook();
+                var output = Files.newOutputStream(workspace.resolve("main/rules.xlsx"))) {
+            var sheet = workbook.createSheet("Rules");
+            writeTable(sheet, 1, "greet", "description", "x", "= name(UsState.NY, UsStatesEnum.CA)");
+            writeMethod(sheet, 7, "String name(UsStatesEnum first, UsState second)", "return first + \"-\" + second;");
+            workbook.write(output);
+        }
+        var factory = factory();
+
+        assertEquals(List.of(), errors(factory));
+        assertEquals("New York-California", greet(factory));
+    }
+
+    @Test
     void propertyNoProjectDeclaresIsAnError() throws Exception {
         writeWorkbook("main", "greet", "channel", "WEB", "AGENT");
 

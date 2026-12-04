@@ -819,9 +819,12 @@ Each stage is one change that builds and passes on its own.
       is an error of the table, of the Properties table and of the `_context_` column of a Test table.
     - `RulesModuleBindingContext` finds the type by its name after the types of the project and the imported
       classes, so a Datatype table or a class of the same name wins. A rule declares parameters of it.
-    - Still to do: the warning of a clash of names, the names of the built-in lists (`Country` for
-      `CountriesEnum`), a list of the project for a built-in dimension with matching by codes, the codes in file
-      name patterns with `Any`, and the order of the codes in `<` and `max`.
+    - A built-in list is named after its dimension too, in every project: `Country` is the type `CountriesEnum`,
+      `UsState` is `UsStatesEnum`. The name of the enum stays.
+    - A rule that names one of these nine types and declares none of the name got the error `Type 'Country' is
+      not found`. It now compiles against the built-in list.
+    - Still to do: the warning of a clash of names, a list of the project for a built-in dimension with matching
+      by codes, the codes in file name patterns with `Any`, and the order of the codes in `<` and `max`.
     - `PropertiesChecker.checkTexts` checks each text a table or a Properties table sets for a `String` dimension
       against its list of values, such as a list a project gives `lob`, and its `@pattern`. The error is
       `Value '<text>' of the property '<name>' is not valid.` followed by `Its list of values has no such code.`,
