@@ -118,10 +118,11 @@ public class RulesModuleBindingContext extends ModuleBindingContext {
         internalMethods.add(new ModifyRuntimeContextMethod(ContextAttributes.of(module.getPropertyModel())));
         internalMethods.add(new MessageSourceResourceMethod(module, keepsMessageCalls));
 
-        var tablePropertiesOpenField = new TablePropertiesOpenField();
+        var ruleProperties = RulePropertiesOpenClass.of(module.getPropertyDefinitions());
+        var tablePropertiesOpenField = new TablePropertiesOpenField(ruleProperties);
         internalVariables.put(tablePropertiesOpenField.getName(), tablePropertiesOpenField);
         noStrictInternalVariables.put(tablePropertiesOpenField.getName().toLowerCase(), tablePropertiesOpenField);
-        var dispatchingTablePropertiesOpenField = new DispatchingTablePropertiesOpenField();
+        var dispatchingTablePropertiesOpenField = new DispatchingTablePropertiesOpenField(ruleProperties);
         internalVariables.put(dispatchingTablePropertiesOpenField.getName(), dispatchingTablePropertiesOpenField);
         noStrictInternalVariables.put(dispatchingTablePropertiesOpenField.getName().toLowerCase(),
                 dispatchingTablePropertiesOpenField);
@@ -490,9 +491,8 @@ public class RulesModuleBindingContext extends ModuleBindingContext {
 
     public static final class DispatchingTablePropertiesOpenField extends AOpenField {
 
-        DispatchingTablePropertiesOpenField() {
-            super("$dispatchingProperties",
-                    JavaOpenClass.getOpenClass(TableProperties.class).getArrayType(1));
+        DispatchingTablePropertiesOpenField(IOpenClass ruleProperties) {
+            super("$dispatchingProperties", ruleProperties.getArrayType(1));
         }
 
         @Override
@@ -526,8 +526,8 @@ public class RulesModuleBindingContext extends ModuleBindingContext {
 
     public static final class TablePropertiesOpenField extends AOpenField {
 
-        TablePropertiesOpenField() {
-            super("$properties", JavaOpenClass.getOpenClass(TableProperties.class));
+        TablePropertiesOpenField(IOpenClass ruleProperties) {
+            super("$properties", ruleProperties);
         }
 
         @Override
