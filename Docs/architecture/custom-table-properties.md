@@ -797,8 +797,11 @@ Each stage is one change that builds and passes on its own.
       and takes part in the dispatching.
     - Until stage 5 a value of a list of the project is kept as its code, a `String`, and is not checked against
       the list. `@status` is read and not applied yet.
-    - Still to do: custom properties in `$properties`, in `_context_`, in the dispatcher table and in file name
-      patterns.
+    - `ContextAttributes` gives the attributes of the context of a project. A Test table fills an attribute the
+      project declares in a `_context_` column, a Datatype field and a parameter take one with `: context.<name>`,
+      and `modifyContext` reads a text as its type. A test case copies its context with the attributes of the
+      project.
+    - Still to do: custom properties in `$properties`, in the dispatcher table and in file name patterns.
 5. **Value types.** The type of a property with values, the aliases of the built-in enums, a list of the
    project for a built-in property; matching by codes.
 6. **Priority.** `priority.conf` and `specific`.

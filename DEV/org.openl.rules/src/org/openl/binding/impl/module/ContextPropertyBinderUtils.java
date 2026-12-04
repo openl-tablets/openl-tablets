@@ -5,7 +5,7 @@ import org.openl.binding.impl.cast.EnumToStringCast;
 import org.openl.binding.impl.cast.INestedCastOpenCast;
 import org.openl.binding.impl.cast.IOpenCast;
 import org.openl.binding.impl.cast.StringToEnumCast;
-import org.openl.rules.context.DefaultRulesRuntimeContext;
+import org.openl.rules.context.ContextAttributes;
 import org.openl.types.IOpenClass;
 import org.openl.types.java.JavaOpenClass;
 
@@ -18,11 +18,12 @@ public final class ContextPropertyBinderUtils {
                                                  IOpenClass expectedType,
                                                  IBindingContext bindingContext) {
         String errorMessage = null;
-        Class<?> contextPropertyClass = DefaultRulesRuntimeContext.CONTEXT_PROPERTIES.get(contextProperty);
+        var attributes = ContextAttributes.of(bindingContext.getExternalParams());
+        Class<?> contextPropertyClass = attributes.get(contextProperty);
         if (contextPropertyClass == null) {
             errorMessage = "Property '%s' is not found in the context. Available properties: [%s].".formatted(
                     contextProperty,
-                    String.join(", ", DefaultRulesRuntimeContext.CONTEXT_PROPERTIES.keySet()));
+                    String.join(", ", attributes.keySet()));
         } else {
             IOpenClass contextPropertyType = JavaOpenClass.getOpenClass(contextPropertyClass);
             IOpenCast openCast = null;
