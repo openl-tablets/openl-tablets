@@ -112,13 +112,6 @@ public final class OpenLFuzzyUtils {
         return ret;
     }
 
-    public static boolean isEqualsFieldsChains(IOpenField[] fieldsChain1, IOpenField[] fieldsChain2) {
-        if (fieldsChain1 == fieldsChain2) {
-            return true;
-        }
-        return Arrays.deepEquals(fieldsChain1, fieldsChain2);
-    }
-
     private static Map<Token, LinkedList<LinkedList<IOpenField>>> buildTokensMapToOpenClassFieldsRecursively(
             IOpenClass openClass,
             int deepLevel,

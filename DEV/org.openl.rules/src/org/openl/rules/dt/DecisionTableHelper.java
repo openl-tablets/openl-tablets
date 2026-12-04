@@ -1057,7 +1057,7 @@ public final class DecisionTableHelper {
                                                  IOpenField[] returnTypeFieldsChain,
                                                  Token token) {
         for (Entry<IOpenField[], List<Token>> entry : m.entrySet()) {
-            if (OpenLFuzzyUtils.isEqualsFieldsChains(entry.getKey(), returnTypeFieldsChain)) {
+            if (Arrays.equals(entry.getKey(), returnTypeFieldsChain)) {
                 entry.getValue().add(token);
                 return true;
             }
@@ -1078,7 +1078,7 @@ public final class DecisionTableHelper {
         for (Entry<IOpenField[], List<Token>> entry : m.entrySet()) {
             final var fieldsChain = entry.getKey();
             final var foundInReturns = fuzzyReturns.stream()
-                    .anyMatch(e -> OpenLFuzzyUtils.isEqualsFieldsChains(e.getFieldsChain(), fieldsChain));
+                    .anyMatch(e -> Arrays.equals(e.getFieldsChain(), fieldsChain));
             if (foundInReturns) {
                 continue;
             }
@@ -1109,7 +1109,7 @@ public final class DecisionTableHelper {
         if (resultList == null) {
             resultList = bestFuzzyResultsMap.entrySet().stream().filter(e -> {
                 final var eParamIndex = fuzzyContext.getParameterTokens().getParameterIndex(e.getKey());
-                return paramIndex == eParamIndex && OpenLFuzzyUtils.isEqualsFieldsChains(paramFieldsChain,
+                return paramIndex == eParamIndex && Arrays.equals(paramFieldsChain,
                         fuzzyContext.getParameterTokens().getFieldsChain(e.getKey()));
             }).map(Entry::getValue).findFirst().orElse(null);
             if (resultList == null) {
@@ -1146,7 +1146,7 @@ public final class DecisionTableHelper {
     private static boolean containsFieldsChain(List<Pair<IOpenField[], FuzzyResult>> resultList,
                                                IOpenField[] fieldsChain) {
         for (Pair<IOpenField[], FuzzyResult> pair : resultList) {
-            if (OpenLFuzzyUtils.isEqualsFieldsChains(pair.getKey(), fieldsChain)) {
+            if (Arrays.equals(pair.getKey(), fieldsChain)) {
                 return true;
             }
         }
