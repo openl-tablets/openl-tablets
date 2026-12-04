@@ -6,7 +6,7 @@ package org.openl.rules.tbasic.runtime;
  */
 public class Result {
 
-    private ReturnType type;
+    private final ReturnType type;
     private Object value;
 
     /**
@@ -43,13 +43,6 @@ public class Result {
      */
     public Object getValue() {
         return value;
-    }
-
-    /**
-     * @param returnType the returnType to set
-     */
-    public void setReturnType(ReturnType returnType) {
-        type = returnType;
     }
 
 }
