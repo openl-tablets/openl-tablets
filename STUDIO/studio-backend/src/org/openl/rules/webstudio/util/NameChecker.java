@@ -5,9 +5,8 @@ import java.nio.file.Path;
 import java.util.Arrays;
 import java.util.Locale;
 import java.util.Set;
-import java.util.stream.Collectors;
-import java.util.stream.Stream;
 
+import org.apache.commons.lang3.StringUtils;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -19,70 +18,27 @@ public final class NameChecker {
     private static final char[] FORBIDDEN_CHARS = {'\\', '/', ':', ';', '<', '>', '?', '*', '%', '\'', '[', ']', '|', '"'};
     public static final String FORBIDDEN_CHARS_STRING = "\\, /, :, ;, <, >, ?, *, %, ', [, ], |, \"";
     public static final String BAD_NAME_MSG = "Name cannot contain forbidden characters (" + FORBIDDEN_CHARS_STRING + "), start with space, end with space or dot.";
-    private static final Set<String> RESERVED_WORDS = Stream
-            .of("CON",
-                    "PRN",
-                    "AUX",
-                    "NUL",
-                    "COM1",
-                    "COM2",
-                    "COM3",
-                    "COM4",
-                    "COM5",
-                    "COM6",
-                    "COM7",
-                    "COM8",
-                    "COM9",
-                    "LPT1",
-                    "LPT2",
-                    "LPT3",
-                    "LPT4",
-                    "LPT5",
-                    "LPT6",
-                    "LPT7",
-                    "LPT8",
-                    "LPT9")
-            .collect(Collectors.toSet());
+    private static final Set<String> RESERVED_WORDS = Set.of("CON", "PRN", "AUX", "NUL",
+            "COM1", "COM2", "COM3", "COM4", "COM5", "COM6", "COM7", "COM8", "COM9",
+            "LPT1", "LPT2", "LPT3", "LPT4", "LPT5", "LPT6", "LPT7", "LPT8", "LPT9");
 
     private NameChecker() {
     }
 
     static boolean checkForbiddenChars(String artefactName) {
-        // check for forbidden chars
-        for (char c : FORBIDDEN_CHARS) {
-            if (artefactName.indexOf(c) >= 0) {
-                // contains forbidden (bad) characters
-                return false;
-            }
-        }
-
-        // no forbidden chars
-        return true;
+        return StringUtils.containsNone(artefactName, FORBIDDEN_CHARS);
     }
 
+    /**
+     * Checks the name of a file or a folder: it is not empty, holds no forbidden or control character, starts with
+     * no space and ends with no space or dot, which Windows does not keep.
+     */
     public static boolean checkName(String artefactName) {
-        if (!checkForbiddenChars(artefactName)) {
-            return false;
-        }
-
-        if (!checkSpecialChars(artefactName)) {
-            return false;
-        }
-
-        // Path cannot start with space
-        if (artefactName.startsWith(" ")) {
-            return false;
-        }
-        // Windows File System issues
-        if (artefactName.endsWith(" ")) {
-            return false;
-        }
-        if (artefactName.endsWith(".")) {
-            return false;
-        }
-
-        // check empty name
-        return !artefactName.isEmpty();
+        return checkForbiddenChars(artefactName) && checkSpecialChars(artefactName)
+                && !artefactName.startsWith(" ")
+                && !artefactName.endsWith(" ")
+                && !artefactName.endsWith(".")
+                && !artefactName.isEmpty();
     }
 
     /**
@@ -150,17 +106,11 @@ public final class NameChecker {
         return Arrays.stream(path.split("[/\\\\]")).filter(NameChecker::isReservedName).findFirst().orElse(null);
     }
 
+    /**
+     * Tells whether the name holds no control character: a tab, a line break or any other one before the space.
+     */
     static boolean checkSpecialChars(String artefactName) {
-        // check for special chars
-        for (var i = 0; i < artefactName.length(); i++) {
-            if (artefactName.charAt(i) < 32) {
-                // contains (bad) special characters (\t, \n, all that less than <space>)
-                return false;
-            }
-        }
-
-        // No special chars
-        return true;
+        return artefactName.chars().noneMatch(c -> c < 32);
     }
 
     public static String getForbiddenCharacters() {

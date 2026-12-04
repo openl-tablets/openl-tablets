@@ -2,7 +2,6 @@ package org.openl.rules.common.impl;
 
 import java.util.ArrayList;
 import java.util.Collection;
-import java.util.Iterator;
 import java.util.List;
 
 import org.openl.rules.common.ArtefactPath;
@@ -25,10 +24,6 @@ public class ArtefactPathImpl implements ArtefactPath {
         }
     }
 
-    private void addSegment(String segment) {
-        segments.add(segment);
-    }
-
     protected void appendToSegments(String pathAsString) {
         var len = pathAsString.length();
         var pos = 0;
@@ -39,8 +34,7 @@ public class ArtefactPathImpl implements ArtefactPath {
                 end = len;
             }
 
-            var s = pathAsString.substring(pos, end);
-            addSegment(s);
+            segments.add(pathAsString.substring(pos, end));
 
             pos = end + 1;
         }
@@ -48,24 +42,7 @@ public class ArtefactPathImpl implements ArtefactPath {
 
     @Override
     public boolean equals(Object obj) {
-        if (this == obj) {
-            return true;
-        }
-        if (obj instanceof ArtefactPathImpl other) {
-            if (segmentCount() != other.segmentCount()) {
-                return false;
-            }
-            Iterator<String> it1 = segments.iterator();
-            Iterator<String> it2 = other.segments.iterator();
-            while (it1.hasNext()) {
-                if (!it1.next().equals(it2.next())) {
-                    return false;
-                }
-            }
-            return true;
-        } else {
-            return false;
-        }
+        return this == obj || obj instanceof ArtefactPathImpl other && segments.equals(other.segments);
     }
 
     /**
@@ -78,18 +55,8 @@ public class ArtefactPathImpl implements ArtefactPath {
     @Override
     public String getStringValue() {
         if (stringValue == null) {
-            var result = new StringBuilder();
-
             // All paths should be relative. See ArtefactPathImpl(String pathAsString) constructor
-            for (Iterator<String> i = segments.iterator(); i.hasNext(); ) {
-                var segment = i.next();
-                result.append(segment);
-
-                if (i.hasNext()) {
-                    result.append(SEGMENT_DELIMITER);
-                }
-            }
-            stringValue = result.toString();
+            stringValue = String.join(String.valueOf(SEGMENT_DELIMITER), segments);
         }
 
         return stringValue;
@@ -98,10 +65,6 @@ public class ArtefactPathImpl implements ArtefactPath {
     @Override
     public int hashCode() {
         return getStringValue().hashCode();
-    }
-
-    private int segmentCount() {
-        return segments.size();
     }
 
 }

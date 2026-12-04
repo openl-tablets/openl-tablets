@@ -63,11 +63,7 @@ public class RepositoryProjectVersionImpl implements ProjectVersion {
             return minor < o.getMinor() ? -1 : 1;
         }
 
-        if (!revision.equals(o.getRevision())) {
-            return revision.compareTo(o.getRevision());
-        }
-
-        return 0;
+        return revision.compareTo(o.getRevision());
     }
 
     @Override
