@@ -82,6 +82,10 @@ export interface ProjectViewModel {
     branchDefault?: boolean
     /** Whether the branch of the project holds it as the default branch does. */
     inDefaultBranch?: boolean
+    /** The default branch of the repository, named only for a project it does not hold whose origin is known. */
+    defaultBranch?: string
+    /** Whether the default branch held the project where a branch holding it parted from the default branch. */
+    removedFromDefaultBranch?: boolean
     branchProtected?: boolean
     compileStatus?: ProjectStatusView
     path?: string

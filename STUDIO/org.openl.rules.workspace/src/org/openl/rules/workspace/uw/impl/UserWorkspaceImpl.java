@@ -565,6 +565,7 @@ public class UserWorkspaceImpl implements UserWorkspace {
                 projectsLockEngine);
         // Read from the membership the listing resolved, so telling it asks no branch and no permission again.
         project.setInDefaultBranch(designProject.inDefaultBranch());
+        project.setOutsideDefaultBranch(designProject.outsideDefaultBranch());
 
         // Clean ups after session activation (should be done only once).
         if (isAbsentInHistoryOnActivation(project)) {

@@ -40,6 +40,17 @@ export interface Project {
      */
     inDefaultBranch?: boolean
     /**
+     * The repository main branch, named only for a project that branch does not contain once its origin is known.
+     * Absent for a project main contains, a local project, a project of a repository without branches and a project
+     * whose origin is not known yet.
+     */
+    defaultBranch?: string
+    /**
+     * Whether main contained the project where a branch holding it parted from main, and contains it no more.
+     * Absent otherwise, as for a project created in a branch.
+     */
+    removedFromDefaultBranch?: boolean
+    /**
      * Whether the copy open in the workspace is an older revision carrying no changes yet, so the first write
      * to it would save it over the revisions that came after.
      */

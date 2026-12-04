@@ -653,6 +653,28 @@ describe('ProjectsTree', () => {
         expect(onOpenProject).not.toHaveBeenCalled()
     })
 
+    it('marks a project main does not hold as removed from it or new in its branch', async () => {
+        localStorage.setItem('openl.projects.grouping', JSON.stringify(['', '', '']))
+        const removed = {
+            ...projects[0]!,
+            id: 'r1',
+            name: 'Claims',
+            branch: 'release-2024.1',
+            defaultBranch: 'main',
+            removedFromDefaultBranch: true,
+        }
+        const created = { ...projects[0]!, id: 'n1', name: 'Pricing', branch: 'feature-pricing', defaultBranch: 'main' }
+        await renderTree({ projects: [projects[0]!, removed, created], onRefresh: vi.fn() })
+
+        // A marked project carries the dot of a changed file. Its tooltip names the mark, so the browser shows no
+        // title of its own beside it.
+        expect(screen.getByTestId('tree-project-origin-r1-removed')).toBeInTheDocument()
+        expect(screen.getByTestId('tree-project-origin-n1-new')).toBeInTheDocument()
+        expect(screen.queryByTestId(`tree-project-origin-${projects[0]!.id}-new`)).toBeNull()
+        expect(screen.getByText('Claims')).not.toHaveAttribute('title')
+        expect(screen.getByText(projects[0]!.name)).toHaveAttribute('title', projects[0]!.name)
+    })
+
     it('tells apart the projects of one name, listed flat side by side', async () => {
         localStorage.setItem('openl.projects.grouping', JSON.stringify(['', '', '']))
         const domain = { ...projects[0]!, id: 'd1', name: 'Domain' }

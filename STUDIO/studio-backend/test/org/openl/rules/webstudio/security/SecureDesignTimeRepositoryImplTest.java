@@ -400,6 +400,7 @@ class SecureDesignTimeRepositoryImplTest {
 
     private static BranchEntry entry(AProject project, Instant time) {
         return new BranchEntry(project,
-                new BranchStatus(new UserInfo("author"), time, "message", project.getFolderPath(), false));
+                new BranchStatus(new UserInfo("author"), time, "message", project.getFolderPath(), false),
+                null);
     }
 }

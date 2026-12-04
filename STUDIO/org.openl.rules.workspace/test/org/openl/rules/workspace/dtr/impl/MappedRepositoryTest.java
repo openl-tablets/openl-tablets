@@ -473,6 +473,16 @@ class MappedRepositoryTest {
         }
     }
 
+    @Test
+    void tellsTheForkPointsOfTheRepository() throws Exception {
+        var repository = branchRepository("main", "rules/project", "Project");
+        when(repository.getForkPoints(List.of("tip"), "base")).thenReturn(Map.of("tip", "fork"));
+
+        try (var mapped = (MappedRepository) MappedRepository.create(repository, "DESIGN/")) {
+            assertEquals(Map.of("tip", "fork"), mapped.getForkPoints(List.of("tip"), "base"));
+        }
+    }
+
     /**
      * The root of the repository holds the projects, so no project maps it: a save of the files of several projects
      * writes the root as it is and answers it with the commit that holds them.

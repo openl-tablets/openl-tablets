@@ -9,6 +9,7 @@ import java.util.function.Predicate;
 import java.util.function.UnaryOperator;
 
 import org.jspecify.annotations.NullMarked;
+import org.jspecify.annotations.Nullable;
 
 import org.openl.rules.project.abstraction.AProject;
 import org.openl.rules.repository.api.BranchStatus;
@@ -41,6 +42,8 @@ public record BranchedProject(String name,
 
     /**
      * Builds a logical project and chooses its deterministic home branch.
+     *
+     * @param baseBranch the repository base branch, spelled as the repository spells the ref
      */
     public static BranchedProject create(String name, String baseBranch, Map<String, BranchEntry> entries) {
         if (entries.isEmpty()) {
@@ -60,10 +63,32 @@ public record BranchedProject(String name,
     /**
      * Whether the repository base branch holds the project.
      *
-     * <p>The base branch is matched the way the home branch matches it, whatever casing the configuration used.
+     * <p>The base branch is the ref as the repository spells it, so a branch whose name differs only in casing is
+     * another branch.
      */
     public boolean inBaseBranch() {
-        return Branches.actual(entries.keySet(), baseBranch).isPresent();
+        return entries.containsKey(baseBranch);
+    }
+
+    /**
+     * Where the project comes from, when the repository base branch does not hold it.
+     *
+     * <p>It was removed from the base branch when the base branch had it where a branch that holds it parted from
+     * it. It is new in its branch when every branch that holds it parted without it.
+     *
+     * @return {@code null} when the base branch holds the project, or when a branch whose fork is not known could
+     * still tell that the base branch had it
+     */
+    public @Nullable OutsideDefaultBranch outsideDefaultBranch() {
+        if (inBaseBranch()) {
+            return null;
+        }
+        if (entries.values().stream().anyMatch(entry -> Boolean.TRUE.equals(entry.heldAtFork()))) {
+            return new OutsideDefaultBranch(baseBranch, true);
+        }
+        return entries.values().stream().allMatch(entry -> entry.heldAtFork() != null)
+                ? new OutsideDefaultBranch(baseBranch, false)
+                : null;
     }
 
     /**
@@ -102,7 +127,7 @@ public record BranchedProject(String name,
     public BranchedProject mapProjects(UnaryOperator<AProject> mapper) {
         var mapped = new LinkedHashMap<String, BranchEntry>();
         entries.forEach((branch, entry) -> mapped.put(branch,
-                new BranchEntry(mapper.apply(entry.project()), entry.status())));
+                new BranchEntry(mapper.apply(entry.project()), entry.status(), entry.heldAtFork())));
         return new BranchedProject(name, homeBranch, baseBranch, mapped);
     }
 
@@ -112,8 +137,11 @@ public record BranchedProject(String name,
 
     /**
      * One project view and the status of the branch whose tree contains it.
+     *
+     * @param heldAtFork whether the base branch held the project, which it does not hold now, where this branch
+     *                   parted from it; {@code null} when it is not known
      */
-    public record BranchEntry(AProject project, BranchStatus status) {
+    public record BranchEntry(AProject project, BranchStatus status, @Nullable Boolean heldAtFork) {
         public BranchEntry {
             Objects.requireNonNull(project);
             Objects.requireNonNull(status);

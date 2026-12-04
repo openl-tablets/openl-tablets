@@ -134,6 +134,18 @@ class SecureBranchRepositoryTest {
     }
 
     @Test
+    void tellsTheForkPointsOnlyWithRepositoryReadPermission() throws Exception {
+        var tips = List.of("tip");
+        when(delegate.getForkPoints(tips, "base")).thenReturn(Map.of("tip", "fork"));
+
+        assertEquals(Map.of(), repository.getForkPoints(tips, "base"));
+        verify(delegate, never()).getForkPoints(tips, "base");
+
+        when(aclService.isGranted(REPOSITORY_ID, null, List.of(BasePermission.READ))).thenReturn(true);
+        assertEquals(Map.of("tip", "fork"), repository.getForkPoints(tips, "base"));
+    }
+
+    @Test
     void createsAndDeletesRepositoryBranchesWithWritePermission() throws Exception {
         when(aclService.isGranted(REPOSITORY_ID, null, List.of(BasePermission.WRITE))).thenReturn(true);
 

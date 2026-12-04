@@ -191,7 +191,7 @@ class ProjectVersionCacheMonitorTest {
                         "Pricing",
                         "main",
                         Map.of("feature/rates",
-                                new BranchedProject.BranchEntry(branchProject, mock(BranchStatus.class))))));
+                                new BranchedProject.BranchEntry(branchProject, mock(BranchStatus.class), null)))));
         when(designRepository.getProjectByPath("design", "feature/rates", "mapped/Pricing", "revision-1"))
                 .thenReturn(historicProject);
 
@@ -213,14 +213,12 @@ class ProjectVersionCacheMonitorTest {
     }
 
     private Repository createRepository(File local) {
-        return new GitRepositoryFactory().create(s -> {
-            return switch (s) {
+        return new GitRepositoryFactory().create(s -> switch (s) {
                 case "id" -> "design";
                 case "uri" -> local.toURI().toString();
                 case "local-repositories-folder" -> localRepositoriesFolder.getAbsolutePath();
                 default -> null;
-            };
-        });
+            });
     }
 
     private FileData createFileData(String path, String text) {

@@ -858,6 +858,12 @@ public class WorkspaceProjectService extends AbstractProjectService<RulesProject
         builder.branchProtected(src.isBranchProtected());
         builder.branchDefault(src.isBranchDefault());
         builder.inDefaultBranch(src.isInDefaultBranch());
+        var outside = src.getOutsideDefaultBranch();
+        if (outside != null) {
+            // What a project outside the main branch is marked with names that branch, the one it is missing from.
+            builder.defaultBranch(outside.defaultBranch());
+            builder.removedFromDefaultBranch(outside.removed());
+        }
         builder.overwritesNewerRevision(src.isReadingOtherVersion());
         builder.readOnly(src.isReadOnly());
         builder.repositoryInfo(mapRepositoryInfo(src));

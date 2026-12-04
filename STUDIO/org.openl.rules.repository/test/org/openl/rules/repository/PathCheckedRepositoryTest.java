@@ -293,6 +293,17 @@ class PathCheckedRepositoryTest {
     }
 
     @Test
+    void tellsTheForkPointsOfTheRepository() throws Exception {
+        var delegate = mock(BranchRepository.class);
+        var forkPoints = Map.of("tip", "fork");
+        when(delegate.getForkPoints(List.of("tip"), "base")).thenReturn(forkPoints);
+
+        var repository = new PathCheckedRepository(delegate, IgnoredPaths.of("**/pom.xml"));
+
+        assertEquals(forkPoints, repository.getForkPoints(List.of("tip"), "base"));
+    }
+
+    @Test
     void tellsTheChangesOfARevisionWithoutTheIgnoredFiles() throws Exception {
         var delegate = mock(BranchRepository.class);
         var rules = new FileChange("p/rules.xml", FileChange.Kind.MODIFIED);

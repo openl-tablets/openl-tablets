@@ -10,6 +10,7 @@ import { StatusMark } from './StatusIndicator'
 import { ProjectRowActions, type ProjectListHandlers } from './ProjectRowActions'
 import type { RowBusyId } from './projectActions'
 import { deriveProjectRow, activateOnKey, hasBranch, ProjectBranchSwitch } from './projectRow'
+import { originMarkOf, originTooltip, projectOriginOf } from './projectOrigin'
 import { useSharedStyles } from './sharedStyles'
 import type { ProjectStatusUpdate } from '../../services/projectStatus'
 import type { ProjectSort, SortDirection } from './projectListing'
@@ -210,6 +211,9 @@ export const ProjectsTable = ({
         row: cx(shared.listRow, styles.row),
         name: styles.name,
         mutedName: cx(styles.name, styles.nameMuted),
+        // A project the default branch lacks: its name in the colour of a changed file, or of an added one.
+        modified: cx(styles.name, shared.modified),
+        added: cx(styles.name, shared.added),
         branchCell: cx(styles.fit, styles.branchCell),
         author: cx(shared.ellipsis, styles.author),
         date: cx(styles.fit, styles.date),
@@ -251,6 +255,22 @@ export const ProjectsTable = ({
                 {projects.map(project => {
                     const { muted, supportsBranches, lockLabel, date, day } = deriveProjectRow(project, repoInfoOf, t)
                     const pendingActionId = pending[project.id] ?? null
+                    const origin = projectOriginOf(project, t)
+                    let nameClass = classes.name
+                    if (muted) {
+                        nameClass = classes.mutedName
+                    } else if (origin) {
+                        nameClass = classes[originMarkOf(origin)]
+                    }
+                    const name = (
+                        <Typography.Text
+                            className={nameClass}
+                            data-testid={origin ? `row-origin-${project.id}-${origin.kind}` : undefined}
+                            ellipsis={{ tooltip: origin ? false : project.name }}
+                        >
+                            {project.name}
+                        </Typography.Text>
+                    )
                     return (
                         <tr
                             key={project.id}
@@ -264,12 +284,10 @@ export const ProjectsTable = ({
                             <td>
                                 <div className={styles.nameRow}>
                                     <StatusMark status={project.status} testId={`status-${project.id}`} />
-                                    <Typography.Text
-                                        className={muted ? classes.mutedName : classes.name}
-                                        ellipsis={{ tooltip: project.name }}
-                                    >
-                                        {project.name}
-                                    </Typography.Text>
+                                    {/* The name of a project the default branch lacks says why when pointed at. */}
+                                    {origin
+                                        ? <Tooltip title={originTooltip(project.name, origin)}>{name}</Tooltip>
+                                        : name}
                                     {lockLabel && (
                                         <Tooltip title={lockLabel}>
                                             <LockOutlined aria-label={lockLabel} className={styles.lock} />

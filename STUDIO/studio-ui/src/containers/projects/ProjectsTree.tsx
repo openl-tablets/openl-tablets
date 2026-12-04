@@ -21,6 +21,7 @@ import { STATUS_META } from '../../constants/projectStatusMeta'
 import { useSharedStyles } from './sharedStyles'
 import { RepoIcon } from './RepoBadge'
 import { BranchMarks, useBranchColor } from './BranchMarks'
+import { originMarkOf, originTooltip, projectOriginOf } from './projectOrigin'
 import { inTagTypeThenNameOrder, useTagTypeOrder } from '../tags/tagOrder'
 import { useSearchScope } from '../../hooks/useSearchScope'
 import { useAppTheme } from '../../providers/AppThemeProvider'
@@ -332,13 +333,6 @@ const useStyles = createStyles(({ css, token }) => ({
         overflow: hidden;
         text-overflow: ellipsis;
     `,
-    /** A file added or modified and not saved yet: its name in the colour of the change. */
-    added: css`
-        color: ${token.colorSuccessText};
-    `,
-    modified: css`
-        color: ${token.colorWarningText};
-    `,
     /** The icon of a changed file, or of a folder holding one, with the dot of the change at its corner. */
     markedIcon: css`
         position: relative;
@@ -361,11 +355,6 @@ const useStyles = createStyles(({ css, token }) => ({
     `,
     folderDot: css`
         background: ${token.colorWarning};
-    `,
-    /** A file or a folder deleted and not saved yet: struck through and faint, as it is no longer there. */
-    deleted: css`
-        color: ${token.colorTextQuaternary};
-        text-decoration: line-through;
     `,
     deletedDot: css`
         background: ${token.colorError};
@@ -866,7 +855,7 @@ export const ProjectsTree = ({
                     data-change={mark ?? undefined}
                     data-testid={`tree-${file.isFile ? 'file' : 'folder'}-${project.id}-${file.path}`}
                 >
-                    <span className={joinClasses(styles.fileName, mark && mark !== 'folder' && styles[mark])} title={file.name}>
+                    <span className={joinClasses(styles.fileName, mark && mark !== 'folder' && shared[mark])} title={file.name}>
                         {file.name}
                     </span>
                     {size !== null && <span className={styles.size}>{size}</span>}
@@ -878,14 +867,7 @@ export const ProjectsTree = ({
                 // read it as long as it stands open, and the arrow would flicker between that and a spinner.
                 isLeaf: file.isFile || file.children?.length === 0,
                 ...(deleted ? { selectable: false } : {}),
-                icon: mark
-                    ? (
-                        <span className={styles.markedIcon}>
-                            <Icon style={{ color }} />
-                            <span className={joinClasses(styles.changeDot, styles[`${mark}Dot`])} />
-                        </span>
-                    )
-                    : <Icon style={{ color }} />,
+                icon: mark ? markedIcon(<Icon style={{ color }} />, mark) : <Icon style={{ color }} />,
                 title: mark ? <Tooltip title={t(`browser.files.change_hint.${mark}`)}>{title}</Tooltip> : title,
                 ...(file.children ? { children: fileNodesOf(project, read, file.children, marks) } : {}),
             }
@@ -994,44 +976,77 @@ export const ProjectsTree = ({
         return name
     }
 
+    /**
+     * The icon of a project's state, the same one that marks its name elsewhere: an open folder while it is open, a
+     * pencil while it is being edited, and so on. A state that asks for attention is coloured, the ordinary ones are
+     * not. A project the default branch lacks also carries the dot of a changed file, as its name does the colour.
+     */
+    /** An icon with the dot of a change at its corner, as a changed file or a project the default branch lacks has. */
+    function markedIcon(icon: ReactNode, mark: FileMark, testId?: string) {
+        return (
+            <span className={styles.markedIcon}>
+                {icon}
+                <span aria-hidden className={joinClasses(styles.changeDot, styles[`${mark}Dot`])} data-testid={testId} />
+            </span>
+        )
+    }
+
+    function projectIcon(project: Project, origin: ReturnType<typeof projectOriginOf>) {
+        const meta = STATUS_META[project.status]
+        const Icon = meta.icon
+        const statusIcon = (
+            <Tooltip title={t(meta.labelKey)}>
+                <Icon
+                    aria-label={t(meta.labelKey)}
+                    data-testid={`tree-status-${project.status}`}
+                    style={meta.hintKey ? { color: token[meta.tokenColor] } : {}}
+                />
+            </Tooltip>
+        )
+        return origin
+            ? markedIcon(statusIcon, originMarkOf(origin), `tree-project-origin-${project.id}-${origin.kind}`)
+            : statusIcon
+    }
+
+    /**
+     * The row of a project. A project the default branch lacks is marked as a file is: one removed from main as a
+     * changed file, one new in its branch as an added file. Pointing at its name, in that colour, shows the full name
+     * and the mark in one tooltip, so the browser shows no title of its own beside it.
+     */
+    function projectNode(key: string, project: Project): TreeNodeData {
+        const held = contentsOf(project)
+        const qualifier = qualifiers.get(project.id)
+        const origin = projectOriginOf(project, t)
+        const nameClass = origin ? shared[originMarkOf(origin)] : undefined
+        const title = (
+            <span
+                className={cx(shared.railNode, project.id === currentProjectId && styles.current)}
+                data-testid={`tree-project-${project.id}`}
+            >
+                <span className={joinClasses(shared.railLabel, nameClass)} title={origin ? undefined : project.name}>
+                    {project.name}
+                </span>
+                {qualifier && (
+                    <span className={styles.qualifier} data-testid={`tree-project-qualifier-${project.id}`}>
+                        {qualifier}
+                    </span>
+                )}
+            </span>
+        )
+        return {
+            key,
+            // The row opens into the files of the project, read when it is first opened. A project
+            // that turned out to hold none has nothing to open into.
+            isLeaf: held?.length === 0,
+            ...(held ? { children: held } : {}),
+            icon: projectIcon(project, origin),
+            title: origin ? <Tooltip title={originTooltip(project.name, origin)}>{title}</Tooltip> : title,
+        }
+    }
+
     function toTreeNode(node: GroupNode): TreeNodeData {
         if (node.project) {
-            const project = node.project
-            const current = project.id === currentProjectId
-            const status = project.status
-            const meta = STATUS_META[status]
-            const Icon = meta.icon
-            const held = contentsOf(project)
-            const qualifier = qualifiers.get(project.id)
-            return {
-                key: node.key,
-                // The row opens into the files of the project, read when it is first opened. A project
-                // that turned out to hold none has nothing to open into.
-                isLeaf: held?.length === 0,
-                ...(held ? { children: held } : {}),
-                // A project carries the icon of its state, the same one that marks its name elsewhere:
-                // an open folder while it is open, a pencil while it is being edited, and so on. A state
-                // that asks for attention is coloured, the ordinary ones are not.
-                icon: (
-                    <Tooltip title={t(meta.labelKey)}>
-                        <Icon
-                            aria-label={t(meta.labelKey)}
-                            data-testid={`tree-status-${status}`}
-                            style={meta.hintKey ? { color: token[meta.tokenColor] } : {}}
-                        />
-                    </Tooltip>
-                ),
-                title: (
-                    <span className={cx(shared.railNode, current && styles.current)} data-testid={`tree-project-${project.id}`}>
-                        <span className={shared.railLabel} title={project.name}>{project.name}</span>
-                        {qualifier && (
-                            <span className={styles.qualifier} data-testid={`tree-project-qualifier-${project.id}`}>
-                                {qualifier}
-                            </span>
-                        )}
-                    </span>
-                ),
-            }
+            return projectNode(node.key, node.project)
         }
         const marks = node.groupedBy === GROUP_BY_BRANCH ? branchMarksOf(node) : null
         return {

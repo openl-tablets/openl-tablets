@@ -152,6 +152,29 @@ public interface BranchRepository extends SearchableRepository {
                                              @NonNull Collection<@NonNull String> paths) throws IOException;
 
     /**
+     * Tells, for each of the given commits, where its branch parted from another commit's history: the first commit
+     * of its first-parent history that the other commit's history holds. That is where the branch was created from the
+     * other one, or where it was last merged into it; merging the other one into the branch does not move it.
+     *
+     * <p>A commit made on the other one parted at itself, as does the other commit. Commits are named by their full
+     * ids.
+     *
+     * <p>A commit whose first-parent history never reaches the other one's and a commit that is not found are
+     * omitted, so an omitted commit tells nothing about its history.
+     *
+     * <p>A commit that is found but cannot be read fails the whole call, as does another commit that is not found:
+     * neither is taken for a history shared with nothing, so the caller can ask again later.
+     *
+     * @param commits full commit ids
+     * @param other   the full id of the commit each one is compared with
+     * @return the full id of the commit each branch parted at, keyed by the commit id as it was given
+     * @throws IOException if the repository or one of the commits cannot be read, or the other commit is not
+     *                     found
+     */
+    @NonNull Map<@NonNull String, @NonNull String> getForkPoints(@NonNull Collection<@NonNull String> commits,
+                                                                 @NonNull String other) throws IOException;
+
+    /**
      * Returns a repository view scoped to the requested branch.
      *
      * <p>An empty repository may return a view for a valid branch whose first commit has not been created yet.
