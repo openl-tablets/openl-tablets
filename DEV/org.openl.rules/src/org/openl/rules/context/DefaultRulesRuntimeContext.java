@@ -230,7 +230,19 @@ public class DefaultRulesRuntimeContext implements IRulesRuntimeContext, IRulesR
         }
         if (LOCALE_KEY.equals(name)) {
             setLocale((java.util.Locale) value);
+            return;
         }
+        setCustomValue(name, value);
+    }
+
+    /** Keeps the value of an attribute a project declares; no value takes the attribute away. */
+    private void setCustomValue(String name, Object value) {
+        if (value == null) {
+            internalMap.remove(name);
+        } else {
+            internalMap.put(name, (Serializable) value);
+        }
+        cache = null;
     }
 
     @Getter
