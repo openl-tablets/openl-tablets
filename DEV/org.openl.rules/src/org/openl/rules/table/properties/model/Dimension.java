@@ -1,0 +1,51 @@
+package org.openl.rules.table.properties.model;
+
+import java.util.List;
+import java.util.regex.Pattern;
+
+import org.jspecify.annotations.Nullable;
+
+/**
+ * A business dimension: one question a call answers with one value, and the table properties that tell which
+ * values a table is for.
+ *
+ * <p>A label is declared the same way. It has one table property of the role {@link Role#LABEL}, and the runtime
+ * context has no attribute for it.
+ *
+ * @param name           the name of the file, which is the name of the attribute of the runtime context
+ * @param type           the type of one value
+ * @param properties     the table properties, in the order {@code from}, {@code to}; never empty
+ * @param values         the values the dimension may take, in the order of the file; empty when any value of the
+ *                       type is taken
+ * @param pattern        the regular expression every value of a {@link ValueType#STRING} matches, or {@code null}
+ * @param patternMessage what a person is told when a value does not match the pattern, or {@code null}
+ * @param status         the state of the dimension
+ * @param displayName    the title of the dimension
+ * @param description    the hint of the dimension, or {@code null} when it has none
+ * @author Yury Molchan
+ */
+public record Dimension(String name,
+                        ValueType type,
+                        List<TableProperty> properties,
+                        List<Value> values,
+                        @Nullable Pattern pattern,
+                        @Nullable String patternMessage,
+                        Status status,
+                        String displayName,
+                        @Nullable String description) {
+
+    public Dimension {
+        properties = List.copyOf(properties);
+        values = List.copyOf(values);
+    }
+
+    /** Whether the dimension only describes a table and is never compared with a call. */
+    public boolean isLabel() {
+        return properties.getFirst().role() == Role.LABEL;
+    }
+
+    /** The table property of the role, or {@code null} when the dimension has none of it. */
+    public @Nullable TableProperty property(Role role) {
+        return properties.stream().filter(property -> property.role() == role).findFirst().orElse(null);
+    }
+}
