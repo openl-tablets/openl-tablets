@@ -9,6 +9,7 @@ import org.openl.rules.project.model.Module;
 import org.openl.rules.project.model.ProjectDescriptor;
 import org.openl.rules.table.properties.PropertiesLoader;
 import org.openl.rules.table.properties.def.PropertyDefinitions;
+import org.openl.util.CollectionUtils;
 
 /**
  * Reads the business properties a project declares from the name of the file of a module.
@@ -24,11 +25,12 @@ public final class BusinessFileNameProperties {
     }
 
     /**
-     * Reads the file name of a module again when the built-in properties were not enough for the patterns of its
-     * project.
+     * Reads the file name of a module again with the business properties of its project.
      *
-     * <p>The properties of the file name replace the error the project was resolved with. A pattern that is still
-     * wrong stays an error of the module, and a file name that fits no pattern is a warning.
+     * <p>The properties of the file name replace those the project was resolved with, and its error or warning. A
+     * pattern that is still wrong stays an error of the module, and a file name that fits no pattern is a warning.
+     *
+     * <p>Nothing changes for a project that declares no business properties.
      *
      * <p>Nothing changes for a project with a file name processor of its own.
      *
@@ -41,24 +43,25 @@ public final class BusinessFileNameProperties {
                              Module module,
                              PropertyDefinitions definitions,
                              Map<String, Object> parameters) {
-        if (!PropertiesFileNameProcessorBuilder.isDefault(project.getPropertiesFileNameProcessor())) {
-            return;
-        }
         var patterns = project.getPropertiesFileNamePatterns();
-        String refused;
-        try {
-            PropertiesFileNameProcessorBuilder.buildDefault(patterns);
+        if (!PropertiesFileNameProcessorBuilder.isDefault(project.getPropertiesFileNameProcessor())
+                || definitions == PropertyDefinitions.builtIn() || CollectionUtils.isEmpty(patterns)) {
             return;
-        } catch (InvalidFileNamePatternException e) {
-            refused = e.getMessage();
         }
+        var path = module.getRulesRootPath();
         var errors = messages(parameters, OpenLCompileManager.ADDITIONAL_ERROR_MESSAGES_KEY);
         var warnings = messages(parameters, OpenLCompileManager.ADDITIONAL_WARN_MESSAGES_KEY);
-        errors.remove(refused);
+        try {
+            PropertiesFileNameProcessorBuilder.buildDefault(patterns).process(path);
+        } catch (InvalidFileNamePatternException e) {
+            errors.remove(e.getMessage());
+        } catch (NoMatchFileNameException e) {
+            warnings.remove(e.getMessage());
+        }
+        parameters.remove(PropertiesLoader.EXTERNAL_MODULE_PROPERTIES_KEY);
         try {
             var processor = PropertiesFileNameProcessorBuilder.buildDefault(definitions, patterns);
-            parameters.put(PropertiesLoader.EXTERNAL_MODULE_PROPERTIES_KEY,
-                    processor.process(module.getRulesRootPath()));
+            parameters.put(PropertiesLoader.EXTERNAL_MODULE_PROPERTIES_KEY, processor.process(path));
         } catch (InvalidFileNamePatternException e) {
             errors.add(e.getMessage());
         } catch (NoMatchFileNameException e) {
