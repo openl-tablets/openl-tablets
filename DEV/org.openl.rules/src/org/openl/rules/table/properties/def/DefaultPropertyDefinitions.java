@@ -133,13 +133,11 @@ public final class DefaultPropertyDefinitions {
 
     /** The type of a table property: the type of one value, or an array of it for a list. */
     private static IOpenClass type(Dimension dimension, Role role) {
-        // A list of values of a project has no Java enum: its values are the codes of its value type.
-        var own = ValueTypes.of(dimension);
-        var value = own != null ? own : JavaOpenClass.getOpenClass(switch (dimension.type()) {
+        var list = ValueTypes.of(dimension);
+        var value = list != null ? list : JavaOpenClass.getOpenClass(switch (dimension.type()) {
             case DATE -> Date.class;
             case INTEGER -> Integer.class;
-            case STRING -> String.class;
-            case ENUM -> ENUMS.get(dimension.name());
+            case STRING, ENUM -> String.class;
         });
         return role == Role.IN ? value.getArrayType(1) : value;
     }
