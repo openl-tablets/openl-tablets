@@ -24,7 +24,11 @@ public final class TablePropertiesOpenClass extends JavaOpenClass {
         super(TableProperties.class);
         var own = new LinkedHashMap<>(super.fieldMap());
         for (var definition : definitions.all()) {
-            own.computeIfAbsent(definition.getName(), name -> new PropertyField(this, name, definition.getType()));
+            var declared = own.get(definition.getName());
+            // The getter of the class cannot give the codes of a list a project gave to a built-in property
+            if (declared == null || declared.getType().getInstanceClass() != definition.getType().getInstanceClass()) {
+                own.put(definition.getName(), new PropertyField(this, definition.getName(), definition.getType()));
+            }
         }
         this.fields = Map.copyOf(own);
     }

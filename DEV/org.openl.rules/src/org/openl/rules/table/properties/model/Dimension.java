@@ -17,6 +17,8 @@ import org.jspecify.annotations.Nullable;
  * @param properties     the table properties, in the order {@code from}, {@code to}; never empty
  * @param values         the values the dimension may take, in the order of the file; empty when any value of the
  *                       type is taken
+ * @param ownList        whether a layer gave the list of values in place of the list of a layer under it; such a
+ *                       list of a built-in dimension is no longer the Java enum of the dimension
  * @param pattern        the regular expression every value of a {@link ValueType#STRING} matches, or {@code null}
  * @param patternMessage what a person is told when a value does not match the pattern, or {@code null}
  * @param status         the state of the dimension
@@ -28,6 +30,7 @@ public record Dimension(String name,
                         ValueType type,
                         List<TableProperty> properties,
                         List<Value> values,
+                        boolean ownList,
                         @Nullable Pattern pattern,
                         @Nullable String patternMessage,
                         Status status,

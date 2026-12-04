@@ -180,6 +180,9 @@ public class DefaultRulesRuntimeContext implements IRulesRuntimeContext, IRulesR
 
     @Override
     public void setValue(String name, Object value) {
+        if (value instanceof String code && setCode(name, code)) {
+            return;
+        }
         if (CURRENT_DATE_KEY.equals(name)) {
             setCurrentDate((java.util.Date) value);
             return;
@@ -233,6 +236,41 @@ public class DefaultRulesRuntimeContext implements IRulesRuntimeContext, IRulesR
             return;
         }
         setCustomValue(name, value);
+    }
+
+    /**
+     * Keeps a code of a list of values a project gave to a built-in attribute in place of its enum.
+     *
+     * <p>The code is the value of the attribute. The typed getter gives the constant of the code, and {@code null}
+     * for a code the enum does not have.
+     *
+     * @return {@code false} when the attribute is no built-in one of an enum
+     */
+    private boolean setCode(String name, String code) {
+        switch (name) {
+            case US_STATE_KEY -> usState = constant(org.openl.rules.enumeration.UsStatesEnum.class, code);
+            case COUNTRY_KEY -> country = constant(org.openl.rules.enumeration.CountriesEnum.class, code);
+            case US_REGION_KEY -> usRegion = constant(org.openl.rules.enumeration.UsRegionsEnum.class, code);
+            case CURRENCY_KEY -> currency = constant(org.openl.rules.enumeration.CurrenciesEnum.class, code);
+            case LANG_KEY -> lang = constant(org.openl.rules.enumeration.LanguagesEnum.class, code);
+            case REGION_KEY -> region = constant(org.openl.rules.enumeration.RegionsEnum.class, code);
+            case CA_PROVINCE_KEY -> caProvince = constant(org.openl.rules.enumeration.CaProvincesEnum.class, code);
+            case CA_REGION_KEY -> caRegion = constant(org.openl.rules.enumeration.CaRegionsEnum.class, code);
+            default -> {
+                return false;
+            }
+        }
+        internalMap.put(name, code);
+        cache = null;
+        return true;
+    }
+
+    private static <E extends Enum<E>> E constant(Class<E> type, String code) {
+        try {
+            return Enum.valueOf(type, code);
+        } catch (IllegalArgumentException e) {
+            return null;
+        }
     }
 
     /** Keeps the value of an attribute a project declares; no value takes the attribute away. */
