@@ -51,9 +51,4 @@ public class ConstantOpenField extends AOpenField {
     public boolean isConst() {
         return true;
     }
-
-    @Override
-    public void set(Object target, Object value, IRuntimeEnv env) {
-        throw new UnsupportedOperationException();
-    }
 }

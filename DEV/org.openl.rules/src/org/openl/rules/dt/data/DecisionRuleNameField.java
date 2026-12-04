@@ -1,22 +1,24 @@
 package org.openl.rules.dt.data;
 
-import lombok.AccessLevel;
-import lombok.RequiredArgsConstructor;
 import org.apache.commons.lang3.StringUtils;
 
 import org.openl.rules.calc.SpreadsheetStructureBuilder;
 import org.openl.rules.dt.element.RuleRow;
-import org.openl.types.IMemberMetaInfo;
 import org.openl.types.IOpenClass;
-import org.openl.types.IOpenField;
+import org.openl.types.impl.AOpenField;
 import org.openl.types.java.JavaOpenClass;
 import org.openl.vm.IRuntimeEnv;
 
-@RequiredArgsConstructor(access = AccessLevel.PACKAGE)
-public class DecisionRuleNameField implements IOpenField {
+public class DecisionRuleNameField extends AOpenField {
 
     private final DecisionTableDataType decisionTableDataType;
     private final RuleRow ruleRow;
+
+    DecisionRuleNameField(DecisionTableDataType decisionTableDataType, RuleRow ruleRow) {
+        super(SpreadsheetStructureBuilder.DOLLAR_SIGN + "Rule", JavaOpenClass.STRING);
+        this.decisionTableDataType = decisionTableDataType;
+        this.ruleRow = ruleRow;
+    }
 
     @Override
     public Object get(Object target, IRuntimeEnv env) {
@@ -31,48 +33,8 @@ public class DecisionRuleNameField implements IOpenField {
     }
 
     @Override
-    public boolean isReadable() {
-        return true;
-    }
-
-    @Override
-    public boolean isWritable() {
-        return false;
-    }
-
-    @Override
-    public void set(Object target, Object value, IRuntimeEnv env) {
-        throw new UnsupportedOperationException();
-    }
-
-    @Override
     public IOpenClass getDeclaringClass() {
         return decisionTableDataType;
-    }
-
-    @Override
-    public IMemberMetaInfo getInfo() {
-        return null;
-    }
-
-    @Override
-    public IOpenClass getType() {
-        return JavaOpenClass.STRING;
-    }
-
-    @Override
-    public boolean isStatic() {
-        return false;
-    }
-
-    @Override
-    public String getDisplayName(int mode) {
-        return getName();
-    }
-
-    @Override
-    public String getName() {
-        return SpreadsheetStructureBuilder.DOLLAR_SIGN + "Rule";
     }
 
 }

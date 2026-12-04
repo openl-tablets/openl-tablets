@@ -6,20 +6,15 @@ import lombok.Getter;
 
 import org.openl.rules.lang.xls.binding.DTColumnsDefinition;
 import org.openl.rules.lang.xls.binding.DTColumnsDefinitionType;
-import org.openl.types.IMemberMetaInfo;
 import org.openl.types.IOpenClass;
-import org.openl.types.IOpenField;
+import org.openl.types.impl.AOpenField;
 import org.openl.util.StringUtils;
 import org.openl.vm.IRuntimeEnv;
 
-public class DTColumnsDefinitionField implements IOpenField {
+public class DTColumnsDefinitionField extends AOpenField {
 
     @Getter
-    private final IOpenClass type;
-    @Getter
     private final IOpenClass declaringClass;
-    @Getter
-    private final String name;
     private final String title;
     @Getter
     private final DTColumnsDefinition dtColumnsDefinition;
@@ -29,8 +24,8 @@ public class DTColumnsDefinitionField implements IOpenField {
                              IOpenClass declaringClass,
                              DTColumnsDefinition dtColumnsDefinition,
                              String title) {
-        this.name = Objects.requireNonNull(name, "name cannot be null");
-        this.type = Objects.requireNonNull(type, "type cannot be null");
+        super(Objects.requireNonNull(name, "name cannot be null"),
+                Objects.requireNonNull(type, "type cannot be null"));
         this.declaringClass = Objects.requireNonNull(declaringClass, "declaringClass cannot be null");
         this.dtColumnsDefinition = Objects.requireNonNull(dtColumnsDefinition, "dtColumnsDefinition cannot be null");
         this.title = title;
@@ -39,7 +34,7 @@ public class DTColumnsDefinitionField implements IOpenField {
     @Override
     public String getDisplayName(int mode) {
         var sb = new StringBuilder();
-        sb.append("'").append(name).append("'");
+        sb.append("'").append(getName()).append("'");
         if (!StringUtils.isEmpty(title)) {
             sb.append(" with column title '%s'".formatted(title));
         }
@@ -59,37 +54,8 @@ public class DTColumnsDefinitionField implements IOpenField {
     }
 
     @Override
-    public boolean isStatic() {
-        return false;
-    }
-
-    @Override
-    public IMemberMetaInfo getInfo() {
-        return null;
-    }
-
-    @Override
     public Object get(Object target, IRuntimeEnv env) {
         throw new UnsupportedOperationException();
     }
 
-    @Override
-    public void set(Object target, Object value, IRuntimeEnv env) {
-        throw new UnsupportedOperationException();
-    }
-
-    @Override
-    public boolean isConst() {
-        return false;
-    }
-
-    @Override
-    public boolean isReadable() {
-        return true;
-    }
-
-    @Override
-    public boolean isWritable() {
-        return false;
-    }
 }

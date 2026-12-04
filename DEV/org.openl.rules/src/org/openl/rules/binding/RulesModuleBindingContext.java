@@ -41,13 +41,14 @@ import org.openl.rules.lang.xls.syntax.TableSyntaxNode;
 import org.openl.rules.method.ExecutableRulesMethod;
 import org.openl.rules.types.OpenMethodDispatcher;
 import org.openl.syntax.ISyntaxNode;
-import org.openl.types.IMemberMetaInfo;
 import org.openl.types.IMethodCaller;
 import org.openl.types.IMethodSignature;
 import org.openl.types.IOpenClass;
 import org.openl.types.IOpenField;
 import org.openl.types.IOpenMethod;
 import org.openl.types.NullOpenClass;
+import org.openl.types.impl.AMethod;
+import org.openl.types.impl.AOpenField;
 import org.openl.types.impl.CastingMethodCaller;
 import org.openl.types.impl.MethodSignature;
 import org.openl.types.impl.OpenMethodHeader;
@@ -486,7 +487,12 @@ public class RulesModuleBindingContext extends ModuleBindingContext {
         }
     }
 
-    public static final class DispatchingTablePropertiesOpenField implements IOpenField {
+    public static final class DispatchingTablePropertiesOpenField extends AOpenField {
+
+        DispatchingTablePropertiesOpenField() {
+            super("$dispatchingProperties",
+                    JavaOpenClass.getOpenClass(TableProperties.class).getArrayType(1));
+        }
 
         @Override
         public @Nullable Object get(Object target, IRuntimeEnv env) {
@@ -512,57 +518,16 @@ public class RulesModuleBindingContext extends ModuleBindingContext {
         }
 
         @Override
-        public boolean isConst() {
-            return false;
-        }
-
-        @Override
-        public boolean isReadable() {
-            return true;
-        }
-
-        @Override
-        public @Nullable String getContextProperty() {
-            return null;
-        }
-
-        @Override
-        public boolean isWritable() {
-            return false;
-        }
-
-        @Override
-        public String getDisplayName(int mode) {
-            return getName();
-        }
-
-        @Override
-        public String getName() {
-            return "$dispatchingProperties";
-        }
-
-        @Override
-        public IOpenClass getType() {
-            return JavaOpenClass.getOpenClass(TableProperties.class).getArrayType(1);
-        }
-
-        @Override
-        public boolean isStatic() {
-            return false;
-        }
-
-        @Override
-        public @Nullable IMemberMetaInfo getInfo() {
-            return null;
-        }
-
-        @Override
         public IOpenClass getDeclaringClass() {
             return NullOpenClass.the;
         }
     }
 
-    public static final class TablePropertiesOpenField implements IOpenField {
+    public static final class TablePropertiesOpenField extends AOpenField {
+
+        TablePropertiesOpenField() {
+            super("$properties", JavaOpenClass.getOpenClass(TableProperties.class));
+        }
 
         @Override
         public @Nullable Object get(Object target, IRuntimeEnv env) {
@@ -587,23 +552,18 @@ public class RulesModuleBindingContext extends ModuleBindingContext {
         }
 
         @Override
-        public boolean isConst() {
-            return false;
+        public IOpenClass getDeclaringClass() {
+            return NullOpenClass.the;
         }
+    }
 
-        @Override
-        public boolean isReadable() {
-            return true;
-        }
+    /**
+     * A method of the rules that reads or changes the runtime context.
+     */
+    private abstract static class RuntimeContextMethod extends AMethod {
 
-        @Override
-        public @Nullable String getContextProperty() {
-            return null;
-        }
-
-        @Override
-        public boolean isWritable() {
-            return false;
+        RuntimeContextMethod(String name, IOpenClass type, IMethodSignature signature) {
+            super(new OpenMethodHeader(name, type, signature, null));
         }
 
         @Override
@@ -612,33 +572,19 @@ public class RulesModuleBindingContext extends ModuleBindingContext {
         }
 
         @Override
-        public String getName() {
-            return "$properties";
-        }
-
-        @Override
-        public IOpenClass getType() {
-            return JavaOpenClass.getOpenClass(TableProperties.class);
-        }
-
-        @Override
-        public boolean isStatic() {
+        public boolean isConstructor() {
             return false;
-        }
-
-        @Override
-        public @Nullable IMemberMetaInfo getInfo() {
-            return null;
-        }
-
-        @Override
-        public IOpenClass getDeclaringClass() {
-            return NullOpenClass.the;
         }
     }
 
-    public static final class CurrentRuntimeContextMethod implements IOpenMethod {
+    public static final class CurrentRuntimeContextMethod extends RuntimeContextMethod {
         static final String CURRENT_CONTEXT_METHOD_NAME = "getContext";
+
+        CurrentRuntimeContextMethod() {
+            super(CURRENT_CONTEXT_METHOD_NAME,
+                    JavaOpenClass.getOpenClass(IRulesRuntimeContext.class),
+                    IMethodSignature.VOID);
+        }
 
         @Override
         public Object invoke(Object target, Object[] params, IRuntimeEnv env) {
@@ -651,109 +597,29 @@ public class RulesModuleBindingContext extends ModuleBindingContext {
                 return context;
             }
         }
-
-        @Override
-        public IOpenMethod getMethod() {
-            return this;
-        }
-
-        @Override
-        public String getName() {
-            return CURRENT_CONTEXT_METHOD_NAME;
-        }
-
-        @Override
-        public String getDisplayName(int mode) {
-            return CURRENT_CONTEXT_METHOD_NAME;
-        }
-
-        @Override
-        public boolean isStatic() {
-            return false;
-        }
-
-        @Override
-        public IOpenClass getType() {
-            return JavaOpenClass.getOpenClass(IRulesRuntimeContext.class);
-        }
-
-        @Override
-        public @Nullable IMemberMetaInfo getInfo() {
-            return null;
-        }
-
-        @Override
-        public @Nullable IOpenClass getDeclaringClass() {
-            return null;
-        }
-
-        @Override
-        public IMethodSignature getSignature() {
-            return IMethodSignature.VOID;
-        }
-
-        @Override
-        public boolean isConstructor() {
-            return false;
-        }
     }
 
-    public static final class EmptyRuntimeContextMethod implements IOpenMethod {
+    public static final class EmptyRuntimeContextMethod extends RuntimeContextMethod {
         static final String EMPTY_CONTEXT_METHOD_NAME = "emptyContext";
+
+        EmptyRuntimeContextMethod() {
+            super(EMPTY_CONTEXT_METHOD_NAME,
+                    JavaOpenClass.getOpenClass(IRulesRuntimeContext.class),
+                    IMethodSignature.VOID);
+        }
 
         @Override
         public Object invoke(Object target, Object[] params, IRuntimeEnv env) {
             return RulesRuntimeContextFactory.buildRulesRuntimeContext();
         }
-
-        @Override
-        public IOpenMethod getMethod() {
-            return this;
-        }
-
-        @Override
-        public String getName() {
-            return EMPTY_CONTEXT_METHOD_NAME;
-        }
-
-        @Override
-        public String getDisplayName(int mode) {
-            return EMPTY_CONTEXT_METHOD_NAME;
-        }
-
-        @Override
-        public boolean isStatic() {
-            return false;
-        }
-
-        @Override
-        public IOpenClass getType() {
-            return JavaOpenClass.getOpenClass(IRulesRuntimeContext.class);
-        }
-
-        @Override
-        public @Nullable IMemberMetaInfo getInfo() {
-            return null;
-        }
-
-        @Override
-        public @Nullable IOpenClass getDeclaringClass() {
-            return null;
-        }
-
-        @Override
-        public IMethodSignature getSignature() {
-            return IMethodSignature.VOID;
-        }
-
-        @Override
-        public boolean isConstructor() {
-            return false;
-        }
     }
 
-    public static final class RestoreRuntimeContextMethod implements IOpenMethod {
+    public static final class RestoreRuntimeContextMethod extends RuntimeContextMethod {
         static final String RESTORE_CONTEXT_METHOD_NAME = "restoreContext";
+
+        RestoreRuntimeContextMethod() {
+            super(RESTORE_CONTEXT_METHOD_NAME, JavaOpenClass.VOID, IMethodSignature.VOID);
+        }
 
         @Override
         public @Nullable Object invoke(Object target, Object[] params, IRuntimeEnv env) {
@@ -765,55 +631,17 @@ public class RulesModuleBindingContext extends ModuleBindingContext {
             }
             return null;
         }
-
-        @Override
-        public IOpenMethod getMethod() {
-            return this;
-        }
-
-        @Override
-        public String getName() {
-            return RESTORE_CONTEXT_METHOD_NAME;
-        }
-
-        @Override
-        public String getDisplayName(int mode) {
-            return RESTORE_CONTEXT_METHOD_NAME;
-        }
-
-        @Override
-        public boolean isStatic() {
-            return false;
-        }
-
-        @Override
-        public IOpenClass getType() {
-            return JavaOpenClass.VOID;
-        }
-
-        @Override
-        public @Nullable IMemberMetaInfo getInfo() {
-            return null;
-        }
-
-        @Override
-        public @Nullable IOpenClass getDeclaringClass() {
-            return null;
-        }
-
-        @Override
-        public IMethodSignature getSignature() {
-            return IMethodSignature.VOID;
-        }
-
-        @Override
-        public boolean isConstructor() {
-            return false;
-        }
     }
 
-    public static final class SetRuntimeContextMethod implements IOpenMethod {
+    public static final class SetRuntimeContextMethod extends RuntimeContextMethod {
         static final String SET_CONTEXT_METHOD_NAME = "setContext";
+
+        SetRuntimeContextMethod() {
+            super(SET_CONTEXT_METHOD_NAME,
+                    JavaOpenClass.VOID,
+                    new MethodSignature(new ParameterDeclaration(
+                            JavaOpenClass.getOpenClass(IRulesRuntimeContext.class), "context")));
+        }
 
         @Override
         public @Nullable Object invoke(Object target, Object[] params, IRuntimeEnv env) {
@@ -826,57 +654,17 @@ public class RulesModuleBindingContext extends ModuleBindingContext {
             }
             return null;
         }
-
-        @Override
-        public IOpenMethod getMethod() {
-            return this;
-        }
-
-        @Override
-        public String getName() {
-            return SET_CONTEXT_METHOD_NAME;
-        }
-
-        @Override
-        public String getDisplayName(int mode) {
-            return SET_CONTEXT_METHOD_NAME;
-        }
-
-        @Override
-        public boolean isStatic() {
-            return false;
-        }
-
-        @Override
-        public IOpenClass getType() {
-            return JavaOpenClass.VOID;
-        }
-
-        @Override
-        public @Nullable IMemberMetaInfo getInfo() {
-            return null;
-        }
-
-        @Override
-        public @Nullable IOpenClass getDeclaringClass() {
-            return null;
-        }
-
-        @Override
-        public IMethodSignature getSignature() {
-            return new MethodSignature(
-                    new ParameterDeclaration(JavaOpenClass.getOpenClass(IRulesRuntimeContext.class), "context"));
-        }
-
-        @Override
-        public boolean isConstructor() {
-            return false;
-        }
-
     }
 
-    public static final class ModifyRuntimeContextMethod implements IOpenMethod {
+    public static final class ModifyRuntimeContextMethod extends RuntimeContextMethod {
         static final String MODIFY_CONTEXT_METHOD_NAME = "modifyContext";
+
+        ModifyRuntimeContextMethod() {
+            super(MODIFY_CONTEXT_METHOD_NAME,
+                    JavaOpenClass.VOID,
+                    new MethodSignature(new ParameterDeclaration(JavaOpenClass.STRING, "property"),
+                            new ParameterDeclaration(JavaOpenClass.OBJECT, "value")));
+        }
 
         /**
          * A text given for a property of another type, such as a state or a date, is read as a value of that type,
@@ -905,52 +693,6 @@ public class RulesModuleBindingContext extends ModuleBindingContext {
                         .warn("Failed to modify runtime context. Runtime context does not support context modifications.");
             }
             return null;
-        }
-
-        @Override
-        public IOpenMethod getMethod() {
-            return this;
-        }
-
-        @Override
-        public String getName() {
-            return MODIFY_CONTEXT_METHOD_NAME;
-        }
-
-        @Override
-        public String getDisplayName(int mode) {
-            return MODIFY_CONTEXT_METHOD_NAME;
-        }
-
-        @Override
-        public boolean isStatic() {
-            return false;
-        }
-
-        @Override
-        public IOpenClass getType() {
-            return JavaOpenClass.VOID;
-        }
-
-        @Override
-        public @Nullable IMemberMetaInfo getInfo() {
-            return null;
-        }
-
-        @Override
-        public @Nullable IOpenClass getDeclaringClass() {
-            return null;
-        }
-
-        @Override
-        public IMethodSignature getSignature() {
-            return new MethodSignature(new ParameterDeclaration(JavaOpenClass.STRING, "property"),
-                    new ParameterDeclaration(JavaOpenClass.OBJECT, "value"));
-        }
-
-        @Override
-        public boolean isConstructor() {
-            return false;
         }
     }
 

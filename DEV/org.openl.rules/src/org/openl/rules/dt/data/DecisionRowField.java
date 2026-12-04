@@ -6,12 +6,11 @@ import lombok.RequiredArgsConstructor;
 import org.openl.rules.calc.SpreadsheetStructureBuilder;
 import org.openl.rules.dt.DecisionTable;
 import org.openl.rules.dt.element.IDecisionRow;
-import org.openl.types.IMemberMetaInfo;
 import org.openl.types.IOpenClass;
-import org.openl.types.IOpenField;
+import org.openl.types.impl.AOpenField;
 import org.openl.vm.IRuntimeEnv;
 
-public class DecisionRowField implements IOpenField {
+public class DecisionRowField extends AOpenField {
 
     private final int numberOfTableParameters;
     @Getter
@@ -23,6 +22,7 @@ public class DecisionRowField implements IOpenField {
                      IDecisionRow condOrAction,
                      ConditionOrActionDataType dataType,
                      DecisionTableDataType decisionTableDataType) {
+        super(SpreadsheetStructureBuilder.DOLLAR_SIGN + condOrAction.getName(), dataType);
         this.numberOfTableParameters = decisionTable.getSignature().getNumberOfParameters();
         this.conditionOrAction = condOrAction;
         this.dataType = dataType;
@@ -65,53 +65,13 @@ public class DecisionRowField implements IOpenField {
     }
 
     @Override
-    public boolean isConst() {
-        return false;
-    }
-
-    @Override
-    public boolean isReadable() {
-        return true;
-    }
-
-    @Override
-    public boolean isWritable() {
-        return false;
-    }
-
-    @Override
-    public void set(Object target, Object value, IRuntimeEnv env) {
-        throw new UnsupportedOperationException();
-    }
-
-    @Override
     public IOpenClass getDeclaringClass() {
         return decisionTableDataType;
     }
 
     @Override
-    public IMemberMetaInfo getInfo() {
-        return null;
-    }
-
-    @Override
     public ConditionOrActionDataType getType() {
         return dataType;
-    }
-
-    @Override
-    public boolean isStatic() {
-        return false;
-    }
-
-    @Override
-    public String getDisplayName(int mode) {
-        return getName();
-    }
-
-    @Override
-    public String getName() {
-        return SpreadsheetStructureBuilder.DOLLAR_SIGN + conditionOrAction.getName();
     }
 
 }

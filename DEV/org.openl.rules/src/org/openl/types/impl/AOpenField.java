@@ -12,6 +12,7 @@ import org.openl.types.IMemberMetaInfo;
 import org.openl.types.IOpenClass;
 import org.openl.types.IOpenField;
 import org.openl.types.java.JavaOpenClass;
+import org.openl.vm.IRuntimeEnv;
 
 /**
  * @author snshor
@@ -29,11 +30,6 @@ public abstract class AOpenField implements IOpenField {
         }
     }
 
-    /*
-     * (non-Javadoc)
-     *
-     * @see org.openl.types.IOpenMember#getDeclaringClass()
-     */
     @Override
     public IOpenClass getDeclaringClass() {
         return null;
@@ -44,11 +40,6 @@ public abstract class AOpenField implements IOpenField {
         return name;
     }
 
-    /*
-     * (non-Javadoc)
-     *
-     * @see org.openl.types.IOpenMember#getInfo()
-     */
     @Override
     public IMemberMetaInfo getInfo() {
         return null;
@@ -64,44 +55,29 @@ public abstract class AOpenField implements IOpenField {
         return type;
     }
 
-    /*
-     * (non-Javadoc)
-     *
-     * @see org.openl.types.IOpenField#isConst()
-     */
     @Override
     public boolean isConst() {
         return false;
     }
 
-    /*
-     * (non-Javadoc)
-     *
-     * @see org.openl.types.IOpenField#isReadable()
-     */
     @Override
     public boolean isReadable() {
         return true;
     }
 
-    /*
-     * (non-Javadoc)
-     *
-     * @see org.openl.types.IOpenMember#isStatic()
-     */
     @Override
     public boolean isStatic() {
         return false;
     }
 
-    /*
-     * (non-Javadoc)
-     *
-     * @see org.openl.types.IOpenField#isWritable()
-     */
     @Override
     public boolean isWritable() {
         return false;
+    }
+
+    @Override
+    public void set(Object target, Object value, IRuntimeEnv env) {
+        throw new UnsupportedOperationException();
     }
 
     @Override

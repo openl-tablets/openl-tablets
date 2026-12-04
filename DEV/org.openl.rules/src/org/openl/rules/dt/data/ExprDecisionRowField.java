@@ -1,21 +1,13 @@
 package org.openl.rules.dt.data;
 
-import lombok.Getter;
-
 import org.openl.OpenL;
-import org.openl.types.IMemberMetaInfo;
-import org.openl.types.IOpenClass;
-import org.openl.types.IOpenField;
+import org.openl.types.impl.AOpenField;
 import org.openl.vm.IRuntimeEnv;
 
-class ExprDecisionRowField implements IOpenField {
-    private final ExprDecisionRowFieldDataType type;
-    @Getter
-    private final String name;
+class ExprDecisionRowField extends AOpenField {
 
     ExprDecisionRowField(DecisionRowField decisionRowField, OpenL openl) {
-        this.type = new ExprDecisionRowFieldDataType(decisionRowField.getType(), openl);
-        this.name = decisionRowField.getName();
+        super(decisionRowField.getName(), new ExprDecisionRowFieldDataType(decisionRowField.getType(), openl));
     }
 
     @Override
@@ -24,47 +16,8 @@ class ExprDecisionRowField implements IOpenField {
     }
 
     @Override
-    public void set(Object target, Object value, IRuntimeEnv env) {
-        throw new UnsupportedOperationException();
-    }
-
-    @Override
-    public boolean isConst() {
-        return false;
-    }
-
-    @Override
-    public boolean isReadable() {
-        return true;
-    }
-
-    @Override
-    public boolean isWritable() {
-        return false;
-    }
-
-    @Override
     public String getDisplayName(int mode) {
         return null;
     }
 
-    @Override
-    public IOpenClass getType() {
-        return type;
-    }
-
-    @Override
-    public boolean isStatic() {
-        return false;
-    }
-
-    @Override
-    public IMemberMetaInfo getInfo() {
-        return null;
-    }
-
-    @Override
-    public IOpenClass getDeclaringClass() {
-        return null;
-    }
 }

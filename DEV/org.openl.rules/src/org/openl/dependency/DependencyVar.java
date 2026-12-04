@@ -24,11 +24,6 @@ public class DependencyVar extends AOpenField {
     }
 
     @Override
-    public void set(Object target, Object value, IRuntimeEnv env) {
-        throw new UnsupportedOperationException();
-    }
-
-    @Override
     public IOpenClass getDeclaringClass() {
         return super.getType();
     }
