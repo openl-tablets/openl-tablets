@@ -21,6 +21,9 @@ abstract class AEqualsIndexedEvaluator extends AConditionEvaluator {
 
     @Override
     public IOpenSourceCodeModule getFormalSourceCode(IBaseCondition condition) {
+        if (indexExpressionUsed) {
+            return indexSourceCode(condition);
+        }
         var condSource = condition.getSourceCodeModule();
         return new StringSourceCodeModule("(" + condSource.getCode() + ") == " + condition.getParams()[0].getName(),
                 condSource.getUri());

@@ -30,6 +30,9 @@ public abstract class AContainsInArrayIndexedEvaluator extends AConditionEvaluat
 
     @Override
     public IOpenSourceCodeModule getFormalSourceCode(IBaseCondition condition) {
+        if (indexExpressionUsed) {
+            return indexSourceCode(condition);
+        }
         var cparams = condition.getParams();
 
         var conditionSource = condition.getSourceCodeModule();

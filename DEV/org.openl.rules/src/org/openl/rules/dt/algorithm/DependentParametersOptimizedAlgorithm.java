@@ -24,7 +24,7 @@ import org.openl.binding.impl.FieldBoundNode;
 import org.openl.binding.impl.IndexNode;
 import org.openl.binding.impl.LiteralBoundNode;
 import org.openl.binding.impl.MethodBoundNode;
-import org.openl.rules.dt.IBaseCondition;
+import org.openl.rules.dt.algorithm.evaluator.AConditionEvaluator;
 import org.openl.rules.dt.algorithm.evaluator.CombinedRangeIndexEvaluator;
 import org.openl.rules.dt.algorithm.evaluator.ConditionParameter;
 import org.openl.rules.dt.algorithm.evaluator.ContainsInArrayIndexedEvaluator;
@@ -34,7 +34,6 @@ import org.openl.rules.dt.algorithm.evaluator.EqualsIndexedEvaluator;
 import org.openl.rules.dt.algorithm.evaluator.EqualsIndexedEvaluatorV2;
 import org.openl.rules.dt.algorithm.evaluator.IConditionEvaluator;
 import org.openl.rules.dt.algorithm.evaluator.SingleRangeIndexEvaluator;
-import org.openl.rules.dt.element.Condition;
 import org.openl.rules.dt.element.ConditionCasts;
 import org.openl.rules.dt.element.ConditionHelper;
 import org.openl.rules.dt.element.ICondition;
@@ -43,7 +42,6 @@ import org.openl.rules.dt.type.ITypeAdaptor;
 import org.openl.rules.helpers.RulesUtils;
 import org.openl.rules.range.Range;
 import org.openl.rules.util.Arrays;
-import org.openl.source.IOpenSourceCodeModule;
 import org.openl.types.IMethodSignature;
 import org.openl.types.IOpenClass;
 import org.openl.types.IParameterDeclaration;
@@ -179,13 +177,11 @@ class DependentParametersOptimizedAlgorithm {
 
         if (evaluatorFactory instanceof OneParameterEqualsFactory factory) {
             if (!conditionParamType.isArray() && !expressionType.isArray()) {
-                return condition.getNumberOfEmptyRules(0) > 1 || condition.getStaticMethod() != null
-                        ? new OneParameterEqualsIndexedEvaluatorV2(
-                        factory,
-                        conditionCasts)
-                        : new OneParameterEqualsIndexedEvaluator(
-                        factory,
-                        conditionCasts);
+                AConditionEvaluator evaluator = condition.getNumberOfEmptyRules(0) > 1 || condition.getStaticMethod() != null
+                        ? new EqualsIndexedEvaluatorV2(conditionCasts)
+                        : new EqualsIndexedEvaluator(conditionCasts);
+                evaluator.useIndexExpression(factory.getExpression());
+                return evaluator;
             }
         } else {
             return makeSingleRangeEvaluator(evaluatorFactory, conditionParamType, expressionType, conditionCasts);
@@ -226,13 +222,11 @@ class DependentParametersOptimizedAlgorithm {
                     bindingContext);
             if (aggregateConditionCasts.isCastToConditionTypeExists() || aggregateConditionCasts
                     .isCastToInputTypeExists() && !expressionType.isArray()) {
-                return condition.getNumberOfEmptyRules(0) > 1 || condition.getStaticMethod() != null
-                        ? new OneParameterContainsInArrayIndexedEvaluatorV2(
-                        factory,
-                        aggregateConditionCasts)
-                        : new OneParameterContainsInArrayIndexedEvaluator(
-                        factory,
-                        aggregateConditionCasts);
+                AConditionEvaluator evaluator = condition.getNumberOfEmptyRules(0) > 1 || condition.getStaticMethod() != null
+                        ? new ContainsInArrayIndexedEvaluatorV2(aggregateConditionCasts)
+                        : new ContainsInArrayIndexedEvaluator(aggregateConditionCasts);
+                evaluator.useIndexExpression(factory.getExpression());
+                return evaluator;
             }
         }
         return null;
@@ -1022,90 +1016,6 @@ class DependentParametersOptimizedAlgorithm {
             return true;
         }
 
-    }
-
-    public static class OneParameterContainsInArrayIndexedEvaluator extends ContainsInArrayIndexedEvaluator {
-        private final OneParameterContainsInFactory oneParameterContainsInFactory;
-
-        OneParameterContainsInArrayIndexedEvaluator(OneParameterContainsInFactory oneParameterContainsInFactory,
-                                                           ConditionCasts conditionCasts) {
-            super(conditionCasts);
-            this.oneParameterContainsInFactory = Objects.requireNonNull(oneParameterContainsInFactory,
-                    "oneParameterContainsInFactory cannot be null");
-        }
-
-        @Override
-        public String getOptimizedSourceCode() {
-            return oneParameterContainsInFactory.getExpression();
-        }
-
-        @Override
-        public IOpenSourceCodeModule getFormalSourceCode(IBaseCondition condition) {
-            return condition instanceof ICondition ? ((Condition) condition).getIndexSourceCodeModule() : condition.getSourceCodeModule();
-        }
-    }
-
-    public static class OneParameterContainsInArrayIndexedEvaluatorV2 extends ContainsInArrayIndexedEvaluatorV2 {
-        private final OneParameterContainsInFactory oneParameterContainsInFactory;
-
-        OneParameterContainsInArrayIndexedEvaluatorV2(OneParameterContainsInFactory oneParameterContainsInFactory,
-                                                             ConditionCasts conditionCasts) {
-            super(conditionCasts);
-            this.oneParameterContainsInFactory = Objects.requireNonNull(oneParameterContainsInFactory,
-                    "oneParameterContainsInFactory cannot be null");
-        }
-
-        @Override
-        public String getOptimizedSourceCode() {
-            return oneParameterContainsInFactory.getExpression();
-        }
-
-        @Override
-        public IOpenSourceCodeModule getFormalSourceCode(IBaseCondition condition) {
-            return condition instanceof ICondition ? ((Condition) condition).getIndexSourceCodeModule() : condition.getSourceCodeModule();
-        }
-    }
-
-    public static class OneParameterEqualsIndexedEvaluator extends EqualsIndexedEvaluator {
-        private final OneParameterEqualsFactory oneParameterEqualsFactory;
-
-        OneParameterEqualsIndexedEvaluator(OneParameterEqualsFactory oneParameterEqualsFactory,
-                                                  ConditionCasts conditionCasts) {
-            super(conditionCasts);
-            this.oneParameterEqualsFactory = Objects.requireNonNull(oneParameterEqualsFactory,
-                    "oneParameterEqualsFactory cannot be null");
-        }
-
-        @Override
-        public String getOptimizedSourceCode() {
-            return oneParameterEqualsFactory.getExpression();
-        }
-
-        @Override
-        public IOpenSourceCodeModule getFormalSourceCode(IBaseCondition condition) {
-            return condition instanceof ICondition ? ((Condition) condition).getIndexSourceCodeModule() : condition.getSourceCodeModule();
-        }
-    }
-
-    public static class OneParameterEqualsIndexedEvaluatorV2 extends EqualsIndexedEvaluatorV2 {
-        private final OneParameterEqualsFactory oneParameterEqualsFactory;
-
-        OneParameterEqualsIndexedEvaluatorV2(OneParameterEqualsFactory oneParameterEqualsFactory,
-                                                    ConditionCasts conditionCasts) {
-            super(conditionCasts);
-            this.oneParameterEqualsFactory = Objects.requireNonNull(oneParameterEqualsFactory,
-                    "oneParameterEqualsFactory cannot be null");
-        }
-
-        @Override
-        public String getOptimizedSourceCode() {
-            return oneParameterEqualsFactory.getExpression();
-        }
-
-        @Override
-        public IOpenSourceCodeModule getFormalSourceCode(IBaseCondition condition) {
-            return condition instanceof ICondition ? ((Condition) condition).getIndexSourceCodeModule() : condition.getSourceCodeModule();
-        }
     }
 
     abstract static class EvaluatorFactory {
