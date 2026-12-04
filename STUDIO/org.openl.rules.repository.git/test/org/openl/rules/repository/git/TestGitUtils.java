@@ -98,6 +98,24 @@ final class TestGitUtils {
         return repo;
     }
 
+    /**
+     * The local Git repository already in the folder, as it holds its commits.
+     *
+     * @param local                   the folder of the repository
+     * @param localRepositoriesFolder the folder of the local copies of the repositories
+     */
+    static GitRepository openLocalRepository(File local, File localRepositoriesFolder) throws IOException {
+        var repo = new GitRepository();
+        repo.setId("design");
+        var uri = local.getAbsolutePath();
+        repo.setUri(uri);
+        var repositoriesFolder = localRepositoriesFolder.getAbsolutePath();
+        repo.setLocalRepositoriesFolder(repositoriesFolder);
+        repo.setGcAutoDetach(false);
+        repo.initialize(mockGitRootFactory("design", uri, local, repositoriesFolder, false, false));
+        return repo;
+    }
+
     static GitRootFactory mockGitRootFactory(String repositoryId, String uri, File gitRoot, String localRepositoriesFolder, boolean remote, boolean empty) throws IOException {
         GitRootFactory gitRootFactory = mock(GitRootFactory.class);
         when(gitRootFactory.create(repositoryId, uri, localRepositoriesFolder)).thenReturn(new GitRoot(remote, gitRoot, empty));

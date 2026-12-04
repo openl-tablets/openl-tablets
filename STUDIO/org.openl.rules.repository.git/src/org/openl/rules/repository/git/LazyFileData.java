@@ -227,7 +227,7 @@ class LazyFileData extends FileData {
     private @Nullable Revision findRevision(Git git, FirstCommits commits) throws IOException {
         try {
             return commits.of(git, fullPath);
-        } catch (GitAPIException | MissingObjectException | IncorrectObjectTypeException e) {
+        } catch (MissingObjectException | IncorrectObjectTypeException e) {
             log.error(e.getMessage(), e);
             return null;
         }

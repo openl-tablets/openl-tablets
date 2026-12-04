@@ -4,21 +4,29 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.argThat;
+import static org.mockito.ArgumentMatchers.anySet;
+import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.doThrow;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.spy;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 
 import java.io.File;
 import java.io.IOException;
-import java.util.Collection;
+import java.nio.channels.ClosedByInterruptException;
+import java.nio.file.Files;
+import java.time.Instant;
+import java.time.ZoneOffset;
+import java.time.temporal.ChronoUnit;
 import java.util.List;
 
 import org.eclipse.jgit.api.Git;
 import org.eclipse.jgit.lib.ObjectId;
+import org.eclipse.jgit.lib.PersonIdent;
 import org.eclipse.jgit.revwalk.RevCommit;
 import org.junit.jupiter.api.AutoClose;
 import org.junit.jupiter.api.BeforeEach;
@@ -59,14 +67,7 @@ class FirstCommitsTest {
         var merge = git.merge().include(git.getRepository().resolve("feature")).setMessage("Merge feature").call();
         head = merge.getNewHead();
 
-        repo = new GitRepository();
-        repo.setId("design");
-        var uri = local.getAbsolutePath();
-        repo.setUri(uri);
-        var repositoriesFolder = new File(root, "repositories").getAbsolutePath();
-        repo.setLocalRepositoriesFolder(repositoriesFolder);
-        repo.setGcAutoDetach(false);
-        repo.initialize(TestGitUtils.mockGitRootFactory("design", uri, local, repositoriesFolder, false, false));
+        repo = TestGitUtils.openLocalRepository(local, new File(root, "repositories"));
     }
 
     @Test
@@ -114,7 +115,7 @@ class FirstCommitsTest {
         var failing = spy(repo);
         doThrow(new IOException("A pack cannot be read."))
                 .when(failing)
-                .findFirstCommits(any(), any(), argThat(FirstCommitsTest::several));
+                .findFirstCommits(any(), anySet(), any(), any());
         var commits = new FirstCommits(failing, head, "a");
         commits.join(head, "b");
         commits.join(head, "c");
@@ -123,7 +124,103 @@ class FirstCommitsTest {
         assertEquals(changedB, idOf(commits, "b"));
         assertEquals(created, idOf(commits, "c"));
         // The walk for all of them is not repeated for every path
-        verify(failing, times(1)).findFirstCommits(any(), any(), argThat(FirstCommitsTest::several));
+        verify(failing, times(1)).findFirstCommits(any(), anySet(), any(), any());
+    }
+
+    /**
+     * A walk ended by an error keeps nothing it read: the next question walks those commits again and finds what the
+     * failed walk had found.
+     */
+    @Test
+    void aWalkEndedByAnErrorIsWalkedAgain() throws Exception {
+        var changedC = commitDaysLater(1, "changed c", "c/file");
+        var changedE = commitDaysLater(2, "changed e", "e/file");
+        var top = commitDaysLater(3, "changed a again", "a/file");
+        var walking = spy(repo);
+        doAnswer(invocation -> {
+            invocation.callRealMethod();
+            throw new StackOverflowError("A merge too deep.");
+        }).doCallRealMethod().when(walking).findFirstCommits(any(), anySet(), any(), any());
+        var commits = new FirstCommits(walking, top, "a");
+        commits.join(top, "c");
+        commits.join(top, "e");
+
+        assertThrows(StackOverflowError.class, () -> commits.of(git, "e"));
+
+        assertEquals(changedE, idOf(commits, "e"));
+        assertEquals(top, idOf(commits, "a"));
+        assertEquals(changedC, idOf(commits, "c"));
+    }
+
+    /**
+     * A walk the thread is interrupted in tells it, and the next question goes on with the walk for all the paths
+     * rather than walking for each path alone.
+     */
+    @Test
+    void anInterruptedWalkGoesOnAtTheNextQuestion() throws Exception {
+        var walking = spy(repo);
+        doThrow(new ClosedByInterruptException()).doCallRealMethod()
+                .when(walking)
+                .findFirstCommits(any(), anySet(), any(), any());
+        var commits = new FirstCommits(walking, head, "a");
+        commits.join(head, "b");
+
+        assertThrows(ClosedByInterruptException.class, () -> commits.of(git, "a"));
+
+        assertEquals(changedA, idOf(commits, "a"));
+        assertEquals(changedB, idOf(commits, "b"));
+        verify(walking, never()).findFirstCommit(any(), any(), any());
+    }
+
+    /**
+     * The walk stops at the path asked for: a commit older than it is never read, though another path of the walk is
+     * changed there.
+     */
+    @Test
+    void theWalkGoesNoDeeperThanThePathAskedFor() throws Exception {
+        var deep = commitDaysLater(1, "changed c", "c/file");
+        // A walk reads a few commits ahead of the one it weighs
+        for (var day = 2; day < 6; day++) {
+            commitDaysLater(day, "changed e on day " + day, "e/file");
+        }
+        var top = commitDaysLater(6, "changed a again", "a/file");
+        deleteObject(deep);
+        var walking = spy(repo);
+        var commits = new FirstCommits(walking, top, "a");
+        commits.join(top, "c");
+
+        assertEquals(top, idOf(commits, "a"));
+        verify(walking, never()).findFirstCommit(any(), any(), any());
+    }
+
+    /**
+     * A path found on the way to another is answered without a walk; a path older than all found so far goes on from
+     * where the walk stopped.
+     */
+    @Test
+    void theWalkGoesOnFromWhereItStopped() throws Exception {
+        var changedC = commitDaysLater(1, "changed c", "c/file");
+        var changedE = commitDaysLater(2, "changed e", "e/file");
+        var top = commitDaysLater(3, "changed a again", "a/file");
+        var walking = spy(repo);
+        var commits = new FirstCommits(walking, top, "a");
+        for (var path : List.of("b", "c", "e", "absent")) {
+            commits.join(top, path);
+        }
+
+        assertEquals(changedE, idOf(commits, "e"));
+        assertEquals(top, idOf(commits, "a"));
+        verify(walking, times(1)).findFirstCommits(any(), anySet(), any(), any());
+
+        assertEquals(changedC, idOf(commits, "c"));
+        assertEquals(changedB, idOf(commits, "b"));
+        verify(walking, times(3)).findFirstCommits(any(), anySet(), any(), any());
+
+        // A path no commit changes ends the history, and nothing is left to walk for
+        assertNull(commits.of(git, "absent"));
+        assertNull(commits.of(git, "absent"));
+        verify(walking, times(4)).findFirstCommits(any(), anySet(), any(), any());
+        verify(walking, never()).findFirstCommit(any(), any(), any());
     }
 
     /**
@@ -169,10 +266,6 @@ class FirstCommitsTest {
                 "d " + changedD.getFullMessage() + " " + head.getName()), folders);
     }
 
-    private static boolean several(Collection<String> paths) {
-        return paths.size() > 1;
-    }
-
     private ObjectId idOf(FirstCommits commits, String path) throws Exception {
         var revision = commits.of(git, path);
         assertNotNull(revision, path);
@@ -180,12 +273,39 @@ class FirstCommitsTest {
     }
 
     private RevCommit commit(String message, String... files) throws Exception {
+        stage(message, files);
+        return git.commit().setMessage(message).call();
+    }
+
+    /**
+     * Commits the files the given number of days after the merge. Commits of different seconds keep a walk from
+     * reading ahead a whole run of commits.
+     */
+    private RevCommit commitDaysLater(int days, String message, String... files) throws Exception {
+        stage(message, files);
+        var when = Instant.ofEpochSecond(changedD.getCommitTime()).plus(days, ChronoUnit.DAYS);
+        var ident = new PersonIdent("John Smith", "john@example.com", when, ZoneOffset.UTC);
+        return git.commit().setMessage(message).setAuthor(ident).setCommitter(ident).call();
+    }
+
+    /**
+     * Writes the message into the files and stages them.
+     */
+    private void stage(String message, String... files) throws Exception {
         for (var file : files) {
             var target = new File(local, file);
             target.getParentFile().mkdirs();
             TestGitUtils.writeText(target, message);
         }
         git.add().addFilepattern(".").call();
-        return git.commit().setMessage(message).call();
+    }
+
+    /**
+     * Deletes the loose object of the commit, so that a walk reading it fails.
+     */
+    private void deleteObject(ObjectId commit) throws IOException {
+        var name = commit.getName();
+        var objects = git.getRepository().getDirectory().toPath().resolve("objects");
+        Files.delete(objects.resolve(name.substring(0, 2)).resolve(name.substring(2)));
     }
 }
