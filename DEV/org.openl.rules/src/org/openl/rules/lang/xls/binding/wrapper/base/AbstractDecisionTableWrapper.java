@@ -260,11 +260,6 @@ public abstract class AbstractDecisionTableWrapper extends DecisionTable {
     }
 
     @Override
-    public void setTypeCustomSpreadsheetResult(boolean typeCustomSpreadsheetResult) {
-        delegate.setTypeCustomSpreadsheetResult(typeCustomSpreadsheetResult);
-    }
-
-    @Override
     public CustomSpreadsheetResultOpenClass getCustomSpreadsheetResultType() {
         return delegate.getCustomSpreadsheetResultType();
     }

@@ -86,7 +86,6 @@ public class DecisionTable extends ExecutableRulesMethod implements IDecisionTab
     private final List<DeferredChange> deferredChanges = new ArrayList<>();
 
     @Getter
-    @Setter
     private boolean typeCustomSpreadsheetResult;
 
     public DecisionTable() {
