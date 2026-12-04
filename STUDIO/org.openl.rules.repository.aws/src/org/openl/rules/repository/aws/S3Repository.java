@@ -193,12 +193,7 @@ public class S3Repository implements Repository, Closeable {
                     }
                 }
 
-                if (Boolean.TRUE.equals(response.isTruncated())) {
-                    request.keyMarker(response.nextKeyMarker());
-                    request.versionIdMarker(response.nextVersionIdMarker());
-                } else {
-                    request = null;
-                }
+                request = nextPage(request, response);
             } while (request != null);
 
             return result;
@@ -401,12 +396,7 @@ public class S3Repository implements Repository, Closeable {
                         result.add(createFileData(deleteMarkers));
                     }
                 }
-                if (Boolean.TRUE.equals(response.isTruncated())) {
-                    request.keyMarker(response.nextKeyMarker());
-                    request.versionIdMarker(response.nextVersionIdMarker());
-                } else {
-                    request = null;
-                }
+                request = nextPage(request, response);
             } while (request != null);
 
             result.sort(FILE_DATA_COMPARATOR);
@@ -453,12 +443,7 @@ public class S3Repository implements Repository, Closeable {
                                 new DrainableInputStream(doRead(name, version)));
                     }
                 }
-                if (Boolean.TRUE.equals(response.isTruncated())) {
-                    request.keyMarker(response.nextKeyMarker());
-                    request.versionIdMarker(response.nextVersionIdMarker());
-                } else {
-                    request = null;
-                }
+                request = nextPage(request, response);
             } while (request != null);
 
             return null;
