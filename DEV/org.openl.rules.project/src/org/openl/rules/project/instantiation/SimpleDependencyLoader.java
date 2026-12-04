@@ -20,8 +20,10 @@ import org.openl.exception.OpenLCompilationException;
 import org.openl.rules.project.dependencies.ProjectExternalDependenciesHelper;
 import org.openl.rules.project.model.Module;
 import org.openl.rules.project.model.ProjectDescriptor;
+import org.openl.rules.project.resolving.BusinessFileNameProperties;
 import org.openl.rules.runtime.RulesEngineFactory;
 import org.openl.rules.source.impl.VirtualSourceCodeModule;
+import org.openl.rules.table.properties.def.PropertyDefinitions;
 import org.openl.rules.table.properties.model.PropertyModel;
 import org.openl.rules.table.properties.model.PropertyModelException;
 import org.openl.source.IOpenSourceCodeModule;
@@ -94,12 +96,16 @@ public class SimpleDependencyLoader implements IDependencyLoader {
     }
 
     /**
-     * Gives the compilation the business properties of the project. A mistake of their files is an error of the
-     * compilation, which then goes on with the built-in properties.
+     * Gives the compilation the business properties of the project, and the ones the file name of the module tells.
+     * A mistake of their files is an error of the compilation, which then goes on with the built-in properties.
      */
     private void putPropertyModel(Map<String, Object> parameters) {
         try {
-            parameters.put(PropertyModel.EXTERNAL_PARAMETER, dependencyManager.getPropertyModel(project));
+            var model = dependencyManager.getPropertyModel(project);
+            parameters.put(PropertyModel.EXTERNAL_PARAMETER, model);
+            if (module != null && model != PropertyModel.builtIn()) {
+                BusinessFileNameProperties.apply(project, module, PropertyDefinitions.of(model), parameters);
+            }
         } catch (PropertyModelException e) {
             var errors = new LinkedHashSet<String>();
             if (parameters.get(OpenLCompileManager.ADDITIONAL_ERROR_MESSAGES_KEY) instanceof Set<?> messages) {

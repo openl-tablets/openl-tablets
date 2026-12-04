@@ -801,7 +801,11 @@ Each stage is one change that builds and passes on its own.
       project declares in a `_context_` column, a Datatype field and a parameter take one with `: context.<name>`,
       and `modifyContext` reads a text as its type. A test case copies its context with the attributes of the
       project.
-    - Still to do: custom properties in `$properties`, in the dispatcher table and in file name patterns.
+    - A file name pattern of `rules.xml` names the business properties of the project as it names the built-in
+      ones; a whole number is read as well. A project is resolved before its properties are known, so
+      `BusinessFileNameProperties` reads the file name of a module again when the module is compiled. A project
+      with a file name processor of its own is left as it is.
+    - Still to do: custom properties in `$properties` and in the dispatcher table.
 5. **Value types.** The type of a property with values, the aliases of the built-in enums, a list of the
    project for a built-in property; matching by codes.
 6. **Priority.** `priority.conf` and `specific`.
