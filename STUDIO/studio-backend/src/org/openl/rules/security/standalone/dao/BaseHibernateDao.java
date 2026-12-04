@@ -66,6 +66,25 @@ public abstract class BaseHibernateDao<T> implements Dao<T> {
         }
     }
 
+    /** Finds the entity whose attribute has the value, or {@code null} when there is none. */
+    protected <E> E findBy(Class<E> type, String attribute, Object value) {
+        var builder = getSession().getCriteriaBuilder();
+        var criteria = builder.createQuery(type);
+        var root = criteria.from(type);
+        criteria.select(root).where(builder.equal(root.get(attribute), value)).distinct(true);
+        var results = getSession().createQuery(criteria).getResultList();
+        return results.isEmpty() ? null : results.getFirst();
+    }
+
+    /** Deletes the entities whose attribute has the value and returns how many they were. */
+    protected <E> int deleteBy(Class<E> type, String attribute, Object value) {
+        var session = getSession();
+        var cb = session.getCriteriaBuilder();
+        var delete = cb.createCriteriaDelete(type);
+        delete.where(cb.equal(delete.from(type).get(attribute), value));
+        return session.createMutationQuery(delete).executeUpdate();
+    }
+
     /** Lower-cases a search term and escapes the SQL LIKE wildcards {@code \ [ _ %}. */
     protected static String escape(String searchTerm) {
         return searchTerm.toLowerCase(Locale.ROOT)

@@ -11,12 +11,7 @@ public class TagDaoImpl extends BaseHibernateDao<Tag> implements TagDao {
     @Override
     @Transactional
     public Tag getById(final Long id) {
-        var builder = getSession().getCriteriaBuilder();
-        var criteria = builder.createQuery(Tag.class);
-        var u = criteria.from(Tag.class);
-        criteria.select(u).where(builder.equal(u.get("id"), id)).distinct(true);
-        List<Tag> results = getSession().createQuery(criteria).getResultList();
-        return results.isEmpty() ? null : results.getFirst();
+        return findBy(Tag.class, "id", id);
     }
 
     @Override
@@ -74,11 +69,6 @@ public class TagDaoImpl extends BaseHibernateDao<Tag> implements TagDao {
     @Transactional
     @Override
     public boolean deleteById(Long id) {
-        var session = getSession();
-        var cb = session.getCriteriaBuilder();
-        var delete = cb.createCriteriaDelete(Tag.class);
-        var root = delete.from(Tag.class);
-        delete.where(cb.equal(root.get("id"), id));
-        return session.createMutationQuery(delete).executeUpdate() > 0;
+        return deleteBy(Tag.class, "id", id) > 0;
     }
 }

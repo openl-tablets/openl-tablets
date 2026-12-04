@@ -10,12 +10,7 @@ import org.openl.rules.security.standalone.persistence.TagType;
 public class TagTypeDaoImpl extends BaseHibernateDao<TagType> implements TagTypeDao {
     @Override
     public TagType getById(Long id) {
-        var builder = getSession().getCriteriaBuilder();
-        var criteria = builder.createQuery(TagType.class);
-        var u = criteria.from(TagType.class);
-        criteria.select(u).where(builder.equal(u.get("id"), id)).distinct(true);
-        List<TagType> results = getSession().createQuery(criteria).getResultList();
-        return results.isEmpty() ? null : results.getFirst();
+        return findBy(TagType.class, "id", id);
     }
 
     @Override
@@ -44,11 +39,6 @@ public class TagTypeDaoImpl extends BaseHibernateDao<TagType> implements TagType
 
     @Override
     public boolean deleteById(Long id) {
-        var session = getSession();
-        var cb = session.getCriteriaBuilder();
-        var delete = cb.createCriteriaDelete(TagType.class);
-        var root = delete.from(TagType.class);
-        delete.where(cb.equal(root.get("id"), id));
-        return session.createMutationQuery(delete).executeUpdate() > 0;
+        return deleteBy(TagType.class, "id", id) > 0;
     }
 }

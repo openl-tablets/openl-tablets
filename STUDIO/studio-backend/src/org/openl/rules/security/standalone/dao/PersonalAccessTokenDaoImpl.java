@@ -64,15 +64,7 @@ public class PersonalAccessTokenDaoImpl extends BaseHibernateDao<PersonalAccessT
 
     @Override
     public void deleteByPublicId(String publicId) {
-        var session = getSession();
-        var cb = session.getCriteriaBuilder();
-
-        var delete = cb.createCriteriaDelete(PersonalAccessToken.class);
-        var root = delete.from(PersonalAccessToken.class);
-
-        delete.where(cb.equal(root.get(PUBLIC_ID), publicId));
-
-        session.createMutationQuery(delete).executeUpdate();
+        deleteBy(PersonalAccessToken.class, PUBLIC_ID, publicId);
     }
 
 

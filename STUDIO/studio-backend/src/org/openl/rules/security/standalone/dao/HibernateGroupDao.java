@@ -24,12 +24,7 @@ public class HibernateGroupDao extends BaseHibernateDao<Group> implements GroupD
     @Override
     @Transactional
     public Group getGroupByName(final String name) {
-        var builder = getSession().getCriteriaBuilder();
-        var criteria = builder.createQuery(Group.class);
-        var g = criteria.from(Group.class);
-        criteria.select(g).where(builder.equal(g.get(NAME), name)).distinct(true);
-        List<Group> groupList = getSession().createQuery(criteria).getResultList();
-        return groupList.isEmpty() ? null : groupList.getFirst();
+        return findBy(Group.class, NAME, name);
     }
 
     @Override
@@ -70,12 +65,7 @@ public class HibernateGroupDao extends BaseHibernateDao<Group> implements GroupD
     @Override
     @Transactional
     public void deleteGroupById(final Long id) {
-        var session = getSession();
-        var cb = session.getCriteriaBuilder();
-        var delete = cb.createCriteriaDelete(Group.class);
-        var root = delete.from(Group.class);
-        delete.where(cb.equal(root.get(ID), id));
-        session.createMutationQuery(delete).executeUpdate();
+        deleteBy(Group.class, ID, id);
     }
 
     @Override

@@ -30,12 +30,7 @@ public class HibernateUserDao extends BaseHibernateDao<User> implements UserDao 
     @Override
     @Transactional
     public User getUserByName(final String name) {
-        var builder = getSession().getCriteriaBuilder();
-        var criteria = builder.createQuery(User.class);
-        var u = criteria.from(User.class);
-        criteria.select(u).where(builder.equal(u.get(LOGIN_NAME), name)).distinct(true);
-        List<User> results = getSession().createQuery(criteria).getResultList();
-        return results.isEmpty() ? null : results.getFirst();
+        return findBy(User.class, LOGIN_NAME, name);
     }
 
     @Override
@@ -53,12 +48,7 @@ public class HibernateUserDao extends BaseHibernateDao<User> implements UserDao 
     @Override
     @Transactional
     public void deleteUserByName(final String name) {
-        var session = getSession();
-        var cb = session.getCriteriaBuilder();
-        var delete = cb.createCriteriaDelete(User.class);
-        var root = delete.from(User.class);
-        delete.where(cb.equal(root.get(LOGIN_NAME), name));
-        session.createMutationQuery(delete).executeUpdate();
+        deleteBy(User.class, LOGIN_NAME, name);
     }
 
     @Override
