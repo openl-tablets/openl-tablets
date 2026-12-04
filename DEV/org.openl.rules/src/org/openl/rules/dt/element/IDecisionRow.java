@@ -38,7 +38,6 @@ public interface IDecisionRow extends IBaseDecisionRow {
                  IMethodSignature signature,
                  OpenL openl,
                  IBindingContext bindingContext,
-                 RuleRow ruleRow,
                  IOpenClass ruleExecutionType,
                  TableSyntaxNode tableSyntaxNode) throws SyntaxNodeException;
 

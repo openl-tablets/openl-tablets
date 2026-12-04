@@ -19,7 +19,6 @@ public interface IAction extends IBaseAction, IDecisionRow {
                        IMethodSignature signature,
                        OpenL openl,
                        IBindingContext bindingContext,
-                       RuleRow ruleRow,
                        IOpenClass ruleExecutionType,
                        TableSyntaxNode tableSyntaxNode) throws SyntaxNodeException;
 }

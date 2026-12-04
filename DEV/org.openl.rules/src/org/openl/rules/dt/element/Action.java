@@ -223,7 +223,6 @@ public class Action extends FunctionalRow implements IAction {
                               IMethodSignature signature,
                               OpenL openl,
                               IBindingContext bindingContext,
-                              RuleRow ruleRow,
                               IOpenClass ruleExecutionType,
                               TableSyntaxNode tableSyntaxNode) throws SyntaxNodeException {
 
@@ -234,7 +233,6 @@ public class Action extends FunctionalRow implements IAction {
                 signature,
                 openl,
                 bindingContext,
-                ruleRow,
                 ruleExecutionType,
                 tableSyntaxNode);
 

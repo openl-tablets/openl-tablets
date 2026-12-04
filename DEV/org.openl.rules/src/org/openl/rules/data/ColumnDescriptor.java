@@ -176,8 +176,6 @@ public class ColumnDescriptor {
             if (valuesTable.getHeight() == 1 && valuesTable.getWidth() == 1) {
                 return RuleRowHelper.loadCommaSeparatedParam(aggregateType,
                         paramType,
-                        field == null ? RuleRowHelper.CONSTRUCTOR : field.getName(),
-                        null,
                         valuesTable,
                         ota);
             }
@@ -358,9 +356,7 @@ public class ColumnDescriptor {
                                   IOpenClass paramType) {
 
         if (valuesTable.getHeight() == 1 && valuesTable.getWidth() == 1) {
-            String fieldName = field == null ? RuleRowHelper.CONSTRUCTOR : field.getName();
-            return RuleRowHelper
-                    .loadCommaSeparatedParam(aggregateType, paramType, fieldName, null, valuesTable.getRow(0), ota);
+            return RuleRowHelper.loadCommaSeparatedParam(aggregateType, paramType, valuesTable.getRow(0), ota);
         }
 
         return loadMultiRowArray(valuesTable, ota, paramType, aggregateType);
@@ -369,8 +365,7 @@ public class ColumnDescriptor {
     private Object getSingleValue(ILogicalTable logicalTable,
                                   OpenlToolAdaptor toolAdapter,
                                   IOpenClass paramType) {
-        String fieldName = field == null ? RuleRowHelper.CONSTRUCTOR : field.getName();
-        return RuleRowHelper.loadSingleParam(paramType, fieldName, null, logicalTable, toolAdapter);
+        return RuleRowHelper.loadSingleParam(paramType, logicalTable, toolAdapter);
     }
 
     private Object loadMultiRowArray(ILogicalTable logicalTable,

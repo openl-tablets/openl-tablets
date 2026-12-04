@@ -218,7 +218,6 @@ public abstract class FunctionalRow implements IDecisionRow {
                         IMethodSignature signature,
                         OpenL openl,
                         IBindingContext bindingContext,
-                        RuleRow ruleRow,
                         IOpenClass ruleExecutionType,
                         TableSyntaxNode tableSyntaxNode) throws SyntaxNodeException {
         this.ruleExecutionType = ruleExecutionType;
@@ -234,7 +233,7 @@ public abstract class FunctionalRow implements IDecisionRow {
         var header = new OpenMethodHeader(name, null, signature, null);
         openlAdaptor.setHeader(header);
 
-        prepareParamValues(table, openlAdaptor, ruleRow);
+        prepareParamValues(table, openlAdaptor);
 
         this.method = compileExpressionSource(source, methodType, signature, openl, bindingContext);
 
@@ -325,7 +324,7 @@ public abstract class FunctionalRow implements IDecisionRow {
         }
     }
 
-    private void prepareParamValues(DecisionTable decisionTable, OpenlToolAdaptor ota, RuleRow ruleRow) {
+    private void prepareParamValues(DecisionTable decisionTable, OpenlToolAdaptor ota) {
         var len = nValues();
 
         var paramIndexed = getParamIndexed(params);
@@ -336,7 +335,7 @@ public abstract class FunctionalRow implements IDecisionRow {
 
         for (var i = 0; i < actualStorageSize; i++) {
             var ruleN = scale.getLogicalIndex(i);
-            loadParamsFromColumn(ota, ruleRow, params, paramIndexed, ruleN, builders);
+            loadParamsFromColumn(ota, params, paramIndexed, ruleN, builders);
         }
 
         storage = new IStorage[builders.length];
@@ -481,7 +480,6 @@ public abstract class FunctionalRow implements IDecisionRow {
     }
 
     private void loadParamsFromColumn(OpenlToolAdaptor ota,
-                                      RuleRow ruleRow,
                                       IParameterDeclaration[] paramDecl,
                                       boolean[] paramIndexed,
                                       int ruleN,
@@ -489,13 +487,6 @@ public abstract class FunctionalRow implements IDecisionRow {
         var paramGridColumn = getValueCell(ruleN).getSource();
 
         var fromHeight = 0;
-
-        var executionMode = ota.getBindingContext().isExecutionMode();
-
-        String ruleName = null;
-        if (!executionMode) {
-            ruleName = ruleRow == null ? "R" + (ruleN + 1) : ruleRow.getRuleName(ruleN);
-        }
 
         for (var j = 0; j < paramDecl.length; j++) {
             if (paramDecl[j] == null || paramDecl[j].getType() == NullOpenClass.the) {
@@ -510,7 +501,7 @@ public abstract class FunctionalRow implements IDecisionRow {
             Object loadedValue;
             if (paramDecl[j].getName() == null) {
                 loadedValue = RuleRowHelper.loadParam(LogicalTableHelper.logicalTable(
-                        singleParamGridTable), paramType, paramDecl[j].getName(), ruleName, ota, paramIndexed[j]);
+                        singleParamGridTable), paramType, ota, paramIndexed[j]);
             } else {
                 // Column parameter must be invisible on column compilation, we don't want to prevent references to
                 // themself
@@ -519,7 +510,7 @@ public abstract class FunctionalRow implements IDecisionRow {
                         ota.getTableSyntaxNode());
                 paramOta.setHeader(ota.getHeader());
                 loadedValue = RuleRowHelper.loadParam(LogicalTableHelper.logicalTable(
-                        singleParamGridTable), paramType, paramDecl[j].getName(), ruleName, paramOta, paramIndexed[j]);
+                        singleParamGridTable), paramType, paramOta, paramIndexed[j]);
             }
             builders[j].writeObject(loadedValue, ruleN);
 

@@ -32,7 +32,6 @@ import org.openl.rules.dt.element.Condition;
 import org.openl.rules.dt.element.IAction;
 import org.openl.rules.dt.element.ICondition;
 import org.openl.rules.dt.element.IDecisionRow;
-import org.openl.rules.dt.element.RuleRow;
 import org.openl.rules.table.openl.GridCellSourceCodeModule;
 import org.openl.source.IOpenSourceCodeModule;
 import org.openl.source.impl.StringSourceCodeModule;
@@ -67,7 +66,6 @@ public class DecisionTableAlgorithmBuilder {
     private final IOpenMethodHeader header;
     private final OpenL openl;
     private final IMethodSignature signature;
-    private final RuleRow ruleRow;
 
     public DecisionTableAlgorithmBuilder(DecisionTable decisionTable, IOpenMethodHeader header, OpenL openl) {
 
@@ -75,7 +73,6 @@ public class DecisionTableAlgorithmBuilder {
         this.header = header;
         this.signature = header.getSignature();
         this.openl = openl;
-        this.ruleRow = table.getRuleRow();
     }
 
     private static String cutExpressionRoot(String expression) {
@@ -215,7 +212,6 @@ public class DecisionTableAlgorithmBuilder {
                 signature,
                 openl,
                 actionBindingContext,
-                ruleRow,
                 ruleExecutionType,
                 table.getSyntaxNode());
     }
@@ -278,7 +274,6 @@ public class DecisionTableAlgorithmBuilder {
                     signature,
                     openl,
                     bindingContext,
-                    ruleRow,
                     ruleExecutionType,
                     table.getSyntaxNode());
         } catch (Exception e) {

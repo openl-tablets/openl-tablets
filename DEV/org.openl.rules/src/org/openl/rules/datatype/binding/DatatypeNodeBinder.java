@@ -194,7 +194,7 @@ public class DatatypeNodeBinder extends AXlsTableBinder {
 
             OpenlToolAdaptor openlAdaptor = new OpenlToolAdaptor(openl, bindingContext, tsn);
 
-            Object values = RuleRowHelper.loadParam(dataPart, arrayOpenClass, "Values", "", openlAdaptor, true);
+            Object values = RuleRowHelper.loadParam(dataPart, arrayOpenClass, openlAdaptor, true);
 
             if (values != null) {
                 res = ArrayTool.toArray(values);

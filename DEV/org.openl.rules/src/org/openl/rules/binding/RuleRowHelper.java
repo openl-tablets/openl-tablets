@@ -55,7 +55,6 @@ import org.openl.util.StringPool;
 public final class RuleRowHelper {
 
     private static final String COMMENTARY = "//";
-    public static final String CONSTRUCTOR = "constructor";
 
     private static final Object EMPTY_CELL = new Object();
     private static final Object[] EMPTY_ROW = new Object[0];
@@ -80,8 +79,6 @@ public final class RuleRowHelper {
      */
     public static Object loadCommaSeparatedParam(IOpenClass aggregateType,
                                                  IOpenClass paramType,
-                                                 String paramName,
-                                                 String ruleName,
                                                  ILogicalTable cell,
                                                  OpenlToolAdaptor openlAdaptor) {
 
@@ -98,7 +95,7 @@ public final class RuleRowHelper {
 
                 String str = StringPool.intern(token);
 
-                Object res = loadSingleParam(paramType, paramName, ruleName, cell, openlAdaptor, str);
+                Object res = loadSingleParam(paramType, cell, openlAdaptor, str);
 
                 if (res == null) {
                     res = paramType.nullObject();
@@ -137,8 +134,6 @@ public final class RuleRowHelper {
     // Acknowledged debt (DEV/AGENTS.md): interning short cell values needs a review of its memory cost.
     @SuppressWarnings("java:S1135")
     public static Object loadSingleParam(IOpenClass paramType,
-                                         String paramName,
-                                         String ruleName,
                                          ILogicalTable table,
                                          OpenlToolAdaptor openlAdapter) {
 
@@ -157,12 +152,12 @@ public final class RuleRowHelper {
             if (src != null) {
                 src = src.length() <= 4 ? src.intern() : src;
             }
-            return loadSingleParam(paramType, paramName, ruleName, table, openlAdapter, src);
+            return loadSingleParam(paramType, table, openlAdapter, src);
         }
 
         // load value as native type
         if (theValueCell.hasNativeType()) {
-            loadNativeValue(paramType, paramName, ruleName, table, openlAdapter, theValueCell);
+            loadNativeValue(paramType, table, openlAdapter, theValueCell);
         }
 
         // don`t move it up, as this call will convert native values such as
@@ -171,7 +166,7 @@ public final class RuleRowHelper {
         var src = theValueCell.getStringValue();
         // TODO review our using of intern()
         // @see http://java-performance.info/string-intern-in-java-6-7-8/
-        return loadSingleParam(paramType, paramName, ruleName, table, openlAdapter, src);
+        return loadSingleParam(paramType, table, openlAdapter, src);
     }
 
     private static boolean isCellNumericStringDate(ICell theValueCell, IOpenClass paramType) {
@@ -199,8 +194,6 @@ public final class RuleRowHelper {
     }
 
     private static Object loadNativeValue(IOpenClass paramType,
-                                          String paramName,
-                                          String ruleName,
                                           ILogicalTable table,
                                           OpenlToolAdaptor openlAdapter,
                                           ICell theValueCell) {
@@ -383,8 +376,6 @@ public final class RuleRowHelper {
     }
 
     private static Object loadSingleParam(IOpenClass paramType,
-                                          String paramName,
-                                          String ruleName,
                                           ILogicalTable cell,
                                           OpenlToolAdaptor openlAdaptor,
                                           String source) {
@@ -415,7 +406,7 @@ public final class RuleRowHelper {
                 }
             }
 
-            return loadValue(paramType, paramName, ruleName, cell, openlAdaptor, source);
+            return loadValue(paramType, cell, openlAdaptor, source);
         }
 
         return null;
@@ -426,8 +417,6 @@ public final class RuleRowHelper {
      * when the value cannot be parsed or is not valid for the parameter type.
      */
     private static Object loadValue(IOpenClass paramType,
-                                    String paramName,
-                                    String ruleName,
                                     ILogicalTable cell,
                                     OpenlToolAdaptor openlAdaptor,
                                     String source) {
@@ -458,7 +447,7 @@ public final class RuleRowHelper {
                 result = String2DataConvertorFactory.parse(expectedType, source, bindingContext);
             } else {
                 if (theValueCell.hasNativeType()) {
-                    result = loadNativeValue(paramType, paramName, ruleName, cell, openlAdaptor, theValueCell);
+                    result = loadNativeValue(paramType, cell, openlAdaptor, theValueCell);
                 }
                 if (result == null) {
                     result = String2DataConvertorFactory.parse(expectedType, source, bindingContext);
@@ -577,13 +566,11 @@ public final class RuleRowHelper {
 
     public static @Nullable Object loadParam(ILogicalTable dataTable,
                                              IOpenClass paramType,
-                                             String paramName,
-                                             String ruleName,
                                              OpenlToolAdaptor openlAdaptor,
                                              boolean loadSingleParamOnly) {
 
         if (!loadSingleParamOnly) {
-            return loadSingleParam(paramType, paramName, ruleName, dataTable, openlAdaptor);
+            return loadSingleParam(paramType, dataTable, openlAdaptor);
         }
 
         dataTable = LogicalTableHelper.make1ColumnTable(dataTable);
@@ -602,7 +589,7 @@ public final class RuleRowHelper {
         if (oneCellTable && !paramType.isArray()) {
             // attempt to load as a single paramType(will work in case of
             // expressions)
-            return loadSingleParam(paramType, paramName, ruleName, dataTable, openlAdaptor);
+            return loadSingleParam(paramType, dataTable, openlAdaptor);
         }
 
         // Load parameter value as an array of values.
@@ -612,11 +599,11 @@ public final class RuleRowHelper {
 
         if (oneCellTable) {
             if (!isFormula(dataTable)) {
-                return loadOneCellArray(dataTable, paramType, arrayType, paramName, ruleName, openlAdaptor);
+                return loadOneCellArray(dataTable, paramType, arrayType, openlAdaptor);
             }
-            return loadSingleParam(paramType, paramName, ruleName, dataTable, openlAdaptor);
+            return loadSingleParam(paramType, dataTable, openlAdaptor);
         }
-        return loadSimpleArrayParams(dataTable, paramName, ruleName, openlAdaptor, paramType, arrayType);
+        return loadSimpleArrayParams(dataTable, openlAdaptor, paramType, arrayType);
     }
 
     /**
@@ -625,8 +612,6 @@ public final class RuleRowHelper {
     private static Object loadOneCellArray(ILogicalTable dataTable,
                                            IOpenClass paramType,
                                            IOpenClass arrayType,
-                                           String paramName,
-                                           String ruleName,
                                            OpenlToolAdaptor openlAdaptor) {
         // try to load as constant first
         var paramSource = dataTable.getRow(0);
@@ -653,8 +638,6 @@ public final class RuleRowHelper {
 
         Object params = loadCommaSeparatedParam(paramType,
                 arrayType,
-                paramName,
-                ruleName,
                 paramSource,
                 openlAdaptor);
         return holdFormulas(params, arrayType);
@@ -676,28 +659,24 @@ public final class RuleRowHelper {
     }
 
     private static Object loadSimpleArrayParams(ILogicalTable dataTable,
-                                                String paramName,
-                                                String ruleName,
                                                 OpenlToolAdaptor openlAdaptor,
                                                 IOpenClass aggregateType,
                                                 IOpenClass paramType) {
         final var height = dataTable.getHeight();
         final var width = dataTable.getWidth();
         if (!paramType.isArray() || height == 1 || width == 1) {
-            return loadOneDimArray(dataTable, paramName, ruleName, openlAdaptor, aggregateType, paramType);
+            return loadOneDimArray(dataTable, openlAdaptor, aggregateType, paramType);
         }
-        return loadTwoDimArray(dataTable, paramName, ruleName, openlAdaptor, aggregateType, paramType);
+        return loadTwoDimArray(dataTable, openlAdaptor, aggregateType, paramType);
     }
 
     private static Object loadOneDimArray(ILogicalTable dataTable,
-                                          String paramName,
-                                          String ruleName,
                                           OpenlToolAdaptor openlAdaptor,
                                           IOpenClass aggregateType,
                                           IOpenClass paramType) {
         var values = new ArrayList<Object>();
         // 1 dim array
-        var hasFormulas = loadOneDimValues(dataTable, paramName, ruleName, openlAdaptor, paramType, values);
+        var hasFormulas = loadOneDimValues(dataTable, openlAdaptor, paramType, values);
         // For backward compatibility
         while (!values.isEmpty() && values.getLast() == EMPTY_CELL) {
             values.removeLast();
@@ -726,8 +705,6 @@ public final class RuleRowHelper {
      * @return {@code true} when some of the values are formulas
      */
     private static boolean loadOneDimValues(ILogicalTable dataTable,
-                                            String paramName,
-                                            String ruleName,
                                             OpenlToolAdaptor openlAdaptor,
                                             IOpenClass paramType,
                                             List<Object> values) {
@@ -740,7 +717,7 @@ public final class RuleRowHelper {
             ILogicalTable cell = byHeight ? dataTable.getRow(i) : dataTable.getColumn(i).transpose();
             var cellValue = cell.getCell(0, 0).getStringValue();
             if (!StringUtils.isEmpty(cellValue)) {
-                Object parameter = loadSingleParam(paramType, paramName, ruleName, cell, openlAdaptor);
+                Object parameter = loadSingleParam(paramType, cell, openlAdaptor);
                 if (parameter instanceof CompositeMethod) {
                     hasFormulas = true;
                 }
@@ -753,14 +730,12 @@ public final class RuleRowHelper {
     }
 
     private static Object loadTwoDimArray(ILogicalTable dataTable,
-                                          String paramName,
-                                          String ruleName,
                                           OpenlToolAdaptor openlAdaptor,
                                           IOpenClass aggregateType,
                                           IOpenClass paramType) {
         var values = new ArrayList<Object[]>();
         // 2 dim array
-        var hasFormulas = loadTwoDimValues(dataTable, paramName, ruleName, openlAdaptor, paramType, values);
+        var hasFormulas = loadTwoDimValues(dataTable, openlAdaptor, paramType, values);
         while (!values.isEmpty() && values.getLast() == EMPTY_ROW) {
             values.removeLast();
         }
@@ -782,8 +757,6 @@ public final class RuleRowHelper {
      * @return {@code true} when some of the values are formulas
      */
     private static boolean loadTwoDimValues(ILogicalTable dataTable,
-                                            String paramName,
-                                            String ruleName,
                                             OpenlToolAdaptor openlAdaptor,
                                             IOpenClass paramType,
                                             List<Object[]> values) {
@@ -800,7 +773,7 @@ public final class RuleRowHelper {
                 if (!StringUtils.isEmpty(cellValue)) {
                     emptyRow = false;
                     Object parameter = loadSingleParam(paramType
-                            .getComponentClass(), paramName, ruleName, cell, openlAdaptor);
+                            .getComponentClass(), cell, openlAdaptor);
                     if (parameter instanceof CompositeMethod) {
                         hasFormulas = true;
                     }
