@@ -1,21 +1,21 @@
 package org.openl.rules.table.properties.expressions.sequence;
 
 import java.util.Comparator;
-import java.util.List;
 
 import org.openl.rules.table.properties.ITableProperties;
-import org.openl.rules.table.properties.def.TablePropertyDefinitionUtils;
-import org.openl.rules.types.impl.DefaultPropertiesIntersectionFinder;
+import org.openl.rules.types.impl.DispatchPlan;
 
 public class IntersectedPropertiesPriorityRule implements Comparator<ITableProperties> {
-    private static final List<String> PROPERTY_NAMES = List
-            .of(TablePropertyDefinitionUtils.getDimensionalTablePropertiesNames());
-    private final DefaultPropertiesIntersectionFinder intersectionMatcher = new DefaultPropertiesIntersectionFinder();
+    private final DispatchPlan plan;
     private final FilledPropertiesPriorityRule filledPropertiesRule = new FilledPropertiesPriorityRule();
+
+    public IntersectedPropertiesPriorityRule(DispatchPlan plan) {
+        this.plan = plan;
+    }
 
     @Override
     public int compare(ITableProperties tableProperties1, ITableProperties tableProperties2) {
-        var result = intersectionMatcher.compareNesting(PROPERTY_NAMES, tableProperties1, tableProperties2);
+        var result = DispatchPlan.compareNesting(plan.checks(), tableProperties1, tableProperties2);
         if (result != 0) {
             return result;
         }
