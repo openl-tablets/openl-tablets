@@ -24,42 +24,15 @@ public class ArrayParameterColumn extends ADispatcherTableColumn {
 
     @Override
     public String getCodeExpression() {
-        var matchExpression = getProperty().getExpression();
-        String result = getMatchByDefaultCodeExpression(matchExpression);
-
         // array values can have only "contains" operation
-        //
-        var codeExpression = new StringBuilder();
-
-        if (matchExpression != null) {
-            codeExpression.append("contains(");
-            codeExpression.append(getLocalParameterName());
-            codeExpression.append(",");
-            codeExpression.append(matchExpression.getContextAttribute());
-            codeExpression.append(")");
-            result += codeExpression.toString();
-        } else {
-            var message = "Cannot create expression for '%s' property validation.".formatted(
-                    getProperty().getName());
-            throw new OpenlNotCheckedException(message);
-        }
-        return result;
-    }
-
-    @Override
-    public String getTitle() {
-        return getProperty().getDisplayName();
+        var contextAttribute = getProperty().getExpression().getContextAttribute();
+        return "%s == null || contains(%s,%s)".formatted(contextAttribute, getLocalParameterName(), contextAttribute);
     }
 
     @Override
     public String getParameterDeclaration() {
         Class<?> componentType = getProperty().getType().getInstanceClass().getComponentType();
         return componentType.getSimpleName() + "[] " + getLocalParameterName();
-    }
-
-    @Override
-    public String getRuleValue(int ruleIndex, int localParameterIndex) {
-        return getRules().getRule(ruleIndex).getPropertyValueAsString(getProperty().getName());
     }
 
     private String getLocalParameterName() {

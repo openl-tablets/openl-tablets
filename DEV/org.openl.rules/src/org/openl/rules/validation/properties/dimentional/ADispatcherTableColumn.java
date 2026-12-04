@@ -1,11 +1,7 @@
 package org.openl.rules.validation.properties.dimentional;
 
-import lombok.AccessLevel;
-import lombok.Getter;
-
 import org.openl.rules.dt.DecisionTableColumnHeaders;
 import org.openl.rules.table.properties.def.TablePropertyDefinition;
-import org.openl.rules.table.properties.expressions.match.MatchingExpression;
 
 /**
  * Common implementation for columns that are used in dispatcher table, built by dimensional properties.
@@ -19,7 +15,6 @@ public abstract class ADispatcherTableColumn implements IDecisionTableColumn {
     /**
      * All rules for given condition.
      */
-    @Getter(AccessLevel.PROTECTED)
     private final DispatcherTableRules rules;
 
     /**
@@ -32,10 +27,6 @@ public abstract class ADispatcherTableColumn implements IDecisionTableColumn {
         this.rules = rules;
     }
 
-    static String getMatchByDefaultCodeExpression(MatchingExpression matchExpression) {
-        return matchExpression.getContextAttribute() + " == null || ";
-    }
-
     @Override
     public int getNumberOfLocalParameters() {
         // By default there is only one local parameter in condition.
@@ -45,6 +36,16 @@ public abstract class ADispatcherTableColumn implements IDecisionTableColumn {
     @Override
     public String getRuleValue(int ruleIndex) {
         return getRuleValue(ruleIndex, 0);
+    }
+
+    @Override
+    public String getRuleValue(int ruleIndex, int elementNum) {
+        return rules.getRule(ruleIndex).getPropertyValueAsString(dimensionProperty.getName());
+    }
+
+    @Override
+    public String getTitle() {
+        return dimensionProperty.getDisplayName();
     }
 
     @Override

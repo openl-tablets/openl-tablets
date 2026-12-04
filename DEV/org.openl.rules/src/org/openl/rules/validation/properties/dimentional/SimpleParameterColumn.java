@@ -25,7 +25,7 @@ public class SimpleParameterColumn extends ADispatcherTableColumn {
 
         if (matchExpression != null) {
             var parameterName = propertyName + ADispatcherTableColumn.LOCAL_PARAM_SUFFIX;
-            result = getMatchByDefaultCodeExpression(matchExpression) + matchExpression
+            result = matchExpression.getContextAttribute() + " == null || " + matchExpression
                     .getCodeExpression(parameterName);
         } else {
             var message = "Cannot create expression for '%s' property validation.".formatted(propertyName);
@@ -35,19 +35,9 @@ public class SimpleParameterColumn extends ADispatcherTableColumn {
     }
 
     @Override
-    public String getTitle() {
-        return getProperty().getDisplayName();
-    }
-
-    @Override
     public String getParameterDeclaration() {
         var propertyTypeName = getProperty().getType().getInstanceClass().getSimpleName();
         return "%s %s%s"
                 .formatted(propertyTypeName, getProperty().getName(), ADispatcherTableColumn.LOCAL_PARAM_SUFFIX);
-    }
-
-    @Override
-    public String getRuleValue(int ruleIndex, int elementNum) {
-        return getRules().getRule(ruleIndex).getPropertyValueAsString(getProperty().getName());
     }
 }
