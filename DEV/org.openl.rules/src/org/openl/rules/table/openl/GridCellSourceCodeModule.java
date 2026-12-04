@@ -100,10 +100,6 @@ public class GridCellSourceCodeModule implements IOpenSourceCodeModule {
         }
     }
 
-    public String getDisplayName() {
-        return "Cell";
-    }
-
     @Override
     public int getStartPosition() {
         return 0;
