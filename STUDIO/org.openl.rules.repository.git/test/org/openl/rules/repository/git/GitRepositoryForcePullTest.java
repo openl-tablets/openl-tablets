@@ -92,6 +92,25 @@ class GitRepositoryForcePullTest {
     }
 
     @Test
+    void aTagFetchedFromTheRemoteNamesItsCommit() throws IOException, GitAPIException {
+        var commit = repo.listHistory("README.md").getFirst().getVersion();
+
+        var repository = local2.getRepository();
+        var head = repository.parseCommit(repository.resolve("HEAD"));
+        local2.tag()
+                .setName("v1")
+                .setObjectId(head)
+                .call();
+        local2.push()
+                .setPushTags()
+                .call();
+        repo.pull(USER_INFO);
+
+        assertNotEquals("v1", commit);
+        assertEquals("v1", repo.listHistory("README.md").getFirst().getVersion());
+    }
+
+    @Test
     void when_amend_commit_and_force_push_history_is_rewritten() throws IOException, GitAPIException {
         // ─── Step 1: Capture original commit ────────────────────────────────
         var oldHistory = repo.listHistory("README.md");
