@@ -28,7 +28,6 @@ public class ColumnMatch extends ExecutableRulesMethod {
     @Setter
     private MatchNode checkTree;
 
-    @Getter
     @Setter
     private IMatchAlgorithmExecutor algorithmExecutor;
 

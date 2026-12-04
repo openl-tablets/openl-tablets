@@ -114,11 +114,6 @@ public abstract class AbstractColumnMatchWrapper extends ColumnMatch {
     }
 
     @Override
-    public IMatchAlgorithmExecutor getAlgorithmExecutor() {
-        return delegate.getAlgorithmExecutor();
-    }
-
-    @Override
     public Object invoke(Object target, Object[] params, IRuntimeEnv env) {
         return delegate.invoke(target, params, env);
     }
