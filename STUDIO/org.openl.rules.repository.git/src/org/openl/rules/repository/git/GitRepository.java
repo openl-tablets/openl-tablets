@@ -226,6 +226,7 @@ public class GitRepository implements BranchRepository, IgnoringRepository, Clos
     private final AtomicReference<Git> git = new AtomicReference<>();
     /** Shared by every branch of the repository, as they share its commits. */
     private MergeBases mergeBases = new MergeBases();
+    private TagNames tagNames = new TagNames();
     /** The folders read last, whose latest changes are not asked for yet. */
     private @Nullable FirstCommits folderCommits;
 
@@ -528,21 +529,21 @@ public class GitRepository implements BranchRepository, IgnoringRepository, Clos
     public List<FileData> listFiles(String path, String version) throws IOException {
         initializeGit(true);
 
-        return parseHistory(path, version, new ListFilesHistoryVisitor(version));
+        return parseHistory(path, version, new ListFilesHistoryVisitor());
     }
 
     @Override
     public FileData checkHistory(String name, String version) throws IOException {
         initializeGit(true);
 
-        return parseHistory(name, version, new CheckHistoryVisitor(version));
+        return parseHistory(name, version, new CheckHistoryVisitor());
     }
 
     @Override
     public FileItem readHistory(String name, String version) throws IOException {
         initializeGit(true);
 
-        return parseHistory(name, version, new ReadHistoryVisitor(version));
+        return parseHistory(name, version, new ReadHistoryVisitor());
     }
 
     @Override
@@ -1254,11 +1255,12 @@ public class GitRepository implements BranchRepository, IgnoringRepository, Clos
             return false;
         }
         // Force update for branch
-        git().fetch()
+        var fetched = git().fetch()
                 .setCredentialsProvider(getCredentialsProvider(GitActionType.FETCH_ALL))
                 .setForceUpdate(true)
                 .setRefSpecs(refUpdate.getRemoteName() + ":" + refUpdate.getLocalName())
                 .call();
+        forgetFetchedTags(fetched);
 
         checkoutForced(refUpdate.getRemoteName());
         // Reset local branch to match remote
@@ -1400,17 +1402,15 @@ public class GitRepository implements BranchRepository, IgnoringRepository, Clos
         }
         var mergedCommits = mergeResult.getMergedCommits();
         var repository = git().getRepository();
-        List<Ref> tags = git().tagList().call();
-
-        String baseCommit = getVersionName(repository, tags, mergeResult.getBase());
+        var baseCommit = versionOf(mergeResult.getBase());
 
         // The first merged commit is ours when their changes are merged into our branch, the second one is theirs
         var firstId = mergedCommits.length > 0 ? mergedCommits[0] : null;
         var secondId = mergedCommits.length > 1 ? mergedCommits[1] : null;
         var ourId = theirToOur ? firstId : secondId;
         var theirId = theirToOur ? secondId : firstId;
-        var ourCommit = ourId == null ? null : getVersionName(repository, tags, ourId);
-        var theirCommit = theirId == null ? null : getVersionName(repository, tags, theirId);
+        var ourCommit = ourId == null ? null : versionOf(ourId);
+        var theirCommit = theirId == null ? null : versionOf(theirId);
 
         var conflictedFiles = new HashSet<>(mergeResult.getConflicts().keySet());
         conflictedFiles.removeAll(ignoredConflictsOf(mergeResult));
@@ -1492,8 +1492,8 @@ public class GitRepository implements BranchRepository, IgnoringRepository, Clos
         stopIfInterrupted();
         var ourCommit = conflict.ourCommit();
         var theirCommit = conflict.theirCommit();
-        try (var our = parseHistory0(workbook, ourCommit, new ReadHistoryVisitor(ourCommit));
-             var their = parseHistory0(workbook, theirCommit, new ReadHistoryVisitor(theirCommit))) {
+        try (var our = parseHistory0(workbook, ourCommit, new ReadHistoryVisitor());
+             var their = parseHistory0(workbook, theirCommit, new ReadHistoryVisitor())) {
             XlsWorkbookMerger.merge(our.getStream(), their.getStream(), diffResult, OutputStream.nullOutputStream());
             return true;
         } catch (Exception e) {
@@ -1584,11 +1584,11 @@ public class GitRepository implements BranchRepository, IgnoringRepository, Clos
         FileItem ourConflictedFile = null;
         FileItem theirConflictedFile = null;
         try {
-            baseConflictedFile = parseHistory0(conflictedFile, baseCommit, new ReadHistoryVisitor(baseCommit));
-            ourConflictedFile = parseHistory0(conflictedFile, ourCommit, new ReadHistoryVisitor(ourCommit));
+            baseConflictedFile = parseHistory0(conflictedFile, baseCommit, new ReadHistoryVisitor());
+            ourConflictedFile = parseHistory0(conflictedFile, ourCommit, new ReadHistoryVisitor());
             theirConflictedFile = parseHistory0(conflictedFile,
                     theirCommit,
-                    new ReadHistoryVisitor(theirCommit));
+                    new ReadHistoryVisitor());
             if (baseConflictedFile == null || ourConflictedFile == null || theirConflictedFile == null) {
                 return null;
             }
@@ -1705,14 +1705,14 @@ public class GitRepository implements BranchRepository, IgnoringRepository, Clos
             output.reset();
             sb.append("\n\t").append(conflictedFile);
             var sheetDiffResult = diffResult.getSheetDiffResult();
-            var ourConflictedFile = parseHistory0(conflictedFile, ourCommit, new ReadHistoryVisitor(ourCommit));
+            var ourConflictedFile = parseHistory0(conflictedFile, ourCommit, new ReadHistoryVisitor());
             for (String sheetName : sheetDiffResult.getDiffSheets(DiffStatus.OUR)) {
                 appendSheetMergeLog.accept(sheetName, ourBranch);
             }
 
             var theirConflictedFile = parseHistory0(conflictedFile,
                     theirCommit,
-                    new ReadHistoryVisitor(theirCommit));
+                    new ReadHistoryVisitor());
             for (String sheetName : sheetDiffResult.getDiffSheets(DiffStatus.THEIR)) {
                 appendSheetMergeLog.accept(sheetName, theirBranch);
             }
@@ -1756,7 +1756,21 @@ public class GitRepository implements BranchRepository, IgnoringRepository, Clos
         fetchCommand.setTimeout(connectionTimeout);
         var result = fetchCommand.call();
         successAuthentication(GitActionType.FETCH_ALL);
+        forgetFetchedTags(result);
         return result;
+    }
+
+    /**
+     * Forgets the versions read from the tags when the fetch has changed a tag.
+     */
+    private void forgetFetchedTags(FetchResult result) {
+        var tagChanged = result.getTrackingRefUpdates()
+                .stream()
+                .anyMatch(update -> update.getLocalName().startsWith(Constants.R_TAGS)
+                        && update.getResult() != RefUpdate.Result.NO_CHANGE);
+        if (tagChanged) {
+            tagNames.forget();
+        }
     }
 
     // A branch is configured by an administrator or checked by isValidRefName in forBranch; taint analysis misses it.
@@ -1978,8 +1992,6 @@ public class GitRepository implements BranchRepository, IgnoringRepository, Clos
                     .call()
                     .iterator());
 
-            List<Ref> tags = git().tagList().call();
-
             var repository = git().getRepository();
 
             var totalProcessed = 0;
@@ -2003,7 +2015,7 @@ public class GitRepository implements BranchRepository, IgnoringRepository, Clos
                         totalProcessed++;
                     }
                     if (listed && totalProcessed > skip) {
-                        stop = historyVisitor.visit(name, commit, getVersionName(repository, tags, commit));
+                        stop = historyVisitor.visit(name, commit, versionOf(commit));
                         historyVisitor.getLastVisited().setTechnicalRevision(!hasChanges);
                         processed++;
                     }
@@ -2089,23 +2101,26 @@ public class GitRepository implements BranchRepository, IgnoringRepository, Clos
     }
 
     private <T> T parseHistory0(String name, String version, HistoryVisitor<T> historyVisitor) throws IOException {
-        try {
-            List<Ref> tags = git().tagList().call();
+        if (isEmpty()) {
+            return historyVisitor.getResult();
+        }
+        var commitId = commitOfVersion(version);
+        if (commitId == null) {
+            log.warn("Cannot find commit for version {}", version);
+            return historyVisitor.getResult();
+        }
+        return parseHistory0(name, commitId, historyVisitor);
+    }
 
-            try (var walk = new RevWalk(git().getRepository())) {
-                if (isEmpty()) {
-                    return historyVisitor.getResult();
-                }
-
-                var commitId = namesRevision(version) ? getCommitByVersion(version) : null;
-                if (commitId != null) {
-                    var commit = walk.parseCommit(commitId);
-                    historyVisitor.visit(name, commit, getVersionName(git().getRepository(), tags, commit));
-                } else {
-                    log.warn("Cannot find commit for version {}", version);
-                }
-                return historyVisitor.getResult();
-            }
+    /**
+     * Visits the path at the commit.
+     */
+    private <T> T parseHistory0(String name, ObjectId commitId, HistoryVisitor<T> historyVisitor) throws IOException {
+        try (var walk = new RevWalk(git().getRepository())) {
+            var commit = walk.parseCommit(commitId);
+            // The visitors of a single commit take no version
+            historyVisitor.visit(name, commit, commit.getName());
+            return historyVisitor.getResult();
         } catch (MissingObjectException e) {
             log.error("", e);
             return null;
@@ -2255,7 +2270,7 @@ public class GitRepository implements BranchRepository, IgnoringRepository, Clos
         List<Ref> call = git().tagList().call();
         var maxId = 0L;
         for (Ref tagRef : call) {
-            String tagName = getLocalTagName(tagRef);
+            String tagName = Repository.shortenRefName(tagRef.getName());
             if (tagName.startsWith(tagPrefix)) {
                 int num;
                 try {
@@ -2273,10 +2288,15 @@ public class GitRepository implements BranchRepository, IgnoringRepository, Clos
         return String.valueOf(maxId + 1);
     }
 
-    static String getVersionName(Repository repository, List<Ref> tags, ObjectId commitId) throws IOException {
-        Ref tagRef = getTagRefForCommit(repository, tags, commitId);
+    /**
+     * The version of the commit: the name of its tag, or its id when it has none.
+     */
+    String versionOf(Git git, ObjectId commit) throws GitAPIException, IOException {
+        return tagNames.of(git, commit);
+    }
 
-        return tagRef != null ? getLocalTagName(tagRef) : commitId.getName();
+    private String versionOf(ObjectId commit) throws GitAPIException, IOException {
+        return versionOf(git(), commit);
     }
 
     /**
@@ -2643,27 +2663,6 @@ public class GitRepository implements BranchRepository, IgnoringRepository, Clos
         return tw;
     }
 
-    private static Ref getTagRefForCommit(Repository repository, List<Ref> tags, ObjectId commitId) throws IOException {
-        Ref tagRefForCommit = null;
-        for (Ref tagRef : tags) {
-            var objectId = repository.getRefDatabase().peel(tagRef).getPeeledObjectId();
-            if (objectId == null) {
-                objectId = tagRef.getObjectId();
-            }
-
-            if (objectId.equals(commitId)) {
-                tagRefForCommit = tagRef;
-                break;
-            }
-        }
-        return tagRefForCommit;
-    }
-
-    private static String getLocalTagName(Ref tagRef) {
-        var name = tagRef.getName();
-        return name.startsWith(Constants.R_TAGS) ? name.substring(Constants.R_TAGS.length()) : name;
-    }
-
     private void addTagToCommit(RevCommit commit, UserInfo mergeAuthor) throws GitAPIException, IOException {
         addTagToCommit(commit, commit.getId().getName(), mergeAuthor);
     }
@@ -2675,6 +2674,7 @@ public class GitRepository implements BranchRepository, IgnoringRepository, Clos
         if (!tagPrefix.isEmpty()) {
             var tagName = tagPrefix + getNextTagId();
             git().tag().setObjectId(commit).setName(tagName).call();
+            tagNames.forget();
         }
     }
 
@@ -3383,14 +3383,32 @@ public class GitRepository implements BranchRepository, IgnoringRepository, Clos
         if (ignored.isEmpty()) {
             return;
         }
-        var repository = git().getRepository();
-        var target = getVersionName(repository, git().tagList().call(), resolveBranchId(repository));
+        var target = resolveBranchId();
+        if (target == null) {
+            throw new IOException("Cannot find the branch '%s'".formatted(branch));
+        }
         for (var path : ignored) {
-            var file = parseHistory0(path, target, new ReadHistoryVisitor(target));
+            var file = parseHistory0(path, target, new ReadHistoryVisitor());
             try (var change = new FileItem(path, file == null ? null : file.getStream())) {
                 applyChangeInWorkspace(change, changedFiles);
             }
         }
+    }
+
+    /**
+     * The commit a version of a file names: a commit id, or the name of a tag. A version names the commit it was read
+     * from, even when a tag has named the commit since; the name of a branch or another reference names none.
+     */
+    private @Nullable ObjectId commitOfVersion(String version) throws IOException {
+        if (ObjectId.isId(version)) {
+            return ObjectId.fromString(version);
+        }
+        if (!namesRevision(version)) {
+            return null;
+        }
+        var repository = git().getRepository();
+        var tag = repository.exactRef(Constants.R_TAGS + version);
+        return tag == null ? null : TagNames.commitOf(repository.getRefDatabase(), tag);
     }
 
     // A revision is a commit id or passes isValidRefName, which rejects .. and absolute names; taint analysis misses it.
@@ -3407,9 +3425,7 @@ public class GitRepository implements BranchRepository, IgnoringRepository, Clos
         }
 
         // Version is a tag.
-        var objectId = git().getRepository().getRefDatabase().peel(ref).getPeeledObjectId();
-        // Not annotated tags return null for getPeeledObjectId().
-        return objectId == null ? ref.getObjectId() : objectId;
+        return TagNames.commitOf(git().getRepository().getRefDatabase(), ref);
     }
 
     @Override
@@ -3757,6 +3773,7 @@ public class GitRepository implements BranchRepository, IgnoringRepository, Clos
         // repository is same
         repo.monitor = monitor;
         repo.mergeBases = mergeBases;
+        repo.tagNames = tagNames;
         repo.useLFS = useLFS;
         return repo;
     }
@@ -4103,12 +4120,23 @@ public class GitRepository implements BranchRepository, IgnoringRepository, Clos
     }
 
     private class GitRevisionGetter implements RevisionGetter {
+
+        private final AtomicReference<@Nullable ObjectId> seen = new AtomicReference<>();
+
+        /**
+         * The head of the branch. A head that has moved forgets the versions read from the tags: a change made outside
+         * OpenL Studio may have tagged a commit too.
+         */
         @Override
         public @Nullable Object getRevision() {
             try {
                 initializeGit(true);
 
-                return getLastRevision();
+                var revision = getLastRevision();
+                if (revision != null && !revision.equals(seen.getAndSet(revision))) {
+                    tagNames.forget();
+                }
+                return revision;
             } catch (Exception e) {
                 log.warn(e.getMessage(), e);
                 return null;
@@ -4301,30 +4329,24 @@ public class GitRepository implements BranchRepository, IgnoringRepository, Clos
     }
 
     private final class ListFilesHistoryVisitor implements HistoryVisitor<List<FileData>> {
-        private final String version;
         private final Repository repository;
         private final List<FileData> history = new ArrayList<>();
 
-        private ListFilesHistoryVisitor(String version) {
-            this.version = version;
+        private ListFilesHistoryVisitor() {
             repository = git().getRepository();
         }
 
         @Override
         public boolean visit(String fullPath, RevCommit commit, String commitVersion) throws IOException {
-            if (commitVersion.equals(version)) {
-                var tree = commit.getTree();
+            var tree = commit.getTree();
 
-                try (TreeWalk rootWalk = buildTreeWalk(repository, fullPath, tree)) {
-                    history.addAll(new ListCommand(commit).apply(repository, rootWalk, fullPath));
-                } catch (FileNotFoundException ignored) {
-                    // path does not exist in this commit tree; history remains empty
-                }
-
-                return true;
+            try (TreeWalk rootWalk = buildTreeWalk(repository, fullPath, tree)) {
+                history.addAll(new ListCommand(commit).apply(repository, rootWalk, fullPath));
+            } catch (FileNotFoundException ignored) {
+                // path does not exist in this commit tree; history remains empty
             }
 
-            return false;
+            return true;
         }
 
         @Override
@@ -4335,62 +4357,50 @@ public class GitRepository implements BranchRepository, IgnoringRepository, Clos
     }
 
     private final class CheckHistoryVisitor implements HistoryVisitor<FileData> {
-        private final String version;
         private final Repository repository;
         @Getter
         private FileData result;
 
-        private CheckHistoryVisitor(String version) {
-            this.version = version;
+        private CheckHistoryVisitor() {
             repository = git().getRepository();
         }
 
         @Override
         public boolean visit(String fullPath, RevCommit commit, String commitVersion) throws IOException {
-            if (commitVersion.equals(version)) {
-                var tree = commit.getTree();
+            var tree = commit.getTree();
 
-                try (TreeWalk rootWalk = buildTreeWalk(repository, fullPath, tree)) {
-                    result = createFileData(rootWalk, commit);
-                } catch (FileNotFoundException e) {
-                    result = null;
-                }
-
-                return true;
+            try (TreeWalk rootWalk = buildTreeWalk(repository, fullPath, tree)) {
+                result = createFileData(rootWalk, commit);
+            } catch (FileNotFoundException e) {
+                result = null;
             }
 
-            return false;
+            return true;
         }
     }
 
     private final class ReadHistoryVisitor implements HistoryVisitor<FileItem> {
-        private final String version;
         private final Repository repository;
         @Getter
         private FileItem result;
 
-        private ReadHistoryVisitor(String version) {
-            this.version = version;
+        private ReadHistoryVisitor() {
             repository = git().getRepository();
         }
 
         @Override
         public boolean visit(String fullPath, RevCommit commit, String commitVersion) throws IOException {
-            if (commitVersion.equals(version)) {
-                var tree = commit.getTree();
+            var tree = commit.getTree();
 
-                try (TreeWalk rootWalk = buildTreeWalk(repository, fullPath, tree)) {
-                    var fileData = createFileData(rootWalk, commit);
-                    var loader = downloadLfs(repository.open(rootWalk.getObjectId(0)));
-                    result = new FileItem(fileData, loader.openStream());
-                } catch (FileNotFoundException e) {
-                    result = null;
-                }
-
-                return true;
+            try (TreeWalk rootWalk = buildTreeWalk(repository, fullPath, tree)) {
+                var fileData = createFileData(rootWalk, commit);
+                var loader = downloadLfs(repository.open(rootWalk.getObjectId(0)));
+                result = new FileItem(fileData, loader.openStream());
+            } catch (FileNotFoundException e) {
+                result = null;
             }
 
-            return false;
+            return true;
         }
     }
 

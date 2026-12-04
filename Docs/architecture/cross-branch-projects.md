@@ -344,6 +344,14 @@ history walked. The audit version tells who
 changed a folder last; the version a folder stands on is the commit it is read from, the head of the branch, whatever
 the head changes (`LazyFileData`).
 
+The version of a commit is the name of its tag, or its id when it has none (`TagNames`). Every branch of a Git
+repository shares the names, read from the tags once and kept until the tags change: a save that adds a tag, a fetch
+that changes one, and a head of the branch the changes monitor sees moved forget them. A lookup therefore costs the
+same however many tags the saves have added. A commit with several tags is named by the first of them in the order of
+the tag list. A version a file is read at is taken to its commit, a commit id or a tag, and never matched against the
+names read: a tag made outside OpenL Studio is found before the names are read again, and so is a commit id given out
+before a tag named the commit.
+
 ## Authorization
 
 Authorization must be evaluated per branch entry because ACL identities use `(repositoryId, internalPath)` and mapped

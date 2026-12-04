@@ -235,7 +235,7 @@ class LazyFileData extends FileData {
 
     private String resolveVersionName(Git git, ObjectId commit) {
         try {
-            return GitRepository.getVersionName(git.getRepository(), git.tagList().call(), commit);
+            return gitRepo.versionOf(git, commit);
         } catch (GitAPIException e) {
             throw new IllegalStateException("Cannot get tags list: " + e.getMessage(), e);
         } catch (IOException e) {
