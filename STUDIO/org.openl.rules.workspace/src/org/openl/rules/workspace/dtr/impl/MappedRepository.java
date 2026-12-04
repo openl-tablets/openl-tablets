@@ -31,7 +31,6 @@ import lombok.Setter;
 import lombok.extern.slf4j.Slf4j;
 import org.jspecify.annotations.Nullable;
 
-import org.openl.rules.project.abstraction.ArtefactProperties;
 import org.openl.rules.project.model.ProjectDescriptor;
 import org.openl.rules.repository.api.AdditionalData;
 import org.openl.rules.repository.api.BranchRepository;
@@ -901,14 +900,13 @@ public final class MappedRepository implements BranchRepository, Closeable, Fold
     }
 
     /**
-     * Detect existing projects and Deploy Configurations based on rules.xml and
-     * {@link ArtefactProperties#DESCRIPTORS_FILE}. When Excel file discovery is enabled, a folder without a descriptor
+     * Detect existing projects based on rules.xml. When Excel file discovery is enabled, a folder without a descriptor
      * is also a project if it contains an Excel file in its root.
      *
      * <p>Every project keeps the name its descriptor declares. Several folders may declare the same name; they stay
      * separate projects, told apart by the folder they live in.
      *
-     * @param delegate repository to detect projects {@link ArtefactProperties#DESCRIPTORS_FILE}
+     * @param delegate repository to detect projects in
      * @return generated mapping
      */
     private ProjectIndex generateExternalToInternalMap(Repository delegate) throws IOException {
