@@ -39,8 +39,8 @@ import org.openl.util.StringUtils;
 @RequiredArgsConstructor
 public class AuthoringRepository implements BranchRepository {
 
-    private static final String SAVE_PREFIX = "Save ";
-    private static final String DELETE_PREFIX = "Delete ";
+    static final String SAVE_PREFIX = "Save ";
+    static final String DELETE_PREFIX = "Delete ";
 
     /**
      * Write operations intercepted to stamp the author and comment. Excluded from delegation so the
@@ -102,7 +102,8 @@ public class AuthoringRepository implements BranchRepository {
         return data;
     }
 
-    private static String nameOf(FileData data) {
+    /** The name a commit message gives the file or the folder of the data. */
+    static String nameOf(FileData data) {
         String name = data == null ? null : data.getName();
         return StringUtils.isBlank(name) ? "files" : FilePaths.name(name);
     }

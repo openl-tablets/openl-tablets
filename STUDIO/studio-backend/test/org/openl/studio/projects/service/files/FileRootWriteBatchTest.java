@@ -325,6 +325,7 @@ class FileRootWriteBatchTest {
         RulesProject project = mock(RulesProject.class);
         when(project.getRepository()).thenReturn(repository);
         when(project.getFolderPath()).thenReturn("Project1");
+        when(project.isFolder()).thenReturn(true);
         return project;
     }
 
