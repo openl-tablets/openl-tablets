@@ -9,7 +9,6 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.function.Predicate;
-import java.util.function.UnaryOperator;
 
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.cache.Cache;
@@ -257,13 +256,6 @@ public class SimpleRepositoryAclServiceImpl implements SimpleRepositoryAclServic
 
     @Override
     @Transactional
-    public void addRootPermissions(List<Permission> permissions, List<Sid> sids) {
-        var rootOid = oidProvider.getRootOid();
-        addPermissions(rootOid, joinSidsAndPermissions(permissions, sids));
-    }
-
-    @Override
-    @Transactional
     public void addRootPermissions(Sid sid, Permission... permissions) {
         var rootOid = oidProvider.getRootOid();
         addPermissions(rootOid, Map.of(sid, List.of(permissions)));
@@ -349,13 +341,6 @@ public class SimpleRepositoryAclServiceImpl implements SimpleRepositoryAclServic
 
     @Override
     @Transactional
-    public void removeRootPermissions(List<Permission> permissions, List<Sid> sids) {
-        var rootOid = oidProvider.getRootOid();
-        removePermissions(rootOid, joinSidsAndPermissions(permissions, sids));
-    }
-
-    @Override
-    @Transactional
     public void removeRootPermissions(Sid sid) {
         var rootOid = oidProvider.getRootOid();
         removePermissions(rootOid, List.of(sid));
@@ -366,50 +351,6 @@ public class SimpleRepositoryAclServiceImpl implements SimpleRepositoryAclServic
     public void removeRootPermissions() {
         var rootOid = oidProvider.getRootOid();
         removePermissions(rootOid);
-    }
-
-    protected void movePermissions(ObjectIdentity oldObjectIdentity,
-                                   UnaryOperator<ObjectIdentity> mapFunction,
-                                   boolean deleteChildren) {
-        var newObjectIdentity = mapFunction.apply(oldObjectIdentity);
-        var oldAcl = getOrCreateAcl(oldObjectIdentity);
-        var newParentAcl = getOrCreateAcl(oidProvider.getParentOid(newObjectIdentity));
-        var newAcl = aclService.createAcl(newObjectIdentity);
-        evictCache(newObjectIdentity);
-        newAcl.setParent(newParentAcl);
-        newAcl.setEntriesInheriting(true);
-        for (AccessControlEntry accessControlEntry : oldAcl.getEntries()) {
-            newAcl.insertAce(newAcl.getEntries().size(),
-                    accessControlEntry.getPermission(),
-                    accessControlEntry.getSid(),
-                    accessControlEntry.isGranting());
-        }
-        newAcl.setOwner(oldAcl.getOwner());
-        aclService.updateAcl(newAcl);
-        evictCacheOnCommit(newObjectIdentity);
-        var children = aclService.findChildren(oldObjectIdentity);
-        if (children != null) {
-            for (ObjectIdentity child : children) {
-                movePermissions(child, mapFunction, false);
-            }
-        }
-        if (deleteChildren) {
-            aclService.deleteAcl(oldObjectIdentity, true);
-        }
-    }
-
-    @Override
-    @Transactional
-    public void move(String repositoryId, String path, String newPath) {
-        Objects.requireNonNull(path, "path cannot be null");
-        var oi = oidProvider.getRepositoryOid(repositoryId, path);
-        moveInternal(repositoryId, oi, newPath);
-    }
-
-    protected void moveInternal(String repositoryId, ObjectIdentity oldParentOid, String newPath) {
-        var newParentOid = oidProvider.getRepositoryOid(repositoryId, newPath);
-        UnaryOperator<ObjectIdentity> mapFunction = childOid -> oidProvider.moveToNewParent(childOid, oldParentOid, newParentOid);
-        movePermissions(oldParentOid, mapFunction, true);
     }
 
     protected boolean isGranted(ObjectIdentity objectIdentity, List<Sid> sids, List<Permission> permissions) {
@@ -490,13 +431,6 @@ public class SimpleRepositoryAclServiceImpl implements SimpleRepositoryAclServic
         evictCacheOnCommit(oi);
     }
 
-    @Override
-    @Transactional
-    public boolean createAcl(String repositoryId, String path, List<Permission> permissions, boolean force) {
-        var oi = oidProvider.getRepositoryOid(repositoryId, path);
-        return createAcl(oi, permissions, force);
-    }
-
     protected boolean hasAcl(ObjectIdentity oi) {
         try {
             aclService.readAclById(oi);
@@ -538,24 +472,6 @@ public class SimpleRepositoryAclServiceImpl implements SimpleRepositoryAclServic
         return created;
     }
 
-    protected boolean updateOwner(ObjectIdentity oi, Sid newOwner) {
-        try {
-            var acl = (MutableAcl) aclService.readAclById(oi);
-            acl.setOwner(newOwner);
-            aclService.updateAcl(acl);
-            return true;
-        } catch (NotFoundException e) {
-            return false;
-        }
-    }
-
-    @Override
-    @Transactional
-    public boolean updateOwner(String repositoryId, String path, Sid newOwner) {
-        var oi = oidProvider.getRepositoryOid(repositoryId, path);
-        return updateOwner(oi, newOwner);
-    }
-
     protected Sid getOwner(ObjectIdentity oi) {
         try {
             var acl = aclService.readAclById(oi);
@@ -564,12 +480,5 @@ public class SimpleRepositoryAclServiceImpl implements SimpleRepositoryAclServic
             log.debug("No ACL found for {}", oi, e);
             return null;
         }
-    }
-
-    @Override
-    @Transactional(readOnly = true)
-    public Sid getOwner(String repositoryId, String path) {
-        var oi = oidProvider.getRepositoryOid(repositoryId, path);
-        return getOwner(oi);
     }
 }

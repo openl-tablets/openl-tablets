@@ -70,20 +70,4 @@ class AclObjectIdentityProviderImplTest {
         assertNull(poi);
     }
 
-    @Test
-    void moveToNewParentTest() {
-        ObjectIdentity childOid = new ObjectIdentityImpl(ProjectArtifact.class, "repoId:/path1/path2/file.xlsx");
-        ObjectIdentity oldParentOid = new ObjectIdentityImpl(ProjectArtifact.class, "repoId:/path1");
-        ObjectIdentity newParentOid = new ObjectIdentityImpl(ProjectArtifact.class, "repoId:/newPath");
-
-        ObjectIdentity movedOid = oidProvider.moveToNewParent(childOid, oldParentOid, newParentOid);
-        assertNotNull(movedOid);
-        assertEquals("repoId:/newPath/path2/file.xlsx", movedOid.getIdentifier());
-
-        childOid = new ObjectIdentityImpl(ProjectArtifact.class, "repoId:/path1");
-        movedOid = oidProvider.moveToNewParent(childOid, oldParentOid, newParentOid);
-        assertNotNull(movedOid);
-        assertEquals("repoId:/newPath", movedOid.getIdentifier());
-    }
-
 }

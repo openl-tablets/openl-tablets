@@ -43,13 +43,6 @@ public class RepositoryAclServiceImpl extends SimpleRepositoryAclServiceImpl imp
     }
 
     @Override
-    @Transactional
-    public void move(AProjectArtefact projectArtefact, String newPath) {
-        var oi = oidProvider.getArtifactOid(projectArtefact);
-        moveInternal(projectArtefact.getRepository().getName(), oi, newPath);
-    }
-
-    @Override
     @Transactional(readOnly = true)
     public boolean isGranted(AProjectArtefact projectArtefact, List<Permission> permissions) {
         return isGranted0(projectArtefact, false, permissions);

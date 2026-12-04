@@ -8,9 +8,6 @@ import org.openl.rules.security.standalone.persistence.TagTemplate;
 
 public interface TagTemplateDao extends Dao<TagTemplate> {
     @Transactional
-    TagTemplate getByTemplate(String template);
-
-    @Transactional
     List<TagTemplate> getAll();
 
     /**

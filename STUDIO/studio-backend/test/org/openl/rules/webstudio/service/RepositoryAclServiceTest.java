@@ -263,43 +263,6 @@ class RepositoryAclServiceTest {
     }
 
     @Test
-    @WithMockUser(value = "oleg", authorities = DEVELOPERS_JUNIT)
-    @Rollback
-    @Transactional
-    void move() {
-        assertFalse(designRepositoryAclService.isGranted("repoId1", "/projectName1/rules", List.of(BasePermission.READ)));
-        assertFalse(
-                designRepositoryAclService.isGranted("repoId1", "/projectName1/rules/module1.xlsx", List.of(BasePermission.READ)));
-        assertFalse(
-                designRepositoryAclService.isGranted("repoId1", "/projectName1/rules/module1.xlsx", List.of(BasePermission.WRITE)));
-
-        var mockUser = setAdminAuthenticationToContext();
-        designRepositoryAclService
-                .addPermissions("repoId1", "/projectName1/rules", List.of(BasePermission.READ), List.of(new PrincipalSid("oleg")));
-        designRepositoryAclService.addPermissions("repoId1",
-                "/projectName1/rules/module1.xlsx",
-                List.of(BasePermission.READ, BasePermission.WRITE),
-                List.of(new PrincipalSid("oleg")));
-
-        SecurityContextHolder.getContext().setAuthentication(mockUser);
-        assertTrue(designRepositoryAclService.isGranted("repoId1", "/projectName1/rules", List.of(BasePermission.READ)));
-        assertTrue(
-                designRepositoryAclService.isGranted("repoId1", "/projectName1/rules/module1.xlsx", List.of(BasePermission.READ)));
-        assertTrue(
-                designRepositoryAclService.isGranted("repoId1", "/projectName1/rules/module1.xlsx", List.of(BasePermission.WRITE)));
-
-        mockUser = setAdminAuthenticationToContext();
-        designRepositoryAclService.move("repoId1", "/projectName1/rules", "/projectName1/rules1/rules2");
-
-        SecurityContextHolder.getContext().setAuthentication(mockUser);
-        assertTrue(designRepositoryAclService.isGranted("repoId1", "/projectName1/rules1/rules2", List.of(BasePermission.READ)));
-        assertTrue(
-                designRepositoryAclService.isGranted("repoId1", "/projectName1/rules1/rules2/module1.xlsx", List.of(BasePermission.READ)));
-        assertTrue(
-                designRepositoryAclService.isGranted("repoId1", "/projectName1/rules1/rules2/module1.xlsx", List.of(BasePermission.WRITE)));
-    }
-
-    @Test
     @Transactional
     @Rollback
     void listAllPermissions_tellsWhereTheSubjectHoldsThem() {

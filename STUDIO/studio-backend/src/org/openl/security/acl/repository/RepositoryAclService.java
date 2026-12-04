@@ -12,8 +12,6 @@ import org.openl.rules.project.abstraction.AProjectArtefact;
 
 public interface RepositoryAclService extends SimpleRepositoryAclService {
 
-    void move(AProjectArtefact projectArtefact, String newPath);
-
     void deleteAcl(AProjectArtefact projectArtefact);
 
     boolean isGranted(AProjectArtefact projectArtefact, List<Permission> permissions);

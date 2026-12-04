@@ -10,17 +10,6 @@ public class TagTemplateDaoImpl extends BaseHibernateDao<TagTemplate> implements
 
     @Override
     @Transactional
-    public TagTemplate getByTemplate(final String template) {
-        var builder = getSession().getCriteriaBuilder();
-        var criteria = builder.createQuery(TagTemplate.class);
-        var u = criteria.from(TagTemplate.class);
-        criteria.select(u).where(builder.equal(u.get("template"), template)).distinct(true);
-        List<TagTemplate> results = getSession().createQuery(criteria).getResultList();
-        return results.isEmpty() ? null : results.getFirst();
-    }
-
-    @Override
-    @Transactional
     public List<TagTemplate> getAll() {
         var builder = getSession().getCriteriaBuilder();
         var criteria = builder.createQuery(TagTemplate.class);

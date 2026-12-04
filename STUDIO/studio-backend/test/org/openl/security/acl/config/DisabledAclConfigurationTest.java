@@ -41,7 +41,6 @@ class DisabledAclConfigurationTest {
 
     private void test_DisabledRepositoryAclService_stubs(RepositoryAclService service) {
         AProjectArtefact stubArtefact = mock(AProjectArtefact.class);
-        service.move(stubArtefact, null);
         service.deleteAcl(stubArtefact);
         assertTrue(service.isGranted(stubArtefact, List.of()));
         // Nothing is withheld, so a batch question answers every artefact it was given.
@@ -62,22 +61,14 @@ class DisabledAclConfigurationTest {
         assertTrue(service.listRootPermissions(null).isEmpty());
 
         service.addPermissions(null, null, List.of(), List.of());
-        service.addRootPermissions(List.of(), List.of());
-        service.move(null, null, null);
         service.deleteAcl(null, null);
         service.removePermissions(null, null);
         service.removePermissions(null, null, List.of());
         service.removePermissions(null, null, List.of(), List.of());
-        service.removeRootPermissions(List.of(), List.of());
         service.removeRootPermissions(null);
         service.removeRootPermissions();
 
         assertTrue(service.isGranted(null, null, List.of()));
-        assertTrue(service.createAcl(null, null, List.of(), false));
-
-        assertNull(service.getOwner(null, null));
-
-        assertTrue(service.updateOwner(null, null, null));
 
         assertDoesNotThrow(service::hashCode);
         assertDoesNotThrow(() -> service.equals(new Object()));

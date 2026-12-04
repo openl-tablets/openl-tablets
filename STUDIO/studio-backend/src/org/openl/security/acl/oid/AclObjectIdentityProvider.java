@@ -39,16 +39,6 @@ public interface AclObjectIdentityProvider {
     ObjectIdentity getParentOid(ObjectIdentity oid);
 
     /**
-     * Move child object identity form old parent to new parent
-     *
-     * @param childOid     child object identity to move
-     * @param oldParentOid old parent object identity
-     * @param newParentOid new parent object identity
-     * @return moved object identity
-     */
-    ObjectIdentity moveToNewParent(ObjectIdentity childOid, ObjectIdentity oldParentOid, ObjectIdentity newParentOid);
-
-    /**
      * Get object identity type
      *
      * @return object identity type

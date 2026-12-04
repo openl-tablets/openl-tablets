@@ -22,7 +22,4 @@ public interface TagTypeDao extends Dao<TagType> {
 
     @Transactional
     boolean deleteById(Long id);
-
-    @Transactional
-    void deleteByName(String name);
 }

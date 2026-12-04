@@ -59,18 +59,4 @@ public class AclObjectIdentityProviderImpl implements AclObjectIdentityProvider 
         return new ObjectIdentityImpl(oidClass, parentOi);
     }
 
-    @Override
-    public ObjectIdentity moveToNewParent(ObjectIdentity childOid, ObjectIdentity oldParentOid, ObjectIdentity newParentOid) {
-        if (oldParentOid.equals(childOid)) {
-            return newParentOid;
-        }
-        var newParentPath = ((String) newParentOid.getIdentifier());
-        var oldParentPath = ((String) oldParentOid.getIdentifier());
-        var fillOldChildPath = ((String) childOid.getIdentifier());
-
-        var subChildPath = fillOldChildPath.substring(oldParentPath.length());
-        var fullPath = newParentPath + subChildPath;
-        return new ObjectIdentityImpl(oidClass, fullPath);
-    }
-
 }

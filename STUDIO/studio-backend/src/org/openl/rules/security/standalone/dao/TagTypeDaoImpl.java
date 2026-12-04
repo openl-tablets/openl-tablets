@@ -51,15 +51,4 @@ public class TagTypeDaoImpl extends BaseHibernateDao<TagType> implements TagType
         delete.where(cb.equal(root.get("id"), id));
         return session.createMutationQuery(delete).executeUpdate() > 0;
     }
-
-    @Transactional
-    @Override
-    public void deleteByName(String name) {
-        var session = getSession();
-        var cb = session.getCriteriaBuilder();
-        var delete = cb.createCriteriaDelete(TagType.class);
-        var root = delete.from(TagType.class);
-        delete.where(cb.equal(root.get("name"), name));
-        session.createMutationQuery(delete).executeUpdate();
-    }
 }

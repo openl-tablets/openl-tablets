@@ -41,11 +41,7 @@ public interface SimpleRepositoryAclService {
 
     void addPermissions(String repositoryId, String path, Sid sid, Permission... permissions);
 
-    void addRootPermissions(List<Permission> permissions, List<Sid> sids);
-
     void addRootPermissions(Sid sid, Permission... permissions);
-
-    void move(String repositoryId, String path, String newPath);
 
     void deleteAcl(String repositoryId, String path);
 
@@ -57,8 +53,6 @@ public interface SimpleRepositoryAclService {
 
     void removePermissions(String repositoryId, String path, List<Permission> permissions, List<Sid> sids);
 
-    void removeRootPermissions(List<Permission> permissions, List<Sid> sids);
-
     void removeRootPermissions(Sid sid);
 
     void removeRootPermissions();
@@ -66,10 +60,4 @@ public interface SimpleRepositoryAclService {
     boolean isGranted(String repositoryId, String path, List<Permission> permissions);
 
     boolean isGranted(String repositoryId, String path, boolean useParentStrategy, Permission... permissions);
-
-    boolean createAcl(String repositoryId, String path, List<Permission> permissions, boolean force);
-
-    Sid getOwner(String repositoryId, String path);
-
-    boolean updateOwner(String repositoryId, String path, Sid newOwner);
 }
