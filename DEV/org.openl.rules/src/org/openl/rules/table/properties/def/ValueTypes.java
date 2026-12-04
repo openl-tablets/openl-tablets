@@ -24,7 +24,8 @@ import org.openl.types.java.JavaOpenClass;
  *
  * <p>The type of a list of a project is a text limited to the codes of the list, as a Datatype table declares with
  * {@code Datatype Channel <String>}. The type of a built-in list is its Java enum, so {@code Country} is another
- * name of {@code CountriesEnum}.
+ * name of {@code CountriesEnum}. A project that gives a built-in dimension a list of its own gets the codes of that
+ * list under the name, and the enum keeps the name of its class.
  *
  * @author Yury Molchan
  */
@@ -46,7 +47,7 @@ public final class ValueTypes {
             return null;
         }
         var builtIn = DefaultPropertyDefinitions.ENUMS.get(dimension.name());
-        if (builtIn != null) {
+        if (builtIn != null && !dimension.ownList()) {
             return JavaOpenClass.getOpenClass(builtIn);
         }
         var codes = dimension.values().stream().map(Value::code).toArray(String[]::new);

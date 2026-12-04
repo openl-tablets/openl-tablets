@@ -222,9 +222,21 @@ public final class DispatchPlan {
             return false;
         }
 
+        /**
+         * Compares two values of one dimension. A constant of a built-in enum and a code are the same value when
+         * the code is the name of the constant, so a table compiled with the enum and a context filled with a code
+         * still match.
+         */
         @SuppressWarnings("unchecked")
         private static int compare(Object value, Object expected) {
+            if (value instanceof Enum<?> != expected instanceof Enum<?>) {
+                return code(value).compareTo(code(expected));
+            }
             return ((Comparable<Object>) value).compareTo(expected);
+        }
+
+        private static String code(Object value) {
+            return value instanceof Enum<?> constant ? constant.name() : value.toString();
         }
     }
 }

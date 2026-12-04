@@ -263,14 +263,16 @@ public final class PropertyModelLoader {
      * @param settings the {@code @} lines by their key
      * @param texts    the {@code ~} lines by their key
      * @param values   the lines of the values by their code; empty when the file lists none
+     * @param ownList  whether the list of values replaced the list of a lower layer
      */
     record Source(String file,
                   Map<String, PropertiesUtils.Entry> settings,
                   Map<String, PropertiesUtils.Entry> texts,
-                  Map<String, PropertiesUtils.Entry> values) {
+                  Map<String, PropertiesUtils.Entry> values,
+                  boolean ownList) {
 
         static Source read(String file, String text) {
-            var source = new Source(file, new HashMap<>(), new HashMap<>(), new LinkedHashMap<>());
+            var source = new Source(file, new HashMap<>(), new HashMap<>(), new LinkedHashMap<>(), false);
             try {
                 for (var entry : PropertiesUtils.readEntries(new StringReader(text))) {
                     source.readLine(entry);
@@ -293,7 +295,8 @@ public final class PropertyModelLoader {
             return new Source(file,
                 over(settings, lower.settings),
                 over(texts, lower.texts),
-                values.isEmpty() ? inherited(lower.values) : values);
+                values.isEmpty() ? inherited(lower.values) : values,
+                !values.isEmpty() || lower.ownList);
         }
 
         private static Map<String, PropertiesUtils.Entry> over(Map<String, PropertiesUtils.Entry> high,
@@ -354,8 +357,10 @@ public final class PropertyModelLoader {
         private final Map<String, PropertiesUtils.Entry> settings;
         private final Map<String, PropertiesUtils.Entry> texts;
         private final List<Value> values;
+        private final boolean ownList;
 
         DimensionReader(Source source) {
+            this.ownList = source.ownList();
             this.file = source.file();
             this.name = source.name();
             this.settings = source.settings();
@@ -372,6 +377,7 @@ public final class PropertyModelLoader {
                 type,
                 properties,
                 values,
+                ownList,
                 pattern(type),
                 patternMessage(),
                 status(),
@@ -576,16 +582,16 @@ public final class PropertyModelLoader {
             var none = Map.<String, PropertiesUtils.Entry>of();
             var settings = merge("@", first.settings(), second.settings(), base == null ? none : base.settings(), differ);
             var texts = merge("~", first.texts(), second.texts(), base == null ? none : base.texts(), differ);
-            var values = first.values();
+            var list = first;
             var baseValues = base == null ? none : base.values();
             if (!same(first.values(), second.values())) {
                 if (same(first.values(), baseValues)) {
-                    values = second.values();
+                    list = second;
                 } else if (!same(second.values(), baseValues)) {
                     differ.add(VALUES);
                 }
             }
-            return new Source(first.file(), settings, texts, values);
+            return new Source(first.file(), settings, texts, list.values(), list.ownList() || second.ownList());
         }
 
         private static Map<String, PropertiesUtils.Entry> merge(String mark,

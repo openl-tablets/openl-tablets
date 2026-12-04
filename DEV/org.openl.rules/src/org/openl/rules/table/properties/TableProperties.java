@@ -1,5 +1,6 @@
 package org.openl.rules.table.properties;
 
+import java.lang.reflect.Array;
 import java.text.SimpleDateFormat;
 import java.util.Arrays;
 import java.util.Calendar;
@@ -9,6 +10,7 @@ import java.util.Date;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Map.Entry;
+import java.util.Objects;
 import java.util.Set;
 
 import lombok.Getter;
@@ -225,7 +227,7 @@ public class TableProperties implements ITableProperties {
 
     @Override
     public org.openl.rules.enumeration.CaRegionsEnum[] getCaRegions() {
-        return (org.openl.rules.enumeration.CaRegionsEnum[]) getPropertyValue("caRegions");
+        return constants("caRegions", org.openl.rules.enumeration.CaRegionsEnum.class);
     }
 
     @Override
@@ -236,7 +238,7 @@ public class TableProperties implements ITableProperties {
 
     @Override
     public org.openl.rules.enumeration.CaProvincesEnum[] getCaProvinces() {
-        return (org.openl.rules.enumeration.CaProvincesEnum[]) getPropertyValue("caProvinces");
+        return constants("caProvinces", org.openl.rules.enumeration.CaProvincesEnum.class);
     }
 
     @Override
@@ -247,7 +249,7 @@ public class TableProperties implements ITableProperties {
 
     @Override
     public org.openl.rules.enumeration.CountriesEnum[] getCountry() {
-        return (org.openl.rules.enumeration.CountriesEnum[]) getPropertyValue("country");
+        return constants("country", org.openl.rules.enumeration.CountriesEnum.class);
     }
 
     @Override
@@ -258,7 +260,7 @@ public class TableProperties implements ITableProperties {
 
     @Override
     public org.openl.rules.enumeration.RegionsEnum[] getRegion() {
-        return (org.openl.rules.enumeration.RegionsEnum[]) getPropertyValue("region");
+        return constants("region", org.openl.rules.enumeration.RegionsEnum.class);
     }
 
     @Override
@@ -269,7 +271,7 @@ public class TableProperties implements ITableProperties {
 
     @Override
     public org.openl.rules.enumeration.CurrenciesEnum[] getCurrency() {
-        return (org.openl.rules.enumeration.CurrenciesEnum[]) getPropertyValue("currency");
+        return constants("currency", org.openl.rules.enumeration.CurrenciesEnum.class);
     }
 
     @Override
@@ -280,7 +282,7 @@ public class TableProperties implements ITableProperties {
 
     @Override
     public org.openl.rules.enumeration.LanguagesEnum[] getLang() {
-        return (org.openl.rules.enumeration.LanguagesEnum[]) getPropertyValue("lang");
+        return constants("lang", org.openl.rules.enumeration.LanguagesEnum.class);
     }
 
     @Override
@@ -302,7 +304,9 @@ public class TableProperties implements ITableProperties {
 
     @Override
     public org.openl.rules.enumeration.OriginsEnum getOrigin() {
-        return (org.openl.rules.enumeration.OriginsEnum) getPropertyValue("origin");
+        var origin = getPropertyValue("origin");
+        return origin instanceof String code ? constant(org.openl.rules.enumeration.OriginsEnum.class, code)
+                : (org.openl.rules.enumeration.OriginsEnum) origin;
     }
 
     @Override
@@ -313,7 +317,7 @@ public class TableProperties implements ITableProperties {
 
     @Override
     public org.openl.rules.enumeration.UsRegionsEnum[] getUsregion() {
-        return (org.openl.rules.enumeration.UsRegionsEnum[]) getPropertyValue("usregion");
+        return constants("usregion", org.openl.rules.enumeration.UsRegionsEnum.class);
     }
 
     @Override
@@ -324,7 +328,7 @@ public class TableProperties implements ITableProperties {
 
     @Override
     public org.openl.rules.enumeration.UsStatesEnum[] getState() {
-        return (org.openl.rules.enumeration.UsStatesEnum[]) getPropertyValue("state");
+        return constants("state", org.openl.rules.enumeration.UsStatesEnum.class);
     }
 
     @Override
@@ -541,6 +545,32 @@ public class TableProperties implements ITableProperties {
     public void setNature(java.lang.String nature) {
         setFieldValue("nature", nature);
         reset();
+    }
+
+    /**
+     * The values of a property of a built-in list as the constants of its enum.
+     *
+     * <p>A project may give the list codes of its own. The constants of those codes are returned then, and a code
+     * the enum does not have is left out; every code is read with {@link #getPropertyValue(String)}.
+     */
+    @SuppressWarnings("unchecked")
+    private <E extends Enum<E>> E[] constants(String name, Class<E> type) {
+        var value = getPropertyValue(name);
+        if (value instanceof String[] codes) {
+            return Arrays.stream(codes)
+                .map(code -> constant(type, code))
+                .filter(Objects::nonNull)
+                .toArray(size -> (E[]) Array.newInstance(type, size));
+        }
+        return (E[]) value;
+    }
+
+    private static <E extends Enum<E>> E constant(Class<E> type, String code) {
+        try {
+            return Enum.valueOf(type, code);
+        } catch (IllegalArgumentException e) {
+            return null;
+        }
     }
 
     @Override
