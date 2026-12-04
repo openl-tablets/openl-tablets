@@ -154,6 +154,50 @@ class BusinessPropertiesProjectTest {
     }
 
     @Test
+    void anyInAFileNameIsEveryCodeOfTheListOfAProject() throws Exception {
+        write("main/business-properties/channel.properties", "WEB=Web\nAGENT=Agent\n");
+        writeModules("%channel%", "WEB", "Any");
+        var factory = factory();
+
+        assertEquals(List.of(), errors(factory));
+        assertEquals("WEB", greet(factory, "WEB"));
+        assertEquals("Any", greet(factory, "AGENT"));
+    }
+
+    @Test
+    void countryWideInAFileNameIsEveryCodeOfARedefinedListOfStates() throws Exception {
+        write("main/business-properties/usState.properties", "NY=New York\nXX=Elsewhere\n");
+        writeModules("%state%", "NY", "CW");
+        var factory = factory();
+
+        assertEquals(List.of(), errors(factory));
+        assertEquals("NY", greet(factory, "usState", "NY"));
+        assertEquals("CW", greet(factory, "usState", "XX"));
+    }
+
+    @Test
+    void codeOutOfTheListInAFileNameIsAWarning() throws Exception {
+        write("main/business-properties/channel.properties", "WEB=Web\nAGENT=Agent\n");
+        writeModules("%channel%", "WEB", "PHONE");
+
+        var warnings = warnings(factory());
+
+        assertEquals(List.of("File 'rules-PHONE.xlsx' does not match file name pattern 'rules-%channel%'.\r\n"
+                + " Invalid property: channel.\r\n Message: The list of values has no code 'PHONE'."), warnings);
+    }
+
+    @Test
+    void codeOfARedefinedListInAFileNameIsNoWarning() throws Exception {
+        write("main/business-properties/usState.properties", "NY=New York\nXX=Elsewhere\n");
+        writeModules("%state%", "NY", "XX");
+        var factory = factory();
+
+        assertEquals(List.of(), warnings(factory));
+        assertEquals(List.of(), errors(factory));
+        assertEquals("XX", greet(factory, "usState", "XX"));
+    }
+
+    @Test
     void fileNameTellsThePropertyOfADependency() throws Exception {
         write("shared/business-properties/age.properties", "@type=Integer\n@from=minAge\n");
         writeModules("%minAge%", "18", "65");

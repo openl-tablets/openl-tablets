@@ -835,8 +835,13 @@ Each stage is one change that builds and passes on its own.
     - `DispatchPlan` orders two codes of a dimension by their place in its list: a `@from` or a `@to` property
       fits a call by it, and so does a `max` or a `min` priority rule. A value out of the list, and a dimension with
       no list, keep the natural order of the type.
-    - Still to do: the warning of a clash of names, the codes in file name patterns with `Any` and `CW`, and the
-      order of the codes in the `<` of a rule and in the dispatcher table, which still compare the codes as texts.
+    - A file name gives the codes of the list of the project: `Any` is every code of it, and so is `CW` of
+      `state` for a project with its own list of states. A code the list does not have is the warning `File
+      '<name>' does not match file name pattern '<pattern>'`, as a constant an enum does not have is.
+    - `BusinessFileNameProperties` reads the file name again for every project that declares business properties,
+      not only when the built-in properties refused the pattern, so a redefined built-in list is used too.
+    - Still to do: the warning of a clash of names, and the order of the codes in the `<` of a rule and in the
+      dispatcher table, which still compare the codes as texts.
     - `PropertiesChecker.checkTexts` checks each text a table or a Properties table sets for a `String` dimension
       against its list of values, such as a list a project gives `lob`, and its `@pattern`. The error is
       `Value '<text>' of the property '<name>' is not valid.` followed by `Its list of values has no such code.`,

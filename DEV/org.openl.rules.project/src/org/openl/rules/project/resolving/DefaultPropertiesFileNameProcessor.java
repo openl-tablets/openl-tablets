@@ -20,6 +20,7 @@ import org.openl.rules.enumeration.UsStatesEnum;
 import org.openl.rules.table.properties.ITableProperties;
 import org.openl.rules.table.properties.TableProperties;
 import org.openl.rules.table.properties.def.PropertyDefinitions;
+import org.openl.types.IOpenClass;
 import org.openl.util.BooleanUtils;
 
 public class DefaultPropertiesFileNameProcessor implements PropertiesFileNameProcessor {
@@ -244,11 +245,39 @@ public class DefaultPropertiesFileNameProcessor implements PropertiesFileNamePro
     }
 
     private Object convert(String propertyName, String value) {
-        if (STATE_PROPERTY_NAME.equals(propertyName) && CW_STATE_VALUE.equals(value)) {
+        var countryWide = STATE_PROPERTY_NAME.equals(propertyName) && CW_STATE_VALUE.equals(value);
+        var type = definitions.byName(propertyName).getType();
+        var codes = codes(type);
+        if (codes != null) {
+            return countryWide || ALL_KEYWORD.equals(value) ? codes : listed(value, codes);
+        }
+        if (countryWide) {
             return UsStatesEnum.values();
         }
-        var returnType = definitions.byName(propertyName).getType().getInstanceClass();
-        return getObject(propertyName, value, returnType);
+        return getObject(propertyName, value, type.getInstanceClass());
+    }
+
+    /** The codes a file name gives, each of which the list of values holds. */
+    private static String[] listed(String value, String[] codes) {
+        var values = value.split(ARRAY_SEPARATOR, -1);
+        var known = Set.of(codes);
+        for (var code : values) {
+            if (!known.contains(code)) {
+                throw new OpenlNotCheckedException("The list of values has no code '%s'".formatted(code));
+            }
+        }
+        return values;
+    }
+
+    /** Every code of the list of values of a project the property takes, or {@code null} when it takes no such list. */
+    private static String @Nullable [] codes(IOpenClass type) {
+        var value = type.isArray() ? type.getComponentClass() : null;
+        if (value == null || value.getInstanceClass() != String.class || value.getDomain() == null) {
+            return null;
+        }
+        var codes = new ArrayList<String>();
+        value.getDomain().forEach(code -> codes.add((String) code));
+        return codes.toArray(String[]::new);
     }
 
     private Object getObject(String propertyName, String value, Class<?> clazz) {
