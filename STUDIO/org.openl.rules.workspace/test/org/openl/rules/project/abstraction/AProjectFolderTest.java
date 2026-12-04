@@ -6,6 +6,7 @@ import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
+import java.util.HashMap;
 import java.util.List;
 import java.util.TreeSet;
 
@@ -70,6 +71,25 @@ class AProjectFolderTest {
         AProjectFolder.treeOf(project);
 
         assertEquals(before, namesIn(rules));
+    }
+
+    @Test
+    void theFilesUnderAProjectAreThoseOfAllItsFolders() {
+        assertEquals(List.of("rules/Main.xlsx", "rules/Model/Driver.md"), pathsOf(project.filesUnder()));
+        assertEquals(List.of("rules/Main.xlsx", "rules/Model/Driver.md"),
+                pathsOf(AProjectFolder.treeOf(project).filesUnder()));
+    }
+
+    @Test
+    void aFolderWithEmptyFoldersOnlyHoldsNoFiles() throws ProjectException {
+        var folder = new AProjectFolder(new HashMap<>(), project, repository, "Project/docs");
+        folder.addFolder("Empty").addFolder("Nested");
+
+        assertEquals(List.of(), folder.filesUnder());
+    }
+
+    private static List<String> pathsOf(List<AProjectArtefact> files) {
+        return files.stream().map(AProjectArtefact::getInternalPath).sorted().toList();
     }
 
     /** The folder of a project the files of the project write into, added when the project holds none of the name. */

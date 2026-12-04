@@ -989,6 +989,19 @@ To delete a folder or a file in the project structure, proceed as follows:
 
 Deleting a folder or a file changes the opened project. Save the project to store the deletion in Design repository.
 
+A folder of Design repository is a project by its `rules.xml`, or by an Excel file right in the folder when
+**Detect projects by Excel files** is selected in the system settings. A project left without such files is deleted
+from Design repository, so leaving it without them takes the permission to delete the project. When
+**Permit creating and deleting projects** is cleared, as described in
+[Configuring Initial Users](administration/03-security/07-initial-users.md), no user has that permission:
+
+-   The confirmation window warns when the deletion leaves the project with no files.
+-   Saving the project without the files that make it a project is refused, and nothing is stored in Design
+    repository. Add or upload the files and save the project, or close it discarding the changes to bring the files
+    back.
+-   A project edited in place keeps its files in Design repository, so deleting the files that make it a project is
+    refused at once.
+
 ### Copying a Project
 
 Copying a project creates a new project with identical contents and a different name in Design repository, or a new branch of the same project. A copy can

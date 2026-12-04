@@ -1,0 +1,2 @@
+GET /rest/projects/{IN_PLACE_ID}/files/?recursive=true&fields=name,path HTTP/1.1
+

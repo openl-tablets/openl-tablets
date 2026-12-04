@@ -35,6 +35,11 @@ interface FolderActionsPaneProps {
     path: string
     canWrite: boolean
     canDelete: boolean
+    /**
+     * Whether deleting the folder leaves the project with no files while the user may not delete the project: the
+     * delete dialog warns about it.
+     */
+    leavesProjectEmpty?: boolean
     onChanged: () => void
     onDeleted: () => void
     /** A client-only folder not yet on the server: it has no content to download, copy or delete. */
@@ -61,6 +66,7 @@ export const FolderActionsPane = ({
     path,
     canWrite,
     canDelete,
+    leavesProjectEmpty = false,
     onChanged,
     onDeleted,
     virtual,
@@ -153,6 +159,7 @@ export const FolderActionsPane = ({
             />
             <DeleteFileModal
                 folder
+                leavesProjectEmpty={leavesProjectEmpty}
                 onClose={() => setDeleting(false)}
                 onDeleted={onDeleted}
                 open={deleting}

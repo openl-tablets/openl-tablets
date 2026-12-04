@@ -33,7 +33,6 @@ import org.openl.studio.projects.service.files.FileRoot;
 import org.openl.studio.projects.service.files.FileViewMode;
 import org.openl.studio.projects.service.files.ProjectFileRootFactory;
 import org.openl.studio.projects.service.files.ProjectFilesService;
-import org.openl.util.FileTypeHelper;
 
 /**
  * Migrates a project to the current {@code rules.xml} conventions, the way the {@code openl:migrate} Maven
@@ -360,10 +359,7 @@ public class ProjectMigrationService {
         var path = node.getPath();
         // Every Excel workbook (.xls/.xlsx/.xlsm) is a module in a project without rules.xml, so migrating
         // must move them all — matching the resolver's FileTypeHelper.isExcelFile, not just .xlsx.
-        return isFile(node)
-                && path != null
-                && !path.contains("/")
-                && FileTypeHelper.isExcelFile(path);
+        return isFile(node) && path != null && ProjectDiscovery.isRootWorkbook(path);
     }
 
     private static boolean isFile(FsNode node) {

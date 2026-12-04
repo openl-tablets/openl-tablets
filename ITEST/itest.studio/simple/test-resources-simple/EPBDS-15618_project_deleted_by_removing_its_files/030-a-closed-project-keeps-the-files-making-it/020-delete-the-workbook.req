@@ -1,0 +1,2 @@
+DELETE /rest/projects/{PROJECT_ID}/files/rules/Main.xlsx HTTP/1.1
+

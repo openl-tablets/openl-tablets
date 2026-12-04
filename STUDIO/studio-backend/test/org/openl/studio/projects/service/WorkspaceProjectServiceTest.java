@@ -88,6 +88,7 @@ import org.openl.rules.lang.xls.syntax.TableSyntaxNodeAdapter;
 import org.openl.rules.lock.LockInfo;
 import org.openl.rules.project.abstraction.AProject;
 import org.openl.rules.project.abstraction.AProjectArtefact;
+import org.openl.rules.project.abstraction.AProjectResource;
 import org.openl.rules.project.abstraction.ChangedOutsideException;
 import org.openl.rules.project.abstraction.LockEngine;
 import org.openl.rules.project.abstraction.ProjectStatus;
@@ -1102,6 +1103,67 @@ class WorkspaceProjectServiceTest {
 
         assertEquals("openl.error.409.project.save.changed.outside.message", refused.getErrorCode());
         assertArrayEquals(new Object[]{"pom.xml, rules/New.xlsx"}, refused.getArgs());
+    }
+
+    @Test
+    void save_refuses_a_project_its_files_no_longer_make_that_the_user_may_not_delete() throws Exception {
+        var acl = mock(RepositoryAclService.class);
+        var aclProjectsHelper = mock(AclProjectsHelper.class);
+        var projectStateValidator = mock(ProjectStateValidator.class);
+        var webStudio = mock(WebStudio.class);
+        var service = newService(acl, mock(ProtectedBranchBypassService.class), null, projectStateValidator, webStudio,
+                aclProjectsHelper);
+        var project = emptiedProject(acl, projectStateValidator);
+        var model = ProjectStatusUpdateModel.builder().save(true).build();
+
+        var refused = assertThrows(ConflictException.class, () -> service.updateProjectStatus(project, model));
+
+        assertEquals("openl.error.409.project.save.deletes.message", refused.getErrorCode());
+        verify(webStudio, never()).saveProject(project);
+    }
+
+    @Test
+    void save_stores_a_project_its_files_no_longer_make_that_the_user_may_delete() throws Exception {
+        var acl = mock(RepositoryAclService.class);
+        var aclProjectsHelper = mock(AclProjectsHelper.class);
+        var projectStateValidator = mock(ProjectStateValidator.class);
+        var webStudio = mock(WebStudio.class);
+        var service = newService(acl, mock(ProtectedBranchBypassService.class), null, projectStateValidator, webStudio,
+                aclProjectsHelper);
+        var project = emptiedProject(acl, projectStateValidator);
+        when(aclProjectsHelper.hasPermission(project, BasePermission.DELETE)).thenReturn(true);
+
+        service.updateProjectStatus(project, ProjectStatusUpdateModel.builder().save(true).build());
+
+        verify(webStudio).saveProject(project);
+    }
+
+    @Test
+    void save_of_a_project_edited_in_place_writes_nothing_and_is_not_refused() throws Exception {
+        var acl = mock(RepositoryAclService.class);
+        var projectStateValidator = mock(ProjectStateValidator.class);
+        var webStudio = mock(WebStudio.class);
+        var service = newService(acl, mock(ProtectedBranchBypassService.class), null, projectStateValidator, webStudio,
+                mock(AclProjectsHelper.class));
+        var project = emptiedProject(acl, projectStateValidator);
+        when(project.isInPlace()).thenReturn(true);
+
+        service.updateProjectStatus(project, ProjectStatusUpdateModel.builder().save(true).build());
+
+        verify(webStudio).saveProject(project);
+    }
+
+    /** An opened project the user may write, whose files no longer make it a project in its working copy. */
+    private RulesProject emptiedProject(RepositoryAclService acl, ProjectStateValidator projectStateValidator) {
+        var project = mock(RulesProject.class);
+        fillProject(project, repository(), "PricingProject", "PricingProject");
+        when(project.filesUnder()).thenReturn(List.of());
+        when(project.isModified()).thenReturn(true);
+        var fileData = mock(FileData.class);
+        when(project.getFileData()).thenReturn(fileData);
+        when(projectStateValidator.canSave(project)).thenReturn(true);
+        when(acl.isGranted(project, List.of(BasePermission.WRITE))).thenReturn(true);
+        return project;
     }
 
     @Test
@@ -4798,6 +4860,10 @@ class WorkspaceProjectServiceTest {
         when(project.getDesignFolderName()).thenReturn(folderPath);
         when(project.getFolderPath()).thenReturn(folderPath);
         when(project.getLocalTags()).thenReturn(Map.of());
+        // The descriptor right in the folder makes it a project.
+        var descriptor = mock(AProjectResource.class);
+        when(descriptor.getInternalPath()).thenReturn("rules.xml");
+        when(project.filesUnder()).thenReturn(List.of(descriptor));
     }
 
     private static Repository repository() {

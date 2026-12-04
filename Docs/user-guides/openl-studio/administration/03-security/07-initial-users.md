@@ -27,6 +27,9 @@ When this option is disabled:
 
 -   No user can create a new project in any design repository.
 -   No user can delete an existing project from a design repository.
+-   Deleting the files of a project on its page does not delete the project. A project left without the files that
+    make it a project is not saved, and a closed project or a project edited in place keeps those files. For details,
+    see [Deleting a Folder or a File](../../repository-editor.md#deleting-a-folder-or-a-file).
 -   Existing projects remain fully editable subject to the user's role.
 
 The setting does not grant any permissions on its own — when enabled, users still need the **Create** or **Delete** permission on the target repository or project to perform the action. For more information on roles, see [Understanding Roles](../04-user-information/01-groups.md#understanding-roles).

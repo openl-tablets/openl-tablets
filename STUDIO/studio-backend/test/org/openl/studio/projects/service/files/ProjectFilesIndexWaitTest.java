@@ -67,6 +67,10 @@ class ProjectFilesIndexWaitTest {
         when(project.getRepository()).thenReturn(repository);
         when(project.getDesignRepository()).thenReturn(repository);
         when(project.getFolderPath()).thenReturn("Project1");
+        // The files of a closed project are told apart by their paths in the project folder.
+        var projectData = new FileData();
+        projectData.setName("Project1");
+        when(project.getFileData()).thenReturn(projectData);
         when(project.getBranch()).thenReturn("feature");
         when(project.isSupportsBranches()).thenReturn(true);
         when(project.isLockedByMe()).thenReturn(true);
