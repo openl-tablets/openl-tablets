@@ -5,6 +5,7 @@ import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
 
 import org.openl.rules.enumeration.CaProvincesEnum;
 import org.openl.rules.enumeration.CaRegionsEnum;
@@ -20,6 +21,7 @@ import org.openl.rules.table.constraints.Constraints;
 import org.openl.rules.table.properties.expressions.match.MatchingExpression;
 import org.openl.rules.table.properties.inherit.InheritanceLevel;
 import org.openl.rules.table.properties.model.Dimension;
+import org.openl.rules.table.properties.model.PriorityRule;
 import org.openl.rules.table.properties.model.PropertyModel;
 import org.openl.rules.table.properties.model.Role;
 import org.openl.rules.table.properties.model.TableProperty;
@@ -65,7 +67,7 @@ public final class DefaultPropertyDefinitions {
     private static final Map<Role, String> OPERATIONS = Map
             .of(Role.FROM, "le", Role.TO, "ge", Role.IN, "contains", Role.IS, "eq");
 
-    private static final TablePropertyDefinition[] definitions = definitions();
+    private static final TablePropertyDefinition[] definitions = definitions(PropertyModel.builtIn());
 
     private DefaultPropertyDefinitions() {
     }
@@ -74,10 +76,10 @@ public final class DefaultPropertyDefinitions {
      * Puts the business properties among the properties of OpenL at the places they always had: after the group
      * Info, and the last one at the end.
      */
-    private static TablePropertyDefinition[] definitions() {
+    static TablePropertyDefinition[] definitions(PropertyModel model) {
         var openl = List.of(OpenLPropertyDefinitions.getDefinitions());
         var info = (int) openl.stream().takeWhile(definition -> INFO.equals(definition.getGroup())).count();
-        var business = businessDefinitions();
+        var business = businessDefinitions(model);
         var result = new ArrayList<>(openl.subList(0, info));
         business.stream().filter(definition -> !LAST.equals(definition.getName())).forEach(result::add);
         result.addAll(openl.subList(info, openl.size()));
@@ -85,21 +87,29 @@ public final class DefaultPropertyDefinitions {
         return result.toArray(TablePropertyDefinition[]::new);
     }
 
-    private static List<TablePropertyDefinition> businessDefinitions() {
+    private static List<TablePropertyDefinition> businessDefinitions(PropertyModel model) {
+        var ranked = model.priority().stream().map(PriorityRule::property).collect(Collectors.toSet());
         var business = new ArrayList<TablePropertyDefinition>();
-        for (var dimension : PropertyModel.builtIn().dimensions()) {
-            dimension.properties().forEach(property -> business.add(definition(dimension, property)));
+        for (var dimension : model.dimensions()) {
+            dimension.properties()
+                .forEach(property -> business.add(definition(dimension, property, ranked.contains(property.name()))));
         }
         return business;
     }
 
-    private static TablePropertyDefinition definition(Dimension dimension, TableProperty property) {
+    /**
+     * The definition of a table property of a dimension. A label tells the versions of a table apart only when a
+     * priority rule names it: the tables that differ by any other label are duplicates.
+     *
+     * @param ranked whether a priority rule names the property
+     */
+    private static TablePropertyDefinition definition(Dimension dimension, TableProperty property, boolean ranked) {
         var definition = new TablePropertyDefinition();
         definition.setName(property.name());
         definition.setDisplayName(property.displayName());
         definition.setDescription(property.description());
         definition.setGroup(BUSINESS_DIMENSION);
-        definition.setDimensional(true);
+        definition.setDimensional(property.role() != Role.LABEL || ranked);
         definition.setSystem(false);
         definition.setType(JavaOpenClass.getOpenClass(type(dimension, property.role())));
         definition.setFormat(dimension.type() == ValueType.DATE ? DATE_TIME_FORMAT : null);
@@ -122,7 +132,8 @@ public final class DefaultPropertyDefinitions {
             case DATE -> Date.class;
             case INTEGER -> Integer.class;
             case STRING -> String.class;
-            case ENUM -> ENUMS.get(dimension.name());
+            // A list of values of a project has no Java enum: its values are kept as their codes.
+            case ENUM -> ENUMS.getOrDefault(dimension.name(), String.class);
         };
         return role == Role.IN ? Array.newInstance(value, 0).getClass() : value;
     }

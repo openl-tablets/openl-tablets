@@ -118,12 +118,10 @@ public final class TablePropertyDefinitionUtils {
         if (properties == null) {
             return false;
         }
-        for (TablePropertyDefinition dimensionProperty : getDimensionalTableProperties()) {
-            if (StringUtils.isNotEmpty(properties.getPropertyValueAsString(dimensionProperty.getName()))) {
-                return true;
-            }
-        }
-        return false;
+        return properties.getAllDimensionalProperties()
+                .keySet()
+                .stream()
+                .anyMatch(name -> StringUtils.isNotEmpty(properties.getPropertyValueAsString(name)));
     }
 
     public static Map<String, Object> getGlobalPropertiesToBeSetByDefault() {

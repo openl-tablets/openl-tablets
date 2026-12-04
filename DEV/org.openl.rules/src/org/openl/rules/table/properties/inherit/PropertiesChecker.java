@@ -12,8 +12,8 @@ import org.openl.rules.lang.xls.syntax.TableSyntaxNode;
 import org.openl.rules.table.ILogicalTable;
 import org.openl.rules.table.openl.GridCellSourceCodeModule;
 import org.openl.rules.table.properties.def.DefaultPropertyDefinitions;
+import org.openl.rules.table.properties.def.PropertyDefinitions;
 import org.openl.rules.table.properties.def.TablePropertyDefinition;
-import org.openl.rules.table.properties.def.TablePropertyDefinitionUtils;
 import org.openl.syntax.ISyntaxNode;
 import org.openl.syntax.exception.SyntaxNodeException;
 import org.openl.syntax.exception.SyntaxNodeExceptionUtils;
@@ -48,9 +48,10 @@ public final class PropertiesChecker {
                                        Set<String> propertyNamesToCheck,
                                        TableSyntaxNode tableSyntaxNode,
                                        ILogicalTable propertiesSection,
-                                       InheritanceLevel level) {
-        checkForErrors(bindingContext, propertyNamesToCheck, tableSyntaxNode, level);
-        checkForDeprecation(bindingContext, propertyNamesToCheck, tableSyntaxNode, propertiesSection);
+                                       InheritanceLevel level,
+                                       PropertyDefinitions definitions) {
+        checkForErrors(bindingContext, propertyNamesToCheck, tableSyntaxNode, level, definitions);
+        checkForDeprecation(bindingContext, propertyNamesToCheck, tableSyntaxNode, propertiesSection, definitions);
     }
 
     /**
@@ -59,17 +60,18 @@ public final class PropertiesChecker {
     private static void checkForErrors(IBindingContext bindingContext,
                                        Set<String> propertyNamesToCheck,
                                        TableSyntaxNode tableSyntaxNode,
-                                       InheritanceLevel level) {
+                                       InheritanceLevel level,
+                                       PropertyDefinitions definitions) {
         var tableType = tableSyntaxNode.getType();
         String typeName = getTypeName(tableSyntaxNode);
 
         for (String propertyNameToCheck : propertyNamesToCheck) {
-            if (!PropertiesChecker.isPropertySuitableForTableType(propertyNameToCheck, tableType)) {
+            if (!isPropertySuitableForTableType(definitions, propertyNameToCheck, tableType)) {
                 var message = "Property '%s' cannot be defined in '%s' table."
                         .formatted(propertyNameToCheck, typeName);
                 SyntaxNodeException error = SyntaxNodeExceptionUtils.createError(message, tableSyntaxNode);
                 bindingContext.addError(error);
-            } else if (level != null && !PropertiesChecker.isPropertySuitableForLevel(level, propertyNameToCheck)) {
+            } else if (level != null && !isPropertySuitableForLevel(definitions, level, propertyNameToCheck)) {
                 var message = "Property '%s' cannot be defined on level '%s'.".formatted(
                         propertyNameToCheck,
                         level.getDisplayName());
@@ -85,10 +87,10 @@ public final class PropertiesChecker {
     private static void checkForDeprecation(IBindingContext bindingContext,
                                             Set<String> propertyNamesToCheck,
                                             TableSyntaxNode tableSyntaxNode,
-                                            ILogicalTable propertiesSection) {
+                                            ILogicalTable propertiesSection,
+                                            PropertyDefinitions definitions) {
         for (String propertyNameToCheck : propertyNamesToCheck) {
-            TablePropertyDefinition propertyDefinition = TablePropertyDefinitionUtils
-                    .getPropertyByName(propertyNameToCheck);
+            TablePropertyDefinition propertyDefinition = definitions.byName(propertyNameToCheck);
             if (propertyDefinition != null && propertyDefinition.getDeprecation() != null && !propertyDefinition
                     .getDeprecation()
                     .isEmpty()) {
@@ -123,8 +125,15 @@ public final class PropertiesChecker {
      * @return true if property with income name can be defined in income level.
      */
     public static boolean isPropertySuitableForLevel(InheritanceLevel currentLevel, String propertyName) {
+        return isPropertySuitableForLevel(PropertyDefinitions.builtIn(), currentLevel, propertyName);
+    }
+
+    /** Checks if the property of a project can be defined on the level. */
+    public static boolean isPropertySuitableForLevel(PropertyDefinitions definitions,
+                                                     InheritanceLevel currentLevel,
+                                                     String propertyName) {
         var result = false;
-        TablePropertyDefinition propertyDefinition = TablePropertyDefinitionUtils.getPropertyByName(propertyName);
+        TablePropertyDefinition propertyDefinition = definitions.byName(propertyName);
         if (propertyDefinition != null) {
             var inheritanceLevels = propertyDefinition.getInheritanceLevel();
             if (inheritanceLevels != null && inheritanceLevels.length > 0) {
@@ -146,7 +155,17 @@ public final class PropertiesChecker {
      * @return TRUE if given property can be set for given type of table.
      */
     public static boolean isPropertySuitableForTableType(String propertyName, String tableType) {
-        XlsNodeTypes[] definitionTableTypes = TablePropertyDefinitionUtils.getSuitableTableTypes(propertyName);
+        return isPropertySuitableForTableType(PropertyDefinitions.builtIn(), propertyName, tableType);
+    }
+
+    /** Checks if the property of a project can be set for the type of table. */
+    public static boolean isPropertySuitableForTableType(PropertyDefinitions definitions,
+                                                         String propertyName,
+                                                         String tableType) {
+        var definition = definitions.byName(propertyName);
+        XlsNodeTypes[] definitionTableTypes = definition == null || definition.getTableType() == null
+                ? new XlsNodeTypes[0]
+                : definition.getTableType();
         if (definitionTableTypes.length > 0) {
             for (XlsNodeTypes nodeType : definitionTableTypes) {
                 if (nodeType.toString().equals(tableType)) {

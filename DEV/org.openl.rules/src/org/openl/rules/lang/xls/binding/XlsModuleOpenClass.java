@@ -57,6 +57,7 @@ import org.openl.rules.lang.xls.binding.wrapper.WrapperLogic;
 import org.openl.rules.lang.xls.syntax.XlsModuleSyntaxNode;
 import org.openl.rules.method.ExecutableRulesMethod;
 import org.openl.rules.table.properties.ITableProperties;
+import org.openl.rules.table.properties.def.PropertyDefinitions;
 import org.openl.rules.table.properties.def.TablePropertyDefinitionUtils;
 import org.openl.rules.table.properties.model.PropertyModel;
 import org.openl.rules.testmethod.TestSuiteMethod;
@@ -86,6 +87,10 @@ public class XlsModuleOpenClass extends ModuleOpenClass {
     /** The business properties the module is compiled with. */
     @Getter
     private final PropertyModel propertyModel;
+
+    /** The definitions of the table properties of the project of the module. */
+    @Getter
+    private final PropertyDefinitions propertyDefinitions;
 
     /** How the tables of the module overloaded by business properties are told apart. */
     @Getter
@@ -177,6 +182,7 @@ public class XlsModuleOpenClass extends ModuleOpenClass {
         this.dispatchingValidationEnabled = OpenLSystemProperties
                 .isDispatchingValidationEnabled(bindingContext.getExternalParams());
         this.propertyModel = propertyModel(bindingContext.getExternalParams(), usingModules);
+        this.propertyDefinitions = PropertyDefinitions.of(propertyModel);
         this.dispatchPlan = propertyModel == PropertyModel.builtIn() ? DispatchPlan.builtIn()
                 : new DispatchPlan(propertyModel);
         this.classLoader = classLoader;
