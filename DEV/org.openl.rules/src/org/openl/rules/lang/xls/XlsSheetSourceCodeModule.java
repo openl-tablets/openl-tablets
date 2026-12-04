@@ -53,10 +53,6 @@ public class XlsSheetSourceCodeModule implements IOpenSourceCodeModule {
         return null;
     }
 
-    public String getDisplayName() {
-        return getSheetName();
-    }
-
     public Sheet getSheet() {
         return sheetLoader.getSheet();
     }
