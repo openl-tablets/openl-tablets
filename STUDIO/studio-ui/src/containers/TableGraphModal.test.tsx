@@ -24,10 +24,11 @@ const cyMocks = vi.hoisted(() => {
     const nodeStyle = vi.fn()
     const nodeRemoveStyle = vi.fn()
     const nodePosition = vi.fn(() => ({ x: 100, y: 50 }))
+    const nodeVisible = vi.fn(() => true)
     const node = {
         empty: () => false,
         nonempty: () => true,
-        visible: () => true,
+        visible: nodeVisible,
         hasClass: () => false,
         addClass: nodeAddClass,
         removeClass: nodeRemoveClass,
@@ -65,6 +66,7 @@ const cyMocks = vi.hoisted(() => {
         nodeStyle,
         nodeRemoveStyle,
         nodePosition,
+        nodeVisible,
         getElementById: vi.fn(() => node),
         on: vi.fn(),
         off: vi.fn(),
@@ -181,11 +183,28 @@ const dispatchOpen = async (detail: { projectId: string, projectName?: string, m
     })
 }
 
+/** A press of the primary button of the first pointer, on the right handle of Alpha. */
+const PRESS = { pointerId: 1, isPrimary: true, button: 0, clientX: 200, clientY: 100 }
+
 describe('TableGraphModal', () => {
     beforeEach(() => {
         vi.clearAllMocks()
+        // a test that hides the box gets it shown again
+        cyMocks.nodeVisible.mockReset()
         window.location.hash = ''
     })
+
+    /** Opens the graph of the one table Alpha, selects it, and answers its right handle, ready to be dragged. */
+    const openOnAlpha = async (): Promise<HTMLElement> => {
+        mockApiCall.mockResolvedValueOnce([{ id: 'a', name: 'Alpha' }] as never)
+        render(<MemoryRouter><TableGraphModal /></MemoryRouter>)
+        await dispatchOpen({ projectId: 'proj-1' })
+        await waitFor(() => expect(mockCytoscape).toHaveBeenCalled())
+        await userEvent.selectOptions(screen.getByTestId('table-graph-search'), 'Alpha')
+        const right = await screen.findByTestId('table-graph-resize-1:0')
+        right.setPointerCapture = vi.fn()
+        return right
+    }
 
     it('does not render without an event, nor load Cytoscape', () => {
         render(<MemoryRouter><TableGraphModal /></MemoryRouter>)
@@ -669,6 +688,59 @@ describe('TableGraphModal', () => {
 
         await userEvent.selectOptions(screen.getByTestId('table-graph-search'), 'Alpha')
         expect(await screen.findByTestId('table-graph-reset-size')).toBeInTheDocument()
+    })
+
+    it('follows the pointer that started the drag alone', async () => {
+        const right = await openOnAlpha()
+
+        // a second finger on the handle neither moves the edge nor ends the drag of the first one
+        fireEvent.pointerDown(right, PRESS)
+        fireEvent.pointerMove(right, { pointerId: 2, clientX: 240, clientY: 100 })
+        fireEvent.pointerUp(right, { pointerId: 2 })
+        expect(cyMocks.nodeStyle).not.toHaveBeenCalled()
+
+        fireEvent.pointerMove(right, { pointerId: 1, clientX: 210, clientY: 100 })
+        expect(cyMocks.nodeStyle).toHaveBeenLastCalledWith(expect.objectContaining({ width: 60 }))
+        expect(screen.queryByTestId('table-graph-reset-size')).not.toBeInTheDocument()
+        fireEvent.lostPointerCapture(right, { pointerId: 1 })
+        expect(await screen.findByTestId('table-graph-reset-size')).toBeInTheDocument()
+    })
+
+    it('keeps a drag from a pointer of another kind on another handle', async () => {
+        const right = await openOnAlpha()
+        const left = screen.getByTestId('table-graph-resize--1:0')
+        left.setPointerCapture = vi.fn()
+
+        // the mouse drags the right edge, and a finger on the left handle, primary of its kind, takes nothing over
+        fireEvent.pointerDown(right, PRESS)
+        fireEvent.pointerMove(right, { pointerId: 1, clientX: 210, clientY: 100 })
+        fireEvent.pointerDown(left, { pointerId: 2, isPrimary: true, button: 0, clientX: 70, clientY: 100 })
+        fireEvent.pointerUp(left, { pointerId: 2 })
+        expect(screen.queryByTestId('table-graph-reset-size')).not.toBeInTheDocument()
+
+        fireEvent.pointerUp(right, { pointerId: 1 })
+        expect(await screen.findByTestId('table-graph-reset-size')).toBeInTheDocument()
+        expect(cyMocks.nodeStyle).toHaveBeenLastCalledWith(expect.objectContaining({ width: 60 }))
+    })
+
+    it('ends a drag when the box is hidden under it, and keeps the size it reached', async () => {
+        const right = await openOnAlpha()
+        const redraw = cyMocks.on.mock.calls.findLast(([event]) => event === 'render')?.[1] as () => void
+
+        fireEvent.pointerDown(right, PRESS)
+        fireEvent.pointerMove(right, { pointerId: 1, clientX: 210, clientY: 100 })
+        cyMocks.nodeVisible.mockReturnValue(false)
+        act(redraw)
+        expect(screen.queryByTestId('table-graph-resize-1:0')).not.toBeInTheDocument()
+        expect(await screen.findByTestId('table-graph-reset-size')).toBeInTheDocument()
+        cyMocks.nodeVisible.mockReturnValue(true)
+
+        // shown again, the box no longer follows the pointer of the drag that ended
+        act(redraw)
+        const shown = await screen.findByTestId('table-graph-resize-1:0')
+        cyMocks.nodeStyle.mockClear()
+        fireEvent.pointerMove(shown, { pointerId: 1, clientX: 260, clientY: 100 })
+        expect(cyMocks.nodeStyle).not.toHaveBeenCalled()
     })
 
     it('forgets the sizes of the boxes when the graph is opened again', async () => {

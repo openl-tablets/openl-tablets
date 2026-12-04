@@ -101,7 +101,9 @@ shapes already mean. A datatype is a box, not a named dot:
   panel lists the members in full.
 - **A reader can resize a box.** Dragging a handle of the selected box moves the edges it sits on and keeps the ones
   across in place; the pointer is read in the coordinates of the graph, so a pan or a zoom during the drag does not
-  throw the edge off it. The text always fits in what the box becomes:
+  throw the edge off it. Only the pointer that started the drag moves the edges and ends the drag, so a second finger
+  on a touch screen, or a pointer of another kind on another handle, leaves it be. A box hidden during a drag keeps the
+  size it reached, and the drag ends with it. The text always fits in what the box becomes:
     - **A table block** has handles on its sides and takes a width alone. Its name wraps within it, breaking a name
       with no spaces anywhere, and the block is as tall as the wrapped name.
     - **An entity box** has handles on its corners and the middles of its edges. It is written anew for its room:

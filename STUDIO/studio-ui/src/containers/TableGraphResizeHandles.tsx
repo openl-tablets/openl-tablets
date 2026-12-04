@@ -25,13 +25,14 @@ const sameBox = (a: ScreenBox | null, b: ScreenBox | null): boolean =>
     a === b || (!!a && !!b && a.left === b.left && a.top === b.top && a.width === b.width && a.height === b.height)
 
 /**
- * A drag of a handle under way: the graph and the box it is made on, where the pointer started on the graph, the box
- * it started from, the scale of the text of an entity box, and the size reached.
+ * A drag of a handle under way: the graph and the box it is made on, the pointer that drags it and where it started on
+ * the graph, the box it started from, the scale of the text of an entity box, and the size reached.
  */
 interface Drag {
     cy: Core
     id: string
     handle: ResizeHandle
+    pointerId: number
     from: Position
     start: NodeBox
     scale: TextScale
@@ -74,8 +75,8 @@ interface TableGraphResizeHandlesProps {
  * box, on the sides of a table block.
  *
  * Dragging a handle moves the edges it sits on and keeps the edges across from them in place. The box follows the
- * pointer while the handle is dragged, the graph panned or zoomed meanwhile included, and the size it ends at is handed
- * to {@link TableGraphResizeHandlesProps.onResize}.
+ * pointer that started the drag, the graph panned or zoomed meanwhile included; other pointers leave it be. The size
+ * it ends at is handed to {@link TableGraphResizeHandlesProps.onResize}.
  *
  * The handles follow the box as the graph is panned, zoomed or laid out, and are not drawn while the box is hidden.
  * A drag the handles leave unfinished — the box hidden or no longer selected under it — keeps the size it reached, as
@@ -86,7 +87,7 @@ export const TableGraphResizeHandles: React.FC<TableGraphResizeHandlesProps> = (
     const [box, setBox] = useState<ScreenBox | null>(null)
     const dragRef = useRef<Drag | null>(null)
 
-    const end = () => {
+    const finishDrag = () => {
         const current = dragRef.current
         dragRef.current = null
         // a drag left unfinished belongs to the graph and the box it was made on, which may be drawn no more
@@ -94,7 +95,7 @@ export const TableGraphResizeHandles: React.FC<TableGraphResizeHandlesProps> = (
             onResize(current.id, current.size, { x: current.start.x, y: current.start.y })
         }
     }
-    const endOnLeave = useEffectEvent(end)
+    const endOnLeave = useEffectEvent(finishDrag)
 
     useEffect(() => {
         const element = cy.getElementById(node.id)
@@ -110,6 +111,10 @@ export const TableGraphResizeHandles: React.FC<TableGraphResizeHandlesProps> = (
                     height,
                 }
                 : null
+            if (!next) {
+                // the handles go with the box, and a pointer released away from them would never end their drag
+                endOnLeave()
+            }
             setBox(previous => (sameBox(previous, next) ? previous : next))
         }
         follow()
@@ -125,7 +130,8 @@ export const TableGraphResizeHandles: React.FC<TableGraphResizeHandlesProps> = (
     }
 
     const begin = (handle: ResizeHandle) => (event: React.PointerEvent<HTMLElement>) => {
-        if (!event.isPrimary || event.button !== 0) {
+        // a drag under way keeps the box, even against a pointer of another kind
+        if (!event.isPrimary || event.button !== 0 || dragRef.current) {
             return
         }
         event.preventDefault()
@@ -137,6 +143,7 @@ export const TableGraphResizeHandles: React.FC<TableGraphResizeHandlesProps> = (
             cy,
             id: node.id,
             handle,
+            pointerId: event.pointerId,
             from: graphPoint(cy, event),
             start: { x, y, width: element.width(), height: element.height() },
             // the text is measured once, as drawn before the box was ever resized; a table block makes no use of it
@@ -146,7 +153,7 @@ export const TableGraphResizeHandles: React.FC<TableGraphResizeHandlesProps> = (
 
     const drag = (event: React.PointerEvent<HTMLElement>) => {
         const current = dragRef.current
-        if (!current) {
+        if (current?.pointerId !== event.pointerId) {
             return
         }
         const point = graphPoint(cy, event)
@@ -155,6 +162,12 @@ export const TableGraphResizeHandles: React.FC<TableGraphResizeHandlesProps> = (
         current.size = { width: next.width, height: next.height, scale: current.scale }
         element.position({ x: next.x, y: next.y })
         sizeNode(element, node, current.size)
+    }
+
+    const end = (event: React.PointerEvent<HTMLElement>) => {
+        if (dragRef.current?.pointerId === event.pointerId) {
+            finishDrag()
+        }
     }
 
     return (
