@@ -3,10 +3,7 @@ package org.openl.studio.rest.resolver;
 import static org.openl.studio.rest.resolver.AbstractPaginationValueArgumentResolver.OFFSET_QUERY_PARAM;
 import static org.openl.studio.rest.resolver.AbstractPaginationValueArgumentResolver.hasQueryParam;
 
-import java.util.Collections;
-import java.util.HashMap;
-import java.util.Map;
-
+import lombok.RequiredArgsConstructor;
 import org.springframework.core.MethodParameter;
 import org.springframework.stereotype.Component;
 import org.springframework.web.bind.support.WebDataBinderFactory;
@@ -28,17 +25,11 @@ import org.openl.rules.repository.api.Pageable;
  * @see OffsetValueArgumentResolver
  */
 @Component
+@RequiredArgsConstructor
 public class PaginationValueArgumentResolver implements HandlerMethodArgumentResolver {
 
-    private final Map<Class<? extends Pageable>, AbstractPaginationValueArgumentResolver> paginationResolvers;
-
-    public PaginationValueArgumentResolver(OffsetValueArgumentResolver offsetValueArgResolver,
-                                           PageValueArgumentResolver pageValueArgResolver) {
-        Map<Class<? extends Pageable>, AbstractPaginationValueArgumentResolver> resolversByType = new HashMap<>(Map.of(
-                Offset.class, offsetValueArgResolver,
-                Page.class, pageValueArgResolver));
-        this.paginationResolvers = Collections.unmodifiableMap(resolversByType);
-    }
+    private final OffsetValueArgumentResolver offsetValueArgResolver;
+    private final PageValueArgumentResolver pageValueArgResolver;
 
     @Override
     public boolean supportsParameter(MethodParameter parameter) {
@@ -50,16 +41,8 @@ public class PaginationValueArgumentResolver implements HandlerMethodArgumentRes
                                   ModelAndViewContainer mavContainer,
                                   NativeWebRequest webRequest,
                                   WebDataBinderFactory binderFactory) {
-        var resolver = selectResolver(webRequest);
+        var resolver = hasQueryParam(webRequest, OFFSET_QUERY_PARAM) ? offsetValueArgResolver : pageValueArgResolver;
         return resolver.resolveArgument(parameter, mavContainer, webRequest, binderFactory);
-    }
-
-    private AbstractPaginationValueArgumentResolver selectResolver(NativeWebRequest webRequest) {
-        if (hasQueryParam(webRequest, OFFSET_QUERY_PARAM)) {
-            return paginationResolvers.get(Offset.class);
-        } else {
-            return paginationResolvers.get(Page.class);
-        }
     }
 
 }

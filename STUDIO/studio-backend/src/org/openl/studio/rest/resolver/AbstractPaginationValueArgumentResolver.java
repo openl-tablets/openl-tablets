@@ -52,9 +52,40 @@ public abstract class AbstractPaginationValueArgumentResolver implements Handler
         }
     }
 
-    protected abstract Pageable handleValue(MethodParameter parameter, NativeWebRequest webRequest);
+    private Pageable handleValue(MethodParameter parameter, NativeWebRequest webRequest) {
+        var defaults = parameter.getParameterAnnotation(PaginationDefault.class);
+        var defaultStart = 0;
+        var defaultSize = DEFAULT_PAGE_SIZE;
+        if (defaults != null) {
+            defaultStart = defaultStart(defaults);
+            if (defaultStart < 0) {
+                throw new IllegalStateException(
+                        "Invalid default page %s configured for method '%s'. Must not be less than zero.".formatted(
+                                startName(),
+                                parameter.getMethod()));
+            }
+            defaultSize = getDefaultPageSize(parameter, defaults);
+        }
+        var start = parseParameter(webRequest, startParameter(), 0);
+        var size = parseParameter(webRequest, PAGE_SIZE_QUERY_PARAM, 1);
+        if (defaults == null && size == null && start == null) {
+            return Pageable.unpaged();
+        }
+        return pageable(start != null ? start : defaultStart, size != null ? size : defaultSize);
+    }
 
-    protected Integer parseParameter(NativeWebRequest webRequest, String parameterName, int min) {
+    /** The query parameter the page starts at. */
+    protected abstract String startParameter();
+
+    /** What the start of the page is called in the message about a wrong default. */
+    protected abstract String startName();
+
+    /** The start of the page the annotation sets by default. */
+    protected abstract int defaultStart(PaginationDefault defaults);
+
+    protected abstract Pageable pageable(int start, int size);
+
+    private Integer parseParameter(NativeWebRequest webRequest, String parameterName, int min) {
         var value = webRequest.getParameter(parameterName);
         if (value == null || value.isBlank()) {
             return null;
@@ -71,7 +102,7 @@ public abstract class AbstractPaginationValueArgumentResolver implements Handler
         }
     }
 
-    protected int getDefaultPageSize(MethodParameter parameter, PaginationDefault defaults) {
+    private int getDefaultPageSize(MethodParameter parameter, PaginationDefault defaults) {
         var size = defaults.size();
         if (size < 1) {
             var annotatedMethod = parameter.getMethod();

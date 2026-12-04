@@ -1,10 +1,7 @@
 package org.openl.studio.rest.resolver;
 
-import java.util.Optional;
-
 import org.springframework.core.MethodParameter;
 import org.springframework.stereotype.Component;
-import org.springframework.web.context.request.NativeWebRequest;
 
 import org.openl.rules.repository.api.Offset;
 import org.openl.rules.repository.api.Pageable;
@@ -20,33 +17,23 @@ import org.openl.rules.repository.api.Pageable;
 public class OffsetValueArgumentResolver extends AbstractPaginationValueArgumentResolver {
 
     @Override
-    protected Pageable handleValue(MethodParameter parameter, NativeWebRequest webRequest) {
-        var def = Optional.ofNullable(getDefaultFromAnnotation(parameter));
-        var offset = Optional.ofNullable(parseParameter(webRequest, OFFSET_QUERY_PARAM, 0));
-        var size = Optional.ofNullable(parseParameter(webRequest, PAGE_SIZE_QUERY_PARAM, 1));
-        if (def.isEmpty() && size.isEmpty() && offset.isEmpty()) {
-            return Pageable.unpaged();
-        }
-
-        var pageOffset = offset.orElseGet(() -> def.map(Offset::getOffset).orElse(0));
-        var pageSize = size.orElseGet(() -> def.map(Offset::getPageSize).orElse(DEFAULT_PAGE_SIZE));
-
-        return Offset.of(pageOffset, pageSize);
+    protected String startParameter() {
+        return OFFSET_QUERY_PARAM;
     }
 
-    private Offset getDefaultFromAnnotation(MethodParameter parameter) {
-        var defaultAnno = parameter.getParameterAnnotation(PaginationDefault.class);
-        if (defaultAnno == null) {
-            return null;
-        }
-        var offset = defaultAnno.offset();
-        if (offset < 0) {
-            var annotatedMethod = parameter.getMethod();
-            throw new IllegalStateException(
-                    "Invalid default page offset configured for method '%s'. Must not be less than zero.".formatted(
-                            annotatedMethod));
-        }
-        return Offset.of(offset, getDefaultPageSize(parameter, defaultAnno));
+    @Override
+    protected String startName() {
+        return "offset";
+    }
+
+    @Override
+    protected int defaultStart(PaginationDefault defaults) {
+        return defaults.offset();
+    }
+
+    @Override
+    protected Pageable pageable(int start, int size) {
+        return Offset.of(start, size);
     }
 
     @Override
