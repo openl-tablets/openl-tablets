@@ -14,12 +14,12 @@ import org.openl.rules.lang.xls.syntax.TableSyntaxNode;
 import org.openl.rules.lang.xls.types.meta.PropertyTableMetaInfoReader;
 import org.openl.rules.property.exception.DuplicatedPropertiesTableException;
 import org.openl.rules.table.properties.TableProperties;
+import org.openl.rules.table.properties.TablePropertiesOpenClass;
 import org.openl.rules.table.properties.inherit.InheritanceLevel;
 import org.openl.rules.table.properties.inherit.PropertiesChecker;
 import org.openl.syntax.exception.SyntaxNodeException;
 import org.openl.syntax.exception.SyntaxNodeExceptionUtils;
 import org.openl.types.IOpenClass;
-import org.openl.types.java.JavaOpenClass;
 import org.openl.util.TableNameChecker;
 
 /**
@@ -53,7 +53,8 @@ public class PropertyTableBinder extends DataNodeBinder {
             }
         }
         var propertyTable = bindingContext.getDataBase().registerTable(tableName, tsn);
-        IOpenClass propertiesClass = JavaOpenClass.getOpenClass(TableProperties.class);
+        var definitions = module.getPropertyDefinitions();
+        IOpenClass propertiesClass = TablePropertiesOpenClass.of(definitions);
         var propTableBody = getTableBody(tsn);
 
         processTable(propertyTable, propTableBody, tableName, propertiesClass, bindingContext, openl, false);
@@ -61,12 +62,14 @@ public class PropertyTableBinder extends DataNodeBinder {
         var propertiesInstance = ((TableProperties[]) propertyTable.getDataArray())[0];
         var propertiesSection = tsn.getTable().getRows(1); // Skip header
         propertiesInstance.setPropertiesSection(propertiesSection);
+        propertiesInstance.useDefinitions(definitions);
         propertiesInstance.setCurrentTableType(tsn.getType());
         PropertiesChecker.checkProperties(bindingContext,
                 propertiesInstance.getAllProperties().keySet(),
                 tsn,
                 propertiesSection,
-                InheritanceLevel.getEnumByValue(propertiesInstance.getPropertyValueAsString(SCOPE_PROPERTY_NAME)));
+                InheritanceLevel.getEnumByValue(propertiesInstance.getPropertyValueAsString(SCOPE_PROPERTY_NAME)),
+                definitions);
         tsn.setTableProperties(propertiesInstance);
 
         analysePropertiesNode(tsn, propertiesInstance, bindingContext);

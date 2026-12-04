@@ -790,8 +790,15 @@ Each stage is one change that builds and passes on its own.
       its module. So `priority.conf` of a project already decides its dispatching.
     - `DefaultRulesRuntimeContext.setValue` keeps the value of any name, so a context carries the attributes a
       project declares.
-    - Still to do: custom properties in tables, in `$properties`, in `_context_`, in the dispatcher table and in
-      file name patterns.
+    - `PropertyDefinitions` holds the definitions of the table properties of one project, and
+      `XlsModuleOpenClass` keeps them. The properties of a table are read as `TablePropertiesOpenClass`, which adds
+      the properties of the project to the ones of the Java class. So a property a project declares is set in a
+      table and in a Properties table, is checked as a built-in business one, tells the versions of a table apart
+      and takes part in the dispatching.
+    - Until stage 5 a value of a list of the project is kept as its code, a `String`, and is not checked against
+      the list. `@status` is read and not applied yet.
+    - Still to do: custom properties in `$properties`, in `_context_`, in the dispatcher table and in file name
+      patterns.
 5. **Value types.** The type of a property with values, the aliases of the built-in enums, a list of the
    project for a built-in property; matching by codes.
 6. **Priority.** `priority.conf` and `specific`.

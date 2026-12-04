@@ -8,7 +8,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.List;
 
+import org.apache.poi.ss.usermodel.Sheet;
 import org.apache.poi.ss.util.CellRangeAddress;
 import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 import org.junit.jupiter.api.BeforeEach;
@@ -16,9 +18,13 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
 import org.openl.message.OpenLMessage;
+import org.openl.message.Severity;
+import org.openl.rules.context.DefaultRulesRuntimeContext;
 import org.openl.rules.lang.xls.binding.XlsModuleOpenClass;
 import org.openl.rules.project.instantiation.SimpleProjectEngineFactory.SimpleProjectEngineFactoryBuilder;
 import org.openl.rules.table.properties.model.PropertyModel;
+import org.openl.rules.vm.SimpleRulesVM;
+import org.openl.types.IOpenClass;
 
 /**
  * Checks that a project is compiled with the business properties of its folder and of the projects it depends on.
@@ -82,6 +88,56 @@ class BusinessPropertiesProjectTest {
                 + "A rule is 'max', 'min' or 'specific' and the name of a property."), messages::toString);
     }
 
+    @Test
+    void propertyOfAProjectTellsTheVersionsOfATableApart() throws Exception {
+        write("main/business-properties/channel.properties", "~displayName=Sales channel\nWEB=Web\nAGENT=Agent\n");
+        writeWorkbook("main", "greet", "channel", "WEB", "AGENT");
+        var factory = factory();
+
+        assertEquals(List.of(), errors(factory));
+        assertEquals("WEB", greet(factory, "WEB"));
+        assertEquals("AGENT", greet(factory, "AGENT"));
+    }
+
+    @Test
+    void propertyOfADependencyIsTakenByTheProject() throws Exception {
+        write("shared/business-properties/channel.properties", "WEB=Web\nAGENT=Agent\n");
+        writeWorkbook("main", "greet", "channel", "WEB", "AGENT");
+        var factory = factory();
+
+        assertEquals(List.of(), errors(factory));
+        assertEquals("AGENT", greet(factory, "AGENT"));
+    }
+
+    @Test
+    void propertyNoProjectDeclaresIsAnError() throws Exception {
+        writeWorkbook("main", "greet", "channel", "WEB", "AGENT");
+
+        var errors = errors(factory());
+
+        assertTrue(errors.stream().anyMatch(error -> error.contains("'channel' is not found")), errors::toString);
+    }
+
+    private static List<String> errors(SimpleProjectEngineFactory<Object> factory) throws Exception {
+        return factory.getCompiledOpenClass()
+            .getAllMessages()
+            .stream()
+            .filter(message -> message.getSeverity() == Severity.ERROR)
+            .map(OpenLMessage::getSummary)
+            .toList();
+    }
+
+    /** Calls the rule with a context of the channel. */
+    private static Object greet(SimpleProjectEngineFactory<Object> factory, String channel) throws Exception {
+        var module = module(factory);
+        var env = new SimpleRulesVM().getRuntimeEnv();
+        var context = new DefaultRulesRuntimeContext();
+        context.setValue("channel", channel);
+        env.setContext(context);
+        var method = module.getMethod("greet", IOpenClass.EMPTY);
+        return method.invoke(module.newInstance(env), new Object[0], env);
+    }
+
     private SimpleProjectEngineFactory<Object> factory() {
         return new SimpleProjectEngineFactoryBuilder<>().setProject(workspace.resolve("main").toString())
             .setWorkspace(workspace.toString())
@@ -110,21 +166,26 @@ class BusinessPropertiesProjectTest {
                     %s
                 </project>
                 """.formatted(name, name, dependencies));
-        try (var workbook = new XSSFWorkbook(); var output = Files.newOutputStream(workspace.resolve(name + "/rules.xlsx"))) {
+        writeWorkbook(name, "main".equals(name) ? "greet" : "shared", "origin", "Base", "Deviation");
+    }
+
+    /** Writes two versions of a rule that differ by a property; each answers the value it is written for. */
+    private void writeWorkbook(String project, String rule, String property, String first, String second)
+            throws IOException {
+        var file = workspace.resolve(project + "/rules.xlsx");
+        try (var workbook = new XSSFWorkbook(); var output = Files.newOutputStream(file)) {
             var sheet = workbook.createSheet("Rules");
-            var rule = "main".equals(name) ? "greet" : "shared";
-            writeTable(sheet, 1, rule, "Base");
-            writeTable(sheet, 7, rule, "Deviation");
+            writeTable(sheet, 1, rule, property, first);
+            writeTable(sheet, 7, rule, property, second);
             workbook.write(output);
         }
     }
 
-    /** Writes a rule that answers the origin it is written for. */
-    private static void writeTable(org.apache.poi.ss.usermodel.Sheet sheet, int row, String rule, String origin) {
+    private static void writeTable(Sheet sheet, int row, String rule, String property, String value) {
         var rows = new String[][]{ { "SimpleRules String " + rule + "()", "", "" },
-                { "properties", "origin", origin },
+                { "properties", property, value },
                 { "Result", "", "" },
-                { origin, "", "" } };
+                { value, "", "" } };
         for (var i = 0; i < rows.length; i++) {
             var line = sheet.createRow(row + i);
             for (var j = 0; j < rows[i].length; j++) {
