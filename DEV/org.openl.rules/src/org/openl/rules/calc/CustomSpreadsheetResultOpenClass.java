@@ -471,10 +471,6 @@ public class CustomSpreadsheetResultOpenClass extends ADynamicClass implements M
         return rowNames.clone();
     }
 
-    public String[] getColumnNames() {
-        return columnNames.clone();
-    }
-
     @Override
     public void updateWithType(IOpenClass openClass) {
         if (generatedBean.get() != null) {
