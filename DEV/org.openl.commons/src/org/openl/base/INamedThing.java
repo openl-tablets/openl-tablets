@@ -13,8 +13,6 @@ package org.openl.base;
  */
 public interface INamedThing {
 
-    INamedThing[] EMPTY = {};
-
     int SHORT = 0;
     int REGULAR = 1;
     int LONG = 2;
