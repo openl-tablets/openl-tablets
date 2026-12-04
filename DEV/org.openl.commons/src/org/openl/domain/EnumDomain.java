@@ -43,10 +43,6 @@ public class EnumDomain<T> implements IDomain<T> {
         return contains(obj);
     }
 
-    public int size() {
-        return index.size();
-    }
-
     @Override
     public String toString() {
         var sb = new StringBuilder();
