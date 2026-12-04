@@ -2,6 +2,7 @@ package org.openl.core;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -55,12 +56,12 @@ final class OpenLTest {
         {
             var method = openClass.getMethod("HelloTest12", IOpenClass.EMPTY);
             assertNotNull(method);
-            assertTrue(method instanceof TestSuiteMethod);
+            assertInstanceOf(TestSuiteMethod.class, method);
             var testSuiteMethod = (TestSuiteMethod) method;
             assertEquals("Main", testSuiteMethod.getModuleName(), "Module name must be initialized");
             var instance = openClass.newInstance(new SimpleRulesVM().getRuntimeEnv());
             var result = testSuiteMethod.invoke(instance, new Object[]{}, new SimpleRulesVM().getRuntimeEnv());
-            assertTrue(result instanceof TestUnitsResults);
+            assertInstanceOf(TestUnitsResults.class, result);
             var testUnitsResults = (TestUnitsResults) result;
             assertEquals("HelloTest12()", testUnitsResults.getName(), "Unexpected test name");
             assertTrue(testUnitsResults.getExecutionTime() > 0, "Unexpected execution time");
@@ -74,12 +75,12 @@ final class OpenLTest {
         {
             var method = openClass.getMethod("GreetingTest", IOpenClass.EMPTY);
             assertNotNull(method);
-            assertTrue(method instanceof TestSuiteMethod);
+            assertInstanceOf(TestSuiteMethod.class, method);
             var testSuiteMethod = (TestSuiteMethod) method;
             assertEquals("Second Module", testSuiteMethod.getModuleName(), "Module name must be initialized");
             var instance = openClass.newInstance(new SimpleRulesVM().getRuntimeEnv());
             var result = testSuiteMethod.invoke(instance, new Object[]{}, new SimpleRulesVM().getRuntimeEnv());
-            assertTrue(result instanceof TestUnitsResults);
+            assertInstanceOf(TestUnitsResults.class, result);
             var testUnitsResults = (TestUnitsResults) result;
             assertEquals("GreetingTest()", testUnitsResults.getName(), "Unexpected test name");
             assertTrue(testUnitsResults.getExecutionTime() > 0, "Unexpected execution time");

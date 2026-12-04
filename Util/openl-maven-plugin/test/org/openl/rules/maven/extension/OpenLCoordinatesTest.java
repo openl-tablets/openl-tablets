@@ -2,6 +2,7 @@ package org.openl.rules.maven.extension;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.nio.file.Path;
 
@@ -42,7 +43,7 @@ class OpenLCoordinatesTest {
         var project = Path.of("/repo/bad+name");
         var ex = assertThrows(IllegalArgumentException.class,
                 () -> OpenLCoordinates.of(anchor, project, "com.example", false));
-        assertEquals(true, ex.getMessage().contains("bad+name"));
+        assertTrue(ex.getMessage().contains("bad+name"));
     }
 
     @Test

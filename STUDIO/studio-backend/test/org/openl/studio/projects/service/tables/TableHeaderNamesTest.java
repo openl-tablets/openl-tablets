@@ -2,6 +2,7 @@ package org.openl.studio.projects.service.tables;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
@@ -49,7 +50,7 @@ class TableHeaderNamesTest {
     void aQuotedNameIsOneWord() {
         var node = node("Test `My Rules`.hello", XlsNodeTypes.XLS_TEST_METHOD);
 
-        assertEquals(true, TableHeaderNames.isUnnamed(node));
+        assertTrue(TableHeaderNames.isUnnamed(node));
         assertEquals("Test `My Rules`.hello Checked", TableHeaderNames.headerOf(node, "Checked"));
     }
 

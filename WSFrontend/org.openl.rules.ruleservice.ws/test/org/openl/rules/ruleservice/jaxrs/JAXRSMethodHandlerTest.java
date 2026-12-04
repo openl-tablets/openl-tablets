@@ -1,9 +1,9 @@
 package org.openl.rules.ruleservice.jaxrs;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
@@ -51,7 +51,7 @@ class JAXRSMethodHandlerTest {
         var handler = new JAXRSMethodHandler(target, methods);
         var result = handler.invoke(method, null);
 
-        assertTrue(result instanceof Response);
+        assertInstanceOf(Response.class, result);
         assertEquals("Done", ((Response) result).getEntity());
     }
 

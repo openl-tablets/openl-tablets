@@ -2,6 +2,7 @@ package org.openl.rules.repository.git;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -47,7 +48,7 @@ class GitRepositoryLockTest {
         while (cause.getCause() != null) {
             cause = cause.getCause();
         }
-        assertTrue(cause instanceof LockFailedException, "LockFailedException expected");
+        assertInstanceOf(LockFailedException.class, cause, "LockFailedException expected");
         assertTrue(Files.exists(indexLock), "Index lock file mustn't be removed");
     }
 

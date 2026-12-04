@@ -1,9 +1,9 @@
 package org.openl.rules.serialization.jackson;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.IOException;
 import java.util.Date;
@@ -117,13 +117,13 @@ class JacksonObjectMapperFactoryBeanTest {
         var text = objectMapper.writeValueAsString(wrapper);
         var w = objectMapper.readValue(text, Wrapper.class);
         assertNotNull(w);
-        assertTrue(w.animal instanceof Dog);
+        assertInstanceOf(Dog.class, w.animal);
         assertNotNull(w.animals);
         assertEquals(1, w.animals.length);
-        assertTrue(w.animals[0] instanceof Dog);
+        assertInstanceOf(Dog.class, w.animals[0]);
         assertNotNull(w.arrayOfAnimals);
         assertEquals(1, w.arrayOfAnimals.length);
-        assertTrue(w.arrayOfAnimals[0] instanceof Dog);
+        assertInstanceOf(Dog.class, w.arrayOfAnimals[0]);
     }
 
     @Test
@@ -145,13 +145,13 @@ class JacksonObjectMapperFactoryBeanTest {
         var text = objectMapper.writeValueAsString(wrapper);
         var w = objectMapper.readValue(text, Wrapper.class);
         assertNotNull(w);
-        assertTrue(w.animal instanceof Dog);
+        assertInstanceOf(Dog.class, w.animal);
         assertNotNull(w.animals);
         assertEquals(1, w.animals.length);
-        assertTrue(w.animals[0] instanceof Dog);
+        assertInstanceOf(Dog.class, w.animals[0]);
         assertNotNull(w.arrayOfAnimals);
         assertEquals(1, w.arrayOfAnimals.length);
-        assertTrue(w.arrayOfAnimals[0] instanceof Dog);
+        assertInstanceOf(Dog.class, w.arrayOfAnimals[0]);
     }
 
     @Test

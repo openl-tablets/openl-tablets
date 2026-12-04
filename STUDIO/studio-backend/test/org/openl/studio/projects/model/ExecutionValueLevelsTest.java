@@ -2,6 +2,7 @@ package org.openl.studio.projects.model;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -244,7 +245,7 @@ class ExecutionValueLevelsTest {
                 .orElseThrow();
         var result = new TestSuite(testMethod).invokeSequentially(openClass, 1).getTestUnits().getFirst()
                 .getActualResult();
-        assertTrue(result instanceof SpreadsheetResult, testName + " returns a spreadsheet result");
+        assertInstanceOf(SpreadsheetResult.class, result, testName + " returns a spreadsheet result");
         return result;
     }
 }

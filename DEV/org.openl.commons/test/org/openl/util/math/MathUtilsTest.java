@@ -1,9 +1,9 @@
 package org.openl.util.math;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.math.BigDecimal;
 import java.math.BigInteger;
@@ -83,7 +83,7 @@ class MathUtilsTest {
     @Test
     void testMedianFloatWrapper() {
         Float[] values = {4f, 4f, 1f, 7f, 2f};
-        assertTrue(MathUtils.median(values) instanceof Float);
+        assertInstanceOf(Float.class, MathUtils.median(values));
         assertEquals(4.0F, MathUtils.median(values), 0.1);
         values = new Float[]{4f, 5f, 1f, 7f};
         assertEquals(4.5F, MathUtils.median(values), 0.1);

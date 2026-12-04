@@ -2,6 +2,7 @@ package org.openl.binding.impl.cast;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -238,7 +239,7 @@ class CastFactoryTest {
     void javaDownCastTest(Class<?> from, Class<?> to) {
         var cast = factory.getCast(JavaOpenClass.getOpenClass(from), JavaOpenClass.getOpenClass(to));
         assertNotNull(cast);
-        assertTrue(cast instanceof JavaDownCast);
+        assertInstanceOf(JavaDownCast.class, cast);
     }
 
     void javaArrayCastTest(Class<?> from, Class<?> to) {

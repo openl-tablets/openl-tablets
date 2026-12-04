@@ -2,6 +2,7 @@ package org.openl.studio.projects.service.trace;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.mock;
@@ -88,7 +89,7 @@ class TraceFrameHighlightTest {
             // Run the table to its own exit, where the rule has fired and the result is on the frame.
             assertEquals(DebugStatus.SUSPENDED, debugger.command(DebugCommand.STEP_OUT, 20_000));
             DebugFrame dt = debugger.stack().get(debugger.stack().size() - 1);
-            assertTrue(dt.getSource() instanceof IDecisionTable, "the frame is the decision table");
+            assertInstanceOf(IDecisionTable.class, dt.getSource(), "the frame is the decision table");
             assertFalse(dt.getFiredRules().isEmpty(), "a rule fired — recorded independently of the current step");
 
             List<CellHighlight> highlights = new TraceHighlightServiceImpl().computeHighlights(dt);

@@ -1,6 +1,8 @@
 package org.openl.studio.docs;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.List;
 
@@ -53,8 +55,8 @@ class CsvRecordsTest {
 
     @Test
     void tellsMarkersFromValues() {
-        assertEquals(true, new Cell("<", false).is("<"));
-        assertEquals(false, new Cell("<", true).is("<"));
-        assertEquals(false, new Cell("x", false).is("<"));
+        assertTrue(new Cell("<", false).is("<"));
+        assertFalse(new Cell("<", true).is("<"));
+        assertFalse(new Cell("x", false).is("<"));
     }
 }

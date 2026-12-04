@@ -1,6 +1,7 @@
 package org.openl.studio.projects.service.tables.read;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -163,7 +164,7 @@ class TableEditorsReaderDecisionTest {
     private TableEditorsView read(String name) {
         var read = new TableEditorsReader().read(table(module, name), null, null, CellConstants.NONE);
         assertNotNull(read);
-        assertTrue(read instanceof DeclaredTableEditorsView, name + " declares what its conditions hold");
+        assertInstanceOf(DeclaredTableEditorsView.class, read, name + " declares what its conditions hold");
         return read;
     }
 

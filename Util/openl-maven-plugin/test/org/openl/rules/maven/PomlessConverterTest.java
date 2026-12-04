@@ -2,6 +2,7 @@ package org.openl.rules.maven;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.File;
@@ -288,7 +289,7 @@ class PomlessConverterTest {
 
         assertTrue(plan.deletable(), "deploymentPackage is a deprecated no-op (auto-discovered) — must not block");
         assertTrue(plan.blockers().isEmpty());
-        assertEquals(null, plan.dependenciesThreshold());
+        assertNull(plan.dependenciesThreshold());
     }
 
     @Test

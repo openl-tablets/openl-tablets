@@ -1,9 +1,9 @@
 package org.openl.rules.ruleservice.managment;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.BeansException;
@@ -41,7 +41,7 @@ class SpringConfigurationServiceManagerTest implements ApplicationContextAware {
         var object = frontend.execute("org.openl.tablets.tutorial4_org.openl.tablets.tutorial4",
                 "vehicleEligibilityScore",
                 "Provisional");
-        assertTrue(object instanceof Double);
+        assertInstanceOf(Double.class, object);
         assertEquals(50.0, (Double) object, 0.01);
     }
 

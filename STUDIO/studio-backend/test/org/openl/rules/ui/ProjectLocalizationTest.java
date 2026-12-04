@@ -2,6 +2,7 @@ package org.openl.rules.ui;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
@@ -40,7 +41,7 @@ class ProjectLocalizationTest {
         assertEquals(1, status.getModulesCount());
         assertEquals(1, status.getModulesCompiled());
         assertEquals(1, status.getWarningsCount());
-        assertTrue(status.getAllMessage().iterator().next() instanceof OpenLFileMessage);
+        assertInstanceOf(OpenLFileMessage.class, status.getAllMessage().iterator().next());
         assertTrue(localization.isOf(folder));
     }
 

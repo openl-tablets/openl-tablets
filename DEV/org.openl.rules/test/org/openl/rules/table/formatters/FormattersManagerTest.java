@@ -1,7 +1,7 @@
 package org.openl.rules.table.formatters;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 
 import java.math.BigDecimal;
 import java.util.Arrays;
@@ -27,13 +27,13 @@ class FormattersManagerTest {
     void testDouble() {
         var dd = 12.345;
         IFormatter formatter = FormattersManager.getFormatter(dd);
-        assertTrue(formatter instanceof SmartNumberFormatter);
+        assertInstanceOf(SmartNumberFormatter.class, formatter);
     }
 
     @Test
     void testNull() {
         IFormatter formatter = FormattersManager.getFormatter((Object) null);
-        assertTrue(formatter instanceof FormatterAdapter);
+        assertInstanceOf(FormatterAdapter.class, formatter);
     }
 
     @Test
@@ -45,33 +45,33 @@ class FormattersManagerTest {
     @Test
     void testString() {
         IFormatter formatter = FormattersManager.getFormatter("text");
-        assertTrue(formatter instanceof FormatterAdapter);
+        assertInstanceOf(FormatterAdapter.class, formatter);
     }
 
     @Test
     void testDate() {
         Calendar date = Calendar.getInstance();
         IFormatter formatter = FormattersManager.getFormatter(date.getTime());
-        assertTrue(formatter instanceof DateFormatter);
+        assertInstanceOf(DateFormatter.class, formatter);
     }
 
     @Test
     void testBoolean() {
         IFormatter formatter = FormattersManager.getFormatter(Boolean.TRUE);
-        assertTrue(formatter instanceof BooleanFormatter);
+        assertInstanceOf(BooleanFormatter.class, formatter);
     }
 
     @Test
     void testArray() {
         Integer[] intArray = {12, 34};
         IFormatter formatter = FormattersManager.getFormatter(intArray);
-        assertTrue(formatter instanceof ArrayFormatter);
+        assertInstanceOf(ArrayFormatter.class, formatter);
     }
 
     @Test
     void testEnums() {
         IFormatter formatter = FormattersManager.getFormatter(TestValues.FIRST_VALUE);
-        assertTrue(formatter instanceof EnumFormatter);
+        assertInstanceOf(EnumFormatter.class, formatter);
     }
 
     @Test

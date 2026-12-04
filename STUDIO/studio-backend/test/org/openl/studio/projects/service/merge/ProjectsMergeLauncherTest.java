@@ -2,6 +2,7 @@ package org.openl.studio.projects.service.merge;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -434,7 +435,7 @@ class ProjectsMergeLauncherTest {
 
         verify(notifications).notifyMergeError(USER, projectId, "Repository is not available");
         var failure = assertThrows(RuntimeException.class, () -> launcher.result(project));
-        assertTrue(failure.getCause() instanceof IOException);
+        assertInstanceOf(IOException.class, failure.getCause());
         // A failed merge changed nothing, so the editor is left as it is.
         verify(compilation, never()).pause();
         verify(studio, never()).reset();

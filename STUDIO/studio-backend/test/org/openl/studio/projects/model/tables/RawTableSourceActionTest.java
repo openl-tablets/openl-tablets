@@ -2,6 +2,7 @@ package org.openl.studio.projects.model.tables;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import com.fasterxml.jackson.databind.JsonMappingException;
@@ -89,7 +90,7 @@ class RawTableSourceActionTest {
 
         var cleared = (RawTableSourceAction.Update) read(
                 "{\"operation\":\"update\",\"target\":{\"type\":\"cell\",\"row\":0,\"column\":0,\"value\":null}}");
-        assertEquals(null, ((UpdateTarget.Cell) cleared.target()).value());
+        assertNull(((UpdateTarget.Cell) cleared.target()).value());
     }
 
     @Test

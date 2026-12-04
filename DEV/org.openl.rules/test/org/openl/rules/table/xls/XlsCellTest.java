@@ -1,6 +1,7 @@
 package org.openl.rules.table.xls;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
@@ -100,7 +101,7 @@ class XlsCellTest {
         assertNotNull(cell.getFont());
 
         var objectValue = cell.getObjectValue();
-        assertTrue(objectValue instanceof String);
+        assertInstanceOf(String.class, objectValue);
         assertEquals("hello everybody!", objectValue.toString());
     }
 
@@ -148,7 +149,7 @@ class XlsCellTest {
         assertNotNull(cell.getFont());
 
         var objectValue = cell.getObjectValue();
-        assertTrue(objectValue instanceof Double);
+        assertInstanceOf(Double.class, objectValue);
         assertEquals(123.343, (Double) objectValue, 0.001); // the value will be taken from the top left
         // cell from the region
     }

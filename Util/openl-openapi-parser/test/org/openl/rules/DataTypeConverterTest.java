@@ -2,6 +2,7 @@ package org.openl.rules;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -135,7 +136,7 @@ class DataTypeConverterTest {
         assertEquals("Date", birthDate.get().getType());
         var birthTimeField = findField(fieldModels, "birthTime");
         assertEquals("Date", birthTimeField.getType());
-        assertTrue(birthTimeField.getDefaultValue() instanceof OffsetDateTime);
+        assertInstanceOf(OffsetDateTime.class, birthTimeField.getDefaultValue());
         Optional<DatatypeModel> crucian = datatypeModels.stream()
                 .filter(x -> x.getName().equals("Crucian"))
                 .findFirst();

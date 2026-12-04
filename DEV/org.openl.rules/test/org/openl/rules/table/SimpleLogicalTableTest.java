@@ -1,7 +1,7 @@
 package org.openl.rules.table;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 
 import org.junit.jupiter.api.Test;
 
@@ -33,13 +33,13 @@ class SimpleLogicalTableTest {
 
         ILogicalTable logicalTable = LogicalTableHelper.logicalTable(tables[0]);
 
-        assertTrue(logicalTable instanceof SimpleLogicalTable);
+        assertInstanceOf(SimpleLogicalTable.class, logicalTable);
 
         assertEquals(5, logicalTable.getWidth());
 
         var subTable = logicalTable.getSubtable(0, 1, logicalTable.getWidth(), logicalTable.getHeight() - 1);
 
-        assertTrue(subTable instanceof SimpleLogicalTable);
+        assertInstanceOf(SimpleLogicalTable.class, subTable);
 
         // this is not correct behaviour for ILogicalTable see SimpleLogicalTable docs for info
         assertEquals(5, subTable.getWidth());

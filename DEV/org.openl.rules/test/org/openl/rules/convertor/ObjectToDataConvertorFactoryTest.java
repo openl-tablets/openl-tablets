@@ -1,8 +1,8 @@
 package org.openl.rules.convertor;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.math.BigDecimal;
 
@@ -17,7 +17,7 @@ class ObjectToDataConvertorFactoryTest {
     void testInteger2Double() {
         IObjectToDataConvertor convertor = ObjectToDataConvertorFactory.getConvertor(Double.class, Integer.class);
         assertNotNull(convertor);
-        assertTrue(convertor instanceof MatchedConstructorConvertor);
+        assertInstanceOf(MatchedConstructorConvertor.class, convertor);
 
         var value = (Double) convertor.convert(2333);
         assertEquals(2333, value, 0);
@@ -30,7 +30,7 @@ class ObjectToDataConvertorFactoryTest {
         //
         IObjectToDataConvertor convertor = ObjectToDataConvertorFactory.getConvertor(BigDecimal.class, double.class);
         assertNotNull(convertor);
-        assertTrue(convertor instanceof StaticMethodConvertor);
+        assertInstanceOf(StaticMethodConvertor.class, convertor);
 
         var value = (BigDecimal) convertor.convert(23.5666);
         assertEquals("23.5666", value.toString());
@@ -42,7 +42,7 @@ class ObjectToDataConvertorFactoryTest {
         //
         IObjectToDataConvertor convertor = ObjectToDataConvertorFactory.getConvertor(BigDecimal.class, Double.class);
         assertNotNull(convertor);
-        assertTrue(convertor instanceof MatchedConstructorConvertor);
+        assertInstanceOf(MatchedConstructorConvertor.class, convertor);
 
         var valueToConvert = 23.5666;
 
@@ -54,7 +54,7 @@ class ObjectToDataConvertorFactoryTest {
     void testDoublePrimitive2String() {
         IObjectToDataConvertor convertor = ObjectToDataConvertorFactory.getConvertor(String.class, double.class);
         assertNotNull(convertor);
-        assertTrue(convertor instanceof StaticMethodConvertor);
+        assertInstanceOf(StaticMethodConvertor.class, convertor);
 
         assertEquals("13.356", convertor.convert(13.356));
     }
@@ -63,7 +63,7 @@ class ObjectToDataConvertorFactoryTest {
     void testDouble2String() {
         IObjectToDataConvertor convertor = ObjectToDataConvertorFactory.getConvertor(String.class, Double.class);
         assertNotNull(convertor);
-        assertTrue(convertor instanceof StaticMethodConvertor);
+        assertInstanceOf(StaticMethodConvertor.class, convertor);
 
         assertEquals("13.356", convertor.convert(13.356));
     }

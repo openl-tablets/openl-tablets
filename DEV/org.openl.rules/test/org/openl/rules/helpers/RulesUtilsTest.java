@@ -2963,7 +2963,7 @@ class RulesUtilsTest {
     void testRemoveBoolean() {
         Boolean[] inputArray1 = {true, false, true};
         Boolean[] outputArray = instance.testBooleanRemove(inputArray1, 1);
-        assertTrue(Arrays.equals(new Boolean[]{true, true}, outputArray));
+        assertArrayEquals(new Boolean[]{true, true}, outputArray);
     }
 
     @Test
@@ -2981,7 +2981,7 @@ class RulesUtilsTest {
     void testRemoveByteType() {
         byte[] inputArray1 = {0, 3, 5};
         byte[] outputArray = instance.testByteTypeRemove(inputArray1, 1);
-        assertTrue(Arrays.equals(new byte[]{0, 5}, outputArray));
+        assertArrayEquals(new byte[]{0, 5}, outputArray);
     }
 
     @Test
@@ -2998,7 +2998,7 @@ class RulesUtilsTest {
     void testRemoveByte() {
         Byte[] inputArray1 = {0, 3, 5};
         Byte[] outputArray = instance.testByteRemove(inputArray1, 1);
-        assertTrue(Arrays.equals(new Byte[]{0, 5}, outputArray));
+        assertArrayEquals(new Byte[]{0, 5}, outputArray);
     }
 
     @Test
@@ -3015,7 +3015,7 @@ class RulesUtilsTest {
     void testRemoveCharType() {
         char[] inputArray1 = {'0', '5', '9'};
         char[] outputArray = instance.testCharTypeRemove(inputArray1, 1);
-        assertTrue(Arrays.equals(new char[]{'0', '9'}, outputArray));
+        assertArrayEquals(new char[]{'0', '9'}, outputArray);
     }
 
     @Test
@@ -3032,7 +3032,7 @@ class RulesUtilsTest {
     void testRemoveChar() {
         Character[] inputArray1 = {'0', '5', '9'};
         Character[] outputArray = instance.testCharRemove(inputArray1, 1);
-        assertTrue(Arrays.equals(new Character[]{'0', '9'}, outputArray));
+        assertArrayEquals(new Character[]{'0', '9'}, outputArray);
     }
 
     @Test
@@ -3049,7 +3049,7 @@ class RulesUtilsTest {
     void testRemoveDoubleType() {
         double[] inputArray1 = {0.1, 3.1, 5.1};
         double[] outputArray = instance.testDoubleTypeRemove(inputArray1, 1);
-        assertTrue(Arrays.equals(new double[]{0.1, 5.1}, outputArray));
+        assertArrayEquals(new double[]{0.1, 5.1}, outputArray);
     }
 
     @Test
@@ -3066,7 +3066,7 @@ class RulesUtilsTest {
     void testRemoveDouble() {
         Double[] inputArray1 = {0.1, 3.1, 5.1};
         Double[] outputArray = instance.testDoubleRemove(inputArray1, 1);
-        assertTrue(Arrays.equals(new Double[]{0.1, 5.1}, outputArray));
+        assertArrayEquals(new Double[]{0.1, 5.1}, outputArray);
     }
 
     @Test
@@ -3083,7 +3083,7 @@ class RulesUtilsTest {
     void testRemoveFloatType() {
         float[] inputArray1 = {0.1f, 3.1f, 5.1f};
         float[] outputArray = instance.testFloatTypeRemove(inputArray1, 1);
-        assertTrue(Arrays.equals(new float[]{0.1f, 5.1f}, outputArray));
+        assertArrayEquals(new float[]{0.1f, 5.1f}, outputArray);
     }
 
     @Test
@@ -3100,7 +3100,7 @@ class RulesUtilsTest {
     void testRemoveFloat() {
         Float[] inputArray1 = {0.1f, 3.1f, 5.1f};
         Float[] outputArray = instance.testFloatRemove(inputArray1, 1);
-        assertTrue(Arrays.equals(new Float[]{0.1f, 5.1f}, outputArray));
+        assertArrayEquals(new Float[]{0.1f, 5.1f}, outputArray);
     }
 
     @Test
@@ -3117,7 +3117,7 @@ class RulesUtilsTest {
     void testRemoveIntegerType() {
         int[] inputArray1 = {0, 3, 5};
         int[] outputArray = instance.testIntegerTypeRemove(inputArray1, 1);
-        assertTrue(Arrays.equals(new int[]{0, 5}, outputArray));
+        assertArrayEquals(new int[]{0, 5}, outputArray);
     }
 
     @Test
@@ -3134,7 +3134,7 @@ class RulesUtilsTest {
     void testRemoveInteger() {
         Integer[] inputArray1 = {0, 3, 5};
         Integer[] outputArray = instance.testIntegerRemove(inputArray1, 1);
-        assertTrue(Arrays.equals(new Integer[]{0, 5}, outputArray));
+        assertArrayEquals(new Integer[]{0, 5}, outputArray);
     }
 
     @Test
@@ -3151,7 +3151,7 @@ class RulesUtilsTest {
     void testRemoveLongType() {
         long[] inputArray1 = {0, 3, 5};
         long[] outputArray = instance.testLongTypeRemove(inputArray1, 1);
-        assertTrue(Arrays.equals(new long[]{0, 5}, outputArray));
+        assertArrayEquals(new long[]{0, 5}, outputArray);
     }
 
     @Test
@@ -3168,7 +3168,7 @@ class RulesUtilsTest {
     void testRemoveLong() {
         Long[] inputArray1 = {0L, 3L, 5L};
         Long[] outputArray = instance.testLongRemove(inputArray1, 1);
-        assertTrue(Arrays.equals(new Long[]{0L, 5L}, outputArray));
+        assertArrayEquals(new Long[]{0L, 5L}, outputArray);
     }
 
     @Test
@@ -3185,7 +3185,7 @@ class RulesUtilsTest {
     void testRemoveObjectType() {
         Object[] inputArray1 = {0, 3, 5};
         Object[] outputArray = instance.testObjectTypeRemove(inputArray1, 1);
-        assertTrue(Arrays.equals(new Object[]{0, 5}, outputArray));
+        assertArrayEquals(new Object[]{0, 5}, outputArray);
     }
 
     @Test
@@ -3202,7 +3202,7 @@ class RulesUtilsTest {
     void testRemoveShortType() {
         short[] inputArray1 = {0, 3, 5};
         short[] outputArray = instance.testShortTypeRemove(inputArray1, 1);
-        assertTrue(Arrays.equals(new short[]{0, 5}, outputArray));
+        assertArrayEquals(new short[]{0, 5}, outputArray);
     }
 
     @Test
@@ -3219,7 +3219,7 @@ class RulesUtilsTest {
     void testRemoveShort() {
         Short[] inputArray1 = {0, 3, 5};
         Short[] outputArray = instance.testShortRemove(inputArray1, 1);
-        assertTrue(Arrays.equals(new Short[]{0, 5}, outputArray));
+        assertArrayEquals(new Short[]{0, 5}, outputArray);
     }
 
     @Test
@@ -3236,272 +3236,272 @@ class RulesUtilsTest {
     void testRemoveElementBooleanType() {
         boolean[] inputArray1 = {true, false, true};
         boolean[] outputArray = instance.testBooleanTypeRemoveElement(inputArray1, true);
-        assertTrue(Arrays.equals(new boolean[]{false, true}, outputArray));
+        assertArrayEquals(new boolean[]{false, true}, outputArray);
 
         outputArray = instance.testBooleanTypeRemoveElement(null, true);
         assertNull(outputArray);
         inputArray1 = new boolean[]{true, true, true};
         outputArray = instance.testBooleanTypeRemoveElement(inputArray1, false);
-        assertTrue(Arrays.equals(new boolean[]{true, true, true}, outputArray));
+        assertArrayEquals(new boolean[]{true, true, true}, outputArray);
         inputArray1 = new boolean[]{};
         outputArray = instance.testBooleanTypeRemoveElement(inputArray1, false);
-        assertTrue(Arrays.equals(new boolean[]{}, outputArray));
+        assertArrayEquals(new boolean[]{}, outputArray);
     }
 
     @Test
     void testRemoveElementBoolean() {
         Boolean[] inputArray1 = {true, false, true};
         Boolean[] outputArray = instance.testBooleanRemoveElement(inputArray1, true);
-        assertTrue(Arrays.equals(new Boolean[]{false, true}, outputArray));
+        assertArrayEquals(new Boolean[]{false, true}, outputArray);
 
         outputArray = instance.testBooleanRemoveElement(null, true);
         assertNull(outputArray);
         inputArray1 = new Boolean[]{true, true, true};
         outputArray = instance.testBooleanRemoveElement(inputArray1, false);
-        assertTrue(Arrays.equals(new Boolean[]{true, true, true}, outputArray));
+        assertArrayEquals(new Boolean[]{true, true, true}, outputArray);
         inputArray1 = new Boolean[]{};
         outputArray = instance.testBooleanRemoveElement(inputArray1, false);
-        assertTrue(Arrays.equals(new Boolean[]{}, outputArray));
+        assertArrayEquals(new Boolean[]{}, outputArray);
     }
 
     @Test
     void testRemoveElementByteType() {
         byte[] inputArray1 = {0, 7, 0};
         byte[] outputArray = instance.testByteTypeRemoveElement(inputArray1, (byte) 0);
-        assertTrue(Arrays.equals(new byte[]{7, 0}, outputArray));
+        assertArrayEquals(new byte[]{7, 0}, outputArray);
 
         outputArray = instance.testByteTypeRemoveElement(null, (byte) 7);
         assertNull(outputArray);
         inputArray1 = new byte[]{6, 7, 8};
         outputArray = instance.testByteTypeRemoveElement(inputArray1, (byte) 9);
-        assertTrue(Arrays.equals(new byte[]{6, 7, 8}, outputArray));
+        assertArrayEquals(new byte[]{6, 7, 8}, outputArray);
         inputArray1 = new byte[]{};
         outputArray = instance.testByteTypeRemoveElement(inputArray1, (byte) 5);
-        assertTrue(Arrays.equals(new byte[]{}, outputArray));
+        assertArrayEquals(new byte[]{}, outputArray);
     }
 
     @Test
     void testRemoveElementByte() {
         Byte[] inputArray1 = {0, 7, 0};
         Byte[] outputArray = instance.testByteRemoveElement(inputArray1, (byte) 0);
-        assertTrue(Arrays.equals(new Byte[]{7, 0}, outputArray));
+        assertArrayEquals(new Byte[]{7, 0}, outputArray);
 
         outputArray = instance.testByteRemoveElement(null, (byte) 7);
         assertNull(outputArray);
         inputArray1 = new Byte[]{6, 7, 8};
         outputArray = instance.testByteRemoveElement(inputArray1, (byte) 9);
-        assertTrue(Arrays.equals(new Byte[]{6, 7, 8}, outputArray));
+        assertArrayEquals(new Byte[]{6, 7, 8}, outputArray);
         inputArray1 = new Byte[]{};
         outputArray = instance.testByteRemoveElement(inputArray1, (byte) 5);
-        assertTrue(Arrays.equals(new Byte[]{}, outputArray));
+        assertArrayEquals(new Byte[]{}, outputArray);
     }
 
     @Test
     void testRemoveElementCharType() {
         char[] inputArray1 = {'0', '7', '0'};
         char[] outputArray = instance.testCharTypeRemoveElement(inputArray1, '0');
-        assertTrue(Arrays.equals(new char[]{'7', '0'}, outputArray));
+        assertArrayEquals(new char[]{'7', '0'}, outputArray);
 
         outputArray = instance.testCharTypeRemoveElement(null, '7');
         assertNull(outputArray);
         inputArray1 = new char[]{'6', '7', '8'};
         outputArray = instance.testCharTypeRemoveElement(inputArray1, '9');
-        assertTrue(Arrays.equals(new char[]{'6', '7', '8'}, outputArray));
+        assertArrayEquals(new char[]{'6', '7', '8'}, outputArray);
         inputArray1 = new char[]{};
         outputArray = instance.testCharTypeRemoveElement(inputArray1, '5');
-        assertTrue(Arrays.equals(new char[]{}, outputArray));
+        assertArrayEquals(new char[]{}, outputArray);
     }
 
     @Test
     void testRemoveElementChar() {
         Character[] inputArray1 = {'0', '7', '0'};
         Character[] outputArray = instance.testCharRemoveElement(inputArray1, '0');
-        assertTrue(Arrays.equals(new Character[]{'7', '0'}, outputArray));
+        assertArrayEquals(new Character[]{'7', '0'}, outputArray);
 
         outputArray = instance.testCharRemoveElement(null, '7');
         assertNull(outputArray);
         inputArray1 = new Character[]{'6', '7', '8'};
         outputArray = instance.testCharRemoveElement(inputArray1, '9');
-        assertTrue(Arrays.equals(new Character[]{'6', '7', '8'}, outputArray));
+        assertArrayEquals(new Character[]{'6', '7', '8'}, outputArray);
         inputArray1 = new Character[]{};
         outputArray = instance.testCharRemoveElement(inputArray1, '5');
-        assertTrue(Arrays.equals(new Character[]{}, outputArray));
+        assertArrayEquals(new Character[]{}, outputArray);
     }
 
     @Test
     void testRemoveElementDoubleType() {
         double[] inputArray1 = {0.1, 7.1, 0.1};
         double[] outputArray = instance.testDoubleTypeRemoveElement(inputArray1, 0.1);
-        assertTrue(Arrays.equals(new double[]{7.1, 0.1}, outputArray));
+        assertArrayEquals(new double[]{7.1, 0.1}, outputArray);
 
         outputArray = instance.testDoubleTypeRemoveElement(null, 7.1);
         assertNull(outputArray);
         inputArray1 = new double[]{6.1, 7.1, 8.1};
         outputArray = instance.testDoubleTypeRemoveElement(inputArray1, 9.1);
-        assertTrue(Arrays.equals(new double[]{6.1, 7.1, 8.1}, outputArray));
+        assertArrayEquals(new double[]{6.1, 7.1, 8.1}, outputArray);
         inputArray1 = new double[]{};
         outputArray = instance.testDoubleTypeRemoveElement(inputArray1, 5.1);
-        assertTrue(Arrays.equals(new double[]{}, outputArray));
+        assertArrayEquals(new double[]{}, outputArray);
     }
 
     @Test
     void testRemoveElementDouble() {
         Double[] inputArray1 = {0.1, 7.1, 0.1};
         Double[] outputArray = instance.testDoubleRemoveElement(inputArray1, 0.1);
-        assertTrue(Arrays.equals(new Double[]{7.1, 0.1}, outputArray));
+        assertArrayEquals(new Double[]{7.1, 0.1}, outputArray);
 
         outputArray = instance.testDoubleRemoveElement(null, 7.1);
         assertNull(outputArray);
         inputArray1 = new Double[]{6.1, 7.1, 8.1};
         outputArray = instance.testDoubleRemoveElement(inputArray1, 9.1);
-        assertTrue(Arrays.equals(new Double[]{6.1, 7.1, 8.1}, outputArray));
+        assertArrayEquals(new Double[]{6.1, 7.1, 8.1}, outputArray);
         inputArray1 = new Double[]{};
         outputArray = instance.testDoubleRemoveElement(inputArray1, 5.1);
-        assertTrue(Arrays.equals(new Double[]{}, outputArray));
+        assertArrayEquals(new Double[]{}, outputArray);
     }
 
     @Test
     void testRemoveElementFloatType() {
         float[] inputArray1 = {0.1f, 7.1f, 0.1f};
         float[] outputArray = instance.testFloatTypeRemoveElement(inputArray1, 0.1f);
-        assertTrue(Arrays.equals(new float[]{7.1f, 0.1f}, outputArray));
+        assertArrayEquals(new float[]{7.1f, 0.1f}, outputArray);
 
         outputArray = instance.testFloatTypeRemoveElement(null, 7.1f);
         assertNull(outputArray);
         inputArray1 = new float[]{6.1f, 7.1f, 8.1f};
         outputArray = instance.testFloatTypeRemoveElement(inputArray1, 9.1f);
-        assertTrue(Arrays.equals(new float[]{6.1f, 7.1f, 8.1f}, outputArray));
+        assertArrayEquals(new float[]{6.1f, 7.1f, 8.1f}, outputArray);
         inputArray1 = new float[]{};
         outputArray = instance.testFloatTypeRemoveElement(inputArray1, 5.1f);
-        assertTrue(Arrays.equals(new float[]{}, outputArray));
+        assertArrayEquals(new float[]{}, outputArray);
     }
 
     @Test
     void testRemoveElementFloat() {
         Float[] inputArray1 = {0.1f, 7.1f, 0.1f};
         Float[] outputArray = instance.testFloatRemoveElement(inputArray1, 0.1f);
-        assertTrue(Arrays.equals(new Float[]{7.1f, 0.1f}, outputArray));
+        assertArrayEquals(new Float[]{7.1f, 0.1f}, outputArray);
 
         outputArray = instance.testFloatRemoveElement(null, 7.1f);
         assertNull(outputArray);
         inputArray1 = new Float[]{6.1f, 7.1f, 8.1f};
         outputArray = instance.testFloatRemoveElement(inputArray1, 9.1f);
-        assertTrue(Arrays.equals(new Float[]{6.1f, 7.1f, 8.1f}, outputArray));
+        assertArrayEquals(new Float[]{6.1f, 7.1f, 8.1f}, outputArray);
         inputArray1 = new Float[]{};
         outputArray = instance.testFloatRemoveElement(inputArray1, 5.1f);
-        assertTrue(Arrays.equals(new Float[]{}, outputArray));
+        assertArrayEquals(new Float[]{}, outputArray);
     }
 
     @Test
     void testRemoveElementIntegerType() {
         int[] inputArray1 = {0, 7, 0};
         int[] outputArray = instance.testIntegerTypeRemoveElement(inputArray1, 0);
-        assertTrue(Arrays.equals(new int[]{7, 0}, outputArray));
+        assertArrayEquals(new int[]{7, 0}, outputArray);
 
         outputArray = instance.testIntegerTypeRemoveElement(null, 7);
         assertNull(outputArray);
         inputArray1 = new int[]{6, 7, 8};
         outputArray = instance.testIntegerTypeRemoveElement(inputArray1, 9);
-        assertTrue(Arrays.equals(new int[]{6, 7, 8}, outputArray));
+        assertArrayEquals(new int[]{6, 7, 8}, outputArray);
         inputArray1 = new int[]{};
         outputArray = instance.testIntegerTypeRemoveElement(inputArray1, 5);
-        assertTrue(Arrays.equals(new int[]{}, outputArray));
+        assertArrayEquals(new int[]{}, outputArray);
     }
 
     @Test
     void testRemoveElementInteger() {
         Integer[] inputArray1 = {0, 7, 0};
         Integer[] outputArray = instance.testIntegerRemoveElement(inputArray1, 0);
-        assertTrue(Arrays.equals(new Integer[]{7, 0}, outputArray));
+        assertArrayEquals(new Integer[]{7, 0}, outputArray);
 
         outputArray = instance.testIntegerRemoveElement(null, 7);
         assertNull(outputArray);
         inputArray1 = new Integer[]{6, 7, 8};
         outputArray = instance.testIntegerRemoveElement(inputArray1, 9);
-        assertTrue(Arrays.equals(new Integer[]{6, 7, 8}, outputArray));
+        assertArrayEquals(new Integer[]{6, 7, 8}, outputArray);
         inputArray1 = new Integer[]{};
         outputArray = instance.testIntegerRemoveElement(inputArray1, 5);
-        assertTrue(Arrays.equals(new Integer[]{}, outputArray));
+        assertArrayEquals(new Integer[]{}, outputArray);
     }
 
     @Test
     void testRemoveElementLongType() {
         long[] inputArray1 = {0, 7, 0};
         long[] outputArray = instance.testLongTypeRemoveElement(inputArray1, 0);
-        assertTrue(Arrays.equals(new long[]{7, 0}, outputArray));
+        assertArrayEquals(new long[]{7, 0}, outputArray);
 
         outputArray = instance.testLongTypeRemoveElement(null, 7);
         assertNull(outputArray);
         inputArray1 = new long[]{6, 7, 8};
         outputArray = instance.testLongTypeRemoveElement(inputArray1, 9);
-        assertTrue(Arrays.equals(new long[]{6, 7, 8}, outputArray));
+        assertArrayEquals(new long[]{6, 7, 8}, outputArray);
         inputArray1 = new long[]{};
         outputArray = instance.testLongTypeRemoveElement(inputArray1, 5);
-        assertTrue(Arrays.equals(new long[]{}, outputArray));
+        assertArrayEquals(new long[]{}, outputArray);
     }
 
     @Test
     void testRemoveElementLong() {
         Long[] inputArray1 = {0L, 7L, 0L};
         Long[] outputArray = instance.testLongRemoveElement(inputArray1, 0L);
-        assertTrue(Arrays.equals(new Long[]{7L, 0L}, outputArray));
+        assertArrayEquals(new Long[]{7L, 0L}, outputArray);
 
         outputArray = instance.testLongRemoveElement(null, 7L);
         assertNull(outputArray);
         inputArray1 = new Long[]{6L, 7L, 8L};
         outputArray = instance.testLongRemoveElement(inputArray1, 9L);
-        assertTrue(Arrays.equals(new Long[]{6L, 7L, 8L}, outputArray));
+        assertArrayEquals(new Long[]{6L, 7L, 8L}, outputArray);
         inputArray1 = new Long[]{};
         outputArray = instance.testLongRemoveElement(inputArray1, 5L);
-        assertTrue(Arrays.equals(new Long[]{}, outputArray));
+        assertArrayEquals(new Long[]{}, outputArray);
     }
 
     @Test
     void testRemoveElementObject() {
         Object[] inputArray1 = {0, 7, 0};
         Object[] outputArray = instance.testObjectTypeRemoveElement(inputArray1, 0);
-        assertTrue(Arrays.equals(new Object[]{7, 0}, outputArray));
+        assertArrayEquals(new Object[]{7, 0}, outputArray);
 
         outputArray = instance.testObjectTypeRemoveElement(null, 7);
         assertNull(outputArray);
         inputArray1 = new Object[]{6, 7, 8};
         outputArray = instance.testObjectTypeRemoveElement(inputArray1, 9);
-        assertTrue(Arrays.equals(new Object[]{6, 7, 8}, outputArray));
+        assertArrayEquals(new Object[]{6, 7, 8}, outputArray);
         inputArray1 = new Object[]{};
         outputArray = instance.testObjectTypeRemoveElement(inputArray1, 5);
-        assertTrue(Arrays.equals(new Object[]{}, outputArray));
+        assertArrayEquals(new Object[]{}, outputArray);
     }
 
     @Test
     void testRemoveElementShortType() {
         short[] inputArray1 = {0, 7, 0};
         short[] outputArray = instance.testShortTypeRemoveElement(inputArray1, (short) 0);
-        assertTrue(Arrays.equals(new short[]{7, 0}, outputArray));
+        assertArrayEquals(new short[]{7, 0}, outputArray);
 
         outputArray = instance.testShortTypeRemoveElement(null, (short) 7);
         assertNull(outputArray);
         inputArray1 = new short[]{6, 7, 8};
         outputArray = instance.testShortTypeRemoveElement(inputArray1, (short) 9);
-        assertTrue(Arrays.equals(new short[]{6, 7, 8}, outputArray));
+        assertArrayEquals(new short[]{6, 7, 8}, outputArray);
         inputArray1 = new short[]{};
         outputArray = instance.testShortTypeRemoveElement(inputArray1, (short) 5);
-        assertTrue(Arrays.equals(new short[]{}, outputArray));
+        assertArrayEquals(new short[]{}, outputArray);
     }
 
     @Test
     void testRemoveElementShort() {
         Short[] inputArray1 = {0, 7, 0};
         Short[] outputArray = instance.testShortRemoveElement(inputArray1, (short) 0);
-        assertTrue(Arrays.equals(new Short[]{7, 0}, outputArray));
+        assertArrayEquals(new Short[]{7, 0}, outputArray);
 
         outputArray = instance.testShortRemoveElement(null, (short) 7);
         assertNull(outputArray);
         inputArray1 = new Short[]{6, 7, 8};
         outputArray = instance.testShortRemoveElement(inputArray1, (short) 9);
-        assertTrue(Arrays.equals(new Short[]{6, 7, 8}, outputArray));
+        assertArrayEquals(new Short[]{6, 7, 8}, outputArray);
         inputArray1 = new Short[]{};
         outputArray = instance.testShortRemoveElement(inputArray1, (short) 5);
-        assertTrue(Arrays.equals(new Short[]{}, outputArray));
+        assertArrayEquals(new Short[]{}, outputArray);
     }
 
     @Test
@@ -3741,7 +3741,7 @@ class RulesUtilsTest {
         assertEquals(Double.valueOf(5), instance.testMedianByteType(new byte[]{11, 9, 3, 5, 5}));
         assertEquals(Double.valueOf(3.5), instance.testMedianByteType(new byte[]{2, 1, 5, 7}));
         assertNull(instance.testMedianByteType(null));
-        assertEquals(null, instance.testMedianByteType(new byte[]{}));
+        assertNull(instance.testMedianByteType(new byte[]{}));
     }
 
     @Test
@@ -3757,7 +3757,7 @@ class RulesUtilsTest {
         assertEquals(Double.valueOf(5), instance.testMedianShortType(new short[]{11, 9, 3, 5, 5}));
         assertEquals(Double.valueOf(3.5), instance.testMedianShortType(new short[]{2, 1, 5, 7}));
         assertNull(instance.testMedianShortType(null));
-        assertEquals(null, instance.testMedianShortType(new short[]{}));
+        assertNull(instance.testMedianShortType(new short[]{}));
     }
 
     @Test
@@ -3773,7 +3773,7 @@ class RulesUtilsTest {
         assertEquals(Double.valueOf(5), instance.testMedianIntegerType(new int[]{11, 9, 3, 5, 5}));
         assertEquals(Double.valueOf(3.5), instance.testMedianIntegerType(new int[]{2, 1, 5, 7}));
         assertNull(instance.testMedianIntegerType(null));
-        assertEquals(null, instance.testMedianIntegerType(new int[]{}));
+        assertNull(instance.testMedianIntegerType(new int[]{}));
     }
 
     @Test
@@ -3789,7 +3789,7 @@ class RulesUtilsTest {
         assertEquals(Double.valueOf(5), instance.testMedianLongType(new long[]{11L, 9L, 3L, 5L, 5L}));
         assertEquals(Double.valueOf(3.5), instance.testMedianLongType(new long[]{2L, 1L, 5L, 7L}));
         assertNull(instance.testMedianLongType(null));
-        assertEquals(null, instance.testMedianLongType(new long[]{}));
+        assertNull(instance.testMedianLongType(new long[]{}));
     }
 
     @Test
@@ -3805,7 +3805,7 @@ class RulesUtilsTest {
         assertEquals(Float.valueOf(5), instance.testMedianFloatType(new float[]{11.F, 9.F, 3.F, 5.F, 5.F}));
         assertEquals(Float.valueOf("3.5"), instance.testMedianFloatType(new float[]{2.F, 1.F, 5.F, 7.F}));
         assertNull(instance.testMedianFloatType(null));
-        assertEquals(null, instance.testMedianFloatType(new float[]{}));
+        assertNull(instance.testMedianFloatType(new float[]{}));
     }
 
     @Test
@@ -3821,7 +3821,7 @@ class RulesUtilsTest {
         assertEquals(Double.valueOf(5), instance.testMedianDoubleType(new double[]{11., 9., 3., 5., 5.}));
         assertEquals(Double.valueOf(3.5), instance.testMedianDoubleType(new double[]{2., 1., 5., 7.}));
         assertNull(instance.testMedianDoubleType(null));
-        assertEquals(null, instance.testMedianDoubleType(new double[]{}));
+        assertNull(instance.testMedianDoubleType(new double[]{}));
     }
 
     @Test

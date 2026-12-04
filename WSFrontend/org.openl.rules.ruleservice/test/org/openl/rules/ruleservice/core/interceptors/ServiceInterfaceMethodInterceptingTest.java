@@ -1,9 +1,9 @@
 package org.openl.rules.ruleservice.core.interceptors;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
@@ -480,7 +480,7 @@ class ServiceInterfaceMethodInterceptingTest {
     @Test
     void testResultConverterInterceptor() throws Exception {
         OpenLService service = instantiationFactory.createService(serviceDescriptionBuilder().build());
-        assertTrue(service.getServiceBean() instanceof OverloadInterface);
+        assertInstanceOf(OverloadInterface.class, service.getServiceBean());
         OverloadInterface instance = (OverloadInterface) service.getServiceBean();
         IRulesRuntimeContext runtimeContext = RulesRuntimeContextFactory.buildRulesRuntimeContext();
         Calendar calendar = Calendar.getInstance();
@@ -492,7 +492,7 @@ class ServiceInterfaceMethodInterceptingTest {
     @Test
     void testInterceptors() throws Exception {
         OpenLService service = instantiationFactory.createService(serviceDescriptionBuilder().build());
-        assertTrue(service.getServiceBean() instanceof OverloadInterface);
+        assertInstanceOf(OverloadInterface.class, service.getServiceBean());
         OverloadInterface instance = (OverloadInterface) service.getServiceBean();
         IRulesRuntimeContext runtimeContext = RulesRuntimeContextFactory.buildRulesRuntimeContext();
         assertEquals("E-D-C-B-A+@Value+@PostConstruct-INPUT_-1-2-3+@Value+@PostConstruct-4-5: convert - @SpreadsheetWrapper", instance.convert(runtimeContext, "INPUT"));
@@ -501,7 +501,7 @@ class ServiceInterfaceMethodInterceptingTest {
     @Test
     void testSpringAnnotations() throws Exception {
         OpenLService service = instantiationFactory.createService(serviceDescriptionBuilder().build());
-        assertTrue(service.getServiceBean() instanceof OverloadInterface);
+        assertInstanceOf(OverloadInterface.class, service.getServiceBean());
         OverloadInterface instance = (OverloadInterface) service.getServiceBean();
         assertEquals("MyBean_@Value_VirtualModule_null", instance.testSpring());
     }
@@ -521,7 +521,7 @@ class ServiceInterfaceMethodInterceptingTest {
     @Test
     void testNonExistedInRulesMethod() throws Exception {
         OpenLService service = instantiationFactory.createService(serviceDescriptionBuilder().build());
-        assertTrue(service.getServiceBean() instanceof OverloadInterface);
+        assertInstanceOf(OverloadInterface.class, service.getServiceBean());
         OverloadInterface instance = (OverloadInterface) service.getServiceBean();
         IRulesRuntimeContext runtimeContext = RulesRuntimeContextFactory.buildRulesRuntimeContext();
         Calendar calendar = Calendar.getInstance();
@@ -533,7 +533,7 @@ class ServiceInterfaceMethodInterceptingTest {
     @Test
     void testInterceptorClassloader() throws Exception {
         OpenLService service = instantiationFactory.createService(serviceDescriptionBuilder().build());
-        assertTrue(service.getServiceBean() instanceof OverloadInterface);
+        assertInstanceOf(OverloadInterface.class, service.getServiceBean());
         OverloadInterface instance = (OverloadInterface) service.getServiceBean();
         IRulesRuntimeContext runtimeContext = RulesRuntimeContextFactory.buildRulesRuntimeContext();
         Calendar calendar = Calendar.getInstance();
@@ -670,7 +670,7 @@ class ServiceInterfaceMethodInterceptingTest {
     @Test
     void testGroupAndAroundInterceptor2() throws Exception {
         OpenLService service = instantiationFactory.createService(serviceDescriptionBuilder().build());
-        assertTrue(service.getServiceBean() instanceof OverloadInterface);
+        assertInstanceOf(OverloadInterface.class, service.getServiceBean());
         OverloadInterface instance = (OverloadInterface) service.getServiceBean();
         IRulesRuntimeContext runtimeContext = RulesRuntimeContextFactory.buildRulesRuntimeContext();
         Calendar calendar = Calendar.getInstance();
@@ -702,7 +702,7 @@ class ServiceInterfaceMethodInterceptingTest {
         Throwable actual = findExceptionByMessage(e,
                 "Failed to load a service class 'org.openl.test.MustNotBeFoundInClassloader'.");
         assertNotNull(actual, "Exception must be present");
-        assertTrue(actual.getCause() instanceof ClassNotFoundException);
+        assertInstanceOf(ClassNotFoundException.class, actual.getCause());
 
         service = instantiationFactory
                 .createService(serviceDescriptionBuilder().setServiceClassName(null)
@@ -712,7 +712,7 @@ class ServiceInterfaceMethodInterceptingTest {
         actual = findExceptionByMessage(e,
                 "Failed to load or apply annotation template class 'org.openl.test.MustNotBeFoundInClassloader'.");
         assertNotNull(actual, "Exception must be present");
-        assertTrue(actual.getCause() instanceof ClassNotFoundException);
+        assertInstanceOf(ClassNotFoundException.class, actual.getCause());
 
         service = instantiationFactory
                 .createService(serviceDescriptionBuilder().setServiceClassName(null)
