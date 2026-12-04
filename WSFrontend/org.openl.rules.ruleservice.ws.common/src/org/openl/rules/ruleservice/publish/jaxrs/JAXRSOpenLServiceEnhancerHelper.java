@@ -107,21 +107,9 @@ public final class JAXRSOpenLServiceEnhancerHelper {
     public static final int UNPROCESSABLE_ENTITY = 422;
     private static final String DECORATED_CLASS_NAME_SUFFIX = "$JAXRSAnnotated";
 
-    private static final Set<Class<?>> TEXT_MEDIA_TYPE_SET = new HashSet<>();
-
-    static {
-        TEXT_MEDIA_TYPE_SET.add(Number.class);
-        TEXT_MEDIA_TYPE_SET.add(Enum.class);
-        TEXT_MEDIA_TYPE_SET.add(String.class);
-        TEXT_MEDIA_TYPE_SET.add(Date.class);
-        TEXT_MEDIA_TYPE_SET.add(Instant.class);
-        TEXT_MEDIA_TYPE_SET.add(ZonedDateTime.class);
-        TEXT_MEDIA_TYPE_SET.add(LocalDateTime.class);
-        TEXT_MEDIA_TYPE_SET.add(LocalDate.class);
-        TEXT_MEDIA_TYPE_SET.add(LocalTime.class);
-        TEXT_MEDIA_TYPE_SET.add(Character.class);
-        TEXT_MEDIA_TYPE_SET.add(Boolean.class);
-    }
+    private static final Set<Class<?>> TEXT_MEDIA_TYPE_SET = Set.of(
+            Number.class, Enum.class, String.class, Date.class, Instant.class, ZonedDateTime.class, LocalDateTime.class,
+            LocalDate.class, LocalTime.class, Character.class, Boolean.class);
 
     private static class JAXRSInterfaceAnnotationEnhancerClassVisitor extends ClassVisitor {
         private static final String UNPROCESSABLE_ENTITY_MESSAGE = "Custom user errors in rules or validation errors in input parameters";

@@ -13,7 +13,6 @@ import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.time.ZonedDateTime;
 import java.util.Date;
-import java.util.HashSet;
 import java.util.Set;
 import jakarta.ws.rs.WebApplicationException;
 import jakarta.ws.rs.core.MediaType;
@@ -30,21 +29,9 @@ import org.openl.util.StringUtils;
 @SuppressWarnings("rawtypes")
 public class TextPlainMessageProvider implements MessageBodyWriter, MessageBodyReader {
 
-    private static final Set<Class<?>> DATE_TYPE_SET = new HashSet<>();
-
-    static {
-        DATE_TYPE_SET.add(Double.class);
-        DATE_TYPE_SET.add(Double.TYPE);
-        DATE_TYPE_SET.add(Float.class);
-        DATE_TYPE_SET.add(Float.TYPE);
-        DATE_TYPE_SET.add(BigDecimal.class);
-        DATE_TYPE_SET.add(Date.class);
-        DATE_TYPE_SET.add(Instant.class);
-        DATE_TYPE_SET.add(ZonedDateTime.class);
-        DATE_TYPE_SET.add(LocalDateTime.class);
-        DATE_TYPE_SET.add(LocalDate.class);
-        DATE_TYPE_SET.add(LocalTime.class);
-    }
+    private static final Set<Class<?>> DATE_TYPE_SET = Set.of(
+            Double.class, Double.TYPE, Float.class, Float.TYPE, BigDecimal.class, Date.class, Instant.class,
+            ZonedDateTime.class, LocalDateTime.class, LocalDate.class, LocalTime.class);
 
     private final ObjectMapper objectMapper;
 

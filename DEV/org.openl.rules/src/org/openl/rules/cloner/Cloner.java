@@ -82,8 +82,16 @@ public class Cloner {
     }
 
     private static final Set<Object> constants = Collections.newSetFromMap(new IdentityHashMap<>());
-    private static final Set<Class<?>> immutable = new HashSet<>();
-    private static final Set<Class<?>> doNotClone = new HashSet<>();
+    private static final Set<Class<?>> immutable = Set.of(
+            Void.class, String.class, Double.class, Integer.class, Long.class, Boolean.class, BigDecimal.class,
+            BigInteger.class, Character.class, Byte.class, Short.class, Float.class, LocalDate.class, LocalTime.class,
+            LocalDateTime.class, ZonedDateTime.class, OffsetDateTime.class, OffsetTime.class, Duration.class,
+            Instant.class, Period.class, Locale.class, UUID.class, URI.class, URL.class, Year.class, Month.class,
+            YearMonth.class, MonthDay.class, DayOfWeek.class, Class.class, Pattern.class, CharRange.class,
+            DateRange.class, IntRange.class, DoubleRange.class, StringRange.class);
+    private static final Set<Class<?>> doNotClone = Set.of(
+            Path.class, Enum.class, MetaObjectProtocol.class, IOpenClass.class, IOpenMember.class,
+            InvocationHandler.class, ILogicalTable.class, Logger.class);
     private static final Map<Class<?>, ICloner<?>> cloners = new HashMap<>();
     private static final Map<Class<?>, WeakReference<ICloner<?>>> cache = new WeakHashMap<>();
 
@@ -100,54 +108,6 @@ public class Cloner {
         constants.add(Collections.emptyEnumeration());
         constants.add(Collections.emptyIterator());
         constants.add(Collections.emptyListIterator());
-
-        immutable.add(Void.class);
-        immutable.add(String.class);
-        immutable.add(Double.class);
-        immutable.add(Integer.class);
-        immutable.add(Long.class);
-        immutable.add(Boolean.class);
-        immutable.add(BigDecimal.class);
-        immutable.add(BigInteger.class);
-        immutable.add(Character.class);
-        immutable.add(Byte.class);
-        immutable.add(Short.class);
-        immutable.add(Float.class);
-        immutable.add(LocalDate.class);
-        immutable.add(LocalTime.class);
-        immutable.add(LocalDateTime.class);
-        immutable.add(ZonedDateTime.class);
-        immutable.add(OffsetDateTime.class);
-        immutable.add(OffsetTime.class);
-        immutable.add(Duration.class);
-        immutable.add(Instant.class);
-        immutable.add(Period.class);
-        immutable.add(Locale.class);
-        immutable.add(UUID.class);
-        immutable.add(URI.class);
-        immutable.add(URL.class);
-        immutable.add(Year.class);
-        immutable.add(Month.class);
-        immutable.add(YearMonth.class);
-        immutable.add(MonthDay.class);
-        immutable.add(DayOfWeek.class);
-        immutable.add(Class.class);
-        immutable.add(Pattern.class);
-
-        immutable.add(CharRange.class);
-        immutable.add(DateRange.class);
-        immutable.add(IntRange.class);
-        immutable.add(DoubleRange.class);
-        immutable.add(StringRange.class);
-
-        doNotClone.add(Path.class);
-        doNotClone.add(Enum.class);
-        doNotClone.add(MetaObjectProtocol.class);
-        doNotClone.add(IOpenClass.class);
-        doNotClone.add(IOpenMember.class);
-        doNotClone.add(InvocationHandler.class);
-        doNotClone.add(ILogicalTable.class);
-        doNotClone.add(Logger.class);
     }
 
     static {
