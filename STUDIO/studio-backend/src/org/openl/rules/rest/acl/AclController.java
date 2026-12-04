@@ -2,6 +2,7 @@ package org.openl.rules.rest.acl;
 
 import java.util.Comparator;
 import java.util.List;
+import java.util.Map;
 import java.util.function.Function;
 import java.util.stream.Stream;
 import jakarta.validation.Valid;
@@ -66,67 +67,42 @@ public class AclController {
     }
 
     private AclResourceAccess convertDeployRepoToAclResourceAccess(RepositoryConfiguration deployRepository) {
-        var resourceAccess = AclResourceAccess.builder()
-                .resourceRef(AclResourceRef.builder()
+        return resourceAccess(
+                AclResourceRef.builder()
                         .repositoryType(AclRepositoryType.PROD)
                         .repositoryId(deployRepository.getId())
-                        .build());
-        var aclService = aclServiceProvider.getProdRepoAclService();
-        var aces = aclService.listPermissions(deployRepository.getId(), null).entrySet().stream()
-                .flatMap(entry -> convertToAce(entry.getKey(), entry.getValue()))
-                .sorted(Comparator.comparing(AccessControlEntry::getSub, AclSubject.COMPARATOR))
-                .toList();
-        return resourceAccess
-                .aces(aces)
-                .build();
+                        .build(),
+                aclServiceProvider.getProdRepoAclService().listPermissions(deployRepository.getId(), null));
     }
 
     private AclResourceAccess convertProjectToAclResourceAccess(AProject project) {
-        var resourceAccess = AclResourceAccess.builder()
-                .resourceRef(AclResourceRef.builder()
+        return resourceAccess(
+                AclResourceRef.builder()
                         .repositoryType(AclRepositoryType.DESIGN)
                         .repositoryId(project.getRepository().getId())
                         .projectName(project.getName())
-                        .build());
-        var aclService = aclServiceProvider.getDesignRepoAclService();
-        var aces = aclService.listPermissions(project).entrySet().stream()
-                .flatMap(entry -> convertToAce(entry.getKey(), entry.getValue()))
-                .sorted(Comparator.comparing(AccessControlEntry::getSub, AclSubject.COMPARATOR))
-                .toList();
-        return resourceAccess
-                .aces(aces)
-                .build();
+                        .build(),
+                aclServiceProvider.getDesignRepoAclService().listPermissions(project));
     }
 
     private AclResourceAccess convertToAclResourceAccess(Repository repository) {
-        var resourceAccess = AclResourceAccess.builder()
-                .resourceRef(AclResourceRef.builder()
-                        .repositoryType(AclRepositoryType.DESIGN)
-                        .repositoryId(repository.getId())
-                        .build());
-        var aclService = aclServiceProvider.getDesignRepoAclService();
-        var aces = aclService.listPermissions(repository.getId(), null).entrySet().stream()
-                .flatMap(entry -> convertToAce(entry.getKey(), entry.getValue()))
-                .sorted(Comparator.comparing(AccessControlEntry::getSub, AclSubject.COMPARATOR))
-                .toList();
-        return resourceAccess
-                .aces(aces)
-                .build();
+        return resourceAccess(
+                AclResourceRef.builder().repositoryType(AclRepositoryType.DESIGN).repositoryId(repository.getId()).build(),
+                aclServiceProvider.getDesignRepoAclService().listPermissions(repository.getId(), null));
     }
 
     private AclResourceAccess convertRootToResourceAccess(AclRepositoryType type) {
-        var resourceAccess = AclResourceAccess.builder()
-                .resourceRef(AclResourceRef.builder()
-                        .repositoryType(type)
-                        .build());
-        var aclService = aclServiceProvider.getAclService(type.getType());
-        var aces = aclService.listRootPermissions().entrySet().stream()
+        return resourceAccess(AclResourceRef.builder().repositoryType(type).build(),
+                aclServiceProvider.getAclService(type.getType()).listRootPermissions());
+    }
+
+    private AclResourceAccess resourceAccess(AclResourceRef resourceRef, Map<Sid, List<Permission>> permissions) {
+        var aces = permissions.entrySet()
+                .stream()
                 .flatMap(entry -> convertToAce(entry.getKey(), entry.getValue()))
                 .sorted(Comparator.comparing(AccessControlEntry::getSub, AclSubject.COMPARATOR))
                 .toList();
-        return resourceAccess
-                .aces(aces)
-                .build();
+        return AclResourceAccess.builder().resourceRef(resourceRef).aces(aces).build();
     }
 
     private Stream<AccessControlEntry> convertToAce(Sid sid, List<Permission> permissions) {
