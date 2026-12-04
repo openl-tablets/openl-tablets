@@ -4,7 +4,6 @@ import static org.openl.util.TableNameChecker.NAME_ERROR_MESSAGE;
 
 import org.openl.OpenL;
 import org.openl.binding.IMemberBoundNode;
-import org.openl.exception.OpenLCompilationException;
 import org.openl.message.OpenLMessagesUtils;
 import org.openl.rules.binding.RulesModuleBindingContext;
 import org.openl.rules.data.DataNodeBinder;
@@ -19,8 +18,6 @@ import org.openl.rules.table.properties.inherit.InheritanceLevel;
 import org.openl.rules.table.properties.inherit.PropertiesChecker;
 import org.openl.syntax.exception.SyntaxNodeException;
 import org.openl.syntax.exception.SyntaxNodeExceptionUtils;
-import org.openl.syntax.impl.IdentifierNode;
-import org.openl.syntax.impl.Tokenizer;
 import org.openl.types.IOpenClass;
 import org.openl.types.java.JavaOpenClass;
 import org.openl.util.TableNameChecker;
@@ -43,7 +40,7 @@ public class PropertyTableBinder extends DataNodeBinder {
 
         var propertyNode = (PropertyTableBoundNode) makeNode(tsn, module, bindingContext);
 
-        var identifierNode = parseHeader(tsn);
+        var identifierNode = parseTableName(tsn);
         String tableName = identifierNode == null ? null : identifierNode.getIdentifier();
         propertyNode.setTableName(tableName);
         if (identifierNode == null) {
@@ -77,25 +74,6 @@ public class PropertyTableBinder extends DataNodeBinder {
         propertyNode.setPropertiesInstance(propertiesInstance);
 
         return propertyNode;
-    }
-
-    /**
-     * Parses table header. Consider that second token is the name of the table. <br>
-     * <b>e.g.: Properties [tableName].</b>
-     *
-     * @param tsn <code>{@link TableSyntaxNode}</code>
-     * @return identifier node with name if exists.
-     */
-    private IdentifierNode parseHeader(TableSyntaxNode tsn) throws OpenLCompilationException {
-        var src = tsn.getHeader().getModule();
-
-        IdentifierNode[] parsedHeader = Tokenizer.tokenize(src, " \n\r");
-
-        if (parsedHeader.length > 1) {
-            return parsedHeader[1];
-        }
-
-        return null;
     }
 
     /**
@@ -223,5 +201,4 @@ public class PropertyTableBinder extends DataNodeBinder {
 
         return boundNode;
     }
-
 }

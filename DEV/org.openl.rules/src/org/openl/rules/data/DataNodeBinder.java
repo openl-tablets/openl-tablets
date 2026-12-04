@@ -110,6 +110,19 @@ public class DataNodeBinder extends AXlsTableBinder {
         return dataNode;
     }
 
+    /**
+     * Parses table header. Consider that second token is the name of the table. <br>
+     * <b>e.g.: Properties [tableName].</b>
+     *
+     * @param tsn <code>{@link TableSyntaxNode}</code>
+     * @return identifier node with name if exists.
+     */
+    protected static IdentifierNode parseTableName(TableSyntaxNode tsn) throws OpenLCompilationException {
+        var src = tsn.getHeader().getModule();
+        IdentifierNode[] parsedHeader = Tokenizer.tokenize(src, " \n\r");
+        return parsedHeader.length > 1 ? parsedHeader[1] : null;
+    }
+
     private static IdentifierNode[] parseHeader(GridCellSourceCodeModule source) throws OpenLCompilationException {
         IdentifierNode[] parsedHeader = Tokenizer.tokenize(source, " \n\r");
 

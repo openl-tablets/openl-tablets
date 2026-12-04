@@ -3276,28 +3276,7 @@ public final class DecisionTableHelper {
     private static List<List<DTHeader>> filterHeadersByMin(List<List<DTHeader>> fits,
                                                            ToLongFunction<List<DTHeader>> function,
                                                            Predicate<List<DTHeader>> predicate) {
-        var min = Long.MAX_VALUE;
-        var functionIndexes = new HashSet<Integer>();
-        var matchIndexes = new HashSet<Integer>();
-        var index = 0;
-        for (List<DTHeader> fit : fits) {
-            if (predicate.test(fit)) {
-                var current = function.applyAsLong(fit);
-                if (current < min) {
-                    min = current;
-                    functionIndexes.clear();
-                    functionIndexes.add(index);
-                } else if (current == min) {
-                    functionIndexes.add(index);
-                }
-            } else {
-                matchIndexes.add(index);
-            }
-            index++;
-        }
-        var indexes = new HashSet<>(matchIndexes);
-        indexes.addAll(functionIndexes);
-        return indexes.stream().map(fits::get).collect(Collectors.toCollection(ArrayList::new));
+        return filterHeadersByMax(fits, fit -> -function.applyAsLong(fit), predicate);
     }
 
     private static List<List<DTHeader>> filterHeadersByMatchType(DecisionTable decisionTable,
@@ -5310,31 +5289,23 @@ public final class DecisionTableHelper {
     }
 
     static int countHConditionsByHeaders(ILogicalTable table) {
-        var width = table.getWidth();
-        var cnt = 0;
-
-        for (var i = 0; i < width; i++) {
-            var value = table.getColumn(i).getSource().getCell(0, 0).getStringValue();
-            if (value != null) {
-                value = value.toUpperCase();
-                if (isValidHConditionHeader(value)) {
-                    ++cnt;
-                }
-            }
-        }
-        return cnt;
+        return countHeaders(table, DecisionTableHelper::isValidHConditionHeader);
     }
 
     static int countVConditionsByHeaders(ILogicalTable table) {
+        return countHeaders(table, value -> isValidConditionHeader(value) || isValidMergedConditionHeader(value));
+    }
+
+    /**
+     * Counts the columns whose title, in upper case, passes the check. Columns without a title are not counted.
+     */
+    static int countHeaders(ILogicalTable table, Predicate<String> valid) {
         var width = table.getWidth();
         var cnt = 0;
         for (var i = 0; i < width; i++) {
             var value = table.getColumn(i).getSource().getCell(0, 0).getStringValue();
-            if (value != null) {
-                value = value.toUpperCase();
-                if (isValidConditionHeader(value) || isValidMergedConditionHeader(value)) {
-                    cnt++;
-                }
+            if (value != null && valid.test(value.toUpperCase())) {
+                cnt++;
             }
         }
         return cnt;

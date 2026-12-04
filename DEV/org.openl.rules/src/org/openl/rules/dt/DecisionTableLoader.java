@@ -318,8 +318,7 @@ public class DecisionTableLoader {
                     .size() && isExceptionIsNotWorse(loadAndBindErrors, altLoadAndBindErrors);
         } else {
             // Try to analyze what errors are better to use based on table headers
-            return !firstTransposedThenNormal && looksLikeVertical(
-                    tableBody) || firstTransposedThenNormal && looksLikeHorizontal(tableBody);
+            return looksLike(firstTransposedThenNormal, tableBody);
         }
     }
 
@@ -354,12 +353,13 @@ public class DecisionTableLoader {
         return true;
     }
 
-    private static boolean looksLikeHorizontal(ILogicalTable table) {
-        if (table.getWidth() < IDecisionTableConstants.SERVICE_COLUMNS_NUMBER) {
+    private static boolean looksLike(boolean horizontal, ILogicalTable table) {
+        int size = horizontal ? table.getWidth() : table.getHeight();
+        if (size < IDecisionTableConstants.SERVICE_COLUMNS_NUMBER) {
             return true;
         }
 
-        if (table.getHeight() < IDecisionTableConstants.SERVICE_COLUMNS_NUMBER) {
+        if ((horizontal ? table.getHeight() : table.getWidth()) < IDecisionTableConstants.SERVICE_COLUMNS_NUMBER) {
             return false;
         }
 
@@ -369,54 +369,20 @@ public class DecisionTableLoader {
         int invalidCnt1 = table.getWidth() - validCnt1 - countEmptyHeaders(table);
         int invalidCnt2 = table.getHeight() - validCnt2 - countEmptyHeaders(table.transpose());
 
-        if (invalidCnt1 == invalidCnt2) {
-            if (validCnt1 != validCnt2) {
-                return validCnt1 > validCnt2;
-            }
-            return table.getWidth() <= IDecisionTableConstants.SERVICE_COLUMNS_NUMBER;
-        } else {
-            return invalidCnt1 < invalidCnt2;
+        if (invalidCnt1 != invalidCnt2) {
+            return horizontal == invalidCnt1 < invalidCnt2;
         }
-    }
-
-    private static boolean looksLikeVertical(ILogicalTable table) {
-        if (table.getHeight() < IDecisionTableConstants.SERVICE_COLUMNS_NUMBER) {
-            return true;
+        if (validCnt1 != validCnt2) {
+            return horizontal == validCnt1 > validCnt2;
         }
-
-        if (table.getWidth() < IDecisionTableConstants.SERVICE_COLUMNS_NUMBER) {
-            return false;
-        }
-
-        int validCnt1 = countValidHeaders(table);
-        int validCnt2 = countValidHeaders(table.transpose());
-
-        int invalidCnt1 = table.getWidth() - validCnt1 - countEmptyHeaders(table);
-        int invalidCnt2 = table.getHeight() - validCnt2 - countEmptyHeaders(table.transpose());
-
-        if (invalidCnt1 == invalidCnt2) {
-            if (validCnt1 != validCnt2) {
-                return validCnt1 < validCnt2;
-            }
-            return table.getHeight() <= IDecisionTableConstants.SERVICE_COLUMNS_NUMBER;
-        } else {
-            return invalidCnt1 > invalidCnt2;
-        }
+        return size <= IDecisionTableConstants.SERVICE_COLUMNS_NUMBER;
     }
 
     private static int countValidHeaders(ILogicalTable table) {
-        int width = table.getWidth();
-        int count = 0;
-        for (int i = 0; i < width; i++) {
-            String value = table.getColumn(i).getSource().getCell(0, 0).getStringValue();
-            if (value != null) {
-                value = value.toUpperCase();
-                count += DecisionTableHelper.isValidConditionHeader(value) || DecisionTableHelper
+        return DecisionTableHelper.countHeaders(table,
+                value -> DecisionTableHelper.isValidConditionHeader(value) || DecisionTableHelper
                         .isValidActionHeader(value) || DecisionTableHelper.isValidRetHeader(value) || DecisionTableHelper
-                        .isValidCRetHeader(value) || DecisionTableHelper.isValidKeyHeader(value) ? 1 : 0;
-            }
-        }
-        return count;
+                        .isValidCRetHeader(value) || DecisionTableHelper.isValidKeyHeader(value));
     }
 
     private static int countEmptyHeaders(ILogicalTable table) {
