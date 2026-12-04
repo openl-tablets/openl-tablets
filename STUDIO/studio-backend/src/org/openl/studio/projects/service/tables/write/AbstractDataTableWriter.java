@@ -78,17 +78,10 @@ public abstract class AbstractDataTableWriter<T extends AbstractDataView> extend
 
         if (isUpdateMode()) {
             // Clean up removed rows
-            var height = GridRegionUtils.height(tableBody.getRegion());
-            if (nextRow < height) {
-                removeRows(tableBody, height - nextRow, nextRow);
-            }
+            removeRowsFrom(tableBody, nextRow);
 
             // Clean up removed columns
-            var width = tableView.headers.size();
-            var currentWidth = GridRegionUtils.width(tableBody.getRegion());
-            if (width < currentWidth) {
-                removeColumns(tableBody, currentWidth - width, width);
-            }
+            removeColumnsFrom(tableBody, tableView.headers.size());
         }
     }
 
@@ -152,15 +145,12 @@ public abstract class AbstractDataTableWriter<T extends AbstractDataView> extend
      * Must be implemented by subclasses to handle their specific append request type
      */
     protected void appendRows(Collection<DataRowView> rows) {
-        if (!isUpdateMode()) {
-            throw new IllegalStateException("Append operation is only allowed in update mode.");
-        }
+        requireUpdateModeToAppend();
         var tableColumns = getGridTable(IXlsTableNames.VIEW_BUSINESS).getWidth();
         for (var dataRow : rows) {
             requireColumnsWithinTable(dataRow.values.size(), tableColumns);
         }
-        try {
-            table.getGridTable().edit();
+        editing(() -> {
             var tableBody = getGridTable(IXlsTableNames.VIEW_BUSINESS);
 
             // Calculate next row after existing data
@@ -172,11 +162,7 @@ public abstract class AbstractDataTableWriter<T extends AbstractDataView> extend
                 writeDataRowToBusinessBody(tableBody, row, dataRow);
                 row++;
             }
-
-            save();
-        } finally {
-            table.getGridTable().stopEditing();
-        }
+        });
     }
 
     @Override

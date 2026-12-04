@@ -53,29 +53,20 @@ public class VocabularyTableWriter extends TableWriter<VocabularyView> {
         }
         if (isUpdateMode()) {
             // clean up removed rows
-            var height = GridRegionUtils.height(tableBody.getRegion());
-            if (row < height) {
-                removeRows(tableBody, height - row, row);
-            }
+            removeRowsFrom(tableBody, row);
         }
     }
 
     public void append(VocabularyAppend tableAppend) {
-        if (!isUpdateMode()) {
-            throw new IllegalStateException("Append operation is only allowed in update mode.");
-        }
-        try {
-            table.getGridTable().edit();
+        requireUpdateModeToAppend();
+        editing(() -> {
             var tableBody = getGridTable(IXlsTableNames.VIEW_BUSINESS);
             var row = GridRegionUtils.height(tableBody.getRegion());
             for (var value : tableAppend.getValues()) {
                 createOrUpdateCell(tableBody, buildCellKey(0, row), value.value);
                 row++;
             }
-            save();
-        } finally {
-            table.getGridTable().stopEditing();
-        }
+        });
     }
 
     @Override

@@ -182,10 +182,7 @@ public class RawTableWriter extends TableWriter<RawTableView> {
 
         if (isUpdateMode()) {
             // Clean up removed rows
-            var height = GridRegionUtils.height(tableBody.getRegion());
-            if (maxSourceRow < height) {
-                removeRows(tableBody, height - maxSourceRow, maxSourceRow);
-            }
+            removeRowsFrom(tableBody, maxSourceRow);
             // Drop the table's existing merges so that merges removed from the source do not linger.
             // Skipped on creation, where the table starts with no merges.
             clearMergedRegions(tableBody);
@@ -235,17 +232,14 @@ public class RawTableWriter extends TableWriter<RawTableView> {
      * @param tableAppend The append request containing rows to add
      */
     public void append(RawTableAppend tableAppend) {
-        if (!isUpdateMode()) {
-            throw new IllegalStateException("Append operation is only allowed in update mode.");
-        }
+        requireUpdateModeToAppend();
         var tableColumns = table.getGridTable(IXlsTableNames.VIEW_DEVELOPER).getWidth();
         for (var row : tableAppend.getRows()) {
             // The width comes first, as for the raw actions: a short row is refused for its width even when blank.
             requireLineLength(row, tableColumns, ROW_WIDTH_MESSAGE);
             requireWritableRow(row);
         }
-        try {
-            table.getGridTable().edit();
+        editing(() -> {
             var tableBody = table.getGridTable(IXlsTableNames.VIEW_DEVELOPER);
             var startRow = GridRegionUtils.height(tableBody.getRegion());
             var mergeRegions = new ArrayList<IGridRegion>();
@@ -272,10 +266,7 @@ public class RawTableWriter extends TableWriter<RawTableView> {
 
             // Apply merge regions after all cells are written
             applyMergeRegions(tableBody, mergeRegions);
-            save();
-        } finally {
-            table.getGridTable().stopEditing();
-        }
+        });
     }
 
     /**

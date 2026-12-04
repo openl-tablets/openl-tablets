@@ -58,16 +58,10 @@ public class LookupWriter extends ExecutableTableWriter<LookupView> {
 
         if (isUpdateMode()) {
             // clean up removed columns
-            var width = GridRegionUtils.width(tableBody.getRegion());
-            if (colMax < width) {
-                removeColumns(tableBody, width - colMax, colMax);
-            }
+            removeColumnsFrom(tableBody, colMax);
 
             // clean up removed rows
-            var height = GridRegionUtils.height(tableBody.getRegion());
-            if (rowNum < height) {
-                removeRows(tableBody, height - rowNum, rowNum);
-            }
+            removeRowsFrom(tableBody, rowNum);
         }
     }
 
@@ -142,11 +136,8 @@ public class LookupWriter extends ExecutableTableWriter<LookupView> {
     }
 
     public void append(LookupAppend tableAppend) {
-        if (!isUpdateMode()) {
-            throw new IllegalStateException("Append operation is only allowed in update mode.");
-        }
-        try {
-            table.getGridTable().edit();
+        requireUpdateModeToAppend();
+        editing(() -> {
             var tableBody = getGridTable(IXlsTableNames.VIEW_BUSINESS);
             var headerTable = LogicalTableHelper.logicalTable(tableBody.getRow(0));
             var headers = LookupTableReader.buildHeaders(headerTable);
@@ -156,10 +147,7 @@ public class LookupWriter extends ExecutableTableWriter<LookupView> {
 
             // Append new rows using shared logic
             writeRows(tableBody, headers, tableAppend.getRows(), rowNum);
-            save();
-        } finally {
-            table.getGridTable().stopEditing();
-        }
+        });
     }
 
     @Override

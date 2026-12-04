@@ -145,12 +145,28 @@ public abstract class TableWriter<T extends TableView> {
     }
 
     public void write(T tableView) {
+        editing(() -> writeParts(tableView));
+    }
+
+    /**
+     * Opens the table for editing, makes the change, saves it and closes the table, also when the change is refused.
+     */
+    protected void editing(Runnable change) {
         try {
             getGridTable().edit();
-            writeParts(tableView);
+            change.run();
             save();
         } finally {
             getGridTable().stopEditing();
+        }
+    }
+
+    /**
+     * Refuses to append to a table that is being created: only a table that is there before the write takes rows.
+     */
+    protected void requireUpdateModeToAppend() {
+        if (!isUpdateMode()) {
+            throw new IllegalStateException("Append operation is only allowed in update mode.");
         }
     }
 
@@ -673,6 +689,26 @@ public abstract class TableWriter<T extends TableView> {
             for (var column = region.getLeft(); column <= region.getRight(); column++) {
                 cellWritten(column, row);
             }
+        }
+    }
+
+    /**
+     * Removes the rows the write left under the written ones: the rows of the table from the given one on.
+     */
+    protected void removeRowsFrom(IGridTable gridTable, int startRow) {
+        var height = GridRegionUtils.height(gridTable.getRegion());
+        if (startRow < height) {
+            removeRows(gridTable, height - startRow, startRow);
+        }
+    }
+
+    /**
+     * Removes the columns the write left beside the written ones: the columns of the table from the given one on.
+     */
+    protected void removeColumnsFrom(IGridTable gridTable, int startCol) {
+        var width = GridRegionUtils.width(gridTable.getRegion());
+        if (startCol < width) {
+            removeColumns(gridTable, width - startCol, startCol);
         }
     }
 

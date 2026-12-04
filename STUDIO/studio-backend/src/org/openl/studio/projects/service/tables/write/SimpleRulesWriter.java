@@ -67,16 +67,10 @@ public class SimpleRulesWriter extends ExecutableTableWriter<SimpleRulesView> {
 
         if (isUpdateMode()) {
             // clean up removed columns
-            var width = GridRegionUtils.width(tableBody.getRegion());
-            if (colMax < width) {
-                removeColumns(tableBody, width - colMax, colMax);
-            }
+            removeColumnsFrom(tableBody, colMax);
 
             // clean up removed rows
-            var height = GridRegionUtils.height(tableBody.getRegion());
-            if (row < height) {
-                removeRows(tableBody, height - row, row);
-            }
+            removeRowsFrom(tableBody, row);
         }
     }
 
@@ -121,11 +115,8 @@ public class SimpleRulesWriter extends ExecutableTableWriter<SimpleRulesView> {
     }
 
     public void append(SimpleRulesAppend tableAppend) {
-        if (!isUpdateMode()) {
-            throw new IllegalStateException("Append operation is only allowed in update mode.");
-        }
-        try {
-            table.getGridTable().edit();
+        requireUpdateModeToAppend();
+        editing(() -> {
             var tableBody = getGridTable(IXlsTableNames.VIEW_BUSINESS);
             var headers = SimpleRulesTableReader
                     .getConditionHeaders(LogicalTableHelper.logicalTable(tableBody.getRow(0)));
@@ -137,10 +128,7 @@ public class SimpleRulesWriter extends ExecutableTableWriter<SimpleRulesView> {
                 }
                 row++;
             }
-            save();
-        } finally {
-            table.getGridTable().stopEditing();
-        }
+        });
     }
 
     @Override

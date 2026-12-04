@@ -86,16 +86,10 @@ public class SmartRulesWriter extends ExecutableTableWriter<SmartRulesView> {
      */
     private void removeUnusedCells(IGridTable tableBody, int colMax, int row) {
         // clean up removed columns
-        var width = GridRegionUtils.width(tableBody.getRegion());
-        if (colMax < width) {
-            removeColumns(tableBody, width - colMax, colMax);
-        }
+        removeColumnsFrom(tableBody, colMax);
 
         // clean up removed rows
-        var height = GridRegionUtils.height(tableBody.getRegion());
-        if (row < height) {
-            removeRows(tableBody, height - row, row);
-        }
+        removeRowsFrom(tableBody, row);
     }
 
     private void writeConditionHeaders(IGridTable tableBody, SmartRulesView tableView) {
@@ -129,11 +123,8 @@ public class SmartRulesWriter extends ExecutableTableWriter<SmartRulesView> {
     }
 
     public void append(SmartRulesAppend tableAppend) {
-        if (!isUpdateMode()) {
-            throw new IllegalStateException("Append operation is only allowed in update mode.");
-        }
-        try {
-            table.getGridTable().edit();
+        requireUpdateModeToAppend();
+        editing(() -> {
             var tableBody = getGridTable(IXlsTableNames.VIEW_BUSINESS);
             var headers = SmartRulesTableReader
                     .getConditionHeaders(LogicalTableHelper.logicalTable(tableBody.getRow(0)));
@@ -157,10 +148,7 @@ public class SmartRulesWriter extends ExecutableTableWriter<SmartRulesView> {
                 }
                 row++;
             }
-            save();
-        } finally {
-            table.getGridTable().stopEditing();
-        }
+        });
     }
 
     @Override

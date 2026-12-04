@@ -101,23 +101,17 @@ public class SpreadsheetTableWriter extends ExecutableTableWriter<SpreadsheetVie
      * @param appendTable rows and their cells to append
      */
     public void append(SpreadsheetAppend appendTable) {
-        if (!isUpdateMode()) {
-            throw new IllegalStateException("Append operation is only allowed in update mode.");
-        }
+        requireUpdateModeToAppend();
         var rows = appendTable.getRows();
         var cells = appendTable.getCells();
         validateAppend(rows, cells);
-        try {
-            table.getGridTable().edit();
+        editing(() -> {
             var tableBody = getGridTable(IXlsTableNames.VIEW_BUSINESS);
             var rowId = GridRegionUtils.height(tableBody.getRegion());
             for (var i = 0; i < rows.size(); i++) {
                 appendRow(tableBody, rowId + i, rows.get(i), cells[i]);
             }
-            save();
-        } finally {
-            table.getGridTable().stopEditing();
-        }
+        });
     }
 
     /**

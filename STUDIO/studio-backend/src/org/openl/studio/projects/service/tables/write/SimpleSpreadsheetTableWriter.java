@@ -64,16 +64,10 @@ public class SimpleSpreadsheetTableWriter extends ExecutableTableWriter<SimpleSp
 
         if (isUpdateMode()) {
             // clean up removed columns
-            var width = GridRegionUtils.width(tableBody.getRegion());
-            if (2 < width) {
-                removeColumns(tableBody, width - 2, 2);
-            }
+            removeColumnsFrom(tableBody, 2);
 
             // clean up removed rows
-            var height = GridRegionUtils.height(tableBody.getRegion());
-            if (row < height) {
-                removeRows(tableBody, height - row, row);
-            }
+            removeRowsFrom(tableBody, row);
         }
     }
 
@@ -91,21 +85,15 @@ public class SimpleSpreadsheetTableWriter extends ExecutableTableWriter<SimpleSp
     }
 
     public void append(SimpleSpreadsheetAppend appendTable) {
-        if (!isUpdateMode()) {
-            throw new IllegalStateException("Append operation is only allowed in update mode.");
-        }
-        try {
-            table.getGridTable().edit();
+        requireUpdateModeToAppend();
+        editing(() -> {
             var tableBody = getGridTable(IXlsTableNames.VIEW_BUSINESS);
             var row = GridRegionUtils.height(tableBody.getRegion());
             for (var step : appendTable.getSteps()) {
                 write(tableBody, row, step);
                 row++;
             }
-            save();
-        } finally {
-            table.getGridTable().stopEditing();
-        }
+        });
     }
 
     @Override

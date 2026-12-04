@@ -72,10 +72,7 @@ public class DatatypeTableWriter extends TableWriter<DatatypeView> {
         }
         if (update) {
             // clean up removed rows
-            var height = GridRegionUtils.height(tableBody.getRegion());
-            if (row < height) {
-                removeRows(tableBody, height - row, row);
-            }
+            removeRowsFrom(tableBody, row);
         }
     }
 
@@ -126,23 +123,17 @@ public class DatatypeTableWriter extends TableWriter<DatatypeView> {
     }
 
     public void append(DatatypeAppend tableAppend) {
-        if (!isUpdateMode()) {
-            throw new IllegalStateException("Append operation is only allowed in update mode.");
-        }
+        requireUpdateModeToAppend();
         var tableBody = getGridTable(IXlsTableNames.VIEW_BUSINESS);
         var columns = columnsOf(tableBody);
         requireColumnsFor(tableAppend.getFields(), columns);
-        try {
-            table.getGridTable().edit();
+        editing(() -> {
             var row = GridRegionUtils.height(tableBody.getRegion());
             for (var field : tableAppend.getFields()) {
                 write(tableBody, row, field, columns);
                 row++;
             }
-            save();
-        } finally {
-            table.getGridTable().stopEditing();
-        }
+        });
     }
 
 }
