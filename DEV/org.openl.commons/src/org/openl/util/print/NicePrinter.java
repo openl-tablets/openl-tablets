@@ -83,11 +83,7 @@ public class NicePrinter {
 
     public void startNewLine() {
         buffer.append('\n');
-        for (var i = 0; i < ident; ++i) {
-            for (var j = 0; j < DEF_IDENT_STEP; j++) {
-                buffer.append(' ');
-            }
-        }
+        buffer.repeat(' ', Math.max(ident, 0) * DEF_IDENT_STEP);
     }
 
 }

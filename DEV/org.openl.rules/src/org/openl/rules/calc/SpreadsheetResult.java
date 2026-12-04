@@ -358,10 +358,7 @@ public class SpreadsheetResult implements Serializable {
                     }
                     var cell = getCellText(i, j, d);
 
-                    sb.append(cell);
-                    for (var k = 0; k < width[j] - cell.length(); k++) {
-                        sb.append(' ');
-                    }
+                    sb.append(cell).repeat(' ', Math.max(width[j] - cell.length(), 0));
                 }
                 sb.append('\n');
             }

@@ -158,9 +158,7 @@ public abstract class AGridTable implements IGridTable {
                 tableVisualization.append("|");
             }
             tableVisualization.append("\n");
-            for (var k = 0; k <= length; k++) {
-                tableVisualization.append("-");
-            }
+            tableVisualization.repeat('-', length + 1);
             tableVisualization.append("\n");
         }
 

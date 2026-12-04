@@ -39,9 +39,7 @@ public abstract class ASyntaxNode implements ISyntaxNode {
     }
 
     private static void printSpace(int level, StringBuilder buf) {
-        for (var j = 0; j < level; j++) {
-            buf.append("  ");
-        }
+        buf.repeat("  ", level);
     }
 
     @Override

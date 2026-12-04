@@ -130,11 +130,7 @@ public class SmartNumberFormatter implements IFormatter {
             var buf = new StringBuilder();
             buf.append("#");
             if (scale > 0) {
-                buf.append(".");
-
-                for (var i = 0; i < scale; i++) {
-                    buf.append("#");
-                }
+                buf.append(".").repeat('#', scale);
             }
             return buf.toString();
         }

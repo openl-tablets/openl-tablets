@@ -76,7 +76,7 @@ final class GfmTableBuilder implements MarkdownTableBuilder {
         for (var column = 0; column < cells.size(); column++) {
             var text = cell(cells.get(column));
             var width = column < widths.length ? widths[column] : 0;
-            row.append(' ').append(text).append(" ".repeat(Math.max(width - text.length(), 0))).append(" |");
+            row.append(' ').append(text).repeat(' ', Math.max(width - text.length(), 0)).append(" |");
         }
         return row.toString();
     }
