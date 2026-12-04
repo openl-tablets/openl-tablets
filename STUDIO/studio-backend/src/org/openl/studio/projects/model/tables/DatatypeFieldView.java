@@ -1,16 +1,15 @@
 package org.openl.studio.projects.model.tables;
 
-import com.fasterxml.jackson.annotation.JsonCreator;
-import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
-import com.fasterxml.jackson.databind.annotation.JsonPOJOBuilder;
 import io.swagger.v3.oas.annotations.Parameter;
+import lombok.extern.jackson.Jacksonized;
 
 /**
  * Field model for datatype tables
  *
  * @author Vladyslav Pikus
  */
-@JsonDeserialize(builder = DatatypeFieldView.Builder.class)
+@lombok.Builder(builderClassName = "Builder")
+@Jacksonized
 public class DatatypeFieldView {
 
     @Parameter(description = "Name of the datatype field")
@@ -30,66 +29,4 @@ public class DatatypeFieldView {
 
     @Parameter(description = "Example value of the datatype field, from the Example column")
     public final Object example;
-
-    private DatatypeFieldView(Builder builder) {
-        this.name = builder.name;
-        this.type = builder.type;
-        this.defaultValue = builder.defaultValue;
-        this.mandatory = builder.mandatory;
-        this.description = builder.description;
-        this.example = builder.example;
-    }
-
-    @JsonCreator
-    public static Builder builder() {
-        return new Builder();
-    }
-
-    @JsonPOJOBuilder(withPrefix = "")
-    public static class Builder {
-        private String name;
-        private String type;
-        private Object defaultValue;
-        private String mandatory;
-        private String description;
-        private Object example;
-
-        private Builder() {
-        }
-
-        public Builder name(String name) {
-            this.name = name;
-            return this;
-        }
-
-        public Builder type(String type) {
-            this.type = type;
-            return this;
-        }
-
-        public Builder defaultValue(Object defaultValue) {
-            this.defaultValue = defaultValue;
-            return this;
-        }
-
-        public Builder mandatory(String mandatory) {
-            this.mandatory = mandatory;
-            return this;
-        }
-
-        public Builder description(String description) {
-            this.description = description;
-            return this;
-        }
-
-        public Builder example(Object example) {
-            this.example = example;
-            return this;
-        }
-
-        public DatatypeFieldView build() {
-            return new DatatypeFieldView(this);
-        }
-    }
-
 }

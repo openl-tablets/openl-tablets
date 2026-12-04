@@ -3,16 +3,15 @@ package org.openl.rules.rest.acl.model;
 import java.util.Comparator;
 import jakarta.validation.constraints.NotEmpty;
 
-import com.fasterxml.jackson.annotation.JsonCreator;
-import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
-import com.fasterxml.jackson.databind.annotation.JsonPOJOBuilder;
 import io.swagger.v3.oas.annotations.Parameter;
 import lombok.Getter;
+import lombok.extern.jackson.Jacksonized;
 import org.springframework.security.acls.domain.GrantedAuthoritySid;
 import org.springframework.security.acls.domain.PrincipalSid;
 import org.springframework.security.acls.model.Sid;
 
-@JsonDeserialize(builder = AclSubject.Builder.class)
+@lombok.Builder(builderClassName = "Builder")
+@Jacksonized
 public class AclSubject {
 
     public static final Comparator<AclSubject> COMPARATOR = Comparator.comparing(AclSubject::getSid);
@@ -25,11 +24,6 @@ public class AclSubject {
     @Getter
     @Parameter(description = "Is principal")
     private final Boolean principal;
-
-    private AclSubject(Builder builder) {
-        this.sid = builder.sid;
-        this.principal = builder.principal;
-    }
 
     public static AclSubject of(Sid sid) {
         var builder = builder();
@@ -48,33 +42,4 @@ public class AclSubject {
             return new GrantedAuthoritySid(sid);
         }
     }
-
-    @JsonCreator
-    public static Builder builder() {
-        return new Builder();
-    }
-
-    @JsonPOJOBuilder(withPrefix = "")
-    public static class Builder {
-        private String sid;
-        private Boolean principal;
-
-        private Builder() {
-        }
-
-        public Builder sid(String sid) {
-            this.sid = sid;
-            return this;
-        }
-
-        public Builder principal(Boolean principal) {
-            this.principal = principal;
-            return this;
-        }
-
-        public AclSubject build() {
-            return new AclSubject(this);
-        }
-    }
-
 }

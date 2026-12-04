@@ -1,15 +1,14 @@
 package org.openl.studio.deployment.model;
 
-import com.fasterxml.jackson.annotation.JsonCreator;
-import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
-import com.fasterxml.jackson.databind.annotation.JsonPOJOBuilder;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.media.Schema;
+import lombok.extern.jackson.Jacksonized;
 
 import org.openl.rules.rest.validation.ProjectNameConstraint;
 import org.openl.rules.workspace.ProjectId;
 
-@JsonDeserialize(builder = DeployProjectModel.Builder.class)
+@lombok.Builder(builderClassName = "Builder")
+@Jacksonized
 @Schema(description = "Deploy project request model")
 public class DeployProjectModel {
 
@@ -35,56 +34,4 @@ public class DeployProjectModel {
 
     @Parameter(description = FIELD_DEPENDENCY_SOURCE_DESC)
     public final DependencySource dependencySource;
-
-    public DeployProjectModel(Builder builder) {
-        this.productionRepositoryId = builder.productionRepositoryId;
-        this.deploymentName = builder.deploymentName;
-        this.projectId = builder.projectId;
-        this.comment = builder.comment;
-        this.dependencySource = builder.dependencySource;
-    }
-
-    @JsonCreator
-    public static Builder builder() {
-        return new Builder();
-    }
-
-    @JsonPOJOBuilder(withPrefix = "")
-    public static class Builder {
-        private String productionRepositoryId;
-        private String deploymentName;
-        private ProjectId projectId;
-        private String comment;
-        private DependencySource dependencySource;
-
-        public Builder productionRepositoryId(String productionRepositoryId) {
-            this.productionRepositoryId = productionRepositoryId;
-            return this;
-        }
-
-        public Builder deploymentName(String deploymentName) {
-            this.deploymentName = deploymentName;
-            return this;
-        }
-
-        public Builder projectId(ProjectId projectId) {
-            this.projectId = projectId;
-            return this;
-        }
-
-        public Builder comment(String comment) {
-            this.comment = comment;
-            return this;
-        }
-
-        public Builder dependencySource(DependencySource dependencySource) {
-            this.dependencySource = dependencySource;
-            return this;
-        }
-
-        public DeployProjectModel build() {
-            return new DeployProjectModel(this);
-        }
-    }
-
 }

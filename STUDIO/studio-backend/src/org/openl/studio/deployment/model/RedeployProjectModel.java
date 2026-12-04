@@ -1,14 +1,13 @@
 package org.openl.studio.deployment.model;
 
-import com.fasterxml.jackson.annotation.JsonCreator;
-import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
-import com.fasterxml.jackson.databind.annotation.JsonPOJOBuilder;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.media.Schema;
+import lombok.extern.jackson.Jacksonized;
 
 import org.openl.rules.workspace.ProjectId;
 
-@JsonDeserialize(builder = RedeployProjectModel.Builder.class)
+@lombok.Builder(builderClassName = "Builder")
+@Jacksonized
 @Schema(description = "Redeploy project request model")
 public class RedeployProjectModel {
 
@@ -25,43 +24,4 @@ public class RedeployProjectModel {
 
     @Parameter(description = FIELD_DEPENDENCY_SOURCE_DESC)
     public final DependencySource dependencySource;
-
-    public RedeployProjectModel(Builder builder) {
-        this.projectId = builder.projectId;
-        this.comment = builder.comment;
-        this.dependencySource = builder.dependencySource;
-    }
-
-    @JsonCreator
-    public static Builder builder() {
-        return new Builder();
-    }
-
-    @JsonPOJOBuilder(withPrefix = "")
-    public static class Builder {
-        private ProjectId projectId;
-        private String comment;
-        private DependencySource dependencySource;
-
-        public Builder projectId(ProjectId projectId) {
-            this.projectId = projectId;
-            return this;
-        }
-
-        public Builder comment(String comment) {
-            this.comment = comment;
-            return this;
-        }
-
-        public Builder dependencySource(DependencySource dependencySource) {
-            this.dependencySource = dependencySource;
-            return this;
-        }
-
-        public RedeployProjectModel build() {
-            return new RedeployProjectModel(this);
-        }
-    }
-
-
 }
