@@ -10,7 +10,7 @@ import org.jspecify.annotations.Nullable;
 import org.openl.binding.IBindingContext;
 import org.openl.binding.IBoundNode;
 import org.openl.binding.MethodUtil;
-import org.openl.binding.impl.cast.JavaNoCast;
+import org.openl.binding.impl.cast.JavaIdentityCast;
 import org.openl.syntax.ISyntaxNode;
 import org.openl.syntax.impl.ISyntaxConstants;
 import org.openl.types.IOpenClass;
@@ -102,7 +102,7 @@ public abstract class BaseAggregateIndexNodeBinder extends ANodeBinder {
         if (numberOfChildren == 1) {
             var element = bindingContext
                     .addVar(ISyntaxConstants.THIS_NAMESPACE, bindingContext.getTemporaryVarName(), componentType);
-            return new ElementVariables(element, JavaNoCast.getInstance(), List.of());
+            return new ElementVariables(element, JavaIdentityCast.NO_CAST, List.of());
         }
 
         var container = MethodUtil.printType(containerType);

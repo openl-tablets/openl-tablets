@@ -715,7 +715,7 @@ public class CastFactory implements ICastFactory {
     public @Nullable IOpenCast getCast(IOpenClass from, IOpenClass to) {
         /* BEGIN: This is very cheap operations, so no needs to cache it */
         if (from == to || from.equals(to)) {
-            return JavaNoCast.getInstance();
+            return JavaIdentityCast.NO_CAST;
         }
 
         if (NullOpenClass.the.equals(to)) {
@@ -726,7 +726,7 @@ public class CastFactory implements ICastFactory {
             if (isPrimitive(to)) {
                 return JavaUnboxingNullCast.getInstance(to.getInstanceClass());
             }
-            return JavaNoCast.getInstance();
+            return JavaIdentityCast.NO_CAST;
         }
 
         if (from.getInstanceClass() == null || to.getInstanceClass() == null) {
@@ -813,12 +813,12 @@ public class CastFactory implements ICastFactory {
 
     private static IOpenCast getUpCast(Class<?> from, Class<?> to) {
         if (from == to) {
-            return JavaNoCast.getInstance();
+            return JavaIdentityCast.NO_CAST;
         }
         if (from.isArray() && to.isArray()) {
-            return JavaUpArrayCast.getInstance();
+            return JavaIdentityCast.UP_ARRAY;
         }
-        return JavaUpCast.getInstance();
+        return JavaIdentityCast.UP;
     }
 
     private IOpenCast findArrayCast(IOpenClass from, IOpenClass to) {
@@ -951,16 +951,16 @@ public class CastFactory implements ICastFactory {
         Class<?> toClass = to.getInstanceClass();
 
         if (fromClass.equals(ClassUtils.wrapperToPrimitive(toClass))) {
-            return JavaBoxingCast.getInstance();
+            return JavaIdentityCast.BOXING;
         }
 
         if (toClass.isAssignableFrom(ClassUtils.primitiveToWrapper(fromClass))) {
-            return JavaBoxingUpCast.getInstance();
+            return JavaIdentityCast.BOXING_UP;
         }
 
         // Apache ClassUtils has error in 2.6
         if (void.class == fromClass && Void.class == toClass) {
-            return JavaBoxingCast.getInstance();
+            return JavaIdentityCast.BOXING;
         }
 
         return null;
@@ -1044,7 +1044,7 @@ public class CastFactory implements ICastFactory {
         if (from instanceof DomainOpenClass && to.getInstanceClass().isAssignableFrom(from.getClass())) { // This is
             // not
             // typo
-            return JavaUpCast.getInstance();
+            return JavaIdentityCast.UP;
         }
 
         if (from instanceof DomainOpenClass && !(to instanceof DomainOpenClass)) {

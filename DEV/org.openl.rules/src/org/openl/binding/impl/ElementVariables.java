@@ -11,7 +11,7 @@ import org.jspecify.annotations.Nullable;
 import org.openl.binding.IBoundNode;
 import org.openl.binding.ILocalVar;
 import org.openl.binding.impl.cast.IOpenCast;
-import org.openl.binding.impl.cast.JavaNoCast;
+import org.openl.binding.impl.cast.JavaIdentityCast;
 import org.openl.vm.IRuntimeEnv;
 
 /**
@@ -38,7 +38,7 @@ record ElementVariables(ILocalVar element,
      * The variables of an operator that does not name the index.
      */
     ElementVariables(ILocalVar element, IOpenCast elementCast, List<IBoundNode> declarations) {
-        this(element, elementCast, null, JavaNoCast.getInstance(), declarations);
+        this(element, elementCast, null, JavaIdentityCast.NO_CAST, declarations);
     }
 
     /**

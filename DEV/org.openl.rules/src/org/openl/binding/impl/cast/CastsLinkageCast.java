@@ -24,9 +24,8 @@ public final class CastsLinkageCast implements IOpenCast {
     private IOpenCast[] optimizeCasts(IOpenCast[] casts) {
         var openCasts = new ArrayList<IOpenCast>();
         for (IOpenCast cast : casts) {
-            if (cast instanceof JavaUpCast && !openCasts.isEmpty() && openCasts
-                    .getLast() instanceof JavaBoxingCast) {
-                openCasts.set(openCasts.size() - 1, JavaBoxingUpCast.getInstance());
+            if (cast == JavaIdentityCast.UP && !openCasts.isEmpty() && openCasts.getLast() == JavaIdentityCast.BOXING) {
+                openCasts.set(openCasts.size() - 1, JavaIdentityCast.BOXING_UP);
             } else {
                 openCasts.add(cast);
             }

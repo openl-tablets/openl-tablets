@@ -1,7 +1,7 @@
 package org.openl.rules.helpers;
 
 import org.openl.binding.ICastFactory;
-import org.openl.binding.impl.cast.JavaNoCast;
+import org.openl.binding.impl.cast.JavaIdentityCast;
 import org.openl.binding.impl.cast.MethodCallerWrapper;
 import org.openl.binding.impl.cast.MethodDetailsMethodCaller;
 import org.openl.binding.impl.method.AutoCastableResultOpenMethod;
@@ -22,6 +22,6 @@ public class AddAllMethodCallerWrapper implements MethodCallerWrapper {
         final AddAllMethodDetails addAllMethodDetails = AddAllMethodFilter.resolve(callParams, castFactory);
         return new AutoCastableResultOpenMethod(new MethodDetailsMethodCaller(methodCaller, e -> addAllMethodDetails),
                 addAllMethodDetails.getType(),
-                JavaNoCast.getInstance());
+                JavaIdentityCast.NO_CAST);
     }
 }

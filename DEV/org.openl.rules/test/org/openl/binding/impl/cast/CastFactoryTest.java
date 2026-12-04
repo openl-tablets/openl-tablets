@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -173,21 +174,21 @@ class CastFactoryTest {
         var cast = factory.getCast(JavaOpenClass.getOpenClass(List.class),
                 JavaOpenClass.getOpenClass(Object.class));
         assertNotNull(cast);
-        assertEquals(JavaUpCast.class, cast.getClass());
+        assertSame(JavaIdentityCast.UP, cast);
 
         // should allow upcast from AppleFinalList -> List
         cast = factory.getCast(JavaOpenClass.getOpenClass(Integer.class), JavaOpenClass.getOpenClass(Number.class));
         assertNotNull(cast);
-        assertEquals(JavaUpCast.class, cast.getClass());
+        assertSame(JavaIdentityCast.UP, cast);
 
         // should allow upcast from Fruit -> Apple
         cast = factory.getCast(JavaOpenClass.getOpenClass(Fruit.class), JavaOpenClass.getOpenClass(Apple.class));
         assertNotNull(cast);
-        assertEquals(JavaUpCast.class, cast.getClass());
+        assertSame(JavaIdentityCast.UP, cast);
 
         cast = factory.getCast(JavaOpenClass.getOpenClass(Apple[][].class), JavaOpenClass.getOpenClass(Object[].class));
         assertNotNull(cast);
-        assertEquals(JavaUpArrayCast.class, cast.getClass());
+        assertSame(JavaIdentityCast.UP_ARRAY, cast);
     }
 
     @Test

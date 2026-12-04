@@ -4,7 +4,7 @@ import java.util.Arrays;
 
 import org.openl.binding.ICastFactory;
 import org.openl.binding.impl.cast.IOpenCast;
-import org.openl.binding.impl.cast.JavaNoCast;
+import org.openl.binding.impl.cast.JavaIdentityCast;
 import org.openl.binding.impl.cast.MethodCallerWrapper;
 import org.openl.binding.impl.cast.MethodDetailsMethodCaller;
 import org.openl.binding.impl.method.AutoCastableResultOpenMethod;
@@ -49,7 +49,7 @@ public class FlattenMethodCallerWrapper implements MethodCallerWrapper {
         final var flattenMethodDetails = new FlattenMethodDetails(t.getArrayType(1), dims, openCasts);
         return new AutoCastableResultOpenMethod(new MethodDetailsMethodCaller(methodCaller, e -> flattenMethodDetails),
                 t.getArrayType(1),
-                JavaNoCast.getInstance());
+                JavaIdentityCast.NO_CAST);
     }
 
 }
