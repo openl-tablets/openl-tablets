@@ -310,6 +310,43 @@ class BusinessPropertiesProjectTest {
     }
 
     @Test
+    void textThatDoesNotMatchThePatternIsAnErrorOfTheTable() throws Exception {
+        write("main/business-properties/product.properties", "@in=product\n@pattern=[A-Z]{2}-[0-9]{4}\n");
+        writeWorkbook("main", "greet", "product", "PA-1001", "auto");
+
+        var errors = errors(factory());
+
+        assertEquals(List.of("Value 'auto' of the property 'product' is not valid. "
+                + "It does not match the pattern '[A-Z]{2}-[0-9]{4}'."), errors);
+    }
+
+    @Test
+    void errorOfAPatternGivesTheMessageOfTheProject() throws Exception {
+        write("main/business-properties/product.properties", """
+                @is=product
+                @pattern=[A-Z]{2}-[0-9]{4}
+                ~pattern.message=A product code is two letters, a dash and four digits, such as PA-1001.
+                """);
+        writeWorkbook("main", "greet", "product", "PA-1001", "auto");
+
+        var errors = errors(factory());
+
+        assertEquals(List.of("Value 'auto' of the property 'product' is not valid. "
+                + "A product code is two letters, a dash and four digits, such as PA-1001."), errors);
+    }
+
+    @Test
+    void textOutOfTheListOfAStringIsAnErrorOfTheTable() throws Exception {
+        write("main/business-properties/lob.properties", "AUTO=Auto\nHOME=Home\n");
+        writeWorkbook("main", "greet", "lob", "AUTO", "LIFE");
+
+        var errors = errors(factory());
+
+        assertEquals(List.of("Value 'LIFE' of the property 'lob' is not valid. Its list of values has no such code."),
+            errors);
+    }
+
+    @Test
     void propertyNoProjectDeclaresIsAnError() throws Exception {
         writeWorkbook("main", "greet", "channel", "WEB", "AGENT");
 

@@ -820,8 +820,13 @@ Each stage is one change that builds and passes on its own.
     - `RulesModuleBindingContext` finds the type by its name after the types of the project and the imported
       classes, so a Datatype table or a class of the same name wins. A rule declares parameters of it.
     - Still to do: the warning of a clash of names, the names of the built-in lists (`Country` for
-      `CountriesEnum`), a list of the project for a built-in dimension with matching by codes, `@pattern`, the
-      codes in file name patterns with `Any`, and the order of the codes in `<` and `max`.
+      `CountriesEnum`), a list of the project for a built-in dimension with matching by codes, the codes in file
+      name patterns with `Any`, and the order of the codes in `<` and `max`.
+    - `PropertiesChecker.checkTexts` checks each text a table or a Properties table sets for a `String` dimension
+      against its list of values, such as a list a project gives `lob`, and its `@pattern`. The error is
+      `Value '<text>' of the property '<name>' is not valid.` followed by `Its list of values has no such code.`,
+      or by the `~pattern.message`, or by the pattern when the project wrote no message. A value a call gives is
+      checked in stage 7.
 6. **Priority.** `priority.conf` and `specific`.
 7. **OpenL Rule Services.** Requests, the OpenAPI schema with the new names of the value types, logging.
 8. **OpenL Studio.** The REST definitions from the model, the editors, the MCP tool.
