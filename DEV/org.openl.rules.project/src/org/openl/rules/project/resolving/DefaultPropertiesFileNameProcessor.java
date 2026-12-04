@@ -19,7 +19,7 @@ import org.openl.exception.OpenlNotCheckedException;
 import org.openl.rules.enumeration.UsStatesEnum;
 import org.openl.rules.table.properties.ITableProperties;
 import org.openl.rules.table.properties.TableProperties;
-import org.openl.rules.table.properties.def.TablePropertyDefinitionUtils;
+import org.openl.rules.table.properties.def.PropertyDefinitions;
 import org.openl.util.BooleanUtils;
 
 public class DefaultPropertiesFileNameProcessor implements PropertiesFileNameProcessor {
@@ -35,10 +35,23 @@ public class DefaultPropertiesFileNameProcessor implements PropertiesFileNamePro
     private final Map<String, SimpleDateFormat> dateFormats;
     private final Pattern fileNameRegexpPattern;
     private final String pattern;
+    private final PropertyDefinitions definitions;
 
     public DefaultPropertiesFileNameProcessor(String pattern) throws InvalidFileNamePatternException {
+        this(pattern, PropertyDefinitions.builtIn());
+    }
+
+    /**
+     * Reads the properties of a project from the names of its files.
+     *
+     * @param pattern     the file name pattern
+     * @param definitions the definitions of the properties of the project, its business properties included
+     */
+    public DefaultPropertiesFileNameProcessor(String pattern,
+                                              PropertyDefinitions definitions) throws InvalidFileNamePatternException {
         this.dateFormats = new HashMap<>();
         this.pattern = pattern;
+        this.definitions = definitions;
         try {
             var regex = buildRegexpPattern(pattern);
             this.fileNameRegexpPattern = Pattern.compile(regex);
@@ -80,11 +93,12 @@ public class DefaultPropertiesFileNameProcessor implements PropertiesFileNamePro
                     "File '%s' does not match file name pattern '%s'.".formatted(modulePath, pattern));
         }
         var props = new TableProperties();
+        props.useDefinitions(definitions);
         for (String propertyName : propertyNames) {
             var group = fileNameMatcher.group(propertyName);
             try {
                 var value = convert(propertyName, group);
-                props.setFieldValue(propertyName, value);
+                props.setPropertyValue(propertyName, value);
             } catch (Exception e) {
                 throw new NoMatchFileNameException("File '%s' does not match file name pattern '%s'.\r\n Invalid property: %s.\r\n Message: %s.".formatted(
                         modulePath,
@@ -163,7 +177,8 @@ public class DefaultPropertiesFileNameProcessor implements PropertiesFileNamePro
         String propertyPattern;
         StringBuilder finalPattern = null;
         for (String propertyName : propertyGroup) {
-            if (!TablePropertyDefinitionUtils.isPropertyExist(propertyName)) {
+            var definition = definitions.byName(propertyName);
+            if (definition == null) {
                 throw new InvalidFileNamePatternException(
                         "Found unsupported property '%s' in file name pattern.".formatted(propertyName));
             }
@@ -173,7 +188,7 @@ public class DefaultPropertiesFileNameProcessor implements PropertiesFileNamePro
                                 propertyName,
                                 fileNamePattern));
             }
-            var currentReturnType = TablePropertyDefinitionUtils.getTypeByPropertyName(propertyName);
+            var currentReturnType = definition.getType().getInstanceClass();
             if (returnType != null && (currentReturnType != returnType)) {
                 throw new InvalidFileNamePatternException(
                         "Incompatible properties in the group: %s.".formatted(Arrays.toString(propertyGroup)));
@@ -197,6 +212,8 @@ public class DefaultPropertiesFileNameProcessor implements PropertiesFileNamePro
         var valuePattern = DEFAULT_PATTERN; // Default pattern for non-restricted values.
         if (Boolean.class == returnType) {
             valuePattern = "[a-zA-Z]+";
+        } else if (Integer.class == returnType) {
+            valuePattern = "-?\\d+";
         } else if (Date.class == returnType) {
             if (format == null) {
                 format = "yyyyMMdd"; // default pattern for easier declaration and be ordered by date naturally
@@ -230,7 +247,7 @@ public class DefaultPropertiesFileNameProcessor implements PropertiesFileNamePro
         if (STATE_PROPERTY_NAME.equals(propertyName) && CW_STATE_VALUE.equals(value)) {
             return UsStatesEnum.values();
         }
-        var returnType = TablePropertyDefinitionUtils.getTypeByPropertyName(propertyName);
+        var returnType = definitions.byName(propertyName).getType().getInstanceClass();
         return getObject(propertyName, value, returnType);
     }
 
@@ -240,6 +257,8 @@ public class DefaultPropertiesFileNameProcessor implements PropertiesFileNamePro
             propValue = BooleanUtils.toBoolean(value);
         } else if (String.class == clazz) {
             propValue = value;
+        } else if (Integer.class == clazz) {
+            propValue = Integer.valueOf(value);
         } else if (Date.class == clazz) {
             try {
                 propValue = dateFormats.get(propertyName).parse(value);
