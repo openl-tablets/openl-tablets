@@ -151,7 +151,7 @@ class RulesProjectInPlaceTest {
     }
 
     @Test
-    void isReadOnlyOnlyWhenOpenedFromAReadOnlyRepository() throws Exception {
+    void isReadOnlyOnlyWhenOpenedFromAReadOnlyRepository() {
         var readOnly = new InPlaceRepository(designRoot, userDir, registry, IgnoredPaths.of(null)) {
             @Override
             public boolean isReadOnly() {

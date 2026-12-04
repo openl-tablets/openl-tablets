@@ -632,7 +632,7 @@ public final class MappedRepository implements BranchRepository, Closeable, Fold
         }
     }
 
-    private void removeMapping(String external) throws IOException {
+    private void removeMapping(String external) {
         refreshExpiredMapping();
         indexLock.writeLock().lock();
         try {

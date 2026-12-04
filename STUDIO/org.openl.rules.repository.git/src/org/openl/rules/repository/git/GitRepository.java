@@ -4017,7 +4017,7 @@ public class GitRepository implements BranchRepository, IgnoringRepository, Clos
      * the project, as when only other projects changed since, is not taken for a save of an old version. A branch
      * without a commit, as in a repository just created, has no version to be older than.
      */
-    boolean isCheckoutOldVersion(String path, String baseVersion) throws GitAPIException, IOException {
+    boolean isCheckoutOldVersion(String path, String baseVersion) throws IOException {
         var branchId = baseVersion == null ? null : resolveBranchId();
         if (branchId == null) {
             return false;

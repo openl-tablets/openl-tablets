@@ -395,7 +395,7 @@ class FormatOnSaveTest {
     }
 
     @Test
-    void createsATableWithNothingUnderItsHeaderOfOneCellOnceTheSaveMergesTheHeader() throws IOException {
+    void createsATableWithNothingUnderItsHeaderOfOneCellOnceTheSaveMergesTheHeader() {
         // Written as sent, the header fills one cell and the empty corner under it would end the table at the header.
         // The save merges the header across the table, so OpenL reads the table whole.
         var view = RawTableView.builder()

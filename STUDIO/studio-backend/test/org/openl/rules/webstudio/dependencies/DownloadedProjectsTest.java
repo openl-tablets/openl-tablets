@@ -59,7 +59,7 @@ class DownloadedProjectsTest {
     private final DownloadedProjects projects = new DownloadedProjects();
 
     @BeforeEach
-    void setUp() throws IOException {
+    void setUp() {
         var localWorkspace = mock(LocalWorkspace.class);
         when(localWorkspace.getMetainfoRegistry()).thenReturn(MetainfoRegistry.open(temp.resolve("user")));
         when(workspace.getLocalWorkspace()).thenReturn(localWorkspace);

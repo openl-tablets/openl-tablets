@@ -566,7 +566,7 @@ class WorkspaceProjectServiceTest {
 
     /** The texts a dependency gives lead to it: its id is found by the folder it is opened in, through others too. */
     @Test
-    void finds_the_ids_of_the_opened_projects_a_project_depends_on() throws ProjectException {
+    void finds_the_ids_of_the_opened_projects_a_project_depends_on() {
         var service = spy(newService(mock(RepositoryAclService.class), mock(ProtectedBranchBypassService.class)));
         var dependencyResolver = (ProjectDependencyResolver) ReflectionTestUtils.getField(service,
                 "projectDependencyResolver");
@@ -2120,7 +2120,7 @@ class WorkspaceProjectServiceTest {
     }
 
     /** A service whose editor model can be cleared, as switching an open project needs. */
-    private static WorkspaceProjectService serviceWithModel(UserWorkspace userWorkspace) throws ProjectException {
+    private static WorkspaceProjectService serviceWithModel(UserWorkspace userWorkspace) {
         var webStudio = mock(WebStudio.class);
         var projectModel = mock(ProjectModel.class);
         when(webStudio.getModel()).thenReturn(projectModel);
@@ -3410,8 +3410,7 @@ class WorkspaceProjectServiceTest {
      * Breaks the lock on a project as an administrator and checks that it is gone. Answers the publisher the service
      * announces its audit events to.
      */
-    private static ApplicationEventPublisher unlockAsAdministrator(RulesProject project, LockInfo lock)
-            throws ProjectException {
+    private static ApplicationEventPublisher unlockAsAdministrator(RulesProject project, LockInfo lock) {
         var acl = mock(RepositoryAclService.class);
         var eventPublisher = mock(ApplicationEventPublisher.class);
         var service = newService(acl, mock(ProtectedBranchBypassService.class), null, mock(ProjectStateValidator.class),
@@ -4391,8 +4390,7 @@ class WorkspaceProjectServiceTest {
 
     /** A service that hands the module compiles it is asked for to the given launcher. */
     private static WorkspaceProjectService serviceCompilingWith(WebStudio webStudio,
-                                                                ModuleCompilationLauncher launcher)
-            throws ProjectException {
+                                                                ModuleCompilationLauncher launcher) {
         return newService(
                 mock(RepositoryAclService.class),
                 mock(ProtectedBranchBypassService.class),
@@ -4411,8 +4409,7 @@ class WorkspaceProjectServiceTest {
     }
 
     /** A service that formats the uploads into an opened project with the given formatting. */
-    private static WorkspaceProjectService serviceFormattingUploads(WebStudio webStudio, UploadFormatting uploads)
-            throws ProjectException {
+    private static WorkspaceProjectService serviceFormattingUploads(WebStudio webStudio, UploadFormatting uploads) {
         return newService(
                 mock(RepositoryAclService.class),
                 mock(ProtectedBranchBypassService.class),
@@ -4503,13 +4500,13 @@ class WorkspaceProjectServiceTest {
     }
 
     private static WorkspaceProjectService newService(RepositoryAclService acl,
-                                                      ProtectedBranchBypassService bypassService) throws ProjectException {
+                                                      ProtectedBranchBypassService bypassService) {
         return newService(acl, bypassService, null);
     }
 
     private static WorkspaceProjectService newService(RepositoryAclService acl,
                                                       ProtectedBranchBypassService bypassService,
-                                                      UserWorkspace userWorkspace) throws ProjectException {
+                                                      UserWorkspace userWorkspace) {
         return newService(acl, bypassService, userWorkspace, mock(ProjectStateValidator.class), mock(WebStudio.class));
     }
 
@@ -4517,7 +4514,7 @@ class WorkspaceProjectServiceTest {
                                                       ProtectedBranchBypassService bypassService,
                                                       UserWorkspace userWorkspace,
                                                       ProjectStateValidator projectStateValidator,
-                                                      WebStudio webStudio) throws ProjectException {
+                                                      WebStudio webStudio) {
         return newService(acl, bypassService, userWorkspace, projectStateValidator, webStudio,
                 mock(AclProjectsHelper.class));
     }
@@ -4527,7 +4524,7 @@ class WorkspaceProjectServiceTest {
                                                       UserWorkspace userWorkspace,
                                                       ProjectStateValidator projectStateValidator,
                                                       WebStudio webStudio,
-                                                      AclProjectsHelper aclProjectsHelper) throws ProjectException {
+                                                      AclProjectsHelper aclProjectsHelper) {
         return newService(
                 acl,
                 bypassService,
@@ -4544,7 +4541,7 @@ class WorkspaceProjectServiceTest {
                                                       ProjectStateValidator projectStateValidator,
                                                       WebStudio webStudio,
                                                       AclProjectsHelper aclProjectsHelper,
-                                                      ApplicationEventPublisher eventPublisher) throws ProjectException {
+                                                      ApplicationEventPublisher eventPublisher) {
         return newService(
                 acl,
                 bypassService,
@@ -4563,7 +4560,7 @@ class WorkspaceProjectServiceTest {
                                                       ProjectStateValidator projectStateValidator,
                                                       WebStudio webStudio,
                                                       AclProjectsHelper aclProjectsHelper,
-                                                      TableCreatorService tableCreatorService) throws ProjectException {
+                                                      TableCreatorService tableCreatorService) {
         return newService(
                 acl,
                 bypassService,
@@ -4583,7 +4580,7 @@ class WorkspaceProjectServiceTest {
                                                       WebStudio webStudio,
                                                       AclProjectsHelper aclProjectsHelper,
                                                       TableCreatorService tableCreatorService,
-                                                      SummaryTableReader summaryTableReader) throws ProjectException {
+                                                      SummaryTableReader summaryTableReader) {
         return newService(
                 acl,
                 bypassService,
@@ -4604,7 +4601,7 @@ class WorkspaceProjectServiceTest {
                                                       AclProjectsHelper aclProjectsHelper,
                                                       TableCreatorService tableCreatorService,
                                                       SummaryTableReader summaryTableReader,
-                                                      ApplicationEventPublisher eventPublisher) throws ProjectException {
+                                                      ApplicationEventPublisher eventPublisher) {
         return newService(
                 acl,
                 bypassService,
@@ -4629,8 +4626,7 @@ class WorkspaceProjectServiceTest {
                                                       ApplicationEventPublisher eventPublisher,
                                                       MultiUserWorkspaceManager workspaceManager,
                                                       TableCopyService tableCopyService,
-                                                      TablePropertiesService tablePropertiesService)
-            throws ProjectException {
+                                                      TablePropertiesService tablePropertiesService) {
         return newService(acl, bypassService, userWorkspace, projectStateValidator, webStudio, aclProjectsHelper,
                 tableCreatorService, summaryTableReader, eventPublisher, workspaceManager, tableCopyService,
                 tablePropertiesService, mock(ModuleCompilationLauncher.class), mock(UploadFormatting.class));
@@ -4649,8 +4645,7 @@ class WorkspaceProjectServiceTest {
                                                       TableCopyService tableCopyService,
                                                       TablePropertiesService tablePropertiesService,
                                                       ModuleCompilationLauncher moduleCompilationLauncher,
-                                                      UploadFormatting uploadFormatting)
-            throws ProjectException {
+                                                      UploadFormatting uploadFormatting) {
         var dependencyResolver = mock(ProjectDependencyResolver.class);
         when(dependencyResolver.getProjectDependencies(any(RulesProject.class))).thenReturn(List.of());
         doReturn(List.of()).when(dependencyResolver).getDependsOnProject(any(RulesProject.class));
@@ -4716,8 +4711,7 @@ class WorkspaceProjectServiceTest {
                                                       TableCreatorService tableCreatorService,
                                                       SummaryTableReader summaryTableReader,
                                                       ApplicationEventPublisher eventPublisher,
-                                                      MultiUserWorkspaceManager workspaceManager)
-            throws ProjectException {
+                                                      MultiUserWorkspaceManager workspaceManager) {
         return newService(
                 acl,
                 bypassService,
@@ -4738,8 +4732,7 @@ class WorkspaceProjectServiceTest {
                                                           TableCreatorService tableCreatorService,
                                                           TableCopyService tableCopyService,
                                                           SummaryTableReader summaryTableReader,
-                                                          TablePropertiesService tablePropertiesService)
-            throws ProjectException {
+                                                          TablePropertiesService tablePropertiesService) {
         return newService(
                 acl,
                 mock(ProtectedBranchBypassService.class),
@@ -4760,8 +4753,7 @@ class WorkspaceProjectServiceTest {
                                                             ProjectStateValidator projectStateValidator,
                                                             WebStudio webStudio,
                                                             AclProjectsHelper aclProjectsHelper,
-                                                            MultiUserWorkspaceManager workspaceManager)
-            throws ProjectException {
+                                                            MultiUserWorkspaceManager workspaceManager) {
         return newService(
                 acl,
                 mock(ProtectedBranchBypassService.class),
