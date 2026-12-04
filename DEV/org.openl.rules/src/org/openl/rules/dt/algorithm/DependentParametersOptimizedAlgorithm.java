@@ -813,7 +813,6 @@ class DependentParametersOptimizedAlgorithm {
         }
 
         return new OneParameterRangeFactory(signatureParam,
-                conditionParam,
                 parsedExpression.getMiddle(),
                 getOrBuildParameterPath(p1, signatureParam));
     }
@@ -875,9 +874,7 @@ class DependentParametersOptimizedAlgorithm {
         }
 
         return new TwoParameterRangeFactory(signatureParam,
-                conditionParam1,
                 expr1.getMiddle(),
-                conditionParam2,
                 expr2.getMiddle(),
                 getOrBuildParameterPath(expr1.getRight(), signatureParam));
 
@@ -933,7 +930,6 @@ class DependentParametersOptimizedAlgorithm {
         }
 
         return new OneParameterRangeFactory(signatureParam,
-                conditionParam,
                 parsedExpression.getMiddle().oposite(),
                 getOrBuildParameterPath(p2, signatureParam));
     }
@@ -1232,16 +1228,13 @@ class DependentParametersOptimizedAlgorithm {
     }
 
     static class OneParameterRangeFactory extends EvaluatorFactory {
-        final IParameterDeclaration conditionParam;
         final RelationType relation;
 
         public OneParameterRangeFactory(IParameterDeclaration signatureParam,
-                                        IParameterDeclaration conditionParam,
                                         RelationType relation,
                                         String expression) {
             super(signatureParam, expression);
 
-            this.conditionParam = conditionParam;
             this.relation = relation;
         }
 
@@ -1263,22 +1256,16 @@ class DependentParametersOptimizedAlgorithm {
     }
 
     static class TwoParameterRangeFactory extends EvaluatorFactory {
-        final IParameterDeclaration conditionParam1;
-        final IParameterDeclaration conditionParam2;
         final RelationType relation1;
         final RelationType relation2;
 
         public TwoParameterRangeFactory(IParameterDeclaration signatureParam,
-                                        IParameterDeclaration conditionParam1,
                                         RelationType relation1,
-                                        IParameterDeclaration conditionParam2,
                                         RelationType relation2,
                                         String expression) {
             super(signatureParam, expression);
 
-            this.conditionParam1 = conditionParam1;
             this.relation1 = relation1;
-            this.conditionParam2 = conditionParam2;
             this.relation2 = relation2;
         }
 
