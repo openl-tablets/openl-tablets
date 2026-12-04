@@ -24,8 +24,8 @@ public class TablePropertyDefinitionWrapper {
         var expression = tablePropertyDefinition.getExpression();
 
         if (expression != null) {
-            operationName = expression.getMatchExpression().getOperationName();
-            contextVar = expression.getMatchExpression().getContextAttribute();
+            operationName = expression.getOperationName();
+            contextVar = expression.getContextAttribute();
         }
     }
 

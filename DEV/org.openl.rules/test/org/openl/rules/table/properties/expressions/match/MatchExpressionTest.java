@@ -13,7 +13,7 @@ class MatchExpressionTest {
     void testMatchExpressionLE() {
         var operationTest = "<=";
 
-        var operationNameTest = LEMatchingExpression.OPERATION_NAME;
+        var operationNameTest = "LE";
 
         testMatchExpression(operationNameTest, operationTest);
     }
@@ -22,7 +22,7 @@ class MatchExpressionTest {
     void testMatchExpressionGT() {
         var operationTest = ">=";
 
-        var operationNameTest = GTMatchingExpression.OPERATION_NAME;
+        var operationNameTest = "GT";
 
         testMatchExpression(operationNameTest, operationTest);
     }
@@ -31,7 +31,7 @@ class MatchExpressionTest {
     void testMatchExpressionEQ() {
         var operationTest = "==";
 
-        var operationNameTest = EQMatchingExpression.OPERATION_NAME;
+        var operationNameTest = "EQ";
 
         testMatchExpression(operationNameTest, operationTest);
     }
@@ -40,7 +40,7 @@ class MatchExpressionTest {
     void testMatchExpressionContains() {
         var operationTest = "==";
 
-        var operationNameTest = ContainsMatchingExpression.OPERATION_NAME;
+        var operationNameTest = "CONTAINS";
 
         testMatchExpression(operationNameTest, operationTest);
     }
@@ -62,12 +62,12 @@ class MatchExpressionTest {
 
         var param = "paramTest";
 
-        assertEquals(operationNameTest, matchExpression.getMatchExpression().getOperationName());
-        assertEquals(contextAttributeTest, matchExpression.getMatchExpression().getContextAttribute());
+        assertEquals(operationNameTest, matchExpression.getOperationName());
+        assertEquals(contextAttributeTest, matchExpression.getContextAttribute());
 
         var codeExpressionTest = "%s %s %s".formatted(param, operationTest, contextAttributeTest);
 
-        assertEquals(codeExpressionTest, matchExpression.getMatchExpression().getCodeExpression(param));
+        assertEquals(codeExpressionTest, matchExpression.getCodeExpression(param));
     }
 
 }

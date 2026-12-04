@@ -4,8 +4,6 @@ import java.util.ArrayList;
 import java.util.List;
 
 import org.openl.rules.table.properties.def.TablePropertyDefinition;
-import org.openl.rules.table.properties.expressions.match.ContainsMatchingExpression;
-import org.openl.rules.table.properties.expressions.match.EQMatchingExpression;
 
 public class TablePropertyDefinitionWrappers {
 
@@ -62,8 +60,7 @@ public class TablePropertyDefinitionWrappers {
 
             if (wrapper.getDefinition().isDimensional()) {
                 var operation = wrapper.getOperation();
-                if (ContainsMatchingExpression.OPERATION_NAME
-                        .equalsIgnoreCase(operation) || EQMatchingExpression.OPERATION_NAME.equalsIgnoreCase(operation)) {
+                if ("CONTAINS".equalsIgnoreCase(operation) || "EQ".equalsIgnoreCase(operation)) {
                     dimensionalTablePropertyDefinitions.add(wrapper);
                 }
             }

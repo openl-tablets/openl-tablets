@@ -35,7 +35,7 @@ public class ArrayParameterColumn extends ADispatcherTableColumn {
             codeExpression.append("contains(");
             codeExpression.append(getLocalParameterName());
             codeExpression.append(",");
-            codeExpression.append(matchExpression.getMatchExpression().getContextAttribute());
+            codeExpression.append(matchExpression.getContextAttribute());
             codeExpression.append(")");
             result += codeExpression.toString();
         } else {

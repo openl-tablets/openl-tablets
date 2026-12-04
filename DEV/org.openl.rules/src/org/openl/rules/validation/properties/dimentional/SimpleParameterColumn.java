@@ -25,7 +25,7 @@ public class SimpleParameterColumn extends ADispatcherTableColumn {
 
         if (matchExpression != null) {
             var parameterName = propertyName + ADispatcherTableColumn.LOCAL_PARAM_SUFFIX;
-            result = getMatchByDefaultCodeExpression(matchExpression) + matchExpression.getMatchExpression()
+            result = getMatchByDefaultCodeExpression(matchExpression) + matchExpression
                     .getCodeExpression(parameterName);
         } else {
             var message = "Cannot create expression for '%s' property validation.".formatted(propertyName);

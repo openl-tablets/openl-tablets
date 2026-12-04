@@ -33,7 +33,7 @@ public abstract class ADispatcherTableColumn implements IDecisionTableColumn {
     }
 
     static String getMatchByDefaultCodeExpression(MatchingExpression matchExpression) {
-        return matchExpression.getMatchExpression().getContextAttribute() + " == null || ";
+        return matchExpression.getContextAttribute() + " == null || ";
     }
 
     @Override
