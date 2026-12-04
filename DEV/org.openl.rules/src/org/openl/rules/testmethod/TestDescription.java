@@ -180,7 +180,8 @@ public class TestDescription {
         }
 
         try {
-            return Cloner.clone(context);
+            // The context copies itself with every attribute, those a project declares included
+            return context.clone();
         } catch (Exception e) {
             log.error("Failed to clone context. Original context will be used.");
             return context;
