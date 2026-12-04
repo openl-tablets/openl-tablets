@@ -16,8 +16,7 @@ import lombok.Setter;
 
 import org.openl.rules.lang.xls.syntax.TableSyntaxNode;
 import org.openl.rules.table.ILogicalTable;
-import org.openl.rules.table.properties.def.TablePropertyDefinition;
-import org.openl.rules.table.properties.def.TablePropertyDefinitionUtils;
+import org.openl.rules.table.properties.def.PropertyDefinitions;
 import org.openl.rules.table.properties.inherit.InheritanceLevel;
 import org.openl.rules.table.properties.inherit.PropertiesChecker;
 import org.openl.util.ArrayTool;
@@ -32,6 +31,9 @@ public class TableProperties implements ITableProperties {
     private static final String END_REQUEST_DATE = "endRequestDate";
 
     private final HashMap<String, Object> fieldValues = new HashMap<>();
+
+    /** The definitions of the properties of the project the table belongs to. */
+    private PropertyDefinitions definitions = PropertyDefinitions.builtIn();
 
     private String currentTableType;
     /**
@@ -80,7 +82,7 @@ public class TableProperties implements ITableProperties {
             var upLevelPropertyName = upLevelProperty.getKey();
             var upLevelPropertyValue = upLevelProperty.getValue();
 
-            if (PropertiesChecker.isPropertySuitableForTableType(upLevelPropertyName, currentTableType)
+            if (PropertiesChecker.isPropertySuitableForTableType(definitions, upLevelPropertyName, currentTableType)
                     && !downLevelProperties.containsKey(upLevelPropertyName)) {
                 downLevelProperties.put(upLevelPropertyName, upLevelPropertyValue);
             }
@@ -554,7 +556,8 @@ public class TableProperties implements ITableProperties {
         }
         String result = null;
         if (propValue instanceof Date date) {
-            var format = TablePropertyDefinitionUtils.getPropertyByName(key).getFormat();
+            var definition = definitions.byName(key);
+            var format = definition == null ? null : definition.getFormat();
             if (format != null) {
                 var dateFormat = new SimpleDateFormat(format);
                 result = dateFormat.format(date);
@@ -646,6 +649,21 @@ public class TableProperties implements ITableProperties {
         fieldValues.put(name, preprocess(name, value));
     }
 
+    /**
+     * Tells which project the table belongs to, by the definitions of its properties. A table takes the built-in
+     * definitions until it is told.
+     */
+    public void useDefinitions(PropertyDefinitions definitions) {
+        this.definitions = definitions;
+        reset();
+    }
+
+    /** Sets the value of a property by its name, as the setter of the property does. */
+    public void setPropertyValue(String name, Object value) {
+        setFieldValue(name, value);
+        reset();
+    }
+
     @Override
     public Map<String, Object> getTableProperties() {
         return Collections.unmodifiableMap(fieldValues);
@@ -658,8 +676,7 @@ public class TableProperties implements ITableProperties {
             Map<String, Object> props = getAllProperties();
             for (Map.Entry<String, Object> property : props.entrySet()) {
                 var propName = property.getKey();
-                TablePropertyDefinition propertyDefinition = TablePropertyDefinitionUtils.getPropertyByName(propName);
-                if (propertyDefinition.isDimensional()) {
+                if (definitions.isDimensional(propName)) {
                     tmp.put(propName, property.getValue());
                 }
             }
