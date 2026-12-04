@@ -29,15 +29,6 @@ import org.openl.types.IOpenMethod;
 @SuppressWarnings("java:S1135")
 // TODO: refactor invoke functionality. Use org.openl.rules.method.RulesMethodInvoker.
 public class MatchingOpenMethodDispatcher extends OpenMethodDispatcher {
-    // The fields below hold only algorithms and they don't change during
-    // application lifetime. There is no need
-    // to hold a new instance of that objects for every of thousands of
-    // MatchingOpenMethodDispatchers. That's why
-    // they were made static.
-    private static final DispatchPlan plan = DispatchPlan.builtIn();
-    private static final Comparator<IOpenMethod> order = Comparator.comparing(PropertiesHelper::getTableProperties,
-            plan.order());
-
     private List<IOpenMethod> candidatesSorted;
 
     @Setter
@@ -48,6 +39,11 @@ public class MatchingOpenMethodDispatcher extends OpenMethodDispatcher {
 
     public MatchingOpenMethodDispatcher(IOpenMethod method, XlsModuleOpenClass xlsModuleOpenClass) {
         super(method, xlsModuleOpenClass);
+    }
+
+    /** The plan of the module that holds this dispatcher. */
+    private DispatchPlan plan() {
+        return getDeclaringClass().getDispatchPlan();
     }
 
     @Override
@@ -110,7 +106,7 @@ public class MatchingOpenMethodDispatcher extends OpenMethodDispatcher {
         if (selected.size() > 1) {
             var notPriorMethods = new ArrayList<IOpenMethod>();
 
-            var checks = plan.checks(context);
+            var checks = plan().checks(context);
             // Find the most high priority method
             var mostPriority = new ArrayList<IOpenMethod>();
             selectMaxMinPriority(selected, mostPriority, notPriorMethods);
@@ -144,7 +140,7 @@ public class MatchingOpenMethodDispatcher extends OpenMethodDispatcher {
                 mostPriorityProperties = PropertiesHelper.getTableProperties(candidate);
             } else {
                 ITableProperties candidateProperties = PropertiesHelper.getTableProperties(candidate);
-                var cmp = plan.comparePriority(candidateProperties, mostPriorityProperties);
+                var cmp = plan().comparePriority(candidateProperties, mostPriorityProperties);
                 if (cmp < 0) {
                     notPriorMethods.addAll(mostPriority);
                     mostPriority.clear();
@@ -193,7 +189,7 @@ public class MatchingOpenMethodDispatcher extends OpenMethodDispatcher {
     private void selectCandidates(Set<IOpenMethod> selected, IRulesRuntimeContext context) {
         var nomatched = new ArrayList<IOpenMethod>();
 
-        var checks = plan.checks(context);
+        var checks = plan().checks(context);
 
         for (IOpenMethod method : selected) {
             ITableProperties props = PropertiesHelper.getTableProperties(method);
@@ -221,7 +217,7 @@ public class MatchingOpenMethodDispatcher extends OpenMethodDispatcher {
         var candidates = candidatesSorted;
         if (candidates == null) {
             candidates = new ArrayList<>(super.getCandidates());
-            candidates.sort(order);
+            candidates.sort(Comparator.comparing(PropertiesHelper::getTableProperties, plan().order()));
             candidatesSorted = candidates;
         }
         return candidates;
