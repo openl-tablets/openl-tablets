@@ -8,6 +8,7 @@ import static org.junit.jupiter.api.Assertions.fail;
 import java.util.Arrays;
 import java.util.EnumSet;
 import java.util.HashSet;
+import java.util.List;
 
 import org.junit.jupiter.api.Test;
 
@@ -91,6 +92,92 @@ class DefaultPropertyDefinitionsTest {
                 assertEquals(dimensionalPropertiesNodeTypes.size(), set.size(), failMessage);
             }
         }
+    }
+
+    /** The order is a contract: OpenL Studio lists the properties in it. */
+    @Test
+    void definitionsKeepTheirOrder() {
+        var names = Arrays.stream(DefaultPropertyDefinitions.getDefaultDefinitions())
+            .map(TablePropertyDefinition::getName)
+            .toList();
+
+        assertEquals(List.of("name",
+            "category",
+            "createdBy",
+            "createdOn",
+            "modifiedBy",
+            "modifiedOn",
+            "description",
+            "tags",
+            "effectiveDate",
+            "expirationDate",
+            "startRequestDate",
+            "endRequestDate",
+            "caRegions",
+            "caProvinces",
+            "country",
+            "region",
+            "currency",
+            "lang",
+            "lob",
+            "origin",
+            "usregion",
+            "state",
+            "version",
+            "active",
+            "id",
+            "buildPhase",
+            "validateDT",
+            "failOnMiss",
+            "scope",
+            "priority",
+            "datatypePackage",
+            "spreadsheetResultPackage",
+            "cacheable",
+            "recalculate",
+            "emptyResultProcessing",
+            "precision",
+            "tableStructureDetails",
+            "autoType",
+            "calculateAllCells",
+            "parallel",
+            "nature"), names);
+    }
+
+    @Test
+    void businessDefinitionsComeFromTheFiles() {
+        var business = Arrays.stream(DefaultPropertyDefinitions.getDefaultDefinitions())
+            .filter(TablePropertyDefinition::isDimensional)
+            .map(DefaultPropertyDefinitionsTest::describe)
+            .toList();
+
+        assertEquals(List.of("effectiveDate | Effective Date | java.util.Date | le(currentDate) | < expirationDate | MM/dd/yyyy hh:mm a",
+            "expirationDate | Expiration Date | java.util.Date | ge(currentDate) | > effectiveDate | MM/dd/yyyy hh:mm a",
+            "startRequestDate | Start Request Date | java.util.Date | le(requestDate) | < endRequestDate | MM/dd/yyyy hh:mm a",
+            "endRequestDate | End Request Date | java.util.Date | ge(requestDate) | > startRequestDate | MM/dd/yyyy hh:mm a",
+            "caRegions | Canada Region | org.openl.rules.enumeration.CaRegionsEnum[] | contains(caRegion) | - | -",
+            "caProvinces | Canada Province | org.openl.rules.enumeration.CaProvincesEnum[] | contains(caProvince) | - | -",
+            "country | Countries | org.openl.rules.enumeration.CountriesEnum[] | contains(country) | - | -",
+            "region | Region | org.openl.rules.enumeration.RegionsEnum[] | contains(region) | - | -",
+            "currency | Currency | org.openl.rules.enumeration.CurrenciesEnum[] | contains(currency) | - | -",
+            "lang | Language | org.openl.rules.enumeration.LanguagesEnum[] | contains(lang) | - | -",
+            "lob | LOB | java.lang.String[] | contains(lob) | - | -",
+            "origin | Origin | org.openl.rules.enumeration.OriginsEnum | - | - | -",
+            "usregion | US Region | org.openl.rules.enumeration.UsRegionsEnum[] | contains(usRegion) | - | -",
+            "state | US States | org.openl.rules.enumeration.UsStatesEnum[] | contains(usState) | - | -",
+            "nature | Nature | java.lang.String | eq(nature) | - | -"), business);
+    }
+
+    private static String describe(TablePropertyDefinition definition) {
+        var expression = definition.getExpression();
+        var constraints = definition.getConstraints();
+        return String.join(" | ",
+            definition.getName(),
+            definition.getDisplayName(),
+            definition.getType().getInstanceClass().getCanonicalName(),
+            expression == null ? "-" : expression.getMatchExpressionStr(),
+            constraints == null ? "-" : constraints.getConstraintsStr(),
+            definition.getFormat() == null ? "-" : definition.getFormat());
     }
 
 }

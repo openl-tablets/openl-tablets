@@ -39,7 +39,6 @@ flowchart TB
 - **`org.openl.commons`** — `org.openl.rules.util`
 - **`org.openl.rules.annotations`** — no OpenL dependencies
 - **`org.openl.rules.demo`** — `org.openl.rules.test`
-- **`org.openl.rules.gen`** — `org.openl.rules`
 - **`org.openl.rules.project`** — `org.openl.rules`
 - **`org.openl.rules.test`** — `org.openl.rules.project`
 - **`org.openl.rules.util`** — `org.openl.rules.annotations`

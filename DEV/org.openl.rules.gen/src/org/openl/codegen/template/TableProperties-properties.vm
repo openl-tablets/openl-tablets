@@ -1,4 +1,0 @@
-#foreach( $tablePropertyDefinition in $tablePropertyDefinitions )
-
-    $tool.getNullableTypeName($tablePropertyDefinition.Type.InstanceClass) get$tool.formatAccessorName($tablePropertyDefinition.Name)();
-#end
