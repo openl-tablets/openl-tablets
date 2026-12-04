@@ -397,17 +397,16 @@ public final class PoiExcelHelper {
      * @param themed     the colour of the theme the font is coloured by, or {@code null} for a colour of its own
      */
     @Builder(toBuilder = true)
-    @With
     public record FontAttributes(String name,
                                  short height,
-                                 boolean bold,
-                                 boolean italic,
-                                 byte underline,
+                                 @With boolean bold,
+                                 @With boolean italic,
+                                 @With byte underline,
                                  boolean strikeout,
                                  short typeOffset,
                                  int charset,
-                                 @Nullable Integer color,
-                                 @Nullable ThemedColor themed) {
+                                 @With @Nullable Integer color,
+                                 @With @Nullable ThemedColor themed) {
 
         /**
          * The attributes of a font of a workbook.
