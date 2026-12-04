@@ -225,11 +225,6 @@ public class DomainOpenClass implements IOpenClass, BelongsToModuleOpenClass {
     }
 
     @Override
-    public Collection<IOpenField> getDeclaredFields() {
-        return baseClass.getDeclaredFields();
-    }
-
-    @Override
     public Collection<IOpenMethod> getMethods() {
         return baseClass.getMethods();
     }

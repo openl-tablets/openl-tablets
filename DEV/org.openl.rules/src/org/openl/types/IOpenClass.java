@@ -29,13 +29,6 @@ public interface IOpenClass extends IType, IMethodFactory, IMetaHolder {
 
     Collection<IOpenField> getFields();
 
-    /**
-     * Returns public fields declared in this class.
-     *
-     * @return map of fields declared in this class.
-     */
-    Collection<IOpenField> getDeclaredFields();
-
     IAggregateInfo getAggregateInfo();
 
     IOpenField getField(String name);

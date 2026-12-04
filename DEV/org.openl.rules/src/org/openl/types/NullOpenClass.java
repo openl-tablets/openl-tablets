@@ -224,12 +224,6 @@ public final class NullOpenClass implements IOpenClass {
     }
 
     @Override
-    public Collection<IOpenField> getDeclaredFields() {
-        // Default implementation
-        return List.of();
-    }
-
-    @Override
     public Collection<IOpenMethod> getMethods() {
         // Default implementation
         return List.of();

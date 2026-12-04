@@ -78,11 +78,6 @@ public class StaticOpenClass implements IOpenClass {
     }
 
     @Override
-    public Collection<IOpenField> getDeclaredFields() {
-        return delegate.getDeclaredFields().stream().filter(IOpenField::isStatic).toList();
-    }
-
-    @Override
     public IAggregateInfo getAggregateInfo() {
         return delegate.getAggregateInfo();
     }

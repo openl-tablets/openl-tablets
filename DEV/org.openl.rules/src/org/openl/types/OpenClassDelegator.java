@@ -68,11 +68,6 @@ public class OpenClassDelegator implements IOpenClass {
     }
 
     @Override
-    public Collection<IOpenField> getDeclaredFields() {
-        return delegate.getDeclaredFields();
-    }
-
-    @Override
     public IAggregateInfo getAggregateInfo() {
         return delegate.getAggregateInfo();
     }

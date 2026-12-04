@@ -86,7 +86,6 @@ public abstract class AOpenClass implements IOpenClass {
         return fields;
     }
 
-    @Override
     public Collection<IOpenField> getDeclaredFields() {
         return Collections.unmodifiableCollection(fieldMap().values());
     }
