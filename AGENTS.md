@@ -14,7 +14,7 @@ generation.
   controls, dialogs, icons — recapture the affected images in the guide's `images/` folder, matching the crop and
   scale of the picture they replace, and delete images no longer referenced.
 - Run tests after changes. New or changed Java code keeps ≥80% line coverage on the diff (see Build and Verify).
-- Execute `mvn validate -N` after changes and before committing to ensure all files are formatted correctly.
+- Execute `./mvnw validate -N` after changes and before committing to ensure all files are formatted correctly.
 - Follow `.editorconfig` formatting (LF endings, 4-space indent for Java/XML, 120 char line length).
 - Use correct casing: **OpenL**, **OpenL Studio**, **OpenL Rule Services**, **OpenL Tablets**.
 - Use modern Java 21 syntax (`var`, `record`, `sealed`, `switch` expressions, record patterns, text blocks) and
@@ -74,21 +74,24 @@ Read those files for current versions, prefer the latest ones, and do not hardco
 ## Build and Verify
 
 ```bash
-mvn clean install -Dquick -DnoPerf -T1C   # Fast dev build
-mvn clean install -DskipTests              # Skip all tests; also drops ITEST and the archetypes from the reactor
-mvn test -pl <module-path>                 # Test specific module
-mvn validate -N                            # Format and mirrored-version check — run before committing
-mvn test -pl STUDIO/studio-docs            # Validate the user guides: links, images, Markdown
-mvn verify -Dsonar                         # Coverage: JaCoCo runs ONLY with -Dsonar
+./mvnw clean install -Dquick -DnoPerf -T1C   # Fast dev build
+./mvnw clean install -DskipTests              # Skip all tests; also drops ITEST and the archetypes from the reactor
+./mvnw test -pl <module-path>                 # Test specific module
+./mvnw validate -N                            # Format and mirrored-version check — run before committing
+./mvnw test -pl STUDIO/studio-docs            # Validate the user guides: links, images, Markdown
+./mvnw verify -Dsonar                         # Coverage: JaCoCo runs ONLY with -Dsonar
 docker compose up --build                  # Studio :8080, Rule Services :8081 (compose.yaml, NOT docker-compose.yaml)
 ```
 
+- **`./mvnw`** — the Maven wrapper; it runs the Maven version that `.mvn/wrapper/maven-wrapper.properties` pins, so
+  the build never depends on the installed Maven. Bump that version with
+  `./mvnw wrapper:wrapper -Dtype=only-script -Dmaven=<version>`
 - **`-Dquick`** — skip heavy tests: Docker-based tests and all tests of the modules setting `skipTestsForQuick`
   (the slow ITEST suites, the archetypes, openl-maven-plugin); the studio-ui vitest suite still runs
 - **`-DnoPerf`** — relax memory limits
 - **`-DnoDocker`** — skip Docker-based tests
 - **`-Dinvoker.mavenHome=<dir>`** — run the openl-maven-plugin invoker tests on another Maven installation; the
-  Quick Build runs them on the default Maven, on 3.9.9 and on 3.8.8, the oldest one the plugin supports
+  Quick Build runs them on the Maven of the wrapper, on 3.9.9 and on 3.8.8, the oldest one the plugin supports
   (`maven.api.version`)
 - **`-DskipTests`** — skip all tests and drop the integration-test modules (ITEST, the archetypes) from
   the reactor; openl-maven-plugin still builds with its tests skipped. `-Pitest` re-adds the dropped
@@ -100,16 +103,16 @@ docker compose up --build                  # Studio :8080, Rule Services :8081 (
 - **`-Dnpm.test.skip`, `-Dnpm.typecheck.skip`, `-Dnpm.lint.skip`, `-Dnpm.build.skip`** — leave out one studio-ui
   step at a time: the vitest suite, the `tsc --noEmit` pass, the ESLint pass, the production bundle. studio-mcp
   honours the first and the last. `-DskipTests` already implies the first
-- **Single test** — Java: `mvn test -pl <module-path> -Dtest=ClassName#method`; frontend:
+- **Single test** — Java: `./mvnw test -pl <module-path> -Dtest=ClassName#method`; frontend:
   `cd STUDIO/studio-ui && npx vitest run src/<file>.test.tsx` (watch: `npm run test:watch`); MCP server:
   `cd STUDIO/studio-mcp && npm test -- src/<file>.test.ts`; one integration suite:
-  `mvn verify -pl ITEST/<suite> -am` (e.g. `ITEST/itest.smoke`).
+  `./mvnw verify -pl ITEST/<suite> -am` (e.g. `ITEST/itest.smoke`).
 - **Mirrored versions** — `Dockerfile`, the `DEMO/start` and `DEMO/start.ps1` launch scripts and the compose and
   Kubernetes files cannot read Maven properties, so they spell out a second time `log4j.version` and
   `opentelemetry.version` (`Dockerfile`), `jetty.version`, `postgresql.version`, `mssql.version`,
   `ojdbc11.version` and `node.version` (both scripts), and `postgresql.version` (`compose.yaml`,
   `Docs/examples/production/studio-config/compose.yaml`, `Docs/examples/k8s/02-openl-studio.yaml`).
-  `mvn validate -N` fails when a copy drifts from its property; bump both sides together.
+  `./mvnw validate -N` fails when a copy drifts from its property; bump both sides together.
 - Coverage report: `jacoco-report/target/site/jacoco-aggregate/jacoco.xml`; a line is uncovered when `ci="0"`.
   Coverage is measured on the diff, not the whole project — add tests until new lines reach ≥80%.
 

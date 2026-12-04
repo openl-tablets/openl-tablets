@@ -51,7 +51,7 @@ jobs:
       - name: Prepare release
         working-directory: ./release
         run: >
-          mvn release:prepare "-Dstyle.color=always"
+          ./mvnw release:prepare "-Dstyle.color=always"
           -DdevelopmentVersion=${{ github.event.inputs.snapshot }}
           -DreleaseVersion=${{ github.event.inputs.release }}
           -DautoVersionSubmodules=true
@@ -78,7 +78,7 @@ jobs:
 
       - name: Build & Deploy to local staging repository
         run: >
-          mvn -f ./build/pom.xml "-Dstyle.color=always"
+          ./build/mvnw -f ./build/pom.xml "-Dstyle.color=always"
           deploy
           -Psources,gpg-sign
           -DnoPerf

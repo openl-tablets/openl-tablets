@@ -388,10 +388,10 @@ OpenL Studio and where the server keeps its state; the
 
 ### Build and packaging
 
-- `mvn install -pl STUDIO/studio-mcp` installs Node.js and npm of the root `pom.xml`, runs `npm install`, `npm run build`
-  and `npm test`, and packs the server into the non-public `mcp/` folder of the jar: `index.mjs`, an ES module
-  Node.js runs without a `package.json`, and the `*.mjs` chunks it imports. The OpenL Studio war unpacks it into
-  `WEB-INF/mcp`, and `McpServerProcess` of `studio-backend` runs `WEB-INF/mcp/index.mjs`.
+- `./mvnw install -pl STUDIO/studio-mcp` installs Node.js and npm of the root `pom.xml`, runs `npm install`,
+  `npm run build` and `npm test`, and packs the server into the non-public `mcp/` folder of the jar: `index.mjs`, an
+  ES module Node.js runs without a `package.json`, and the `*.mjs` chunks it imports. The OpenL Studio war unpacks it
+  into `WEB-INF/mcp`, and `McpServerProcess` of `studio-backend` runs `WEB-INF/mcp/index.mjs`.
 - `npm run build` type-checks `src`, the tests included, with `tsc`, which emits nothing, and Rolldown
   (`rolldown.config.js`) bundles `src/index.ts` with the code it takes of the production dependencies into a
   minified `dist/index.mjs`. A module imported with `await import()` becomes a chunk of its own beside it,

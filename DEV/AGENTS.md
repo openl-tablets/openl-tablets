@@ -93,7 +93,7 @@ order of a hash set.
 JavaCC grammar defining OpenL business expression syntax. Generated sources go to `target/generated-sources/`. After grammar changes:
 
 ```bash
-cd DEV/org.openl.rules && mvn clean compile && mvn test
+./mvnw clean test -f DEV/org.openl.rules
 ```
 
 **Gotchas**: Watch for shift/reduce conflicts in JavaCC output. Always test backward compatibility.
@@ -325,8 +325,8 @@ array type and converts the boxed result back, so no primitive overload is neede
 
 Verify downstream modules still build:
 ```bash
-cd STUDIO && mvn clean install -DskipTests
-cd ITEST/itest.smoke && mvn verify
+./mvnw clean install -DskipTests -f STUDIO
+./mvnw verify -f ITEST/itest.smoke
 ```
 
 ## Known Technical Debt

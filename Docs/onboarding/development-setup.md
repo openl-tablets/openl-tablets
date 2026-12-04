@@ -3,8 +3,9 @@
 ## Prerequisites
 
 - **JDK 21 or later** — the code compiles with `--release 21`; the CI builds run on Java 21, 25 and 27.
-- **Maven** — the repository has no Maven wrapper. The Maven build downloads Node.js and npm for the frontend itself
-  (`frontend-maven-plugin`; the versions are `node.version` and `npm.version` in the root `pom.xml`).
+- **Maven** — not needed: the Maven wrapper `./mvnw` (`mvnw.cmd` on Windows) downloads the Maven version that
+  `.mvn/wrapper/maven-wrapper.properties` pins on its first run. The Maven build downloads Node.js and npm for the
+  frontend itself (`frontend-maven-plugin`; the versions are `node.version` and `npm.version` in the root `pom.xml`).
 - **Git**.
 - **Docker** — optional. The Docker-based tests, `docker compose` and the Docker image need it. Pass `-DnoDocker` to
   skip the tests that start containers.
@@ -22,9 +23,9 @@ cd openl-tablets
 ## Build
 
 ```bash
-mvn clean install -Dquick -DnoPerf -T1C   # fast development build
-mvn clean install -DskipTests              # no tests; also drops ITEST and the archetypes from the reactor
-mvn clean install                          # everything, with all tests
+./mvnw clean install -Dquick -DnoPerf -T1C   # fast development build
+./mvnw clean install -DskipTests              # no tests; also drops ITEST and the archetypes from the reactor
+./mvnw clean install                          # everything, with all tests
 ```
 
 | Flag                   | Effect                                                                            |
@@ -81,12 +82,12 @@ The Vite dev server listens on <http://localhost:3100> and proxies `/rest`, `/ws
 ## Test
 
 ```bash
-mvn test -pl <module-path>                       # one module
-mvn test -pl <module-path> -Dtest=ClassName#method   # one test
-mvn verify -pl ITEST/itest.smoke -am             # one integration suite
+./mvnw test -pl <module-path>                       # one module
+./mvnw test -pl <module-path> -Dtest=ClassName#method   # one test
+./mvnw verify -pl ITEST/itest.smoke -am             # one integration suite
 cd STUDIO/studio-ui && npx vitest run src/<file>.test.tsx   # one frontend test
 cd STUDIO/studio-mcp && npm test -- src/<file>.test.ts      # one test of the MCP server
-mvn test -pl STUDIO/studio-docs                  # the user guides: links, images, Markdown
+./mvnw test -pl STUDIO/studio-docs                  # the user guides: links, images, Markdown
 ```
 
 New or changed Java code keeps at least 80% line coverage on the diff. The tests of integration suites are described in
@@ -97,7 +98,7 @@ New or changed Java code keeps at least 80% line coverage on the diff. The tests
 `.editorconfig` sets LF line endings, a 4-space indent for Java and XML, and 120 characters per line. Run
 
 ```bash
-mvn validate -N
+./mvnw validate -N
 ```
 
 before every commit. Spotless formats the files locally, and CI fails on a file that is not formatted. The same

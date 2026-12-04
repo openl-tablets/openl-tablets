@@ -83,7 +83,7 @@ spec:
         # NOTE: the init container requires outbound HTTPS to jdbc.postgresql.org.
         # In air-gapped clusters, host the jar in an internal registry and update
         # the URL below. The version mirrors the postgresql.version property of the
-        # root pom.xml; `mvn validate -N` fails when they differ.
+        # root pom.xml; `./mvnw validate -N` fails when they differ.
         - name: download-jdbc
           image: busybox:stable
           command:

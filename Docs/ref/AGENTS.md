@@ -16,7 +16,7 @@ Reference sheets and specification for OpenL Tablets, optimized for human scanni
 
 - OpenL Studio serves these files at `/docs/ref/`, and its MCP server hands them to AI agents; `index.md` titles the
   folder in the guides of OpenL Studio
-- `mvn test -pl STUDIO/studio-docs` validates them as it validates the user guides: code blocks in the languages the
+- `./mvnw test -pl STUDIO/studio-docs` validates them as it validates the user guides: code blocks in the languages the
   viewer knows (a block without a language is plain text), no HTML tags outside code
 
 ## Source of Truth

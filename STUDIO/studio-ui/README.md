@@ -19,7 +19,7 @@ Maven builds the module through `frontend-maven-plugin`: it installs Node.js and
 war depends on.
 
 ```bash
-mvn clean install -pl STUDIO/studio-ui   # Build the frontend alone
+./mvnw clean install -pl STUDIO/studio-ui   # Build the frontend alone
 ```
 
 - **`-Dnpm.test.skip`** — leave out the Vitest suite; `-DskipTests` implies it.

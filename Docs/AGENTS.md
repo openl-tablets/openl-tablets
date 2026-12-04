@@ -47,7 +47,7 @@ Auto-generated from folder structure. Triggered by `nav: "auto"` in `_config.yml
 OpenL Studio ships `user-guides/` (the `STUDIO/studio-docs` jar) and shows it at `/docs`, with `ref/` at `/docs/ref`
 and the `migration.md` of every release since 5.25 at `/docs/migration-notes/<version>/migration.md`, which it lists
 under **Migration Notes**, newest first, each release opening its notes. The tests of that module validate all three;
-run them after every change: `mvn test -pl STUDIO/studio-docs`. The decision and the formats are recorded in
+run them after every change: `./mvnw test -pl STUDIO/studio-docs`. The decision and the formats are recorded in
 [`architecture/embedded-user-guides.md`](architecture/embedded-user-guides.md).
 
 - **Links stay inside `user-guides/`**, and a page of `ref/` links only the pages beside it — the jar holds nothing

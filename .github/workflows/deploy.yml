@@ -65,10 +65,12 @@ jobs:
 
       - name: Set the release candidate version
         if: ${{ inputs.tag }}
-        run: mvn versions:set -DnewVersion="$RC_TAG" -DgenerateBackupPoms=false -DprocessAllModules "-Dstyle.color=always"
+        run: >
+          ./mvnw versions:set -DnewVersion="$RC_TAG" -DgenerateBackupPoms=false -DprocessAllModules
+          "-Dstyle.color=always"
 
       - name: Build with Maven
-        run: mvn package -T1C -DskipTests "-Dstyle.color=always"
+        run: ./mvnw package -T1C -DskipTests "-Dstyle.color=always"
 
       - name: Get tag
         run: |

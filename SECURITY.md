@@ -103,7 +103,7 @@ We actively monitor and update our dependencies to address known vulnerabilities
 You can run a dependency security check locally:
 
 ```bash
-mvn org.owasp:dependency-check-maven:check
+./mvnw org.owasp:dependency-check-maven:check
 ```
 
 ## Known Security Considerations

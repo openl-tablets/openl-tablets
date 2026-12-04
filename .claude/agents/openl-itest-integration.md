@@ -57,7 +57,7 @@ other error writes nothing.
 
 1. **User runs tests**
    ```bash
-   mvn test -Dtest=RunWebservicesITest
+   ./mvnw test -pl ITEST/<suite> -Dtest=RunWebservicesITest
    ```
 
 2. **User provides the failed requests** with their failed assertions, and the failed response paths from

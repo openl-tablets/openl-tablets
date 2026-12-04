@@ -109,7 +109,7 @@ flowchart TB
 ## Inspect
 
 ```bash
-mvn dependency:tree -pl <module-path>
+./mvnw dependency:tree -pl <module-path>
 ```
 
 The versions of third-party libraries are managed in the `dependencyManagement` of the root `pom.xml`.

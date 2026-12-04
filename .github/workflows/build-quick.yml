@@ -8,7 +8,7 @@
 #   tests    - a matrix of unit-test jobs, each running the tests of some modules against the artifacts from 'build'
 #   tests-result - 'Tests (without ITEST)', the one check that sums up the 'tests' legs for the branch rules
 #   itest    - a matrix of integration-test jobs of the ITEST suites running against the artifacts from 'build'
-#   maven-plugin - a matrix of the openl-maven-plugin invoker tests in two sets, on the Maven of the runner,
+#   maven-plugin - a matrix of the openl-maven-plugin invoker tests in two sets, on the Maven of the wrapper,
 #              on Maven 3.9.9 and on Maven 3.8.8, the oldest one the plugin supports, and of the archetype tests
 #   demo     - a matrix that starts demo.zip on Linux, Windows and macOS and checks its endpoints
 #   frontend - the vitest suites of studio-ui and studio-mcp, in parallel with the 'build' track
@@ -156,7 +156,7 @@ jobs:
           restore-keys: ${{ runner.os }}-npm-
 
       - name: Maven version
-        run: mvn -v
+        run: ./mvnw -v
 
         # The restored cache may contain project artifacts of previous commits: OpenL builds
         # and the com.example artifacts installed by the openl-maven-plugin integration tests.
@@ -165,7 +165,7 @@ jobs:
         run: rm -rf ~/.m2/repository/org/openl ~/.m2/repository/com/example
 
       - name: Build with Maven
-        run: mvn -B "-Dstyle.color=always" -T1C install -DskipTests
+        run: ./mvnw -B "-Dstyle.color=always" -T1C install -DskipTests
 
       - name: Create DEMO package
         run: |
@@ -249,7 +249,7 @@ jobs:
         # -P '!itest' leaves the ITEST suites and the archetypes out of the reactor: Maven reads the POM of
         # every module of the reactor, even of one -pl leaves out, and theirs need build extensions of their own.
       - name: Run tests
-        run: mvn -B "-Dstyle.color=always" -T1C verify -P 'sonar,!itest' -nsu -pl "${{ matrix.modules }}"
+        run: ./mvnw -B "-Dstyle.color=always" -T1C verify -P 'sonar,!itest' -nsu -pl "${{ matrix.modules }}"
 
         # The root pom.xml anchors the artifact at the repository root - see the itest job.
         # The class files spare the 'sonar' job a recompilation. Only *.class: target/test-classes also holds
@@ -412,7 +412,7 @@ jobs:
           path: ~/.m2/repository/org/openl/
 
       - name: Run integration tests
-        run: mvn -B "-Dstyle.color=always" verify -Psonar -nsu -pl "${{ matrix.modules }}"
+        run: ./mvnw -B "-Dstyle.color=always" verify -Psonar -nsu -pl "${{ matrix.modules }}"
 
         # The root pom.xml anchors the artifact at the repository root, so every coverage
         # artifact restores to the same workspace locations by a single download step.
@@ -442,8 +442,8 @@ jobs:
     # The invoker tests of openl-maven-plugin run in two sets: FIRST_SET lists the cases of set 1, and set 2
     # runs all the others, so a new case lands there by itself. Both sets run the setup cases (_*) first.
     # The sets are balanced by the times of the cases on the runner, some 400 seconds each.
-    # The runner's Maven builds the plugin in every leg - the OpenL build needs Maven 3.9 - and the invoker
-    # runs the cases on the Maven of the leg: the runner's one, 3.9.9, or 3.8.8, the oldest Maven the plugin
+    # The Maven of the wrapper builds the plugin in every leg - the OpenL build needs Maven 3.9 - and the invoker
+    # runs the cases on the Maven of the leg: the wrapper's one, 3.9.9, or 3.8.8, the oldest Maven the plugin
     # supports (maven.api.version in pom.xml). Every leg runs the unit tests of the plugin too.
     # The archetype tests build a generated project in a forked Maven, which resolves openl-maven-plugin
     # of the 'build' job from ~/.m2, so they have a leg of their own.
@@ -508,7 +508,7 @@ jobs:
       - name: Setup Maven ${{ matrix.maven }} for the invoker
         if: matrix.maven
         run: >
-          mvn -B -N dependency:unpack "-Dartifact=org.apache.maven:apache-maven:${{ matrix.maven }}:zip:bin"
+          ./mvnw -B -N dependency:unpack "-Dartifact=org.apache.maven:apache-maven:${{ matrix.maven }}:zip:bin"
           "-DoutputDirectory=$RUNNER_TEMP"
 
         # The default invoker parallelism 0.4C truncates to a single thread on a 4-core runner
@@ -526,7 +526,7 @@ jobs:
           if [ -n "${{ matrix.maven }}" ]; then
             args+=("-Dinvoker.mavenHome=$RUNNER_TEMP/apache-maven-${{ matrix.maven }}")
           fi
-          mvn -B "-Dstyle.color=always" verify -Psonar -nsu "${args[@]}"
+          ./mvnw -B "-Dstyle.color=always" verify -Psonar -nsu "${args[@]}"
 
         # The plugin legs write the same target/*.exec files, so each leg names them after itself before
         # they merge in the 'sonar' job. The class files are the same in all legs - see the tests job.
@@ -792,7 +792,7 @@ jobs:
 
         # One report over every module: the execution data of all jobs folds onto the production
         # classes of all modules, the way the report-aggregate goal of jacoco-report does it in a
-        # local 'mvn verify -Dsonar'. It is written where that goal writes it, the path the Sonar
+        # local './mvnw verify -Dsonar'. It is written where that goal writes it, the path the Sonar
         # analysis reads (sonar.coverage.jacoco.xmlReportPaths).
       - name: Aggregate coverage
         shell: bash
@@ -800,7 +800,7 @@ jobs:
           set -euo pipefail
           version=$(sed -n 's|.*<jacoco\.version>\([^<]*\)</jacoco\.version>.*|\1|p' pom.xml)
           test -n "$version"
-          mvn -B -N dependency:copy "-Dartifact=org.jacoco:org.jacoco.cli:$version:jar:nodeps" \
+          ./mvnw -B -N dependency:copy "-Dartifact=org.jacoco:org.jacoco.cli:$version:jar:nodeps" \
             "-DoutputDirectory=$RUNNER_TEMP" -Dmdep.stripVersion=true
           mapfile -t exec_files < <(find . -name node_modules -prune -o -path '*/target/*.exec' -print)
           class_dirs=()
@@ -823,7 +823,7 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}  # Needed to get PR information, if any
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
         run: >
-          mvn -B "-Dstyle.color=always"
+          ./mvnw -B "-Dstyle.color=always"
           org.sonarsource.scanner.maven:sonar-maven-plugin:sonar
           "-Dsonar.organization=openl-tablets"
           -Psonar

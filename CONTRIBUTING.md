@@ -25,7 +25,8 @@ wins.
 ### Prerequisites
 
 - **JDK 21+** (Java Development Kit)
-- **Maven 3.8.8+**
+- **Maven** — not needed: `./mvnw` (`mvnw.cmd` on Windows) downloads the Maven version of the build on its first
+  run
 - **Docker** — for `docker compose` and the TestContainers-based tests
 - **Node.js 24 and npm** — only to run the frontend tooling directly in `STUDIO/studio-ui`; the Maven build downloads
   its own copy
@@ -38,7 +39,7 @@ git clone https://github.com/openl-tablets/openl-tablets.git
 cd openl-tablets
 
 # 2. Build OpenL Tablets without tests
-mvn clean install -DskipTests -T1C
+./mvnw clean install -DskipTests -T1C
 
 # 3. Start the containers
 docker compose up --build
@@ -100,7 +101,7 @@ We actively welcome your pull requests:
 1. **Fork the repository** and create your branch from the `main` branch
 2. **Make your changes** following our coding standards
 3. **Add tests** for the changed code
-4. **Ensure the build passes** (`mvn`), and format the files with `mvn validate -N`
+4. **Ensure the build passes** (`./mvnw`), and format the files with `./mvnw validate -N`
 5. **Update documentation** in the same commit as the change
 6. **Follow the commit message guidelines**
 7. **Submit your pull request**, describing what it changes and why
@@ -120,7 +121,6 @@ We actively welcome your pull requests:
 ### Requirements
 
 - JDK 21+ — the root `pom.xml` compiles with `<release>21</release>`
-- Maven
 - Docker
 - 8 GiB RAM free
 - 2 GiB disk space free
@@ -134,12 +134,12 @@ The commands below are a short form of [Build and Verify](AGENTS.md#build-and-ve
 
 Full build with tests (the default goal is `clean verify`):
 ```bash
-mvn
+./mvnw
 ```
 
 Fast development build:
 ```bash
-mvn clean install -Dquick -DnoPerf -T1C
+./mvnw clean install -Dquick -DnoPerf -T1C
 ```
 
 Build options:
@@ -151,7 +151,7 @@ Build options:
 
 Format the files and check the mirrored versions before committing:
 ```bash
-mvn validate -N
+./mvnw validate -N
 ```
 
 Locally Spotless rewrites unformatted files. On CI, where the `CI` environment variable activates the `ci` profile,
@@ -161,7 +161,7 @@ Spotless only checks them and fails the build.
 
 Build first, then start the containers:
 ```bash
-mvn clean install -DskipTests -T1C
+./mvnw clean install -DskipTests -T1C
 docker compose up --build
 ```
 
@@ -230,27 +230,27 @@ Follow [.editorconfig](.editorconfig):
 
 Run all tests:
 ```bash
-mvn test
+./mvnw test
 ```
 
 Run the tests of one module:
 ```bash
-mvn test -pl <module-path>
+./mvnw test -pl <module-path>
 ```
 
 Run a single test:
 ```bash
-mvn test -pl <module-path> -Dtest=ClassName#method
+./mvnw test -pl <module-path> -Dtest=ClassName#method
 ```
 
 Run tests without Docker:
 ```bash
-mvn test -DnoDocker
+./mvnw test -DnoDocker
 ```
 
 Measure coverage (JaCoCo runs only with `-Dsonar`):
 ```bash
-mvn verify -Dsonar
+./mvnw verify -Dsonar
 ```
 
 ## Commit Message Guidelines
@@ -299,7 +299,7 @@ Documentation mirrors functionality. Update it in the same commit as the change 
 
 Validate the user guides (links, images, Markdown):
 ```bash
-mvn test -pl STUDIO/studio-docs
+./mvnw test -pl STUDIO/studio-docs
 ```
 
 ### Documentation Location

@@ -36,4 +36,4 @@ no answer at all: a server out of memory may never finish an answer it started.
 
 The check needs that heap limit. A larger heap leaves the results more room, so the run may pass there even without
 the fix: `-DnoPerf` gives `-Xmx712m`, and a build with `-Psonar`, as the Quick Build of a pull request runs, sets no
-limit at all. The check bites in a build of the `perf` profile, such as a local `mvn verify` and the weekly Build.
+limit at all. The check bites in a build of the `perf` profile, such as a local `./mvnw verify` and the weekly Build.
