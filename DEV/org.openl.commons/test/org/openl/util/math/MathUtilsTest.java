@@ -17,7 +17,7 @@ class MathUtilsTest {
 
     @Test
     void testMedianByte() {
-        byte[] values = new byte[]{4, 4, 1, 7, 2};
+        byte[] values = {4, 4, 1, 7, 2};
         assertEquals(4.0, MathUtils.median(values), 0.1);
         values = new byte[]{4, 5, 1, 7};
         assertEquals(4.5, MathUtils.median(values), 0.1);
@@ -38,7 +38,7 @@ class MathUtilsTest {
 
     @Test
     void testMedianShort() {
-        short[] values = new short[]{4, 4, 1, 7, 2};
+        short[] values = {4, 4, 1, 7, 2};
         assertEquals(4.0, MathUtils.median(values), 0.1);
         values = new short[]{4, 5, 1, 7};
         assertEquals(4.5, MathUtils.median(values), 0.1);
@@ -49,7 +49,7 @@ class MathUtilsTest {
 
     @Test
     void testMedianInt() {
-        int[] values = new int[]{4, 4, 1, 7, 2};
+        int[] values = {4, 4, 1, 7, 2};
         assertEquals(4.0, MathUtils.median(values), 0.1);
         values = new int[]{4, 5, 1, 7};
         assertEquals(4.5, MathUtils.median(values), 0.1);
@@ -60,7 +60,7 @@ class MathUtilsTest {
 
     @Test
     void testMedianLong() {
-        long[] values = new long[]{4, 4, 1, 7, 2};
+        long[] values = {4, 4, 1, 7, 2};
         assertEquals(4.0, MathUtils.median(values), 0.1);
         values = new long[]{4, 5, 1, 7};
         assertEquals(4.5, MathUtils.median(values), 0.1);
@@ -71,7 +71,7 @@ class MathUtilsTest {
 
     @Test
     void testMedianFloat() {
-        float[] values = new float[]{4, 4, 1, 7, 2};
+        float[] values = {4, 4, 1, 7, 2};
         assertEquals(4.0, MathUtils.median(values), 0.1);
         values = new float[]{4, 5, 1, 7};
         assertEquals(4.5, MathUtils.median(values), 0.1);
@@ -82,7 +82,7 @@ class MathUtilsTest {
 
     @Test
     void testMedianFloatWrapper() {
-        Float[] values = new Float[]{4f, 4f, 1f, 7f, 2f};
+        Float[] values = {4f, 4f, 1f, 7f, 2f};
         assertTrue(MathUtils.median(values) instanceof Float);
         assertEquals(4.0F, MathUtils.median(values), 0.1);
         values = new Float[]{4f, 5f, 1f, 7f};
@@ -100,7 +100,7 @@ class MathUtilsTest {
 
     @Test
     void testMedianDouble() {
-        double[] values = new double[]{4, 4, 1, 7, 2};
+        double[] values = {4, 4, 1, 7, 2};
         assertEquals(4.0, MathUtils.median(values), 0.1);
         values = new double[]{4, 5, 1, 7};
         assertEquals(4.5, MathUtils.median(values), 0.1);
@@ -116,7 +116,7 @@ class MathUtilsTest {
 
     @Test
     void testMedianT() {
-        Integer[] values = new Integer[]{4, 4, 1, 7, 2};
+        Integer[] values = {4, 4, 1, 7, 2};
         assertEquals(4.0, MathUtils.median(values), 0.1);
         values = new Integer[]{4, 5, 1, 7};
         assertEquals(4.5, MathUtils.median(values), 0.1);
@@ -132,7 +132,7 @@ class MathUtilsTest {
 
     @Test
     void testMedianBigInteger() {
-        BigInteger[] values = new BigInteger[]{BigInteger
+        BigInteger[] values = {BigInteger
                 .valueOf(4), BigInteger.valueOf(4), BigInteger.valueOf(1), BigInteger.valueOf(7), BigInteger.valueOf(2)};
         assertEquals(BigDecimal.valueOf(4), MathUtils.median(values));
         values = new BigInteger[]{BigInteger.valueOf(4),
@@ -170,7 +170,7 @@ class MathUtilsTest {
 
     @Test
     void testMedianBigDecimal() {
-        BigDecimal[] values = new BigDecimal[]{BigDecimal
+        BigDecimal[] values = {BigDecimal
                 .valueOf(4), BigDecimal.valueOf(4), BigDecimal.valueOf(1), BigDecimal.valueOf(7), BigDecimal.valueOf(2)};
         assertEquals(new BigDecimal(4.0), MathUtils.median(values));
         values = new BigDecimal[]{BigDecimal.valueOf(4),
@@ -208,7 +208,7 @@ class MathUtilsTest {
 
     @Test
     void testBigForByte() throws Throwable {
-        byte[] values = new byte[]{10, 45, 4, 44, 22};
+        byte[] values = {10, 45, 4, 44, 22};
         assertEquals((byte)45, MathUtils.big(values, 1));
         assertEquals((byte)44, MathUtils.big(values, 2));
         assertEquals((byte)22, MathUtils.big(values, 3));
@@ -221,7 +221,7 @@ class MathUtilsTest {
 
     @Test
     void testBigForShort() throws Throwable {
-        short[] values = new short[]{10, 45, 4, 44, 22};
+        short[] values = {10, 45, 4, 44, 22};
         assertEquals((short)45, MathUtils.big(values, 1));
         assertEquals((short)44, MathUtils.big(values, 2));
         assertEquals((short)22, MathUtils.big(values, 3));
@@ -234,7 +234,7 @@ class MathUtilsTest {
 
     @Test
     void testBigForInt() throws Throwable {
-        int[] values = new int[]{10, 45, 4, 44, 22};
+        int[] values = {10, 45, 4, 44, 22};
         assertEquals(45, MathUtils.big(values, 1));
         assertEquals(44, MathUtils.big(values, 2));
         assertEquals(22, MathUtils.big(values, 3));
@@ -247,7 +247,7 @@ class MathUtilsTest {
 
     @Test
     void testBigForLong() throws Throwable {
-        long[] values = new long[]{10, 45, 4, 44, 22};
+        long[] values = {10, 45, 4, 44, 22};
         assertEquals(45, MathUtils.big(values, 1));
         assertEquals(44, MathUtils.big(values, 2));
         assertEquals(22, MathUtils.big(values, 3));
@@ -260,7 +260,7 @@ class MathUtilsTest {
 
     @Test
     void testBigForFloat() throws Throwable {
-        float[] values = new float[]{10, 45, 4, 44, 22};
+        float[] values = {10, 45, 4, 44, 22};
         assertEquals(45, MathUtils.big(values, 1));
         assertEquals(44, MathUtils.big(values, 2));
         assertEquals(22, MathUtils.big(values, 3));
@@ -273,7 +273,7 @@ class MathUtilsTest {
 
     @Test
     void testBigForDouble() throws Throwable {
-        double[] values = new double[]{10, 45, 4, 44, 22};
+        double[] values = {10, 45, 4, 44, 22};
         assertEquals(45, MathUtils.big(values, 1));
         assertEquals(44, MathUtils.big(values, 2));
         assertEquals(22, MathUtils.big(values, 3));
@@ -286,7 +286,7 @@ class MathUtilsTest {
 
     @Test
     void testBigForT() {
-        Long[] mas = new Long[]{10L, 45L, 4L, 44L, 22L};
+        Long[] mas = {10L, 45L, 4L, 44L, 22L};
         assertEquals(Long.valueOf(45), MathUtils.big(mas, 1));
         assertEquals(Long.valueOf(44), MathUtils.big(mas, 2));
         assertEquals(Long.valueOf(22), MathUtils.big(mas, 3));
@@ -315,7 +315,7 @@ class MathUtilsTest {
 
     @Test
     void testSmallForByte() throws Throwable {
-        byte[] values = new byte[]{10, 45, 4, 44, 22};
+        byte[] values = {10, 45, 4, 44, 22};
         assertEquals((byte)4, MathUtils.small(values, 1));
         assertEquals((byte)10, MathUtils.small(values, 2));
         assertEquals((byte)22, MathUtils.small(values, 3));
@@ -328,7 +328,7 @@ class MathUtilsTest {
 
     @Test
     void testSmallForShort() throws Throwable {
-        short[] values = new short[]{10, 45, 4, 44, 22};
+        short[] values = {10, 45, 4, 44, 22};
         assertEquals((short)4, MathUtils.small(values, 1));
         assertEquals((short)10, MathUtils.small(values, 2));
         assertEquals((short)22, MathUtils.small(values, 3));
@@ -341,7 +341,7 @@ class MathUtilsTest {
 
     @Test
     void testSmallForInt() throws Throwable {
-        int[] values = new int[]{10, 45, 4, 44, 22};
+        int[] values = {10, 45, 4, 44, 22};
         assertEquals(4, MathUtils.small(values, 1));
         assertEquals(10, MathUtils.small(values, 2));
         assertEquals(22, MathUtils.small(values, 3));
@@ -354,7 +354,7 @@ class MathUtilsTest {
 
     @Test
     void testSmallForLong() throws Throwable {
-        long[] values = new long[]{10, 45, 4, 44, 22};
+        long[] values = {10, 45, 4, 44, 22};
         assertEquals(4,  MathUtils.small(values, 1));
         assertEquals(10, MathUtils.small(values, 2));
         assertEquals(22, MathUtils.small(values, 3));
@@ -367,7 +367,7 @@ class MathUtilsTest {
 
     @Test
     void testSmallForFloat() throws Throwable {
-        float[] values = new float[]{10, 45, 4, 44, 22};
+        float[] values = {10, 45, 4, 44, 22};
         assertEquals(4,  MathUtils.small(values, 1));
         assertEquals(10, MathUtils.small(values, 2));
         assertEquals(22, MathUtils.small(values, 3));
@@ -380,7 +380,7 @@ class MathUtilsTest {
 
     @Test
     void testSmallForDouble() throws Throwable {
-        double[] values = new double[]{10, 45, 4, 44, 22};
+        double[] values = {10, 45, 4, 44, 22};
         assertEquals(4,  MathUtils.small(values, 1));
         assertEquals(10, MathUtils.small(values, 2));
         assertEquals(22, MathUtils.small(values, 3));
@@ -399,7 +399,7 @@ class MathUtilsTest {
 
     @Test
     void testSmallForT() {
-        Long[] mas = new Long[]{10L, 45L, 4L, 44L, 22L};
+        Long[] mas = {10L, 45L, 4L, 44L, 22L};
         assertEquals(Long.valueOf(4), MathUtils.small(mas, 1));
         assertEquals(Long.valueOf(10), MathUtils.small(mas, 2));
         assertEquals(Long.valueOf(22), MathUtils.small(mas, 3));

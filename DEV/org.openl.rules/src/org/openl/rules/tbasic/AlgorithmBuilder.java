@@ -44,7 +44,7 @@ public class AlgorithmBuilder {
     private static final String BEFORE = "before";
     private static final String AFTER = "after";
 
-    private static final TableParserSpecificationBean[] algSpecifications = new TableParserSpecificationBean[]{
+    private static final TableParserSpecificationBean[] algSpecifications = {
             TableParserSpecificationBean.builder()
                     .keyword("RETURN")
                     .condition(OPTIONAL)

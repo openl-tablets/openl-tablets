@@ -8,10 +8,9 @@ import org.jspecify.annotations.NonNull;
 import org.openl.rules.table.openl.GridCellSourceCodeModule;
 import org.openl.source.IOpenSourceCodeModule;
 import org.openl.syntax.impl.IdentifierNode;
+import org.openl.util.StringUtils;
 
 public class HeaderSyntaxNode extends CellSyntaxNode {
-
-    private static final String[] EMPTY_ARRAY = new String[]{};
 
     public static final String HEADER_TYPE = "org.openl.celltype.header";
 
@@ -24,7 +23,7 @@ public class HeaderSyntaxNode extends CellSyntaxNode {
     private final String[] collectParameters;
 
     public HeaderSyntaxNode(@NonNull GridCellSourceCodeModule module, IdentifierNode headerToken) {
-        this(module, headerToken, false, EMPTY_ARRAY);
+        this(module, headerToken, false, StringUtils.EMPTY_STRING_ARRAY);
     }
 
     public HeaderSyntaxNode(@NonNull GridCellSourceCodeModule module,

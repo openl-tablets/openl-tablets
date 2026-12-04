@@ -190,8 +190,8 @@ public class SimpleMultiModuleInstantiationStrategy implements RulesInstantiatio
             Collection<String> allIncludes = new HashSet<>();
             Collection<String> allExcludes = new HashSet<>();
             collectMethodFilters(allIncludes, allExcludes);
-            String[] includes = new String[]{};
-            String[] excludes = new String[]{};
+            String[] includes = {};
+            String[] excludes = {};
             if (!allIncludes.isEmpty() || !allExcludes.isEmpty()) {
                 includes = allIncludes.toArray(includes);
                 excludes = allExcludes.toArray(excludes);

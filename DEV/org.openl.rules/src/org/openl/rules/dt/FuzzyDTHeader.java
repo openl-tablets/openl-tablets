@@ -7,7 +7,7 @@ import org.openl.rules.fuzzy.OpenLFuzzyUtils.FuzzyResult;
 import org.openl.types.IOpenField;
 
 class FuzzyDTHeader extends DTHeader {
-    private static final int[] EMPTY_INDEXES = new int[]{};
+    private static final int[] EMPTY_INDEXES = {};
 
     @Getter(AccessLevel.PACKAGE)
     private final IOpenField[] fieldsChain;

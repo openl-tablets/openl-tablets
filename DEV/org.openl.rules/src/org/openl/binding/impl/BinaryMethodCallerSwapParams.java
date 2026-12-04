@@ -14,7 +14,7 @@ public class BinaryMethodCallerSwapParams extends MethodCallerDelegator {
     public Object invoke(Object target, Object[] params, IRuntimeEnv env) {
         if (params.length == 2) {
 
-            Object[] params2 = new Object[]{params[1], params[0]};
+            Object[] params2 = {params[1], params[0]};
             return super.invoke(target, params2, env);
         }
 

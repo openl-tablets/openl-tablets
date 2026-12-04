@@ -38,7 +38,7 @@ class GroovyInterfaceScriptGeneratorTest {
     @Test
     void testGenerateWithMethods() throws NoSuchMethodException {
         final String expectedName = "org.openl.generated.test.ServiceWithMethods";
-        final Class<?>[] args2 = new Class<?>[]{Object.class, int.class, Date.class};
+        final Class<?>[] args2 = {Object.class, int.class, Date.class};
         final GroovyInterfaceScriptGenerator generator = new GroovyInterfaceScriptGenerator(expectedName,
                 Arrays.asList(new MethodDescription("doSomething", Object.class, NO_ARGS, null),
                         new MethodDescription("doSomething2", int.class, args2, null),
@@ -58,7 +58,7 @@ class GroovyInterfaceScriptGeneratorTest {
     @Test
     void testGenerateWithMethodsAndAnnotations() throws NoSuchMethodException {
         final String expectedName = "org.openl.generated.test.ServiceWithMethodsAndAnnotations";
-        final Class<?>[] args2 = new Class<?>[]{Object.class, Object.class};
+        final Class<?>[] args2 = {Object.class, Object.class};
         final GroovyInterfaceScriptGenerator generator = new GroovyInterfaceScriptGenerator(expectedName,
                 Collections.singletonList(new MethodDescription("doSomething",
                         Object.class.getName(),
@@ -101,7 +101,7 @@ class GroovyInterfaceScriptGeneratorTest {
     @Test
     void testGenerateWithMethodsAndAnnotationsBuilder2() throws NoSuchMethodException {
         final String expectedName = "org.openl.generated.test.ServiceWithMethodsAndAnnotations";
-        final Class<?>[] args2 = new Class<?>[]{Object.class, Object.class};
+        final Class<?>[] args2 = {Object.class, Object.class};
         final GroovyInterfaceScriptGenerator generator = InterfaceByteCodeBuilder
                 .create(expectedName)
                 .addAbstractMethod(MethodDescriptionBuilder.create("doSomething", Object.class)
@@ -135,7 +135,7 @@ class GroovyInterfaceScriptGeneratorTest {
     @Test
     void testGenerateWithMethodsAndAnnotationsBuilder3() throws NoSuchMethodException {
         final String expectedName = "org.openl.generated.test.ServiceWithMethodsAndAnnotations";
-        final Class<?>[] args2 = new Class<?>[]{Object.class, Object.class};
+        final Class<?>[] args2 = {Object.class, Object.class};
         final GroovyInterfaceScriptGenerator generator = InterfaceByteCodeBuilder
                 .create(expectedName)
                 .addAbstractMethod(MethodDescriptionBuilder.create("doSomething", Object.class)
@@ -169,7 +169,7 @@ class GroovyInterfaceScriptGeneratorTest {
     @Test
     void testGenerateWithMethodsAndAnnotationsBuilder() throws NoSuchMethodException {
         final String expectedName = "org.openl.generated.test.ServiceWithMethodsAndAnnotations";
-        final Class<?>[] args2 = new Class<?>[]{Object.class, Object.class};
+        final Class<?>[] args2 = {Object.class, Object.class};
         final GroovyInterfaceScriptGenerator generator = InterfaceByteCodeBuilder
                 .create(expectedName)
                 .addAbstractMethod(MethodDescriptionBuilder.create("doSomething", Object.class)

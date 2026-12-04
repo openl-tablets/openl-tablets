@@ -63,7 +63,7 @@ class FormattersManagerTest {
 
     @Test
     void testArray() {
-        Integer[] intArray = new Integer[]{12, 34};
+        Integer[] intArray = {12, 34};
         IFormatter formatter = FormattersManager.getFormatter(intArray);
         assertTrue(formatter instanceof ArrayFormatter);
     }

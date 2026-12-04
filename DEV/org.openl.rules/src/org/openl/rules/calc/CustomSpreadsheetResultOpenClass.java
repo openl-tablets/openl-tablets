@@ -59,8 +59,7 @@ import org.openl.vm.IRuntimeEnv;
 
 @Slf4j
 public class CustomSpreadsheetResultOpenClass extends ADynamicClass implements ModuleSpecificType {
-    private static final String[] EMPTY_STRING_ARRAY = new String[]{};
-    private static final String[][] EMPTY_DESCRIPTIONS_ARRAY = new String[][]{};
+    private static final String[][] EMPTY_DESCRIPTIONS_ARRAY = {};
     private static final Comparator<String> FIELD_COMPARATOR = (o1, o2) -> {
         // We do not expect empty fields names, so the length of strings always be greater than zero.
         char c1 = Character.toUpperCase(o1.charAt(0));
@@ -186,10 +185,10 @@ public class CustomSpreadsheetResultOpenClass extends ADynamicClass implements M
 
     public CustomSpreadsheetResultOpenClass(String name, XlsModuleOpenClass module, boolean spreadsheet) {
         this(name,
-                EMPTY_STRING_ARRAY,
-                EMPTY_STRING_ARRAY,
-                EMPTY_STRING_ARRAY,
-                EMPTY_STRING_ARRAY,
+                StringUtils.EMPTY_STRING_ARRAY,
+                StringUtils.EMPTY_STRING_ARRAY,
+                StringUtils.EMPTY_STRING_ARRAY,
+                StringUtils.EMPTY_STRING_ARRAY,
                 EMPTY_DESCRIPTIONS_ARRAY,
                 module,
                 spreadsheet);
@@ -373,8 +372,8 @@ public class CustomSpreadsheetResultOpenClass extends ADynamicClass implements M
         var sameOrder = nRowNames.equals(Arrays.asList(rowNames)) && nColumnNames.equals(Arrays.asList(columnNames));
         if (sameOrder) {
             // the tables added their rows and columns in their order, only their result model names may differ
-            rowNamesForResultModel = nRowNamesForResultModel.toArray(EMPTY_STRING_ARRAY);
-            columnNamesForResultModel = nColumnNamesForResultModel.toArray(EMPTY_STRING_ARRAY);
+            rowNamesForResultModel = nRowNamesForResultModel.toArray(StringUtils.EMPTY_STRING_ARRAY);
+            columnNamesForResultModel = nColumnNamesForResultModel.toArray(StringUtils.EMPTY_STRING_ARRAY);
         } else {
             descriptions = reorderDescriptions(nRowNames, nColumnNames);
             setNames(nRowNames, nRowNamesForResultModel, nColumnNames, nColumnNamesForResultModel);
@@ -386,10 +385,10 @@ public class CustomSpreadsheetResultOpenClass extends ADynamicClass implements M
                           List<String> nRowNamesForResultModel,
                           List<String> nColumnNames,
                           List<String> nColumnNamesForResultModel) {
-        rowNamesForResultModel = nRowNamesForResultModel.toArray(EMPTY_STRING_ARRAY);
-        columnNamesForResultModel = nColumnNamesForResultModel.toArray(EMPTY_STRING_ARRAY);
-        rowNames = nRowNames.toArray(EMPTY_STRING_ARRAY);
-        columnNames = nColumnNames.toArray(EMPTY_STRING_ARRAY);
+        rowNamesForResultModel = nRowNamesForResultModel.toArray(StringUtils.EMPTY_STRING_ARRAY);
+        columnNamesForResultModel = nColumnNamesForResultModel.toArray(StringUtils.EMPTY_STRING_ARRAY);
+        rowNames = nRowNames.toArray(StringUtils.EMPTY_STRING_ARRAY);
+        columnNames = nColumnNames.toArray(StringUtils.EMPTY_STRING_ARRAY);
         fieldsCoordinates = Collections.unmodifiableMap(SpreadsheetResult
                 .buildFieldsCoordinates(columnNames, rowNames, simpleRefByColumn, simpleRefByRow));
     }
@@ -520,10 +519,10 @@ public class CustomSpreadsheetResultOpenClass extends ADynamicClass implements M
 
     /** Removes the rows, the columns and the fields of the type, so that it holds the cells of no table. */
     private void forgetCells() {
-        rowNames = EMPTY_STRING_ARRAY;
-        columnNames = EMPTY_STRING_ARRAY;
-        rowNamesForResultModel = EMPTY_STRING_ARRAY;
-        columnNamesForResultModel = EMPTY_STRING_ARRAY;
+        rowNames = StringUtils.EMPTY_STRING_ARRAY;
+        columnNames = StringUtils.EMPTY_STRING_ARRAY;
+        rowNamesForResultModel = StringUtils.EMPTY_STRING_ARRAY;
+        columnNamesForResultModel = StringUtils.EMPTY_STRING_ARRAY;
         descriptions = EMPTY_DESCRIPTIONS_ARRAY;
         fieldsCoordinates = Map.of();
         simpleRefByRow = true;

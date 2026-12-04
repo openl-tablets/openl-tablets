@@ -131,7 +131,7 @@ public final class JAXRSOpenLServiceEnhancerHelper {
         private static final String BAD_REQUEST_EXAMPLE = "{\"message\": \"Cannot parse 'bar' to JSON\", \"type\": \"BAD_REQUEST\"}";
         private static final String INTERNAL_SERVER_ERROR_MESSAGE = "Internal server errors e.g. compilation or parsing errors, runtime exceptions, etc.";
         private static final String INTERNAL_SERVER_ERROR_EXAMPLE = "{\"message\": \"Failed to load lazy method.\", \"type\": \"COMPILATION\"}";
-        private static final Class<?>[] DEFAULT_API_ERROR_TYPES = new Class<?>[]{JAXRSErrorResponse.class};
+        private static final Class<?>[] DEFAULT_API_ERROR_TYPES = {JAXRSErrorResponse.class};
 
         private static final String REQUEST_PARAMETER_SUFFIX = "Request";
 

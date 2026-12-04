@@ -13,14 +13,14 @@ class FormattersTest {
 
     @Test
     void testPrimitiveArray() {
-        int[] intMas = new int[]{1, 2};
+        int[] intMas = {1, 2};
         IFormatter formatter = FormattersManager.getFormatter(intMas.getClass());
         assertEquals("1,2", formatter.format(intMas));
     }
 
     @Test
     void testMultiDimPrimitiveArray() {
-        double[][] doubleMas = new double[][]{new double[]{1.27, 5.8987}, new double[]{45.345, 123.4578}};
+        double[][] doubleMas = {new double[]{1.27, 5.8987}, new double[]{45.345, 123.4578}};
         IFormatter formatter = FormattersManager.getFormatter(doubleMas.getClass());
         assertEquals("1.27,5.8987,45.345,123.4578", formatter.format(doubleMas));
     }

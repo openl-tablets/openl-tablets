@@ -275,14 +275,14 @@ class ClonerTest {
     @Test
     void testCloneArrayElements() {
         // Case 1
-        Object[] arr1 = new Object[]{new Beans()};
+        Object[] arr1 = {new Beans()};
         Object[] cloned1 = Cloner.clone(arr1);
         assertNotSame(arr1, cloned1);
         assertEquals(arr1.length, cloned1.length);
         assertNotSame(arr1[0], cloned1[0]); // Not immutable
 
         // Case 2
-        Object[] arr2 = new Object[]{new Object()};
+        Object[] arr2 = {new Object()};
         Object[] cloned2 = Cloner.clone(arr2);
         assertNotSame(arr2, cloned2);
         assertEquals(arr2.length, cloned2.length);

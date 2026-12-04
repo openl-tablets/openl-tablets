@@ -208,7 +208,7 @@ public class DatatypeOpenClass extends ADynamicClass implements BelongsToModuleO
                                 field.getType());
                     }
                     if (Objects.equals(datatypeOpenField.getSetter(), javaMethod)) {
-                        IOpenClass[] parameterTypes = new IOpenClass[]{field.getType()};
+                        IOpenClass[] parameterTypes = {field.getType()};
                         return new DatatypeOpenMethod(javaOpenMethod, this, parameterTypes, javaOpenMethod.getType());
                     }
                 }

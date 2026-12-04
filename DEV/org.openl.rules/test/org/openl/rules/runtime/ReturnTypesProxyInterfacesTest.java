@@ -79,7 +79,7 @@ class ReturnTypesProxyInterfacesTest {
 
     @Test
     void testPrimitiveLongArrayReturnType() {
-        final long[] expected = new long[]{1, 2, 3};
+        final long[] expected = {1, 2, 3};
         final var actual = initInstance(PrimitiveLongArrayReturnType.class).doArray();
         assertArraysEquals(expected, actual);
     }

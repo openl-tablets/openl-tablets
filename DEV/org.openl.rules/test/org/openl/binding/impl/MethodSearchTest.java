@@ -64,7 +64,7 @@ class MethodSearchTest extends AbstractMethodSearchTest {
 
         var t = new Object();
         assertInvoke(t, ClassWithGenerics.class, "copy", new Class<?>[]{Object.class}, new Object[]{t});
-        Double[] d = new Double[]{};
+        Double[] d = {};
         assertInvoke(d, ClassWithGenerics.class, "copy", new Class<?>[]{Double[].class}, new Object[]{d});
 
         assertInvoke("M10", ClassWithGenerics.class, "ne", byte[].class, byte.class);

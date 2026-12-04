@@ -173,7 +173,7 @@ public final class DecisionTableHelper {
             TreeMap.class,
             LinkedHashMap.class);
 
-    private static final String[] EMPTY_STRING_ARRAY = new String[]{};
+    private static final String[] EMPTY_STRING_ARRAY = {};
 
     private DecisionTableHelper() {
     }
@@ -1752,8 +1752,8 @@ public final class DecisionTableHelper {
         return 0;
     }
 
-    private static final String[] MIN_MAX_ORDER = new String[]{"min", "max"};
-    private static final String[] MAX_MIN_ORDER = new String[]{"max", "min"};
+    private static final String[] MIN_MAX_ORDER = {"min", "max"};
+    private static final String[] MAX_MIN_ORDER = {"max", "min"};
 
     private static void writeUnmatchedColumns(DecisionTable decisionTable,
                                               ILogicalTable originalTable,

@@ -32,7 +32,7 @@ public final class ConversionRulesController {
         // Utility class
     }
 
-    private static final ConversionRuleBean[] convertionRules = new ConversionRuleBean[]{
+    private static final ConversionRuleBean[] convertionRules = {
             ConversionRuleBean.builder()
                     .operation("SET")
                     .step(s -> s

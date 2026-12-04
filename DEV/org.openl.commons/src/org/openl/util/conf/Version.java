@@ -54,7 +54,7 @@ public class Version implements Comparable<Version> {
     private static final int VARIANT = 2;
     private static final int BUILD = 3;
 
-    private final int[] version = new int[]{-1, -1, -1, -1};
+    private final int[] version = {-1, -1, -1, -1};
     private final String pattern;
 
     private static int calcNumbersSeparatedByDots(String s, int from, String pattern) {

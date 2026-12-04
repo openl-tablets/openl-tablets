@@ -24,8 +24,8 @@ class DimensionalPropertyValidator2Test {
 
     @Test
     void test_loopInternal_UNKNOWN_overlapState() {
-        final String[] propA = new String[]{"A", "B", "C"};
-        final String[] propB = new String[]{"A", "B", "C"};
+        final String[] propA = {"A", "B", "C"};
+        final String[] propB = {"A", "B", "C"};
         final var key = "somekey";
 
         final var actual = validator.loopInternal(startState, vResult, key, propA, propB);

@@ -37,7 +37,7 @@ public class Parser implements IOpenParser {
 
     protected IParsedCode getInvalidCode(String message, IOpenSourceCodeModule source) {
         SyntaxNodeException error = SyntaxNodeExceptionUtils.createError(message, source);
-        SyntaxNodeException[] errors = new SyntaxNodeException[]{error};
+        SyntaxNodeException[] errors = {error};
 
         return new ParsedCode(null, errors, null);
     }

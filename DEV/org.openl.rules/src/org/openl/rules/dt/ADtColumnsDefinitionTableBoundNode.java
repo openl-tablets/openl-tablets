@@ -445,7 +445,7 @@ public abstract class ADtColumnsDefinitionTableBoundNode extends ATableBoundNode
 
     /** The names of the header columns, each at its {@code *_INDEX}. */
     private static final List<String> HEADERS = List.of("inputs", "expression", "parameter", "title");
-    private static final int[] DEFAULT_HEADER_INDEXES = new int[]{0, 1, 2, 3};
+    private static final int[] DEFAULT_HEADER_INDEXES = {0, 1, 2, 3};
     private static final int INPUTS_INDEX = 0;
     private static final int EXPRESSION_INDEX = 1;
     private static final int PARAMETER_INDEX = 2;

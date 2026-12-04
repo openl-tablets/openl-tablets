@@ -169,7 +169,7 @@ public class BinaryOperatorNodeBinder extends ANodeBinder {
 
         if (inverse != null) {
 
-            IOpenClass[] invTypes = new IOpenClass[]{types[1], types[0]};
+            IOpenClass[] invTypes = {types[1], types[0]};
             methodCaller = findSingleBinaryOperatorMethodCaller(inverse, invTypes, bindingContext);
 
             if (methodCaller != null) {

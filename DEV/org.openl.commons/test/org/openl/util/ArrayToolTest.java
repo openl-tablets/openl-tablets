@@ -18,15 +18,15 @@ class ArrayToolTest {
 
         var value1 = 12;
         var value2 = (double) 11;
-        Object[] array = new Object[]{value1, null, value2};
+        Object[] array = {value1, null, value2};
 
-        Object[] expected = new Object[]{value1, value2};
+        Object[] expected = {value1, value2};
 
         Object[] actual = ArrayTool.removeNulls(array);
         assertEquals(2, actual.length);
         assertArrayEquals(expected, actual);
 
-        Object[] allNulls = new Object[]{null, null, null, null};
+        Object[] allNulls = {null, null, null, null};
         Object[] actual1 = ArrayTool.removeNulls(allNulls);
         assertEquals(0, actual1.length);
     }
