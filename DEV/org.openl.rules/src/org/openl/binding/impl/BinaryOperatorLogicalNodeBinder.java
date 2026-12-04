@@ -1,12 +1,21 @@
 package org.openl.binding.impl;
 
+import lombok.RequiredArgsConstructor;
+
 import org.openl.binding.IBindingContext;
 import org.openl.binding.IBoundNode;
 import org.openl.syntax.ISyntaxNode;
 import org.openl.types.IMethodCaller;
 import org.openl.types.IOpenClass;
 
-public class BinaryOperatorOrNodeBinder extends BinaryOperatorNodeBinder {
+/**
+ * Binds the logical {@code and} and {@code or} operators.
+ */
+@RequiredArgsConstructor
+public class BinaryOperatorLogicalNodeBinder extends BinaryOperatorNodeBinder {
+
+    /** {@code true} for the {@code and} operator, {@code false} for {@code or}. */
+    private final boolean and;
 
     @Override
     public IBoundNode bind(ISyntaxNode node, IBindingContext bindingContext) throws Exception {
@@ -16,7 +25,6 @@ public class BinaryOperatorOrNodeBinder extends BinaryOperatorNodeBinder {
         }
 
         IBoundNode[] children = bindChildren(node, bindingContext);
-
         var left = children[0];
         var right = children[1];
 
@@ -26,7 +34,7 @@ public class BinaryOperatorOrNodeBinder extends BinaryOperatorNodeBinder {
         if ((leftType.getInstanceClass() == boolean.class || leftType.getInstanceClass() == Boolean.class) && (rightType
                 .getInstanceClass() == boolean.class || rightType.getInstanceClass() == Boolean.class)) {
 
-            return new BinaryOpNodeOr(node, left, right);
+            return and ? new BinaryOpNodeAnd(node, left, right) : new BinaryOpNodeOr(node, left, right);
         }
 
         var index = node.getType().lastIndexOf('.');
