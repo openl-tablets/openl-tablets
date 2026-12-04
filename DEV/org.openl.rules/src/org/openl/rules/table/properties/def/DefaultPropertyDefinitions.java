@@ -1,6 +1,5 @@
 package org.openl.rules.table.properties.def;
 
-import java.lang.reflect.Array;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
@@ -26,6 +25,7 @@ import org.openl.rules.table.properties.model.PropertyModel;
 import org.openl.rules.table.properties.model.Role;
 import org.openl.rules.table.properties.model.TableProperty;
 import org.openl.rules.table.properties.model.ValueType;
+import org.openl.types.IOpenClass;
 import org.openl.types.java.JavaOpenClass;
 
 /**
@@ -44,7 +44,7 @@ public final class DefaultPropertyDefinitions {
     private static final String LAST = "nature";
 
     /** The Java enums the built-in lists of values are tied to, by the name of their dimension. */
-    private static final Map<String, Class<?>> ENUMS = Map.of("caRegion",
+    static final Map<String, Class<?>> ENUMS = Map.of("caRegion",
             CaRegionsEnum.class,
             "caProvince",
             CaProvincesEnum.class,
@@ -111,7 +111,7 @@ public final class DefaultPropertyDefinitions {
         definition.setGroup(BUSINESS_DIMENSION);
         definition.setDimensional(property.role() != Role.LABEL || ranked);
         definition.setSystem(false);
-        definition.setType(JavaOpenClass.getOpenClass(type(dimension, property.role())));
+        definition.setType(type(dimension, property.role()));
         definition.setFormat(dimension.type() == ValueType.DATE ? DATE_TIME_FORMAT : null);
         definition.setExpression(expression(dimension, property.role()));
         definition.setConstraints(constraints(dimension, property.role()));
@@ -131,16 +131,17 @@ public final class DefaultPropertyDefinitions {
         return definition;
     }
 
-    /** The Java type of a table property: the type of one value, or an array of it for a list. */
-    private static Class<?> type(Dimension dimension, Role role) {
-        var value = switch (dimension.type()) {
+    /** The type of a table property: the type of one value, or an array of it for a list. */
+    private static IOpenClass type(Dimension dimension, Role role) {
+        // A list of values of a project has no Java enum: its values are the codes of its value type.
+        var own = ValueTypes.of(dimension);
+        var value = own != null ? own : JavaOpenClass.getOpenClass(switch (dimension.type()) {
             case DATE -> Date.class;
             case INTEGER -> Integer.class;
             case STRING -> String.class;
-            // A list of values of a project has no Java enum: its values are kept as their codes.
-            case ENUM -> ENUMS.getOrDefault(dimension.name(), String.class);
-        };
-        return role == Role.IN ? Array.newInstance(value, 0).getClass() : value;
+            case ENUM -> ENUMS.get(dimension.name());
+        });
+        return role == Role.IN ? value.getArrayType(1) : value;
     }
 
     private static MatchingExpression expression(Dimension dimension, Role role) {
