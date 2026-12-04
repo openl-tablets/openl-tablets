@@ -805,7 +805,10 @@ Each stage is one change that builds and passes on its own.
       ones; a whole number is read as well. A project is resolved before its properties are known, so
       `BusinessFileNameProperties` reads the file name of a module again when the module is compiled. A project
       with a file name processor of its own is left as it is.
-    - Still to do: custom properties in `$properties` and in the dispatcher table.
+    - The dispatcher table generated for the versions of a rule takes the attributes of the context of the
+      project as its parameters, and gets a condition for each property of the project the versions differ by. A
+      label gets no condition.
+    - Still to do: custom properties in `$properties`.
 5. **Value types.** The type of a property with values, the aliases of the built-in enums, a list of the
    project for a built-in property; matching by codes.
 6. **Priority.** `priority.conf` and `specific`.
