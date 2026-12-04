@@ -3,6 +3,7 @@ package org.openl.rules.serialization;
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 import java.util.concurrent.atomic.AtomicLong;
@@ -317,8 +318,10 @@ public class ProjectJacksonObjectMapperFactoryBean {
             }
         }
         forEachType(xlsModuleOpenClass,
-                e -> addMixInAnnotationsToDatatype(objectMapper, e, conflictedRootNames.get(e.getInstanceClass())),
-                e -> addMixInAnnotationsToSprBeanClass(objectMapper, e, conflictedRootNames.get(e.getBeanClass())));
+                e -> addMixInAnnotations(objectMapper, e.getInstanceClass(), conflictedRootNames, "DatatypeClass",
+                        JsonInclude.Include.NON_EMPTY),
+                e -> addMixInAnnotations(objectMapper, e.getBeanClass(), conflictedRootNames, "SprBeanClass",
+                        JsonInclude.Include.NON_NULL));
     }
 
     protected ObjectMapper enhanceObjectMapper(ObjectMapper objectMapper) {
@@ -389,53 +392,28 @@ public class ProjectJacksonObjectMapperFactoryBean {
         }
     }
 
-    private void addMixInAnnotationsToSprBeanClass(ObjectMapper objectMapper,
-                                                   CustomSpreadsheetResultOpenClass customSpreadsheetResultOpenClass,
-                                                   String rootName) {
-        Class<?> sprBeanClass = customSpreadsheetResultOpenClass.getBeanClass();
-        var originalMixInClass = objectMapper.findMixInClassFor(sprBeanClass);
-        var mixInClass = enhanceMixInClassForSprBeanClass(
-                originalMixInClass != null ? originalMixInClass : NonNullMixIn.class,
-                rootName,
-                getClassLoader());
-        objectMapper.addMixIn(sprBeanClass, mixInClass);
+    private void addMixInAnnotations(ObjectMapper objectMapper,
+                                     Class<?> beanClass,
+                                     Map<Class<?>, String> rootNames,
+                                     String kind,
+                                     JsonInclude.Include include) {
+        var originalMixInClass = objectMapper.findMixInClassFor(beanClass);
+        var mixInClass = enhanceMixInClass(originalMixInClass != null ? originalMixInClass : NonNullMixIn.class,
+                rootNames.get(beanClass),
+                kind,
+                include);
+        objectMapper.addMixIn(beanClass, mixInClass);
     }
 
-    private void addMixInAnnotationsToDatatype(ObjectMapper objectMapper,
-                                               DatatypeOpenClass datatypeOpenClass,
-                                               String rootName) {
-        var originalMixInClass = objectMapper.findMixInClassFor(datatypeOpenClass.getInstanceClass());
-        var mixInClass = enhanceMixInClassForDatatypeClass(
-                originalMixInClass != null ? originalMixInClass : NonNullMixIn.class,
-                rootName,
-                getClassLoader());
-        objectMapper.addMixIn(datatypeOpenClass.getInstanceClass(), mixInClass);
-    }
-
-    private Class<?> enhanceMixInClassForSprBeanClass(Class<?> originalMixInClass,
-                                                      String rootName,
-                                                      ClassLoader classLoader) {
-        var className = originalMixInClass.getName() + "$EnhancedMixInClassForSprBeanClass$" + incrementer
+    private Class<?> enhanceMixInClass(Class<?> originalMixInClass,
+                                       String rootName,
+                                       String kind,
+                                       JsonInclude.Include include) {
+        var className = originalMixInClass.getName() + "$EnhancedMixInClassFor" + kind + "$" + incrementer
                 .getAndIncrement();
         var classWriter = new ClassWriter(0);
-        var classVisitor = new SpreadsheetResultBeanClassMixInAnnotationsWriter(classWriter,
-                className,
-                originalMixInClass,
-                rootName);
-        return defineAndLoadClass(originalMixInClass, classLoader, className, classWriter, classVisitor);
-    }
-
-    private Class<?> enhanceMixInClassForDatatypeClass(Class<?> originalMixInClass,
-                                                       String rootName,
-                                                       ClassLoader classLoader) {
-        var className = originalMixInClass.getName() + "$EnhancedMixInClassForDatatypeClass$" + incrementer
-                .getAndIncrement();
-        var classWriter = new ClassWriter(0);
-        var classVisitor = new DatatypeOpenClassMixInAnnotationsWriter(classWriter,
-                className,
-                originalMixInClass,
-                rootName);
-        return defineAndLoadClass(originalMixInClass, classLoader, className, classWriter, classVisitor);
+        var classVisitor = new MixInAnnotationsWriter(classWriter, className, originalMixInClass, rootName, include);
+        return defineAndLoadClass(originalMixInClass, getClassLoader(), className, classWriter, classVisitor);
     }
 
     private Class<?> defineAndLoadClass(Class<?> originalMixInClass,

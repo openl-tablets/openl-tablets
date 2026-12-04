@@ -7,19 +7,26 @@ import org.objectweb.asm.ClassVisitor;
 import org.objectweb.asm.Opcodes;
 import org.objectweb.asm.Type;
 
-class SpreadsheetResultBeanClassMixInAnnotationsWriter extends ClassVisitor {
+/**
+ * Copies a mix-in class under a new name and adds the {@link JsonInclude} and {@link JsonRootName} annotations
+ * the original class does not declare.
+ */
+class MixInAnnotationsWriter extends ClassVisitor {
     private final String className;
     private final Class<?> originalMixInClass;
     private final String rootName;
+    private final JsonInclude.Include include;
 
-    public SpreadsheetResultBeanClassMixInAnnotationsWriter(ClassVisitor delegatedClassVisitor,
-                                                            String className,
-                                                            Class<?> originalMixInClass,
-                                                            String rootName) {
+    MixInAnnotationsWriter(ClassVisitor delegatedClassVisitor,
+                           String className,
+                           Class<?> originalMixInClass,
+                           String rootName,
+                           JsonInclude.Include include) {
         super(Opcodes.ASM5, delegatedClassVisitor);
         this.className = className;
         this.originalMixInClass = originalMixInClass;
         this.rootName = rootName;
+        this.include = include;
     }
 
     @Override
@@ -32,7 +39,7 @@ class SpreadsheetResultBeanClassMixInAnnotationsWriter extends ClassVisitor {
         super.visit(version, access, className.replace('.', '/'), signature, superName, interfaces);
         if (!originalMixInClass.isAnnotationPresent(JsonInclude.class)) {
             var av = cv.visitAnnotation(Type.getDescriptor(JsonInclude.class), true);
-            av.visitEnum("value", Type.getDescriptor(JsonInclude.Include.class), JsonInclude.Include.NON_NULL.name());
+            av.visitEnum("value", Type.getDescriptor(JsonInclude.Include.class), include.name());
             av.visitEnd();
         }
         if (StringUtils.isNotBlank(rootName) && !originalMixInClass.isAnnotationPresent(JsonRootName.class)) {
