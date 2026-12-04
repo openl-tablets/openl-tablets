@@ -31,7 +31,6 @@ public class DefaultPropertiesContextMatcher {
     }
 
     protected void initialize() {
-        // <<< INSERT >>>
         constraints.put("effectiveDate",
                 new MatchingConstraint<>(ITableProperties::getEffectiveDate,
                         IRulesRuntimeContext::getCurrentDate,
@@ -88,7 +87,6 @@ public class DefaultPropertiesContextMatcher {
                 new MatchingConstraint<>(ITableProperties::getNature,
                         IRulesRuntimeContext::getNature,
                         MatchingConstraint::eq));
-        // <<< END INSERT >>>
     }
 
 }

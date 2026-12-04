@@ -156,7 +156,6 @@ public class DefaultRulesRuntimeContext implements IRulesRuntimeContext, IRulesR
         }
     }
 
-    // <<< INSERT >>>
 
     /**
      * The default implementation Object.clone() method returns a Shallow Copy.
@@ -383,6 +382,5 @@ public class DefaultRulesRuntimeContext implements IRulesRuntimeContext, IRulesR
         contextFields.put(LOCALE_KEY, java.util.Locale.class);
         CONTEXT_PROPERTIES = Collections.unmodifiableMap(contextFields);
     }
-    // <<< END INSERT >>>
 
 }

@@ -7,13 +7,11 @@ import org.openl.rules.validation.MethodUnreachableStatementValidator;
 import org.openl.rules.validation.UniqueMethodParameterNamesValidator;
 
 /**
- * The current implementation of compile context used for rules projects and contains part of code that is auto
- * generated to simplify rules projects configuration. Do not used this class separately.
+ * The compile context of rules projects. It registers the validators of the tables and of their properties.
  */
 public class RulesCompileContext extends DefaultCompileContext {
 
     public RulesCompileContext() {
-        // <<< INSERT >>>
         addValidator(new org.openl.rules.validation.UniquePropertyValueValidator("name"));
         addValidator(new org.openl.rules.validation.RegexpPropertyValidator("version", "regexp:([0-9]{1,9})\\.([0-9]{1,9})\\.([0-9]{1,9})"));
         addValidator(new org.openl.rules.validation.ActivePropertyValidator());
@@ -22,7 +20,6 @@ public class RulesCompileContext extends DefaultCompileContext {
         addValidator(new org.openl.rules.validation.RegexpPropertyValidator("datatypePackage", "regexp:([a-zA-Z_]{1}[a-zA-Z0-9_]*(\\.[a-zA-Z_]{1}[a-zA-Z0-9_]*)*)"));
         addValidator(new org.openl.rules.validation.RegexpPropertyValidator("spreadsheetResultPackage", "regexp:([a-zA-Z_]{1}[a-zA-Z0-9_]*(\\.[a-zA-Z_]{1}[a-zA-Z0-9_]*)*)"));
         addValidator(new org.openl.rules.validation.RegexpPropertyValidator("precision", "regexp:(-?[0-9][0-9]?|([1-9][0-9]?)?sf)"));
-        // <<< END INSERT >>>
 
         // implicit validators
         addValidator(new GapOverlapValidator());

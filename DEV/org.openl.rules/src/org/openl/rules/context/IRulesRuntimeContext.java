@@ -20,7 +20,6 @@ public interface IRulesRuntimeContext extends IRuntimeContext {
 
     void setValue(String name, Object value);
 
-    // <<< INSERT >>>
     java.util.Date getCurrentDate();
 
     void setCurrentDate(java.util.Date currentDate);
@@ -73,7 +72,6 @@ public interface IRulesRuntimeContext extends IRuntimeContext {
 
     void setLocale(java.util.Locale locale);
 
-    // <<< END INSERT >>>
 
     // Public API: clients clone runtime contexts; removing clone() would break them.
     @SuppressWarnings("java:S2975")
