@@ -1,11 +1,3 @@
-#foreach( $tablePropertyDefinition in $tablePropertyDefinitions )
-#set( $accessorName = $tool.formatAccessorName($tablePropertyDefinition.Name) )
-    @Override
-    public $tool.getNullableTypeName($tablePropertyDefinition.Type.InstanceClass) get${accessorName}() {
-        return properties.get${accessorName}();
-    }
-
-#end
     @Override
     public String toString() {
         var sb = new StringBuilder();
