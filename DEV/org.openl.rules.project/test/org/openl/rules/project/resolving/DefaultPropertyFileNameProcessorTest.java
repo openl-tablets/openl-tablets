@@ -371,7 +371,7 @@ class DefaultPropertyFileNameProcessorTest {
     @Test
     void businessPropertiesOfAProjectAreReadByTheirTypes() throws Exception {
         var files = new LinkedHashMap<String, String>();
-        files.put("channel.properties", "WEB=Web\n");
+        files.put("channel.properties", "WEB=Web\nAGENT=Agent\nPHONE=Phone\n");
         files.put("age.properties", "@type=Integer\n@from=minAge\n");
         files.put("signed.properties", "@type=Date\n@to=signedBefore\n");
         var model = PropertyModelLoader.load(List.of(PropertyModel.builtIn()), files);
@@ -389,6 +389,9 @@ class DefaultPropertyFileNameProcessorTest {
         assertEquals(Set.of("channel", "minAge", "signedBefore", "lob"),
             properties.getAllDimensionalProperties().keySet());
         assertThrows(NoMatchFileNameException.class, () -> processor.process("WEB_old_2026-12-04_auto.xlsx"));
+        assertArrayEquals(new String[]{ "AGENT", "PHONE", "WEB" },
+            (String[]) processor.process("Any_18_2026-12-04_auto.xlsx").getPropertyValue("channel"));
+        assertThrows(NoMatchFileNameException.class, () -> processor.process("WEB,FAX_18_2026-12-04_auto.xlsx"));
         assertThrows(InvalidFileNamePatternException.class,
             () -> new DefaultPropertiesFileNameProcessor("%channel%"));
     }
