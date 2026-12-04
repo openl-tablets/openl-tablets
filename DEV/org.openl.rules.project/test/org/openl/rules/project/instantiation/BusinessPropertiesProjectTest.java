@@ -21,6 +21,7 @@ import org.junit.jupiter.api.io.TempDir;
 import org.openl.message.OpenLMessage;
 import org.openl.message.Severity;
 import org.openl.rules.context.DefaultRulesRuntimeContext;
+import org.openl.rules.enumeration.CountriesEnum;
 import org.openl.rules.lang.xls.binding.XlsModuleOpenClass;
 import org.openl.rules.lang.xls.syntax.TableSyntaxNode;
 import org.openl.rules.project.instantiation.SimpleProjectEngineFactory.SimpleProjectEngineFactoryBuilder;
@@ -359,6 +360,61 @@ class BusinessPropertiesProjectTest {
 
         assertEquals(List.of(), errors(factory));
         assertEquals("New York-California", greet(factory));
+    }
+
+    @Test
+    void listOfAProjectReplacesABuiltInList() throws Exception {
+        write("main/business-properties/country.properties", "US=United States\nXK=Kosovo\n");
+        writeWorkbook("main", "greet", "country", "US", "XK");
+        var factory = factory();
+
+        assertEquals(List.of(), errors(factory));
+        assertEquals("XK", greet(factory, "country", "XK"));
+        assertEquals("US", greet(factory, "country", "US"));
+        assertEquals("US", greet(factory, "country", CountriesEnum.US));
+    }
+
+    @Test
+    void codeOutOfTheListOfAProjectIsAnErrorForABuiltInDimensionToo() throws Exception {
+        write("main/business-properties/country.properties", "US=United States\nXK=Kosovo\n");
+        writeWorkbook("main", "greet", "country", "US", "DE");
+
+        var errors = errors(factory());
+
+        assertTrue(errors.stream().anyMatch(error -> error.contains("DE")), errors::toString);
+    }
+
+    @Test
+    void redefinedListIsTheTypeOfItsDimensionAndTheEnumKeepsItsName() throws Exception {
+        write("main/business-properties/country.properties", "US=United States\nXK=Kosovo\n");
+        try (var workbook = new XSSFWorkbook();
+                var output = Files.newOutputStream(workspace.resolve("main/rules.xlsx"))) {
+            var sheet = workbook.createSheet("Rules");
+            writeTable(sheet, 1, "greet", "country", "XK", "= name($properties.country, CountriesEnum.DE)");
+            writeMethod(sheet, 7, "String name(Country[] codes, CountriesEnum constant)",
+                "return codes[0] + \"-\" + constant.name();");
+            workbook.write(output);
+        }
+        var factory = factory();
+
+        assertEquals(List.of(), errors(factory));
+        assertEquals("XK-DE", greet(factory, "country", "XK"));
+    }
+
+    @Test
+    void testTableFillsACodeOfARedefinedList() throws Exception {
+        write("main/business-properties/country.properties", "US=United States\nXK=Kosovo\n");
+        writeWorkbook("main", "greet", "country", "US", "XK");
+        writeTest("main", "country", "US", "XK");
+        var factory = factory(false);
+        var module = module(factory);
+        var env = new SimpleRulesVM().getRuntimeEnv();
+
+        assertEquals(List.of(), errors(factory));
+        var results = (TestUnitsResults) module.getMethod("greetTest", IOpenClass.EMPTY)
+            .invoke(module.newInstance(env), new Object[0], env);
+        assertEquals(2, results.getNumberOfTestUnits());
+        assertEquals(0, results.getNumberOfFailures());
     }
 
     @Test
