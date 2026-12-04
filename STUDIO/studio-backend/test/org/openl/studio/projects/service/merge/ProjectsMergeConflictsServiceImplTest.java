@@ -10,6 +10,7 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.argThat;
 import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.ArgumentMatchers.isNull;
 import static org.mockito.Mockito.lenient;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
@@ -284,6 +285,31 @@ class ProjectsMergeConflictsServiceImplTest {
 
         assertEquals("openl.error.404.project.merge.conflict.file.side.not.found", exception.getErrorCode());
         assertArrayEquals(new Object[]{ConflictBase.BASE, FIRST_FILE}, exception.getArgs());
+    }
+
+    /**
+     * Histories with no commit in common hold no base version: choosing it deletes the file, as a base that does
+     * not hold the file does, without reading a version that is not there.
+     */
+    @Test
+    void choosingTheBaseOfHistoriesWithNoCommitInCommonDeletesTheFile() throws Exception {
+        var context = createContext(mock(MergeChangesService.class), null, FIRST_FILE);
+        var repository = context.repository();
+        var resolution = ArgumentCaptor.forClass(ConflictResolveData.class);
+        when(repository.merge(eq("feature"), any(), resolution.capture()))
+                .thenReturn(new MergeOutcome("before", "after", List.of(), List.of()));
+
+        context.service().resolveConflicts(context.conflict(),
+                List.of(new FileConflictResolution(FIRST_FILE, ConflictResolutionStrategy.BASE)),
+                Map.of(),
+                "Resolved");
+
+        var file = StreamSupport.stream(resolution.getValue().getResolvedFiles().spliterator(), false)
+                .filter(item -> FIRST_FILE.equals(item.getData().getName()))
+                .findFirst()
+                .orElseThrow();
+        assertNull(file.getStream());
+        verify(repository, never()).readHistory(anyString(), isNull());
     }
 
     @Test

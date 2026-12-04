@@ -283,7 +283,8 @@ contain the project when it is opened. Proceed as follows:
         user are lost.
     -   **Use theirs** — changes in the selected branch are applied on merge. The changes made by you are lost.
     -   **Use base** — the common base version of the file is applied on merge. Changes from both branches are
-        discarded.
+        discarded. When the base version does not hold the file, as when the branches have no commit in common, the
+        file is deleted.
     -   **Merge line by line** — the changes of both branches are combined, and you decide only the lines both
         branches changed, as described below. The option is offered for a text file written in UTF-8 that both your
         version and their version hold, and not for an Excel file or another binary file.

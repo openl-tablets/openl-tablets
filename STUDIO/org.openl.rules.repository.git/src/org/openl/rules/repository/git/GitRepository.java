@@ -1402,7 +1402,9 @@ public class GitRepository implements BranchRepository, IgnoringRepository, Clos
         }
         var mergedCommits = mergeResult.getMergedCommits();
         var repository = git().getRepository();
-        var baseCommit = versionOf(mergeResult.getBase());
+        // Branches of unrelated histories have no commit in common
+        var base = mergeResult.getBase();
+        var baseCommit = base == null ? null : versionOf(base);
 
         // The first merged commit is ours when their changes are merged into our branch, the second one is theirs
         var firstId = mergedCommits.length > 0 ? mergedCommits[0] : null;
@@ -1580,6 +1582,10 @@ public class GitRepository implements BranchRepository, IgnoringRepository, Clos
         var baseCommit = conflict.baseCommit();
         var ourCommit = conflict.ourCommit();
         var theirCommit = conflict.theirCommit();
+        if (baseCommit == null || ourCommit == null || theirCommit == null) {
+            // Without the three versions the workbooks cannot be compared
+            return null;
+        }
         FileItem baseConflictedFile = null;
         FileItem ourConflictedFile = null;
         FileItem theirConflictedFile = null;
@@ -1654,7 +1660,7 @@ public class GitRepository implements BranchRepository, IgnoringRepository, Clos
     /**
      * The commits of a conflicting merge and the differences of its conflicted files.
      */
-    private record MergeConflict(String baseCommit,
+    private record MergeConflict(@Nullable String baseCommit,
                                  @Nullable String ourCommit,
                                  @Nullable String theirCommit,
                                  Map<String, String> diffs) {
