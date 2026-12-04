@@ -26,6 +26,11 @@ public final class TablePropertiesImpl implements TableProperties {
     @Delegate(types = TableProperties.class)
     private final @NonNull ITableProperties properties;
 
+    /** The value of a property by its name: a property of OpenL or one the project declares. */
+    @Nullable Object value(String name) {
+        return properties.getPropertyValue(name);
+    }
+
     @Override
     public String toString() {
         var sb = new StringBuilder();

@@ -808,7 +808,8 @@ Each stage is one change that builds and passes on its own.
     - The dispatcher table generated for the versions of a rule takes the attributes of the context of the
       project as its parameters, and gets a condition for each property of the project the versions differ by. A
       label gets no condition.
-    - Still to do: custom properties in `$properties`.
+    - A rule reads the properties of the project it is written for through `$properties` and
+      `$dispatchingProperties`, as it reads the built-in ones: `$properties.channel`. Rules only read them.
 5. **Value types.** The type of a property with values, the aliases of the built-in enums, a list of the
    project for a built-in property; matching by codes.
 6. **Priority.** `priority.conf` and `specific`.
