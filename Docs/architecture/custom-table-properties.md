@@ -788,8 +788,10 @@ Each stage is one change that builds and passes on its own.
       the external parameter `PropertyModel.EXTERNAL_PARAMETER`. A mistake of a file is an error of the compilation.
     - `XlsModuleOpenClass` keeps the model and the `DispatchPlan` built from it, and a dispatcher takes the plan of
       its module. So `priority.conf` of a project already decides its dispatching.
+    - `DefaultRulesRuntimeContext.setValue` keeps the value of any name, so a context carries the attributes a
+      project declares.
     - Still to do: custom properties in tables, in `$properties`, in `_context_`, in the dispatcher table and in
-      file name patterns; custom attributes of the context.
+      file name patterns.
 5. **Value types.** The type of a property with values, the aliases of the built-in enums, a list of the
    project for a built-in property; matching by codes.
 6. **Priority.** `priority.conf` and `specific`.
