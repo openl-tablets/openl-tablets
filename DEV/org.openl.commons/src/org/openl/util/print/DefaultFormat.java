@@ -27,29 +27,14 @@ public final class DefaultFormat {
     }
 
     public static StringBuilder format(Object obj, StringBuilder buf) {
-        if (obj == null) {
-            return buf.append("null");
-        }
-
-        if (obj.getClass().isArray()) {
-            return formatArray(obj, buf);
-        }
-
-        if (obj instanceof Collection<?> collection) {
-            return formatCollection(collection, buf);
-        }
-
-        if (obj instanceof Map<?, ?> map) {
-            return formatMap(map, buf);
-        }
-        if (obj instanceof Map.Entry<?, ?> entry) {
-            return formatMapEntry(entry, buf);
-        }
-        if (!obj.getClass().isPrimitive()) {
-            return formatBean(obj, buf);
-        }
-
-        return buf.append(obj);
+        return switch (obj) {
+            case null -> buf.append("null");
+            case Object array when array.getClass().isArray() -> formatArray(array, buf);
+            case Collection<?> collection -> formatCollection(collection, buf);
+            case Map<?, ?> map -> formatMap(map, buf);
+            case Map.Entry<?, ?> entry -> formatMapEntry(entry, buf);
+            default -> formatBean(obj, buf);
+        };
     }
 
     private static StringBuilder formatMapEntry(Map.Entry<?, ?> obj, StringBuilder buf) {

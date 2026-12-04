@@ -43,7 +43,7 @@ class FlattenParameterExportTest extends AbstractParameterExportTest {
         row = sheetToCheck.getRow(rowNum);
         assertRowEquals(row, "ID", "#1");
 
-        row = sheetToCheck.getRow(++rowNum);
+        row = sheetToCheck.getRow(rowNum + 1);
         assertRowEquals(row, "p1", "0.5");
     }
 
@@ -72,7 +72,7 @@ class FlattenParameterExportTest extends AbstractParameterExportTest {
 
         assertRowEquals(row, "ID", "#1", "#2");
 
-        row = sheetToCheck.getRow(++rowNum);
+        row = sheetToCheck.getRow(rowNum + 1);
         assertRowEquals(row, "p1.name", "name1", "name2");
     }
 
@@ -96,7 +96,7 @@ class FlattenParameterExportTest extends AbstractParameterExportTest {
         row = sheetToCheck.getRow(++rowNum);
         assertRowEquals(row, "p1[1].name", "name2", "", "", "");
 
-        assertNull(sheetToCheck.getRow(++rowNum));
+        assertNull(sheetToCheck.getRow(rowNum + 1));
     }
 
     @Test
@@ -176,7 +176,7 @@ class FlattenParameterExportTest extends AbstractParameterExportTest {
         row = sheetToCheck.getRow(++rowNum);
         assertRowEquals(row, "p1.id", "id1");
 
-        assertNull(sheetToCheck.getRow(++rowNum));
+        assertNull(sheetToCheck.getRow(rowNum + 1));
     }
 
     @Test
@@ -207,7 +207,7 @@ class FlattenParameterExportTest extends AbstractParameterExportTest {
         row = sheetToCheck.getRow(++rowNum);
         assertRowEquals(row, "p1.aValues[2].values[0]", "3");
 
-        assertNull(sheetToCheck.getRow(++rowNum));
+        assertNull(sheetToCheck.getRow(rowNum + 1));
     }
 
     @Test
@@ -229,7 +229,7 @@ class FlattenParameterExportTest extends AbstractParameterExportTest {
         row = sheetToCheck.getRow(++rowNum);
         assertRowEquals(row, "p1.filed2.name", "name1");
 
-        assertNull(sheetToCheck.getRow(++rowNum));
+        assertNull(sheetToCheck.getRow(rowNum + 1));
     }
 
     @Test
@@ -257,7 +257,7 @@ class FlattenParameterExportTest extends AbstractParameterExportTest {
         row = sheetToCheck.getRow(++rowNum);
         assertRowEquals(row, "p2", "str1", "str2");
 
-        assertNull(sheetToCheck.getRow(++rowNum));
+        assertNull(sheetToCheck.getRow(rowNum + 1));
     }
 
     @Test
@@ -293,7 +293,7 @@ class FlattenParameterExportTest extends AbstractParameterExportTest {
         row = sheetToCheck.getRow(++rowNum);
         assertRowEquals(row, "p2", "str1", "str2", "str3", "str4");
 
-        assertNull(sheetToCheck.getRow(++rowNum));
+        assertNull(sheetToCheck.getRow(rowNum + 1));
     }
 
     @Test
@@ -337,7 +337,7 @@ class FlattenParameterExportTest extends AbstractParameterExportTest {
         row = sheetToCheck.getRow(++rowNum);
         assertRowEquals(row, "p3", "3.5", "4.5");
 
-        assertNull(sheetToCheck.getRow(++rowNum));
+        assertNull(sheetToCheck.getRow(rowNum + 1));
     }
 
 }

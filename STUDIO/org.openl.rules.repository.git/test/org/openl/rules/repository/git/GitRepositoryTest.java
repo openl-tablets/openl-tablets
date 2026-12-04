@@ -840,8 +840,8 @@ class GitRepositoryTest {
         var local1 = new File(root, "temp1");
         var local2 = new File(root, "temp2");
 
-        String baseCommit = null;
-        String theirCommit = null;
+        String baseCommit;
+        String theirCommit;
 
         final var filePath = "rules/project1/file2";
 
@@ -922,8 +922,8 @@ class GitRepositoryTest {
         var local1 = new File(root, "temp1");
         var local2 = new File(root, "temp2");
 
-        String baseCommit = null;
-        String theirCommit = null;
+        String baseCommit;
+        String theirCommit;
 
         final var filePath = "rules/project1/file2";
 
@@ -966,8 +966,8 @@ class GitRepositoryTest {
         var local1 = new File(root, "temp1");
         var local2 = new File(root, "temp2");
 
-        String baseCommit = null;
-        String theirCommit = null;
+        String baseCommit;
+        String theirCommit;
 
         final var folderPath = "rules/project1";
 
@@ -1078,8 +1078,8 @@ class GitRepositoryTest {
         var local1 = new File(root, "temp1");
         var local2 = new File(root, "temp2");
 
-        String baseCommit = null;
-        String theirCommit = null;
+        String baseCommit;
+        String theirCommit;
 
         final var folderPath = "rules/project1";
 
@@ -1160,8 +1160,8 @@ class GitRepositoryTest {
         var local1 = new File(root, "temp1");
         var local2 = new File(root, "temp2");
 
-        String baseCommit = null;
-        String theirCommit = null;
+        String baseCommit;
+        String theirCommit;
 
         final var folderPath = "rules/project1";
 

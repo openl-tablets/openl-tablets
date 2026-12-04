@@ -43,8 +43,7 @@ class GitRepositoryLockTest {
         Path indexLock = createIndexLock();
         String path = "rules/project1/folder/file4";
         String text = "File located in " + path;
-        var e = assertThrows(IOException.class, () -> createCommitAndCheck(repo, path, text));
-        Throwable cause = e;
+        Throwable cause = assertThrows(IOException.class, () -> createCommitAndCheck(repo, path, text));
         while (cause.getCause() != null) {
             cause = cause.getCause();
         }

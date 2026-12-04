@@ -611,7 +611,7 @@ public class ProjectsController {
                                       @RequestParam(value = "module", required = false) @Parameter(description = "projects.table.get.param.module.desc") String module,
                                       @RequestParam(value = "runState", defaultValue = "false") @Parameter(description = "projects.table.get.param.run-state.desc") boolean runState,
                                       HttpServletResponse response) {
-        var read = raw
+        var view = raw
                 ? projectService.getTableRaw(project, tableId, RawTableRead.builder()
                         .startRow(startRow)
                         .maxRows(maxRows)
@@ -619,15 +619,13 @@ public class ProjectsController {
                         .withStyles(styles)
                         .withMetaInfo(metaInfo)
                         .build(), module)
-                : (EditableTableView) projectService.getTable(project, tableId, module);
-        if (read instanceof TableView view) {
-            if (runState) {
-                view.runState = projectService.getTableRunState(project, tableId, module);
-            }
-            // The version of the table read, which a write of the table names back in the If-Match header.
-            response.setHeader(HttpHeaders.ETAG, EntityVersions.entityTag(view.version));
+                : projectService.getTable(project, tableId, module);
+        if (runState) {
+            view.runState = projectService.getTableRunState(project, tableId, module);
         }
-        return read;
+        // The version of the table read, which a write of the table names back in the If-Match header.
+        response.setHeader(HttpHeaders.ETAG, EntityVersions.entityTag(view.version));
+        return (EditableTableView) view;
     }
 
     @GetMapping("/{projectId}/tables/{tableId}/tests")

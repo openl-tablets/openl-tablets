@@ -211,8 +211,7 @@ class JAXRSOpenLServiceEnhancerTest {
         var f = false;
         var pathAnnotation = enhancedClass.getAnnotation(Path.class);
         if (pathAnnotation != null) {
-            var path = (Path) pathAnnotation;
-            var value = path.value();
+            var value = pathAnnotation.value();
             if (value.equals("/test")) {
                 f = true;
             }

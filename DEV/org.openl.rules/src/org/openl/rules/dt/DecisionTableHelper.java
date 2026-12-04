@@ -1647,10 +1647,10 @@ public final class DecisionTableHelper {
                 var message = "Wrong table structure: Wrong rule numbers column index.";
                 throw new OpenLCompilationException(message);
             }
-            if (rule instanceof FuzzyRulesDTHeader fuzzyRulesDTHeader) {
-                grid.setCellValue(fuzzyRulesDTHeader.getColumn(), 0, DecisionTableColumnHeaders.RULE);
+            if (rule instanceof FuzzyRulesDTHeader) {
+                grid.setCellValue(0, 0, DecisionTableColumnHeaders.RULE);
                 if (!bindingContext.isExecutionMode()) {
-                    writeMetaInfoForRule(decisionTable, originalTable, fuzzyRulesDTHeader.getColumn(), 0);
+                    writeMetaInfoForRule(decisionTable, originalTable, 0, 0);
                 }
             }
         }

@@ -48,7 +48,7 @@ class ParameterExportTest extends AbstractParameterExportTest {
         row = sheetToCheck.getRow(rowNum);
         assertRowEquals(row, "ID", "p1");
 
-        row = sheetToCheck.getRow(++rowNum);
+        row = sheetToCheck.getRow(rowNum + 1);
         assertRowEquals(row, "#1", "0.5");
     }
 
@@ -80,7 +80,7 @@ class ParameterExportTest extends AbstractParameterExportTest {
         row = sheetToCheck.getRow(++rowNum);
         assertRowEquals(row, "#1", "name1");
 
-        row = sheetToCheck.getRow(++rowNum);
+        row = sheetToCheck.getRow(rowNum + 1);
         assertRowEquals(row, "#2", "name2");
     }
 
@@ -96,7 +96,7 @@ class ParameterExportTest extends AbstractParameterExportTest {
         var rowNum = BaseExport.FIRST_ROW + 2;
         var row = sheetToCheck.getRow(rowNum);
         assertRowEquals(row, "ID", "p1", "p2[\"key1\"]:Integer", "p2[\"key2\"]:Integer");
-        row = sheetToCheck.getRow(++rowNum);
+        row = sheetToCheck.getRow(rowNum + 1);
         assertRowEquals(row, "#1", "12,23.0", "123", "333");
     }
 
@@ -112,7 +112,7 @@ class ParameterExportTest extends AbstractParameterExportTest {
         var sheetToCheck = saveAndReadSheet();
         var rowNum = BaseExport.FIRST_ROW + 2;
         assertRowEquals(sheetToCheck.getRow(rowNum), "ID", "p1");
-        assertRowEquals(sheetToCheck.getRow(++rowNum), "#1", "");
+        assertRowEquals(sheetToCheck.getRow(rowNum + 1), "#1", "");
     }
 
     @Test
@@ -126,7 +126,7 @@ class ParameterExportTest extends AbstractParameterExportTest {
         var rowNum = BaseExport.FIRST_ROW + 2;
         // The key is named all the same; with nothing under it there is no type to name after it.
         assertRowEquals(sheetToCheck.getRow(rowNum), "ID", "p1[\"key1\"]:Integer", "p1[\"key2\"]");
-        assertRowEquals(sheetToCheck.getRow(++rowNum), "#1", "123", "");
+        assertRowEquals(sheetToCheck.getRow(rowNum + 1), "#1", "123", "");
     }
 
     /**
@@ -147,7 +147,7 @@ class ParameterExportTest extends AbstractParameterExportTest {
         var rowNum = BaseExport.FIRST_ROW + 2;
         assertRowEquals(sheetToCheck.getRow(rowNum), "ID", "p1[\"a\"]:Integer", "p1[\"b\"]:Integer");
         assertRowEquals(sheetToCheck.getRow(++rowNum), "#1", "1", "");
-        assertRowEquals(sheetToCheck.getRow(++rowNum), "#2", "2", "3");
+        assertRowEquals(sheetToCheck.getRow(rowNum + 1), "#2", "2", "3");
     }
 
     @Test
@@ -163,7 +163,7 @@ class ParameterExportTest extends AbstractParameterExportTest {
         var rowNum = BaseExport.FIRST_ROW + 2;
         assertRowEquals(sheetToCheck.getRow(rowNum), "ID", "p1[\"a\"]:Integer", "p1[\"b\"]:Integer");
         assertRowEquals(sheetToCheck.getRow(++rowNum), "#1", "", "");
-        assertRowEquals(sheetToCheck.getRow(++rowNum), "#2", "1", "2");
+        assertRowEquals(sheetToCheck.getRow(rowNum + 1), "#2", "1", "2");
     }
 
     @Test
@@ -179,7 +179,7 @@ class ParameterExportTest extends AbstractParameterExportTest {
         var rowNum = BaseExport.FIRST_ROW + 2;
         var row = sheetToCheck.getRow(rowNum);
         assertRowEquals(row, "ID", "p1.paramList", "p1.mapValues[\"key1\"]:Integer", "p1.mapValues[\"key2\"]:Integer");
-        row = sheetToCheck.getRow(++rowNum);
+        row = sheetToCheck.getRow(rowNum + 1);
         assertRowEquals(row, "#1", "12,23.0", "123", "333");
     }
 
@@ -209,7 +209,7 @@ class ParameterExportTest extends AbstractParameterExportTest {
         row = sheetToCheck.getRow(++rowNum);
         assertRowEquals(row, "#3", "name3");
 
-        row = sheetToCheck.getRow(++rowNum);
+        row = sheetToCheck.getRow(rowNum + 1);
         assertRowEquals(row, "#4", "");
 
         List<CellRangeAddress> mergedRegions = sheetToCheck.getMergedRegions();
@@ -255,7 +255,7 @@ class ParameterExportTest extends AbstractParameterExportTest {
         row = sheetToCheck.getRow(++rowNum);
         assertRowEquals(row, "", "", "", "", "", "n4", "122");
 
-        row = sheetToCheck.getRow(++rowNum);
+        row = sheetToCheck.getRow(rowNum + 1);
         assertRowEquals(row, "", "", "", "", "", "n5", "123");
 
         List<CellRangeAddress> mergedRegions = sheetToCheck.getMergedRegions();
@@ -284,7 +284,7 @@ class ParameterExportTest extends AbstractParameterExportTest {
         row = sheetToCheck.getRow(++rowNum);
         assertRowEquals(row, "#1", "", "", "str1");
 
-        row = sheetToCheck.getRow(++rowNum);
+        row = sheetToCheck.getRow(rowNum + 1);
         assertRowEquals(row, "#2", "name2", "5,6", "str2");
     }
 
@@ -314,7 +314,7 @@ class ParameterExportTest extends AbstractParameterExportTest {
 
         row = sheetToCheck.getRow(++rowNum);
         assertRowEquals(row, "#4", "name4.1", "", "str4");
-        row = sheetToCheck.getRow(++rowNum);
+        row = sheetToCheck.getRow(rowNum + 1);
         assertRowEquals(row, "", "name4.2", "7", "");
 
         List<CellRangeAddress> mergedRegions = sheetToCheck.getMergedRegions();
@@ -358,7 +358,7 @@ class ParameterExportTest extends AbstractParameterExportTest {
         row = sheetToCheck.getRow(++rowNum);
         assertRowEquals(row, "#1", "1", "str1", "3.5");
 
-        row = sheetToCheck.getRow(++rowNum);
+        row = sheetToCheck.getRow(rowNum + 1);
         assertRowEquals(row, "#2", "2", "str2", "4.5");
     }
 
@@ -378,7 +378,7 @@ class ParameterExportTest extends AbstractParameterExportTest {
         row = sheetToCheck.getRow(++rowNum);
         assertRowEquals(row, "#1", "n1", "name1", "", "str1");
 
-        row = sheetToCheck.getRow(++rowNum);
+        row = sheetToCheck.getRow(rowNum + 1);
         assertRowEquals(row, "#2", "n2", "name2", "5,6", "str2");
     }
 

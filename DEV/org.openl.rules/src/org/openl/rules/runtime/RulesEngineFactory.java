@@ -215,7 +215,7 @@ public class RulesEngineFactory<T> {
             var methodMap = prepareMethodMap(clz, openClass);
             var openClassInstance = openClass.newInstance(runtimeEnvBuilder.buildRuntimeEnv());
             var handler = new OpenLRulesMethodHandler(openClassInstance, methodMap, runtimeEnvBuilder);
-            return (T) ASMProxyFactory.newProxyInstance(clz.getClassLoader(), handler, clz);
+            return ASMProxyFactory.newProxyInstance(clz.getClassLoader(), handler, clz);
         } catch (OpenlNotCheckedException ex) {
             throw ex;
         } catch (Exception ex) {

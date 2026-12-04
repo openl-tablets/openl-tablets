@@ -366,7 +366,7 @@ class DependentParametersOptimizedAlgorithm {
             }
         } else {
             BindHelper.processError("Cannot parse array index.", indexNode.getSyntaxNode(), bindingContext);
-            return value;
+            return null;
         }
 
         if (indexNode.getTargetNode() != null) {

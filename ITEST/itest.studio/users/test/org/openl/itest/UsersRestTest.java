@@ -184,7 +184,7 @@ class UsersRestTest {
         assertEquals(smtpServer.getReceivedMessages().length, ++receivedMessagesCounter);
 
         client.send("users-service/mail/users-mail-send.post");
-        assertEquals(smtpServer.getReceivedMessages().length, ++receivedMessagesCounter);
+        assertEquals(smtpServer.getReceivedMessages().length, receivedMessagesCounter + 1);
 
         var message = smtpServer.getReceivedMessages()[smtpServer.getReceivedMessages().length - 1];
         assertEquals("admin@email", message.getRecipients(Message.RecipientType.TO)[0].toString());

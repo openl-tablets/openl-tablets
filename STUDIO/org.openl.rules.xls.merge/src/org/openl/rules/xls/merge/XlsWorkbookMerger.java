@@ -665,16 +665,15 @@ public final class XlsWorkbookMerger implements Closeable {
     public static XlsWorkbookMerger create(InputStream base, InputStream our, InputStream their) throws IOException {
         StreamWorkbook baseBook = null;
         StreamWorkbook ourBook = null;
-        StreamWorkbook theirBook = null;
+        StreamWorkbook theirBook;
         try {
             baseBook = new StreamWorkbook(base, true);
             ourBook = new StreamWorkbook(our, true);
             theirBook = new StreamWorkbook(their, true);
         } catch (IOException | RuntimeException e) {
-            // close all books in case of exception
+            // close the books opened before the failure
             closeQuietly(baseBook);
             closeQuietly(ourBook);
-            closeQuietly(theirBook);
             throw e;
         }
         return new XlsWorkbookMerger(baseBook, ourBook, theirBook);

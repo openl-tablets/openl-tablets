@@ -87,7 +87,7 @@ public class FieldBoundNode extends ATargetBoundNode {
             targetType = getType().getInstanceClass();
         }
         Class<?> componentType = targetType.getComponentType();
-        var nextDim = --dims;
+        var nextDim = dims - 1;
         Object results = Array.newInstance(componentType, paramsLength);
 
         // populate the results array by invoking method for single parameter

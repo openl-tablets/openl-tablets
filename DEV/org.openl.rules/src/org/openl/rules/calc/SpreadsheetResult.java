@@ -603,12 +603,8 @@ public class SpreadsheetResult implements Serializable {
         if (v.getClass().isArray()) {
             return convertBeanArray(v, mapClassToSprOpenClass);
         }
-        if (mapClassToSprOpenClass.containsKey(v.getClass())) {
-            var customSpreadsheetResultOpenClass1 = mapClassToSprOpenClass
-                    .get(v.getClass());
-            return customSpreadsheetResultOpenClass1.createSpreadsheetResult(v, mapClassToSprOpenClass);
-        }
-        return v;
+        var openClass = mapClassToSprOpenClass.get(v.getClass());
+        return openClass == null ? v : openClass.createSpreadsheetResult(v, mapClassToSprOpenClass);
     }
 
     private static Object convertBeanArray(Object v,

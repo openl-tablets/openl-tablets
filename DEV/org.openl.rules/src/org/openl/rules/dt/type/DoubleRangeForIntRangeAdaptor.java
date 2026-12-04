@@ -21,13 +21,8 @@ public final class DoubleRangeForIntRangeAdaptor implements IRangeAdaptor<IntRan
         }
 
         double max = range.getMax();
-        if (max != Double.POSITIVE_INFINITY) {
-            // the max should be moved to the right,
-            // to ensure that range.getUpperBound() will get to the interval
-            //
-            max += Math.ulp(max);
-        }
-        return max;
+        // the max moves to the right, so that the upper bound of the range gets into the interval
+        return max + Math.ulp(max);
     }
 
     @Override

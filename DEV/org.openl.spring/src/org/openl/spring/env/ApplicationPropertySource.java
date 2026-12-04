@@ -208,7 +208,7 @@ public class ApplicationPropertySource extends EnumerablePropertySource<Deque<Pr
             value = StringUtils.trimToEmpty(value);
             return DynamicPropertySource.decode(name, value);
         }
-        return propertyInternal;
+        return null;
     }
 
     private Object getPropertyInternal(String name) {

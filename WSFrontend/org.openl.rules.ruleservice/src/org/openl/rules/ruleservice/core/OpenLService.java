@@ -204,9 +204,7 @@ public final class OpenLService {
             if (this.publishers == null) {
                 this.publishers = new HashSet<>();
             }
-            if (publisher != null) {
-                this.publishers.add(publisher);
-            }
+            this.publishers.add(publisher);
             return this;
         }
 

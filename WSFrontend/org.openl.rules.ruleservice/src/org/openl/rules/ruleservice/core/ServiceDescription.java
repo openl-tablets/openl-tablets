@@ -125,10 +125,7 @@ public final class ServiceDescription {
         }
 
         public ServiceDescriptionBuilder setPublishers(Collection<String> publishers) {
-            this.publishers = new HashSet<>();
-            if (publishers != null) {
-                this.publishers.addAll(publishers);
-            }
+            this.publishers = new HashSet<>(publishers);
             return this;
         }
 

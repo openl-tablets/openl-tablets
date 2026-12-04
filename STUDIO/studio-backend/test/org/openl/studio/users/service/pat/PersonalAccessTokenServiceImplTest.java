@@ -61,7 +61,6 @@ class PersonalAccessTokenServiceImplTest {
     // Valid test publicIds matching validation requirements (exactly 16 Base62 chars)
     private static final String TEST_PUBLIC_ID_1 = "publicId12345678"; // 16 chars
     private static final String TEST_PUBLIC_ID_2 = "publicId2ABCDEFG"; // 16 chars
-    private static final String TEST_PUBLIC_ID_3 = "publicId3HIJKLMN"; // 16 chars
     private static final String TEST_PUBLIC_ID_4 = "abc123DEF4567890"; // 16 chars
 
     @Autowired

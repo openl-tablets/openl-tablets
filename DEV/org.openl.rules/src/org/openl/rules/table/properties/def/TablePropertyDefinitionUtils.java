@@ -256,7 +256,7 @@ public final class TablePropertyDefinitionUtils {
             } else if (!Objects.equals(v1, v2)) {
                 mergeDifferentValues(mergedGlobalProperties, key, v1, v2);
             } else {
-                mergedGlobalProperties.put(key, v1 != null ? v1 : v2);
+                mergedGlobalProperties.put(key, v1);
             }
         }
         return mergedGlobalProperties;

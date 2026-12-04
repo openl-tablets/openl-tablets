@@ -161,7 +161,7 @@ public class LabelManager {
 
         labelType.setLabelType(instructionParts[0]);
         if (instructionParts.length > 1) {
-            labelType.setLoopLabel(loopKeyword.equals(instructionParts[1]));
+            labelType.setLoopLabel(true);
         }
 
         return labelType;

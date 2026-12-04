@@ -154,7 +154,7 @@ public class FlattenParameterExport extends BaseParameterExport {
             return rowNum;
         }
         performWrite(sheet, start, tasks, colNum - 1);
-        return ++rowNum;
+        return rowNum + 1;
     }
 
     private static int getMaxArraySize(TestDescription[] descriptions, Function<Object, Optional<Object>> getFieldValueChain) {
