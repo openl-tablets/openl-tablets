@@ -450,8 +450,8 @@ public abstract class FunctionalRow implements IDecisionRow {
                         .add(class3.toCustomSpreadsheetResultOpenClass());
             } else if (methodBodyType instanceof CustomSpreadsheetResultOpenClass class2) {
                 customSpreadsheetResultOpenClasses.add(class2);
-            } else if (methodBodyType instanceof AnySpreadsheetResultOpenClass || methodBodyType instanceof SpreadsheetResultOpenClass class1 && class1
-                    .getModule() == null) {
+            } else if (methodBodyType instanceof AnySpreadsheetResultOpenClass
+                    || methodBodyType instanceof SpreadsheetResultOpenClass) {
                 return true;
             }
         }
@@ -753,7 +753,6 @@ public abstract class FunctionalRow implements IDecisionRow {
         return storage == null || storage.length == 0 ? 0 : storage[0].size();
     }
 
-    @SuppressWarnings("unchecked")
     @Override
     public void loadValues(Object[] dest, int offset, int ruleN, Object target, Object[] tableParams, IRuntimeEnv env) {
 
