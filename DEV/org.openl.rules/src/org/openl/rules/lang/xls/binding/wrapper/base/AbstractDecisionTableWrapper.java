@@ -49,11 +49,6 @@ public abstract class AbstractDecisionTableWrapper extends DecisionTable {
     }
 
     @Override
-    public void setActionRows(IAction[] actionRows) {
-        delegate.setActionRows(actionRows);
-    }
-
-    @Override
     public IDecisionTableAlgorithm getAlgorithm() {
         return delegate.getAlgorithm();
     }

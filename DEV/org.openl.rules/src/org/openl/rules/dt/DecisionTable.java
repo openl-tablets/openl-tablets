@@ -117,10 +117,6 @@ public class DecisionTable extends ExecutableRulesMethod implements IDecisionTab
         }
     }
 
-    public void setActionRows(IAction[] actionRows) {
-        this.actionRows = actionRows;
-    }
-
     @Override
     public String getDisplayName(int mode) {
         var metaInfo = getHeader().getInfo();
