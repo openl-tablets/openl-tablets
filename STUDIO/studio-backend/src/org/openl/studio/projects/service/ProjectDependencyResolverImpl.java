@@ -23,7 +23,6 @@ import org.springframework.beans.factory.annotation.Lookup;
 import org.springframework.security.concurrent.DelegatingSecurityContextExecutorService;
 import org.springframework.stereotype.Service;
 
-import org.openl.rules.common.ProjectException;
 import org.openl.rules.project.abstraction.RulesProject;
 import org.openl.rules.project.model.ProjectDependencyDescriptor;
 import org.openl.rules.webstudio.dependencies.MavenDependencyResolver;
@@ -135,7 +134,7 @@ public class ProjectDependencyResolverImpl implements ProjectDependencyResolver 
     }
 
     @Override
-    public List<RulesProject> getDependsOnProject(RulesProject project) throws ProjectException {
+    public List<RulesProject> getDependsOnProject(RulesProject project) {
         var dependencyName = dependencyLookupName(project);
         var usedByIndex = listingContext.usedByIndex(this::buildUsedByIndex);
         var repositoryId = project.getRepository().getId();
@@ -157,10 +156,11 @@ public class ProjectDependencyResolverImpl implements ProjectDependencyResolver 
         return project.isLocalOnly() ? projectDescriptorResolver.getLogicalName(project) : project.getBusinessName();
     }
 
-    private Map<String, List<RulesProject>> buildUsedByIndex() throws ProjectException {
+    private Map<String, List<RulesProject>> buildUsedByIndex() {
         var index = new HashMap<String, List<RulesProject>>();
         for (RulesProject pr : getAllProjects()) {
-            var dependencyNames = projectDescriptorResolver.getDependencies(pr).stream()
+            // A project whose rules.xml cannot be read is left out, not the whole index
+            var dependencyNames = declaredDependencies(pr).stream()
                     .map(ProjectDependencyDescriptor::getName)
                     .filter(Objects::nonNull)
                     .collect(Collectors.toSet());

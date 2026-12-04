@@ -107,8 +107,15 @@ public class SecureRepository implements Repository, RepositoryDelegate {
         }
     }
 
+    /**
+     * Whether the user may read the file or the folder of the path.
+     */
+    public boolean canRead(String name) {
+        return simpleRepositoryAclService.isGranted(getId(), aclPath(name), List.of(BasePermission.READ));
+    }
+
     protected void checkReadPermission(String name) throws IOException {
-        if (!simpleRepositoryAclService.isGranted(getId(), aclPath(name), List.of(BasePermission.READ))) {
+        if (!canRead(name)) {
             throw new AccessDeniedException(
                     "There is no permission for reading '%s' from '%s' repository.".formatted(name, getName()));
         }

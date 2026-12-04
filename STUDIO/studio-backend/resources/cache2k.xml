@@ -37,5 +37,10 @@
             <name>projectDescriptors</name>
             <expireAfterWrite>30m</expireAfterWrite>
         </cache>
+        <cache>
+            <!-- The descriptors of committed revisions of rules.xml, which never change: kept until the capacity
+                 evicts them. -->
+            <name>committedProjectDescriptors</name>
+        </cache>
     </caches>
 </cache2k>

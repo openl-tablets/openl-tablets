@@ -5,7 +5,6 @@ import java.util.Objects;
 
 import org.jspecify.annotations.Nullable;
 
-import org.openl.rules.common.ProjectException;
 import org.openl.rules.project.abstraction.RulesProject;
 import org.openl.rules.webstudio.dependencies.ProjectPom;
 
@@ -56,5 +55,5 @@ public interface ProjectDependencyResolver {
     /**
      * Returns all projects that depend on project
      */
-    List<RulesProject> getDependsOnProject(RulesProject project) throws ProjectException;
+    List<RulesProject> getDependsOnProject(RulesProject project);
 }
