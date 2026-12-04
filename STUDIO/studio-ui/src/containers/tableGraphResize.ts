@@ -30,13 +30,13 @@ export interface NodeSize {
 /** The smallest a reader can make a box, in px of the graph: three lines, the name, the rule and a member of an entity. */
 export const MIN_NODE_SIZE = 3 * ENTITY_FONT_SIZE
 
-/**
- * Which edges of a box a handle moves: -1 the left or the top one, 1 the right or the bottom one, 0 neither. A corner
- * moves two edges at once.
- */
+/** Which edge along one axis a handle moves: -1 the left or the top one, 1 the right or the bottom one, 0 neither. */
+type HandleSide = -1 | 0 | 1
+
+/** Which edges of a box a handle moves. A corner moves two edges at once. */
 export interface ResizeHandle {
-    x: -1 | 0 | 1
-    y: -1 | 0 | 1
+    x: HandleSide
+    y: HandleSide
 }
 
 /** The handles of an entity box: its corners and the middles of its edges. */
@@ -70,7 +70,7 @@ export const handlesOf = (node: GraphNode): ResizeHandle[] =>
 export interface NodeBox extends NodeSize, Position {}
 
 /** The new extent of a box along one axis, with the edge across from the moved one kept in place. */
-const stretch = (centre: number, size: number, side: -1 | 0 | 1, shift: number): [number, number] => {
+const stretch = (centre: number, size: number, side: HandleSide, shift: number): [number, number] => {
     if (side === 0) {
         return [centre, size]
     }
@@ -80,11 +80,11 @@ const stretch = (centre: number, size: number, side: -1 | 0 | 1, shift: number):
 }
 
 /**
- * The box a handle drag leaves: the edges the handle moves follow the pointer, and the edges across from them stay in
- * place.
+ * The box a handle leaves once its edges are moved by a shift: the edges the handle moves follow the shift, and the
+ * edges across from them stay in place.
  *
- * A drag never makes a box smaller than {@link MIN_NODE_SIZE}; a box smaller than that already keeps its size until it
- * is dragged larger. The size along an edge the handle does not move stays as it was.
+ * A resize never makes a box smaller than {@link MIN_NODE_SIZE}; a box smaller than that already keeps its size until
+ * it is made larger. The size along an edge the handle does not move stays as it was.
  */
 export const resizedBox = (start: NodeBox, handle: ResizeHandle, dx: number, dy: number): NodeBox => {
     const [x, width] = stretch(start.x, start.width, handle.x, dx)
@@ -127,7 +127,7 @@ export const measuredScale = (element: NodeSingular): TextScale => {
 const SIZE_STYLE = 'width height text-max-width text-wrap text-overflow-wrap'
 
 /**
- * Gives a box of the graph the size the reader dragged it to.
+ * Gives a box of the graph the size the reader resized it to.
  *
  * A table block takes the width alone: the name of its table wraps within it, breaking a long name with no spaces
  * anywhere, and the block is as tall as the wrapped name. An entity box takes the width and the height, and lists as

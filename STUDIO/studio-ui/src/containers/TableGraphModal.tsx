@@ -345,10 +345,10 @@ export const TableGraphModal: React.FC = () => {
     const [propertyNames, setPropertyNames] = useState<Map<string, string>>(new Map())
     // The graph as drawn, for the handles that resize its boxes.
     const [graph, setGraph] = useState<Core>()
-    // The sizes the reader dragged boxes to, by table id. They last while the dialog is open, a new scope and a new
+    // The sizes the reader resized boxes to, by table id. They last while the dialog is open, a new scope and a new
     // appearance included, and are gone the next time it opens.
     const [sizes, setSizes] = useState<ReadonlyMap<string, NodeSize>>(new Map())
-    // Where each resized box stood before its first drag on the graph as drawn, so Reset Size puts it back there.
+    // Where each resized box stood before its first resize on the graph as drawn, so Reset Size puts it back there.
     const homesRef = useRef(new Map<string, Position>())
 
     const containerRef = useRef<HTMLDivElement>(null)
@@ -1227,13 +1227,14 @@ export const TableGraphModal: React.FC = () => {
                         </Space>
                         <div style={{ display: 'flex', flex: 1, minHeight: 0, gap: 8 }}>
                             {/* The frame of the canvas. It cuts the handles of a box panned past the canvas off with it,
-                                and the handles inside it are placed in the coordinates the graph is drawn in. */}
+                                and the handles inside it are placed in the coordinates the graph is drawn in. It clips
+                                rather than hides, so a handle that takes the focus does not scroll the canvas away. */}
                             <div
                                 style={{
                                     position: 'relative',
                                     flex: 1,
                                     minWidth: 0,
-                                    overflow: 'hidden',
+                                    overflow: 'clip',
                                     border: `1px solid ${palette.hairline}`,
                                     borderRadius: 8,
                                 }}

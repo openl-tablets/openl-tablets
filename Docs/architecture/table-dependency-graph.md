@@ -103,14 +103,20 @@ shapes already mean. A datatype is a box, not a named dot:
   across in place; the pointer is read in the coordinates of the graph, so a pan or a zoom during the drag does not
   throw the edge off it. Only the pointer that started the drag moves the edges and ends the drag, so a second finger
   on a touch screen, or a pointer of another kind on another handle, leaves it be. A box hidden during a drag keeps the
-  size it reached, and the drag ends with it. The text always fits in what the box becomes:
+  size it reached, and the drag ends with it. A handle is a labelled control the keyboard reaches too: the arrow keys
+  along its edges move them a line of text, 10 px of the graph, at a time. An arrow pressed with Alt, Ctrl, Shift or
+  Command is left to the browser, and a drag or an arrow that cannot change the size leaves the box as it was, not
+  resized. The frame of the canvas clips the handles rather than hiding them, so a handle that takes the focus past
+  its edge does not scroll the canvas; the graph is panned to bring such a handle back into sight instead, as it is
+  when an arrow moves the handle past the edge. Its focus ring is drawn in the colour of the text, which stands out
+  on the canvas in every theme. The text always fits in what the box becomes:
     - **A table block** has handles on its sides and takes a width alone. Its name wraps within it, breaking a name
       with no spaces anywhere, and the block is as tall as the wrapped name.
     - **An entity box** has handles on its corners and the middles of its edges. It is written anew for its room:
       its lines hold as many characters, and its members as many lines, as fit; a field name is cut only where it does
       not fit beside the longest type. Members with no line left — fields, or the values of a vocabulary after the first ones — are counted in
       the last line. Its text is laid out at the size the browser drew it in before the box was first resized, so a
-      handle touched without a move leaves the text as it was. A drag stops a box at 30 px of the graph either way:
+      handle touched without a move leaves the text as it was. A resize stops a box at 30 px of the graph either way:
       three lines high — the name, the rule and one member — and a few characters wide, the name cut short.
 - **A resized box keeps its size while the dialog is open.** The sizes are kept by table id, so a new appearance or
   another scope draws the boxes at their sizes and lays the graph out around them; the next opening starts from the

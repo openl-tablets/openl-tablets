@@ -21,7 +21,7 @@ i18next.addResourceBundle('en', 'graph', {
     legend: {
         show: 'Legend',
         hint: 'Click a kind to hide it on the graph',
-        resize_hint: 'Drag the handles of the selected box to resize it',
+        resize_hint: 'Drag the handles of the selected box, or press the arrow keys on one, to resize it',
         dispatcher: 'Dispatcher — selects a version',
         isolated: 'Isolated — no links',
         cycle: 'In a cycle or recursive',
@@ -50,6 +50,17 @@ i18next.addResourceBundle('en', 'graph', {
         highlight_path: "Show one version's path",
         dispatcher_hint: 'Generated table that selects one version at runtime',
         external: 'Belongs to {{project}}. Open that project to edit this table.',
+    },
+    resize: {
+        handle: 'resize handle',
+        top_left: 'Top left corner: the arrow keys move it',
+        top: 'Top edge: the Up and Down arrow keys move it',
+        top_right: 'Top right corner: the arrow keys move it',
+        right: 'Right edge: the Left and Right arrow keys move it',
+        bottom_right: 'Bottom right corner: the arrow keys move it',
+        bottom: 'Bottom edge: the Up and Down arrow keys move it',
+        bottom_left: 'Bottom left corner: the arrow keys move it',
+        left: 'Left edge: the Left and Right arrow keys move it',
     },
     meta: {
         signature: 'Signature',
