@@ -314,11 +314,6 @@ public class JavaOpenClass extends AOpenClass {
     }
 
     @Override
-    public Object nullObject() {
-        return null;
-    }
-
-    @Override
     public IOpenClass getComponentClass() {
         return getAggregateInfo().getComponentType(this);
     }

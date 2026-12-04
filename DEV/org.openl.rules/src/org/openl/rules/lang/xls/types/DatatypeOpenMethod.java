@@ -4,11 +4,8 @@ import java.lang.reflect.Method;
 
 import lombok.Getter;
 
-import org.openl.binding.MethodUtil;
 import org.openl.types.IMemberMetaInfo;
-import org.openl.types.IMethodSignature;
 import org.openl.types.IOpenClass;
-import org.openl.types.IOpenMethod;
 import org.openl.types.java.JavaOpenMethod;
 import org.openl.vm.IRuntimeEnv;
 
@@ -33,18 +30,8 @@ public class DatatypeOpenMethod extends JavaOpenMethod {
     }
 
     @Override
-    public String getDisplayName(int mode) {
-        return MethodUtil.printSignature(this, mode);
-    }
-
-    @Override
     public IMemberMetaInfo getInfo() {
         return null;
-    }
-
-    @Override
-    public IOpenMethod getMethod() {
-        return this;
     }
 
     @Override
@@ -65,11 +52,6 @@ public class DatatypeOpenMethod extends JavaOpenMethod {
     @Override
     public IOpenClass getParameterType(int i) {
         return getParameterTypes()[i];
-    }
-
-    @Override
-    public IMethodSignature getSignature() {
-        return this;
     }
 
     @Override

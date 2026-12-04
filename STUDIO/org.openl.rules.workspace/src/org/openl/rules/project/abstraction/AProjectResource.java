@@ -59,11 +59,6 @@ public class AProjectResource extends AProjectArtefact implements IProjectResour
     }
 
     @Override
-    public boolean isFolder() {
-        return false;
-    }
-
-    @Override
     public void update(AProjectArtefact artefact, CommonUser user) throws ProjectException {
         super.update(artefact, user);
         var resource = (AProjectResource) artefact;

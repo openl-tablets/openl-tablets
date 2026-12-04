@@ -41,16 +41,6 @@ public final class Page extends Pageable {
         return pageNumber * getPageSize();
     }
 
-    /**
-     * Returns whether the current Page does not contain pagination information.
-     *
-     * @return true or false
-     */
-    @Override
-    public boolean isUnpaged() {
-        return false;
-    }
-
     public static Page of(int page, int pageSize) {
         return new Page(page, pageSize);
     }

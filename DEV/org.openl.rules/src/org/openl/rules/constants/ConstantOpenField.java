@@ -48,11 +48,6 @@ public class ConstantOpenField extends AOpenField {
     }
 
     @Override
-    public boolean isWritable() {
-        return false;
-    }
-
-    @Override
     public boolean isConst() {
         return true;
     }

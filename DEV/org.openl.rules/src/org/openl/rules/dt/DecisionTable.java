@@ -272,11 +272,6 @@ public class DecisionTable extends ExecutableRulesMethod implements IDecisionTab
         algorithm = algorithmBuilder.prepareAndBuildAlgorithm(bindingContext);
     }
 
-    @Override
-    public String toString() {
-        return getName();
-    }
-
     public void updateDependency(BindingDependencies dependencies) {
         if (conditionRows != null) {
             for (IBaseCondition condition : conditionRows) {

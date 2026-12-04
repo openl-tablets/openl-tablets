@@ -66,26 +66,6 @@ public class SimpleUser implements User {
         return privileges;
     }
 
-    @Override
-    public boolean isAccountNonExpired() {
-        return true;
-    }
-
-    @Override
-    public boolean isAccountNonLocked() {
-        return true;
-    }
-
-    @Override
-    public boolean isCredentialsNonExpired() {
-        return true;
-    }
-
-    @Override
-    public boolean isEnabled() {
-        return true;
-    }
-
     public boolean hasPrivilege(String privilege) {
         for (var auth : privileges) {
             if (auth.getAuthority().equals(privilege)) {

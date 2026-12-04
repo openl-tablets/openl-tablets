@@ -9,12 +9,6 @@ class GenericComparator<T> implements TestResultComparator {
 
     static final TestResultComparator INSTANCE = new GenericComparator<>();
 
-    /**
-     * Use {@link #INSTANCE} instead.
-     */
-    GenericComparator() {
-    }
-
     // A hook: the specialized comparators override it and check the types of both values.
     @SuppressWarnings("java:S1172")
     boolean fit(Object expected, Object actual) {

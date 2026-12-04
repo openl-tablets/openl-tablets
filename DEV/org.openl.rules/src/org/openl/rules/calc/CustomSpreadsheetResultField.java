@@ -60,11 +60,6 @@ public class CustomSpreadsheetResultField extends ASpreadsheetField implements I
     }
 
     @Override
-    public boolean isWritable() {
-        return true;
-    }
-
-    @Override
     public void set(Object target, Object value, IRuntimeEnv env) {
         if (target != null) {
             ((SpreadsheetResult) target).setFieldValue(getName(), value);

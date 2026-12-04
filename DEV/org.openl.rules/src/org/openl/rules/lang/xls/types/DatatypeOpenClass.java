@@ -192,11 +192,6 @@ public class DatatypeOpenClass extends ADynamicClass implements BelongsToModuleO
     }
 
     @Override
-    public IOpenClass getComponentClass() {
-        return null;
-    }
-
-    @Override
     public String toString() {
         return javaName;
     }

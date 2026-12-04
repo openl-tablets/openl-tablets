@@ -64,16 +64,6 @@ public class ExprParameterDTColumnsDefinitionField implements IOpenField {
     }
 
     @Override
-    public boolean isContextProperty() {
-        return false;
-    }
-
-    @Override
-    public String getContextProperty() {
-        return null;
-    }
-
-    @Override
     public boolean isWritable() {
         return false;
     }

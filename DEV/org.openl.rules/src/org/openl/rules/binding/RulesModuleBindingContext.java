@@ -522,11 +522,6 @@ public class RulesModuleBindingContext extends ModuleBindingContext {
         }
 
         @Override
-        public boolean isContextProperty() {
-            return false;
-        }
-
-        @Override
         public @Nullable String getContextProperty() {
             return null;
         }
@@ -599,11 +594,6 @@ public class RulesModuleBindingContext extends ModuleBindingContext {
         @Override
         public boolean isReadable() {
             return true;
-        }
-
-        @Override
-        public boolean isContextProperty() {
-            return false;
         }
 
         @Override

@@ -6,9 +6,7 @@ import java.util.Objects;
 import lombok.Getter;
 
 import org.openl.types.IMemberMetaInfo;
-import org.openl.types.IMethodSignature;
 import org.openl.types.IOpenClass;
-import org.openl.types.IOpenMethod;
 import org.openl.types.IParameterDeclaration;
 import org.openl.types.java.JavaOpenConstructor;
 import org.openl.vm.IRuntimeEnv;
@@ -46,11 +44,6 @@ public class DatatypeOpenConstructor extends JavaOpenConstructor {
     }
 
     @Override
-    public IOpenMethod getMethod() {
-        return this;
-    }
-
-    @Override
     public String getName() {
         return delegator.getName();
     }
@@ -80,11 +73,6 @@ public class DatatypeOpenConstructor extends JavaOpenConstructor {
             parameterTypes[i] = parameters[i].getType();
         }
         return parameterTypes;
-    }
-
-    @Override
-    public IMethodSignature getSignature() {
-        return this;
     }
 
     @Override

@@ -11,8 +11,6 @@ import org.openl.syntax.ISyntaxNode;
 import org.openl.syntax.exception.SyntaxNodeExceptionUtils;
 import org.openl.syntax.impl.IdentifierNode;
 import org.openl.types.IMethodSignature;
-import org.openl.types.IOpenClass;
-import org.openl.types.NullOpenClass;
 import org.openl.types.impl.MethodSignature;
 import org.openl.types.impl.ParameterDeclaration;
 import org.openl.util.text.ILocation;
@@ -84,11 +82,6 @@ public class MethodParametersNode extends ABoundNode {
             typeNode = typeNode.getChild(0);
         }
         return typeNode.getSourceLocation();
-    }
-
-    @Override
-    public IOpenClass getType() {
-        return NullOpenClass.the;
     }
 
 }
