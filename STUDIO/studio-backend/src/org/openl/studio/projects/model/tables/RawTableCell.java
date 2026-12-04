@@ -62,7 +62,7 @@ import org.jspecify.annotations.Nullable;
  *                the exact rows; the cell then holds the part of it inside the window and the value of the merged cell
  * @author Vladyslav Pikus
  */
-@Builder(toBuilder = true)
+@Builder
 public record RawTableCell(
         @Schema(description = """
                 Read-only cell address in A1 notation (e.g. 'B3'); absent for covered cells. \
