@@ -111,7 +111,6 @@ public interface ITableProperties {
      */
     InheritanceLevel getPropertyLevelDefinedOn(String propertyName);
 
-    // <<< INSERT >>>
 
     java.lang.String getName();
 
@@ -276,7 +275,6 @@ public interface ITableProperties {
     java.lang.String getNature();
 
     void setNature(java.lang.String nature);
-    // <<< END INSERT >>>
 
     void setCategoryProperties(Map<String, Object> categoryProperties);
 

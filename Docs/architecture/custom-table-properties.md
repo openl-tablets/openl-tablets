@@ -4,14 +4,15 @@ How a project declares its own table properties, their values, their rules of us
 in, as text and with no code.
 
 > [!Note]
-> This is a design, implemented by [stages](#stages). Stage 1 is done: the built-in files and the model that reads
-> them. Nothing reads the model yet, so no behavior has changed. It answers
+> This is a design, implemented by [stages](#stages). Stages 1 and 2 are done: the built-in files, the model
+> that reads them and the definitions of the business properties built from that model. The workbook, the CSV files
+> and the generator are deleted, and no behavior has changed. It answers
 > [EPBDS-9930](https://jira.eisgroup.com/browse/EPBDS-9930) and
 > [EPBDS-7115](https://jira.eisgroup.com/browse/EPBDS-7115).
 
 ## Today
 
-The table properties are fixed when OpenL Tablets is built.
+The table properties are fixed when OpenL Tablets is built. Until stage 2 they were generated:
 
 ```mermaid
 flowchart LR
@@ -631,7 +632,7 @@ flowchart LR
 
 | Generated today | Becomes |
 |---|---|
-| `DefaultPropertyDefinitions` | Plain source for the OpenL properties. Its list also gives the business properties of `PropertyModel.builtIn()`, for the callers outside the engine |
+| `DefaultPropertyDefinitions` | `OpenLPropertyDefinitions` is the plain source of the OpenL properties. Its list also gives the business properties of `PropertyModel.builtIn()`, for the callers outside the engine |
 | `TablePropertyDefinitionUtils` statics | Methods of `PropertyModel`; the statics stay as views of the default model and are deprecated |
 | `ITableProperties`, `TableProperties` accessors | Plain source, frozen: the built-in properties only. A custom property is read with `getPropertyValue(name)`, which the typed getters already call |
 | `binding.TableProperties`, `TablePropertiesImpl` | Plain source, frozen. `$properties` of a project with custom properties is a type of the model that adds them as fields |
@@ -765,7 +766,9 @@ Each stage is one change that builds and passes on its own.
    `DefaultPropertyDefinitions`, the enums and the priority rules of today, entry by entry.
 2. **The model behind the statics.** `DefaultPropertyDefinitions` keeps the OpenL properties as plain source and
    takes the business ones from the model; `TablePropertyDefinitionUtils` reads the model. Delete
-   `org.openl.rules.gen`, the workbook and the CSV files; the `INSERT` marks go.
+   `org.openl.rules.gen`, the workbook and the CSV files; the `INSERT` marks go. Done: `OpenLPropertyDefinitions`
+   holds the OpenL properties. The definitions keep their order and attributes, but for the `list:` constraint of
+   `lob` and `nature`, the primary key and the security filter of the business ones, which nothing read.
 3. **Dispatching from the model.** `DispatchPlan` replaces the generated matcher, intersection finder and sorter, and
    the validators are registered from the constraints. Still the default model only. The performance tests decide.
 4. **A model per project.** Read the folder of a project and of its dependencies, layer, check, pass it to the

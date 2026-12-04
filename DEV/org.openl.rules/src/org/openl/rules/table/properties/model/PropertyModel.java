@@ -12,7 +12,7 @@ import java.util.stream.Collectors;
 
 import org.jspecify.annotations.Nullable;
 
-import org.openl.rules.table.properties.def.DefaultPropertyDefinitions;
+import org.openl.rules.table.properties.def.OpenLPropertyDefinitions;
 import org.openl.rules.table.properties.def.TablePropertyDefinition;
 
 /**
@@ -39,10 +39,10 @@ public final class PropertyModel {
             "currency.properties",
             "lang.properties",
             "lob.properties",
+            "origin.properties",
             "usRegion.properties",
             "usState.properties",
             "nature.properties",
-            "origin.properties",
             PropertyModelLoader.PRIORITY_FILE);
 
     private final Map<String, Dimension> dimensions;
@@ -125,8 +125,7 @@ public final class PropertyModel {
 
         /** The names of the properties OpenL defines in Java, which no file may take. */
         private static Set<String> openlPropertyNames() {
-            return Arrays.stream(DefaultPropertyDefinitions.getDefaultDefinitions())
-                    .filter(definition -> !definition.isDimensional())
+            return Arrays.stream(OpenLPropertyDefinitions.getDefinitions())
                     .map(TablePropertyDefinition::getName)
                     .collect(Collectors.toUnmodifiableSet());
         }

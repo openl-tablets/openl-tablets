@@ -25,12 +25,10 @@ public class DefaultTablePropertiesSorter {
     }
 
     private void initTablesPriorityRules() {
-        // <<< INSERT >>>
         maxMinPriorityRules.add(Comparator.comparing(ITableProperties::getStartRequestDate, Comparator.nullsLast(Comparator.reverseOrder())));
         maxMinPriorityRules.add(Comparator.comparing(ITableProperties::getEndRequestDate, Comparator.nullsLast(Comparator.naturalOrder())));
         maxMinPriorityRules.add(Comparator.comparing(ITableProperties::getEffectiveDate, Comparator.nullsLast(Comparator.reverseOrder())));
         maxMinPriorityRules.add(Comparator.comparing(ITableProperties::getOrigin, Comparator.nullsLast(Comparator.reverseOrder())));
-        // <<< END INSERT >>>
         tablesPriorityRules.addAll(maxMinPriorityRules);
         tablesPriorityRules.add(new IntersectedPropertiesPriorityRule());
     }

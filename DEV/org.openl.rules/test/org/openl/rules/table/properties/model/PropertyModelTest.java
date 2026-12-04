@@ -23,7 +23,8 @@ import org.openl.rules.table.properties.def.DefaultPropertyDefinitions;
 import org.openl.rules.table.properties.def.TablePropertyDefinition;
 
 /**
- * Checks that the built-in files declare the business properties exactly as the generated definitions do.
+ * Checks the built-in files: the business properties they declare, their values against the Java enums and the
+ * priority rules.
  */
 class PropertyModelTest {
 

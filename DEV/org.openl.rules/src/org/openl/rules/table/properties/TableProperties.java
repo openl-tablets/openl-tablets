@@ -88,7 +88,6 @@ public class TableProperties implements ITableProperties {
         return downLevelProperties;
     }
 
-    // <<< INSERT >>>
 
     @Override
     public java.lang.String getName() {
@@ -541,7 +540,6 @@ public class TableProperties implements ITableProperties {
         setFieldValue("nature", nature);
         reset();
     }
-    // <<< END INSERT >>>
 
     @Override
     public Object getPropertyValue(String key) {

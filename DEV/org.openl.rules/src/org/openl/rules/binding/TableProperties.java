@@ -12,7 +12,6 @@ import org.jspecify.annotations.Nullable;
 @NullMarked
 public interface TableProperties {
 
-    // <<< INSERT >>>
 
     java.lang.@Nullable String getName();
 
@@ -95,5 +94,4 @@ public interface TableProperties {
     java.lang.@Nullable Boolean getParallel();
 
     java.lang.@Nullable String getNature();
-    // <<< END INSERT >>>
 }

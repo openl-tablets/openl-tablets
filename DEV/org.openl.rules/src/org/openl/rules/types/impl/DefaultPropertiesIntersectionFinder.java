@@ -52,7 +52,6 @@ public class DefaultPropertiesIntersectionFinder {
     }
 
     protected void initialize() {
-        // <<< INSERT >>>
         constraints.put("caRegions",
                 new IntersectionConstraint<>(ITableProperties::getCaRegions,
                         IntersectionConstraint::intersectionForCONTAINS));
@@ -83,7 +82,6 @@ public class DefaultPropertiesIntersectionFinder {
         constraints.put("nature",
                 new IntersectionConstraint<>(ITableProperties::getNature,
                         IntersectionConstraint::intersectionForEQ));
-        // <<< END INSERT >>>
     }
 
 }

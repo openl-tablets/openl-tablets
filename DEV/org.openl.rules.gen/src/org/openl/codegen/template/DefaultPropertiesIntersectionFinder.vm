@@ -1,5 +1,0 @@
-#foreach( $tablePropertyDefinition in $tablePropertyDefinitions )
-        constraints.put("$tablePropertyDefinition.PropertyVar",
-                new IntersectionConstraint<>(ITableProperties::get$tool.formatAccessorName($tablePropertyDefinition.PropertyVar),
-                        IntersectionConstraint::intersectionFor${tablePropertyDefinition.Operation}));
-#end

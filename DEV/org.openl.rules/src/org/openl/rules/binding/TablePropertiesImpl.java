@@ -26,7 +26,6 @@ public final class TablePropertiesImpl implements TableProperties {
     @Delegate(types = TableProperties.class)
     private final @NonNull ITableProperties properties;
 
-    // <<< INSERT >>>
     @Override
     public String toString() {
         var sb = new StringBuilder();
@@ -75,7 +74,6 @@ public final class TablePropertiesImpl implements TableProperties {
         sb.append("}\r\n");
         return sb.toString();
     }
-    // <<< END INSERT >>>
 
     private static void appendProperty(StringBuilder sb, String name, @Nullable Object value) {
         if (value != null) {
