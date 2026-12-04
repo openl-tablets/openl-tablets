@@ -946,15 +946,13 @@ class DependentParametersOptimizedAlgorithm {
     @RequiredArgsConstructor(access = AccessLevel.PACKAGE)
     enum RelationType {
 
-        LT("<", ">", true, null),
-        LE("<=", ">=", true, Bound.UPPER),
-        GE(">=", "<=", false, null),
-        GT(">", "<", false, Bound.LOWER),
-        EQ("==", "==", false, null),
-        IN("in", "in", false, null);
+        LT(true, null),
+        LE(true, Bound.UPPER),
+        GE(false, null),
+        GT(false, Bound.LOWER),
+        EQ(false, null),
+        IN(false, null);
 
-        final String func;
-        final String opposite;
         @Getter
         final boolean lessThan;
         @Getter
