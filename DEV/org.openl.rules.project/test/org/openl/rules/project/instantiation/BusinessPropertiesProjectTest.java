@@ -1,6 +1,7 @@
 package org.openl.rules.project.instantiation;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotSame;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -138,6 +139,55 @@ class BusinessPropertiesProjectTest {
     }
 
     @Test
+    void fileNameTellsThePropertyOfAProject() throws Exception {
+        write("main/business-properties/channel.properties", "WEB=Web\nAGENT=Agent\n");
+        writeModules("%channel%", "WEB", "AGENT");
+        var factory = factory();
+
+        assertEquals(List.of(), errors(factory));
+        assertEquals("WEB", greet(factory, "WEB"));
+        assertEquals("AGENT", greet(factory, "AGENT"));
+    }
+
+    @Test
+    void fileNameTellsThePropertyOfADependency() throws Exception {
+        write("shared/business-properties/age.properties", "@type=Integer\n@from=minAge\n");
+        writeModules("%minAge%", "18", "65");
+        var factory = factory();
+
+        assertEquals(List.of(), errors(factory));
+        assertEquals("18", greet(factory, "age", 30));
+    }
+
+    @Test
+    void fileNameWithAPropertyNoProjectDeclaresIsAnError() throws Exception {
+        write("main/business-properties/channel.properties", "WEB=Web\n");
+        writeModules("%source%", "WEB", "AGENT");
+
+        var errors = errors(factory());
+
+        assertTrue(errors.contains("Found unsupported property 'source' in file name pattern."), errors::toString);
+    }
+
+    @Test
+    void fileNameThatFitsNoPatternIsAWarning() throws Exception {
+        write("main/business-properties/age.properties", "@type=Integer\n@from=minAge\n");
+        writeModules("%minAge%", "18", "old");
+        var factory = factory();
+
+        var warnings = factory.getCompiledOpenClass()
+            .getAllMessages()
+            .stream()
+            .filter(message -> message.getSeverity() == Severity.WARN)
+            .map(OpenLMessage::getSummary)
+            .toList();
+
+        assertTrue(warnings.contains("File 'rules-old.xlsx' does not match file name pattern 'rules-%minAge%'."),
+            warnings::toString);
+        assertFalse(errors(factory).contains("Found unsupported property 'minAge' in file name pattern."));
+    }
+
+    @Test
     void propertyNoProjectDeclaresIsAnError() throws Exception {
         writeWorkbook("main", "greet", "channel", "WEB", "AGENT");
 
@@ -157,10 +207,16 @@ class BusinessPropertiesProjectTest {
 
     /** Calls the rule with a context of the channel. */
     private static Object greet(SimpleProjectEngineFactory<Object> factory, String channel) throws Exception {
+        return greet(factory, "channel", channel);
+    }
+
+    /** Calls the rule with a context of one attribute. */
+    private static Object greet(SimpleProjectEngineFactory<Object> factory, String attribute, Object value)
+            throws Exception {
         var module = module(factory);
         var env = new SimpleRulesVM().getRuntimeEnv();
         var context = new DefaultRulesRuntimeContext();
-        context.setValue("channel", channel);
+        context.setValue(attribute, value);
         env.setContext(context);
         var method = module.getMethod("greet", IOpenClass.EMPTY);
         return method.invoke(module.newInstance(env), new Object[0], env);
@@ -201,6 +257,34 @@ class BusinessPropertiesProjectTest {
                 </project>
                 """.formatted(name, name, dependencies));
         writeWorkbook(name, "main".equals(name) ? "greet" : "shared", "origin", "Base", "Deviation");
+    }
+
+    /**
+     * Makes the main project of one module a value: the file {@code rules-<value>.xlsx}, whose rule answers the
+     * value. The property the rule is written for is told by the name of the file only.
+     */
+    private void writeModules(String pattern, String... values) throws IOException {
+        write("main/rules.xml", """
+                <project>
+                    <name>main</name>
+                    <modules>
+                        <module>
+                            <name>rules</name>
+                            <rules-root path="rules-*.xlsx"/>
+                        </module>
+                    </modules>
+                    <dependencies><dependency><name>shared</name></dependency></dependencies>
+                    <properties-file-name-pattern>rules-%s</properties-file-name-pattern>
+                </project>
+                """.formatted(pattern));
+        Files.delete(workspace.resolve("main/rules.xlsx"));
+        for (var value : values) {
+            try (var workbook = new XSSFWorkbook();
+                    var output = Files.newOutputStream(workspace.resolve("main/rules-" + value + ".xlsx"))) {
+                writeTable(workbook.createSheet("Rules"), 1, "greet", "description", value);
+                workbook.write(output);
+            }
+        }
     }
 
     /** Writes two versions of a rule that differ by a property; each answers the value it is written for. */
