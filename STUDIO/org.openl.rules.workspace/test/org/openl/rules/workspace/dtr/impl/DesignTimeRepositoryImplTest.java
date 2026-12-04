@@ -406,7 +406,6 @@ class DesignTimeRepositoryImplTest {
         repositoryListener.get().onChange();
         assertEquals(1, notifications.get());
         assertTrue(designRepository.getProjects().isEmpty());
-        assertEquals(List.of("Repository 'Design' : Repository unavailable"), designRepository.getExceptions());
         // A repository that cannot be read is not listed whole.
         assertEquals(RepositoryProjects.UNKNOWN, designRepository.getProjectsInAllBranches("design"));
 

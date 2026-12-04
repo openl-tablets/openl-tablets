@@ -94,9 +94,6 @@ public class DesignTimeRepositoryImpl implements DesignTimeRepository {
     private final PropertyResolver propertyResolver;
     private final BranchedProjectIndexService indexService;
 
-    @Getter
-    private final List<String> exceptions = new ArrayList<>();
-
     public DesignTimeRepositoryImpl(PropertyResolver propertyResolver) {
         this(propertyResolver, new BranchedProjectIndexService());
     }
@@ -538,7 +535,6 @@ public class DesignTimeRepositoryImpl implements DesignTimeRepository {
         projects.clear();
         projectsVersions.clear();
         branchedProjects.clear();
-        exceptions.clear();
         var listedWhole = new HashSet<String>();
         for (Repository repository : repositories.get()) {
             if (isBranchRepository(repository) && repository instanceof BranchRepository branchRepository) {
@@ -594,10 +590,6 @@ public class DesignTimeRepositoryImpl implements DesignTimeRepository {
                         .forEach(projects::putIfAbsent);
             }
         }
-        var error = snapshot.health().lastError();
-        if (error != null) {
-            exceptions.add("Repository '%s' : %s".formatted(repository.getName(), error));
-        }
         return snapshot.published() && snapshot.health().state() == BranchedProjectIndexService.IndexState.READY;
     }
 
@@ -636,7 +628,6 @@ public class DesignTimeRepositoryImpl implements DesignTimeRepository {
                     : repository.list(rulesLocation);
         } catch (Exception e) {
             log.error(e.getMessage(), e);
-            exceptions.add("Repository '%s' : %s".formatted(repository.getName(), e.getMessage()));
             return null;
         }
 

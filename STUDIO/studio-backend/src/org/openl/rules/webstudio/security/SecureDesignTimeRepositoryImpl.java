@@ -323,11 +323,6 @@ public class SecureDesignTimeRepositoryImpl implements SecureDesignTimeRepositor
         return designTimeRepository.getRulesLocation();
     }
 
-    @Override
-    public List<String> getExceptions() {
-        return designTimeRepository.getExceptions();
-    }
-
     private Optional<AProject> secureVisibleProject(AProject project) {
         return secureVisibleProject(project, List.of(BasePermission.READ));
     }
