@@ -103,6 +103,11 @@ interface FilePreviewPaneProps {
     line?: number | undefined
     canWrite: boolean
     canDelete: boolean
+    /**
+     * Whether deleting the file at a path leaves the project with no files while the user may not delete the project:
+     * the delete dialog warns about it. Asked about the file the dialog deletes, once it is open.
+     */
+    leavesProjectEmpty?: (path: string) => boolean
     onChanged: () => void
     onDeleted: () => void
     /** The open file was renamed or moved: follow it to its new path so the pane does not 404 on the old one. */
@@ -436,6 +441,7 @@ export const FilePreviewPane = ({
     folders,
     canWrite,
     canDelete,
+    leavesProjectEmpty = () => false,
     onChanged,
     onDeleted,
     onMoved,
@@ -790,6 +796,7 @@ export const FilePreviewPane = ({
             )}
             {activePath && (
                 <DeleteFileModal
+                    leavesProjectEmpty={deleting && leavesProjectEmpty(activePath)}
                     onClose={() => setDeleting(false)}
                     onDeleted={onDeleted}
                     open={deleting}

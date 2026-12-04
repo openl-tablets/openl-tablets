@@ -960,6 +960,8 @@ i18next.addResourceBundle('en', 'repository', {
         title: 'Confirm Delete',
         confirm_file: 'Are you sure you want to delete the file "{{name}}"?',
         confirm_folder: 'Are you sure you want to delete the folder "{{name}}"?',
+        last_files: 'Deleting this leaves the project with no files. '
+            + 'A project cannot be left empty while deleting it is not permitted.',
         confirm_button: 'Delete',
     },
     delete_branch: {

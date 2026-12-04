@@ -147,6 +147,7 @@ vi.mock('./FilePreviewPane', () => ({
 }))
 vi.mock('./FolderActionsPane', () => ({
     FolderActionsPane: (props: {
+        leavesProjectEmpty?: boolean
         onChanged?: () => void
         onCreateFolder: (path: string) => void
         onDeleted?: () => void
@@ -154,7 +155,12 @@ vi.mock('./FolderActionsPane', () => ({
         path: string
         virtual?: boolean
     }) => (
-        <div data-path={props.path} data-testid="folder-actions" data-virtual={String(!!props.virtual)}>
+        <div
+            data-leaves-project-empty={String(!!props.leavesProjectEmpty)}
+            data-path={props.path}
+            data-testid="folder-actions"
+            data-virtual={String(!!props.virtual)}
+        >
             <button data-testid="folder-changed" onClick={() => props.onChanged?.()} type="button">changed</button>
             <button data-testid="folder-deleted" onClick={() => props.onDeleted?.()} type="button">deleted</button>
             <button data-testid="folder-add-folder" onClick={() => props.onCreateFolder(`${props.path}/sub`)} type="button">
@@ -307,6 +313,7 @@ const renderProjectDetail = (options: DetailOptions = {}) => render(projectDetai
 
 /** The props the file pane was last rendered with — earlier calls hold the state before a re-render. */
 const latestFilePreviewProps = () => filePreviewMock.mock.lastCall?.[0] as {
+    leavesProjectEmpty?: (path: string) => boolean
     path: string | null
     line?: number
     modules?: Record<string, string>
@@ -693,6 +700,37 @@ describe('ProjectDetail', () => {
         latestFilePreviewProps().onOpenModule?.('Nested')
 
         expect(navigateMock).toHaveBeenCalledWith('/projects/p1/modules/Nested')
+    })
+
+    describe('warns before the deletion that leaves a project it may not delete with no files (EPBDS-15618)', () => {
+        it('for the last file of the project', () => {
+            setParams('file=rules.xlsx')
+            renderProjectDetail({ files: [FILES[0]!] })
+
+            expect(latestFilePreviewProps().leavesProjectEmpty?.('rules.xlsx')).toBe(true)
+        })
+
+        it('for the folder that holds every file of the project', () => {
+            setParams('file=rules')
+            renderProjectDetail({ files: [FILES[1]!, FILES[2]!] })
+
+            expect(screen.getByTestId('folder-actions').getAttribute('data-leaves-project-empty')).toBe('true')
+        })
+
+        it('not for a file beside which other files stay', () => {
+            setParams('file=rules.xlsx')
+            renderProjectDetail()
+
+            expect(latestFilePreviewProps().leavesProjectEmpty?.('rules.xlsx')).toBe(false)
+        })
+
+        it('not for the last file of a project the user may delete', () => {
+            setParams('file=rules.xlsx')
+            const project = { ...PROJECT, capabilities: { canWrite: true, canDelete: true } }
+            renderProjectDetail({ files: [FILES[0]!], project })
+
+            expect(latestFilePreviewProps().leavesProjectEmpty?.('rules.xlsx')).toBe(false)
+        })
     })
 
     it('marks a project that can only be read by its tag, and leads from it to no Localization screen', () => {

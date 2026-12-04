@@ -311,6 +311,10 @@ export const ProjectDetail = ({
 
     const muted = project.status === ProjectStatus.Deleted
     const canWriteFiles = project.capabilities?.canWrite ?? false
+    // A project with no files is deleted when it is saved, which only a user who may delete the project can do.
+    const leavesProjectEmpty = (path: string) => !project.capabilities?.canDelete
+        && Array.isArray(files)
+        && files.every(node => node.type !== 'file' || node.path === path || node.path.startsWith(`${path}/`))
     // A project that can only be read, such as one downloaded from the Maven repository, keeps its messages to
     // itself: the Localization screen is where they are edited.
     const openLocalization = project.readOnly ? undefined : () => navigate(localizationRoute(project.id))
@@ -334,6 +338,7 @@ export const ProjectDetail = ({
                     canDelete={canWriteFiles}
                     canWrite={canWriteFiles}
                     folders={folders}
+                    leavesProjectEmpty={leavesProjectEmpty(path)}
                     onChanged={() => onChanged?.()}
                     onCreateFolder={createFolder}
                     onDeleted={() => { setSelectedFile(null); void onChanged?.() }}
@@ -353,6 +358,7 @@ export const ProjectDetail = ({
                 changedFiles={changedFiles}
                 compileStatus={compileStatus}
                 folders={folders}
+                leavesProjectEmpty={leavesProjectEmpty}
                 line={selectedLine}
                 modules={moduleFiles}
                 onChanged={() => onChanged?.()}

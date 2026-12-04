@@ -1,0 +1,2 @@
+DELETE /rest/admin/settings/authentication HTTP/1.1
+

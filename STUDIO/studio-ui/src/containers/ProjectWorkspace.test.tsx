@@ -283,6 +283,10 @@ vi.mock('antd', async () => {
     const Space = ({ children }: { children?: unknown }) => <span>{children as never}</span>
     Space.Compact = ({ children }: { children?: unknown }) => <span>{children as never}</span>
     const Divider = () => <span />
+    const Flex = ({ children, vertical, gap, ...rest }: Record<string, unknown>) => {
+        drop({ vertical, gap })
+        return <div {...rest}>{children as never}</div>
+    }
     const notification = { error: vi.fn(), info: vi.fn() }
 
     const { withStaticApp } = await import('testing/staticAntdApp')
@@ -305,6 +309,7 @@ vi.mock('antd', async () => {
         Typography,
         Space,
         Divider,
+        Flex,
         notification
     })
 })

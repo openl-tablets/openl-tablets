@@ -1,0 +1,15 @@
+HTTP/1.1 200
+Content-Type: application/json
+
+{
+  "name": "${PROJECT}",
+  "capabilities": {
+    "canOpen": true,
+    "canCompare": true,
+    "canViewHistory": true,
+    "canManage": true,
+    "canManageBranches": true,
+    "canMerge": true,
+    "canExport": true
+  }
+}

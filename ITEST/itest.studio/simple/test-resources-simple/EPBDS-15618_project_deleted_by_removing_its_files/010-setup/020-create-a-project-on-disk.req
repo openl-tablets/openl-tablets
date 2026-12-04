@@ -1,0 +1,4 @@
+POST /rest/repos/design-file/files/{IN_PLACE_FOLDER}/ HTTP/1.1
+Content-Type: application/zip
+
+&../EPBDS-15618.zip

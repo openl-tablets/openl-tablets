@@ -31,6 +31,7 @@ import org.openl.rules.project.abstraction.RulesProject;
 import org.openl.rules.repository.IgnoredPaths;
 import org.openl.rules.repository.ProjectFiles;
 import org.openl.rules.repository.api.ChangesetType;
+import org.openl.rules.repository.api.FeaturesBuilder;
 import org.openl.rules.repository.api.FileData;
 import org.openl.rules.repository.api.FileItem;
 import org.openl.rules.repository.api.Repository;
@@ -62,9 +63,14 @@ class ProjectFilesEditLockTest {
     @BeforeEach
     void init() {
         repository = mock(Repository.class);
+        when(repository.supports()).thenReturn(new FeaturesBuilder(repository).build());
         project = mock(RulesProject.class);
         when(project.getRepository()).thenReturn(repository);
         when(project.getFolderPath()).thenReturn("Project1");
+        // The files of a closed project are told apart by their paths in the project folder.
+        var projectData = new FileData();
+        projectData.setName("Project1");
+        when(project.getFileData()).thenReturn(projectData);
         when(project.isOpened()).thenReturn(true);
 
         AclProjectsHelper acl = mock(AclProjectsHelper.class);
@@ -117,9 +123,6 @@ class ProjectFilesEditLockTest {
     void replaceOfClosedProjectReadsItsFilesUnderTheLock() throws Exception {
         closedProject();
         projectWithFile("a.txt");
-        var projectData = new FileData();
-        projectData.setName("Project1");
-        when(project.getFileData()).thenReturn(projectData);
         var order = inOrder(project);
 
         service.uploadFiles(root, "", List.of(new ProjectFilesService.UploadedFile("b.txt", new byte[0])),

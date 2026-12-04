@@ -1,0 +1,10 @@
+PUT /rest/repos/design/projects/{PROJECT} HTTP/1.1
+Content-Type: multipart/form-data; boundary=WebKitFormBoundary7MA4YWxkTrZu0gW
+
+--WebKitFormBoundary7MA4YWxkTrZu0gW
+Content-Disposition: form-data; name="template"; filename="EPBDS-15618.zip"
+Content-Transfer-Encoding: binary
+Content-Type: application/zip
+
+&../EPBDS-15618.zip
+--WebKitFormBoundary7MA4YWxkTrZu0gW--

@@ -2,6 +2,7 @@ package org.openl.rules.project.abstraction;
 
 import java.io.IOException;
 import java.io.InputStream;
+import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashMap;
@@ -564,5 +565,22 @@ public class AProjectFolder extends AProjectArtefact implements IProjectFolder {
 
     public boolean hasArtefacts() {
         return !getArtefacts().isEmpty();
+    }
+
+    /** Every file under the folder, however deep. A folder holding no file adds none. */
+    public List<AProjectArtefact> filesUnder() {
+        var files = new ArrayList<AProjectArtefact>();
+        var queue = new ArrayDeque<AProjectFolder>();
+        queue.add(this);
+        while (!queue.isEmpty()) {
+            for (AProjectArtefact artefact : queue.poll().getArtefacts()) {
+                if (artefact.isFolder()) {
+                    queue.add((AProjectFolder) artefact);
+                } else {
+                    files.add(artefact);
+                }
+            }
+        }
+        return files;
     }
 }

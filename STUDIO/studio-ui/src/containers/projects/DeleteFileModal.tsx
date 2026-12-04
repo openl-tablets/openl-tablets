@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { App, Modal } from 'antd'
+import { Alert, App, Flex, Modal } from 'antd'
 import { errorMessage } from '../../utils/errorMessage'
 import { deleteFile } from '../../services/files'
 import { isApiHttpError } from '../../services/apiCall'
@@ -13,6 +13,11 @@ interface DeleteFileModalProps {
     path: string
     /** Deleting a folder rather than a file — it only changes what the dialog says. */
     folder?: boolean
+    /**
+     * Whether the deletion leaves the project with no files while the user may not delete the project. The dialog
+     * warns about it: the project cannot be left empty.
+     */
+    leavesProjectEmpty?: boolean
     onClose: () => void
     onDeleted: () => void
 }
@@ -29,7 +34,15 @@ const isRefusal = (error: unknown) => isApiHttpError(error) && error.status >= 4
  * <p>A deletion the server refuses closes the dialog and says why. One that failed on the way, such as a lost
  * connection, keeps the dialog open, so the deletion can be asked for again.
  */
-export const DeleteFileModal = ({ open, projectId, path, folder = false, onClose, onDeleted }: DeleteFileModalProps) => {
+export const DeleteFileModal = ({
+    open,
+    projectId,
+    path,
+    folder = false,
+    leavesProjectEmpty = false,
+    onClose,
+    onDeleted,
+}: DeleteFileModalProps) => {
     const { notification } = App.useApp()
     const { t } = useTranslation('repository')
     const [busy, setBusy] = useState(false)
@@ -61,9 +74,19 @@ export const DeleteFileModal = ({ open, projectId, path, folder = false, onClose
             open={open}
             title={t('delete_file_modal.title')}
         >
-            {t(folder ? 'delete_file_modal.confirm_folder' : 'delete_file_modal.confirm_file', {
-                name: basename(path),
-            })}
+            <Flex vertical gap="middle">
+                {leavesProjectEmpty && (
+                    <Alert
+                        showIcon
+                        data-testid="file-delete-last-files"
+                        title={t('delete_file_modal.last_files')}
+                        type="warning"
+                    />
+                )}
+                {t(folder ? 'delete_file_modal.confirm_folder' : 'delete_file_modal.confirm_file', {
+                    name: basename(path),
+                })}
+            </Flex>
         </Modal>
     )
 }

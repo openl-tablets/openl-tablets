@@ -7,18 +7,21 @@ import java.io.OutputStream;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.HashSet;
 import java.util.IdentityHashMap;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.concurrent.locks.Lock;
 import java.util.concurrent.locks.ReentrantLock;
 import java.util.function.Predicate;
 import java.util.stream.Collectors;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 
+import com.google.common.util.concurrent.Striped;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.exception.ExceptionUtils;
@@ -33,6 +36,7 @@ import org.openl.rules.common.ProjectException;
 import org.openl.rules.project.abstraction.AProjectArtefact;
 import org.openl.rules.project.abstraction.AProjectFolder;
 import org.openl.rules.project.abstraction.AProjectResource;
+import org.openl.rules.project.abstraction.RulesProject;
 import org.openl.rules.project.model.ProjectDescriptor;
 import org.openl.rules.repository.IgnoredPaths;
 import org.openl.rules.repository.ProjectFiles;
@@ -52,6 +56,7 @@ import org.openl.studio.common.validation.BeanValidationProvider;
 import org.openl.studio.common.validation.FileIntegrityValidator;
 import org.openl.studio.projects.model.files.FolderNode;
 import org.openl.studio.projects.model.files.FsNode;
+import org.openl.studio.projects.service.ProjectDiscovery;
 import org.openl.studio.projects.service.tables.UploadFormatting;
 import org.openl.studio.projects.validator.file.ProjectDescriptorValidator;
 import org.openl.util.FileLockedException;
@@ -103,6 +108,12 @@ public class ProjectFilesServiceImpl implements ProjectFilesService {
      * same version never both pass: the second one is compared with what the first one left.
      */
     private final ReentrantLock versionedWrites = new ReentrantLock();
+    /**
+     * The lock of a project a deletion written straight to its design repository holds from the read of the files to
+     * the end of the deletion, so that two deletions never both pass the check that the project keeps the files making
+     * it a project: the second one reads what the first one left. Deletions of other projects do not wait for it.
+     */
+    private final Striped<Lock> writtenThroughDeletes = Striped.lock(64);
 
     @Override
     public List<FsNode> getResources(@NotNull FileRoot root,
@@ -177,8 +188,16 @@ public class ProjectFilesServiceImpl implements ProjectFilesService {
         validateExistingPath(path);
         lockIfClosed(root);
         lockIfVersioned(expectedVersion);
+        var writtenThrough = writtenThrough(root);
+        var deletes = writtenThrough == null
+                ? null
+                : writtenThroughDeletes.get(deletesKey(writtenThrough.getProject()));
+        if (deletes != null) {
+            deletes.lock();
+        }
         try {
-            var found = findArtefactByPath(root.readFolder(null), path);
+            var current = root.readFolder(null);
+            var found = findArtefactByPath(current, path);
             if (found == null) {
                 throw new NotFoundException("file.not.found.message");
             }
@@ -187,6 +206,7 @@ public class ProjectFilesServiceImpl implements ProjectFilesService {
             }
             requirePermission(found, BasePermission.DELETE);
             keepDescriptor(root, path);
+            keepProject(writtenThrough, current, found);
             lockForEditing(root, path);
             if (root instanceof ProjectFileRoot) {
                 descriptorCleaner.unregisterModules(root, found);
@@ -197,6 +217,9 @@ public class ProjectFilesServiceImpl implements ProjectFilesService {
         } catch (ProjectException | IOException e) {
             throw failed(e, "file.delete.failed.message");
         } finally {
+            if (deletes != null) {
+                deletes.unlock();
+            }
             unlockIfVersioned(expectedVersion);
             unlockIfClosed(root);
         }
@@ -527,7 +550,7 @@ public class ProjectFilesServiceImpl implements ProjectFilesService {
         }
         Set<String> uploaded = entries.stream().map(FileEntry::fullPath).collect(Collectors.toSet());
         var kept = new ArrayList<AProjectArtefact>();
-        for (var file : filesUnder(folder)) {
+        for (var file : folder.filesUnder()) {
             var path = file.getInternalPath();
             if (isProtected(root, path)) {
                 kept.add(file);
@@ -550,23 +573,6 @@ public class ProjectFilesServiceImpl implements ProjectFilesService {
         } catch (IOException | ProjectException e) {
             throw new ConflictException("file.read.failed.message");
         }
-    }
-
-    /** Every file under the folder, however deep. */
-    private static List<AProjectArtefact> filesUnder(AProjectFolder folder) {
-        var files = new ArrayList<AProjectArtefact>();
-        var queue = new ArrayDeque<AProjectFolder>();
-        queue.add(folder);
-        while (!queue.isEmpty()) {
-            for (AProjectArtefact artefact : queue.poll().getArtefacts()) {
-                if (artefact.isFolder()) {
-                    queue.add((AProjectFolder) artefact);
-                } else {
-                    files.add(artefact);
-                }
-            }
-        }
-        return files;
     }
 
     private static String uploadComment(String action, String path) {
@@ -662,7 +668,7 @@ public class ProjectFilesServiceImpl implements ProjectFilesService {
         validateExistingPath(path);
         List<AProjectArtefact> removed = switch (findArtefactByPath(current, path)) {
             case null -> List.of();
-            case AProjectFolder folder -> filesUnder(folder);
+            case AProjectFolder folder -> folder.filesUnder();
             case AProjectArtefact file -> List.of(file);
         };
         var items = new ArrayList<FileItem>();
@@ -721,6 +727,45 @@ public class ProjectFilesServiceImpl implements ProjectFilesService {
                 throw new ConflictException("file.descriptor.required.message");
             }
         }
+    }
+
+    /**
+     * Refuses a deletion that leaves the files no longer making a project, when the user may not delete the project.
+     *
+     * <p>Such a project is gone from the design repository. The deletion reaches the design repository at once for a
+     * closed project and for a project edited in place, so it would delete the project. An opened project is checked
+     * when it is saved instead: its working copy may lack those files until then.
+     *
+     * @param writtenThrough the mount of the project when its changes reach the design repository at once, or
+     *                       {@code null} for any other mount, which is not checked here
+     */
+    private void keepProject(@Nullable ProjectFileRoot writtenThrough,
+                             AProjectFolder current,
+                             AProjectArtefact deleted) {
+        if (writtenThrough == null) {
+            return;
+        }
+        var removed = deleted.isFolder() ? new HashSet<>(((AProjectFolder) deleted).filesUnder()) : Set.of(deleted);
+        var left = current.filesUnder().stream().filter(file -> !removed.contains(file)).toList();
+        var project = writtenThrough.getProject();
+        if (!ProjectDiscovery.isFound(left, project.getDesignRepository(), detectProjectsByExcelFiles)
+                && !aclProjectsHelper.hasPermission(project, BasePermission.DELETE)) {
+            throw new ConflictException("file.delete.deletes.project.message");
+        }
+    }
+
+    /**
+     * The key the deletions of a project are made one after the other by. It names where the project is stored, so it
+     * stays the same however often the project is read again.
+     */
+    private static String deletesKey(RulesProject project) {
+        var design = project.getDesignRepository();
+        return (design == null ? "" : design.getId()) + ':' + project.getBranch() + ':' + project.getFolderPath();
+    }
+
+    /** The project mount whose changes reach the design repository at once, or {@code null} for any other mount. */
+    private static @Nullable ProjectFileRoot writtenThrough(FileRoot root) {
+        return root instanceof ProjectFileRoot projectRoot && projectRoot.writesThrough() ? projectRoot : null;
     }
 
     /**

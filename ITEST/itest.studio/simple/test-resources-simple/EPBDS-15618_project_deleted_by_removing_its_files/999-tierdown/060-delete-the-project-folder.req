@@ -1,0 +1,2 @@
+DELETE /rest/repos/design-file/files/{IN_PLACE_FOLDER}/ HTTP/1.1
+

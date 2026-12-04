@@ -26,8 +26,12 @@ vi.mock('antd', async () => {
             </div>
         ) : null
     }
+    const Alert = ({ title, ...rest }: Record<string, unknown>) => (
+        <div data-testid={rest['data-testid'] as string} role="alert">{title as never}</div>
+    )
+    const Flex = ({ children }: Record<string, unknown>) => <div>{children as never}</div>
     const { withStaticApp } = await import('testing/staticAntdApp')
-    return withStaticApp({ Modal, notification })
+    return withStaticApp({ Alert, Flex, Modal, notification })
 })
 
 const props = {
@@ -58,6 +62,18 @@ describe('DeleteFileModal', () => {
         render(<DeleteFileModal {...props} />)
 
         expect(screen.getByRole('dialog')).toHaveTextContent('delete_file_modal.confirm_file')
+    })
+
+    it('warns that a project left with no files cannot be saved (EPBDS-15618)', () => {
+        render(<DeleteFileModal {...props} leavesProjectEmpty />)
+
+        expect(screen.getByTestId('file-delete-last-files')).toHaveTextContent('delete_file_modal.last_files')
+    })
+
+    it('gives no warning for a deletion that leaves files in the project', () => {
+        render(<DeleteFileModal {...props} />)
+
+        expect(screen.queryByTestId('file-delete-last-files')).toBeNull()
     })
 
     it('closes and reports a deletion the server refuses, which another click would not change (EPBDS-16638)',

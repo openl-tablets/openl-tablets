@@ -102,6 +102,7 @@ import org.openl.rules.webstudio.web.CellValueSelector;
 import org.openl.rules.webstudio.web.SearchScope;
 import org.openl.rules.webstudio.web.TableHeaderSelector;
 import org.openl.rules.webstudio.web.TablePropertiesSelector;
+import org.openl.rules.webstudio.web.admin.AdministrationSettings;
 import org.openl.rules.webstudio.web.admin.RepositoryConfiguration;
 import org.openl.rules.webstudio.web.repository.CommentValidator;
 import org.openl.rules.workspace.MultiUserWorkspaceManager;
@@ -735,7 +736,7 @@ public class WorkspaceProjectService extends AbstractProjectService<RulesProject
                                                    List<Module> modules) {
         for (var file : files) {
             var relativePath = relativeProjectFilePath(projectPath, file);
-            if (isDirectProjectExcelFile(relativePath)) {
+            if (ProjectDiscovery.isRootWorkbook(relativePath)) {
                 var module = new Module();
                 module.setProject(descriptor);
                 module.setRulesRootPath(relativePath);
@@ -743,10 +744,6 @@ public class WorkspaceProjectService extends AbstractProjectService<RulesProject
                 modules.add(module);
             }
         }
-    }
-
-    private static boolean isDirectProjectExcelFile(String relativePath) {
-        return !relativePath.contains("/") && FileTypeHelper.isExcelFile(relativePath);
     }
 
     private static String relativeProjectFilePath(String projectPath, FileData file) {
@@ -1111,6 +1108,7 @@ public class WorkspaceProjectService extends AbstractProjectService<RulesProject
             throw new ConflictException("project.save.conflict.message");
         }
         requireGranted(project, BasePermission.WRITE);
+        requireStaysProject(project);
         var comment = resolveSaveComment(project, StringUtils.trimToNull(model.comment()));
         validateComment(project, comment);
         project.getFileData().setComment(comment);
@@ -1160,6 +1158,23 @@ public class WorkspaceProjectService extends AbstractProjectService<RulesProject
     private void requireGranted(AProjectArtefact project, Permission permission) {
         if (!designRepositoryAclService.isGranted(project, List.of(permission))) {
             throw new ForbiddenException("default.message");
+        }
+    }
+
+    /**
+     * Refuses to save a project whose files no longer make it a project when the user may not delete it.
+     *
+     * <p>Such a save deletes the project from the design repository, so it takes the permission to delete the project.
+     * Nobody has it while creating and deleting projects is not permitted. A project edited in place writes nothing
+     * when it is saved: its files are in the design repository already.
+     */
+    private void requireStaysProject(RulesProject project) {
+        var detectByExcelFiles = Boolean.TRUE.equals(
+                environment.getProperty(AdministrationSettings.PROJECT_DETECT_BY_EXCEL_FILES, Boolean.class));
+        if (!project.isInPlace()
+                && !ProjectDiscovery.isFound(project.filesUnder(), project.getDesignRepository(), detectByExcelFiles)
+                && !aclProjectsHelper.hasPermission(project, BasePermission.DELETE)) {
+            throw new ConflictException("project.save.deletes.message");
         }
     }
 

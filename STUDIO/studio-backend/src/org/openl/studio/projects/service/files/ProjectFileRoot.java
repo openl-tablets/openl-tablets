@@ -158,6 +158,16 @@ public class ProjectFileRoot implements FileRoot {
     }
 
     /**
+     * Whether a change of the files reaches the design repository at once.
+     *
+     * <p>It does for a closed project and for a project edited in place. An opened project is changed in its working
+     * copy, which reaches the design repository when the project is saved.
+     */
+    boolean writesThrough() {
+        return !project.isOpened() || project.isInPlace();
+    }
+
+    /**
      * {@inheritDoc}
      *
      * <p>A project with no design repository has the path it has in the mount.
