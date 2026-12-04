@@ -16,10 +16,6 @@ public class AlgorithmOperationSource {
     @Getter
     private final String operationFieldName;
 
-    public String getOperationName() {
-        return sourceNode.getAlgorithmRow().getOperation().getValue();
-    }
-
     public IOpenSourceCodeModule getSourceModule() {
         return sourceNode.getAlgorithmRow().getOperation().asSourceCodeModule();
     }
