@@ -22,6 +22,7 @@ import java.util.Set;
 import java.util.concurrent.CancellationException;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionStage;
+import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.TimeUnit;
@@ -39,6 +40,7 @@ import org.openl.rules.repository.api.FeaturesBuilder;
 import org.openl.rules.repository.api.FileData;
 import org.openl.rules.repository.api.UserInfo;
 import org.openl.rules.workspace.dtr.BranchedProjectIndexService.IndexState;
+import org.openl.rules.workspace.dtr.BranchedProjectIndexService.RepositorySnapshot;
 
 class BranchedProjectIndexServiceTest {
 
@@ -64,8 +66,9 @@ class BranchedProjectIndexServiceTest {
             assertEquals("feature/rates", snapshot.project("Rates").orElseThrow().homeBranch());
             assertEquals("DESIGN/Rates",
                     snapshot.project("Rates").orElseThrow().homeEntry().internalPath());
-            // "DESIGN" scopes the candidate tree revisions; "DESIGN/Common" maps the base project across branches.
-            assertEquals(Set.of("DESIGN", "DESIGN/Common"), repository.revisionPaths());
+            // "DESIGN" scopes the candidate tree revisions; one lookup maps the base projects across branches.
+            assertEquals(Set.of("DESIGN"), repository.revisionPaths());
+            assertEquals(List.of(Set.of("rates-1")), repository.presenceLookups());
             assertThrows(UnsupportedOperationException.class, snapshot.projects()::clear);
         }
     }
@@ -112,32 +115,96 @@ class BranchedProjectIndexServiceTest {
         var repository = new TestBranchRepository();
         repository.put("main", "main-1", "tree-main", NOW, "DESIGN/Common");
         repository.put("feature", "feature-1", "tree-feature", NOW, "DESIGN/Common", "DESIGN/Rates");
-        var scanReached = new CountDownLatch(1);
-        var releaseScan = new CountDownLatch(1);
-        repository.beforeScanReturns("feature", () -> {
-            scanReached.countDown();
-            try {
-                assertTrue(releaseScan.await(5, TimeUnit.SECONDS));
-            } catch (InterruptedException e) {
-                Thread.currentThread().interrupt();
-            }
-        });
+        var releaseScan = pauseScans(repository, "feature");
 
         try (var service = new BranchedProjectIndexService()) {
             var build = register(service, repository);
 
             // The default branch is indexed and its projects mapped across their branches before the rest is scanned.
-            assertTrue(scanReached.await(5, TimeUnit.SECONDS));
-            var early = service.getSnapshot("design");
-            assertEquals(IndexState.INDEXING, early.health().state());
+            var early = awaitEarlySnapshot(service, releaseScan);
             assertEquals(Set.of("main", "feature"), early.project("Common").orElseThrow().branches());
             assertTrue(early.project("Rates").isEmpty(), "A non-default-branch project is discovered only later.");
 
-            releaseScan.countDown();
+            releaseScan.release().countDown();
             var complete = await(build);
             assertEquals(IndexState.READY, complete.health().state());
             assertEquals(Set.of("feature"), complete.project("Rates").orElseThrow().branches());
         }
+    }
+
+    @Test
+    void readsEachSharedTipOnceAndSkipsBranchesThatNeedNoRead() throws Exception {
+        var repository = new TestBranchRepository();
+        repository.put("main", "main-1", "tree-main", NOW, "DESIGN/Common", "DESIGN/Shared");
+        repository.put("copy", "copy-1", "tree-main", NOW, "DESIGN/Common", "DESIGN/Shared");
+        repository.put("feature", "feature-1", "tree-feature", NOW, "DESIGN/Common");
+        repository.put("twin", "feature-1", "tree-feature", NOW, "DESIGN/Common");
+        repository.put("other", "other-1", "tree-other", NOW, "DESIGN/Rates");
+        repository.put("empty", "empty-1", null, NOW);
+        var releaseScan = pauseScans(repository, "copy", "empty", "feature", "other", "twin");
+
+        try (var service = new BranchedProjectIndexService()) {
+            var build = register(service, repository);
+
+            var early = awaitEarlySnapshot(service, releaseScan);
+            assertEquals(Set.of("main", "copy", "feature", "twin"),
+                    early.project("Common").orElseThrow().branches());
+            assertEquals(Set.of("main", "copy"), early.project("Shared").orElseThrow().branches());
+            // "copy" has the tree of the default branch and "empty" has no discovery folder: neither is read.
+            // "feature" and "twin" share a tip, which is read once.
+            assertEquals(List.of(Set.of("feature-1", "other-1")), repository.presenceLookups());
+
+            releaseScan.release().countDown();
+            assertEquals(IndexState.READY, await(build).health().state());
+        }
+    }
+
+    @Test
+    void keepsDefaultBranchProjectsOnTheDefaultBranchUntilScanWhenTheLookupFails() throws Exception {
+        var repository = new TestBranchRepository();
+        repository.put("main", "main-1", "tree-main", NOW, "DESIGN/Common");
+        repository.put("feature", "feature-1", "tree-feature", NOW, "DESIGN/Common");
+        repository.failPresenceLookup();
+        var releaseScan = pauseScans(repository, "feature");
+
+        try (var service = new BranchedProjectIndexService()) {
+            var build = register(service, repository);
+
+            var early = awaitEarlySnapshot(service, releaseScan);
+            assertEquals(Set.of("main"), early.project("Common").orElseThrow().branches());
+
+            releaseScan.release().countDown();
+            var complete = await(build);
+            assertEquals(IndexState.READY, complete.health().state());
+            assertEquals(Set.of("main", "feature"), complete.project("Common").orElseThrow().branches());
+        }
+    }
+
+    /** Holds the scan of the first of the given branches that is scanned, until the returned latch is released. */
+    private static ScanPause pauseScans(TestBranchRepository repository, String... branches) {
+        var pause = new ScanPause(new CountDownLatch(1), new CountDownLatch(1));
+        for (var branch : branches) {
+            repository.beforeScanReturns(branch, () -> {
+                pause.reached().countDown();
+                try {
+                    assertTrue(pause.release().await(5, TimeUnit.SECONDS));
+                } catch (InterruptedException e) {
+                    Thread.currentThread().interrupt();
+                }
+            });
+        }
+        return pause;
+    }
+
+    private static RepositorySnapshot awaitEarlySnapshot(BranchedProjectIndexService service,
+                                                         ScanPause pause) throws InterruptedException {
+        assertTrue(pause.reached().await(5, TimeUnit.SECONDS));
+        var early = service.getSnapshot("design");
+        assertEquals(IndexState.INDEXING, early.health().state());
+        return early;
+    }
+
+    private record ScanPause(CountDownLatch reached, CountDownLatch release) {
     }
 
     @Test
@@ -456,20 +523,11 @@ class BranchedProjectIndexServiceTest {
     void completesRefreshWithoutHoldingCoordinatorLock() throws Exception {
         var repository = new TestBranchRepository();
         repository.put("main", "main-1", "tree-main", NOW, "DESIGN/Project");
-        var scanStarted = new CountDownLatch(1);
-        var releaseScan = new CountDownLatch(1);
-        repository.beforeScanReturns("main", () -> {
-            scanStarted.countDown();
-            try {
-                assertTrue(releaseScan.await(5, TimeUnit.SECONDS));
-            } catch (InterruptedException e) {
-                Thread.currentThread().interrupt();
-            }
-        });
+        var pause = pauseScans(repository, "main");
 
         try (var service = new BranchedProjectIndexService()) {
             var refresh = register(service, repository);
-            assertTrue(scanStarted.await(5, TimeUnit.SECONDS));
+            assertTrue(pause.reached().await(5, TimeUnit.SECONDS));
             var callback = refresh.thenRun(() -> {
                 try {
                     CompletableFuture.runAsync(() -> service.invalidateBranch("design", "main"))
@@ -478,7 +536,7 @@ class BranchedProjectIndexServiceTest {
                     throw new IllegalStateException("A completion callback could not reacquire the coordinator.", e);
                 }
             });
-            releaseScan.countDown();
+            pause.release().countDown();
 
             await(callback.thenApply(ignored -> service.getSnapshot("design")));
         }
@@ -488,23 +546,14 @@ class BranchedProjectIndexServiceTest {
     void closeCancelsInFlightBuildAndPreventsPublication() throws Exception {
         var repository = new TestBranchRepository();
         repository.put("main", "main-1", "tree-main", NOW, "DESIGN/Project");
-        var scanStarted = new CountDownLatch(1);
-        var releaseScan = new CountDownLatch(1);
-        repository.beforeScanReturns("main", () -> {
-            scanStarted.countDown();
-            try {
-                assertTrue(releaseScan.await(5, TimeUnit.SECONDS));
-            } catch (InterruptedException e) {
-                Thread.currentThread().interrupt();
-            }
-        });
+        var pause = pauseScans(repository, "main");
         var service = new BranchedProjectIndexService();
 
         var initialBuild = register(service, repository);
-        assertTrue(scanStarted.await(5, TimeUnit.SECONDS));
+        assertTrue(pause.reached().await(5, TimeUnit.SECONDS));
         assertEquals(IndexState.INDEXING, service.getSnapshot("design").health().state());
         service.close();
-        releaseScan.countDown();
+        pause.release().countDown();
 
         assertThrows(CancellationException.class, () -> await(initialBuild));
         assertThrows(IllegalStateException.class, () -> service.getSnapshot("design"));
@@ -536,6 +585,8 @@ class BranchedProjectIndexServiceTest {
         private final Set<String> protectedBranches = new java.util.HashSet<>();
         private final Set<String> omittedRevisions = new java.util.HashSet<>();
         private final Set<String> revisionPaths = new java.util.HashSet<>();
+        private final List<Set<String>> presenceLookups = new CopyOnWriteArrayList<>();
+        private volatile boolean presenceLookupFails;
         private final AtomicInteger statusReads = new AtomicInteger();
         private volatile @Nullable CountDownLatch blockedListingStarted;
         private volatile @Nullable CountDownLatch blockedListingRelease;
@@ -593,17 +644,29 @@ class BranchedProjectIndexServiceTest {
                 var result = new LinkedHashMap<String, BranchTreeRevision>();
                 requested.forEach(branch -> {
                     var data = branches.get(branch);
-                    if (data == null || omittedRevisions.contains(branch)) {
-                        return;
+                    if (data != null && !omittedRevisions.contains(branch)) {
+                        result.put(branch,
+                                new BranchTreeRevision(data.status().lastCommitRevision(),
+                                        data.treeRevision(),
+                                        data.tipAffectsPath()));
                     }
-                    // A project path (it names a folder) resolves only on branches that hold that project; a
-                    // discovery or root path always resolves. This mirrors a real path-scoped tree lookup.
-                    var present = path.indexOf('/') < 0 || data.projects().contains(path);
-                    result.put(branch,
-                            new BranchTreeRevision(data.status().lastCommitRevision(),
-                                    present ? data.treeRevision() : null,
-                                    data.tipAffectsPath()));
                 });
+                return result;
+            });
+            when(repository.getPresentPaths(anyCollection(), anyCollection())).thenAnswer(invocation -> {
+                Collection<String> requested = invocation.getArgument(0);
+                Collection<String> paths = invocation.getArgument(1);
+                presenceLookups.add(Set.copyOf(requested));
+                if (presenceLookupFails) {
+                    throw new IOException("Sensitive test repository URI");
+                }
+                var result = new LinkedHashMap<String, Set<String>>();
+                requested.forEach(tip -> branches.values()
+                        .stream()
+                        .filter(data -> data.status().lastCommitRevision().equals(tip))
+                        .findFirst()
+                        .ifPresent(data -> result.put(tip,
+                                Set.copyOf(paths.stream().filter(data.projects()::contains).toList()))));
                 return result;
             });
             when(repository.forBranch(anyString())).thenAnswer(invocation -> views.get(invocation.getArgument(0)));
@@ -684,6 +747,14 @@ class BranchedProjectIndexServiceTest {
 
         private synchronized void includeRevision(String branch) {
             omittedRevisions.remove(branch);
+        }
+
+        private void failPresenceLookup() {
+            presenceLookupFails = true;
+        }
+
+        private List<Set<String>> presenceLookups() {
+            return List.copyOf(presenceLookups);
         }
 
         private synchronized void failBranchListing() {

@@ -26,6 +26,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.Consumer;
 import java.util.regex.Pattern;
+import java.util.stream.Collectors;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -626,41 +627,89 @@ public final class BranchedProjectIndexService implements AutoCloseable {
                                                                   String baseBranch,
                                                                   ScanState scan) {
             var statuses = scan.statuses();
-            var views = new LinkedHashMap<String, BranchRepository>();
-            branchNames.stream()
+            var branches = branchNames.stream()
                     .filter(branch -> !branch.equals(baseBranch))
                     .filter(branch -> statuses.get(branch) != null)
                     .filter(branch -> !scan.nextBranches().containsKey(branch))
-                    .forEach(branch -> selectBranch(branch).ifPresent(view -> views.put(branch, view)));
-            if (views.isEmpty()) {
+                    .toList();
+            if (branches.isEmpty()) {
                 return Map.of();
             }
 
-            var projectsByBranch = new LinkedHashMap<String, Map<String, BranchProject>>();
-            baseSnapshot.projects().forEach((key, baseProject) -> membership(views.keySet(), baseProject)
-                    .forEach(branch -> projectsByBranch.computeIfAbsent(branch, ignored -> new LinkedHashMap<>())
-                            .put(key, memberProject(baseProject, branch, statuses.get(branch), views.get(branch)))));
-
             var result = new LinkedHashMap<String, BranchSnapshot>();
-            projectsByBranch.forEach((branch, projects) ->
-                    result.put(branch, new BranchSnapshot(branch, statuses.get(branch), null, projects)));
+            membership(branches, baseSnapshot, scan).forEach((branch, present) -> {
+                if (!present.isEmpty()) {
+                    selectBranch(branch).ifPresent(view -> result.put(branch,
+                            memberSnapshot(baseSnapshot, present, branch, statuses.get(branch), view)));
+                }
+            });
             return result;
         }
 
-        /** The branches whose current tree holds the project, resolved with one path-scoped revision lookup. */
-        private Collection<String> membership(Collection<String> branches, BranchProject project) {
-            try {
-                return repository.getBranchTreeRevisions(branches, project.externalPath())
-                        .entrySet()
-                        .stream()
-                        .filter(entry -> entry.getValue().treeRevision() != null)
-                        .map(Map.Entry::getKey)
-                        .toList();
-            } catch (Exception e) {
-                log.warn("Failed to map project '{}' across branches in repository '{}'.",
-                        project.externalName(), repository.getId(), e);
-                return List.of();
+        /** The branch listed with the default-branch projects its tree holds, before the branch itself is scanned. */
+        private static BranchSnapshot memberSnapshot(BranchSnapshot baseSnapshot,
+                                                     Set<String> presentPaths,
+                                                     String branch,
+                                                     BranchStatus status,
+                                                     BranchRepository view) {
+            var projects = new LinkedHashMap<String, BranchProject>();
+            baseSnapshot.projects().forEach((key, baseProject) -> {
+                if (presentPaths.contains(baseProject.externalPath())) {
+                    projects.put(key, new BranchProject(baseProject.externalName(),
+                            baseProject.externalPath(),
+                            baseProject.internalPath(),
+                            branch,
+                            view,
+                            branchFileData(baseProject.fileData(), branch, status)));
+                }
+            });
+            return new BranchSnapshot(branch, status, null, projects);
+        }
+
+        /**
+         * Tells, for each branch, the paths of the default-branch projects its current tree holds.
+         *
+         * <p>A branch whose discovery tree is the same as the default branch's holds every project of the default
+         * branch, and a branch without the discovery folder holds none, so neither is looked up. The other branches
+         * are looked up together at their tips, with one read of each tip that branches share.
+         *
+         * <p>When the lookup fails, those branches hold none of the projects until they are scanned.
+         */
+        private Map<String, Set<String>> membership(List<String> branches,
+                                                    BranchSnapshot baseSnapshot,
+                                                    ScanState scan) {
+            var paths = baseSnapshot.projects()
+                    .values()
+                    .stream()
+                    .map(BranchProject::externalPath)
+                    .collect(Collectors.toSet());
+            var result = new HashMap<String, Set<String>>();
+            var branchesByTip = new HashMap<String, List<String>>();
+            for (var branch : branches) {
+                var revision = scan.revisions().get(branch);
+                if (sameTree(baseSnapshot, revision)) {
+                    result.put(branch, paths);
+                } else if (revision == null || revision.treeRevision() != null) {
+                    var tip = scan.statuses().get(branch).lastCommitRevision();
+                    branchesByTip.computeIfAbsent(tip, ignored -> new ArrayList<>()).add(branch);
+                }
             }
+            if (!branchesByTip.isEmpty()) {
+                try {
+                    repository.getPresentPaths(branchesByTip.keySet(), paths)
+                            .forEach((tip, present) -> branchesByTip.get(tip)
+                                    .forEach(branch -> result.put(branch, present)));
+                } catch (Exception e) {
+                    log.warn("Failed to map the projects of the default branch across branches in repository '{}'.",
+                            repository.getId(), e);
+                }
+            }
+            return result;
+        }
+
+        private static boolean sameTree(BranchSnapshot baseSnapshot, @Nullable BranchTreeRevision revision) {
+            var baseTree = baseSnapshot.treeRevision();
+            return baseTree != null && revision != null && baseTree.equals(revision.treeRevision());
         }
 
         private Optional<BranchRepository> selectBranch(String branch) {
@@ -670,18 +719,6 @@ public final class BranchedProjectIndexService implements AutoCloseable {
                 log.warn("Failed to select branch '{}' in repository '{}'.", branch, repository.getId(), e);
                 return Optional.empty();
             }
-        }
-
-        private static BranchProject memberProject(BranchProject baseProject,
-                                                   String branch,
-                                                   BranchStatus status,
-                                                   BranchRepository view) {
-            return new BranchProject(baseProject.externalName(),
-                    baseProject.externalPath(),
-                    baseProject.internalPath(),
-                    branch,
-                    view,
-                    branchFileData(baseProject.fileData(), branch, status));
         }
 
         private void publishIntermediate(RepositorySnapshot intermediate, Work work) {

@@ -6,6 +6,7 @@ import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.file.AccessDeniedException;
+import java.nio.file.InvalidPathException;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashSet;
@@ -347,6 +348,26 @@ public class PathCheckedRepository implements BranchRepository {
         branches.forEach(this::validateBranch);
         validatePath(path);
         return ((BranchRepository) delegate).getBranchTreeRevisions(branches, path);
+    }
+
+    /**
+     * Tells which of the given paths exist in each commit. A path that is not normalized, or that the repository
+     * ignores, is never present, so it does not fail the lookup of the other paths.
+     */
+    @Override
+    public Map<String, Set<String>> getPresentPaths(Collection<String> commits,
+                                                    Collection<String> paths) throws IOException {
+        var shownPaths = paths.stream().filter(this::isShownPath).toList();
+        return ((BranchRepository) delegate).getPresentPaths(commits, shownPaths);
+    }
+
+    private boolean isShownPath(String path) {
+        try {
+            validatePath(path);
+        } catch (InvalidPathException e) {
+            return false;
+        }
+        return !isIgnored(path);
     }
 
     @Override

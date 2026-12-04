@@ -280,6 +280,19 @@ class PathCheckedRepositoryTest {
     }
 
     @Test
+    void tellsInvalidAndIgnoredPathsAbsentWithoutLookingThemUp() throws Exception {
+        var delegate = mock(BranchRepository.class);
+        var revisions = List.of("main", "0123456789abcdef0123456789abcdef01234567");
+        var present = Map.of("main", Set.of("p"));
+        when(delegate.getPresentPaths(revisions, List.of("p", ""))).thenReturn(present);
+        var repository = new PathCheckedRepository(delegate, IgnoredPaths.of("**/pom.xml"));
+
+        // One bad path must not fail the lookup of the others.
+        assertEquals(present,
+                repository.getPresentPaths(revisions, List.of("p", "../x", "rules\\p", "p/pom.xml", "")));
+    }
+
+    @Test
     void tellsTheChangesOfARevisionWithoutTheIgnoredFiles() throws Exception {
         var delegate = mock(BranchRepository.class);
         var rules = new FileChange("p/rules.xml", FileChange.Kind.MODIFIED);
