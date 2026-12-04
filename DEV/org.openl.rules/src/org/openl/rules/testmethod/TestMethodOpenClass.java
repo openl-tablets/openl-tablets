@@ -2,7 +2,8 @@ package org.openl.rules.testmethod;
 
 import lombok.Getter;
 
-import org.openl.rules.context.DefaultRulesRuntimeContext;
+import org.openl.rules.context.ContextAttributes;
+import org.openl.rules.table.properties.model.PropertyModel;
 import org.openl.types.IOpenMethod;
 import org.openl.types.impl.ADynamicClass;
 import org.openl.types.impl.DynamicObject;
@@ -17,9 +18,13 @@ public class TestMethodOpenClass extends ADynamicClass {
     /** The field of a test case that holds its ID, the {@code _id_} column of a test table. */
     static final String ROW_ID = "_id_";
 
-    public TestMethodOpenClass(String tableName, IOpenMethod testedMethod) {
+    /** The business properties of the project: they give the attributes of the context of a test case. */
+    private final PropertyModel propertyModel;
+
+    public TestMethodOpenClass(String tableName, IOpenMethod testedMethod, PropertyModel propertyModel) {
 
         super(tableName + "TestClass", DynamicObject.class);
+        this.propertyModel = propertyModel;
 
         init(testedMethod);
     }
@@ -70,7 +75,7 @@ public class TestMethodOpenClass extends ADynamicClass {
     protected void addContext() {
         var contextField = new DynamicObjectField(this,
                 TestMethodHelper.CONTEXT_NAME,
-                JavaOpenClass.getOpenClass(DefaultRulesRuntimeContext.class));
+                ContextAttributes.openClass(propertyModel));
         addField(contextField);
     }
 

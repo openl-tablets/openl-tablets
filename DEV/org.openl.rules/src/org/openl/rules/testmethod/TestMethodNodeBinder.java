@@ -170,7 +170,7 @@ public class TestMethodNodeBinder extends DataNodeBinder {
             current.testMethodBoundNode = (TestMethodBoundNode) makeNode(tableSyntaxNode, module, bindingContext);
             TestSuiteMethod testSuite = new TestSuiteMethod(testedMethod, header, current.testMethodBoundNode);
             current.testMethodBoundNode.setTestSuite(testSuite);
-            current.testMethodOpenClass = new TestMethodOpenClass(tableName, testedMethod);
+            current.testMethodOpenClass = new TestMethodOpenClass(tableName, testedMethod, module.getPropertyModel());
 
             // Check that table type loaded properly.
             //

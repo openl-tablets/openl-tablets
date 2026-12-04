@@ -1,0 +1,118 @@
+package org.openl.rules.context;
+
+import java.util.Collections;
+import java.util.Date;
+import java.util.Map;
+import java.util.TreeMap;
+
+import org.jspecify.annotations.NullMarked;
+import org.jspecify.annotations.Nullable;
+
+import org.openl.rules.table.properties.model.Dimension;
+import org.openl.rules.table.properties.model.PropertyModel;
+import org.openl.types.IOpenClass;
+import org.openl.types.IOpenField;
+import org.openl.types.impl.AOpenField;
+import org.openl.types.java.JavaOpenClass;
+import org.openl.vm.IRuntimeEnv;
+
+/**
+ * The attributes of the runtime context of a project: the built-in ones and those of the dimensions the project
+ * declares itself.
+ *
+ * <p>A label is compared with no call, so it gives no attribute. A value of a list of a project is kept as its
+ * code.
+ *
+ * @author Yury Molchan
+ */
+@NullMarked
+public final class ContextAttributes {
+
+    private ContextAttributes() {
+    }
+
+    /** The Java type of each attribute of the context of a model, by the name of the attribute. */
+    public static Map<String, Class<?>> of(PropertyModel model) {
+        if (model == PropertyModel.builtIn()) {
+            return DefaultRulesRuntimeContext.CONTEXT_PROPERTIES;
+        }
+        var attributes = new TreeMap<>(DefaultRulesRuntimeContext.CONTEXT_PROPERTIES);
+        model.dimensions()
+            .stream()
+            .filter(dimension -> !dimension.isLabel())
+            .forEach(dimension -> attributes.putIfAbsent(dimension.name(), type(dimension)));
+        return Collections.unmodifiableMap(attributes);
+    }
+
+    /** The attributes of the context of the project a compilation is run for, by its external parameters. */
+    public static Map<String, Class<?>> of(@Nullable Map<String, Object> externalParams) {
+        return of(externalParams != null && externalParams
+            .get(PropertyModel.EXTERNAL_PARAMETER) instanceof PropertyModel model ? model : PropertyModel.builtIn());
+    }
+
+    /**
+     * The type a context of a model is filled as, in the {@code _context_} columns of a Test table: the attributes
+     * of {@link DefaultRulesRuntimeContext} and those the project declares itself.
+     */
+    public static IOpenClass openClass(PropertyModel model) {
+        return model == PropertyModel.builtIn() ? JavaOpenClass.getOpenClass(DefaultRulesRuntimeContext.class)
+                : new ContextOpenClass(of(model));
+    }
+
+    private static Class<?> type(Dimension dimension) {
+        return switch (dimension.type()) {
+            case DATE -> Date.class;
+            case INTEGER -> Integer.class;
+            case STRING, ENUM -> String.class;
+        };
+    }
+
+    private static final class ContextOpenClass extends JavaOpenClass {
+
+        private final Map<String, IOpenField> fields;
+
+        ContextOpenClass(Map<String, Class<?>> attributes) {
+            super(DefaultRulesRuntimeContext.class);
+            var own = new TreeMap<>(super.fieldMap());
+            attributes.forEach((name, type) -> own
+                .computeIfAbsent(name, key -> new AttributeField(this, key, JavaOpenClass.getOpenClass(type))));
+            this.fields = Map.copyOf(own);
+        }
+
+        @Override
+        protected Map<String, IOpenField> fieldMap() {
+            return fields;
+        }
+    }
+
+    /** An attribute a project declares: the context has no getter and no setter for it. */
+    private static final class AttributeField extends AOpenField {
+
+        private final IOpenClass declaringClass;
+
+        AttributeField(IOpenClass declaringClass, String name, IOpenClass type) {
+            super(name, type);
+            this.declaringClass = declaringClass;
+        }
+
+        @Override
+        public IOpenClass getDeclaringClass() {
+            return declaringClass;
+        }
+
+        @Override
+        public @Nullable Object get(@Nullable Object target, IRuntimeEnv env) {
+            return target == null ? null : ((IRulesRuntimeContext) target).getValue(getName());
+        }
+
+        @Override
+        public boolean isWritable() {
+            return true;
+        }
+
+        @Override
+        public void set(Object target, @Nullable Object value, IRuntimeEnv env) {
+            ((IRulesRuntimeContext) target).setValue(getName(), value);
+        }
+    }
+}
