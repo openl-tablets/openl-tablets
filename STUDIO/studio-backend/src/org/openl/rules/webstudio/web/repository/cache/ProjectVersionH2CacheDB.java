@@ -4,8 +4,11 @@ import java.io.IOException;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
+import java.sql.SQLException;
 import java.sql.Timestamp;
 import java.util.Date;
+
+import org.jspecify.annotations.Nullable;
 
 import org.openl.rules.common.ProjectVersion;
 import org.openl.util.db.SqlDBUtils;
@@ -57,82 +60,40 @@ public class ProjectVersionH2CacheDB extends H2CacheDB {
                               ProjectVersion version,
                               String hash,
                               RepoType repoType) throws IOException {
-        Connection connection = null;
-        PreparedStatement insertPreparedStatement = null;
-        try {
-            connection = getDBConnection();
-            connection.setAutoCommit(false);
-            ensureCacheExist(connection);
-            insertPreparedStatement = connection.prepareStatement(INSERT_QUERY);
-            insertPreparedStatement.setString(1, projectName);
-            insertPreparedStatement.setString(2, version.getVersionName());
-            insertPreparedStatement.setTimestamp(3,
-                    new Timestamp(version.getVersionInfo().getCreatedAt().getTime()));
-            insertPreparedStatement.setString(4, version.getVersionInfo().getCreatedBy());
-            insertPreparedStatement.setString(5, hash);
-            insertPreparedStatement.setString(6, repoType.name());
-            insertPreparedStatement.executeUpdate();
-            connection.commit();
-        } catch (Exception e) {
-            throw new IOException(e);
-        } finally {
-            SqlDBUtils.safeClose(insertPreparedStatement);
-            SqlDBUtils.safeClose(connection);
-        }
+        execute(this::ensureCacheExist, INSERT_QUERY, statement -> {
+            statement.setString(1, projectName);
+            statement.setString(2, version.getVersionName());
+            statement.setTimestamp(3, new Timestamp(version.getVersionInfo().getCreatedAt().getTime()));
+            statement.setString(4, version.getVersionInfo().getCreatedBy());
+            statement.setString(5, hash);
+            statement.setString(6, repoType.name());
+        }, null);
     }
 
     public boolean isCacheEmpty() throws IOException {
-        var count = 0;
-        Connection connection = null;
-        PreparedStatement selectPreparedStatement = null;
-        ResultSet rs = null;
-        try {
-            connection = getDBConnection();
-            connection.setAutoCommit(false);
-            ensureCacheExist(connection);
-            selectPreparedStatement = connection.prepareStatement(SELECT_COUNT_QUERY);
-            rs = selectPreparedStatement.executeQuery();
+        return execute(this::ensureCacheExist, SELECT_COUNT_QUERY, statement -> {
+        }, rs -> {
+            var count = 0;
             while (rs.next()) {
                 count = rs.getInt(1);
             }
-            connection.commit();
-        } catch (Exception e) {
-            throw new IOException(e);
-        } finally {
-            SqlDBUtils.safeClose(rs);
-            SqlDBUtils.safeClose(selectPreparedStatement);
-            SqlDBUtils.safeClose(connection);
-        }
-        return count == 0;
+            return count == 0;
+        });
     }
 
     public String getHash(String name, String version, Date createdAt, RepoType repoType) throws IOException {
-        Connection connection = null;
-        ResultSet rs = null;
-        PreparedStatement selectPreparedStatement = null;
-        try {
-            connection = getDBConnection();
-            connection.setAutoCommit(false);
-            ensureCacheExist(connection);
-            selectPreparedStatement = connection.prepareStatement(SELECT_HASH_QUERY);
-            selectPreparedStatement.setTimestamp(1, new Timestamp(createdAt.getTime()));
-            selectPreparedStatement.setString(2, name);
-            selectPreparedStatement.setString(3, repoType.name());
-            selectPreparedStatement.setString(4, version);
-            rs = selectPreparedStatement.executeQuery();
+        return execute(this::ensureCacheExist, SELECT_HASH_QUERY, statement -> {
+            statement.setTimestamp(1, new Timestamp(createdAt.getTime()));
+            statement.setString(2, name);
+            statement.setString(3, repoType.name());
+            statement.setString(4, version);
+        }, rs -> {
             String hash = null;
             while (rs.next()) {
                 hash = rs.getString(HASH);
             }
-            connection.commit();
             return hash;
-        } catch (Exception e) {
-            throw new IOException(e);
-        } finally {
-            SqlDBUtils.safeClose(rs);
-            SqlDBUtils.safeClose(selectPreparedStatement);
-            SqlDBUtils.safeClose(connection);
-        }
+        });
     }
 
     /**
@@ -141,32 +102,58 @@ public class ProjectVersionH2CacheDB extends H2CacheDB {
      * @return the version, or {@code null} when no version of that project has that content
      */
     public CachedProjectVersion getVersion(String name, String hash, RepoType repoType) throws IOException {
+        return execute(this::ensureCacheExist, SELECT_VERSION_QUERY, statement -> {
+            statement.setString(1, name);
+            statement.setString(2, hash);
+            statement.setString(3, repoType.name());
+        }, rs -> rs.next()
+                ? new CachedProjectVersion(rs.getString(VERSION), rs.getTimestamp(CREATED_AT), rs.getString(CREATED_BY))
+                : null);
+    }
+
+    /**
+     * Runs a statement in a transaction of a connection of its own, after the tables it needs are ensured.
+     *
+     * @param reader reads the result of a query, or {@code null} for an update
+     * @return what the reader returned, or {@code null} for an update
+     */
+    private <T> T execute(Step<Connection, IOException> ensure,
+                          String sql,
+                          Step<PreparedStatement, SQLException> binder,
+                          @Nullable Reader<T> reader) throws IOException {
         Connection connection = null;
+        PreparedStatement statement = null;
         ResultSet rs = null;
-        PreparedStatement selectPreparedStatement = null;
         try {
             connection = getDBConnection();
             connection.setAutoCommit(false);
-            ensureCacheExist(connection);
-            selectPreparedStatement = connection.prepareStatement(SELECT_VERSION_QUERY);
-            selectPreparedStatement.setString(1, name);
-            selectPreparedStatement.setString(2, hash);
-            selectPreparedStatement.setString(3, repoType.name());
-            rs = selectPreparedStatement.executeQuery();
-            var version = rs.next()
-                    ? new CachedProjectVersion(rs.getString(VERSION),
-                            rs.getTimestamp(CREATED_AT),
-                            rs.getString(CREATED_BY))
-                    : null;
+            ensure.accept(connection);
+            statement = connection.prepareStatement(sql);
+            binder.accept(statement);
+            T result = null;
+            if (reader == null) {
+                statement.executeUpdate();
+            } else {
+                rs = statement.executeQuery();
+                result = reader.read(rs);
+            }
             connection.commit();
-            return version;
+            return result;
         } catch (Exception e) {
             throw new IOException(e);
         } finally {
             SqlDBUtils.safeClose(rs);
-            SqlDBUtils.safeClose(selectPreparedStatement);
+            SqlDBUtils.safeClose(statement);
             SqlDBUtils.safeClose(connection);
         }
+    }
+
+    private interface Step<T, E extends Exception> {
+        void accept(T target) throws E;
+    }
+
+    private interface Reader<T> {
+        T read(ResultSet rs) throws SQLException;
     }
 
     private void ensureCacheExist(Connection connection) throws IOException {
@@ -183,47 +170,21 @@ public class ProjectVersionH2CacheDB extends H2CacheDB {
     }
 
     public void setCacheCalculatedState(boolean state) throws IOException {
-        Connection connection = null;
-        PreparedStatement updatePreparedStatement = null;
-        try {
-            connection = getDBConnection();
-            connection.setAutoCommit(false);
-            ensureCacheStateExist(connection);
-            updatePreparedStatement = connection.prepareStatement(UPDATE_CACHE_STATE_QUERY);
-            updatePreparedStatement.setBoolean(1, state);
-            updatePreparedStatement.executeUpdate();
-            connection.commit();
-        } catch (Exception e) {
-            throw new IOException(e);
-        } finally {
-            SqlDBUtils.safeClose(updatePreparedStatement);
-            SqlDBUtils.safeClose(connection);
-        }
+        execute(this::ensureCacheStateExist,
+                UPDATE_CACHE_STATE_QUERY,
+                statement -> statement.setBoolean(1, state),
+                null);
     }
 
     public boolean isCacheCalculated() throws IOException {
-        Connection connection = null;
-        PreparedStatement selectPreparedStatement = null;
-        ResultSet rs = null;
-        var state = false;
-        try {
-            connection = getDBConnection();
-            connection.setAutoCommit(false);
-            ensureCacheStateExist(connection);
-            selectPreparedStatement = connection.prepareStatement(SELECT_CACHE_STATE_QUERY);
-            rs = selectPreparedStatement.executeQuery();
+        return execute(this::ensureCacheStateExist, SELECT_CACHE_STATE_QUERY, statement -> {
+        }, rs -> {
+            var state = false;
             while (rs.next()) {
                 state = rs.getBoolean(STATE);
             }
-            connection.commit();
-        } catch (Exception e) {
-            throw new IOException(e);
-        } finally {
-            SqlDBUtils.safeClose(rs);
-            SqlDBUtils.safeClose(selectPreparedStatement);
-            SqlDBUtils.safeClose(connection);
-        }
-        return state;
+            return state;
+        });
     }
 
     public void closeDb() throws IOException {

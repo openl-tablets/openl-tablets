@@ -1,6 +1,5 @@
 package org.openl.rules.webstudio.web.repository.cache;
 
-import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -142,13 +141,7 @@ public class ProjectVersionCacheManager implements InitializingBean {
                     //skip manifest from hash calculation
                     continue;
                 }
-                var baos = new ByteArrayOutputStream();
-                var b = zin.read();
-                while (b >= 0) {
-                    baos.write(b);
-                    b = zin.read();
-                }
-                hashes.add(DigestUtils.sha256Hex(baos.toByteArray()));
+                hashes.add(DigestUtils.sha256Hex(zin));
                 hashes.add(DigestUtils.sha256Hex(entry.getName()));
             }
         }
