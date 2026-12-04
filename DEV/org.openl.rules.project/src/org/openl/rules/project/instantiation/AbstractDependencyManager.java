@@ -42,6 +42,9 @@ import org.openl.rules.lang.xls.binding.XlsModuleOpenClass;
 import org.openl.rules.project.model.Module;
 import org.openl.rules.project.model.ProjectDependencyDescriptor;
 import org.openl.rules.project.model.ProjectDescriptor;
+import org.openl.rules.table.properties.model.PropertyModel;
+import org.openl.rules.table.properties.model.PropertyModelException;
+import org.openl.rules.table.properties.model.PropertyModelLoader;
 import org.openl.syntax.code.IDependency;
 import org.openl.syntax.impl.IdentifierNode;
 
@@ -58,6 +61,8 @@ public abstract class AbstractDependencyManager implements IDependencyManager {
     private final ThreadLocal<Deque<IDependencyLoader>> compilationStackThreadLocal = ThreadLocal
             .withInitial(ArrayDeque::new);
     private final Map<ProjectDescriptor, OpenLClassLoader> externalJarsClassloaders = new HashMap<>();
+    /** The business properties of the projects, read once: a change of a project resets them all. */
+    private final Map<ProjectDescriptor, PropertyModel> propertyModels = new HashMap<>();
     private final ClassLoader rootClassLoader;
     /** Reads the provided libraries of every project, behind the root class loader; created once one has any. */
     private @Nullable OpenLClassLoader providedClassLoader;
@@ -409,6 +414,43 @@ public abstract class AbstractDependencyManager implements IDependencyManager {
         return getExternalJarsClassLoaderRec(project, breadcrumbs);
     }
 
+    /**
+     * Gives the business properties of a project: its folder {@code business-properties} read over the models of
+     * the projects it depends on, in the order of {@code rules.xml}, or over the built-in model when it has none.
+     *
+     * @throws PropertyModelException when a file of the project has a mistake
+     */
+    public synchronized PropertyModel getPropertyModel(ProjectDescriptor project) {
+        getDependencyLoaders(); // Init dependency loaders
+        return getPropertyModelRec(project, new HashSet<>(Set.of(project)));
+    }
+
+    private PropertyModel getPropertyModelRec(ProjectDescriptor project, Set<ProjectDescriptor> breadcrumbs) {
+        var cached = propertyModels.get(project);
+        if (cached != null) {
+            return cached;
+        }
+        var lower = new ArrayList<PropertyModel>();
+        if (project.getDependencies() != null) {
+            var loadedProjects = loadedProjects().toList();
+            for (ProjectDependencyDescriptor dependency : project.getDependencies()) {
+                var dependencyProject = findProject(loadedProjects, dependency.getName());
+                if (dependencyProject != null && breadcrumbs.add(dependencyProject)) {
+                    lower.add(getPropertyModelRec(dependencyProject, breadcrumbs));
+                    breadcrumbs.remove(dependencyProject);
+                }
+            }
+        }
+        if (lower.isEmpty()) {
+            lower.add(PropertyModel.builtIn());
+        }
+        var files = project.getProjectFolder() == null ? Map.<String, String>of()
+                : BusinessProperties.read(project.getProjectFolder());
+        var model = PropertyModelLoader.load(lower, files);
+        propertyModels.put(project, model);
+        return model;
+    }
+
     private synchronized OpenLClassLoader getExternalJarsClassLoaderRec(ProjectDescriptor project,
                                                                         Set<ProjectDescriptor> breadcrumbs) {
         getDependencyLoaders(); // Init dependency loaders
@@ -586,6 +628,7 @@ public abstract class AbstractDependencyManager implements IDependencyManager {
             dependencyToReset.reset();
         }
         dependenciesReferencesToRemove.forEach(dependencyRelations::remove);
+        propertyModels.clear();
         for (ProjectDescriptor projectDescriptor : projectClassloaderToReset) {
             var cl = externalJarsClassloaders.get(projectDescriptor);
             if (cl != null) {
@@ -672,6 +715,7 @@ public abstract class AbstractDependencyManager implements IDependencyManager {
             entry.getKey().releaseClassPath();
         }
         externalJarsClassloaders.clear();
+        propertyModels.clear();
         if (providedClassLoader != null) {
             OpenClassUtil.releaseClassLoader(providedClassLoader);
             providedClassLoader = null;

@@ -58,9 +58,11 @@ import org.openl.rules.lang.xls.syntax.XlsModuleSyntaxNode;
 import org.openl.rules.method.ExecutableRulesMethod;
 import org.openl.rules.table.properties.ITableProperties;
 import org.openl.rules.table.properties.def.TablePropertyDefinitionUtils;
+import org.openl.rules.table.properties.model.PropertyModel;
 import org.openl.rules.testmethod.TestSuiteMethod;
 import org.openl.rules.types.DuplicateMemberThrowExceptionHelper;
 import org.openl.rules.types.OpenMethodDispatcher;
+import org.openl.rules.types.impl.DispatchPlan;
 import org.openl.rules.types.impl.MatchingOpenMethodDispatcher;
 import org.openl.syntax.code.IParsedCode;
 import org.openl.types.IMethodSignature;
@@ -80,6 +82,14 @@ public class XlsModuleOpenClass extends ModuleOpenClass {
     private final IDataBase dataBase;
 
     private final boolean dispatchingValidationEnabled;
+
+    /** The business properties the module is compiled with. */
+    @Getter
+    private final PropertyModel propertyModel;
+
+    /** How the tables of the module overloaded by business properties are told apart. */
+    @Getter
+    private final DispatchPlan dispatchPlan;
 
     @Getter
     private Collection<String> imports = Set.of();
@@ -132,6 +142,25 @@ public class XlsModuleOpenClass extends ModuleOpenClass {
     /**
      * Constructor for module with dependent modules
      */
+    /**
+     * The model of the business properties the module is compiled with: the one of its project. A module compiled
+     * with no project takes the model of the modules it is made of, and the built-in one when it has none.
+     */
+    private static PropertyModel propertyModel(Map<String, Object> externalParams,
+                                               Set<CompiledDependency> usingModules) {
+        if (externalParams != null && externalParams.get(PropertyModel.EXTERNAL_PARAMETER) instanceof PropertyModel model) {
+            return model;
+        }
+        var modules = usingModules == null ? Set.<CompiledDependency>of() : usingModules;
+        return modules.stream()
+                .map(dependency -> dependency.getCompiledOpenClass().getOpenClassWithErrors())
+                .filter(XlsModuleOpenClass.class::isInstance)
+                .map(module -> ((XlsModuleOpenClass) module).getPropertyModel())
+                .filter(model -> model != PropertyModel.builtIn())
+                .findFirst()
+                .orElseGet(PropertyModel::builtIn);
+    }
+
     // A module is created with its metadata, dependencies, class loader and binding context.
     @SuppressWarnings("java:S107")
     public XlsModuleOpenClass(String moduleName,
@@ -147,6 +176,9 @@ public class XlsModuleOpenClass extends ModuleOpenClass {
         this.xlsMetaInfo = xlsMetaInfo;
         this.dispatchingValidationEnabled = OpenLSystemProperties
                 .isDispatchingValidationEnabled(bindingContext.getExternalParams());
+        this.propertyModel = propertyModel(bindingContext.getExternalParams(), usingModules);
+        this.dispatchPlan = propertyModel == PropertyModel.builtIn() ? DispatchPlan.builtIn()
+                : new DispatchPlan(propertyModel);
         this.classLoader = classLoader;
         this.messageSource = new OpenLMessageSource(classLoader);
         this.classGenerationClassLoader = new OpenLClassLoader(null);
