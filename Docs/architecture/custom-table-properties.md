@@ -796,7 +796,10 @@ Each stage is one change that builds and passes on its own.
       table and in a Properties table, is checked as a built-in business one, tells the versions of a table apart
       and takes part in the dispatching.
     - Until stage 5 a value of a list of the project is kept as its code, a `String`, and is not checked against
-      the list. `@status` is read and not applied yet.
+      the list.
+    - `@status` is the `deprecation` of the definitions of the dimension. A table that sets a property of a
+      `deprecated` dimension gets a warning, and one of a `disabled` dimension an error. `DispatchPlan` has no
+      check and no priority rule for a `disabled` dimension, and the dispatcher table no condition.
     - `ContextAttributes` gives the attributes of the context of a project. A Test table fills an attribute the
       project declares in a `_context_` column, a Datatype field and a parameter take one with `: context.<name>`,
       and `modifyContext` reads a text as its type. A test case copies its context with the attributes of the

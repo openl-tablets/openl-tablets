@@ -374,10 +374,11 @@ public class TableSyntaxNodeDispatcherBuilder {
 
     /**
      * Whether the tables are told apart by the property with a value of the context. A property that only labels a
-     * table, such as {@code origin}, gets no condition.
+     * table, such as {@code origin}, gets no condition, and neither does one the project disabled.
      */
     private boolean isSuitable(TablePropertyDefinition dimensionProperty, List<ITableProperties> methodsProperties) {
         return dimensionProperty.getExpression() != null
+                && !TablePropertyDefinition.DISABLED.equals(dimensionProperty.getDeprecation())
                 && isPropertyPresented(dimensionProperty.getName(), methodsProperties);
     }
 
