@@ -33,7 +33,6 @@ import jakarta.validation.constraints.NotNull;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.exception.ExceptionUtils;
 import org.apache.poi.xssf.usermodel.XSSFWorkbook;
-import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.NullMarked;
 import org.jspecify.annotations.Nullable;
 import org.springframework.beans.factory.ObjectFactory;
@@ -972,7 +971,6 @@ public class WorkspaceProjectService extends AbstractProjectService<RulesProject
     }
 
     @Override
-    @NonNull
     protected Predicate<AProject> buildStatusFilterCriteria(ProjectCriteriaQuery query,
                                                             Map<AProject, ProjectStatus> statuses) {
         if (query.hasStatusFilter()) {
@@ -983,7 +981,6 @@ public class WorkspaceProjectService extends AbstractProjectService<RulesProject
     }
 
     @Override
-    @NonNull
     protected Predicate<AProject> buildFilterCriteria(ProjectCriteriaQuery query) {
         Predicate<AProject> filter = super.buildFilterCriteria(query);
 
