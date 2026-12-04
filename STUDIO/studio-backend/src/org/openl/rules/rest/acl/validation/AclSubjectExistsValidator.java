@@ -15,9 +15,6 @@ public class AclSubjectExistsValidator extends ASidExistsValidator implements Co
 
     @Override
     public boolean isValid(AclSubject subject, ConstraintValidatorContext ctx) {
-        if (subject == null) {
-            return true;
-        }
-        return super.isValid(subject.toSid(), ctx);
+        return subject == null || super.isValid(subject.toSid(), ctx);
     }
 }

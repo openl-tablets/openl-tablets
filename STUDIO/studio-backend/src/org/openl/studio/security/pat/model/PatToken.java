@@ -61,17 +61,11 @@ public record PatToken(
     }
 
     public static boolean isValidPublicId(String publicId) {
-        if (publicId == null || publicId.length() != PUBLIC_ID_LENGTH) {
-            return false;
-        }
-        return publicId.matches(BASE62_PATTERN);
+        return publicId != null && publicId.length() == PUBLIC_ID_LENGTH && publicId.matches(BASE62_PATTERN);
     }
 
     private static boolean isValidSecret(String secret) {
-        if (secret == null || secret.length() != SECRET_LENGTH) {
-            return false;
-        }
-        return secret.matches(BASE62_PATTERN);
+        return secret != null && secret.length() == SECRET_LENGTH && secret.matches(BASE62_PATTERN);
     }
 
     /**

@@ -50,10 +50,7 @@ public final class Strings {
      * @return true if the String contains the search String, false if not or <code>null</code> string input
      */
     public static boolean contains(String str, String searchStr) {
-        if (str == null || searchStr == null) {
-            return false;
-        }
-        return str.contains(searchStr);
+        return str != null && searchStr != null && str.contains(searchStr);
     }
 
     /**
@@ -79,10 +76,7 @@ public final class Strings {
      * @return true if the String contains the search character, false if not or <code>null</code> string input
      */
     public static boolean contains(String str, char searchChar) {
-        if (isEmpty0(str)) {
-            return false;
-        }
-        return str.indexOf(searchChar) != -1;
+        return !isEmpty0(str) && str.indexOf(searchChar) != -1;
     }
 
     /**
@@ -231,9 +225,6 @@ public final class Strings {
         if (str == null || prefix == null) {
             return str == null && prefix == null;
         }
-        if (prefix.length() > str.length()) {
-            return false;
-        }
         return str.startsWith(prefix);
     }
 
@@ -258,9 +249,6 @@ public final class Strings {
     public static boolean endsWith(String str, String suffix) {
         if (str == null || suffix == null) {
             return str == null && suffix == null;
-        }
-        if (suffix.length() > str.length()) {
-            return false;
         }
         return str.endsWith(suffix);
     }

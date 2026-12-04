@@ -82,10 +82,7 @@ public class StoreLogData {
     private boolean fault = true;
 
     public boolean isIgnorable(Class<?> entityClass) {
-        if (ignorableByEntity == null) {
-            return false;
-        }
-        return Boolean.TRUE.equals(ignorableByEntity.get(entityClass));
+        return ignorableByEntity != null && Boolean.TRUE.equals(ignorableByEntity.get(entityClass));
     }
 
     public void ignore() {

@@ -896,10 +896,8 @@ public class DecisionTableLoader {
         if (type.isArray()) {
             return true;
         }
-        if (ClassUtils.isAssignable(type.getInstanceClass(), Collection.class)) {
-            return true;
-        }
-        return ClassUtils.isAssignable(type.getInstanceClass(), Map.class);
+        return ClassUtils.isAssignable(type.getInstanceClass(), Collection.class)
+                || ClassUtils.isAssignable(type.getInstanceClass(), Map.class);
 
     }
 

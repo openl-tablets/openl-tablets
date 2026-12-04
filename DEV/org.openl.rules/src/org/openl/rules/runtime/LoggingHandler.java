@@ -21,10 +21,7 @@ public class LoggingHandler {
 
     static boolean isEnabled() {
         var cap = INSTANCE.get();
-        if (cap == null) {
-            return false;
-        }
-        return cap.serializer() != null && (cap.loggingEnabled() || log.isDebugEnabled());
+        return cap != null && cap.serializer() != null && (cap.loggingEnabled() || log.isDebugEnabled());
     }
 
     static String convert(Object obj) {

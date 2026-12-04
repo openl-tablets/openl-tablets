@@ -87,10 +87,7 @@ public class FieldProjectionSupport {
      * explicit {@link JsonFilter} annotation.
      */
     public boolean isProjectable(@Nullable Class<?> type) {
-        if (type == null) {
-            return false;
-        }
-        return projectableCache.get(type);
+        return type != null && projectableCache.get(type);
     }
 
     private static boolean computeProjectable(Class<?> type) {

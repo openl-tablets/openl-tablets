@@ -78,10 +78,7 @@ class FuzzyDTHeader extends DTHeader {
 
     @Override
     boolean isMethodParameterUsed() {
-        if (returnDTHeader) {
-            return false;
-        }
-        return super.isMethodParameterUsed();
+        return !returnDTHeader && super.isMethodParameterUsed();
     }
 
     @Override

@@ -6,9 +6,6 @@ public final class JacksonBindingConfigurationUtils {
     }
 
     public static boolean isConfiguration(Class<?> clazz) {
-        if (clazz == null) {
-            return false;
-        }
-        return clazz.isAnnotationPresent(MixInClass.class);
+        return clazz != null && clazz.isAnnotationPresent(MixInClass.class);
     }
 }

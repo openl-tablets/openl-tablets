@@ -134,10 +134,7 @@ public class JavaOpenClass extends AOpenClass {
 
     @Override
     public boolean equals(Object obj) {
-        if (!(obj instanceof JavaOpenClass)) {
-            return false;
-        }
-        return instanceClass == ((JavaOpenClass) obj).instanceClass;
+        return obj instanceof JavaOpenClass other && instanceClass == other.instanceClass;
     }
 
     @Override

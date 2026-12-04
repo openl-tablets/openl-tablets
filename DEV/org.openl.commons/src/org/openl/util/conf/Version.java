@@ -79,10 +79,7 @@ public class Version implements Comparable<Version> {
     }
 
     private static boolean isVersion(String s, int from, String pattern) {
-        if (StringUtils.isBlank(s)) {
-            return false;
-        }
-        return calcNumbersSeparatedByDots(s, from, pattern) == pattern.length() + 1;
+        return StringUtils.isNotBlank(s) && calcNumbersSeparatedByDots(s, from, pattern) == pattern.length() + 1;
     }
 
     public static Version parseVersion(String s, int from, String pattern) {

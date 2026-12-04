@@ -78,10 +78,7 @@ final class DeploymentNameMatcher {
     }
 
     public boolean hasMatches(String deploymentName) {
-        if (pattern == null) {
-            return true;
-        }
-        return pattern.matcher(deploymentName).matches();
+        return pattern == null || pattern.matcher(deploymentName).matches();
     }
 
 }

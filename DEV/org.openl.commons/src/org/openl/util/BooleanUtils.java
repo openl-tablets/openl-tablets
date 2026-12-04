@@ -22,10 +22,7 @@ public final class BooleanUtils {
      */
     public static boolean toBoolean(Object value) {
         Boolean bValue = toBooleanObject(value);
-        if (bValue == null) {
-            return false;
-        }
-        return bValue;
+        return Boolean.TRUE.equals(bValue);
     }
 
     /**

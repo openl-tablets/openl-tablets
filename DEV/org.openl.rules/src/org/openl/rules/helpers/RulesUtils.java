@@ -1571,10 +1571,7 @@ public final class RulesUtils {
         if (o == null) {
             return false;
         }
-        if (clazz == null) {
-            return false;
-        }
-        return clazz.isAssignableFrom(o.getClass());
+        return clazz != null && clazz.isAssignableFrom(o.getClass());
     }
 
     public static @Nullable Object staticField(Object instance, String fieldName) {
