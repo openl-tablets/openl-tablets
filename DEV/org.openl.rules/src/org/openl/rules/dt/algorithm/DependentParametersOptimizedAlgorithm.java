@@ -356,7 +356,7 @@ class DependentParametersOptimizedAlgorithm {
     }
 
     private static String buildFieldName(IndexNode indexNode, IBindingContext bindingContext) {
-        String value = null;
+        String value;
         var children = indexNode.getChildren();
         if (children != null && children.length == 1 && children[0] instanceof LiteralBoundNode literalBoundNode) {
             if ("literal.string".equals(literalBoundNode.getSyntaxNode().getType())) {

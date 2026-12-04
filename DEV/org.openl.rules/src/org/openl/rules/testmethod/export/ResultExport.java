@@ -4,7 +4,6 @@ import java.io.IOException;
 import java.io.OutputStream;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Optional;
 
 import org.apache.poi.ss.usermodel.Row;
 import org.apache.poi.ss.usermodel.Sheet;
@@ -27,8 +26,8 @@ public abstract class ResultExport extends BaseExport {
                        boolean flattenParameters,
                        TestUnitsResults... results) throws IOException {
         var listsWithResults = new ArrayList<List<TestUnitsResults>>();
-        SXSSFWorkbook tempWorkbook = null;
-        try (var workbook = tempWorkbook = new SXSSFWorkbook()) {
+        var workbook = new SXSSFWorkbook();
+        try (workbook) {
             styles = new Styles(workbook);
             var parameterExport = flattenParameters ? new FlattenParameterExport(styles) : new ParameterExport(styles);
 
@@ -73,7 +72,7 @@ public abstract class ResultExport extends BaseExport {
             workbook.write(outputStream);
         } finally {
             styles = null;
-            Optional.ofNullable(tempWorkbook).ifPresent(SXSSFWorkbook::dispose);
+            workbook.dispose();
             listsWithResults.clear();
         }
     }
