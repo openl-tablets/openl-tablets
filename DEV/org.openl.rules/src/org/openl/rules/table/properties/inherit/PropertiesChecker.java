@@ -1,9 +1,12 @@
 package org.openl.rules.table.properties.inherit;
 
 import java.util.Arrays;
+import java.util.Map;
 import java.util.Set;
+import java.util.stream.Stream;
 
 import lombok.extern.slf4j.Slf4j;
+import org.jspecify.annotations.Nullable;
 
 import org.openl.binding.IBindingContext;
 import org.openl.message.OpenLMessagesUtils;
@@ -14,6 +17,9 @@ import org.openl.rules.table.openl.GridCellSourceCodeModule;
 import org.openl.rules.table.properties.def.DefaultPropertyDefinitions;
 import org.openl.rules.table.properties.def.PropertyDefinitions;
 import org.openl.rules.table.properties.def.TablePropertyDefinition;
+import org.openl.rules.table.properties.model.Dimension;
+import org.openl.rules.table.properties.model.PropertyModel;
+import org.openl.rules.table.properties.model.ValueType;
 import org.openl.syntax.ISyntaxNode;
 import org.openl.syntax.exception.SyntaxNodeException;
 import org.openl.syntax.exception.SyntaxNodeExceptionUtils;
@@ -105,6 +111,59 @@ public final class PropertiesChecker {
                         propertyNameNode(propertiesSection, propertyNameToCheck, tableSyntaxNode)));
             }
         }
+    }
+
+    /**
+     * Checks the texts of the properties of a {@code String} dimension against its list of values and its pattern.
+     * A text the dimension refuses is an error on the cell that names the property.
+     *
+     * <p>The error names the property and the text, then tells why: the list has no such code, or the text does not
+     * match the pattern. A pattern is told by the message the project wrote, or by itself when it wrote none.
+     *
+     * <p>A dimension of the type {@code Enum} is not checked here: its type refuses a code out of the list.
+     *
+     * @param values            the values of the properties the table sets, by the names of the properties
+     * @param propertiesSection rows of the table that define the properties, the name in the first column
+     * @param model             the business properties of the project
+     */
+    public static void checkTexts(IBindingContext bindingContext,
+                                  Map<String, Object> values,
+                                  TableSyntaxNode tableSyntaxNode,
+                                  ILogicalTable propertiesSection,
+                                  PropertyModel model) {
+        values.forEach((name, value) -> {
+            var dimension = model.dimensionOf(name);
+            if (dimension != null && dimension.type() == ValueType.STRING) {
+                texts(value).forEach(text -> {
+                    var hint = hint(dimension, text);
+                    if (hint != null) {
+                        bindingContext.addError(SyntaxNodeExceptionUtils.createError(
+                            "Value '%s' of the property '%s' is not valid. %s".formatted(text, name, hint),
+                            propertyNameNode(propertiesSection, name, tableSyntaxNode)));
+                    }
+                });
+            }
+        });
+    }
+
+    /** The texts a property holds: one text, or each text of a list. */
+    private static Stream<String> texts(Object value) {
+        return (value instanceof Object[] list ? Arrays.stream(list) : Stream.of(value))
+            .filter(String.class::isInstance)
+            .map(String.class::cast);
+    }
+
+    /** Tells why the dimension refuses a text, or {@code null} when it takes the text. */
+    private static @Nullable String hint(Dimension dimension, String text) {
+        var values = dimension.values();
+        if (!values.isEmpty() && values.stream().noneMatch(value -> value.code().equals(text))) {
+            return "Its list of values has no such code.";
+        }
+        if (dimension.pattern() == null || dimension.pattern().matcher(text).matches()) {
+            return null;
+        }
+        return dimension.patternMessage() != null ? dimension.patternMessage()
+                : "It does not match the pattern '%s'.".formatted(dimension.pattern());
     }
 
     /**
