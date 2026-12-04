@@ -172,7 +172,7 @@ class ProjectsControllerTest {
 
     private static void getProjectsDependingOn(ProjectsController controller, String dependsOn) {
         controller.getProjects(new LinkedMultiValueMap<>(), null, null, dependsOn, null, null, null, null, null,
-                Pageable.unpaged());
+                Pageable.unpaged(), new MockHttpServletRequest());
     }
 
     @Test

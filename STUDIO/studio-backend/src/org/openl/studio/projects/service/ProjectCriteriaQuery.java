@@ -13,6 +13,7 @@ import lombok.Singular;
 
 import org.openl.rules.project.abstraction.ProjectStatus;
 import org.openl.rules.workspace.ProjectId;
+import org.openl.studio.common.projection.FieldNode;
 import org.openl.studio.projects.model.ProjectInclude;
 
 /**
@@ -50,7 +51,7 @@ public record ProjectCriteriaQuery(
         @Schema(description = "Author (last modifier) to filter by (partial match, case-insensitive).")
         String author,
 
-        @Schema(description = "Branch to filter by (partial match, case-insensitive).")
+        @Schema(description = "Branch holding the project, by its exact name.")
         String branch,
 
         @Schema(description = "Field to sort the returned page by: name, status or updated.")
@@ -58,7 +59,10 @@ public record ProjectCriteriaQuery(
 
         @Schema(description = "Optional response expansions and listing behavior.")
         @Singular("include")
-        List<ProjectInclude> includes
+        List<ProjectInclude> includes,
+
+        @Schema(description = "Fields the answer keeps; an empty selection keeps them all.")
+        FieldNode selection
 ) {
 
     public static final String LOCAL_REPOSITORY_ID = "__local__";
@@ -69,6 +73,7 @@ public record ProjectCriteriaQuery(
         tags = tags != null ? Map.copyOf(tags) : Map.of();
         tagValues = normalizeTags(tags, tagValues);
         includes = ProjectInclude.normalize(includes);
+        selection = selection != null ? selection : new FieldNode();
     }
 
     public boolean hasRepositoryFilter() {

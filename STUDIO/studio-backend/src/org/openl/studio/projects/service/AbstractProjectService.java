@@ -233,9 +233,8 @@ public abstract class AbstractProjectService<T extends AProject> {
             filter = filter.and(project -> authorOf(project).toLowerCase(Locale.ROOT).contains(authorLower));
         }
         if (StringUtils.isNotBlank(query.branch())) {
-            var branchLower = query.branch().toLowerCase(Locale.ROOT);
-            filter = filter.and(project -> branchNamesOf(project)
-                    .anyMatch(branch -> branch.toLowerCase(Locale.ROOT).contains(branchLower)));
+            var branch = query.branch().trim();
+            filter = filter.and(project -> branchNamesOf(project).anyMatch(branch::equals));
         }
         return filter;
     }

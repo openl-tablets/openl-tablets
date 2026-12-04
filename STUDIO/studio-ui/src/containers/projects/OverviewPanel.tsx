@@ -25,9 +25,12 @@ import {
     UploadOutlined,
 } from '@ant-design/icons'
 import { createStyles } from 'antd-style'
+import { ProjectStatus } from '../../constants/project'
 import type { Project, ProjectDependency, ProjectModule } from '../../types/projects'
 import { uploadFile, writeRootFile } from '../../services/files'
 import { readFileText, readProjectFiles } from '../../services/keptReads'
+import { getProjectIndex } from '../../services/projectIndex'
+import { getProjects } from '../../services/repositories'
 import {
     EMPTY_RULES_DESCRIPTOR,
     parseRulesDescriptor,
@@ -39,10 +42,11 @@ import {
     type OpenApiMode,
     type RulesDescriptor,
 } from '../../services/rulesDescriptor'
-import { getProjectIndex } from '../../services/projectIndex'
 import { MigrateButton, useDescriptorMigration } from './projectMigration'
+import { repositoryFacetOf } from './projectListing'
 import { OpenApiActions, useOpenApiActions } from './openApiActions'
 import { makesOneModule } from './openApiModules'
+import { errorHandler } from '../../utils/errorHandling'
 import { errorMessage } from '../../utils/errorMessage'
 import { EditableList, EditableStringList } from './EditableList'
 import { EditToolbar } from './EditToolbar'
@@ -629,6 +633,40 @@ const ModuleFields = ({ module, onChange, testId }: {
     )
 }
 
+/** What tells the projects a dependency of the project can name. A local project has no repository of its own. */
+interface DependentProject {
+    name: string
+    repository: string
+    branch: string
+    local: boolean
+}
+
+/**
+ * The names of the projects a dependency of the project can name.
+ *
+ * A project of its own repository counts only when the branch of the project holds it. The server tells them,
+ * by the exact name of the branch. A project of another repository counts on any branch, so the projects the
+ * tree lists are enough. Every project counts for a local project.
+ *
+ * A deleted project and a project named as the project itself are left out.
+ */
+const dependencyCandidates = async ({ name, repository, branch, local }: DependentProject): Promise<string[]> => {
+    const [own, index] = await Promise.all([
+        local
+            ? []
+            : getProjects(
+                { unpaged: true, fields: 'name', repositories: [repository], branch },
+                { throwError: true, suppressErrorPages: true }
+            ).then(page => page.content),
+        getProjectIndex(),
+    ])
+    const others = index.projects.filter(candidate =>
+        candidate.status !== ProjectStatus.Deleted && (local || repositoryFacetOf(candidate) !== repository))
+    const names = new Set([...own, ...others].map(candidate => candidate.name))
+    names.delete(name)
+    return [...names].sort((left, right) => left.localeCompare(right))
+}
+
 /**
  * The dependency pointing at the project, or at none once the project is cleared. A dependency without a project is
  * a library, which includes no project automatically, so it drops the flag its hidden checkbox can no longer clear.
@@ -791,7 +829,7 @@ const useRulesDescriptor = (project: Project, reloadToken: number | undefined, o
     // The OpenAPI specification picked from the file system, waiting for the save that writes it into the
     // project: until a save takes it, cancelling the edit leaves the project as it was.
     const [stagedUpload, setStagedUpload] = useState<File | null>(null)
-    // The projects a dependency can be chosen from — read once when editing starts.
+    // The projects a dependency can be chosen from, read while editing.
     const [projectNames, setProjectNames] = useState<string[]>([])
     // The project the descriptor on screen belongs to; another one starts from nothing, the same one is
     // only refreshed.
@@ -867,13 +905,31 @@ const useRulesDescriptor = (project: Project, reloadToken: number | undefined, o
 
     const editDraft = (change: Partial<RulesDescriptor>) => setDraft(previous => ({ ...previous, ...change }))
 
+    // The projects a dependency can name are read again when the project moves to another branch during the
+    // edit, and an answer for an earlier branch is dropped.
+    const { name, repository, branch } = project
+    const local = project.status === ProjectStatus.Local
+    useEffect(() => {
+        if (!editing) {
+            return undefined
+        }
+        let cancelled = false
+        setProjectNames([])
+        dependencyCandidates({ name, repository, branch, local })
+            .then(names => {
+                if (!cancelled) {
+                    setProjectNames(names)
+                }
+            })
+            .catch((error: unknown) => {
+                errorHandler.logError(error instanceof Error ? error : new Error(String(error)))
+            })
+        return () => { cancelled = true }
+    }, [editing, name, repository, branch, local])
+
     const startEditing = () => {
         setDraft(rules)
         setEditing(true)
-        // A dependency is picked from the other projects, so their names are loaded for the picker.
-        void getProjectIndex()
-            .then(index => setProjectNames(index.projects.map(candidate => candidate.name).filter(name => name !== project.name)))
-            .catch(() => setProjectNames([]))
     }
 
     /**

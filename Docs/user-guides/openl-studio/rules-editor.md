@@ -232,6 +232,8 @@ To define a dependency on another project, proceed as follows:
 2.  If the project is not editable, make it editable as described in [Editing and Saving a Project](#editing-and-saving-a-project).
 3.  Click **Edit**.
 4.  In the **Dependencies** section, click **Add**, select the dependency project in the **Project name** field, and select **Auto-included** if required. To remove a dependency, click the trash icon next to it.
+
+    The **Project name** field offers the projects a dependency resolves to: the projects of the same repository that the branch the project is opened on contains, and the projects of other repositories, whichever branch they are on. A project that exists only on another branch of the same repository is not offered, because it cannot be a working dependency on this branch. A dependency already declared keeps its project in the field even when the branch has no such project.
 5.  Click **Save** above the sections.
 
 ![](images/manage-project-dependencies.png)
