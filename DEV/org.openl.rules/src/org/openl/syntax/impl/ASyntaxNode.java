@@ -21,7 +21,7 @@ import org.openl.util.text.TextInterval;
  */
 public abstract class ASyntaxNode implements ISyntaxNode {
 
-    private String type;
+    private final String type;
 
     private final IOpenSourceCodeModule module;
 
@@ -108,10 +108,6 @@ public abstract class ASyntaxNode implements ISyntaxNode {
     @Override
     public String getType() {
         return type;
-    }
-
-    public void setType(String string) {
-        type = string;
     }
 
     @Override
