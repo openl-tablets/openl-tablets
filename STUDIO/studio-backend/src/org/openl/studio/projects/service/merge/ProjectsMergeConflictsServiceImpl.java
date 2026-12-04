@@ -644,7 +644,9 @@ public class ProjectsMergeConflictsServiceImpl implements ProjectsMergeConflicts
 
         switch (resolution.strategy()) {
             case BASE:
-                file = designRepository.readHistory(filePath, conflictDetails.baseCommit());
+                // Histories with no commit in common hold no base version of the file
+                var baseCommit = conflictDetails.baseCommit();
+                file = baseCommit == null ? null : designRepository.readHistory(filePath, baseCommit);
                 stream = file == null ? null : file.getStream();
                 resolvedFiles.add(new FileItem(filePath, stream));
                 break;
