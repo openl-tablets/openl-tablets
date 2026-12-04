@@ -38,8 +38,9 @@ public class DecisionTableBuilder {
 
     private String tableName;
     private int rulesNumber;
+    private Map<String, IOpenClass> contextParams = Map.of();
 
-    private static String buildMethodHeader(String tableName, DispatcherTableReturnColumn returnColumn) {
+    private String buildMethodHeader(String tableName, DispatcherTableReturnColumn returnColumn) {
 
         final var originalSignature = returnColumn.getOriginalSignature();
         var parameters = new StringJoiner(",", "(", ")");
@@ -60,7 +61,7 @@ public class DecisionTableBuilder {
 
         // add new income parameters
         //
-        for (Map.Entry<String, IOpenClass> param : TableSyntaxNodeDispatcherBuilder.INCOME_PARAMS.entrySet()) {
+        for (Map.Entry<String, IOpenClass> param : contextParams.entrySet()) {
             parameters.add(param.getValue().getInstanceClass().getSimpleName() + ' ' + param.getKey());
         }
 

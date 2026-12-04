@@ -1,6 +1,5 @@
 package org.openl.rules.validation.properties.dimentional;
 
-import java.lang.reflect.Method;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
@@ -16,7 +15,7 @@ import org.openl.binding.impl.BindingContextDelegator;
 import org.openl.exception.OpenLCompilationException;
 import org.openl.message.OpenLMessagesUtils;
 import org.openl.rules.binding.RulesModuleBindingContext;
-import org.openl.rules.context.IRulesRuntimeContext;
+import org.openl.rules.context.ContextAttributes;
 import org.openl.rules.dt.DecisionTable;
 import org.openl.rules.dt.DecisionTableBoundNode;
 import org.openl.rules.dt.DecisionTableLoader;
@@ -31,7 +30,6 @@ import org.openl.rules.table.properties.PropertiesHelper;
 import org.openl.rules.table.properties.PropertiesLoader;
 import org.openl.rules.table.properties.TableProperties;
 import org.openl.rules.table.properties.def.TablePropertyDefinition;
-import org.openl.rules.table.properties.def.TablePropertyDefinitionUtils;
 import org.openl.rules.types.impl.MatchingOpenMethodDispatcher;
 import org.openl.types.IMethodCaller;
 import org.openl.types.IMethodSignature;
@@ -55,27 +53,8 @@ import org.openl.util.StringUtils;
 public class TableSyntaxNodeDispatcherBuilder {
 
 
-    // LinkedHashMap to save the sequence of params
-    static final LinkedHashMap<String, IOpenClass> INCOME_PARAMS;
     static final String AUXILIARY_METHOD_DELIMETER = "$";
     private static final String ARGUMENT_PREFIX_IN_SIGNATURE = "arg_";
-
-    /*
-     * Initialize a map of parameters from context, that will be used as income parameters to newly created dispatcher
-     * tables.
-     *
-     */
-    static {
-        INCOME_PARAMS = new LinkedHashMap<>();
-        var methods = IRulesRuntimeContext.class.getDeclaredMethods();
-        for (Method method : methods) {
-            var methodName = method.getName();
-            if (methodName.startsWith("get") && !belongsToExcluded(methodName)) {
-                var fieldName = methodName.substring(3, 4).toLowerCase() + methodName.substring(4);
-                INCOME_PARAMS.put(fieldName, JavaOpenClass.getOpenClass(method.getReturnType()));
-            }
-        }
-    }
 
     private final RulesModuleBindingContext rulesModuleBindingContext;
     private final XlsModuleOpenClass moduleOpenClass;
@@ -105,10 +84,23 @@ public class TableSyntaxNodeDispatcherBuilder {
     }
 
     /**
-     * Exclude those methods, that are not used as context variables.
+     * The attributes of the context the dispatcher table takes as its parameters: the built-in ones and those the
+     * project declares, by their names.
      */
-    private static boolean belongsToExcluded(String methodName) {
-        return "getValue".equals(methodName);
+    private Map<String, IOpenClass> contextParams() {
+        var params = new LinkedHashMap<String, IOpenClass>();
+        ContextAttributes.of(moduleOpenClass.getPropertyModel())
+                .forEach((name, type) -> params.put(name, JavaOpenClass.getOpenClass(type)));
+        return params;
+    }
+
+    /** The properties of the project a dispatcher table may get a condition for. */
+    private List<TablePropertyDefinition> dimensionalProperties() {
+        return moduleOpenClass.getPropertyDefinitions()
+                .all()
+                .stream()
+                .filter(TablePropertyDefinition::isDimensional)
+                .toList();
     }
 
     /**
@@ -133,6 +125,7 @@ public class TableSyntaxNodeDispatcherBuilder {
             decisionTableBuilder.setConditions(conditions);
             decisionTableBuilder.setReturnColumn(returnColumn);
             decisionTableBuilder.setTableName(getDispatcherTableName());
+            decisionTableBuilder.setContextParams(contextParams());
             decisionTableBuilder.setRulesNumber(rules.getRulesNumber());
 
             var sheetWithTable = decisionTableBuilder.build();
@@ -215,28 +208,16 @@ public class TableSyntaxNodeDispatcherBuilder {
      * @return flag if it is needed to build the table for given methods properties
      */
     private boolean needToBuild() {
-        List<TablePropertyDefinition> dimensionalPropertiesDef = TablePropertyDefinitionUtils
-                .getDimensionalTableProperties();
-
         List<ITableProperties> propertiesFromMethods = getMethodsProperties();
-
-        for (TablePropertyDefinition dimensionProperty : dimensionalPropertiesDef) {
-            if (isSuitable(dimensionProperty.getName(), propertiesFromMethods)) {
-                return true;
-            }
-        }
-        return false;
+        return dimensionalProperties().stream()
+                .anyMatch(dimensionProperty -> isSuitable(dimensionProperty, propertiesFromMethods));
     }
 
     private List<ADispatcherTableColumn> getConditions(List<ITableProperties> propertiesFromMethods,
                                                      DispatcherTableRules rules) {
-
-        List<TablePropertyDefinition> dimensionalPropertiesDef = TablePropertyDefinitionUtils
-                .getDimensionalTableProperties();
-
         // get only dimensional properties from methods properties
-        return dimensionalPropertiesDef.stream()
-                .filter(dimensionProperty -> isSuitable(dimensionProperty.getName(), propertiesFromMethods))
+        return dimensionalProperties().stream()
+                .filter(dimensionProperty -> isSuitable(dimensionProperty, propertiesFromMethods))
                 .map(dimensionProperty -> makeColumn(dimensionProperty, rules))
                 .collect(Collectors.toCollection(ArrayList::new));
     }
@@ -282,7 +263,7 @@ public class TableSyntaxNodeDispatcherBuilder {
                     getDispatcherParameterNameForOriginalParameter(originalSignature.getParameterName(j)),
                     originalSignature.getParameterType(j));
         }
-        updatedIncomeParams.putAll(INCOME_PARAMS);
+        updatedIncomeParams.putAll(contextParams());
         return updatedIncomeParams;
     }
 
@@ -391,8 +372,13 @@ public class TableSyntaxNodeDispatcherBuilder {
         properties.setFieldValue("description", buf.toString());
     }
 
-    private boolean isSuitable(String dimensionPropertyName, List<ITableProperties> methodsProperties) {
-        return isPropertyPresented(dimensionPropertyName, methodsProperties) && !"origin".equals(dimensionPropertyName);
+    /**
+     * Whether the tables are told apart by the property with a value of the context. A property that only labels a
+     * table, such as {@code origin}, gets no condition.
+     */
+    private boolean isSuitable(TablePropertyDefinition dimensionProperty, List<ITableProperties> methodsProperties) {
+        return dimensionProperty.getExpression() != null
+                && isPropertyPresented(dimensionProperty.getName(), methodsProperties);
     }
 
     private static class InternalMethodDelegator extends MethodDelegator {
