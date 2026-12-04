@@ -123,7 +123,7 @@ class RepositoryUtilsTest {
                         "Pricing",
                         "main",
                         Map.of("feature/rates",
-                                new BranchedProject.BranchEntry(branchProject, mock(BranchStatus.class))))));
+                                new BranchedProject.BranchEntry(branchProject, mock(BranchStatus.class), null)))));
 
         var result = RepositoryUtils.getRepositoryForVersion(
                 designRepository, baseRepository, "rules/", "Pricing", "revision-1");

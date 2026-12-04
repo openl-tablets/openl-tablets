@@ -796,6 +796,13 @@ i18next.addResourceBundle('en', 'repository', {
             default_tag: 'Default branch',
             protected_tag: 'Protected branch — direct commits and deletion are restricted; changes must go through a merge, and only a manager who can bypass protection may delete it.',
             load_failed: 'Failed to load branches',
+            removed: 'Removed from {{branch}}',
+            removed_hint: '{{defaultBranch}} had this project where a branch that holds it last parted from it. '
+                + 'Since then it was deleted, moved or renamed in {{defaultBranch}}.',
+            new: 'New in {{branch}}',
+            new_hint: 'The project was created in a branch. {{defaultBranch}} did not have it where the branches that '
+                + 'hold it last parted from it.',
+            origin_explained: '{{mark}}. {{hint}}',
         },
         publish: {
             deployments_title: 'Existing deployments',

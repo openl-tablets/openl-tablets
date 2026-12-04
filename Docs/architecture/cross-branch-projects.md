@@ -174,6 +174,13 @@ the list can be read against the `rules.xml` that declares only the direct ones.
   commit. A commit is named by its full id, such as a branch tip or the commit a branch split off at. A path the
   repository does not accept or ignores is absent and does not fail the read. A mapped repository looks for each
   project in its internal folder, by the mapping of the branch it serves.
+- `getForkPoints(commits, other)` tells, for each commit, where its branch parted from another commit's history: the
+  first commit of its first-parent history that the other one's history holds, where the branch was created from it
+  or last merged into it. Merging the other one into the branch does not move it, unlike the merge base. One batched
+  read parses the shared history once and holds the repository read lock for one commit at a time, so a save waits for
+  one walk at most. A commit whose first-parent history never reaches the other one's, or that is not found, is
+  omitted. A found commit whose history cannot be read, and another commit that is not found, fail the whole read, so
+  neither is taken for a history shared with nothing.
 - `createRepositoryBranch(branch, startPoint)` creates a whole Git ref.
 - `deleteRepositoryBranch(branch)` deletes a whole Git ref.
 - `forBranch(branch)` returns a repository view scoped to that branch.
@@ -243,8 +250,12 @@ repository:
 
 ```text
 repository snapshot
-    → branch name → (tip revision, discovery-root tree revision, projects by internal folder path)
+    → branch name → (tip revision, discovery-root tree revision, projects by internal folder path, fork)
     → internal folder path → (display name, home branch, entries by branch)
+
+fork
+    = (branch tip, base branch tip, fork point,
+       folders of the branch's projects looked for there, those of them the base branch held there)
 ```
 
 Published records and collections must be immutable. A new generation must be assembled separately and replace the
@@ -307,6 +318,39 @@ Refreshes must run outside request threads and follow these rules:
 A refresh must reuse a branch snapshot when its tip is unchanged. When the tip changes, it must resolve the discovery
 tree revision and reuse the mapping only when the tree revision and path-affecting status permit it. Changed branch
 metadata must still advance for a merge tip that affects the discovery root.
+
+A complete snapshot must tell, for every branch that holds a project the base branch does not, where the branch
+parted from the base branch (its fork):
+
+- The fork is the fork point of the branch tip from the base branch tip: where the branch was created from the base
+  branch, or last merged into it. The projects of the branch that the base branch does not hold are looked for in the
+  tree of the fork point, each in its own folder by the mapping of the branch that holds it.
+- Not the merge base: a branch that merges the base branch in after the base branch deleted a project, and keeps the
+  project, shares a later commit with the base branch, which lacks the project. Its merge base would tell the project
+  new in the branch, its fork point tells it removed from the base branch.
+- The fork points of such branches must be read with one `getForkPoints` call per batch of branches, and the fork
+  point of each branch with one `getPresentPaths` read through the view of that branch. A branch whose projects the
+  base branch all holds needs no fork.
+- A fork must be kept while neither the branch tip nor the base branch tip moves, so a steady refresh reads none.
+  When only the base branch moves, the fork points are found again, but a fork point already read for the same
+  projects is not read again.
+- Forks must not delay a publication that a write waits for. A build keeps the fork each branch had, even one told
+  for tips that have moved since, and publishes. Right after it, the same pass reads the forks that went out of
+  date and puts them in place; readers are told only when an answer about a project changes, not for forks told anew
+  for moved tips. A change that arrives while forks are read stops the reading after the batch in hand, so a write
+  waits for one batch at most: the forks read so far are published, and the next build reads the rest. Every pass
+  reads one batch at least, so steady writes never keep the forks from being read.
+- A branch whose history never reaches the base branch's keeps a fork without a fork point until a tip moves: where its
+  projects come from is unknown. A fork that cannot be read is kept the same way, telling nothing until a tip moves,
+  when it is read again; the fork the branch had is not kept, as it may tell of a fork point the branch no longer parts
+  at, and reading it again on every build would repeat the failing walk. When the fork points of a batch cannot be read
+  together, each of its branches is asked alone, so one branch whose history cannot be read leaves only its own fork
+  unread. The early snapshot tells no fork, since it holds only projects of the base branch, and a pass that is given
+  up, as at shutdown, reads no more forks.
+- A project's origin is told from the forks of its readable entries: removed from the base branch when one of them
+  held the project, new in its branch when all of them are known and none held it, unknown otherwise.
+- Branch names and protection must never decide the fork: a release branch that is not protected parts like a
+  protected one, and a release branch that was never merged back still parted where it was created.
 
 A branch absent from `listBranches()` must be removed. If an enumerated branch has no status result, the service must
 retain last-known-good data and skip an unindexed branch. A failed scan must likewise retain last-known-good data and
@@ -425,6 +469,32 @@ repeat the complete membership set.
 - A project served from the configured branch before the first snapshot is published is held by the base branch,
   since the configured branch is the base one.
 - A project of a repository without branches, and a local project, must not carry it.
+
+A project the base branch does not hold must tell where it comes from, as facts rather than a verdict built on branch
+names:
+
+- `ProjectViewModel.defaultBranch` names the base branch as the repository spells its ref, only for such a project
+  whose origin is known. It is absent for a project the base branch holds, a project of unknown origin, a project the
+  listing did not resolve (such as an open copy of a project deleted meanwhile), a local project and a project of a
+  repository without branches.
+- `ProjectViewModel.removedFromDefaultBranch` is true when at least one readable entry of the project belongs to a
+  branch whose fork held the project: the base branch had it when that branch was created, and has lost it since,
+  by a deletion, a moved folder or a renamed folder. Otherwise the project is new in its branch, and the value is
+  omitted.
+- Both are read from the published snapshot, like `inDefaultBranch`: a listing never walks Git history.
+- Identity is the folder, so a project renamed only in `rules.xml` stays one project held by the base branch. A folder
+  moved or renamed in the base branch leaves the old folder, which older branches keep, as a project removed from it.
+- A project deleted from the base branch before a branch was created, and created again in that branch, is new in that
+  branch: its fork does not hold it.
+
+The origin belongs to the project, not to the branch it is shown on, so the Projects list and the project tree write the
+name of such a project in the colour of a changed file: a removed project as a modified file, a new one as an added
+file. The tree also puts the dot of that change on the icon of the project; the list keeps its dots for the compilation
+state. A tooltip on the name names the mark, `Removed from main` or `New in <branch>`, with the real branches, and
+explains it. It starts with the full name, which a long name cut short hides, and it is the only one: the name of such a
+project has no title of its own. The explanation names the base branch only: the fact may come from another branch that
+holds the project than the one it is shown on. The MCP server lists the same mark in the `origin` column of
+`openl_list_projects`, present on a page that lists such a project.
 
 `GET /projects/{projectId}/branches` must read the project's published snapshot and return only readable
 memberships. Each `ProjectBranchInfo` must carry the branch name and true-valued base or protected marks; false marks
@@ -643,4 +713,6 @@ folder, whatever its name.
 - Deleting a branch must remain a whole-repository operation.
 - A project created in a folder no branch holds must start with the access of its creator only.
 - Project reads must use published snapshots and must not scan repository branches.
+- A project the base branch does not hold must tell whether the base branch had it when a branch holding it was
+  created, read from Git history rather than from branch names or protection.
 - Git trees must remain the sole source of project membership.

@@ -5,6 +5,8 @@ import java.util.Comparator;
 import java.util.Optional;
 import java.util.function.Function;
 
+import lombok.AccessLevel;
+import lombok.NoArgsConstructor;
 import org.jspecify.annotations.NullMarked;
 
 import org.openl.rules.repository.api.BranchStatus;
@@ -16,6 +18,7 @@ import org.openl.rules.repository.api.BranchStatus;
  * repository base branch when it holds the project, then a branch the repository protects, then the newest tip,
  * and the branch name settles every tie. A repository that protects no branch keeps the plain recency rule.
  */
+@NoArgsConstructor(access = AccessLevel.PRIVATE)
 @NullMarked
 final class Branches {
 
@@ -32,9 +35,6 @@ final class Branches {
             .thenComparing(BranchStatus::lastCommitAt)
             .reversed();
 
-    private Branches() {
-    }
-
     /**
      * Chooses the branch a project is represented by among the branches that hold it.
      *
@@ -49,9 +49,19 @@ final class Branches {
     }
 
     /**
-     * The actual ref matching a configured branch name, whatever casing the configuration used.
+     * The actual ref matching a configured branch name, whatever casing the configuration used. A ref spelled as the
+     * configuration spells it wins over one that only differs in casing.
      */
     static Optional<String> actual(Collection<String> branches, String configured) {
-        return branches.stream().filter(branch -> branch.equalsIgnoreCase(configured)).findFirst();
+        return branches.contains(configured)
+                ? Optional.of(configured)
+                : branches.stream().filter(branch -> branch.equalsIgnoreCase(configured)).findFirst();
+    }
+
+    /**
+     * The actual ref matching a configured branch name, or the configured name when no ref matches it.
+     */
+    static String actualOrConfigured(Collection<String> branches, String configured) {
+        return actual(branches, configured).orElse(configured);
     }
 }

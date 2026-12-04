@@ -13,6 +13,8 @@ import static org.openl.rules.repository.git.TestGitUtils.createNewFile;
 
 import java.io.File;
 import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.List;
 import java.util.Locale;
 import java.util.Objects;
@@ -27,6 +29,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
+import org.openl.rules.repository.api.UserInfo;
 import org.openl.util.FileUtils;
 import org.openl.util.IOUtils;
 
@@ -164,6 +167,85 @@ class GitRepositoryBranchStatusTest {
         assertEquals(Set.of(before, after), present.keySet(),
                 "An unknown or abbreviated id, a branch name and any other reference name no commit");
         assertTrue(repo.getPresentPaths(List.of(), List.of("rules")).isEmpty());
+    }
+
+    @Test
+    void tellsWhereTheBranchOfEachCommitPartedFromAnother() throws IOException {
+        var initial = tipOf(BASE);
+        var branch = repo.forBranch(BRANCH);
+        branch.save(createFileData("rules/project1/rules.xml", "one"), IOUtils.toInputStream("one"));
+        var branchTip = tipOf(BRANCH);
+        repo.save(createFileData("rules/project2/rules.xml", "two"), IOUtils.toInputStream("two"));
+        var baseTip = tipOf(BASE);
+        var unknown = "0".repeat(40);
+
+        var forkPoints = repo.getForkPoints(List.of(branchTip, baseTip, initial, unknown, BRANCH), baseTip);
+
+        assertEquals(initial, forkPoints.get(branchTip), "A branch parted where it was created");
+        assertEquals(baseTip, forkPoints.get(baseTip), "A commit parted from itself at itself");
+        assertEquals(initial, forkPoints.get(initial), "A commit the other one was made on parted at itself");
+        assertEquals(Set.of(branchTip, baseTip, initial), forkPoints.keySet(),
+                "An unknown id and a branch name name no commit");
+        assertThrows(IOException.class,
+                () -> repo.getForkPoints(List.of(branchTip), unknown),
+                "Without the commit to compare with, no commit can be told to share nothing with it");
+        assertTrue(repo.getForkPoints(List.of(), baseTip).isEmpty());
+    }
+
+    @Test
+    void keepsWhereABranchWasCreatedOnceItMergesTheBaseIn() throws IOException {
+        var initial = tipOf(BASE);
+        var branch = repo.forBranch(BRANCH);
+        branch.save(createFileData("rules/project1/rules.xml", "one"), IOUtils.toInputStream("one"));
+        repo.save(createFileData("rules/project2/rules.xml", "two"), IOUtils.toInputStream("two"));
+        branch.merge(BASE, new UserInfo("jsmith", "jsmith@email", "John Smith"), null);
+        var branchTip = tipOf(BRANCH);
+
+        var forkPoints = repo.getForkPoints(List.of(branchTip), tipOf(BASE));
+
+        assertEquals(initial, forkPoints.get(branchTip),
+                """
+                Merging the base in leaves the branch parted where it was created, though both now share a later \
+                commit""");
+    }
+
+    @Test
+    void tellsTheMergedTipAsWhereABranchMergedIntoTheBaseParted() throws IOException {
+        var branch = repo.forBranch(BRANCH);
+        branch.save(createFileData("rules/project1/rules.xml", "one"), IOUtils.toInputStream("one"));
+        var branchTip = tipOf(BRANCH);
+        repo.save(createFileData("rules/project2/rules.xml", "two"), IOUtils.toInputStream("two"));
+        repo.merge(BRANCH, new UserInfo("jsmith", "jsmith@email", "John Smith"), null);
+        repo.delete(createFileData("rules/project1/rules.xml", "three"));
+
+        var forkPoints = repo.getForkPoints(List.of(branchTip), tipOf(BASE));
+
+        assertEquals(branchTip, forkPoints.get(branchTip),
+                "Once merged, the branch parted at its own tip, which the later changes of the base do not move");
+    }
+
+    @Test
+    void failsWhenTheHistoryOfAFoundCommitCannotBeRead() throws IOException {
+        var branch = repo.forBranch(BRANCH);
+        branch.save(createFileData("rules/project1/rules.xml", "one"), IOUtils.toInputStream("one"));
+        var lost = tipOf(BRANCH);
+        branch.save(createFileData("rules/project1/rules.xml", "two"), IOUtils.toInputStream("two"));
+        var branchTip = tipOf(BRANCH);
+        repo.save(createFileData("rules/project2/rules.xml", "three"), IOUtils.toInputStream("three"));
+        var baseTip = tipOf(BASE);
+        Files.delete(looseObject(lost));
+
+        assertThrows(IOException.class,
+                () -> repo.getForkPoints(List.of(branchTip), baseTip),
+                "A history that cannot be read is not taken for one that shares nothing with the other commit");
+    }
+
+    /** The file of the local repository that holds the object while it is not packed. */
+    private Path looseObject(String id) throws IOException {
+        var name = Path.of(id.substring(0, 2), id.substring(2));
+        try (var files = Files.walk(new File(root, "repositories/local").toPath())) {
+            return files.filter(file -> file.endsWith(name)).findFirst().orElseThrow();
+        }
     }
 
     private String tipOf(String branch) throws IOException {

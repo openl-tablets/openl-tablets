@@ -34077,6 +34077,10 @@ Content-Type: application/json
           "compileStatus": {
             "$ref": "#/components/schemas/ProjectStatusViewModel"
           },
+          "defaultBranch": {
+            "type": "string",
+            "description": "***"
+          },
           "dependencies": {
             "type": "array",
             "description": "***",
@@ -34127,6 +34131,10 @@ Content-Type: application/json
             "description": "***"
           },
           "readOnly": {
+            "type": "boolean",
+            "description": "***"
+          },
+          "removedFromDefaultBranch": {
             "type": "boolean",
             "description": "***"
           },
@@ -34222,6 +34230,10 @@ Content-Type: application/json
           "compileStatus": {
             "$ref": "#/components/schemas/ProjectStatusViewModel_Detailed"
           },
+          "defaultBranch": {
+            "type": "string",
+            "description": "***"
+          },
           "dependencies": {
             "type": "array",
             "description": "***",
@@ -34272,6 +34284,10 @@ Content-Type: application/json
             "description": "***"
           },
           "readOnly": {
+            "type": "boolean",
+            "description": "***"
+          },
+          "removedFromDefaultBranch": {
             "type": "boolean",
             "description": "***"
           },
@@ -34346,6 +34362,10 @@ Content-Type: application/json
           "compileStatus": {
             "$ref": "#/components/schemas/ProjectStatusViewModel_Full"
           },
+          "defaultBranch": {
+            "type": "string",
+            "description": "***"
+          },
           "dependencies": {
             "type": "array",
             "description": "***",
@@ -34396,6 +34416,10 @@ Content-Type: application/json
             "description": "***"
           },
           "readOnly": {
+            "type": "boolean",
+            "description": "***"
+          },
+          "removedFromDefaultBranch": {
             "type": "boolean",
             "description": "***"
           },

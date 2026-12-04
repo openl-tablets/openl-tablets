@@ -934,15 +934,35 @@ describe('ProjectsHome', () => {
         mockProjectSearch([
             ...projects,
             // Lives only in a feature branch.
-            { ...projects[0]!, id: 'p3', name: 'Gamma', branch: 'feature/rates', inDefaultBranch: false },
+            {
+                ...projects[0]!,
+                id: 'p3',
+                name: 'Gamma',
+                branch: 'feature/rates',
+                inDefaultBranch: false,
+                defaultBranch: 'main',
+            },
             // The default branch holds it; the user switched it to the feature branch.
             { ...projects[0]!, id: 'p4', name: 'Delta', branch: 'feature/rates' },
-            // Open in the workspace, though it lives only in an old branch.
-            { ...projects[0]!, id: 'p5', name: 'Epsilon', branch: 'old', inDefaultBranch: false, status: ProjectStatus.Opened },
+            // Open in the workspace, though it lives only in an old branch main had it in.
+            {
+                ...projects[0]!,
+                id: 'p5',
+                name: 'Epsilon',
+                branch: 'old',
+                inDefaultBranch: false,
+                defaultBranch: 'main',
+                removedFromDefaultBranch: true,
+                status: ProjectStatus.Opened,
+            },
         ])
         await renderHome()
 
         expect(rowOrder()).toEqual(['project-row-p1', 'project-row-p2', 'project-row-p4', 'project-row-p5'])
+        // A project main does not hold tells why next to its branch; one main holds tells nothing.
+        expect(screen.getByTestId('row-origin-p5-removed')).toBeInTheDocument()
+        expect(screen.queryByTestId('row-origin-p4-removed')).toBeNull()
+        expect(screen.queryByTestId('row-origin-p4-new')).toBeNull()
         // The counts follow the default view, while the branches stay pickable with every project counted.
         expect(screen.getByTestId('filter-repo-design').parentElement).toHaveTextContent(/3$/)
         expect(screen.getByTestId('filter-branch-feature/rates').parentElement).toHaveTextContent(/2$/)
@@ -950,6 +970,7 @@ describe('ProjectsHome', () => {
         await userEvent.click(screen.getByTestId('filter-branch-feature/rates'))
 
         await waitFor(() => expect(rowOrder()).toEqual(['project-row-p4', 'project-row-p3']))
+        expect(screen.getByTestId('row-origin-p3-new')).toBeInTheDocument()
     })
 
     it('clears the picks from the Filters view, keeping the search', async () => {

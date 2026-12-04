@@ -45,6 +45,7 @@ import java.util.regex.PatternSyntaxException;
 import java.util.stream.Collectors;
 
 import lombok.Getter;
+import lombok.Locked;
 import lombok.Setter;
 import lombok.Synchronized;
 import lombok.extern.slf4j.Slf4j;
@@ -122,6 +123,7 @@ import org.eclipse.jgit.treewalk.filter.TreeFilter;
 import org.eclipse.jgit.util.LfsFactory;
 import org.eclipse.jgit.util.RawCharSequence;
 import org.eclipse.jgit.util.io.NullOutputStream;
+import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
 
 import org.openl.rules.repository.IgnoredPaths;
@@ -2613,6 +2615,16 @@ public class GitRepository implements BranchRepository, IgnoringRepository, Clos
         return walk;
     }
 
+    /**
+     * A walk that reads the parents, the tree and the time of the commits it meets, not their messages, with a reader
+     * of its own that closing it closes.
+     */
+    private static RevWalk headersWalk(Repository repository) {
+        var walk = new RevWalk(repository);
+        walk.setRetainBody(false);
+        return walk;
+    }
+
     private static boolean isChangedComparingToAllParents(TreeWalk tw, RevCommit commit) throws IOException {
         tw.reset(getTreesToCompare(commit));
         var parentCount = commit.getParentCount();
@@ -3619,6 +3631,88 @@ public class GitRepository implements BranchRepository, IgnoringRepository, Clos
         } finally {
             readLock.unlock();
         }
+    }
+
+    @Override
+    public @NonNull Map<@NonNull String, @NonNull String> getForkPoints(@NonNull Collection<@NonNull String> commits,
+                                                                        @NonNull String other) throws IOException {
+        if (commits.isEmpty()) {
+            return Map.of();
+        }
+        initializeGit(true);
+
+        // One walk serves every commit, so the history the commits share is parsed once. The lock is held for one
+        // commit at a time, so a save waits for one walk at most rather than for the whole batch.
+        try (var walk = openWalk()) {
+            var otherCommit = lockedCommit(walk, other);
+            if (otherCommit == null) {
+                throw new IOException("Commit '%s' to compare with is not found.".formatted(other));
+            }
+            var result = new HashMap<String, String>();
+            for (String commitId : commits) {
+                // A batch of many walks gives up between them once its thread is interrupted, as at shutdown.
+                if (Thread.currentThread().isInterrupted()) {
+                    throw new InterruptedIOException("Finding fork points was interrupted.");
+                }
+                var forkPoint = lockedForkPoint(walk, commitId, otherCommit);
+                if (forkPoint != null) {
+                    result.put(commitId, forkPoint.name());
+                }
+            }
+            return result;
+        }
+    }
+
+    /**
+     * A walk over the repository, which a write may replace while it is not locked. It keeps no commit message: a
+     * fork point needs the parents of a commit only.
+     */
+    @Locked.Read("repositoryLock")
+    private RevWalk openWalk() {
+        return headersWalk(git().getRepository());
+    }
+
+    /** The commit a commit id names, read under the read lock. */
+    @Locked.Read("repositoryLock")
+    private @Nullable RevCommit lockedCommit(RevWalk walk, String commitId) throws IOException {
+        return findCommit(walk, commitId);
+    }
+
+    /**
+     * The fork point of a commit from another one, read under the read lock.
+     *
+     * @return {@code null} when the commit is not found or its first-parent history never reaches the other one's
+     */
+    @Locked.Read("repositoryLock")
+    private @Nullable RevCommit lockedForkPoint(RevWalk walk, String commitId, RevCommit other) throws IOException {
+        var commit = findCommit(walk, commitId);
+        return commit == null ? null : forkPointOf(walk, commit, other);
+    }
+
+    /**
+     * The first commit of the first-parent history of a commit that the history of another commit holds: where the
+     * branch of the commit was created from the other one, or last merged into it. Merging the other one into the
+     * branch does not move it, as the first parent of such a merge is the branch's own commit.
+     *
+     * <p>The walk is reset first, so it must serve no other walk at the time.
+     *
+     * @return {@code null} when the first-parent history of the commit never reaches the history of the other one
+     */
+    private static @Nullable RevCommit forkPointOf(RevWalk walk, RevCommit commit, RevCommit other) throws IOException {
+        walk.reset();
+        walk.setRevFilter(RevFilter.ALL);
+        walk.markStart(commit);
+        walk.markUninteresting(other);
+        // The commits of the branch the other one's history lacks, as `git rev-list commit ^other` lists them.
+        var own = new HashSet<RevCommit>();
+        for (var next = walk.next(); next != null; next = walk.next()) {
+            own.add(next);
+        }
+        var point = commit;
+        while (point != null && own.contains(point)) {
+            point = point.getParentCount() > 0 ? point.getParent(0) : null;
+        }
+        return point;
     }
 
     /**

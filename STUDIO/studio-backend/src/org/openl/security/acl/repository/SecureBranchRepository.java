@@ -8,6 +8,7 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 
+import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
 import org.springframework.security.acls.domain.BasePermission;
 
@@ -136,6 +137,15 @@ public class SecureBranchRepository extends SecureRepository implements BranchRe
                                                     Collection<String> paths) throws IOException {
         if (simpleRepositoryAclService.isGranted(getId(), null, List.of(BasePermission.READ))) {
             return branchRepository.getPresentPaths(commits, paths);
+        }
+        return Map.of();
+    }
+
+    @Override
+    public @NonNull Map<@NonNull String, @NonNull String> getForkPoints(@NonNull Collection<@NonNull String> commits,
+                                                                        @NonNull String other) throws IOException {
+        if (simpleRepositoryAclService.isGranted(getId(), null, List.of(BasePermission.READ))) {
+            return branchRepository.getForkPoints(commits, other);
         }
         return Map.of();
     }

@@ -387,6 +387,20 @@ const useProjectSharedStyles = createStyles(({ css, token }) => ({
         text-align: left;
         text-transform: inherit;
     `,
+    /**
+     * The name of a changed file not saved yet, in the colour of the change: added, modified, or deleted and so
+     * struck through and faint. A project the default branch lacks takes the look of an added or a modified file.
+     */
+    added: css`
+        color: ${token.colorSuccessText};
+    `,
+    modified: css`
+        color: ${token.colorWarningText};
+    `,
+    deleted: css`
+        color: ${token.colorTextQuaternary};
+        text-decoration: line-through;
+    `,
 }))
 
 /** Project-specific primitives plus the common list-screen structure used by Projects and Deployments. */

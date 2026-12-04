@@ -595,7 +595,9 @@ public class DesignTimeRepositoryImpl implements DesignTimeRepository {
 
     private void addSnapshotProjects(BranchRepository repository,
                                      BranchedProjectIndexService.RepositorySnapshot snapshot) {
-        snapshot.projects().values().forEach(projectSnapshot -> {
+        // The base branch as the repository spells it, which a project the base branch lacks is marked with.
+        var baseBranch = snapshot.actualBranch(repository.getBaseBranch());
+        snapshot.projects().forEach((folder, projectSnapshot) -> {
             var entries = new LinkedHashMap<String, BranchEntry>();
             projectSnapshot.entries().forEach((branch, indexedProject) -> {
                 var branchSnapshot = snapshot.branches().get(branch);
@@ -603,11 +605,12 @@ public class DesignTimeRepositoryImpl implements DesignTimeRepository {
                     entries.put(branch,
                             new BranchEntry(
                                     new AProject(indexedProject.repository(), indexedProject.fileData()),
-                                    branchSnapshot.status()));
+                                    branchSnapshot.status(),
+                                    branchSnapshot.heldAtFork(folder)));
                 }
             });
             if (!entries.isEmpty()) {
-                var project = BranchedProject.create(projectSnapshot.name(), repository.getBaseBranch(), entries);
+                var project = BranchedProject.create(projectSnapshot.name(), baseBranch, entries);
                 var key = ProjectKey.byName(repository.getId(), project.name());
                 branchedProjects.put(key, project);
                 projects.put(key, project.homeEntry().project());

@@ -62,6 +62,8 @@ public final class BranchedProjectIndexService implements AutoCloseable {
     private static final String STATUS_ERROR = "Branch status cannot be resolved.";
     private static final String TREE_ERROR = "Branch content revision cannot be resolved.";
     private static final String SCAN_ERROR = "Branch content cannot be indexed.";
+    /** How many branches the forks are read for before a change that waits is let in. */
+    private static final int FORK_BATCH = 100;
 
     private final ExecutorService executor;
     private final Map<String, Coordinator> coordinators = new ConcurrentHashMap<>();
@@ -75,17 +77,21 @@ public final class BranchedProjectIndexService implements AutoCloseable {
      * Registers a repository and starts its initial index build.
      *
      * <p>The build publishes twice: an early snapshot with the default branch's projects mapped across every branch
-     * that holds them, then a complete snapshot that also lists projects living only on non-default branches.
-     * {@code onPublished} runs after each publish so a reader can refresh, and is told whether the
-     * snapshot differs from the one before it: a rebuild also runs for work that leaves the
-     * repository alone — opening a project re-indexes and finds the same trees — and a reader that
-     * turns a publish into a notification of its own has nothing to say about those.
+     * that holds them, then a complete snapshot that also lists projects living only on non-default branches. Where
+     * the branches holding such projects parted from the default branch (their forks) is read after that, and the
+     * snapshot is published once more with the forks read.
+     *
+     * <p>{@code onPublished} runs after each build publishes so a reader can refresh, and is told whether the
+     * snapshot differs from the one before it: a rebuild also runs for work that leaves the repository alone — opening
+     * a project re-indexes and finds the same trees — and a reader that turns a publish into a notification of its own
+     * has nothing to say about those. After the forks are read it runs only when they change what a project's origin
+     * tells.
      *
      * @param repository     branch-capable design repository
      * @param discoveryPath  repository-relative path listed for projects
-     * @param onPublished    runs after every snapshot the build publishes, taking whether its
-     *                       content differs from the previously published one
-     * @return a stage completed after the first complete repository snapshot
+     * @param onPublished    runs after a snapshot is published, taking whether its content differs from the
+     *                       previously published one
+     * @return a stage completed after the first complete repository snapshot, which may not tell the forks yet
      */
     public CompletionStage<RepositorySnapshot> register(BranchRepository repository,
                                                         String discoveryPath,
@@ -232,15 +238,73 @@ public final class BranchedProjectIndexService implements AutoCloseable {
 
     /**
      * Projects verified at one branch tip.
+     *
+     * @param fork where the branch parted from the default branch, told only for a branch that holds a project the
+     *             default branch does not
      */
     public record BranchSnapshot(@NonNull String branch,
                                  @NonNull BranchStatus status,
                                  @Nullable String treeRevision,
-                                 @NonNull Map<@NonNull String, @NonNull BranchProject> projects) {
+                                 @NonNull Map<@NonNull String, @NonNull BranchProject> projects,
+                                 @Nullable BranchFork fork) {
         public BranchSnapshot {
             Objects.requireNonNull(branch);
             Objects.requireNonNull(status);
             projects = immutableMap(projects);
+        }
+
+        /**
+         * Whether the default branch held the project, by its folder, where this branch parted from it.
+         *
+         * <p>It is told for a project the default branch did not hold when the fork was read: such a project was
+         * removed from the default branch, or moved to another folder there, after the branch parted from it. Until
+         * the fork is read again, it may still tell of a project the default branch has taken back; the origin of a
+         * project the default branch holds never asks it.
+         *
+         * @return {@code null} when it is not known: the fork could not be read, the branch shares no history with
+         * the default branch, or the default branch held the project when the fork was read
+         */
+        public @Nullable Boolean heldAtFork(@NonNull String project) {
+            return fork == null ? null : fork.heldAtFork().get(project);
+        }
+
+        private BranchSnapshot withFork(@Nullable BranchFork fork) {
+            return Objects.equals(this.fork, fork)
+                    ? this
+                    : new BranchSnapshot(branch, status, treeRevision, projects, fork);
+        }
+    }
+
+    /**
+     * Where a branch parted from the default branch: the commit it was created from, or the one it was last merged
+     * into the default branch at. Merging the default branch into the branch does not move it.
+     *
+     * @param tip        the branch tip it was told for
+     * @param baseTip    the default branch tip it was told for
+     * @param forkPoint  the commit the branch parted at, or {@code null} when its history never reaches the default
+     *                   branch's, or the fork could not be read
+     * @param heldAtFork the folders of the branch's projects missing from the default branch, each with whether the
+     *                   default branch held it at that commit
+     */
+    public record BranchFork(@NonNull String tip,
+                             @NonNull String baseTip,
+                             @Nullable String forkPoint,
+                             @NonNull Map<@NonNull String, @NonNull Boolean> heldAtFork) {
+        public BranchFork {
+            Objects.requireNonNull(tip);
+            Objects.requireNonNull(baseTip);
+            heldAtFork = Map.copyOf(heldAtFork);
+        }
+
+        /** A fork that tells nothing for the tips: the branch never reaches the default branch, or it cannot be read. */
+        private static BranchFork unknown(String tip, String baseTip) {
+            return new BranchFork(tip, baseTip, null, Map.of());
+        }
+
+        /** Whether it was told for these tips, so it still holds. */
+        private boolean toldFor(BranchSnapshot branch, BranchSnapshot base) {
+            return tip.equals(branch.status().lastCommitRevision())
+                    && baseTip.equals(base.status().lastCommitRevision());
         }
     }
 
@@ -316,6 +380,19 @@ public final class BranchedProjectIndexService implements AutoCloseable {
                     .findFirst();
         }
 
+        /**
+         * The branch the configured name refers to, spelled as the repository spells the ref; the configured name
+         * when no indexed branch matches it. Branch names are matched ignoring case, as the home branch matches the
+         * default one.
+         */
+        public String actualBranch(String configured) {
+            return Branches.actualOrConfigured(branches.keySet(), configured);
+        }
+
+        /** This snapshot with other snapshots of its branches, its projects unchanged. */
+        private RepositorySnapshot withBranches(Map<String, BranchSnapshot> branches) {
+            return new RepositorySnapshot(repositoryId, branches, projects, health, published);
+        }
     }
 
     private final class Coordinator {
@@ -427,6 +504,41 @@ public final class BranchedProjectIndexService implements AutoCloseable {
                 }
                 notifyPublished(previous, outcome.snapshot());
                 completions.forEach(WaiterCompletion::complete);
+                if (!outcome.staleForks().isEmpty()) {
+                    publishForks(work, outcome.snapshot(), outcome.staleForks());
+                }
+            }
+        }
+
+        /**
+         * Reads the forks the published build carried for tips that have moved, and publishes them in its place.
+         *
+         * <p>It runs after the build is published, so a write that waits for its branch never waits for the history
+         * walks. A change that arrives meanwhile stops the reading after the batch in hand: the forks read so far are
+         * published, and the next build carries them and reads the rest after it. Every pass reads a batch at least,
+         * so steady writes never keep the forks from being read. Readers are told only when an answer about a
+         * project changes, not for forks told anew for moved tips.
+         */
+        private void publishForks(Work work, RepositorySnapshot built, Set<String> stale) {
+            if (abandoned()) {
+                return;
+            }
+            var read = readForks(built, stale);
+            synchronized (monitor) {
+                if (stopped || abandoned() || generation != work.generation() || snapshot.get() != built) {
+                    return;
+                }
+                snapshot.set(read);
+            }
+            if (!sameAnswers(built, read)) {
+                notifyPublished(built, read);
+            }
+        }
+
+        /** Whether reading forks must stop: the pass is given up, or a change waits for the next build. */
+        private boolean forksGiveWay() {
+            synchronized (monitor) {
+                return stopped || abandoned() || dirtyRepository || !dirtyBranches.isEmpty();
             }
         }
 
@@ -469,7 +581,7 @@ public final class BranchedProjectIndexService implements AutoCloseable {
             } catch (Exception e) {
                 log.error("Failed to list branches for repository '{}'.", repository.getId(), e);
                 var degraded = withHealth(previous, Map.of("", LIST_ERROR));
-                return new BuildOutcome(degraded, Set.of(), Set.of(), Map.of("", LIST_ERROR));
+                return new BuildOutcome(degraded, Set.of(), Set.of(), Map.of("", LIST_ERROR), Set.of());
             }
 
             Map<String, BranchStatus> statuses;
@@ -478,7 +590,7 @@ public final class BranchedProjectIndexService implements AutoCloseable {
             } catch (Exception e) {
                 log.error("Failed to read branch statuses for repository '{}'.", repository.getId(), e);
                 var degraded = withHealth(previous, Map.of("", STATUS_ERROR));
-                return new BuildOutcome(degraded, Set.of(), Set.of(), Map.of("", STATUS_ERROR));
+                return new BuildOutcome(degraded, Set.of(), Set.of(), Map.of("", STATUS_ERROR), Set.of());
             }
 
             var actualBranches = new LinkedHashSet<>(branchNames);
@@ -502,9 +614,9 @@ public final class BranchedProjectIndexService implements AutoCloseable {
                     continue;
                 }
                 var old = previous.branches().get(branch);
-                if (old == null ||
-                        work.branches().contains(branch) ||
-                        !old.status().lastCommitRevision().equals(status.lastCommitRevision())) {
+                if (old == null
+                        || work.branches().contains(branch)
+                        || !old.status().lastCommitRevision().equals(status.lastCommitRevision())) {
                     candidates.add(branch);
                 } else {
                     succeeded.add(branch);
@@ -532,7 +644,7 @@ public final class BranchedProjectIndexService implements AutoCloseable {
                 scanCandidate(branch, scan);
             }
 
-            return finish(branchNames, scan);
+            return finish(branchNames, baseBranch, scan);
         }
 
         /**
@@ -568,7 +680,7 @@ public final class BranchedProjectIndexService implements AutoCloseable {
                 scan.failures().put(branch, TREE_ERROR);
             } else if (old != null && canReuse(old, status, revision)) {
                 scan.nextBranches().put(branch,
-                        new BranchSnapshot(branch, status, revision.treeRevision(), old.projects()));
+                        new BranchSnapshot(branch, status, revision.treeRevision(), old.projects(), null));
                 scan.succeeded().add(branch);
             } else {
                 try {
@@ -587,14 +699,226 @@ public final class BranchedProjectIndexService implements AutoCloseable {
             }
         }
 
-        private BuildOutcome finish(List<String> branchNames, ScanState scan) {
+        private BuildOutcome finish(List<String> branchNames, String baseBranch, ScanState scan) {
             var healthFailures = new LinkedHashMap<>(scan.failures());
             scan.retryBranches().forEach(branch -> healthFailures.put(branch, "Branch changed while it was indexed."));
             var health = healthFailures.isEmpty()
                     ? new IndexHealth(IndexState.READY, Set.of(), null)
                     : new IndexHealth(IndexState.DEGRADED, failedBranchNames(healthFailures), lastError(healthFailures));
-            var updated = snapshotOf(orderBranches(branchNames, scan.nextBranches()), health);
-            return new BuildOutcome(updated, scan.succeeded(), scan.retryBranches(), scan.failures());
+            var built = snapshotOf(orderBranches(branchNames, scan.nextBranches()), health);
+            var carried = carryForks(built, baseBranch, scan.previous());
+            return new BuildOutcome(built.withBranches(carried.branches()),
+                    scan.succeeded(),
+                    scan.retryBranches(),
+                    scan.failures(),
+                    carried.stale());
+        }
+
+        /**
+         * Gives each branch that holds a project the default branch does not the fork it had, and names those whose
+         * fork was told for tips that have moved since, or was never told. A build reads no history: those forks are
+         * read by {@link #publishForks} once the build is published.
+         */
+        private Forks carryForks(RepositorySnapshot built, String baseBranch, RepositorySnapshot previous) {
+            var holdingOutside = holdingOutside(built.projects(), built.branches(), baseBranch);
+            var base = built.branches().get(baseBranch);
+            var result = new LinkedHashMap<String, BranchSnapshot>();
+            var stale = new HashSet<String>();
+            for (var value : built.branches().values()) {
+                var outside = holdingOutside.contains(value.branch());
+                var fork = outside ? forkIn(previous, value.branch()) : null;
+                if (outside && (fork == null || !fork.toldFor(value, base))) {
+                    stale.add(value.branch());
+                }
+                result.put(value.branch(), value.withFork(fork));
+            }
+            return new Forks(result, stale);
+        }
+
+        /**
+         * The built snapshot with its out-of-date forks read again.
+         *
+         * <p>The branches whose tips moved are read in batches: the fork points of a batch are found together, then
+         * each fork point is read for the projects of its branch, each in its own folder by the mapping of that
+         * branch. A fork point already read for the same projects is not read again, so a moved default branch costs
+         * the fork points only. A branch whose history shares nothing with the default branch gets a fork that tells
+         * nothing. A branch whose fork cannot be read gets a fork that tells nothing for its tips too, read again
+         * once a tip moves: the fork it had may tell of a fork point the branch no longer parts at, and reading it
+         * again on every build would repeat the failing walk.
+         *
+         * <p>Reading stops after a batch when the pass is given up or a change waits, so a write waits for one batch
+         * at most; the first batch is always read. The forks of the other branches stay as they were.
+         */
+        private RepositorySnapshot readForks(RepositorySnapshot built, Set<String> stale) {
+            // A branch holds a project the default branch does not only when the default branch is indexed.
+            var base = built.branches().get(built.actualBranch(repository.getBaseBranch()));
+            var pending = built.branches()
+                    .values()
+                    .stream()
+                    .filter(branch -> stale.contains(branch.branch()))
+                    .toList();
+            var baseTip = tipOf(base);
+            var branches = new LinkedHashMap<>(built.branches());
+            for (var from = 0; from < pending.size(); from += FORK_BATCH) {
+                if (from > 0 && forksGiveWay()) {
+                    break;
+                }
+                var batch = pending.subList(from, Math.min(from + FORK_BATCH, pending.size()));
+                readBatch(batch, base, baseTip).forEach(branch -> branches.put(branch.branch(), branch));
+            }
+            return built.withBranches(branches);
+        }
+
+        /** Whether every project of every branch gets the same answer about its fork from both snapshots. */
+        private static boolean sameAnswers(RepositorySnapshot before, RepositorySnapshot after) {
+            return after.branches()
+                    .values()
+                    .stream()
+                    .allMatch(branch -> heldAtFork(before.branches().get(branch.branch())).equals(heldAtFork(branch)));
+        }
+
+        /** What the fork of the branch tells about its projects: nothing when it has none. */
+        private static Map<String, Boolean> heldAtFork(BranchSnapshot branch) {
+            return branch.fork() == null ? Map.of() : branch.fork().heldAtFork();
+        }
+
+        /** The fork the branch has in the snapshot. */
+        private static @Nullable BranchFork forkIn(RepositorySnapshot snapshot, String branch) {
+            return Optional.ofNullable(snapshot.branches().get(branch)).map(BranchSnapshot::fork).orElse(null);
+        }
+
+        /**
+         * The branches that hold a project the default branch does not, told by the projects the default branch has
+         * no entry of. None without the default branch.
+         */
+        private static Set<String> holdingOutside(Map<String, ProjectSnapshot> projects,
+                                                  Map<String, BranchSnapshot> branches,
+                                                  String baseBranch) {
+            if (!branches.containsKey(baseBranch)) {
+                return Set.of();
+            }
+            var result = new HashSet<String>();
+            projects.values()
+                    .stream()
+                    .map(ProjectSnapshot::entries)
+                    .filter(entries -> !entries.containsKey(baseBranch))
+                    .forEach(entries -> result.addAll(entries.keySet()));
+            return result;
+        }
+
+        /** The folders of the branch's projects that the default branch does not hold. */
+        private static Set<String> outsideOf(BranchSnapshot branch, BranchSnapshot base) {
+            var outside = new LinkedHashSet<>(branch.projects().keySet());
+            outside.removeAll(base.projects().keySet());
+            return outside;
+        }
+
+        /**
+         * The branches of a batch with their forks read, up to the branch the pass is given up at.
+         *
+         * <p>The fork points of the batch are found together. When they cannot be, each branch is asked alone, so a
+         * branch whose history cannot be read keeps no other branch of the batch from its fork.
+         */
+        private List<BranchSnapshot> readBatch(List<BranchSnapshot> batch, BranchSnapshot base, String baseTip) {
+            var together = batch.size() > 1 ? forkPointsTogether(batch, baseTip) : null;
+            var failures = new LinkedHashMap<String, Exception>();
+            var read = new ArrayList<BranchSnapshot>();
+            for (var branch : batch) {
+                if (abandoned()) {
+                    break;
+                }
+                var fork = together == null
+                        ? forkAlone(branch, base, baseTip, failures)
+                        : forkOf(branch, outsideOf(branch, base), baseTip, together.get(tipOf(branch)));
+                read.add(branch.withFork(fork));
+            }
+            if (!failures.isEmpty() && !abandoned()) {
+                log.warn("Failed to find where branches {} parted from the default branch in repository '{}'.",
+                        failures.keySet(),
+                        repository.getId(),
+                        failures.values().iterator().next());
+            }
+            return read;
+        }
+
+        /** The fork points of the branches of a batch, or {@code null} when they cannot be read together. */
+        private @Nullable Map<String, String> forkPointsTogether(List<BranchSnapshot> batch, String baseTip) {
+            try {
+                return forkPointsOf(batch, baseTip);
+            } catch (IOException | RuntimeException e) {
+                log.debug("The fork points of a batch cannot be read together in repository '{}'.",
+                        repository.getId(),
+                        e);
+                return null;
+            }
+        }
+
+        /**
+         * The fork of a branch whose fork point is asked alone: one that tells nothing when it cannot be read, the
+         * failure kept by the branch name.
+         */
+        private BranchFork forkAlone(BranchSnapshot branch,
+                                               BranchSnapshot base,
+                                               String baseTip,
+                                               Map<String, Exception> failures) {
+            try {
+                var forkPoints = forkPointsOf(List.of(branch), baseTip);
+                return forkOf(branch, outsideOf(branch, base), baseTip, forkPoints.get(tipOf(branch)));
+            } catch (IOException | RuntimeException e) {
+                failures.put(branch.branch(), e);
+                return BranchFork.unknown(tipOf(branch), baseTip);
+            }
+        }
+
+        /** The fork point of each branch tip with the default branch tip, a tip without one left out. */
+        private Map<String, String> forkPointsOf(List<BranchSnapshot> branches, String baseTip) throws IOException {
+            var tips = branches.stream()
+                    .map(Coordinator::tipOf)
+                    .collect(Collectors.toSet());
+            return repository.getForkPoints(tips, baseTip);
+        }
+
+        private static String tipOf(BranchSnapshot branch) {
+            return branch.status().lastCommitRevision();
+        }
+
+        /**
+         * The fork of one branch: which of the given projects its fork point with the default branch holds. The
+         * projects its fork already tells for the same fork point are taken from it. A branch without a fork point
+         * gets a fork that tells nothing about its projects, as does one whose fork point cannot be read.
+         */
+        private BranchFork forkOf(BranchSnapshot branch,
+                                  Set<String> outside,
+                                  String baseTip,
+                                  @Nullable String forkPoint) {
+            var tip = tipOf(branch);
+            if (forkPoint == null) {
+                return BranchFork.unknown(tip, baseTip);
+            }
+            var earlier = branch.fork();
+            if (earlier != null && forkPoint.equals(earlier.forkPoint())
+                    && earlier.heldAtFork().keySet().containsAll(outside)) {
+                var held = new HashMap<String, Boolean>();
+                outside.forEach(folder -> held.put(folder, earlier.heldAtFork().get(folder)));
+                return new BranchFork(tip, baseTip, forkPoint, held);
+            }
+            var folderByPath = new HashMap<String, String>();
+            outside.forEach(folder -> folderByPath.put(branch.projects().get(folder).externalPath(), folder));
+            // Every project of a branch is read through the view of that branch, whose mapping knows its folder.
+            var view = branch.projects().get(outside.iterator().next()).repository();
+            try {
+                var present = view.getPresentPaths(List.of(forkPoint), folderByPath.keySet()).get(forkPoint);
+                if (present == null) {
+                    return BranchFork.unknown(tip, baseTip);
+                }
+                var held = new HashMap<String, Boolean>();
+                folderByPath.forEach((path, folder) -> held.put(folder, present.contains(path)));
+                return new BranchFork(tip, baseTip, forkPoint, held);
+            } catch (Exception e) {
+                log.warn("Failed to read where branch '{}' parted from the default branch in repository '{}'.",
+                        branch.branch(), repository.getId(), e);
+                return BranchFork.unknown(tip, baseTip);
+            }
         }
 
         /**
@@ -663,7 +987,7 @@ public final class BranchedProjectIndexService implements AutoCloseable {
                             branchFileData(baseProject.fileData(), branch, status)));
                 }
             });
-            return new BranchSnapshot(branch, status, null, projects);
+            return new BranchSnapshot(branch, status, null, projects, null);
         }
 
         /**
@@ -737,8 +1061,7 @@ public final class BranchedProjectIndexService implements AutoCloseable {
         }
 
         private String resolveBaseBranch(List<String> branchNames) {
-            var configured = repository.getBaseBranch();
-            return Branches.actual(branchNames, configured).orElse(configured);
+            return Branches.actualOrConfigured(branchNames, repository.getBaseBranch());
         }
 
         private static boolean canReuse(BranchSnapshot old, BranchStatus status, BranchTreeRevision revision) {
@@ -778,7 +1101,7 @@ public final class BranchedProjectIndexService implements AutoCloseable {
                                 branchRepository,
                                 fileData));
             }
-            return new BranchSnapshot(branch, status, treeRevision, projects);
+            return new BranchSnapshot(branch, status, treeRevision, projects, null);
         }
 
         private List<WaiterCompletion> collectWaiterCompletions(Work work, BuildOutcome outcome) {
@@ -942,6 +1265,9 @@ public final class BranchedProjectIndexService implements AutoCloseable {
     private record Work(Set<String> branches, long generation, long invalidationSequence) {
     }
 
+    private record Forks(Map<String, BranchSnapshot> branches, Set<String> stale) {
+    }
+
     private record ScanState(RepositorySnapshot previous,
                              Map<String, BranchStatus> statuses,
                              Map<String, BranchTreeRevision> revisions,
@@ -981,6 +1307,7 @@ public final class BranchedProjectIndexService implements AutoCloseable {
     private record BuildOutcome(RepositorySnapshot snapshot,
                                 Set<String> succeededBranches,
                                 Set<String> retryBranches,
-                                Map<String, String> failures) {
+                                Map<String, String> failures,
+                                Set<String> staleForks) {
     }
 }

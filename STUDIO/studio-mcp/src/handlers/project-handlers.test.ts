@@ -49,6 +49,36 @@ describe('project lists and details', () => {
             + '| design:Project 1:hash123 | Project 1 | design |  | OPENED |')
     })
 
+    it('openl_list_projects tells where a project the default branch does not hold comes from', async () => {
+        harness.mockHttp.onGet('/projects', { params: { offset: 0, size: 50 } }).reply(200, pageOf([
+            projectView('CLOSED', { id: 'p1', branch: 'main' }),
+            projectView('CLOSED', {
+                id: 'p2',
+                branch: 'release-2024.1',
+                defaultBranch: 'main',
+                removedFromDefaultBranch: true,
+            }),
+            projectView('CLOSED', { id: 'p3', branch: 'feature-pricing', defaultBranch: 'main' }),
+            projectView('CLOSED', { id: 'p4', defaultBranch: 'main' }),
+        ]))
+
+        const text = textOf(await executeTool('list_projects', {}, harness.client))
+
+        // A project shown on no branch tells no origin, as the Projects page shows none.
+        expect(text).not.toContain('undefined')
+        expect(text).toContain('| status | origin |')
+        expect(text).toContain('| main | CLOSED |  |')
+        expect(text).toContain('| release-2024.1 | CLOSED | removed from main |')
+        expect(text).toContain('| feature-pricing | CLOSED | new in feature-pricing |')
+    })
+
+    it('openl_list_projects leaves the origin out of a page whose projects the default branch holds', async () => {
+        harness.mockHttp.onGet('/projects', { params: { offset: 0, size: 50 } })
+            .reply(200, pageOf([projectView('CLOSED', { id: 'p1', branch: 'main', inDefaultBranch: true })]))
+
+        expect(textOf(await executeTool('list_projects', {}, harness.client))).not.toContain('origin')
+    })
+
     it.each([
         [{ include: ['details'] }, {}],
         [{ sort: 'updated' }, { sort: 'updated' }],

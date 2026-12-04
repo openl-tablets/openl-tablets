@@ -63,6 +63,7 @@ import org.openl.rules.workspace.dtr.BranchedProject;
 import org.openl.rules.workspace.dtr.BranchedProject.BranchEntry;
 import org.openl.rules.workspace.dtr.DesignTimeRepository;
 import org.openl.rules.workspace.dtr.FolderMapper;
+import org.openl.rules.workspace.dtr.OutsideDefaultBranch;
 import org.openl.rules.workspace.dtr.impl.FileMappingData;
 import org.openl.rules.workspace.lw.LocalProjects;
 import org.openl.rules.workspace.lw.LocalWorkspace;
@@ -682,6 +683,28 @@ class UserWorkspaceRefreshTest {
 
         assertEquals(1, projects.size());
         assertFalse(projects.getFirst().isInDefaultBranch());
+        assertNull(projects.getFirst().getOutsideDefaultBranch(), "No fork tells where the project comes from");
+    }
+
+    @Test
+    void projectRemovedFromTheDefaultBranchIsMarked() throws ProjectException {
+        mockDesignWithProjectInBranch("release");
+        var data = new FileData();
+        data.setName(DESIGN_PATH);
+        data.setVersion("rev-1");
+        var project = new AProject(branchProjectRepository("release"), data);
+        var status = new BranchStatus(new UserInfo("author"), Instant.parse("2026-07-29T10:00:00Z"), "message",
+                "release-revision", false);
+        var entries = new LinkedHashMap<String, BranchEntry>();
+        entries.put("release", new BranchEntry(project, status, true));
+        when(designTimeRepository.getBranchedProject("design", PROJECT))
+                .thenReturn(Optional.of(BranchedProject.create(PROJECT, "work", entries)));
+
+        var listed = userWorkspace.getProject("design", PROJECT);
+
+        assertFalse(listed.isInDefaultBranch());
+        assertEquals(new OutsideDefaultBranch("work", true), listed.getOutsideDefaultBranch(),
+                "The release branch was created while main had it");
     }
 
     @Test
@@ -966,7 +989,8 @@ class UserWorkspaceRefreshTest {
                                 Instant.parse("2026-07-29T10:00:00Z"),
                                 "message",
                                 branch + "-revision",
-                                false))));
+                                false),
+                        null)));
         return BranchedProject.create(PROJECT, baseBranch, entries);
     }
 

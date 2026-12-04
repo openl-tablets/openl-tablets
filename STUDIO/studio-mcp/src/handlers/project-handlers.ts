@@ -370,6 +370,20 @@ function unreadyIndexNote(health: unknown, repositoryId?: string): string | unde
         + (unready.some(([, index]) => index?.failedBranches?.length) ? ', and a branch that failed lists its projects as last indexed.' : '.')
 }
 
+/**
+ * Where a project the default branch does not hold comes from, in the words OpenL Studio marks it with: removed from
+ * the default branch, which had it when a branch holding it was created, or new in the branch it is on.
+ */
+const ORIGIN_COLUMN: Column<Types.ProjectViewModel> = {
+    header: 'origin',
+    value: (project) => {
+        if (!project.defaultBranch || !project.branch) {
+            return undefined
+        }
+        return project.removedFromDefaultBranch ? `removed from ${project.defaultBranch}` : `new in ${project.branch}`
+    },
+}
+
 export function registerProjectHandlers(): void {
     registerTool({
         name: 'list_projects',
@@ -397,6 +411,8 @@ export function registerProjectHandlers(): void {
                 { header: 'repository', value: (project) => project.repository },
                 { header: 'branch', value: (project) => project.branch },
                 { header: 'status', value: (project) => project.status },
+                // Only a page listing a project the default branch does not hold tells where such a project comes from
+                ...(projectsPage.items.some((project) => project.defaultBranch) ? [ORIGIN_COLUMN] : []),
                 // The last change, a third of each row, is read only by a list sorted by it, or asked for
                 ...(filters.sort === 'updated' || filters.include?.includes('details') ? [MODIFIED_COLUMN] : []),
                 ...(filters.include?.includes('status')

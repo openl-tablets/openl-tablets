@@ -64,8 +64,9 @@ treated as a project when it has an Excel file in its root and the global
 exists only outside the default branch is represented by a protected branch when one contains it and by the branch
 with the newest commit otherwise. While no branch is picked in the **Branch** filter, the project list and the
 project tree keep to the default branch of each repository, so such a project is listed once its branch is picked,
-or while it is open in the workspace. The branch menu loads the branches that
-contain the project when it is opened. Proceed as follows:
+or while it is open in the workspace, and is marked as removed from the default branch or new in its branch, as
+described in [Projects Missing from the Default Branch](#projects-missing-from-the-default-branch). The branch menu
+loads the branches that contain the project when it is opened. Proceed as follows:
 
 1.  To display a current project branch, open a project.
 
@@ -463,6 +464,56 @@ contain the project when it is opened. Proceed as follows:
     ![Deleted file status in the Compare column](images/resolve-conflicts-deleted-file.png "Deleted file in the Resolve Conflicts dialog")
 
     *A deleted version is shown as a status instead of a download action*
+
+#### Projects Missing from the Default Branch
+
+A project that the default branch of its repository does not contain carries a mark: its name is orange when the
+project was removed from the default branch, and green when it is new in its branch, in the list of the **Projects**
+page and in the project tree. The tree also puts a dot of that colour on the icon of the project, as it marks a
+changed file. Pointing at the name names the mark. It tells whether the project is a leftover of the default branch
+or new work, so that an old release is not taken for live work:
+
+-   **Removed from main** — the default branch had the project where a branch that holds it last parted from the
+    default branch. Since then the project was deleted, moved or renamed in the default branch. Pointing at the name
+    shows the name of the project, then "Removed from main. main had this project where a branch that holds it last
+    parted from it. Since then it was deleted, moved or renamed in main."
+-   **New in feature-pricing** — the project was created in a branch, and the default branch did not have it where
+    the branches that hold it last parted from the default branch. Pointing at the name shows the name of the
+    project, then "New in feature-pricing. The project was created in a branch. main did not have it where the
+    branches that hold it last parted from it."
+
+The marks name the real default branch and the branch the project is shown on.
+
+![Projects missing from the default branch, marked Removed from main and New in a branch](images/project-default-branch-marks.png "Projects missing from the default branch")
+
+*Projects missing from the default branch*
+
+OpenL Studio reads the mark from the repository history, not from branch names or branch protection: for every branch
+that holds the project, it looks at the commit where the branch parted from the default branch. A release branch
+that is not protected gets the same mark as a protected one. A project that several branches hold is marked
+**Removed from main** when the default branch had it where at least one of them parted from it, and **New in** the
+branch it is shown on otherwise. A branch merged into the default branch parted from it at the merge, so a project
+created in that branch and later deleted from the default branch is marked **Removed from main**. Merging the
+default branch into a branch does not move the commit it parted at, so a project the branch keeps after the default
+branch deleted it stays **Removed from main**.
+
+The following projects carry no mark:
+
+-   projects that the default branch contains, whichever branch the user switched them to;
+-   projects of repositories without branches, and local projects;
+-   a project renamed only in its `rules.xml`, which keeps its folder and stays one project;
+-   a project whose origin cannot be read from the repository history, such as one in a branch that shares no
+    history with the default branch.
+
+A project whose folder was moved or renamed in the default branch is listed twice: the new folder without a mark, and
+the old folder, which older branches keep, as **Removed from main**.
+
+> [!Note]
+> A project deleted from the default branch before a branch was created, and created again in that branch, is marked
+> **New in** that branch.
+
+The marks follow branch changes the same way the rest of the list does, and do not slow down opening the
+**Projects** page or a project.
 
 ### Resolving Conflicts
 

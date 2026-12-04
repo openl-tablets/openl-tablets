@@ -35,6 +35,7 @@ import org.openl.rules.repository.api.RepositoryDelegate;
 import org.openl.rules.workspace.ProjectId;
 import org.openl.rules.workspace.WorkspaceUser;
 import org.openl.rules.workspace.dtr.FolderMapper;
+import org.openl.rules.workspace.dtr.OutsideDefaultBranch;
 import org.openl.rules.workspace.dtr.impl.FileMappingData;
 import org.openl.util.FileUtils;
 import org.openl.util.HashingUtils;
@@ -61,6 +62,15 @@ public class RulesProject extends UserWorkspaceProject {
     @Getter
     @Setter
     private boolean inDefaultBranch;
+    /**
+     * The default branch of the design repository and where the project comes from when that branch does not hold
+     * it: removed from the default branch, or new in its branch. The workspace tells it each time it lists its
+     * projects; it is {@code null} for a project the default branch holds, a project whose origin is not known yet,
+     * and a project the workspace has not listed.
+     */
+    @Getter
+    @Setter
+    private @Nullable OutsideDefaultBranch outsideDefaultBranch;
     /**
      * The id: the one the listing of the workspace gave the project, else computed once. Every branch and every state
      * of the project keeps it in the one folder.

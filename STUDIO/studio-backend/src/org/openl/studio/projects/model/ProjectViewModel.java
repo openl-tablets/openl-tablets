@@ -15,12 +15,13 @@ import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 import lombok.experimental.Accessors;
+import org.jspecify.annotations.Nullable;
 
 import org.openl.studio.common.model.GenericView;
 import org.openl.studio.projects.model.project.status.ProjectStatusViewModel;
 import org.openl.util.StringUtils;
 
-public class ProjectViewModel extends AProjectViewModel {
+public final class ProjectViewModel extends AProjectViewModel {
 
     @Parameter(description = "Author of latest update", required = true)
     @JsonView(GenericView.Full.class)
@@ -88,6 +89,24 @@ public class ProjectViewModel extends AProjectViewModel {
     public final boolean inDefaultBranch;
 
     @Parameter(description = """
+            The repository main branch, named for a project that branch does not contain once the history of the \
+            repository tells where the project comes from. Absent for a project the main branch contains, a \
+            project whose origin is not known yet, a local project and a project of a repository without \
+            branches""")
+    @JsonView(GenericView.Full.class)
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    public final @Nullable String defaultBranch;
+
+    @Parameter(description = """
+            Whether the repository main branch contained the project where a branch that holds it last parted \
+            from the main branch, and contains it no more: since then the project was deleted there, or its folder \
+            was moved or renamed. A branch parts from the main branch where it was created, or where it was last \
+            merged into it. Absent otherwise, as for a project created in a branch""")
+    @JsonView(GenericView.Full.class)
+    @JsonInclude(JsonInclude.Include.NON_DEFAULT)
+    public final boolean removedFromDefaultBranch;
+
+    @Parameter(description = """
             Whether the copy open in the workspace is an older revision that carries no changes yet, so the \
             first write to it would overwrite a newer one. Absent otherwise""")
     @JsonView(GenericView.Full.class)
@@ -131,6 +150,8 @@ public class ProjectViewModel extends AProjectViewModel {
         this.branchProtected = from.branchProtected;
         this.branchDefault = from.branchDefault;
         this.inDefaultBranch = from.inDefaultBranch;
+        this.defaultBranch = from.defaultBranch;
+        this.removedFromDefaultBranch = from.removedFromDefaultBranch;
         this.overwritesNewerRevision = from.overwritesNewerRevision;
         this.readOnly = from.readOnly;
         this.repositoryInfo = from.repositoryInfo;
@@ -145,7 +166,7 @@ public class ProjectViewModel extends AProjectViewModel {
     @Setter
     @Accessors(fluent = true)
     @NoArgsConstructor(access = AccessLevel.PRIVATE)
-    public static class Builder extends ABuilder<Builder> {
+    public static final class Builder extends ABuilder<Builder> {
         private String modifiedBy;
         private ZonedDateTime modifiedAt;
         private ProjectLockInfo lockInfo;
@@ -162,6 +183,8 @@ public class ProjectViewModel extends AProjectViewModel {
         private boolean branchProtected;
         private boolean branchDefault;
         private boolean inDefaultBranch;
+        private @Nullable String defaultBranch;
+        private boolean removedFromDefaultBranch;
         private boolean overwritesNewerRevision;
         private boolean readOnly;
         private ProjectRepositoryModel repositoryInfo;

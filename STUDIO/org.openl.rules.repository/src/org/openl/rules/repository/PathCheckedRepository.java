@@ -21,6 +21,7 @@ import java.util.stream.StreamSupport;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
+import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
 
 import org.openl.rules.repository.api.BranchRepository;
@@ -359,6 +360,12 @@ public class PathCheckedRepository implements BranchRepository {
                                                     Collection<String> paths) throws IOException {
         var shownPaths = paths.stream().filter(this::isShownPath).toList();
         return ((BranchRepository) delegate).getPresentPaths(commits, shownPaths);
+    }
+
+    @Override
+    public @NonNull Map<@NonNull String, @NonNull String> getForkPoints(@NonNull Collection<@NonNull String> commits,
+                                                                        @NonNull String other) throws IOException {
+        return ((BranchRepository) delegate).getForkPoints(commits, other);
     }
 
     private boolean isShownPath(String path) {

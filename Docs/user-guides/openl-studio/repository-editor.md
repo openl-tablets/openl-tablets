@@ -124,7 +124,9 @@ While no branch is picked in the **Branch** filter, the list and the tree show t
 -   projects of repositories without branches, and local projects.
 
 A project that exists only in another branch appears once its branch is picked in the **Branch** filter. Picking one or
-more branches shows the projects on these branches instead.
+more branches shows the projects on these branches instead. A project that the default branch does not contain is
+marked **Removed from main** or **New in** its branch, as described in [Projects Missing from the Default
+Branch](project-branches.md#projects-missing-from-the-default-branch).
 
 #### Filtering Projects
 

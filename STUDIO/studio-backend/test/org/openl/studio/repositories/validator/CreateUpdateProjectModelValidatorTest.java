@@ -23,7 +23,6 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.test.context.TestPropertySource;
 import org.springframework.test.context.junit.jupiter.SpringJUnitConfig;
-import org.springframework.validation.BindingResult;
 
 import org.openl.rules.common.ProjectException;
 import org.openl.rules.project.abstraction.AProject;
@@ -65,7 +64,7 @@ class CreateUpdateProjectModelValidatorTest extends AbstractConstraintValidatorT
     @Test
     void testCreateProject_Valid() throws IOException {
         mockDesignRepository(Repository.class, "design-rating", builder -> builder.setVersions(true));
-        CreateUpdateProjectModel model = bankRating(null);
+        var model = bankRating(null);
 
         assertNull(validateAndGetResult(model, validator));
     }
@@ -73,7 +72,7 @@ class CreateUpdateProjectModelValidatorTest extends AbstractConstraintValidatorT
     @Test
     void testCreateProject_Valid2() throws IOException {
         mockDesignRepository(Repository.class, "design-rating2", builder -> builder.setVersions(true));
-        CreateUpdateProjectModel model = new CreateUpdateProjectModel("design-rating2",
+        var model = new CreateUpdateProjectModel("design-rating2",
                 "John Doe",
                 "Example 1 - Bank Rating",
                 null,
@@ -86,7 +85,7 @@ class CreateUpdateProjectModelValidatorTest extends AbstractConstraintValidatorT
     @Test
     void testCreateProject_Valid3() throws IOException {
         mockDesignRepository(MappedRepository.class, "design-rating2", NO_EXTRA_FEATURES);
-        CreateUpdateProjectModel model = new CreateUpdateProjectModel("design-rating2",
+        var model = new CreateUpdateProjectModel("design-rating2",
                 "John Doe",
                 "Example 1 - Bank Rating",
                 "foo/bar/Example 1 - Bank Rating",
@@ -288,7 +287,8 @@ class CreateUpdateProjectModelValidatorTest extends AbstractConstraintValidatorT
         when(branchProject.getRealPath()).thenReturn(model.getFullPath());
         var branchedProject = mock(BranchedProject.class);
         when(branchedProject.entry("feature/rates"))
-                .thenReturn(Optional.of(new BranchedProject.BranchEntry(branchProject, mock(BranchStatus.class))));
+                .thenReturn(Optional.of(
+                        new BranchedProject.BranchEntry(branchProject, mock(BranchStatus.class), null)));
         when(designTimeRepository.getBranchedProject("design-rating", "Rates"))
                 .thenReturn(Optional.of(branchedProject));
 
@@ -300,9 +300,9 @@ class CreateUpdateProjectModelValidatorTest extends AbstractConstraintValidatorT
     @Test
     void testCreateProject_NotValid() throws IOException {
         mockDesignRepository(Repository.class, "design-rating", builder -> builder.setVersions(true));
-        CreateUpdateProjectModel model = new CreateUpdateProjectModel(null, null, null, null, null, false);
+        var model = new CreateUpdateProjectModel(null, null, null, null, null, false);
 
-        BindingResult bindingResult = validateAndGetResult(model, validator);
+        var bindingResult = validateAndGetResult(model, validator);
         assertEquals(3, bindingResult.getFieldErrorCount());
         assertEquals(0, bindingResult.getGlobalErrorCount());
         assertFieldError("repoName", "Cannot be empty.", null, bindingResult.getFieldError("repoName"));
@@ -316,14 +316,14 @@ class CreateUpdateProjectModelValidatorTest extends AbstractConstraintValidatorT
     @Test
     void testCreateProject_NotValid2() throws IOException {
         mockDesignRepository(Repository.class, "design-rating", builder -> builder.setVersions(true));
-        CreateUpdateProjectModel model = new CreateUpdateProjectModel("design-rating",
+        var model = new CreateUpdateProjectModel("design-rating",
                 "John Doe",
                 "Foo?",
                 "/foo",
                 null,
                 false);
 
-        BindingResult bindingResult = validateAndGetResult(model, validator);
+        var bindingResult = validateAndGetResult(model, validator);
         assertEquals(2, bindingResult.getFieldErrorCount());
         assertEquals(0, bindingResult.getGlobalErrorCount());
         assertFieldError("path",
@@ -339,14 +339,14 @@ class CreateUpdateProjectModelValidatorTest extends AbstractConstraintValidatorT
     @Test
     void testCreateProject_NotValid3() throws IOException {
         mockDesignRepository(Repository.class, "design-rating", builder -> builder.setVersions(true));
-        CreateUpdateProjectModel model = new CreateUpdateProjectModel("design-rating",
+        var model = new CreateUpdateProjectModel("design-rating",
                 "John Doe",
                 "COM6",
                 "foo/COM6/bar",
                 null,
                 false);
 
-        BindingResult bindingResult = validateAndGetResult(model, validator);
+        var bindingResult = validateAndGetResult(model, validator);
         assertEquals(2, bindingResult.getFieldErrorCount());
         assertEquals(0, bindingResult.getGlobalErrorCount());
         assertFieldError("path", "'COM6' is a reserved word.", model.getPath(), bindingResult.getFieldError("path"));
@@ -359,14 +359,14 @@ class CreateUpdateProjectModelValidatorTest extends AbstractConstraintValidatorT
     @Test
     void testCreateProject_NotValid4() throws IOException {
         mockDesignRepository(Repository.class, "design-rating", builder -> builder.setVersions(true));
-        CreateUpdateProjectModel model = new CreateUpdateProjectModel("design-rating",
+        var model = new CreateUpdateProjectModel("design-rating",
                 "John Doe",
                 "Hello World",
                 "foo/?/bar/Hello World",
                 null,
                 false);
 
-        BindingResult bindingResult = validateAndGetResult(model, validator);
+        var bindingResult = validateAndGetResult(model, validator);
         assertEquals(1, bindingResult.getFieldErrorCount());
         assertEquals(0, bindingResult.getGlobalErrorCount());
         assertFieldError("path",
@@ -378,7 +378,7 @@ class CreateUpdateProjectModelValidatorTest extends AbstractConstraintValidatorT
     @Test
     void testCreateProject_NotValid5() throws IOException {
         mockDesignRepository(Repository.class, "design-rating", builder -> builder.setVersions(true));
-        CreateUpdateProjectModel model = bankRating("foo/bar/Example 1 - Bank Rating");
+        var model = bankRating("foo/bar/Example 1 - Bank Rating");
         when(designTimeRepository.hasProjectInAnyBranch("design-rating", model.getProjectName()))
                 .thenReturn(Boolean.TRUE);
 
@@ -389,8 +389,8 @@ class CreateUpdateProjectModelValidatorTest extends AbstractConstraintValidatorT
 
     @Test
     void testCreateProject_NotValid6() throws IOException {
-        MappedRepository mockedRepo = mockDesignRepository(MappedRepository.class, "design-rating", NO_EXTRA_FEATURES);
-        CreateUpdateProjectModel model = bankRating("foo/bar/Example 1 - Bank Rating");
+        var mockedRepo = mockDesignRepository(MappedRepository.class, "design-rating", NO_EXTRA_FEATURES);
+        var model = bankRating("foo/bar/Example 1 - Bank Rating");
 
         var fileData = mock(FileData.class);
         when(mockedRepo.check(model.getFullPath())).thenReturn(fileData);
@@ -403,9 +403,9 @@ class CreateUpdateProjectModelValidatorTest extends AbstractConstraintValidatorT
 
     @Test
     void testCreateProject_DeletedMappedPathIsAvailable() throws IOException {
-        MappedRepository mockedRepo = mockDesignRepository(MappedRepository.class, "design-rating", NO_EXTRA_FEATURES);
-        CreateUpdateProjectModel model = bankRating("foo/bar/Example 1 - Bank Rating");
-        FileData deletedProject = new FileData();
+        var mockedRepo = mockDesignRepository(MappedRepository.class, "design-rating", NO_EXTRA_FEATURES);
+        var model = bankRating("foo/bar/Example 1 - Bank Rating");
+        var deletedProject = new FileData();
         deletedProject.setDeleted(true);
 
         when(mockedRepo.check(model.getFullPath())).thenReturn(deletedProject);
@@ -416,7 +416,7 @@ class CreateUpdateProjectModelValidatorTest extends AbstractConstraintValidatorT
     @Test
     void testCreateProject_NotValid7() throws IOException {
         mockDesignRepository(MappedRepository.class, "design-rating", NO_EXTRA_FEATURES);
-        CreateUpdateProjectModel model = bankRating("foo/bar/Example 1 - Bank Rating");
+        var model = bankRating("foo/bar/Example 1 - Bank Rating");
 
         RulesProject mockProject = mock(RulesProject.class);
         when(mockProject.getRealPath()).thenReturn("foo");
@@ -432,7 +432,7 @@ class CreateUpdateProjectModelValidatorTest extends AbstractConstraintValidatorT
     @Test
     void testCreateProject_NotValid8() throws IOException {
         mockDesignRepository(MappedRepository.class, "design-rating", NO_EXTRA_FEATURES);
-        CreateUpdateProjectModel model = bankRating("foo/bar/Example 1 - Bank Rating");
+        var model = bankRating("foo/bar/Example 1 - Bank Rating");
 
         RulesProject mockProject = mock(RulesProject.class);
         when(mockProject.getRealPath()).thenReturn("foo/bar/Example 1 - Bank Rating/foo");
@@ -448,14 +448,14 @@ class CreateUpdateProjectModelValidatorTest extends AbstractConstraintValidatorT
     @Test
     void testCreateProject_NotValid9() throws IOException {
         mockDesignRepository(Repository.class, "design-rating2", builder -> builder.setVersions(true));
-        CreateUpdateProjectModel model = new CreateUpdateProjectModel("design-rating2",
+        var model = new CreateUpdateProjectModel("design-rating2",
                 "John Doe",
                 "Example 1 - Bank Rating",
                 "foo/Example 1 - Bank Rating",
                 "Project is created",
                 false);
 
-        BindingResult bindingResult = validateAndGetResult(model, validator);
+        var bindingResult = validateAndGetResult(model, validator);
         assertEquals(2, bindingResult.getFieldErrorCount());
         assertEquals(0, bindingResult.getGlobalErrorCount());
 
@@ -473,14 +473,14 @@ class CreateUpdateProjectModelValidatorTest extends AbstractConstraintValidatorT
     @Test
     void testCreateProject_NotValid10() throws IOException {
         mockDesignRepository(Repository.class, "design-rating", builder -> builder.setVersions(true));
-        CreateUpdateProjectModel model = new CreateUpdateProjectModel("design-rating",
+        var model = new CreateUpdateProjectModel("design-rating",
                 "John Doe",
                 "Foo",
                 "foo//bar",
                 null,
                 false);
 
-        BindingResult bindingResult = validateAndGetResult(model, validator);
+        var bindingResult = validateAndGetResult(model, validator);
         assertEquals(1, bindingResult.getFieldErrorCount());
         assertEquals(0, bindingResult.getGlobalErrorCount());
         assertFieldError("path",
@@ -492,14 +492,14 @@ class CreateUpdateProjectModelValidatorTest extends AbstractConstraintValidatorT
     @Test
     void testCreateProject_NotValid11() throws IOException {
         mockDesignRepository(Repository.class, "design-rating", builder -> builder.setVersions(true));
-        CreateUpdateProjectModel model = new CreateUpdateProjectModel("design-rating",
+        var model = new CreateUpdateProjectModel("design-rating",
                 "John Doe",
                 "Foo",
                 "/foo/",
                 null,
                 false);
 
-        BindingResult bindingResult = validateAndGetResult(model, validator);
+        var bindingResult = validateAndGetResult(model, validator);
         assertEquals(2, bindingResult.getFieldErrorCount());
         assertEquals(0, bindingResult.getGlobalErrorCount());
         assertTrue(bindingResult.getFieldErrors("path").stream().anyMatch(error -> "The path in the repository cannot end with '/'.".equals(error.getDefaultMessage())));
@@ -509,7 +509,7 @@ class CreateUpdateProjectModelValidatorTest extends AbstractConstraintValidatorT
     @Test
     void testUpdateProject() throws IOException, ProjectException {
         var repository = mockDesignRepository(MappedRepository.class, "design-rating2", NO_EXTRA_FEATURES);
-        CreateUpdateProjectModel model = new CreateUpdateProjectModel("design-rating2",
+        var model = new CreateUpdateProjectModel("design-rating2",
                 "John Doe",
                 "Example 1 - Bank Rating",
                 "foo/bar/Example 1 - Bank Rating",
@@ -519,7 +519,8 @@ class CreateUpdateProjectModelValidatorTest extends AbstractConstraintValidatorT
         when(mockProject.getRealPath()).thenReturn("foo/bar/Example 1 - Bank Rating");
         var branchedProject = mock(BranchedProject.class);
         when(branchedProject.entry("main"))
-                .thenReturn(Optional.of(new BranchedProject.BranchEntry(mockProject, mock(BranchStatus.class))));
+                .thenReturn(Optional.of(
+                        new BranchedProject.BranchEntry(mockProject, mock(BranchStatus.class), null)));
 
         when(repository.getBranch()).thenReturn("main");
         when(designTimeRepository.hasProject("design-rating2", model.getProjectName())).thenReturn(Boolean.TRUE);
@@ -548,9 +549,9 @@ class CreateUpdateProjectModelValidatorTest extends AbstractConstraintValidatorT
 
         when(mockedRepo.check(anyString())).thenReturn(null);
 
-        FeaturesBuilder featuresBuilder = new FeaturesBuilder(mockedRepo);
+        var featuresBuilder = new FeaturesBuilder(mockedRepo);
         if (MappedRepository.class.isAssignableFrom(tClass)) {
-            when(((MappedRepository) mockedRepo).getDelegate()).thenReturn(((MappedRepository) mockedRepo));
+            when(((MappedRepository) mockedRepo).getDelegate()).thenReturn(mockedRepo);
             featuresBuilder.setMappedFolders(true);
         }
         featureConfig.accept(featuresBuilder);

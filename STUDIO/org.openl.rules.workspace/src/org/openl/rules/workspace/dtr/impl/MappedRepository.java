@@ -29,6 +29,7 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 import lombok.extern.slf4j.Slf4j;
+import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
 
 import org.openl.rules.project.model.ProjectDescriptor;
@@ -524,6 +525,12 @@ public final class MappedRepository implements BranchRepository, Closeable, Fold
                         .flatMap(internal -> externalByInternal.getOrDefault(internal, List.of()).stream())
                         .collect(Collectors.toSet())));
         return result;
+    }
+
+    @Override
+    public @NonNull Map<@NonNull String, @NonNull String> getForkPoints(@NonNull Collection<@NonNull String> commits,
+                                                                        @NonNull String other) throws IOException {
+        return ((BranchRepository) delegate).getForkPoints(commits, other);
     }
 
     @Override

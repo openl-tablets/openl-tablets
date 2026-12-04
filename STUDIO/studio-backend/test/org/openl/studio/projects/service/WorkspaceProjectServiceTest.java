@@ -130,6 +130,7 @@ import org.openl.rules.workspace.dtr.BranchedProject;
 import org.openl.rules.workspace.dtr.BranchedProjectIndexService.IndexHealth;
 import org.openl.rules.workspace.dtr.BranchedProjectIndexService.IndexState;
 import org.openl.rules.workspace.dtr.DesignTimeRepository;
+import org.openl.rules.workspace.dtr.OutsideDefaultBranch;
 import org.openl.rules.workspace.dtr.RepositoryProjects;
 import org.openl.rules.workspace.lw.LocalWorkspace;
 import org.openl.rules.workspace.lw.LocalWorkspaceManager;
@@ -503,7 +504,8 @@ class WorkspaceProjectServiceTest {
                 .thenReturn(CompletableFuture.completedFuture(null));
         var branched = mock(BranchedProject.class);
         when(branched.entry("feature/rates"))
-                .thenReturn(Optional.of(new BranchedProject.BranchEntry(mock(AProject.class), mock(BranchStatus.class))));
+                .thenReturn(Optional.of(
+                        new BranchedProject.BranchEntry(mock(AProject.class), mock(BranchStatus.class), null)));
         when(designTimeRepository.getBranchedProject("design", "PricingProject")).thenReturn(Optional.of(branched));
         var model = new CreateBranchModel();
         model.setBranch("feature/rates");
@@ -557,8 +559,9 @@ class WorkspaceProjectServiceTest {
         var messages = new ReloadableResourceBundleMessageSource();
         messages.setBasename("classpath:ValidationMessages");
         messages.setDefaultEncoding("UTF-8");
-        assertEquals("The branch is not created: the saved state of 'P16639' is not a project, so the project could"
-                + " not be opened in the branch. Save the project with its rules.xml first.",
+        assertEquals("""
+                The branch is not created: the saved state of 'P16639' is not a project, so the project could\
+                 not be opened in the branch. Save the project with its rules.xml first.""",
                 messages.getMessage(error.getErrorCode(), error.getArgs(), Locale.ROOT));
         verify(repository).createRepositoryBranch("b16639", "master");
         verify(repository).deleteRepositoryBranch("b16639");
@@ -893,6 +896,34 @@ class WorkspaceProjectServiceTest {
         var byName = response.getContent().stream().collect(Collectors.toMap(project -> project.name,
                 project -> project.inDefaultBranch));
         assertEquals(Map.of("PricingProject", true, "Outside", false), byName);
+    }
+
+    @Test
+    void get_projects_names_the_default_branch_only_for_projects_it_does_not_hold() throws Exception {
+        var acl = mock(RepositoryAclService.class);
+        var held = projectWithSimpleExcelModule();
+        var removed = project(repository(), "Removed", "Removed");
+        var created = project(repository(), "Created", "Created");
+        // Not listed by the design repository, as an open copy of a project deleted meanwhile: its origin is unknown.
+        var unknown = project(repository(), "Unknown", "Unknown");
+        when(held.isInDefaultBranch()).thenReturn(true);
+        when(removed.getOutsideDefaultBranch())
+                .thenReturn(new OutsideDefaultBranch("main", true));
+        when(created.getOutsideDefaultBranch())
+                .thenReturn(new OutsideDefaultBranch("main", false));
+        when(acl.isGranted(any(RulesProject.class), eq(List.of(BasePermission.READ)))).thenReturn(true);
+        var service = newService(acl, mock(ProtectedBranchBypassService.class),
+                workspaceFor(held, removed, created, unknown));
+
+        var response = service.getProjects(ProjectCriteriaQuery.builder().build(), Pageable.unpaged());
+
+        var byName = response.getContent().stream().collect(Collectors.toMap(project -> project.name,
+                project -> project.defaultBranch + "/" + project.removedFromDefaultBranch));
+        assertEquals(Map.of("PricingProject", "null/false",
+                        "Removed", "main/true",
+                        "Created", "main/false",
+                        "Unknown", "null/false"),
+                byName);
     }
 
     @Test
@@ -2639,7 +2670,7 @@ class WorkspaceProjectServiceTest {
 
     /** A write based on a table read before another change of it would overwrite that change. */
     @Test
-    void a_write_based_on_another_version_of_the_table_is_refused_before_anything_is_written() throws Exception {
+    void a_write_based_on_another_version_of_the_table_is_refused_before_anything_is_written() {
         var tablePropertiesService = mock(TablePropertiesService.class);
         var project = project(repository(), "PricingProject", "PricingProject");
         var service = versionedTableService(tablePropertiesService, project);
@@ -2655,7 +2686,7 @@ class WorkspaceProjectServiceTest {
     }
 
     @Test
-    void a_write_based_on_the_current_version_of_the_table_is_written() throws Exception {
+    void a_write_based_on_the_current_version_of_the_table_is_written() {
         var tablePropertiesService = mock(TablePropertiesService.class);
         var project = project(repository(), "PricingProject", "PricingProject");
         var service = versionedTableService(tablePropertiesService, project);
@@ -2703,7 +2734,7 @@ class WorkspaceProjectServiceTest {
 
     /** A service whose table {@code src-id} of the project has the version {@code current}. */
     private WorkspaceProjectService versionedTableService(TablePropertiesService tablePropertiesService,
-                                                          RulesProject project) throws Exception {
+                                                          RulesProject project) {
         var acl = mock(RepositoryAclService.class);
         var webStudio = mock(WebStudio.class);
         var service = spy(newCopyService(acl, webStudio, mock(TableCreatorService.class),

@@ -42,4 +42,15 @@ public record DesignProject(AProject project, @Nullable BranchedProject branches
                 && repository instanceof BranchRepository branchRepository
                 && branchRepository.getBaseBranch().equalsIgnoreCase(branchRepository.getBranch());
     }
+
+    /**
+     * The default branch of the repository and where the project comes from, when that branch does not hold the
+     * project and {@link BranchedProject#outsideDefaultBranch()} tells its origin.
+     *
+     * <p>A project known only from the branch it was listed on, and a project of a repository without branches, tells
+     * nothing.
+     */
+    public @Nullable OutsideDefaultBranch outsideDefaultBranch() {
+        return branches == null ? null : branches.outsideDefaultBranch();
+    }
 }
