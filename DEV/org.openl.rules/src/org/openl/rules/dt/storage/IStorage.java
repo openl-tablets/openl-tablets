@@ -14,8 +14,6 @@ public interface IStorage {
 
     boolean isFormula(int index);
 
-    boolean isElse(int index);
-
     Expr getExprValue(int index);
 
     void removeExprs();

@@ -41,8 +41,7 @@ public class ObjectStorage implements IStorage {
         return StorageUtils.isFormula(values[index]);
     }
 
-    @Override
-    public boolean isElse(int index) {
+    boolean isElse(int index) {
         return values[index] == ELSE;
     }
 

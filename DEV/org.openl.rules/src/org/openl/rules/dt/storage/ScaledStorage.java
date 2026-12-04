@@ -39,11 +39,6 @@ public class ScaledStorage extends ReadOnlyStorage {
         return s.getExprValue(actualIndex(index));
     }
 
-    @Override
-    public boolean isElse(int index) {
-        return s.isElse(actualIndex(index));
-    }
-
     private int actualIndex(int index) {
         return scale.getActualIndex(index);
     }

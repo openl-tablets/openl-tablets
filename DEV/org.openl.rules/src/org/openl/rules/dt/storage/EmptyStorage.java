@@ -33,11 +33,6 @@ class EmptyStorage implements IStorage {
     }
 
     @Override
-    public boolean isElse(int index) {
-        return false;
-    }
-
-    @Override
     public Expr getExprValue(int index) {
         return null;
     }

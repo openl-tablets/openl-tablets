@@ -31,11 +31,6 @@ abstract class MappedStorage extends ReadOnlyStorage {
     }
 
     @Override
-    public boolean isElse(int index) {
-        return uniqueValues[mapIndex(index)] == IStorage.StorageType.ELSE;
-    }
-
-    @Override
     public Expr getExprValue(int index) {
         return storage.getExprValue(index);
     }
