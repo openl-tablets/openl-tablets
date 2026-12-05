@@ -51,11 +51,10 @@ public class DtColumnsDefinitionMetaInfoReader extends BaseMetaInfoReader<ADtCol
         if (value != null) {
             var stringValue = value.getValue();
             if (stringValue != null) {
-                List<NodeUsage> nodeUsages;
                 var method = value.getKey();
                 var startIndex = 0;
                 var parsedNodeUsages = MetaInfoReaderUtils.getNodeUsages(method, stringValue, startIndex);
-                nodeUsages = new ArrayList<>(parsedNodeUsages);
+                List<NodeUsage> nodeUsages = new ArrayList<>(parsedNodeUsages);
                 return new CellMetaInfo(JavaOpenClass.STRING, false, nodeUsages, false);
             }
         }

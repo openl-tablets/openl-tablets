@@ -101,11 +101,10 @@ public class DecisionTableAlgorithmBuilder {
                 isFirst = false;
                 continue;
             }
-            IOpenField field;
             if (arrayAccess) {
                 v = v.substring(0, v.indexOf("["));
             }
-            field = type.getField(v);
+            IOpenField field = type.getField(v);
             if (field == null) {
                 return null;
             }

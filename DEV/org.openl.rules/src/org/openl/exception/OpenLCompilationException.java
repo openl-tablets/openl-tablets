@@ -86,8 +86,6 @@ public class OpenLCompilationException extends Exception implements OpenLExcepti
 
         var cause = error.getCause();
 
-        String message;
-
         if (cause instanceof CompositeOpenlException syntaxErrorException) {
 
             for (var i = 0; i < syntaxErrorException.getErrors().length; i++) {
@@ -97,7 +95,7 @@ public class OpenLCompilationException extends Exception implements OpenLExcepti
             return;
 
         }
-        message = error.getMessage();
+        String message = error.getMessage();
 
         writer.print("Error: " + message + "\r\n");
 

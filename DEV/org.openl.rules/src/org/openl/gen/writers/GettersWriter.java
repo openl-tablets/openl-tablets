@@ -42,12 +42,11 @@ public class GettersWriter extends DefaultBeanByteCodeWriter {
      * Generates getter for the fieldEntry.
      */
     protected void generateGetter(ClassWriter classWriter, String fieldName, FieldDescription fieldDescription) {
-        MethodVisitor methodVisitor;
         String getterName = ClassUtils.getter(fieldName);
 
         final String javaType = fieldDescription.getTypeDescriptor();
         final String format = "()" + javaType;
-        methodVisitor = classWriter.visitMethod(Opcodes.ACC_PUBLIC, getterName, format, null, null);
+        MethodVisitor methodVisitor = classWriter.visitMethod(Opcodes.ACC_PUBLIC, getterName, format, null, null);
 
         methodVisitor.visitVarInsn(Opcodes.ALOAD, 0);
         methodVisitor.visitFieldInsn(Opcodes.GETFIELD, getBeanNameWithPackage(), fieldName, javaType);

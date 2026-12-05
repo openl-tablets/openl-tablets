@@ -30,8 +30,7 @@ public class EqualsWriter extends DefaultBeanByteCodeWriter {
 
     @Override
     public void write(ClassWriter classWriter) {
-        MethodVisitor mv;
-        mv = classWriter.visitMethod(Opcodes.ACC_PUBLIC, EQUALS, "(Ljava/lang/Object;)Z", null, null);
+        MethodVisitor mv = classWriter.visitMethod(Opcodes.ACC_PUBLIC, EQUALS, "(Ljava/lang/Object;)Z", null, null);
 
         trueIfTheSame(mv);
         falseIfNull(mv);

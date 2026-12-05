@@ -140,10 +140,9 @@ class DispatchingTest {
     @Test
     void testDatesDispatching() {
         MyRule myRule = TestUtils.create("test/rules/dispatching/EPBDS-10367_dates_Dispatching.xlsx", MyRule.class);
-        IRulesRuntimeContext context;
         assertEquals(myRule.myRule(13), (Double) 7.0);
 
-        context = RulesRuntimeContextFactory.buildRulesRuntimeContext();
+        IRulesRuntimeContext context = RulesRuntimeContextFactory.buildRulesRuntimeContext();
         var cal = new GregorianCalendar();
         cal.set(2021, Calendar.OCTOBER, 4, 0, 0, 0);
         cal.set(Calendar.MILLISECOND, 0);

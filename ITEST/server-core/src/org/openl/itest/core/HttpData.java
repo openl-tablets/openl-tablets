@@ -627,9 +627,8 @@ final class HttpData {
     }
 
     private static byte[] readBody(InputStream input, String length) throws IOException {
-        byte[] body;
         var size = Integer.parseInt(length);
-        body = new byte[size];
+        byte[] body = new byte[size];
         var actual = input.read(body);
         if (actual != size) {
             throw new IOException("Unexpected size of the body.");

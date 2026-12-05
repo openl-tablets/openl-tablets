@@ -87,11 +87,9 @@ class TablePropertiesTest extends BaseOpenlBuilderHelper {
     }
 
     private String getPropertyValueAsString(String propertyName, Object propertyValue) {
-        String result;
         var tablProp = new TableProperties();
         tablProp.setFieldValue(propertyName, propertyValue);
-        result = tablProp.getPropertyValueAsString(propertyName);
-        return result;
+        return tablProp.getPropertyValueAsString(propertyName);
     }
 
     @Test
@@ -106,9 +104,8 @@ class TablePropertiesTest extends BaseOpenlBuilderHelper {
 
     @Test
     void testGetValueAsString() {
-        String result;
         var propertyNameValue = "MyName";
-        result = getPropertyValueAsString(PROPERTY_NAME, propertyNameValue);
+        String result = getPropertyValueAsString(PROPERTY_NAME, propertyNameValue);
         assertEquals(propertyNameValue, result);
 
         var dateValue = new Date(4098);

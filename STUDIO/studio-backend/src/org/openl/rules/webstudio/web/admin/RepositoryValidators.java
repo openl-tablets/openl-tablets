@@ -113,8 +113,7 @@ public final class RepositoryValidators {
     }
 
     private static Path normalizeLocalPath(String raw) {
-        String pathStr;
-        pathStr = raw;
+        String pathStr = raw;
 
         // Windows: handle forms like "/C:/repo"
         if (File.separatorChar == '\\') {

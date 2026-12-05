@@ -33,8 +33,7 @@ public class ToStringWriter extends DefaultBeanByteCodeWriter {
 
     @Override
     public void write(ClassWriter classWriter) {
-        MethodVisitor methodVisitor;
-        methodVisitor = classWriter.visitMethod(Opcodes.ACC_PUBLIC, TO_STRING, "()Ljava/lang/String;", null, null);
+        var methodVisitor = classWriter.visitMethod(Opcodes.ACC_PUBLIC, TO_STRING, "()Ljava/lang/String;", null, null);
 
         // create StringBuilder
         methodVisitor.visitTypeInsn(Opcodes.NEW, STRING_BUILDER);

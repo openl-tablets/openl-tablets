@@ -380,8 +380,7 @@ public class ForeignKeyColumnDescriptor extends ColumnDescriptor {
                                              IOpenClass resType,
                                              IBindingContext cxt) throws SyntaxNodeException {
         if (!StringUtils.isEmpty(s)) {
-            Object result;
-            result = foreignTable.findObject(foreignKeyIndex, s, cxt);
+            Object result = foreignTable.findObject(foreignKeyIndex, s, cxt);
             if (result != null) {
                 var chainRes = getChainObject(cxt,
                         resType,

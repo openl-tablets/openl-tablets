@@ -399,10 +399,8 @@ class NodeUsagesMetaInfoTest extends BaseOpenlBuilderHelper {
      */
     @Test
     void testDescriptionInSpreadsheetTotalAssets() {
-        List<? extends NodeUsage> usedNodes;
-
         // USD
-        usedNodes = assertMetaInfo(totalAssets, 3, 2, 3);
+        List<? extends NodeUsage> usedNodes = assertMetaInfo(totalAssets, 3, 2, 3);
 
         assertNodeUsage(usedNodes.getFirst(), "Cell type: Integer", 0, 1, NodeType.OTHER);
 
@@ -427,10 +425,8 @@ class NodeUsagesMetaInfoTest extends BaseOpenlBuilderHelper {
      */
     @Test
     void testDescriptionInSpreadsheetMiscAssets() {
-        List<? extends NodeUsage> usedNodes;
-
         // TotalAssets1
-        usedNodes = assertMetaInfo(miscAssets, 1, 2, 3);
+        List<? extends NodeUsage> usedNodes = assertMetaInfo(miscAssets, 1, 2, 3);
 
         assertNodeUsage(usedNodes.getFirst(), "Cell type: Integer", 0, 1, NodeType.OTHER);
 

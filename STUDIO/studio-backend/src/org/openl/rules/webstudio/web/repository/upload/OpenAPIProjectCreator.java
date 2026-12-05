@@ -141,7 +141,6 @@ public class OpenAPIProjectCreator extends AProjectCreator {
             var projectModel = getProjectModel(projectBuilder, converter);
             List<SpreadsheetModel> spreadsheetModels = projectModel.getSpreadsheetResultModels();
             List<DataModel> dataModels = projectModel.getDataModels();
-            EnvironmentModel environmentModel;
             var dataTypesArePresented = CollectionUtils.isNotEmpty(projectModel.getDatatypeModels())
                     || CollectionUtils.isNotEmpty(projectModel.getVocabularyModels());
             var spreadsheetsArePresented = CollectionUtils.isNotEmpty(spreadsheetModels);
@@ -150,7 +149,7 @@ public class OpenAPIProjectCreator extends AProjectCreator {
                 throw new OpenAPIProjectException("Uploaded file has invalid structure.");
             }
 
-            environmentModel = new EnvironmentModel();
+            EnvironmentModel environmentModel = new EnvironmentModel();
             environmentModel.setDependencies(List.of(modelsModuleName));
 
             addFile(projectBuilder,

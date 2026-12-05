@@ -82,9 +82,7 @@ public final class VelocityTool {
     }
 
     public List<PropertyDescriptor> getPropertyDescriptors(Object bean) throws Exception {
-        BeanInfo info;
-
-        info = Introspector.getBeanInfo(bean.getClass());
+        BeanInfo info = Introspector.getBeanInfo(bean.getClass());
 
         var pdd = info.getPropertyDescriptors();
         var pdlist = new ArrayList<PropertyDescriptor>();

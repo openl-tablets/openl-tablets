@@ -707,10 +707,10 @@ public class SpreadsheetStructureBuilder {
             }
         }
 
-        SpreadsheetCell spreadsheetCell;
         ICell sourceCellForExecutionMode = spreadsheetBindingContext.isExecutionMode() ? null : sourceCell;
         // Store logical indices in SpreadsheetCell for consistent indexing with results array
-        spreadsheetCell = new SpreadsheetCell(logicalRow, logicalCol, sourceCellForExecutionMode, spreadsheetCellType);
+        var spreadsheetCell =
+                new SpreadsheetCell(logicalRow, logicalCol, sourceCellForExecutionMode, spreadsheetCellType);
 
         IOpenClass cellType;
         if (openField != null) {

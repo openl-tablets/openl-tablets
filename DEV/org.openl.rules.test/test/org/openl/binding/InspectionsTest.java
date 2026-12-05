@@ -41,8 +41,7 @@ class InspectionsTest {
         checkWarning("1 == 1 ? 5 : 6", ALWAYS_TRUE);
 
         // Deep field access
-        Object result;
-        result = checkWarning(
+        Object result = checkWarning(
                 "java.io.File f = new java.io.File(\"/some/fictional/path/\"); f.parentFile.parentFile.name == f.parentFile.parentFile.name ? 1 : 2",
                 ALWAYS_TRUE);
         assertEquals(1, result);
@@ -70,9 +69,7 @@ class InspectionsTest {
 
     @Test
     void testNoWarning() {
-        Object result;
-
-        result = checkNoMessage(
+        Object result = checkNoMessage(
                 "Integer[] arr = {1, 0, 2, 3}; arr[(a) @ a == 0] == arr ? \"All zero\" : \"Has non zero values\"");
         assertEquals("Has non zero values", result);
 

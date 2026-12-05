@@ -475,7 +475,6 @@ public class AzureBlobRepository implements Repository {
 
             var path = destData.getName();
 
-            final FileData fileData;
             final var commitFiles = new ArrayList<FileInfo>();
 
             for (FileData data : fileDataList) {
@@ -507,7 +506,7 @@ public class AzureBlobRepository implements Repository {
             commit.setModifiedAt(new Date());
 
             saveCommit(commit, path);
-            fileData = createFileData(destData.getName(), commit);
+            final FileData fileData = createFileData(destData.getName(), commit);
 
             onModified();
 

@@ -93,7 +93,6 @@ public class RangeParser {
 
         var ch = text.charAt(first);
         var ch2 = text.charAt(last);
-        int index;
 
         // bracket form: [x; y]
         if (ch == '[' || ch == '(') {
@@ -115,7 +114,7 @@ public class RangeParser {
 
 
         // suffix form: y and more
-        index = findPrevWord(" and more", text, first, last);
+        int index = findPrevWord(" and more", text, first, last);
         if (index >= 0) {
             return new RangeParser(Range.Type.LEFT_CLOSED, text.substring(first, index + 1));
         }
@@ -231,11 +230,9 @@ public class RangeParser {
         if (ch == ch2) {
             throw new ParseException("Duplicated comparison sign is found in the range", i);
         }
-        int first2;
         var last2 = last;
         last = prevNonSpace(text, first, i - 1);
-        first2 = i;
-        first2++;
+        int first2 = i + 1;
 
         if (first2 > last2) {
             throw new ParseException("No comparable value for the second comparison sign", last2);
@@ -282,15 +279,13 @@ public class RangeParser {
         if (index < 0) {
             return null;
         }
-        int sepLeft;
-        int sepRight;
-        sepLeft = prevNonSpace(text, first, index - 1);
+        int sepLeft = prevNonSpace(text, first, index - 1);
         Separator sep = Separator.recognize(text, index);
         index += sep.length();
         if (index > last) {
             throw new ParseException("No required bounds separator is found inside the range", last);
         }
-        sepRight = nextNonSpace(text, index, last);
+        int sepRight = nextNonSpace(text, index, last);
 
         if (!Character.isWhitespace(text.charAt(sepLeft + 1)) || !Character.isWhitespace(text.charAt(index))) {
             // try to find more suitable separator surrounded with spaces

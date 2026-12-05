@@ -30,15 +30,13 @@ class FieldDescriptorTest {
 
     @Test
     void commonCases() {
-        List<FieldDescriptor> descriptors;
-
         assertNull(FieldDescriptor.nonEmptyFields(JavaOpenClass.getOpenClass(int.class), List.of(), true));
         assertNull(FieldDescriptor.nonEmptyFields(JavaOpenClass.getOpenClass(int.class), asList(1, 2, 3), true));
         assertNull(FieldDescriptor.nonEmptyFields(JavaOpenClass.getOpenClass(int[].class), asList(1, 2, 3), true));
         assertNull(
                 FieldDescriptor.nonEmptyFields(JavaOpenClass.getOpenClass(Integer[][].class), asList(1, 2, 3), true));
 
-        descriptors = FieldDescriptor.nonEmptyFields(aType, List.of(), true);
+        List<FieldDescriptor> descriptors = FieldDescriptor.nonEmptyFields(aType, List.of(), true);
         assertNotNull(descriptors);
         assertTrue(descriptors.isEmpty());
 

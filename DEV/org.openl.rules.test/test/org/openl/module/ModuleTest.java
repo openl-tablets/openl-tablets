@@ -271,9 +271,8 @@ class ModuleTest {
      */
     @Test
     void testOpenL() {
-        boolean b;
         var t = System.currentTimeMillis();
-        b = executeBooleanOpenLExprression(data, OPENL_EXPR);
+        boolean b = executeBooleanOpenLExprression(data, OPENL_EXPR);
         assertTrue(b);
 
         b = executeBooleanOpenLExprression(data, NEG_OPENL_EXPR);

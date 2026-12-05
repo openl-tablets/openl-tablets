@@ -36,8 +36,7 @@ public class HashCodeWriter extends DefaultBeanByteCodeWriter {
 
     @Override
     public void write(ClassWriter classWriter) {
-        MethodVisitor mv;
-        mv = classWriter.visitMethod(Opcodes.ACC_PUBLIC, HASH_CODE, "()I", null, null);
+        MethodVisitor mv = classWriter.visitMethod(Opcodes.ACC_PUBLIC, HASH_CODE, "()I", null, null);
 
         // hash = 5
         mv.visitInsn(Opcodes.ICONST_5);
