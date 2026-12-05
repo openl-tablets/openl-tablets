@@ -46,8 +46,8 @@ import org.openl.rules.table.properties.model.Status;
  * type of its dimension: a date, a whole number or a text.
  *
  * <p>A text that is no code of the list of values of the dimension, or that does not match its pattern, is refused,
- * and so is a value of another type. The message of a pattern is given in the language of the request. A key the project does not declare is dropped, or refused when the mapper fails
- * on unknown properties.
+ * and so is a value of another type. The message of a pattern is given in the language of the request. A key the
+ * project does not declare is dropped, or refused when the mapper fails on unknown properties.
  *
  * @author Yury Molchan
  */
@@ -217,7 +217,7 @@ public final class RuntimeContextModule extends SimpleModule {
             }
             return switch (dimension.type()) {
                 case DATE -> switch (value) {
-                    case String text -> context.parseDate(text);
+                    case String text -> date(parser, context, name, text);
                     case Number millis -> new Date(millis.longValue());
                     default -> throw refused(parser, name, value, "A date is expected.", Date.class);
                 };
@@ -234,6 +234,15 @@ public final class RuntimeContextModule extends SimpleModule {
                     throw refused(parser, name, value, "A text is expected.", String.class);
                 }
             };
+        }
+
+        private static Date date(JsonParser parser, DeserializationContext context, String name, String text)
+                throws IOException {
+            try {
+                return context.parseDate(text);
+            } catch (IllegalArgumentException e) {
+                throw refused(parser, name, text, "A date is expected.", Date.class);
+            }
         }
 
         private static String checked(JsonParser parser, Dimension dimension, String text) throws IOException {

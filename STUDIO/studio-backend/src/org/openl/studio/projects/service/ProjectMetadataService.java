@@ -29,7 +29,9 @@ import org.openl.rules.table.properties.def.TablePropertyDefinition;
 import org.openl.rules.table.properties.def.TablePropertyDefinitionUtils;
 import org.openl.rules.table.properties.def.ValueTypes;
 import org.openl.rules.table.properties.inherit.InheritanceLevel;
+import org.openl.rules.table.properties.model.Dimension;
 import org.openl.rules.table.properties.model.PropertyModel;
+import org.openl.rules.table.properties.model.ValueType;
 import org.openl.rules.ui.ProjectModel;
 import org.openl.studio.common.exception.BadRequestException;
 import org.openl.studio.projects.model.ProjectTypeFieldView;
@@ -278,7 +280,26 @@ public class ProjectMetadataService {
                     .sorted(Comparator.comparing(PropertyValueView::value, String.CASE_INSENSITIVE_ORDER))
                     .toList());
         }
-        return describe(definition, element == null ? "text" : scalarType(element), multiple, List.of());
+        var described = describe(definition, element == null ? "text" : scalarType(element), multiple, List.of());
+        var pattern = dimension == null || described.pattern() != null ? null : patternOf(dimension);
+        return pattern == null ? described
+                : new PropertyDefinitionView(described.name(),
+                    described.displayName(),
+                    described.group(),
+                    described.type(),
+                    described.multiple(),
+                    described.dimensional(),
+                    described.defaultValue(),
+                    pattern,
+                    described.values());
+    }
+
+    /**
+     * The expression a text of a dimension of a project must match: its own pattern, or a whole number for a
+     * dimension of the type {@code Integer}, which a dialog edits as a text.
+     */
+    private static @Nullable String patternOf(Dimension dimension) {
+        return dimension.type() == ValueType.INTEGER ? "-?[0-9]+" : dimension.pattern();
     }
 
     private static PropertyDefinitionView describe(TablePropertyDefinition definition, String type, boolean multiple,
