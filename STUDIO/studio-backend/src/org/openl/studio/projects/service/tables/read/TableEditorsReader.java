@@ -15,14 +15,13 @@ import org.openl.rules.lang.xls.types.meta.TableArea;
 import org.openl.rules.table.ICell;
 import org.openl.rules.table.IGridTable;
 import org.openl.rules.table.IOpenLTable;
-import org.openl.rules.tableeditor.model.ArrayCellEditor.ArrayEditorParams;
 import org.openl.rules.tableeditor.model.CellConstants;
 import org.openl.rules.tableeditor.model.CellEditorSelector;
-import org.openl.rules.tableeditor.model.ComboBoxCellEditor.ComboBoxParam;
 import org.openl.rules.tableeditor.model.EditorTypeResponse;
-import org.openl.rules.tableeditor.model.ICellEditor;
-import org.openl.rules.tableeditor.model.MultiSelectCellEditor.MultiChoiceParam;
-import org.openl.rules.tableeditor.model.NumberRangeEditor.NumberRangeParams;
+import org.openl.rules.tableeditor.model.EditorTypeResponse.ArrayEditorParams;
+import org.openl.rules.tableeditor.model.EditorTypeResponse.ComboBoxParam;
+import org.openl.rules.tableeditor.model.EditorTypeResponse.MultiChoiceParam;
+import org.openl.rules.tableeditor.model.EditorTypeResponse.NumberRangeParams;
 import org.openl.rules.tableeditor.model.RangeParam;
 import org.openl.rules.tableeditor.model.ui.CellModel;
 import org.openl.rules.tableeditor.model.ui.TableModel;
@@ -211,15 +210,15 @@ public class TableEditorsReader {
     private static @Nullable TableCellEditorView editorOf(CellEditorSelector selector, ICell cell,
             CellMetaInfo metaInfo) {
         var selected = selector.selectEditor(cell, metaInfo);
-        return selected == null ? null : describe(selected.getEditorTypeAndMetadata());
+        return selected == null ? null : describe(selected);
     }
 
     /** The editor and its parameters as the API reports them, or {@code null} for the ones a screen knows itself. */
     private static @Nullable TableCellEditorView describe(EditorTypeResponse response) {
         var kind = response.editor();
-        if (ICellEditor.CE_TEXT.equals(kind)
-                || ICellEditor.CE_MULTILINE.equals(kind)
-                || ICellEditor.CE_FORMULA.equals(kind)) {
+        if (EditorTypeResponse.CE_TEXT.equals(kind)
+                || EditorTypeResponse.CE_MULTILINE.equals(kind)
+                || EditorTypeResponse.CE_FORMULA.equals(kind)) {
             return null;
         }
         var described = TableCellEditorView.builder().editor(kind);

@@ -1,5 +1,7 @@
 package org.openl.rules.tableeditor.model;
 
+import static org.openl.rules.tableeditor.model.EditorTypeResponse.*;
+
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -18,6 +20,10 @@ import org.openl.rules.lang.xls.types.CellMetaInfo;
 import org.openl.rules.table.ICell;
 import org.openl.rules.table.formatters.ArrayFormatter;
 import org.openl.rules.table.xls.formatters.XlsDataFormatterFactory;
+import org.openl.rules.tableeditor.model.EditorTypeResponse.ArrayEditorParams;
+import org.openl.rules.tableeditor.model.EditorTypeResponse.ComboBoxParam;
+import org.openl.rules.tableeditor.model.EditorTypeResponse.MultiChoiceParam;
+import org.openl.rules.tableeditor.model.EditorTypeResponse.NumberRangeParams;
 import org.openl.types.IOpenClass;
 import org.openl.util.ClassUtils;
 import org.openl.util.EnumUtils;
@@ -48,16 +54,16 @@ public class CellEditorSelector {
         this.constants = constants;
     }
 
-    public ICellEditor selectEditor(ICell cell, CellMetaInfo meta) {
+    public EditorTypeResponse selectEditor(ICell cell, CellMetaInfo meta) {
         if (cell.getFormula() != null) {
-            return new FormulaCellEditor();
+            return new EditorTypeResponse(CE_FORMULA);
         }
         var editor = selectEditor(cell, cell.getStringValue(), meta);
         return editor == null ? defaultEditor(cell) : editor;
     }
 
-    private ICellEditor selectEditor(ICell cell, String initialValue, CellMetaInfo meta) {
-        ICellEditor result = null;
+    private EditorTypeResponse selectEditor(ICell cell, String initialValue, CellMetaInfo meta) {
+        EditorTypeResponse result = null;
         IOpenClass dataType = meta == null ? null : meta.getDataType();
         if (dataType != null) {
             if (CellMetaInfo.isCellContainsNodeUsages(meta)) {
@@ -80,7 +86,7 @@ public class CellEditorSelector {
     }
 
     /** A choice among the values of the domain, or {@code null} when the domain has no values. */
-    private static ICellEditor enumDomainEditor(ICell cell, CellMetaInfo meta, EnumDomain<?> enumDomain) {
+    private static EditorTypeResponse enumDomainEditor(ICell cell, CellMetaInfo meta, EnumDomain<?> enumDomain) {
         var allObjects = enumDomain.getAllObjects();
 
         if (allObjects instanceof String[] allObjectValues) {
@@ -107,11 +113,11 @@ public class CellEditorSelector {
     }
 
     /** The editor for the type of the cell, or {@code null} when the type has no dedicated editor. */
-    private ICellEditor typeEditor(String initialValue,
+    private EditorTypeResponse typeEditor(String initialValue,
                                    CellMetaInfo meta,
                                    IDomain<?> domain,
                                    Class<?> instanceClass) {
-        ICellEditor result = null;
+        EditorTypeResponse result = null;
         // Numeric
         if (ClassUtils.isAssignable(instanceClass, Number.class)) {
             if (domain == null) {
@@ -125,11 +131,11 @@ public class CellEditorSelector {
                 || ClassUtils.isAssignable(instanceClass, LocalTime.class)
                 || ClassUtils.isAssignable(instanceClass, ZonedDateTime.class)
                 || ClassUtils.isAssignable(instanceClass, Instant.class)) {
-            result = new DateCellEditor();
+            result = new EditorTypeResponse(CE_DATE);
 
             // Boolean
         } else if (ClassUtils.isAssignable(instanceClass, Boolean.class)) {
-            result = new BooleanCellEditor();
+            result = new EditorTypeResponse(CE_BOOLEAN);
 
             // Enum
         } else if (instanceClass.isEnum()) {
@@ -143,39 +149,41 @@ public class CellEditorSelector {
         return result;
     }
 
-    private static @Nullable ICellEditor numericRangeEditor(String value, Class<?> instanceClass) {
+    private static @Nullable EditorTypeResponse numericRangeEditor(String value, Class<?> instanceClass) {
         if (ClassUtils.isAssignable(instanceClass, IntRange.class)
                 && DecisionTableHelper.parsableAs(value, instanceClass, null)) {
-            return new NumberRangeEditor(ICellEditor.CE_INTEGER);
+            return new EditorTypeResponse(CE_RANGE, new NumberRangeParams(CE_INTEGER));
         }
         if (ClassUtils.isAssignable(instanceClass, DoubleRange.class)
                 && DecisionTableHelper.parsableAs(value, instanceClass, null)) {
-            return new NumberRangeEditor(ICellEditor.CE_DOUBLE);
+            return new EditorTypeResponse(CE_RANGE, new NumberRangeParams(CE_DOUBLE));
         }
         return null;
     }
 
-    private ICellEditor numericEditor(CellMetaInfo meta, Class<?> instanceClass) {
+    private EditorTypeResponse numericEditor(CellMetaInfo meta, Class<?> instanceClass) {
         var intOnly = IntegerValuesUtils.isIntegerValue(instanceClass);
         if (!meta.isMultiValue()) {
             Number minValue = NumberUtils.getMinValue(instanceClass);
             Number maxValue = NumberUtils.getMaxValue(instanceClass);
-            return new NumericCellEditor(minValue, maxValue, intOnly, constants.namesFor(instanceClass));
+            return new EditorTypeResponse(CE_NUMERIC,
+                    new RangeParam(minValue, maxValue, intOnly, constants.namesFor(instanceClass)));
         } else {
             // Numeric Array
-            return new ArrayCellEditor(ArrayCellEditor.DEFAULT_SEPARATOR, ICellEditor.CE_NUMERIC, intOnly);
+            return new EditorTypeResponse(CE_ARRAY, new ArrayEditorParams(DEFAULT_SEPARATOR, CE_NUMERIC, intOnly));
         }
     }
 
     /** One choice among the given values, or several of them when the cell holds many. */
-    private static ICellEditor choiceEditor(String[] choices, String[] displayValues, boolean multiValue) {
-        return multiValue ? new MultiSelectCellEditor(choices, displayValues)
-                : new ComboBoxCellEditor(choices, displayValues);
+    private static EditorTypeResponse choiceEditor(String[] choices, String[] displayValues, boolean multiValue) {
+        return multiValue
+                ? new EditorTypeResponse(CE_MULTISELECT, new MultiChoiceParam(choices, displayValues, ",", "\\"))
+                : new EditorTypeResponse(CE_COMBO, new ComboBoxParam(choices, displayValues));
     }
 
-    private ICellEditor defaultEditor(ICell cell) {
+    private EditorTypeResponse defaultEditor(ICell cell) {
         final var cellValue = cell.getStringValue();
-        return cellValue != null && cellValue.indexOf('\n') >= 0 ? new MultilineEditor() : new TextCellEditor();
+        return new EditorTypeResponse(cellValue != null && cellValue.indexOf('\n') >= 0 ? CE_MULTILINE : CE_TEXT);
     }
 
 }

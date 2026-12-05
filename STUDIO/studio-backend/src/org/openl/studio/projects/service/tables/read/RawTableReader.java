@@ -441,7 +441,7 @@ public class RawTableReader extends TableReader<RawTableView, RawTableView.Build
                 .usages(usagesOf(cell, metaInfo, modules, messages))
                 .type(dataType == null ? null : dataType.getDisplayName(INamedThing.SHORT))
                 .returnCell(metaInfo.isReturnCell() ? Boolean.TRUE : null)
-                .editor(editor == null ? null : editor.getEditorTypeAndMetadata().editor())
+                .editor(editor == null ? null : editor.editor())
                 .build();
         return reported.isEmpty() ? null : reported;
     }

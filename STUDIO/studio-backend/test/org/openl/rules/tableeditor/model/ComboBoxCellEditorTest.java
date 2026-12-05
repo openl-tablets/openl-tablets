@@ -5,7 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertNotEquals;
 
 import org.junit.jupiter.api.Test;
 
-import org.openl.rules.tableeditor.model.ComboBoxCellEditor.ComboBoxParam;
+import org.openl.rules.tableeditor.model.EditorTypeResponse.ComboBoxParam;
 
 class ComboBoxCellEditorTest {
 

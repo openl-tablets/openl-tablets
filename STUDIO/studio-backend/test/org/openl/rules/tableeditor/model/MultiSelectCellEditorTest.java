@@ -5,7 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertNotEquals;
 
 import org.junit.jupiter.api.Test;
 
-import org.openl.rules.tableeditor.model.MultiSelectCellEditor.MultiChoiceParam;
+import org.openl.rules.tableeditor.model.EditorTypeResponse.MultiChoiceParam;
 
 class MultiSelectCellEditorTest {
 
