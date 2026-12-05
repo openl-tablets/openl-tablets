@@ -10,7 +10,8 @@ import org.openl.gen.MethodDescription;
 public class GroovyInterfaceImplGenerator extends SimpleGroovyScriptGenerator {
 
     private final Class<?> clazzInterface;
-    private final ChainedGroovyScriptWriter writerChain;
+    // Written from the last method to the first.
+    private final List<GroovyMethodWriter> writers;
 
     public GroovyInterfaceImplGenerator(String beanFullName,
                                         Class<?> clazzInterface,
@@ -18,15 +19,8 @@ public class GroovyInterfaceImplGenerator extends SimpleGroovyScriptGenerator {
         super(beanFullName);
 
         this.clazzInterface = clazzInterface;
-        if (beanStubMethods != null) {
-            ChainedGroovyScriptWriter methodWriters = null;
-            for (MethodDescription beanStubMethod : beanStubMethods) {
-                methodWriters = new GroovyMethodWriter(beanStubMethod, methodWriters);
-            }
-            this.writerChain = methodWriters;
-        } else {
-            this.writerChain = null;
-        }
+        this.writers = beanStubMethods == null ? List.of()
+                : beanStubMethods.stream().map(GroovyMethodWriter::new).toList().reversed();
     }
 
     @Override
@@ -70,9 +64,8 @@ public class GroovyInterfaceImplGenerator extends SimpleGroovyScriptGenerator {
     @Override
     protected String generateExtraMethods() {
         StringBuilder methods = new StringBuilder();
-        if (writerChain != null) {
-            writerChain.write(methods, false, getDefaultImports());
-        }
+        var imports = getDefaultImports();
+        writers.forEach(writer -> writer.write(methods, false, imports));
         return methods.toString();
     }
 

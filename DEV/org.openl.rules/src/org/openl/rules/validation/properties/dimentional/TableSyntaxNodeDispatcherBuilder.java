@@ -96,7 +96,7 @@ public class TableSyntaxNodeDispatcherBuilder {
         return ARGUMENT_PREFIX_IN_SIGNATURE + parameterName;
     }
 
-    private static IDecisionTableColumn makeColumn(TablePropertyDefinition dimensionProperty,
+    private static ADispatcherTableColumn makeColumn(TablePropertyDefinition dimensionProperty,
                                                    DispatcherTableRules rules) {
         if (dimensionProperty.getType().isArray()) {
             return new ArrayParameterColumn(dimensionProperty, rules);
@@ -229,7 +229,7 @@ public class TableSyntaxNodeDispatcherBuilder {
         return false;
     }
 
-    private List<IDecisionTableColumn> getConditions(List<ITableProperties> propertiesFromMethods,
+    private List<ADispatcherTableColumn> getConditions(List<ITableProperties> propertiesFromMethods,
                                                      DispatcherTableRules rules) {
 
         List<TablePropertyDefinition> dimensionalPropertiesDef = TablePropertyDefinitionUtils

@@ -26,7 +26,7 @@ import org.openl.types.java.JavaOpenClass;
 import org.openl.util.text.LocationUtils;
 import org.openl.util.text.TextInterval;
 
-public class MatchAlgorithmCompiler implements IMatchAlgorithmCompiler {
+public class MatchAlgorithmCompiler {
     public static final String NAMES = "names";
     public static final String OPERATION = "operation";
     public static final String VALUES = "values";
@@ -160,7 +160,6 @@ public class MatchAlgorithmCompiler implements IMatchAlgorithmCompiler {
         }
     }
 
-    @Override
     public void compile(IBindingContext bindingContext, ColumnMatch columnMatch) throws SyntaxNodeException {
         var minRows = getSpecialRowCount() + 1;
         if (columnMatch.getRows().size() < minRows) {
@@ -193,7 +192,12 @@ public class MatchAlgorithmCompiler implements IMatchAlgorithmCompiler {
         return MATCH_COLUMN_DEFINITION;
     }
 
-    @Override
+    /**
+     * How many rows of a ColumnMatch table, under its ids and its titles, give what the table returns or scores rather
+     * than check a condition. The conditions start on the row after them.
+     *
+     * @return the count of the rows
+     */
     public int getSpecialRowCount() {
         return 1;
     }

@@ -4,6 +4,9 @@ import java.util.List;
 import java.util.Map;
 import java.util.StringJoiner;
 
+import lombok.AccessLevel;
+import lombok.Setter;
+
 import org.openl.rules.dt.DecisionTableColumnHeaders;
 import org.openl.rules.dt.DecisionTableHelper;
 import org.openl.rules.lang.xls.IXlsTableNames;
@@ -17,6 +20,7 @@ import org.openl.types.NullOpenClass;
  *
  * @author DLiauchuk
  */
+@Setter(AccessLevel.PACKAGE)
 public class DecisionTableBuilder {
     /**
      * number 5 - is a number of first development rows in table.
@@ -29,7 +33,7 @@ public class DecisionTableBuilder {
      * condition name always is the next row after header row.
      */
     static final int COLUMN_TYPE_ROW_INDEX = 1;
-    private List<IDecisionTableColumn> conditions;
+    private List<ADispatcherTableColumn> conditions;
     private DispatcherTableReturnColumn returnColumn;
 
     private String tableName;
@@ -64,29 +68,13 @@ public class DecisionTableBuilder {
                 .getDisplayName(0) + ' ' + tableName + parameters;
     }
 
-    void setConditions(List<IDecisionTableColumn> conditions) {
-        this.conditions = conditions;
-    }
-
-    void setReturnColumn(DispatcherTableReturnColumn returnColumn) {
-        this.returnColumn = returnColumn;
-    }
-
-    void setTableName(String tableName) {
-        this.tableName = tableName;
-    }
-
-    void setRulesNumber(int rulesNumber) {
-        this.rulesNumber = rulesNumber;
-    }
-
     public XlsSheetGridModel build() {
 
         XlsSheetGridModel sheetWithTable = DecisionTableHelper.createVirtualGrid();
 
         // column index that is free for further writing
         var column = 0;
-        for (IDecisionTableColumn condition : conditions) {
+        for (ADispatcherTableColumn condition : conditions) {
             sheetWithTable.setCellValue(column, COLUMN_TYPE_ROW_INDEX, condition.getColumnType() + (column + 1));
             sheetWithTable.setCellValue(column, CODE_EXPRESSION_ROW_INDEX, condition.getCodeExpression());
             sheetWithTable.setCellValue(column, PARAMETER_DECLARATION_ROW_INDEX, condition.getParameterDeclaration());

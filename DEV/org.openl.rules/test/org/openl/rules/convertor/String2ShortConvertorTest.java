@@ -11,14 +11,14 @@ class String2ShortConvertorTest {
 
     @Test
     void testConvertPositive() {
-        var converter = new String2ShortConvertor();
+        var converter = String2IntegersConvertor.SHORT;
         var result = converter.parse("32767", null);
         assertEquals(Short.MAX_VALUE, result);
     }
 
     @Test
     void testConvertNegative() {
-        var converter = new String2ShortConvertor();
+        var converter = String2IntegersConvertor.SHORT;
         var result = converter.parse("-32768", null);
         assertEquals(Short.MIN_VALUE, result);
     }
@@ -27,7 +27,7 @@ class String2ShortConvertorTest {
     @ParameterizedTest
     @ValueSource(strings = {"32768", "-32769", "1.3"})
     void testConvertInvalid(String value) {
-        var converter = new String2ShortConvertor();
+        var converter = String2IntegersConvertor.SHORT;
         assertThrows(NumberFormatException.class, () -> converter.parse(value, null));
     }
 

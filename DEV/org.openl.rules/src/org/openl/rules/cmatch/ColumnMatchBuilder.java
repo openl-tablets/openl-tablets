@@ -7,7 +7,7 @@ import java.util.List;
 import lombok.RequiredArgsConstructor;
 
 import org.openl.binding.IBindingContext;
-import org.openl.rules.cmatch.algorithm.IMatchAlgorithmCompiler;
+import org.openl.rules.cmatch.algorithm.MatchAlgorithmCompiler;
 import org.openl.rules.cmatch.algorithm.MatchAlgorithmFactory;
 import org.openl.rules.lang.xls.syntax.TableSyntaxNode;
 import org.openl.rules.table.IGridTable;
@@ -42,7 +42,7 @@ public class ColumnMatchBuilder {
 
         var alg = columnMatch.getAlgorithm();
         String nameOfAlgorithm = alg != null ? alg.getCode() : null;
-        IMatchAlgorithmCompiler algorithm;
+        MatchAlgorithmCompiler algorithm;
         try {
             algorithm = MatchAlgorithmFactory.getAlgorithm(nameOfAlgorithm);
         } catch (Exception | LinkageError ex) {

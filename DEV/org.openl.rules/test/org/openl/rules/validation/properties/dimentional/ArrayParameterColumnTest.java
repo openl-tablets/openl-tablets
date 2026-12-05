@@ -52,19 +52,11 @@ class ArrayParameterColumnTest {
     }
 
     @Test
-    void testGetMaxNumberOfValuesForRules() {
-        var arrayColumn = new ArrayParameterColumn(getArrayProperty(), getRules());
-
-        assertEquals(1, arrayColumn.getNumberOfLocalParameters());
-    }
-
-    @Test
     void testGetRuleValue() {
         var arrayColumn = new ArrayParameterColumn(getArrayProperty(), getRules());
 
-        assertEquals(1, arrayColumn.getNumberOfLocalParameters());
-        assertEquals("AT,BA,CL,SA", arrayColumn.getRuleValue(0, 0));
-        assertEquals("AU,BE,CA", arrayColumn.getRuleValue(1, 0));
+        assertEquals("AT,BA,CL,SA", arrayColumn.getRuleValue(0));
+        assertEquals("AU,BE,CA", arrayColumn.getRuleValue(1));
     }
 
     @Test

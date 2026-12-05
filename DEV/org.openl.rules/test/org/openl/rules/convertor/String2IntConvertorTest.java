@@ -11,14 +11,14 @@ class String2IntConvertorTest {
 
     @Test
     void testConvertPositive() {
-        var converter = new String2IntConvertor();
+        var converter = String2IntegersConvertor.INT;
         var result = converter.parse("2147483647", null);
         assertEquals(Integer.MAX_VALUE, result);
     }
 
     @Test
     void testConvertNegative() {
-        var converter = new String2IntConvertor();
+        var converter = String2IntegersConvertor.INT;
         var result = converter.parse("-2147483648", null);
         assertEquals(Integer.MIN_VALUE, result);
     }
@@ -27,7 +27,7 @@ class String2IntConvertorTest {
     @ParameterizedTest
     @ValueSource(strings = {"2147483648", "-2147483649", "1.3"})
     void testConvertInvalid(String value) {
-        var converter = new String2IntConvertor();
+        var converter = String2IntegersConvertor.INT;
         assertThrows(NumberFormatException.class, () -> converter.parse(value, null));
     }
 

@@ -13,10 +13,10 @@ import org.openl.excel.parser.markdown.MarkdownReader;
 import org.openl.excel.parser.sax.SAXReader;
 import org.openl.util.FileTypeHelper;
 
-public abstract class ExcelReaderFactory {
+public final class ExcelReaderFactory {
 
     public static ExcelReaderFactory sequentialFactory() {
-        return new SequentialExcelReaderFactory();
+        return new ExcelReaderFactory();
     }
 
     /**
@@ -28,7 +28,7 @@ public abstract class ExcelReaderFactory {
     /**
      * Creates a reader of a file. A Markdown module is told by its extension, an Excel workbook by its content.
      */
-    public final ExcelReader create(String fileName) {
+    public ExcelReader create(String fileName) {
         if (!FileTypeHelper.isMarkdownFile(fileName)) {
             return create(fileName, null);
         }
@@ -39,7 +39,7 @@ public abstract class ExcelReaderFactory {
         }
     }
 
-    public final ExcelReader create(InputStream inputStream) {
+    public ExcelReader create(InputStream inputStream) {
         return create(null, inputStream);
     }
 
@@ -51,7 +51,7 @@ public abstract class ExcelReaderFactory {
      *
      * @param sourceName the file name, path or URI of the source
      */
-    public final ExcelReader create(InputStream inputStream, String sourceName) {
+    public ExcelReader create(InputStream inputStream, String sourceName) {
         if (!FileTypeHelper.isMarkdownFile(sourceName)) {
             return create(inputStream);
         }
@@ -63,42 +63,37 @@ public abstract class ExcelReaderFactory {
         }
     }
 
-    protected abstract ExcelReader create(String fileName, InputStream inputStream);
+    private ExcelReader create(String fileName, final InputStream is) {
+        var useFile = fileName != null;
 
-    private static class SequentialExcelReaderFactory extends ExcelReaderFactory {
-        @Override
-        public ExcelReader create(String fileName, final InputStream is) {
-            var useFile = fileName != null;
-
-            if (useFile && is != null) {
-                throw new IllegalArgumentException("Only one argument can be non-null.");
-            }
-
-            try (var tempStream = FileMagic.prepareToCheckMagic(useFile ? new FileInputStream(fileName) : is)) {
-                // Opening the file by name is preferred because using an InputStream has a higher memory footprint than
-                // using a File
-                if (isXlsx(tempStream)) {
-                    return useFile ? new SAXReader(fileName) : new SAXReader(tempStream);
-                } else {
-                    return useFile ? new EventReader(fileName) : new EventReader(tempStream);
-                }
-            } catch (IOException e) {
-                throw new ExcelParseException(e);
-            }
+        if (useFile && is != null) {
+            throw new IllegalArgumentException("Only one argument can be non-null.");
         }
 
-        /**
-         * Checking file extension is not enough: sometimes file has incorrect extension, sometimes we don't have file
-         * name at all (only input stream).
-         */
-        private static boolean isXlsx(InputStream is) throws IOException {
-            FileMagic fm = FileMagic.valueOf(is);
-
-            return switch (fm) {
-                case OLE2 -> false;
-                case OOXML -> true;
-                default -> throw new ExcelParseException("Unknown file format");
-            };
+        try (var tempStream = FileMagic.prepareToCheckMagic(useFile ? new FileInputStream(fileName) : is)) {
+            // Opening the file by name is preferred because using an InputStream has a higher memory footprint than
+            // using a File
+            if (isXlsx(tempStream)) {
+                return useFile ? new SAXReader(fileName) : new SAXReader(tempStream);
+            } else {
+                return useFile ? new EventReader(fileName) : new EventReader(tempStream);
+            }
+        } catch (IOException e) {
+            throw new ExcelParseException(e);
         }
+    }
+
+    /**
+     * Checking file extension is not enough: sometimes file has incorrect extension, sometimes we don't have file
+     * name at all (only input stream).
+     */
+    private static boolean isXlsx(InputStream is) throws IOException {
+        FileMagic fm = FileMagic.valueOf(is);
+
+        return switch (fm) {
+            case OLE2 -> false;
+            case OOXML -> true;
+            default -> throw new ExcelParseException("Unknown file format");
+        };
     }
 }

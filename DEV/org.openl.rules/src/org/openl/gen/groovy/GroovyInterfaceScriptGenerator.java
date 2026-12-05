@@ -16,7 +16,8 @@ public class GroovyInterfaceScriptGenerator {
     private final String packageName;
     private final String name;
     private final Set<String> imports;
-    private final ChainedGroovyScriptWriter writerChain;
+    // Written from the last method to the first.
+    private final List<GroovyMethodWriter> writers;
 
     public GroovyInterfaceScriptGenerator(String nameWithPackage, List<MethodDescription> methods) {
         int lastDot = nameWithPackage.lastIndexOf(".");
@@ -24,15 +25,8 @@ public class GroovyInterfaceScriptGenerator {
         this.packageName = dividedName[0];
         this.name = dividedName[1];
         this.imports = collectImports(methods);
-        if (methods != null) {
-            ChainedGroovyScriptWriter methodWriters = null;
-            for (MethodDescription description : methods) {
-                methodWriters = new GroovyMethodWriter(description, methodWriters);
-            }
-            this.writerChain = methodWriters;
-        } else {
-            this.writerChain = null;
-        }
+        this.writers = methods == null ? List.of()
+                : methods.stream().map(GroovyMethodWriter::new).toList().reversed();
     }
 
     private Set<String> collectImports(List<MethodDescription> methods) {
@@ -99,9 +93,7 @@ public class GroovyInterfaceScriptGenerator {
                 .append(" ")
                 .append("{")
                 .append(GroovyMethodWriter.LINE_SEPARATOR);
-        if (writerChain != null) {
-            writerChain.write(s, true, imports);
-        }
+        writers.forEach(writer -> writer.write(s, true, imports));
 
         s.append("}");
         return s.toString();

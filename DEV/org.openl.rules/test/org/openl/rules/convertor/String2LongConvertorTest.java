@@ -11,14 +11,14 @@ class String2LongConvertorTest {
 
     @Test
     void testConvertPositive() {
-        var converter = new String2LongConvertor();
+        var converter = String2IntegersConvertor.LONG;
         var result = converter.parse("9223372036854775807", null);
         assertEquals(Long.MAX_VALUE, result);
     }
 
     @Test
     void testConvertNegative() {
-        var converter = new String2LongConvertor();
+        var converter = String2IntegersConvertor.LONG;
         var result = converter.parse("-9223372036854775808", null);
         assertEquals(Long.MIN_VALUE, result);
     }
@@ -27,7 +27,7 @@ class String2LongConvertorTest {
     @ParameterizedTest
     @ValueSource(strings = {"9223372036854775808", "-9223372036854775809", "1.3", "NaN", "-Infinity"})
     void testConvertInvalid(String value) {
-        var converter = new String2LongConvertor();
+        var converter = String2IntegersConvertor.LONG;
         assertThrows(NumberFormatException.class, () -> converter.parse(value, null));
     }
 

@@ -9,7 +9,7 @@ import org.openl.gen.AnnotationDescription;
 import org.openl.gen.MethodDescription;
 import org.openl.gen.TypeDescription;
 
-public class GroovyMethodWriter extends ChainedGroovyScriptWriter {
+public class GroovyMethodWriter {
 
     public static final String RETURN = "return";
     public static final String TAB = "\t";
@@ -17,13 +17,11 @@ public class GroovyMethodWriter extends ChainedGroovyScriptWriter {
     public static final String ARG_NAME = "arg";
     public static final String LINE_SEPARATOR = System.lineSeparator();
 
-    public GroovyMethodWriter(MethodDescription description, GroovyWriter next) {
-        super(next);
+    GroovyMethodWriter(MethodDescription description) {
         this.description = Objects.requireNonNull(description, "Method description is null.");
     }
 
-    @Override
-    protected void writeInternal(StringBuilder scriptText, boolean isAbstract, Set<String> imports) {
+    void write(StringBuilder scriptText, boolean isAbstract, Set<String> imports) {
         AnnotationDescription[] annotations = description.getAnnotations();
         for (AnnotationDescription annotation : annotations) {
             scriptText.append(TAB);

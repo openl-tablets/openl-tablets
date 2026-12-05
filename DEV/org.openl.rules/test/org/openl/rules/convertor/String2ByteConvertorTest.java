@@ -11,14 +11,14 @@ class String2ByteConvertorTest {
 
     @Test
     void testConvertPositive() {
-        var converter = new String2ByteConvertor();
+        var converter = String2IntegersConvertor.BYTE;
         var result = converter.parse("127", null);
         assertEquals(Byte.MAX_VALUE, result);
     }
 
     @Test
     void testConvertNegative() {
-        var converter = new String2ByteConvertor();
+        var converter = String2IntegersConvertor.BYTE;
         var result = converter.parse("-128", null);
         assertEquals(Byte.MIN_VALUE, result);
     }
@@ -27,7 +27,7 @@ class String2ByteConvertorTest {
     @ParameterizedTest
     @ValueSource(strings = {"128", "-129", "1.3"})
     void testConvertInvalid(String value) {
-        var converter = new String2ByteConvertor();
+        var converter = String2IntegersConvertor.BYTE;
         assertThrows(NumberFormatException.class, () -> converter.parse(value, null));
     }
 

@@ -14,7 +14,7 @@ public class MatchAlgorithmFactory {
      * @return compiler for algorithm
      * @throws IllegalArgumentException if no algorithm is registered for that name
      */
-    public static IMatchAlgorithmCompiler getAlgorithm(String nameOfAlgorithm) {
+    public static MatchAlgorithmCompiler getAlgorithm(String nameOfAlgorithm) {
         return switch (nameOfAlgorithm) {
             case "MATCH" -> new MatchAlgorithmCompiler();
             case "WEIGHTED" -> new WeightAlgorithmCompiler();

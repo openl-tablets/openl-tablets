@@ -4,11 +4,14 @@ import org.openl.rules.dt.DecisionTableColumnHeaders;
 import org.openl.rules.table.properties.def.TablePropertyDefinition;
 
 /**
- * Common implementation for columns that are used in dispatcher table, built by dimensional properties.
+ * A condition column of the dispatcher table built by dimensional properties.
+ * <p>
+ * From top to bottom the column holds its type, the code expression, the parameter declaration, the title and then
+ * one value per rule.
  *
  * @author DLiauchuk
  */
-public abstract class ADispatcherTableColumn implements IDecisionTableColumn {
+public abstract class ADispatcherTableColumn {
 
     public static final String LOCAL_PARAM_SUFFIX = "Local";
 
@@ -27,28 +30,21 @@ public abstract class ADispatcherTableColumn implements IDecisionTableColumn {
         this.rules = rules;
     }
 
-    @Override
-    public int getNumberOfLocalParameters() {
-        // By default there is only one local parameter in condition.
-        return 1;
-    }
+    /** The expression of the condition, such as {@code paramLocal == paramIncome}. */
+    public abstract String getCodeExpression();
 
-    @Override
+    /** The declaration of the local parameter, such as {@code String paramLocal}. */
+    public abstract String getParameterDeclaration();
+
+    /** The value of the condition for the rule. */
     public String getRuleValue(int ruleIndex) {
-        return getRuleValue(ruleIndex, 0);
-    }
-
-    @Override
-    public String getRuleValue(int ruleIndex, int elementNum) {
         return rules.getRule(ruleIndex).getPropertyValueAsString(dimensionProperty.getName());
     }
 
-    @Override
     public String getTitle() {
         return dimensionProperty.getDisplayName();
     }
 
-    @Override
     public String getColumnType() {
         return DecisionTableColumnHeaders.CONDITION.getHeaderKey();
     }
