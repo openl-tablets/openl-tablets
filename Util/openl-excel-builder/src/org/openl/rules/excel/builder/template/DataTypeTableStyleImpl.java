@@ -8,14 +8,14 @@ import org.apache.poi.ss.usermodel.RichTextString;
 import org.openl.rules.excel.builder.CellRangeSettings;
 import org.openl.rules.excel.builder.template.row.DataTypeRowStyle;
 
-public class DataTypeTableStyleImpl extends DefaultTableStyleImpl implements DataTypeTableStyle {
+@Getter
+public class DataTypeTableStyleImpl extends DefaultTableStyleImpl {
 
-    private final DataTypeRowStyle dataTypeRowStyle;
-    private final CellStyle dateFieldStyle;
-    private final CellStyle dateTimeFieldStyle;
-    @Getter
+    private final DataTypeRowStyle rowStyle;
+    private final CellStyle dateStyle;
+    private final CellStyle dateTimeStyle;
     private final DataTypeRowStyle lastRowStyle;
-    private final Font datatypeFont;
+    private final Font headerFont;
 
     // The style keeps every cell style and font of the table template.
     @SuppressWarnings("java:S107")
@@ -28,30 +28,10 @@ public class DataTypeTableStyleImpl extends DefaultTableStyleImpl implements Dat
                                   DataTypeRowStyle lastRowStyle,
                                   Font datatypeFont) {
         super(headerTextTemplate, headerStyle, headerSizeSettings);
-        this.dataTypeRowStyle = rowStyle;
-        this.dateFieldStyle = dateFieldStyle;
+        this.rowStyle = rowStyle;
+        this.dateStyle = dateFieldStyle;
         this.lastRowStyle = lastRowStyle;
-        this.datatypeFont = datatypeFont;
-        this.dateTimeFieldStyle = dateTimeFieldStyle;
-    }
-
-    @Override
-    public DataTypeRowStyle getRowStyle() {
-        return dataTypeRowStyle;
-    }
-
-    @Override
-    public CellStyle getDateStyle() {
-        return dateFieldStyle;
-    }
-
-    @Override
-    public Font getHeaderFont() {
-        return datatypeFont;
-    }
-
-    @Override
-    public CellStyle getDateTimeStyle() {
-        return dateTimeFieldStyle;
+        this.headerFont = datatypeFont;
+        this.dateTimeStyle = dateTimeFieldStyle;
     }
 }

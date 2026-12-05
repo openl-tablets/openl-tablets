@@ -12,7 +12,7 @@ import org.apache.poi.ss.usermodel.Sheet;
 import org.apache.poi.xssf.usermodel.XSSFRichTextString;
 
 import org.openl.rules.excel.builder.CellRangeSettings;
-import org.openl.rules.excel.builder.template.DataTableStyle;
+import org.openl.rules.excel.builder.template.DataTableStyleImpl;
 import org.openl.rules.excel.builder.template.TableStyle;
 import org.openl.rules.model.scaffolding.FieldModel;
 import org.openl.rules.model.scaffolding.data.DataModel;
@@ -32,7 +32,7 @@ public class DataTableExporter extends AbstractOpenlTableExporter<DataModel> {
     @Override
     protected Cursor exportTable(DataModel model, Cursor startPosition, TableStyle defaultStyle, Sheet sheet) {
         log.debug("exporting data table with name {}", model.getName());
-        var style = (DataTableStyle) defaultStyle;
+        var style = (DataTableStyleImpl) defaultStyle;
 
         var dataTableHeaderTemplate = style.getHeaderTemplate();
         var headerSettings = style.getHeaderSizeSettings();

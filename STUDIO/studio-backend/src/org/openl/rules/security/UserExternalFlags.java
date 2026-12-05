@@ -7,6 +7,7 @@ import java.io.Serializable;
 import io.swagger.v3.oas.annotations.Parameter;
 import lombok.AccessLevel;
 import lombok.Getter;
+import lombok.NoArgsConstructor;
 import lombok.RequiredArgsConstructor;
 
 /**
@@ -79,35 +80,23 @@ public class UserExternalFlags implements Serializable {
      * Represent amount of supported features
      */
     public enum Feature {
-        EXTERNAL_FIRST_NAME(false, 0),
-        EXTERNAL_LAST_NAME(false, 1),
-        EXTERNAL_EMAIL(false, 2),
-        EXTERNAL_DISPLAY_NAME(false, 3),
-        EMAIL_VERIFIED(false, 4);
+        EXTERNAL_FIRST_NAME(0),
+        EXTERNAL_LAST_NAME(1),
+        EXTERNAL_EMAIL(2),
+        EXTERNAL_DISPLAY_NAME(3),
+        EMAIL_VERIFIED(4);
 
         /**
          * The mask of the feature: always 2 to the power of N, where 0 <= N < 32.
          */
         @Getter
         private final int mask;
-        private final boolean defaultState;
 
         /**
-         * @param defaultState default feature state
-         * @param pos          0 <= bit number < 32.
+         * @param pos 0 <= bit number < 32.
          */
-        Feature(boolean defaultState, int pos) {
-            this.defaultState = defaultState;
+        Feature(int pos) {
             this.mask = (1 << pos);
-        }
-
-        /**
-         * Default feature state. {@code true} if enabled
-         *
-         * @return {@code true} or {@code false}
-         */
-        public boolean getDefaultState() {
-            return defaultState;
         }
 
         /**
@@ -126,15 +115,10 @@ public class UserExternalFlags implements Serializable {
      *
      * @author Vladyslav Pikus
      */
+    @NoArgsConstructor(access = AccessLevel.PRIVATE)
     public static class Builder {
 
         private int features;
-
-        private Builder() {
-            for (Feature f : Feature.values()) {
-                applyFeature(f, f.getDefaultState());
-            }
-        }
 
         private Builder(int features) {
             this.features = features;

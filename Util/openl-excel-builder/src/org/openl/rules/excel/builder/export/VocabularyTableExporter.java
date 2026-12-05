@@ -8,7 +8,7 @@ import org.apache.poi.ss.usermodel.Sheet;
 import org.apache.poi.xssf.usermodel.XSSFRichTextString;
 
 import org.openl.rules.excel.builder.CellRangeSettings;
-import org.openl.rules.excel.builder.template.DataTypeTableStyle;
+import org.openl.rules.excel.builder.template.DataTypeTableStyleImpl;
 import org.openl.rules.excel.builder.template.TableStyle;
 import org.openl.rules.model.scaffolding.VocabularyModel;
 import org.openl.rules.table.xls.PoiExcelHelper;
@@ -25,7 +25,7 @@ public class VocabularyTableExporter extends AbstractOpenlTableExporter<Vocabula
     @Override
     protected Cursor exportTable(VocabularyModel model, Cursor startPosition, TableStyle defaultStyle, Sheet sheet) {
         log.debug("Writing vocabulary with name {}", model.getName());
-        var style = (DataTypeTableStyle) defaultStyle;
+        var style = (DataTypeTableStyleImpl) defaultStyle;
         var headerSettings = new CellRangeSettings(style.getHeaderSizeSettings().getHeight(), 0);
         addMergedHeader(sheet, startPosition, style.getHeaderStyle(), headerSettings);
 

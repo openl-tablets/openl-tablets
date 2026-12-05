@@ -9,7 +9,7 @@ import org.openl.rules.excel.builder.CellRangeSettings;
 import org.openl.rules.excel.builder.template.row.NameValueRowStyle;
 
 @Getter
-public class SpreadsheetTableStyleImpl extends DefaultTableStyleImpl implements SpreadsheetTableStyle {
+public class SpreadsheetTableStyleImpl extends DefaultTableStyleImpl {
 
     private final NameValueRowStyle headerRowStyle;
     private final String stepHeaderText;

@@ -8,20 +8,16 @@ import org.apache.poi.ss.usermodel.RichTextString;
 import org.openl.rules.excel.builder.CellRangeSettings;
 import org.openl.rules.excel.builder.template.row.NameValueRowStyle;
 
-public class DataTableStyleImpl extends DefaultTableStyleImpl implements DataTableStyle {
+@Getter
+public class DataTableStyleImpl extends DefaultTableStyleImpl {
 
-    @Getter
     private final Font typeFont;
-    @Getter
     private final Font tableNameFont;
-    @Getter
     private final CellStyle subheaderStyle;
-    @Getter
     private final CellStyle columnHeaderStyle;
-    @Getter
     private final NameValueRowStyle rowStyle;
-    private final CellStyle dateFieldStyle;
-    private final CellStyle dateTimeFieldStyle;
+    private final CellStyle dateStyle;
+    private final CellStyle dateTimeStyle;
 
     // The style keeps every cell style and font of the table template.
     @SuppressWarnings("java:S107")
@@ -41,17 +37,7 @@ public class DataTableStyleImpl extends DefaultTableStyleImpl implements DataTab
         this.subheaderStyle = subheaderStyle;
         this.columnHeaderStyle = columnHeaderStyle;
         this.rowStyle = rowStyle;
-        this.dateFieldStyle = dateFieldStyle;
-        this.dateTimeFieldStyle = dateTimeFieldStyle;
-    }
-
-    @Override
-    public CellStyle getDateStyle() {
-        return dateFieldStyle;
-    }
-
-    @Override
-    public CellStyle getDateTimeStyle() {
-        return dateTimeFieldStyle;
+        this.dateStyle = dateFieldStyle;
+        this.dateTimeStyle = dateTimeFieldStyle;
     }
 }

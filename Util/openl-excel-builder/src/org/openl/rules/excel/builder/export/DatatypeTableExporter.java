@@ -9,7 +9,7 @@ import org.apache.poi.ss.usermodel.Cell;
 import org.apache.poi.ss.usermodel.Sheet;
 import org.apache.poi.xssf.usermodel.XSSFRichTextString;
 
-import org.openl.rules.excel.builder.template.DataTypeTableStyle;
+import org.openl.rules.excel.builder.template.DataTypeTableStyleImpl;
 import org.openl.rules.excel.builder.template.TableStyle;
 import org.openl.rules.model.scaffolding.DatatypeModel;
 import org.openl.rules.model.scaffolding.FieldModel;
@@ -27,7 +27,7 @@ public class DatatypeTableExporter extends AbstractOpenlTableExporter<DatatypeMo
     @Override
     protected Cursor exportTable(DatatypeModel model, Cursor startPosition, TableStyle defaultStyle, Sheet sheet) {
         log.debug("Writing data type with name {}", model.getName());
-        var style = (DataTypeTableStyle) defaultStyle;
+        var style = (DataTypeTableStyleImpl) defaultStyle;
         var headerTemplate = style.getHeaderTemplate();
         var headerSettings = style.getHeaderSizeSettings();
         var headerStyle = style.getHeaderStyle();

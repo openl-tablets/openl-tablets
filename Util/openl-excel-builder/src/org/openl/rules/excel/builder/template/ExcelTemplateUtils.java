@@ -30,7 +30,6 @@ import org.openl.rules.excel.builder.CellRangeSettings;
 import org.openl.rules.excel.builder.template.row.DataTypeTableRowStyleImpl;
 import org.openl.rules.excel.builder.template.row.NameValueRowStyle;
 import org.openl.rules.excel.builder.template.row.NameValueRowStyleImpl;
-import org.openl.rules.excel.builder.template.row.SpreadsheetTableRowStyleImpl;
 import org.openl.rules.table.xls.PoiExcelHelper;
 import org.openl.rules.table.xls.formatters.FormatConstants;
 
@@ -116,33 +115,13 @@ public final class ExcelTemplateUtils {
         var sprStepHeader = sprColumnHeaders.getCell(LEFT_MARGIN);
         var sprValueHeader = sprColumnHeaders.getCell(LEFT_MARGIN + 1);
 
-        CellStyle targetStepHeaderStyle = copyCellStyle(targetWorkbook, sprStepHeader);
-
-        CellStyle targetValueHeaderStyle = copyCellStyle(targetWorkbook, sprValueHeader);
+        var headerRowStyle = extractRowStyle(targetWorkbook, sprColumnHeaders);
 
         var stepHeader = sprStepHeader.getStringCellValue();
         var valueHeader = sprValueHeader.getStringCellValue();
 
-        var headerRowStyle = new SpreadsheetTableRowStyleImpl(targetStepHeaderStyle,
-                targetValueHeaderStyle);
-
-        var sprFieldRow = sprResultSheet.getRow(TOP_MARGIN + 2);
-
-        var sprFieldName = sprFieldRow.getCell(LEFT_MARGIN);
-        CellStyle targetFieldStyle = copyCellStyle(targetWorkbook, sprFieldName);
-
-        var sprFieldValue = sprFieldRow.getCell(LEFT_MARGIN + 1);
-        CellStyle targetValueStyle = copyCellStyle(targetWorkbook, sprFieldValue);
-        var rowStyle = new SpreadsheetTableRowStyleImpl(targetFieldStyle, targetValueStyle);
-
-        var lastSprRow = sprResultSheet.getRow(TOP_MARGIN + 3);
-
-        var lastFieldName = lastSprRow.getCell(LEFT_MARGIN);
-        CellStyle targetLastFieldStyle = copyCellStyle(targetWorkbook, lastFieldName);
-
-        var lastFieldValue = lastSprRow.getCell(LEFT_MARGIN + 1);
-        CellStyle targetLastValueStyle = copyCellStyle(targetWorkbook, lastFieldValue);
-        var lastRowStyle = new SpreadsheetTableRowStyleImpl(targetLastFieldStyle, targetLastValueStyle);
+        var rowStyle = extractRowStyle(targetWorkbook, sprResultSheet.getRow(TOP_MARGIN + 2));
+        var lastRowStyle = extractRowStyle(targetWorkbook, sprResultSheet.getRow(TOP_MARGIN + 3));
 
         return new SpreadsheetTableStyleImpl(sprTableHeaderText,
                 targetTableHeaderStyle,

@@ -23,7 +23,7 @@ import org.openl.rules.excel.builder.export.EnvironmentTableExporter;
 import org.openl.rules.excel.builder.export.SpreadsheetResultTableExporter;
 import org.openl.rules.excel.builder.export.VocabularyTableExporter;
 import org.openl.rules.excel.builder.template.ExcelTemplateUtils;
-import org.openl.rules.excel.builder.template.SpreadsheetTableStyle;
+import org.openl.rules.excel.builder.template.SpreadsheetTableStyleImpl;
 import org.openl.rules.excel.builder.template.TableStyle;
 import org.openl.rules.model.scaffolding.ProjectModel;
 import org.openl.rules.model.scaffolding.SpreadsheetModel;
@@ -101,13 +101,13 @@ public class ExcelFileBuilder {
                 .flatMap(Collection::stream)
                 .map(StepModel::getName)
                 .collect(Collectors.toSet());
-        editTextIfNeeded((SpreadsheetTableStyle) tableStyle, reservedWords);
+        editTextIfNeeded((SpreadsheetTableStyleImpl) tableStyle, reservedWords);
         sprTableExporter.setTableStyle(tableStyle);
         sprTableExporter.export(spreadsheetModels, sprSheet);
         sprSheet.validateMergedRegions();
     }
 
-    private static void editTextIfNeeded(SpreadsheetTableStyle tableStyle, Set<String> reservedWords) {
+    private static void editTextIfNeeded(SpreadsheetTableStyleImpl tableStyle, Set<String> reservedWords) {
         var defaultValueHeader = tableStyle.getValueHeaderText();
         if (defaultValueHeader == null) {
             return;
