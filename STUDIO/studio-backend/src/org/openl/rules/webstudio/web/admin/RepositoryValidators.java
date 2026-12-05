@@ -146,18 +146,12 @@ public final class RepositoryValidators {
     }
 
     /**
-     * Refuses a repository that takes the name or the path of another one.
+     * Refuses a repository that takes the path of another one. The names are told apart before.
      */
     private static void validateDistinct(RepositoryConfiguration repoConfig,
                                          CommonRepositorySettings settings,
                                          String path,
                                          RepositoryConfiguration other) throws RepositoryValidationException {
-        if (repoConfig.getName().equals(other.getName())) {
-            var msg = "Repository name '%s' already exists. Please, insert a new one.".formatted(
-                    repoConfig.getName());
-            throw new RepositoryValidationException(msg);
-        }
-
         if (other.getSettings() instanceof CommonRepositorySettings otherSettings
                 && path.equals(otherSettings.getUri()) && settings.isSecure() == otherSettings.isSecure()) {
             // Different users can access different schemas
