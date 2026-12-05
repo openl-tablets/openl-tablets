@@ -3,10 +3,12 @@ package org.openl.rules.table.properties.model;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.stream.Collectors;
@@ -53,13 +55,16 @@ public final class PropertyModel {
     private final Map<String, Dimension> dimensionsByProperty;
     private final List<PriorityRule> priority;
     private final Map<String, PropertyModelLoader.Source> sources;
+    private final Map<String, PropertyModelLoader.Source> locales;
     private final Set<String> reservedNames;
 
     PropertyModel(List<Dimension> dimensions,
                   List<PriorityRule> priority,
                   Map<String, PropertyModelLoader.Source> sources,
+                  Map<String, PropertyModelLoader.Source> locales,
                   Set<String> reservedNames) {
         this.sources = Collections.unmodifiableMap(new LinkedHashMap<>(sources));
+        this.locales = Collections.unmodifiableMap(new LinkedHashMap<>(locales));
         this.reservedNames = Set.copyOf(reservedNames);
         this.dimensions = new LinkedHashMap<>();
         this.dimensionsByProperty = new LinkedHashMap<>();
@@ -83,6 +88,32 @@ public final class PropertyModel {
     /** The dimension or the label of the name, or {@code null} when the model has none. */
     public @Nullable Dimension dimension(String name) {
         return dimensions.get(name);
+    }
+
+    /**
+     * The dimension or the label of the name with the texts of a language: its title, hint and pattern message, the
+     * titles of its table properties and the display names of its values.
+     *
+     * <p>A text the language does not give is taken from the language without its country, then from the file with
+     * no language. The codes are the same in every language.
+     *
+     * @return the dimension, or {@code null} when no file is named so
+     */
+    public @Nullable Dimension dimension(String name, Locale locale) {
+        var dimension = dimensions.get(name);
+        if (dimension == null || locale.getLanguage().isEmpty()) {
+            return dimension;
+        }
+        var translations = new ArrayList<PropertyModelLoader.Source>();
+        var language = locales.get(name + "_" + locale.getLanguage());
+        if (language != null) {
+            translations.add(language);
+        }
+        var country = locales.get(name + "_" + locale.getLanguage() + "_" + locale.getCountry());
+        if (country != null && !locale.getCountry().isEmpty()) {
+            translations.add(country);
+        }
+        return PropertyModelLoader.localize(dimension, translations);
     }
 
     /** The dimension or the label the table property belongs to, or {@code null} when no one declares it. */
@@ -116,6 +147,11 @@ public final class PropertyModel {
     /** The lines each dimension was read from, for the layers put over this model. */
     Map<String, PropertyModelLoader.Source> sources() {
         return sources;
+    }
+
+    /** The lines of each file of a language by its name, for the layers put over this model. */
+    Map<String, PropertyModelLoader.Source> locales() {
+        return locales;
     }
 
     /** The names of the properties OpenL defines itself, which no file may take. */

@@ -9,6 +9,7 @@ import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 
 import com.fasterxml.jackson.databind.DeserializationFeature;
@@ -20,6 +21,7 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 
 import org.openl.rules.context.DefaultRulesRuntimeContext;
+import org.openl.rules.context.RulesRuntimeContextFactory;
 import org.openl.rules.enumeration.CountriesEnum;
 import org.openl.rules.enumeration.UsStatesEnum;
 import org.openl.rules.table.properties.model.PropertyModel;
@@ -113,6 +115,20 @@ class RuntimeContextModuleTest {
         assertTrue(e.getOriginalMessage().equals(message), e::getOriginalMessage);
     }
 
+    @Test
+    void messageOfAPatternIsGivenInTheLanguageOfTheRequest() {
+        RulesRuntimeContextFactory.setLocale(Locale.CANADA_FRENCH);
+        try {
+            var e = assertThrows(InvalidFormatException.class,
+                () -> mapper(false).readValue("{\"policy\": \"12\"}", DefaultRulesRuntimeContext.class));
+
+            assertEquals("Value '12' of the attribute 'policy' of the runtime context is not valid. "
+                    + "Deux lettres, un tiret et deux chiffres.", e.getOriginalMessage());
+        } finally {
+            RulesRuntimeContextFactory.removeLocale();
+        }
+    }
+
     private static ObjectMapper mapper(boolean failOnUnknownProperties) {
         return new ObjectMapper().registerModule(new RuntimeContextModule(MODEL))
             .configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, failOnUnknownProperties);
@@ -125,6 +141,7 @@ class RuntimeContextModuleTest {
         files.put("signed.properties", "@type=Date\n@to=signedBefore\n");
         files.put("policy.properties",
             "@type=String\n@is=policy\n@pattern=[A-Z]{2}-\\\\d{2}\n~pattern.message=Two letters, a dash and two digits.\n");
+        files.put("policy_fr.properties", "~pattern.message=Deux lettres, un tiret et deux chiffres.\n");
         return PropertyModelLoader.load(List.of(PropertyModel.builtIn()), files);
     }
 }

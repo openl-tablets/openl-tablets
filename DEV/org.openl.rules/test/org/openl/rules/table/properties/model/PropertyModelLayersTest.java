@@ -8,6 +8,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 
 import org.junit.jupiter.api.Test;
@@ -216,6 +217,53 @@ class PropertyModelLayersTest {
 
         assertEquals(List.of("minAge", "maxAge"),
             model.dimension("age").properties().stream().map(TableProperty::name).toList());
+    }
+
+    @Test
+    void languageGivesTheTextsOfADimensionAndTheNamesOfItsValues() {
+        var model = over(BUILT_IN,
+            "channel.properties",
+            "~displayName=Channel\n~description=Where it is sold\nWEB=Web\nAGENT=Agent\n",
+            "channel_pt.properties",
+            "~displayName=Canal\nWEB=Rede\n",
+            "channel_pt_BR.properties",
+            "WEB=Internet\n");
+
+        var portuguese = model.dimension("channel", Locale.forLanguageTag("pt"));
+        var brazilian = model.dimension("channel", Locale.forLanguageTag("pt-BR"));
+
+        assertEquals("Canal", portuguese.displayName());
+        assertEquals("Canal", portuguese.properties().getFirst().displayName());
+        assertEquals("Where it is sold", portuguese.description());
+        assertEquals(List.of(new Value("WEB", "Rede"), new Value("AGENT", "Agent")), portuguese.values());
+        assertEquals("Canal", brazilian.displayName());
+        assertEquals(List.of(new Value("WEB", "Internet"), new Value("AGENT", "Agent")), brazilian.values());
+        assertSame(model.dimension("channel"), model.dimension("channel", Locale.FRENCH));
+        assertSame(model.dimension("channel"), model.dimension("channel", Locale.ROOT));
+    }
+
+    @Test
+    void languageOfALowerLayerStaysUntilTheListIsReplaced() {
+        var shared = over(BUILT_IN,
+            "policy.properties",
+            "@type=String\n@is=policy\n@pattern=[A-Z]+\n~pattern.message=Capital letters\n",
+            "policy_fr.properties",
+            "~pattern.message=Lettres capitales\n",
+            "channel.properties",
+            "WEB=Web\nAGENT=Agent\n",
+            "channel_fr.properties",
+            "~displayName=Canal\nWEB=Toile\n");
+
+        var kept = over(shared, "channel_fr.properties", "AGENT=Courtier\n");
+        var replaced = over(shared, "channel.properties", "WEB=Web\nPHONE=Phone\n");
+
+        assertEquals("Lettres capitales", kept.dimension("policy", Locale.FRENCH).patternMessage());
+        assertEquals("Capital letters", kept.dimension("policy", Locale.GERMAN).patternMessage());
+        assertEquals(List.of(new Value("WEB", "Toile"), new Value("AGENT", "Courtier")),
+            kept.dimension("channel", Locale.FRENCH).values());
+        assertEquals("Canal", replaced.dimension("channel", Locale.FRENCH).displayName());
+        assertEquals(List.of(new Value("WEB", "Web"), new Value("PHONE", "Phone")),
+            replaced.dimension("channel", Locale.FRENCH).values());
     }
 
     private static PropertyModel over(PropertyModel lower, String... namesAndTexts) {

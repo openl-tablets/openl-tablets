@@ -34,6 +34,7 @@ import org.jspecify.annotations.NullMarked;
 import org.jspecify.annotations.Nullable;
 
 import org.openl.rules.context.DefaultRulesRuntimeContext;
+import org.openl.rules.context.RulesRuntimeContextFactory;
 import org.openl.rules.table.properties.model.Dimension;
 import org.openl.rules.table.properties.model.PropertyModel;
 import org.openl.rules.table.properties.model.Status;
@@ -46,7 +47,7 @@ import org.openl.rules.table.properties.model.Value;
  * type of its dimension: a date, a whole number or a text.
  *
  * <p>A text that is no code of the list of values of the dimension, or that does not match its pattern, is refused,
- * and so is a value of another type. A key the project does not declare is dropped, or refused when the mapper fails
+ * and so is a value of another type. The message of a pattern is given in the language of the request. A key the project does not declare is dropped, or refused when the mapper fails
  * on unknown properties.
  *
  * @author Yury Molchan
@@ -179,7 +180,8 @@ public final class RuntimeContextModule extends SimpleModule {
             }
             for (var name : redefined(model)) {
                 if (runtimeContext.getValue(name) instanceof String code) {
-                    checked(parser, Objects.requireNonNull(model.dimension(name)), code);
+                    var dimension = model.dimension(name, RulesRuntimeContextFactory.getLocale());
+                    checked(parser, Objects.requireNonNull(dimension), code);
                 }
             }
             return runtimeContext;
@@ -190,7 +192,7 @@ public final class RuntimeContextModule extends SimpleModule {
                                        DeserializationContext context,
                                        String name,
                                        Object value) throws IOException {
-            var dimension = model.dimension(name);
+            var dimension = model.dimension(name, RulesRuntimeContextFactory.getLocale());
             if (dimension == null || !isAttribute(dimension)) {
                 if (context.isEnabled(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES)) {
                     throw UnrecognizedPropertyException
