@@ -5,17 +5,18 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 class TableNameCheckerTest {
 
-    @Test
-    void testWithLegalSign() {
-        assertFalse(TableNameChecker.isInvalidJavaIdentifier("a$c"));
-    }
-
-    @Test
-    void testNameWithUnderscore() {
-        assertFalse(TableNameChecker.isInvalidJavaIdentifier("_ac"));
+    @ParameterizedTest
+    @ValueSource(strings = {
+            "a$c",
+            "_ac",
+            "a2c"})
+    void testWithLegalSign(String value) {
+        assertFalse(TableNameChecker.isInvalidJavaIdentifier(value));
     }
 
     @Test
@@ -28,11 +29,6 @@ class TableNameCheckerTest {
     @Test
     void testStartsWithNumber() {
         assertTrue(TableNameChecker.isInvalidJavaIdentifier("2ac134"));
-    }
-
-    @Test
-    void testContainsNumber() {
-        assertFalse(TableNameChecker.isInvalidJavaIdentifier("a2c"));
     }
 
     @Test
@@ -72,5 +68,4 @@ class TableNameCheckerTest {
     void emptyCharacters() {
         assertFalse(TableNameChecker.isValidJavaIdentifier("       af"));
     }
-
 }

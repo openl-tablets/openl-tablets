@@ -15,6 +15,8 @@ import java.math.BigDecimal;
 import java.math.BigInteger;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 
 import org.openl.IOpenParser;
 import org.openl.binding.INodeBinder;
@@ -177,29 +179,27 @@ class ParserTest {
         _testType("x.y", "chain");
     }
 
-    @Test
-    void testFunc() throws OpenLConfigurationException {
-        _testType("sin(5, 10)", "function");
+    @ParameterizedTest
+    @CsvSource(delimiter = '|', value = {
+            "sin(5, 10)|function",
+            "$100|identifier",
+            "$Step1:$Step7|range.variable"})
+    void testFunc(String value, String expected) throws OpenLConfigurationException {
+        _testType(value, expected);
     }
 
-    @Test
-    void testErr1() throws OpenLConfigurationException {
-        _testErrorMsg("sin(5, 10", "Need to close '('");
+    @ParameterizedTest
+    @CsvSource(delimiter = '|', quoteCharacter = '"', value = {
+            "sin(5, 10|Need to close '('",
+            "x=y{y=z}|Encountered",
+            "return u|Encountered"})
+    void testErr1(String value, String expected) throws OpenLConfigurationException {
+        _testErrorMsg(value, expected);
     }
 
     @Test
     void testErr2() throws OpenLConfigurationException {
         _testErrorMsg("\"abc", "Lexical error at line");
-    }
-
-    @Test
-    void testErr3() throws OpenLConfigurationException {
-        _testErrorMsg("x=y{y=z}", "Encountered");
-    }
-
-    @Test
-    void testErr4() throws OpenLConfigurationException {
-        _testErrorMsg("return u", "Encountered");
     }
 
     @Test
@@ -237,11 +237,6 @@ class ParserTest {
     }
 
     @Test
-    void testDollarStartsIdentifier() throws OpenLConfigurationException {
-        _testType("$100", "identifier");
-    }
-
-    @Test
     void testGroupedParseAndBind() throws Exception {
         _testLiteralParseAndBind(new IntNodeBinder(), "1,000", 1000, int.class, "literal.integer");
         _testLiteralParseAndBind(new IntNodeBinder(), "12,345,678", 12345678, int.class, "literal.integer");
@@ -274,11 +269,6 @@ class ParserTest {
         _testLiteral("11:40:33.744", "11:40:33.744", "literal.time");
         _testLiteral("2001-01-01 11:40:33.744", "2001-01-01 11:40:33.744", "literal.datetime");
 
-    }
-
-    @Test
-    void testRange() throws OpenLConfigurationException {
-        _testType("$Step1:$Step7", "range.variable");
     }
 
     @Test
@@ -477,5 +467,4 @@ class ParserTest {
     private static String wrapStrLit(String s) {
         return '\"' + s + '\"';
     }
-
 }

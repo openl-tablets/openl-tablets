@@ -3,6 +3,8 @@ package org.openl.rules.tbasic;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 
 import org.openl.rules.TestUtils;
 
@@ -10,42 +12,23 @@ import org.openl.rules.TestUtils;
  * Created by dl on 9/10/14.
  */
 class TestForEach {
-    @Test
-    void test1() {
-        TestUtils.assertEx("test/rules/tbasic1/FOR_EACH_F1.xls",
-                "Compilation failure. The cell should be of the array type");
+    @ParameterizedTest
+    @CsvSource(delimiter = '|', value = {
+            "test/rules/tbasic1/FOR_EACH_F1.xls|Compilation failure. The cell should be of the array type",
+            "test/rules/tbasic1/FOR_EACH_F5.xls|Compilation failure. The cell should be of the array type",
+            "test/rules/tbasic1/FOR_EACH_F6.xls|Compilation failure. The cell should be of the array type"})
+    void test1(String value, String expected) {
+        TestUtils.assertEx(value, expected);
     }
 
-    @Test
-    void test2() {
-        TestUtils.assertEx("test/rules/tbasic1/FOR_EACH_F2.xls", "Operation must have value in Condition.");
-    }
-
-    @Test
-    void test3() {
-        TestUtils.assertEx("test/rules/tbasic1/FOR_EACH_F3.xls", "Operation FOR EACH cannot be singleline.");
-    }
-
-    @Test
-    void test4() {
-        TestUtils.assertEx("test/rules/tbasic1/FOR_EACH_F4.xls", "Operation must have value in Action.");
-    }
-
-    @Test
-    void test5() {
-        TestUtils.assertEx("test/rules/tbasic1/FOR_EACH_F5.xls",
-                "Compilation failure. The cell should be of the array type");
-    }
-
-    @Test
-    void test6() {
-        TestUtils.assertEx("test/rules/tbasic1/FOR_EACH_F6.xls",
-                "Compilation failure. The cell should be of the array type");
-    }
-
-    @Test
-    void test7() {
-        TestUtils.assertEx("test/rules/tbasic1/FOR_EACH_F7.xls", "Variable 'el' is already defined.");
+    @ParameterizedTest
+    @CsvSource(delimiter = '|', quoteCharacter = '"', value = {
+            "test/rules/tbasic1/FOR_EACH_F2.xls|Operation must have value in Condition.",
+            "test/rules/tbasic1/FOR_EACH_F3.xls|Operation FOR EACH cannot be singleline.",
+            "test/rules/tbasic1/FOR_EACH_F4.xls|Operation must have value in Action.",
+            "test/rules/tbasic1/FOR_EACH_F7.xls|Variable 'el' is already defined."})
+    void test2(String value, String expected) {
+        TestUtils.assertEx(value, expected);
     }
 
     @Test

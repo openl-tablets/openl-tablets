@@ -3,7 +3,8 @@ package org.openl.spring.config;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 import org.springframework.context.annotation.Bean;
@@ -125,83 +126,31 @@ class EnableConditionTest {
     @Autowired
     ApplicationContext ctx;
 
-    @Test
-    void simpleProperty_true_shouldEnable() {
-        assertTrue(ctx.containsBean("simpleEnabled"));
+    @ParameterizedTest
+    @ValueSource(strings = {
+            "simpleEnabled",
+            "numericValue",
+            "multipleAllMatch",
+            "equalsMatch",
+            "notEqualsMatch",
+            "notEqualsMissingProp",
+            "mixedConditionsMatch"})
+    void simpleProperty_true_shouldEnable(String value) {
+        assertTrue(ctx.containsBean(value));
     }
 
-    @Test
-    void simpleProperty_false_shouldDisable() {
-        assertFalse(ctx.containsBean("simpleDisabled"));
-    }
-
-    @Test
-    void simpleProperty_missing_shouldDisable() {
-        assertFalse(ctx.containsBean("simpleMissing"));
-    }
-
-    @Test
-    void simpleProperty_blank_shouldDisable() {
-        assertFalse(ctx.containsBean("simpleBlank"));
-    }
-
-    @Test
-    void simpleProperty_numeric_shouldEnable() {
-        assertTrue(ctx.containsBean("numericValue"));
-    }
-
-    @Test
-    void simpleProperty_uppercaseFalse_shouldDisable() {
-        assertFalse(ctx.containsBean("uppercaseFalse"));
-    }
-
-    @Test
-    void multipleProperties_allMatch_shouldEnable() {
-        assertTrue(ctx.containsBean("multipleAllMatch"));
-    }
-
-    @Test
-    void multipleProperties_oneFalse_shouldDisable() {
-        assertFalse(ctx.containsBean("multipleOneFalse"));
-    }
-
-    @Test
-    void equalsExpression_match_shouldEnable() {
-        assertTrue(ctx.containsBean("equalsMatch"));
-    }
-
-    @Test
-    void equalsExpression_mismatch_shouldDisable() {
-        assertFalse(ctx.containsBean("equalsMismatch"));
-    }
-
-    @Test
-    void notEqualsExpression_match_shouldEnable() {
-        assertTrue(ctx.containsBean("notEqualsMatch"));
-    }
-
-    @Test
-    void notEqualsExpression_mismatch_shouldDisable() {
-        assertFalse(ctx.containsBean("notEqualsMismatch"));
-    }
-
-    @Test
-    void equalsExpression_missingProperty_shouldDisable() {
-        assertFalse(ctx.containsBean("equalsMissingProp"));
-    }
-
-    @Test
-    void notEqualsExpression_missingProperty_shouldEnable() {
-        assertTrue(ctx.containsBean("notEqualsMissingProp"));
-    }
-
-    @Test
-    void mixedSimpleAndExpression_allTrue_shouldEnable() {
-        assertTrue(ctx.containsBean("mixedConditionsMatch"));
-    }
-
-    @Test
-    void mixedSimpleAndExpression_oneFalse_shouldDisable() {
-        assertFalse(ctx.containsBean("mixedConditionsMismatch"));
+    @ParameterizedTest
+    @ValueSource(strings = {
+            "simpleDisabled",
+            "simpleMissing",
+            "simpleBlank",
+            "uppercaseFalse",
+            "multipleOneFalse",
+            "equalsMismatch",
+            "notEqualsMismatch",
+            "equalsMissingProp",
+            "mixedConditionsMismatch"})
+    void simpleProperty_false_shouldDisable(String value) {
+        assertFalse(ctx.containsBean(value));
     }
 }
