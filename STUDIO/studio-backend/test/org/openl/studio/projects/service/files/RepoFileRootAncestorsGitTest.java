@@ -11,8 +11,6 @@ import static org.mockito.Mockito.mock;
 
 import java.io.File;
 import java.io.IOException;
-import java.nio.file.Files;
-import java.nio.file.StandardOpenOption;
 
 import org.eclipse.jgit.api.Git;
 import org.eclipse.jgit.api.errors.GitAPIException;
@@ -26,7 +24,6 @@ import org.springframework.security.acls.model.Permission;
 import org.openl.rules.project.abstraction.AProject;
 import org.openl.rules.project.abstraction.AProjectArtefact;
 import org.openl.rules.repository.api.Repository;
-import org.openl.rules.repository.git.GitRepositoryFactory;
 import org.openl.rules.rest.acl.service.AclProjectsHelper;
 import org.openl.rules.workspace.dtr.DesignTimeRepository;
 import org.openl.security.acl.repository.RepositoryAclService;
@@ -52,7 +49,7 @@ class RepoFileRootAncestorsGitTest {
     @BeforeEach
     void setUp() throws GitAPIException, IOException {
         seedRemoteRepository();
-        repository = openGitRepository();
+        repository = GitTestFiles.openGitRepository(remoteRoot, localRepositoriesFolder);
 
         AclProjectsHelper aclProjectsHelper = mock(AclProjectsHelper.class);
         lenient().when(aclProjectsHelper.hasPermission(any(AProject.class), eq(BasePermission.READ)))
@@ -101,31 +98,12 @@ class RepoFileRootAncestorsGitTest {
     private void seedRemoteRepository() throws GitAPIException, IOException {
         try (var git = Git.init().setDirectory(remoteRoot).call()) {
             var rootDir = git.getRepository().getDirectory().getParentFile();
-            writeFile(new File(rootDir, "AGENTS.md"), "# root");
-            writeFile(new File(rootDir, "services/AGENTS.md"), "# services");
-            writeFile(new File(rootDir, "services/rating/AGENTS.md"), "# rating");
-            writeFile(new File(rootDir, "services/rating/config/AGENTS.md"), "# config");
+            GitTestFiles.writeFile(new File(rootDir, "AGENTS.md"), "# root");
+            GitTestFiles.writeFile(new File(rootDir, "services/AGENTS.md"), "# services");
+            GitTestFiles.writeFile(new File(rootDir, "services/rating/AGENTS.md"), "# rating");
+            GitTestFiles.writeFile(new File(rootDir, "services/rating/config/AGENTS.md"), "# config");
             git.add().addFilepattern(".").call();
             git.commit().setMessage("Seed ancestor fixture").setCommitter("Test", "test@openl.org").call();
         }
-    }
-
-    private Repository openGitRepository() {
-        return new GitRepositoryFactory().create(key -> switch (key) {
-            case "id" -> "design";
-            case "uri" -> remoteRoot.toURI().toString();
-            case "local-repositories-folder" -> localRepositoriesFolder.getAbsolutePath();
-            default -> null;
-        });
-    }
-
-    private static void writeFile(File file, String content) throws IOException {
-        var path = file.toPath();
-        var parent = path.getParent();
-        if (parent != null) {
-            Files.createDirectories(parent);
-        }
-        Files.writeString(path, content,
-                StandardOpenOption.CREATE, StandardOpenOption.TRUNCATE_EXISTING);
     }
 }

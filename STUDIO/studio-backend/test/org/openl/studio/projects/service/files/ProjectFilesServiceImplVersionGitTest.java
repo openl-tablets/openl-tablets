@@ -10,8 +10,6 @@ import static org.mockito.Mockito.mock;
 import java.io.File;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
-import java.nio.file.Files;
-import java.nio.file.StandardOpenOption;
 import java.util.List;
 
 import org.eclipse.jgit.api.Git;
@@ -28,7 +26,6 @@ import org.openl.rules.project.abstraction.AProjectResource;
 import org.openl.rules.repository.IgnoredPaths;
 import org.openl.rules.repository.ProjectFiles;
 import org.openl.rules.repository.api.Repository;
-import org.openl.rules.repository.git.GitRepositoryFactory;
 import org.openl.rules.rest.acl.service.AclProjectsHelper;
 import org.openl.rules.workspace.dtr.DesignTimeRepository;
 import org.openl.security.acl.repository.RepositoryAclServiceProvider;
@@ -65,7 +62,7 @@ class ProjectFilesServiceImplVersionGitTest {
     @BeforeEach
     void setUp() throws GitAPIException, IOException {
         seedRemoteRepository();
-        repository = openGitRepository();
+        repository = GitTestFiles.openGitRepository(remoteRoot, localRepositoriesFolder);
 
         AclProjectsHelper aclProjectsHelper = mock(AclProjectsHelper.class);
         lenient().when(aclProjectsHelper.hasPermission(any(AProject.class), eq(BasePermission.READ)))
@@ -121,7 +118,7 @@ class ProjectFilesServiceImplVersionGitTest {
         try (var git = Git.init().setDirectory(remoteRoot).call()) {
             var rootDir = git.getRepository().getDirectory().getParentFile();
 
-            writeFile(new File(rootDir, FILE_PATH), "version one");
+            GitTestFiles.writeFile(new File(rootDir, FILE_PATH), "version one");
             git.add().addFilepattern(".").call();
             var first = git.commit()
                     .setMessage("Add sample")
@@ -129,7 +126,7 @@ class ProjectFilesServiceImplVersionGitTest {
                     .call();
             firstVersion = first.getName();
 
-            writeFile(new File(rootDir, FILE_PATH), "version two");
+            GitTestFiles.writeFile(new File(rootDir, FILE_PATH), "version two");
             git.add().addFilepattern(".").call();
             var second = git.commit()
                     .setMessage("Update sample")
@@ -137,24 +134,5 @@ class ProjectFilesServiceImplVersionGitTest {
                     .call();
             secondVersion = second.getName();
         }
-    }
-
-    private Repository openGitRepository() {
-        return new GitRepositoryFactory().create(key -> switch (key) {
-            case "id" -> "design";
-            case "uri" -> remoteRoot.toURI().toString();
-            case "local-repositories-folder" -> localRepositoriesFolder.getAbsolutePath();
-            default -> null;
-        });
-    }
-
-    private static void writeFile(File file, String content) throws IOException {
-        var path = file.toPath();
-        var parent = path.getParent();
-        if (parent != null) {
-            Files.createDirectories(parent);
-        }
-        Files.writeString(path, content,
-                StandardOpenOption.CREATE, StandardOpenOption.TRUNCATE_EXISTING);
     }
 }

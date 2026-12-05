@@ -17,6 +17,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.function.Consumer;
 
+import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -64,12 +65,7 @@ class CreateUpdateProjectModelValidatorTest extends AbstractConstraintValidatorT
     @Test
     void testCreateProject_Valid() throws IOException {
         mockDesignRepository(Repository.class, "design-rating", builder -> builder.setVersions(true));
-        CreateUpdateProjectModel model = new CreateUpdateProjectModel("design-rating",
-                "John Doe",
-                "Example 1 - Bank Rating",
-                null,
-                null,
-                false);
+        CreateUpdateProjectModel model = bankRating(null);
 
         assertNull(validateAndGetResult(model, validator));
     }
@@ -112,13 +108,7 @@ class CreateUpdateProjectModelValidatorTest extends AbstractConstraintValidatorT
                 "design-rating",
                 builder -> builder.setBranches(true));
         when(repository.getBaseBranch()).thenReturn("master");
-        var model = new CreateUpdateProjectModel("design-rating",
-                "John Doe",
-                "Example 1 - Bank Rating",
-                null,
-                null,
-                false,
-                "master");
+        var model = onBranch("design-rating", "master");
 
         assertNull(validateAndGetResult(model, validator));
 
@@ -132,13 +122,7 @@ class CreateUpdateProjectModelValidatorTest extends AbstractConstraintValidatorT
                 "design-rating",
                 builder -> builder.setBranches(true));
         when(repository.getBaseBranch()).thenReturn("master");
-        var model = new CreateUpdateProjectModel("design-rating",
-                "John Doe",
-                "Example 1 - Bank Rating",
-                null,
-                null,
-                false,
-                "feature bad");
+        var model = onBranch("design-rating", "feature bad");
 
         var result = validateAndGetResult(model, validator);
 
@@ -161,13 +145,7 @@ class CreateUpdateProjectModelValidatorTest extends AbstractConstraintValidatorT
         when(repository.getBaseBranch()).thenReturn("master");
         when(repository.isValidBranchName("feature/rates")).thenReturn(true);
         when(repository.branchExists("feature/rates")).thenReturn(false);
-        var model = new CreateUpdateProjectModel("design-pattern",
-                "John Doe",
-                "Example 1 - Bank Rating",
-                null,
-                null,
-                false,
-                "feature/rates");
+        var model = onBranch("design-pattern", "feature/rates");
 
         var result = validateAndGetResult(model, validator);
 
@@ -188,13 +166,7 @@ class CreateUpdateProjectModelValidatorTest extends AbstractConstraintValidatorT
         when(repository.isValidBranchName("feature/rates")).thenReturn(true);
         when(repository.branchExists("feature/rates")).thenReturn(true);
         when(repository.forBranch("feature/rates")).thenReturn(target);
-        var model = new CreateUpdateProjectModel("design-rating",
-                "John Doe",
-                "Example 1 - Bank Rating",
-                null,
-                null,
-                false,
-                "feature/rates");
+        var model = onBranch("design-rating", "feature/rates");
 
         assertNull(validateAndGetResult(model, validator));
 
@@ -213,13 +185,7 @@ class CreateUpdateProjectModelValidatorTest extends AbstractConstraintValidatorT
         when(repository.branchExists("FEATURE/RATES")).thenReturn(true);
         when(repository.listBranches()).thenReturn(List.of("feature/rates"));
         when(repository.forBranch("feature/rates")).thenReturn(target);
-        var model = new CreateUpdateProjectModel("design-rating",
-                "John Doe",
-                "Example 1 - Bank Rating",
-                null,
-                null,
-                false,
-                "FEATURE/RATES");
+        var model = onBranch("design-rating", "FEATURE/RATES");
 
         assertNull(validateAndGetResult(model, validator));
 
@@ -237,13 +203,7 @@ class CreateUpdateProjectModelValidatorTest extends AbstractConstraintValidatorT
         when(repository.isValidBranchName("feature/rates")).thenReturn(true);
         when(repository.branchExists("feature/rates")).thenReturn(false);
         when(repository.listBranches()).thenReturn(List.of());
-        var model = new CreateUpdateProjectModel("design-rating",
-                "John Doe",
-                "Example 1 - Bank Rating",
-                null,
-                null,
-                false,
-                "feature/rates");
+        var model = onBranch("design-rating", "feature/rates");
 
         assertNull(validateAndGetResult(model, validator));
 
@@ -418,12 +378,7 @@ class CreateUpdateProjectModelValidatorTest extends AbstractConstraintValidatorT
     @Test
     void testCreateProject_NotValid5() throws IOException {
         mockDesignRepository(Repository.class, "design-rating", builder -> builder.setVersions(true));
-        CreateUpdateProjectModel model = new CreateUpdateProjectModel("design-rating",
-                "John Doe",
-                "Example 1 - Bank Rating",
-                "foo/bar/Example 1 - Bank Rating",
-                null,
-                false);
+        CreateUpdateProjectModel model = bankRating("foo/bar/Example 1 - Bank Rating");
         when(designTimeRepository.hasProjectInAnyBranch("design-rating", model.getProjectName()))
                 .thenReturn(Boolean.TRUE);
 
@@ -435,12 +390,7 @@ class CreateUpdateProjectModelValidatorTest extends AbstractConstraintValidatorT
     @Test
     void testCreateProject_NotValid6() throws IOException {
         MappedRepository mockedRepo = mockDesignRepository(MappedRepository.class, "design-rating", NO_EXTRA_FEATURES);
-        CreateUpdateProjectModel model = new CreateUpdateProjectModel("design-rating",
-                "John Doe",
-                "Example 1 - Bank Rating",
-                "foo/bar/Example 1 - Bank Rating",
-                null,
-                false);
+        CreateUpdateProjectModel model = bankRating("foo/bar/Example 1 - Bank Rating");
 
         var fileData = mock(FileData.class);
         when(mockedRepo.check(model.getFullPath())).thenReturn(fileData);
@@ -454,12 +404,7 @@ class CreateUpdateProjectModelValidatorTest extends AbstractConstraintValidatorT
     @Test
     void testCreateProject_DeletedMappedPathIsAvailable() throws IOException {
         MappedRepository mockedRepo = mockDesignRepository(MappedRepository.class, "design-rating", NO_EXTRA_FEATURES);
-        CreateUpdateProjectModel model = new CreateUpdateProjectModel("design-rating",
-                "John Doe",
-                "Example 1 - Bank Rating",
-                "foo/bar/Example 1 - Bank Rating",
-                null,
-                false);
+        CreateUpdateProjectModel model = bankRating("foo/bar/Example 1 - Bank Rating");
         FileData deletedProject = new FileData();
         deletedProject.setDeleted(true);
 
@@ -471,12 +416,7 @@ class CreateUpdateProjectModelValidatorTest extends AbstractConstraintValidatorT
     @Test
     void testCreateProject_NotValid7() throws IOException {
         mockDesignRepository(MappedRepository.class, "design-rating", NO_EXTRA_FEATURES);
-        CreateUpdateProjectModel model = new CreateUpdateProjectModel("design-rating",
-                "John Doe",
-                "Example 1 - Bank Rating",
-                "foo/bar/Example 1 - Bank Rating",
-                null,
-                false);
+        CreateUpdateProjectModel model = bankRating("foo/bar/Example 1 - Bank Rating");
 
         RulesProject mockProject = mock(RulesProject.class);
         when(mockProject.getRealPath()).thenReturn("foo");
@@ -492,12 +432,7 @@ class CreateUpdateProjectModelValidatorTest extends AbstractConstraintValidatorT
     @Test
     void testCreateProject_NotValid8() throws IOException {
         mockDesignRepository(MappedRepository.class, "design-rating", NO_EXTRA_FEATURES);
-        CreateUpdateProjectModel model = new CreateUpdateProjectModel("design-rating",
-                "John Doe",
-                "Example 1 - Bank Rating",
-                "foo/bar/Example 1 - Bank Rating",
-                null,
-                false);
+        CreateUpdateProjectModel model = bankRating("foo/bar/Example 1 - Bank Rating");
 
         RulesProject mockProject = mock(RulesProject.class);
         when(mockProject.getRealPath()).thenReturn("foo/bar/Example 1 - Bank Rating/foo");
@@ -624,4 +559,11 @@ class CreateUpdateProjectModelValidatorTest extends AbstractConstraintValidatorT
         return mockedRepo;
     }
 
+    private static CreateUpdateProjectModel bankRating(@Nullable String path) {
+        return new CreateUpdateProjectModel("design-rating", "John Doe", "Example 1 - Bank Rating", path, null, false);
+    }
+
+    private static CreateUpdateProjectModel onBranch(String repository, String branch) {
+        return new CreateUpdateProjectModel(repository, "John Doe", "Example 1 - Bank Rating", null, null, false, branch);
+    }
 }

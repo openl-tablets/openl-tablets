@@ -13,8 +13,6 @@ import static org.mockito.Mockito.when;
 
 import java.io.File;
 import java.io.IOException;
-import java.nio.file.Files;
-import java.nio.file.StandardOpenOption;
 import java.util.List;
 
 import org.eclipse.jgit.api.Git;
@@ -29,7 +27,6 @@ import org.springframework.security.acls.model.Permission;
 import org.openl.rules.project.abstraction.AProject;
 import org.openl.rules.project.abstraction.AProjectArtefact;
 import org.openl.rules.repository.api.Repository;
-import org.openl.rules.repository.git.GitRepositoryFactory;
 import org.openl.rules.rest.acl.service.AclProjectsHelper;
 import org.openl.security.acl.repository.RepositoryAclService;
 import org.openl.security.acl.repository.RepositoryAclServiceProvider;
@@ -73,7 +70,7 @@ class ProjectFileLookupServiceImplGitTest {
     @BeforeEach
     void setUp() throws GitAPIException, IOException {
         seedRemoteRepository();
-        repository = openGitRepository();
+        repository = GitTestFiles.openGitRepository(remoteRoot, localRepositoriesFolder);
         AclProjectsHelper aclProjectsHelper = mock(AclProjectsHelper.class);
         lenient().when(aclProjectsHelper.hasPermission(any(AProjectArtefact.class), eq(BasePermission.READ)))
                 .thenReturn(true);
@@ -198,35 +195,16 @@ class ProjectFileLookupServiceImplGitTest {
     private void seedRemoteRepository() throws GitAPIException, IOException {
         try (var git = Git.init().setDirectory(remoteRoot).call()) {
             var root = git.getRepository().getDirectory().getParentFile();
-            writeFile(new File(root, "AGENTS.md"), "# root agents");
-            writeFile(new File(root, "services/AGENTS.md"), "# services agents");
-            writeFile(new File(root, "services/rating/AGENTS.md"), "# project agents");
-            writeFile(new File(root, "services/rating/rules.xlsx"), "fake xlsx body");
-            writeFile(new File(root, "services/rating/config/AGENTS.md"), "# nested project agents");
+            GitTestFiles.writeFile(new File(root, "AGENTS.md"), "# root agents");
+            GitTestFiles.writeFile(new File(root, "services/AGENTS.md"), "# services agents");
+            GitTestFiles.writeFile(new File(root, "services/rating/AGENTS.md"), "# project agents");
+            GitTestFiles.writeFile(new File(root, "services/rating/rules.xlsx"), "fake xlsx body");
+            GitTestFiles.writeFile(new File(root, "services/rating/config/AGENTS.md"), "# nested project agents");
             git.add().addFilepattern(".").call();
             git.commit()
                     .setMessage("Seed AGENTS lookup fixture")
                     .setCommitter("Test", "test@openl.org")
                     .call();
         }
-    }
-
-    private Repository openGitRepository() {
-        return new GitRepositoryFactory().create(key -> switch (key) {
-            case "id" -> "design";
-            case "uri" -> remoteRoot.toURI().toString();
-            case "local-repositories-folder" -> localRepositoriesFolder.getAbsolutePath();
-            default -> null;
-        });
-    }
-
-    private static void writeFile(File file, String content) throws IOException {
-        var path = file.toPath();
-        var parent = path.getParent();
-        if (parent != null) {
-            Files.createDirectories(parent);
-        }
-        Files.writeString(path, content,
-                StandardOpenOption.CREATE, StandardOpenOption.TRUNCATE_EXISTING);
     }
 }
