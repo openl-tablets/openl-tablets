@@ -1,0 +1,1 @@
+ERROR: business-properties/day.properties:2: '@in' does not fit the type of the dimension.

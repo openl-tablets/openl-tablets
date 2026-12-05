@@ -1,0 +1,1 @@
+ERROR: business-properties/segment.properties:1: '@to' does not fit the type of the dimension.

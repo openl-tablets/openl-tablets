@@ -1,0 +1,8 @@
+<project>
+    <name>EPBDS-7115_Attribute_no_file_declares_in_a_test</name>
+    <modules>
+        <module>
+            <rules-root path="rules/Main"/>
+        </module>
+    </modules>
+</project>

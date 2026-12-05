@@ -1,0 +1,1 @@
+ERROR: business-properties/priority.conf: The rule 'max minAge' of a lower layer does not fit the property any more: give the list of the rules.

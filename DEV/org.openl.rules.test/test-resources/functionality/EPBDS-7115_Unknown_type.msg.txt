@@ -1,0 +1,1 @@
+ERROR: business-properties/amount.properties:1: 'Double' is not a type. The types are Date, Integer, String and Enum.

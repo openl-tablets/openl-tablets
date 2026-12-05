@@ -89,8 +89,9 @@ The workbooks are grouped into folders in the order of the Reference Guide:
   transposed tables, external conditions, returns and actions.
 - **`3-Calculations`** — `Spreadsheets`: spreadsheet steps, columns, ranges and nested spreadsheets.
 - **`4-Testing`** — `TestTables`: inputs and expected values, precision, expected errors, Run tables.
-- **`5-Project`** — `Environment`, `Properties`, `Versioning`, `RuntimeContext`, `Localization`: Java imports and
-  module dependencies, table properties, rule versions, the runtime context, localized messages.
+- **`5-Project`** — `Environment`, `Properties`, `Versioning`, `BusinessProperties`, `RuntimeContext`,
+  `Localization`: Java imports and module dependencies, table properties, rule versions, business dimensions the
+  project declares or overrides in its `business-properties` folder, the runtime context, localized messages.
 - **`6-Language`** — `Operators`, `Numbers`, `BusinessExpressions`, `Expressions`, `ArrayOperators`,
   `ValuesAndRanges`: arithmetic, comparison, logical and assignment operators, the null literal in arithmetic, the
   limits of every number type, types of results, overflow, casts and special values, remainder and power edge cases,

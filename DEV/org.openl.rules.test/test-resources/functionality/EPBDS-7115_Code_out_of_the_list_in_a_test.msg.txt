@@ -1,0 +1,1 @@
+ERROR: The value 'PHONE' is outside of valid domain 'Channel'. Valid values: [AGENT, BROKER, DIRECT]

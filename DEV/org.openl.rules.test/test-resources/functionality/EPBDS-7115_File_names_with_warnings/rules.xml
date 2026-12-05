@@ -1,0 +1,9 @@
+<project>
+    <name>EPBDS-7115_File_names_with_warnings</name>
+    <modules>
+        <module>
+            <rules-root path="rules/*"/>
+        </module>
+    </modules>
+    <properties-file-name-pattern>Offer-%channel%</properties-file-name-pattern>
+</project>

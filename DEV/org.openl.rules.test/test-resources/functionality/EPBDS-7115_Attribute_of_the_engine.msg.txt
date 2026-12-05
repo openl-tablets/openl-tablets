@@ -1,0 +1,1 @@
+ERROR: business-properties/locale.properties: 'locale' is an attribute of the engine.

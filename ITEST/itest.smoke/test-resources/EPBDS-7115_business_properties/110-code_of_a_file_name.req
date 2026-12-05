@@ -1,0 +1,7 @@
+POST /business-properties/offer HTTP/1.1
+Content-Type: application/json
+
+{
+  "runtimeContext": {"channel": "WEB"},
+  "name": "Ann"
+}

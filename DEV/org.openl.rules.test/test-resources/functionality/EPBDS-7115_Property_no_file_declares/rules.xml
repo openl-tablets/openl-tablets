@@ -1,0 +1,8 @@
+<project>
+    <name>EPBDS-7115_Property_no_file_declares</name>
+    <modules>
+        <module>
+            <rules-root path="rules/Main"/>
+        </module>
+    </modules>
+</project>

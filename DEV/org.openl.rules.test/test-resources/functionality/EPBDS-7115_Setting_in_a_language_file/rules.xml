@@ -1,0 +1,8 @@
+<project>
+    <name>EPBDS-7115_Setting_in_a_language_file</name>
+    <modules>
+        <module>
+            <rules-root path="rules/Main"/>
+        </module>
+    </modules>
+</project>

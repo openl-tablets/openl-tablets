@@ -1,0 +1,8 @@
+<project>
+    <name>EPBDS-7115_Invalid_property_name</name>
+    <modules>
+        <module>
+            <rules-root path="rules/Main"/>
+        </module>
+    </modules>
+</project>

@@ -1,0 +1,1 @@
+ERROR: business-properties/age.properties:2: A dimension has '@from' and '@to', or one of '@in', '@is' and '@label', and no other mix.

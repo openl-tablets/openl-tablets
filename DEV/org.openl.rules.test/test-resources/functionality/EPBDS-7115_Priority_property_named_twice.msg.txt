@@ -1,0 +1,1 @@
+ERROR: business-properties/priority.conf:3: The property 'effectiveDate' is named by two rules.

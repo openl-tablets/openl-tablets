@@ -1,0 +1,1 @@
+ERROR: Field 'note' is not found in type 'org.openl.rules.context.DefaultRulesRuntimeContext'.
