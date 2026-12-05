@@ -851,7 +851,16 @@ Each stage is one change that builds and passes on its own.
       `Value '<text>' of the property '<name>' is not valid.` followed by `Its list of values has no such code.`,
       or by the `~pattern.message`, or by the pattern when the project wrote no message. A value a call gives is
       checked in stage 7.
-6. **Priority.** `priority.conf` and `specific`.
+6. **Priority.** Done. `priority.conf` and `specific`.
+    - `PropertyModelLoader` reads the rules of `priority.conf` in the order of its lines and tells the line of a
+      mistake. The list of a project replaces the list under it, and two dependencies with different lists make
+      the project give its own.
+    - `DispatchPlan` compares the tables that fit a call rule by rule: `max` and `min` by the value, `specific` by
+      the number of the listed values, where a table with no value loses. The more specific table still wins after
+      the list.
+    - Two tables each narrower than the other in one dimension fail the call with `Ambiguous dispatch for method`
+      as before. A `specific` rule of the project tells them apart, and the first of two such rules decides.
+    - The dispatcher table OpenL Studio shows lists the versions in the order of the same plan.
 7. **OpenL Rule Services.** Requests, the OpenAPI schema with the new names of the value types, logging.
 8. **OpenL Studio.** The REST definitions from the model, the editors, the MCP tool.
 9. **Documentation.** `Docs/ref/business-properties.md` as the specification, with the properties reference of

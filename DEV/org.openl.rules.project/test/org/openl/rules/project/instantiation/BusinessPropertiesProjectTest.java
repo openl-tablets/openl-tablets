@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotSame;
 import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.IOException;
@@ -18,6 +19,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
+import org.openl.exception.OpenLRuntimeException;
 import org.openl.message.OpenLMessage;
 import org.openl.message.Severity;
 import org.openl.rules.context.DefaultRulesRuntimeContext;
@@ -82,6 +84,63 @@ class BusinessPropertiesProjectTest {
         write("main/business-properties/priority.conf", "max origin\n");
 
         assertEquals("Deviation", greet(factory()));
+    }
+
+    @Test
+    void specificRuleOfAProjectTellsApartTheTablesNoOtherStepDoes() throws Exception {
+        writeCrossedVersions();
+        assertThrows(OpenLRuntimeException.class, () -> greetWebRetail(factory()));
+
+        write("main/business-properties/priority.conf", "specific channel\n");
+        assertEquals("channel", greetWebRetail(factory()));
+
+        write("main/business-properties/priority.conf", "specific segment\nspecific channel\n");
+        assertEquals("segment", greetWebRetail(factory()));
+    }
+
+    /**
+     * Writes two versions of the rule, each of which is narrower than the other in one dimension, so neither is the
+     * more specific one. Each answers the dimension it is narrower in.
+     */
+    private void writeCrossedVersions() throws IOException {
+        write("main/business-properties/channel.properties", "WEB=Web\nAGENT=Agent\n");
+        write("main/business-properties/segment.properties", "RETAIL=Retail\nCORP=Corporate\n");
+        try (var workbook = new XSSFWorkbook();
+                var output = Files.newOutputStream(workspace.resolve("main/rules.xlsx"))) {
+            var sheet = workbook.createSheet("Rules");
+            writeVersion(sheet, 1, "WEB", "RETAIL,CORP", "channel");
+            writeVersion(sheet, 8, "WEB,AGENT", "RETAIL", "segment");
+            workbook.write(output);
+        }
+    }
+
+    private static void writeVersion(Sheet sheet, int row, String channel, String segment, String result) {
+        var rows = new String[][]{ { "SimpleRules String greet()", "", "" },
+                { "properties", "channel", channel },
+                { "", "segment", segment },
+                { "Result", "", "" },
+                { result, "", "" } };
+        for (var i = 0; i < rows.length; i++) {
+            var line = sheet.createRow(row + i);
+            for (var j = 0; j < rows[i].length; j++) {
+                line.createCell(j + 1).setCellValue(rows[i][j]);
+            }
+            if (rows[i][1].isEmpty()) {
+                sheet.addMergedRegion(new CellRangeAddress(row + i, row + i, 1, 3));
+            }
+        }
+        sheet.addMergedRegion(new CellRangeAddress(row + 1, row + 2, 1, 1));
+    }
+
+    /** Calls the rule for the channel WEB and the segment RETAIL, which both versions fit. */
+    private static Object greetWebRetail(SimpleProjectEngineFactory<Object> factory) throws Exception {
+        var module = module(factory);
+        var env = new SimpleRulesVM().getRuntimeEnv();
+        var context = new DefaultRulesRuntimeContext();
+        context.setValue("channel", "WEB");
+        context.setValue("segment", "RETAIL");
+        env.setContext(context);
+        return module.getMethod("greet", IOpenClass.EMPTY).invoke(module.newInstance(env), new Object[0], env);
     }
 
     @Test
