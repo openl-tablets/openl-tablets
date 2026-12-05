@@ -90,7 +90,7 @@ Not goals:
 | Business properties only | The text files define the business properties. The properties the engine and OpenL Studio read for themselves stay defined in Java. |
 | Values | Codes with display names. The built-in lists stay the Java enums until a project redefines them. |
 | Value types | An `Enum` defines a type of the rules, named after its file in upper case: `channel` gives `Channel`, `usState` gives `UsState`. |
-| Built-in value types | `country` gives `Country`, and `CountriesEnum` stays as an alias. OpenAPI schemas use `Country`. |
+| Built-in value types | `country` gives `Country`, and `CountriesEnum` stays as an alias. OpenAPI schemas keep the codes inline in the schema of the context. |
 | Custom values at run time | Codes. Matching compares codes, so an enum constant and a code of the same name are equal. |
 | Runtime context | A custom attribute is read and written by name. The typed accessors stay for the built-in ones. |
 | Priority | `priority.conf`, a rule per line: `max`, `min` and the new `specific`, in the order of the lines. The built-in list is today's order. |
@@ -275,10 +275,11 @@ The first character of a line tells what the line is.
 - The `@` lines, then the `~` lines, are written before the values by convention. Their place in the file changes
   nothing.
 - No key tells how a date is written. A table holds a date as a date cell of Excel, a request holds an ISO
-  date, and OpenL Studio shows a date in its own format. The `format` column of the workbook is not carried over.
+  date, and OpenL Studio shows a date in its own format. The definition of a `Date` property keeps the one format OpenL Studio always showed a
+  date of a table property in, `MM/dd/yyyy hh:mm a`.
 - What is the same for every business property is no key: it is set on the tables that are dispatched and on
   Properties tables, at the levels of the module, the category and the table, it has no default value, and OpenL
-  Studio lists it in the group **Business Dimension**, a [label](#labels) in the group **Info**.
+  Studio lists it in the group **Business Dimension**, a [label](#labels) too, as the built-in `origin` is.
 - **The attributes of the engine** — `locale` is an attribute no file declares. The engine declares it, and a
   project cannot: a file named `locale.properties` is an error.
 
@@ -396,13 +397,15 @@ locale is spelled as in the names of the `i18n/message` files. The file is optio
 - The codes are never translated. The tables, the requests and the file names hold the same codes in every locale.
 - A project that replaces the list of a dimension drops the files of the locales of the lower layers for it: their
   display names belong to another list. The `~` texts of the lower layers stay.
-- Who reads them: OpenL Studio, by the language of the user, and its REST API, by `Accept-Language`. The engine and
-  OpenL Rule Services read no title, hint or display name.
+- Who reads them: nobody yet. OpenL Studio shows the texts of the file with no locale, whatever the language of
+  the user or `Accept-Language`; showing them by language is a later step. The engine and OpenL Rule Services read
+  no title, hint or display name.
 - `~pattern.message` is the one text they read too. An error of a table gives the text of the file with no
   locale, as every message of the compilation is in one language. OpenL Rule Services answer a request in the
   language it asks for.
-- A name that ends like a locale, such as `rate_fr`, is told apart by the dimensions that exist: a file is a
-  locale file only when the name before the suffix is a dimension and the full name is none.
+- A file with `_` in its name is always a locale file: a name of a dimension is a Java identifier in lower camel
+  case and holds no `_`. `rate_fr.properties` with no `rate.properties` in any layer is an error that tells to add
+  it.
 
 ### Priority
 
@@ -456,7 +459,9 @@ flowchart TB
 - **Dependencies in the order of `rules.xml`.** Each gives its own model, already built over the layers under it.
 - **Two dependencies that disagree** — another value of one key of a dimension, or another content of a list — are
   an error, unless the project gives that key, or that list, itself and so decides. A dependency that leaves a
-  key or a list as the built-in model has it does not disagree with one that changes it.
+  key or a list as the built-in model has it does not disagree with one that changes it. Neither does a
+  dependency that passes on what a layer under the other one gives: in a diamond, where `A` depends on `B` and `C`
+  and both depend on `D`, what `B` changes over `D` wins over what `C` passes on from `D`.
 - **An empty setting takes a lower one away.** `@pattern=` with no value drops the pattern a lower layer gives.
 - **Only business properties** are layered. An
   [OpenL property](#business-properties-and-openl-properties) is the same in every project.
@@ -489,12 +494,13 @@ OpenL keeps two different things under the one word *property*. They share a pla
 
 ### What a project cannot break
 
-The model of a project is checked when it is built, before any table is read.
+The model of a project is checked when it is built, before any table is read. The tables of the dependencies
+are checked against it when a module of the project takes them.
 
 - A table of a dependency holds a code the list of the project does not have: an error that names the table and
   the code.
-- A table of a dependency sets a property the project renamed or took away: an error that names the table and the
-  property.
+- A table of a dependency sets a property the project renamed, took away or disabled: an error that names the
+  table and the property.
 - A priority rule names a property that does not exist.
 - A setting does not fit the type: `@from` on a `String`, `@in` on a `Date`.
 - Two settings, of one file or of two, name one table property.
@@ -502,7 +508,12 @@ The model of a project is checked when it is built, before any table is read.
 - A dimension changes its shape against a lower layer in a way its tables cannot be read with: `@in` to `@is`, a
   `Date` to a `String`.
 
-Each error names the file and the line, and is a compilation error of the project.
+Each error names the file, and the line when the mistake is of one line, and is a compilation error of the
+project. An error of a table of a dependency names the table.
+
+A mistake does not take the other files away: the file that has it is left out, with the files of its locales, and
+the project is compiled with the rest of the folder. Each mistake is told once per module. A file that is not a
+text in UTF-8 is such a mistake; a byte order mark at its start is dropped.
 
 ## Value types
 
@@ -521,7 +532,8 @@ Rules String commission(Channel channel)
 
 - **What the type is** — an alias of `String` limited to the codes, the kind of type a Datatype table declares as
   `Datatype Channel <String>`. A rule declares parameters, fields and variables of it.
-- **Its name** is the name of the request field and of the OpenAPI schema: `usState` is a `UsState`.
+- **Its name** is the name of the type in the rules: `usState` is a `UsState`. An OpenAPI document does not name
+  it: see [OpenAPI](#openapi).
 - **Its order** is the order of the codes, so `<` and `max` work on it as they work on an enum.
 - **A clash of names** — a value type named as a Datatype table, or as a class the project imports, is no error.
   The type of the project wins: the name stands for the Datatype or the class, and the vocabulary has no name in
@@ -569,7 +581,8 @@ The 13 built-in files of the jar, for the 15 business properties of today.
 - **A type of the project wins.** `Country`, `UsState`, `Region` and `Currency` are names a project may have given
   to a Datatype table or an imported class already. Such a project keeps its type under the name; the built-in
   list is then reached by the name of its enum only. This is no error, or existing projects would stop compiling.
-- **The same warning** is given on the built-in vocabulary, as for a vocabulary of the project.
+- **No warning** is given for a built-in list a type of the project hides: only a list a project declares
+  warns.
 - **Why not a generated enum** — an enum made at run time would be a different class in every project. A service
   interface, a client and a datatype bean compiled against `CountriesEnum` could not take it.
 - **Matching compares codes.** `CountriesEnum.US` and the code `US` are the same value, so a table of a dependency
@@ -584,15 +597,12 @@ The 13 built-in files of the jar, for the 15 business properties of today.
 
 ### OpenAPI
 
-A schema names a value type by the name of its property type, never by the name of the enum: `Country`, not
-`CountriesEnum`.
+No schema is named after a value type, and no schema is renamed.
 
-- This renames the schemas of the built-in enums in every generated OpenAPI document, of projects with no folder
-  too. The values, the fields and the requests do not change.
-- `OpenApiProjectValidator` takes both names when it compares the `openapi.json` of a project with the generated
-  one, so a project that keeps the old file gets no error.
-- `openl-openapi-parser` reads both names as the built-in type.
-- A project with a type of its own named `Country` keeps the name of the enum for the built-in schema.
+- The enumerations of the runtime context are written in the schema `DefaultRulesRuntimeContext` itself, as
+  before. An attribute a project declares is one more property of that schema, with its codes as an enumeration.
+- The documents of a project with no folder do not change, so `OpenApiProjectValidator` and
+  `openl-openapi-parser` need no second name to read.
 
 ## Engine
 
@@ -627,9 +637,9 @@ flowchart LR
 - **One instance for the default** — a project with no folder anywhere in its layers shares `PropertyModel.builtIn()`.
   Its memory and its speed do not change.
 - **A workbook compiled alone** — through `RulesEngineFactory`, with no project — takes the default model.
-- **A module made of other modules** with no project of its own — the one a service of several modules is compiled
-  into — takes the model of the modules it is made of. Modules of projects with different models in one such
-  module are not told apart yet: the first model that is not the built-in one is taken.
+- **A module made of other modules** — the one a project or a service of several modules is compiled into — takes
+  the model of the project of its modules, so it has what every dependency of that project declares. Compiled with
+  no project, it takes the model of the modules it is made of: the first one that is not the built-in model.
 - **The execution mode** keeps the model: the dispatching needs it. Of the texts it reads the `~pattern.message` only,
   in every locale: the titles, the hints and the display names are for OpenL Studio.
 
@@ -672,8 +682,12 @@ The model of a project is these definitions and the business properties its laye
 - `DefaultRulesRuntimeContext.setValue` keeps a value of any name. Today it drops a name it does not know.
 - A value is not checked when it is set: a context is made by a client that knows no project. It is checked where a
   project is known, as [OpenL Rule Services](#openl-rule-services) tell.
-- A context attribute with no value fits every table, so a client that does not know a custom dimension still gets
-  the tables that do not use it.
+- A context attribute with no value fits every table, as a built-in attribute does. A client that does not send a
+  custom attribute therefore fits every version of a rule: the call is ambiguous when no priority rule tells the
+  versions apart, and a `specific` rule gives it the version with the fewest listed values. A project that adds
+  the first version by a new dimension to a rule must expect callers that do not send the attribute yet.
+- A value of another Java type than the type of the dimension, such as a `Long` for an `Integer` dimension, is an
+  error of the call that names the attribute.
 
 ### Dispatching
 
@@ -738,8 +752,8 @@ The runtime context of a request is read by Jackson into the bean `DefaultRulesR
   the attribute. The answer gives the `~pattern.message` in the language of `Accept-Language`.
 - **Unknown attributes** — an attribute the model does not declare follows `failOnUnknownProperties` of the
   service, as an unknown field of any other bean does: dropped by default.
-- **OpenAPI** — the schema `DefaultRulesRuntimeContext` of a service lists the attributes of its model. A value type
-  is a schema of its own, an enumeration of its codes, named as [OpenAPI](#openapi) tells.
+- **OpenAPI** — the schema `DefaultRulesRuntimeContext` of a service lists the attributes of its model, each with
+  the codes of its list as an enumeration, as [OpenAPI](#openapi) tells.
 - **Reconciliation** — `OpenApiProjectValidator` compares the `openapi.json` of a project with the schema of its
   model, not of the bean.
 - **Java clients** — the typed setters work as today. A custom attribute is set with `setValue(name, value)`.
@@ -758,8 +772,8 @@ The runtime context of a request is read by Jackson into the bean `DefaultRulesR
 | A project without a `business-properties` folder | The same model as today: the same properties, values, defaults, messages and dispatching |
 | Java API | No method is removed. The typed accessors and the enums keep their signatures |
 | REST requests and responses | Unchanged for a service of a project with no folder |
-| OpenAPI documents | The schemas of the built-in enums are renamed: `Country` for `CountriesEnum`. Nothing else changes |
-| A project with a type named `Country`, `UsState`, `Region` or `Currency` | Its type wins, with a warning on the vocabulary; the built-in list keeps the name of its enum |
+| OpenAPI documents | Unchanged for a project with no folder. No schema is renamed |
+| A project with a type named `Country`, `UsState`, `Region` or `Currency` | Its type wins; the built-in list keeps the name of its enum |
 | Tables | A table that compiles today compiles the same |
 | `properties-file-name-pattern` | Unchanged. A `properties-file-name-processor` class keeps working with the typed setters; it sets a custom property with `setFieldValue(name, value)` |
 | A project that redefines a built-in list of values | Values of that property are codes of its value type in its rules, no enum constants. The release notes tell it |

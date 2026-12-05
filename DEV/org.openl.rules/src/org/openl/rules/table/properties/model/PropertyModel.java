@@ -60,13 +60,16 @@ public final class PropertyModel {
     private final Map<String, PropertyModelLoader.Source> sources;
     private final Map<String, PropertyModelLoader.Source> locales;
     private final Set<String> reservedNames;
+    private final Set<PropertyModel> lower;
     private final Map<Object, Object> derived = new HashMap<>();
 
     PropertyModel(List<Dimension> dimensions,
                   List<PriorityRule> priority,
                   Map<String, PropertyModelLoader.Source> sources,
                   Map<String, PropertyModelLoader.Source> locales,
-                  Set<String> reservedNames) {
+                  Set<String> reservedNames,
+                  Set<PropertyModel> lower) {
+        this.lower = lower;
         this.sources = Collections.unmodifiableMap(new LinkedHashMap<>(sources));
         this.locales = Collections.unmodifiableMap(new LinkedHashMap<>(locales));
         this.reservedNames = Set.copyOf(reservedNames);
@@ -90,8 +93,9 @@ public final class PropertyModel {
      * @param key     tells the built things apart
      * @param factory builds the thing the first time it is asked for
      */
+    // A factory may ask the model for another built thing, which computeIfAbsent of a HashMap refuses.
     @Synchronized("derived")
-    @SuppressWarnings("unchecked")
+    @SuppressWarnings({"unchecked", "java:S3824"})
     public <T> T derived(Object key, Supplier<T> factory) {
         var value = derived.get(key);
         if (value == null) {
@@ -173,6 +177,11 @@ public final class PropertyModel {
     /** The lines of each file of a language by its name, for the layers put over this model. */
     Map<String, PropertyModelLoader.Source> locales() {
         return locales;
+    }
+
+    /** The models of every layer under this one, the layers of those included. */
+    Set<PropertyModel> lower() {
+        return lower;
     }
 
     /** The names of the properties OpenL defines itself, which no file may take. */
