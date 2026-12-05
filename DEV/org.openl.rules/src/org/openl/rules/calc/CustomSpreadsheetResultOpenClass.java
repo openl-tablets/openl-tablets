@@ -1042,7 +1042,7 @@ public class CustomSpreadsheetResultOpenClass extends ADynamicClass implements M
     /**
      * Returns the name, or the name followed by the smallest number starting from 1 that makes it unused.
      */
-    private static String uniqueName(String name, Predicate<String> isUsed) {
+    static String uniqueName(String name, Predicate<String> isUsed) {
         var newName = name;
         var i = 1;
         while (isUsed.test(newName)) {

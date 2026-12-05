@@ -973,36 +973,17 @@ class DependentParametersOptimizedAlgorithm {
 
         @Override
         public C getMax(Object param) {
-            if (param == null) {
-                return null;
-            }
-            if (evaluatorFactory.hasMax()) {
-                param = conditionCasts.castToInputType(param);
-                var v = typeAdaptor.convert(param);
-                if (evaluatorFactory.needsIncrement(Bound.UPPER)) {
-                    v = typeAdaptor.increment(v);
-                }
-                return v;
-            }
-
-            return null;
+            return param == null || !evaluatorFactory.hasMax() ? null : bound(param, Bound.UPPER);
         }
 
         @Override
         public C getMin(Object param) {
-            if (param == null) {
-                return null;
-            }
-            if (evaluatorFactory.hasMin()) {
-                param = conditionCasts.castToInputType(param);
-                var v = typeAdaptor.convert(param);
-                if (evaluatorFactory.needsIncrement(Bound.LOWER)) {
-                    v = typeAdaptor.increment(v);
-                }
-                return v;
-            }
+            return param == null || !evaluatorFactory.hasMin() ? null : bound(param, Bound.LOWER);
+        }
 
-            return null;
+        private C bound(Object param, Bound bound) {
+            var v = typeAdaptor.convert(conditionCasts.castToInputType(param));
+            return evaluatorFactory.needsIncrement(bound) ? typeAdaptor.increment(v) : v;
         }
 
         @Override

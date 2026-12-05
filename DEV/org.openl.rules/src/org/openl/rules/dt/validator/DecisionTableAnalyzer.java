@@ -12,11 +12,11 @@ import org.openl.domain.IDomain;
 import org.openl.rules.binding.RulesBindingDependencies;
 import org.openl.rules.dt.IBaseDecisionRow;
 import org.openl.rules.dt.IDecisionTable;
+import org.openl.rules.dt.element.Condition;
 import org.openl.types.IOpenClass;
 import org.openl.types.IOpenField;
 import org.openl.types.IParameterDeclaration;
 import org.openl.types.impl.CompositeMethod;
-import org.openl.types.impl.OpenFieldDelegator;
 import org.openl.types.impl.ParameterDeclaration;
 
 public class DecisionTableAnalyzer {
@@ -90,7 +90,7 @@ public class DecisionTableAnalyzer {
 
         for (IOpenField openField : bindingDependecies.getFieldsMap().values()) {
 
-            IOpenField anotherOpenField = getLocalField(openField);
+            IOpenField anotherOpenField = Condition.getLocalField(openField);
 
             if (anotherOpenField instanceof ILocalVar) {
 
@@ -140,20 +140,6 @@ public class DecisionTableAnalyzer {
 
     public Map<String, DecisionTableParamDescription> getUsedParams() {
         return usedParamsFromSignature;
-    }
-
-    private static IOpenField getLocalField(IOpenField field) {
-
-        if (field instanceof ILocalVar) {
-            return field;
-        }
-
-        if (field instanceof OpenFieldDelegator delegator) {
-
-            return delegator.getDelegate();
-        }
-
-        return field;
     }
 
 }

@@ -10,64 +10,28 @@ import org.openl.rules.table.properties.expressions.match.MatchingExpression;
 import org.openl.rules.table.properties.inherit.InheritanceLevel;
 import org.openl.types.IOpenClass;
 
+@Getter
+@Setter
 public class TablePropertyDefinition {
 
-    @Getter
-    @Setter
     private String displayName;
-    @Getter
-    @Setter
     private String name;
-    @Getter
-    @Setter
     private boolean primaryKey;
-    @Getter
-    @Setter
     private IOpenClass type;
-    @Getter
-    @Setter
     private String group;
-    @Getter
-    @Setter
     private boolean system;
-    @Getter
-    @Setter
     private String systemValueDescriptor;
-    @Getter
-    @Setter
     private SystemValuePolicy systemValuePolicy;
-    @Getter
-    @Setter
     private boolean dimensional;
-    @Getter
-    @Setter
     private String securityFilter;
-    @Getter
-    @Setter
     private XlsNodeTypes[] tableType;
-    @Getter
-    @Setter
     private String defaultValue;
-    @Getter
-    @Setter
     private Constraints constraints;
-    @Getter
-    @Setter
     private String format;
-    @Getter
-    @Setter
     private InheritanceLevel[] inheritanceLevel;
-    @Getter
-    @Setter
     private String description;
-    @Getter
-    @Setter
     private MatchingExpression expression;
-    @Getter
-    @Setter
     private Severity errorSeverity;
-    @Getter
-    @Setter
     private String deprecation;
 
     public enum SystemValuePolicy {

@@ -504,27 +504,13 @@ public class SpreadsheetResult implements Serializable {
             for (var j = 0; j < columnNamesForResultModel.length; j++) {
                 if (columnNamesForResultModel[j] != null && rowNamesForResultModel[i] != null) {
                     var fName = getCellValueName(i, j, isSingleRow, isSingleColumn, namingStrategy);
-                    values.put(freeName(values, fName),
+                    values.put(CustomSpreadsheetResultOpenClass.uniqueName(fName, values::containsKey),
                             convertSpreadsheetResult(getValue(i, j),
                                     spreadsheetResultsToMap,
                                     namingStrategy));
                 }
             }
         }
-    }
-
-    /**
-     * Returns the name when the map has no such key yet. Otherwise returns the name followed by the first number that
-     * makes it a new key.
-     */
-    private static String freeName(Map<String, ?> values, String name) {
-        var candidate = name;
-        var k = 1;
-        while (values.containsKey(candidate)) {
-            candidate = name + k;
-            k++;
-        }
-        return candidate;
     }
 
     private String getCellValueName(int i,

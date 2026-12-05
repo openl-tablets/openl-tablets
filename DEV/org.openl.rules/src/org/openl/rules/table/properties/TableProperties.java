@@ -678,41 +678,25 @@ public class TableProperties implements ITableProperties {
 
     @Override
     public void setCategoryProperties(Map<String, Object> categoryProperties) {
-        if (categoryProperties == null) {
-            this.categoryProperties = Map.of();
-        } else {
-            this.categoryProperties = extractPropertiesMap(categoryProperties);
-        }
+        this.categoryProperties = categoryProperties == null ? Map.of() : extractPropertiesMap(categoryProperties);
         reset();
     }
 
     @Override
     public void setModuleProperties(Map<String, Object> moduleProperties) {
-        if (moduleProperties == null) {
-            this.moduleProperties = Map.of();
-        } else {
-            this.moduleProperties = extractPropertiesMap(moduleProperties);
-        }
+        this.moduleProperties = moduleProperties == null ? Map.of() : extractPropertiesMap(moduleProperties);
         reset();
     }
 
     @Override
     public void setGlobalProperties(Map<String, Object> globalProperties) {
-        if (globalProperties == null) {
-            this.globalProperties = Map.of();
-        } else {
-            this.globalProperties = extractPropertiesMap(globalProperties);
-        }
+        this.globalProperties = globalProperties == null ? Map.of() : extractPropertiesMap(globalProperties);
         reset();
     }
 
     @Override
     public void setDefaultProperties(Map<String, Object> defaultProperties) {
-        if (defaultProperties == null) {
-            this.defaultProperties = Map.of();
-        } else {
-            this.defaultProperties = Collections.unmodifiableMap(defaultProperties);
-        }
+        this.defaultProperties = defaultProperties == null ? Map.of() : Collections.unmodifiableMap(defaultProperties);
         reset();
     }
 
@@ -729,11 +713,7 @@ public class TableProperties implements ITableProperties {
 
     @Override
     public void setExternalProperties(Map<String, Object> externalProperties) {
-        if (externalProperties == null) {
-            this.externalModuleProperties = Map.of();
-        } else {
-            this.externalModuleProperties = extractPropertiesMap(externalProperties);
-        }
+        this.externalModuleProperties = externalProperties == null ? Map.of() : extractPropertiesMap(externalProperties);
         reset();
     }
 

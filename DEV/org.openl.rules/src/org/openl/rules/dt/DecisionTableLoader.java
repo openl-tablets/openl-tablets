@@ -81,12 +81,16 @@ public class DecisionTableLoader {
                          IBindingContext bindingContext) throws SyntaxNodeException {
         if (tableStructure.ruleRow != null) {
             throw SyntaxNodeExceptionUtils.createError("Only one rule row/column allowed.",
-                    new GridCellSourceCodeModule(table.getRow(row).getSource(),
-                            IDecisionTableConstants.INFO_COLUMN_INDEX,
-                            0,
-                            bindingContext));
+                    headerSource(table, row, bindingContext));
         }
         tableStructure.ruleRow = new RuleRow(row, table);
+    }
+
+    private static GridCellSourceCodeModule headerSource(ILogicalTable table, int row, IBindingContext bindingContext) {
+        return new GridCellSourceCodeModule(table.getRow(row).getSource(),
+                IDecisionTableConstants.INFO_COLUMN_INDEX,
+                0,
+                bindingContext);
     }
 
     public void loadAndBind(TableSyntaxNode tableSyntaxNode,
@@ -786,10 +790,7 @@ public class DecisionTableLoader {
                                 header,
                                 tableStructure.firstUsedReturnActionHeader,
                                 header),
-                        new GridCellSourceCodeModule(table.getRow(row).getSource(),
-                                IDecisionTableConstants.INFO_COLUMN_INDEX,
-                                0,
-                                bindingContext));
+                        headerSource(table, row, bindingContext));
             }
             tableStructure.actions
                     .add(new Action(header, row, table, ActionType.RETURN, DTScale.getStandardScale(), decisionTable));
@@ -801,10 +802,7 @@ public class DecisionTableLoader {
             addCollectReturnAction(header, decisionTable, tableStructure, table, row, bindingContext);
         } else if (!ParserUtils.isBlankOrCommented(header)) {
             throw SyntaxNodeExceptionUtils.createError("Invalid Decision Table header '%s'.".formatted(header),
-                    new GridCellSourceCodeModule(table.getRow(row).getSource(),
-                            IDecisionTableConstants.INFO_COLUMN_INDEX,
-                            0,
-                            bindingContext));
+                    headerSource(table, row, bindingContext));
         }
     }
 
@@ -820,10 +818,7 @@ public class DecisionTableLoader {
                             header,
                             tableStructure.firstUsedReturnActionHeader,
                             header),
-                    new GridCellSourceCodeModule(table.getRow(row).getSource(),
-                            IDecisionTableConstants.INFO_COLUMN_INDEX,
-                            0,
-                            bindingContext));
+                    headerSource(table, row, bindingContext));
         }
         tableStructure.hasCollectReturnAction = true;
         if (tableStructure.firstUsedReturnActionHeader == null) {
@@ -848,10 +843,7 @@ public class DecisionTableLoader {
                         "Decision table return type '%s' is incompatible with column header '%s'.".formatted(
                                 decisionTable.getType().getName(),
                                 header),
-                        new GridCellSourceCodeModule(table.getRow(row).getSource(),
-                                IDecisionTableConstants.INFO_COLUMN_INDEX,
-                                0,
-                                bindingContext));
+                        headerSource(table, row, bindingContext));
             }
         }
     }

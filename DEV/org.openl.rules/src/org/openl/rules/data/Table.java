@@ -462,12 +462,7 @@ public class Table implements ITable {
     }
 
     private boolean isSupportMultirow() {
-        for (ColumnDescriptor descriptor : dataModel.getDescriptors()) {
-            if (descriptor.isSupportMultirows()) {
-                return true;
-            }
-        }
-        return false;
+        return Arrays.stream(dataModel.getDescriptors()).anyMatch(ColumnDescriptor::isSupportMultirows);
     }
 
     private void processMultirowDataTable(List<Object> resultContainer,
@@ -1081,12 +1076,7 @@ public class Table implements ITable {
     }
 
     private boolean isConstructor() {
-        for (ColumnDescriptor columnDescriptor : dataModel.getDescriptors()) {
-            if (columnDescriptor.isConstructor()) {
-                return true;
-            }
-        }
-        return false;
+        return Arrays.stream(dataModel.getDescriptors()).anyMatch(ColumnDescriptor::isConstructor);
     }
 
     /**

@@ -1,5 +1,8 @@
 package org.openl.rules.lang.xls;
 
+import java.io.Reader;
+import java.util.function.BiConsumer;
+
 import org.openl.IOpenParser;
 import org.openl.source.IOpenSourceCodeModule;
 import org.openl.syntax.code.IParsedCode;
@@ -16,71 +19,37 @@ public class Parser implements IOpenParser {
 
     @Override
     public IParsedCode parseAsMethodBody(IOpenSourceCodeModule source) {
-
-        var grammar = createGrammar();
-        grammar.setModule(source);
-        grammar.parseAsMethod(source.getCharacterStream());
-
-        return makeParsedCode(grammar);
+        return parse(source, IGrammar::parseAsMethod);
     }
 
     @Override
     public IParsedCode parseAsMethodHeader(IOpenSourceCodeModule source) {
-
-        var grammar = createGrammar();
-        grammar.setModule(source);
-        grammar.parseAsMethodHeader(source.getCharacterStream());
-
-        return makeParsedCode(grammar);
+        return parse(source, IGrammar::parseAsMethodHeader);
     }
 
     @Override
     public IParsedCode parseAsModule(IOpenSourceCodeModule source) {
-
-        var grammar = createGrammar();
-        grammar.setModule(source);
-        grammar.parseAsModule(source.getCharacterStream());
-
-        return makeParsedCode(grammar);
+        return parse(source, IGrammar::parseAsModule);
     }
 
     @Override
     public IParsedCode parseAsType(IOpenSourceCodeModule source) {
-
-        var grammar = createGrammar();
-        grammar.setModule(source);
-        grammar.parseAsType(source.getCharacterStream());
-
-        return makeParsedCode(grammar);
-    }
-
-    /**
-     * Creates {@link ParsedCode} object.
-     *
-     * @param grammar grammar
-     * @return new instance of {@link ParsedCode}
-     */
-    private ParsedCode makeParsedCode(IGrammar grammar) {
-
-        var node = grammar.getTopNode();
-
-        var error = grammar.getError();
-        SyntaxNodeException[] nonNullError = error == null ? SyntaxNodeException.EMPTY_ARRAY
-                : new SyntaxNodeException[]{error};
-        return new ParsedCode(node, nonNullError, null);
+        return parse(source, IGrammar::parseAsType);
     }
 
     @Override
     public IParsedCode parseAsParameterDeclaration(IOpenSourceCodeModule source) {
-        var grammar = createGrammar();
-        grammar.setModule(source);
-        grammar.parseAsParamDeclaration(source.getCharacterStream());
-
-        return makeParsedCode(grammar);
+        return parse(source, IGrammar::parseAsParamDeclaration);
     }
 
+    private static IParsedCode parse(IOpenSourceCodeModule source, BiConsumer<IGrammar, Reader> rule) {
+        IGrammar grammar = new BExGrammarWithParsingHelp();
+        grammar.setModule(source);
+        rule.accept(grammar, source.getCharacterStream());
 
-    private IGrammar createGrammar() {
-        return new BExGrammarWithParsingHelp();
+        var error = grammar.getError();
+        SyntaxNodeException[] nonNullError = error == null ? SyntaxNodeException.EMPTY_ARRAY
+                : new SyntaxNodeException[]{error};
+        return new ParsedCode(grammar.getTopNode(), nonNullError, null);
     }
 }
