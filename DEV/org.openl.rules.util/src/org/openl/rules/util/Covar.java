@@ -84,7 +84,11 @@ public final class Covar {
     }
 
     static Double sampleCovariance(InputStatsDouble inputStats) {
-        //covarS
+        return covariance(inputStats, 1);
+    }
+
+    // Divides by n less the lost degrees of freedom: one for a sample, none for a population.
+    private static Double covariance(InputStatsDouble inputStats, int lost) {
         if (inputStats == null) {
             return null;
         }
@@ -98,16 +102,20 @@ public final class Covar {
 
             @Override
             public Double result() {
-                if (counter <= 1 || current == null) {
+                if (counter <= lost || current == null) {
                     return null;
                 }
-                return current / (counter - 1);
+                return current / (counter - lost);
             }
         });
     }
 
     static Float sampleCovariance(InputStatsFloat inputStats) {
-        //covarS
+        return covariance(inputStats, 1);
+    }
+
+    // Divides by n less the lost degrees of freedom: one for a sample, none for a population.
+    private static Float covariance(InputStatsFloat inputStats, int lost) {
         if (inputStats == null) {
             return null;
         }
@@ -121,16 +129,20 @@ public final class Covar {
 
             @Override
             public Float result() {
-                if (counter <= 1 || current == null) {
+                if (counter <= lost || current == null) {
                     return null;
                 }
-                return current / (counter - 1);
+                return current / (counter - lost);
             }
         });
     }
 
     static BigDecimal sampleCovariance(InputStatsBigDecimal inputStats) {
-        //covarS
+        return covariance(inputStats, 1);
+    }
+
+    // Divides by n less the lost degrees of freedom: one for a sample, none for a population.
+    private static BigDecimal covariance(InputStatsBigDecimal inputStats, int lost) {
         if (inputStats == null) {
             return null;
         }
@@ -144,14 +156,13 @@ public final class Covar {
 
             @Override
             public BigDecimal result() {
-                if (counter <= 1 || current == null) {
+                if (counter <= lost || current == null) {
                     return null;
                 }
                 return BigDecimal.ZERO.compareTo(current) == 0 ? current
-                        : current.divide(BigDecimal.valueOf(counter - 1L), MathContext.DECIMAL128);
+                        : current.divide(BigDecimal.valueOf((long) counter - lost), MathContext.DECIMAL128);
             }
         });
-
     }
 
     private static Double covariance(Double y, Double x, Double avgY, Double avgX, Double current) {
@@ -178,24 +189,7 @@ public final class Covar {
      * @return the population covariance as a Double, or null
      */
     public static <X extends Number, Y extends Number> Double covarP(Y[] y, X[] x) {
-        //covarP
-        InputStatsDouble inputStats = loadInputStats(y, x);
-        if (inputStats == null) {
-            return null;
-        }
-        var avgX = inputStats.getAvgX();
-        var avgY = inputStats.getAvgY();
-        return biProcess(inputStats.y, inputStats.x, new Result<Number, Double>() {
-            @Override
-            public void processNonNull(Number y, Number x) {
-                current = covariance(y.doubleValue(), x.doubleValue(), avgY, avgX, current);
-            }
-
-            @Override
-            public Double result() {
-                return current == null ? null : current / counter;
-            }
-        });
+        return covariance(loadInputStats(y, x), 0);
     }
 
     /**
@@ -207,9 +201,7 @@ public final class Covar {
      * @return the population covariance as a BigDecimal, or null
      */
     public static BigDecimal covarP(BigDecimal[] y, BigDecimal[] x) {
-        //covarP
-        InputStatsBigDecimal inputStats = loadInputStats(y, x);
-        return covarP(inputStats);
+        return covariance(loadInputStats(y, x), 0);
     }
 
     /**
@@ -221,9 +213,7 @@ public final class Covar {
      * @return the population covariance as a BigDecimal, or null
      */
     public static BigDecimal covarP(BigInteger[] y, BigInteger[] x) {
-        //covarP
-        InputStatsBigDecimal inputStats = loadInputStats(y, x);
-        return covarP(inputStats);
+        return covariance(loadInputStats(y, x), 0);
     }
 
     /**
@@ -235,47 +225,7 @@ public final class Covar {
      * @return the population covariance as a Float, or null
      */
     public static Float covarP(Float[] y, Float[] x) {
-        //covarP
-        InputStatsFloat inputStats = loadInputStats(y, x);
-        return covarP(inputStats);
-    }
-
-    private static BigDecimal covarP(InputStatsBigDecimal inputStats) {
-        if (inputStats == null) {
-            return null;
-        }
-        var avgX = inputStats.getAvgX();
-        var avgY = inputStats.getAvgY();
-        return biProcess(inputStats.y, inputStats.x, new Result<>() {
-            @Override
-            public void processNonNull(BigDecimal y, BigDecimal x) {
-                current = covariance(y, x, avgY, avgX, current);
-            }
-
-            @Override
-            public BigDecimal result() {
-                return current == null || BigDecimal.ZERO.compareTo(current) == 0 ? current : current.divide(BigDecimal.valueOf(counter), MathContext.DECIMAL128);
-            }
-        });
-    }
-
-    private static Float covarP(InputStatsFloat inputStats) {
-        if (inputStats == null) {
-            return null;
-        }
-        var avgX = inputStats.getAvgX();
-        var avgY = inputStats.getAvgY();
-        return biProcess(inputStats.y, inputStats.x, new Result<>() {
-            @Override
-            public void processNonNull(Float y, Float x) {
-                current = covariance(y, x, avgY, avgX, current);
-            }
-
-            @Override
-            public Float result() {
-                return current == null ? null : current / counter;
-            }
-        });
+        return covariance(loadInputStats(y, x), 0);
     }
 
 }

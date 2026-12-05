@@ -16,7 +16,6 @@ import java.util.Collection;
 import java.util.Collections;
 import java.util.Date;
 import java.util.List;
-import java.util.Objects;
 import java.util.function.Predicate;
 
 import lombok.AccessLevel;
@@ -745,56 +744,24 @@ public final class RulesUtils {
         return containsInRanges(array, range -> range.contains(elem));
     }
 
-    private static boolean containsInRanges(IntRange @Nullable [] array, Predicate<IntRange> rangeContains) {
+    private static <R> boolean containsInRanges(R @Nullable [] array, Predicate<R> rangeContains) {
         return array != null && Arrays.stream(array).anyMatch(range -> range != null && rangeContains.test(range));
     }
 
     public static boolean contains(DoubleRange @Nullable[] array, Double elem) {
-        if (array == null) {
-            return false;
-        }
-        for (DoubleRange range : array) {
-            if (range != null && range.contains(elem)) {
-                return true;
-            }
-        }
-        return false;
+        return containsInRanges(array, range -> range.contains(elem));
     }
 
     public static boolean contains(CharRange @Nullable[] array, Character elem) {
-        if (array == null) {
-            return false;
-        }
-        for (CharRange range : array) {
-            if (range != null && range.contains(elem)) {
-                return true;
-            }
-        }
-        return false;
+        return containsInRanges(array, range -> range.contains(elem));
     }
 
     public static boolean contains(DateRange @Nullable[] array, Date elem) {
-        if (array == null) {
-            return false;
-        }
-        for (DateRange range : array) {
-            if (range != null && range.contains(elem)) {
-                return true;
-            }
-        }
-        return false;
+        return containsInRanges(array, range -> range.contains(elem));
     }
 
     public static boolean contains(StringRange @Nullable[] array, CharSequence elem) {
-        if (array == null) {
-            return false;
-        }
-        for (StringRange range : array) {
-            if (range != null && range.contains(elem)) {
-                return true;
-            }
-        }
-        return false;
+        return containsInRanges(array, range -> range.contains(elem));
     }
 
     public static boolean contains(StringRange[] array, String elem) {
@@ -894,15 +861,7 @@ public final class RulesUtils {
     }
 
     public static boolean contains(IntRange[] ary1, Integer @Nullable[] ary2) {
-        if (ary2 == null) {
-            return false;
-        }
-        for (Integer elem : ary2) {
-            if (elem != null && !contains(ary1, elem)) {
-                return false;
-            }
-        }
-        return Arrays.stream(ary2).anyMatch(Objects::nonNull);
+        return containsAllNonNull(ary2, elem -> contains(ary1, elem));
     }
 
     public static boolean contains(IntRange[] ary1, int @Nullable[] ary2) {
@@ -918,15 +877,7 @@ public final class RulesUtils {
     }
 
     public static boolean contains(DoubleRange[] ary1, Double @Nullable[] ary2) {
-        if (ary2 == null) {
-            return false;
-        }
-        for (Double elem : ary2) {
-            if (elem != null && !contains(ary1, elem)) {
-                return false;
-            }
-        }
-        return Arrays.stream(ary2).anyMatch(Objects::nonNull);
+        return containsAllNonNull(ary2, elem -> contains(ary1, elem));
     }
 
     public static boolean contains(DoubleRange[] ary1, double @Nullable[] ary2) {
@@ -942,15 +893,7 @@ public final class RulesUtils {
     }
 
     public static boolean contains(CharRange[] ary1, Character @Nullable[] ary2) {
-        if (ary2 == null) {
-            return false;
-        }
-        for (Character elem : ary2) {
-            if (elem != null && !contains(ary1, elem)) {
-                return false;
-            }
-        }
-        return Arrays.stream(ary2).anyMatch(Objects::nonNull);
+        return containsAllNonNull(ary2, elem -> contains(ary1, elem));
     }
 
     public static boolean contains(CharRange[] ary1, char @Nullable[] ary2) {
@@ -966,39 +909,32 @@ public final class RulesUtils {
     }
 
     public static boolean contains(StringRange[] ary1, CharSequence @Nullable[] ary2) {
-        if (ary2 == null) {
-            return false;
-        }
-        for (CharSequence elem : ary2) {
-            if (elem != null && !contains(ary1, elem)) {
-                return false;
-            }
-        }
-        return Arrays.stream(ary2).anyMatch(Objects::nonNull);
+        return containsAllNonNull(ary2, elem -> contains(ary1, elem));
     }
 
     public static boolean contains(StringRange[] ary1, String @Nullable[] ary2) {
-        if (ary2 == null) {
-            return false;
-        }
-        for (String elem : ary2) {
-            if (elem != null && !contains(ary1, elem)) {
-                return false;
-            }
-        }
-        return Arrays.stream(ary2).anyMatch(Objects::nonNull);
+        return containsAllNonNull(ary2, elem -> contains(ary1, elem));
     }
 
     public static boolean contains(DateRange[] ary1, Date @Nullable[] ary2) {
-        if (ary2 == null) {
+        return containsAllNonNull(ary2, elem -> contains(ary1, elem));
+    }
+
+    /** Tells whether there is an element and every element, the empty ones aside, passes the check. */
+    private static <E> boolean containsAllNonNull(E @Nullable [] elems, Predicate<E> contains) {
+        if (elems == null) {
             return false;
         }
-        for (Date elem : ary2) {
-            if (elem != null && !contains(ary1, elem)) {
-                return false;
+        var any = false;
+        for (E elem : elems) {
+            if (elem != null) {
+                if (!contains.test(elem)) {
+                    return false;
+                }
+                any = true;
             }
         }
-        return Arrays.stream(ary2).anyMatch(Objects::nonNull);
+        return any;
     }
 
     public static boolean contains(IntRange range, Long x) {

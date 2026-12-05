@@ -48,10 +48,4 @@ public final class CharRangeAdaptor implements IRangeAdaptor<CharRange, Characte
         }
         return (Character) value;
     }
-
-    @Override
-    public boolean useOriginalSource() {
-        return false;
-    }
-
 }

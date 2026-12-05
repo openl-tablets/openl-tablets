@@ -149,77 +149,44 @@ public final class Dates {
      * Set time in hh:mm:00.000 without changing the date
      */
     public static Date setTime(Date date, int hours, int minutes) {
-        if (date == null) {
-            return null;
-        }
-        Calendar calendar = Calendar.getInstance();
-        calendar.setTime(date);
-        calendar.set(Calendar.HOUR_OF_DAY, hours);
-        calendar.set(Calendar.MINUTE, minutes);
-        calendar.setLenient(false);
-        try {
-            return calendar.getTime();
-        } catch (IllegalArgumentException ignored) {
-            // return null for invalid date arguments
-            return null;
-        }
+        return set(date, Calendar.HOUR_OF_DAY, hours, Calendar.MINUTE, minutes);
     }
 
     /**
      * Set time in hh:mm:ss.000 without changing the date
      */
     public static Date setTime(Date date, int hours, int minutes, int seconds) {
-        if (date == null) {
-            return null;
-        }
-        Calendar calendar = Calendar.getInstance();
-        calendar.setTime(date);
-        calendar.set(Calendar.HOUR_OF_DAY, hours);
-        calendar.set(Calendar.MINUTE, minutes);
-        calendar.set(Calendar.SECOND, seconds);
-        calendar.setLenient(false);
-        try {
-            return calendar.getTime();
-        } catch (IllegalArgumentException ignored) {
-            // return null for invalid date arguments
-            return null;
-        }
+        return set(date, Calendar.HOUR_OF_DAY, hours, Calendar.MINUTE, minutes, Calendar.SECOND, seconds);
     }
 
     /**
      * Set time in hh:mm:ss.xxx without changing the date
      */
     public static Date setTime(Date date, int hours, int minutes, int seconds, int milliseconds) {
-        if (date == null) {
-            return null;
-        }
-        Calendar calendar = Calendar.getInstance();
-        calendar.setTime(date);
-        calendar.set(Calendar.HOUR_OF_DAY, hours);
-        calendar.set(Calendar.MINUTE, minutes);
-        calendar.set(Calendar.SECOND, seconds);
-        calendar.set(Calendar.MILLISECOND, milliseconds);
-        calendar.setLenient(false);
-        try {
-            return calendar.getTime();
-        } catch (IllegalArgumentException ignored) {
-            // return null for invalid date arguments
-            return null;
-        }
+        return set(date,
+                Calendar.HOUR_OF_DAY, hours,
+                Calendar.MINUTE, minutes,
+                Calendar.SECOND, seconds,
+                Calendar.MILLISECOND, milliseconds);
     }
 
     /**
      * Set date in yyyy-mm-dd without changing the time
      */
     public static Date setDate(Date date, int year, int month, int day) {
+        return set(date, Calendar.YEAR, year, Calendar.MONTH, month - 1, Calendar.DATE, day);
+    }
+
+    /** Sets calendar fields of a date, given as pairs of a field and its value; an invalid value gives null. */
+    private static @Nullable Date set(@Nullable Date date, int... fieldsAndValues) {
         if (date == null) {
             return null;
         }
         Calendar calendar = Calendar.getInstance();
         calendar.setTime(date);
-        calendar.set(Calendar.YEAR, year);
-        calendar.set(Calendar.MONTH, month - 1);
-        calendar.set(Calendar.DATE, day);
+        for (var i = 0; i < fieldsAndValues.length; i += 2) {
+            calendar.set(fieldsAndValues[i], fieldsAndValues[i + 1]);
+        }
         calendar.setLenient(false);
         try {
             return calendar.getTime();

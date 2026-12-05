@@ -29,6 +29,8 @@ public interface IRangeAdaptor<T, C extends Comparable<?>> {
      */
     C adaptValueType(Object value);
 
-    boolean useOriginalSource();
+    default boolean useOriginalSource() {
+        return false;
+    }
 
 }

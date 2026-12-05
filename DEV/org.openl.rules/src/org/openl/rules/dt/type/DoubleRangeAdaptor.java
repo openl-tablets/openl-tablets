@@ -53,10 +53,4 @@ public final class DoubleRangeAdaptor implements IRangeAdaptor<DoubleRange, Doub
         }
         return ((Number) value).doubleValue();
     }
-
-    @Override
-    public boolean useOriginalSource() {
-        return false;
-    }
-
 }

@@ -130,9 +130,6 @@ public final class Modular {
     }
 
     private static float modFloat(float dividend, float divisor) {
-        if (divisor == 0.0f) {
-            throw new ArithmeticException("/ by zero");
-        }
         var remainder = dividend % divisor;
         if (Float.isInfinite(divisor) || Float.isNaN(remainder)) {
             return remainder;
@@ -144,9 +141,6 @@ public final class Modular {
     }
 
     private static double modDouble(double dividend, double divisor) {
-        if (divisor == 0.0d) {
-            throw new ArithmeticException("/ by zero");
-        }
         var mod = DecimalArithmetic.floorMod(dividend, divisor);
         return mod == 0.0d && !Double.isInfinite(divisor) ? 0.0d : mod;
     }

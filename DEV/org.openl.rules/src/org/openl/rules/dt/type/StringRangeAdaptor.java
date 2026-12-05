@@ -42,9 +42,4 @@ public final class StringRangeAdaptor implements IRangeAdaptor<StringRange, Nume
     public NumericComparableString adaptValueType(Object value) {
         return value == null ? null : NumericComparableString.valueOf(value.toString());
     }
-
-    @Override
-    public boolean useOriginalSource() {
-        return false;
-    }
 }

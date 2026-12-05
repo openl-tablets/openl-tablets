@@ -5,10 +5,10 @@ import org.jspecify.annotations.Nullable;
 import org.openl.binding.BindingDependencies;
 import org.openl.binding.IBoundNode;
 import org.openl.binding.ILocalVar;
+import org.openl.rules.util.Arrays;
 import org.openl.syntax.ISyntaxNode;
 import org.openl.types.IOpenClass;
 import org.openl.types.java.JavaOpenClass;
-import org.openl.util.ArrayTool;
 import org.openl.vm.IRuntimeEnv;
 
 /**
@@ -26,7 +26,7 @@ public final class LocalVarDeclarationNode extends ABoundNode {
                             @Nullable IBoundNode typeNode,
                             @Nullable IBoundNode initNode,
                             ILocalVar localVar) {
-        super(syntaxNode, ArrayTool.removeNulls(new IBoundNode[]{typeNode, initNode}));
+        super(syntaxNode, Arrays.removeNulls(new IBoundNode[]{typeNode, initNode}));
 
         this.initNode = initNode;
         this.localVar = localVar;

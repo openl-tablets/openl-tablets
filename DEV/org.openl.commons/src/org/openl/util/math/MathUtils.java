@@ -1,5 +1,7 @@
 package org.openl.util.math;
 
+import static org.openl.rules.util.Arrays.removeNulls;
+
 import java.math.BigDecimal;
 import java.math.BigInteger;
 import java.util.Arrays;
@@ -7,7 +9,6 @@ import java.util.function.DoubleBinaryOperator;
 import java.util.function.IntToDoubleFunction;
 
 import org.openl.rules.util.DecimalArithmetic;
-import org.openl.util.ArrayTool;
 
 /**
  * @author DLiauchuk
@@ -29,7 +30,7 @@ public class MathUtils {
         if (values == null) {
             return null;
         }
-        values = ArrayTool.removeNulls(values);
+        values = removeNulls(values);
         var index = toIndex(values.length, position);
         var v = values.clone();
         Arrays.sort(v);
@@ -101,7 +102,7 @@ public class MathUtils {
         if (values == null) {
             return null;
         }
-        values = ArrayTool.removeNulls(values);
+        values = removeNulls(values);
         var index = toIndex(values.length, position);
         var v = values.clone();
         Arrays.sort(v);
@@ -213,7 +214,7 @@ public class MathUtils {
         if (values == null) {
             return null;
         }
-        values = ArrayTool.removeNulls(values);
+        values = removeNulls(values);
         if (values.length == 0) {
             return null;
         }
@@ -225,15 +226,10 @@ public class MathUtils {
         if (values == null) {
             return null;
         }
-        values = ArrayTool.removeNulls(values);
+        values = removeNulls(values);
         var length = values.length;
         if (length == 0) {
             return null;
-        } else if (length == 1) {
-            return new BigDecimal(values[0]);
-        } else if (length == 2) {
-            var v = new BigDecimal(values[0].add(values[1]));
-            return v.divide(BigDecimal.valueOf(2));
         }
         BigInteger[] copy = Arrays.copyOf(values, length);
         Arrays.sort(copy);
@@ -251,15 +247,10 @@ public class MathUtils {
         if (values == null) {
             return null;
         }
-        values = ArrayTool.removeNulls(values);
+        values = removeNulls(values);
         var length = values.length;
         if (length == 0) {
             return null;
-        } else if (length == 1) {
-            return values[0];
-        } else if (length == 2) {
-            var v = values[0].add(values[1]);
-            return new BigDecimal("0.5").multiply(v);
         }
         BigDecimal[] copy = Arrays.copyOf(values, length);
         Arrays.sort(copy);

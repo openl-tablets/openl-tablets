@@ -243,37 +243,4 @@ public final class ArrayTool {
         return newArray;
     }
 
-    public static int getNotNullValuesCount(Object[] values) {
-        if (CollectionUtils.isEmpty(values)) {
-            return 0;
-        }
-        var count = values.length;
-        for (Object value : values) {
-            if (value == null) {
-                count--;
-            }
-        }
-        return count;
-    }
-
-    @SuppressWarnings("unchecked")
-    public static <T> T[] removeNulls(T @Nullable[] array) {
-        T[] result;
-
-        var valuableSize = getNotNullValuesCount(array);
-        if (array == null || valuableSize == array.length) {
-            result = array;
-        } else {
-            result = (T[]) Array.newInstance(array.getClass().getComponentType(), valuableSize);
-            var i = 0;
-            for (T value : array) {
-                if (value != null) {
-                    result[i] = value;
-                    i++;
-                }
-            }
-        }
-        return result;
-    }
-
 }

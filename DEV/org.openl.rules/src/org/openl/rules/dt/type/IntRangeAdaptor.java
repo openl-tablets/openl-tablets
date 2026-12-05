@@ -48,10 +48,4 @@ public final class IntRangeAdaptor implements IRangeAdaptor<IntRange, Long> {
         }
         return ((Number) value).longValue();
     }
-
-    @Override
-    public boolean useOriginalSource() {
-        return false;
-    }
-
 }

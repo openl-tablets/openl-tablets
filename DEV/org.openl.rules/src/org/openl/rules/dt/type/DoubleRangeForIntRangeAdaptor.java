@@ -40,10 +40,4 @@ public final class DoubleRangeForIntRangeAdaptor implements IRangeAdaptor<IntRan
         }
         return ((Number) value).doubleValue();
     }
-
-    @Override
-    public boolean useOriginalSource() {
-        return false;
-    }
-
 }

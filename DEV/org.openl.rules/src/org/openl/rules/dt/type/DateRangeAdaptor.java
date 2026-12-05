@@ -46,9 +46,4 @@ public class DateRangeAdaptor implements IRangeAdaptor<DateRange, Long> {
     public Long adaptValueType(Object value) {
         return value == null ? null : ((Date) value).getTime();
     }
-
-    @Override
-    public boolean useOriginalSource() {
-        return false;
-    }
 }

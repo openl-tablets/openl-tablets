@@ -7,6 +7,7 @@ import static org.openl.rules.util.Statistics.process;
 
 import java.math.BigDecimal;
 import java.math.BigInteger;
+import java.util.function.Function;
 
 import org.openl.rules.util.Statistics.Result;
 
@@ -39,21 +40,7 @@ public final class Var {
      * @return the sample variance as a Double, or null
      */
     public static <T extends Number> Double varS(T... values) {
-        Double avg = avg(values);
-        return avg == null ? null : process(values, new Result<>() {
-            @Override
-            public void processNonNull(T value) {
-                current = variance(value.doubleValue(), avg, current);
-            }
-
-            @Override
-            public Double result() {
-                if (counter <= 1 || current == null) {
-                    return null;
-                }
-                return current / (counter - 1);
-            }
-        });
+        return doubleVariance(values, true);
     }
 
     /**
@@ -64,21 +51,7 @@ public final class Var {
      * @return the sample variance as a Float, or null
      */
     public static Float varS(Float... values) {
-        Float avg = avg(values);
-        return avg == null ? null : process(values, new Result<>() {
-            @Override
-            public void processNonNull(Float value) {
-                current = variance(value, avg, current);
-            }
-
-            @Override
-            public Float result() {
-                if (counter <= 1 || current == null) {
-                    return null;
-                }
-                return current / (counter - 1);
-            }
-        });
+        return floatVariance(values, true);
     }
 
     /**
@@ -93,22 +66,7 @@ public final class Var {
      * </ul>
      */
     public static BigDecimal varS(BigInteger... values) {
-        BigDecimal avg = avg(values);
-        return avg == null ? null : process(values, new Result<>() {
-            @Override
-            public void processNonNull(BigInteger value) {
-                current = variance(new BigDecimal(value), avg, current);
-            }
-
-            @Override
-            public BigDecimal result() {
-                if (counter <= 1 || current == null) {
-                    return null;
-                }
-                return BigDecimal.ZERO.compareTo(current) == 0 ? current
-                        : current.divide(BigDecimal.valueOf(counter - 1L), DECIMAL128);
-            }
-        });
+        return decimalVariance(values, avg(values), BigDecimal::new, true);
     }
 
     /**
@@ -123,22 +81,7 @@ public final class Var {
      * </ul>
      */
     public static BigDecimal varS(BigDecimal... values) {
-        BigDecimal avg = avg(values);
-        return avg == null ? null : process(values, new Result<>() {
-            @Override
-            public void processNonNull(BigDecimal value) {
-                current = variance(value, avg, current);
-            }
-
-            @Override
-            public BigDecimal result() {
-                if (counter <= 1 || current == null) {
-                    return null;
-                }
-                return BigDecimal.ZERO.compareTo(current) == 0 ? current
-                        : current.divide(BigDecimal.valueOf(counter - 1L), DECIMAL128);
-            }
-        });
+        return decimalVariance(values, avg(values), Function.identity(), true);
     }
 
     /**
@@ -149,24 +92,7 @@ public final class Var {
      * @return the population variance as a Double, or null
      */
     public static <T extends Number> Double varP(T... values) {
-        Double avg = avg(values);
-        if (avg == null) {
-            return null;
-        }
-        return process(values, new Result<>() {
-            @Override
-            public void processNonNull(T value) {
-                current = variance(value.doubleValue(), avg, current);
-            }
-
-            @Override
-            public Double result() {
-                if (counter <= 1) {
-                    return 0.0;
-                }
-                return current == null ? null : current / counter;
-            }
-        });
+        return doubleVariance(values, false);
     }
 
     /**
@@ -177,24 +103,7 @@ public final class Var {
      * @return the population variance as a Float, or null
      */
     public static Float varP(Float... values) {
-        Float avg = avg(values);
-        if (avg == null) {
-            return null;
-        }
-        return process(values, new Result<>() {
-            @Override
-            public void processNonNull(Float value) {
-                current = variance(value, avg, current);
-            }
-
-            @Override
-            public Float result() {
-                if (counter <= 1) {
-                    return 0.0f;
-                }
-                return current == null ? null : current / counter;
-            }
-        });
+        return floatVariance(values, false);
     }
 
     /**
@@ -204,24 +113,7 @@ public final class Var {
      * @return the population variance as a BigDecimal, or null
      */
     public static BigDecimal varP(BigDecimal... values) {
-        BigDecimal avg = avg(values);
-        if (avg == null) {
-            return null;
-        }
-        return process(values, new Result<>() {
-            @Override
-            public void processNonNull(BigDecimal value) {
-                current = variance(value, avg, current);
-            }
-
-            @Override
-            public BigDecimal result() {
-                if (counter <= 1) {
-                    return BigDecimal.ZERO;
-                }
-                return current == null || BigDecimal.ZERO.compareTo(current) == 0 ? current : current.divide(BigDecimal.valueOf(counter), DECIMAL128);
-            }
-        });
+        return decimalVariance(values, avg(values), Function.identity(), false);
     }
 
     /**
@@ -231,22 +123,63 @@ public final class Var {
      * @return the population variance as a BigDecimal, or null
      */
     public static BigDecimal varP(BigInteger... values) {
-        BigDecimal avg = avg(values);
-        if (avg == null) {
-            return null;
-        }
-        return process(values, new Result<>() {
+        return decimalVariance(values, avg(values), BigDecimal::new, false);
+    }
+
+    // A sample divides by n - 1 and has no variance for one value; a population divides by n and has zero for it.
+    private static <T extends Number> Double doubleVariance(T[] values, boolean sample) {
+        Double avg = avg(values);
+        return avg == null ? null : process(values, new Result<>() {
             @Override
-            public void processNonNull(BigInteger value) {
-                current = variance(new BigDecimal(value), avg, current);
+            public void processNonNull(T value) {
+                current = variance(value.doubleValue(), avg, current);
+            }
+
+            @Override
+            public Double result() {
+                if (counter <= 1) {
+                    return sample ? null : 0.0;
+                }
+                return current == null ? null : current / (sample ? counter - 1 : counter);
+            }
+        });
+    }
+
+    private static Float floatVariance(Float[] values, boolean sample) {
+        Float avg = avg(values);
+        return avg == null ? null : process(values, new Result<>() {
+            @Override
+            public void processNonNull(Float value) {
+                current = variance(value, avg, current);
+            }
+
+            @Override
+            public Float result() {
+                if (counter <= 1) {
+                    return sample ? null : 0.0f;
+                }
+                return current == null ? null : current / (sample ? counter - 1 : counter);
+            }
+        });
+    }
+
+    private static <T> BigDecimal decimalVariance(T[] values,
+                                                  BigDecimal avg,
+                                                  Function<T, BigDecimal> toDecimal,
+                                                  boolean sample) {
+        return avg == null ? null : process(values, new Result<>() {
+            @Override
+            public void processNonNull(T value) {
+                current = variance(toDecimal.apply(value), avg, current);
             }
 
             @Override
             public BigDecimal result() {
                 if (counter <= 1) {
-                    return BigDecimal.ZERO;
+                    return sample ? null : BigDecimal.ZERO;
                 }
-                return current == null || BigDecimal.ZERO.compareTo(current) == 0 ? current : current.divide(BigDecimal.valueOf(counter), DECIMAL128);
+                return current == null || BigDecimal.ZERO.compareTo(current) == 0 ? current
+                        : current.divide(BigDecimal.valueOf(sample ? counter - 1L : counter), DECIMAL128);
             }
         });
     }

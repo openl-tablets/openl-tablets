@@ -3,6 +3,8 @@ package org.openl.util;
 import java.util.Calendar;
 import java.util.Date;
 
+import org.jspecify.annotations.Nullable;
+
 import org.openl.rules.util.dates.DateInterval;
 
 public class DateTool {
@@ -33,31 +35,25 @@ public class DateTool {
         return castToInteger(DateInterval.between(startDate, endDate).toDays());
     }
 
-    public static Integer dayOfWeek(Date d) {
+    private static @Nullable Integer field(@Nullable Date d, int field) {
         if (d == null) {
             return null;
         }
         Calendar c = Calendar.getInstance();
         c.setTime(d);
-        return c.get(Calendar.DAY_OF_WEEK);
+        return c.get(field);
+    }
+
+    public static Integer dayOfWeek(Date d) {
+        return field(d, Calendar.DAY_OF_WEEK);
     }
 
     public static Integer dayOfMonth(Date d) {
-        if (d == null) {
-            return null;
-        }
-        Calendar c = Calendar.getInstance();
-        c.setTime(d);
-        return c.get(Calendar.DAY_OF_MONTH);
+        return field(d, Calendar.DAY_OF_MONTH);
     }
 
     public static Integer dayOfYear(Date d) {
-        if (d == null) {
-            return null;
-        }
-        Calendar c = Calendar.getInstance();
-        c.setTime(d);
-        return c.get(Calendar.DAY_OF_YEAR);
+        return field(d, Calendar.DAY_OF_YEAR);
     }
 
     /**
@@ -148,21 +144,11 @@ public class DateTool {
     }
 
     public static Integer second(Date d) {
-        if (d == null) {
-            return null;
-        }
-        Calendar c = Calendar.getInstance();
-        c.setTime(d);
-        return c.get(Calendar.SECOND);
+        return field(d, Calendar.SECOND);
     }
 
     public static Integer minute(Date d) {
-        if (d == null) {
-            return null;
-        }
-        Calendar c = Calendar.getInstance();
-        c.setTime(d);
-        return c.get(Calendar.MINUTE);
+        return field(d, Calendar.MINUTE);
     }
 
     /**
@@ -170,12 +156,7 @@ public class DateTool {
      * @return hour from 0 to 12
      */
     public static Integer hour(Date d) {
-        if (d == null) {
-            return null;
-        }
-        Calendar c = Calendar.getInstance();
-        c.setTime(d);
-        return c.get(Calendar.HOUR);
+        return field(d, Calendar.HOUR);
     }
 
     /**
@@ -183,12 +164,7 @@ public class DateTool {
      * @return hour from 0 to 24
      */
     public static Integer hourOfDay(Date d) {
-        if (d == null) {
-            return null;
-        }
-        Calendar c = Calendar.getInstance();
-        c.setTime(d);
-        return c.get(Calendar.HOUR_OF_DAY);
+        return field(d, Calendar.HOUR_OF_DAY);
     }
 
     public static Integer month(Date d) {
@@ -199,9 +175,7 @@ public class DateTool {
     }
 
     private static int getMonth(Date d) {
-        Calendar c = Calendar.getInstance();
-        c.setTime(d);
-        return c.get(Calendar.MONTH);
+        return field(d, Calendar.MONTH);
     }
 
     public static Integer year(Date d) {
@@ -212,9 +186,7 @@ public class DateTool {
     }
 
     private static int getYear(Date d) {
-        Calendar c = Calendar.getInstance();
-        c.setTime(d);
-        return c.get(Calendar.YEAR);
+        return field(d, Calendar.YEAR);
     }
 
     public static String amPm(Date d) {

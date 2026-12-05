@@ -31,6 +31,7 @@ import java.util.TreeMap;
 import java.util.TreeSet;
 import java.util.function.Consumer;
 import java.util.function.Predicate;
+import java.util.function.ToIntFunction;
 import java.util.function.ToLongFunction;
 import java.util.stream.Collectors;
 
@@ -3405,34 +3406,25 @@ public final class DecisionTableHelper {
 
     private static List<List<DTHeader>> fitFuzzyDtHeaders(List<List<DTHeader>> fits) {
         fits = filterHeadersByMax(fits,
-                e -> e.stream()
-                        .filter(FuzzyDTHeader.class::isInstance)
-                        .map(x -> (FuzzyDTHeader) x)
-                        .mapToInt(x -> x.getFuzzyResult().getFoundTokensCount())
-                        .sum(),
+                fuzzySum(FuzzyResult::getFoundTokensCount),
                 e -> true);
         fits = filterHeadersByMin(fits,
-                e -> e.stream()
-                        .filter(FuzzyDTHeader.class::isInstance)
-                        .map(x -> (FuzzyDTHeader) x)
-                        .mapToInt(x -> x.getFuzzyResult().getMissedTokensCount())
-                        .sum(),
+                fuzzySum(FuzzyResult::getMissedTokensCount),
                 e -> true);
         fits = filterHeadersByMin(fits,
-                e -> e.stream()
-                        .filter(FuzzyDTHeader.class::isInstance)
-                        .map(x -> (FuzzyDTHeader) x)
-                        .mapToInt(x -> x.getFuzzyResult().getToken().getDistance())
-                        .sum(),
+                fuzzySum(result -> result.getToken().getDistance()),
                 e -> true);
         fits = filterHeadersByMin(fits,
-                e -> e.stream()
-                        .filter(FuzzyDTHeader.class::isInstance)
-                        .map(x -> (FuzzyDTHeader) x)
-                        .mapToInt(x -> x.getFuzzyResult().getUnmatchedTokensCount())
-                        .sum(),
+                fuzzySum(FuzzyResult::getUnmatchedTokensCount),
                 e -> true);
         return fits;
+    }
+
+    private static ToLongFunction<List<DTHeader>> fuzzySum(ToIntFunction<FuzzyResult> count) {
+        return headers -> headers.stream()
+                .filter(FuzzyDTHeader.class::isInstance)
+                .mapToInt(header -> count.applyAsInt(((FuzzyDTHeader) header).getFuzzyResult()))
+                .sum();
     }
 
     private static boolean isTheSameFit(List<DTHeader> a, List<DTHeader> b) {
@@ -4814,21 +4806,11 @@ public final class DecisionTableHelper {
             if (canMadeDecisionAboutSingle) {
                 if ((isIntType || isDoubleType || isCharType) && isAllParsableAsSingleFlag
                         || isStringType && isAllParsableAsDomainFlag) {
-                    return buildTripleForConditionColumnWithSimpleType(condition,
-                            type,
-                            false,
-                            isMoreThanOneColumnIsUsed,
-                            module,
-                            cache);
+                    return simpleTriple(false, module, cache);
                 }
 
                 if (isStringType && isAllParsableAsDomainArrayFlag) {
-                    return buildTripleForConditionColumnWithSimpleType(condition,
-                            type,
-                            true,
-                            isMoreThanOneColumnIsUsed,
-                            module,
-                            cache);
+                    return simpleTriple(true, module, cache);
                 }
             }
             return null;
@@ -5015,32 +4997,17 @@ public final class DecisionTableHelper {
 
             if (!type.isArray() && isAllParsableAsArrayFlag
                     && (!isAllParsableAsSingleFlag || arraySeparatorFoundFlag)) {
-                return buildTripleForConditionColumnWithSimpleType(condition,
-                        type,
-                        true,
-                        isMoreThanOneColumnIsUsed,
-                        module,
-                        cache);
+                return simpleTriple(true, module, cache);
             }
 
             if (isAllParsableAsSingleFlag) {
-                return buildTripleForConditionColumnWithSimpleType(condition,
-                        type,
-                        false,
-                        isMoreThanOneColumnIsUsed,
-                        module,
-                        cache);
+                return simpleTriple(false, module, cache);
             }
 
             if (!type.isArray()) {
                 return getNotParsableValuesType(module, cache);
             } else {
-                return buildTripleForConditionColumnWithSimpleType(condition,
-                        type,
-                        false,
-                        isMoreThanOneColumnIsUsed,
-                        module,
-                        cache);
+                return simpleTriple(false, module, cache);
             }
         }
 
@@ -5051,34 +5018,19 @@ public final class DecisionTableHelper {
          */
         private Triple<String[], IOpenClass, String> getRangeType() {
             if (isDateType && isAllParsableAsRangeFlag && isRangeLikely()) {
-                return buildTripleForTypeForConditionColumn(DateRange.class,
-                        condition,
-                        isNotParsableAsSingleRangeButParsableAsRangesArrayFlag,
-                        isMoreThanOneColumnIsUsed);
+                return rangeTriple(DateRange.class, isNotParsableAsSingleRangeButParsableAsRangesArrayFlag);
             } else if (isIntType && isAllParsableAsRangeFlag
                     && (!isAllParsableAsArrayFlag || zeroStartedNumbersFoundFlag)) {
-                return buildTripleForTypeForConditionColumn(IntRange.class,
-                        condition,
-                        isNotParsableAsSingleRangeButParsableAsRangesArrayFlag,
-                        isMoreThanOneColumnIsUsed);
+                return rangeTriple(IntRange.class, isNotParsableAsSingleRangeButParsableAsRangesArrayFlag);
             } else if (isDoubleType && isAllParsableAsRangeFlag
                     && (!isAllParsableAsArrayFlag || zeroStartedNumbersFoundFlag)) {
-                return buildTripleForTypeForConditionColumn(DoubleRange.class,
-                        condition,
-                        isNotParsableAsSingleRangeButParsableAsRangesArrayFlag,
-                        isMoreThanOneColumnIsUsed);
+                return rangeTriple(DoubleRange.class, isNotParsableAsSingleRangeButParsableAsRangesArrayFlag);
             } else if (isCharType && isAllParsableAsRangeFlag && !isAllParsableAsArrayFlag) {
-                return buildTripleForTypeForConditionColumn(CharRange.class,
-                        condition,
-                        isNotParsableAsSingleRangeButParsableAsRangesArrayFlag,
-                        isMoreThanOneColumnIsUsed);
+                return rangeTriple(CharRange.class, isNotParsableAsSingleRangeButParsableAsRangesArrayFlag);
             } else if (isSmart(decisionTable
                     .getSyntaxNode()) && isStringType && !isAllParsableAsDomainFlag && isAllParsableAsRangeFlag
                     && isRangeLikely()) {
-                return buildTripleForTypeForConditionColumn(StringRange.class,
-                        condition,
-                        isNotParsableAsSingleRangeButParsableAsRangesArrayFlag,
-                        isMoreThanOneColumnIsUsed);
+                return rangeTriple(StringRange.class, isNotParsableAsSingleRangeButParsableAsRangesArrayFlag);
             }
             return null;
         }
@@ -5100,34 +5052,17 @@ public final class DecisionTableHelper {
                 XlsModuleOpenClass module,
                 IdentityHashMap<ModuleOpenClass, IdentityHashMap<ModuleOpenClass, Boolean>> cache) {
             if (isDateType) {
-                return buildTripleForTypeForConditionColumn(DateRange.class,
-                        condition,
-                        true,
-                        isMoreThanOneColumnIsUsed);
+                return rangeTriple(DateRange.class, true);
             } else if (isIntType) {
-                return buildTripleForTypeForConditionColumn(IntRange.class, condition, true, isMoreThanOneColumnIsUsed);
+                return rangeTriple(IntRange.class, true);
             } else if (isDoubleType) {
-                return buildTripleForTypeForConditionColumn(DoubleRange.class,
-                        condition,
-                        true,
-                        isMoreThanOneColumnIsUsed);
+                return rangeTriple(DoubleRange.class, true);
             } else if (isCharType) {
-                return buildTripleForTypeForConditionColumn(CharRange.class,
-                        condition,
-                        true,
-                        isMoreThanOneColumnIsUsed);
+                return rangeTriple(CharRange.class, true);
             } else if (isStringType && isSmart(decisionTable.getSyntaxNode()) && !isAllParsableAsDomainFlag) {
-                return buildTripleForTypeForConditionColumn(StringRange.class,
-                        condition,
-                        true,
-                        isMoreThanOneColumnIsUsed);
+                return rangeTriple(StringRange.class, true);
             }
-            return buildTripleForConditionColumnWithSimpleType(condition,
-                    type,
-                    true,
-                    isMoreThanOneColumnIsUsed,
-                    module,
-                    cache);
+            return simpleTriple(true, module, cache);
         }
 
         private static boolean allParsableAs(String[] values,
@@ -5143,60 +5078,36 @@ public final class DecisionTableHelper {
             return true;
         }
 
-        private static Triple<String[], IOpenClass, String> buildTripleForTypeForConditionColumn(Class<?> rangeClass,
-                                                                                                 DTHeader condition,
-                                                                                                 boolean isArray,
-                                                                                                 boolean isMoreThanOneColumnIsUsed) {
-            int type;
-            if (isArray) {
-                type = isMoreThanOneColumnIsUsed ? 2 : 1;
-            } else {
-                type = isMoreThanOneColumnIsUsed ? 1 : 0;
-            }
-            return switch (type) {
-                case 0 -> Triple.of(new String[]{rangeClass.getSimpleName()},
-                        JavaOpenClass.getOpenClass(rangeClass),
-                        condition.getStatement());
-                case 1 -> {
-                    final var paramName = "_" + condition.getStatement().replace('.', '_');
-                    yield Triple.of(new String[]{rangeClass.getSimpleName() + "[]", paramName},
-                            AOpenClass.getArrayType(JavaOpenClass.getOpenClass(rangeClass), 1),
-                            "contains(" + paramName + ", " + condition.statement + ")");
-                }
-                default -> {
-                    final var paramName = "_" + condition.getStatement().replace('.', '_');
-                    yield Triple.of(new String[]{rangeClass.getSimpleName() + "[][]", paramName},
-                            AOpenClass.getArrayType(JavaOpenClass.getOpenClass(rangeClass), 2),
-                            "contains(" + paramName + ", " + condition.statement + ")");
-                }
-            };
+        // The parameter gains a dimension for an array of values and one more when several columns are used.
+        private int extraDimensions(boolean isArray) {
+            return (isArray ? 1 : 0) + (isMoreThanOneColumnIsUsed ? 1 : 0);
         }
 
-        private static Triple<String[], IOpenClass, String> buildTripleForConditionColumnWithSimpleType(DTHeader condition,
-                                                                                                        IOpenClass type,
-                                                                                                        boolean isArray,
-                                                                                                        boolean isMoreThanOneColumnIsUsed,
-                                                                                                        XlsModuleOpenClass module,
-                                                                                                        IdentityHashMap<ModuleOpenClass, IdentityHashMap<ModuleOpenClass, Boolean>> cache) {
-            if (type.isArray() && type.getComponentClass().isArray()) {
-                return Triple.of(new String[]{getTypeNameForCode(type, module, cache)}, type, condition.getStatement());
+        private Triple<String[], IOpenClass, String> rangeTriple(Class<?> rangeClass, boolean isArray) {
+            var dimensions = extraDimensions(isArray);
+            if (dimensions == 0) {
+                return Triple.of(new String[]{rangeClass.getSimpleName()},
+                        JavaOpenClass.getOpenClass(rangeClass),
+                        condition.getStatement());
             }
-            int v;
-            if (isArray) {
-                v = isMoreThanOneColumnIsUsed ? 2 : 1;
-            } else {
-                v = isMoreThanOneColumnIsUsed ? 1 : 0;
-            }
+            final var paramName = "_" + condition.getStatement().replace('.', '_');
+            return Triple.of(new String[]{rangeClass.getSimpleName() + "[]".repeat(dimensions), paramName},
+                    AOpenClass.getArrayType(JavaOpenClass.getOpenClass(rangeClass), dimensions),
+                    "contains(" + paramName + ", " + condition.statement + ")");
+        }
 
-            return switch (v) {
-                case 0 -> Triple.of(new String[]{getTypeNameForCode(type, module, cache)}, type, condition.getStatement());
-                case 1 -> Triple.of(new String[]{getTypeNameForCode(type, module, cache) + "[]"},
-                        AOpenClass.getArrayType(type, 1),
-                        condition.getStatement());
-                default -> Triple.of(new String[]{getTypeNameForCode(type, module, cache) + "[][]"},
-                        AOpenClass.getArrayType(type, 2),
-                        condition.getStatement());
-            };
+        private Triple<String[], IOpenClass, String> simpleTriple(
+                boolean isArray,
+                XlsModuleOpenClass module,
+                IdentityHashMap<ModuleOpenClass, IdentityHashMap<ModuleOpenClass, Boolean>> cache) {
+            var typeName = getTypeNameForCode(type, module, cache);
+            var dimensions = extraDimensions(isArray);
+            if (dimensions == 0 || type.isArray() && type.getComponentClass().isArray()) {
+                return Triple.of(new String[]{typeName}, type, condition.getStatement());
+            }
+            return Triple.of(new String[]{typeName + "[]".repeat(dimensions)},
+                    AOpenClass.getArrayType(type, dimensions),
+                    condition.getStatement());
         }
     }
 
