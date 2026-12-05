@@ -172,8 +172,17 @@ public class RulesModuleBindingContext extends ModuleBindingContext {
         return null;
     }
 
+    /**
+     * Finds the method of the name. Two codes of one list of values of the project are compared by their place in
+     * the list, see {@link CodeOrderCaller}.
+     */
     @Override
     public @Nullable IMethodCaller findMethodCaller(String namespace, final String methodName, IOpenClass[] parTypes) {
+        return CodeOrderCaller.of(findCaller(namespace, methodName, parTypes), namespace, methodName, parTypes,
+                getModule().getPropertyDefinitions());
+    }
+
+    private @Nullable IMethodCaller findCaller(String namespace, final String methodName, IOpenClass[] parTypes) {
         var select = CollectionUtils.findAll(
                 preBinderMethods.values().stream().map(IOpenMethod.class::cast).toList(),
                 e -> Objects.equals(methodName, e.getName()));

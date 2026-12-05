@@ -392,6 +392,47 @@ class BusinessPropertiesProjectTest {
     }
 
     @Test
+    void ruleComparesTheCodesOfAListByTheirPlaceInIt() throws Exception {
+        write("main/business-properties/tier.properties", "LOW=Low\nMEDIUM=Medium\nHIGH=High\n");
+        try (var workbook = new XSSFWorkbook();
+                var output = Files.newOutputStream(workspace.resolve("main/rules.xlsx"))) {
+            var sheet = workbook.createSheet("Rules");
+            writeTable(sheet, 1, "greet", "tier", "HIGH,LOW,MEDIUM", "= lowest($properties.tier)");
+            // As texts HIGH is before LOW and MEDIUM; in the list it is the last
+            writeMethod(sheet, 7, "String lowest(Tier[] tiers)",
+                "Tier lowest = tiers[0]; for (int i = 1; i < tiers.length; i++) { if (tiers[i] < lowest) { lowest = tiers[i]; } }"
+                        + " return tiers[0] >= lowest && lowest <= tiers[0] && !(lowest > tiers[0]) ? lowest : null;");
+            workbook.write(output);
+        }
+        var factory = factory();
+
+        assertEquals(List.of(), errors(factory));
+        assertEquals("LOW", greet(factory, "tier", "LOW"));
+    }
+
+    @Test
+    void dispatcherTableComparesTheCodesOfARangeByTheirPlaceInTheList() throws Exception {
+        write("main/business-properties/tier.properties", "@from=minTier\nLOW=Low\nMEDIUM=Medium\nHIGH=High\n");
+        writeWorkbook("main", "greet", "minTier", "MEDIUM", "HIGH");
+        var factory = factory(false);
+        var module = module(factory);
+
+        var table = (TableSyntaxNode) module.getMethod("greet", IOpenClass.EMPTY).getInfo().getSyntaxNode();
+        var dispatcher = (IOpenMethod) table.getMember();
+        var signature = dispatcher.getSignature();
+        var arguments = new Object[signature.getNumberOfParameters()];
+        for (var i = 0; i < arguments.length; i++) {
+            arguments[i] = "tier".equals(signature.getParameterName(i)) ? "MEDIUM" : null;
+        }
+        var env = new SimpleRulesVM().getRuntimeEnv();
+
+        assertEquals(List.of(), errors(factory));
+        // As a text HIGH is before MEDIUM, so the table that starts at HIGH would fit a call of MEDIUM as well
+        assertEquals("MEDIUM", dispatcher.invoke(module.newInstance(env), arguments, env));
+        assertEquals("MEDIUM", greet(factory, "tier", "MEDIUM"));
+    }
+
+    @Test
     void datatypeOfAProjectWinsOverTheNameOfAList() throws Exception {
         write("main/business-properties/channel.properties", "WEB=Web\nAGENT=Agent\n");
         try (var workbook = new XSSFWorkbook();
