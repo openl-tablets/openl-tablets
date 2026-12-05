@@ -1,26 +1,19 @@
 package org.openl.rules.calc.result;
 
+import lombok.RequiredArgsConstructor;
+
 import org.openl.binding.impl.cast.IOpenCast;
 import org.openl.rules.calc.SpreadsheetResultCalculator;
 import org.openl.rules.calc.element.SpreadsheetCell;
 import org.openl.types.IOpenClass;
 
+@RequiredArgsConstructor
 public class ArrayResultBuilder implements IResultBuilder {
 
-    private final IOpenClass type;
     private final SpreadsheetCell[] cells;
     private final IOpenCast[] openCasts;
+    private final IOpenClass type;
     private final boolean calculateAllCells;
-
-    public ArrayResultBuilder(SpreadsheetCell[] cells,
-                              IOpenCast[] openCasts,
-                              IOpenClass type,
-                              boolean calculateAllCells) {
-        this.cells = cells;
-        this.openCasts = openCasts;
-        this.type = type;
-        this.calculateAllCells = calculateAllCells;
-    }
 
     @Override
     public Object buildResult(SpreadsheetResultCalculator resultCalculator) {

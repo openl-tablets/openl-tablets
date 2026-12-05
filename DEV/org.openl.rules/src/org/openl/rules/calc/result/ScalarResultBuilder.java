@@ -1,21 +1,17 @@
 package org.openl.rules.calc.result;
 
+import lombok.RequiredArgsConstructor;
+
 import org.openl.binding.impl.cast.IOpenCast;
 import org.openl.rules.calc.SpreadsheetResultCalculator;
 import org.openl.rules.calc.element.SpreadsheetCell;
 
+@RequiredArgsConstructor
 public class ScalarResultBuilder implements IResultBuilder {
 
     private final SpreadsheetCell cell;
-
-    private final boolean calculateAllCells;
     private final IOpenCast openCast;
-
-    public ScalarResultBuilder(SpreadsheetCell spreadsheetCell, IOpenCast openCast, boolean calculateAllCells) {
-        this.cell = spreadsheetCell;
-        this.calculateAllCells = calculateAllCells;
-        this.openCast = openCast;
-    }
+    private final boolean calculateAllCells;
 
     @Override
     public Object buildResult(SpreadsheetResultCalculator result) {

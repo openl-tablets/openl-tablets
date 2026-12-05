@@ -2,6 +2,8 @@ package org.openl.rules.tbasic.compile;
 
 import java.util.List;
 
+import lombok.RequiredArgsConstructor;
+
 import org.openl.base.INamedThing;
 import org.openl.binding.IBindingContext;
 import org.openl.binding.impl.BindHelper;
@@ -13,30 +15,13 @@ import org.openl.types.IOpenClass;
 /**
  * The <code>AlgorithmFunctionCompiler</code> class describes some function and serves for compiling and checking it.
  */
+@RequiredArgsConstructor
 public class AlgorithmFunctionCompiler {
 
     private final List<AlgorithmTreeNode> functionBody;
     private final CompileContext compileContext;
-    private final AlgorithmCompiler compiler;
     private final AlgorithmFunction method;
-
-    /**
-     * Create an instance of <code>AlgorithmFunctionCompiler</code>.
-     *
-     * @param functionBody   Code of function.
-     * @param compileContext Context of function.
-     * @param method         Description of function.
-     * @param compiler       Main algorithm compiler.
-     */
-    public AlgorithmFunctionCompiler(List<AlgorithmTreeNode> functionBody,
-                                     CompileContext compileContext,
-                                     AlgorithmFunction method,
-                                     AlgorithmCompiler compiler) {
-        this.functionBody = functionBody;
-        this.compileContext = compileContext;
-        this.method = method;
-        this.compiler = compiler;
-    }
+    private final AlgorithmCompiler compiler;
 
     private void analyzeReturnCorrectness(IBindingContext bindingContext) {
         if (!functionBody.isEmpty()) {

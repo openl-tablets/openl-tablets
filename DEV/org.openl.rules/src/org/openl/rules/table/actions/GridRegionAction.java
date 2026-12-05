@@ -1,9 +1,12 @@
 package org.openl.rules.table.actions;
 
+import lombok.RequiredArgsConstructor;
+
 import org.openl.rules.table.GridRegion;
 import org.openl.rules.table.IGridRegion;
 import org.openl.rules.table.IGridTable;
 
+@RequiredArgsConstructor
 public class GridRegionAction implements IUndoableGridTableAction {
 
     public enum ActionType {
@@ -12,22 +15,10 @@ public class GridRegionAction implements IUndoableGridTableAction {
     }
 
     private final IGridRegion region;
-    private final ActionType actionType;
-    private final boolean isInsert;
     private final boolean isColumns;
+    private final boolean isInsert;
+    private final ActionType actionType;
     private final int nRowsOrColumns;
-
-    public GridRegionAction(IGridRegion region,
-                            boolean isColumns,
-                            boolean isInsert,
-                            ActionType actionType,
-                            int nRowsOrColumns) {
-        this.region = region;
-        this.actionType = actionType;
-        this.isColumns = isColumns;
-        this.isInsert = isInsert;
-        this.nRowsOrColumns = nRowsOrColumns;
-    }
 
     @Override
     public void doAction(IGridTable table) {

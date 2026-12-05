@@ -1,25 +1,21 @@
 package org.openl.rules.calc;
 
 import lombok.Getter;
+import lombok.RequiredArgsConstructor;
 import lombok.Setter;
 
 import org.openl.types.IOpenClass;
 
 @Getter
+@RequiredArgsConstructor
 public class SpreadsheetHeaderDefinition {
 
+    private final SymbolicTypeDefinition definition;
     private final int row;
     private final int column;
 
     @Setter
     private IOpenClass type;
-    private final SymbolicTypeDefinition definition;
-
-    public SpreadsheetHeaderDefinition(SymbolicTypeDefinition definition, int row, int column) {
-        this.definition = definition;
-        this.row = row;
-        this.column = column;
-    }
 
     public String getDefinitionName() {
         if (definition != null && definition.getName() != null) {

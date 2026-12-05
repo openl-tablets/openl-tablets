@@ -1,10 +1,12 @@
 package org.openl.binding.impl.cast;
 
 import lombok.Getter;
+import lombok.RequiredArgsConstructor;
 
 import org.openl.types.IMethodCaller;
 import org.openl.types.IOpenClass;
 
+@RequiredArgsConstructor
 final class MethodBasedCast implements IOpenCast {
 
     private final IMethodCaller caller;
@@ -12,16 +14,8 @@ final class MethodBasedCast implements IOpenCast {
     private final boolean implicit;
     @Getter
     private final int distance;
-    private final Object nullObject;
     private final IOpenClass destType;
-
-    MethodBasedCast(IMethodCaller caller, boolean implicit, int distance, IOpenClass destType, Object nullObject) {
-        this.caller = caller;
-        this.implicit = implicit;
-        this.distance = distance;
-        this.nullObject = nullObject;
-        this.destType = destType;
-    }
+    private final Object nullObject;
 
     @Override
     public Object convert(Object from) {
