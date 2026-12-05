@@ -40,6 +40,7 @@ import java.util.concurrent.locks.ReadWriteLock;
 import java.util.concurrent.locks.ReentrantLock;
 import java.util.concurrent.locks.ReentrantReadWriteLock;
 import java.util.function.BiConsumer;
+import java.util.function.Predicate;
 import java.util.regex.Pattern;
 import java.util.regex.PatternSyntaxException;
 import java.util.stream.Collectors;
@@ -217,7 +218,7 @@ public class GitRepository implements BranchRepository, IgnoringRepository, Clos
     private int failedAuthenticationSeconds;
     @Setter
     private Integer maxAuthenticationAttempts;
-    private WildcardBranchNameFilter protectedBranchFilter = WildcardBranchNameFilter.NO_MATCH;
+    private Predicate<String> protectedBranchFilter = WildcardBranchNameFilter.NO_MATCH;
     /** The paths whose changes are no change of a project: a commit that changes only them is technical. */
     private IgnoredPaths ignoredPaths = IgnoredPaths.of(null);
     private PathPatterns protectedFiles = PathPatterns.NONE;
@@ -984,7 +985,7 @@ public class GitRepository implements BranchRepository, IgnoringRepository, Clos
 
     @Override
     public boolean isBranchProtected(String branch) {
-        return protectedBranchFilter.accept(branch);
+        return protectedBranchFilter.test(branch);
     }
 
     private static TreeWalk buildTreeWalk(Repository repository,

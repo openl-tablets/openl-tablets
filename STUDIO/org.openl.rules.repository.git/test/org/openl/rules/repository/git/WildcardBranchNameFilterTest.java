@@ -17,7 +17,7 @@ class WildcardBranchNameFilterTest {
     void testBranchMatcherNegative() {
         Exception actualEx = assertThrows(Exception.class, () -> {
             String[] ar = null;
-            new WildcardBranchNameFilterImpl(ar);
+            new WildcardBranchNameFilter(ar);
         });
         assertEquals("Branch name pattern list cannot be null.", actualEx.getMessage());
     }
