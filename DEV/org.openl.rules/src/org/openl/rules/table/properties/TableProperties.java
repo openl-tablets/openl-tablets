@@ -589,17 +589,16 @@ public class TableProperties implements ITableProperties {
 
     @Override
     public InheritanceLevel getPropertyLevelDefinedOn(String propertyName) {
-        InheritanceLevel result = null;
         if (getTableProperties().containsKey(propertyName)) {
-            result = InheritanceLevel.TABLE;
+            return InheritanceLevel.TABLE;
         } else if (getCategoryProperties().containsKey(propertyName)) {
-            result = InheritanceLevel.CATEGORY;
+            return InheritanceLevel.CATEGORY;
         } else if (getModuleProperties().containsKey(propertyName)) {
-            result = InheritanceLevel.MODULE;
+            return InheritanceLevel.MODULE;
         } else if (getExternalProperties().containsKey(propertyName)) {
-            result = InheritanceLevel.EXTERNAL;
+            return InheritanceLevel.EXTERNAL;
         }
-        return result;
+        return null;
     }
 
     @Override

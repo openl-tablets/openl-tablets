@@ -47,15 +47,13 @@ public class LabelManager {
     }
 
     private String getExistingLabel(Map<LabelType, String> existingLabels, LabelType labelType) {
-        String label = null;
-
         if (existingLabels.containsKey(labelType)) {
-            label = existingLabels.get(labelType);
+            return existingLabels.get(labelType);
         } else if (!isLoopOperationSet && labelType.loopLabel()) {
-            label = getLabelFromStack(labelType);
+            return getLabelFromStack(labelType);
         }
 
-        return label;
+        return null;
     }
 
     public String getLabelByInstruction(String labelInstruction) {

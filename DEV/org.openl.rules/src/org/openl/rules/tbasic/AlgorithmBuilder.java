@@ -224,12 +224,11 @@ public class AlgorithmBuilder {
     }
 
     private static String safeId(String s) {
-        var id = "";
         if (s != null) {
-            id = s.trim()
+            return s.trim()
                     .toLowerCase();
         }
-        return id;
+        return "";
     }
 
     private void setRowField(AlgorithmRow row, String column, IOpenSourceCodeModule sv) throws SyntaxNodeException {

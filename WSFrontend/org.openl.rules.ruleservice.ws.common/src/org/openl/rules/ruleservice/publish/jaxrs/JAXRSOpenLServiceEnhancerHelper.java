@@ -1154,9 +1154,8 @@ public final class JAXRSOpenLServiceEnhancerHelper {
             throw new IllegalArgumentException("Only interfaces are supported");
         }
         final var enhancedClassName = originalClass.getName() + DECORATED_CLASS_NAME_SUFFIX;
-        Class<?> enhancedClass;
         try {
-            enhancedClass = classLoader.loadClass(enhancedClassName);
+            return classLoader.loadClass(enhancedClassName);
         } catch (ClassNotFoundException e) {
             var cw = new ClassWriter(0);
             var enhancerClassVisitor = new JAXRSInterfaceAnnotationEnhancerClassVisitor(
@@ -1172,8 +1171,7 @@ public final class JAXRSOpenLServiceEnhancerHelper {
                     InterfaceTransformer.IGNORE_PARAMETER_ANNOTATIONS);
             transformer.accept(enhancerClassVisitor);
             cw.visitEnd();
-            enhancedClass = ClassLoaderUtils.defineClass(enhancedClassName, cw.toByteArray(), classLoader);
+            return ClassLoaderUtils.defineClass(enhancedClassName, cw.toByteArray(), classLoader);
         }
-        return enhancedClass;
     }
 }

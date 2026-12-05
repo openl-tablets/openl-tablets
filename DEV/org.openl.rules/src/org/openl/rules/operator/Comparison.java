@@ -225,27 +225,25 @@ public class Comparison {
     }
 
     public static Boolean gt(Float x, Float y) {
-        Boolean res = null;
         if (x == null && y == null) {
             // Two absent values are equal to each other, so neither of them is the greater one.
-            res = false;
+            return false;
         } else if (x != null && y != null) {
             // NaN is equal to itself the way eq() reads it, so it is not greater than itself either.
-            res = Float.isNaN(x) && Float.isNaN(y) ? Boolean.FALSE : gt(x.floatValue(), y.floatValue());
+            return Float.isNaN(x) && Float.isNaN(y) ? Boolean.FALSE : gt(x.floatValue(), y.floatValue());
         }
-        return res;
+        return null;
     }
 
     public static Boolean gt(Double x, Double y) {
-        Boolean res = null;
         if (x == null && y == null) {
             // Two absent values are equal to each other, so neither of them is the greater one.
-            res = false;
+            return false;
         } else if (x != null && y != null) {
             // NaN is equal to itself the way eq() reads it, so it is not greater than itself either.
-            res = Double.isNaN(x) && Double.isNaN(y) ? Boolean.FALSE : gt(x.doubleValue(), y.doubleValue());
+            return Double.isNaN(x) && Double.isNaN(y) ? Boolean.FALSE : gt(x.doubleValue(), y.doubleValue());
         }
-        return res;
+        return null;
     }
 
     public static <T extends Comparable<T>> Boolean gt(T x, T y) {
@@ -337,23 +335,21 @@ public class Comparison {
     }
 
     public static Boolean ge(Float x, Float y) {
-        Boolean res = null;
         if (x == null && y == null) {
-            res = true;
+            return true;
         } else if (x != null && y != null) {
-            res = ge(x.floatValue(), y.floatValue());
+            return ge(x.floatValue(), y.floatValue());
         }
-        return res;
+        return null;
     }
 
     public static Boolean ge(Double x, Double y) {
-        Boolean res = null;
         if (x == null && y == null) {
-            res = true;
+            return true;
         } else if (x != null && y != null) {
-            res = ge(x.doubleValue(), y.doubleValue());
+            return ge(x.doubleValue(), y.doubleValue());
         }
-        return res;
+        return null;
     }
 
     public static <T extends Comparable<T>> Boolean ge(T x, T y) {

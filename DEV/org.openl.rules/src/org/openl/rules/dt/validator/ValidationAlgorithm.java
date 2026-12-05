@@ -44,8 +44,6 @@ public class ValidationAlgorithm {
         var decisionTable = decisionTableToValidate.getDecisionTable();
         var analyzer = new DecisionTableAnalyzer(decisionTable);
 
-        DecisionTableValidationResult result;
-
         if (canValidateDecisionTable(decisionTable, analyzer)) {
             var n = decisionTable.getNumberOfConditions();
             IOpenMethod[] methodsForConditionValidation = new IOpenMethod[n];
@@ -66,15 +64,12 @@ public class ValidationAlgorithm {
             List<Uncovered> completeness = tableChecker.checkCompleteness();
             List<Overlapping> overlappings = tableChecker.checkOverlappings();
 
-            result = new DecisionTableValidationResult(overlappings.toArray(new Overlapping[0]),
+            return new DecisionTableValidationResult(overlappings.toArray(new Overlapping[0]),
                     completeness.toArray(new Uncovered[0]),
                     decisionTableToValidate.getTransformer(),
                     analyzer);
-        } else {
-            result = new DecisionTableValidationResult();
         }
-
-        return result;
+        return new DecisionTableValidationResult();
     }
 
     private boolean canValidateDecisionTable(IDecisionTable decisionTable, DecisionTableAnalyzer analyzer) {

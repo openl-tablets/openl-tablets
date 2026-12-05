@@ -402,13 +402,12 @@ public class ForeignKeyColumnDescriptor extends ColumnDescriptor {
     private static boolean isAssignedAsWhole(IOpenClass fieldType, IOpenClass resType) {
         var isCollection = ClassUtils.isAssignable(fieldType.getInstanceClass(), Collection.class);
 
-        var f = true;
         if (fieldType.isArray()) {
-            f = !fieldType.getComponentClass().getInstanceClass().equals(resType.getInstanceClass());
+            return !fieldType.getComponentClass().getInstanceClass().equals(resType.getInstanceClass());
         } else if (isCollection) {
-            f = fieldType.isAssignableFrom(resType);
+            return fieldType.isAssignableFrom(resType);
         }
-        return f;
+        return true;
     }
 
     private IOpenCast getImplicitCast(IBindingContext cxt,

@@ -333,13 +333,12 @@ public final class PoiExcelHelper {
     }
 
     public static Font getCellFont(@Nullable Cell cell) {
-        Font font = null;
         if (cell != null) {
             var style = cell.getCellStyle();
             var fontIndex = style.getFontIndex();
-            font = cell.getSheet().getWorkbook().getFontAt(fontIndex);
+            return cell.getSheet().getWorkbook().getFontAt(fontIndex);
         }
-        return font;
+        return null;
     }
 
     public static void setCellFontBold(Cell cell, boolean boldweight) {

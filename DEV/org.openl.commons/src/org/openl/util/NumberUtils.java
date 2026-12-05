@@ -141,39 +141,37 @@ public final class NumberUtils {
     }
 
     public static Number getMinValue(Class<?> numberClass) {
-        Number minValue = null;
         if (numberClass == byte.class || numberClass == Byte.class) {
-            minValue = Byte.MIN_VALUE;
+            return Byte.MIN_VALUE;
         } else if (numberClass == short.class || numberClass == Short.class) {
-            minValue = Short.MIN_VALUE;
+            return Short.MIN_VALUE;
         } else if (numberClass == int.class || numberClass == Integer.class) {
-            minValue = Integer.MIN_VALUE;
+            return Integer.MIN_VALUE;
         } else if (numberClass == long.class || numberClass == Long.class) {
-            minValue = Long.MIN_VALUE;
+            return Long.MIN_VALUE;
         } else if (numberClass == float.class || numberClass == Float.class) {
-            minValue = FLOAT_MIN_VALUE;
+            return FLOAT_MIN_VALUE;
         } else if (numberClass == double.class || numberClass == Double.class) {
-            minValue = DOUBLE_MIN_VALUE;
+            return DOUBLE_MIN_VALUE;
         }
-        return minValue;
+        return null;
     }
 
     public static Number getMaxValue(Class<?> numberClass) {
-        Number minValue = null;
         if (numberClass == byte.class || numberClass == Byte.class) {
-            minValue = Byte.MAX_VALUE;
+            return Byte.MAX_VALUE;
         } else if (numberClass == short.class || numberClass == Short.class) {
-            minValue = Short.MAX_VALUE;
+            return Short.MAX_VALUE;
         } else if (numberClass == int.class || numberClass == Integer.class) {
-            minValue = Integer.MAX_VALUE;
+            return Integer.MAX_VALUE;
         } else if (numberClass == long.class || numberClass == Long.class) {
-            minValue = Long.MAX_VALUE;
+            return Long.MAX_VALUE;
         } else if (numberClass == float.class || numberClass == Float.class) {
-            minValue = Float.MAX_VALUE;
+            return Float.MAX_VALUE;
         } else if (numberClass == double.class || numberClass == Double.class) {
-            minValue = Double.MAX_VALUE;
+            return Double.MAX_VALUE;
         }
-        return minValue;
+        return null;
     }
 
 }

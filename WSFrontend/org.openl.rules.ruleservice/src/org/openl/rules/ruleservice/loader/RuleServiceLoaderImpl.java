@@ -220,24 +220,21 @@ public class RuleServiceLoaderImpl implements RuleServiceLoader {
     private LocalDeployment buildLocalDeployment(CommonVersion commonVersion,
                                                  FileData deploymentFolder,
                                                  Repository repository) throws IOException {
-        LocalDeployment deployment;
         if (isSimpleProjectDeployment(deploymentFolder)) {
             var resourceMap = gatherProjectResources(deploymentFolder, repository);
             var project = new LocalProject(deploymentFolder, resourceMap);
-            deployment = new LocalDeployment(deploymentFolder.getName().split("/", -1)[0],
+            return new LocalDeployment(deploymentFolder.getName().split("/", -1)[0],
                     commonVersion,
                     Map.of(project.getName(), project));
-        } else {
-            var projectFolders = repository.listFolders(getDeployPath() + deploymentFolder.getName());
-            var projectMap = new HashMap<String, IProject>();
-            for (FileData projectFolder : projectFolders) {
-                var resourceMap = gatherProjectResources(projectFolder, repository);
-                var project = new LocalProject(projectFolder, resourceMap);
-                projectMap.put(project.getName(), project);
-            }
-            deployment = new LocalDeployment(deploymentFolder.getName().split("/", -1)[0], commonVersion, projectMap);
         }
-        return deployment;
+        var projectFolders = repository.listFolders(getDeployPath() + deploymentFolder.getName());
+        var projectMap = new HashMap<String, IProject>();
+        for (FileData projectFolder : projectFolders) {
+            var resourceMap = gatherProjectResources(projectFolder, repository);
+            var project = new LocalProject(projectFolder, resourceMap);
+            projectMap.put(project.getName(), project);
+        }
+        return new LocalDeployment(deploymentFolder.getName().split("/", -1)[0], commonVersion, projectMap);
     }
 
     private Map<String, IProjectArtefact> gatherProjectResources(FileData folder,

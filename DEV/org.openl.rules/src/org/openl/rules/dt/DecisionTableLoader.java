@@ -153,13 +153,12 @@ public class DecisionTableLoader {
     }
 
     private Direction detectTableDirection(TableSyntaxNode tableSyntaxNode) {
-        Direction direction = Direction.UNKNOWN;
         if (isLookup(tableSyntaxNode)) {
-            direction = detectLookupTableDirection(tableSyntaxNode);
+            return detectLookupTableDirection(tableSyntaxNode);
         } else if (isRulesTable(tableSyntaxNode)) {
-            direction = detectRulesTableDirection(tableSyntaxNode);
+            return detectRulesTableDirection(tableSyntaxNode);
         }
-        return direction;
+        return Direction.UNKNOWN;
     }
 
     private Direction detectLookupTableDirection(TableSyntaxNode tableSyntaxNode) {

@@ -125,7 +125,6 @@ public class OpenApiRequestServiceImpl {
             addFormParameter(paramInfo, objectSchema, encodingMap, components);
         }
 
-        RequestBody requestBody = null;
         if (CollectionUtils.isNotEmpty(objectSchema.getProperties())) {
             var content = new Content();
             for (String consume : methodInfo.getConsumes()) {
@@ -135,9 +134,9 @@ public class OpenApiRequestServiceImpl {
                 }
                 content.addMediaType(consume, mediaType);
             }
-            requestBody = new RequestBody().content(content);
+            return new RequestBody().content(content);
         }
-        return requestBody;
+        return null;
     }
 
     private void addFormParameter(ParameterInfo paramInfo,

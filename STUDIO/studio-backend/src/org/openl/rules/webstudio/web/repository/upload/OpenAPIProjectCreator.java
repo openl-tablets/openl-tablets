@@ -221,14 +221,12 @@ public class OpenAPIProjectCreator extends AProjectCreator {
 
     private ProjectModel getProjectModel(RulesProjectBuilder projectBuilder,
                                          OpenAPIModelConverter converter) throws ProjectException {
-        ProjectModel projectModel;
         try {
-            projectModel = converter.extractProjectModel(uploadedOpenAPIFile.getTempFile().getAbsolutePath());
+            return converter.extractProjectModel(uploadedOpenAPIFile.getTempFile().getAbsolutePath());
         } catch (Exception e) {
             projectBuilder.cancel();
             throw new ProjectException("Cannot import the OpenAPI file. Possible broken OpenAPI file.", e.getCause());
         }
-        return projectModel;
     }
 
     private ProjectDescriptor defineDescriptor(boolean genJavaClasses, Set<String> algorithmsInclude) {

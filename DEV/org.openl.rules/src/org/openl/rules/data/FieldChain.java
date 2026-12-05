@@ -35,15 +35,10 @@ public class FieldChain extends AOpenField {
     private static String getFieldName(IOpenField[] fields,
                                        IdentifierNode[] fieldAccessorChainTokens,
                                        boolean hasAccessByArrayId) {
-        String name;
-
         if (hasAccessByArrayId) {
-            name = makeNamesByTokens(fieldAccessorChainTokens);
-        } else {
-            name = makeNames(fields);
+            return makeNamesByTokens(fieldAccessorChainTokens);
         }
-
-        return name;
+        return makeNames(fields);
     }
 
     public static String makeNames(IOpenField[] fields) {

@@ -30,14 +30,12 @@ public abstract class OpenLEvaluationOperation extends RuntimeOperation {
      * @return The result of expression
      */
     public Object evaluateStatement(TBasicContextHolderEnv environment) {
-        Object resultValue = null;
-
         if (openLStatement != null) {
-            resultValue = openLStatement
+            return openLStatement
                     .invoke(environment.getTbasicTarget(), environment.getTbasicParams(), environment);
         }
 
-        return resultValue;
+        return null;
     }
 
 }

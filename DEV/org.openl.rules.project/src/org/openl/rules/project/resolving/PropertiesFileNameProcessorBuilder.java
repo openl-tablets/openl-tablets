@@ -109,9 +109,8 @@ public final class PropertiesFileNameProcessorBuilder {
 
     private PropertiesFileNameProcessor newInstance(Constructor<PropertiesFileNameProcessor> procConstructor,
                                                     Object... args) throws InvalidFileNamePatternException, InvalidFileNameProcessorException {
-        PropertiesFileNameProcessor prc;
         try {
-            prc = procConstructor.newInstance(args);
+            return procConstructor.newInstance(args);
         } catch (InvocationTargetException e) {
             var targetException = e.getTargetException();
             if (targetException instanceof InvalidFileNamePatternException exception) {
@@ -128,7 +127,6 @@ public final class PropertiesFileNameProcessorBuilder {
                     .getTypeName() + "'.";
             throw new InvalidFileNameProcessorException(message, e);
         }
-        return prc;
     }
 
     private static PropertiesFileNameProcessor wrapProcessors(PropertiesFileNameProcessor[] processors) {

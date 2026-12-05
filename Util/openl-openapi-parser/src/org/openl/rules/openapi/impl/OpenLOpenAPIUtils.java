@@ -609,17 +609,14 @@ public class OpenLOpenAPIUtils {
     }
 
     public static List<Schema> getInterfaces(ComposedSchema composed) {
-        List<Schema> result;
         if (composed.getAllOf() != null && !composed.getAllOf().isEmpty()) {
-            result = composed.getAllOf();
+            return composed.getAllOf();
         } else if (composed.getAnyOf() != null && !composed.getAnyOf().isEmpty()) {
-            result = composed.getAnyOf();
+            return composed.getAnyOf();
         } else if (composed.getOneOf() != null && !composed.getOneOf().isEmpty()) {
-            result = composed.getOneOf();
-        } else {
-            result = List.of();
+            return composed.getOneOf();
         }
-        return result;
+        return List.of();
     }
 
     public static List<InputParameter> extractParameters(OpenAPIRefResolver openAPIRefResolver,

@@ -768,10 +768,8 @@ public class DataTableBindHelper {
                                                         String header,
                                                         IdentifierNode[] fieldChainTokens,
                                                         int columnNum) {
-        ColumnDescriptor currentColumnDescriptor;
-
         if (foreignKeyTable != null) {
-            currentColumnDescriptor = new ForeignKeyColumnDescriptor(descriptorField,
+            return new ForeignKeyColumnDescriptor(descriptorField,
                     foreignKeyTable,
                     foreignKey,
                     foreignKeyTableAccessorChainTokens,
@@ -781,18 +779,16 @@ public class DataTableBindHelper {
                     constructorField,
                     fieldChainTokens,
                     columnNum);
-        } else {
-            var primaryKey = fieldChainTokens.length > 0 && FPK
-                    .equals(fieldChainTokens[fieldChainTokens.length - 1].getIdentifier());
-            currentColumnDescriptor = new ColumnDescriptor(descriptorField,
-                    header,
-                    openl,
-                    constructorField,
-                    fieldChainTokens,
-                    columnNum,
-                    primaryKey);
         }
-        return currentColumnDescriptor;
+        var primaryKey = fieldChainTokens.length > 0 && FPK
+                .equals(fieldChainTokens[fieldChainTokens.length - 1].getIdentifier());
+        return new ColumnDescriptor(descriptorField,
+                header,
+                openl,
+                constructorField,
+                fieldChainTokens,
+                columnNum,
+                primaryKey);
     }
 
     /**

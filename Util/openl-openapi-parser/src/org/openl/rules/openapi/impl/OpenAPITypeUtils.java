@@ -142,23 +142,22 @@ public class OpenAPITypeUtils {
                                                        boolean allowPrimitiveTypes) {
         var schemaType = schema.getType();
         var format = schema.getFormat();
-        TypeInfo result = null;
         if ("string".equals(schemaType)) {
-            result = WRAPPER_CLASSES.get("date".equals(format) || "date-time".equals(format) ? DATE : STRING);
+            return WRAPPER_CLASSES.get("date".equals(format) || "date-time".equals(format) ? DATE : STRING);
         } else if ("number".equals(schemaType)) {
-            result = extractNumberType(format, allowPrimitiveTypes);
+            return extractNumberType(format, allowPrimitiveTypes);
         } else if ("integer".equals(schemaType)) {
-            result = extractIntegerType(format, allowPrimitiveTypes);
+            return extractIntegerType(format, allowPrimitiveTypes);
         } else if (BOOLEAN_PRIMITIVE.equals(schemaType)) {
-            result = allowPrimitiveTypes ? PRIMITIVE_CLASSES.get(schemaType) : WRAPPER_CLASSES.get(schemaType);
+            return allowPrimitiveTypes ? PRIMITIVE_CLASSES.get(schemaType) : WRAPPER_CLASSES.get(schemaType);
         } else if (schema instanceof ArraySchema arraySchema) {
             TypeInfo type = extractType(openAPIRefResolver, arraySchema.getItems(), false);
             var name = type.getSimpleName() + "[]";
             var dim = type.getDimension() + 1;
             var className = type.isReference() ? name : getArrayClassName(type.getJavaName(), dim);
-            result = new TypeInfo(className, name, arrayTypeOf(type), dim, type.isReference());
+            return new TypeInfo(className, name, arrayTypeOf(type), dim, type.isReference());
         }
-        return result;
+        return null;
     }
 
     private static TypeInfo extractNumberType(@Nullable String format, boolean allowPrimitiveTypes) {
@@ -189,16 +188,15 @@ public class OpenAPITypeUtils {
     }
 
     public static boolean isComplexSchema(OpenAPIRefResolver openAPIRefResolver, Schema<?> foundSchema) {
-        var result = false;
         if (foundSchema instanceof ComposedSchema) {
-            result = true;
+            return true;
         } else if (foundSchema instanceof ArraySchema) {
             TypeInfo typeInfo = extractType(openAPIRefResolver, foundSchema, false);
-            result = typeInfo.isReference();
+            return typeInfo.isReference();
         } else if (OBJECT.equalsIgnoreCase(foundSchema.getType())) {
-            result = true;
+            return true;
         }
-        return result;
+        return false;
     }
 
     public static String getArrayClassName(String javaName, int dim) {

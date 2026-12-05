@@ -282,13 +282,12 @@ public abstract class AbstractProjectService<T extends AProject> {
 
     @Nonnull
     private Predicate<AProject> buildTagsFilterCriteria(ProjectCriteriaQuery query) {
-        Predicate<AProject> filter = ALL_PROJECTS;
         if (!query.tagValues().isEmpty()) {
-            filter = project ->
+            return project ->
                     project instanceof RulesProject rp
                             && projectHasTags(rp, query.tagValues());
         }
-        return filter;
+        return ALL_PROJECTS;
     }
 
     public boolean projectHasTags(RulesProject project, Map<String, Set<String>> tags) {

@@ -137,7 +137,6 @@ public class AlgoritmNodesCompiler {
                 .getOperation().getCode() + AlgorithmCompilerTool.FIELD_SEPARATOR + fieldName;
 
         var content = AlgorithmCompilerTool.getCellContent(nodesToCompile, param, bindingContext);
-        RuntimeOperation operation = null;
 
         if (StringUtils.isNotBlank(content.getCode())) {
             var conversionStep = ConversionRuleStep.builder()
@@ -145,10 +144,10 @@ public class AlgoritmNodesCompiler {
                     .operationParam1(param)
                     .nameForDebug(fieldName + " execution")
                     .build();
-            operation = operationFactory.createOperation(nodesToCompile, conversionStep, bindingContext);
+            return operationFactory.createOperation(nodesToCompile, conversionStep, bindingContext);
         }
 
-        return operation;
+        return null;
     }
 
     private static boolean hasUnreachableCode(List<AlgorithmTreeNode> nodesToProcess, int indexOfReturn) {

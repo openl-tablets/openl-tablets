@@ -427,14 +427,12 @@ public final class ClassUtils {
     }
 
     public static Class<?> getType(Object target, String fieldName) {
-        Class<?> type;
         try {
-            type = target.getClass().getDeclaredField(fieldName).getType();
+            return target.getClass().getDeclaredField(fieldName).getType();
         } catch (NoSuchFieldException ignore) {
             var getterMethod = findGetterMethod(target, fieldName);
-            type = getterMethod != null ? getterMethod.getReturnType() : null;
+            return getterMethod != null ? getterMethod.getReturnType() : null;
         }
-        return type;
     }
 
     private static Method findGetterMethod(Object target, String fieldName) {

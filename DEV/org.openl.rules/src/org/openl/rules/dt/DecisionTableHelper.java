@@ -777,18 +777,15 @@ public final class DecisionTableHelper {
             List<String> parameterNames,
             XlsModuleOpenClass module,
             IdentityHashMap<ModuleOpenClass, IdentityHashMap<ModuleOpenClass, Boolean>> cache) {
-        IOpenClass paramType;
         if (param != null) {
             var paramName = declaredReturn.getMatchedDefinition().getParameter(param.getName());
             parameterNames.add(paramName);
             var value = getParameterDeclarationCode(param.getType(), paramName, module, cache);
             grid.setCellValue(c, 2, value);
-            paramType = param.getType();
-        } else {
-            var compositeMethod = declaredReturn.getDtColumnsDefinition().getCompositeMethod();
-            paramType = Objects.requireNonNull(compositeMethod, "composite method").getType();
+            return param.getType();
         }
-        return paramType;
+        var compositeMethod = declaredReturn.getDtColumnsDefinition().getCompositeMethod();
+        return Objects.requireNonNull(compositeMethod, "composite method").getType();
     }
 
     private static String getParameterDeclarationCode(
