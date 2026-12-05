@@ -479,30 +479,21 @@ class ServiceInterfaceMethodInterceptingTest {
 
     @Test
     void testResultConverterInterceptor() throws Exception {
-        OpenLService service = instantiationFactory.createService(serviceDescriptionBuilder().build());
-        assertInstanceOf(OverloadInterface.class, service.getServiceBean());
-        OverloadInterface instance = (OverloadInterface) service.getServiceBean();
-        IRulesRuntimeContext runtimeContext = RulesRuntimeContextFactory.buildRulesRuntimeContext();
-        Calendar calendar = Calendar.getInstance();
-        calendar.set(2009, Calendar.JUNE, 15);
-        runtimeContext.setCurrentDate(calendar.getTime());
+        OverloadInterface instance = overload();
+        IRulesRuntimeContext runtimeContext = contextOf2009();
         assertEquals(100, instance.driverRiskScoreOverloadTest(runtimeContext, "High Risk Driver"), 0.1);
     }
 
     @Test
     void testInterceptors() throws Exception {
-        OpenLService service = instantiationFactory.createService(serviceDescriptionBuilder().build());
-        assertInstanceOf(OverloadInterface.class, service.getServiceBean());
-        OverloadInterface instance = (OverloadInterface) service.getServiceBean();
+        OverloadInterface instance = overload();
         IRulesRuntimeContext runtimeContext = RulesRuntimeContextFactory.buildRulesRuntimeContext();
         assertEquals("E-D-C-B-A+@Value+@PostConstruct-INPUT_-1-2-3+@Value+@PostConstruct-4-5: convert - @SpreadsheetWrapper", instance.convert(runtimeContext, "INPUT"));
     }
 
     @Test
     void testSpringAnnotations() throws Exception {
-        OpenLService service = instantiationFactory.createService(serviceDescriptionBuilder().build());
-        assertInstanceOf(OverloadInterface.class, service.getServiceBean());
-        OverloadInterface instance = (OverloadInterface) service.getServiceBean();
+        OverloadInterface instance = overload();
         assertEquals("MyBean_@Value_VirtualModule_null", instance.testSpring());
     }
 
@@ -520,25 +511,13 @@ class ServiceInterfaceMethodInterceptingTest {
 
     @Test
     void testNonExistedInRulesMethod() throws Exception {
-        OpenLService service = instantiationFactory.createService(serviceDescriptionBuilder().build());
-        assertInstanceOf(OverloadInterface.class, service.getServiceBean());
-        OverloadInterface instance = (OverloadInterface) service.getServiceBean();
-        IRulesRuntimeContext runtimeContext = RulesRuntimeContextFactory.buildRulesRuntimeContext();
-        Calendar calendar = Calendar.getInstance();
-        calendar.set(2009, Calendar.JUNE, 15);
-        runtimeContext.setCurrentDate(calendar.getTime());
+        OverloadInterface instance = overload();
         assertEquals(12345, instance.nonExistedMethod("High Risk Driver"), 0.1);
     }
 
     @Test
     void testInterceptorClassloader() throws Exception {
-        OpenLService service = instantiationFactory.createService(serviceDescriptionBuilder().build());
-        assertInstanceOf(OverloadInterface.class, service.getServiceBean());
-        OverloadInterface instance = (OverloadInterface) service.getServiceBean();
-        IRulesRuntimeContext runtimeContext = RulesRuntimeContextFactory.buildRulesRuntimeContext();
-        Calendar calendar = Calendar.getInstance();
-        calendar.set(2009, Calendar.JUNE, 15);
-        runtimeContext.setCurrentDate(calendar.getTime());
+        OverloadInterface instance = overload();
         assertNotNull(instance.loadClassMethod());
         assertEquals("org.openl.generated.beans.MyBean", instance.loadClassMethod().getClass().getName());
     }
@@ -669,13 +648,8 @@ class ServiceInterfaceMethodInterceptingTest {
 
     @Test
     void testGroupAndAroundInterceptor2() throws Exception {
-        OpenLService service = instantiationFactory.createService(serviceDescriptionBuilder().build());
-        assertInstanceOf(OverloadInterface.class, service.getServiceBean());
-        OverloadInterface instance = (OverloadInterface) service.getServiceBean();
-        IRulesRuntimeContext runtimeContext = RulesRuntimeContextFactory.buildRulesRuntimeContext();
-        Calendar calendar = Calendar.getInstance();
-        calendar.set(2009, Calendar.JUNE, 15);
-        runtimeContext.setCurrentDate(calendar.getTime());
+        OverloadInterface instance = overload();
+        IRulesRuntimeContext runtimeContext = contextOf2009();
         Double result = instance.driverRiskScoreNoOverloadTest(runtimeContext, "High Risk Driver");
         assertEquals(-1d, result, 0.1d);
     }
@@ -739,4 +713,17 @@ class ServiceInterfaceMethodInterceptingTest {
         return it;
     }
 
+
+    private OverloadInterface overload() throws Exception {
+        OpenLService service = instantiationFactory.createService(serviceDescriptionBuilder().build());
+        return assertInstanceOf(OverloadInterface.class, service.getServiceBean());
+    }
+
+    private static IRulesRuntimeContext contextOf2009() {
+        IRulesRuntimeContext runtimeContext = RulesRuntimeContextFactory.buildRulesRuntimeContext();
+        Calendar calendar = Calendar.getInstance();
+        calendar.set(2009, Calendar.JUNE, 15);
+        runtimeContext.setCurrentDate(calendar.getTime());
+        return runtimeContext;
+    }
 }

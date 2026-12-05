@@ -29,39 +29,22 @@ class RuleServiceDeploymentRelatedDependencyManagerTest {
         var serviceManager = applicationContext.getBean("serviceManager", ServiceManager.class);
         assertNotNull(serviceManager);
         var frontend = applicationContext.getBean("frontend", RulesFrontend.class);
-        assertTrue(
-                ((String) frontend.execute("RuleServiceDeploymentRelatedDependencyManagerTest_project1", "printJavaBean"))
-                        .contains("project1"));
-        assertTrue(
-                ((String) frontend.execute("RuleServiceDeploymentRelatedDependencyManagerTest_project1", "printJavaBean"))
-                        .contains("javabean"));
-        assertEquals("project1javabean1",
-                frontend.execute("RuleServiceDeploymentRelatedDependencyManagerTest_project1", "printJavaBean"));
-        assertTrue(
-                ((String) frontend.execute("RuleServiceDeploymentRelatedDependencyManagerTest_project1", "printDatatype"))
-                        .contains("project1"));
-        assertTrue(
-                ((String) frontend.execute("RuleServiceDeploymentRelatedDependencyManagerTest_project1", "printDatatype"))
-                        .contains("datatype"));
-        assertEquals("project1datatypefalse",
-                frontend.execute("RuleServiceDeploymentRelatedDependencyManagerTest_project1", "printDatatype"));
-        assertTrue(
-                ((String) frontend.execute("RuleServiceDeploymentRelatedDependencyManagerTest_project2", "printJavaBean"))
-                        .contains("project2"));
-        assertTrue(
-                ((String) frontend.execute("RuleServiceDeploymentRelatedDependencyManagerTest_project2", "printJavaBean"))
-                        .contains("javabean"));
-        assertEquals("project2javabean1.0",
-                frontend.execute("RuleServiceDeploymentRelatedDependencyManagerTest_project2", "printJavaBean"));
-        assertTrue(
-                ((String) frontend.execute("RuleServiceDeploymentRelatedDependencyManagerTest_project2", "printDatatype"))
-                        .contains("project2"));
-        assertTrue(
-                ((String) frontend.execute("RuleServiceDeploymentRelatedDependencyManagerTest_project2", "printDatatype"))
-                        .contains("datatype"));
-        assertEquals("project2datatypefalse",
-                frontend.execute("RuleServiceDeploymentRelatedDependencyManagerTest_project2", "printDatatype"));
-        assertEquals("project2javabean1.0",
-                frontend.execute("RuleServiceDeploymentRelatedDependencyManagerTest_multimodule", "printJavaBeanSecond"));
+        assertTrue(print(frontend, "project1", "printJavaBean").contains("project1"));
+        assertTrue(print(frontend, "project1", "printJavaBean").contains("javabean"));
+        assertEquals("project1javabean1", print(frontend, "project1", "printJavaBean"));
+        assertTrue(print(frontend, "project1", "printDatatype").contains("project1"));
+        assertTrue(print(frontend, "project1", "printDatatype").contains("datatype"));
+        assertEquals("project1datatypefalse", print(frontend, "project1", "printDatatype"));
+        assertTrue(print(frontend, "project2", "printJavaBean").contains("project2"));
+        assertTrue(print(frontend, "project2", "printJavaBean").contains("javabean"));
+        assertEquals("project2javabean1.0", print(frontend, "project2", "printJavaBean"));
+        assertTrue(print(frontend, "project2", "printDatatype").contains("project2"));
+        assertTrue(print(frontend, "project2", "printDatatype").contains("datatype"));
+        assertEquals("project2datatypefalse", print(frontend, "project2", "printDatatype"));
+        assertEquals("project2javabean1.0", print(frontend, "multimodule", "printJavaBeanSecond"));
+    }
+
+    private static String print(RulesFrontend frontend, String project, String rule) throws Exception {
+        return (String) frontend.execute("RuleServiceDeploymentRelatedDependencyManagerTest_" + project, rule);
     }
 }

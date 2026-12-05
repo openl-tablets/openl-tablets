@@ -6,8 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.lang.reflect.Method;
-import java.util.Collections;
-import java.util.HashSet;
+import java.util.Set;
 
 import org.junit.jupiter.api.Test;
 import org.objectweb.asm.Type;
@@ -18,6 +17,7 @@ import org.springframework.test.context.junit.jupiter.SpringJUnitConfig;
 
 import org.openl.rules.context.IRulesRuntimeContext;
 import org.openl.rules.context.RulesRuntimeContextFactory;
+import org.openl.rules.ruleservice.core.OpenLService;
 import org.openl.rules.ruleservice.core.RuleServiceInstantiationException;
 import org.openl.rules.ruleservice.management.ServiceManager;
 import org.openl.rules.ruleservice.simple.RulesFrontend;
@@ -32,70 +32,29 @@ class DynamicInterfacePublishingTest {
 
     @Test
     void publishWithDynamicInterface() throws RuleServiceInstantiationException {
-        assertNotNull(applicationContext);
-        var serviceManager = applicationContext.getBean("serviceManager", ServiceManager.class);
-        assertNotNull(serviceManager);
-
-        var frontend = applicationContext.getBean("frontend", RulesFrontend.class);
-        assertNotNull(frontend);
-        var service = serviceManager.getServiceByDeploy("DynamicInterfacePublishingTest/project1");
-        assertNotNull(service);
-        assertNotNull(service.getServiceClass());
-        String[] methods = {
+        var service = service("DynamicInterfacePublishingTest/project1");
+        assertMethods(service,
                 "method2(Lorg/openl/rules/context/IRulesRuntimeContext;Lorg/openl/generated/beans/MyType;)Lorg/openl/generated/beans/MyType;",
                 "method2(Lorg/openl/rules/context/IRulesRuntimeContext;Lorg/openl/ruleservice/dynamicinterface/test/MyClass;)Lorg/openl/ruleservice/dynamicinterface/test/MyClass;",
                 "method1(Lorg/openl/rules/context/IRulesRuntimeContext;Ljava/lang/Object;)Ljava/lang/String;",
                 "method3(Lorg/openl/rules/context/IRulesRuntimeContext;Lorg/openl/ruleservice/dynamicinterface/test/MyClass;)Lorg/openl/ruleservice/dynamicinterface/test/MyClass;",
                 "baseHello(Lorg/openl/rules/context/IRulesRuntimeContext;I)Ljava/lang/String;",
-                "baseHello2(Lorg/openl/rules/context/IRulesRuntimeContext;I)Ljava/lang/String;"};
-        var methodNames = new HashSet<String>();
-        Collections.addAll(methodNames, methods);
-        var count = 0;
-        for (Method method : service.getServiceClass().getMethods()) {
-            if (methodNames.contains(method.getName() + Type.getMethodDescriptor(method))) {
-                count++;
-            }
-        }
-        assertEquals(methods.length, count);
+                "baseHello2(Lorg/openl/rules/context/IRulesRuntimeContext;I)Ljava/lang/String;");
     }
 
     @Test
     void publishWithDynamicInterfaceMethodFilter() throws RuleServiceInstantiationException {
-        assertNotNull(applicationContext);
-        var serviceManager = applicationContext.getBean("serviceManager", ServiceManager.class);
-        assertNotNull(serviceManager);
+        var service = service("DynamicInterfacePublishingTest/project2");
 
-        var frontend = applicationContext.getBean("frontend", RulesFrontend.class);
-        assertNotNull(frontend);
-        var service = serviceManager.getServiceByDeploy("DynamicInterfacePublishingTest/project2");
-        assertNotNull(service);
-        assertNotNull(service.getServiceClass());
-
-        String[] methods = {
+        assertMethods(service,
                 "method2(Lorg/openl/rules/context/IRulesRuntimeContext;Lorg/openl/generated/beans/MyType;)Lorg/openl/generated/beans/MyType;",
-                "method2(Lorg/openl/rules/context/IRulesRuntimeContext;Lorg/openl/ruleservice/dynamicinterface/test/MyClass;)Lorg/openl/ruleservice/dynamicinterface/test/MyClass;"};
-        var methodNames = new HashSet<String>();
-        Collections.addAll(methodNames, methods);
-        var count = 0;
-        for (Method method : service.getServiceClass().getMethods()) {
-            if (methodNames.contains(method.getName() + Type.getMethodDescriptor(method))) {
-                count++;
-            }
-        }
-        assertEquals(methods.length, count);
+                "method2(Lorg/openl/rules/context/IRulesRuntimeContext;Lorg/openl/ruleservice/dynamicinterface/test/MyClass;)Lorg/openl/ruleservice/dynamicinterface/test/MyClass;");
     }
 
     @Test
     void publishWithDynamicInterfaceMethodInterceptingTest() throws Exception {
-        assertNotNull(applicationContext);
-        var serviceManager = applicationContext.getBean("serviceManager", ServiceManager.class);
-        assertNotNull(serviceManager);
-
+        var service = service("DynamicInterfacePublishingTest/project3");
         var frontend = applicationContext.getBean("frontend", RulesFrontend.class);
-        assertNotNull(frontend);
-        var service = serviceManager.getServiceByDeploy("DynamicInterfacePublishingTest/project3");
-        assertNotNull(service);
-        assertNotNull(service.getServiceClass());
 
         var webServiceAnn = service.getServiceClass().getAnnotation(ClassLevelAnnotation.class);
         assertNotNull(webServiceAnn);
@@ -124,5 +83,30 @@ class DynamicInterfacePublishingTest {
 
         result = frontend.execute("dynamic-interface-test3", "helloWorld");
         assertEquals("Hello world ServiceExtraMethodHandler!", result);
+    }
+
+    private OpenLService service(String deployPath) throws RuleServiceInstantiationException {
+        assertNotNull(applicationContext);
+        var serviceManager = applicationContext.getBean("serviceManager", ServiceManager.class);
+        assertNotNull(serviceManager);
+
+        var frontend = applicationContext.getBean("frontend", RulesFrontend.class);
+        assertNotNull(frontend);
+        var service = serviceManager.getServiceByDeploy(deployPath);
+        assertNotNull(service);
+        assertNotNull(service.getServiceClass());
+        return service;
+    }
+
+    private static void assertMethods(OpenLService service,
+                                      String... methods) throws RuleServiceInstantiationException {
+        var methodNames = Set.of(methods);
+        var count = 0;
+        for (Method method : service.getServiceClass().getMethods()) {
+            if (methodNames.contains(method.getName() + Type.getMethodDescriptor(method))) {
+                count++;
+            }
+        }
+        assertEquals(methods.length, count);
     }
 }

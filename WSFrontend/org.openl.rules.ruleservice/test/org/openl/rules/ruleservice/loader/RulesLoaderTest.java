@@ -36,60 +36,24 @@ class RulesLoaderTest {
 
     @Test
     void testSkipDeletedProjects() throws Exception {
-        var d0 = ruleServiceLoader.getDeployments()
-                .stream()
-                .flatMap(d -> d.getProjects().stream())
-                .map(IProjectFolder::getName)
-                .sorted()
-                .toList();
-        assertEquals(List.of(), d0);
+        assertEquals(List.of(), deployedProjects());
 
         // First version deploy
         updateProject(repository, "deployment1", "project1", false);
-        var d1 = ruleServiceLoader.getDeployments()
-                .stream()
-                .flatMap(d -> d.getProjects().stream())
-                .map(IProjectFolder::getName)
-                .sorted()
-                .toList();
-        assertEquals(List.of("project1"), d1);
+        assertEquals(List.of("project1"), deployedProjects());
 
         updateProject(repository, "deployment1", "project2", false);
-        var d2 = ruleServiceLoader.getDeployments()
-                .stream()
-                .flatMap(d -> d.getProjects().stream())
-                .map(IProjectFolder::getName)
-                .sorted()
-                .toList();
-        assertEquals(Arrays.asList("project1", "project2"), d2);
+        assertEquals(Arrays.asList("project1", "project2"), deployedProjects());
 
         // Second version deploy
         updateProject(repository, "deployment1", "project1", true); // Delete
-        var d3 = ruleServiceLoader.getDeployments()
-                .stream()
-                .flatMap(d -> d.getProjects().stream())
-                .map(IProjectFolder::getName)
-                .sorted()
-                .toList();
-        assertEquals(List.of("project2"), d3);
+        assertEquals(List.of("project2"), deployedProjects());
 
         updateProject(repository, "deployment1", "project2", false);
-        var d4 = ruleServiceLoader.getDeployments()
-                .stream()
-                .flatMap(d -> d.getProjects().stream())
-                .map(IProjectFolder::getName)
-                .sorted()
-                .toList();
-        assertEquals(List.of("project2"), d4);
+        assertEquals(List.of("project2"), deployedProjects());
 
         updateProject(repository, "org.openl.tablets.tutorial4", "org.openl.tablets.tutorial4", false);
-        var d5 = ruleServiceLoader.getDeployments()
-                .stream()
-                .flatMap(d -> d.getProjects().stream())
-                .map(IProjectFolder::getName)
-                .sorted()
-                .toList();
-        assertEquals(Arrays.asList("org.openl.tablets.tutorial4", "project2"), d5);
+        assertEquals(Arrays.asList("org.openl.tablets.tutorial4", "project2"), deployedProjects());
 
         var commonVersion = new CommonVersionImpl("1");
         Collection<Module> modules = ruleServiceLoader
@@ -117,5 +81,14 @@ class RulesLoaderTest {
 
             repository.save(fileData, str != null ? str : new ByteArrayInputStream(new byte[0]));
         }
+    }
+
+    private List<String> deployedProjects() {
+        return ruleServiceLoader.getDeployments()
+                .stream()
+                .flatMap(d -> d.getProjects().stream())
+                .map(IProjectFolder::getName)
+                .sorted()
+                .toList();
     }
 }
