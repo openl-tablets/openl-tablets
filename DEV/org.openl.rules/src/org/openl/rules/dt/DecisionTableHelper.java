@@ -1586,13 +1586,9 @@ public final class DecisionTableHelper {
                                                DeclaredDTHeader declaredDtHeader,
                                                int column,
                                                int firstColumnHeight) {
-        int w1;
-        if (declaredDtHeader.isHCondition()) {
-            w1 = 1;
-        } else {
-            w1 = originalTable.getSource().getCell(column, firstColumnHeight).getWidth();
-        }
-        return w1;
+        return declaredDtHeader.isHCondition()
+                ? 1
+                : originalTable.getSource().getCell(column, firstColumnHeight).getWidth();
     }
 
     private static void writeMetaInfoForDeclaredDtHeader(DecisionTable decisionTable,

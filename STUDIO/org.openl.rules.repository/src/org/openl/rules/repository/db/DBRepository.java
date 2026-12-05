@@ -328,11 +328,7 @@ abstract class DBRepository implements Repository, Closeable {
             statement.setString(1, name);
             rs = statement.executeQuery();
 
-            FileData fileData = null;
-            if (rs.next()) {
-                fileData = createFileData(rs);
-            }
-            return fileData;
+            return rs.next() ? createFileData(rs) : null;
         } catch (SQLException e) {
             throw new IOException(e);
         } finally {

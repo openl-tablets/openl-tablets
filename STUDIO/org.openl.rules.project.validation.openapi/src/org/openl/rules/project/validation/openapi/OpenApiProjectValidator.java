@@ -1055,19 +1055,11 @@ public class OpenApiProjectValidator {
     }
 
     private String getMethodForPathStringPart(String methodName, String path) {
-        var pathPart = "";
-        if (!path.equals("/" + methodName)) {
-            pathPart = " for path '%s'".formatted(path);
-        }
-        return pathPart;
+        return !path.equals("/" + methodName) ? " for path '%s'".formatted(path) : "";
     }
 
     private String getMethodRelatedPathStringPart(String methodName, String path) {
-        var pathPart = "";
-        if (!path.equals("/" + methodName)) {
-            pathPart = " related to path '%s'".formatted(path);
-        }
-        return pathPart;
+        return !path.equals("/" + methodName) ? " related to path '%s'".formatted(path) : "";
     }
 
     @SuppressWarnings("rawtypes")

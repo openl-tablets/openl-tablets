@@ -366,11 +366,9 @@ public class S3Repository implements Repository, Closeable {
                     return null;
                 }
                 String version = fileData.getVersion();
-                Object revision = version;
-                if (StringUtils.isBlank(version) || "null".equalsIgnoreCase(version)) {
-                    revision = fileData.getModifiedAt();
-                }
-                return revision;
+                return StringUtils.isBlank(version) || "null".equalsIgnoreCase(version)
+                        ? fileData.getModifiedAt()
+                        : version;
             } catch (Exception e) {
                 log.warn(e.getMessage(), e);
                 return null;

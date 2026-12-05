@@ -681,13 +681,9 @@ public class CastFactory implements ICastFactory {
         var cast1 = casts.getCast(from1, to);
         var cast2 = casts.getCast(from2, to);
 
-        int distance;
-        if (cast1 == null || !cast1.isImplicit() || cast2 == null || !cast2.isImplicit()) {
-            distance = Integer.MAX_VALUE;
-        } else {
-            distance = Math.max(cast1.getDistance(), cast2.getDistance());
-        }
-        return distance;
+        return cast1 == null || !cast1.isImplicit() || cast2 == null || !cast2.isImplicit()
+                ? Integer.MAX_VALUE
+                : Math.max(cast1.getDistance(), cast2.getDistance());
     }
 
     private static void addClassToCandidates(IOpenClass openClass, Set<IOpenClass> candidates) {

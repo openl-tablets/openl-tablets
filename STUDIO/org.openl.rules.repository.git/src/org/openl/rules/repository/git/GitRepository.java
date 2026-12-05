@@ -1069,11 +1069,7 @@ public class GitRepository implements BranchRepository, IgnoringRepository, Clos
 
     private ObjectId getFileId(TreeWalk dirWalk) {
         var fileModeBits = dirWalk.getFileMode().getBits();
-        ObjectId fileId = null;
-        if ((fileModeBits & FileMode.TYPE_FILE) != 0) {
-            fileId = dirWalk.getObjectId(0);
-        }
-        return fileId;
+        return (fileModeBits & FileMode.TYPE_FILE) != 0 ? dirWalk.getObjectId(0) : null;
     }
 
     ObjectId getLastRevision() throws GitAPIException, IOException {

@@ -530,19 +530,11 @@ public class Comparison {
     }
 
     public static Boolean strict_gt(Float x, Float y) {
-        Boolean res = null;
-        if (x != null && y != null) {
-            res = x > y;
-        }
-        return res;
+        return x != null && y != null ? x > y : null;
     }
 
     public static Boolean strict_gt(Double x, Double y) {
-        Boolean res = null;
-        if (x != null && y != null) {
-            res = x > y;
-        }
-        return res;
+        return x != null && y != null ? x > y : null;
     }
 
     public static boolean strict_lt(float x, float y) {
@@ -570,19 +562,11 @@ public class Comparison {
     }
 
     public static Boolean strict_ge(Float x, Float y) {
-        Boolean res = null;
-        if (x != null && y != null) {
-            res = x >= y;
-        }
-        return res;
+        return x != null && y != null ? x >= y : null;
     }
 
     public static Boolean strict_ge(Double x, Double y) {
-        Boolean res = null;
-        if (x != null && y != null) {
-            res = x >= y;
-        }
-        return res;
+        return x != null && y != null ? x >= y : null;
     }
 
     public static boolean strict_le(float x, float y) {
