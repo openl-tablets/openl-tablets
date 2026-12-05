@@ -505,14 +505,10 @@ public class XlsSheetsMatcher {
                 // For some unknown reason Apache POI org.apache.poi.ss.usermodel.Cell#setCellFormula trims spaces
                 // automatically.As a result formula cell will not be equals if the same value is set via
                 // Apache POI and Microsoft Office 360
-                var formula1 = baseCursor.cell.getCellFormula().trim();
-                var formula2 = cursor.cell.getCellFormula().trim();
-                if (!formula1.equals(formula2)) {
-                    log.debug("Base sheet={}&cell={} formula content='{}', but second formula content='{}'",
-                            baseCursor.sheet.getSheetName(),
-                            baseCursor.cell.getAddress(),
-                            formula1,
-                            formula2);
+                if (differs(baseCursor,
+                        "formula content",
+                        baseCursor.cell.getCellFormula().trim(),
+                        cursor.cell.getCellFormula().trim())) {
                     return false;
                 }
             }
@@ -529,14 +525,10 @@ public class XlsSheetsMatcher {
                         baseCursor.cell.getAddress());
                 return false;
             }
-            var date1 = baseCursor.cell.getDateCellValue();
-            var date2 = cursor.cell.getDateCellValue();
-            if (!date1.equals(date2)) {
-                log.debug("Base sheet={}&cell={} date content='{}', but second date content='{}'",
-                        baseCursor.sheet.getSheetName(),
-                        baseCursor.cell.getAddress(),
-                        date1,
-                        date2);
+            if (differs(baseCursor,
+                    "date content",
+                    baseCursor.cell.getDateCellValue(),
+                    cursor.cell.getDateCellValue())) {
                 return false;
             }
         } else {
@@ -552,6 +544,43 @@ public class XlsSheetsMatcher {
             }
         }
         return true;
+    }
+
+    /**
+     * Tells whether a property of the two cells differs, and logs the difference.
+     */
+    private static boolean differs(Cursor base, String what, @Nullable Object value1, @Nullable Object value2) {
+        if (Objects.equals(value1, value2)) {
+            return false;
+        }
+        logDifference(base, what, value1, value2);
+        return true;
+    }
+
+    private static boolean differsInColor(Cursor base, String what, XSSFColor color1, XSSFColor color2) {
+        if (equalColor(color1, color2)) {
+            return false;
+        }
+        logDifference(base, what, toARGBHex(color1), toARGBHex(color2));
+        return true;
+    }
+
+    private static boolean differsInColor(Cursor base, String what, HSSFColor color1, HSSFColor color2) {
+        if (equalColor(color1, color2)) {
+            return false;
+        }
+        logDifference(base, what, toARGBHex(color1), toARGBHex(color2));
+        return true;
+    }
+
+    private static void logDifference(Cursor base, String what, @Nullable Object value1, @Nullable Object value2) {
+        log.debug("Base sheet={}&cell={} {}='{}', but second {}='{}'",
+                base.sheet.getSheetName(),
+                base.cell.getAddress(),
+                what,
+                value1,
+                what,
+                value2);
     }
 
     /**
@@ -581,47 +610,25 @@ public class XlsSheetsMatcher {
             return false;
         }
 
-        var firstColumn1 = mergedRegion1.getFirstColumn();
-        var firstColumn2 = mergedRegion2.getFirstColumn();
-        if (firstColumn1 != firstColumn2) {
-            log.debug("Base sheet={}&cell={} merged region FirstColumn='{}', but second merged region FirstColumn='{}'",
-                    baseCursor.sheet.getSheetName(),
-                    baseCursor.cell.getAddress(),
-                    firstColumn1,
-                    firstColumn2);
+        if (differs(baseCursor,
+                "merged region FirstColumn",
+                mergedRegion1.getFirstColumn(),
+                mergedRegion2.getFirstColumn())) {
             return false;
         }
 
-        var lastColumn1 = mergedRegion1.getLastColumn();
-        var lastColumn2 = mergedRegion2.getLastColumn();
-        if (lastColumn1 != lastColumn2) {
-            log.debug("Base sheet={}&cell={} merged region LastColumn='{}', but second merged region LastColumn='{}'",
-                    baseCursor.sheet.getSheetName(),
-                    baseCursor.cell.getAddress(),
-                    lastColumn1,
-                    lastColumn2);
+        if (differs(baseCursor,
+                "merged region LastColumn",
+                mergedRegion1.getLastColumn(),
+                mergedRegion2.getLastColumn())) {
             return false;
         }
 
-        var firstRow1 = mergedRegion1.getFirstRow();
-        var firstRow2 = mergedRegion2.getFirstRow();
-        if (firstRow1 != firstRow2) {
-            log.debug("Base sheet={}&cell={} merged region FirstRow='{}', but second merged region FirstRow='{}'",
-                    baseCursor.sheet.getSheetName(),
-                    baseCursor.cell.getAddress(),
-                    firstRow1,
-                    firstRow2);
+        if (differs(baseCursor, "merged region FirstRow", mergedRegion1.getFirstRow(), mergedRegion2.getFirstRow())) {
             return false;
         }
 
-        var lastRow1 = mergedRegion1.getLastRow();
-        var lastRow2 = mergedRegion2.getLastRow();
-        if (lastRow1 != lastRow2) {
-            log.debug("Base sheet={}&cell={} merged region LastRow='{}', but second merged region LastRow='{}'",
-                    baseCursor.sheet.getSheetName(),
-                    baseCursor.cell.getAddress(),
-                    lastRow1,
-                    lastRow2);
+        if (differs(baseCursor, "merged region LastRow", mergedRegion1.getLastRow(), mergedRegion2.getLastRow())) {
             return false;
         }
 
@@ -653,14 +660,10 @@ public class XlsSheetsMatcher {
             return false;
         }
 
-        String author1 = getCommentAuthor(baseCursor.comment);
-        String author2 = getCommentAuthor(cursor.comment);
-        if (!author1.equals(author2)) {
-            log.debug("Base sheet={}&cell={} cell comment author='{}', but second cell comment author='{}'",
-                    baseCursor.sheet.getSheetName(),
-                    baseCursor.cell.getAddress(),
-                    author1,
-                    author2);
+        if (differs(baseCursor,
+                "cell comment author",
+                getCommentAuthor(baseCursor.comment),
+                getCommentAuthor(cursor.comment))) {
             return false;
         }
 
@@ -729,69 +732,36 @@ public class XlsSheetsMatcher {
             }
         }
 
-        var horizontalAlignment1 = baseCursor.cellStyle.getAlignment();
-        var horizontalAlignment2 = cursor.cellStyle.getAlignment();
-        if (horizontalAlignment1 != horizontalAlignment2) {
-            log.debug("Base sheet={}&cell={} horizontalAlignment='{}', but second horizontalAlignment='{}'",
-                    baseCursor.sheet.getSheetName(),
-                    baseCursor.cell.getAddress(),
-                    horizontalAlignment1,
-                    horizontalAlignment2);
+        if (differs(baseCursor,
+                "horizontalAlignment",
+                baseCursor.cellStyle.getAlignment(),
+                cursor.cellStyle.getAlignment())) {
             return false;
         }
 
-        var verticalAlignment1 = baseCursor.cellStyle.getVerticalAlignment();
-        var verticalAlignment2 = cursor.cellStyle.getVerticalAlignment();
-        if (verticalAlignment1 != verticalAlignment2) {
-            log.debug("Base sheet={}&cell={} VerticalAlignment='{}', but second VerticalAlignment='{}'",
-                    baseCursor.sheet.getSheetName(),
-                    baseCursor.cell.getAddress(),
-                    verticalAlignment1,
-                    verticalAlignment2);
+        if (differs(baseCursor,
+                "VerticalAlignment",
+                baseCursor.cellStyle.getVerticalAlignment(),
+                cursor.cellStyle.getVerticalAlignment())) {
             return false;
         }
 
-        short indent1 = baseCursor.cellStyle.getIndention();
-        short indent2 = cursor.cellStyle.getIndention();
-        if (indent1 != indent2) {
-            log.debug("Base sheet={}&cell={} Indention='{}', but second Indention='{}'",
-                    baseCursor.sheet.getSheetName(),
-                    baseCursor.cell.getAddress(),
-                    indent1,
-                    indent2);
+        if (differs(baseCursor, "Indention", baseCursor.cellStyle.getIndention(), cursor.cellStyle.getIndention())) {
             return false;
         }
 
-        short rotation1 = baseCursor.cellStyle.getRotation();
-        short rotation2 = cursor.cellStyle.getRotation();
-        if (rotation1 != rotation2) {
-            log.debug("Base sheet={}&cell={} Rotation='{}', but second Rotation='{}'",
-                    baseCursor.sheet.getSheetName(),
-                    baseCursor.cell.getAddress(),
-                    rotation1,
-                    rotation2);
+        if (differs(baseCursor, "Rotation", baseCursor.cellStyle.getRotation(), cursor.cellStyle.getRotation())) {
             return false;
         }
 
-        var wrapText1 = baseCursor.cellStyle.getWrapText();
-        var wrapText2 = cursor.cellStyle.getWrapText();
-        if (wrapText1 != wrapText2) {
-            log.debug("Base sheet={}&cell={} WrapText='{}', but second WrapText='{}'",
-                    baseCursor.sheet.getSheetName(),
-                    baseCursor.cell.getAddress(),
-                    wrapText1,
-                    wrapText2);
+        if (differs(baseCursor, "WrapText", baseCursor.cellStyle.getWrapText(), cursor.cellStyle.getWrapText())) {
             return false;
         }
 
-        var shrinkToFit1 = baseCursor.cellStyle.getShrinkToFit();
-        var shrinkToFit2 = cursor.cellStyle.getShrinkToFit();
-        if (shrinkToFit1 != shrinkToFit2) {
-            log.debug("Base sheet={}&cell={} ShrinkToFit='{}', but second ShrinkToFit='{}'",
-                    baseCursor.sheet.getSheetName(),
-                    baseCursor.cell.getAddress(),
-                    shrinkToFit1,
-                    shrinkToFit2);
+        if (differs(baseCursor,
+                "ShrinkToFit",
+                baseCursor.cellStyle.getShrinkToFit(),
+                cursor.cellStyle.getShrinkToFit())) {
             return false;
         }
 
@@ -810,93 +780,40 @@ public class XlsSheetsMatcher {
         var baseFont = baseCursor.workbook.getFontAt(baseCursor.cellStyle.getFontIndex());
         var font = cursor.workbook.getFontAt(cursor.cellStyle.getFontIndex());
 
-        var fontName1 = baseFont.getFontName();
-        var fontName2 = font.getFontName();
-        if (!fontName1.equals(fontName2)) {
-            log.debug("Base sheet={}&cell={} FontName='{}', but second FontName='{}'",
-                    baseCursor.sheet.getSheetName(),
-                    baseCursor.cell.getAddress(),
-                    fontName1,
-                    fontName2);
+        if (differs(baseCursor, "FontName", baseFont.getFontName(), font.getFontName())) {
             return false;
         }
 
-        short fontHeight1 = baseFont.getFontHeightInPoints();
-        short fontHeight2 = font.getFontHeightInPoints();
-        if (fontHeight1 != fontHeight2) {
-            log.debug("Base sheet={}&cell={} FontHeightInPoints='{}', but second FontHeightInPoints='{}'",
-                    baseCursor.sheet.getSheetName(),
-                    baseCursor.cell.getAddress(),
-                    fontHeight1,
-                    fontHeight2);
+        if (differs(baseCursor, "FontHeightInPoints", baseFont.getFontHeightInPoints(), font.getFontHeightInPoints())) {
             return false;
         }
 
         if (baseFont instanceof XSSFFont fFont2 && font instanceof XSSFFont fFont3) {
-            var color1 = fFont2.getXSSFColor();
-            var color2 = fFont3.getXSSFColor();
-            if (!equalColor(color1, color2)) {
-                log.debug("Base sheet={}&cell={} XSSFColor='{}', but second XSSFColor='{}'",
-                        baseCursor.sheet.getSheetName(),
-                        baseCursor.cell.getAddress(),
-                        toARGBHex(color1),
-                        toARGBHex(color2));
+            if (differsInColor(baseCursor, "XSSFColor", fFont2.getXSSFColor(), fFont3.getXSSFColor())) {
                 return false;
             }
         } else if (baseFont instanceof HSSFFont fFont && font instanceof HSSFFont fFont1) {
-            var color1 = fFont.getHSSFColor((HSSFWorkbook) baseCursor.originalWorkbook());
-            var color2 = fFont1.getHSSFColor((HSSFWorkbook) cursor.originalWorkbook());
-            if (!equalColor(color1, color2)) {
-                log.debug("Base sheet={}&cell={} HSSFColor='{}', but second HSSFColor='{}'",
-                        baseCursor.sheet.getSheetName(),
-                        baseCursor.cell.getAddress(),
-                        toARGBHex(color1),
-                        toARGBHex(color2));
+            if (differsInColor(baseCursor,
+                    "HSSFColor",
+                    fFont.getHSSFColor((HSSFWorkbook) baseCursor.originalWorkbook()),
+                    fFont1.getHSSFColor((HSSFWorkbook) cursor.originalWorkbook()))) {
                 return false;
             }
         }
 
-        short color1 = baseFont.getColor();
-        short color2 = font.getColor();
-        if (color1 != color2) {
-            log.debug("Base sheet={}&cell={} FontColor='{}', but second FontColor='{}'",
-                    baseCursor.sheet.getSheetName(),
-                    baseCursor.cell.getAddress(),
-                    color1,
-                    color2);
+        if (differs(baseCursor, "FontColor", baseFont.getColor(), font.getColor())) {
             return false;
         }
 
-        var bold1 = baseFont.getBold();
-        var bold2 = font.getBold();
-        if (bold1 != bold2) {
-            log.debug("Base sheet={}&cell={} font Bold='{}', but second font Bold='{}'",
-                    baseCursor.sheet.getSheetName(),
-                    baseCursor.cell.getAddress(),
-                    bold1,
-                    bold2);
+        if (differs(baseCursor, "font Bold", baseFont.getBold(), font.getBold())) {
             return false;
         }
 
-        byte underline1 = baseFont.getUnderline();
-        byte underline2 = font.getUnderline();
-        if (underline1 != underline2) {
-            log.debug("Base sheet={}&cell={} font Underline='{}', but second font Underline='{}'",
-                    baseCursor.sheet.getSheetName(),
-                    baseCursor.cell.getAddress(),
-                    underline1,
-                    underline2);
+        if (differs(baseCursor, "font Underline", baseFont.getUnderline(), font.getUnderline())) {
             return false;
         }
 
-        var italic1 = baseFont.getItalic();
-        var italic2 = font.getItalic();
-        if (italic1 != italic2) {
-            log.debug("Base sheet={}&cell={} font Italic='{}', but second font Italic='{}'",
-                    baseCursor.sheet.getSheetName(),
-                    baseCursor.cell.getAddress(),
-                    italic1,
-                    italic2);
+        if (differs(baseCursor, "font Italic", baseFont.getItalic(), font.getItalic())) {
             return false;
         }
         return true;
@@ -910,47 +827,25 @@ public class XlsSheetsMatcher {
      * @return {@code true} if no changes is detected, otherwise {@code false}
      */
     private static boolean equalBorderInCell(Cursor baseCursor, Cursor cursor) {
-        var borderBottom1 = baseCursor.cellStyle.getBorderBottom();
-        var borderBottom2 = cursor.cellStyle.getBorderBottom();
-        if (borderBottom1 != borderBottom2) {
-            log.debug("Base sheet={}&cell={} BorderBottom='{}', but second BorderBottom='{}'",
-                    baseCursor.sheet.getSheetName(),
-                    baseCursor.cell.getAddress(),
-                    borderBottom1,
-                    borderBottom2);
+        if (differs(baseCursor,
+                "BorderBottom",
+                baseCursor.cellStyle.getBorderBottom(),
+                cursor.cellStyle.getBorderBottom())) {
             return false;
         }
 
-        var borderLeft1 = baseCursor.cellStyle.getBorderLeft();
-        var borderLeft2 = cursor.cellStyle.getBorderLeft();
-        if (borderLeft1 != borderLeft2) {
-            log.debug("Base sheet={}&cell={} BorderLeft='{}', but second BorderLeft='{}'",
-                    baseCursor.sheet.getSheetName(),
-                    baseCursor.cell.getAddress(),
-                    borderLeft1,
-                    borderLeft2);
+        if (differs(baseCursor, "BorderLeft", baseCursor.cellStyle.getBorderLeft(), cursor.cellStyle.getBorderLeft())) {
             return false;
         }
 
-        var borderTop1 = baseCursor.cellStyle.getBorderTop();
-        var borderTop2 = cursor.cellStyle.getBorderTop();
-        if (borderTop1 != borderTop2) {
-            log.debug("Base sheet={}&cell={} BorderTop='{}', but second BorderTop='{}'",
-                    baseCursor.sheet.getSheetName(),
-                    baseCursor.cell.getAddress(),
-                    borderTop1,
-                    borderTop2);
+        if (differs(baseCursor, "BorderTop", baseCursor.cellStyle.getBorderTop(), cursor.cellStyle.getBorderTop())) {
             return false;
         }
 
-        var borderRight1 = baseCursor.cellStyle.getBorderRight();
-        var borderRight2 = cursor.cellStyle.getBorderRight();
-        if (borderRight1 != borderRight2) {
-            log.debug("Base sheet={}&cell={} BorderRight='{}', but second BorderRight='{}'",
-                    baseCursor.sheet.getSheetName(),
-                    baseCursor.cell.getAddress(),
-                    borderRight1,
-                    borderRight2);
+        if (differs(baseCursor,
+                "BorderRight",
+                baseCursor.cellStyle.getBorderRight(),
+                cursor.cellStyle.getBorderRight())) {
             return false;
         }
 
@@ -966,94 +861,62 @@ public class XlsSheetsMatcher {
                                                       XSSFCellStyle baseCellStyle) {
         var cellStyle = (XSSFCellStyle) cursor.cellStyle;
 
-        var bottomBorderColor1 = baseCellStyle.getBottomBorderXSSFColor();
-        var bottomBorderColor2 = cellStyle.getBottomBorderXSSFColor();
-        if (!equalColor(bottomBorderColor1, bottomBorderColor2)) {
-            log.debug("Base sheet={}&cell={} BottomBorderColor='{}', but second BottomBorderColor='{}'",
-                    baseCursor.sheet.getSheetName(),
-                    baseCursor.cell.getAddress(),
-                    toARGBHex(bottomBorderColor1),
-                    toARGBHex(bottomBorderColor2));
+        if (differsInColor(baseCursor,
+                "BottomBorderColor",
+                baseCellStyle.getBottomBorderXSSFColor(),
+                cellStyle.getBottomBorderXSSFColor())) {
             return false;
         }
 
-        var leftBorderColor1 = baseCellStyle.getLeftBorderXSSFColor();
-        var leftBorderColor2 = cellStyle.getLeftBorderXSSFColor();
-        if (!equalColor(leftBorderColor1, leftBorderColor2)) {
-            log.debug("Base sheet={}&cell={} LeftBorderColor='{}', but second LeftBorderColor='{}'",
-                    baseCursor.sheet.getSheetName(),
-                    baseCursor.cell.getAddress(),
-                    toARGBHex(leftBorderColor1),
-                    toARGBHex(leftBorderColor2));
+        if (differsInColor(baseCursor,
+                "LeftBorderColor",
+                baseCellStyle.getLeftBorderXSSFColor(),
+                cellStyle.getLeftBorderXSSFColor())) {
             return false;
         }
 
-        var topBorderColor1 = baseCellStyle.getTopBorderXSSFColor();
-        var topBorderColor2 = cellStyle.getTopBorderXSSFColor();
-        if (!equalColor(topBorderColor1, topBorderColor2)) {
-            log.debug("Base sheet={}&cell={} TopBorderColor='{}', but second TopBorderColor='{}'",
-                    baseCursor.sheet.getSheetName(),
-                    baseCursor.cell.getAddress(),
-                    toARGBHex(topBorderColor1),
-                    toARGBHex(topBorderColor2));
+        if (differsInColor(baseCursor,
+                "TopBorderColor",
+                baseCellStyle.getTopBorderXSSFColor(),
+                cellStyle.getTopBorderXSSFColor())) {
             return false;
         }
 
-        var rightBorderColor1 = baseCellStyle.getRightBorderXSSFColor();
-        var rightBorderColor2 = cellStyle.getRightBorderXSSFColor();
-        if (!equalColor(rightBorderColor1, rightBorderColor2)) {
-            log.debug("Base sheet={}&cell={} RightBorderColor='{}', but second RightBorderColor='{}'",
-                    baseCursor.sheet.getSheetName(),
-                    baseCursor.cell.getAddress(),
-                    toARGBHex(rightBorderColor1),
-                    toARGBHex(rightBorderColor2));
+        if (differsInColor(baseCursor,
+                "RightBorderColor",
+                baseCellStyle.getRightBorderXSSFColor(),
+                cellStyle.getRightBorderXSSFColor())) {
             return false;
         }
         return true;
     }
 
     private static boolean equalBorderColorInCell(Cursor baseCursor, Cursor cursor) {
-        short bottomBorderColor1 = baseCursor.cellStyle.getBottomBorderColor();
-        short bottomBorderColor2 = cursor.cellStyle.getBottomBorderColor();
-        if (bottomBorderColor1 != bottomBorderColor2) {
-            log.debug("Base sheet={}&cell={} BottomBorderColor='{}', but second BottomBorderColor='{}'",
-                    baseCursor.sheet.getSheetName(),
-                    baseCursor.cell.getAddress(),
-                    bottomBorderColor1,
-                    bottomBorderColor2);
+        if (differs(baseCursor,
+                "BottomBorderColor",
+                baseCursor.cellStyle.getBottomBorderColor(),
+                cursor.cellStyle.getBottomBorderColor())) {
             return false;
         }
 
-        short leftBorderColor1 = baseCursor.cellStyle.getLeftBorderColor();
-        short leftBorderColor2 = cursor.cellStyle.getLeftBorderColor();
-        if (leftBorderColor1 != leftBorderColor2) {
-            log.debug("Base sheet={}&cell={} LeftBorderColor='{}', but second LeftBorderColor='{}'",
-                    baseCursor.sheet.getSheetName(),
-                    baseCursor.cell.getAddress(),
-                    leftBorderColor1,
-                    leftBorderColor2);
+        if (differs(baseCursor,
+                "LeftBorderColor",
+                baseCursor.cellStyle.getLeftBorderColor(),
+                cursor.cellStyle.getLeftBorderColor())) {
             return false;
         }
 
-        short topBorderColor1 = baseCursor.cellStyle.getTopBorderColor();
-        short topBorderColor2 = cursor.cellStyle.getTopBorderColor();
-        if (topBorderColor1 != topBorderColor2) {
-            log.debug("Base sheet={}&cell={} TopBorderColor='{}', but second TopBorderColor='{}'",
-                    baseCursor.sheet.getSheetName(),
-                    baseCursor.cell.getAddress(),
-                    topBorderColor1,
-                    topBorderColor2);
+        if (differs(baseCursor,
+                "TopBorderColor",
+                baseCursor.cellStyle.getTopBorderColor(),
+                cursor.cellStyle.getTopBorderColor())) {
             return false;
         }
 
-        short rightBorderColor1 = baseCursor.cellStyle.getRightBorderColor();
-        short rightBorderColor2 = cursor.cellStyle.getRightBorderColor();
-        if (rightBorderColor1 != rightBorderColor2) {
-            log.debug("Base sheet={}&cell={} RightBorderColor='{}', but second RightBorderColor='{}'",
-                    baseCursor.sheet.getSheetName(),
-                    baseCursor.cell.getAddress(),
-                    rightBorderColor1,
-                    rightBorderColor2);
+        if (differs(baseCursor,
+                "RightBorderColor",
+                baseCursor.cellStyle.getRightBorderColor(),
+                cursor.cellStyle.getRightBorderColor())) {
             return false;
         }
         return true;
@@ -1070,81 +933,53 @@ public class XlsSheetsMatcher {
         if (baseCursor.cellStyle instanceof XSSFCellStyle baseCellStyle) {
             var cellStyle = (XSSFCellStyle) cursor.cellStyle;
 
-            var fillBackgroundColor1 = baseCellStyle.getFillBackgroundXSSFColor();
-            var fillBackgroundColor2 = cellStyle.getFillBackgroundXSSFColor();
-            if (!equalColor(fillBackgroundColor1, fillBackgroundColor2)) {
-                log.debug("Base sheet={}&cell={} FillBackgroundColor='{}', but second FillBackgroundColor='{}'",
-                        baseCursor.sheet.getSheetName(),
-                        baseCursor.cell.getAddress(),
-                        toARGBHex(fillBackgroundColor1),
-                        toARGBHex(fillBackgroundColor2));
+            if (differsInColor(baseCursor,
+                    "FillBackgroundColor",
+                    baseCellStyle.getFillBackgroundXSSFColor(),
+                    cellStyle.getFillBackgroundXSSFColor())) {
                 return false;
             }
 
-            var fillForegroundColor1 = baseCellStyle.getFillForegroundXSSFColor();
-            var fillForegroundColor2 = cellStyle.getFillForegroundXSSFColor();
-            if (!equalColor(fillForegroundColor1, fillForegroundColor2)) {
-                log.debug("Base sheet={}&cell={} FillForegroundColor='{}', but second FillForegroundColor='{}'",
-                        baseCursor.sheet.getSheetName(),
-                        baseCursor.cell.getAddress(),
-                        toARGBHex(fillForegroundColor1),
-                        toARGBHex(fillForegroundColor2));
+            if (differsInColor(baseCursor,
+                    "FillForegroundColor",
+                    baseCellStyle.getFillForegroundXSSFColor(),
+                    cellStyle.getFillForegroundXSSFColor())) {
                 return false;
             }
         } else {
-            short fillBackgroundColor1 = baseCursor.cellStyle.getFillBackgroundColor();
-            short fillBackgroundColor2 = cursor.cellStyle.getFillBackgroundColor();
-            if (fillBackgroundColor1 != fillBackgroundColor2) {
-                log.debug("Base sheet={}&cell={} FillBackgroundColor='{}', but second FillBackgroundColor='{}'",
-                        baseCursor.sheet.getSheetName(),
-                        baseCursor.cell.getAddress(),
-                        fillBackgroundColor1,
-                        fillBackgroundColor2);
+            if (differs(baseCursor,
+                    "FillBackgroundColor",
+                    baseCursor.cellStyle.getFillBackgroundColor(),
+                    cursor.cellStyle.getFillBackgroundColor())) {
                 return false;
             }
 
-            short fillForegroundColor1 = baseCursor.cellStyle.getFillForegroundColor();
-            short fillForegroundColor2 = cursor.cellStyle.getFillForegroundColor();
-            if (fillForegroundColor1 != fillForegroundColor2) {
-                log.debug("Base sheet={}&cell={} FillForegroundColor='{}', but second FillForegroundColor='{}'",
-                        baseCursor.sheet.getSheetName(),
-                        baseCursor.cell.getAddress(),
-                        fillForegroundColor1,
-                        fillForegroundColor2);
+            if (differs(baseCursor,
+                    "FillForegroundColor",
+                    baseCursor.cellStyle.getFillForegroundColor(),
+                    cursor.cellStyle.getFillForegroundColor())) {
                 return false;
             }
         }
 
-        var fillPattern1 = baseCursor.cellStyle.getFillPattern();
-        var fillPattern2 = cursor.cellStyle.getFillPattern();
-        if (fillPattern1 != fillPattern2) {
-            log.debug("Base sheet={}&cell={} FillPattern='{}', but second FillPattern='{}'",
-                    baseCursor.sheet.getSheetName(),
-                    baseCursor.cell.getAddress(),
-                    fillPattern1,
-                    fillPattern2);
+        if (differs(baseCursor,
+                "FillPattern",
+                baseCursor.cellStyle.getFillPattern(),
+                cursor.cellStyle.getFillPattern())) {
             return false;
         }
 
-        var fillForegroundColorColor1 = baseCursor.cellStyle.getFillForegroundColorColor();
-        var fillForegroundColorColor2 = cursor.cellStyle.getFillForegroundColorColor();
-        if (!Objects.equals(fillForegroundColorColor1, fillForegroundColorColor2)) {
-            log.debug("Base sheet={}&cell={} FillForegroundColorColor='{}', but second FillForegroundColorColor='{}'",
-                    baseCursor.sheet.getSheetName(),
-                    baseCursor.cell.getAddress(),
-                    fillForegroundColorColor1,
-                    fillForegroundColorColor2);
+        if (differs(baseCursor,
+                "FillForegroundColorColor",
+                baseCursor.cellStyle.getFillForegroundColorColor(),
+                cursor.cellStyle.getFillForegroundColorColor())) {
             return false;
         }
 
-        var fillBackgroundColorColor1 = baseCursor.cellStyle.getFillBackgroundColorColor();
-        var fillBackgroundColorColor2 = cursor.cellStyle.getFillBackgroundColorColor();
-        if (!Objects.equals(fillBackgroundColorColor1, fillBackgroundColorColor2)) {
-            log.debug("Base sheet={}&cell={} FillBackgroundColorColor='{}', but second FillBackgroundColorColor='{}'",
-                    baseCursor.sheet.getSheetName(),
-                    baseCursor.cell.getAddress(),
-                    fillBackgroundColorColor1,
-                    fillBackgroundColorColor2);
+        if (differs(baseCursor,
+                "FillBackgroundColorColor",
+                baseCursor.cellStyle.getFillBackgroundColorColor(),
+                cursor.cellStyle.getFillBackgroundColorColor())) {
             return false;
         }
 
