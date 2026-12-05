@@ -5,26 +5,17 @@ package org.openl.rules.dt.validator;
 
 import java.util.Map;
 
-import org.openl.OpenL;
 import org.openl.rules.dt.IBaseCondition;
 import org.openl.rules.dt.IDecisionTable;
 import org.openl.rules.dt.type.domains.IDomainAdaptor;
 import org.openl.rules.lang.xls.binding.XlsModuleOpenClass;
-import org.openl.rules.validator.IValidatedObject;
-import org.openl.rules.validator.IValidationResult;
 import org.openl.types.IOpenClass;
 
 /**
  * @author snshor
  */
 public final class DecisionTableValidator {
-    private static final DecisionTableValidator INSTANCE = new DecisionTableValidator();
-
     private DecisionTableValidator() {
-    }
-
-    public static DecisionTableValidator getInstance() {
-        return INSTANCE;
     }
 
     public static DecisionTableValidationResult validateTable(IDecisionTable decisionTable,
@@ -34,11 +25,7 @@ public final class DecisionTableValidator {
         var validatedObject = new DecisionTableValidatedObject(decisionTable, domains);
         var openl = ((XlsModuleOpenClass) type).getOpenl();
 
-        return (DecisionTableValidationResult) getInstance().validate(validatedObject, openl);
-    }
-
-    private IValidationResult validate(IValidatedObject validatedObject, OpenL openl) {
-        return new ValidationAlgorithm((IDecisionTableValidatedObject) validatedObject, openl).validate();
+        return new ValidationAlgorithm(validatedObject, openl).validate();
     }
 
     /**

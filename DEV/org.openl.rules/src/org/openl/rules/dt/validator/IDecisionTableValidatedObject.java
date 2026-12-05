@@ -5,12 +5,11 @@ package org.openl.rules.dt.validator;
 
 import org.openl.ie.constrainer.DTChecker;
 import org.openl.rules.dt.IDecisionTable;
-import org.openl.rules.validator.IValidatedObject;
 
 /**
  * @author snshor
  */
-public interface IDecisionTableValidatedObject extends IValidatedObject {
+public interface IDecisionTableValidatedObject {
 
     IDecisionTable getDecisionTable();
 

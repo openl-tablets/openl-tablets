@@ -11,7 +11,6 @@ import java.util.Map;
 import java.util.Optional;
 
 import lombok.Getter;
-import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.jspecify.annotations.Nullable;
 
@@ -38,7 +37,6 @@ import org.openl.types.java.JavaOpenClass;
 /**
  * @author snshor
  */
-@RequiredArgsConstructor
 @Slf4j
 public class DecisionTableValidatedObject implements IDecisionTableValidatedObject, IConditionTransformer {
 

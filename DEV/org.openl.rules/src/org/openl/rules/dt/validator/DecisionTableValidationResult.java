@@ -13,13 +13,12 @@ import lombok.Getter;
 import org.openl.ie.constrainer.Overlapping;
 import org.openl.ie.constrainer.Overlapping.OverlappingStatus;
 import org.openl.ie.constrainer.Uncovered;
-import org.openl.rules.validator.IValidationResult;
 import org.openl.util.ArrayOfNamedValues;
 
 /**
  * @author snshor
  */
-public class DecisionTableValidationResult implements IValidationResult {
+public class DecisionTableValidationResult {
 
     @Getter
     private final DecisionTableOverlapping[] overlappings;
