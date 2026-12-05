@@ -4,9 +4,9 @@ How a project declares its own table properties, their values, their rules of us
 in, as text and with no code.
 
 > [!Note]
-> This is a design, implemented by [stages](#stages). Stages 1 to 3 are done: the built-in files, the model
-> that reads them, the definitions of the business properties and the dispatching built from that model. The
-> workbook, the CSV files and the generator are deleted, and no behavior has changed. It answers
+> This is a design, implemented by [stages](#stages). All the stages are done: a project
+> declares its business properties in the folder `business-properties`, and the built-in ones are read from the
+> same files. The workbook, the CSV files and the generator are deleted. It answers
 > [EPBDS-9930](https://jira.eisgroup.com/browse/EPBDS-9930) and
 > [EPBDS-7115](https://jira.eisgroup.com/browse/EPBDS-7115).
 
@@ -781,7 +781,7 @@ Each stage is one change that builds and passes on its own.
    `@pattern` in stage 4: the built-in files declare none.
 4. **A model per project.** Read the folder of a project and of its dependencies, layer, check, pass it to the
    compilation. Custom properties in tables, in `$properties`, in `_context_`, in the dispatcher table and in file
-   name patterns. The context keeps custom attributes. Done so far:
+   name patterns. The context keeps custom attributes. Done:
     - `PropertyModelLoader.load(lower, files)` reads a folder over the models under it, with the checks of the
       layers and of the files of a language.
     - `AbstractDependencyManager.getPropertyModel(project)` reads the folder of a project over the models of its
@@ -814,7 +814,7 @@ Each stage is one change that builds and passes on its own.
     - A rule reads the properties of the project it is written for through `$properties` and
       `$dispatchingProperties`, as it reads the built-in ones: `$properties.channel`. Rules only read them.
 5. **Value types.** The type of a property with values, the aliases of the built-in enums, a list of the
-   project for a built-in property; matching by codes. In progress.
+   project for a built-in property; matching by codes. Done.
     - `ValueTypes` gives a type per list of values a project declares: `Channel` for `channel.properties`, a text
       limited to the codes. The table property and the attribute of the context take it, so a code out of the list
       is an error of the table, of the Properties table and of the `_context_` column of a Test table.
@@ -845,8 +845,10 @@ Each stage is one change that builds and passes on its own.
       values 'Channel' has no name in the rules: the name stands for the type '<class>'.` `XlsBinder` gives it once
       a module, after its Datatype tables, and not for a name a dependency of the module already took. It is a
       warning of the module, not of the file of the dimension, and a built-in list gives none.
-    - Still to do: the order of the codes in the `<` of a rule and in the dispatcher table, which still compare
-      the codes as texts.
+    - `<`, `<=`, `>` and `>=` of two values of one list of a project compare the codes by their place in the
+      list, in a rule and in the dispatcher table alike: `CodeOrderCaller` wraps the comparison of texts that
+      `RulesModuleBindingContext` finds for the type of the list. A value out of the list, a built-in enum and a
+      Datatype table that took the name of the list keep their own comparison.
     - `PropertiesChecker.checkTexts` checks each text a table or a Properties table sets for a `String` dimension
       against its list of values, such as a list a project gives `lob`, and its `@pattern`. The error is
       `Value '<text>' of the property '<name>' is not valid.` followed by `Its list of values has no such code.`,
