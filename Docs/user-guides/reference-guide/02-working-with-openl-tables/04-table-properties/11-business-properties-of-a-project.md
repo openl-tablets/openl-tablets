@@ -45,7 +45,8 @@ The settings declare other kinds of dimensions:
 | `@pattern`                               | A regular expression every value of a `String` dimension matches       |
 | `@status`                                | `deprecated` warns of a table that sets the property, `disabled` refuses it |
 
-A mistake in a file is reported as an error of the project, with the file and the line.
+A mistake in a file is reported as an error of the project, with the file and, when it has one, the line. The
+other files of the folder stay in effect.
 
 ##### Using the Dimension in Rules
 
@@ -113,3 +114,4 @@ declared once, in a project the others name in the dependencies of their `rules.
 
 -   A file of the project changes only what it gives: a title, a setting, or the whole list of values.
 -   Two dependencies that declare one dimension differently are an error until the project declares it itself.
+-   A table of a dependency that uses a property or a value the project took away is an error of the project.

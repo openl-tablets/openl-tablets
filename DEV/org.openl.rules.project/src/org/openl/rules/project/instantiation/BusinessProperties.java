@@ -2,6 +2,7 @@ package org.openl.rules.project.instantiation;
 
 import java.io.IOException;
 import java.io.UncheckedIOException;
+import java.nio.charset.CharacterCodingException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
@@ -41,11 +42,17 @@ public final class BusinessProperties {
     /**
      * Reads the files of the folder.
      *
+     * <p>Only the files of the dimensions and the file of the priority are read. A file of another extension, such
+     * as a {@code README.md} or a picture, is documentation: it is left out.
+     *
      * <p>A file of a subfolder is given by its path in the folder, such as {@code old/channel.properties}, with no
      * text: such a file is a mistake the reading of the files reports.
      *
+     * <p>A byte order mark at the start of a file is dropped.
+     *
      * @param projectFolder the folder of the project; it may be a folder of an archive
-     * @return the text of each file by its name, in the order of the names; empty when the project has no folder
+     * @return the text of each file by its name, in the order of the names; empty when the project has no folder. A
+     *         file that is not a text in UTF-8 has {@link PropertyModelLoader#NOT_A_TEXT} for its text
      */
     static Map<String, String> read(Path projectFolder) {
         var folder = projectFolder.resolve(FOLDER);
@@ -57,11 +64,24 @@ public final class BusinessProperties {
             for (var path : paths.filter(Files::isRegularFile).toList()) {
                 var relative = folder.relativize(path);
                 var name = relative.toString().replace(relative.getFileSystem().getSeparator(), "/");
-                files.put(name, relative.getNameCount() == 1 ? Files.readString(path) : "");
+                if (relative.getNameCount() > 1) {
+                    files.put(name, "");
+                } else if (PropertyModelLoader.isRead(name)) {
+                    files.put(name, text(path));
+                }
             }
         } catch (IOException e) {
             throw new UncheckedIOException(e);
         }
         return files;
+    }
+
+    private static String text(Path path) throws IOException {
+        try {
+            var text = Files.readString(path);
+            return text.startsWith("\uFEFF") ? text.substring(1) : text;
+        } catch (CharacterCodingException e) {
+            return PropertyModelLoader.NOT_A_TEXT;
+        }
     }
 }

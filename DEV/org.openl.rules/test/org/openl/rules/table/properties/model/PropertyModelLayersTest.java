@@ -157,9 +157,9 @@ class PropertyModelLayersTest {
 
     @ParameterizedTest
     @CsvSource(delimiter = '|', textBlock = """
-            country.properties | US=United States      | CA=Canada             | country.properties: The dependencies give different the list of values: give it in this project.
-            country.properties | ~displayName=Markets  | ~displayName=Lands    | country.properties: The dependencies give different '~displayName': give it in this project.
-            country.properties | @status=deprecated    | @status=disabled      | country.properties: The dependencies give different '@status': give it in this project.
+            country.properties | US=United States      | CA=Canada             | country.properties: The dependencies give a different list of values: give it in this project.
+            country.properties | ~displayName=Markets  | ~displayName=Lands    | country.properties: The dependencies give a different '~displayName': give it in this project.
+            country.properties | @status=deprecated    | @status=disabled      | country.properties: The dependencies give a different '@status': give it in this project.
             priority.conf      | max effectiveDate     | min effectiveDate     | priority.conf: The dependencies give different rules: give the list of the rules in this project.
             """)
     void dependenciesThatDisagreeAreAMistake(String file, String one, String another, String message) {
@@ -186,7 +186,7 @@ class PropertyModelLayersTest {
 
     @ParameterizedTest
     @CsvSource(delimiter = '|', textBlock = """
-            currentDate.properties | @type=Integer                  | currentDate.properties: The type cannot change from DATE to INTEGER: the tables of a lower layer would not be read.
+            currentDate.properties | @type=Integer                  | currentDate.properties: The type cannot change from Date to Integer: the tables of a lower layer would not be read.
             country.properties     | @in=\\n@is=country             | country.properties: A dimension keeps its '@in' of a lower layer: the tables of that layer would not be read.
             origin.properties      | @label=\\n@in=origin           | origin.properties: A dimension keeps its '@label' of a lower layer: the tables of that layer would not be read.
             country.properties     | @in=state                      | country.properties: 'state' is a property of the dimension 'usState': change 'usState.properties'.
@@ -267,6 +267,78 @@ class PropertyModelLayersTest {
         assertEquals("Canal", replaced.dimension("channel", Locale.FRENCH).displayName());
         assertEquals(List.of(new Value("WEB", "Web"), new Value("PHONE", "Phone")),
             replaced.dimension("channel", Locale.FRENCH).values());
+    }
+
+    @Test
+    void aHigherLayerDecidesOverWhatAnotherDependencyPassesOn() {
+        var base = over(BUILT_IN, "channel.properties", "~displayName=Channel\nWEB=Web\nAGENT=Agent\n",
+            "priority.conf", "max effectiveDate\n");
+        var changed = over(base, "channel.properties", "~displayName=Sales\nWEB=Web\n", "priority.conf",
+            "min effectiveDate\n");
+        var passing = over(base, "segment.properties", "RETAIL=Retail\n");
+
+        for (var lower : List.of(List.of(changed, passing), List.of(passing, changed), List.of(base, changed))) {
+            var model = PropertyModelLoader.load(lower, files("tier.properties", "@type=Integer\n"));
+
+            assertEquals(changed.dimension("channel"), model.dimension("channel"));
+            assertEquals(changed.priority(), model.priority());
+        }
+    }
+
+    @Test
+    void aMistakeLeavesItsFileOutAndKeepsTheOtherFiles() {
+        var loaded = PropertyModelLoader.loadLeniently(List.of(BUILT_IN),
+            files("channel.properties", "WEB=Web\n", "channel_fr.properties", "FAX=Fax\n", "segment.properties",
+                "@type=Money\n", "segment_fr.properties", "~displayName=Segment\n", "tier.properties",
+                "@type=Integer\n"));
+
+        assertEquals(2, loaded.mistakes().size(), loaded.mistakes()::toString);
+        assertEquals(List.of("WEB"), loaded.model().dimension("channel").codes());
+        assertNotNull(loaded.model().dimension("tier"));
+        assertNull(loaded.model().dimension("segment"));
+    }
+
+    @Test
+    void foldersWithNoMistakeAreReadAsTheyAre() {
+        var loaded = PropertyModelLoader.loadLeniently(List.of(BUILT_IN), files("channel.properties", "WEB=Web\n"));
+
+        assertEquals(List.of(), loaded.mistakes());
+        assertNotNull(loaded.model().dimension("channel"));
+        assertSame(BUILT_IN, PropertyModelLoader.loadLeniently(List.of(BUILT_IN), Map.of()).model());
+    }
+
+    @Test
+    void dependenciesThatDisagreeLeaveTheFirstOfThem() {
+        var first = over(BUILT_IN, "channel.properties", "WEB=Web\n");
+        var second = over(BUILT_IN, "channel.properties", "AGENT=Agent\n");
+
+        var loaded = PropertyModelLoader.loadLeniently(List.of(first, second), files("tier.properties", "@type=Integer\n"));
+        var alone = PropertyModelLoader.loadLeniently(List.of(first, second), Map.of());
+
+        assertEquals(List.of(
+            "channel.properties: The dependencies give a different list of values: give it in this project."),
+            loaded.mistakes());
+        assertEquals(List.of("WEB"), loaded.model().dimension("channel").codes());
+        assertNotNull(loaded.model().dimension("tier"));
+        assertSame(first, alone.model());
+    }
+
+    @Test
+    void namesThatDifferOnlyByTheCaseAreAMistake() {
+        var e = assertThrows(PropertyModelException.class,
+            () -> over(BUILT_IN, "salesChannel.properties", "WEB=Web\n", "saleschannel.properties", "WEB=Web\n"));
+
+        assertEquals("saleschannel.properties", e.getFile());
+        assertEquals("saleschannel.properties: The name differs from 'salesChannel' only by the case of its letters: "
+                + "one folder cannot keep both files.", e.getMessage());
+    }
+
+    @Test
+    void onlyTheFilesOfTheDimensionsAndOfThePriorityAreRead() {
+        assertEquals(true, PropertyModelLoader.isRead("channel.properties"));
+        assertEquals(true, PropertyModelLoader.isRead("priority.conf"));
+        assertEquals(false, PropertyModelLoader.isRead("diagram.png"));
+        assertEquals(false, PropertyModelLoader.isRead("README.md"));
     }
 
     private static PropertyModel over(PropertyModel lower, String... namesAndTexts) {

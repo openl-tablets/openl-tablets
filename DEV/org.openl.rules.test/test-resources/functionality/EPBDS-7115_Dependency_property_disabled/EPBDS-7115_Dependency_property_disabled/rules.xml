@@ -1,0 +1,14 @@
+<project>
+    <name>EPBDS-7115_Dependency_property_disabled</name>
+    <modules>
+        <module>
+            <rules-root path="rules/Main"/>
+        </module>
+    </modules>
+    <dependencies>
+        <dependency>
+            <name>Shared_rules</name>
+            <autoIncluded>true</autoIncluded>
+        </dependency>
+    </dependencies>
+</project>

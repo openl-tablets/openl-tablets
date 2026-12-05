@@ -56,6 +56,7 @@ import org.openl.rules.lang.xls.binding.wrapper.DataOpenFieldWrapper;
 import org.openl.rules.lang.xls.binding.wrapper.WrapperLogic;
 import org.openl.rules.lang.xls.syntax.XlsModuleSyntaxNode;
 import org.openl.rules.method.ExecutableRulesMethod;
+import org.openl.rules.table.properties.DependencyTablesCheck;
 import org.openl.rules.table.properties.ITableProperties;
 import org.openl.rules.table.properties.def.PropertyDefinitions;
 import org.openl.rules.table.properties.def.TablePropertyDefinitionUtils;
@@ -87,6 +88,11 @@ public class XlsModuleOpenClass extends ModuleOpenClass {
     /** The business properties the module is compiled with. */
     @Getter
     private final PropertyModel propertyModel;
+    /**
+     * The mistakes of the tables of the dependencies already told, by this module or by the modules of its project it
+     * is made of, so that each is told once.
+     */
+    private final Set<String> dependencyMistakes = new HashSet<>();
 
     /** The definitions of the table properties of the project of the module. */
     @Getter
@@ -196,6 +202,12 @@ public class XlsModuleOpenClass extends ModuleOpenClass {
         this.spreadsheetResultOpenClass = new SpreadsheetResultOpenClass(this);
         if (usingModules != null) {
             setDependencies(usingModules);
+            usingModules.stream()
+                .map(dependency -> dependency.getCompiledOpenClass().getOpenClassWithErrors())
+                .filter(XlsModuleOpenClass.class::isInstance)
+                .map(XlsModuleOpenClass.class::cast)
+                .filter(module -> module.propertyModel == propertyModel)
+                .forEach(module -> dependencyMistakes.addAll(module.dependencyMistakes));
             initDependencies();
         }
         initImports(xlsMetaInfo.getXlsModuleNode());
@@ -507,12 +519,19 @@ public class XlsModuleOpenClass extends ModuleOpenClass {
      */
     protected void addMethods(CompiledDependency dependency) throws DuplicatedMethodException {
         var compiledOpenClass = dependency.getCompiledOpenClass();
-        for (IOpenMethod dependencyMethod : compiledOpenClass.getOpenClassWithErrors().getMethods()) {
+        var dependencyClass = compiledOpenClass.getOpenClassWithErrors();
+        var dependencyModel = dependencyClass instanceof XlsModuleOpenClass module ? module.getPropertyModel()
+                : propertyModel;
+        for (IOpenMethod dependencyMethod : dependencyClass.getMethods()) {
             // filter constructor and getOpenClass methods of dependency modules
             //
             if (!dependencyMethod.isConstructor() && !(dependencyMethod instanceof GetOpenClass)) {
                 try {
                     if (isDependencyMethodInheritable(dependencyMethod)) {
+                        DependencyTablesCheck.mistakes(dependencyMethod, dependencyModel, propertyModel)
+                            .stream()
+                            .filter(dependencyMistakes::add)
+                            .forEach(mistake -> addError(new OpenlNotCheckedException(mistake)));
                         addMethod(dependencyMethod);
                     }
                 } catch (OpenlNotCheckedException e) {

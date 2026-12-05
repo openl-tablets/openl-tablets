@@ -4,9 +4,11 @@ import java.io.IOException;
 import java.io.StringReader;
 import java.io.UncheckedIOException;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.EnumMap;
 import java.util.EnumSet;
 import java.util.HashMap;
+import java.util.IdentityHashMap;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -42,6 +44,12 @@ import org.openl.util.PropertiesUtils;
 public final class PropertyModelLoader {
 
     static final String PRIORITY_FILE = "priority.conf";
+
+    /**
+     * Stands for the text of a file that could not be read as a text in UTF-8. Reading such a file is a mistake
+     * that names it. It starts with two code points no text holds, so no file can spell it.
+     */
+    public static final String NOT_A_TEXT = "\uFFFF\uFFFE not a text in UTF-8";
 
     private static final String EXTENSION = ".properties";
     private static final Pattern NAME = Pattern.compile("[a-z][A-Za-z0-9]*");
@@ -81,7 +89,7 @@ public final class PropertyModelLoader {
      * @throws PropertyModelException when a file has a mistake
      */
     public static PropertyModel load(Map<String, String> files, Set<String> reservedNames) {
-        return build(new Layer(Map.of(), List.of(), Map.of(), new LinkedHashMap<>()), files, reservedNames);
+        return build(new Layer(Map.of(), List.of(), Map.of(), new LinkedHashMap<>(), Set.of()), files, reservedNames);
     }
 
     /**
@@ -99,12 +107,70 @@ public final class PropertyModelLoader {
         files.keySet().stream().filter(file -> file.indexOf('/') >= 0).findFirst().ifPresent(file -> {
             throw new PropertyModelException(file, "A file in a subfolder is not allowed: move it up to the folder.");
         });
+        files.forEach((file, text) -> {
+            if (NOT_A_TEXT.equals(text)) {
+                throw new PropertyModelException(file, "The file is not a text in UTF-8: save it in UTF-8.");
+            }
+        });
         var first = lower.getFirst();
-        var own = files.keySet().stream().anyMatch(file -> file.endsWith(EXTENSION) || PRIORITY_FILE.equals(file));
+        var own = files.keySet().stream().anyMatch(PropertyModelLoader::isRead);
         if (!own && lower.stream().allMatch(model -> model == first)) {
             return first;
         }
         return build(Layer.of(lower), files, first.reservedNames());
+    }
+
+    /**
+     * The business properties read from a folder that may have mistakes.
+     *
+     * @param model    the model built from the files that have no mistake
+     * @param mistakes the mistakes of the other files, each with its file and, when there is one, its line
+     */
+    public record Loaded(PropertyModel model, List<String> mistakes) {
+    }
+
+    /**
+     * Reads the files of the folder of a project and keeps what can be kept when a file has a mistake.
+     *
+     * <p>A file with a mistake is left out, with the files of its locales, and the rest of the folder is read
+     * again: the dimensions of the other files stay. Each mistake is told once.
+     *
+     * <p>When the lower models disagree on what the project does not give, the first of them alone is taken.
+     *
+     * @param lower the models of the projects the project depends on, in their order, or the built-in model alone
+     * @param files the text of each file of the folder by its name
+     */
+    public static Loaded loadLeniently(List<PropertyModel> lower, Map<String, String> files) {
+        var kept = new LinkedHashMap<>(files);
+        var layers = lower;
+        var mistakes = new ArrayList<String>();
+        while (true) {
+            try {
+                return new Loaded(load(layers, kept), List.copyOf(mistakes));
+            } catch (PropertyModelException e) {
+                mistakes.add(e.getMessage());
+                if (kept.remove(e.getFile()) != null) {
+                    dropLocales(kept, e.getFile());
+                } else if (layers.size() > 1) {
+                    layers = List.of(layers.getFirst());
+                } else {
+                    return new Loaded(layers.getFirst(), List.copyOf(mistakes));
+                }
+            }
+        }
+    }
+
+    /** Leaves out the files of the locales of a dimension whose file was left out. */
+    private static void dropLocales(Map<String, String> files, String file) {
+        if (file.endsWith(EXTENSION) && file.indexOf('_') < 0) {
+            var prefix = file.substring(0, file.length() - EXTENSION.length()) + "_";
+            files.keySet().removeIf(name -> name.startsWith(prefix));
+        }
+    }
+
+    /** Whether a file of the folder is read: a file of a dimension, of a locale or of the priority. */
+    public static boolean isRead(String file) {
+        return file.endsWith(EXTENSION) || PRIORITY_FILE.equals(file);
     }
 
     private static PropertyModel build(Layer lower, Map<String, String> files, Set<String> reservedNames) {
@@ -137,7 +203,7 @@ public final class PropertyModelLoader {
         });
         var priority = priorityText == null ? inheritedPriority(lower.priority(), dimensions)
                 : readPriority(priorityText, dimensions);
-        return new PropertyModel(dimensions, priority, sources, translations, reservedNames);
+        return new PropertyModel(dimensions, priority, sources, translations, reservedNames, lower.models());
     }
 
     /** The name of the dimension a file of a language translates: {@code channel} for {@code channel_pt_BR}. */
@@ -244,6 +310,15 @@ public final class PropertyModelLoader {
 
     private static void checkNames(List<Dimension> dimensions, Set<String> reservedNames, Set<String> given) {
         var owners = new HashMap<String, String>();
+        var spellings = new HashMap<String, String>();
+        for (var dimension : dimensions) {
+            var other = spellings.putIfAbsent(dimension.name().toLowerCase(Locale.ROOT), dimension.name());
+            if (other != null) {
+                throw new PropertyModelException(dimension.name() + EXTENSION,
+                    "The name differs from '%s' only by the case of its letters: one folder cannot keep both files."
+                        .formatted(other));
+            }
+        }
         for (var dimension : dimensions) {
             var file = dimension.name() + EXTENSION;
             if (ENGINE_ATTRIBUTE.equals(dimension.name())) {
@@ -625,7 +700,7 @@ public final class PropertyModelLoader {
      *                      lines, {@link #VALUES} for the list of values; {@link #PRIORITY_FILE} for the rules
      */
     private record Layer(Map<String, Source> sources, List<PriorityRule> priority, Map<String, Source> locales,
-                         Map<String, Set<String>> disagreements) {
+                         Map<String, Set<String>> disagreements, Set<PropertyModel> models) {
 
         private static final String VALUES = "the list of values";
 
@@ -636,23 +711,54 @@ public final class PropertyModelLoader {
             var disagreements = new LinkedHashMap<String, Set<String>>();
             var locales = new LinkedHashMap<String, Source>();
             models.forEach(model -> locales.putAll(model.locales()));
+            var under = Collections.<PropertyModel>newSetFromMap(new IdentityHashMap<>());
+            under.addAll(models.getFirst().lower());
             for (var model : models.subList(1, models.size())) {
                 for (var source : model.sources().values()) {
-                    var merged = merge(sources.get(source.name()), source, base.sources().get(source.name()),
-                        disagreements.computeIfAbsent(source.name(), name -> new LinkedHashSet<>()));
-                    sources.put(source.name(), merged);
-                }
-                if (!model.priority().equals(priority)) {
-                    if (priority.equals(base.priority())) {
-                        priority = model.priority();
-                    } else if (!model.priority().equals(base.priority())) {
-                        disagreements.put(PRIORITY_FILE, Set.of());
+                    var name = source.name();
+                    var first = sources.get(name);
+                    if (first == null || passedThrough(first, name, model.lower())) {
+                        sources.put(name, source);
+                    } else if (!passedThrough(source, name, under)) {
+                        sources.put(name, merge(first, source, base.sources().get(name),
+                            disagreements.computeIfAbsent(name, key -> new LinkedHashSet<>())));
                     }
                 }
+                priority = priority(priority, model, under, disagreements);
+                under.addAll(model.lower());
             }
             disagreements.entrySet()
                 .removeIf(entry -> entry.getValue().isEmpty() && !PRIORITY_FILE.equals(entry.getKey()));
-            return new Layer(sources, priority, locales, disagreements);
+            under.addAll(models);
+            return new Layer(sources, priority, locales, disagreements, Collections.unmodifiableSet(under));
+        }
+
+        /**
+         * Whether the lines of a dimension are those of a layer under the other model: the model that gave them
+         * changed nothing, and the other model, a higher layer, decides.
+         */
+        private static boolean passedThrough(Source source, String name, Set<PropertyModel> under) {
+            return under.stream().anyMatch(model -> model.sources().get(name) == source);
+        }
+
+        /** The rules of the models read so far with the rules of one more model. */
+        private static List<PriorityRule> priority(List<PriorityRule> priority,
+                                                   PropertyModel model,
+                                                   Set<PropertyModel> under,
+                                                   Map<String, Set<String>> disagreements) {
+            var rules = model.priority();
+            if (rules.equals(priority) || under.stream().anyMatch(lower -> lower.priority() == rules)) {
+                return priority;
+            }
+            var base = PropertyModel.builtIn().priority();
+            var mine = priority;
+            if (priority.equals(base) || model.lower().stream().anyMatch(lower -> lower.priority() == mine)) {
+                return rules;
+            }
+            if (!rules.equals(base)) {
+                disagreements.put(PRIORITY_FILE, Set.of());
+            }
+            return priority;
         }
 
         /** Puts the lines two models give to one dimension together; a line only one of them changed wins. */
@@ -719,8 +825,8 @@ public final class PropertyModelLoader {
                 var source = given.get(name);
                 keys.stream().filter(key -> !gives(source, key)).findFirst().ifPresent(key -> {
                     throw new PropertyModelException(name + EXTENSION,
-                        "The dependencies give different %s: give it in this project."
-                            .formatted(VALUES.equals(key) ? VALUES : "'" + key + "'"));
+                        "The dependencies give a different %s: give it in this project."
+                            .formatted(VALUES.equals(key) ? "list of values" : "'" + key + "'"));
                 });
             });
         }
@@ -746,13 +852,23 @@ public final class PropertyModelLoader {
             }
         }
 
+        /** The type as a file spells it: {@code Integer}, not {@code INTEGER}. */
+        private static String spelled(ValueType type) {
+            return TYPES.entrySet()
+                .stream()
+                .filter(spelling -> spelling.getValue() == type)
+                .map(Map.Entry::getKey)
+                .findFirst()
+                .orElseThrow();
+        }
+
         private static void checkShape(Dimension dimension, Dimension lower) {
             var file = dimension.name() + EXTENSION;
             var text = EnumSet.of(ValueType.STRING, ValueType.ENUM);
             if (dimension.type() != lower.type() && !(text.contains(dimension.type()) && text.contains(lower.type()))) {
                 throw new PropertyModelException(file,
                     "The type cannot change from %s to %s: the tables of a lower layer would not be read."
-                        .formatted(lower.type(), dimension.type()));
+                        .formatted(spelled(lower.type()), spelled(dimension.type())));
             }
             if (shape(dimension) != shape(lower)) {
                 throw new PropertyModelException(file,

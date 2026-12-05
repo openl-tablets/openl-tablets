@@ -60,13 +60,16 @@ public final class PropertyModel {
     private final Map<String, PropertyModelLoader.Source> sources;
     private final Map<String, PropertyModelLoader.Source> locales;
     private final Set<String> reservedNames;
+    private final Set<PropertyModel> lower;
     private final Map<Object, Object> derived = new HashMap<>();
 
     PropertyModel(List<Dimension> dimensions,
                   List<PriorityRule> priority,
                   Map<String, PropertyModelLoader.Source> sources,
                   Map<String, PropertyModelLoader.Source> locales,
-                  Set<String> reservedNames) {
+                  Set<String> reservedNames,
+                  Set<PropertyModel> lower) {
+        this.lower = lower;
         this.sources = Collections.unmodifiableMap(new LinkedHashMap<>(sources));
         this.locales = Collections.unmodifiableMap(new LinkedHashMap<>(locales));
         this.reservedNames = Set.copyOf(reservedNames);
@@ -176,6 +179,11 @@ public final class PropertyModel {
     }
 
     /** The names of the properties OpenL defines itself, which no file may take. */
+    /** The models of every layer under this one, the layers of those included. */
+    Set<PropertyModel> lower() {
+        return lower;
+    }
+
     Set<String> reservedNames() {
         return reservedNames;
     }
