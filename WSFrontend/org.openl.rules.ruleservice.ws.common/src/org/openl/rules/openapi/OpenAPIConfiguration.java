@@ -35,6 +35,9 @@ import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 import org.apache.cxf.jaxrs.ext.multipart.Multipart;
 
+import org.openl.rules.serialization.RuntimeContextModule;
+import org.openl.rules.table.properties.model.PropertyModel;
+
 /**
  * Customization of the OpenAPI schema generation with the converters of common types.
  *
@@ -242,6 +245,10 @@ public final class OpenAPIConfiguration {
         var hackedConverters = new ArrayList<ModelConverter>();
         hackedConverters.add(OpenApiSupportConverter.INSTANCE);
         hackedConverters.add(BinarySchemaConverter.INSTANCE);
+        var model = RuntimeContextModule.modelOf(modelResolver.objectMapper());
+        if (model != PropertyModel.builtIn()) {
+            hackedConverters.add(new RuntimeContextSchemaConverter(model));
+        }
         hackedConverters.add(modelResolver);
         return new InheritanceFixConverter(hackedConverters);
     }
