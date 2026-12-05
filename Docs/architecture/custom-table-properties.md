@@ -873,8 +873,14 @@ Each stage is one change that builds and passes on its own.
     - A built-in attribute of an enum whose list the project redefined, such as `country`, is read and written
       as a code of that list: the module takes the property of the enum off the bean for such a service. A code the
       list does not have is refused the same way. The typed getter gives the constant of the code, or `null`.
-    - Still to do: the message in the language of `Accept-Language`; the OpenAPI schema; logging; a test through
-      a running service.
+    - The OpenAPI schema `DefaultRulesRuntimeContext` of a service lists the attributes of its model:
+      `RuntimeContextSchemaConverter` adds a property per attribute the project declares, of the type of its
+      dimension, with the codes of its list as an enumeration and its `@pattern`. A redefined built-in list
+      enumerates the codes of the project. The mapper of the service carries the model, so the schema of a project
+      with no folder is the schema of the bean, unchanged.
+    - The enumerations of the context are written in the schema of the context itself, as before, so no schema is
+      renamed after a value type.
+    - Still to do: the message in the language of `Accept-Language`; logging; a test through a running service.
 8. **OpenL Studio.** The REST definitions from the model, the editors, the MCP tool.
 9. **Documentation.** `Docs/ref/business-properties.md` as the specification, with the properties reference of
    `Docs/ref/table-types.md` pointing at the built-in files; `Docs/ref/project-structure.md`; the Reference Guide
