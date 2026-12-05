@@ -29,16 +29,10 @@ public class Constraints {
     }
 
     private static Constraint constraintOf(String value) {
-        if (value.matches(LessThanConstraint.CONSTRAINT_MATCH)) {
-            return new LessThanConstraint(value);
-        } else if (value.matches(MoreThanConstraint.CONSTRAINT_MATCH)) {
-            return new MoreThanConstraint(value);
-        } else if (value.matches(UniqueInModuleConstraint.CONSTRAINT_MATCH)) {
+        if (value.matches(UniqueInModuleConstraint.CONSTRAINT_MATCH)) {
             return new UniqueInModuleConstraint(value);
         } else if (value.matches(UniqueActiveTableConstraint.CONSTRAINT_MATCH)) {
             return new UniqueActiveTableConstraint(value);
-        } else if (value.matches(DataEnumConstraint.CONSTRAINT_MATCH)) {
-            return new DataEnumConstraint(value);
         } else if (value.matches(RegexpValueConstraint.CONSTRAINT_MATCH)) {
             return new RegexpValueConstraint(value);
         }
