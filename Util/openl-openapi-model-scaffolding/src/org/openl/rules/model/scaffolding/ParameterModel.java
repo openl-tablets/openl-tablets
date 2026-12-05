@@ -24,14 +24,9 @@ public class ParameterModel implements InputParameter {
 
     @Override
     public boolean equals(Object o) {
-        if (this == o) {
-            return true;
-        }
-        if (!(o instanceof ParameterModel that)) {
-            return false;
-        }
-        return Objects.equals(type, that.type) && Objects.equals(formattedName, that.formattedName) && Objects
-                .equals(originalName, that.originalName) && in == that.in;
+        return this == o || o instanceof ParameterModel that && Objects.equals(type, that.type)
+                && Objects.equals(formattedName, that.formattedName)
+                && Objects .equals(originalName, that.originalName) && in == that.in;
     }
 
     @Override

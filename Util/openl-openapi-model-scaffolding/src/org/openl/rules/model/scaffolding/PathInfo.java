@@ -42,17 +42,9 @@ public class PathInfo {
 
     @Override
     public boolean equals(Object o) {
-        if (this == o) {
-            return true;
-        }
-        if (!(o instanceof PathInfo pathInfo)) {
-            return false;
-        }
-        return Objects.equals(originalPath, pathInfo.originalPath)
-                && Objects.equals(formattedPath, pathInfo.formattedPath)
-                && Objects.equals(consumes, pathInfo.consumes)
-                && Objects.equals(produces, pathInfo.produces)
-                && operation == pathInfo.operation
+        return this == o || o instanceof PathInfo pathInfo && Objects.equals(originalPath, pathInfo.originalPath)
+                && Objects.equals(formattedPath, pathInfo.formattedPath) && Objects.equals(consumes, pathInfo.consumes)
+                && Objects.equals(produces, pathInfo.produces) && operation == pathInfo.operation
                 && Objects.equals(returnType, pathInfo.returnType)
                 && Objects.equals(runtimeContextParameter, pathInfo.runtimeContextParameter);
     }

@@ -20,17 +20,8 @@ public class DatatypeModel implements Model {
 
     @Override
     public boolean equals(Object o) {
-        if (this == o) {
-            return true;
-        }
-        if (!(o instanceof DatatypeModel that)) {
-            return false;
-        }
-
-        if (!Objects.equals(parent, that.parent)) {
-            return false;
-        }
-        return Objects.equals(name, that.name) && Objects.equals(fields, that.fields);
+        return this == o || o instanceof DatatypeModel that && Objects.equals(parent, that.parent)
+                && Objects.equals(name, that.name) && Objects.equals(fields, that.fields);
     }
 
     @Override

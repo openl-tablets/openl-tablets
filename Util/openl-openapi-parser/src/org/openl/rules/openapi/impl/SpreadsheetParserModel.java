@@ -21,17 +21,8 @@ public class SpreadsheetParserModel {
 
     @Override
     public boolean equals(Object o) {
-        if (this == o) {
-            return true;
-        }
-        if (!(o instanceof SpreadsheetParserModel that)) {
-            return false;
-        }
-
-        if (refIsDataType != that.refIsDataType) {
-            return false;
-        }
-        return Objects.equals(model, that.model) && Objects.equals(returnRef, that.returnRef);
+        return this == o || o instanceof SpreadsheetParserModel that && refIsDataType == that.refIsDataType
+                && Objects.equals(model, that.model) && Objects.equals(returnRef, that.returnRef);
     }
 
     @Override

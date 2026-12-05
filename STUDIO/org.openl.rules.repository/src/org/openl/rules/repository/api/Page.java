@@ -47,13 +47,7 @@ public final class Page extends Pageable {
 
     @Override
     public boolean equals(Object o) {
-        if (this == o) {
-            return true;
-        }
-        if (!(o instanceof Page page1)) {
-            return false;
-        }
-        return super.equals(o) && pageNumber == page1.pageNumber;
+        return this == o || o instanceof Page page1 && super.equals(o) && pageNumber == page1.pageNumber;
     }
 
     @Override

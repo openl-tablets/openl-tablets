@@ -31,20 +31,9 @@ public class StepModel {
 
     @Override
     public boolean equals(Object o) {
-        if (this == o) {
-            return true;
-        }
-        if (!(o instanceof StepModel stepModel)) {
-            return false;
-        }
-
-        if (!Objects.equals(name, stepModel.name)) {
-            return false;
-        }
-        if (!Objects.equals(type, stepModel.type)) {
-            return false;
-        }
-        return Objects.equals(description, stepModel.description) && Objects.equals(value, stepModel.value);
+        return this == o || o instanceof StepModel stepModel && Objects.equals(name, stepModel.name)
+                && Objects.equals(type, stepModel.type) && Objects.equals(description, stepModel.description)
+                && Objects.equals(value, stepModel.value);
     }
 
     @Override

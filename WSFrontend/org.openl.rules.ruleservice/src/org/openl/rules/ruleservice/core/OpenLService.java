@@ -146,21 +146,13 @@ public final class OpenLService {
 
     @Override
     public int hashCode() {
-        final var prime = 31;
-        var result = 1;
-        result = prime * result + (deployPath == null ? 0 : deployPath.hashCode());
-        return result;
+        return Objects.hash(deployPath);
     }
 
     @Override
     public boolean equals(Object obj) {
-        if (this == obj) {
-            return true;
-        }
-        if (obj == null) {
-            return false;
-        }
-        return getClass() == obj.getClass() && Objects.equals(deployPath, ((OpenLService) obj).deployPath);
+        return this == obj || obj != null && getClass() == obj.getClass()
+                && Objects.equals(deployPath, ((OpenLService) obj).deployPath);
     }
 
     /**

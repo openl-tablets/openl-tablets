@@ -19,26 +19,13 @@ public class Token {
 
     @Override
     public int hashCode() {
-        final var prime = 31;
-        var result = 1;
-        result = prime * result + distance;
-        result = prime * result + (value == null ? 0 : value.hashCode());
-        return result;
+        return Objects.hash(distance, value);
     }
 
     @Override
     public boolean equals(Object obj) {
-        if (this == obj) {
-            return true;
-        }
-        if (obj == null) {
-            return false;
-        }
-        if (getClass() != obj.getClass()) {
-            return false;
-        }
-        var other = (Token) obj;
-        return distance == other.distance && Objects.equals(value, other.value);
+        return this == obj || obj instanceof Token other && getClass() == other.getClass()
+                && distance == other.distance && Objects.equals(value, other.value);
     }
 
     @Override

@@ -39,13 +39,7 @@ public class Offset extends Pageable {
 
     @Override
     public boolean equals(Object o) {
-        if (this == o) {
-            return true;
-        }
-        if (!(o instanceof Offset offset1)) {
-            return false;
-        }
-        return super.equals(o) && start == offset1.start;
+        return this == o || o instanceof Offset offset1 && super.equals(o) && start == offset1.start;
     }
 
     @Override

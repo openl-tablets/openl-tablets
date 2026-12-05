@@ -30,23 +30,9 @@ public class SpreadsheetModel implements MethodModel {
 
     @Override
     public boolean equals(Object o) {
-        if (this == o) {
-            return true;
-        }
-        if (!(o instanceof SpreadsheetModel that)) {
-            return false;
-        }
-
-        if (!Objects.equals(name, that.name)) {
-            return false;
-        }
-        if (!Objects.equals(parameters, that.parameters)) {
-            return false;
-        }
-        if (!Objects.equals(type, that.type)) {
-            return false;
-        }
-        return Objects.equals(steps, that.steps) && Objects.equals(pathInfo, that.pathInfo);
+        return this == o || o instanceof SpreadsheetModel that && Objects.equals(name, that.name)
+                && Objects.equals(parameters, that.parameters) && Objects.equals(type, that.type)
+                && Objects.equals(steps, that.steps) && Objects.equals(pathInfo, that.pathInfo);
     }
 
     @Override

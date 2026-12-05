@@ -35,20 +35,9 @@ public class DataModel implements MethodModel {
 
     @Override
     public boolean equals(Object o) {
-        if (this == o) {
-            return true;
-        }
-        if (!(o instanceof DataModel dataModel)) {
-            return false;
-        }
-
-        if (!Objects.equals(name, dataModel.name)) {
-            return false;
-        }
-        if (!Objects.equals(type, dataModel.type)) {
-            return false;
-        }
-        return Objects.equals(pathInfo, dataModel.pathInfo) && Objects.equals(datatypeModel, dataModel.datatypeModel);
+        return this == o || o instanceof DataModel dataModel && Objects.equals(name, dataModel.name)
+                && Objects.equals(type, dataModel.type) && Objects.equals(pathInfo, dataModel.pathInfo)
+                && Objects.equals(datatypeModel, dataModel.datatypeModel);
     }
 
     @Override

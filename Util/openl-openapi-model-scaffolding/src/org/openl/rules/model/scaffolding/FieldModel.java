@@ -21,17 +21,8 @@ public class FieldModel {
 
     @Override
     public boolean equals(Object o) {
-        if (this == o) {
-            return true;
-        }
-        if (!(o instanceof FieldModel that)) {
-            return false;
-        }
-
-        if (!Objects.equals(name, that.name)) {
-            return false;
-        }
-        return Objects.equals(type, that.type) && Objects.equals(defaultValue, that.defaultValue);
+        return this == o || o instanceof FieldModel that && Objects.equals(name, that.name)
+                && Objects.equals(type, that.type) && Objects.equals(defaultValue, that.defaultValue);
     }
 
     @Override

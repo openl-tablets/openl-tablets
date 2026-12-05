@@ -47,14 +47,9 @@ public class TypeInfo {
 
     @Override
     public boolean equals(Object o) {
-        if (this == o) {
-            return true;
-        }
-        if (!(o instanceof TypeInfo typeInfo)) {
-            return false;
-        }
-        return type == typeInfo.type && dimension == typeInfo.dimension && reference == typeInfo.reference
-                && Objects.equals(javaName, typeInfo.javaName) && Objects.equals(simpleName, typeInfo.simpleName);
+        return this == o || o instanceof TypeInfo typeInfo && type == typeInfo.type && dimension == typeInfo.dimension
+                && reference == typeInfo.reference && Objects.equals(javaName, typeInfo.javaName)
+                && Objects.equals(simpleName, typeInfo.simpleName);
     }
 
     @Override

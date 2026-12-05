@@ -39,13 +39,8 @@ public class NumericComparableString implements Comparable<NumericComparableStri
 
     @Override
     public boolean equals(Object obj) {
-        if (this == obj) {
-            return true;
-        }
-        if (obj == null) {
-            return false;
-        }
-        return getClass() == obj.getClass() && this.compareTo((NumericComparableString) obj) == 0;
+        return this == obj || obj != null && getClass() == obj.getClass()
+                && this.compareTo((NumericComparableString) obj) == 0;
     }
 
     @Override

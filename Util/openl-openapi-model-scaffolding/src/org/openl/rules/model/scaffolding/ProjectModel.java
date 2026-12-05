@@ -72,30 +72,11 @@ public class ProjectModel {
 
     @Override
     public boolean equals(Object o) {
-        if (this == o) {
-            return true;
-        }
-        if (!(o instanceof ProjectModel that)) {
-            return false;
-        }
-
-        if (isRuntimeContextProvided != that.isRuntimeContextProvided) {
-            return false;
-        }
-
-        if (!Objects.equals(name, that.name)) {
-            return false;
-        }
-        if (!Objects.equals(datatypeModels, that.datatypeModels)) {
-            return false;
-        }
-        if (!Objects.equals(vocabularyModels, that.vocabularyModels)) {
-            return false;
-        }
-        if (!Objects.equals(dataModels, that.dataModels)) {
-            return false;
-        }
-        return Objects.equals(spreadsheetModels, that.spreadsheetModels)
+        return this == o || o instanceof ProjectModel that && isRuntimeContextProvided == that.isRuntimeContextProvided
+                && Objects.equals(name, that.name) && Objects.equals(datatypeModels, that.datatypeModels)
+                && Objects.equals(vocabularyModels, that.vocabularyModels)
+                && Objects.equals(dataModels, that.dataModels)
+                && Objects.equals(spreadsheetModels, that.spreadsheetModels)
                 && Objects.equals(notOpenLModels, that.notOpenLModels);
     }
 

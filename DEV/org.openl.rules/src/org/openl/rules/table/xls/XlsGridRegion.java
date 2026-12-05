@@ -1,5 +1,7 @@
 package org.openl.rules.table.xls;
 
+import java.util.Objects;
+
 import org.apache.poi.ss.util.CellRangeAddress;
 
 import org.openl.rules.table.IGridRegion;
@@ -34,34 +36,14 @@ import org.openl.rules.table.IGridRegion;
 
     @Override
     public int hashCode() {
-        final var prime = 31;
-        var result = 1;
-        result = prime * result + getBottom();
-        result = prime * result + getLeft();
-        result = prime * result + getRight();
-        result = prime * result + getTop();
-        return result;
+        return Objects.hash(getBottom(), getLeft(), getRight(), getTop());
     }
 
     @Override
     public boolean equals(Object obj) {
-        if (this == obj) {
-            return true;
-        }
-        if (obj == null) {
-            return false;
-        }
-        if (getClass() != obj.getClass()) {
-            return false;
-        }
-        var other = (XlsGridRegion) obj;
-        if (getBottom() != other.getBottom()) {
-            return false;
-        }
-        if (getLeft() != other.getLeft()) {
-            return false;
-        }
-        return getRight() == other.getRight() && getTop() == other.getTop();
+        return this == obj || obj instanceof XlsGridRegion other && getClass() == other.getClass()
+                && getBottom() == other.getBottom() && getLeft() == other.getLeft()
+                && getRight() == other.getRight() && getTop() == other.getTop();
     }
 
 }
