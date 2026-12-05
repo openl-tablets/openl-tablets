@@ -63,10 +63,7 @@ public class IntRangeDomain implements IDomain<Integer> {
 
     @Override
     public boolean equals(Object obj) {
-        if (this == obj) {
-            return true;
-        }
-        return obj instanceof IntRangeDomain other && min == other.min && max == other.max;
+        return this == obj || obj instanceof IntRangeDomain other && min == other.min && max == other.max;
     }
 
     @Override

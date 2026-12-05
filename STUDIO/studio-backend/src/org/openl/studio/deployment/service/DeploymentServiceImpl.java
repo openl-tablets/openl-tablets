@@ -126,12 +126,8 @@ public class DeploymentServiceImpl implements DeploymentService {
             } else {
                 // put the latest deployment
                 var folderPath = basePath + deploymentFolderName;
-                boolean folderStructure;
-                if (repository.supports().folders()) {
-                    folderStructure = !repository.listFolders(folderPath + "/").isEmpty();
-                } else {
-                    folderStructure = false;
-                }
+                var folderStructure = repository.supports().folders()
+                        && !repository.listFolders(folderPath + "/").isEmpty();
                 var deployment = new Deployment(repository,
                         folderPath,
                         deploymentName,

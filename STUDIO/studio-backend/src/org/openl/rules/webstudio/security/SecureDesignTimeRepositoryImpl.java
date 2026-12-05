@@ -69,11 +69,9 @@ public class SecureDesignTimeRepositoryImpl implements SecureDesignTimeRepositor
      */
     private boolean isVisibleProject(AProject project, List<Permission> permissions) {
         var branched = designTimeRepository.getBranchedProject(project.getRepository().getId(), project.getName());
-        if (branched.isPresent() && !designRepositoryAclService
-                .filterGranted(projectsOf(branched.get()), permissions).isEmpty()) {
-            return true;
-        }
-        return designRepositoryAclService.isGranted(project, permissions);
+        return branched.isPresent()
+                && !designRepositoryAclService.filterGranted(projectsOf(branched.get()), permissions).isEmpty()
+                || designRepositoryAclService.isGranted(project, permissions);
     }
 
     @Override

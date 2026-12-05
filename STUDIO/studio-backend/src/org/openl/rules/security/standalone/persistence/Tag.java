@@ -48,9 +48,7 @@ public class Tag implements Serializable {
 
     @Override
     public boolean equals(Object o) {
-        if (this == o)
-            return true;
-        return o instanceof Tag tag && Objects.equals(getId(), tag.getId());
+        return this == o || o instanceof Tag tag && Objects.equals(getId(), tag.getId());
     }
 
     @Override

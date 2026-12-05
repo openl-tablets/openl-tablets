@@ -377,13 +377,12 @@ public class Condition extends FunctionalRow implements ICondition {
                 .isAssignable(methodType.getInstanceClass(), Date.class)) {
             return true;
         }
-        if (ClassUtils.isAssignable(paramType.getInstanceClass(),
-                CharRange.class) && (ClassUtils.isAssignable(methodType.getInstanceClass(),
-                Character.class) || char.class == methodType.getInstanceClass())) {
-            return true;
-        }
-        return ClassUtils.isAssignable(paramType.getInstanceClass(), StringRange.class) && ClassUtils
-                .isAssignable(methodType.getInstanceClass(), CharSequence.class);
+        var paramClass = paramType.getInstanceClass();
+        var methodClass = methodType.getInstanceClass();
+        return ClassUtils.isAssignable(paramClass, CharRange.class)
+                && (ClassUtils.isAssignable(methodClass, Character.class) || char.class == methodClass)
+                || ClassUtils.isAssignable(paramClass, StringRange.class)
+                && ClassUtils.isAssignable(methodClass, CharSequence.class);
     }
 
     @Override

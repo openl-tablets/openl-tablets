@@ -145,13 +145,8 @@ public abstract class Range<T> {
     }
 
     public boolean contains(Range<T> range) {
-        if (this == range) {
-            return true;
-        }
-        if (range == null) {
-            return false;
-        }
-        return getClass() == range.getClass() && compareLeft(range) <= 0 && compareRight(range) >= 0;
+        return this == range || range != null && getClass() == range.getClass()
+                && compareLeft(range) <= 0 && compareRight(range) >= 0;
     }
 
     @Override

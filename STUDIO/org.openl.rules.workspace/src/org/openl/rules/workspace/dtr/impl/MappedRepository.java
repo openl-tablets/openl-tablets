@@ -1197,10 +1197,7 @@ public final class MappedRepository implements BranchRepository, Closeable, Fold
 
     @Override
     public boolean isValidBranchName(String branch) {
-        if (delegate.supports().branches()) {
-            return ((BranchRepository) delegate).isValidBranchName(branch);
-        }
-        return true;
+        return !delegate.supports().branches() || ((BranchRepository) delegate).isValidBranchName(branch);
     }
 
     @Override

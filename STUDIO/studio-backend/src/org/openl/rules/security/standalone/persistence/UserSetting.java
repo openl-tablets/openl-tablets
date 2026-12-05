@@ -31,10 +31,7 @@ public class UserSetting implements Serializable {
 
     @Override
     public boolean equals(Object o) {
-        if (this == o) {
-            return true;
-        }
-        return o instanceof UserSetting that
+        return this == o || o instanceof UserSetting that
                 && Objects.equals(id, that.id) && Objects.equals(settingValue, that.settingValue);
     }
 

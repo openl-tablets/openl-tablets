@@ -64,7 +64,7 @@ public final class OpenApiUtils {
 
     public static boolean isVoid(Type type) {
         var cl = ResolvableType.forType(type).getRawClass();
-        return cl != null && (cl == Void.class || cl == void.class);
+        return cl == Void.class || cl == void.class;
     }
 
     public static Type getType(MethodParameter methodParameter) {

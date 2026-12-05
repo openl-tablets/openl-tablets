@@ -33,10 +33,7 @@ public class UserSettingId implements Serializable {
 
     @Override
     public boolean equals(Object o) {
-        if (this == o) {
-            return true;
-        }
-        return o instanceof UserSettingId that
+        return this == o || o instanceof UserSettingId that
                 && loginName.equals(that.loginName) && settingKey.equals(that.settingKey);
     }
 

@@ -164,11 +164,7 @@ public final class AlgorithmCompilerTool {
     }
 
     public static boolean isOperationFieldInstruction(String instruction) {
-        if (instruction != null) {
-            return instruction.split(Pattern.quote(FIELD_SEPARATOR)).length == 2;
-        }
-
-        return false;
+        return instruction != null && instruction.split(Pattern.quote(FIELD_SEPARATOR)).length == 2;
     }
 
     public static String[] whatOperationsToGroup(String keyword) {

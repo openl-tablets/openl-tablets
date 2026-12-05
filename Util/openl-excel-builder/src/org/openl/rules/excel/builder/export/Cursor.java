@@ -34,10 +34,7 @@ public class Cursor {
 
     @Override
     public boolean equals(Object o) {
-        if (this == o) {
-            return true;
-        }
-        return o instanceof Cursor cursor && column == cursor.column && row == cursor.row;
+        return this == o || o instanceof Cursor cursor && column == cursor.column && row == cursor.row;
     }
 
     @Override

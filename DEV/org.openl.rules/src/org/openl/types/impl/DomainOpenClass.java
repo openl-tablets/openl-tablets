@@ -114,11 +114,9 @@ public class DomainOpenClass implements IOpenClass, BelongsToModuleOpenClass {
 
     @Override
     public boolean isAssignableFrom(IOpenClass ioc) {
-        if (baseClass.isAssignableFrom(ioc)
-                && ioc instanceof DomainOpenClass domainOpenClass && domainOpenClass.baseClass == baseClass) {
-            return isFromValuesIncludedToValues(domainOpenClass, this, null);
-        }
-        return false;
+        return baseClass.isAssignableFrom(ioc)
+                && ioc instanceof DomainOpenClass domainOpenClass && domainOpenClass.baseClass == baseClass
+                && isFromValuesIncludedToValues(domainOpenClass, this, null);
     }
 
     @Override

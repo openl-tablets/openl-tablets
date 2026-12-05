@@ -843,10 +843,7 @@ public class DecisionTableLoader {
     private boolean validateCollectReturnType(DecisionTable decisionTable) {
         IOpenClass type = decisionTable.getType();
 
-        if (type.isArray()) {
-            return true;
-        }
-        return ClassUtils.isAssignable(type.getInstanceClass(), Collection.class)
+        return type.isArray() || ClassUtils.isAssignable(type.getInstanceClass(), Collection.class)
                 || ClassUtils.isAssignable(type.getInstanceClass(), Map.class);
 
     }

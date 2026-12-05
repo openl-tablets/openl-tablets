@@ -374,10 +374,7 @@ public class ProjectDescriptor {
 
     @Override
     public boolean equals(Object o) {
-        if (this == o) {
-            return true;
-        }
-        return o instanceof ProjectDescriptor that && Objects.equals(name, that.name);
+        return this == o || o instanceof ProjectDescriptor that && Objects.equals(name, that.name);
     }
 
     @Override

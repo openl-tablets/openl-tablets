@@ -70,9 +70,7 @@ public class Group implements Serializable {
 
     @Override
     public boolean equals(Object o) {
-        if (this == o)
-            return true;
-        return o instanceof Group group && Objects.equals(id, group.id);
+        return this == o || o instanceof Group group && Objects.equals(id, group.id);
     }
 
     @Override

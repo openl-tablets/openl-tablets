@@ -3200,17 +3200,11 @@ public final class DecisionTableHelper {
         }
 
         private static boolean isConflictingFuzzyHeaders(FuzzyDTHeader a1, FuzzyDTHeader b1) {
-            if (a1.isMethodParameterUsed() && b1.isMethodParameterUsed() && a1.isCondition() && b1
-                    .isCondition() && a1.getMethodParameterIndex() == b1.getMethodParameterIndex() && Arrays
-                    .deepEquals(a1.getFieldsChain(), b1.getFieldsChain())) {
-                return true;
-            }
-
-            if (a1.isReturn() && b1.isReturn() && fieldsChainsIsCrossed(a1.getFieldsChain(), b1.getFieldsChain())) {
-                return true;
-            }
-
-            return !isSameKind(a1, b1) && a1.getTopColumn() == b1.getTopColumn();
+            return a1.isMethodParameterUsed() && b1.isMethodParameterUsed() && a1.isCondition() && b1.isCondition()
+                    && a1.getMethodParameterIndex() == b1.getMethodParameterIndex()
+                    && Arrays.deepEquals(a1.getFieldsChain(), b1.getFieldsChain())
+                    || a1.isReturn() && b1.isReturn() && fieldsChainsIsCrossed(a1.getFieldsChain(), b1.getFieldsChain())
+                    || !isSameKind(a1, b1) && a1.getTopColumn() == b1.getTopColumn();
         }
 
         private static boolean isSameKind(DTHeader a1, DTHeader b1) {

@@ -52,12 +52,6 @@ public class GridRegion implements IGridRegion {
             return false;
         }
         var other = (GridRegion) obj;
-        if (bottom != other.bottom) {
-            return false;
-        }
-        if (left != other.left) {
-            return false;
-        }
-        return right == other.right && top == other.top;
+        return bottom == other.bottom && left == other.left && right == other.right && top == other.top;
     }
 }

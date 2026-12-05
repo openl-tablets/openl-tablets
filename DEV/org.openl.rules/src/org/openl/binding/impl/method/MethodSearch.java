@@ -565,10 +565,7 @@ public final class MethodSearch {
                     }
                 }
             }
-            if (!differenceInArgTypes) {
-                return isMoreSpecificWithSameArgTypes(other);
-            }
-            return true;
+            return differenceInArgTypes || isMoreSpecificWithSameArgTypes(other);
         }
 
         /**

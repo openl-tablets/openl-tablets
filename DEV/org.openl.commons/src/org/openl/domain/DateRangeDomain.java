@@ -157,12 +157,7 @@ public class DateRangeDomain implements IDomain<Date> {
 
     @Override
     public boolean equals(Object o) {
-        if (this == o)
-            return true;
-        if (!(o instanceof DateRangeDomain dates))
-            return false;
-
-        return min.equals(dates.min) && max.equals(dates.max);
+        return this == o || o instanceof DateRangeDomain dates && min.equals(dates.min) && max.equals(dates.max);
     }
 
     @Override

@@ -108,10 +108,8 @@ public class RepositoryAclServiceImpl extends SimpleRepositoryAclServiceImpl imp
         if (artefact.getRepository() instanceof LocalRepository local && local.isReadOnly()) {
             return readsOnly(permissions);
         }
-        if (LocalWorkspace.LOCAL_ID.equals(artefact.getRepository().getId())) {
-            return true;
-        }
-        return decisions.computeIfAbsent(oidProvider.getArtifactOid(artefact),
+        return LocalWorkspace.LOCAL_ID.equals(artefact.getRepository().getId())
+                || decisions.computeIfAbsent(oidProvider.getArtifactOid(artefact),
                 oid -> isGranted(oid, sids, permissions));
     }
 

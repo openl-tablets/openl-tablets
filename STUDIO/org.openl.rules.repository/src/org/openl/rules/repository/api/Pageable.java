@@ -85,10 +85,7 @@ public abstract class Pageable {
 
     @Override
     public boolean equals(Object o) {
-        if (this == o) {
-            return true;
-        }
-        return o instanceof Pageable pageable && size == pageable.size;
+        return this == o || o instanceof Pageable pageable && size == pageable.size;
     }
 
     @Override

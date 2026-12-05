@@ -196,12 +196,7 @@ public class PatAuthenticationFilter extends OncePerRequestFilter {
     protected boolean authenticationIsRequired(String username) {
         var existingAuth = securityContextHolderStrategy.getContext().getAuthentication();
 
-        if (existingAuth == null) {
-            return true;
-        }
-        if (!existingAuth.isAuthenticated()) {
-            return true;
-        }
-        return existingAuth instanceof AnonymousAuthenticationToken || !username.equals(existingAuth.getName());
+        return existingAuth == null || !existingAuth.isAuthenticated()
+                || existingAuth instanceof AnonymousAuthenticationToken || !username.equals(existingAuth.getName());
     }
 }

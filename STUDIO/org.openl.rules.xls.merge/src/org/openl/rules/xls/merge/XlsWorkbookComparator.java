@@ -776,10 +776,7 @@ public final class XlsWorkbookComparator {
                 return true;
             }
             var type = cell.getCachedFormulaResultType();
-            if (type != other.getCachedFormulaResultType()) {
-                return false;
-            }
-            return switch (type) {
+            return type == other.getCachedFormulaResultType() && switch (type) {
                 case NUMERIC -> cell.getNumericCellValue() == other.getNumericCellValue();
                 case STRING -> cell.getStringCellValue().equals(other.getStringCellValue());
                 case BOOLEAN -> cell.getBooleanCellValue() == other.getBooleanCellValue();

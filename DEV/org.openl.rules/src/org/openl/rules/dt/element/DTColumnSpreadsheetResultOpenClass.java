@@ -50,9 +50,7 @@ public class DTColumnSpreadsheetResultOpenClass extends JavaOpenClass {
 
     @Override
     public boolean equals(Object o) {
-        if (this == o)
-            return true;
-        return o != null && getClass() == o.getClass() && super.equals(o);
+        return this == o || o != null && getClass() == o.getClass() && super.equals(o);
     }
 
     @Override

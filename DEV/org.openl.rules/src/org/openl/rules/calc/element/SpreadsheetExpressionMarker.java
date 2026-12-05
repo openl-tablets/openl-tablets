@@ -23,11 +23,8 @@ public enum SpreadsheetExpressionMarker {
             return false;
         }
 
-        if (src.startsWith(OPEN_CURLY_BRACKET.getSymbol()) && src.endsWith(CLOSED_CURLY_BRACKET.getSymbol())) {
-            return true;
-        }
-
-        return src.startsWith(EQUALS_SIGN.getSymbol())
+        return src.startsWith(OPEN_CURLY_BRACKET.getSymbol()) && src.endsWith(CLOSED_CURLY_BRACKET.getSymbol())
+                || src.startsWith(EQUALS_SIGN.getSymbol())
                 && (src.length() > 2 || (src.length() == 2 && Character.isLetterOrDigit(src.charAt(1))));
     }
 

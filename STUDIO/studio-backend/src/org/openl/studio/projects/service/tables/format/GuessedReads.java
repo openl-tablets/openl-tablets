@@ -89,13 +89,9 @@ final class GuessedReads {
         if (DatatypeHelper.hasColumnTitles(body) || DatatypeHelper.hasColumnTitles(body.transpose())) {
             return !DatatypeHelper.hasColumnTitles(body);
         }
-        if (body.getHeight() == 1) {
-            return false;
-        }
-        if (body.getWidth() == 1 || body.getWidth() > DatatypeHelper.COLUMN_TITLES.size()) {
-            return true;
-        }
-        return allOf(body, GuessedReads::isType) && !allOf(body.transpose(), GuessedReads::isType);
+        return body.getHeight() != 1 && (body.getWidth() == 1
+                || body.getWidth() > DatatypeHelper.COLUMN_TITLES.size()
+                || allOf(body, GuessedReads::isType) && !allOf(body.transpose(), GuessedReads::isType));
     }
 
     /**

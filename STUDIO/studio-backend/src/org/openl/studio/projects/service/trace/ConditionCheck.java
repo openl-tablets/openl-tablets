@@ -25,10 +25,8 @@ public record ConditionCheck(Object condition, int[] rules, boolean successful) 
 
     @Override
     public boolean equals(Object o) {
-        if (this == o) {
-            return true;
-        }
-        return o instanceof ConditionCheck(Object otherCondition, int[] otherRules, boolean otherSuccessful)
+        return this == o
+                || o instanceof ConditionCheck(Object otherCondition, int[] otherRules, boolean otherSuccessful)
                 && successful == otherSuccessful
                 && Objects.equals(condition, otherCondition)
                 && Arrays.equals(rules, otherRules);

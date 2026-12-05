@@ -1303,11 +1303,8 @@ public class CastFactory implements ICastFactory {
         Class<?> fromClass = from.getInstanceClass();
         Class<?> toClass = to.getInstanceClass();
 
-        if (!fromClass.isPrimitive() && !Modifier.isFinal(fromClass.getModifiers()) && to.isInterface()) {
-            return true;
-        }
-
-        return !toClass.isPrimitive() && !Modifier.isFinal(toClass.getModifiers()) && from.isInterface();
+        return !fromClass.isPrimitive() && !Modifier.isFinal(fromClass.getModifiers()) && to.isInterface()
+                || !toClass.isPrimitive() && !Modifier.isFinal(toClass.getModifiers()) && from.isInterface();
 
     }
 }

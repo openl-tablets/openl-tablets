@@ -137,10 +137,8 @@ enum LayoutKind {
 
     /** Whether a Datatype lists the values of a type: as the compiler bound it, or as its header names it. */
     private static boolean isVocabulary(TableSyntaxNode node) {
-        if (node.getMetaInfoReader() instanceof AliasDatatypeMetaInfoReader) {
-            return true;
-        }
-        return CompiledReads.datatype(node).isEmpty() && GuessedReads.isVocabulary(GuessedReads.headerOf(node));
+        return node.getMetaInfoReader() instanceof AliasDatatypeMetaInfoReader
+                || CompiledReads.datatype(node).isEmpty() && GuessedReads.isVocabulary(GuessedReads.headerOf(node));
     }
 
     /** The kind of a decision table, by the keyword of its header. */

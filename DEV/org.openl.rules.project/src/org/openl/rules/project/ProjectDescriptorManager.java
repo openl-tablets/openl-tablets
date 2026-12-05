@@ -65,11 +65,8 @@ public class ProjectDescriptorManager {
 
     /** Whether a wildcard already contributes that module, under the name it is asked for. */
     private boolean isNamedByWildcard(ProjectDescriptor descriptor, Module module) {
-        if (!isCoveredByWildcardModule(descriptor, module)) {
-            return false;
-        }
-        return module.isModuleWithWildcard()
-                || FileUtils.getBaseName(module.getRulesRootPath()).equals(module.getName());
+        return isCoveredByWildcardModule(descriptor, module) && (module.isModuleWithWildcard()
+                || FileUtils.getBaseName(module.getRulesRootPath()).equals(module.getName()));
     }
 
     /**

@@ -7,7 +7,6 @@ import java.io.File;
 import java.lang.reflect.Array;
 import java.net.URI;
 import java.net.URL;
-import java.nio.file.Path;
 import java.util.Collection;
 import java.util.Map;
 import javax.naming.NamingException;
@@ -135,12 +134,12 @@ abstract class OpenLLogger {
     }
 
     private boolean isSimpleType(Object o) {
-        return o == null || o instanceof Number || o instanceof CharSequence || o instanceof Class<?> || o instanceof URL || o instanceof URI || o instanceof File || o instanceof Path || o instanceof Iterable || o instanceof Map || o
-                .getClass()
-                .isArray() || o.getClass().isEnum() || o.getClass().isAnnotation() || o.getClass().isInterface() || o
-                .getClass()
-                .isPrimitive() || o.getClass().getName().startsWith("java") || o.getClass()
-                .getName()
-                .startsWith("org.apache.naming");
+        if (o == null || o instanceof Number || o instanceof CharSequence || o instanceof Class<?> || o instanceof URL
+                || o instanceof URI || o instanceof File || o instanceof Iterable || o instanceof Map) {
+            return true;
+        }
+        var type = o.getClass();
+        return type.isArray() || type.isEnum() || type.isAnnotation() || type.isInterface() || type.isPrimitive()
+                || type.getName().startsWith("java") || type.getName().startsWith("org.apache.naming");
     }
 }

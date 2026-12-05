@@ -42,8 +42,8 @@ public class ExternalGroup implements Serializable {
 
         @Override
         public boolean equals(Object o) {
-            if (!(o instanceof PK pk)) return false;
-            return Objects.equals(groupName, pk.groupName) && Objects.equals(loginName, pk.loginName);
+            return o instanceof PK pk && Objects.equals(groupName, pk.groupName)
+                    && Objects.equals(loginName, pk.loginName);
         }
 
         @Override

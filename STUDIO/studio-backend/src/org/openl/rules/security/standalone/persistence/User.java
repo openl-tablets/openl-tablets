@@ -104,9 +104,7 @@ public class User implements Serializable {
 
     @Override
     public boolean equals(Object o) {
-        if (this == o)
-            return true;
-        return o instanceof User user && Objects.equals(loginName, user.loginName);
+        return this == o || o instanceof User user && Objects.equals(loginName, user.loginName);
     }
 
     @Override

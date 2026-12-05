@@ -553,15 +553,8 @@ public class OpenLOpenAPIUtils {
             return true;
         }
 
-        if (schema == null) {
-            return false;
-        }
-
-        if (schema.getAdditionalProperties() instanceof Schema) {
-            return true;
-        }
-
-        return schema.getAdditionalProperties() instanceof Boolean && (Boolean) schema.getAdditionalProperties();
+        return schema != null && (schema.getAdditionalProperties() instanceof Schema
+                || schema.getAdditionalProperties() instanceof Boolean && (Boolean) schema.getAdditionalProperties());
     }
 
     public static Map<String, Schema> getSchemas(OpenAPI openAPI) {

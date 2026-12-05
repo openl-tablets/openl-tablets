@@ -35,23 +35,13 @@ public class ZipRulesProjectBuilder extends RulesProjectBuilder {
     @Override
     public boolean addFile(String fileName, InputStream inputStream) throws ProjectException {
         var filteredFileName = folderExtractor.extractFromRootFolder(fileName);
-        if (filteredFileName != null) {
-            if (filter != null && !filter.accept(filteredFileName)) {
-                return false;
-            }
-            return super.addFile(filteredFileName, inputStream);
-        }
-        return false;
-
+        return filteredFileName != null && (filter == null || filter.accept(filteredFileName))
+                && super.addFile(filteredFileName, inputStream);
     }
 
     @Override
     public boolean addFolder(String folderName) throws ProjectException {
         var filteredFolderName = folderExtractor.extractFromRootFolder(folderName);
-        if (filteredFolderName != null) {
-            return filter.accept(filteredFolderName) && super.addFolder(filteredFolderName);
-        }
-        return false;
-
+        return filteredFolderName != null && filter.accept(filteredFolderName) && super.addFolder(filteredFolderName);
     }
 }

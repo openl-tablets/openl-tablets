@@ -344,10 +344,7 @@ final class XlsFormulaReferences {
      * Tells whether a reference to a sheet refers to the areas.
      */
     private boolean refersInSheet(Ptg token, String target, Spread spread) {
-        if (!sheetName.equalsIgnoreCase(target)) {
-            return false;
-        }
-        return switch (token) {
+        return sheetName.equalsIgnoreCase(target) && switch (token) {
             case RefPtgBase ref -> inAreas(spread.reach(ref.getRow(), ref.isRowRelative(), ref.getRow(),
                     ref.isRowRelative(), ref.getColumn(), ref.isColRelative(), ref.getColumn(), ref.isColRelative()));
             case AreaPtgBase area -> inAreas(spread.reach(area.getFirstRow(), area.isFirstRowRelative(),

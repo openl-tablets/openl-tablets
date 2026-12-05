@@ -2040,10 +2040,8 @@ public class OpenApiProjectValidator {
             return false;
         }
         var additionalProperties = resolved.getAdditionalProperties();
-        if (additionalProperties != null && !Boolean.TRUE.equals(additionalProperties)) {
-            return true;
-        }
-        return resolved instanceof ComposedSchema composedSchema && composedSchema.getAllOf() != null
+        return additionalProperties != null && !Boolean.TRUE.equals(additionalProperties)
+                || resolved instanceof ComposedSchema composedSchema && composedSchema.getAllOf() != null
                 && composedSchema.getAllOf().stream().anyMatch(member -> isClosed(context, member));
     }
 

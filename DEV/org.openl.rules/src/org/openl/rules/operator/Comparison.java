@@ -418,11 +418,8 @@ public class Comparison {
     }
 
     public static boolean string_lt(CharSequence x, CharSequence y) {
-        if (x == y) {
-            return false;
-        }
-        return x == null ||
-                (y != null && NumericStringComparator.INSTANCE.compare(x, y) < 0);
+        return x != y && (x == null ||
+                (y != null && NumericStringComparator.INSTANCE.compare(x, y) < 0));
     }
 
     public static boolean string_lt(String x, String y) {
@@ -434,18 +431,12 @@ public class Comparison {
     }
 
     public static boolean string_le(CharSequence x, CharSequence y) {
-        if (x == y) {
-            return true;
-        }
-        return x == null
+        return x == y || x == null
                 || (y != null && NumericStringComparator.INSTANCE.compare(x, y) <= 0);
     }
 
     public static boolean string_le(String x, String y) {
-        if (Objects.equals(x, y)) {
-            return true;
-        }
-        return x == null
+        return Objects.equals(x, y) || x == null
                 || (y != null && NumericStringComparator.INSTANCE.compare(x, y) <= 0);
     }
 

@@ -81,10 +81,7 @@ public class CommonVersionImpl implements CommonVersion {
 
     @Override
     public boolean equals(Object o) {
-        if (this == o) {
-            return true;
-        }
-        return o instanceof CommonVersion commonVersion && compareTo(commonVersion) == 0;
+        return this == o || o instanceof CommonVersion commonVersion && compareTo(commonVersion) == 0;
     }
 
     @Override

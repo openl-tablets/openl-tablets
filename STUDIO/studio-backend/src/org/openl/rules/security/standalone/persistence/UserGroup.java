@@ -28,10 +28,7 @@ public class UserGroup implements Serializable {
 
     @Override
     public boolean equals(Object o) {
-        if (this == o) {
-            return true;
-        }
-        return o instanceof UserGroup that && Objects.equals(id, that.id);
+        return this == o || o instanceof UserGroup that && Objects.equals(id, that.id);
     }
 
     @Override

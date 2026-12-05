@@ -37,10 +37,8 @@ public class IdentifierNodesBucket {
             return false;
         }
         var that = (IdentifierNodesBucket) o;
-        if (this.length != that.getLength()) {
-            return false;
-        }
-        return this.node != null && that.getNode() != null && Arrays.equals(ids, that.getIds());
+        return this.length == that.getLength() && this.node != null && that.getNode() != null
+                && Arrays.equals(ids, that.getIds());
     }
 
     @Override

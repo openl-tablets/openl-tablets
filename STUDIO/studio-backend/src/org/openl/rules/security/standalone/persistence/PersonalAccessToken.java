@@ -103,10 +103,7 @@ public class PersonalAccessToken implements Serializable {
 
     @Override
     public boolean equals(Object o) {
-        if (this == o) {
-            return true;
-        }
-        return o instanceof PersonalAccessToken that && Objects.equals(publicId, that.publicId);
+        return this == o || o instanceof PersonalAccessToken that && Objects.equals(publicId, that.publicId);
     }
 
     @Override

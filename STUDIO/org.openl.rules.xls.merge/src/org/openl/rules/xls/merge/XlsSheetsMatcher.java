@@ -908,13 +908,9 @@ public class XlsSheetsMatcher {
         if (cellStyle.getBorderLeft() != BorderStyle.NONE) {
             return false;
         }
-        if (cellStyle.getBorderTop() != BorderStyle.NONE) {
-            return false;
-        }
-        if (cellStyle.getBorderRight() != BorderStyle.NONE) {
-            return false;
-        }
-        return hasDefaultColors(cellStyle) && cellStyle.getFillPattern() == FillPatternType.NO_FILL;
+        return cellStyle.getBorderTop() == BorderStyle.NONE && cellStyle.getBorderRight() == BorderStyle.NONE
+                && hasDefaultColors(cellStyle)
+                && cellStyle.getFillPattern() == FillPatternType.NO_FILL;
     }
 
     private static boolean hasDefaultColors(CellStyle cellStyle) {
@@ -927,13 +923,9 @@ public class XlsSheetsMatcher {
         if (cellStyle.getLeftBorderColor() != 0) {
             return false;
         }
-        if (cellStyle.getTopBorderColor() != 0) {
-            return false;
-        }
-        if (cellStyle.getRightBorderColor() != 0) {
-            return false;
-        }
-        return cellStyle.getFillBackgroundColor() == 0 && cellStyle.getFillForegroundColor() == 0;
+        return cellStyle.getTopBorderColor() == 0 && cellStyle.getRightBorderColor() == 0
+                && cellStyle.getFillBackgroundColor() == 0
+                && cellStyle.getFillForegroundColor() == 0;
     }
 
     private static boolean hasDefaultXSSFColors(XSSFCellStyle xssfCellStyle) {
@@ -943,13 +935,9 @@ public class XlsSheetsMatcher {
         if (!isNullOrEmpty(xssfCellStyle.getLeftBorderXSSFColor())) {
             return false;
         }
-        if (!isNullOrEmpty(xssfCellStyle.getTopBorderXSSFColor())) {
-            return false;
-        }
-        if (!isNullOrEmpty(xssfCellStyle.getRightBorderXSSFColor())) {
-            return false;
-        }
-        return isNullOrEmpty(xssfCellStyle.getFillBackgroundXSSFColor())
+        return isNullOrEmpty(xssfCellStyle.getTopBorderXSSFColor())
+                && isNullOrEmpty(xssfCellStyle.getRightBorderXSSFColor())
+                && isNullOrEmpty(xssfCellStyle.getFillBackgroundXSSFColor())
                 && isNullOrEmpty(xssfCellStyle.getFillForegroundXSSFColor());
     }
 

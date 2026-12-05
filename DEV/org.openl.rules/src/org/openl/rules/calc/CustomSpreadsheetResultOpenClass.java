@@ -232,11 +232,10 @@ public class CustomSpreadsheetResultOpenClass extends ADynamicClass implements M
 
     @Override
     public boolean isAssignableFrom(IOpenClass ioc) {
-        if (ioc instanceof CustomSpreadsheetResultOpenClass customSpreadsheetResultOpenClass && !(ioc instanceof CombinedSpreadsheetResultOpenClass)) {
-            return getModule().isDependencyModule(customSpreadsheetResultOpenClass.getModule(),
-                    new IdentityHashMap<>()) && this.getName().equals(customSpreadsheetResultOpenClass.getName());
-        }
-        return false;
+        return ioc instanceof CustomSpreadsheetResultOpenClass custom
+                && !(ioc instanceof CombinedSpreadsheetResultOpenClass)
+                && getModule().isDependencyModule(custom.getModule(), new IdentityHashMap<>())
+                && getName().equals(custom.getName());
     }
 
     @Override

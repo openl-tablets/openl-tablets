@@ -344,10 +344,7 @@ public class OpenLPomlessParticipant extends AbstractMavenLifecycleParticipant {
 
     /** True when {@code version} is missing or older than {@link OpenLPackagings#FLATTEN_MIN_VERSION}. */
     static boolean needsVersionBump(String version) {
-        if (version == null || version.isBlank()) {
-            return true;
-        }
-        return new ComparableVersion(version)
+        return version == null || version.isBlank() || new ComparableVersion(version)
                 .compareTo(new ComparableVersion(OpenLPackagings.FLATTEN_MIN_VERSION)) < 0;
     }
 

@@ -23,9 +23,7 @@ public class TagTemplate implements Serializable {
 
     @Override
     public boolean equals(Object o) {
-        if (this == o)
-            return true;
-        return o instanceof TagTemplate that && getTemplate().equals(that.getTemplate());
+        return this == o || o instanceof TagTemplate that && getTemplate().equals(that.getTemplate());
     }
 
     @Override

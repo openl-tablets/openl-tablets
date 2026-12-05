@@ -18,8 +18,8 @@ public final class NumberUtils {
     }
 
     public static boolean isNonFloatPointType(Class<?> cls) {
-        return cls != null && (byte.class == cls || short.class == cls || int.class == cls || long.class == cls
-                || Byte.class == cls || Short.class == cls || Integer.class == cls || Long.class == cls || BigInteger.class == cls);
+        return byte.class == cls || short.class == cls || int.class == cls || long.class == cls || Byte.class == cls
+                || Short.class == cls || Integer.class == cls || Long.class == cls || BigInteger.class == cls;
     }
 
     public static Double convertToDouble(Object object) {

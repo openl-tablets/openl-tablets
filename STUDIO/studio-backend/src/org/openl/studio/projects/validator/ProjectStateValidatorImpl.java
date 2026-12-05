@@ -101,10 +101,8 @@ public class ProjectStateValidatorImpl implements ProjectStateValidator {
 
     private boolean canDeleteFromBranch(UserWorkspaceProject project) {
         var repo = project.getDesignRepository();
-        if (!repo.supports().branches()) {
-            return true;
-        }
-        return !isCurrentBranchProtectionEnforced(project) && project.getVersion() != null;
+        return !repo.supports().branches()
+                || !isCurrentBranchProtectionEnforced(project) && project.getVersion() != null;
     }
 
     @Override

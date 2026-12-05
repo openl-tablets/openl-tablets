@@ -281,17 +281,11 @@ public class RuleServiceLoaderImpl implements RuleServiceLoader {
     }
 
     private boolean isFolderStructure(String deploymentFolderPath) {
-        boolean folderStructure;
         try {
-            if (repository.supports().folders()) {
-                folderStructure = !repository.listFolders(deploymentFolderPath + "/").isEmpty();
-            } else {
-                folderStructure = false;
-            }
+            return repository.supports().folders() && !repository.listFolders(deploymentFolderPath + "/").isEmpty();
         } catch (IOException e) {
             throw RuntimeExceptionWrapper.wrap(e);
         }
-        return folderStructure;
     }
 
     private String getDeployPath() {

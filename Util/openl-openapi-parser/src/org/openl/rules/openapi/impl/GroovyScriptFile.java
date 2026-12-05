@@ -19,10 +19,7 @@ public class GroovyScriptFile {
 
     @Override
     public boolean equals(Object o) {
-        if (this == o) {
-            return true;
-        }
-        return o instanceof GroovyScriptFile that && Objects.equals(nameWithPackage, that.nameWithPackage);
+        return this == o || o instanceof GroovyScriptFile that && Objects.equals(nameWithPackage, that.nameWithPackage);
     }
 
     @Override
