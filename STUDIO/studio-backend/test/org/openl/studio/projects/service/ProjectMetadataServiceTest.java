@@ -175,6 +175,7 @@ class ProjectMetadataServiceTest {
         files.put("channel.properties", "~displayName=Sales channel\nWEB=Web\nAGENT=Agent\n");
         files.put("country.properties", "US=United States\nXK=Kosovo\n");
         files.put("policy.properties", "@type=String\n@is=policy\n@pattern=P-\\\\d+\n");
+        files.put("age.properties", "@type=Integer\n@from=minAge\n");
         var model = PropertyModelLoader.load(List.of(BUILT_IN), files);
 
         var properties = service.getProperties("Rules", model);
@@ -191,10 +192,13 @@ class ProjectMetadataServiceTest {
         assertEquals(List.of(new PropertyValueView("US", "United States"), new PropertyValueView("XK", "Kosovo")),
                 property(properties, "country").values());
         assertEquals("text", property(properties, "policy").type());
+        // A dialog refuses what the dimension would: its pattern, and a text that is no whole number.
+        assertEquals("P-\\d+", property(properties, "policy").pattern());
+        assertEquals("-?[0-9]+", property(properties, "minAge").pattern());
         // The built-in properties stay, and a project with no folder is answered with them alone.
         assertEquals("enum", property(properties, "state").type());
-        assertEquals(properties.size() - 2, service.getProperties("Rules", BUILT_IN).size());
-        assertEquals(service.getProperties(null, BUILT_IN).size() + 2,
+        assertEquals(properties.size() - 3, service.getProperties("Rules", BUILT_IN).size());
+        assertEquals(service.getProperties(null, BUILT_IN).size() + 3,
                 service.getProperties(null, model).size());
     }
 

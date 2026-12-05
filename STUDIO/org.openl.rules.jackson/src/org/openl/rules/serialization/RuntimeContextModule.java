@@ -1,7 +1,6 @@
 package org.openl.rules.serialization;
 
 import java.io.IOException;
-import java.util.Arrays;
 import java.util.Date;
 import java.util.List;
 import java.util.Map;
@@ -46,17 +45,20 @@ import org.openl.rules.table.properties.model.Status;
  * type of its dimension: a date, a whole number or a text.
  *
  * <p>A text that is no code of the list of values of the dimension, or that does not match its pattern, is refused,
- * and so is a value of another type. The message of a pattern is given in the language of the request. A key the project does not declare is dropped, or refused when the mapper fails
- * on unknown properties.
+ * and so is a value of another type. The message of a pattern is given in the language of the request. A key the
+ * project does not declare is dropped, or refused when the mapper fails on unknown properties.
  *
  * @author Yury Molchan
  */
+// Sonar reads the annotation of the class as one of its nested classes too.
+@SuppressWarnings("java:S6665")
 @NullMarked
 public final class RuntimeContextModule extends SimpleModule {
 
-    private static final Set<String> ENUM_ATTRIBUTES = Arrays.stream(DefaultRulesRuntimeContext.class.getMethods())
-        .filter(method -> method.getName().startsWith("get") && method.getReturnType().isEnum())
-        .map(method -> Character.toLowerCase(method.getName().charAt(3)) + method.getName().substring(4))
+    private static final Set<String> ENUM_ATTRIBUTES = DefaultRulesRuntimeContext.CONTEXT_PROPERTIES.entrySet()
+        .stream()
+        .filter(attribute -> attribute.getValue().isEnum())
+        .map(Map.Entry::getKey)
         .collect(Collectors.toUnmodifiableSet());
 
     /** Makes the mapper read and write the context attributes of the model, and remember the model. */
@@ -172,7 +174,7 @@ public final class RuntimeContextModule extends SimpleModule {
     /** Reads the context as a bean, then gives every attribute of a project the type of its dimension. */
     private static final class Reader extends DelegatingDeserializer {
 
-        private final PropertyModel model;
+        private final transient PropertyModel model;
         private final Set<String> redefined;
 
         Reader(JsonDeserializer<?> delegate, PropertyModel model, Set<String> redefined) {
@@ -195,8 +197,7 @@ public final class RuntimeContextModule extends SimpleModule {
             }
             for (var name : redefined) {
                 if (runtimeContext.getValue(name) instanceof String code) {
-                    var dimension = model.dimension(name, RulesRuntimeContextFactory.getLocale());
-                    checked(parser, Objects.requireNonNull(dimension), code);
+                    checked(parser, Objects.requireNonNull(model.dimension(name)), code);
                 }
             }
             return runtimeContext;
@@ -207,8 +208,8 @@ public final class RuntimeContextModule extends SimpleModule {
                                        DeserializationContext context,
                                        String name,
                                        Object value) throws IOException {
-            var dimension = model.dimension(name, RulesRuntimeContextFactory.getLocale());
-            if (dimension == null || !isAttribute(dimension)) {
+            var dimension = model.dimension(name);
+            if (!isAttribute(dimension)) {
                 if (context.isEnabled(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES)) {
                     throw UnrecognizedPropertyException
                         .from(parser, DefaultRulesRuntimeContext.class, name, List.of());
@@ -217,7 +218,7 @@ public final class RuntimeContextModule extends SimpleModule {
             }
             return switch (dimension.type()) {
                 case DATE -> switch (value) {
-                    case String text -> context.parseDate(text);
+                    case String text -> date(parser, context, name, text);
                     case Number millis -> new Date(millis.longValue());
                     default -> throw refused(parser, name, value, "A date is expected.", Date.class);
                 };
@@ -236,10 +237,22 @@ public final class RuntimeContextModule extends SimpleModule {
             };
         }
 
-        private static String checked(JsonParser parser, Dimension dimension, String text) throws IOException {
+        private static Date date(JsonParser parser, DeserializationContext context, String name, String text)
+                throws IOException {
+            try {
+                return context.parseDate(text);
+            } catch (IllegalArgumentException e) {
+                throw refused(parser, name, text, "A date is expected.", Date.class);
+            }
+        }
+
+        /** The text when the dimension takes it; a refusal tells the reason in the language of the request. */
+        private String checked(JsonParser parser, Dimension dimension, String text) throws IOException {
             var hint = dimension.mismatch(text);
             if (hint != null) {
-                throw refused(parser, dimension.name(), text, hint, String.class);
+                var localized = model.dimension(dimension.name(), RulesRuntimeContextFactory.getLocale());
+                var told = localized == null ? null : localized.mismatch(text);
+                throw refused(parser, dimension.name(), text, told == null ? hint : told, String.class);
             }
             return text;
         }

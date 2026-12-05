@@ -2707,8 +2707,14 @@ public class WorkspaceProjectService extends AbstractProjectService<RulesProject
     /**
      * The business properties of a project. A project with no folder {@code business-properties}, of its own or
      * of a project it depends on, is not opened for the answer: its properties are the built-in ones.
+     *
+     * <p>A closed project answers with the built-in properties, as it did before a project could declare its own:
+     * its folder is not on the disk to be read.
      */
     private PropertyModel propertyModelOf(RulesProject project) {
+        if (!project.isOpened()) {
+            return PropertyModel.builtIn();
+        }
         var descriptor = getProjectDescriptor(project);
         if (descriptor.getModules().isEmpty()) {
             return PropertyModel.builtIn();

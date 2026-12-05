@@ -29,7 +29,9 @@ import org.openl.rules.table.properties.def.TablePropertyDefinition;
 import org.openl.rules.table.properties.def.TablePropertyDefinitionUtils;
 import org.openl.rules.table.properties.def.ValueTypes;
 import org.openl.rules.table.properties.inherit.InheritanceLevel;
+import org.openl.rules.table.properties.model.Dimension;
 import org.openl.rules.table.properties.model.PropertyModel;
+import org.openl.rules.table.properties.model.ValueType;
 import org.openl.rules.ui.ProjectModel;
 import org.openl.studio.common.exception.BadRequestException;
 import org.openl.studio.projects.model.ProjectTypeFieldView;
@@ -264,8 +266,10 @@ public class ProjectMetadataService {
         var multiple = type != null && type.isArray();
         var element = multiple ? type.getComponentType() : type;
         var dimension = model.dimensionOf(definition.getName());
+        // the expression the compiler validates the property with, so a dialog refuses what the module would
+        var regexp = RegexpValueConstraint.regexpOf(definition.getConstraints());
         if (dimension != null && ValueTypes.codes(definition.getType()) != null) {
-            return describe(definition, "enum", multiple, dimension.values()
+            return describe(definition, "enum", multiple, regexp, dimension.values()
                     .stream()
                     .map(value -> new PropertyValueView(value.code(), value.displayName()))
                     .toList());
@@ -273,16 +277,28 @@ public class ProjectMetadataService {
         if (element != null && element.isEnum()) {
             var codes = EnumUtils.getNames(element);
             var displayValues = EnumUtils.getValues(element);
-            return describe(definition, "enum", multiple, IntStream.range(0, codes.length)
+            return describe(definition, "enum", multiple, regexp, IntStream.range(0, codes.length)
                     .mapToObj(index -> new PropertyValueView(codes[index], displayValues[index]))
                     .sorted(Comparator.comparing(PropertyValueView::value, String.CASE_INSENSITIVE_ORDER))
                     .toList());
         }
-        return describe(definition, element == null ? "text" : scalarType(element), multiple, List.of());
+        var pattern = regexp == null && dimension != null ? patternOf(dimension) : regexp;
+        return describe(definition, element == null ? "text" : scalarType(element), multiple, pattern, List.of());
+    }
+
+    /**
+     * The expression a text of a dimension of a project must match: its own pattern, or a whole number for a
+     * dimension of the type {@code Integer}, which a dialog edits as a text.
+     */
+    private static @Nullable String patternOf(Dimension dimension) {
+        if (dimension.type() == ValueType.INTEGER) {
+            return "-?[0-9]+";
+        }
+        return dimension.pattern() == null ? null : dimension.pattern().pattern();
     }
 
     private static PropertyDefinitionView describe(TablePropertyDefinition definition, String type, boolean multiple,
-            List<PropertyValueView> values) {
+            @Nullable String pattern, List<PropertyValueView> values) {
         return new PropertyDefinitionView(definition.getName(),
                 definition.getDisplayName(),
                 definition.getGroup(),
@@ -290,8 +306,7 @@ public class ProjectMetadataService {
                 multiple,
                 definition.isDimensional(),
                 definition.getDefaultValue(),
-                // the expression the compiler validates the property with, so a dialog refuses what the module would
-                RegexpValueConstraint.regexpOf(definition.getConstraints()),
+                pattern,
                 values);
     }
 

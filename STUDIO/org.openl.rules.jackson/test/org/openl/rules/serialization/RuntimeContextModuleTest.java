@@ -106,6 +106,7 @@ class RuntimeContextModuleTest {
             {"age": "old"}         | Value 'old' of the attribute 'age' of the runtime context is not valid. A whole number is expected.
             {"age": 1.5}           | Value '1.5' of the attribute 'age' of the runtime context is not valid. A whole number is expected.
             {"signed": true}       | Value 'true' of the attribute 'signed' of the runtime context is not valid. A date is expected.
+            {"signed": "soon"}     | Value 'soon' of the attribute 'signed' of the runtime context is not valid. A date is expected.
             {"policy": "12"}       | Value '12' of the attribute 'policy' of the runtime context is not valid. Two letters, a dash and two digits.
             """)
     void valueThatDoesNotFitItsDimensionIsRefused(String json, String message) {
