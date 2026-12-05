@@ -22,6 +22,7 @@ import org.openl.rules.lang.xls.types.meta.AlgorithmMetaInfoReader;
 import org.openl.rules.table.IGridTable;
 import org.openl.rules.table.ILogicalTable;
 import org.openl.rules.table.openl.GridCellSourceCodeModule;
+import org.openl.rules.tbasic.TableParserSpecificationBean.ValueNecessity;
 import org.openl.rules.tbasic.compile.AlgorithmCompiler;
 import org.openl.source.IOpenSourceCodeModule;
 import org.openl.syntax.exception.SyntaxNodeException;
@@ -44,199 +45,53 @@ public class AlgorithmBuilder {
     private static final String BEFORE = "before";
     private static final String AFTER = "after";
 
+    private static TableParserSpecificationBean.TableParserSpecificationBeanBuilder spec(String keyword,
+                                                                                    boolean multiline,
+                                                                                    ValueNecessity condition,
+                                                                                    ValueNecessity action,
+                                                                                    ValueNecessity label,
+                                                                                    ValueNecessity beforeAndAfter,
+                                                                                    ValueNecessity topLevel) {
+        return TableParserSpecificationBean.builder()
+                .keyword(keyword)
+                .multiline(multiline)
+                .condition(condition)
+                .action(action)
+                .label(label)
+                .beforeAndAfter(beforeAndAfter)
+                .topLevel(topLevel);
+    }
+
     private static final TableParserSpecificationBean[] algSpecifications = {
-            TableParserSpecificationBean.builder()
-                    .keyword("RETURN")
-                    .condition(OPTIONAL)
-                    .action(PROHIBITED)
-                    .label(OPTIONAL)
-                    .beforeAndAfter(PROHIBITED)
-                    .topLevel(OPTIONAL)
-                    .build(),
-            TableParserSpecificationBean.builder()
-                    .keyword("SET")
-                    .condition(PROHIBITED)
-                    .action(REQUIRED)
-                    .label(OPTIONAL)
-                    .beforeAndAfter(OPTIONAL)
-                    .topLevel(OPTIONAL)
-                    .build(),
-            TableParserSpecificationBean.builder()
-                    .keyword("VAR")
-                    .condition(REQUIRED)
-                    .action(REQUIRED)
-                    .label(OPTIONAL)
-                    .beforeAndAfter(OPTIONAL)
-                    .topLevel(OPTIONAL)
-                    .build(),
-            TableParserSpecificationBean.builder()
-                    .keyword("IF")
-                    .condition(REQUIRED)
-                    .action(REQUIRED)
-                    .label(OPTIONAL)
-                    .beforeAndAfter(OPTIONAL)
-                    .topLevel(OPTIONAL)
-                    .build(),
-            TableParserSpecificationBean.builder()
-                    .keyword("IF")
-                    .multiline(true)
-                    .condition(REQUIRED)
-                    .action(PROHIBITED)
-                    .label(OPTIONAL)
-                    .beforeAndAfter(OPTIONAL)
-                    .topLevel(OPTIONAL)
-                    .build(),
-            TableParserSpecificationBean.builder()
-                    .keyword("ELSE")
-                    .condition(PROHIBITED)
-                    .action(REQUIRED)
-                    .label(OPTIONAL)
-                    .beforeAndAfter(PROHIBITED)
-                    .topLevel(OPTIONAL)
-                    .predecessorOperations(new String[]{"IF"})
-                    .build(),
-            TableParserSpecificationBean.builder()
-                    .keyword("ELSE")
-                    .multiline(true)
-                    .condition(PROHIBITED)
-                    .action(PROHIBITED)
-                    .label(OPTIONAL)
-                    .beforeAndAfter(PROHIBITED)
-                    .topLevel(OPTIONAL)
-                    .predecessorOperations(new String[]{"IF"})
-                    .build(),
-            TableParserSpecificationBean.builder()
-                    .keyword("END IF")
-                    .condition(PROHIBITED)
-                    .action(PROHIBITED)
-                    .label(OPTIONAL)
-                    .beforeAndAfter(PROHIBITED)
-                    .topLevel(OPTIONAL)
-                    .predecessorOperations(new String[]{"IF", "ELSE"})
-                    .build(),
-            TableParserSpecificationBean.builder()
-                    .keyword(WHILE)
-                    .condition(REQUIRED)
-                    .action(REQUIRED)
-                    .label(OPTIONAL)
-                    .beforeAndAfter(OPTIONAL)
-                    .topLevel(OPTIONAL)
-                    .loopOperation(true)
-                    .build(),
-            TableParserSpecificationBean.builder()
-                    .keyword(WHILE)
-                    .multiline(true)
-                    .condition(REQUIRED)
-                    .action(PROHIBITED)
-                    .label(OPTIONAL)
-                    .beforeAndAfter(OPTIONAL)
-                    .topLevel(OPTIONAL)
-                    .loopOperation(true)
-                    .build(),
-            TableParserSpecificationBean.builder()
-                    .keyword("END WHILE")
-                    .condition(PROHIBITED)
-                    .action(PROHIBITED)
-                    .label(OPTIONAL)
-                    .beforeAndAfter(PROHIBITED)
-                    .topLevel(OPTIONAL)
-                    .predecessorOperations(new String[]{WHILE})
-                    .build(),
-            TableParserSpecificationBean.builder()
-                    .keyword("FOR EACH")
-                    .multiline(true)
-                    .condition(REQUIRED)
-                    .action(REQUIRED)
-                    .label(OPTIONAL)
-                    .beforeAndAfter(OPTIONAL)
-                    .topLevel(OPTIONAL)
-                    .loopOperation(true)
-                    .build(),
-            TableParserSpecificationBean.builder()
-                    .keyword("END FOR EACH")
-                    .condition(PROHIBITED)
-                    .action(PROHIBITED)
-                    .label(OPTIONAL)
-                    .beforeAndAfter(PROHIBITED)
-                    .topLevel(OPTIONAL)
-                    .predecessorOperations(new String[]{"FOR EACH"})
-                    .build(),
-            TableParserSpecificationBean.builder()
-                    .keyword("SUB")
-                    .condition(PROHIBITED)
-                    .action(REQUIRED)
-                    .label(REQUIRED)
-                    .beforeAndAfter(PROHIBITED)
-                    .topLevel(REQUIRED)
-                    .build(),
-            TableParserSpecificationBean.builder()
-                    .keyword("SUB")
-                    .multiline(true)
-                    .condition(PROHIBITED)
-                    .action(PROHIBITED)
-                    .label(REQUIRED)
-                    .beforeAndAfter(PROHIBITED)
-                    .topLevel(REQUIRED)
-                    .build(),
-            TableParserSpecificationBean.builder()
-                    .keyword("END SUB")
-                    .condition(PROHIBITED)
-                    .action(PROHIBITED)
-                    .label(OPTIONAL)
-                    .beforeAndAfter(PROHIBITED)
-                    .topLevel(OPTIONAL)
-                    .predecessorOperations(new String[]{"SUB"})
-                    .build(),
-            TableParserSpecificationBean.builder()
-                    .keyword(FUNCTION)
-                    .condition(PROHIBITED)
-                    .action(REQUIRED)
-                    .label(REQUIRED)
-                    .beforeAndAfter(PROHIBITED)
-                    .topLevel(REQUIRED)
-                    .build(),
-            TableParserSpecificationBean.builder()
-                    .keyword(FUNCTION)
-                    .multiline(true)
-                    .condition(PROHIBITED)
-                    .action(PROHIBITED)
-                    .label(REQUIRED)
-                    .beforeAndAfter(PROHIBITED)
-                    .topLevel(REQUIRED)
-                    .build(),
-            TableParserSpecificationBean.builder()
-                    .keyword("END FUNCTION")
-                    .condition(PROHIBITED)
-                    .action(PROHIBITED)
-                    .label(OPTIONAL)
-                    .beforeAndAfter(PROHIBITED)
-                    .topLevel(OPTIONAL)
-                    .predecessorOperations(new String[]{FUNCTION})
-                    .build(),
-            TableParserSpecificationBean.builder()
-                    .keyword("GOTO")
-                    .condition(REQUIRED)
-                    .action(PROHIBITED)
-                    .label(OPTIONAL)
-                    .beforeAndAfter(PROHIBITED)
-                    .topLevel(OPTIONAL)
-                    .build(),
-            TableParserSpecificationBean.builder()
-                    .keyword("BREAK")
-                    .condition(PROHIBITED)
-                    .action(PROHIBITED)
-                    .label(OPTIONAL)
-                    .beforeAndAfter(PROHIBITED)
-                    .topLevel(OPTIONAL)
-                    .build(),
-            TableParserSpecificationBean.builder()
-                    .keyword("CONTINUE")
-                    .condition(PROHIBITED)
-                    .action(PROHIBITED)
-                    .label(OPTIONAL)
-                    .beforeAndAfter(PROHIBITED)
-                    .topLevel(OPTIONAL)
-                    .build()
+            spec("RETURN", false, OPTIONAL, PROHIBITED, OPTIONAL, PROHIBITED, OPTIONAL).build(),
+            spec("SET", false, PROHIBITED, REQUIRED, OPTIONAL, OPTIONAL, OPTIONAL).build(),
+            spec("VAR", false, REQUIRED, REQUIRED, OPTIONAL, OPTIONAL, OPTIONAL).build(),
+            spec("IF", false, REQUIRED, REQUIRED, OPTIONAL, OPTIONAL, OPTIONAL).build(),
+            spec("IF", true, REQUIRED, PROHIBITED, OPTIONAL, OPTIONAL, OPTIONAL).build(),
+            spec("ELSE", false, PROHIBITED, REQUIRED, OPTIONAL, PROHIBITED, OPTIONAL)
+                    .predecessorOperations(new String[]{"IF"}).build(),
+            spec("ELSE", true, PROHIBITED, PROHIBITED, OPTIONAL, PROHIBITED, OPTIONAL)
+                    .predecessorOperations(new String[]{"IF"}).build(),
+            spec("END IF", false, PROHIBITED, PROHIBITED, OPTIONAL, PROHIBITED, OPTIONAL)
+                    .predecessorOperations(new String[]{"IF", "ELSE"}).build(),
+            spec(WHILE, false, REQUIRED, REQUIRED, OPTIONAL, OPTIONAL, OPTIONAL).loopOperation(true).build(),
+            spec(WHILE, true, REQUIRED, PROHIBITED, OPTIONAL, OPTIONAL, OPTIONAL).loopOperation(true).build(),
+            spec("END WHILE", false, PROHIBITED, PROHIBITED, OPTIONAL, PROHIBITED, OPTIONAL)
+                    .predecessorOperations(new String[]{WHILE}).build(),
+            spec("FOR EACH", true, REQUIRED, REQUIRED, OPTIONAL, OPTIONAL, OPTIONAL).loopOperation(true).build(),
+            spec("END FOR EACH", false, PROHIBITED, PROHIBITED, OPTIONAL, PROHIBITED, OPTIONAL)
+                    .predecessorOperations(new String[]{"FOR EACH"}).build(),
+            spec("SUB", false, PROHIBITED, REQUIRED, REQUIRED, PROHIBITED, REQUIRED).build(),
+            spec("SUB", true, PROHIBITED, PROHIBITED, REQUIRED, PROHIBITED, REQUIRED).build(),
+            spec("END SUB", false, PROHIBITED, PROHIBITED, OPTIONAL, PROHIBITED, OPTIONAL)
+                    .predecessorOperations(new String[]{"SUB"}).build(),
+            spec(FUNCTION, false, PROHIBITED, REQUIRED, REQUIRED, PROHIBITED, REQUIRED).build(),
+            spec(FUNCTION, true, PROHIBITED, PROHIBITED, REQUIRED, PROHIBITED, REQUIRED).build(),
+            spec("END FUNCTION", false, PROHIBITED, PROHIBITED, OPTIONAL, PROHIBITED, OPTIONAL)
+                    .predecessorOperations(new String[]{FUNCTION}).build(),
+            spec("GOTO", false, REQUIRED, PROHIBITED, OPTIONAL, PROHIBITED, OPTIONAL).build(),
+            spec("BREAK", false, PROHIBITED, PROHIBITED, OPTIONAL, PROHIBITED, OPTIONAL).build(),
+            spec("CONTINUE", false, PROHIBITED, PROHIBITED, OPTIONAL, PROHIBITED, OPTIONAL).build()
     };
 
     // Section Description Operation Condition Action Before After

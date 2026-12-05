@@ -35,264 +35,117 @@ public final class ConversionRulesController {
     private static final ConversionRuleBean[] convertionRules = {
             ConversionRuleBean.builder()
                     .operation("SET")
-                    .step(s -> s
-                            .operationType(PERFORM)
-                            .operationParam1("SET.action")
-                            .nameForDebug(EXECUTION))
+                    .step(PERFORM, "SET.action", null, null, EXECUTION)
                     .build(),
             ConversionRuleBean.builder()
                     .operation("VAR")
-                    .step(s -> s
-                            .operationType("!Declare")
-                            .operationParam1("VAR.condition")
-                            .operationParam2("VAR.action"))
-                    .step(s -> s
-                            .operationType(CALCULATE)
-                            .operationParam1("VAR.action")
-                            .nameForDebug("initial value"))
-                    .step(s -> s
-                            .operationType("AssignValue")
-                            .operationParam1("VAR.condition"))
+                    .step("!Declare", "VAR.condition", "VAR.action", null, null)
+                    .step(CALCULATE, "VAR.action", null, null, "initial value")
+                    .step("AssignValue", "VAR.condition", null, null, null)
                     .build(),
             ConversionRuleBean.builder()
                     .operation("IF")
-                    .step(s -> s
-                            .operationType(CALCULATE)
-                            .operationParam1(IF_CONDITION)
-                            .nameForDebug(CONDITION_CALCULATION))
-                    .step(s -> s
-                            .operationType(CONDITIONAL_GOTO)
-                            .operationParam1(LABEL_END)
-                            .operationParam2(FALSE_VALUE))
-                    .step(s -> s
-                            .operationType(PERFORM)
-                            .operationParam1("IF.action")
-                            .nameForDebug(EXECUTION))
-                    .step(s -> s
-                            .operationType("Nop")
-                            .labelInstruction(LABEL_END))
+                    .step(CALCULATE, IF_CONDITION, null, null, CONDITION_CALCULATION)
+                    .step(CONDITIONAL_GOTO, LABEL_END, FALSE_VALUE, null, null)
+                    .step(PERFORM, "IF.action", null, null, EXECUTION)
+                    .step("Nop", null, null, LABEL_END, null)
                     .build(),
             ConversionRuleBean.builder()
                     .operation("IF")
                     .multiLine(true)
-                    .step(s -> s
-                            .operationType(CALCULATE)
-                            .operationParam1(IF_CONDITION)
-                            .nameForDebug(CONDITION_CALCULATION))
-                    .step(s -> s
-                            .operationType(CONDITIONAL_GOTO)
-                            .operationParam1(LABEL_END)
-                            .operationParam2(FALSE_VALUE))
-                    .step(s -> s
-                            .operationType(COMPILE)
-                            .operationParam1("IF.children"))
-                    .step(s -> s
-                            .operationType("Nop")
-                            .labelInstruction(LABEL_END))
+                    .step(CALCULATE, IF_CONDITION, null, null, CONDITION_CALCULATION)
+                    .step(CONDITIONAL_GOTO, LABEL_END, FALSE_VALUE, null, null)
+                    .step(COMPILE, "IF.children", null, null, null)
+                    .step("Nop", null, null, LABEL_END, null)
                     .build(),
             ConversionRuleBean.builder()
                     .operation(IF_ELSE)
-                    .step(s -> s
-                            .operationType(CALCULATE)
-                            .operationParam1(IF_CONDITION)
-                            .nameForDebug(CONDITION_CALCULATION))
-                    .step(s -> s
-                            .operationType(CONDITIONAL_GOTO)
-                            .operationParam1(LABEL_ELSE)
-                            .operationParam2(FALSE_VALUE))
-                    .step(s -> s
-                            .operationType(PERFORM)
-                            .operationParam1("IF.action")
-                            .nameForDebug(EXECUTION))
-                    .step(s -> s
-                            .operationType("Goto")
-                            .operationParam1(LABEL_END))
-                    .step(s -> s
-                            .operationType(PERFORM)
-                            .operationParam1("ELSE.action")
-                            .labelInstruction(LABEL_ELSE)
-                            .nameForDebug(EXECUTION))
-                    .step(s -> s
-                            .operationType("Nop")
-                            .labelInstruction(LABEL_END))
+                    .step(CALCULATE, IF_CONDITION, null, null, CONDITION_CALCULATION)
+                    .step(CONDITIONAL_GOTO, LABEL_ELSE, FALSE_VALUE, null, null)
+                    .step(PERFORM, "IF.action", null, null, EXECUTION)
+                    .step("Goto", LABEL_END, null, null, null)
+                    .step(PERFORM, "ELSE.action", null, LABEL_ELSE, EXECUTION)
+                    .step("Nop", null, null, LABEL_END, null)
                     .build(),
             ConversionRuleBean.builder()
                     .operation(IF_ELSE)
                     .multiLine(true)
-                    .step(s -> s
-                            .operationType(CALCULATE)
-                            .operationParam1(IF_CONDITION)
-                            .nameForDebug(CONDITION_CALCULATION))
-                    .step(s -> s
-                            .operationType(CONDITIONAL_GOTO)
-                            .operationParam1(LABEL_ELSE)
-                            .operationParam2(FALSE_VALUE))
-                    .step(s -> s
-                            .operationType(COMPILE)
-                            .operationParam1("IF.children"))
-                    .step(s -> s
-                            .operationType("Goto")
-                            .operationParam1(LABEL_END))
-                    .step(s -> s
-                            .operationType(COMPILE)
-                            .operationParam1("ELSE.children")
-                            .labelInstruction(LABEL_ELSE))
-                    .step(s -> s
-                            .operationType("Nop")
-                            .labelInstruction(LABEL_END))
+                    .step(CALCULATE, IF_CONDITION, null, null, CONDITION_CALCULATION)
+                    .step(CONDITIONAL_GOTO, LABEL_ELSE, FALSE_VALUE, null, null)
+                    .step(COMPILE, "IF.children", null, null, null)
+                    .step("Goto", LABEL_END, null, null, null)
+                    .step(COMPILE, "ELSE.children", null, LABEL_ELSE, null)
+                    .step("Nop", null, null, LABEL_END, null)
                     .build(),
             ConversionRuleBean.builder()
                     .operation(WHILE)
-                    .step(s -> s
-                            .operationType(CALCULATE)
-                            .operationParam1("WHILE.condition")
-                            .labelInstruction(LABEL_BEGIN_LOOP)
-                            .nameForDebug(CONDITION_CALCULATION))
-                    .step(s -> s
-                            .operationType(CONDITIONAL_GOTO)
-                            .operationParam1(LABEL_END_LOOP)
-                            .operationParam2(FALSE_VALUE))
-                    .step(s -> s
-                            .operationType(PERFORM)
-                            .operationParam1("WHILE.action")
-                            .nameForDebug(EXECUTION))
-                    .step(s -> s
-                            .operationType("Goto")
-                            .operationParam1(LABEL_BEGIN_LOOP))
-                    .step(s -> s
-                            .operationType("Nop")
-                            .labelInstruction(LABEL_END_LOOP))
+                    .step(CALCULATE, "WHILE.condition", null, LABEL_BEGIN_LOOP, CONDITION_CALCULATION)
+                    .step(CONDITIONAL_GOTO, LABEL_END_LOOP, FALSE_VALUE, null, null)
+                    .step(PERFORM, "WHILE.action", null, null, EXECUTION)
+                    .step("Goto", LABEL_BEGIN_LOOP, null, null, null)
+                    .step("Nop", null, null, LABEL_END_LOOP, null)
                     .build(),
             ConversionRuleBean.builder()
                     .operation(WHILE)
                     .multiLine(true)
-                    .step(s -> s
-                            .operationType(CALCULATE)
-                            .operationParam1("WHILE.condition")
-                            .labelInstruction(LABEL_BEGIN_LOOP)
-                            .nameForDebug(CONDITION_CALCULATION))
-                    .step(s -> s
-                            .operationType(CONDITIONAL_GOTO)
-                            .operationParam1(LABEL_END_LOOP)
-                            .operationParam2(FALSE_VALUE))
-                    .step(s -> s
-                            .operationType(COMPILE)
-                            .operationParam1("WHILE.children"))
-                    .step(s -> s
-                            .operationType("Goto")
-                            .operationParam1(LABEL_BEGIN_LOOP))
-                    .step(s -> s
-                            .operationType("Nop")
-                            .labelInstruction(LABEL_END_LOOP))
+                    .step(CALCULATE, "WHILE.condition", null, LABEL_BEGIN_LOOP, CONDITION_CALCULATION)
+                    .step(CONDITIONAL_GOTO, LABEL_END_LOOP, FALSE_VALUE, null, null)
+                    .step(COMPILE, "WHILE.children", null, null, null)
+                    .step("Goto", LABEL_BEGIN_LOOP, null, null, null)
+                    .step("Nop", null, null, LABEL_END_LOOP, null)
                     .build(),
             ConversionRuleBean.builder()
                     .operation(FOR_EACH)
                     .multiLine(true)
-                    .step(s -> s
-                            .operationType(CALCULATE)
-                            .operationParam1("FOR EACH.action"))
-                    .step(s -> s
-                            .operationType("DeclareIterator")
-                            .operationParam1("declare iterator")
-                            .operationParam2(FOR_EACH_CONDITION))
-                    .step(s -> s
-                            .operationType("!DeclareArrayElement")
-                            .operationParam1(FOR_EACH_CONDITION)
-                            .operationParam2("FOR EACH.action"))
-                    .step(s -> s
-                            .operationType("IteratorHasNext")
-                            .operationParam1(FOR_EACH_CONDITION)
-                            .labelInstruction(LABEL_BEGIN_LOOP))
-                    .step(s -> s
-                            .operationType(CONDITIONAL_GOTO)
-                            .operationParam1(LABEL_END_LOOP)
-                            .operationParam2(FALSE_VALUE))
-                    .step(s -> s
-                            .operationType("IteratorNext")
-                            .operationParam1(FOR_EACH_CONDITION))
-                    .step(s -> s
-                            .operationType("AssignVariable")
-                            .operationParam1("gen_localVariable")
-                            .operationParam2(FOR_EACH_CONDITION)
-                            .nameForDebug("next"))
-                    .step(s -> s
-                            .operationType(COMPILE)
-                            .operationParam1("FOR EACH.children"))
-                    .step(s -> s
-                            .operationType("Goto")
-                            .operationParam1(LABEL_BEGIN_LOOP))
-                    .step(s -> s
-                            .operationType("Nop")
-                            .labelInstruction(LABEL_END_LOOP))
+                    .step(CALCULATE, "FOR EACH.action", null, null, null)
+                    .step("DeclareIterator", "declare iterator", FOR_EACH_CONDITION, null, null)
+                    .step("!DeclareArrayElement", FOR_EACH_CONDITION, "FOR EACH.action", null, null)
+                    .step("IteratorHasNext", FOR_EACH_CONDITION, null, LABEL_BEGIN_LOOP, null)
+                    .step(CONDITIONAL_GOTO, LABEL_END_LOOP, FALSE_VALUE, null, null)
+                    .step("IteratorNext", FOR_EACH_CONDITION, null, null, null)
+                    .step("AssignVariable", "gen_localVariable", FOR_EACH_CONDITION, null, "next")
+                    .step(COMPILE, "FOR EACH.children", null, null, null)
+                    .step("Goto", LABEL_BEGIN_LOOP, null, null, null)
+                    .step("Nop", null, null, LABEL_END_LOOP, null)
                     .build(),
             ConversionRuleBean.builder()
                     .operation("GOTO")
-                    .step(s -> s
-                            .operationType("!CheckLabel")
-                            .operationParam1("GOTO.condition"))
-                    .step(s -> s
-                            .operationType("Goto")
-                            .operationParam1("GOTO.condition")
-                            .nameForDebug("label"))
+                    .step("!CheckLabel", "GOTO.condition", null, null, null)
+                    .step("Goto", "GOTO.condition", null, null, "label")
                     .build(),
             ConversionRuleBean.builder()
                     .operation("BREAK")
-                    .step(s -> s
-                            .operationType("Goto")
-                            .operationParam1(LABEL_END_LOOP)
-                            .nameForDebug(""))
+                    .step("Goto", LABEL_END_LOOP, null, null, "")
                     .build(),
             ConversionRuleBean.builder()
                     .operation("CONTINUE")
-                    .step(s -> s
-                            .operationType("Goto")
-                            .operationParam1(LABEL_BEGIN_LOOP)
-                            .nameForDebug(""))
+                    .step("Goto", LABEL_BEGIN_LOOP, null, null, "")
                     .build(),
             ConversionRuleBean.builder()
                     .operation("RETURN")
-                    .step(s -> s
-                            .operationType("Return")
-                            .operationParam1("RETURN.condition")
-                            .nameForDebug("result"))
+                    .step("Return", "RETURN.condition", null, null, "result")
                     .build(),
             ConversionRuleBean.builder()
                     .operation("SUB")
-                    .step(s -> s
-                            .operationType("!Subroutine"))
-                    .step(s -> s
-                            .operationType(PERFORM)
-                            .operationParam1("SUB.action")
-                            .nameForDebug(EXECUTION))
+                    .step("!Subroutine", null, null, null, null)
+                    .step(PERFORM, "SUB.action", null, null, EXECUTION)
                     .build(),
             ConversionRuleBean.builder()
                     .operation("SUB")
                     .multiLine(true)
-                    .step(s -> s
-                            .operationType("!Subroutine"))
-                    .step(s -> s
-                            .operationType(COMPILE)
-                            .operationParam1("SUB.children"))
+                    .step("!Subroutine", null, null, null, null)
+                    .step(COMPILE, "SUB.children", null, null, null)
                     .build(),
             ConversionRuleBean.builder()
                     .operation(FUNCTION)
-                    .step(s -> s
-                            .operationType("!Function")
-                            .operationParam1("FUNCTION.action"))
-                    .step(s -> s
-                            .operationType("Return")
-                            .operationParam1("FUNCTION.action")
-                            .nameForDebug(EXECUTION))
+                    .step("!Function", "FUNCTION.action", null, null, null)
+                    .step("Return", "FUNCTION.action", null, null, EXECUTION)
                     .build(),
             ConversionRuleBean.builder()
                     .operation(FUNCTION)
                     .multiLine(true)
-                    .step(s -> s
-                            .operationType("!Function")
-                            .operationParam1("FUNCTION.children:first:RETURN.condition"))
-                    .step(s -> s
-                            .operationType(COMPILE)
-                            .operationParam1("FUNCTION.children"))
+                    .step("!Function", "FUNCTION.children:first:RETURN.condition", null, null, null)
+                    .step(COMPILE, "FUNCTION.children", null, null, null)
                     .build()
     };
 

@@ -1,7 +1,6 @@
 package org.openl.rules.tbasic.compile;
 
 import java.util.List;
-import java.util.function.Consumer;
 
 import lombok.Builder;
 import lombok.Getter;
@@ -16,10 +15,8 @@ public class ConversionRuleBean {
     private List<ConversionRuleStep> convertionSteps;
 
     public static class ConversionRuleBeanBuilder {
-        public ConversionRuleBeanBuilder step(Consumer<ConversionRuleStep.ConversionRuleStepBuilder> step) {
-            var builder = ConversionRuleStep.builder();
-            step.accept(builder);
-            return convertionStep(builder.build());
+        public ConversionRuleBeanBuilder step(String type, String param1, String param2, String label, String debug) {
+            return convertionStep(new ConversionRuleStep(type, param1, param2, label, debug));
         }
     }
 }
