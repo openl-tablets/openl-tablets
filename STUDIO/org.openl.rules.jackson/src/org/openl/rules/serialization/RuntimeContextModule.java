@@ -243,7 +243,7 @@ public final class RuntimeContextModule extends SimpleModule {
                                                       Object value,
                                                       String reason,
                                                       Class<?> type) {
-            return InvalidFormatException.from(parser,
+            return new InvalidContextAttributeException(parser,
                 "Value '%s' of the attribute '%s' of the runtime context is not valid. %s".formatted(value,
                     name,
                     reason),
