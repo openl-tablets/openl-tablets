@@ -22,10 +22,7 @@ public class GroovyScriptFile {
         if (this == o) {
             return true;
         }
-        if (!(o instanceof GroovyScriptFile that)) {
-            return false;
-        }
-        return Objects.equals(nameWithPackage, that.nameWithPackage);
+        return o instanceof GroovyScriptFile that && Objects.equals(nameWithPackage, that.nameWithPackage);
     }
 
     @Override

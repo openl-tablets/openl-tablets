@@ -1226,10 +1226,7 @@ public class XlsSheetsMatcher {
         if (cellStyle.getBorderRight() != BorderStyle.NONE) {
             return false;
         }
-        if (!hasDefaultColors(cellStyle)) {
-            return false;
-        }
-        return cellStyle.getFillPattern() == FillPatternType.NO_FILL;
+        return hasDefaultColors(cellStyle) && cellStyle.getFillPattern() == FillPatternType.NO_FILL;
     }
 
     private static boolean hasDefaultColors(CellStyle cellStyle) {
@@ -1248,10 +1245,7 @@ public class XlsSheetsMatcher {
         if (cellStyle.getRightBorderColor() != 0) {
             return false;
         }
-        if (cellStyle.getFillBackgroundColor() != 0) {
-            return false;
-        }
-        return cellStyle.getFillForegroundColor() == 0;
+        return cellStyle.getFillBackgroundColor() == 0 && cellStyle.getFillForegroundColor() == 0;
     }
 
     private static boolean hasDefaultXSSFColors(XSSFCellStyle xssfCellStyle) {
@@ -1267,20 +1261,15 @@ public class XlsSheetsMatcher {
         if (!isNullOrEmpty(xssfCellStyle.getRightBorderXSSFColor())) {
             return false;
         }
-        if (!isNullOrEmpty(xssfCellStyle.getFillBackgroundXSSFColor())) {
-            return false;
-        }
-        return isNullOrEmpty(xssfCellStyle.getFillForegroundXSSFColor());
+        return isNullOrEmpty(xssfCellStyle.getFillBackgroundXSSFColor())
+                && isNullOrEmpty(xssfCellStyle.getFillForegroundXSSFColor());
     }
 
     private static boolean equalColor(XSSFColor color1, XSSFColor color2) {
         if (isNullOrEmpty(color1)) {
             return isNullOrEmpty(color2);
         }
-        if (isNullOrEmpty(color2)) {
-            return false;
-        }
-        return Objects.equals(color1, color2);
+        return !isNullOrEmpty(color2) && Objects.equals(color1, color2);
     }
 
     private static boolean isNullOrEmpty(XSSFColor color) {
@@ -1292,10 +1281,7 @@ public class XlsSheetsMatcher {
         if (isNullOrEmpty(color1)) {
             return isNullOrEmpty(color2);
         }
-        if (isNullOrEmpty(color2)) {
-            return false;
-        }
-        return Objects.equals(color1, color2);
+        return !isNullOrEmpty(color2) && Objects.equals(color1, color2);
     }
 
     private static boolean isNullOrEmpty(HSSFColor color) {

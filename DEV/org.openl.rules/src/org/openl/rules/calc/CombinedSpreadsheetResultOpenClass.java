@@ -88,10 +88,8 @@ public class CombinedSpreadsheetResultOpenClass extends CustomSpreadsheetResultO
                             .map(IOpenClass::getName)
                             .collect(Collectors.toSet()));
         }
-        if (ioc instanceof CustomSpreadsheetResultOpenClass) {
-            return getCombinedTypes().stream().map(IOpenClass::getName).anyMatch(e -> e.equals(ioc.getName()));
-        }
-        return false;
+        return ioc instanceof CustomSpreadsheetResultOpenClass
+                && getCombinedTypes().stream().map(IOpenClass::getName).anyMatch(e -> e.equals(ioc.getName()));
     }
 
     /**

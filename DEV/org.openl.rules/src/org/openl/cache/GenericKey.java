@@ -73,10 +73,7 @@ public class GenericKey {
 
             var toupleKey = (TupleKey) o;
 
-            if (!object1.equals(toupleKey.object1)) {
-                return false;
-            }
-            return object2.equals(toupleKey.object2);
+            return object1.equals(toupleKey.object1) && object2.equals(toupleKey.object2);
         }
 
         @Override

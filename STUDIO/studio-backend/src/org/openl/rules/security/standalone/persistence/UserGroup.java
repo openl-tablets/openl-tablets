@@ -31,10 +31,7 @@ public class UserGroup implements Serializable {
         if (this == o) {
             return true;
         }
-        if (!(o instanceof UserGroup that)) {
-            return false;
-        }
-        return Objects.equals(id, that.id);
+        return o instanceof UserGroup that && Objects.equals(id, that.id);
     }
 
     @Override

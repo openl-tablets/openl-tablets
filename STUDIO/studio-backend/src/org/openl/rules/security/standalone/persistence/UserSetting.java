@@ -34,10 +34,8 @@ public class UserSetting implements Serializable {
         if (this == o) {
             return true;
         }
-        if (!(o instanceof UserSetting that)) {
-            return false;
-        }
-        return Objects.equals(id, that.id) && Objects.equals(settingValue, that.settingValue);
+        return o instanceof UserSetting that
+                && Objects.equals(id, that.id) && Objects.equals(settingValue, that.settingValue);
     }
 
     @Override

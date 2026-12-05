@@ -185,10 +185,8 @@ public abstract class ADynamicClass extends AOpenClass {
 
     @Override
     public boolean isAssignableFrom(IOpenClass ioc) {
-        if (ioc == null || ioc.getInstanceClass() == null) {
-            return false;
-        }
-        return getInstanceClass().isAssignableFrom(ioc.getInstanceClass());
+        return ioc != null && ioc.getInstanceClass() != null
+                && getInstanceClass().isAssignableFrom(ioc.getInstanceClass());
     }
 
     @Override

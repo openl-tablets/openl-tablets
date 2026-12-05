@@ -18,10 +18,6 @@ public class EnumMatchMatcher implements IMatcher {
 
     @Override
     public boolean match(Object actualValue, Object checkValue) {
-        if (checkValue == null) {
-            return false;
-        }
-
-        return checkValue.equals(actualValue);
+        return checkValue != null && checkValue.equals(actualValue);
     }
 }

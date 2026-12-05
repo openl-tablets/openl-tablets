@@ -162,9 +162,7 @@ public class DateRangeDomain implements IDomain<Date> {
         if (!(o instanceof DateRangeDomain dates))
             return false;
 
-        if (!min.equals(dates.min))
-            return false;
-        return max.equals(dates.max);
+        return min.equals(dates.min) && max.equals(dates.max);
     }
 
     @Override

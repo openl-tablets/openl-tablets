@@ -88,10 +88,7 @@ public abstract class Pageable {
         if (this == o) {
             return true;
         }
-        if (!(o instanceof Pageable pageable)) {
-            return false;
-        }
-        return size == pageable.size;
+        return o instanceof Pageable pageable && size == pageable.size;
     }
 
     @Override

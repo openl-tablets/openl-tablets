@@ -83,10 +83,8 @@ public final class ProjectHelper {
         if (tested instanceof MethodDelegator) {
             return isTestForMethod(tester, tested.getMethod());
         }
-        if (tested instanceof OpenMethodDispatcher dispatcher) {
-            return isTestForMethod(tester, dispatcher.getTargetMethod());
-        }
-        return false;
+        return tested instanceof OpenMethodDispatcher dispatcher
+                && isTestForMethod(tester, dispatcher.getTargetMethod());
     }
 
     public static String getTestInfo(IOpenMethod testMethod) {

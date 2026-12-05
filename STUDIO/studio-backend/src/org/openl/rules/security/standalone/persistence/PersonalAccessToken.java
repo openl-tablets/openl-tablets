@@ -106,10 +106,7 @@ public class PersonalAccessToken implements Serializable {
         if (this == o) {
             return true;
         }
-        if (!(o instanceof PersonalAccessToken that)) {
-            return false;
-        }
-        return Objects.equals(publicId, that.publicId);
+        return o instanceof PersonalAccessToken that && Objects.equals(publicId, that.publicId);
     }
 
     @Override

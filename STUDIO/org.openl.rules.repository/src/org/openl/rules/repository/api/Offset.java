@@ -45,10 +45,7 @@ public class Offset extends Pageable {
         if (!(o instanceof Offset offset1)) {
             return false;
         }
-        if (!super.equals(o)) {
-            return false;
-        }
-        return start == offset1.start;
+        return super.equals(o) && start == offset1.start;
     }
 
     @Override

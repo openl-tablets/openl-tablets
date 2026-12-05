@@ -195,9 +195,7 @@ public class SimpleDependencyLoader implements IDependencyLoader {
     public boolean equals(Object o) {
         if (this == o)
             return true;
-        if (!(o instanceof SimpleDependencyLoader that))
-            return false;
-        return dependency.equals(that.dependency);
+        return o instanceof SimpleDependencyLoader that && dependency.equals(that.dependency);
     }
 
     @Override

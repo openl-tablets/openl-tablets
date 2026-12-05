@@ -51,9 +51,7 @@ public final class SimpleStoreLogDataManager implements StoreLogDataManager {
     }
 
     private boolean ignoreByFault(StoreLogData storeLogData) {
-        if (storeLogData.isFault()) {
-            return AnnotationUtils.getAnnotationInServiceClassOrServiceMethod(storeLogData, SkipFault.class) != null;
-        }
-        return false;
+        return storeLogData.isFault()
+                && AnnotationUtils.getAnnotationInServiceClassOrServiceMethod(storeLogData, SkipFault.class) != null;
     }
 }

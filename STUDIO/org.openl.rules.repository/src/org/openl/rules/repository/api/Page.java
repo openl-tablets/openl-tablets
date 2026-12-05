@@ -53,10 +53,7 @@ public final class Page extends Pageable {
         if (!(o instanceof Page page1)) {
             return false;
         }
-        if (!super.equals(o)) {
-            return false;
-        }
-        return pageNumber == page1.pageNumber;
+        return super.equals(o) && pageNumber == page1.pageNumber;
     }
 
     @Override

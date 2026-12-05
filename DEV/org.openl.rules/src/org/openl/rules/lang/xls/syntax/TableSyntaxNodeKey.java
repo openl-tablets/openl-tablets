@@ -24,11 +24,7 @@ public class TableSyntaxNodeKey {
 
     @Override
     public boolean equals(Object obj) {
-        if (!(obj instanceof TableSyntaxNodeKey key)) {
-            return false;
-        }
-
-        return methodKey.equals(key.getMethodKey());
+        return obj instanceof TableSyntaxNodeKey key && methodKey.equals(key.getMethodKey());
     }
 
     @Override

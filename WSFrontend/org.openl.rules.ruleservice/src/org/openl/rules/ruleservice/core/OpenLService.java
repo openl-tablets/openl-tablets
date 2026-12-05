@@ -160,10 +160,7 @@ public final class OpenLService {
         if (obj == null) {
             return false;
         }
-        if (getClass() != obj.getClass()) {
-            return false;
-        }
-        return Objects.equals(deployPath, ((OpenLService) obj).deployPath);
+        return getClass() == obj.getClass() && Objects.equals(deployPath, ((OpenLService) obj).deployPath);
     }
 
     /**

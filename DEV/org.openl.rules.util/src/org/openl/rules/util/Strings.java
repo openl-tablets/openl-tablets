@@ -142,10 +142,7 @@ public final class Strings {
      * @return the <code>true</code> if any of the chars are found, <code>false</code> if no match or null input
      */
     public static boolean containsAny(String str, String searchChars) {
-        if (isEmpty0(str) || isEmpty0(searchChars)) {
-            return false;
-        }
-        return containsAny(str, searchChars.toCharArray());
+        return !isEmpty0(str) && !isEmpty0(searchChars) && containsAny(str, searchChars.toCharArray());
     }
 
     /**

@@ -39,10 +39,7 @@ public class PathSourceCodeModule extends ASourceCodeModule {
 
     @Override
     public boolean equals(Object o) {
-        if (!(o instanceof PathSourceCodeModule that)) {
-            return false;
-        }
-        return Objects.equals(path, that.path);
+        return o instanceof PathSourceCodeModule that && Objects.equals(path, that.path);
     }
 
     @Override

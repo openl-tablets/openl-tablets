@@ -31,10 +31,7 @@ public class FieldModel {
         if (!Objects.equals(name, that.name)) {
             return false;
         }
-        if (!Objects.equals(type, that.type)) {
-            return false;
-        }
-        return Objects.equals(defaultValue, that.defaultValue);
+        return Objects.equals(type, that.type) && Objects.equals(defaultValue, that.defaultValue);
     }
 
     @Override

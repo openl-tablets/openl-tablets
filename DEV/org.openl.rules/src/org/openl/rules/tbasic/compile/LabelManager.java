@@ -21,11 +21,8 @@ public class LabelManager {
 
         @Override
         public boolean equals(Object other) {
-            if (!(other instanceof LabelType otherLabelType)) {
-                return false;
-            }
-
-            return name.equals(otherLabelType.name) && loopLabel == otherLabelType.loopLabel;
+            return other instanceof LabelType otherLabelType
+                    && name.equals(otherLabelType.name) && loopLabel == otherLabelType.loopLabel;
         }
 
         @Override

@@ -45,10 +45,7 @@ public class NumericComparableString implements Comparable<NumericComparableStri
         if (obj == null) {
             return false;
         }
-        if (getClass() != obj.getClass()) {
-            return false;
-        }
-        return this.compareTo((NumericComparableString) obj) == 0;
+        return getClass() == obj.getClass() && this.compareTo((NumericComparableString) obj) == 0;
     }
 
     @Override

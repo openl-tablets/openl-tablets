@@ -25,10 +25,7 @@ public class ProtectedBranchBypassServiceImpl implements ProtectedBranchBypassSe
 
     @Override
     public boolean isBypassEligible(AProject project) {
-        if (!enabled || project == null) {
-            return false;
-        }
-        return aclProjectsHelper.hasPermission(project, BasePermission.ADMINISTRATION);
+        return enabled && project != null && aclProjectsHelper.hasPermission(project, BasePermission.ADMINISTRATION);
     }
 
     /**
@@ -39,10 +36,8 @@ public class ProtectedBranchBypassServiceImpl implements ProtectedBranchBypassSe
      *         {@code ADMINISTRATION} on the given repository.
      */
     boolean isBypassEligible(String repoId) {
-        if (!enabled || repoId == null) {
-            return false;
-        }
-        return designRepositoryAclService.isGranted(repoId, null, List.of(BasePermission.ADMINISTRATION));
+        return enabled && repoId != null
+                && designRepositoryAclService.isGranted(repoId, null, List.of(BasePermission.ADMINISTRATION));
     }
 
     @Override

@@ -59,18 +59,12 @@ public final class OpenApiUtils {
 
     public static boolean isFile(Type type) {
         var rawClass = ResolvableType.forType(type).getRawClass();
-        if (rawClass != null) {
-            return FILE_TYPES.stream().anyMatch(clazz -> clazz.isAssignableFrom(rawClass));
-        }
-        return false;
+        return rawClass != null && FILE_TYPES.stream().anyMatch(clazz -> clazz.isAssignableFrom(rawClass));
     }
 
     public static boolean isVoid(Type type) {
         var cl = ResolvableType.forType(type).getRawClass();
-        if (cl != null) {
-            return cl == Void.class || cl == void.class;
-        }
-        return false;
+        return cl != null && (cl == Void.class || cl == void.class);
     }
 
     public static Type getType(MethodParameter methodParameter) {
@@ -88,10 +82,7 @@ public final class OpenApiUtils {
 
     public static boolean isIgnorableType(Type type) {
         var cl = ResolvableType.forType(type).getRawClass();
-        if (cl != null) {
-            return TYPES_TO_IGNORE.stream().anyMatch(clazz -> clazz.isAssignableFrom(cl));
-        }
-        return false;
+        return cl != null && TYPES_TO_IGNORE.stream().anyMatch(clazz -> clazz.isAssignableFrom(cl));
     }
 
     public static boolean isHiddenApiMethod(Method method) {

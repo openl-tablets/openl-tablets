@@ -71,18 +71,13 @@ public class ProjectStateValidatorImpl implements ProjectStateValidator {
 
     @Override
     public boolean canOpen(UserWorkspaceProject project) {
-        if (project == null || project.isDeleted()) {
-            return false;
-        }
-        return !project.isLocalOnly() && !project.isOpenedForEditing() && !project.isOpened();
+        return project != null && !project.isDeleted()
+                && !project.isLocalOnly() && !project.isOpenedForEditing() && !project.isOpened();
     }
 
     @Override
     public boolean canDeploy(UserWorkspaceProject project) {
-        if (project == null || project.isDeleted()) {
-            return false;
-        }
-        return !project.isModified();
+        return project != null && !project.isDeleted() && !project.isModified();
     }
 
     @Override
@@ -109,10 +104,7 @@ public class ProjectStateValidatorImpl implements ProjectStateValidator {
         if (!repo.supports().branches()) {
             return true;
         }
-        if (isCurrentBranchProtectionEnforced(project)) {
-            return false;
-        }
-        return project.getVersion() != null;
+        return !isCurrentBranchProtectionEnforced(project) && project.getVersion() != null;
     }
 
     @Override
@@ -142,10 +134,8 @@ public class ProjectStateValidatorImpl implements ProjectStateValidator {
         }
         var branch = project.getBranch();
         var repository = (BranchRepository) project.getDesignRepository();
-        if (branch == null || branch.equalsIgnoreCase(repository.getBaseBranch())) {
-            return false;
-        }
-        return !isCurrentBranchProtectionEnforced(project);
+        return branch != null && !branch.equalsIgnoreCase(repository.getBaseBranch())
+                && !isCurrentBranchProtectionEnforced(project);
     }
 
     private boolean hasMergeTarget(RulesProject project) {

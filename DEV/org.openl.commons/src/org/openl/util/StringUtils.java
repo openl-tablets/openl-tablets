@@ -225,10 +225,7 @@ public class StringUtils {
      * @return {@code true} if the CharSequence is null, empty or whitespace
      */
     public static boolean isBlank(final CharSequence cs) {
-        if (isEmpty(cs)) {
-            return true;
-        }
-        return firstNonSpace(cs, 0, cs.length()) < 0;
+        return isEmpty(cs) || firstNonSpace(cs, 0, cs.length()) < 0;
     }
 
     /**

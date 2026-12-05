@@ -195,10 +195,8 @@ public final class BindHelper {
     private static boolean isSame(IBoundNode left, IBoundNode right) {
         if (left instanceof FieldBoundNode node2 && right instanceof FieldBoundNode node3) {
             if (node2.getBoundField() == node3.getBoundField()) {
-                if (left.getTargetNode() == right.getTargetNode()) {
-                    return true;
-                }
-                return isSame(left.getTargetNode(), right.getTargetNode());
+                return left.getTargetNode() == right.getTargetNode()
+                        || isSame(left.getTargetNode(), right.getTargetNode());
             }
         } else if (left instanceof LiteralBoundNode node && right instanceof LiteralBoundNode node1) {
             var leftValue = node.getValue();

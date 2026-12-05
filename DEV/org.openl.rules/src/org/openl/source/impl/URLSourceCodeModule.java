@@ -64,11 +64,7 @@ public class URLSourceCodeModule extends ASourceCodeModule {
     @Override
     public boolean equals(Object obj) {
 
-        if (!(obj instanceof URLSourceCodeModule urlSource)) {
-            return false;
-        }
-
-        return Objects.equals(url, urlSource.url);
+        return obj instanceof URLSourceCodeModule urlSource && Objects.equals(url, urlSource.url);
     }
 
     @Override

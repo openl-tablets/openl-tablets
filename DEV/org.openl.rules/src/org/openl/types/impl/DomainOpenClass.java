@@ -159,10 +159,7 @@ public class DomainOpenClass implements IOpenClass, BelongsToModuleOpenClass {
 
         var that = (DomainOpenClass) o;
 
-        if (name.equals(that.name)) {
-            return domain.equals(that.domain);
-        }
-        return false;
+        return name.equals(that.name) && domain.equals(that.domain);
     }
 
     @Override

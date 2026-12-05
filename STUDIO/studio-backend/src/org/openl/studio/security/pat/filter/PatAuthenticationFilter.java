@@ -202,9 +202,6 @@ public class PatAuthenticationFilter extends OncePerRequestFilter {
         if (!existingAuth.isAuthenticated()) {
             return true;
         }
-        if (existingAuth instanceof AnonymousAuthenticationToken) {
-            return true;
-        }
-        return !username.equals(existingAuth.getName());
+        return existingAuth instanceof AnonymousAuthenticationToken || !username.equals(existingAuth.getName());
     }
 }

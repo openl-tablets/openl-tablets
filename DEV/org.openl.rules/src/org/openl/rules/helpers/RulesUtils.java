@@ -1568,10 +1568,7 @@ public final class RulesUtils {
     }
 
     public static boolean instanceOf(@Nullable Object o, @Nullable Class<?> clazz) {
-        if (o == null) {
-            return false;
-        }
-        return clazz != null && clazz.isAssignableFrom(o.getClass());
+        return o != null && clazz != null && clazz.isAssignableFrom(o.getClass());
     }
 
     public static @Nullable Object staticField(Object instance, String fieldName) {

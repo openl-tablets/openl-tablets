@@ -373,10 +373,8 @@ public class ProjectDescriptorValidator implements Validator {
     private static boolean readTheSame(Module one, Module other) {
         var onePath = one.getRulesRootPath();
         var otherPath = other.getRulesRootPath();
-        if (onePath == null || otherPath == null) {
-            return false;
-        }
-        return Objects.equals(onePath, otherPath) || covers(one, other) || covers(other, one);
+        return onePath != null && otherPath != null
+                && (Objects.equals(onePath, otherPath) || covers(one, other) || covers(other, one));
     }
 
     /**

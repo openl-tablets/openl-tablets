@@ -66,11 +66,7 @@ public class IntRangeDomain implements IDomain<Integer> {
         if (this == obj) {
             return true;
         }
-        if (!(obj instanceof IntRangeDomain other)) {
-            return false;
-        }
-
-        return min == other.min && max == other.max;
+        return obj instanceof IntRangeDomain other && min == other.min && max == other.max;
     }
 
     @Override

@@ -31,10 +31,7 @@ public class SpreadsheetParserModel {
         if (refIsDataType != that.refIsDataType) {
             return false;
         }
-        if (!Objects.equals(model, that.model)) {
-            return false;
-        }
-        return Objects.equals(returnRef, that.returnRef);
+        return Objects.equals(model, that.model) && Objects.equals(returnRef, that.returnRef);
     }
 
     @Override

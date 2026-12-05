@@ -25,10 +25,7 @@ public class DispatcherTablesBuilder {
      */
     public static boolean isDispatcherTable(TableSyntaxNode tsn) {
         var member = tsn.getMember();
-        if (member instanceof IOpenMethod) {
-            return member.getName().startsWith(DEFAULT_DISPATCHER_TABLE_NAME);
-        }
-        return false;
+        return member instanceof IOpenMethod && member.getName().startsWith(DEFAULT_DISPATCHER_TABLE_NAME);
     }
 
 }

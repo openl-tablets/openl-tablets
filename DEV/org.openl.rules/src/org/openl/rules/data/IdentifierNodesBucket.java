@@ -40,10 +40,7 @@ public class IdentifierNodesBucket {
         if (this.length != that.getLength()) {
             return false;
         }
-        if (this.node == null || that.getNode() == null) {
-            return false;
-        }
-        return Arrays.equals(ids, that.getIds());
+        return this.node != null && that.getNode() != null && Arrays.equals(ids, that.getIds());
     }
 
     @Override

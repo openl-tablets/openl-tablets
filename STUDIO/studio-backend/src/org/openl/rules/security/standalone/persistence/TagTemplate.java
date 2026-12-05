@@ -26,9 +26,7 @@ public class TagTemplate implements Serializable {
     public boolean equals(Object o) {
         if (this == o)
             return true;
-        if (!(o instanceof TagTemplate that))
-            return false;
-        return getTemplate().equals(that.getTemplate());
+        return o instanceof TagTemplate that && getTemplate().equals(that.getTemplate());
     }
 
     @Override

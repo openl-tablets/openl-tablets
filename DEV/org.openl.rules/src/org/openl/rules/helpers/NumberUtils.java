@@ -9,10 +9,7 @@ public final class NumberUtils {
     }
 
     public static boolean isObjectFloatPointNumber(Object value) {
-        if (value != null) {
-            return isFloatPointType(value.getClass());
-        }
-        return false;
+        return value != null && isFloatPointType(value.getClass());
     }
 
     public static boolean isFloatPointType(Class<?> cls) {

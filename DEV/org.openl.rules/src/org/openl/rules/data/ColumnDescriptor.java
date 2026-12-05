@@ -316,10 +316,7 @@ public class ColumnDescriptor {
     }
 
     private static boolean isSameArrayValue(@Nullable Object res, @Nullable Object prevRes) {
-        if (prevRes == PREV_RES_EMPTY) {
-            return false;
-        }
-        return sizeOf(res) == 0 || Objects.deepEquals(prevRes, res);
+        return prevRes != PREV_RES_EMPTY && (sizeOf(res) == 0 || Objects.deepEquals(prevRes, res));
     }
 
     /**

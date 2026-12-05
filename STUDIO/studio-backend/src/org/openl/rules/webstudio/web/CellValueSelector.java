@@ -75,11 +75,8 @@ public class CellValueSelector implements Predicate<TableSyntaxNode> {
             return false;
         }
 
-        if (day != null && cellValue instanceof Date cellDate && day.equals(dayOf(cellDate))) {
-            return true;
-        }
-
-        return StringUtils.containsIgnoreCase(String.valueOf(cellValue), value);
+        return day != null && cellValue instanceof Date cellDate && day.equals(dayOf(cellDate))
+                || StringUtils.containsIgnoreCase(String.valueOf(cellValue), value);
     }
 
 }

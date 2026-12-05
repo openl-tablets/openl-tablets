@@ -377,10 +377,7 @@ public class ProjectDescriptor {
         if (this == o) {
             return true;
         }
-        if (!(o instanceof ProjectDescriptor that)) {
-            return false;
-        }
-        return Objects.equals(name, that.name);
+        return o instanceof ProjectDescriptor that && Objects.equals(name, that.name);
     }
 
     @Override

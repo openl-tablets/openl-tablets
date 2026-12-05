@@ -500,10 +500,7 @@ public final class RuleRowHelper {
     }
 
     public static boolean isFormula(@Nullable String value) {
-        if (value != null) {
-            return value.trim().startsWith("=");
-        }
-        return false;
+        return value != null && value.trim().startsWith("=");
     }
 
     private static boolean isFormula(ILogicalTable valuesTable) {

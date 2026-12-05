@@ -34,9 +34,7 @@ public class Dependency implements IDependency {
 
         var that = (Dependency) o;
 
-        if (type != that.type)
-            return false;
-        return node.getIdentifier().equals(that.node.getIdentifier());
+        return type == that.type && node.getIdentifier().equals(that.node.getIdentifier());
     }
 
     @Override

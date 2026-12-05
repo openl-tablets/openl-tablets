@@ -550,10 +550,7 @@ public class GitRepository implements BranchRepository, IgnoringRepository, Clos
     public boolean deleteHistory(FileData data) throws IOException {
         initializeGit(true);
 
-        if (data.getVersion() != null) {
-            return false;
-        }
-        return delete(data);
+        return data.getVersion() == null && delete(data);
     }
 
     // The finally block closes the streams of a whole list of items, which try-with-resources cannot declare.

@@ -221,10 +221,7 @@ public abstract class AOpenClass implements IOpenClass {
 
     @Override
     public boolean isAssignableFrom(IType type) {
-        if (type instanceof IOpenClass class1) {
-            return isAssignableFrom(class1);
-        }
-        return false;
+        return type instanceof IOpenClass class1 && isAssignableFrom(class1);
     }
 
     @Override
@@ -234,10 +231,7 @@ public abstract class AOpenClass implements IOpenClass {
 
     @Override
     public boolean isArray() {
-        if (getInstanceClass() != null) {
-            return getInstanceClass().isArray();
-        }
-        return false;
+        return getInstanceClass() != null && getInstanceClass().isArray();
     }
 
     @Override
@@ -436,10 +430,8 @@ public abstract class AOpenClass implements IOpenClass {
         if (o == null || getClass() != o.getClass())
             return false;
         var that = (AOpenClass) o;
-        if (getInstanceClass() != null || that.getInstanceClass() != null) {
-            return Objects.equals(getInstanceClass(), that.getInstanceClass());
-        }
-        return false;
+        return (getInstanceClass() != null || that.getInstanceClass() != null)
+                && Objects.equals(getInstanceClass(), that.getInstanceClass());
     }
 
     @Override

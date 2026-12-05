@@ -1345,10 +1345,8 @@ public class OpenApiProjectValidator {
         }
         actualIndex = ORDER_TYPES2.indexOf(actualType);
         expectedIndex = ORDER_TYPES2.indexOf(expectedType);
-        if (actualIndex >= 0 && expectedIndex >= 0 && actualIndex <= expectedIndex) {
-            return true;
-        }
-        return Objects.equals(actualType, expectedType);
+        return actualIndex >= 0 && expectedIndex >= 0 && actualIndex <= expectedIndex
+                || Objects.equals(actualType, expectedType);
     }
 
     /**

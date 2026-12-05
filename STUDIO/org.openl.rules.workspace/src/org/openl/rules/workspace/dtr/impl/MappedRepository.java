@@ -347,10 +347,7 @@ public final class MappedRepository implements BranchRepository, Closeable, Fold
 
     @Override
     public boolean deleteHistory(FileData data) throws IOException {
-        if (data.getVersion() != null) {
-            return false;
-        }
-        return delete(data);
+        return data.getVersion() == null && delete(data);
     }
 
     @Override

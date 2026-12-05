@@ -543,10 +543,8 @@ public class FileSystemRepository implements Repository, IgnoringRepository, Clo
 
     @Override
     public boolean deleteHistory(FileData data) throws IOException {
-        if (data.getVersion() == null || Objects.equals(data.getVersion(), getVersion(data.getName()))) {
-            return delete(data);
-        }
-        return false;
+        return (data.getVersion() == null || Objects.equals(data.getVersion(), getVersion(data.getName())))
+                && delete(data);
     }
 
     @Override

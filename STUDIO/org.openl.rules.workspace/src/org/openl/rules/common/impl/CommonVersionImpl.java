@@ -84,11 +84,7 @@ public class CommonVersionImpl implements CommonVersion {
         if (this == o) {
             return true;
         }
-        if (!(o instanceof CommonVersion commonVersion)) {
-            return false;
-        }
-
-        return compareTo(commonVersion) == 0;
+        return o instanceof CommonVersion commonVersion && compareTo(commonVersion) == 0;
     }
 
     @Override

@@ -48,10 +48,7 @@ public class DataModel implements MethodModel {
         if (!Objects.equals(type, dataModel.type)) {
             return false;
         }
-        if (!Objects.equals(pathInfo, dataModel.pathInfo)) {
-            return false;
-        }
-        return Objects.equals(datatypeModel, dataModel.datatypeModel);
+        return Objects.equals(pathInfo, dataModel.pathInfo) && Objects.equals(datatypeModel, dataModel.datatypeModel);
     }
 
     @Override

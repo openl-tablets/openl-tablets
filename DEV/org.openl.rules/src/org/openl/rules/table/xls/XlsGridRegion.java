@@ -61,10 +61,7 @@ import org.openl.rules.table.IGridRegion;
         if (getLeft() != other.getLeft()) {
             return false;
         }
-        if (getRight() != other.getRight()) {
-            return false;
-        }
-        return getTop() == other.getTop();
+        return getRight() == other.getRight() && getTop() == other.getTop();
     }
 
 }

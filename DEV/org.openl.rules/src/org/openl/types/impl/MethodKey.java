@@ -113,11 +113,8 @@ public final class MethodKey {
     @Override
     public boolean equals(Object obj) {
 
-        if (!(obj instanceof MethodKey mk)) {
-            return false;
-        }
-
-        return Objects.equals(name, mk.name) && Arrays.equals(internalParameters, mk.internalParameters);
+        return obj instanceof MethodKey mk
+                && Objects.equals(name, mk.name) && Arrays.equals(internalParameters, mk.internalParameters);
     }
 
     @Override

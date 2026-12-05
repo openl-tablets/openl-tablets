@@ -46,10 +46,7 @@ public class SpreadsheetModel implements MethodModel {
         if (!Objects.equals(type, that.type)) {
             return false;
         }
-        if (!Objects.equals(steps, that.steps)) {
-            return false;
-        }
-        return Objects.equals(pathInfo, that.pathInfo);
+        return Objects.equals(steps, that.steps) && Objects.equals(pathInfo, that.pathInfo);
     }
 
     @Override

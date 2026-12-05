@@ -49,10 +49,7 @@ public class ZipRulesProjectBuilder extends RulesProjectBuilder {
     public boolean addFolder(String folderName) throws ProjectException {
         var filteredFolderName = folderExtractor.extractFromRootFolder(folderName);
         if (filteredFolderName != null) {
-            if (!filter.accept(filteredFolderName)) {
-                return false;
-            }
-            return super.addFolder(filteredFolderName);
+            return filter.accept(filteredFolderName) && super.addFolder(filteredFolderName);
         }
         return false;
 

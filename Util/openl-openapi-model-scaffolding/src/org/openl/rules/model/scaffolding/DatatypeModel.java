@@ -30,10 +30,7 @@ public class DatatypeModel implements Model {
         if (!Objects.equals(parent, that.parent)) {
             return false;
         }
-        if (!Objects.equals(name, that.name)) {
-            return false;
-        }
-        return Objects.equals(fields, that.fields);
+        return Objects.equals(name, that.name) && Objects.equals(fields, that.fields);
     }
 
     @Override

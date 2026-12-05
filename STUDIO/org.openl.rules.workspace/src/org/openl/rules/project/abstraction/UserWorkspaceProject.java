@@ -171,10 +171,8 @@ public abstract class UserWorkspaceProject extends AProject {
     }
 
     public boolean isBranchProtected() {
-        if (!isLocalOnly() && isSupportsBranches()) {
-            return ((BranchRepository) getDesignRepository()).isBranchProtected(getBranch());
-        }
-        return false;
+        return !isLocalOnly() && isSupportsBranches()
+                && ((BranchRepository) getDesignRepository()).isBranchProtected(getBranch());
     }
 
     /**
@@ -183,9 +181,7 @@ public abstract class UserWorkspaceProject extends AProject {
      * <p>A project in a repository without branches is never on a main branch.
      */
     public boolean isBranchDefault() {
-        if (isSupportsBranches()) {
-            return Objects.equals(getBranch(), ((BranchRepository) getDesignRepository()).getBaseBranch());
-        }
-        return false;
+        return isSupportsBranches()
+                && Objects.equals(getBranch(), ((BranchRepository) getDesignRepository()).getBaseBranch());
     }
 }

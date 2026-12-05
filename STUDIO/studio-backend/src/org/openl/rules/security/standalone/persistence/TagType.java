@@ -59,9 +59,7 @@ public class TagType implements Serializable {
     public boolean equals(Object o) {
         if (this == o)
             return true;
-        if (!(o instanceof TagType tagType))
-            return false;
-        return Objects.equals(getId(), tagType.getId());
+        return o instanceof TagType tagType && Objects.equals(getId(), tagType.getId());
     }
 
     @Override

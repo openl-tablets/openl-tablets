@@ -128,10 +128,7 @@ public class CompositeGrid extends AGrid {
     }
 
     private boolean isGenerated(IGrid grid) {
-        if (grid instanceof XlsSheetGridModel model) {
-            return model.getSheetSource().getWorkbookSource().getUri() == null;
-        }
-        return false;
+        return grid instanceof XlsSheetGridModel model && model.getSheetSource().getWorkbookSource().getUri() == null;
     }
 
     @Override

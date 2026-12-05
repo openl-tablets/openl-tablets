@@ -64,10 +64,7 @@ public class EnumDomain<T> implements IDomain<T> {
             return true;
         if (!(o instanceof EnumDomain<?> that))
             return false;
-        if (componentType.equals(that.componentType)) {
-            return index.equals(that.index);
-        }
-        return false;
+        return componentType.equals(that.componentType) && index.equals(that.index);
     }
 
     @Override

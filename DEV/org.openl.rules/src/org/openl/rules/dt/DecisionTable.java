@@ -259,10 +259,7 @@ public class DecisionTable extends ExecutableRulesMethod implements IDecisionTab
      * Check whether execution of decision table should be failed if no rule fired.
      */
     public boolean shouldFailOnMiss() {
-        if (getMethodProperties() != null) {
-            return (Boolean) getMethodProperties().getPropertyValue("failOnMiss");
-        }
-        return false;
+        return getMethodProperties() != null && (Boolean) getMethodProperties().getPropertyValue("failOnMiss");
     }
 
     private void prepare(IOpenMethodHeader header, OpenL openl, IBindingContext bindingContext)

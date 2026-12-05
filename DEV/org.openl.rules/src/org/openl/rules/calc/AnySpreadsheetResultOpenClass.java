@@ -66,9 +66,7 @@ public class AnySpreadsheetResultOpenClass extends JavaOpenClass {
     public boolean equals(Object o) {
         if (this == o)
             return true;
-        if (o == null || getClass() != o.getClass())
-            return false;
-        return super.equals(o);
+        return o != null && getClass() == o.getClass() && super.equals(o);
     }
 
     @Override

@@ -47,10 +47,7 @@ public class DBStoreLogDataService extends AbstractStoreLogDataService {
     public boolean isSync(StoreLogData storeLogData) {
         StoreLogDataToDB storeLogDataToDB = AnnotationUtils.getAnnotationInServiceClassOrServiceMethod(storeLogData,
                 StoreLogDataToDB.class);
-        if (storeLogDataToDB != null) {
-            return storeLogDataToDB.sync();
-        }
-        return false;
+        return storeLogDataToDB != null && storeLogDataToDB.sync();
     }
 
     private EntityManager getEntityManager(Method m, Annotation annotation) {

@@ -95,10 +95,8 @@ public class ProjectModel {
         if (!Objects.equals(dataModels, that.dataModels)) {
             return false;
         }
-        if (!Objects.equals(spreadsheetModels, that.spreadsheetModels)) {
-            return false;
-        }
-        return Objects.equals(notOpenLModels, that.notOpenLModels);
+        return Objects.equals(spreadsheetModels, that.spreadsheetModels)
+                && Objects.equals(notOpenLModels, that.notOpenLModels);
     }
 
     @Override

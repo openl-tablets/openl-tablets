@@ -156,10 +156,8 @@ public class TableVersionService {
     /** Whether the node is a version of the named table answering the same requests. */
     private boolean isVersionOf(TableSyntaxNode node, String name, Map<String, Object> dimensions) {
         var member = node.getMember();
-        if (member == null || !name.equals(member.getName()) || node.getTableProperties() == null) {
-            return false;
-        }
-        return sameGroup(node.getTableProperties(), dimensions);
+        return member != null && name.equals(member.getName()) && node.getTableProperties() != null
+                && sameGroup(node.getTableProperties(), dimensions);
     }
 
     private static String currentVersion(@Nullable ITableProperties properties) {

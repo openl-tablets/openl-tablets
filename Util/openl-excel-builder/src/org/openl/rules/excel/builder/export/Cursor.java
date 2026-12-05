@@ -38,10 +38,7 @@ public class Cursor {
         if (this == o) {
             return true;
         }
-        if (!(o instanceof Cursor cursor)) {
-            return false;
-        }
-        return column == cursor.column && row == cursor.row;
+        return o instanceof Cursor cursor && column == cursor.column && row == cursor.row;
     }
 
     @Override

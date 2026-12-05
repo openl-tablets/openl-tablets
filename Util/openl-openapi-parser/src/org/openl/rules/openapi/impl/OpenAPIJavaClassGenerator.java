@@ -99,10 +99,7 @@ public class OpenAPIJavaClassGenerator {
         if (parameters.stream().anyMatch(p -> !p.getFormattedName().equalsIgnoreCase(p.getOriginalName()))) {
             return true;
         }
-        if (isNotDefaultConsumes(pathInfo, parameters)) {
-            return true;
-        }
-        return isNotDefaultOperation(pathInfo, parameters);
+        return isNotDefaultConsumes(pathInfo, parameters) || isNotDefaultOperation(pathInfo, parameters);
     }
 
     private static boolean hasSpreadsheetParameter(MethodModel method) {

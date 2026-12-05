@@ -58,9 +58,6 @@ public class GridRegion implements IGridRegion {
         if (left != other.left) {
             return false;
         }
-        if (right != other.right) {
-            return false;
-        }
-        return top == other.top;
+        return right == other.right && top == other.top;
     }
 }

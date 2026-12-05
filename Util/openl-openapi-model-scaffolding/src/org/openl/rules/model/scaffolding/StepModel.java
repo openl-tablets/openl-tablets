@@ -44,10 +44,7 @@ public class StepModel {
         if (!Objects.equals(type, stepModel.type)) {
             return false;
         }
-        if (!Objects.equals(description, stepModel.description)) {
-            return false;
-        }
-        return Objects.equals(value, stepModel.value);
+        return Objects.equals(description, stepModel.description) && Objects.equals(value, stepModel.value);
     }
 
     @Override

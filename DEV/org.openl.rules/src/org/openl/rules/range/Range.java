@@ -151,11 +151,7 @@ public abstract class Range<T> {
         if (range == null) {
             return false;
         }
-        if (getClass() != range.getClass()) {
-            return false;
-        }
-
-        return compareLeft(range) <= 0 && compareRight(range) >= 0;
+        return getClass() == range.getClass() && compareLeft(range) <= 0 && compareRight(range) >= 0;
     }
 
     @Override

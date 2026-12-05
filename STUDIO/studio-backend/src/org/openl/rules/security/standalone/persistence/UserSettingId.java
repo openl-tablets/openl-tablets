@@ -36,10 +36,8 @@ public class UserSettingId implements Serializable {
         if (this == o) {
             return true;
         }
-        if (!(o instanceof UserSettingId that)) {
-            return false;
-        }
-        return loginName.equals(that.loginName) && settingKey.equals(that.settingKey);
+        return o instanceof UserSettingId that
+                && loginName.equals(that.loginName) && settingKey.equals(that.settingKey);
     }
 
     @Override

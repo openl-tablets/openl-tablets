@@ -72,10 +72,7 @@ public class Group implements Serializable {
     public boolean equals(Object o) {
         if (this == o)
             return true;
-        if (!(o instanceof Group group))
-            return false;
-
-        return Objects.equals(id, group.id);
+        return o instanceof Group group && Objects.equals(id, group.id);
     }
 
     @Override
