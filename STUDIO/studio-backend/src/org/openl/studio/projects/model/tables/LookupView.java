@@ -9,6 +9,8 @@ import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
 import com.fasterxml.jackson.databind.annotation.JsonPOJOBuilder;
 import io.swagger.v3.oas.annotations.media.Schema;
+import lombok.Setter;
+import lombok.experimental.Accessors;
 
 /**
  * View model for SmartLookup and SimpleLookup tables.
@@ -124,26 +126,13 @@ public class LookupView extends ExecutableView {
     }
 
     @JsonPOJOBuilder(withPrefix = "")
+    @Setter
+    @Accessors(fluent = true)
     public static class Builder extends ExecutableView.Builder<Builder> {
 
         private Boolean collect;
         private List<LookupHeaderView> headers;
         private List<LinkedHashMap<String, Object>> rows;
-
-        public Builder collect(Boolean collect) {
-            this.collect = collect;
-            return this;
-        }
-
-        public Builder headers(List<LookupHeaderView> headers) {
-            this.headers = headers;
-            return this;
-        }
-
-        public Builder rows(List<LinkedHashMap<String, Object>> rows) {
-            this.rows = rows;
-            return this;
-        }
 
         @Override
         protected Builder self() {

@@ -6,6 +6,8 @@ import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
 import com.fasterxml.jackson.databind.annotation.JsonPOJOBuilder;
 import io.swagger.v3.oas.annotations.media.Schema;
+import lombok.Setter;
+import lombok.experimental.Accessors;
 
 import org.openl.util.CollectionUtils;
 
@@ -54,22 +56,14 @@ public class VocabularyView extends TableView implements EditableTableView {
     }
 
     @JsonPOJOBuilder(withPrefix = "")
+    @Setter
+    @Accessors(fluent = true)
     public static class Builder extends TableView.Builder<Builder> {
         private String type;
         private Collection<VocabularyValueView> values;
 
         private Builder() {
             tableType(TABLE_TYPE);
-        }
-
-        public Builder type(String type) {
-            this.type = type;
-            return this;
-        }
-
-        public Builder values(Collection<VocabularyValueView> values) {
-            this.values = values;
-            return this;
         }
 
         @Override

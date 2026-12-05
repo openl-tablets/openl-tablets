@@ -7,6 +7,8 @@ import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
 import com.fasterxml.jackson.databind.annotation.JsonPOJOBuilder;
 import io.swagger.v3.oas.annotations.media.Schema;
+import lombok.Setter;
+import lombok.experimental.Accessors;
 
 import org.openl.util.CollectionUtils;
 
@@ -57,6 +59,8 @@ public class SpreadsheetView extends ExecutableView {
     }
 
     @JsonPOJOBuilder(withPrefix = "")
+    @Setter
+    @Accessors(fluent = true)
     public static class Builder extends ExecutableView.Builder<Builder> {
         private List<SpreadsheetRowView> rows;
         private List<SpreadsheetColumnView> columns;
@@ -68,21 +72,6 @@ public class SpreadsheetView extends ExecutableView {
 
         @Override
         protected Builder self() {
-            return this;
-        }
-
-        public Builder rows(List<SpreadsheetRowView> rows) {
-            this.rows = rows;
-            return this;
-        }
-
-        public Builder columns(List<SpreadsheetColumnView> columns) {
-            this.columns = columns;
-            return this;
-        }
-
-        public Builder cells(SpreadsheetCellView[][] cells) {
-            this.cells = cells;
             return this;
         }
 

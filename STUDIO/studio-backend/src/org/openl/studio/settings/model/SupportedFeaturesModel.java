@@ -3,6 +3,8 @@ package org.openl.studio.settings.model;
 import io.swagger.v3.oas.annotations.Parameter;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
+import lombok.Setter;
+import lombok.experimental.Accessors;
 
 public final class SupportedFeaturesModel {
 
@@ -54,37 +56,14 @@ public final class SupportedFeaturesModel {
     }
 
     @NoArgsConstructor(access = AccessLevel.PRIVATE)
+    @Setter
+    @Accessors(fluent = true)
     public static final class Builder {
         private boolean groupsManagement;
         private boolean userManagement;
         private boolean emailVerification;
         private boolean personalAccessToken;
         private boolean auditLog;
-
-        public Builder groupsManagement(boolean groupsManagement) {
-            this.groupsManagement = groupsManagement;
-            return this;
-        }
-
-        public Builder userManagement(boolean userManagement) {
-            this.userManagement = userManagement;
-            return this;
-        }
-
-        public Builder emailVerification(boolean emailVerification) {
-            this.emailVerification = emailVerification;
-            return this;
-        }
-
-        public Builder personalAccessToken(boolean personalAccessToken) {
-            this.personalAccessToken = personalAccessToken;
-            return this;
-        }
-
-        public Builder auditLog(boolean auditLog) {
-            this.auditLog = auditLog;
-            return this;
-        }
 
         public SupportedFeaturesModel build() {
             return new SupportedFeaturesModel(this);

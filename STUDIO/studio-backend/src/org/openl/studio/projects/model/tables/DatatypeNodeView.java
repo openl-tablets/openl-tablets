@@ -6,6 +6,8 @@ import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.media.Schema;
+import lombok.Setter;
+import lombok.experimental.Accessors;
 
 /**
  * A graph node that stands for a datatype table — a datatype or a vocabulary.
@@ -45,27 +47,14 @@ public class DatatypeNodeView extends TableNodeView {
         return new Builder();
     }
 
+    @Setter
+    @Accessors(fluent = true)
     public static final class Builder extends TableNodeView.Builder<Builder> {
         private String extendz;
         private List<DatatypeNodeFieldView> fields;
         private DatatypeNodeVocabularyView vocabulary;
 
         private Builder() {
-        }
-
-        public Builder extendz(String extendz) {
-            this.extendz = extendz;
-            return this;
-        }
-
-        public Builder fields(List<DatatypeNodeFieldView> fields) {
-            this.fields = fields;
-            return this;
-        }
-
-        public Builder vocabulary(DatatypeNodeVocabularyView vocabulary) {
-            this.vocabulary = vocabulary;
-            return this;
         }
 
         @Override

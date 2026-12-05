@@ -8,6 +8,8 @@ import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
 import com.fasterxml.jackson.databind.annotation.JsonPOJOBuilder;
 import io.swagger.v3.oas.annotations.media.Schema;
+import lombok.Setter;
+import lombok.experimental.Accessors;
 
 import org.openl.util.CollectionUtils;
 
@@ -56,6 +58,8 @@ public class SimpleRulesView extends ExecutableView {
     }
 
     @JsonPOJOBuilder(withPrefix = "")
+    @Setter
+    @Accessors(fluent = true)
     public static class Builder extends ExecutableView.Builder<Builder> {
 
         private Boolean collect;
@@ -64,21 +68,6 @@ public class SimpleRulesView extends ExecutableView {
 
         private Builder() {
             tableType(TABLE_TYPE);
-        }
-
-        public Builder collect(Boolean collect) {
-            this.collect = collect;
-            return this;
-        }
-
-        public Builder rules(List<LinkedHashMap<String, Object>> rules) {
-            this.rules = rules;
-            return this;
-        }
-
-        public Builder headers(List<SimpleRuleHeaderView> headers) {
-            this.headers = headers;
-            return this;
         }
 
         @Override

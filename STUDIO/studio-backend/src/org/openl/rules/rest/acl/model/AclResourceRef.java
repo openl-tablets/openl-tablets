@@ -14,6 +14,8 @@ import com.fasterxml.jackson.databind.annotation.JsonPOJOBuilder;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Getter;
+import lombok.Setter;
+import lombok.experimental.Accessors;
 
 import org.openl.security.acl.repository.AclRepositoryType;
 
@@ -80,27 +82,14 @@ public class AclResourceRef {
     }
 
     @JsonPOJOBuilder(withPrefix = "")
+    @Setter
+    @Accessors(fluent = true)
     public static class Builder {
         private String repositoryId;
         private String projectName;
         private AclRepositoryType repositoryType = AclRepositoryType.DESIGN;
 
         private Builder() {
-        }
-
-        public Builder repositoryId(String repositoryId) {
-            this.repositoryId = repositoryId;
-            return this;
-        }
-
-        public Builder projectName(String projectName) {
-            this.projectName = projectName;
-            return this;
-        }
-
-        public Builder repositoryType(AclRepositoryType repositoryType) {
-            this.repositoryType = repositoryType;
-            return this;
         }
 
         public AclResourceRef build() {

@@ -12,6 +12,8 @@ import com.fasterxml.jackson.databind.annotation.JsonPOJOBuilder;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Getter;
+import lombok.Setter;
+import lombok.experimental.Accessors;
 
 
 @Schema(description = "Access control entries for a specific resource")
@@ -44,21 +46,13 @@ public class AclResourceAccess {
     }
 
     @JsonPOJOBuilder(withPrefix = "")
+    @Setter
+    @Accessors(fluent = true)
     public static class Builder {
         private AclResourceRef resourceRef;
         private List<AccessControlEntry> aces;
 
         private Builder() {
-        }
-
-        public Builder resourceRef(AclResourceRef resourceRef) {
-            this.resourceRef = resourceRef;
-            return this;
-        }
-
-        public Builder aces(List<AccessControlEntry> aces) {
-            this.aces = aces;
-            return this;
         }
 
         public AclResourceAccess build() {

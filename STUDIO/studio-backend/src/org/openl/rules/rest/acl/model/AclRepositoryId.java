@@ -7,6 +7,8 @@ import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonValue;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Getter;
+import lombok.Setter;
+import lombok.experimental.Accessors;
 
 import org.openl.security.acl.repository.AclRepositoryType;
 
@@ -57,21 +59,13 @@ public class AclRepositoryId {
         return new Builder();
     }
 
+    @Setter
+    @Accessors(fluent = true)
     public static class Builder {
         private AclRepositoryType type;
         private String id;
 
         private Builder() {
-        }
-
-        public Builder type(AclRepositoryType type) {
-            this.type = type;
-            return this;
-        }
-
-        public Builder id(String id) {
-            this.id = id;
-            return this;
         }
 
         public AclRepositoryId build() {

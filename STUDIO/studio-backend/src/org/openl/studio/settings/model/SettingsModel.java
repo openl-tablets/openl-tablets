@@ -6,6 +6,8 @@ import java.util.Optional;
 
 import io.swagger.v3.oas.annotations.Parameter;
 import lombok.Getter;
+import lombok.Setter;
+import lombok.experimental.Accessors;
 
 public class SettingsModel {
 
@@ -38,6 +40,8 @@ public class SettingsModel {
         return new Builder();
     }
 
+    @Setter
+    @Accessors(fluent = true)
     public static class Builder {
         private UserManagementMode userMode;
         private SupportedFeaturesModel supportedFeatures;
@@ -45,21 +49,6 @@ public class SettingsModel {
         private boolean formatTablesOnSave;
 
         private Builder() {
-        }
-
-        public Builder formatTablesOnSave(boolean formatTablesOnSave) {
-            this.formatTablesOnSave = formatTablesOnSave;
-            return this;
-        }
-
-        public Builder userMode(UserManagementMode userMode) {
-            this.userMode = userMode;
-            return this;
-        }
-
-        public Builder supportedFeatures(SupportedFeaturesModel supportedFeatures) {
-            this.supportedFeatures = supportedFeatures;
-            return this;
         }
 
         public Builder scripts(List<String> scripts) {

@@ -2,6 +2,8 @@ package org.openl.studio.common.model;
 
 import io.swagger.v3.oas.annotations.Parameter;
 import lombok.Getter;
+import lombok.Setter;
+import lombok.experimental.Accessors;
 
 import org.openl.studio.common.ApiExceptionControllerAdvice;
 
@@ -27,20 +29,12 @@ public final class FieldError extends BaseError {
         this.rejectedValue = from.rejectedValue;
     }
 
+    @Setter
+    @Accessors(fluent = true)
     public static class Builder extends BaseError.Builder {
 
         private String field;
         private Object rejectedValue;
-
-        public Builder field(String field) {
-            this.field = field;
-            return this;
-        }
-
-        public Builder rejectedValue(Object rejectedValue) {
-            this.rejectedValue = rejectedValue;
-            return this;
-        }
 
         @Override
         public Builder code(String code) {

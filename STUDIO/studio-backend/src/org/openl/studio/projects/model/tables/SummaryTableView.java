@@ -6,6 +6,8 @@ import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
+import lombok.Setter;
+import lombok.experimental.Accessors;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -129,6 +131,8 @@ public class SummaryTableView extends TableView {
     }
 
     @NoArgsConstructor(access = AccessLevel.PRIVATE)
+    @Setter
+    @Accessors(fluent = true)
     public static final class Builder extends TableView.Builder<Builder> {
         private String returnType;
         private String signature;
@@ -145,43 +149,8 @@ public class SummaryTableView extends TableView {
             return this;
         }
 
-        public Builder returnType(String returnType) {
-            this.returnType = returnType;
-            return this;
-        }
-
-        public Builder signature(String signature) {
-            this.signature = signature;
-            return this;
-        }
-
-        public Builder file(String file) {
-            this.file = file;
-            return this;
-        }
-
-        public Builder sheet(String sheet) {
-            this.sheet = sheet;
-            return this;
-        }
-
-        public Builder pos(String pos) {
-            this.pos = pos;
-            return this;
-        }
-
         public Builder dimensions(Map<String, Object> dimensions) {
             this.dimensions = dimensions;
-            return this;
-        }
-
-        public Builder overloadGroup(String overloadGroup) {
-            this.overloadGroup = overloadGroup;
-            return this;
-        }
-
-        public Builder active(Boolean active) {
-            this.active = active;
             return this;
         }
 

@@ -1,6 +1,8 @@
 package org.openl.studio.common.model;
 
 import io.swagger.v3.oas.annotations.Parameter;
+import lombok.Setter;
+import lombok.experimental.Accessors;
 
 import org.openl.studio.common.ApiExceptionControllerAdvice;
 
@@ -27,21 +29,13 @@ public class BaseError {
         return new Builder();
     }
 
+    @Setter
+    @Accessors(fluent = true)
     public static class Builder {
         private String code;
         private String message;
 
         protected Builder() {
-        }
-
-        public Builder code(String code) {
-            this.code = code;
-            return this;
-        }
-
-        public Builder message(String message) {
-            this.message = message;
-            return this;
         }
 
         public BaseError build() {

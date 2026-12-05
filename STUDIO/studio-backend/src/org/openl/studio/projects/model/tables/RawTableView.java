@@ -12,6 +12,8 @@ import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
 import com.fasterxml.jackson.databind.annotation.JsonPOJOBuilder;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.media.Schema;
+import lombok.Setter;
+import lombok.experimental.Accessors;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -157,6 +159,8 @@ public class RawTableView extends TableView implements EditableTableView {
     }
 
     @JsonPOJOBuilder(withPrefix = "")
+    @Setter
+    @Accessors(fluent = true)
     public static class Builder extends TableView.Builder<Builder> {
         private String pos;
         private List<List<RawTableCell>> source;
@@ -169,16 +173,6 @@ public class RawTableView extends TableView implements EditableTableView {
 
         private Builder() {
             tableType(TABLE_TYPE);
-        }
-
-        public Builder pos(String pos) {
-            this.pos = pos;
-            return this;
-        }
-
-        public Builder source(List<List<RawTableCell>> source) {
-            this.source = source;
-            return this;
         }
 
         public Builder styles(@Nullable List<RawTableCellStyle> styles) {
@@ -198,16 +192,6 @@ public class RawTableView extends TableView implements EditableTableView {
 
         public Builder signature(@Nullable List<RawTableSignaturePiece> signature) {
             this.signature = signature;
-            return this;
-        }
-
-        public Builder totalRows(Integer totalRows) {
-            this.totalRows = totalRows;
-            return this;
-        }
-
-        public Builder headerHeight(Integer headerHeight) {
-            this.headerHeight = headerHeight;
             return this;
         }
 

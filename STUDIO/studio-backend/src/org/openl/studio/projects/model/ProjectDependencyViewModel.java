@@ -5,6 +5,8 @@ import java.util.List;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonView;
 import io.swagger.v3.oas.annotations.Parameter;
+import lombok.Setter;
+import lombok.experimental.Accessors;
 
 import org.openl.studio.common.model.GenericView;
 
@@ -65,6 +67,8 @@ public class ProjectDependencyViewModel extends AProjectViewModel {
         return new Builder();
     }
 
+    @Setter
+    @Accessors(fluent = true)
     public static class Builder extends ABuilder<Builder> {
 
         private boolean branchProtected;
@@ -78,38 +82,8 @@ public class ProjectDependencyViewModel extends AProjectViewModel {
         private Builder() {
         }
 
-        public Builder branchProtected(boolean branchProtected) {
-            this.branchProtected = branchProtected;
-            return this;
-        }
-
-        public Builder branchDefault(boolean branchDefault) {
-            this.branchDefault = branchDefault;
-            return this;
-        }
-
-        public Builder missing(boolean missing) {
-            this.missing = missing;
-            return this;
-        }
-
-        public Builder transitive(boolean transitive) {
-            this.transitive = transitive;
-            return this;
-        }
-
-        public Builder mavenArtifact(String mavenArtifact) {
-            this.mavenArtifact = mavenArtifact;
-            return this;
-        }
-
         public Builder conflicts(List<ProjectDependencyConflictView> conflicts) {
             this.conflicts = List.copyOf(conflicts);
-            return this;
-        }
-
-        public Builder maven(boolean maven) {
-            this.maven = maven;
             return this;
         }
 

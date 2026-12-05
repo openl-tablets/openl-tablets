@@ -9,6 +9,8 @@ import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
 import com.fasterxml.jackson.databind.annotation.JsonPOJOBuilder;
 import io.swagger.v3.oas.annotations.media.Schema;
+import lombok.Setter;
+import lombok.experimental.Accessors;
 
 import org.openl.util.CollectionUtils;
 
@@ -61,26 +63,13 @@ public class SmartRulesView extends ExecutableView {
     }
 
     @JsonPOJOBuilder(withPrefix = "")
+    @Setter
+    @Accessors(fluent = true)
     public static class Builder extends ExecutableView.Builder<Builder> {
 
         private Boolean collect;
         private List<SmartRulesHeaderView> headers;
         private List<LinkedHashMap<String, Object>> rules;
-
-        public Builder collect(Boolean collect) {
-            this.collect = collect;
-            return this;
-        }
-
-        public Builder headers(List<SmartRulesHeaderView> headers) {
-            this.headers = headers;
-            return this;
-        }
-
-        public Builder rules(List<LinkedHashMap<String, Object>> rules) {
-            this.rules = rules;
-            return this;
-        }
 
         @Override
         protected Builder self() {
