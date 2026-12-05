@@ -6,6 +6,7 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.SequencedSet;
+import java.util.function.Predicate;
 import java.util.regex.Pattern;
 import java.util.stream.IntStream;
 
@@ -320,43 +321,11 @@ public class DataTableBindHelper {
     }
 
     private static int countRefs(ILogicalTable dataTable) {
-        var count = 0;
-        var width = dataTable.getWidth();
-
-        for (var i = 0; i < width; ++i) {
-
-            var fieldName = dataTable.getColumn(i).getSource().getCell(0, 0).getStringValue();
-
-            if (fieldName == null) {
-                continue;
-            }
-
-            fieldName = StringUtils.trim(fieldName);
-
-            if (fieldName.startsWith(">")) {
-                count++;
-            }
-        }
-        return count;
+        return countFields(dataTable, fieldName -> fieldName.startsWith(">"));
     }
 
     private static int countResFields(ILogicalTable dataTable) {
-
-        var count = 0;
-        var width = dataTable.getWidth();
-
-        for (var i = 0; i < width; ++i) {
-
-            var fieldName = dataTable.getColumn(i).getSource().getCell(0, 0).getStringValue();
-
-            if (fieldName == null) {
-                continue;
-            }
-
-            // Remove extra spaces.
-            //
-            fieldName = StringUtils.trim(fieldName);
-
+        return countFields(dataTable, fieldName -> {
             // if it is field chain get first token
             var dotIndex = fieldName.indexOf('.');
             if (dotIndex > 0) {
@@ -367,12 +336,22 @@ public class DataTableBindHelper {
             if (brIndex > 0) {
                 fieldName = fieldName.substring(0, brIndex);
             }
+            return TestMethodHelper.EXPECTED_RESULT_NAME.equals(fieldName);
+        });
+    }
 
-            if (TestMethodHelper.EXPECTED_RESULT_NAME.equals(fieldName)) {
+    /**
+     * Counts the columns whose trimmed field name passes the given check.
+     */
+    private static int countFields(ILogicalTable dataTable, Predicate<String> counted) {
+        var count = 0;
+        var width = dataTable.getWidth();
+        for (var i = 0; i < width; ++i) {
+            var fieldName = dataTable.getColumn(i).getSource().getCell(0, 0).getStringValue();
+            if (fieldName != null && counted.test(StringUtils.trim(fieldName))) {
                 count++;
             }
         }
-
         return count;
     }
 
