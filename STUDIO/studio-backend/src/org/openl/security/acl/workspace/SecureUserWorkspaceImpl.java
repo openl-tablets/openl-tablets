@@ -131,20 +131,19 @@ public class SecureUserWorkspaceImpl implements UserWorkspace {
 
     @Override
     public RulesProject getProject(String repositoryId, String name) throws ProjectException {
-        var rulesProject = userWorkspace.getProject(repositoryId, name);
-        if (rulesProject != null && !designRepositoryAclService.isGranted(rulesProject, List.of(BasePermission.READ))) {
-            throw new ProjectException("There is no permission for reading the project.");
-        }
-        return rulesProject;
+        return readable(userWorkspace.getProject(repositoryId, name));
     }
 
     @Override
     public RulesProject getProject(String repositoryId, String name, boolean refreshBefore) throws ProjectException {
-        var rulesProject = userWorkspace.getProject(repositoryId, name, refreshBefore);
-        if (rulesProject != null && !designRepositoryAclService.isGranted(rulesProject, List.of(BasePermission.READ))) {
+        return readable(userWorkspace.getProject(repositoryId, name, refreshBefore));
+    }
+
+    private RulesProject readable(RulesProject project) throws ProjectException {
+        if (project != null && !designRepositoryAclService.isGranted(project, List.of(BasePermission.READ))) {
             throw new ProjectException("There is no permission for reading the project.");
         }
-        return rulesProject;
+        return project;
     }
 
     @Override

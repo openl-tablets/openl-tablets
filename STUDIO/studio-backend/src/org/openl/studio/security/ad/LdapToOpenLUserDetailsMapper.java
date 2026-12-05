@@ -1,10 +1,13 @@
 package org.openl.studio.security.ad;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collection;
 import java.util.Hashtable;
 import java.util.function.BiFunction;
 import java.util.function.Consumer;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 import javax.naming.CompositeName;
 import javax.naming.ConfigurationException;
 import javax.naming.Context;
@@ -98,23 +101,11 @@ public class LdapToOpenLUserDetailsMapper implements UserDetailsContextMapper {
     }
 
     private String fixCaseMatching(DirContextOperations ctx, String username) {
-        var userPrincipalName = ctx.getStringAttribute("userPrincipalName");
-        if (username.equalsIgnoreCase(userPrincipalName)) {
-            return userPrincipalName;
-        }
-        var sAMAccountName = ctx.getStringAttribute("sAMAccountName");
-        if (username.equalsIgnoreCase(sAMAccountName)) {
-            return sAMAccountName;
-        }
-        var uid = ctx.getStringAttribute("uid");
-        if (username.equalsIgnoreCase(uid)) {
-            return uid;
-        }
-        var krbPrincipalName = ctx.getStringAttribute("krbPrincipalName");
-        if (username.equalsIgnoreCase(krbPrincipalName)) {
-            return krbPrincipalName;
-        }
-        return username.toLowerCase();
+        return Stream.of("userPrincipalName", "sAMAccountName", "uid", "krbPrincipalName")
+                .map(ctx::getStringAttribute)
+                .filter(username::equalsIgnoreCase)
+                .findFirst()
+                .orElseGet(username::toLowerCase);
     }
 
     @Override
@@ -237,16 +228,7 @@ public class LdapToOpenLUserDetailsMapper implements UserDetailsContextMapper {
 
     private String rootDnFromDomain(String domain) {
         String[] tokens = org.springframework.util.StringUtils.tokenizeToStringArray(domain, ".");
-        var root = new StringBuilder();
-
-        for (String token : tokens) {
-            if (!root.isEmpty()) {
-                root.append(',');
-            }
-            root.append("dc=").append(token);
-        }
-
-        return root.toString();
+        return Arrays.stream(tokens).map(token -> "dc=" + token).collect(Collectors.joining(","));
     }
 
     private String createBindPrincipal(String username) {

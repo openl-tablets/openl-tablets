@@ -2,7 +2,6 @@ package org.openl.rules.webstudio.service;
 
 import java.util.Collection;
 import java.util.HashMap;
-import java.util.Iterator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -85,7 +84,13 @@ public class ExternalGroupServiceImpl implements ExternalGroupService {
                     return null;
                 }
                 externalGroupDao.deleteAllForUser(loginName);
-                externalGroupDao.save(new BatchCreateExternalGroupCursor(loginName, externalGroups));
+                Iterable<ExternalGroup> rows = () -> externalGroups.stream().map(group -> {
+                    var row = new ExternalGroup();
+                    row.setLoginName(loginName);
+                    row.setGroupName(group.getAuthority());
+                    return row;
+                }).iterator();
+                externalGroupDao.save(rows);
                 announceChange(loginName, change);
                 return change;
             });
@@ -201,39 +206,6 @@ public class ExternalGroupServiceImpl implements ExternalGroupService {
                 .stream()
                 .map(ext -> new SimpleGroup(ext, Set.of()))
                 .collect(Collectors.toList());
-    }
-
-    private static class BatchCreateExternalGroupCursor implements Iterable<ExternalGroup> {
-
-        private final String loginName;
-        private final Collection<? extends GrantedAuthority> externalGroups;
-
-        public BatchCreateExternalGroupCursor(String loginName, Collection<? extends GrantedAuthority> externalGroups) {
-            this.externalGroups = externalGroups;
-            this.loginName = loginName;
-        }
-
-        @Override
-        public Iterator<ExternalGroup> iterator() {
-            final Iterator<? extends GrantedAuthority> it = externalGroups.iterator();
-            return new Iterator<>() {
-
-                @Override
-                public boolean hasNext() {
-                    return it.hasNext();
-                }
-
-                @Override
-                public ExternalGroup next() {
-                    var group = it.next();
-                    var externalGroup = new ExternalGroup();
-                    externalGroup.setLoginName(loginName);
-                    externalGroup.setGroupName(group.getAuthority());
-                    return externalGroup;
-                }
-            };
-        }
-
     }
 
     @Override

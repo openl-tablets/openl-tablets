@@ -65,42 +65,16 @@ public class TableModel {
         if (icm == null) {
             return null;
         }
-        return switch (border) {
-            case ICellStyle.TOP -> {
-                if (icm instanceof CellModel model) {
-                    yield model;
-                }
-                var cm = ((CellModelDelegator) icm).getModel();
-                yield cm.getRow() == row ? cm : null;
-            }
-            case ICellStyle.LEFT -> {
-                if (icm instanceof CellModel model) {
-                    yield model;
-                }
-                var cm = ((CellModelDelegator) icm).getModel();
-                yield cm.getColumn() == col ? cm : null;
-            }
-            case ICellStyle.RIGHT -> {
-                CellModel cm;
-                if (icm instanceof CellModel model) {
-                    cm = model;
-                    yield cm.getColspan() == 1 ? cm : null;
-                }
-                cm = ((CellModelDelegator) icm).getModel();
-                yield cm.getColumn() + cm.getColspan() - 1 == col ? cm : null;
-            }
-            case ICellStyle.BOTTOM -> {
-                CellModel cm;
-                if (icm instanceof CellModel model) {
-                    cm = model;
-                    yield cm.getRowspan() == 1 ? cm : null;
-                }
-                cm = ((CellModelDelegator) icm).getModel();
-                yield cm.getRow() + cm.getRowspan() - 1 == row ? cm : null;
-            }
+        var direct = icm instanceof CellModel;
+        var cm = icm instanceof CellModel model ? model : ((CellModelDelegator) icm).getModel();
+        var matches = switch (border) {
+            case ICellStyle.TOP -> direct || cm.getRow() == row;
+            case ICellStyle.LEFT -> direct || cm.getColumn() == col;
+            case ICellStyle.RIGHT -> direct ? cm.getColspan() == 1 : cm.getColumn() + cm.getColspan() - 1 == col;
+            case ICellStyle.BOTTOM -> direct ? cm.getRowspan() == 1 : cm.getRow() + cm.getRowspan() - 1 == row;
             default -> throw new IllegalArgumentException("Incorrect border");
         };
-
+        return matches ? cm : null;
     }
 
     boolean hasCell(int r, int c) {

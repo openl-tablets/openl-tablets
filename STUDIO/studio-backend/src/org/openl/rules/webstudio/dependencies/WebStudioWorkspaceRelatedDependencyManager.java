@@ -24,6 +24,7 @@ import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 import lombok.Getter;
+import lombok.Synchronized;
 import lombok.extern.slf4j.Slf4j;
 import org.jspecify.annotations.Nullable;
 
@@ -561,26 +562,24 @@ public class WebStudioWorkspaceRelatedDependencyManager extends AbstractDependen
 
     public void fireOnCompilationCompleteListeners(IDependencyLoader dependencyLoader,
                                                    CompiledDependency compiledDependency) {
-        synchronized (listenersMutex) {
-            for (BiConsumer<IDependencyLoader, CompiledDependency> listener : onCompilationCompleteListeners) {
-                try {
-                    listener.accept(dependencyLoader, compiledDependency);
-                } catch (Exception e) {
-                    log.error("Fail during on compilation complete listener invocation.", e);
-                }
-            }
-        }
+        fire(onCompilationCompleteListeners, "compilation", dependencyLoader, compiledDependency);
     }
 
     public void fireOnResetCompleteListeners(IDependencyLoader dependencyLoader,
                                              CompiledDependency compiledDependency) {
-        synchronized (listenersMutex) {
-            for (BiConsumer<IDependencyLoader, CompiledDependency> listener : onResetCompleteListeners) {
-                try {
-                    listener.accept(dependencyLoader, compiledDependency);
-                } catch (Exception e) {
-                    log.error("Fail during on reset complete listener invocation.", e);
-                }
+        fire(onResetCompleteListeners, "reset", dependencyLoader, compiledDependency);
+    }
+
+    @Synchronized("listenersMutex")
+    private void fire(Iterable<BiConsumer<IDependencyLoader, CompiledDependency>> listeners,
+                      String what,
+                      IDependencyLoader dependencyLoader,
+                      CompiledDependency compiledDependency) {
+        for (BiConsumer<IDependencyLoader, CompiledDependency> listener : listeners) {
+            try {
+                listener.accept(dependencyLoader, compiledDependency);
+            } catch (Exception e) {
+                log.error("Fail during on {} complete listener invocation.", what, e);
             }
         }
     }
