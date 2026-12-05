@@ -352,6 +352,8 @@ class BusinessPropertiesProjectTest {
 
         assertEquals(List.of(), errors(factory));
         assertEquals("datatype", greet(factory, "WEB"));
+        assertEquals(List.of("The list of values 'Channel' has no name in the rules: the name stands for the type "
+                + "'org.openl.generated.beans.Channel'."), warnings(factory));
     }
 
     @Test
