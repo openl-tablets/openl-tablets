@@ -14,20 +14,16 @@ public class SmartNumberFormatter implements IFormatter {
 
     private final Locale locale;
 
-    public SmartNumberFormatter() {
-        locale = Locale.US;
-    }
-
     @Override
     public String format(Object value) {
         if (!(value instanceof Number)) {
             return null;
         }
 
-        String format = getFormatForScale((Number) value);
-        Number processedValue = getProcessedValue((Number) value);
-        var formatter = new NumberFormatter(format, locale);
-        return formatter.format(processedValue);
+        var number = getProcessedValue((Number) value);
+        var scale = NumberUtils.getScale(number);
+        var format = scale > 0 ? "#." + "#".repeat(scale) : "#";
+        return new NumberFormatter(format, locale).format(number);
     }
 
     @Override
@@ -76,64 +72,5 @@ public class SmartNumberFormatter implements IFormatter {
         } else {
             return value;
         }
-    }
-
-    private static int getScale(Number value) {
-        if (value == null) {
-            throw new NullPointerException("Null value is not supported");
-        }
-
-        if (value instanceof BigDecimal decimal) {
-            /**
-             * If BigDecimal the scale can be taken directly
-             */
-            return decimal.scale();
-        }
-
-        if (NumberUtils.isObjectFloatPointNumber(value)) {
-            /**
-             * Process as float point value
-             */
-            var d = NumberUtils.convertToDouble(value);
-            var d1 = d;
-            var d2 = d;
-            var scale = NumberUtils.getScale(d);
-            var bestScale = scale;
-            for (var i = 0; i < 2; i++) {
-                d1 -= Math.ulp(d1);
-                d2 += Math.ulp(d2);
-                var s = NumberUtils.getScale(d1);
-                if (s < bestScale) {
-                    bestScale = s;
-                }
-                s = NumberUtils.getScale(d2);
-                if (s < bestScale) {
-                    bestScale = s;
-                }
-            }
-            if (scale - bestScale > 1) {
-                return bestScale;
-            } else {
-                return scale;
-            }
-        } else {
-            /**
-             * Process as integer value
-             */
-            return BigDecimal.valueOf(value.longValue()).scale();
-        }
-    }
-
-    private static String getFormatForScale(Number value) {
-        if (value != null) {
-            var scale = getScale(value);
-            var buf = new StringBuilder();
-            buf.append("#");
-            if (scale > 0) {
-                buf.append(".").repeat('#', scale);
-            }
-            return buf.toString();
-        }
-        return null;
     }
 }
