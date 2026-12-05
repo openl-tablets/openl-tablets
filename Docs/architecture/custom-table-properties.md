@@ -862,6 +862,17 @@ Each stage is one change that builds and passes on its own.
       as before. A `specific` rule of the project tells them apart, and the first of two such rules decides.
     - The dispatcher table OpenL Studio shows lists the versions in the order of the same plan.
 7. **OpenL Rule Services.** Requests, the OpenAPI schema with the new names of the value types, logging.
+    - `RuntimeContextModule` of the JSON mapper of a service reads a key of the context that a dimension of the
+      project is named by, and writes it back. `DefaultRulesRuntimeContext.customValues()` gives these attributes.
+    - A value is read by the type of its dimension: a date as the mapper reads dates, a whole number, a text. A
+      code out of the list, a text that does not match the `@pattern` and a value of another type are refused with
+      `Value '<value>' of the attribute '<name>' of the runtime context is not valid.` and the reason, which is the
+      `~pattern.message` for a pattern.
+    - A key no dimension is named by, a label and a `disabled` dimension are dropped, or refused when the service
+      sets `failOnUnknownProperties`.
+    - Still to do: a code of a redefined built-in list such as `country`, which the bean still reads as its enum;
+      the message in the language of `Accept-Language`; the OpenAPI schema; logging; a test through a running
+      service.
 8. **OpenL Studio.** The REST definitions from the model, the editors, the MCP tool.
 9. **Documentation.** `Docs/ref/business-properties.md` as the specification, with the properties reference of
    `Docs/ref/table-types.md` pointing at the built-in files; `Docs/ref/project-structure.md`; the Reference Guide
