@@ -81,7 +81,7 @@ public final class PropertyModelLoader {
      * @throws PropertyModelException when a file has a mistake
      */
     public static PropertyModel load(Map<String, String> files, Set<String> reservedNames) {
-        return build(new Layer(Map.of(), List.of(), new LinkedHashMap<>()), files, reservedNames);
+        return build(new Layer(Map.of(), List.of(), Map.of(), new LinkedHashMap<>()), files, reservedNames);
     }
 
     /**
@@ -128,10 +128,77 @@ public final class PropertyModelLoader {
         sources.values().forEach(source -> dimensions.add(new DimensionReader(source).read()));
         checkNames(dimensions, reservedNames, given.keySet());
         lower.checkShapes(dimensions);
-        locales.forEach(locale -> checkLocale(locale, sources));
+        var translations = new LinkedHashMap<>(lower.locales());
+        given.values().stream().filter(source -> !source.values().isEmpty()).forEach(source -> translations
+            .replaceAll((name, locale) -> dimensionOf(name).equals(source.name()) ? locale.withoutValues() : locale));
+        locales.forEach(locale -> {
+            checkLocale(locale, sources);
+            translations.merge(locale.name(), locale, (low, high) -> high.overLocale(low));
+        });
         var priority = priorityText == null ? inheritedPriority(lower.priority(), dimensions)
                 : readPriority(priorityText, dimensions);
-        return new PropertyModel(dimensions, priority, sources, reservedNames);
+        return new PropertyModel(dimensions, priority, sources, translations, reservedNames);
+    }
+
+    /** The name of the dimension a file of a language translates: {@code channel} for {@code channel_pt_BR}. */
+    private static String dimensionOf(String localeName) {
+        return localeName.substring(0, localeName.indexOf('_'));
+    }
+
+    /**
+     * Gives a dimension the texts of a language: its title, hint and pattern message, the titles and hints of its
+     * table properties, and the display names of its values.
+     *
+     * @param translations the files of the language, the less specific one first; a later file wins
+     */
+    static Dimension localize(Dimension dimension, List<Source> translations) {
+        var texts = new HashMap<String, String>();
+        var names = new HashMap<String, String>();
+        for (var translation : translations) {
+            translation.texts().forEach((key, entry) -> putText(texts, key, entry));
+            translation.values().forEach((key, entry) -> putText(names, key, entry));
+        }
+        if (texts.isEmpty() && names.isEmpty()) {
+            return dimension;
+        }
+        var displayName = texts.getOrDefault(DISPLAY_NAME, dimension.displayName());
+        var properties = dimension.properties().stream().map(property -> {
+            var key = roleKey(property.role());
+            var title = property.displayName().equals(dimension.displayName()) ? displayName : property.displayName();
+            return new TableProperty(property.name(),
+                property.role(),
+                texts.getOrDefault(key + "." + DISPLAY_NAME, title),
+                texts.getOrDefault(key + "." + DESCRIPTION, property.description()));
+        }).toList();
+        var values = dimension.values()
+            .stream()
+            .map(value -> new Value(value.code(), names.getOrDefault(value.code(), value.displayName())))
+            .toList();
+        return new Dimension(dimension.name(),
+            dimension.type(),
+            properties,
+            values,
+            dimension.ownList(),
+            dimension.pattern(),
+            texts.getOrDefault(PATTERN_MESSAGE, dimension.patternMessage()),
+            dimension.status(),
+            displayName,
+            texts.getOrDefault(DESCRIPTION, dimension.description()));
+    }
+
+    private static void putText(Map<String, String> texts, String key, PropertiesUtils.Entry entry) {
+        if (entry.value() != null && !entry.value().isBlank()) {
+            texts.put(key, entry.value().strip());
+        }
+    }
+
+    private static String roleKey(Role role) {
+        return ROLES.entrySet()
+            .stream()
+            .filter(entry -> entry.getValue() == role)
+            .map(Map.Entry::getKey)
+            .findFirst()
+            .orElseThrow();
     }
 
     /** A file of a language gives texts and display names only, for a dimension and for the values it has. */
@@ -297,6 +364,16 @@ public final class PropertyModelLoader {
                 over(texts, lower.texts),
                 values.isEmpty() ? inherited(lower.values) : values,
                 !values.isEmpty() || lower.ownList);
+        }
+
+        /** Puts this file of a language over the file of the same language of a lower layer. */
+        Source overLocale(Source lower) {
+            return new Source(file, settings, over(texts, lower.texts), over(values, lower.values), false);
+        }
+
+        /** This file of a language without its display names, for a dimension whose list a project replaced. */
+        Source withoutValues() {
+            return new Source(file, settings, texts, Map.of(), false);
         }
 
         private static Map<String, PropertiesUtils.Entry> over(Map<String, PropertiesUtils.Entry> high,
@@ -542,10 +619,11 @@ public final class PropertyModelLoader {
      *
      * @param sources       the lines of each dimension by its name
      * @param priority      the rules of the priority
+     * @param locales       the lines of each file of a language by its name; a later model wins
      * @param disagreements what two lower models give differently, by the name of the dimension: the keys of the
      *                      lines, {@link #VALUES} for the list of values; {@link #PRIORITY_FILE} for the rules
      */
-    private record Layer(Map<String, Source> sources, List<PriorityRule> priority,
+    private record Layer(Map<String, Source> sources, List<PriorityRule> priority, Map<String, Source> locales,
                          Map<String, Set<String>> disagreements) {
 
         private static final String VALUES = "the list of values";
@@ -555,6 +633,8 @@ public final class PropertyModelLoader {
             var sources = new LinkedHashMap<>(models.getFirst().sources());
             var priority = models.getFirst().priority();
             var disagreements = new LinkedHashMap<String, Set<String>>();
+            var locales = new LinkedHashMap<String, Source>();
+            models.forEach(model -> locales.putAll(model.locales()));
             for (var model : models.subList(1, models.size())) {
                 for (var source : model.sources().values()) {
                     var merged = merge(sources.get(source.name()), source, base.sources().get(source.name()),
@@ -571,7 +651,7 @@ public final class PropertyModelLoader {
             }
             disagreements.entrySet()
                 .removeIf(entry -> entry.getValue().isEmpty() && !PRIORITY_FILE.equals(entry.getKey()));
-            return new Layer(sources, priority, disagreements);
+            return new Layer(sources, priority, locales, disagreements);
         }
 
         /** Puts the lines two models give to one dimension together; a line only one of them changed wins. */
