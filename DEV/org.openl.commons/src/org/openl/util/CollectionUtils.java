@@ -96,43 +96,6 @@ public final class CollectionUtils {
         return array == null || Array.getLength(array) == 0;
     }
 
-    /**
-     * Return {@code true} if an array contains at least one element. This method is inverse to {@link #isEmpty(Object[])}.
-     *
-     * @param array the checked array.
-     * @return {@code true} if the array contains at least one element.
-     * @throws IllegalArgumentException if the argument is not an array.
-     */
-    public static <T> boolean isNotEmpty(T array) {
-        return !isEmpty(array);
-    }
-
-    /**
-     * Returns a new Collection consisting of the elements of the input collection transformed by the given transformer.
-     * <p>
-     *
-     * @param <I>    the type of object in the input collection.
-     * @param <O>    the type of object in the output collection.
-     * @param col    the collection to get the input from, may be null.
-     * @param mapper the mapper to use.
-     * @return the transformed result (new list).
-     * @throws NullPointerException if the mapper is null.
-     */
-    // Public utility contract: a null collection gives a null result, which its tests pin down.
-    @SuppressWarnings("java:S1168")
-    public static <I, O> @Nullable List<O> map(@Nullable Iterable<I> col, Mapper<? super I, ? extends O> mapper) {
-        if (col == null) {
-            return null;
-        }
-        Objects.requireNonNull(mapper, "mapper cannot be null");
-        int size = col instanceof Collection c ? c.size() : 0;
-        var result = new ArrayList<O>(size);
-        for (I input : col) {
-            var output = mapper.map(input);
-            result.add(output);
-        }
-        return result;
-    }
 
     /**
      * Finds the first element in the given collection which matches the given predicate.
@@ -208,26 +171,6 @@ public final class CollectionUtils {
             i++;
         }
         return result;
-    }
-
-    /**
-     * Defines a functor interface implemented by classes that map one object into another.
-     * <p>
-     * A <code>Mapper</code> converts the input object to the output object. The input object should be left unchanged.
-     *
-     * @param <I> the input type to the mapper.
-     * @param <O> the output type from the mapper.
-     */
-    public interface Mapper<I, O> {
-
-        /**
-         * Maps the input object (leaving it unchanged) into some output object.
-         *
-         * @param input the object to be mapped, should be left unchanged.
-         * @return a mapped object.
-         */
-        O map(I input);
-
     }
 
     /**

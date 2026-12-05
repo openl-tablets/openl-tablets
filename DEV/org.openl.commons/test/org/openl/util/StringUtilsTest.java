@@ -72,29 +72,6 @@ class StringUtilsTest {
     }
 
     @Test
-    void testSplitWS() {
-        assertNull(StringUtils.split(null));
-        assertArrayEquals(new String[]{}, StringUtils.split(""), "Returned array is not empty");
-        assertArrayEquals(new String[]{}, StringUtils.split("  \n\r  \t \r\n  \t\t"), "Returned array is not empty");
-        assertArrayEquals(new String[]{"a", "b", "c"}, StringUtils.split("a b c"), "Returned array is not valid");
-        assertArrayEquals(new String[]{"a", "b", "c"}, StringUtils.split("a \tb\nc"), "Returned array is not valid");
-        assertArrayEquals(new String[]{"a:b:c"}, StringUtils.split("a:b:c"), "Returned array is not valid");
-        assertArrayEquals(new String[]{"a", "b", "c"}, StringUtils.split("a\tb\rc"), "Returned array is not valid");
-        assertArrayEquals(new String[]{"a", "b", "c"},
-                StringUtils.split("a\n\nb c\n"),
-                "Returned array is not valid");
-        assertArrayEquals(new String[]{"a", "b", "c"},
-                StringUtils.split("\t\ta  b c  "),
-                "Returned array is not valid");
-        assertArrayEquals(new String[]{"a"}, StringUtils.split("a  "), "Returned array is not valid");
-        assertArrayEquals(new String[]{"a"}, StringUtils.split("a "), "Returned array is not valid");
-        assertArrayEquals(new String[]{"a"}, StringUtils.split(" a"), "Returned array is not valid");
-        assertArrayEquals(new String[]{"a"}, StringUtils.split("  a"), "Returned array is not valid");
-        assertArrayEquals(new String[]{"a"}, StringUtils.split("  a "), "Returned array is not valid");
-        assertArrayEquals(new String[]{"a"}, StringUtils.split("\t a\n\r"), "Returned array is not valid");
-    }
-
-    @Test
     void testJoinObject() {
         assertNull(StringUtils.join(null, "*"), "Returned string is not valid");
         assertEquals("", StringUtils.join(new Object[]{}, "*"), "Returned string is not valid");

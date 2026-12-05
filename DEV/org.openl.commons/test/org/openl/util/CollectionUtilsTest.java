@@ -104,57 +104,14 @@ class CollectionUtilsTest {
         assertFalse(CollectionUtils.isEmpty(new boolean[]{false}), "Array is empty");
     }
 
-    @Test
-    void testIsNotEmptyPrimitiveObject() {
-        assertFalse(CollectionUtils.isNotEmpty((int[]) null), "Array is not empty");
-        assertFalse(CollectionUtils.isNotEmpty(new int[]{}), "Array is not empty");
-        assertFalse(CollectionUtils.isNotEmpty(new double[]{}), "Array is not empty");
-        assertFalse(CollectionUtils.isNotEmpty(new long[]{}), "Array is not empty");
-        assertFalse(CollectionUtils.isNotEmpty(new short[]{}), "Array is not empty");
-        assertFalse(CollectionUtils.isNotEmpty(new byte[]{}), "Array is not empty");
-        assertFalse(CollectionUtils.isNotEmpty(new char[]{}), "Array is not empty");
-        assertFalse(CollectionUtils.isNotEmpty(new float[]{}), "Array is not empty");
-        assertFalse(CollectionUtils.isNotEmpty(new boolean[]{}), "Array is not empty");
-        assertTrue(CollectionUtils.isNotEmpty(new int[]{0}), "Array is empty");
-        assertTrue(CollectionUtils.isNotEmpty(new double[]{0}), "Array is empty");
-        assertTrue(CollectionUtils.isNotEmpty(new long[]{0}), "Array is empty");
-        assertTrue(CollectionUtils.isNotEmpty(new short[]{0}), "Array is empty");
-        assertTrue(CollectionUtils.isNotEmpty(new byte[]{0}), "Array is empty");
-        assertTrue(CollectionUtils.isNotEmpty(new char[]{0}), "Array is empty");
-        assertTrue(CollectionUtils.isNotEmpty(new float[]{0}), "Array is empty");
-        assertTrue(CollectionUtils.isNotEmpty(new boolean[]{false}), "Array is empty");
-    }
 
     @Test
     void testIsEmptyNotArray() {
         assertThrows(IllegalArgumentException.class, () -> CollectionUtils.isEmpty(0), "IllegalArgumentException is expected but not appeared");
     }
 
-    @Test
-    void testIsNotEmptyNotArray() {
-        assertThrows(IllegalArgumentException.class, () -> CollectionUtils.isNotEmpty(0), "IllegalArgumentException is expected but not appeared");
-    }
 
-    @Test
-    void testMap() {
-        CollectionUtils.Mapper<Integer, String> mapper = Object::toString;
-        assertNull(CollectionUtils.map(null, mapper), "Collection is not null");
-        assertArrayEquals(new String[]{"1", "2", "3"},
-                CollectionUtils.map(Arrays.asList(1, 2, 3), mapper).toArray(),
-                "Returned collection is not correct");
-        assertArrayEquals(new String[]{},
-                CollectionUtils.map(new ArrayList<>(), mapper).toArray(),
-                "Returned collection is not correct");
-        assertArrayEquals(new String[]{"0"},
-                CollectionUtils.map(List.of(0), mapper).toArray(),
-                "Returned collection is not correct");
-    }
 
-    @Test
-    void testNullMapperMap() {
-        var numbers = Arrays.asList(1, 2, 3);
-        assertThrows(NullPointerException.class, () -> CollectionUtils.map(numbers, null), "NullPointerException is expected but not appeared");
-    }
 
     @Test
     void testFindFirst() {
