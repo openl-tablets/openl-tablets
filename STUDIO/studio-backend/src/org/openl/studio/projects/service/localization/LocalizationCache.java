@@ -38,7 +38,6 @@ public final class LocalizationCache {
     /**
      * The messages of a project, read again where a file changed since they were read.
      *
-     * @param project      the project
      * @param dependencies the projects it depends on, directly or through others, the nearest first
      * @return the messages
      */

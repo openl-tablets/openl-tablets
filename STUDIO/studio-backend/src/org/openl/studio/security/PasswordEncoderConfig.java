@@ -29,7 +29,6 @@ class PasswordEncoderConfig {
      * Each algorithm verifies only its own hashes, so the values stored under one algorithm do not match after a
      * switch to the other.
      *
-     * @param algorithm the algorithm
      * @param strength  the bcrypt cost, from 4 to 31
      * @return the encoder
      * @throws IllegalArgumentException if the algorithm is neither {@code bcrypt} nor {@code noop}

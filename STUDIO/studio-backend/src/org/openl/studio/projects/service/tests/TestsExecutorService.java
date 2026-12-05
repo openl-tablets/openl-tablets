@@ -19,7 +19,6 @@ public interface TestsExecutorService {
      * Run all tests in the project.
      *
      * @param listener execution progress listener
-     * @param projectModel project model
      * @param modules the modules the tested tables are written in, kept with the results of the run
      * @param currentOpenedModule if true, run tests only in the currently opened module; otherwise, run tests in all modules
      * @return a future that will be completed with the test run
@@ -33,7 +32,6 @@ public interface TestsExecutorService {
      * Run specified test table and test ranges.
      *
      * @param listener execution progress listener
-     * @param projectModel project model
      * @param modules the modules the tested tables are written in, kept with the results of the run
      * @param table the test table to run
      * @param testRanges the test ranges to run
@@ -51,7 +49,6 @@ public interface TestsExecutorService {
      * Run all tests for the specified table.
      *
      * @param listener execution progress listener
-     * @param projectModel project model
      * @param modules the modules the tested tables are written in, kept with the results of the run
      * @param table the table to run tests for
      * @param currentOpenedModule if true, run tests only in the currently opened module; otherwise, run tests in all modules

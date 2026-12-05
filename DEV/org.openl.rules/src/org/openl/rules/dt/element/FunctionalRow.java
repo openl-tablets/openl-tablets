@@ -594,7 +594,6 @@ public abstract class FunctionalRow implements IDecisionRow {
      * @param declaringClass IOpenClass what declare method
      * @param methodType     return type of method
      * @param openl          openl context
-     * @param bindingContext binding context
      * @return parameter declaration
      */
     // A parameter declaration compiles against the method header and the binding state of the row.

@@ -60,7 +60,6 @@ public class SheetDiffResult {
     /**
      * Get sheets for diff resolution
      *
-     * @param diff diff
      * @return sheets collection
      */
     public Collection<String> getDiffSheets(DiffStatus diff) {

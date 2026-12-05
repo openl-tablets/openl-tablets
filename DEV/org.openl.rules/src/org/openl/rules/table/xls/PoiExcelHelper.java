@@ -284,7 +284,6 @@ public final class PoiExcelHelper {
     /**
      * Gives a cell a style of its own, alike the one it has but for the number format.
      *
-     * @param cell   the cell
      * @param format the index of a built-in number format
      * @return the style the cell takes
      */
@@ -411,7 +410,6 @@ public final class PoiExcelHelper {
         /**
          * The attributes of a font of a workbook.
          *
-         * @param font     the font
          * @param workbook the workbook the font belongs to
          * @return the attributes of the font
          */
@@ -491,7 +489,6 @@ public final class PoiExcelHelper {
         /**
          * The colour as a colour of a workbook, which draws it from its theme.
          *
-         * @param workbook the workbook
          * @return the colour
          */
         public XSSFColor toColor(XSSFWorkbook workbook) {
@@ -507,7 +504,6 @@ public final class PoiExcelHelper {
     /**
      * Every font of a workbook. An {@code .xls} workbook has no font 4: its fonts are numbered past it.
      *
-     * @param workbook the workbook
      * @return the fonts of the workbook
      */
     static List<Font> getFonts(Workbook workbook) {
@@ -525,7 +521,6 @@ public final class PoiExcelHelper {
     /**
      * The font of a workbook with the given attributes: the one the workbook has, or a new one.
      *
-     * @param workbook   the workbook
      * @param attributes the attributes of the font
      * @return the font
      */
@@ -542,7 +537,6 @@ public final class PoiExcelHelper {
     /**
      * A new font of a workbook with the given attributes.
      *
-     * @param workbook   the workbook
      * @param attributes the attributes of the font
      * @return the font
      */
@@ -580,7 +574,6 @@ public final class PoiExcelHelper {
     /**
      * Whether a workbook has a theme to draw a theme colour from: an {@code .xlsx} one with a theme part.
      *
-     * @param workbook the workbook
      * @return whether a theme colour written into it takes the colour of its theme
      */
     public static boolean hasTheme(Workbook workbook) {
@@ -635,7 +628,6 @@ public final class PoiExcelHelper {
      * A colour in the hue, luminance and saturation model of Windows, which Excel tints a colour in. Each counts from
      * 0 to {@link #MAX}, and the colour turns into red, green and blue and back in whole numbers, as Windows turns it.
      *
-     * @param hue the hue
      * @param lum the luminance: 0 is black, {@link #MAX} is white
      * @param sat the saturation: 0 is a grey
      */

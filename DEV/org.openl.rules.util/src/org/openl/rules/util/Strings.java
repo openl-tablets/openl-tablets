@@ -662,7 +662,6 @@ public final class Strings {
      * </code>
      *
      * @param str     any String
-     * @param pattern pattern
      * @return {@code true} if the String matches given pattern
      */
     public static boolean like(@Nullable String str, @Nullable String pattern) {
@@ -774,7 +773,6 @@ public final class Strings {
      * {@code format("{0}, {1}!", "Good evening", "John") = "Good evening, John!"}
      * </pre>
      *
-     * @param pattern pattern
      * @param args    object(s) to format
      * @return formatted string
      * @see MessageFormat

@@ -97,7 +97,6 @@ public final class BindHelper {
      * Checks the condition expression.
      *
      * @param conditionNode  Bound node that represents condition expression.
-     * @param bindingContext Binding context.
      * @return <code>conditionNode</code> in case it is correct, and {@link ErrorBoundNode} in case condition is wrong.
      */
     public static IBoundNode checkConditionBoundNode(IBoundNode conditionNode, IBindingContext bindingContext) {

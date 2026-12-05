@@ -202,7 +202,6 @@ public class MavenDependencyResolver implements DisposableBean {
      * Downloads the libraries the project names by Maven coordinates and those its {@code pom.xml} declares, with the
      * libraries they need at runtime.
      *
-     * @param project the project
      * @param pom     the {@code pom.xml} of the project, or {@code null} when it has none or carries its
      *                libraries, as a project downloaded from the Maven repository does in its {@code lib} folder
      * @return the libraries found, and what went wrong; nothing while no repository is set

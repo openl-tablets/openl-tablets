@@ -256,7 +256,6 @@ public final class ProjectLocalization {
      * The projects a project depends on, directly or through others, the nearest first: the order a rule looks for a
      * message the project lacks in.
      *
-     * @param project   the project
      * @param workspace the projects of the workspace; a dependency it lacks is left out
      * @return the projects, the project itself left out
      */

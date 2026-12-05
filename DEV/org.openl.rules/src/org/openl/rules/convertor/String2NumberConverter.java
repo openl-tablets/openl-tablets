@@ -118,7 +118,6 @@ abstract class String2NumberConverter<T extends Number> implements IString2DataC
      * Converts a number to the required type. Also this method should check range of numbers for avoiding overflows and
      * check type of numbers.
      *
-     * @param number a number
      * @param data   a parsed string to the number
      * @return a wrapped primitive type
      */

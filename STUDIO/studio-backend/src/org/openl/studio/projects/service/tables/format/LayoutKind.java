@@ -97,7 +97,6 @@ enum LayoutKind {
      * kind its header keyword names. A table OpenL Studio shows as of the type Other has no kind: a table of no kind
      * OpenL knows, and a part of a table split into several.
      *
-     * @param table the table
      * @return the kind, or {@code null} for a table of the type Other
      */
     static @Nullable LayoutKind of(IOpenLTable table) {

@@ -82,7 +82,6 @@ public class OverloadedMethodsDictionary {
     /**
      * Checks that entry with passed key already exists.
      *
-     * @param key key
      * @return <code>true</code> if entry already exists; <code>false</code> - otherwise
      */
     private boolean contains(MethodKey key) {

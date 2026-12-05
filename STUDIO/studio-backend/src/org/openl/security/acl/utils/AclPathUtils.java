@@ -38,7 +38,6 @@ public final class AclPathUtils {
      * Builds full repository path.
      *
      * @param repoId repository id
-     * @param path   path
      * @return repository path
      */
     public static String buildRepositoryPath(String repoId, String path) {
@@ -66,7 +65,6 @@ public final class AclPathUtils {
     /**
      * Extracts internal path from project artefact.
      *
-     * @param projectArtefact project artefact
      * @return internal path
      */
     public static String extractInternalPath(AProjectArtefact projectArtefact) {

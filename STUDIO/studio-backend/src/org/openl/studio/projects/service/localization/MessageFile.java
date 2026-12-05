@@ -60,7 +60,6 @@ public record MessageFile(String tag,
     /**
      * One message of the file.
      *
-     * @param key        the key
      * @param text       the text, or {@code null} for a line without a separator: the engine reads no text for its key
      * @param separator  what is written between the key and the text, such as {@code " = "} or {@code ":"}; empty
      *                   for a line without a separator

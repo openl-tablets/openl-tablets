@@ -13,7 +13,6 @@ import org.openl.studio.projects.model.tables.RawTableValueType;
  * Reads the role and the type of a cell of a table, named by its place on the sheet, from the regions the table is
  * laid out in.
  *
- * @param table   the table
  * @param regions its regions
  * @author Yury Molchan
  */

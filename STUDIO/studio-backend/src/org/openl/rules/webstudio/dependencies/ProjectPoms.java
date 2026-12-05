@@ -69,7 +69,6 @@ public final class ProjectPoms {
      * in a database or AWS S3, has its {@code pom.xml} read from the archive and no POM beside it; a project of no
      * design repository finds the POMs inside its folder on disk.
      *
-     * @param project      the project
      * @param folder       the folder of the project on disk, or {@code null} to read the {@code pom.xml} as the
      *                     repository holds it
      * @param dependencies the dependencies the {@code rules.xml} of the project declares, or {@code null}

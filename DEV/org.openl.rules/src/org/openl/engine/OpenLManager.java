@@ -40,9 +40,7 @@ public final class OpenLManager {
      * Makes a method from source using method header descriptor.
      *
      * @param openl          OpenL engine context
-     * @param source         source
      * @param methodHeader   method header descriptor
-     * @param bindingContext binding context
      * @return {@link CompositeMethod} instance
      */
     public static CompositeMethod makeMethod(OpenL openl,
@@ -61,8 +59,6 @@ public final class OpenLManager {
      * Makes a method header from source.
      *
      * @param openl          OpenL engine context
-     * @param source         source
-     * @param bindingContext binding context
      * @return {@link IOpenMethodHeader} instance
      */
     public static IOpenMethodHeader makeMethodHeader(OpenL openl,
@@ -106,11 +102,8 @@ public final class OpenLManager {
      * runtime time.
      *
      * @param openl          OpenL engine context
-     * @param source         source
-     * @param methodName     method name
      * @param signature      method signature
      * @param declaringClass open class that declare method
-     * @param bindingContext binding context
      * @return {@link IOpenMethodHeader} instance
      */
     public static CompositeMethod makeMethodWithUnknownType(OpenL openl,
@@ -147,7 +140,6 @@ public final class OpenLManager {
      * @param openl           OpenL engine context
      * @param source          method source
      * @param compositeMethod {@link CompositeMethod} instance
-     * @param bindingContext  binding context
      */
     public static void compileMethod(OpenL openl,
                                      IOpenSourceCodeModule source,
@@ -178,7 +170,6 @@ public final class OpenLManager {
      * Compiles and runs OpenL script.
      *
      * @param openl  OpenL engine context
-     * @param source source
      * @return result of script execution
      * @throws CompositeOpenlException if errors in the source code
      */
@@ -209,7 +200,6 @@ public final class OpenLManager {
      *
      * @param boundMethodNode method bound node
      * @param header          method header descriptor
-     * @param bindingContext  binding context
      * @return node of bound code that contains information about method
      */
     private static IBoundMethodNode bindMethod(IBoundMethodNode boundMethodNode,

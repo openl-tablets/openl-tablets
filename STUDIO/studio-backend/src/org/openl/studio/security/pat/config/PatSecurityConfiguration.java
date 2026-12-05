@@ -104,10 +104,7 @@ public class PatSecurityConfiguration {
      * PAT-authenticated users have the same authorities as interactively-authenticated users.
      * </p>
      *
-     * @param userDao the user DAO
-     * @param adminUsersInitializer the admin users initializer
      * @param privilegeMapper the privilege mapping function
-     * @param externalGroupService the external group service
      * @return configured UserDetailsService for PAT authentication
      */
     @Bean

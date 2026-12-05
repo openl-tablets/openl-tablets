@@ -89,7 +89,6 @@ public class XlsSheetGridModel extends AGrid implements IWritableGrid {
      * <p>The engine reads a sheet only through the modules of its workbook, so the grid is read through modules of no
      * file.
      *
-     * @param sheet the sheet
      * @return the grid over the sheet
      */
     public static XlsSheetGridModel of(Sheet sheet) {

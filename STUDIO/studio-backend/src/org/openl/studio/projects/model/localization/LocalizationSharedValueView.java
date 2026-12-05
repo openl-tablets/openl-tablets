@@ -8,7 +8,6 @@ import org.jspecify.annotations.Nullable;
 /**
  * The value a project the project depends on gives a key in a language.
  *
- * @param value     the value
  * @param project   the name of the project it comes from
  * @param projectId the id of that project, {@code null} when the workspace of the user does not hold it
  */

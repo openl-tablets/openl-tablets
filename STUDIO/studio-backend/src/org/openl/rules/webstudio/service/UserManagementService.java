@@ -73,7 +73,6 @@ public class UserManagementService {
      *
      * <p>The group privileges are not resolved for the returned users.
      *
-     * @param groupName group name
      * @return users of the group ordered by login name
      */
     @Transactional(readOnly = true)
@@ -88,7 +87,6 @@ public class UserManagementService {
      * Counts the users belonging to the group. A user assigned both directly and through a matched
      * external group is counted once.
      *
-     * @param groupName group name
      * @return number of distinct users of the group
      */
     @Transactional(readOnly = true)
@@ -331,7 +329,6 @@ public class UserManagementService {
     /**
      * Check is user has any active session
      *
-     * @param username username
      * @return {@code true} if action session found, otherwise {@code false}
      */
     public boolean isUserOnline(String username) {

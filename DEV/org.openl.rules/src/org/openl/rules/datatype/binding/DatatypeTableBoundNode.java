@@ -180,8 +180,6 @@ public class DatatypeTableBoundNode implements IMemberBoundNode {
 
     /**
      * Process datatype fields from source table.
-     *
-     * @param bindingContext binding context
      */
     private void readFieldsAndGenerateByteCode(final IBindingContext bindingContext) {
 

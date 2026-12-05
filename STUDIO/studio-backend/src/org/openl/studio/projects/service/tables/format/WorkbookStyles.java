@@ -508,7 +508,6 @@ final class WorkbookStyles {
          * {@link #grouped(TableStyle)}.
          *
          * @param style  the style of the role of the region
-         * @param region the region
          * @param row    the row of the cell, in table coordinates
          * @param groups the rows starting a group, in table coordinates
          * @param bottom the last row of the table, in table coordinates
@@ -548,8 +547,6 @@ final class WorkbookStyles {
     /**
      * What is kept from the cell format a cell had.
      *
-     * @param numberFormat the number format
-     * @param indent       the indent
      * @param fromRight    whether the text is indented from the right, being aligned right
      * @param wrap         whether the text wraps
      * @param rotation     the text rotation

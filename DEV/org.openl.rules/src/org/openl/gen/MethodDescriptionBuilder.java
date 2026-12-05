@@ -69,7 +69,6 @@ public class MethodDescriptionBuilder {
     /**
      * Create method builder from {@link Class} type
      *
-     * @param methodName method name
      * @param returnType method return type
      * @return method parameter builder
      */
@@ -80,7 +79,6 @@ public class MethodDescriptionBuilder {
     /**
      * Create method builder from custom type
      *
-     * @param methodName method name
      * @param returnType method return type
      * @return method parameter builder
      */

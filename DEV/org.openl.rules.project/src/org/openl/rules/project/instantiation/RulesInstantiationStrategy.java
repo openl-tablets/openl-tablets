@@ -50,8 +50,6 @@ public interface RulesInstantiationStrategy {
 
     /**
      * Service that will be used for instantiation.
-     *
-     * @param serviceClass service class.
      */
     void setServiceClass(Class<?> serviceClass);
 

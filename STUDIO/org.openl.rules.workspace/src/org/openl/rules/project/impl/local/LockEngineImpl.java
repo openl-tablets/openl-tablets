@@ -63,7 +63,6 @@ public class LockEngineImpl implements LockEngine {
      *
      * @param repo        repository id. For example: design1, design2, design3 etc.
      * @param branch      branch name. Can be null. Can contain '/' symbol.
-     * @param projectName project name
      * @return the folder where lock file is stored
      */
     private String getId(String repo, String branch, String projectName) {

@@ -55,7 +55,6 @@ public class ExcelFileBuilder {
     /**
      * Generate spreadsheets with environment.
      *
-     * @param spreadsheetModels - spreadsheet models.
      * @param outputStream      - output stream with models.
      */
     public static void generateAlgorithmsModule(List<SpreadsheetModel> spreadsheetModels,

@@ -223,7 +223,6 @@ public final class TablePropertyDefinitionUtils {
     /**
      * Gets the table types in which this property can be defined.
      *
-     * @param propertyName property name.
      * @return the table types in which this property can be defined. An empty array if the property can be defined
      * for each type of tables.
      */

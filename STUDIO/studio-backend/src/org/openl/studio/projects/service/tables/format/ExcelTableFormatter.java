@@ -60,7 +60,6 @@ public final class ExcelTableFormatter {
      * Writes the style into a table, as it stands on its grid. The caller opens the sheet for writing and saves the
      * workbook.
      *
-     * @param table the table
      * @param grid  the table as it stands on its sheet, header included
      * @return whether the table was formatted: a table of the type Other, or of an {@code .xls} workbook, is not
      */
@@ -199,8 +198,6 @@ public final class ExcelTableFormatter {
      * rows and the columns keep the formats they had.
      *
      * <p>It reads every cell of the workbook, so only a formatting of the whole workbook runs it.
-     *
-     * @param workbook the workbook
      */
     public static void removeUnusedStyles(XSSFWorkbook workbook) {
         UnusedStyles.remove(workbook);

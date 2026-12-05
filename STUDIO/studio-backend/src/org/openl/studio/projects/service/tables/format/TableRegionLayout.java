@@ -80,7 +80,6 @@ public final class TableRegionLayout {
      * Whether a table is of a kind OpenL Studio formats: every kind of table but a part of a table split into several
      * ({@code TablePart}) and a table of no kind OpenL knows, which OpenL Studio shows as of the type Other.
      *
-     * @param table the table
      * @return {@code true} when the table is laid out in roles
      */
     public static boolean formats(IOpenLTable table) {

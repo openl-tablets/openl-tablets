@@ -17,7 +17,6 @@ public interface AclObjectIdentityProvider {
      * Get object identity for repository path
      *
      * @param repoId repository id
-     * @param path   path
      * @return repository object identity
      */
     ObjectIdentity getRepositoryOid(String repoId, String path);
@@ -25,7 +24,6 @@ public interface AclObjectIdentityProvider {
     /**
      * Get object identity for project artefact
      *
-     * @param projectArtefact project artefact
      * @return artifact object identity
      */
     ObjectIdentity getArtifactOid(AProjectArtefact projectArtefact);

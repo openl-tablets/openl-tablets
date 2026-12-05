@@ -50,7 +50,6 @@ public class OpenLCompileManager {
      * Compiles module. As a result a module open class will be returned by engine. All errors that occurred during
      * compilation are suppressed.
      *
-     * @param source        source
      * @param executionMode <code>true</code> if module should be compiled in memory optimized mode for only execution
      * @return {@link CompiledOpenClass} instance
      */
@@ -78,8 +77,6 @@ public class OpenLCompileManager {
     /**
      * Parses and binds source.
      *
-     * @param source         source
-     * @param bindingContext binding context
      * @return processed code descriptor
      */
     private ProcessedCode processSource(IOpenSourceCodeModule source,

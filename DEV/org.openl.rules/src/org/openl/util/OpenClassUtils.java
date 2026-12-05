@@ -47,7 +47,6 @@ public final class OpenClassUtils {
      * If provided open class is a primitive then the method returns wrapper class for the provided primitive class,
      * otherwise returns provided object as input parameter.
      *
-     * @param openClass the open class
      * @return wrapper class for the provided primitive class or provided object as input parameter
      */
     public static IOpenClass toWrapperIfPrimitive(IOpenClass openClass) {

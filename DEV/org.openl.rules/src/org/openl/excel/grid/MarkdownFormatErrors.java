@@ -39,7 +39,6 @@ final class MarkdownFormatErrors {
     /**
      * Returns the errors of the problems of a file. The text of the file is read once for all of them.
      *
-     * @param file   the file
      * @param sheets the sheets read from the file, holding the table a problem may show in
      */
     static List<SyntaxNodeException> of(List<MarkdownProblem> problems, XlsWorkbookSourceCodeModule file,

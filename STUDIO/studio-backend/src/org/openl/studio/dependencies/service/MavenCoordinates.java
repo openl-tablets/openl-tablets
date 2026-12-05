@@ -7,7 +7,6 @@ import org.jspecify.annotations.Nullable;
  *
  * @param groupId    the group
  * @param artifactId the artifact
- * @param version    the version
  * @author Yury Molchan
  */
 public record MavenCoordinates(String groupId, String artifactId, String version) {

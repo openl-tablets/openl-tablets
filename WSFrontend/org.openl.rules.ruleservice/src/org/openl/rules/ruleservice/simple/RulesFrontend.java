@@ -14,7 +14,6 @@ public interface RulesFrontend {
      * This method is designed for extending service functionality. Modify returned OpenLService object, can be result
      * of system failure. Please, don't modify returned OpenLService object.
      *
-     * @param serviceName service name
      * @return found service
      */
     OpenLService findServiceByName(String serviceName);

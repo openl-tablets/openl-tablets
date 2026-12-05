@@ -25,7 +25,6 @@ public interface OpenApiParameterService {
      * {@link io.swagger.v3.oas.annotations.Parameter}, and method parameters
      *
      * @param apiContext current OpenAPI context
-     * @param methodInfo method info
      * @param paramInfos the list of query, cookie, path and header method parameters
      * @return collection of parsed parameters
      */

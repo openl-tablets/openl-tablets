@@ -29,7 +29,6 @@ public class PatUserInfoUserDetailsServiceImpl extends UserInfoUserDetailsServic
      * Constructs a new PatUserInfoUserDetailsServiceImpl.
      *
      * @param userDao               the DAO for accessing user data
-     * @param adminUsersInitializer the admin users initializer
      * @param privilegeMapper       the function for mapping user privileges
      * @param externalGroupService  the service for loading external groups
      */

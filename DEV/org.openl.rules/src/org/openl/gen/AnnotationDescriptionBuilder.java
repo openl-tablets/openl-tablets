@@ -25,8 +25,6 @@ public class AnnotationDescriptionBuilder {
     /**
      * Add annotation property
      *
-     * @param propertyName  property name
-     * @param propertyValue property value
      * @return {@link this}
      */
     public AnnotationDescriptionBuilder withProperty(String propertyName, Object propertyValue) {
@@ -37,7 +35,6 @@ public class AnnotationDescriptionBuilder {
     /**
      * Add annotation property
      *
-     * @param propertyName    property name
      * @param typeDescription java type description (when we need to write {@code Object.class} as value)
      */
     public AnnotationDescriptionBuilder withProperty(String propertyName, TypeDescription typeDescription) {
@@ -48,8 +45,6 @@ public class AnnotationDescriptionBuilder {
     /**
      * Add annotation property
      *
-     * @param propertyName  property name
-     * @param propertyValue property value
      * @param array         determines if this property is array or not
      * @return {@link this}
      */
@@ -70,7 +65,6 @@ public class AnnotationDescriptionBuilder {
     /**
      * Create annotation builder from {@link Class} type
      *
-     * @param annotationType annotation type
      * @return annotation builder
      */
     public static AnnotationDescriptionBuilder create(Class<? extends Annotation> annotationType) {

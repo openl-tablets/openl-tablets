@@ -97,7 +97,6 @@ public class ForeignKeyColumnDescriptor extends ColumnDescriptor {
      * Can process array value presented as comma separated elements.
      *
      * @param valuesTable     Logical table representing array values for current table.
-     * @param bindingContext  binding context
      * @param foreignTable    Foreign table with stored info about dependent values.
      * @param foreignKeyIndex index of the foreign key column
      * @return foreign key values

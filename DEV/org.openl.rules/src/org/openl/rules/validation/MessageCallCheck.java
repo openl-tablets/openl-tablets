@@ -43,7 +43,6 @@ public final class MessageCallCheck {
     /**
      * Checks the calls of one module, without the modules it depends on.
      *
-     * @param module the module
      * @param source the messages the calls read: those of the project, its dependencies and its libraries
      * @return the warnings about the calls
      */

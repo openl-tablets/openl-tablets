@@ -9,7 +9,6 @@ public interface MetaInfoReader {
     /**
      * Get meta info for a given row and column.
      *
-     * @param row row
      * @param col column
      * @return meta info
      */

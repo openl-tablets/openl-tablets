@@ -62,7 +62,6 @@ public abstract class AbstractDataTableReader<T extends AbstractDataView, R exte
      * Row 2: Either display names (if row 1 has foreign keys) or first data row
      * Row 3+: Data rows
      *
-     * @param tableBody table body
      * @return row index where data starts
      */
     protected int determineDataStartRow(ITable<?> tableBody) {

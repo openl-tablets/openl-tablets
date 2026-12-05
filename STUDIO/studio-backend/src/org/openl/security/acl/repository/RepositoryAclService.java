@@ -50,7 +50,6 @@ public interface RepositoryAclService extends SimpleRepositoryAclService {
     /**
      * Check if the current user is the owner of the project artefact.
      *
-     * @param projectArtefact project artefact
      * @return {@code true} if the current user is the owner of the project artefact
      */
     boolean isOwner(AProjectArtefact projectArtefact);

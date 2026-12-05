@@ -8,7 +8,6 @@ public interface RepositoryAclServiceProvider {
     /**
      * Get ACL service by repository type
      *
-     * @param repositoryType repository type
      * @return ACL service
      */
     SimpleRepositoryAclService getAclService(String repositoryType);

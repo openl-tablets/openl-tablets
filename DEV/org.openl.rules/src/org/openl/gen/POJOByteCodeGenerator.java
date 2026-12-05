@@ -47,7 +47,6 @@ public class POJOByteCodeGenerator {
     /**
      * @param beanName              name of the generated class, with namespace (e.g. <code>my.test.TestClass</code>)
      * @param beanFields            map of fields, field name as a key, and type as value.
-     * @param parentType            parent type
      * @param additionalConstructor true if required to generate constructor with parameter
      */
     public POJOByteCodeGenerator(String beanName,

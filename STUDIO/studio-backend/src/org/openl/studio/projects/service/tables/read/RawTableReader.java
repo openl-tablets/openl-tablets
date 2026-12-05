@@ -130,7 +130,6 @@ public class RawTableReader extends TableReader<RawTableView, RawTableView.Build
      * of a comparison, so the cells carry nothing a compilation knows of them. The sheet is prepared once for every
      * area read from it.
      *
-     * @param sheet the sheet
      * @return reads the cells of an area of the sheet, row by row, and the styles they name
      */
     public Function<CellRangeAddress, RawTableCells> cellsOf(Sheet sheet) {

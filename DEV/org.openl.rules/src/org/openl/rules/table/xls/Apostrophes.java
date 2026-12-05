@@ -62,8 +62,6 @@ public final class Apostrophes {
 
     /**
      * Sets the apostrophe of a cell by the value it holds.
-     *
-     * @param cell the cell
      */
     public void set(Cell cell) {
         var type = cell.getCellType();

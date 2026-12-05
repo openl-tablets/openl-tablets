@@ -1103,7 +1103,6 @@ public class WorkspaceProjectService extends AbstractProjectService<RulesProject
      * the next read of the project sees it. When the index does not publish it in time, the saved revision stays
      * committed and the save reports incomplete indexing. The save is recorded in the audit log either way.
      *
-     * @param project project
      * @param model   project status update model
      * @throws ProjectException if failed to save project
      * @throws ConflictException if the project index did not publish the saved revision in time
@@ -1431,7 +1430,6 @@ public class WorkspaceProjectService extends AbstractProjectService<RulesProject
     /**
      * Open project
      *
-     * @param project          project
      * @param openDependencies open project dependencies
      * @throws ProjectException if failed to open project
      */
@@ -1720,7 +1718,6 @@ public class WorkspaceProjectService extends AbstractProjectService<RulesProject
     /**
      * Create a new branch, recorded in the audit log.
      *
-     * @param project project
      * @param model   branch creation model
      * @throws ProjectException if failed to create a new branch
      */
@@ -2072,7 +2069,6 @@ public class WorkspaceProjectService extends AbstractProjectService<RulesProject
      * else, and the modules that follow are of no interest to the answer. A query naming no module answers for the
      * whole project and waits for all of it, as it always has.
      *
-     * @param project project
      * @param query   filter query
      * @param page    pagination parameters
      * @return project tables
@@ -2329,7 +2325,6 @@ public class WorkspaceProjectService extends AbstractProjectService<RulesProject
      * on that gives the key while the project writes it in no language, or no file of the workspace, when a library of
      * the project or another resource gives it.
      *
-     * @param project the project
      * @param model   the model of the project, which keeps the messages it read
      * @return where a key is written, by the key
      */
@@ -2350,7 +2345,6 @@ public class WorkspaceProjectService extends AbstractProjectService<RulesProject
      * The ids of the opened projects a project depends on, directly or through others, by the folder each is opened
      * in, so a text one of them gives leads to it.
      *
-     * @param project the project
      * @return the ids by the folder
      */
     public Map<Path, String> dependencyIdsOf(RulesProject project) {
@@ -2560,7 +2554,6 @@ public class WorkspaceProjectService extends AbstractProjectService<RulesProject
      * has no body to shape it by — is read as the grid it is.
      *
      * @param project    project owning the table
-     * @param tableId    table id
      * @param moduleName module to read the table in, or null for the project's own
      * @return table data
      */
@@ -2637,8 +2630,6 @@ public class WorkspaceProjectService extends AbstractProjectService<RulesProject
      * The window lets a caller page through a large table in slices. Cell addresses stay absolute, and
      * {@code totalRows} is set whenever the window omits rows.
      *
-     * @param project    project
-     * @param tableId    table id
      * @param read       the window of rows to return, and whether to attach each cell's Excel style and the roles of
      *                   the cells, and what the compiler knows about each cell. The modules of the read are those of
      *                   the module the table is read through
@@ -2667,8 +2658,6 @@ public class WorkspaceProjectService extends AbstractProjectService<RulesProject
      * whose header leaves its name out, such as a Conditions table headed by its keyword alone or a Test table naming
      * only the table it calls, is reported with an empty name.
      *
-     * @param project project
-     * @param tableId table id
      * @return the table's name, kind and defined properties
      */
     public TablePropertiesView getTableProperties(RulesProject project, String tableId) {
@@ -2687,7 +2676,6 @@ public class WorkspaceProjectService extends AbstractProjectService<RulesProject
      *
      * <p>One entry per module, patterns already resolved to the files they matched.
      *
-     * @param project project
      * @return declared modules
      */
     public List<ModuleViewModel> getModules(RulesProject project) {
@@ -2716,8 +2704,6 @@ public class WorkspaceProjectService extends AbstractProjectService<RulesProject
     /**
      * Get the worksheets of one module.
      *
-     * @param project    project
-     * @param moduleName module name
      * @return worksheets of the module's workbook
      */
     public List<String> getModuleSheets(RulesProject project, String moduleName) {
@@ -3063,8 +3049,6 @@ public class WorkspaceProjectService extends AbstractProjectService<RulesProject
     /**
      * Update table
      *
-     * @param project   project
-     * @param tableId   table id
      * @param tableView new table data
      * @return table id after the write; differs from the id the table had when the write renamed it or changed its
      * {@code id} property
@@ -3082,8 +3066,6 @@ public class WorkspaceProjectService extends AbstractProjectService<RulesProject
     /**
      * Append new lines to table
      *
-     * @param project   project
-     * @param tableId   table id
      * @param tableView lines to append
      * @return table id after the append, which keeps the id the table had
      * @throws ConflictException if the project is held by another user
@@ -3108,8 +3090,6 @@ public class WorkspaceProjectService extends AbstractProjectService<RulesProject
      * the order they are given, each seeing the table as the previous one left it. The workbook is saved once, after
      * the last of them.
      *
-     * @param project project
-     * @param tableId table id
      * @param actions the edits to apply, in order
      * @return table id after the edits; differs from the id the table had when the edits renamed it or changed its
      * {@code id} property
@@ -3325,8 +3305,6 @@ public class WorkspaceProjectService extends AbstractProjectService<RulesProject
      * <p>A table of a Markdown module is a file of its own, and the file is deleted. The last table of such a module
      * is refused: a module folder holds at least one file.
      *
-     * @param project project
-     * @param tableId table id
      * @throws ConflictException if the project is held by another user
      */
     @LockForEditing
@@ -3426,7 +3404,6 @@ public class WorkspaceProjectService extends AbstractProjectService<RulesProject
      * <p>The returned identifier is the copy's own, even when it shares the source's name — a copy kept under the same
      * name is a new version, numbered among the tables sharing that name by where it is written.
      *
-     * @param project       project
      * @param sourceTableId id of the table to copy
      * @param request       the copy request
      * @return the copy's identifier, {@code null} for a newly created module, and the name the copy is shown under

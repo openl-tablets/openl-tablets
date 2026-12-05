@@ -26,7 +26,6 @@ public abstract class AbstractMethodExecutorService {
      * Resolves the executable method from a table. Without runtime context, a dispatcher uses the requested table
      * URI. With runtime context, execution uses the project's dispatcher so context can select the version.
      *
-     * @param projectModel        project model
      * @param table               the table to resolve
      * @param currentOpenedModule if true, resolve from the currently opened module
      * @param runtimeContext      if non-null, re-resolve the method at the project level
@@ -68,7 +67,6 @@ public abstract class AbstractMethodExecutorService {
     /**
      * The compiled state an execution runs against: the whole project, or only the module that is open.
      *
-     * @param projectModel        project model
      * @param currentOpenedModule if true, use the currently opened module
      * @return the compiled state to execute against
      */
@@ -81,7 +79,6 @@ public abstract class AbstractMethodExecutorService {
     /**
      * Retrieves the {@link IDataBase} from the project model's compiled class.
      *
-     * @param projectModel        project model
      * @param currentOpenedModule if true, use the currently opened module
      * @return the database, or {@code null} if unavailable
      */

@@ -78,7 +78,6 @@ public class ProjectLocalizationService {
     /**
      * Every key of the project, in the order they are written: those of the default file first, then the rest.
      *
-     * @param project the project
      * @return the keys
      */
     public List<LocalizationKeyView> keys(RulesProject project) {
@@ -90,10 +89,8 @@ public class ProjectLocalizationService {
      * A page of the keys the query leaves, each with its texts in every language and what the check of the files
      * warns about them.
      *
-     * @param project the project
      * @param query   what the keys are narrowed down to
      * @param key     a key to answer alone, whatever the query; {@code null} for the keys the query leaves
-     * @param page    the page
      * @return the page, with the languages of the project
      */
     public LocalizationMessagesPage messages(RulesProject project,
@@ -126,7 +123,6 @@ public class ProjectLocalizationService {
      * written beside itself first, and only once all of them are written do they take the places of the files: a
      * failure before then changes nothing, and a file that changed since it was read refuses the changes.
      *
-     * @param project the project
      * @param actions the changes, in order
      */
     public void apply(RulesProject project, List<LocalizationAction> actions) {

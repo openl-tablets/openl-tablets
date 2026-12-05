@@ -717,8 +717,6 @@ public class DecisionTableLoader {
     /**
      * Put subtable, that will be displayed at the business view.<br>
      * It must be without method header, properties section, conditions and return headers.
-     *
-     * @param tableSyntaxNode table syntax node
      */
     @SuppressWarnings("StatementWithEmptyBody")
     private void putTableForBusinessView(TableSyntaxNode tableSyntaxNode, boolean transpose) {

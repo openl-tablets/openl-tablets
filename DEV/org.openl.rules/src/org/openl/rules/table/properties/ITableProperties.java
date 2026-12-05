@@ -71,7 +71,6 @@ public interface ITableProperties {
     /**
      * Gets the value of the property by its name.
      *
-     * @param propertyName Property name.
      * @return Property value.
      */
     Object getPropertyValue(String propertyName);

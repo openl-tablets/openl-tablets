@@ -31,7 +31,6 @@ public final class NodeUsageFactory {
      *
      * @param boundNode    bound node to convert
      * @param sourceString source code
-     * @param startIndex   start index
      * @return node usage list
      */
     public static List<NodeUsage> createNodeUsageList(IBoundNode boundNode, String sourceString, int startIndex) {

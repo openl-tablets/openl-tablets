@@ -54,7 +54,6 @@ public class XlsSheetsMatcher {
     /**
      * Finds changes in two sheets from two workbooks.
      *
-     * @param baseWorkbook base workbook
      * @param baseSheet    sheet of {@code baseWorkbook}
      * @param workbook     updated workbook
      * @param sheet        sheet of {@code workbook}
@@ -71,7 +70,6 @@ public class XlsSheetsMatcher {
     /**
      * Equals two sheets from two workbooks.
      *
-     * @param baseCursor base cursor
      * @param cursor     second cursor
      * @return {@code true} if no changes is detected, otherwise {@code false}
      */
@@ -103,7 +101,6 @@ public class XlsSheetsMatcher {
     /**
      * Equals drawings elements from two sheets
      *
-     * @param baseCursor base cursor
      * @param cursor     second cursor
      * @return {@code true} if no changes is detected, otherwise {@code false}
      */
@@ -201,7 +198,6 @@ public class XlsSheetsMatcher {
     /**
      * Equals rows from two sheets
      *
-     * @param baseCursor base cursor
      * @param cursor     second cursor
      * @return {@code true} if no changes is detected, otherwise {@code false}
      */
@@ -252,7 +248,6 @@ public class XlsSheetsMatcher {
     /**
      * Equals cells from two sheets
      *
-     * @param baseCursor base cursor
      * @param cursor     second cursor
      * @return {@code true} if no changes is detected, otherwise {@code false}
      */
@@ -583,7 +578,6 @@ public class XlsSheetsMatcher {
     /**
      * Equals merged regions from two sheets
      *
-     * @param baseCursor base cursor
      * @param cursor     second cursor
      * @return {@code true} if no changes is detected, otherwise {@code false}
      */
@@ -619,7 +613,6 @@ public class XlsSheetsMatcher {
     /**
      * Equals cell comments
      *
-     * @param baseCursor base cursor
      * @param cursor     second cursor
      * @return {@code true} if no changes is detected, otherwise {@code false}
      */
@@ -674,7 +667,6 @@ public class XlsSheetsMatcher {
      * author name matches this pattern, it means that it's a threaded comment, so returns stubbed author. If don't use
      * a stub, copied comment will never visible in Excel
      *
-     * @param comment comment
      * @return return original author or threaded comment stub
      * @see <a href="https://bz.apache.org/bugzilla/show_bug.cgi?id=65462">Apache POI Threaded Comment Issue</a>
      */
@@ -689,7 +681,6 @@ public class XlsSheetsMatcher {
     /**
      * Equals cell styles
      *
-     * @param baseCursor base cursor
      * @param cursor     second cursor
      * @return {@code true} if no changes is detected, otherwise {@code false}
      */
@@ -732,7 +723,6 @@ public class XlsSheetsMatcher {
     /**
      * Equals cell fonts
      *
-     * @param baseCursor base cursor
      * @param cursor     second cursor
      * @return {@code true} if no changes is detected, otherwise {@code false}
      */
@@ -768,7 +758,6 @@ public class XlsSheetsMatcher {
     /**
      * Equals cell borders
      *
-     * @param baseCursor base cursor
      * @param cursor     second cursor
      * @return {@code true} if no changes is detected, otherwise {@code false}
      */
@@ -819,7 +808,6 @@ public class XlsSheetsMatcher {
     /**
      * Equals cell background
      *
-     * @param baseCursor base cursor
      * @param cursor     second cursor
      * @return {@code true} if no changes is detected, otherwise {@code false}
      */
@@ -855,7 +843,6 @@ public class XlsSheetsMatcher {
     /**
      * Try to determine, if cell is empty that means that it has not customization
      *
-     * @param cell cell
      * @return empty or not
      */
     private static boolean isNullOrEmpty(Cell cell) {

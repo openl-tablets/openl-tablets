@@ -83,7 +83,6 @@ public final class ArrayTool {
      * Used the following rules for checking: isEmpty (null) -> true; isEmpty (new Object[] {}) -> true; isEmpty (new
      * Object[] {null, null, ....}) -> true; isEmpty (new Object[] {null, ..., <not null value>, ...}) -> false.
      *
-     * @param array array
      * @return true if array is empty; false - otherwise
      */
     public static boolean isEmpty(Object @Nullable[] array) {

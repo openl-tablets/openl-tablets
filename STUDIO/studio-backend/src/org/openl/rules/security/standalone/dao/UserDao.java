@@ -39,7 +39,6 @@ public interface UserDao extends Dao<User> {
      * Return the users belonging to the group. Both directly assigned users and users having
      * a matched external group with the same name are included. The users are ordered by login name.
      *
-     * @param groupName group name
      * @return users of the group, or an empty list when the group is unknown or empty
      */
     List<User> getUsersInGroup(String groupName);
@@ -48,7 +47,6 @@ public interface UserDao extends Dao<User> {
      * Count the users belonging to the group. A user assigned both directly and through a matched
      * external group is counted once.
      *
-     * @param groupName group name
      * @return number of distinct users of the group
      */
     long countUsersInGroup(String groupName);

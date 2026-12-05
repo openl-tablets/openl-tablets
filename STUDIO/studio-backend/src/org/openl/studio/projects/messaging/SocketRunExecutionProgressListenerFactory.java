@@ -21,8 +21,6 @@ public class SocketRunExecutionProgressListenerFactory {
      * Creates an ExecutionProgressListener that notifies the user via WebSocket about run execution progress.
      *
      * @param user      the user to notify
-     * @param projectId the project ID
-     * @param tableId   the table ID
      * @return an ExecutionProgressListener instance
      */
     public ExecutionProgressListener create(CommonUser user, ProjectId projectId, String tableId) {

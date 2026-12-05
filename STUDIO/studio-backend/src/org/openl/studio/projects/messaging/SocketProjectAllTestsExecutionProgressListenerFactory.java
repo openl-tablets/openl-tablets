@@ -22,7 +22,6 @@ public class SocketProjectAllTestsExecutionProgressListenerFactory {
      * Creates a ProjectTestsExecutionProgressListener that notifies the user via WebSocket about test execution progress.
      *
      * @param user the user to notify
-     * @param projectId the project ID
      * @param mapper a function to map {@link TestUnitsResults} to {@link TestCaseExecutionResult}
      * @return a ProjectTestsExecutionProgressListener instance
      */
@@ -45,8 +44,6 @@ public class SocketProjectAllTestsExecutionProgressListenerFactory {
      * Creates a ProjectTestsExecutionProgressListener that notifies the user via WebSocket about test execution progress for a specific table.
      *
      * @param user the user to notify
-     * @param projectId the project ID
-     * @param tableId the table ID
      * @param mapper a function to map {@link TestUnitsResults} to {@link TestCaseExecutionResult}
      * @return a ProjectTestsExecutionProgressListener instance
      */

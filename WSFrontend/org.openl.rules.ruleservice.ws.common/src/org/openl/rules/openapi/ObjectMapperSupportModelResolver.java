@@ -492,7 +492,6 @@ class ObjectMapperSupportModelResolver extends ModelResolver {
     /**
      * Resolves the schema name for the given annotated type.
      *
-     * @param annotatedType the annotated type
      * @return the resolved schema name
      * @see ModelResolver#resolve(AnnotatedType, ModelConverterContext, Iterator)
      */

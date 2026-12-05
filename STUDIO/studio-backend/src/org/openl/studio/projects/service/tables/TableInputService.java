@@ -26,7 +26,6 @@ public interface TableInputService {
      * Describes the input of a table.
      *
      * @param projectModel        model the table is compiled in
-     * @param table               the table
      * @param currentOpenedModule whether the table is resolved within the opened module only
      * @param objectMapper        mapper configured for the project, writes the parameter values
      * @param schemaGenerator     generator that describes the parameter types

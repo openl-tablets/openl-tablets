@@ -18,7 +18,6 @@ final class PropertiesText {
     /**
      * The line of a message, without its line break.
      *
-     * @param key       the key
      * @param text      the text, or {@code null} for a key with no text at all
      * @param separator what is written between the key and the text, such as {@code " = "}
      */

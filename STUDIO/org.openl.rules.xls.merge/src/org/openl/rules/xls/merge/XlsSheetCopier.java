@@ -190,8 +190,6 @@ public final class XlsSheetCopier {
     /**
      * Removes all rows from sheet, its array formulas first: a row holding a part of an array formula cannot be
      * removed.
-     *
-     * @param sheet sheet
      */
     private static void removeAllRows(Sheet sheet) {
         for (var row : sheet) {

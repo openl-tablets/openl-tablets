@@ -57,7 +57,6 @@ public final class NumberUtils {
      * are {@code NaN} and the infinities. Any other number is held, a {@link BigDecimal} of trailing zeros, such as
      * {@code 100.00}, too.
      *
-     * @param number the number
      * @return whether its {@code double} is the same number
      */
     public static boolean isHeldByDouble(Number number) {
@@ -130,7 +129,6 @@ public final class NumberUtils {
      * <p>The text is a number in plain or scientific notation, such as {@code 0.6666666666666666666666666666666667} or
      * {@code 1E999999999}, with no surrounding whitespace counted.
      *
-     * @param text the text
      * @return the number, or {@code null} when the text is no number or a {@code double} holds it
      */
     public static @Nullable BigDecimal beyondDouble(String text) {

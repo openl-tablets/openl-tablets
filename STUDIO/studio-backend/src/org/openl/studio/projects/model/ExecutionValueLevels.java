@@ -81,7 +81,6 @@ public class ExecutionValueLevels {
      * such as {@code [1..5]}, the way a table cell shows it.
      *
      * @param objectMapper what the value is written with
-     * @param value        the value
      */
     public static boolean opensIntoLines(ObjectMapper objectMapper, @Nullable Object value) {
         if (value == null || value instanceof Throwable || value instanceof Range<?>) {

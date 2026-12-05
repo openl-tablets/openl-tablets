@@ -116,8 +116,6 @@ class ModuleTest {
     /**
      * Execute boolean OpenL expression
      *
-     * @param context
-     * @param expr
      * @return
      */
     private boolean executeBooleanOpenLExprression(Object context, String expr) {
@@ -155,8 +153,6 @@ class ModuleTest {
     /**
      * Execute OpenL expression which returns object
      *
-     * @param context
-     * @param expr
      * @return
      */
     private Object executeOpenLGetExpression(Object context, String expr) {

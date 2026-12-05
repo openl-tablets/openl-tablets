@@ -875,7 +875,6 @@ public class ProjectModel {
      * Whether the table is one the compiler built to choose between the versions of an overloaded rule. It is built
      * again from those versions at every compilation, so it is read and never written or run.
      *
-     * @param table the table
      * @return {@code true} for such a table
      */
     public boolean isGeneratedTable(IOpenLTable table) {

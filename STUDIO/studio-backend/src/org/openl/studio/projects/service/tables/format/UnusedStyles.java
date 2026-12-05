@@ -35,8 +35,6 @@ final class UnusedStyles {
 
     /**
      * Removes the cell formats no cell, row or column uses, then the named styles no cell format links.
-     *
-     * @param workbook the workbook
      */
     static void remove(XSSFWorkbook workbook) {
         var styles = workbook.getStylesSource();

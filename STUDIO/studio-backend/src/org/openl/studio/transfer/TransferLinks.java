@@ -111,7 +111,6 @@ public class TransferLinks {
      *
      * @param id   the id the link is used by
      * @param key  the key the link is kept under
-     * @param link the link
      */
     public record Issued(String id, String key, TransferLink link) {
     }

@@ -199,7 +199,6 @@ public final class Dates {
     /**
      * Check if date is in the leap year
      *
-     * @param date date
      * @return true if year is leap, otherwise false
      */
     public static @Nullable Boolean isLeap(Date date) {
@@ -214,7 +213,6 @@ public final class Dates {
     /**
      * Check if date is in the leap year
      *
-     * @param year year
      * @return true if year is leap, otherwise false
      */
     public static @Nullable Boolean isLeap(Integer year) {
@@ -241,8 +239,6 @@ public final class Dates {
     /**
      * Calculate difference between two dates
      *
-     * @param startDate start date
-     * @param endDate   end date
      * @param unitName  method type
      * @return difference between two dates, or {@code null} when the unit is {@code null} or a date is {@code null}
      * @throws IllegalArgumentException when the unit is not {@code null} and not supported, whatever the dates are

@@ -35,7 +35,6 @@ public interface IBindingContext extends ICastFactory {
     /**
      * Adds new type to binding context.
      *
-     * @param type type
      * @throws DuplicatedTypeException if an error has occurred
      */
     IOpenClass addType(IOpenClass type) throws DuplicatedTypeException;

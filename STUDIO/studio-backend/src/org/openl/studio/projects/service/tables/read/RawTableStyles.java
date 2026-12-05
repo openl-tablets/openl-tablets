@@ -50,7 +50,6 @@ final class RawTableStyles {
      * font.
      *
      * @param style the style to fill
-     * @param font  the font
      * @return the style, for the attributes that follow
      */
     static RawTableCellStyle.RawTableCellStyleBuilder font(RawTableCellStyle.RawTableCellStyleBuilder style,

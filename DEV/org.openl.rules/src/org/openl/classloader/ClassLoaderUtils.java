@@ -31,7 +31,6 @@ public final class ClassLoaderUtils {
 
     /**
      * Define and load a class from the bytecode.
-     * @param className the class name
      * @param bytes the byte code of the class
      * @param loader OpenLClassLoader instance
      * @return initialized class

@@ -17,7 +17,6 @@ public final class GridTableUtils {
     /**
      * Extracts original table.
      *
-     * @param table Table.
      * @return Original table if table is decorator and current table otherwise.
      */
     public static IGridTable getOriginalTable(IGridTable table) {

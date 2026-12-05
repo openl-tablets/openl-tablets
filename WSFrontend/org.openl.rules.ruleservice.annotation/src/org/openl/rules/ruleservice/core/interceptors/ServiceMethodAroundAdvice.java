@@ -12,7 +12,6 @@ public interface ServiceMethodAroundAdvice<T> extends ServiceMethodAdvice {
      * If around advice defined for a service method, invokes this method.
      *
      * @param interfaceMethod   service interface method
-     * @param serviceTargetMethod service target method
      * @param serviceTarget     service bean
      * @param args              method arguments
      */

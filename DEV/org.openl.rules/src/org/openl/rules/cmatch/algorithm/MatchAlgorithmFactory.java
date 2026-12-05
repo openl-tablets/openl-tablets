@@ -10,7 +10,6 @@ public class MatchAlgorithmFactory {
      * <p>
      * You can pass {@literal null} as {@literal nameOfAlgorithm} to get compiler for default algorithm.
      *
-     * @param nameOfAlgorithm name of algorithm
      * @return compiler for algorithm
      * @throws IllegalArgumentException if no algorithm is registered for that name
      */

@@ -51,7 +51,6 @@ public class ProjectSocketNotificationService {
      * Notifies user about test execution status change.
      *
      * @param user user to notify
-     * @param projectId project id
      * @param status new test execution status
      */
     public void notifyProjectTestsExecutionStatus(CommonUser user, ProjectId projectId, TestExecutionStatus status) {
@@ -62,11 +61,6 @@ public class ProjectSocketNotificationService {
 
     /**
      * Notifies user about test execution status change for a specific table.
-     *
-     * @param user user
-     * @param projectId projectId
-     * @param tableId tableId
-     * @param status status
      */
     public void notifyProjectTestsExecutionStatus(CommonUser user, ProjectId projectId, String tableId, TestExecutionStatus status) {
         messagingTemplate.convertAndSendToUser(user.getUserName(),
@@ -78,7 +72,6 @@ public class ProjectSocketNotificationService {
      * Notifies user about executed test case result.
      *
      * @param user user to notify
-     * @param projectId project id
      * @param testCaseExecutionResult executed test case result
      */
     public void notifyProjectTestsExecutionResults(CommonUser user, ProjectId projectId, TestCaseExecutionResult testCaseExecutionResult) {
@@ -89,11 +82,6 @@ public class ProjectSocketNotificationService {
 
     /**
      * Notifies user about executed test case result for a specific table.
-     *
-     * @param user user
-     * @param projectId projectId
-     * @param tableId tableId
-     * @param testCaseExecutionResult testCaseExecutionResult
      */
     public void notifyProjectTestsExecutionResults(CommonUser user, ProjectId projectId, String tableId, TestCaseExecutionResult testCaseExecutionResult) {
         messagingTemplate.convertAndSendToUser(user.getUserName(),
@@ -108,8 +96,6 @@ public class ProjectSocketNotificationService {
      * current stack from the REST API.
      *
      * @param user      user to notify
-     * @param projectId project id
-     * @param tableId   table id
      * @param status    new debug session status
      */
     public void notifyTraceDebugStatus(CommonUser user, ProjectId projectId, String tableId, String status,
@@ -123,8 +109,6 @@ public class ProjectSocketNotificationService {
      * Notifies user about run execution status change for a specific table.
      *
      * @param user      user to notify
-     * @param projectId project id
-     * @param tableId   table id
      * @param status    new run execution status
      */
     public void notifyRunExecutionStatus(CommonUser user, ProjectId projectId, String tableId, ExecutionStatus status) {
@@ -135,8 +119,6 @@ public class ProjectSocketNotificationService {
      * Notifies user about benchmark execution status change for a specific table.
      *
      * @param user      user to notify
-     * @param projectId project id
-     * @param tableId   table id
      * @param status    new benchmark execution status
      */
     public void notifyBenchmarkExecutionStatus(CommonUser user, ProjectId projectId, String tableId, ExecutionStatus status) {
@@ -147,9 +129,6 @@ public class ProjectSocketNotificationService {
      * Notifies user about benchmark execution error for a specific table.
      *
      * @param user         user to notify
-     * @param projectId    project id
-     * @param tableId      table id
-     * @param errorMessage error message
      */
     public void notifyBenchmarkExecutionError(CommonUser user, ProjectId projectId, String tableId, String errorMessage) {
         notifyExecutionError(user, TOPIC_PROJECTS_TABLES_BENCHMARKS, projectId, tableId, errorMessage);
@@ -159,9 +138,6 @@ public class ProjectSocketNotificationService {
      * Notifies user about run execution error for a specific table.
      *
      * @param user         user to notify
-     * @param projectId    project id
-     * @param tableId      table id
-     * @param errorMessage error message
      */
     public void notifyRunExecutionError(CommonUser user, ProjectId projectId, String tableId, String errorMessage) {
         notifyExecutionError(user, TOPIC_PROJECTS_TABLES_RUN, projectId, tableId, errorMessage);

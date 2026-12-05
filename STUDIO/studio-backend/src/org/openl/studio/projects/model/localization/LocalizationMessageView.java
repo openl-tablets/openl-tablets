@@ -11,7 +11,6 @@ import org.jspecify.annotations.Nullable;
 /**
  * A key of the messages with its values in every language of the project.
  *
- * @param key      the key
  * @param values   the values of the key by the language that writes it; {@code null} for a key written without a
  *                 value
  * @param shared   the values the projects the project depends on give the key, by the language; empty when none does

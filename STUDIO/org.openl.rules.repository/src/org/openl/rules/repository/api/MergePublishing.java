@@ -25,7 +25,6 @@ public final class MergePublishing {
      * Runs a merge, telling the listener when the merge starts to publish its result.
      *
      * @param listener told on the thread of the merge, right before the merge is published
-     * @param merge    the merge
      * @param <T>      what the merge returns
      * @return what the merge returns
      * @throws IOException when the merge fails

@@ -8,7 +8,6 @@ import org.openl.studio.common.access.Capabilities;
  * Response DTO used by the field projection tests: its rights hold the base {@link Capabilities} unwrapped, the way
  * the capabilities of a project do.
  *
- * @param id     the id
  * @param rights the rights, the base ones unwrapped among them
  */
 public record RightsTestView(String id, Rights rights) {

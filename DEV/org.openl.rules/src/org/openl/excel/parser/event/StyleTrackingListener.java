@@ -59,7 +59,6 @@ public class StyleTrackingListener implements HSSFListener {
     /**
      * Returns the index of the format string, used by your cell, or -1 if none found
      *
-     * @param cell the cell
      * @return the index of the format string
      */
     public int getFormatIndex(CellValueRecordInterface cell) {

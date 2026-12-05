@@ -36,7 +36,6 @@ public class TypeDescription {
     /**
      * Initialize type description with given parameters
      *
-     * @param typeName type name
      * @throws NullPointerException if type name is null
      */
     public TypeDescription(String typeName) {
@@ -46,7 +45,6 @@ public class TypeDescription {
     /**
      * Initialize type description with given parameters
      *
-     * @param typeName    type name
      * @param annotations type annotations
      * @throws NullPointerException if type name is null
      */

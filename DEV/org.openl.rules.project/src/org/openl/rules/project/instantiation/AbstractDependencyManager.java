@@ -483,7 +483,6 @@ public abstract class AbstractDependencyManager implements IDependencyManager {
      *
      * <p>The class loader of the project reads them after its own classpath. There are none by default.
      *
-     * @param project the project
      * @return the locations of the libraries
      */
     protected List<URL> getLibraries(ProjectDescriptor project) {
@@ -498,7 +497,6 @@ public abstract class AbstractDependencyManager implements IDependencyManager {
      * loader of each project asks first: a class the root class loader has wins, and every project reads the same
      * class of a provided library. There are none by default.
      *
-     * @param project the project
      * @return the locations of the libraries
      */
     protected List<URL> getProvidedLibraries(ProjectDescriptor project) {
@@ -512,7 +510,6 @@ public abstract class AbstractDependencyManager implements IDependencyManager {
      * <p>Every module of the project and the project itself report these messages when they compile. There are none
      * by default.
      *
-     * @param project the project
      * @return the messages
      */
     public Collection<OpenLMessage> getDependencyMessages(ProjectDescriptor project) {

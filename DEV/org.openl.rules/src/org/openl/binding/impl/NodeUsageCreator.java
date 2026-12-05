@@ -24,7 +24,6 @@ interface NodeUsageCreator {
      *
      * @param boundNode    bound node to convert
      * @param sourceString source code
-     * @param startIndex   start index
      * @return converted node usage or empty
      */
     Optional<NodeUsage> create(IBoundNode boundNode, String sourceString, int startIndex);
