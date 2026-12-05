@@ -40,11 +40,15 @@ public class DefaultPropertiesIntersectionFinder {
                 case NO_INTERSECTION, PARTLY_INTERSECTS -> {
                     return 0;
                 }
-                // an equal or unknown intersection does not affect the order
-                default -> { }
+                default -> {
+                    // an equal or unknown intersection does not affect the order
+                }
             }
         }
-        return nested == contains ? 0 : nested ? -1 : 1;
+        if (nested == contains) {
+            return 0;
+        }
+        return nested ? -1 : 1;
     }
 
     protected void initialize() {

@@ -7,8 +7,8 @@ public class DTInfo {
 
     private final int numberHConditions;
     private final int numberVConditions;
-    private DTScale scale = DTScale.STANDARD;
-    private boolean transposed;
+    private final DTScale scale;
+    private final boolean transposed;
 
     DTInfo(int numberHConditions, int numberVConditions, DTScale scale, boolean transposed) {
         this.numberHConditions = numberHConditions;
@@ -18,8 +18,6 @@ public class DTInfo {
     }
 
     DTInfo(int numberHConditions, int numberVConditions, boolean transposed) {
-        this.numberHConditions = numberHConditions;
-        this.numberVConditions = numberVConditions;
-        this.transposed = transposed;
+        this(numberHConditions, numberVConditions, DTScale.STANDARD, transposed);
     }
 }

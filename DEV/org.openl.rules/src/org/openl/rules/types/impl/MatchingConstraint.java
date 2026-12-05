@@ -17,9 +17,8 @@ public class MatchingConstraint<P, C> {
     private final BiPredicate<P, C> notNullsMatcher;
 
     public MatchingResult match(ITableProperties properties, IRulesRuntimeContext context) {
-        var contextValue = this.contextValue.apply(context);
-        var propertyValue = this.propertyValue.apply(properties);
-        return matchValues(propertyValue, contextValue);
+        var actual = contextValue.apply(context);
+        return matchValues(propertyValue.apply(properties), actual);
     }
 
     public MatchingResult matchValues(P propertyValue, C contextValue) {
