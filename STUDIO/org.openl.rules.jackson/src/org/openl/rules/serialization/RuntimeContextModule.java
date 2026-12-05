@@ -18,6 +18,7 @@ import com.fasterxml.jackson.databind.DeserializationConfig;
 import com.fasterxml.jackson.databind.DeserializationContext;
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.JsonDeserializer;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.PropertyName;
 import com.fasterxml.jackson.databind.SerializationConfig;
 import com.fasterxml.jackson.databind.SerializerProvider;
@@ -51,12 +52,42 @@ import org.openl.rules.table.properties.model.Value;
  * @author Yury Molchan
  */
 @NullMarked
-final class RuntimeContextModule extends SimpleModule {
+public final class RuntimeContextModule extends SimpleModule {
 
     private static final Set<String> ENUM_ATTRIBUTES = Arrays.stream(DefaultRulesRuntimeContext.class.getMethods())
         .filter(method -> method.getName().startsWith("get") && method.getReturnType().isEnum())
         .map(method -> Character.toLowerCase(method.getName().charAt(3)) + method.getName().substring(4))
         .collect(Collectors.toUnmodifiableSet());
+
+    /** Makes the mapper read and write the context attributes of the model, and remember the model. */
+    static void register(ObjectMapper mapper, PropertyModel model) {
+        mapper.registerModule(new RuntimeContextModule(model));
+        mapper.setConfig(mapper.getSerializationConfig().withAttribute(PropertyModel.class, model));
+    }
+
+    /** The model of the business properties the mapper reads the runtime context by. */
+    public static PropertyModel modelOf(ObjectMapper mapper) {
+        return mapper.getSerializationConfig().getAttributes().getAttribute(PropertyModel.class) instanceof PropertyModel model
+                ? model
+                : PropertyModel.builtIn();
+    }
+
+    /**
+     * The built-in attributes of an enum a project gave a list of its own. Their values are codes of that list, which
+     * the enum may not have.
+     */
+    public static Set<String> redefined(PropertyModel model) {
+        return model.dimensions()
+            .stream()
+            .filter(dimension -> dimension.ownList() && ENUM_ATTRIBUTES.contains(dimension.name()))
+            .map(Dimension::name)
+            .collect(Collectors.toSet());
+    }
+
+    /** Whether a request may give the dimension a value: a label and a disabled dimension take none. */
+    public static boolean isAttribute(@Nullable Dimension dimension) {
+        return dimension != null && !dimension.isLabel() && dimension.status() != Status.DISABLED;
+    }
 
     RuntimeContextModule(PropertyModel model) {
         super("openl-runtime-context");
@@ -94,18 +125,6 @@ final class RuntimeContextModule extends SimpleModule {
                 return beanProperties;
             }
         });
-    }
-
-    /**
-     * The built-in attributes of an enum a project gave a list of its own. Their values are codes of that list, which
-     * the enum may not have.
-     */
-    private static Set<String> redefined(PropertyModel model) {
-        return model.dimensions()
-            .stream()
-            .filter(dimension -> dimension.ownList() && ENUM_ATTRIBUTES.contains(dimension.name()))
-            .map(Dimension::name)
-            .collect(Collectors.toSet());
     }
 
     /** Writes the code of a redefined built-in attribute, which its typed getter may have no constant for. */
@@ -172,7 +191,7 @@ final class RuntimeContextModule extends SimpleModule {
                                        String name,
                                        Object value) throws IOException {
             var dimension = model.dimension(name);
-            if (dimension == null || dimension.isLabel() || dimension.status() == Status.DISABLED) {
+            if (dimension == null || !isAttribute(dimension)) {
                 if (context.isEnabled(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES)) {
                     throw UnrecognizedPropertyException
                         .from(parser, DefaultRulesRuntimeContext.class, name, List.of());
