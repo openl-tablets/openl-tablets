@@ -861,7 +861,7 @@ Each stage is one change that builds and passes on its own.
     - Two tables each narrower than the other in one dimension fail the call with `Ambiguous dispatch for method`
       as before. A `specific` rule of the project tells them apart, and the first of two such rules decides.
     - The dispatcher table OpenL Studio shows lists the versions in the order of the same plan.
-7. **OpenL Rule Services.** Requests, the OpenAPI schema with the new names of the value types, logging.
+7. **OpenL Rule Services.** Done. Requests, the OpenAPI schema of the context, logging.
     - `RuntimeContextModule` of the JSON mapper of a service reads a key of the context that a dimension of the
       project is named by, and writes it back. `DefaultRulesRuntimeContext.customValues()` gives these attributes.
     - A value is read by the type of its dimension: a date as the mapper reads dates, a whole number, a text. A
@@ -887,7 +887,11 @@ Each stage is one change that builds and passes on its own.
       the thread that serves it.
     - Logging needs no change: a stored request and response hold the JSON of the context, which the same mapper
       writes with the attributes of the project.
-    - Still to do: a test through a running service.
+    - A refused value is an `InvalidContextAttributeException`, whose message `JsonErrorMessages` passes to the
+      caller as it is: the answer is `400` with the type `BAD_REQUEST`. Every other message of Jackson stays hidden.
+    - `ITEST/itest.smoke` deploys the project `business-properties` and calls it: an attribute of the project, a
+      code of a redefined built-in list, a text of a pattern, the refusals, the message in French, a key no
+      dimension is named by, and the OpenAPI document.
 8. **OpenL Studio.** The REST definitions from the model, the editors, the MCP tool.
 9. **Documentation.** `Docs/ref/business-properties.md` as the specification, with the properties reference of
    `Docs/ref/table-types.md` pointing at the built-in files; `Docs/ref/project-structure.md`; the Reference Guide

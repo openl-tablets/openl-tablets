@@ -1,0 +1,9 @@
+<project>
+    <name>business-properties</name>
+    <modules>
+        <module>
+            <name>Greeting</name>
+            <rules-root path="Greeting.xlsx"/>
+        </module>
+    </modules>
+</project>
