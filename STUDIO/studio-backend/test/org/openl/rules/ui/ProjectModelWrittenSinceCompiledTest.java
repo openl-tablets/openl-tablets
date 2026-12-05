@@ -5,12 +5,12 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
+import static org.openl.rules.ui.ProjectModelTestProjects.awaitCompiled;
+
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
-import java.util.concurrent.CancellationException;
-import java.util.concurrent.CompletionException;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -206,13 +206,5 @@ class ProjectModelWrittenSinceCompiledTest {
     /** Saves the workbook of the open module, as a write of one of its tables does. */
     private static void saveWorkbookOf(ProjectModel model) throws IOException {
         model.getXlsModuleNode().getWorkbookSyntaxNodes()[0].getWorkbookSourceCodeModule().save();
-    }
-
-    private static void awaitCompiled(ProjectModel model) {
-        try {
-            model.getCurrentCompilation().future().join();
-        } catch (CancellationException | CompletionException ended) {
-            // However the compilation ended, what it built is what the model answers with.
-        }
     }
 }

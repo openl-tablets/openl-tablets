@@ -1,5 +1,6 @@
 package org.openl.rules.helpers;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -9,92 +10,27 @@ class DoubleRangeContainsTest {
 
     @Test
     void testContains_ValueInsideRange() {
-        var range = new DoubleRange(15.0, 25.0); // Represents [15.0, 25.0]
-        assertFalse(range.contains(Double.NEGATIVE_INFINITY), "Should contain a value in the middle of the range.");
-        assertFalse(range.contains(-999999999.99), "Should contain a value in the middle of the range.");
-        assertFalse(range.contains(14.999), "Should contain a value in the middle of the range.");
-        assertTrue(range.contains(15.0), "Should contain a value in the middle of the range.");
-        assertTrue(range.contains(15.001), "Should contain a value in the middle of the range.");
-        assertTrue(range.contains(20.0), "Should contain a value in the middle of the range.");
-        assertTrue(range.contains(24.999), "Should contain a value in the middle of the range.");
-        assertTrue(range.contains(25.0), "Should contain a value in the middle of the range.");
-        assertFalse(range.contains(25.001), "Should contain a value in the middle of the range.");
-        assertFalse(range.contains(999999999.99), "Should contain a value in the middle of the range.");
-        assertFalse(range.contains(Double.POSITIVE_INFINITY), "Should contain a value in the middle of the range.");
-        assertFalse(range.contains(Double.NaN), "Should contain a value in the middle of the range.");
-        assertFalse(range.contains((Double) null), "Should contain a value in the middle of the range.");
+        assertBounds(new DoubleRange(15.0, 25.0), true, true);
     }
 
     @Test
     void testContains_ValueInsideClosedClosedRange() {
-        var range = new DoubleRange("[15.0; 25.0]");
-        assertFalse(range.contains(Double.NEGATIVE_INFINITY), "Should contain a value in the middle of the range.");
-        assertFalse(range.contains(-999999999.99), "Should contain a value in the middle of the range.");
-        assertFalse(range.contains(14.999), "Should contain a value in the middle of the range.");
-        assertTrue(range.contains(15.0), "Should contain a value in the middle of the range.");
-        assertTrue(range.contains(15.001), "Should contain a value in the middle of the range.");
-        assertTrue(range.contains(20.0), "Should contain a value in the middle of the range.");
-        assertTrue(range.contains(24.999), "Should contain a value in the middle of the range.");
-        assertTrue(range.contains(25.0), "Should contain a value in the middle of the range.");
-        assertFalse(range.contains(25.001), "Should contain a value in the middle of the range.");
-        assertFalse(range.contains(999999999.99), "Should contain a value in the middle of the range.");
-        assertFalse(range.contains(Double.POSITIVE_INFINITY), "Should contain a value in the middle of the range.");
-        assertFalse(range.contains(Double.NaN), "Should contain a value in the middle of the range.");
-        assertFalse(range.contains((Double) null), "Should contain a value in the middle of the range.");
+        assertBounds(new DoubleRange("[15.0; 25.0]"), true, true);
     }
 
     @Test
     void testContains_ValueInsideClosedOpenedRange() {
-        var range = new DoubleRange("[15.0; 25.0)");
-        assertFalse(range.contains(Double.NEGATIVE_INFINITY), "Should contain a value in the middle of the range.");
-        assertFalse(range.contains(-999999999.99), "Should contain a value in the middle of the range.");
-        assertFalse(range.contains(14.999), "Should contain a value in the middle of the range.");
-        assertTrue(range.contains(15.0), "Should contain a value in the middle of the range.");
-        assertTrue(range.contains(15.001), "Should contain a value in the middle of the range.");
-        assertTrue(range.contains(20.0), "Should contain a value in the middle of the range.");
-        assertTrue(range.contains(24.999), "Should contain a value in the middle of the range.");
-        assertFalse(range.contains(25.0), "Should contain a value in the middle of the range.");
-        assertFalse(range.contains(25.001), "Should contain a value in the middle of the range.");
-        assertFalse(range.contains(999999999.99), "Should contain a value in the middle of the range.");
-        assertFalse(range.contains(Double.POSITIVE_INFINITY), "Should contain a value in the middle of the range.");
-        assertFalse(range.contains(Double.NaN), "Should contain a value in the middle of the range.");
-        assertFalse(range.contains((Double) null), "Should contain a value in the middle of the range.");
+        assertBounds(new DoubleRange("[15.0; 25.0)"), true, false);
     }
 
     @Test
     void testContains_ValueInsideOpenedClosedRange() {
-        var range = new DoubleRange("(15.0; 25.0]");
-        assertFalse(range.contains(Double.NEGATIVE_INFINITY), "Should contain a value in the middle of the range.");
-        assertFalse(range.contains(-999999999.99), "Should contain a value in the middle of the range.");
-        assertFalse(range.contains(14.999), "Should contain a value in the middle of the range.");
-        assertFalse(range.contains(15.0), "Should contain a value in the middle of the range.");
-        assertTrue(range.contains(15.001), "Should contain a value in the middle of the range.");
-        assertTrue(range.contains(20.0), "Should contain a value in the middle of the range.");
-        assertTrue(range.contains(24.999), "Should contain a value in the middle of the range.");
-        assertTrue(range.contains(25.0), "Should contain a value in the middle of the range.");
-        assertFalse(range.contains(25.001), "Should contain a value in the middle of the range.");
-        assertFalse(range.contains(999999999.99), "Should contain a value in the middle of the range.");
-        assertFalse(range.contains(Double.POSITIVE_INFINITY), "Should contain a value in the middle of the range.");
-        assertFalse(range.contains(Double.NaN), "Should contain a value in the middle of the range.");
-        assertFalse(range.contains((Double) null), "Should contain a value in the middle of the range.");
+        assertBounds(new DoubleRange("(15.0; 25.0]"), false, true);
     }
 
     @Test
     void testContains_ValueInsideOpenedOpenedRange() {
-        var range = new DoubleRange("(15.0; 25.0)");
-        assertFalse(range.contains(Double.NEGATIVE_INFINITY), "Should contain a value in the middle of the range.");
-        assertFalse(range.contains(-999999999.99), "Should contain a value in the middle of the range.");
-        assertFalse(range.contains(14.999), "Should contain a value in the middle of the range.");
-        assertFalse(range.contains(15.0), "Should contain a value in the middle of the range.");
-        assertTrue(range.contains(15.001), "Should contain a value in the middle of the range.");
-        assertTrue(range.contains(20.0), "Should contain a value in the middle of the range.");
-        assertTrue(range.contains(24.999), "Should contain a value in the middle of the range.");
-        assertFalse(range.contains(25.0), "Should contain a value in the middle of the range.");
-        assertFalse(range.contains(25.001), "Should contain a value in the middle of the range.");
-        assertFalse(range.contains(999999999.99), "Should contain a value in the middle of the range.");
-        assertFalse(range.contains(Double.POSITIVE_INFINITY), "Should contain a value in the middle of the range.");
-        assertFalse(range.contains(Double.NaN), "Should contain a value in the middle of the range.");
-        assertFalse(range.contains((Double) null), "Should contain a value in the middle of the range.");
+        assertBounds(new DoubleRange("(15.0; 25.0)"), false, false);
     }
 
     @Test
@@ -171,5 +107,22 @@ class DoubleRangeContainsTest {
         assertFalse(range.contains(Double.POSITIVE_INFINITY), "Should contain positive infinity.");
         assertFalse(range.contains(Double.NaN), "Should not contain the NaN value.");
         assertFalse(range.contains((Double) null), "Should return false for a null input.");
+    }
+
+    private static void assertBounds(DoubleRange range, boolean lower, boolean upper) {
+        var message = "Should contain a value in the middle of the range.";
+        assertFalse(range.contains(Double.NEGATIVE_INFINITY), message);
+        assertFalse(range.contains(-999999999.99), message);
+        assertFalse(range.contains(14.999), message);
+        assertEquals(lower, range.contains(15.0), message);
+        assertTrue(range.contains(15.001), message);
+        assertTrue(range.contains(20.0), message);
+        assertTrue(range.contains(24.999), message);
+        assertEquals(upper, range.contains(25.0), message);
+        assertFalse(range.contains(25.001), message);
+        assertFalse(range.contains(999999999.99), message);
+        assertFalse(range.contains(Double.POSITIVE_INFINITY), message);
+        assertFalse(range.contains(Double.NaN), message);
+        assertFalse(range.contains((Double) null), message);
     }
 }

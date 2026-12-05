@@ -1,5 +1,6 @@
 package org.openl.rules.table.properties.def;
 
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.fail;
 
 import java.util.Arrays;
@@ -67,9 +68,7 @@ class DefaultPropertyDefinitionsTest {
                             break;
                         }
                     }
-                    if (!found) {
-                        fail(failMessage);
-                    }
+                    assertTrue(found, failMessage);
                 }
             }
         }

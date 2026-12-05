@@ -7,6 +7,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
+import static org.openl.rules.ui.ProjectModelTestProjects.awaitCompiled;
+
 import java.io.IOException;
 import java.io.OutputStream;
 import java.nio.file.Files;
@@ -14,8 +16,6 @@ import java.nio.file.Path;
 import java.util.Collection;
 import java.util.List;
 import java.util.Locale;
-import java.util.concurrent.CancellationException;
-import java.util.concurrent.CompletionException;
 
 import org.apache.poi.hssf.usermodel.HSSFWorkbook;
 import org.junit.jupiter.api.AfterEach;
@@ -77,7 +77,7 @@ class ProjectModelLocalizationTest {
     @Test
     void checksTheFilesAsTheFirstStepAndTheCallsAsTheModulesCompile() throws Exception {
         model.setModuleInfo(main());
-        awaitCompiled();
+        awaitCompiled(model);
 
         var status = model.getCompilationStatus();
 
@@ -92,7 +92,7 @@ class ProjectModelLocalizationTest {
     @Test
     void checksAWriteOfTheFilesAgainWithoutCompilingAnything() throws Exception {
         model.setModuleInfo(main());
-        awaitCompiled();
+        awaitCompiled(model);
         var compiled = model.getCurrentCompilation();
 
         writeMessages("greeting = Hello, {0} and {1}!\n");
@@ -121,7 +121,7 @@ class ProjectModelLocalizationTest {
     void countsNoStepForAProjectWithoutLocalizationFiles() throws Exception {
         Files.delete(folder.resolve("i18n/message.properties"));
         model.setModuleInfo(main());
-        awaitCompiled();
+        awaitCompiled(model);
 
         var status = model.getCompilationStatus();
 
@@ -133,14 +133,6 @@ class ProjectModelLocalizationTest {
 
     private Module main() {
         return project.getModules().getFirst();
-    }
-
-    private void awaitCompiled() {
-        try {
-            model.getCurrentCompilation().future().join();
-        } catch (CancellationException | CompletionException ended) {
-            // However the compilation ended, what it built is what the model answers with.
-        }
     }
 
     private void writeMessages(String text) throws IOException {

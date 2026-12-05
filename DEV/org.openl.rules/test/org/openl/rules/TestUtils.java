@@ -1,5 +1,6 @@
 package org.openl.rules;
 
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.fail;
 
 import java.io.PrintWriter;
@@ -92,9 +93,7 @@ public class TestUtils {
                     break;
                 }
             }
-            if (!messageIsFound) {
-                fail("Message \"" + expectedMessage + "\" is expected, but has not been found");
-            }
+            assertTrue(messageIsFound, "Message \"" + expectedMessage + "\" is expected, but has not been found");
         }
     }
 

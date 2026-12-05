@@ -8,12 +8,12 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
+import static org.openl.rules.ui.ProjectModelTestProjects.awaitCompiled;
+
 import java.nio.file.Path;
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.concurrent.CancellationException;
-import java.util.concurrent.CompletionException;
 
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
@@ -182,13 +182,5 @@ class ProjectModelResetTest {
         var model = new ProjectModel(studio);
         models.add(model);
         return model;
-    }
-
-    private static void awaitCompiled(ProjectModel model) {
-        try {
-            model.getCurrentCompilation().future().join();
-        } catch (CancellationException | CompletionException ended) {
-            // However the compilation ended, what it built is what the model answers with.
-        }
     }
 }

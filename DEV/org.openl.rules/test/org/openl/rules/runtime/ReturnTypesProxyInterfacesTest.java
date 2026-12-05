@@ -4,7 +4,7 @@ package org.openl.rules.runtime;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.fail;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import org.junit.jupiter.api.Test;
 
@@ -35,46 +35,26 @@ class ReturnTypesProxyInterfacesTest {
 
     @Test
     void testVoidReturnType() {
-        try {
-            initInstance(VoidReturnType.class);
-        } catch (RuntimeException e) {
-            assertReturnTypeException(EXP_MSG.formatted("java.lang.Long", "doSomething", "void"), e);
-            return;
-        }
-        fail("Must be failed with return type mismatch exception");
+        assertReturnTypeException(EXP_MSG.formatted("java.lang.Long", "doSomething", "void"),
+                assertThrows(RuntimeException.class, () -> initInstance(VoidReturnType.class), "Must be failed with return type mismatch exception"));
     }
 
     @Test
     void testArrayReturnType() {
-        try {
-            initInstance(ArrayReturnType.class);
-        } catch (RuntimeException e) {
-            assertReturnTypeException(EXP_MSG.formatted("java.lang.Long", "doSomething", "[Ljava.lang.Long;"), e);
-            return;
-        }
-        fail("Must be failed with return type mismatch exception");
+        assertReturnTypeException(EXP_MSG.formatted("java.lang.Long", "doSomething", "[Ljava.lang.Long;"),
+                assertThrows(RuntimeException.class, () -> initInstance(ArrayReturnType.class), "Must be failed with return type mismatch exception"));
     }
 
     @Test
     void testCannotCastReturnType() {
-        try {
-            initInstance(CannotCastReturnType.class);
-        } catch (RuntimeException e) {
-            assertReturnTypeException(EXP_MSG.formatted("java.lang.Long", "doSomething", "java.lang.Integer"), e);
-            return;
-        }
-        fail("Must be failed with return type mismatch exception");
+        assertReturnTypeException(EXP_MSG.formatted("java.lang.Long", "doSomething", "java.lang.Integer"),
+                assertThrows(RuntimeException.class, () -> initInstance(CannotCastReturnType.class), "Must be failed with return type mismatch exception"));
     }
 
     @Test
     void testLongArrayReturnType() {
-        try {
-            initInstance(LongArrayReturnType.class);
-        } catch (RuntimeException e) {
-            assertReturnTypeException(EXP_MSG.formatted("[J", "doArray", "[Ljava.lang.Long;"), e);
-            return;
-        }
-        fail("Must be failed with return type mismatch exception");
+        assertReturnTypeException(EXP_MSG.formatted("[J", "doArray", "[Ljava.lang.Long;"),
+                assertThrows(RuntimeException.class, () -> initInstance(LongArrayReturnType.class), "Must be failed with return type mismatch exception"));
     }
 
     @Test

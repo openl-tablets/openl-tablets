@@ -392,10 +392,7 @@ class GitRepositoryTest {
                 new FileItem("rules/project1/new-path/file4", IOUtils.toInputStream("Added")),
                 new FileItem("rules/project1/file2", IOUtils.toInputStream("Modified")));
 
-        var folderData = new FileData();
-        folderData.setName("rules/project1");
-        folderData.setAuthor(new UserInfo("jsmith", "jsmith@email", "John Smith"));
-        folderData.setComment("Bulk change");
+        var folderData = fileData("rules/project1", "Bulk change");
 
         var savedData = repo.save(folderData, changes, ChangesetType.FULL);
         assertNotNull(savedData);
@@ -420,10 +417,7 @@ class GitRepositoryTest {
         var changes = List.of(
                 new FileItem("rules/project1/root-save.txt", IOUtils.toInputStream("One")),
                 new FileItem("rules/project3/root-save.txt", IOUtils.toInputStream("Two")));
-        var folderData = new FileData();
-        folderData.setName("");
-        folderData.setAuthor(new UserInfo("jsmith", "jsmith@email", "John Smith"));
-        folderData.setComment("Files of several folders");
+        var folderData = fileData("", "Files of several folders");
 
         var savedData = repo.save(folderData, changes, ChangesetType.DIFF);
 
@@ -436,10 +430,7 @@ class GitRepositoryTest {
 
     @Test
     void delete() throws IOException {
-        var fileData = new FileData();
-        fileData.setName("rules/project1/file2");
-        fileData.setComment("Delete file 2");
-        fileData.setAuthor(new UserInfo("jsmith", "jsmith@email", "John Smith"));
+        var fileData = fileData("rules/project1/file2", "Delete file 2");
         var deleted = repo.delete(fileData);
         assertTrue(deleted, "'file2' has not been deleted");
 
@@ -450,10 +441,7 @@ class GitRepositoryTest {
         assertEquals(3, repo.listHistory(projectPath).size());
 
         // Delete the project
-        var projectData = new FileData();
-        projectData.setName(projectPath);
-        projectData.setComment("Delete project1");
-        projectData.setAuthor(new UserInfo("jsmith", "jsmith@email", "John Smith"));
+        var projectData = fileData(projectPath, "Delete project1");
         assertTrue(repo.delete(projectData), "'project1' has not been deleted");
 
         var deletedProject = repo.check(projectPath);
@@ -492,10 +480,7 @@ class GitRepositoryTest {
         final var name = FOLDER_IN_REPOSITORY;
 
         // Delete the project in main branch
-        var fileData = new FileData();
-        fileData.setName(name);
-        fileData.setComment("Delete project1");
-        fileData.setAuthor(new UserInfo("jsmith", "jsmith@email", "John Smith"));
+        var fileData = fileData(name, "Delete project1");
         var deleted = repo.delete(fileData);
         assertTrue(deleted, "'file2' has not been deleted");
 
@@ -583,10 +568,7 @@ class GitRepositoryTest {
 
     @Test
     void copyHistory() throws IOException {
-        var dest = new FileData();
-        dest.setName("rules/project1/file2-copy");
-        dest.setComment("Copy file 2");
-        dest.setAuthor(new UserInfo("jsmith", "jsmith@email", "John Smith"));
+        var dest = fileData("rules/project1/file2-copy", "Copy file 2");
 
         var copy = repo.copyHistory("rules/project1/file2", dest, "Rules_2");
         assertNotNull(copy);
@@ -598,10 +580,7 @@ class GitRepositoryTest {
         assertEquals("Rules_5", copy.getVersion());
         assertEquals("Hello.", readText(repo.read("rules/project1/file2-copy")));
 
-        var destProject = new FileData();
-        destProject.setName("rules/project2");
-        destProject.setComment("Copy of project1");
-        destProject.setAuthor(new UserInfo("jsmith", "jsmith@email", "John Smith"));
+        var destProject = fileData("rules/project2", "Copy of project1");
         var project2 = repo.copyHistory("rules/project1", destProject, "Rules_2");
         assertNotNull(project2);
         assertEquals("rules/project2", project2.getName());
@@ -982,10 +961,7 @@ class GitRepositoryTest {
                     new FileItem("rules/project1/new-path/file4", IOUtils.toInputStream("Added")),
                     new FileItem(conflictedFile, IOUtils.toInputStream(text1)));
 
-            var folderData1 = new FileData();
-            folderData1.setName("rules/project1");
-            folderData1.setAuthor(new UserInfo("jsmith", "jsmith@email", "John Smith"));
-            folderData1.setComment("Bulk change by John");
+            var folderData1 = fileData("rules/project1", "Bulk change by John");
 
             var save1 = repository1.save(folderData1, changes1, ChangesetType.DIFF);
             theirCommit = save1.getVersion();
@@ -1094,10 +1070,7 @@ class GitRepositoryTest {
                     new FileItem("rules/project1/new-path/file4", IOUtils.toInputStream("Added")),
                     new FileItem(conflictedFile, IOUtils.toInputStream(text1)));
 
-            var folderData1 = new FileData();
-            folderData1.setName("rules/project1");
-            folderData1.setAuthor(new UserInfo("jsmith", "jsmith@email", "John Smith"));
-            folderData1.setComment("Bulk change by John");
+            var folderData1 = fileData("rules/project1", "Bulk change by John");
 
             var save1 = repository1.save(folderData1, changes1, ChangesetType.DIFF);
             theirCommit = save1.getVersion();
@@ -1177,10 +1150,7 @@ class GitRepositoryTest {
                     new FileItem("rules/project1/new-path/file4", IOUtils.toInputStream("Added")),
                     new FileItem(conflictedFile, IOUtils.toInputStream(text1)));
 
-            var folderData1 = new FileData();
-            folderData1.setName("rules/project1");
-            folderData1.setAuthor(new UserInfo("jsmith", "jsmith@email", "John Smith"));
-            folderData1.setComment("Bulk change by John");
+            var folderData1 = fileData("rules/project1", "Bulk change by John");
 
             var save1 = repository1.save(folderData1, changes1, ChangesetType.DIFF);
             theirCommit = save1.getVersion();
@@ -1552,15 +1522,18 @@ class GitRepositoryTest {
     private static void assertListEquals(List<String> expected, List<String> actual) {
         List<String> rest = new ArrayList<>(actual);
         rest.removeAll(expected);
-        if (!rest.isEmpty()) {
-            fail("Unexpected items: %s".formatted(String.join(", ", rest)));
-        }
+        assertTrue(rest.isEmpty(), "Unexpected items: %s".formatted(String.join(", ", rest)));
 
         rest = new ArrayList<>(expected);
         rest.removeAll(actual);
-        if (!rest.isEmpty()) {
-            fail("Missed expected items: %s".formatted(String.join(", ", rest)));
-        }
+        assertTrue(rest.isEmpty(), "Missed expected items: %s".formatted(String.join(", ", rest)));
     }
 
+    private static FileData fileData(String name, String comment) {
+        var data = new FileData();
+        data.setName(name);
+        data.setComment(comment);
+        data.setAuthor(new UserInfo("jsmith", "jsmith@email", "John Smith"));
+        return data;
+    }
 }

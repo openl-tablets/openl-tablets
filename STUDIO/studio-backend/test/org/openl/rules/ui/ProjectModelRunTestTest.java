@@ -14,11 +14,11 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
+import static org.openl.rules.ui.ProjectModelTestProjects.awaitCompiled;
+
 import java.nio.file.Path;
 import java.time.Duration;
-import java.util.concurrent.CancellationException;
 import java.util.concurrent.CompletableFuture;
-import java.util.concurrent.CompletionException;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
@@ -66,7 +66,7 @@ class ProjectModelRunTestTest {
         Props.setEnvironment(new MockEnvironment());
         TableTestProjects.writeProject(dir, "Rules", "Rules", GREETINGS);
         model = TableTestProjects.projectModel(dir);
-        awaitCompiled();
+        awaitCompiled(model);
     }
 
     @AfterEach
@@ -101,7 +101,7 @@ class ProjectModelRunTestTest {
         var openedModule = model.getOpenedModuleCompiledOpenClass();
 
         model.reset(ReloadType.SINGLE, model.getModuleInfo());
-        awaitCompiled();
+        awaitCompiled(model);
 
         assertNull(model.runTest(suite, false, compiled));
         assertNull(model.runTest(suite, true, openedModule));
@@ -227,14 +227,6 @@ class ProjectModelRunTestTest {
             latch.await(30, TimeUnit.SECONDS);
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
-        }
-    }
-
-    private void awaitCompiled() {
-        try {
-            model.getCurrentCompilation().future().join();
-        } catch (CancellationException | CompletionException ended) {
-            // However the compilation ended, what it built is what the model answers with.
         }
     }
 }

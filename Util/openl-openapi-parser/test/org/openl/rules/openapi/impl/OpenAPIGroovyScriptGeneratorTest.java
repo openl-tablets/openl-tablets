@@ -6,7 +6,6 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.junit.jupiter.api.Assertions.fail;
 
 import java.lang.reflect.Method;
 import java.lang.reflect.Modifier;
@@ -162,9 +161,7 @@ class OpenAPIGroovyScriptGeneratorTest {
         for (GroovyScriptFile groovyScriptFile : generated.getGroovyCommonClasses()) {
             var clazz = defineClass(groovyScriptFile.getScriptText());
             assertJavaClass(groovyScriptFile.getNameWithPackage(), clazz);
-            if (!commonClasses.add(clazz)) {
-                fail("Duplicated class!");
-            }
+            assertTrue(commonClasses.add(clazz), "Duplicated class!");
         }
         var groovyScriptFile = generated.getAnnotationTemplateGroovyFile();
         var interfaceClass = defineClass(groovyScriptFile.getScriptText());
@@ -191,9 +188,7 @@ class OpenAPIGroovyScriptGeneratorTest {
         for (GroovyScriptFile groovyScriptFile : generated.getGroovyCommonClasses()) {
             var clazz = defineClass(groovyScriptFile.getScriptText());
             assertJavaClass(groovyScriptFile.getNameWithPackage(), clazz);
-            if (!commonClasses.add(clazz)) {
-                fail("Duplicated class!");
-            }
+            assertTrue(commonClasses.add(clazz), "Duplicated class!");
         }
         var groovyScriptFile = generated.getAnnotationTemplateGroovyFile();
         var interfaceClass = defineClass(groovyScriptFile.getScriptText());
@@ -230,9 +225,7 @@ class OpenAPIGroovyScriptGeneratorTest {
         for (GroovyScriptFile groovyScriptFile : generated.getGroovyCommonClasses()) {
             var clazz = defineClass(groovyScriptFile.getScriptText());
             assertJavaClass(groovyScriptFile.getNameWithPackage(), clazz);
-            if (!commonClasses.add(clazz)) {
-                fail("Duplicated class!");
-            }
+            assertTrue(commonClasses.add(clazz), "Duplicated class!");
         }
         var groovyScriptFile = generated.getAnnotationTemplateGroovyFile();
         var interfaceClass = defineClass(groovyScriptFile.getScriptText());
@@ -278,9 +271,7 @@ class OpenAPIGroovyScriptGeneratorTest {
         for (GroovyScriptFile groovyScriptFile : generated.getGroovyCommonClasses()) {
             var clazz = defineClass(groovyScriptFile.getScriptText());
             assertJavaClass(groovyScriptFile.getNameWithPackage(), clazz);
-            if (!commonClasses.add(clazz)) {
-                fail("Duplicated class!");
-            }
+            assertTrue(commonClasses.add(clazz), "Duplicated class!");
         }
         var groovyScriptFile = generated.getAnnotationTemplateGroovyFile();
         var interfaceClass = defineClass(groovyScriptFile.getScriptText());
@@ -396,9 +387,7 @@ class OpenAPIGroovyScriptGeneratorTest {
         for (GroovyScriptFile groovyScriptFile : generated.getGroovyCommonClasses()) {
             var clazz = defineClass(groovyScriptFile.getScriptText());
             assertJavaClass(groovyScriptFile.getNameWithPackage(), clazz);
-            if (!commonClasses.add(clazz)) {
-                fail("Duplicated class!");
-            }
+            assertTrue(commonClasses.add(clazz), "Duplicated class!");
         }
         var groovyScriptFile = generated.getAnnotationTemplateGroovyFile();
         var interfaceClass = defineClass(groovyScriptFile.getScriptText());
@@ -512,15 +501,11 @@ class OpenAPIGroovyScriptGeneratorTest {
     private static void assertSetEquals(Set<String> expected, Set<String> actual) {
         Set<String> rest = new HashSet<>(actual);
         rest.removeAll(expected);
-        if (!rest.isEmpty()) {
-            fail("Unexpected items: %s".formatted(String.join(", ", rest)));
-        }
+        assertTrue(rest.isEmpty(), "Unexpected items: %s".formatted(String.join(", ", rest)));
 
         rest = new HashSet<>(expected);
         rest.removeAll(actual);
-        if (!rest.isEmpty()) {
-            fail("Missed expected items: %s".formatted(String.join(", ", rest)));
-        }
+        assertTrue(rest.isEmpty(), "Missed expected items: %s".formatted(String.join(", ", rest)));
     }
 
     private static Set<String> toSet(String... args) {

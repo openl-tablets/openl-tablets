@@ -230,9 +230,7 @@ class GroupManagementTest {
 
         if (!threadExecutor.awaitTermination(1, TimeUnit.MINUTES)) {
             threadExecutor.shutdownNow();
-            if (!threadExecutor.awaitTermination(1, TimeUnit.MINUTES)) {
-                fail("Thread execution was interrupted");
-            }
+            assertTrue(threadExecutor.awaitTermination(1, TimeUnit.MINUTES), "Thread execution was interrupted");
         }
 
         assertEquals(workersCnt, successCnt.get(), "All workers must be executed successfully!");

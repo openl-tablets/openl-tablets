@@ -1,6 +1,7 @@
 package org.openl.rules.ruleservice.core;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -85,16 +86,10 @@ class JAXRSOpenLServiceEnhancerTest {
             }
         }
 
-        if (!producesAnnotationExists) {
-            fail("@Produces annotation is required.");
-        }
-        if (!consumesAnnotationExists) {
-            fail("@Consumes annotation is required.");
-        }
+        assertTrue(producesAnnotationExists, "@Produces annotation is required.");
+        assertTrue(consumesAnnotationExists, "@Consumes annotation is required.");
 
-        if (!f) {
-            fail("Enhanced interface should contains @Path annotation on class.");
-        }
+        assertTrue(f, "Enhanced interface should contains @Path annotation on class.");
 
         var pathAnnotationExists = false;
         var getAnnotationExists = false;
@@ -120,15 +115,9 @@ class JAXRSOpenLServiceEnhancerTest {
                 assertNotNull(param.value(), "Method parameter required @PathParam annotation");
             }
         }
-        if (!pathParamAnnotationExists) {
-            fail("@PathParam annotation is required.");
-        }
-        if (!pathAnnotationExists) {
-            fail("@Path annotation is required.");
-        }
-        if (!getAnnotationExists) {
-            fail("@GET annotation is required.");
-        }
+        assertTrue(pathParamAnnotationExists, "@PathParam annotation is required.");
+        assertTrue(pathAnnotationExists, "@Path annotation is required.");
+        assertTrue(getAnnotationExists, "@GET annotation is required.");
     }
 
     public interface TestAnnotatedInterface1 {
@@ -217,9 +206,7 @@ class JAXRSOpenLServiceEnhancerTest {
             }
         }
 
-        if (!f) {
-            fail("Enchanted interface should contains @Path annotation on class.");
-        }
+        assertTrue(f, "Enchanted interface should contains @Path annotation on class.");
 
         var pathAnnotationExists = false;
         var getAnnotationExists = false;
@@ -255,21 +242,11 @@ class JAXRSOpenLServiceEnhancerTest {
                 assertEquals("arg", param.value(), "Method parameter required @PathParam annotation");
             }
         }
-        if (!pathParamAnnotationExists) {
-            fail("@PathParam annotation is required.");
-        }
-        if (!pathAnnotationExists) {
-            fail("@Path annotation is required.");
-        }
-        if (!getAnnotationExists) {
-            fail("@GET annotation is required.");
-        }
-        if (!producesAnnotationExists) {
-            fail("@Produces annotation is required.");
-        }
-        if (!consumesAnnotationExists) {
-            fail("@Consumes annotation is required.");
-        }
+        assertTrue(pathParamAnnotationExists, "@PathParam annotation is required.");
+        assertTrue(pathAnnotationExists, "@Path annotation is required.");
+        assertTrue(getAnnotationExists, "@GET annotation is required.");
+        assertTrue(producesAnnotationExists, "@Produces annotation is required.");
+        assertTrue(consumesAnnotationExists, "@Consumes annotation is required.");
     }
 
     @Test
@@ -350,15 +327,7 @@ class JAXRSOpenLServiceEnhancerTest {
     void shouldAddApiResponsesIfNotAnnotatedByApiResponses() throws Exception {
         var enhancedClass = createService(TestNotAnnotatedByApiResponsesInterface.class);
         var someMethod = enhancedClass.getMethod("someMethod", String.class);
-        var apiResponsesAnnotationExists = false;
-        for (Annotation annotation : someMethod.getAnnotations()) {
-            if (annotation instanceof ApiResponses) {
-                apiResponsesAnnotationExists = true;
-            }
-        }
-        if (!apiResponsesAnnotationExists) {
-            fail("@ApiResponses annotation should be added");
-        }
+        assertNotNull(someMethod.getAnnotation(ApiResponses.class), "@ApiResponses annotation should be added");
     }
 
     public interface TestWithOperationNotAnnotatedByApiResponsesInterface {
@@ -372,15 +341,7 @@ class JAXRSOpenLServiceEnhancerTest {
     void shouldAddApiResponsesIfOperationNotAnnotatedByApiResponses() throws Exception {
         var enhancedClass = createService(TestWithOperationNotAnnotatedByApiResponsesInterface.class);
         var someMethod = enhancedClass.getMethod("someMethod", String.class);
-        var apiResponsesAnnotationExists = false;
-        for (Annotation annotation : someMethod.getAnnotations()) {
-            if (annotation instanceof ApiResponses) {
-                apiResponsesAnnotationExists = true;
-            }
-        }
-        if (!apiResponsesAnnotationExists) {
-            fail("@ApiResponses annotation should be added");
-        }
+        assertNotNull(someMethod.getAnnotation(ApiResponses.class), "@ApiResponses annotation should be added");
     }
 
     public interface TestAnnotatedByApiResponseInterface {
@@ -401,9 +362,7 @@ class JAXRSOpenLServiceEnhancerTest {
                 break;
             }
         }
-        if (apiResponsesAnnotationExists) {
-            fail("@ApiResponses annotation shouldn't be added if @ApiResponse exists");
-        }
+        assertFalse(apiResponsesAnnotationExists, "@ApiResponses annotation shouldn't be added if @ApiResponse exists");
     }
 
     public interface TestAnnotatedByOperationWithResponsesInterface {
@@ -426,9 +385,7 @@ class JAXRSOpenLServiceEnhancerTest {
                 break;
             }
         }
-        if (apiResponsesAnnotationExists) {
-            fail("@ApiResponses annotation shouldn't be added");
-        }
+        assertFalse(apiResponsesAnnotationExists, "@ApiResponses annotation shouldn't be added");
     }
 
     private static Class<?> createService(Class<?> clazz) throws Exception {

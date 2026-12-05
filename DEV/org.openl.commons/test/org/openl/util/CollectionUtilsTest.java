@@ -6,7 +6,6 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.junit.jupiter.api.Assertions.fail;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -128,18 +127,12 @@ class CollectionUtilsTest {
 
     @Test
     void testIsEmptyNotArray() {
-        assertThrows(IllegalArgumentException.class, () -> {
-            CollectionUtils.isEmpty(0);
-            fail("IllegalArgumentException is expected but not appeared");
-        });
+        assertThrows(IllegalArgumentException.class, () -> CollectionUtils.isEmpty(0), "IllegalArgumentException is expected but not appeared");
     }
 
     @Test
     void testIsNotEmptyNotArray() {
-        assertThrows(IllegalArgumentException.class, () -> {
-            CollectionUtils.isNotEmpty(0);
-            fail("IllegalArgumentException is expected but not appeared");
-        });
+        assertThrows(IllegalArgumentException.class, () -> CollectionUtils.isNotEmpty(0), "IllegalArgumentException is expected but not appeared");
     }
 
     @Test
@@ -160,10 +153,7 @@ class CollectionUtilsTest {
     @Test
     void testNullMapperMap() {
         var numbers = Arrays.asList(1, 2, 3);
-        assertThrows(NullPointerException.class, () -> {
-            CollectionUtils.map(numbers, null);
-            fail("NullPointerException is expected but not appeared");
-        });
+        assertThrows(NullPointerException.class, () -> CollectionUtils.map(numbers, null), "NullPointerException is expected but not appeared");
     }
 
     @Test
@@ -181,10 +171,7 @@ class CollectionUtilsTest {
     @Test
     void testNullPredicateFindFirst() {
         var numbers = Arrays.asList(2, 0, 6, 10);
-        assertThrows(NullPointerException.class, () -> {
-            CollectionUtils.findFirst(numbers, null);
-            fail("NullPointerException is expected but not appeared");
-        });
+        assertThrows(NullPointerException.class, () -> CollectionUtils.findFirst(numbers, null), "NullPointerException is expected but not appeared");
     }
 
     @Test
@@ -204,10 +191,7 @@ class CollectionUtilsTest {
     @Test
     void testNullPredicateFindAll() {
         var numbers = Arrays.asList(2, 0, 6, 10);
-        assertThrows(NullPointerException.class, () -> {
-            CollectionUtils.findAll(numbers, null);
-            fail("NullPointerException is expected but not appeared");
-        });
+        assertThrows(NullPointerException.class, () -> CollectionUtils.findAll(numbers, null), "NullPointerException is expected but not appeared");
     }
 
     @Test
@@ -220,10 +204,7 @@ class CollectionUtilsTest {
 
     @Test
     void testNullInputHasNull() {
-        assertThrows(NullPointerException.class, () -> {
-            CollectionUtils.hasNull(null);
-            fail("NullPointerException is expected but not appeared");
-        });
+        assertThrows(NullPointerException.class, () -> CollectionUtils.hasNull(null), "NullPointerException is expected but not appeared");
     }
 
     @Test
