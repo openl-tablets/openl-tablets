@@ -46,6 +46,27 @@ public record Dimension(String name,
         return properties.getFirst().role() == Role.LABEL;
     }
 
+    /** The codes of the values, in the order of the list; empty when any value of the type is taken. */
+    public List<String> codes() {
+        return values.stream().map(Value::code).toList();
+    }
+
+    /**
+     * Tells why a text is refused by the dimension: it is no code of the list of values, or it does not match the
+     * pattern.
+     *
+     * @return what a person is told, or {@code null} when the text is taken
+     */
+    public @Nullable String mismatch(String text) {
+        if (!values.isEmpty() && values.stream().noneMatch(value -> value.code().equals(text))) {
+            return "Its list of values has no such code.";
+        }
+        if (pattern == null || text.matches(pattern)) {
+            return null;
+        }
+        return patternMessage != null ? patternMessage : "It does not match the pattern '%s'.".formatted(pattern);
+    }
+
     /** The table property of the role, or {@code null} when the dimension has none of it. */
     public @Nullable TableProperty property(Role role) {
         return properties.stream().filter(property -> property.role() == role).findFirst().orElse(null);

@@ -1,8 +1,10 @@
 package org.openl.rules.table.properties.def;
 
+import java.util.Arrays;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 
 import org.jspecify.annotations.NullMarked;
@@ -28,12 +30,17 @@ public final class PropertyDefinitions {
 
     private final Map<String, TablePropertyDefinition> definitions = new LinkedHashMap<>();
     private final Map<String, IOpenClass> valueTypes;
+    private final List<String> dimensionalNames;
 
     private PropertyDefinitions(TablePropertyDefinition[] definitions, Map<String, IOpenClass> valueTypes) {
         this.valueTypes = valueTypes;
         for (var definition : definitions) {
             this.definitions.put(definition.getName(), definition);
         }
+        this.dimensionalNames = Arrays.stream(definitions)
+            .filter(TablePropertyDefinition::isDimensional)
+            .map(TablePropertyDefinition::getName)
+            .toList();
     }
 
     /** The definitions of the properties OpenL Tablets ships. */
@@ -70,6 +77,11 @@ public final class PropertyDefinitions {
     /** Every definition, in the order the properties are listed in. */
     public Collection<TablePropertyDefinition> all() {
         return Collections.unmodifiableCollection(definitions.values());
+    }
+
+    /** The names of the properties that tell the versions of a table apart, in their order. */
+    public List<String> dimensionalNames() {
+        return dimensionalNames;
     }
 
     /** Whether the property tells the versions of a table apart. */

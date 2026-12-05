@@ -5,7 +5,6 @@ import java.util.Collection;
 import java.util.LinkedHashSet;
 import java.util.Map;
 import java.util.Objects;
-import java.util.Set;
 import java.util.concurrent.atomic.AtomicReference;
 
 import lombok.Getter;
@@ -107,12 +106,8 @@ public class SimpleDependencyLoader implements IDependencyLoader {
                 BusinessFileNameProperties.apply(project, module, PropertyDefinitions.of(model), parameters);
             }
         } catch (PropertyModelException e) {
-            var errors = new LinkedHashSet<String>();
-            if (parameters.get(OpenLCompileManager.ADDITIONAL_ERROR_MESSAGES_KEY) instanceof Set<?> messages) {
-                messages.forEach(message -> errors.add(String.valueOf(message)));
-            }
-            errors.add("%s/%s".formatted(BusinessProperties.FOLDER, e.getMessage()));
-            parameters.put(OpenLCompileManager.ADDITIONAL_ERROR_MESSAGES_KEY, errors);
+            BusinessFileNameProperties.messages(parameters, OpenLCompileManager.ADDITIONAL_ERROR_MESSAGES_KEY)
+                .add("%s/%s".formatted(BusinessProperties.FOLDER, e.getMessage()));
         }
     }
 

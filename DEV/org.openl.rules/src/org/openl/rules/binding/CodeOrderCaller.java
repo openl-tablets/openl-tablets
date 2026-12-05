@@ -1,17 +1,18 @@
 package org.openl.rules.binding;
 
 import java.util.Arrays;
-import java.util.List;
+import java.util.HashMap;
+import java.util.Map;
 import java.util.Set;
 
 import org.jspecify.annotations.NullMarked;
 import org.jspecify.annotations.Nullable;
 
 import org.openl.rules.table.properties.def.PropertyDefinitions;
+import org.openl.rules.table.properties.def.ValueTypes;
 import org.openl.syntax.impl.ISyntaxConstants;
 import org.openl.types.IMethodCaller;
 import org.openl.types.IOpenClass;
-import org.openl.types.impl.DomainOpenClass;
 import org.openl.types.impl.MethodCallerDelegator;
 import org.openl.vm.IRuntimeEnv;
 
@@ -32,12 +33,14 @@ final class CodeOrderCaller extends MethodCallerDelegator {
     private static final Set<String> COMPARISONS = Set.of("lt", "le", "gt", "ge");
 
     private final String comparison;
-    private final List<String> codes;
+    private final Map<String, Integer> places = new HashMap<>();
 
-    private CodeOrderCaller(IMethodCaller texts, String comparison, List<String> codes) {
+    private CodeOrderCaller(IMethodCaller texts, String comparison, String[] codes) {
         super(texts);
         this.comparison = comparison;
-        this.codes = codes;
+        for (var place = 0; place < codes.length; place++) {
+            places.put(codes[place], place);
+        }
     }
 
     /**
@@ -53,27 +56,26 @@ final class CodeOrderCaller extends MethodCallerDelegator {
                                       PropertyDefinitions definitions) {
         if (texts == null || !ISyntaxConstants.OPERATORS_NAMESPACE.equals(namespace)
                 || !COMPARISONS.contains(methodName)
-                || types.length != 2) {
+                || types.length != 2
+                || types[0].isArray()
+                || types[1].isArray()) {
             return texts;
         }
         var list = definitions.valueType(types[0].getName());
-        var codes = list == null || list.getInstanceClass().isEnum() ? null : DomainOpenClass.vocabularyValues(list);
-        if (codes == null || !isList(types[0], codes) || !isList(types[1], codes)) {
+        var codes = ValueTypes.codes(list);
+        // An element of an array holds a copy of the type of the list, so the types are told by their codes
+        if (codes == null || !Arrays.equals(codes, ValueTypes.codes(types[0]))
+                || !Arrays.equals(codes, ValueTypes.codes(types[1]))) {
             return texts;
         }
-        return new CodeOrderCaller(texts, methodName, List.of(codes));
-    }
-
-    /** Whether the type is the list: an element of an array holds a copy of the type of the list. */
-    private static boolean isList(IOpenClass type, String[] codes) {
-        return !type.getInstanceClass().isEnum() && Arrays.equals(codes, DomainOpenClass.vocabularyValues(type));
+        return new CodeOrderCaller(texts, methodName, codes);
     }
 
     @Override
     public Object invoke(Object target, Object[] params, IRuntimeEnv env) {
-        var first = codes.indexOf(params[0]);
-        var second = codes.indexOf(params[1]);
-        if (first < 0 || second < 0) {
+        var first = places.get(params[0]);
+        var second = places.get(params[1]);
+        if (first == null || second == null) {
             return super.invoke(target, params, env);
         }
         return switch (comparison) {

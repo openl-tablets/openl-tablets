@@ -19,6 +19,7 @@ import lombok.Setter;
 import org.openl.rules.lang.xls.syntax.TableSyntaxNode;
 import org.openl.rules.table.ILogicalTable;
 import org.openl.rules.table.properties.def.PropertyDefinitions;
+import org.openl.rules.table.properties.def.ValueTypes;
 import org.openl.rules.table.properties.inherit.InheritanceLevel;
 import org.openl.rules.table.properties.inherit.PropertiesChecker;
 import org.openl.util.ArrayTool;
@@ -305,7 +306,7 @@ public class TableProperties implements ITableProperties {
     @Override
     public org.openl.rules.enumeration.OriginsEnum getOrigin() {
         var origin = getPropertyValue("origin");
-        return origin instanceof String code ? constant(org.openl.rules.enumeration.OriginsEnum.class, code)
+        return origin instanceof String code ? ValueTypes.constant(org.openl.rules.enumeration.OriginsEnum.class, code)
                 : (org.openl.rules.enumeration.OriginsEnum) origin;
     }
 
@@ -558,19 +559,11 @@ public class TableProperties implements ITableProperties {
         var value = getPropertyValue(name);
         if (value instanceof String[] codes) {
             return Arrays.stream(codes)
-                .map(code -> constant(type, code))
+                .map(code -> ValueTypes.constant(type, code))
                 .filter(Objects::nonNull)
                 .toArray(size -> (E[]) Array.newInstance(type, size));
         }
         return (E[]) value;
-    }
-
-    private static <E extends Enum<E>> E constant(Class<E> type, String code) {
-        try {
-            return Enum.valueOf(type, code);
-        } catch (IllegalArgumentException e) {
-            return null;
-        }
     }
 
     @Override

@@ -1,7 +1,6 @@
 package org.openl.rules.context;
 
 import java.util.Collections;
-import java.util.Date;
 import java.util.Map;
 import java.util.TreeMap;
 
@@ -42,7 +41,7 @@ public final class ContextAttributes {
         model.dimensions()
             .stream()
             .filter(dimension -> !dimension.isLabel() && (isCodes(dimension) || !attributes.containsKey(dimension.name())))
-            .forEach(dimension -> attributes.put(dimension.name(), type(dimension)));
+            .forEach(dimension -> attributes.put(dimension.name(), dimension.type().getJavaType()));
         return Collections.unmodifiableMap(attributes);
     }
 
@@ -66,13 +65,6 @@ public final class ContextAttributes {
         return dimension.type() == ValueType.ENUM && dimension.ownList();
     }
 
-    private static Class<?> type(Dimension dimension) {
-        return switch (dimension.type()) {
-            case DATE -> Date.class;
-            case INTEGER -> Integer.class;
-            case STRING, ENUM -> String.class;
-        };
-    }
 
     private static final class ContextOpenClass extends JavaOpenClass {
 

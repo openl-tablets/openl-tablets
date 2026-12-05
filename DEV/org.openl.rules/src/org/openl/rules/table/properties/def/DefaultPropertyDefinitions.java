@@ -1,7 +1,6 @@
 package org.openl.rules.table.properties.def;
 
 import java.util.ArrayList;
-import java.util.Date;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
@@ -37,7 +36,6 @@ import org.openl.types.java.JavaOpenClass;
  * @author snshor Created Jul 21, 2009
  */
 public final class DefaultPropertyDefinitions {
-    private static final String DATE_TIME_FORMAT = "MM/dd/yyyy hh:mm a";
     private static final String BUSINESS_DIMENSION = "Business Dimension";
     private static final String INFO = "Info";
     /** The business property that closes the list. The other ones follow the group Info. */
@@ -112,7 +110,7 @@ public final class DefaultPropertyDefinitions {
         definition.setDimensional(property.role() != Role.LABEL || ranked);
         definition.setSystem(false);
         definition.setType(type(dimension, property.role()));
-        definition.setFormat(dimension.type() == ValueType.DATE ? DATE_TIME_FORMAT : null);
+        definition.setFormat(dimension.type() == ValueType.DATE ? OpenLPropertyDefinitions.DATE_TIME_FORMAT : null);
         definition.setExpression(expression(dimension, property.role()));
         definition.setConstraints(constraints(dimension, property.role()));
         definition.setDeprecation(switch (dimension.status()) {
@@ -134,11 +132,7 @@ public final class DefaultPropertyDefinitions {
     /** The type of a table property: the type of one value, or an array of it for a list. */
     private static IOpenClass type(Dimension dimension, Role role) {
         var list = ValueTypes.of(dimension);
-        var value = list != null ? list : JavaOpenClass.getOpenClass(switch (dimension.type()) {
-            case DATE -> Date.class;
-            case INTEGER -> Integer.class;
-            case STRING, ENUM -> String.class;
-        });
+        var value = list != null ? list : JavaOpenClass.getOpenClass(dimension.type().getJavaType());
         return role == Role.IN ? value.getArrayType(1) : value;
     }
 

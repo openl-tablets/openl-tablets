@@ -7,7 +7,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
-import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
 import com.fasterxml.jackson.annotation.JsonAnyGetter;
@@ -39,7 +38,6 @@ import org.openl.rules.context.RulesRuntimeContextFactory;
 import org.openl.rules.table.properties.model.Dimension;
 import org.openl.rules.table.properties.model.PropertyModel;
 import org.openl.rules.table.properties.model.Status;
-import org.openl.rules.table.properties.model.Value;
 
 /**
  * Reads and writes the attributes of the runtime context a project declares in its business properties.
@@ -78,7 +76,7 @@ public final class RuntimeContextModule extends SimpleModule {
      * The built-in attributes of an enum a project gave a list of its own. Their values are codes of that list, which
      * the enum may not have.
      */
-    public static Set<String> redefined(PropertyModel model) {
+    private static Set<String> redefined(PropertyModel model) {
         return model.dimensions()
             .stream()
             .filter(dimension -> dimension.ownList() && ENUM_ATTRIBUTES.contains(dimension.name()))
@@ -86,21 +84,36 @@ public final class RuntimeContextModule extends SimpleModule {
             .collect(Collectors.toSet());
     }
 
+    /**
+     * The attributes a project adds to the built-in ones of the context: the dimensions it declares itself and the
+     * built-in lists it gave codes of its own. A schema of the context describes them beside the built-in ones.
+     */
+    public static List<Dimension> declaredAttributes(PropertyModel model) {
+        var redefined = redefined(model);
+        var builtIn = PropertyModel.builtIn();
+        return model.dimensions()
+            .stream()
+            .filter(dimension -> isAttribute(dimension)
+                    && (redefined.contains(dimension.name()) || builtIn.dimension(dimension.name()) == null))
+            .toList();
+    }
+
     /** Whether a request may give the dimension a value: a label and a disabled dimension take none. */
-    public static boolean isAttribute(@Nullable Dimension dimension) {
+    private static boolean isAttribute(@Nullable Dimension dimension) {
         return dimension != null && !dimension.isLabel() && dimension.status() != Status.DISABLED;
     }
 
     RuntimeContextModule(PropertyModel model) {
         super("openl-runtime-context");
         setMixInAnnotation(DefaultRulesRuntimeContext.class, Attributes.class);
+        var redefined = redefined(model);
         setDeserializerModifier(new BeanDeserializerModifier() {
             @Override
             public JsonDeserializer<?> modifyDeserializer(DeserializationConfig config,
                                                           BeanDescription beanDesc,
                                                           JsonDeserializer<?> deserializer) {
                 return beanDesc.getBeanClass() == DefaultRulesRuntimeContext.class
-                        ? new Reader(deserializer, model)
+                        ? new Reader(deserializer, model, redefined)
                         : deserializer;
             }
 
@@ -109,7 +122,7 @@ public final class RuntimeContextModule extends SimpleModule {
                                                          BeanDescription beanDesc,
                                                          BeanDeserializerBuilder builder) {
                 if (beanDesc.getBeanClass() == DefaultRulesRuntimeContext.class) {
-                    redefined(model).forEach(name -> builder.removeProperty(PropertyName.construct(name)));
+                    redefined.forEach(name -> builder.removeProperty(PropertyName.construct(name)));
                 }
                 return builder;
             }
@@ -120,7 +133,6 @@ public final class RuntimeContextModule extends SimpleModule {
                                                              BeanDescription beanDesc,
                                                              List<BeanPropertyWriter> beanProperties) {
                 if (beanDesc.getBeanClass() == DefaultRulesRuntimeContext.class) {
-                    var redefined = redefined(model);
                     beanProperties.replaceAll(writer -> redefined.contains(writer.getName()) ? new CodeWriter(writer)
                             : writer);
                 }
@@ -161,15 +173,17 @@ public final class RuntimeContextModule extends SimpleModule {
     private static final class Reader extends DelegatingDeserializer {
 
         private final PropertyModel model;
+        private final Set<String> redefined;
 
-        Reader(JsonDeserializer<?> delegate, PropertyModel model) {
+        Reader(JsonDeserializer<?> delegate, PropertyModel model, Set<String> redefined) {
             super(delegate);
             this.model = model;
+            this.redefined = redefined;
         }
 
         @Override
         protected JsonDeserializer<?> newDelegatingInstance(JsonDeserializer<?> delegate) {
-            return new Reader(delegate, model);
+            return new Reader(delegate, model, redefined);
         }
 
         @Override
@@ -179,7 +193,7 @@ public final class RuntimeContextModule extends SimpleModule {
                 runtimeContext.setValue(attribute.getKey(),
                     typed(parser, context, attribute.getKey(), attribute.getValue()));
             }
-            for (var name : redefined(model)) {
+            for (var name : redefined) {
                 if (runtimeContext.getValue(name) instanceof String code) {
                     var dimension = model.dimension(name, RulesRuntimeContextFactory.getLocale());
                     checked(parser, Objects.requireNonNull(dimension), code);
@@ -223,18 +237,9 @@ public final class RuntimeContextModule extends SimpleModule {
         }
 
         private static String checked(JsonParser parser, Dimension dimension, String text) throws IOException {
-            var codes = dimension.values().stream().map(Value::code).toList();
-            if (!codes.isEmpty() && !codes.contains(text)) {
-                throw refused(parser, dimension.name(), text, "Its list of values has no such code.", String.class);
-            }
-            var pattern = dimension.pattern();
-            if (pattern != null && !Pattern.matches(pattern, text)) {
-                var message = dimension.patternMessage();
-                throw refused(parser,
-                    dimension.name(),
-                    text,
-                    message != null ? message : "It does not match the pattern '%s'.".formatted(pattern),
-                    String.class);
+            var hint = dimension.mismatch(text);
+            if (hint != null) {
+                throw refused(parser, dimension.name(), text, hint, String.class);
             }
             return text;
         }

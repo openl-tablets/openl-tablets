@@ -6,7 +6,6 @@ import java.util.Set;
 import java.util.stream.Stream;
 
 import lombok.extern.slf4j.Slf4j;
-import org.jspecify.annotations.Nullable;
 
 import org.openl.binding.IBindingContext;
 import org.openl.message.OpenLMessagesUtils;
@@ -17,7 +16,6 @@ import org.openl.rules.table.openl.GridCellSourceCodeModule;
 import org.openl.rules.table.properties.def.DefaultPropertyDefinitions;
 import org.openl.rules.table.properties.def.PropertyDefinitions;
 import org.openl.rules.table.properties.def.TablePropertyDefinition;
-import org.openl.rules.table.properties.model.Dimension;
 import org.openl.rules.table.properties.model.PropertyModel;
 import org.openl.rules.table.properties.model.ValueType;
 import org.openl.syntax.ISyntaxNode;
@@ -135,7 +133,7 @@ public final class PropertiesChecker {
             var dimension = model.dimensionOf(name);
             if (dimension != null && dimension.type() == ValueType.STRING) {
                 texts(value).forEach(text -> {
-                    var hint = hint(dimension, text);
+                    var hint = dimension.mismatch(text);
                     if (hint != null) {
                         bindingContext.addError(SyntaxNodeExceptionUtils.createError(
                             "Value '%s' of the property '%s' is not valid. %s".formatted(text, name, hint),
@@ -151,19 +149,6 @@ public final class PropertiesChecker {
         return (value instanceof Object[] list ? Arrays.stream(list) : Stream.of(value))
             .filter(String.class::isInstance)
             .map(String.class::cast);
-    }
-
-    /** Tells why the dimension refuses a text, or {@code null} when it takes the text. */
-    private static @Nullable String hint(Dimension dimension, String text) {
-        var values = dimension.values();
-        if (!values.isEmpty() && values.stream().noneMatch(value -> value.code().equals(text))) {
-            return "Its list of values has no such code.";
-        }
-        if (dimension.pattern() == null || text.matches(dimension.pattern())) {
-            return null;
-        }
-        return dimension.patternMessage() != null ? dimension.patternMessage()
-                : "It does not match the pattern '%s'.".formatted(dimension.pattern());
     }
 
     /**

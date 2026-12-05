@@ -16,7 +16,7 @@ import org.openl.rules.table.properties.inherit.InheritanceLevel;
  */
 public final class OpenLPropertyDefinitions {
     private static final String FILTER_BY_USER_ROLE = "yes (coma separated filter specification by user role: category/role pairs)";
-    private static final String DATE_TIME_FORMAT = "MM/dd/yyyy hh:mm a";
+    static final String DATE_TIME_FORMAT = "MM/dd/yyyy hh:mm a";
     private static final String VERSION = "Version";
     private static final String FALSE_VALUE = "false";
 
