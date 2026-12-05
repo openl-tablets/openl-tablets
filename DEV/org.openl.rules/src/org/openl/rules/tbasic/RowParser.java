@@ -36,11 +36,10 @@ public class RowParser {
                 // Column <columnName> is absent. Point to <operation> cell instead.
                 var errMsg = "%s is required for operation %s.".formatted(columnName, operation.getCode());
                 throw SyntaxNodeExceptionUtils.createError(errMsg, operation);
-            } else {
-                // Column <columnName> exists but still is empty. Point to empty <columnValue> cell.
-                var errMsg = "Operation must have value in %s.".formatted(columnName);
-                throw SyntaxNodeExceptionUtils.createError(errMsg, columnValue);
             }
+            // Column <columnName> exists but still is empty. Point to empty <columnValue> cell.
+            var errMsg = "Operation must have value in %s.".formatted(columnName);
+            throw SyntaxNodeExceptionUtils.createError(errMsg, columnValue);
         }
 
         if (columnNecessity == ValueNecessity.PROHIBITED && StringUtils.isNotBlank(columnValue.getCode())) {

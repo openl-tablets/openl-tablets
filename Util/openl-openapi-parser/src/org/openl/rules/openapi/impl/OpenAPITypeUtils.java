@@ -164,9 +164,8 @@ public class OpenAPITypeUtils {
     private static TypeInfo extractNumberType(@Nullable String format, boolean allowPrimitiveTypes) {
         if (FLOAT_PRIMITIVE.equals(format) || DOUBLE_PRIMITIVE.equals(format)) {
             return allowPrimitiveTypes ? PRIMITIVE_CLASSES.get(format) : WRAPPER_CLASSES.get(format);
-        } else {
-            return WRAPPER_CLASSES.get(DOUBLE_PRIMITIVE);
         }
+        return WRAPPER_CLASSES.get(DOUBLE_PRIMITIVE);
     }
 
     private static TypeInfo extractIntegerType(@Nullable String format, boolean allowPrimitiveTypes) {
@@ -176,9 +175,8 @@ public class OpenAPITypeUtils {
         } else if ("int32".equals(format)) {
             return allowPrimitiveTypes ? PRIMITIVE_CLASSES.get(INTEGER_PRIMITIVE)
                     : WRAPPER_CLASSES.get(INTEGER_PRIMITIVE);
-        } else {
-            return WRAPPER_CLASSES.get(INTEGER_PRIMITIVE);
         }
+        return WRAPPER_CLASSES.get(INTEGER_PRIMITIVE);
     }
 
     /** What an array is by its elements: an array of spreadsheet results, of a vocabulary, or nothing special. */
@@ -279,10 +277,9 @@ public class OpenAPITypeUtils {
                     } else if (hasOrInheritsDiscriminator(s, allSchemas)) {
                         // discriminator.propertyName is used
                         return parentName;
-                    } else {
-                        // not a parent since discriminator.propertyName is not set
-                        refedWithoutDiscriminator.add(parentName);
                     }
+                    // not a parent since discriminator.propertyName is not set
+                    refedWithoutDiscriminator.add(parentName);
                 }
             }
         }
@@ -303,9 +300,8 @@ public class OpenAPITypeUtils {
             Schema<?> s = allSchemas.get(parentName);
             if (s != null) {
                 return hasOrInheritsDiscriminator(s, allSchemas);
-            } else {
-                log.error("Failed to obtain schema from {}", parentName);
             }
+            log.error("Failed to obtain schema from {}", parentName);
         } else if (schema instanceof ComposedSchema composed) {
             final var interfaces = OpenLOpenAPIUtils.getInterfaces(composed);
             for (Schema<?> i : interfaces) {

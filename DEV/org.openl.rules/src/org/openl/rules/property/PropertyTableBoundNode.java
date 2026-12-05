@@ -72,9 +72,8 @@ public class PropertyTableBoundNode extends ATableBoundNode implements IMemberBo
                 clonedProperties.setFieldValue(pair.getKey(), pair.getValue());
             }
             return clonedProperties;
-        } else {
-            return null;
         }
+        return null;
     }
 
     @Override

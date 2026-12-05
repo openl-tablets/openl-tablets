@@ -44,9 +44,8 @@ public class MockRuntimeEnv implements IRuntimeEnv {
     public Object getThis() {
         if (thisStack.isEmpty()) {
             return null;
-        } else {
-            return thisStack.peek();
         }
+        return thisStack.peek();
     }
 
     @Override

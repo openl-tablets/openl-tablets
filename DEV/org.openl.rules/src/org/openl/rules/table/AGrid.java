@@ -23,11 +23,10 @@ public abstract class AGrid implements IGrid {
             var region = cell.getRegion();
             if (region == null || (region.getRight() == region.getLeft() && region.getBottom() == region.getTop())) {
                 return getUri() + "&cell=" + cell.getUri();
-            } else {
-                var range = getCell(region.getLeft(), region.getTop())
-                        .getUri() + RANGE_SEPARATOR + getCell(region.getRight(), region.getBottom()).getUri();
-                return getUri() + "&range=" + range;
             }
+            var range = getCell(region.getLeft(), region.getTop())
+                    .getUri() + RANGE_SEPARATOR + getCell(region.getRight(), region.getBottom()).getUri();
+            return getUri() + "&range=" + range;
         }
 
         var range = getCell(colStart, rowStart).getUri() + RANGE_SEPARATOR + getCell(colEnd, rowEnd).getUri();

@@ -266,10 +266,9 @@ public final class PomlessMojo extends AbstractMojo {
         if (match != null) {
             match.setMavenArtifact(coords);
             return true;
-        } else {
-            existing.add(newDep);
-            return false;
         }
+        existing.add(newDep);
+        return false;
     }
 
     private static String updateMessage(Path rulesXml, int merged, int appended) {

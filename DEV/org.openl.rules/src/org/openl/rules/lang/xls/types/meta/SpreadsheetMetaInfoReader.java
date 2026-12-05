@@ -64,9 +64,8 @@ public class SpreadsheetMetaInfoReader extends AMethodMetaInfoReader<Spreadsheet
                     type = OpenClassUtils.getRootComponentClass(type);
                 }
                 return new CellMetaInfo(type, multiValue, nodeUsages, isRet);
-            } else {
-                return new CellMetaInfo(JavaOpenClass.STRING, false, nodeUsages, isRet);
             }
+            return new CellMetaInfo(JavaOpenClass.STRING, false, nodeUsages, isRet);
         }
 
         return null;

@@ -42,9 +42,8 @@ public class WorkspaceUserImpl implements WorkspaceUser {
 
         if (obj instanceof WorkspaceUser user) {
             return 0 == compareTo(user);
-        } else {
-            return false;
         }
+        return false;
     }
 
     /**

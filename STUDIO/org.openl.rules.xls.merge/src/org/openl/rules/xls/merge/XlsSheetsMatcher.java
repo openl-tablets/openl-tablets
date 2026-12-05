@@ -114,9 +114,8 @@ public class XlsSheetsMatcher {
             if (CollectionUtils.isNotEmpty(shapes2)) {
                 log.debug("Base '{}' sheet hasn't drawings, but another sheet has", baseCursor.sheet.getSheetName());
                 return false;
-            } else {
-                return true;
             }
+            return true;
         }
         if (CollectionUtils.isEmpty(shapes2)) {
             log.debug("Base '{}' sheet has drawings, but another sheet hasn't", baseCursor.sheet.getSheetName());
@@ -211,12 +210,11 @@ public class XlsSheetsMatcher {
             // if row has no cell, we assume that it's equal to null
             if (isNullOrEmpty(cursor.row)) {
                 return true;
-            } else {
-                log.debug("Base '{}' sheet {} row is null. But the same row in another sheet is not.",
-                        baseCursor.sheet.getSheetName(),
-                        cursor.row.getRowNum());
-                return false;
             }
+            log.debug("Base '{}' sheet {} row is null. But the same row in another sheet is not.",
+                    baseCursor.sheet.getSheetName(),
+                    cursor.row.getRowNum());
+            return false;
         }
         if (isNullOrEmpty(cursor.row)) {
             log.debug("Base '{}' sheet {} row isn't null. But the same row in another sheet is null.",
@@ -262,12 +260,11 @@ public class XlsSheetsMatcher {
         if (hasNoContent(baseCursor)) {
             if (hasNoContent(cursor)) {
                 return true;
-            } else {
-                log.debug("Base sheet={}&cell={} is null, but second is not",
-                        baseCursor.sheet.getSheetName(),
-                        cursor.cell.getAddress());
-                return false;
             }
+            log.debug("Base sheet={}&cell={} is null, but second is not",
+                    baseCursor.sheet.getSheetName(),
+                    cursor.cell.getAddress());
+            return false;
         }
         if (hasNoContent(cursor)) {
             log.debug("Base sheet={}&cell={} isn't null, but second is null",
@@ -599,9 +596,8 @@ public class XlsSheetsMatcher {
                         baseCursor.sheet.getSheetName(),
                         baseCursor.cell.getAddress());
                 return false;
-            } else {
-                return true;
             }
+            return true;
         }
         if (mergedRegion2 == null) {
             log.debug("Base sheet={}&cell={} is merged, but second is not",
@@ -646,12 +642,11 @@ public class XlsSheetsMatcher {
         if (baseCursor.comment == null) {
             if (cursor.comment == null) {
                 return true;
-            } else {
-                log.debug("Base sheet={}&cell={} cell comment is null, but second is not",
-                        baseCursor.sheet.getSheetName(),
-                        baseCursor.cell.getAddress());
-                return false;
             }
+            log.debug("Base sheet={}&cell={} cell comment is null, but second is not",
+                    baseCursor.sheet.getSheetName(),
+                    baseCursor.cell.getAddress());
+            return false;
         }
         if (cursor.comment == null) {
             log.debug("Base sheet={}&cell={} cell comment is not null, but second is null",
@@ -851,9 +846,8 @@ public class XlsSheetsMatcher {
 
         if (baseCursor.cellStyle instanceof XSSFCellStyle baseCellStyle) {
             return equalXSSFBorderColorInCell(baseCursor, cursor, baseCellStyle);
-        } else {
-            return equalBorderColorInCell(baseCursor, cursor);
         }
+        return equalBorderColorInCell(baseCursor, cursor);
     }
 
     private static boolean equalXSSFBorderColorInCell(Cursor baseCursor,

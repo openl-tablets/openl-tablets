@@ -33,9 +33,8 @@ public class MethodBoundNode extends ATargetBoundNode {
             var pars = evaluateChildren(env);
             if (target == null && !(boundMethod instanceof IOwnTargetMethod) && !boundMethod.getMethod().isStatic()) {
                 return getType().nullObject();
-            } else {
-                return boundMethod.invoke(target, pars, env);
             }
+            return boundMethod.invoke(target, pars, env);
         } catch (ControlSignalReturn signal) {
             return signal.getReturnValue();
         } catch (OpenLRuntimeException opex) {

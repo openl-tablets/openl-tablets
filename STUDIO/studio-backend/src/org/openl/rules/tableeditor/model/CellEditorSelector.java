@@ -168,10 +168,9 @@ public class CellEditorSelector {
             Number maxValue = NumberUtils.getMaxValue(instanceClass);
             return new EditorTypeResponse(CE_NUMERIC,
                     new RangeParam(minValue, maxValue, intOnly, constants.namesFor(instanceClass)));
-        } else {
-            // Numeric Array
-            return new EditorTypeResponse(CE_ARRAY, new ArrayEditorParams(DEFAULT_SEPARATOR, CE_NUMERIC, intOnly));
         }
+        // Numeric Array
+        return new EditorTypeResponse(CE_ARRAY, new ArrayEditorParams(DEFAULT_SEPARATOR, CE_NUMERIC, intOnly));
     }
 
     /** One choice among the given values, or several of them when the cell holds many. */

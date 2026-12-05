@@ -71,17 +71,16 @@ public class OpenLClassLoader extends GroovyClassLoader {
     private static ClassLoader applyGroovySupport(ClassLoader classLoader, URL[] urls) {
         if (classLoader instanceof GroovyClassLoader) {
             return classLoader;
-        } else {
-            GroovyClassLoader groovyClassLoader = new GroovyClassLoader(classLoader, buildOpenLConfiguration(), true);
-            groovyClassLoader
-                    .setResourceLoader(new JaxrsBeanSkippingResourceLoader(groovyClassLoader.getResourceLoader()));
-            if (urls != null) {
-                for (URL url : urls) {
-                    groovyClassLoader.addURL(url);
-                }
-            }
-            return groovyClassLoader;
         }
+        GroovyClassLoader groovyClassLoader = new GroovyClassLoader(classLoader, buildOpenLConfiguration(), true);
+        groovyClassLoader
+                .setResourceLoader(new JaxrsBeanSkippingResourceLoader(groovyClassLoader.getResourceLoader()));
+        if (urls != null) {
+            for (URL url : urls) {
+                groovyClassLoader.addURL(url);
+            }
+        }
+        return groovyClassLoader;
     }
 
     public void addClassLoader(ClassLoader classLoader) {

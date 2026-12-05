@@ -123,9 +123,8 @@ class InheritanceFixConverter implements ModelConverter {
 
             if (processedTypes.contains(type)) {
                 return modelByType.get(type);
-            } else {
-                processedTypes.add(type);
             }
+            processedTypes.add(type);
             var itr = converters.iterator();
             var resolved = itr.next().resolve(type, this, itr);
             if (resolved != null) {

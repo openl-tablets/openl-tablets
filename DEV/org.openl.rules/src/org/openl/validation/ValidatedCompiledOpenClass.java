@@ -20,9 +20,8 @@ public final class ValidatedCompiledOpenClass extends CompiledOpenClass {
     public static ValidatedCompiledOpenClass instanceOf(CompiledOpenClass compiledOpenClass) {
         if (compiledOpenClass instanceof ValidatedCompiledOpenClass class1) {
             return class1;
-        } else {
-            return new ValidatedCompiledOpenClass(compiledOpenClass);
         }
+        return new ValidatedCompiledOpenClass(compiledOpenClass);
     }
 
     private ValidatedCompiledOpenClass(CompiledOpenClass compiledOpenClass) {

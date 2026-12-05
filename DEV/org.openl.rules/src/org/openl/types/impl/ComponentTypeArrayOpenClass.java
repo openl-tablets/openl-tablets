@@ -77,9 +77,8 @@ public class ComponentTypeArrayOpenClass extends AOpenClass {
                 instanceClass = Array.newInstance(componentClass.getInstanceClass(), 0).getClass();
             }
             return instanceClass;
-        } else {
-            return null;
         }
+        return null;
     }
 
     @Override
@@ -108,9 +107,8 @@ public class ComponentTypeArrayOpenClass extends AOpenClass {
         var componentName = componentClass.getJavaName();
         if (componentName.charAt(0) == '[') {
             return '[' + componentName;
-        } else {
-            return "[L" + componentName + ';';
         }
+        return "[L" + componentName + ';';
     }
 
     @Override

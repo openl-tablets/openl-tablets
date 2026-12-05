@@ -181,9 +181,8 @@ public class DataTableMetaInfoReader extends BaseMetaInfoReader<DataTableBoundNo
         var firstDataCell = table.getRowTable(0).getCell(0, 0);
         if (table.getData().isNormalOrientation()) {
             return row < firstDataCell.getAbsoluteRow();
-        } else {
-            return col < firstDataCell.getAbsoluteColumn();
         }
+        return col < firstDataCell.getAbsoluteColumn();
     }
 
     private CellMetaInfo getDescriptionMetaInfo(ITable table, int row, int col) {

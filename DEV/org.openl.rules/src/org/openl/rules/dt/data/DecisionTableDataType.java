@@ -98,20 +98,18 @@ public class DecisionTableDataType extends ComponentOpenClass {
                 usedFields.add(f);
             }
             return f;
-        } else {
-            var decisionRowFields = conditionParameterFields.stream()
-                    .filter(DecisionRowField.class::isInstance)
-                    .toList();
-            if (decisionRowFields.size() != 1) {
-                throw new AmbiguousFieldException(fname, conditionParameterFields);
-            } else {
-                var f = decisionRowFields.getFirst();
-                if (traceUsedFields) {
-                    usedFields.add(f);
-                }
-                return f;
-            }
         }
+        var decisionRowFields = conditionParameterFields.stream()
+                .filter(DecisionRowField.class::isInstance)
+                .toList();
+        if (decisionRowFields.size() != 1) {
+            throw new AmbiguousFieldException(fname, conditionParameterFields);
+        }
+        var f = decisionRowFields.getFirst();
+        if (traceUsedFields) {
+            usedFields.add(f);
+        }
+        return f;
     }
 
     public void addDecisionTableField(IOpenField f) {

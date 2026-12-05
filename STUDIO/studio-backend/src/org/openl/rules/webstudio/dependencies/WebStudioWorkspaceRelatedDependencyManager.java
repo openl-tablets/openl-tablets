@@ -257,15 +257,14 @@ public class WebStudioWorkspaceRelatedDependencyManager extends AbstractDependen
             } finally {
                 threadVersion.remove();
             }
-        } else {
-            if (isWanted() && Objects.equals(currentThreadVersion, version.get())) {
-                log.debug("Dependency '{}' is requested with '{}' priority.",
-                        dependency.getNode().getIdentifier(),
-                        priority == null ? ThreadPriority.HIGH : priority);
-                return loadDependencySync(dependency);
-            }
-            return interrupted(dependency);
         }
+        if (isWanted() && Objects.equals(currentThreadVersion, version.get())) {
+            log.debug("Dependency '{}' is requested with '{}' priority.",
+                    dependency.getNode().getIdentifier(),
+                    priority == null ? ThreadPriority.HIGH : priority);
+            return loadDependencySync(dependency);
+        }
+        return interrupted(dependency);
     }
 
     private synchronized CompiledDependency loadDependencySync(ResolvedDependency dependency) throws OpenLCompilationException {

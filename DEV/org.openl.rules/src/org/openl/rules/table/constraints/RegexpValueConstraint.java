@@ -43,8 +43,7 @@ public class RegexpValueConstraint extends AbstractConstraint {
         var m = p.matcher(value);
         if (m.find()) {
             return m.group(1);
-        } else {
-            throw new IllegalArgumentException("Incorrect regular expression.");
         }
+        throw new IllegalArgumentException("Incorrect regular expression.");
     }
 }

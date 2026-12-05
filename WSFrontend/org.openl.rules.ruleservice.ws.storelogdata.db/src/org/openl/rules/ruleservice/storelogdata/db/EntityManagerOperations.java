@@ -57,13 +57,12 @@ public class EntityManagerOperations implements RuleServicePublisherListener {
             var currentEntityManager = current.get(key);
             if (currentEntityManager != null) {
                 return currentEntityManager;
-            } else {
-                if (entityManagerFactory == null) {
-                    entityManagerFactory = hibernateSessionFactoryBuilder.buildSessionFactory(entityClasses);
-                }
-                next = new HashMap<>(current);
-                next.put(key, entityManagerFactory);
             }
+            if (entityManagerFactory == null) {
+                entityManagerFactory = hibernateSessionFactoryBuilder.buildSessionFactory(entityClasses);
+            }
+            next = new HashMap<>(current);
+            next.put(key, entityManagerFactory);
         } while (!entityManagers.compareAndSet(current, Collections.unmodifiableMap(next)));
         return entityManagerFactory;
     }

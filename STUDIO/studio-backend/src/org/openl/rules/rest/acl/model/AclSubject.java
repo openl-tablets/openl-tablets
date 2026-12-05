@@ -38,8 +38,7 @@ public class AclSubject {
     public Sid toSid() {
         if (Boolean.TRUE.equals(principal)) {
             return new PrincipalSid(sid);
-        } else {
-            return new GrantedAuthoritySid(sid);
         }
+        return new GrantedAuthoritySid(sid);
     }
 }

@@ -51,17 +51,15 @@ public class ThisCollectionElementField extends AOpenField {
         var targetList = (List) target;
         if (targetList == null || targetList.size() < elementIndex + 1) {
             return getType().nullObject();
-        } else {
-            return targetList.get(elementIndex);
         }
+        return targetList.get(elementIndex);
     }
 
     private Object getForArray(Object target) {
         if (target == null || Array.getLength(target) < elementIndex + 1) {
             return getType().nullObject();
-        } else {
-            return Array.get(target, elementIndex);
         }
+        return Array.get(target, elementIndex);
     }
 
     @SuppressWarnings("unchecked")

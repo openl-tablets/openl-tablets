@@ -15,9 +15,8 @@ public final class ProjectArtifactUtils {
         var fileMappingData = fileData.getAdditionalData(FileMappingData.class);
         if (fileMappingData != null) {
             return fileMappingData.getInternalPath();
-        } else {
-            return fileData.getName();
         }
+        return fileData.getName();
     }
 
     private static String failSafePath(String s) {
@@ -38,8 +37,7 @@ public final class ProjectArtifactUtils {
             String repoPath = getRepoPath(projectState.getFileData());
             return StringUtils.isBlank(
                     projectArtefact.getInternalPath()) ? repoPath : repoPath + "/" + projectArtefact.getInternalPath();
-        } else {
-            return getRepoPath(projectArtefact.getFileData());
         }
+        return getRepoPath(projectArtefact.getFileData());
     }
 }

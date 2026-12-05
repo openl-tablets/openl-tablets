@@ -76,9 +76,8 @@ public final class SpreadsheetResultOpenClass extends JavaOpenClass {
         }
         if (openField == resolvingInProgress) {
             return getBlankField(fieldName, strictMatch);
-        } else {
-            return resolveField(fieldName, strictMatch);
         }
+        return resolveField(fieldName, strictMatch);
     }
 
     /**
@@ -246,10 +245,9 @@ public final class SpreadsheetResultOpenClass extends JavaOpenClass {
     public Object newInstance(IRuntimeEnv env) {
         if (getModule() != null) {
             return toCustomSpreadsheetResultOpenClass().newInstance(env);
-        } else {
-            // Only used for tests
-            return new StubSpreadSheetResult();
         }
+        // Only used for tests
+        return new StubSpreadSheetResult();
     }
 
     @Override

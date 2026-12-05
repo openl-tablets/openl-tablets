@@ -98,10 +98,9 @@ public class OpenApiGenerator {
                 var serviceClass = compiledOpenClass.getClassLoader().loadClass(serviceClassName.get());
                 if (serviceClass.isInterface()) {
                     return serviceClass;
-                } else {
-                    throw new OpenApiGenerationException("Interface is expected for service class '%s', but class is found."
-                            .formatted(serviceClassName));
                 }
+                throw new OpenApiGenerationException("Interface is expected for service class '%s', but class is found."
+                        .formatted(serviceClassName));
             } catch (ClassNotFoundException | NoClassDefFoundError e) {
                 throw new OpenApiGenerationException(
                         "An error is occurred during loading a service class '%s'.%s".formatted(
@@ -150,10 +149,9 @@ public class OpenApiGenerator {
                         templateClass,
                         strategy.compile().getOpenClass(),
                         resolveServiceClassLoader);
-            } else {
-                throw new OpenApiGenerationException("Interface or abstract class is expected for annotation template class '%s', but class is found.".formatted(
-                        templateClassName));
             }
+            throw new OpenApiGenerationException("Interface or abstract class is expected for annotation template class '%s', but class is found.".formatted(
+                    templateClassName));
         } catch (RulesInstantiationException e) {
             throw e;
         } catch (Exception | NoClassDefFoundError e) {

@@ -318,9 +318,8 @@ public class RuleServiceOpenLServiceInstantiationFactoryImpl implements RuleServ
     public Collection<ServiceInvocationAdviceListener> getListServiceInvocationAdviceListeners() {
         if (getServiceInvocationAdviceListeners() != null) {
             return getServiceInvocationAdviceListeners().getIfAvailable();
-        } else {
-            return List.of();
         }
+        return List.of();
     }
 
     @Override

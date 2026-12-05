@@ -100,9 +100,8 @@ public class TableSyntaxNodeDispatcherBuilder {
                                                    DispatcherTableRules rules) {
         if (dimensionProperty.getType().isArray()) {
             return new ArrayParameterColumn(dimensionProperty, rules);
-        } else {
-            return new SimpleParameterColumn(dimensionProperty, rules);
         }
+        return new SimpleParameterColumn(dimensionProperty, rules);
     }
 
     /**
@@ -425,9 +424,8 @@ public class TableSyntaxNodeDispatcherBuilder {
             var auxiliaryMethod = auxiliaryMethods.get(new MethodKey(name, parTypes));
             if (auxiliaryMethod == null) {
                 return super.findMethodCaller(namespace, name, parTypes);
-            } else {
-                return auxiliaryMethod;
             }
+            return auxiliaryMethod;
         }
     }
 

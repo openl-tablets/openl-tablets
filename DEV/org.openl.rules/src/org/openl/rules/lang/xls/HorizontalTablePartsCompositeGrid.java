@@ -29,11 +29,10 @@ class HorizontalTablePartsCompositeGrid extends CompositeGrid {
                 region = new GridRegion(row, column, row, column + getWidth() - 1);
             }
             return new CompositeCell(column, row, region, firstRowCell, t.getGridTable());
-        } else {
-            var propertyValueCell = findPropertyValueCell(column, row, firstRowCell);
-            if (propertyValueCell != null) {
-                return propertyValueCell;
-            }
+        }
+        var propertyValueCell = findPropertyValueCell(column, row, firstRowCell);
+        if (propertyValueCell != null) {
+            return propertyValueCell;
         }
         return super.getCell(column, row);
     }

@@ -82,15 +82,13 @@ public class BaseTestUnit implements ITestUnit {
     private TestStatus compareResult(Object expectedError, Object expectedResult, Object actualResult) {
         if (actualError != null) {
             return compareError(expectedError, expectedResult, actualResult);
-        } else {
-            if (expectedError != null) {
-                var results = new ComparedResult(null, expectedError, actualResult, TR_NEQ);
-                addComparisonResult(results);
-                return TR_NEQ;
-            } else {
-                return compareAndGetResult(expectedResult, actualResult, test.getFields());
-            }
         }
+        if (expectedError != null) {
+            var results = new ComparedResult(null, expectedError, actualResult, TR_NEQ);
+            addComparisonResult(results);
+            return TR_NEQ;
+        }
+        return compareAndGetResult(expectedResult, actualResult, test.getFields());
     }
 
     /**

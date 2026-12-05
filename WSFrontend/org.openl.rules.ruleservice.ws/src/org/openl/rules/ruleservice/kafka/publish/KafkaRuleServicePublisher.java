@@ -112,10 +112,9 @@ public class KafkaRuleServicePublisher implements RuleServicePublisher {
                         "Missed mandatory configs %s in method '%s' configuration.".formatted(
                                 missedRequiredFieldsString,
                                 kafkaMethodConfig.getMethodName()));
-            } else {
-                throw new KafkaServiceConfigurationException("Missed mandatory config %s in the service configuration."
-                        .formatted(missedRequiredFieldsString));
             }
+            throw new KafkaServiceConfigurationException("Missed mandatory config %s in the service configuration."
+                    .formatted(missedRequiredFieldsString));
         }
     }
 

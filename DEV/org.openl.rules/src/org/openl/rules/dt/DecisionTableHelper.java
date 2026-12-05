@@ -592,15 +592,14 @@ public final class DecisionTableHelper {
             return false;
         } else if (ClassUtils.isAssignable(compoundType.getInstanceClass(), SpreadsheetResult.class)) {
             return false;
-        } else {
-            var count = 0;
-            for (IOpenField field : compoundType.getFields()) {
-                if (!field.isConst() && !field.isStatic() && field.isWritable()) {
-                    count++;
-                }
-            }
-            return count > 0;
         }
+        var count = 0;
+        for (IOpenField field : compoundType.getFields()) {
+            if (!field.isConst() && !field.isStatic() && field.isWritable()) {
+                count++;
+            }
+        }
+        return count > 0;
     }
 
     private static boolean isCompoundInputType(IOpenClass type) {
@@ -1914,9 +1913,8 @@ public final class DecisionTableHelper {
                 .isArray()) && !(isCollect && ClassUtils
                 .isAssignable(decisionTable.getType().getInstanceClass(), Collection.class))) {
             return DecisionTableColumnHeaders.MERGED_CONDITION.getHeaderKey() + numOfVCondition;
-        } else {
-            return DecisionTableColumnHeaders.CONDITION.getHeaderKey() + numOfVCondition;
         }
+        return DecisionTableColumnHeaders.CONDITION.getHeaderKey() + numOfVCondition;
     }
 
     private static void writeCondition(ConditionsContext context,
@@ -3925,9 +3923,8 @@ public final class DecisionTableHelper {
 
         if (numberOfHConditions > 0) {
             return addHConditionHeaders(tableSyntaxNode, decisionTable, layout, fit, bindingContext);
-        } else {
-            return fit;
         }
+        return fit;
 
     }
 
@@ -5002,9 +4999,8 @@ public final class DecisionTableHelper {
 
             if (!type.isArray()) {
                 return getNotParsableValuesType(module, cache);
-            } else {
-                return simpleTriple(false, module, cache);
             }
+            return simpleTriple(false, module, cache);
         }
 
         /**

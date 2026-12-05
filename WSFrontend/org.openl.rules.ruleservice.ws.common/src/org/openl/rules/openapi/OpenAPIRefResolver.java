@@ -60,11 +60,10 @@ public class OpenAPIRefResolver {
         if (resolvedByRef != openAPI && resolvedByRef != null) {
             resolvedByRefCache.put(ref, resolvedByRef);
             return resolvedByRef;
-        } else {
-            resolvedByRefCache.put(ref, null);
-            retNotFoundFunc.run();
-            return null;
         }
+        resolvedByRefCache.put(ref, null);
+        retNotFoundFunc.run();
+        return null;
     }
 
     private static @Nullable Object resolvePart(Object resolvedByRef, String expressionPart) {
@@ -73,9 +72,8 @@ public class OpenAPIRefResolver {
         } catch (Exception e) {
             if (Map.class.isAssignableFrom(resolvedByRef.getClass())) {
                 return ((Map<?, ?>) resolvedByRef).get(expressionPart);
-            } else {
-                return null;
             }
+            return null;
         }
     }
 

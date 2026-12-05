@@ -46,8 +46,7 @@ public class ParameterWithValueDeclaration extends ParameterDeclaration {
     public static IOpenClass getParamType(Object value) {
         if (value == null) {
             return NullOpenClass.the;
-        } else {
-            return JavaOpenClass.getOpenClass(value.getClass());
         }
+        return JavaOpenClass.getOpenClass(value.getClass());
     }
 }

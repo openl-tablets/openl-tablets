@@ -226,14 +226,12 @@ public class LastVersionProjectsServiceConfigurer implements ServiceConfigurer, 
             if (StringUtils.isNotEmpty(rulesDeploy.getServiceName())) {
                 if (StringUtils.isNotEmpty(rulesDeploy.getVersion())) {
                     return rulesDeploy.getServiceName() + "(version=" + rulesDeploy.getVersion() + ")";
-                } else {
-                    return rulesDeploy.getServiceName();
                 }
-            } else {
-                if (StringUtils.isNotEmpty(rulesDeploy.getVersion())) {
-                    return deployment.getDeploymentName() + '_' + projectName + "(version=" + rulesDeploy
-                            .getVersion() + ")";
-                }
+                return rulesDeploy.getServiceName();
+            }
+            if (StringUtils.isNotEmpty(rulesDeploy.getVersion())) {
+                return deployment.getDeploymentName() + '_' + projectName + "(version=" + rulesDeploy
+                        .getVersion() + ")";
             }
         }
         return deployment.getDeploymentName() + '_' + projectName;
@@ -244,13 +242,11 @@ public class LastVersionProjectsServiceConfigurer implements ServiceConfigurer, 
             if (StringUtils.isNotEmpty(rulesDeploy.getUrl())) {
                 if (StringUtils.isNotEmpty(rulesDeploy.getVersion())) {
                     return buildVersionedUrl(rulesDeploy);
-                } else {
-                    return rulesDeploy.getUrl();
                 }
-            } else {
-                if (StringUtils.isNotEmpty(rulesDeploy.getVersion())) {
-                    return "/" + rulesDeploy.getVersion() + "/" + deployment.getDeploymentName() + '/' + projectName;
-                }
+                return rulesDeploy.getUrl();
+            }
+            if (StringUtils.isNotEmpty(rulesDeploy.getVersion())) {
+                return "/" + rulesDeploy.getVersion() + "/" + deployment.getDeploymentName() + '/' + projectName;
             }
         }
         return deployment.getDeploymentName() + '/' + projectName;
@@ -259,9 +255,8 @@ public class LastVersionProjectsServiceConfigurer implements ServiceConfigurer, 
     private static String buildVersionedUrl(RulesDeploy rulesDeploy) {
         if (rulesDeploy.getUrl().startsWith("/")) {
             return "/" + rulesDeploy.getVersion() + rulesDeploy.getUrl();
-        } else {
-            return "/" + rulesDeploy.getVersion() + "/" + rulesDeploy.getUrl();
         }
+        return "/" + rulesDeploy.getVersion() + "/" + rulesDeploy.getUrl();
     }
 
     public void setDatasourceDeploymentPatterns(String deploymentPatterns) {

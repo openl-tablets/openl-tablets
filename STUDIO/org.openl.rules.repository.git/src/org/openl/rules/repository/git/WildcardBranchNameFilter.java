@@ -20,17 +20,15 @@ public interface WildcardBranchNameFilter extends Predicate<String> {
     static WildcardBranchNameFilter create(String... patterns) {
         if (patterns == null) {
             return WildcardBranchNameFilter.NO_MATCH;
-        } else {
-            var filtered = Stream.of(patterns)
-                    .filter(StringUtils::isNotBlank)
-                    .map(String::trim)
-                    .toArray(String[]::new);
-            if (filtered.length == 0) {
-                return WildcardBranchNameFilter.NO_MATCH;
-            } else {
-                return new WildcardBranchNameFilterImpl(filtered);
-            }
         }
+        var filtered = Stream.of(patterns)
+                .filter(StringUtils::isNotBlank)
+                .map(String::trim)
+                .toArray(String[]::new);
+        if (filtered.length == 0) {
+            return WildcardBranchNameFilter.NO_MATCH;
+        }
+        return new WildcardBranchNameFilterImpl(filtered);
     }
 
 }

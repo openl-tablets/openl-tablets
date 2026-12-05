@@ -333,13 +333,12 @@ public abstract class AbstractDependencyManager implements IDependencyManager {
                         null,
                         dependency.getNode().getSourceLocation(),
                         dependency.getNode().getModule());
-            } else {
-                throw new AmbiguousDependencyException(
-                        "Multiple dependencies '%s' are found.".formatted(dependency.getNode().getIdentifier()),
-                        null,
-                        dependency.getNode().getSourceLocation(),
-                        dependency.getNode().getModule());
             }
+            throw new AmbiguousDependencyException(
+                    "Multiple dependencies '%s' are found.".formatted(dependency.getNode().getIdentifier()),
+                    null,
+                    dependency.getNode().getSourceLocation(),
+                    dependency.getNode().getModule());
         }
         return ret;
     }

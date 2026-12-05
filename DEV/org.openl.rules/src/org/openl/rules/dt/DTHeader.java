@@ -76,9 +76,8 @@ abstract class DTHeader {
             return "RETURN";
         } else if (isRule()) {
             return "RULE";
-        } else {
-            return "UNKNOWN";
         }
+        return "UNKNOWN";
     }
 
     @Override

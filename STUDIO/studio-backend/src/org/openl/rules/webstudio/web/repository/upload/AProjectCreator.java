@@ -63,12 +63,11 @@ public abstract class AProjectCreator {
                     projectBuilder.cancel();
                     throw new ProjectException("Project creating is failed.", ex);
                 }
-            } else {
-                if (projectBuilder != null) {
-                    projectBuilder.cancel();
-                }
-                throw new ProjectException("Project creating is failed.", e);
             }
+            if (projectBuilder != null) {
+                projectBuilder.cancel();
+            }
+            throw new ProjectException("Project creating is failed.", e);
         }
     }
 
@@ -93,9 +92,8 @@ public abstract class AProjectCreator {
                 copy.reset();
                 return copy;
             }
-        } else {
-            return inputStream;
         }
+        return inputStream;
     }
 
     protected abstract RulesProjectBuilder getProjectBuilder() throws ProjectException;

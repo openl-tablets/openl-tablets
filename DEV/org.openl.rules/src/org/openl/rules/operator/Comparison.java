@@ -112,9 +112,8 @@ public class Comparison {
             ulp = ulp.multiply(HALF);
 
             return x.subtract(y).abs().compareTo(ulp) < 0;
-        } else {
-            return x == null && y == null;
         }
+        return x == null && y == null;
     }
 
     public static <T> boolean eq(T x, T y) {
@@ -326,17 +325,15 @@ public class Comparison {
     public static Boolean ge(float x, float y) {
         if (eq(x, y)) {
             return true;
-        } else {
-            return gt(x, y);
         }
+        return gt(x, y);
     }
 
     public static Boolean ge(double x, double y) {
         if (eq(x, y)) {
             return true;
-        } else {
-            return gt(x, y);
         }
+        return gt(x, y);
     }
 
     public static Boolean ge(Float x, Float y) {

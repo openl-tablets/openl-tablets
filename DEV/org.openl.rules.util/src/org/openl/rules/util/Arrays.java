@@ -162,9 +162,8 @@ public final class Arrays {
 
         if (newSize <= 0) {
             return (T[]) Array.newInstance(values.getClass().getComponentType(), 0);
-        } else {
-            return java.util.Arrays.copyOfRange(values, startIndexInclusive, endIndexExclusive);
         }
+        return java.util.Arrays.copyOfRange(values, startIndexInclusive, endIndexExclusive);
     }
 
     /**

@@ -193,9 +193,8 @@ public class TestDescription {
     public String getId() {
         if (hasId()) {
             return String.valueOf(getArgumentValue(TestMethodOpenClass.ROW_ID));
-        } else {
-            return String.valueOf(index + 1);
         }
+        return String.valueOf(index + 1);
     }
 
     public boolean hasId() {
@@ -249,13 +248,12 @@ public class TestDescription {
         if (columnDescriptor.isReference()
                 && columnDescriptor instanceof ForeignKeyColumnDescriptor descriptor) {
             return descriptor.getForeignKeyField(type, db);
-        } else {
-            // Test data is described in the current Test Table
-            if (fieldChainTokens.length > 1) {
-                // The field of a complex bean
-                var fieldName = fieldChainTokens[fieldChainTokens.length - 1];
-                return type.getField(fieldName.getIdentifier());
-            }
+        }
+        // Test data is described in the current Test Table
+        if (fieldChainTokens.length > 1) {
+            // The field of a complex bean
+            var fieldName = fieldChainTokens[fieldChainTokens.length - 1];
+            return type.getField(fieldName.getIdentifier());
         }
         return null;
     }

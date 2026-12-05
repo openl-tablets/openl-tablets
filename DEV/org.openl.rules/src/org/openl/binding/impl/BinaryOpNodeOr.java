@@ -49,9 +49,8 @@ public class BinaryOpNodeOr extends ABoundNode {
         }
         if (res1 == null || res2 == null) {
             return null;
-        } else {
-            return Boolean.FALSE;
         }
+        return Boolean.FALSE;
     }
 
     @Override

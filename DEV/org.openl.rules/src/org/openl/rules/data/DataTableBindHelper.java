@@ -203,9 +203,8 @@ public class DataTableBindHelper {
                 return true;
             } else if (fieldsCount1 < fieldsCount2) {
                 return false;
-            } else {
-                return isHorizontalByRefs(dataTableBody, dataTableBodyT, tableType);
             }
+            return isHorizontalByRefs(dataTableBody, dataTableBodyT, tableType);
         }
         return false;
     }
@@ -223,14 +222,13 @@ public class DataTableBindHelper {
             return true;
         } else if (refCount1 > refCount2) {
             return false;
-        } else {
-            if (tableType instanceof TestMethodOpenClass) {
-                var resCount1 = countResFields(dataTableBody);
-                var resCount2 = countResFields(dataTableBodyT);
-                return resCount1 >= resCount2;
-            }
-            return true;
         }
+        if (tableType instanceof TestMethodOpenClass) {
+            var resCount1 = countResFields(dataTableBody);
+            var resCount2 = countResFields(dataTableBodyT);
+            return resCount1 >= resCount2;
+        }
+        return true;
     }
 
     /**
@@ -419,9 +417,8 @@ public class DataTableBindHelper {
     public static ILogicalTable getSubTableForBusinessView(ILogicalTable tableBody, IOpenClass tableType) {
         if (isHorizontalTable(tableBody, tableType)) {
             return getHorizontalDataWithTitle(tableBody);
-        } else {
-            return getVerticalDataWithTitle(tableBody);
         }
+        return getVerticalDataWithTitle(tableBody);
     }
 
     /**
@@ -1274,9 +1271,8 @@ public class DataTableBindHelper {
         private static String buildRootPathForDatatypeArrayMultiRowElementField(String partPathFromRoot, String fieldName) {
             if (StringUtils.isEmpty(partPathFromRoot)) {
                 return fieldName + "[]";
-            } else {
-                return partPathFromRoot + "." + fieldName + "[]";
             }
+            return partPathFromRoot + "." + fieldName + "[]";
         }
 
         /**
@@ -1287,9 +1283,8 @@ public class DataTableBindHelper {
                 return new UserErrorOpenClass();
             } else if (!fieldType.isArray() && Object.class == fieldType.getInstanceClass()) {
                 return JavaOpenClass.OBJECT;
-            } else {
-                return fieldType.getComponentClass();
             }
+            return fieldType.getComponentClass();
         }
 
         /**
@@ -1440,9 +1435,8 @@ public class DataTableBindHelper {
         s = s.substring(s.indexOf('[') + 1, s.lastIndexOf(']')).trim();
         if (StringUtils.matches(QUOTED, s)) {
             return s.substring(1, s.length() - 1);
-        } else {
-            return Integer.valueOf(s);
         }
+        return Integer.valueOf(s);
     }
 
     static boolean isPrecisionNode(IdentifierNode node) {

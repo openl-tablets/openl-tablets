@@ -68,13 +68,11 @@ abstract class BaseParameterExport extends BaseExport {
         var testSuiteMethod = testSuite.getTestSuiteMethod();
         if (testSuiteMethod != null) {
             return TableSyntaxNodeUtils.getTestName(testSuiteMethod);
-        } else {
-            if (testSuite.getNumberOfTests() > 0) {
-                return testSuite.getTest(0).getTestedMethod().getName();
-            } else {
-                return "Unknown";
-            }
         }
+        if (testSuite.getNumberOfTests() > 0) {
+            return testSuite.getTest(0).getTestedMethod().getName();
+        }
+        return "Unknown";
     }
 
     private List<List<FieldDescriptor>> getAllNonEmptyFields(TestDescription[] descriptions,

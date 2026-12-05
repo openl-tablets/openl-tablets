@@ -82,9 +82,8 @@ public class DTColumnsDefinition {
         List<IParameterDeclaration> value = parameters.get(title);
         if (value != null) {
             return Collections.unmodifiableList(value);
-        } else {
-            return List.of();
         }
+        return List.of();
     }
 
     public Set<String> getTitles() {

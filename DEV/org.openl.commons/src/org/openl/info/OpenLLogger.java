@@ -66,9 +66,8 @@ abstract class OpenLLogger {
             return "<" + o.getClass().getComponentType().getSimpleName() + "[" + length + "]>";
         } else if (o.getClass().isEnum()) {
             return "<" + o.getClass().getName() + "." + ((Enum<?>) o).name() + "]>";
-        } else {
-            return o.toString();
         }
+        return o.toString();
     }
 
     private void logSimpleObject(String text, Object arg1, Object arg2) {

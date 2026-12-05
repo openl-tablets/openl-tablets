@@ -75,9 +75,8 @@ public final class ExcelReaderFactory {
             // using a File
             if (isXlsx(tempStream)) {
                 return useFile ? new SAXReader(fileName) : new SAXReader(tempStream);
-            } else {
-                return useFile ? new EventReader(fileName) : new EventReader(tempStream);
             }
+            return useFile ? new EventReader(fileName) : new EventReader(tempStream);
         } catch (IOException e) {
             throw new ExcelParseException(e);
         }

@@ -95,11 +95,10 @@ public class UniquePropertyValueValidator extends TablesValidator {
                 // by default.
                 //
                 return true;
-            } else {
-                // if mentioned, return it`s value
-                //
-                return method.getMethodProperties().getActive();
             }
+            // if mentioned, return it`s value
+            //
+            return method.getMethodProperties().getActive();
         });
     }
 }

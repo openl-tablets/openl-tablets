@@ -106,9 +106,8 @@ public class DecisionTable extends ExecutableRulesMethod implements IDecisionTab
                 return customSpreadsheetResultType.getArrayType(dim);
             }
             return customSpreadsheetResultType;
-        } else {
-            return super.getType();
         }
+        return super.getType();
     }
 
     @Override

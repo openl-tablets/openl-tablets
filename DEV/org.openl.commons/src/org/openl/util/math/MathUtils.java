@@ -237,10 +237,9 @@ public class MathUtils {
         var index = length >> 1;
         if (length % 2 == 0) {
             return new BigDecimal(copy[index]);
-        } else {
-            var v = new BigDecimal(copy[index].add(copy[index + 1]));
-            return v.divide(BigDecimal.valueOf(2));
         }
+        var v = new BigDecimal(copy[index].add(copy[index + 1]));
+        return v.divide(BigDecimal.valueOf(2));
     }
 
     public static BigDecimal median(BigDecimal[] values) {
@@ -258,10 +257,9 @@ public class MathUtils {
         var index = length >> 1;
         if (length % 2 == 0) {
             return copy[index];
-        } else {
-            var v = copy[index].add(copy[index + 1]);
-            return new BigDecimal("0.5").multiply(v);
         }
+        var v = copy[index].add(copy[index + 1]);
+        return new BigDecimal("0.5").multiply(v);
     }
 
     public static Double median(double[] values) {
@@ -289,9 +287,8 @@ public class MathUtils {
         var index = length >> 1;
         if (length % 2 == 0) {
             return copy[index];
-        } else {
-            return mean.applyAsDouble(copy[index], copy[index + 1]);
         }
+        return mean.applyAsDouble(copy[index], copy[index + 1]);
     }
 
     // The mean of the decimals the values show, rounded once, as the average of Double values is

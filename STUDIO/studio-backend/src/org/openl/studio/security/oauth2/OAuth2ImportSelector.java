@@ -23,9 +23,8 @@ public class OAuth2ImportSelector implements ImportSelector, BeanFactoryAware, E
 
         if (oauth2Config.getIntrospectionEndpoint().isPresent()) {
             return new String[]{OAuth2OpaqueAccessTokenConfiguration.class.getName()};
-        } else {
-            return new String[]{OAuth2JwtAccessTokenConfiguration.class.getName()};
         }
+        return new String[]{OAuth2JwtAccessTokenConfiguration.class.getName()};
     }
 
     @Override

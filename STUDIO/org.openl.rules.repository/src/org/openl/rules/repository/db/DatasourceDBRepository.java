@@ -22,9 +22,8 @@ public class DatasourceDBRepository extends DBRepository {
     protected Connection createConnection() throws SQLException {
         if (StringUtils.isBlank(login)) {
             return dataSource.getConnection();
-        } else {
-            return dataSource.getConnection(login, password);
         }
+        return dataSource.getConnection(login, password);
     }
 
     @Override

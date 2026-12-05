@@ -120,15 +120,14 @@ public class CreateUpdateProjectModelValidator implements Validator {
                 var fileData = ((FolderMapper) repository).getDelegate().check(model.getFullPath());
                 if (fileData != null && !fileData.isDeleted()) {
                     throw new ConflictException("duplicated.project.1.message");
-                } else {
-                    final Path currentPath = Path.of(model.getFullPath());
-                    if (designTimeRepository.getProjects(model.getRepoName())
-                            .stream()
-                            .map(AProjectFolder::getRealPath)
-                            .map(Path::of)
-                            .anyMatch(path -> path.startsWith(currentPath) || currentPath.startsWith(path))) {
-                        throw new ConflictException("duplicated.project.2.message");
-                    }
+                }
+                final Path currentPath = Path.of(model.getFullPath());
+                if (designTimeRepository.getProjects(model.getRepoName())
+                        .stream()
+                        .map(AProjectFolder::getRealPath)
+                        .map(Path::of)
+                        .anyMatch(path -> path.startsWith(currentPath) || currentPath.startsWith(path))) {
+                    throw new ConflictException("duplicated.project.2.message");
                 }
             } catch (IOException e) {
                 throw RuntimeExceptionWrapper.wrap(e);

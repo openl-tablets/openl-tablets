@@ -69,9 +69,8 @@ public final class PropertiesFileNameProcessorBuilder {
         }
         if (CollectionUtils.isEmpty(patterns)) {
             return buildCustom(declaredConstructor, (String) null);
-        } else {
-            return buildCustom(declaredConstructor, patterns);
         }
+        return buildCustom(declaredConstructor, patterns);
     }
 
     private static Constructor<PropertiesFileNameProcessor> getDefaultConstructor(
@@ -135,23 +134,22 @@ public final class PropertiesFileNameProcessorBuilder {
     private static PropertiesFileNameProcessor wrapProcessors(PropertiesFileNameProcessor[] processors) {
         if (processors.length == 1) {
             return processors[0];
-        } else {
-            return modulePath -> {
-                // choose the suitable pattern
-                NoMatchFileNameException error = null;
-                for (PropertiesFileNameProcessor prc : processors) {
-                    try {
-                        return prc.process(modulePath);
-                    } catch (NoMatchFileNameException e) {
-                        if (error != null) {
-                            e.addSuppressed(error);
-                        }
-                        error = e;
-                    }
-                }
-                throw error;
-            };
         }
+        return modulePath -> {
+            // choose the suitable pattern
+            NoMatchFileNameException error = null;
+            for (PropertiesFileNameProcessor prc : processors) {
+                try {
+                    return prc.process(modulePath);
+                } catch (NoMatchFileNameException e) {
+                    if (error != null) {
+                        e.addSuppressed(error);
+                    }
+                    error = e;
+                }
+            }
+            throw error;
+        };
     }
 
     public void destroy() {

@@ -155,9 +155,8 @@ class MergedRegionsTest {
         var secondValue = second.getStringValue();
         if (firstValue != null) {
             return firstValue.equals(secondValue);
-        } else {
-            return secondValue == null;
         }
+        return secondValue == null;
     }
 
     private boolean isEqualCellsInPOI(Cell first, Cell second) {
@@ -174,9 +173,8 @@ class MergedRegionsTest {
         var secondValue = extractCellValue(second);
         if (firstValue != null) {
             return firstValue.equals(secondValue);
-        } else {
-            return secondValue == null;
         }
+        return secondValue == null;
     }
 
     private Object extractCellValue(Cell cell) {

@@ -249,16 +249,15 @@ public class RulesDeployerService implements Closeable {
             data.setAuthor(new UserInfo(DEFAULT_AUTHOR_NAME));
             data.setComment("Delete deployment.");
             return deployRepo.deleteHistory(data);
-        } else {
-            var toDelete = projectsPath.stream().map(name -> baseDeployPath + name).map(name -> {
-                var data = new FileData();
-                data.setName(name);
-                data.setAuthor(new UserInfo(DEFAULT_AUTHOR_NAME));
-                data.setComment("Delete deployment.");
-                return data;
-            }).toList();
-            return deployRepo.delete(toDelete);
         }
+        var toDelete = projectsPath.stream().map(name -> baseDeployPath + name).map(name -> {
+            var data = new FileData();
+            data.setName(name);
+            data.setAuthor(new UserInfo(DEFAULT_AUTHOR_NAME));
+            data.setComment("Delete deployment.");
+            return data;
+        }).toList();
+        return deployRepo.delete(toDelete);
     }
 
     private void deployInternal(String name, Path pathToArchive, boolean ignoreIfExists) throws IOException {
@@ -392,17 +391,16 @@ public class RulesDeployerService implements Closeable {
     private static String getDeploymentName(Path deploymentDescriptor) {
         if (DeploymentDescriptor.XML.getFileName().equals(deploymentDescriptor.getFileName().toString())) {
             return null;
-        } else {
-            try (InputStream fileStream = Files.newInputStream(deploymentDescriptor)) {
-                return Optional.ofNullable(YamlMapperFactory.getYamlMapper().readValue(fileStream, Map.class))
-                        .map(prop -> prop.get("name"))
-                        .map(Object::toString)
-                        .filter(StringUtils::isNotBlank)
-                        .orElse(null);
-            } catch (IOException e) {
-                log.debug(e.getMessage(), e);
-                return null;
-            }
+        }
+        try (InputStream fileStream = Files.newInputStream(deploymentDescriptor)) {
+            return Optional.ofNullable(YamlMapperFactory.getYamlMapper().readValue(fileStream, Map.class))
+                    .map(prop -> prop.get("name"))
+                    .map(Object::toString)
+                    .filter(StringUtils::isNotBlank)
+                    .orElse(null);
+        } catch (IOException e) {
+            log.debug(e.getMessage(), e);
+            return null;
         }
     }
 

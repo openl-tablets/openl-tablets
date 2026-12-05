@@ -59,9 +59,8 @@ class GitRootFactory {
             if (files.length > 0) {
                 if (RepositoryCache.FileKey.resolve(candidate, FS.DETECTED) != null) {
                     return processExistingGitRepositoryForRemote(salt, repositoryId, localRepositoriesFolder, uri, candidate);
-                } else {
-                    return findLocalGitRootForRemote(salt + 1, repositoryId, localRepositoriesFolder, uri);
                 }
+                return findLocalGitRootForRemote(salt + 1, repositoryId, localRepositoriesFolder, uri);
             }
         }
         return candidate;
@@ -150,8 +149,7 @@ class GitRootFactory {
         }
         if (i != s.length() && s.charAt(i) == '/') {
             return s.substring(0, i);
-        } else {
-            return s;
         }
+        return s;
     }
 }

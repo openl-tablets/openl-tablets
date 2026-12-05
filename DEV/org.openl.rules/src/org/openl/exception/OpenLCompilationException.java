@@ -96,9 +96,8 @@ public class OpenLCompilationException extends Exception implements OpenLExcepti
 
             return;
 
-        } else {
-            message = error.getMessage();
         }
+        message = error.getMessage();
 
         writer.print("Error: " + message + "\r\n");
 

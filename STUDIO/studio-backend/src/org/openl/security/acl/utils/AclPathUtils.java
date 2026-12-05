@@ -80,29 +80,25 @@ public final class AclPathUtils {
         // Folders has empty file data
         if (projectArtefact.getFileData() != null) {
             return getRepoPath(projectArtefact.getFileData());
-        } else {
-            // For deleted project fileData is null
-            if (projectArtefact.getProject() != null) {
-                if (projectArtefact.getProject().getFileData() != null) {
-                    return extractInternalPath(projectArtefact.getProject()) + "/" + projectArtefact.getInternalPath();
-                } else {
-                    List<FileData> fileDatas = projectArtefact.getProject().getHistoryFileDatas();
-                    return getRepoPath(fileDatas.getLast());
-                }
-            } else {
-                // For deployments fileData is null and project is null
-                return projectArtefact.getArtefactPath().getStringValue();
-            }
         }
+        // For deleted project fileData is null
+        if (projectArtefact.getProject() != null) {
+            if (projectArtefact.getProject().getFileData() != null) {
+                return extractInternalPath(projectArtefact.getProject()) + "/" + projectArtefact.getInternalPath();
+            }
+            List<FileData> fileDatas = projectArtefact.getProject().getHistoryFileDatas();
+            return getRepoPath(fileDatas.getLast());
+        }
+        // For deployments fileData is null and project is null
+        return projectArtefact.getArtefactPath().getStringValue();
     }
 
     private static String getRepoPath(FileData fileData) {
         var fileMappingData = fileData.getAdditionalData(FileMappingData.class);
         if (fileMappingData != null) {
             return fileMappingData.getInternalPath();
-        } else {
-            return fileData.getName();
         }
+        return fileData.getName();
     }
 
 }

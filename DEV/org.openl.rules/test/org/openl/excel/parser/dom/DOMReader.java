@@ -88,9 +88,8 @@ public class DOMReader implements ExcelReader {
                 var row = sh.getRow(i);
                 if (row == null) {
                     continue;
-                } else {
-                    hasRows = true;
                 }
+                hasRows = true;
 
                 var firstCellNum = row.getFirstCellNum();
                 if (firstCellNum >= 0 && firstCellNum < firstColumn) {

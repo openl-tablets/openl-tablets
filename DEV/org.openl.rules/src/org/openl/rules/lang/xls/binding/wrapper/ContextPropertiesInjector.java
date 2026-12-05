@@ -74,9 +74,8 @@ class ContextPropertiesInjector {
                             contextProperty,
                             type.getName(),
                             contextTypeOpenClass.getName()));
-        } else {
-            return new ParameterContextPropertyInjection(paramIndex, contextProperty, openCast);
         }
+        return new ParameterContextPropertyInjection(paramIndex, contextProperty, openCast);
     }
 
     private static AbstractContextPropertyInjector createFieldContextPropertyInjection(int paramIndex,
@@ -98,9 +97,8 @@ class ContextPropertiesInjector {
                     field.getDeclaringClass().getName(),
                     field.getType().getName(),
                     contextTypeOpenClass.getName()));
-        } else {
-            return new FieldContextPropertyInjection(paramIndex, field, openCast);
         }
+        return new FieldContextPropertyInjection(paramIndex, field, openCast);
     }
 
     public boolean push(Object[] params, IRuntimeEnv env, SimpleRuntimeEnv simpleRuntimeEnv) {
@@ -113,9 +111,8 @@ class ContextPropertiesInjector {
             if (rulesRuntimeContext != null) {
                 env.pushContext(rulesRuntimeContext);
                 return true;
-            } else {
-                return false;
             }
+            return false;
         }
         return false;
     }

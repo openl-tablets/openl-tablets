@@ -219,13 +219,12 @@ public class CollectResponseMessageOutInterceptor extends AbstractPhaseIntercept
             message.setContent(OutputStream.class, origStream);
             if (fault != null) {
                 throw fault;
-            } else {
-                if (cos instanceof CacheAndWriteOutputStream stream) {
-                    try {
-                        stream.copyCacheToFlowThroughStream();
-                    } catch (Exception e) {
-                        log.debug(IGNORED_ERROR, e);
-                    }
+            }
+            if (cos instanceof CacheAndWriteOutputStream stream) {
+                try {
+                    stream.copyCacheToFlowThroughStream();
+                } catch (Exception e) {
+                    log.debug(IGNORED_ERROR, e);
                 }
             }
         }

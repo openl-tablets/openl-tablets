@@ -53,9 +53,8 @@ public class ProjectFile {
     public InputStream getInput() throws IOException {
         if (tempFile != null) {
             return new FileInputStream(tempFile);
-        } else {
-            return input;
         }
+        return input;
     }
 
     /**

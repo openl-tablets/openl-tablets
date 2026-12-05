@@ -49,27 +49,24 @@ class SAXFormulaParsingWorkbook implements FormulaParsingWorkbook {
 
         if (sheet.getBookName() != null) {
             throw new UnsupportedOperationException(NOT_SUPPORTED_FORMULA_TYPE);
-        } else {
-            return new NameXPxg(sheetName, name);
         }
+        return new NameXPxg(sheetName, name);
     }
 
     @Override
     public Ptg get3DReferencePtg(CellReference cell, SheetIdentifier sheet) {
         if (sheet.getBookName() != null) {
             throw new UnsupportedOperationException(NOT_SUPPORTED_FORMULA_TYPE);
-        } else {
-            return new Ref3DPxg(sheet, cell);
         }
+        return new Ref3DPxg(sheet, cell);
     }
 
     @Override
     public Ptg get3DReferencePtg(AreaReference area, SheetIdentifier sheet) {
         if (sheet.getBookName() != null) {
             throw new UnsupportedOperationException(NOT_SUPPORTED_FORMULA_TYPE);
-        } else {
-            return new Area3DPxg(sheet, area);
         }
+        return new Area3DPxg(sheet, area);
     }
 
     @Override

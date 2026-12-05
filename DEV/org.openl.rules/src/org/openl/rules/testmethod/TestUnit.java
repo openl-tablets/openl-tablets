@@ -90,9 +90,8 @@ public class TestUnit extends BaseTestUnit {
         var actualError = getActualError();
         if (actualError != null) {
             return OpenLMessagesUtils.newErrorMessages(actualError);
-        } else {
-            return List.of();
         }
+        return List.of();
     }
 
     @Override

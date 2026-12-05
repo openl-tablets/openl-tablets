@@ -133,24 +133,20 @@ public class ContainsInOrNotInArrayIndexedEvaluator implements IConditionEvaluat
         if (comparatorBasedSet) {
             if (smartFloatComparatorIsUsed) {
                 return new TreeSet<>(FloatTypeComparator.getInstance());
-            } else {
-                return new TreeSet<>();
             }
-        } else {
-            return new HashSet<>();
+            return new TreeSet<>();
         }
+        return new HashSet<>();
     }
 
     private static <V> Map<Object, V> newIndexMap(boolean comparatorBasedSet, boolean smartFloatComparatorIsUsed) {
         if (comparatorBasedSet) {
             if (smartFloatComparatorIsUsed) {
                 return new TreeMap<>(FloatTypeComparator.getInstance());
-            } else {
-                return new TreeMap<>();
             }
-        } else {
-            return new HashMap<>();
+            return new TreeMap<>();
         }
+        return new HashMap<>();
     }
 
     private void addRules(ICondition condition,

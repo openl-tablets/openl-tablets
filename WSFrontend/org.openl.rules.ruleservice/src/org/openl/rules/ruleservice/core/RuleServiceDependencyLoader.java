@@ -33,8 +33,7 @@ final class RuleServiceDependencyLoader extends SimpleDependencyLoader {
                             .compilationCompleted(this, false);
                 }
             }
-        } else {
-            return super.compileDependency();
         }
+        return super.compileDependency();
     }
 }

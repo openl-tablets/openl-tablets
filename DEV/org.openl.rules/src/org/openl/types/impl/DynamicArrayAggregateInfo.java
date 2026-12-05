@@ -38,18 +38,17 @@ public class DynamicArrayAggregateInfo extends AAggregateInfo {
         if (indexType == JavaOpenClass.INT || indexType.getInstanceClass() == Integer.class) {
             // if index type is int we return simple java array index.
             return new ArrayIndex(getComponentType(aggregateType));
-        } else {
-            // we support to work with Datatype arrays like this: people["John"]
-            // also different object types may be used as indexes : vehicleSymbols[vehicle]
-            var indexField = componentClass.getIndexField();
+        }
+        // we support to work with Datatype arrays like this: people["John"]
+        // also different object types may be used as indexes : vehicleSymbols[vehicle]
+        var indexField = componentClass.getIndexField();
 
-            // Simply create the indexed field when the suggested index has the type of the indexed field, or when the
-            // index field of a Datatype is of type int and a String index is used, e.g. person["12"]
-            if (indexField != null && (indexField.getType() == indexType
-                    || (IntegerValuesUtils.isIntegerValue(indexField.getType().getInstanceClass())
-                    && String.class == indexType.getInstanceClass()))) {
-                return new ArrayFieldIndex(componentClass, indexField);
-            }
+        // Simply create the indexed field when the suggested index has the type of the indexed field, or when the
+        // index field of a Datatype is of type int and a String index is used, e.g. person["12"]
+        if (indexField != null && (indexField.getType() == indexType
+                || (IntegerValuesUtils.isIntegerValue(indexField.getType().getInstanceClass())
+                && String.class == indexType.getInstanceClass()))) {
+            return new ArrayFieldIndex(componentClass, indexField);
         }
         return null;
     }

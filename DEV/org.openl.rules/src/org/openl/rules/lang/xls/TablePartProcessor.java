@@ -143,9 +143,8 @@ public class TablePartProcessor {
                         null,
                         null,
                         makeSourceModule(tablePart.getTable()));
-            } else {
-                messages.add(OpenLMessagesUtils.newWarnMessage(message));
             }
+            messages.add(OpenLMessagesUtils.newWarnMessage(message));
         }
     }
 

@@ -37,9 +37,8 @@ public class OpenLServiceFactoryBean<T> implements FactoryBean<T> {
             } catch (MethodInvocationException e) {
                 if (e.getCause() instanceof RuntimeException cause) {
                     throw cause;
-                } else {
-                    throw new MethodInvocationRuntimeException(e);
                 }
+                throw new MethodInvocationRuntimeException(e);
             }
         }, proxyInterface);
 

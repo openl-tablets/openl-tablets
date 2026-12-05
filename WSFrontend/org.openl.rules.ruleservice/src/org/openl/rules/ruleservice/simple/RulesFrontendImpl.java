@@ -82,10 +82,9 @@ public class RulesFrontendImpl implements RulesFrontend {
                             .formatted(ruleName, printTypes(inputParamsTypes), serviceName));
                 }
                 return invoke(serviceMethod, service.getServiceBean(), params);
-            } else {
-                throw new MethodInvocationException(
-                        "Service initialization '%s' has been failed.".formatted(serviceName), service.getException());
             }
+            throw new MethodInvocationException(
+                    "Service initialization '%s' has been failed.".formatted(serviceName), service.getException());
         } catch (RuleServiceInstantiationException e) {
             throw new MethodInvocationException(
                     "Service initialization '%s' has been failed.".formatted(serviceName),
@@ -153,9 +152,8 @@ public class RulesFrontendImpl implements RulesFrontend {
             } catch (Exception e) {
                 if (e.getCause() instanceof RuleServiceWrapperException) {
                     throw new MethodInvocationException(e.getCause());
-                } else {
-                    log.warn("Error on reading field '{}' from the service '{}'.", fieldName, serviceName, e);
                 }
+                log.warn("Error on reading field '{}' from the service '{}'.", fieldName, serviceName, e);
             }
         } else {
             throw new MethodInvocationException("Service '%s' is not found.".formatted(serviceName));

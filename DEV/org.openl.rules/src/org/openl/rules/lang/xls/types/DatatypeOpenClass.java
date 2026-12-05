@@ -110,9 +110,8 @@ public class DatatypeOpenClass extends ADynamicClass implements BelongsToModuleO
     public Collection<IOpenClass> superClasses() {
         if (superClass != null) {
             return List.of(superClass);
-        } else {
-            return List.of();
         }
+        return List.of();
     }
 
     @Override
@@ -247,15 +246,14 @@ public class DatatypeOpenClass extends ADynamicClass implements BelongsToModuleO
         if (method instanceof JavaOpenConstructor javaOpenConstructor) {
             if (javaOpenConstructor.getNumberOfParameters() == 0) {
                 return new DatatypeOpenConstructor(javaOpenConstructor, this);
-            } else {
-                var candidate = new MethodKey(
-                        getFields().stream().map(IOpenMember::getType).toArray(IOpenClass[]::new));
-                if (mk.equals(candidate)) {
-                    var parameters = getFields().stream()
-                            .map(f -> new ParameterDeclaration(f.getType(), f.getName()))
-                            .toArray(ParameterDeclaration[]::new);
-                    return new DatatypeOpenConstructor(javaOpenConstructor, this, parameters);
-                }
+            }
+            var candidate = new MethodKey(
+                    getFields().stream().map(IOpenMember::getType).toArray(IOpenClass[]::new));
+            if (mk.equals(candidate)) {
+                var parameters = getFields().stream()
+                        .map(f -> new ParameterDeclaration(f.getType(), f.getName()))
+                        .toArray(ParameterDeclaration[]::new);
+                return new DatatypeOpenConstructor(javaOpenConstructor, this, parameters);
             }
         }
         return method;

@@ -50,9 +50,8 @@ class JAXRSMethodHandler extends AbstractOpenLMethodHandler<Method, Method> {
 
         if (o instanceof Response) {
             return o;
-        } else {
-            return Response.status(o == null ? Response.Status.NO_CONTENT : Response.Status.OK).entity(o).build();
         }
+        return Response.status(o == null ? Response.Status.NO_CONTENT : Response.Status.OK).entity(o).build();
     }
 
     /**

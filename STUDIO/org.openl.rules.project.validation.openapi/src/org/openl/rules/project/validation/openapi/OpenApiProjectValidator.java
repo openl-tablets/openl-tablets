@@ -356,25 +356,24 @@ public class OpenApiProjectValidator {
         IOpenMethod openMethod = openMember instanceof IOpenMethod iom ? iom : null;
         if (openMethod != null) {
             return openMethod;
-        } else {
-            if (method.getParameterCount() == 0 && method.getName().startsWith("get")) {
-                Optional<IOpenField> foundOpenField = context.getOpenClass()
-                        .getFields()
-                        .stream()
-                        .filter(e -> method.getName().equals(ClassUtils.getter(e.getName())))
-                        .findFirst();
-                if (foundOpenField.isPresent()) {
-                    var openField = foundOpenField.get();
-                    return new JavaOpenMethod(method) {
-                        @Override
-                        public IOpenClass getType() {
-                            return openField.getType();
-                        }
-                    };
-                }
-            }
-            return null;
         }
+        if (method.getParameterCount() == 0 && method.getName().startsWith("get")) {
+            Optional<IOpenField> foundOpenField = context.getOpenClass()
+                    .getFields()
+                    .stream()
+                    .filter(e -> method.getName().equals(ClassUtils.getter(e.getName())))
+                    .findFirst();
+            if (foundOpenField.isPresent()) {
+                var openField = foundOpenField.get();
+                return new JavaOpenMethod(method) {
+                    @Override
+                    public IOpenClass getType() {
+                        return openField.getType();
+                    }
+                };
+            }
+        }
+        return null;
     }
 
     private void getAndValidateOperation(Context context,
@@ -1421,9 +1420,8 @@ public class OpenApiProjectValidator {
             return FLOAT;
         } else if ("double".equals(schema.getFormat())) {
             return DOUBLE;
-        } else {
-            return BIG_DECIMAL;
         }
+        return BIG_DECIMAL;
     }
 
     private static String resolveSimplifiedIntegerName(Schema<?> schema) {
@@ -1431,9 +1429,8 @@ public class OpenApiProjectValidator {
             return INTEGER;
         } else if ("int64".equals(schema.getFormat())) {
             return "Long";
-        } else {
-            return BIG_INTEGER;
         }
+        return BIG_INTEGER;
     }
 
     private IOpenClass getSuperClass(IOpenClass openClass) {
@@ -1529,11 +1526,10 @@ public class OpenApiProjectValidator {
             var serviceClass = validatedCompiledOpenClass.getClassLoader().loadClass(serviceClassName);
             if (serviceClass.isInterface()) {
                 return serviceClass;
-            } else {
-                throw new RulesInstantiationException(
-                        "Interface is expected for service class '%s', but class is found.".formatted(
-                                serviceClassName));
             }
+            throw new RulesInstantiationException(
+                    "Interface is expected for service class '%s', but class is found.".formatted(
+                            serviceClassName));
         } catch (ClassNotFoundException | NoClassDefFoundError e) {
             throw new RulesInstantiationException(
                     "An error is occurred during loading a service class '%s'.%s"
@@ -1558,10 +1554,9 @@ public class OpenApiProjectValidator {
                         annotationTemplateClass,
                         rulesInstantiationStrategy.compile().getOpenClassWithErrors(),
                         resolveServiceClassLoader);
-            } else {
-                throw new RulesInstantiationException("Interface or abstract class is expected for annotation template class '%s', but class is found.".formatted(
-                        annotationTemplateClassName));
             }
+            throw new RulesInstantiationException("Interface or abstract class is expected for annotation template class '%s', but class is found.".formatted(
+                    annotationTemplateClassName));
         } catch (RulesInstantiationException e) {
             throw e;
         } catch (Exception | NoClassDefFoundError e) {
@@ -1664,9 +1659,8 @@ public class OpenApiProjectValidator {
                         validatedBySchemasRef,
                         validatedByFieldType);
                 return true;
-            } else {
-                throw new DifferentTypesException();
             }
+            throw new DifferentTypesException();
         }
         if (resolvedExpectedSchema instanceof ArraySchema && !(resolvedActualSchema instanceof ArraySchema)) {
             throw new DifferentTypesException();
@@ -1844,12 +1838,11 @@ public class OpenApiProjectValidator {
                             OPEN_API_VALIDATION_MSG_PREFIX + "Expected non transient field for schema property '%s' is not found in type '%s'.").formatted(
                             propertyName,
                             openClass.getDisplayName(INamedThing.REGULAR)));
-        } else {
-            return () -> OpenApiProjectValidatorMessagesUtils.addTypeError(context,
-                    (
-                            OPEN_API_VALIDATION_MSG_PREFIX + "Expected non transient cell for schema property '%s' is not found.").formatted(
-                            propertyName));
         }
+        return () -> OpenApiProjectValidatorMessagesUtils.addTypeError(context,
+                (
+                        OPEN_API_VALIDATION_MSG_PREFIX + "Expected non transient cell for schema property '%s' is not found.").formatted(
+                        propertyName));
     }
 
     /**

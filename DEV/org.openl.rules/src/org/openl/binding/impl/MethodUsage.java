@@ -49,18 +49,16 @@ public class MethodUsage implements NodeUsage {
             } else if (method instanceof MatchingOpenMethodDispatcher matchingOpenMethodDispatcher) {
                 if (matchingOpenMethodDispatcher.getCandidates().size() == 1) {
                     return getTableUri(matchingOpenMethodDispatcher.getCandidates().getFirst());
-                } else {
-                    return matchingOpenMethodDispatcher.getDispatcherTable().getUri();
                 }
+                return matchingOpenMethodDispatcher.getDispatcherTable().getUri();
             } else if (method instanceof DatatypeOpenConstructor && method
                     .getDeclaringClass() instanceof DatatypeOpenClass) {
                 var metaInfo = method.getDeclaringClass().getMetaInfo();
                 return metaInfo == null ? null : metaInfo.getSourceUrl();
             } else if (method.getInfo() != null) {
                 return method.getInfo().getSourceUrl();
-            } else {
-                return null;
             }
+            return null;
         } catch (Exception e) {
             return null;
         }

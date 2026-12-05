@@ -94,12 +94,10 @@ public abstract class AContainsInArrayIndexedEvaluator extends AConditionEvaluat
         if (NumberUtils.isObjectFloatPointNumber(val)) {
             if (val instanceof BigDecimal) {
                 return new HashSet<>();
-            } else {
-                return new TreeSet<>(FloatTypeComparator.getInstance());
             }
-        } else {
-            return new HashSet<>();
+            return new TreeSet<>(FloatTypeComparator.getInstance());
         }
+        return new HashSet<>();
     }
 
     @Override

@@ -58,8 +58,7 @@ public class VocabularyTableReader extends EditableTableReader<VocabularyView, V
         }
         if (pos1 < pos2) {
             return header.substring(pos1 + 1, pos2);
-        } else {
-            return null;
         }
+        return null;
     }
 }

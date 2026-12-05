@@ -57,9 +57,8 @@ public class AnySpreadsheetResultOpenClass extends JavaOpenClass {
     public Object newInstance(IRuntimeEnv env) {
         if (SpreadsheetResult.class.equals(getInstanceClass())) {
             return new StubSpreadSheetResult();
-        } else {
-            return super.newInstance(env);
         }
+        return super.newInstance(env);
     }
 
     @Override

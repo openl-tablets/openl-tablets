@@ -73,10 +73,9 @@ public class ParameterConverterManager {
                         .getCellContent(nodesToCompile, operationParam, bindingContext);
 
                 return content.getCode();
-            } else {
-                // any other parameter is a literal value
-                return operationParam;
             }
+            // any other parameter is a literal value
+            return operationParam;
         }
     }
 
@@ -113,9 +112,8 @@ public class ParameterConverterManager {
             if (labelManager.isReturnInstruction(operationParam)) {
                 /** create method and cast its value to the appropriate return type */
                 return compiler.makeMethodWithCast(cellContent, methodName, returnType);
-            } else {
-                return compiler.makeMethod(cellContent, methodName);
             }
+            return compiler.makeMethod(cellContent, methodName);
         }
     }
 }

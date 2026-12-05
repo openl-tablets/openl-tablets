@@ -276,9 +276,8 @@ public class ProjectJacksonObjectMapperFactoryBean {
         var propertyName = introspector.findRootName(ac);
         if (propertyName != null && propertyName.hasSimpleName()) {
             return propertyName.getSimpleName();
-        } else {
-            return cls.getSimpleName();
         }
+        return cls.getSimpleName();
     }
 
     private void forEachType(XlsModuleOpenClass xlsModuleOpenClass,
@@ -348,12 +347,11 @@ public class ProjectJacksonObjectMapperFactoryBean {
             if (propertyNamingStrategy != null) {
                 if (propertyNamingStrategy instanceof String propertyNamingStrategyClassName) {
                     return loadPropertyNamingStrategy(propertyNamingStrategyClassName, rulesDeploy, classLoader);
-                } else {
-                    throw new ObjectMapperConfigurationParsingException(
-                            EXPECTED_STRING_VALUE.formatted(
-                                    JACKSON_PROPERTY_NAMING_STRATEGY,
-                                    inService(rulesDeploy)));
                 }
+                throw new ObjectMapperConfigurationParsingException(
+                        EXPECTED_STRING_VALUE.formatted(
+                                JACKSON_PROPERTY_NAMING_STRATEGY,
+                                inService(rulesDeploy)));
             }
         }
         return DEFAULT_STRATEGY;

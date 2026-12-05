@@ -270,9 +270,8 @@ public class OpenAPIJavaClassGenerator {
                 type = Array.newInstance(type, dimensions).getClass();
             }
             return type.getName();
-        } else {
-            return typeInfo.getJavaName();
         }
+        return typeInfo.getJavaName();
     }
 
     private Class<? extends Annotation> chooseOperationAnnotation(PathInfo.Operation operation) {

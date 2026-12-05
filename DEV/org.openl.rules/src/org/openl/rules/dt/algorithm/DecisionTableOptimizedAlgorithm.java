@@ -407,25 +407,24 @@ public class DecisionTableOptimizedAlgorithm implements IDecisionTableAlgorithm 
                                                         IndexInfo info) {
         if (table.getNumberOfConditions() <= info.fromCondition || info.fromCondition > info.toCondition) {
             return ConditionToEvaluatorHolder.EMPTY_ARRAY;
-        } else {
-            var evalToConds = new ArrayList<ConditionToEvaluatorHolder>(evaluators.length);
-            for (var j = info.fromCondition; j <= info.toCondition; j++) {
-                var eval = evaluators[j];
-                var condition = table.getCondition(j);
-                if (eval instanceof ContainsInArrayIndexedEvaluatorV2 containsInArrayIndexedEvaluatorV2) {
-                    final var maxArrayLength = containsInArrayIndexedEvaluatorV2.getMaxArrayLength(condition,
-                            info.makeRuleIterator());
-                    if (maxArrayLength > 1 && !condition.isOptimizedExpression()) {
-                        // Replace with more fast evaluator
-                        eval = containsInArrayIndexedEvaluatorV2.toV1();
-                    }
-                }
-                var pair = new ConditionToEvaluatorHolder(condition, eval, info);
-                evalToConds.add(pair);
-            }
-            evalToConds.sort(ConditionToEvaluatorHolder::compareIndexes);
-            return evalToConds.toArray(ConditionToEvaluatorHolder.EMPTY_ARRAY);
         }
+        var evalToConds = new ArrayList<ConditionToEvaluatorHolder>(evaluators.length);
+        for (var j = info.fromCondition; j <= info.toCondition; j++) {
+            var eval = evaluators[j];
+            var condition = table.getCondition(j);
+            if (eval instanceof ContainsInArrayIndexedEvaluatorV2 containsInArrayIndexedEvaluatorV2) {
+                final var maxArrayLength = containsInArrayIndexedEvaluatorV2.getMaxArrayLength(condition,
+                        info.makeRuleIterator());
+                if (maxArrayLength > 1 && !condition.isOptimizedExpression()) {
+                    // Replace with more fast evaluator
+                    eval = containsInArrayIndexedEvaluatorV2.toV1();
+                }
+            }
+            var pair = new ConditionToEvaluatorHolder(condition, eval, info);
+            evalToConds.add(pair);
+        }
+        evalToConds.sort(ConditionToEvaluatorHolder::compareIndexes);
+        return evalToConds.toArray(ConditionToEvaluatorHolder.EMPTY_ARRAY);
     }
 
     private IRuleIndex buildIndex(IndexInfo info) {

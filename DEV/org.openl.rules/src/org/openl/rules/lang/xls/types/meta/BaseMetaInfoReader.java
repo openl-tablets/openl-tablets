@@ -51,9 +51,8 @@ public abstract class BaseMetaInfoReader<T extends IMemberBoundNode> implements 
     protected IGridTable getGridTable() {
         if (getTableSyntaxNode().getGridTable().getGrid() instanceof CompositeGrid compositeGrid) {
             return compositeGrid.getGridTables()[0];
-        } else {
-            return getTableSyntaxNode().getGridTable();
         }
+        return getTableSyntaxNode().getGridTable();
     }
 
     private static SimpleNodeUsage createConstantNodeUsage(ConstantOpenField constantOpenField, int start, int end) {
@@ -193,9 +192,8 @@ public abstract class BaseMetaInfoReader<T extends IMemberBoundNode> implements 
                 var type = field.getType();
                 if (type.getAggregateInfo().isAggregate(type)) {
                     return new CellMetaInfo(type.getAggregateInfo().getComponentType(type), true);
-                } else {
-                    return new CellMetaInfo(type, false);
                 }
+                return new CellMetaInfo(type, false);
             }
 
             return null;

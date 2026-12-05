@@ -402,10 +402,9 @@ public final class Round {
             return Long.MIN_VALUE;
         } else if (value > 0) {
             return Math.round(value);
-        } else {
-            // Make rounding symmetrical: 0.5 ==> 1 and -0.5 ==> -1
-            return -roundStrict(-value);
         }
+        // Make rounding symmetrical: 0.5 ==> 1 and -0.5 ==> -1
+        return -roundStrict(-value);
     }
 
     /**

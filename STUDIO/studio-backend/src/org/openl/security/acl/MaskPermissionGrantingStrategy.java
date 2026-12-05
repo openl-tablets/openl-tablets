@@ -15,8 +15,7 @@ public class MaskPermissionGrantingStrategy extends DefaultPermissionGrantingStr
         var acep = ace.getPermission();
         if (ace.isGranting() && p.getMask() != 0) {
             return (acep.getMask() & p.getMask()) == p.getMask();
-        } else {
-            return acep.getMask() == p.getMask();
         }
+        return acep.getMask() == p.getMask();
     }
 }

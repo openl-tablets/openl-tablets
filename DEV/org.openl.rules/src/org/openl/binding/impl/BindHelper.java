@@ -108,13 +108,12 @@ public final class BindHelper {
                         bindingContext);
             }
             return new ErrorBoundNode(conditionNode.getSyntaxNode());
-        } else {
-            if (conditionNode != null) {
-                checkForSameLeftAndRightExpression(conditionNode, bindingContext);
-            }
-
-            return conditionNode;
         }
+        if (conditionNode != null) {
+            checkForSameLeftAndRightExpression(conditionNode, bindingContext);
+        }
+
+        return conditionNode;
     }
 
     public static void checkOnDeprecation(ISyntaxNode node, IBindingContext context, IMethodCaller caller) {

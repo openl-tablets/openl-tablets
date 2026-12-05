@@ -80,9 +80,8 @@ public class SpreadsheetCell implements Invokable {
             return getValue();
         } else if (isMethodCell()) {
             return getMethod().invoke(spreadsheetResult, params, env);
-        } else {
-            return null;
         }
+        return null;
     }
 
     @Override

@@ -334,9 +334,8 @@ public class DecisionTableLookupConvertor {
         if (DecisionTableHelper.isValidRuleHeader(stringValue) || DecisionTableHelper
                 .isValidMergedConditionHeader(stringValue)) {
             return valueTable.getHeight();
-        } else {
-            return null;
         }
+        return null;
     }
 
     /**

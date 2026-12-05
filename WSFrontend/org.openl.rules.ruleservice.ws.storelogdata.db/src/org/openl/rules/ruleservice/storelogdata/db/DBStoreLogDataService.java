@@ -150,11 +150,10 @@ public class DBStoreLogDataService extends AbstractStoreLogDataService {
                     throw new StoreLogDataException("Failed to populate entity '%s' for method '%s'.".formatted(
                             entity.getClass().getTypeName(),
                             MethodUtil.printQualifiedMethodName(serviceMethod)), e);
-                } else {
-                    throw new StoreLogDataException(
-                            "Failed to populate entity '%s'.".formatted(entity.getClass().getTypeName()),
-                            e);
                 }
+                throw new StoreLogDataException(
+                        "Failed to populate entity '%s'.".formatted(entity.getClass().getTypeName()),
+                        e);
             }
         }
         return entityClasses;

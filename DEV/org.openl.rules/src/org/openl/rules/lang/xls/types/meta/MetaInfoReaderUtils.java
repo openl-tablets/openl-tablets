@@ -32,17 +32,16 @@ public class MetaInfoReaderUtils {
         var startIndex = 0;
         if (source instanceof CompositeSourceCodeModule module) {
             return getMetaInfoForCompositeSource(method, module, startIndex);
-        } else {
-            var src = source;
-            // extract original cell source
-            while (src instanceof SubTextSourceCodeModule subTextModule) {
-                startIndex += src.getStartPosition();
-                src = subTextModule.getBaseModule();
-            }
-            if (src instanceof GridCellSourceCodeModule) {
-                var nodeUsages = getNodeUsages(method, source.getCode(), startIndex);
-                return Collections.singletonList(getCellMetaInfoOrNull(nodeUsages));
-            }
+        }
+        var src = source;
+        // extract original cell source
+        while (src instanceof SubTextSourceCodeModule subTextModule) {
+            startIndex += src.getStartPosition();
+            src = subTextModule.getBaseModule();
+        }
+        if (src instanceof GridCellSourceCodeModule) {
+            var nodeUsages = getNodeUsages(method, source.getCode(), startIndex);
+            return Collections.singletonList(getCellMetaInfoOrNull(nodeUsages));
         }
 
         return Collections.singletonList(null);

@@ -40,17 +40,16 @@ public class ObjectUtils {
             return res;
         } else if (type.equals(Path.class)) {
             return Path.of(value);
-        } else {
-            if (type.isPrimitive()) {
-                type = ClassUtils.primitiveToWrapper(type);
-            }
-            try {
-                return parse(value, type);
-            } catch (IllegalAccessException | InvocationTargetException | InstantiationException e) {
-                throw new IllegalArgumentException(
-                        "Cannot convert '%s' string to '%s' type".formatted(value, type.getTypeName()),
-                        e);
-            }
+        }
+        if (type.isPrimitive()) {
+            type = ClassUtils.primitiveToWrapper(type);
+        }
+        try {
+            return parse(value, type);
+        } catch (IllegalAccessException | InvocationTargetException | InstantiationException e) {
+            throw new IllegalArgumentException(
+                    "Cannot convert '%s' string to '%s' type".formatted(value, type.getTypeName()),
+                    e);
         }
     }
 

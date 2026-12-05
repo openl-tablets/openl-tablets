@@ -330,9 +330,8 @@ public class DecisionTableAlgorithmBuilder {
                 condition.setConditionEvaluator(conditionEvaluator);
             }
             return conditionEvaluator;
-        } else {
-            return prepareIndexedCondition(condition, methodType, bindingContext);
         }
+        return prepareIndexedCondition(condition, methodType, bindingContext);
     }
 
     /**
@@ -379,15 +378,14 @@ public class DecisionTableAlgorithmBuilder {
                         source,
                         bindingContext);
                 return DefaultConditionEvaluator.INSTANCE;
+            }
+            var valueType = ConditionValueCast.findType(condition, methodType);
+            if (valueType != null) {
+                condition.setComparisonCast(makeValueCast(condition, valueType));
             } else {
-                var valueType = ConditionValueCast.findType(condition, methodType);
-                if (valueType != null) {
-                    condition.setComparisonCast(makeValueCast(condition, valueType));
-                } else {
-                    var openCast = bindingContext.getCast(methodType, condition.getParams()[0].getType());
-                    if (openCast.isImplicit()) {
-                        condition.setComparisonCast(openCast);
-                    }
+                var openCast = bindingContext.getCast(methodType, condition.getParams()[0].getType());
+                if (openCast.isImplicit()) {
+                    condition.setComparisonCast(openCast);
                 }
             }
         }

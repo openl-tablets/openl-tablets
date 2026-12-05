@@ -245,18 +245,16 @@ public class TestSuiteMethod extends ExecutableRulesMethod {
         if (index >= 0) {
             var descriptor = getDataModel().getDescriptor(index);
             return descriptor == null ? null : descriptor.getName();
-        } else {
-            return null;
         }
+        return null;
     }
 
     public String getColumnDisplayName(int index) {
         if (index >= 0) {
             var descriptor = getDataModel().getDescriptor(index);
             return descriptor == null ? null : descriptor.getDisplayName();
-        } else {
-            return null;
         }
+        return null;
     }
 
     public int getColumnsCount() {
@@ -558,19 +556,18 @@ public class TestSuiteMethod extends ExecutableRulesMethod {
                 return createCollectionElementField(arrayField, node, bound);
             }
             return null;
-        } else {
-            var field = currentType.getField(identifier);
-            if (field == null && StringUtils
-                    .matches(DataTableBindHelper.SPREADSHEETRESULT_FIELD_PATTERN, identifier)) {
-                // Try process field as SpreadsheetResult
-                IOpenClass spreadsheetResultOpenClass = JavaOpenClass.getOpenClass(SpreadsheetResult.class);
-                var openField = spreadsheetResultOpenClass.getField(identifier);
-                if (openField != null) {
-                    field = openField;
-                }
-            }
-            return field;
         }
+        var field = currentType.getField(identifier);
+        if (field == null && StringUtils
+                .matches(DataTableBindHelper.SPREADSHEETRESULT_FIELD_PATTERN, identifier)) {
+            // Try process field as SpreadsheetResult
+            IOpenClass spreadsheetResultOpenClass = JavaOpenClass.getOpenClass(SpreadsheetResult.class);
+            var openField = spreadsheetResultOpenClass.getField(identifier);
+            if (openField != null) {
+                field = openField;
+            }
+        }
+        return field;
     }
 
     /**
@@ -630,9 +627,8 @@ public class TestSuiteMethod extends ExecutableRulesMethod {
     private static IOpenClass getNextType(IOpenField field, boolean isCollection) {
         if (field.getType().isArray() && isCollection) {
             return field.getType().getComponentClass();
-        } else {
-            return field.getType();
         }
+        return field.getType();
     }
 
     private static boolean isCollectionType(String identifier) {
@@ -646,9 +642,8 @@ public class TestSuiteMethod extends ExecutableRulesMethod {
             return CollectionType.LIST;
         } else if (ClassUtils.isAssignable(instanceClass, Map.class)) {
             return CollectionType.MAP;
-        } else {
-            return CollectionType.ARRAY;
         }
+        return CollectionType.ARRAY;
     }
 
     @Override

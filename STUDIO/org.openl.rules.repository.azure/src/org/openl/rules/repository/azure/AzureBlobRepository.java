@@ -244,18 +244,17 @@ public class AzureBlobRepository implements Repository {
             var client = findCommitBlob(path, null);
             if (client != null) {
                 return getFilesForCommit(getCommit(client), path);
-            } else {
-                // Get files inside a folder outside of projects (folders containing projects).
-                var options = new ListBlobsOptions();
-                options.setPrefix(VERSIONS_PREFIX + path);
-                var items = blobContainerClient.listBlobs(options, null);
-                var result = new ArrayList<FileData>();
-                for (BlobItem item : items) {
-                    result.addAll(getFilesForCommit(getCommit(item), path));
-                }
-
-                return result;
             }
+            // Get files inside a folder outside of projects (folders containing projects).
+            var options = new ListBlobsOptions();
+            options.setPrefix(VERSIONS_PREFIX + path);
+            var items = blobContainerClient.listBlobs(options, null);
+            var result = new ArrayList<FileData>();
+            for (BlobItem item : items) {
+                result.addAll(getFilesForCommit(getCommit(item), path));
+            }
+
+            return result;
         } catch (Exception e) {
             throw new IOException(e);
         }
@@ -268,10 +267,9 @@ public class AzureBlobRepository implements Repository {
             if (Boolean.TRUE.equals(client.exists())) {
                 // File
                 return createFileDataForFile(name, null, client);
-            } else {
-                // Project folder or sub-folder.
-                return createFileDataForFolder(name, null);
             }
+            // Project folder or sub-folder.
+            return createFileDataForFolder(name, null);
         } catch (Exception e) {
             throw new IOException(e);
         }
@@ -373,10 +371,9 @@ public class AzureBlobRepository implements Repository {
             if (client != null) {
                 // File
                 return createFileDataForFile(name, version, client);
-            } else {
-                // Project folder or sub-folder.
-                return createFileDataForFolder(name, version);
             }
+            // Project folder or sub-folder.
+            return createFileDataForFolder(name, version);
         } catch (Exception e) {
             throw new IOException(e);
         }

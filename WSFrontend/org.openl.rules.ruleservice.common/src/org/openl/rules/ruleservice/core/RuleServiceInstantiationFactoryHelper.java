@@ -401,9 +401,8 @@ public final class RuleServiceInstantiationFactoryHelper {
                 return extractOpenMethodReturnType(openMember, useOpenMethodReturnType.value());
             }
             return null;
-        } else {
-            return Object.class;
         }
+        return Object.class;
     }
 
     private static Class<?> extractOpenMethodReturnType(IOpenMember openMember, TypeResolver typeResolver) {

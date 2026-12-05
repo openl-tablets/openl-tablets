@@ -172,9 +172,8 @@ public abstract class AbstractDataTableWriter<T extends AbstractDataView> extend
                 fromRow += propsCount;
             }
             return bodyBelow(fromRow);
-        } else {
-            return originalTable;
         }
+        return originalTable;
     }
 
 }

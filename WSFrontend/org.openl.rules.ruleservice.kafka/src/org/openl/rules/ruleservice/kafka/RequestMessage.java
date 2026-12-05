@@ -40,9 +40,8 @@ public class RequestMessage {
     public final Object[] getParameters() throws Exception {
         if (isSuccess()) {
             return parameters.clone();
-        } else {
-            throw exception;
         }
+        throw exception;
     }
 
     // Rethrows the failure kept while the message was read, which can be any exception.
@@ -50,9 +49,8 @@ public class RequestMessage {
     public final Method getMethod() throws Exception {
         if (method != null) {
             return method;
-        } else {
-            throw exception;
         }
+        throw exception;
     }
 
     public final boolean isSuccess() {

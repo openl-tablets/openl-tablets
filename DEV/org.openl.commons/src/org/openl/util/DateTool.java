@@ -198,9 +198,8 @@ public class DateTool {
 
         if (c.get(Calendar.AM_PM) == Calendar.AM) {
             return "AM";
-        } else {
-            return "PM";
         }
+        return "PM";
     }
 
     private static Integer castToInteger(Double d) {

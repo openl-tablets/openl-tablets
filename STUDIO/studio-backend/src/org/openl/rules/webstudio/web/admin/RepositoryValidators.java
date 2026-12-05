@@ -106,12 +106,10 @@ public final class RepositoryValidators {
             if (File.separatorChar == '\\') {
                 //We don't allow quotes in URI, therefore for Windows systems we need to ignore case
                 return path.toString().equalsIgnoreCase(otherPath.toString());
-            } else {
-                return path.equals(otherPath);
             }
-        } else {
-            return false;
+            return path.equals(otherPath);
         }
+        return false;
     }
 
     private static Path normalizeLocalPath(String raw) {

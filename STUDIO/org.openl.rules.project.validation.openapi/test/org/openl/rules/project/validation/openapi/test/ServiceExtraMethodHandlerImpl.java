@@ -27,9 +27,8 @@ public class ServiceExtraMethodHandlerImpl implements ServiceExtraMethodHandler<
             return false;
         } else if (this.getClass() != var1.getClass()) {
             return false;
-        } else {
-            return true;
         }
+        return true;
     }
 
     @Override

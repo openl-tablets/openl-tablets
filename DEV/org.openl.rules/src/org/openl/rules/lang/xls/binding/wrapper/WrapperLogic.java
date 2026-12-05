@@ -196,14 +196,13 @@ public final class WrapperLogic {
                 Thread.currentThread().setContextClassLoader(oldClassLoader);
                 simpleRuntimeEnv.setTopClass(null);
             }
-        } else {
-            if (topClass != wrapper.getXlsModuleOpenClass()) {
-                var method = wrapper.getTopOpenClassMethod(topClass);
-                if (method != null) {
-                    method = extractNonLazyMethod(method);
-                    if (method != wrapper) {
-                        return method.invoke(target, params, env);
-                    }
+        }
+        if (topClass != wrapper.getXlsModuleOpenClass()) {
+            var method = wrapper.getTopOpenClassMethod(topClass);
+            if (method != null) {
+                method = extractNonLazyMethod(method);
+                if (method != wrapper) {
+                    return method.invoke(target, params, env);
                 }
             }
         }
@@ -224,15 +223,12 @@ public final class WrapperLogic {
                 var openlInstance = openLMethodHandler.getTarget();
                 if (openlInstance instanceof IDynamicObject dynamicObject) {
                     return dynamicObject.getType();
-                } else {
-                    throw new IllegalStateException("Cannot define OpenL class from target object.");
                 }
-            } else {
                 throw new IllegalStateException("Cannot define OpenL class from target object.");
             }
-        } else {
             throw new IllegalStateException("Cannot define OpenL class from target object.");
         }
+        throw new IllegalStateException("Cannot define OpenL class from target object.");
     }
 
     public static Object invoke(IRulesMethodWrapper wrapper,

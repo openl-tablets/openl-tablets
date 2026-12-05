@@ -980,9 +980,8 @@ public class OpenAPIScaffoldingConverter implements OpenAPIModelConverter {
             return APPLICATION_JSON;
         } else if (content.containsKey(TEXT_PLAIN)) {
             return TEXT_PLAIN;
-        } else {
-            return content.keySet().iterator().next();
         }
+        return content.keySet().iterator().next();
     }
 
     private String replaceBrackets(String path) {

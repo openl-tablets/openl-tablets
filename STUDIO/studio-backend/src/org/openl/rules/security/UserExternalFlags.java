@@ -134,9 +134,8 @@ public class UserExternalFlags implements Serializable {
         public Builder applyFeature(Feature f, boolean state) {
             if (state) {
                 return withFeature(f);
-            } else {
-                return withoutFeature(f);
             }
+            return withoutFeature(f);
         }
 
         /**

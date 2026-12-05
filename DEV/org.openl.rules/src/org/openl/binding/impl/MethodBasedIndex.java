@@ -25,9 +25,8 @@ public class MethodBasedIndex implements IOpenIndex {
 
         if (n == 2) {
             return reader.invoke(null, new Object[]{container, index}, null);
-        } else {
-            return reader.invoke(container, new Object[]{index}, null);
         }
+        return reader.invoke(container, new Object[]{index}, null);
     }
 
     @Override

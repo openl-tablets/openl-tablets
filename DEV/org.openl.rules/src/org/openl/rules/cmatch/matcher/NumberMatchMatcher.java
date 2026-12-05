@@ -42,9 +42,8 @@ public class NumberMatchMatcher implements IMatcher {
 
         if (checkValue instanceof INumberRange range) {
             return range.contains((Number) actualValue);
-        } else {
-            return checkValue.equals(actualValue);
         }
+        return checkValue.equals(actualValue);
     }
 
 }

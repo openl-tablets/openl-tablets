@@ -48,9 +48,8 @@ public abstract class ADynamicClass extends AOpenClass {
             var existedField = fields.get(field.getName());
             if (existedField != field) {
                 throw new DuplicatedFieldException(field.getName());
-            } else {
-                return;
             }
+            return;
         }
 
         fieldMap().put(field.getName(), field);

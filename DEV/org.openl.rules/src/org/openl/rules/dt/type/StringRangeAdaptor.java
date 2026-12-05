@@ -22,9 +22,8 @@ public final class StringRangeAdaptor implements IRangeAdaptor<StringRange, Nume
         }
         if (range.getType().right == Range.Bound.CLOSED) {
             return range.getUpperBound().incrementAndGet();
-        } else {
-            return range.getUpperBound();
         }
+        return range.getUpperBound();
     }
 
     @Override

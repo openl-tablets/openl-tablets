@@ -26,9 +26,8 @@ final class ExportUtils {
                 Array.set(array, i, fieldValue(Array.get(value, i), field));
             }
             return array;
-        } else {
-            return field.get(value, null);
         }
+        return field.get(value, null);
     }
 
     /** Returns the key of a Data table row or the keys of separately referenced collection elements. */

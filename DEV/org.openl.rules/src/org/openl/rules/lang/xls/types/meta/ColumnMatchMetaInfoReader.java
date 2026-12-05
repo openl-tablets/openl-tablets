@@ -31,9 +31,8 @@ public class ColumnMatchMetaInfoReader extends AMethodMetaInfoReader<ColumnMatch
         var grid = tableBody.getSource().getGrid();
         if (isSpecialRow(columnMatch, grid, row)) {
             return checkSpecialRowMetaInfo(columnMatch, grid, row, col);
-        } else {
-            return checkValueMetaInfo(columnMatch, grid, row, col);
         }
+        return checkValueMetaInfo(columnMatch, grid, row, col);
     }
 
     private boolean isSpecialRow(ColumnMatch columnMatch, IGrid grid, int rowNum) {

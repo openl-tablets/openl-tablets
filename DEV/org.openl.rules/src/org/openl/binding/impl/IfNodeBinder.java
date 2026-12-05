@@ -34,10 +34,9 @@ public class IfNodeBinder extends ANodeBinder {
             var elseType = elseNode.getType();
 
             return buildIfElseNode(node, bindingContext, conditionNode, thenNode, type, elseNode, elseType);
-        } else {
-            return new IfNode(node, conditionNode, thenNode, getWrapperIfPrimitive(type));
-
         }
+        return new IfNode(node, conditionNode, thenNode, getWrapperIfPrimitive(type));
+
 
     }
 

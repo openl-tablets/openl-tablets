@@ -122,9 +122,8 @@ final class DateIntervalImpl extends DateInterval {
     private int getUncompleteMonthLength() {
         if (startDate.getDay() <= endDate.getDay()) {
             return endDate.getActualMonthLength();
-        } else {
-            return endDate.getPrevMonthLength();
         }
+        return endDate.getPrevMonthLength();
     }
 
 }

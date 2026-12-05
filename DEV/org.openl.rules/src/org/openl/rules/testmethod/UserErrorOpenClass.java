@@ -97,9 +97,8 @@ public class UserErrorOpenClass extends ADynamicClass {
                     throw notFound(target);
                 }
                 return result.getFieldValue(getName());
-            } else {
-                return readProperty(target);
             }
+            return readProperty(target);
         }
 
         /**

@@ -41,9 +41,8 @@ public class ConstructorUsage extends MethodUsage {
     public NodeType getNodeType() {
         if (isDatatype()) {
             return NodeType.DATATYPE;
-        } else {
-            return NodeType.OTHER;
         }
+        return NodeType.OTHER;
     }
 
     private boolean isDatatype() {

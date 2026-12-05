@@ -27,8 +27,7 @@ public class Argument {
     public Object extractValue(Object[] params, IRuntimeEnv env) {
         if (field == null) {
             return params[index];
-        } else {
-            return field.get(params[index], env);
         }
+        return field.get(params[index], env);
     }
 }

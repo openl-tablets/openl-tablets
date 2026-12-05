@@ -87,9 +87,8 @@ public class NotResettableCredentialsProvider extends UsernamePasswordCredential
         var minutes = nextAttemptTimeInSeconds / 60;
         if (minutes != 0) {
             return minutes + " minute(s).";
-        } else {
-            return nextAttemptTimeInSeconds + " second(s).";
         }
+        return nextAttemptTimeInSeconds + " second(s).";
     }
 
     private synchronized void authTaken(GitActionType actionType) {

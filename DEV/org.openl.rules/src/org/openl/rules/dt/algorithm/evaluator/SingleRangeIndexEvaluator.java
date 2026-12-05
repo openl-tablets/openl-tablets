@@ -52,8 +52,7 @@ public class SingleRangeIndexEvaluator extends ARangeIndexEvaluator {
         var emptyRules = emptyRulesBuilder.makeNode().getRules();
         if (isNaturalOrder) {
             return new RangeAscIndex(nextNodeBuilder.makeNode(), result, indexNodeAdaptor, emptyRules);
-        } else {
-            return new RangeDescIndex(nextNodeBuilder.makeNode(), result, indexNodeAdaptor, emptyRules);
         }
+        return new RangeDescIndex(nextNodeBuilder.makeNode(), result, indexNodeAdaptor, emptyRules);
     }
 }

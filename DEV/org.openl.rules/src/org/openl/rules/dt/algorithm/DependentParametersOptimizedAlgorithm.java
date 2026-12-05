@@ -91,9 +91,8 @@ class DependentParametersOptimizedAlgorithm {
             return makeOneParamEvaluator(condition, bindingContext, evaluatorFactory);
         } else if (condition.getParams().length == 2) {
             return makeTwoParamEvaluator(condition, bindingContext, evaluatorFactory);
-        } else {
-            return null;
         }
+        return null;
     }
 
     private static IConditionEvaluator makeTwoParamEvaluator(ICondition condition,
@@ -721,9 +720,8 @@ class DependentParametersOptimizedAlgorithm {
         if (p.startsWith(signatureParam.getName() + "[") || p.startsWith(signatureParam.getName() + ".") || p
                 .equals(signatureParam.getName())) {
             return p;
-        } else {
-            return signatureParam.getName() + "." + p;
         }
+        return signatureParam.getName() + "." + p;
     }
 
     private static EvaluatorFactory makeOneParameterContainsFactory(

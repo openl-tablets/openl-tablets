@@ -71,9 +71,8 @@ class JAXBSerializer {
                     if (foundBracket) {
                         out.write(b, i, off + len - i);
                         break;
-                    } else {
-                        write(b[i]);
                     }
+                    write(b[i]);
                 }
             }
         }

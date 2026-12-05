@@ -203,17 +203,16 @@ class FieldDescriptor {
                 size += calcArraySizeForChild(Array.get(fieldValue, i));
             }
             return size == 0 ? 1 : size;
-        } else {
-
-            var max = 1;
-            for (FieldDescriptor child : children) {
-                var childSize = child.getMaxArraySize(fieldValue);
-                if (childSize > max) {
-                    max = childSize;
-                }
-            }
-            return max;
         }
+
+        var max = 1;
+        for (FieldDescriptor child : children) {
+            var childSize = child.getMaxArraySize(fieldValue);
+            if (childSize > max) {
+                max = childSize;
+            }
+        }
+        return max;
     }
 
 }

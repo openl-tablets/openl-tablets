@@ -122,9 +122,8 @@ class FileChangesToDeploy implements Iterable<FileItem>, Closeable {
                 extrasStarted = true;
                 projectIterator = extrasIterator();
                 return projectIterator.hasNext();
-            } else {
-                return false;
             }
+            return false;
         }
 
         /** The libraries of the projects and the files of the downloaded projects, but what was written already. */
@@ -192,18 +191,17 @@ class FileChangesToDeploy implements Iterable<FileItem>, Closeable {
                         }
                     }
                     return new FolderIterator(repository, files, projectName, manifestBuilder.build());
-                } else {
-                    // Project in design repository is stored as a zip file
-                    var srcPrj = baseRepo.readHistory(rulesPath + projectName, version);
-                    if (srcPrj == null) {
-                        throw new FileNotFoundException("File '%s' for version %s is not found."
-                                .formatted(rulesPath + projectName, version));
-                    }
-                    IOUtils.closeQuietly(openedStream);
-                    var stream = new ZipInputStream(addManifestIntoArchive(srcPrj.getStream(), manifestBuilder.build()));
-                    openedStream = stream;
-                    return new FileChangesFromZip(stream, deploymentPath + projectName).iterator();
                 }
+                // Project in design repository is stored as a zip file
+                var srcPrj = baseRepo.readHistory(rulesPath + projectName, version);
+                if (srcPrj == null) {
+                    throw new FileNotFoundException("File '%s' for version %s is not found."
+                            .formatted(rulesPath + projectName, version));
+                }
+                IOUtils.closeQuietly(openedStream);
+                var stream = new ZipInputStream(addManifestIntoArchive(srcPrj.getStream(), manifestBuilder.build()));
+                openedStream = stream;
+                return new FileChangesFromZip(stream, deploymentPath + projectName).iterator();
             } catch (Exception e) {
                 throw new UnreadableProjectException(projectName, e);
             }

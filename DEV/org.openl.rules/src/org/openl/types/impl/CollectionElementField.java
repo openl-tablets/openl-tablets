@@ -65,9 +65,8 @@ public class CollectionElementField extends AOpenField {
     private Object getForArray(Object v) {
         if (v == null || Array.getLength(v) < elementIndex + 1) {
             return getType().nullObject();
-        } else {
-            return Array.get(v, elementIndex);
         }
+        return Array.get(v, elementIndex);
     }
 
     @SuppressWarnings("unchecked")
@@ -75,9 +74,8 @@ public class CollectionElementField extends AOpenField {
         var list = (List<Object>) v;
         if (list == null || list.size() < elementIndex + 1) {
             return getType().nullObject();
-        } else {
-            return list.get(elementIndex);
         }
+        return list.get(elementIndex);
     }
 
     @SuppressWarnings("unchecked")

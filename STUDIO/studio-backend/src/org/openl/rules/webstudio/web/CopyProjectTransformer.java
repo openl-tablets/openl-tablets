@@ -85,8 +85,7 @@ public class CopyProjectTransformer implements ResourceTransformer {
                 log.warn(e.getMessage(), e);
                 return changes;
             }
-        } else {
-            return changes;
         }
+        return changes;
     }
 }

@@ -261,9 +261,8 @@ public final class MethodSearch {
             }
             if (!NullOpenClass.isAnyNull(cp) && !Objects.equals(cp, type)) {
                 return matchGenericTypeCast(i, gCast, type);
-            } else {
-                return matchCallParamCast(i, cp);
             }
+            return matchCallParamCast(i, cp);
         }
 
         /**
@@ -341,9 +340,8 @@ public final class MethodSearch {
                     .getInstanceClass()
                     .isAssignableFrom(cp.getClass())) {
                 return castFactory.getCast(cp, JavaOpenClass.OBJECT);
-            } else {
-                return castFactory.getCast(cp, methodParam[i]);
             }
+            return castFactory.getCast(cp, methodParam[i]);
         }
 
         /**
@@ -544,12 +542,10 @@ public final class MethodSearch {
             } else if (vararg) {
                 if (getMethod().getSignature().getNumberOfParameters() > originalCallParams.length) {
                     return NullOpenClass.the;
-                } else {
-                    return lastParameter.getComponentClass();
                 }
-            } else {
-                return lastParameter;
+                return lastParameter.getComponentClass();
             }
+            return lastParameter;
         }
 
         private boolean isMoreSpecific(Match other, ICastFactory casts) {
@@ -571,9 +567,8 @@ public final class MethodSearch {
             }
             if (!differenceInArgTypes) {
                 return isMoreSpecificWithSameArgTypes(other);
-            } else {
-                return true;
             }
+            return true;
         }
 
         /**
@@ -879,9 +874,8 @@ public final class MethodSearch {
                     selectedMatch.getReturnType(),
                     m,
                     methodCaller1);
-        } else {
-            return buildMethod(selectedMatch.getReturnCast(), selectedMatch.getReturnType(), m, m);
         }
+        return buildMethod(selectedMatch.getReturnCast(), selectedMatch.getReturnType(), m, m);
     }
 
     /**
@@ -899,14 +893,13 @@ public final class MethodSearch {
         }
         if (f) {
             return method;
-        } else {
-            IOpenCast[] paramCasts = getParamCastsAndTruncateIfNeed(selectedMatch);
-            CastingMethodCaller methodCaller1 = new CastingMethodCaller(method, paramCasts);
-            return buildMethod(selectedMatch.getReturnCast(),
-                    selectedMatch.getReturnType(),
-                    selectedMatch.getMethod(),
-                    methodCaller1);
         }
+        IOpenCast[] paramCasts = getParamCastsAndTruncateIfNeed(selectedMatch);
+        CastingMethodCaller methodCaller1 = new CastingMethodCaller(method, paramCasts);
+        return buildMethod(selectedMatch.getReturnCast(),
+                selectedMatch.getReturnType(),
+                selectedMatch.getMethod(),
+                methodCaller1);
     }
 
     /**
@@ -940,9 +933,8 @@ public final class MethodSearch {
 
         if (selectedMatch.getMultiCallParams() != null && countTrues(selectedMatch.getMultiCallParams()) > 0) {
             return new MultiCallOpenMethod(methodCaller, selectedMatch.getMultiCallParams());
-        } else {
-            return methodCaller;
         }
+        return methodCaller;
     }
 
     private static boolean isSuitableMethod(IOpenMethod method, IOpenClass[] callParams, ICastFactory castFactory) {
@@ -1070,9 +1062,8 @@ public final class MethodSearch {
                     if (lastVarArgElementType == null) {
                         lastCalculated = 0;
                         return null;
-                    } else {
-                        varArgElementTypes[i] = this.lastVarArgElementType;
                     }
+                    varArgElementTypes[i] = this.lastVarArgElementType;
                 }
             }
             return varArgElementTypes[index];
@@ -1091,9 +1082,8 @@ public final class MethodSearch {
                 }
                 this.varargMethodCallParamsCache[index] = varargMethodCallParams;
                 return varargMethodCallParams;
-            } else {
-                return varargMethodCallParamsCache[index];
             }
+            return varargMethodCallParamsCache[index];
         }
     }
 
@@ -1103,9 +1093,8 @@ public final class MethodSearch {
                                              IMethodCaller methodCaller) {
         if (methodsReturnCast != null && !methodsReturnType.equals(m.getType())) {
             return new AutoCastableResultOpenMethod(methodCaller, methodsReturnType, methodsReturnCast);
-        } else {
-            return methodCaller;
         }
+        return methodCaller;
     }
 
     /**
@@ -1133,9 +1122,8 @@ public final class MethodSearch {
 
         if (moreSpecificIndexes.size() == 1) {
             return moreSpecificIndexes.getFirst();
-        } else {
-            return findLeastPenalized(name, params, matches, moreSpecificIndexes);
         }
+        return findLeastPenalized(name, params, matches, moreSpecificIndexes);
     }
 
     private static boolean isMoreSpecificThanOthers(Match res, List<Match> matches, ICastFactory casts) {

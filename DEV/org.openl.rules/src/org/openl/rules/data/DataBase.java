@@ -45,9 +45,8 @@ public class DataBase implements IDataBase {
                 var newUri = tsn.getTable().getSource().getUri();
                 if (!uri.equals(newUri)) {
                     throw new DuplicatedTableException(tableName, tsn);
-                } else {
-                    return table;
                 }
+                return table;
             }
 
             table = makeNewTable(tableName, tsn);

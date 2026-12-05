@@ -260,9 +260,8 @@ public class TestMethodNodeBinder extends DataNodeBinder {
         if (exactMatches.size() > 1) {
             throw new AmbiguousMethodException(methodName,
                     exactMatches.stream().map(e -> e.testedMethod).toList());
-        } else {
-            return exactMatches.getFirst();
         }
+        return exactMatches.getFirst();
     }
 
     private static int countParametersWithColumns(TestedMethodBindingDetails noErrorCase) {

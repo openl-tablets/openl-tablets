@@ -438,9 +438,8 @@ public class FileUtils {
         var sep = getSeparatorIndex(filename);
         if (dot > sep) {
             return filename.substring(sep + 1, dot);
-        } else {
-            return filename.substring(sep + 1);
         }
+        return filename.substring(sep + 1);
     }
 
     /**
@@ -469,9 +468,8 @@ public class FileUtils {
         var dot = getExtensionIndex(filename);
         if (dot == -1) {
             return StringUtils.EMPTY;
-        } else {
-            return filename.substring(dot + 1);
         }
+        return filename.substring(dot + 1);
     }
 
     /**
@@ -499,9 +497,8 @@ public class FileUtils {
         var dot = getExtensionIndex(filename);
         if (dot == -1) {
             return filename;
-        } else {
-            return filename.substring(0, dot);
         }
+        return filename.substring(0, dot);
     }
 
     private static int getSeparatorIndex(String filename) {

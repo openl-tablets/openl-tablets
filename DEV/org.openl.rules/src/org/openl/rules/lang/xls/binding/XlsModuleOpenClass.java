@@ -298,9 +298,8 @@ public class XlsModuleOpenClass extends ModuleOpenClass implements ExtendableMod
                 var existingModuleRelatedType = (ModuleSpecificType) existingType;
                 existingModuleRelatedType.updateWithType(type);
                 return existingType;
-            } else {
-                return specificType.convertToModuleTypeAndRegister(this);
             }
+            return specificType.convertToModuleTypeAndRegister(this);
         }
         return super.processDependencyTypeBeforeAdding(type);
     }

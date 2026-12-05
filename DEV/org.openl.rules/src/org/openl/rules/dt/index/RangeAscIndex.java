@@ -39,11 +39,10 @@ public class RangeAscIndex extends ARuleIndexV2 {
     protected IndexRange retrieveIndexRange(int idx) {
         if (idx >= 0) {
             return new IndexRange(0, idx + 1);
-        } else {
-            var insertionPoint = -(idx + 1);
-            if (insertionPoint <= index.size() && insertionPoint > 0) {
-                return new IndexRange(0, insertionPoint);
-            }
+        }
+        var insertionPoint = -(idx + 1);
+        if (insertionPoint <= index.size() && insertionPoint > 0) {
+            return new IndexRange(0, insertionPoint);
         }
         return null;
     }

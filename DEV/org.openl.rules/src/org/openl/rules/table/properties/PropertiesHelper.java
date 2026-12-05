@@ -38,10 +38,9 @@ public final class PropertiesHelper {
             List<IOpenMethod> methods = dispatcher.getCandidates();
             if (methods.size() == 1) {
                 return getTableProperties(methods.getFirst());
-            } else {
-                throw new IllegalArgumentException(
-                        "Dispatcher method with more than one candidate does not have properties.");
             }
+            throw new IllegalArgumentException(
+                    "Dispatcher method with more than one candidate does not have properties.");
         }
 
         if (method instanceof ITablePropertiesMethod propertiesMethod) {
@@ -73,8 +72,7 @@ public final class PropertiesHelper {
             return method.getInfo().getProperties();
         } else if (method instanceof MethodDelegator) {
             return getMethodProperties(method.getMethod());
-        } else {
-            return null;
         }
+        return null;
     }
 }

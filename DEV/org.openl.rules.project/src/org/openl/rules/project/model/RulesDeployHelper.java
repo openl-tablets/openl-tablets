@@ -18,9 +18,8 @@ public final class RulesDeployHelper {
                     .map(String::trim)
                     .filter(className -> !className.isEmpty())
                     .collect(Collectors.toCollection(HashSet::new));
-        } else {
-            return Set.of();
         }
+        return Set.of();
     }
 
 }

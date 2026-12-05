@@ -66,11 +66,9 @@ public class SmartNumberFormatter implements IFormatter {
             }
             if (scale - bestScale > 1) {
                 return best;
-            } else {
-                return d;
             }
-        } else {
-            return value;
+            return d;
         }
+        return value;
     }
 }

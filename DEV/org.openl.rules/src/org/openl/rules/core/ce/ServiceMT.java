@@ -107,12 +107,10 @@ public final class ServiceMT {
             var env1 = holderEnv.getEnv();
             if (env1 instanceof TBasicContextHolderEnv) {
                 return extractSimpleRulesRuntimeEnv(env1);
-            } else {
-                return (SimpleRuntimeEnv) env1;
             }
-        } else {
-            return (SimpleRuntimeEnv) env;
+            return (SimpleRuntimeEnv) env1;
         }
+        return (SimpleRuntimeEnv) env;
     }
 
     @RequiredArgsConstructor(access = AccessLevel.PRIVATE)

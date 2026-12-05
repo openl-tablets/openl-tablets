@@ -134,12 +134,10 @@ public final class RepositoryUtils {
             if (branchRepository.checkHistory(srcProjectPath + "/", version) != null) {
                 // Use main branch
                 return folderRepo;
-            } else {
-                return findBranchWithVersion(designTimeRepository, folderRepo, projectName, version);
             }
-        } else {
-            return folderRepo;
+            return findBranchWithVersion(designTimeRepository, folderRepo, projectName, version);
         }
+        return folderRepo;
     }
 
     /**

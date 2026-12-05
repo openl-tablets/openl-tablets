@@ -508,9 +508,8 @@ public class AProjectFolder extends AProjectArtefact implements IProjectFolder {
             }
 
             return ((FolderMapper) repository).getRealPath(path);
-        } else {
-            return path;
         }
+        return path;
     }
 
     @Override

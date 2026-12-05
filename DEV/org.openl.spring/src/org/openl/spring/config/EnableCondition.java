@@ -44,14 +44,12 @@ class EnableCondition implements Condition {
                     case "!" -> !expected.equals(actual);
                     default -> throw new IllegalStateException("Unexpected condition: " + m.group("cond"));
                 };
-            } else {
-                // Let's fail instead of silent ignoring and falling to false
-                throw new IllegalArgumentException("'%s' is not valid expression".formatted(property));
             }
-        } else {
-            // Conditional on existence
-            var propValue = env.getProperty(property);
-            return !("false".equalsIgnoreCase(propValue) || StringUtils.isBlank(propValue));
+            // Let's fail instead of silent ignoring and falling to false
+            throw new IllegalArgumentException("'%s' is not valid expression".formatted(property));
         }
+        // Conditional on existence
+        var propValue = env.getProperty(property);
+        return !("false".equalsIgnoreCase(propValue) || StringUtils.isBlank(propValue));
     }
 }

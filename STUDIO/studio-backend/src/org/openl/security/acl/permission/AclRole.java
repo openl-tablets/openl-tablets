@@ -65,9 +65,8 @@ public enum AclRole {
             return CONTRIBUTOR;
         } else if (VIEWER.getMask() == mask) {
             return VIEWER;
-        } else {
-            return null;
         }
+        return null;
     }
 
 }

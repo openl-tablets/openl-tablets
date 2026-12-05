@@ -118,10 +118,9 @@ public class Deployment extends AProjectFolder implements IDeployment {
                 result.put(file.getName(), project);
             }
             return result;
-        } else {
-            // In this case unpacked projects are not supported. Projects should be archived to zip.
-            return super.createInternalArtefacts();
         }
+        // In this case unpacked projects are not supported. Projects should be archived to zip.
+        return super.createInternalArtefacts();
     }
 
     @Override

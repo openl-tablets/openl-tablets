@@ -59,9 +59,8 @@ public class HSSFPaletteMatcher {
             }
             // Apache POI doesn't compare RGB triplet using regular equal method
             return Arrays.equals(color1.getTriplet(), color2.getTriplet());
-        } else {
-            return false;
         }
+        return false;
     }
 
 }

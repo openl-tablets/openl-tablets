@@ -303,10 +303,9 @@ public final class ClassUtils {
             return name;
         } else if (Character.isUpperCase(name.charAt(0))) {
             return name;
-        } else {
-            // See java.beans.NameGenerator.capitalize
-            return name.substring(0, 1).toUpperCase(ENGLISH) + name.substring(1);
         }
+        // See java.beans.NameGenerator.capitalize
+        return name.substring(0, 1).toUpperCase(ENGLISH) + name.substring(1);
     }
 
     public static String decapitalize(String name) {

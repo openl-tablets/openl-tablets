@@ -73,8 +73,7 @@ public class SpreadsheetTableReader extends ExecutableTableReader<SpreadsheetVie
         if (typeDelimPos > -1) {
             return Pair.of(StringUtils.trimToNull(stepName.substring(0, typeDelimPos)),
                     StringUtils.trimToNull(stepName.substring(typeDelimPos + 1)));
-        } else {
-            return Pair.of(StringUtils.trimToNull(stepName), null);
         }
+        return Pair.of(StringUtils.trimToNull(stepName), null);
     }
 }

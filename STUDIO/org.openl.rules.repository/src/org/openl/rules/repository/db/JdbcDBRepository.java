@@ -18,8 +18,7 @@ public class JdbcDBRepository extends DBRepository {
     protected Connection createConnection() throws SQLException {
         if (StringUtils.isBlank(login)) {
             return DriverManager.getConnection(uri);
-        } else {
-            return DriverManager.getConnection(uri, login, password);
         }
+        return DriverManager.getConnection(uri, login, password);
     }
 }

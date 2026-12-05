@@ -40,9 +40,8 @@ public class DBConnectionConstraintValidator implements ConstraintValidator<DBCo
     private Connection openConnection(DBSettings settings) throws SQLException {
         if (StringUtils.isBlank(settings.getUser())) {
             return DriverManager.getConnection(settings.getUrl());
-        } else {
-            return DriverManager.getConnection(settings.getUrl(), settings.getUser(), settings.getPassword());
         }
+        return DriverManager.getConnection(settings.getUrl(), settings.getUser(), settings.getPassword());
     }
 
     private String explainSqlError(int errorCode) {

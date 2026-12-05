@@ -105,9 +105,8 @@ public abstract class AOpenClass implements IOpenClass {
                         openClass instanceof BelongsToModuleOpenClass btmoc ? btmoc.getModule()
                                 : null,
                         null);
-            } else {
-                return arrayType;
             }
+            return arrayType;
         }
         throw new IllegalArgumentException("Expected positive number for array dimension");
     }
@@ -143,9 +142,8 @@ public abstract class AOpenClass implements IOpenClass {
             f = m == null ? null : m.get(fname);
             if (f != null) {
                 return f;
-            } else {
-                return searchFieldFromSuperClass(fname, strictMatch);
             }
+            return searchFieldFromSuperClass(fname, strictMatch);
         }
 
         var lfname = fname.toLowerCase();

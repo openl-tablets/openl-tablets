@@ -21,9 +21,8 @@ public class GenericKey {
             return new Single2Key(object2);
         } else if (object2 == null) {
             return new Single1Key(object1);
-        } else {
-            return new TupleKey(object1, object2);
         }
+        return new TupleKey(object1, object2);
     }
 
     private static class SingleKey extends GenericKey {

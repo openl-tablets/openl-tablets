@@ -60,12 +60,11 @@ public final class NumberUtils {
              * Process as float point value
              */
             return getScale(convertToDouble(value).doubleValue());
-        } else {
-            /**
-             * Process as integer value
-             */
-            return BigDecimal.valueOf(value.longValue()).scale();
         }
+        /**
+         * Process as integer value
+         */
+        return BigDecimal.valueOf(value.longValue()).scale();
     }
 
     public static int getScale(double value) {

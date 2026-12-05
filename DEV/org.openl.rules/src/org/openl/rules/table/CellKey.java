@@ -61,9 +61,8 @@ public final class CellKey {
                 return ONE_ZERO;
             } else if (col == 1 && row == 1) {
                 return ONE_ONE;
-            } else {
-                return new CellKey(col, row);
             }
+            return new CellKey(col, row);
         }
     }
 

@@ -152,9 +152,8 @@ public class OpenLOpenAPIUtils {
             return content.get(APPLICATION_JSON);
         } else if (mediaTypes.contains(TEXT_PLAIN)) {
             return content.get(TEXT_PLAIN);
-        } else {
-            return content.values().stream().findFirst().orElse(null);
         }
+        return content.values().stream().findFirst().orElse(null);
     }
 
     public static Map<String, Integer> getAllUsedSchemaRefs(Paths paths, OpenAPIRefResolver openAPIRefResolver) {
@@ -814,17 +813,16 @@ public class OpenLOpenAPIUtils {
         var type = typeInfo.getSimpleName();
         if (StringUtils.isBlank(type)) {
             return List.of();
-        } else {
-            var parameter = type;
-            if (typeInfo.getDimension() > 0) {
-                parameter = OpenAPITypeUtils.removeArrayBrackets(type);
-            }
-            if (OpenAPITypeUtils.isPrimitiveType(type)) {
-                parameter += "Param";
-            }
-            return new ArrayList<>(List
-                    .of(new ParameterModel(typeInfo, StringUtils.uncapitalize(parameter), parameter)));
         }
+        var parameter = type;
+        if (typeInfo.getDimension() > 0) {
+            parameter = OpenAPITypeUtils.removeArrayBrackets(type);
+        }
+        if (OpenAPITypeUtils.isPrimitiveType(type)) {
+            parameter += "Param";
+        }
+        return new ArrayList<>(List
+                .of(new ParameterModel(typeInfo, StringUtils.uncapitalize(parameter), parameter)));
     }
 
     public static ParameterModel extractParameter(Map.Entry<String, Schema> property,

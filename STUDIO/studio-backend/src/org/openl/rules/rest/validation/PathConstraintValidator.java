@@ -66,17 +66,16 @@ public class PathConstraintValidator implements ConstraintValidator<PathConstrai
                 if (uri.getScheme() != null) {
                     if (allowedSchemes.contains(uri.getScheme().toLowerCase(Locale.ROOT))) {
                         return true;
-                    } else {
-                        String listOfAllowedSchemes = String.join(", ", allowedSchemes);
-
-                        context.unwrap(HibernateConstraintValidatorContext.class)
-                                .addMessageParameter("scheme", uri.getScheme())
-                                .addMessageParameter("allowedSchemes", listOfAllowedSchemes)
-                                .buildConstraintViolationWithTemplate("{openl.constraints.path.incorrect.scheme.message}")
-                                .addConstraintViolation();
-
-                        return false;
                     }
+                    String listOfAllowedSchemes = String.join(", ", allowedSchemes);
+
+                    context.unwrap(HibernateConstraintValidatorContext.class)
+                            .addMessageParameter("scheme", uri.getScheme())
+                            .addMessageParameter("allowedSchemes", listOfAllowedSchemes)
+                            .buildConstraintViolationWithTemplate("{openl.constraints.path.incorrect.scheme.message}")
+                            .addConstraintViolation();
+
+                    return false;
                 }
             } catch (URISyntaxException e) {
                 //do nothing, check it as a path

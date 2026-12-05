@@ -96,9 +96,8 @@ public final class OpenLManager {
         IBoundNode topNode = getBoundNode(openl, bindingContext, parsedCode, false);
         if (topNode instanceof TypeBoundNode) {
             return topNode.getType();
-        } else {
-            return NullOpenClass.the;
         }
+        return NullOpenClass.the;
     }
 
     /**

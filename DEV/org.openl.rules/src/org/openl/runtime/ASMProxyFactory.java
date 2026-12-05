@@ -181,9 +181,8 @@ public final class ASMProxyFactory {
     public static ASMProxyHandler getProxyHandler(Object o) {
         if (isProxy(o)) {
             return ((ASMProxy) o)._handler;
-        } else {
-            throw new IllegalArgumentException(
-                    "Expected to be proxied using '%s' class".formatted(ASMProxyFactory.class.getTypeName()));
         }
+        throw new IllegalArgumentException(
+                "Expected to be proxied using '%s' class".formatted(ASMProxyFactory.class.getTypeName()));
     }
 }

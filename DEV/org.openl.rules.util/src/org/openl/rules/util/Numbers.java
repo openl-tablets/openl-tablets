@@ -45,9 +45,8 @@ public final class Numbers {
             return toString(new BigDecimal(number.toString())); // number.toString() is more accurate than just number
         } else if (number instanceof BigDecimal decimal) {
             return toString(decimal);
-        } else {
-            return number.toString();
         }
+        return number.toString();
     }
 
     /**

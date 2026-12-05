@@ -133,19 +133,18 @@ public class Condition extends FunctionalRow implements ICondition {
 
         if (conditionParametersUsed || ruleIdOrRuleNameUsed || dependentOnOtherColumnsParams) {
             return makeDecision(ruleN, target, dtParams, env);
-        } else {
-            /*
-             * IMPORTANT NOTE: Performance optimization when condition parameter is not used in the expression. No need
-             * to execute expression per each ruleNumber cause the result will be always the same.
-             */
-            var runtimePool = Objects.requireNonNull(poolOf(env));
-            var decisionValue = (DecisionValue) runtimePool.getConditionExecutionResult(getName());
-            if (decisionValue == null) {
-                decisionValue = makeDecision(ruleN, target, dtParams, env);
-                runtimePool.pushConditionExecutionResultToPool(getName(), decisionValue);
-            }
-            return decisionValue;
         }
+        /*
+         * IMPORTANT NOTE: Performance optimization when condition parameter is not used in the expression. No need
+         * to execute expression per each ruleNumber cause the result will be always the same.
+         */
+        var runtimePool = Objects.requireNonNull(poolOf(env));
+        var decisionValue = (DecisionValue) runtimePool.getConditionExecutionResult(getName());
+        if (decisionValue == null) {
+            decisionValue = makeDecision(ruleN, target, dtParams, env);
+            runtimePool.pushConditionExecutionResultToPool(getName(), decisionValue);
+        }
+        return decisionValue;
     }
 
     private DecisionValue makeDecision(int ruleN, Object target, Object[] dtParams, IRuntimeEnv env) {
@@ -343,9 +342,8 @@ public class Condition extends FunctionalRow implements ICondition {
                     param.getType().getComponentClass().getInstanceClass().getTypeName(),
                     methodType.getName()), tableSyntaxNode));
             return "contains((%s[]) %s, %s)".formatted(methodType.getName(), param.getName(), source.getCode());
-        } else {
-            throw new IllegalStateException("It should not happen.");
         }
+        throw new IllegalStateException("It should not happen.");
     }
 
     private static boolean isIntRangeType(IOpenClass type) {

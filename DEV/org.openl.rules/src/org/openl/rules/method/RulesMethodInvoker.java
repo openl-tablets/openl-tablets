@@ -24,10 +24,9 @@ public abstract class RulesMethodInvoker<T extends ExecutableRulesMethod> implem
         // check if the object can be invoked
         if (!canInvoke()) {
             throw new OpenLRuntimeException("Method cannot be invoked");
-        } else {
-            // simple run invoke
-            return invokeSimple(target, params, env);
         }
+        // simple run invoke
+        return invokeSimple(target, params, env);
     }
 
     /**

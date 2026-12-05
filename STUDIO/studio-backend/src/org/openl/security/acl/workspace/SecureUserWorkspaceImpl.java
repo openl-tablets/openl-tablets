@@ -94,9 +94,8 @@ public class SecureUserWorkspaceImpl implements UserWorkspace {
     public String getActualName(AProject project) throws ProjectException, IOException {
         if (designRepositoryAclService.isGranted(project, List.of(BasePermission.READ))) {
             return userWorkspace.getActualName(project);
-        } else {
-            throw new ProjectException("There is no permission for reading the project.");
         }
+        throw new ProjectException("There is no permission for reading the project.");
     }
 
     @Override

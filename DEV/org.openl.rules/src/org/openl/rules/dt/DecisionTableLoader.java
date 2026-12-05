@@ -148,9 +148,8 @@ public class DecisionTableLoader {
     private boolean isLookupByHConditions(TableSyntaxNode tableSyntaxNode, ILogicalTable tableBody, boolean isSmart) {
         if (isSmart && DecisionTableHelper.isSmartLookupAndResultTitleInFirstRow(tableSyntaxNode, tableBody)) {
             return isLookupByHConditions(DecisionTableHelper.cutResultTitleInFirstRow(tableBody), true);
-        } else {
-            return isLookupByHConditions(tableBody, isSmart);
         }
+        return isLookupByHConditions(tableBody, isSmart);
     }
 
     private Direction detectTableDirection(TableSyntaxNode tableSyntaxNode) {
@@ -203,9 +202,8 @@ public class DecisionTableLoader {
                 return Direction.NORMAL;
             } else if (originalHeadersCnt < transposedHeadersCnt) {
                 return Direction.TRANSPOSED;
-            } else {
-                return Direction.UNKNOWN;
             }
+            return Direction.UNKNOWN;
         }
         return Direction.UNKNOWN;
     }
@@ -320,10 +318,9 @@ public class DecisionTableLoader {
                     altLoadAndBindErrors) && loadAndBindErrors.getBindingSyntaxNodeException()
                     .size() > altLoadAndBindErrors.getBindingSyntaxNodeException()
                     .size() && isExceptionIsNotWorse(loadAndBindErrors, altLoadAndBindErrors);
-        } else {
-            // Try to analyze what errors are better to use based on table headers
-            return looksLike(firstTransposedThenNormal, tableBody);
         }
+        // Try to analyze what errors are better to use based on table headers
+        return looksLike(firstTransposedThenNormal, tableBody);
     }
 
     private void applyErrors(TableSyntaxNode tableSyntaxNode,
@@ -430,12 +427,11 @@ public class DecisionTableLoader {
             if (t == null) {
                 throw SyntaxNodeExceptionUtils.createError("Type '%s' is not found.".formatted(parameterType),
                         tableSyntaxNode.getHeader().getCellSource());
-            } else {
-                if (type.isArray() && bindingContext.getCast(t, type.getComponentClass()) == null) {
-                    throw SyntaxNodeExceptionUtils.createError("Incompatible types: '%s' and '%s'.".formatted(
-                            type.getComponentClass().getDisplayName(0),
-                            t.getDisplayName(0)), tableSyntaxNode.getHeader().getCellSource());
-                }
+            }
+            if (type.isArray() && bindingContext.getCast(t, type.getComponentClass()) == null) {
+                throw SyntaxNodeExceptionUtils.createError("Incompatible types: '%s' and '%s'.".formatted(
+                        type.getComponentClass().getDisplayName(0),
+                        t.getDisplayName(0)), tableSyntaxNode.getHeader().getCellSource());
             }
         }
     }
@@ -838,13 +834,12 @@ public class DecisionTableLoader {
                         decisionTable.getType().getName(),
                         isMap ? "a map" : "an array or a collection");
                 throw SyntaxNodeExceptionUtils.createError(errorMsg, decisionTable.getSyntaxNode());
-            } else {
-                throw SyntaxNodeExceptionUtils.createError(
-                        "Decision table return type '%s' is incompatible with column header '%s'.".formatted(
-                                decisionTable.getType().getName(),
-                                header),
-                        headerSource(table, row, bindingContext));
             }
+            throw SyntaxNodeExceptionUtils.createError(
+                    "Decision table return type '%s' is incompatible with column header '%s'.".formatted(
+                            decisionTable.getType().getName(),
+                            header),
+                    headerSource(table, row, bindingContext));
         }
     }
 

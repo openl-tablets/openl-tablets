@@ -14,8 +14,7 @@ public enum SuitablityAsReturn {
     public static SuitablityAsReturn lessSuitable(SuitablityAsReturn first, SuitablityAsReturn second) {
         if (first.value < second.value) {
             return first;
-        } else {
-            return second;
         }
+        return second;
     }
 }

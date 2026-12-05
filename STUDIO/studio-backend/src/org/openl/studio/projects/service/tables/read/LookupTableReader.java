@@ -122,19 +122,18 @@ public class LookupTableReader extends ExecutableTableReader<LookupView, LookupV
             // Leaf header - read single cell
             var cell = sourceTable.getCell(startCol, rowId);
             return cellValueReader.apply(cell);
-        } else {
-            // Parent header - build nested map from children
-            var nestedMap = new LinkedHashMap<String, Object>();
-            var col = startCol;
-
-            for (var child : header.children) {
-                var childValue = readHeaderValue(sourceTable, child, col, rowId, cellValueReader);
-                nestedMap.put(child.title, childValue);
-                col += getHeaderColumnCount(child);
-            }
-
-            return nestedMap;
         }
+        // Parent header - build nested map from children
+        var nestedMap = new LinkedHashMap<String, Object>();
+        var col = startCol;
+
+        for (var child : header.children) {
+            var childValue = readHeaderValue(sourceTable, child, col, rowId, cellValueReader);
+            nestedMap.put(child.title, childValue);
+            col += getHeaderColumnCount(child);
+        }
+
+        return nestedMap;
     }
 
     /**

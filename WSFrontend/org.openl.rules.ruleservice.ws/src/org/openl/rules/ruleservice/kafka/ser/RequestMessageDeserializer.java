@@ -88,23 +88,22 @@ public class RequestMessageDeserializer implements Deserializer<RequestMessage> 
             } catch (Exception e) {
                 return new RequestMessage(methodParametersWrapperClassInfo.method, e, rawData, encoding);
             }
-        } else {
-            Method m = null;
-            try {
-                final var methodName = getStringFromHeaders(headers, KafkaHeaders.METHOD_NAME);
-                final var methodParameters = getStringFromHeaders(headers, KafkaHeaders.METHOD_PARAMETERS);
-                var entry = getCachedMethodParametersWrapperClassInfo(methodName, methodParameters);
-                if (entry == null) {
-                    m = KafkaHelpers.findMethodInService(service, methodName, methodParameters);
-                    entry = generateWrapperClass(m);
-                    putCachedMethodParametersWrapperClassInfo(methodName, methodParameters, entry);
-                } else {
-                    m = entry.method;
-                }
-                return buildRequestMessage(entry, rawData);
-            } catch (Exception e) {
-                return new RequestMessage(m, e, rawData, encoding);
+        }
+        Method m = null;
+        try {
+            final var methodName = getStringFromHeaders(headers, KafkaHeaders.METHOD_NAME);
+            final var methodParameters = getStringFromHeaders(headers, KafkaHeaders.METHOD_PARAMETERS);
+            var entry = getCachedMethodParametersWrapperClassInfo(methodName, methodParameters);
+            if (entry == null) {
+                m = KafkaHelpers.findMethodInService(service, methodName, methodParameters);
+                entry = generateWrapperClass(m);
+                putCachedMethodParametersWrapperClassInfo(methodName, methodParameters, entry);
+            } else {
+                m = entry.method;
             }
+            return buildRequestMessage(entry, rawData);
+        } catch (Exception e) {
+            return new RequestMessage(m, e, rawData, encoding);
         }
     }
 

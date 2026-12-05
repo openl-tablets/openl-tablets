@@ -71,9 +71,8 @@ public final class OpenApiUtils {
         var genericType = methodParameter.getGenericParameterType();
         if (genericType instanceof ParameterizedType || genericType instanceof TypeVariable) {
             return GenericTypeResolver.resolveType(genericType, methodParameter.getContainingClass());
-        } else {
-            return methodParameter.getParameterType();
         }
+        return methodParameter.getParameterType();
     }
 
     public static Type getReturnType(Method method) {

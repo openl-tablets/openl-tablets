@@ -43,9 +43,8 @@ public final class KafkaHelpers {
         } else if (cnt > 1 && methodParameters == null) {
             throw new AmbiguousMethodException(
                     "Multiple methods with the same name '%s' is found in the service class.".formatted(methodName));
-        } else {
-            return findMethodByParameters(service, methodName, methodParameters);
         }
+        return findMethodByParameters(service, methodName, methodParameters);
     }
 
     private static Method findMethodByParameters(OpenLService service,
@@ -61,15 +60,13 @@ public final class KafkaHelpers {
                     "Method with name '%s' and parameters '%s' is not found in the service class.".formatted(
                             methodName,
                             Arrays.stream(methodParametersSplitted).collect(Collectors.joining(",", "[", "]"))));
-        } else {
-            if (methods.size() == 1) {
-                return methods.getFirst();
-            } else {
-                throw new AmbiguousMethodException("Multiple methods with the same name '%s' and parameters '%s' is found in the service class.".formatted(
-                        methodName,
-                        Arrays.stream(methodParametersSplitted).collect(Collectors.joining(",", "[", "]"))));
-            }
         }
+        if (methods.size() == 1) {
+            return methods.getFirst();
+        }
+        throw new AmbiguousMethodException("Multiple methods with the same name '%s' and parameters '%s' is found in the service class.".formatted(
+                methodName,
+                Arrays.stream(methodParametersSplitted).collect(Collectors.joining(",", "[", "]"))));
     }
 
     private static boolean isMethodParametersMatched(Class<?>[] classTypes, String[] types) {

@@ -123,9 +123,8 @@ public class DatatypeNodeBinder extends AXlsTableBinder {
 
         if (parsedHeader.length == 4) {
             return new DatatypeTableBoundNode(tsn, tableType, module, table, parsedHeader[PARENT_TYPE_INDEX]);
-        } else {
-            return new DatatypeTableBoundNode(tsn, tableType, module, table);
         }
+        return new DatatypeTableBoundNode(tsn, tableType, module, table);
     }
 
     /**
@@ -165,11 +164,10 @@ public class DatatypeNodeBinder extends AXlsTableBinder {
             if (bindingContext.getErrors().length > 0) {
                 if (bindingContext.getErrors().length == 1) {
                     throw bindingContext.getErrors()[0];
-                } else {
-                    throw new CompositeOpenlException("Binding Errors:",
-                            bindingContext.getErrors(),
-                            bindingContext.getMessages());
                 }
+                throw new CompositeOpenlException("Binding Errors:",
+                        bindingContext.getErrors(),
+                        bindingContext.getMessages());
             }
         } finally {
             bindingContext.popErrors();

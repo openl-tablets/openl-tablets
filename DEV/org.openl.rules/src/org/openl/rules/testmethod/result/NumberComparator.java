@@ -59,12 +59,11 @@ class NumberComparator implements TestResultComparator {
             } else if (Double.isInfinite(actual) || Double.isInfinite(expected) || Double.isNaN(actual) || Double
                     .isNaN(expected)) {
                 return false;
-            } else {
-                // Number ~= Number
-                var diff = Math.abs(actual - expected);
-                double epsilon = delta == null ? Math.ulp(actual) : delta.doubleValue();
-                return epsilon < 1 ? diff <= epsilon : diff < epsilon;
             }
+            // Number ~= Number
+            var diff = Math.abs(actual - expected);
+            double epsilon = delta == null ? Math.ulp(actual) : delta.doubleValue();
+            return epsilon < 1 ? diff <= epsilon : diff < epsilon;
         }
         return false;
     }

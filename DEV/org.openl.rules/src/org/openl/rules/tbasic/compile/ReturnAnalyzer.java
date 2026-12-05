@@ -72,24 +72,22 @@ public class ReturnAnalyzer {
         if (TBasicSpecificationKey.RETURN.toString().equals(nodeToAnalyze.getSpecificationKeyword())) {
             if (hasTypeAsReturn(nodeToAnalyze.getAlgorithmRow().getCondition())) {
                 return SuitablityAsReturn.RETURN;
-            } else {
-                var errorSource = nodeToAnalyze.getAlgorithmRow().getCondition();
-                BindHelper
-                        .processError(
-                                "Incorrect return type. Return type of function declared as '" + returnType
-                                        .getDisplayName(INamedThing.REGULAR) + "'",
-                                errorSource,
-                                bindingContext);
-                return SuitablityAsReturn.NONE;
             }
+            var errorSource = nodeToAnalyze.getAlgorithmRow().getCondition();
+            BindHelper
+                    .processError(
+                            "Incorrect return type. Return type of function declared as '" + returnType
+                                    .getDisplayName(INamedThing.REGULAR) + "'",
+                            errorSource,
+                            bindingContext);
+            return SuitablityAsReturn.NONE;
         } else if (canBeGrouped(nodeToAnalyze)) {
             // for loops and single IF without ELSE
             return SuitablityAsReturn.NONE;
         } else if (hasTypeAsReturn(nodeToAnalyze.getAlgorithmRow().getAction())) {
             return SuitablityAsReturn.SUITABLE;
-        } else {
-            return SuitablityAsReturn.NONE;
         }
+        return SuitablityAsReturn.NONE;
     }
 
     private SuitablityAsReturn analyzeSequence(List<AlgorithmTreeNode> nodesToAnalyze, IBindingContext bindingContext) {

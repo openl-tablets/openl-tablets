@@ -382,12 +382,11 @@ public class AlgorithmCompiler {
                         .getAlgorithmRow()
                         .getAction();
                 return getTypeOfField(lastAction);
-            } else {
-                // get RETURN.condition part of instruction
-                var fieldWithOpenLStatement = "RETURN.condition"; // returnValueInstruction
-                return getTypeOfField(
-                        AlgorithmCompilerTool.getCellContent(returnNodes, fieldWithOpenLStatement, bindingContext));
             }
+            // get RETURN.condition part of instruction
+            var fieldWithOpenLStatement = "RETURN.condition"; // returnValueInstruction
+            return getTypeOfField(
+                    AlgorithmCompilerTool.getCellContent(returnNodes, fieldWithOpenLStatement, bindingContext));
         }
 
         private static List<AlgorithmTreeNode> findFirstReturn(List<AlgorithmTreeNode> nodes) {

@@ -137,9 +137,8 @@ public class DecisionTableValidatedObject implements IDecisionTableValidatedObje
             }
 
             return res;
-        } else {
-            return transformSingleLocalParameterValue(name, condition, value, dtan);
         }
+        return transformSingleLocalParameterValue(name, condition, value, dtan);
     }
 
     public Object transformSingleLocalParameterValue(String name,

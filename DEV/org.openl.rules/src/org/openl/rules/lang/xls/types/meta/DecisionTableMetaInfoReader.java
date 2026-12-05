@@ -121,20 +121,19 @@ public class DecisionTableMetaInfoReader extends AMethodMetaInfoReader<DecisionT
         final List<Pair<String, String>> inputParametersToReturn = getMetaInfos().getParametersToReturn();
         if (inputParametersToReturn.isEmpty()) {
             return null;
-        } else {
-            var sb = new StringBuilder();
-            inputParametersToReturn.sort(Map.Entry.comparingByKey());
-            for (Pair<String, String> p : inputParametersToReturn) {
-                if (!sb.isEmpty()) {
-                    sb.append("\n");
-                }
-                sb.append("Input ");
-                sb.append(p.getKey());
-                sb.append(" is set to return ");
-                sb.append(p.getValue());
-            }
-            return sb.toString();
         }
+        var sb = new StringBuilder();
+        inputParametersToReturn.sort(Map.Entry.comparingByKey());
+        for (Pair<String, String> p : inputParametersToReturn) {
+            if (!sb.isEmpty()) {
+                sb.append("\n");
+            }
+            sb.append("Input ");
+            sb.append(p.getKey());
+            sb.append(" is set to return ");
+            sb.append(p.getValue());
+        }
+        return sb.toString();
     }
 
     @Override
@@ -281,16 +280,13 @@ public class DecisionTableMetaInfoReader extends AMethodMetaInfoReader<DecisionT
             if (parameterNames != null && parameterNames.length > 0 && Arrays.stream(parameterNames)
                     .allMatch(Objects::nonNull)) {
                 return "Parameters: ";
-            } else {
-                return "Types: ";
             }
-        } else {
-            if (parameterNames != null && parameterNames.length > 0) {
-                return "Parameter: ";
-            } else {
-                return "Type: ";
-            }
+            return "Types: ";
         }
+        if (parameterNames != null && parameterNames.length > 0) {
+            return "Parameter: ";
+        }
+        return "Type: ";
     }
 
     private String buildActionHint(HeaderMetaInfo headerMetaInfo) {
