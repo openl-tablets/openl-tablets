@@ -98,8 +98,7 @@ public abstract class AOpenClass implements IOpenClass {
         if (dim > 0) {
             IOpenClass arrayType = ComponentTypeArrayOpenClass.createComponentTypeArrayOpenClass(openClass, dim);
             if (openClass.getDomain() != null) {
-                var domainOpenClassName = new StringBuilder(openClass.getName()).repeat("[]", dim);
-                return new DomainOpenClass(domainOpenClassName.toString(),
+                return new DomainOpenClass(openClass.getName() + "[]".repeat(dim),
                         arrayType,
                         openClass.getDomain(),
                         openClass instanceof BelongsToModuleOpenClass btmoc ? btmoc.getModule()

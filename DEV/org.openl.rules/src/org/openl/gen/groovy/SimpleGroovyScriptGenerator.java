@@ -28,35 +28,14 @@ public class SimpleGroovyScriptGenerator {
     }
 
     public String scriptText() {
-        StringBuilder sb = new StringBuilder();
-        sb.append("package")
-                .append(" ")
-                .append(packageName)
-                .append(GroovyMethodWriter.LINE_SEPARATOR)
-                .append(GroovyMethodWriter.LINE_SEPARATOR);
-
-        sb.append(generateImports());
-        sb.append(generateJAXBAnnotations());
-        sb.append(generateClassDescription());
-        sb.append(" ").append("{").append(GroovyMethodWriter.LINE_SEPARATOR).append(GroovyMethodWriter.LINE_SEPARATOR);
-
-        sb.append(generateExtraMethods());
-
-        sb.append("}");
-        return sb.toString();
+        var nl = GroovyMethodWriter.LINE_SEPARATOR;
+        return "package " + packageName + nl + nl + generateImports() + generateJAXBAnnotations()
+                + generateClassDescription() + " {" + nl + nl + generateExtraMethods() + "}";
     }
 
     protected String generateJAXBAnnotations() {
         StringBuilder result = new StringBuilder();
-        StringBuilder namespaceBuilder = new StringBuilder("http://");
-        String[] packageNameElements = packageName.split("\\.");
-        for (int i = packageNameElements.length - 1; i >= 0; i--) {
-            namespaceBuilder.append(packageNameElements[i]);
-            if (i != 0) {
-                namespaceBuilder.append(".");
-            }
-        }
-        String namespace = namespaceBuilder.toString();
+        var namespace = "http://" + String.join(".", Arrays.asList(packageName.split("\\.")).reversed());
 
         AnnotationDescription xmlRootElemDescription = new AnnotationDescription(XmlRootElement.class,
                 new AnnotationDescription.AnnotationProperty[]{
