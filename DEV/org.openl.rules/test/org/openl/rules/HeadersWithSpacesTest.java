@@ -18,7 +18,7 @@ class HeadersWithSpacesTest extends BaseOpenlBuilderHelper {
     void testDT() {
         // find the table by the header with first 3 spaces
         //
-        var tsn = findTable("Rules DoubleValue getILFactor(String coverageCD, String vehicleGroup)");
+        var tsn = findTable("Rules Double getILFactor(String coverageCD, String vehicleGroup)");
         if (tsn == null) {
             fail("Cannot find Decision table");
         } else {

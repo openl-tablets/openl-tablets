@@ -8,8 +8,8 @@ import org.junit.jupiter.api.Test;
 import org.openl.rules.TestUtils;
 
 /**
- * Testing following constructions working in rules: DoubleValue a = new DoubleValue(-5); DoubleValue b = new
- * DoubleValue(-5); a==b; - will be true
+ * Testing following constructions working in rules: Double a = new Double(-10); Double b = new Double(-10); a==b; -
+ * will be true
  *
  * @author DLiauchuk
  */
@@ -23,7 +23,7 @@ class NumbersEQTest {
     }
 
     @Test
-    void testDoubleValueEQ() {
+    void testNewDoubleEQ() {
         assertTrue(TestUtils.<Boolean>invoke(instance, "testDVEquals"));
     }
 

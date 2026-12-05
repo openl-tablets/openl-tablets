@@ -79,8 +79,8 @@ class BinderTest {
     }
 
     @Test
-    void testMeta() {
-        _testNoError("DoubleValue d1, d2; d1 + d2", Double.class);
+    void testSeveralVariablesOfWrapperType() {
+        _testNoError("Double d1, d2; d1 + d2", Double.class);
     }
 
     @Test

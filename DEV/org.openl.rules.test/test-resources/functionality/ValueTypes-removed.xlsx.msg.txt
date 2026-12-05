@@ -1,0 +1,2 @@
+ERROR: Type 'DoubleValue' is not found.
+ERROR: Type 'org.openl.meta.IntValue' is not found.

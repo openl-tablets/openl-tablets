@@ -123,6 +123,35 @@ final class CodeText {
         return delimitedBefore && (after.isEmpty() || AFTER_OPERAND.indexOf(after.charAt(0)) >= 0);
     }
 
+    /**
+     * The positions where the code holds the name as a whole: not as a part of a longer name, as {@code x.name} or
+     * {@code names}, nor in a text literal, a quoted name or a comment.
+     */
+    static List<Integer> namePositions(String code, String name) {
+        var positions = new ArrayList<Integer>();
+        var i = 0;
+        while (i < code.length()) {
+            if (isNameAt(code, i, name)) {
+                positions.add(i);
+                i += name.length();
+            } else {
+                i = Math.max(skip(code, i), i + 1);
+            }
+        }
+        return positions;
+    }
+
+    private static boolean isNameAt(String code, int i, String name) {
+        var end = i + name.length();
+        return code.startsWith(name, i)
+                && (i == 0 || !isNamePart(code.charAt(i - 1)))
+                && (end == code.length() || !Character.isJavaIdentifierPart(code.charAt(end)));
+    }
+
+    private static boolean isNamePart(char c) {
+        return Character.isJavaIdentifierPart(c) || c == '.';
+    }
+
     private static boolean isAssignment(String before) {
         return before.endsWith("=")
                 && (before.length() == 1 || BEFORE_COMPARISON.indexOf(before.charAt(before.length() - 2)) < 0);

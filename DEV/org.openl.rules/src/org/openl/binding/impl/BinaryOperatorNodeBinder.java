@@ -206,7 +206,7 @@ public class BinaryOperatorNodeBinder extends ANodeBinder {
         }
 
         // An attempt to find method <methodName>(argumentTypes), using the first argument type as a possible
-        // collection of suitable methods, e.g. {@link DoubleValue#add(DoubleValue value1, DoubleValue value2).
+        // collection of suitable methods, e.g. a static add(value1, value2) of the type of the first operand.
         //
         methodCaller = MethodSearch.findMethod(methodName, argumentTypes, bindingContext, argumentTypes[0], false);
         if (methodCaller != null) {

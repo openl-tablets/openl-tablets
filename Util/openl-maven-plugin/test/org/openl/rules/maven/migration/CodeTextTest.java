@@ -88,6 +88,24 @@ class CodeTextTest {
         assertNotDelimited("y = <x> + 1");
     }
 
+    @Test
+    void findsWholeNames() {
+        assertEquals(List.of(0), CodeText.namePositions("IntValue", "IntValue"));
+        assertEquals(List.of(0, 14, 27, 46),
+                CodeText.namePositions("IntValue x = (IntValue) y; IntValue[] z = new IntValue[]{x};", "IntValue"));
+        assertEquals(List.of(0),
+                CodeText.namePositions("org.openl.meta.BigDecimalValue a, meta.BigDecimalValue b",
+                        "org.openl.meta.BigDecimalValue"));
+    }
+
+    @Test
+    void skipsNamesThatArePartsOrQuoted() {
+        var code = """
+                MyIntValue a; IntValues b; c.IntValue; "IntValue"; 'IntValue'; `IntValue`; // IntValue
+                /* IntValue */ IntValue_x""";
+        assertEquals(List.of(), CodeText.namePositions(code, "IntValue"));
+    }
+
     private static void assertDelimited(String template) {
         assertTrue(isDelimited(template), template);
     }

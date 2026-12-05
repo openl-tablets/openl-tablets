@@ -81,7 +81,7 @@ class MigrateMojoSelectionTest {
                 ids(MigrateMojo.selectMigrators(ALL, List.of("config"))));
         assertEquals(ids("groovy.jakarta", "groovy.generic-static", "groovy.removed-math"),
                 ids(MigrateMojo.selectMigrators(ALL, List.of("groovy"))));
-        assertEquals(ids("rules.removed-functions", "rules.currency-sign"),
+        assertEquals(ids("rules.value-types", "rules.removed-functions", "rules.currency-sign"),
                 ids(MigrateMojo.selectMigrators(ALL, List.of("rules"))));
     }
 
@@ -189,6 +189,7 @@ class MigrateMojoSelectionTest {
                 "groovy.jakarta",
                 "groovy.generic-static",
                 "groovy.removed-math",
+                "rules.value-types",
                 "rules.removed-functions",
                 "rules.currency-sign",
                 "config.project.method-filter",

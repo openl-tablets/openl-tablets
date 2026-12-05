@@ -1121,8 +1121,11 @@ public class SpreadsheetStructureBuilder {
         }
 
         if (typeIdentifierNode != null) {
-            var typeIdentifier = typeIdentifierNode.getOriginalText();
-            var headerType = OpenLManager.makeType(bindingContext.getOpenL(), typeIdentifier, source, bindingContext);
+            // The type ends the header, so a step named like its type is told apart from it
+            var headerType = OpenLManager.makeTypeNamedLast(bindingContext.getOpenL(),
+                    typeIdentifierNode.getOriginalText(),
+                    source,
+                    bindingContext);
             header.setType(headerType);
         }
 

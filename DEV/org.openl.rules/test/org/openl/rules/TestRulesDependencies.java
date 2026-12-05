@@ -75,16 +75,16 @@ class TestRulesDependencies extends BaseOpenlBuilderHelper {
         expectedRuledDependencies
                 .add((ExecutableMethod) findTable("Rules String driverRisk(Driver driver)").getMember());
         expectedRuledDependencies.add((ExecutableMethod) findTable(
-                "Rules DoubleValue driverTypeScore(String driverAgeType, String driverEligibility)").getMember());
+                "Rules Double driverTypeScore(String driverAgeType, String driverEligibility)").getMember());
         expectedRuledDependencies.add(
-                (ExecutableMethod) findTable("Rules DoubleValue driverPremium(Driver driver, String driverAgeType)")
+                (ExecutableMethod) findTable("Rules Double driverPremium(Driver driver, String driverAgeType)")
                         .getMember());
         expectedRuledDependencies
-                .add((ExecutableMethod) findTable("Rules DoubleValue driverRiskScore(String driverRisk)").getMember());
+                .add((ExecutableMethod) findTable("Rules Double driverRiskScore(String driverRisk)").getMember());
         expectedRuledDependencies.add(
-                (ExecutableMethod) findTable("Rules DoubleValue driverRiskPremium(String driverRisk)").getMember());
+                (ExecutableMethod) findTable("Rules Double driverRiskPremium(String driverRisk)").getMember());
         expectedRuledDependencies.add((ExecutableMethod) findTable(
-                "Rules DoubleValue driverAccidentPremium(Driver driver, String driverRisk)").getMember());
+                "Rules Double driverAccidentPremium(Driver driver, String driverRisk)").getMember());
 
         var d = 0;
         for (ExecutableMethod executableMethod : rulesMethods) {
@@ -167,7 +167,7 @@ class TestRulesDependencies extends BaseOpenlBuilderHelper {
 
         var expectedRuledDependencies = new HashSet<ExecutableMethod>();
         expectedRuledDependencies
-                .add((ExecutableMethod) findTable("Rules DoubleValue riskScore(String driverRisk)").getMember());
+                .add((ExecutableMethod) findTable("Rules Double riskScore(String driverRisk)").getMember());
         var allContains = true;
         for (ExecutableMethod method : expectedRuledDependencies) {
             var f = false;

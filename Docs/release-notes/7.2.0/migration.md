@@ -3,7 +3,8 @@ title: "OpenL Tablets 7.2.0 Migration Notes"
 ---
 
 Upgrading to OpenL Tablets 7.2.0 requires no database changes and no Java version change. Fixes of the rules engine
-change how an existing project names its modules and how it runs, as listed for the rules authors. The table properties
+change how an existing project names its modules and how it runs, and the rules no longer read the names of the old
+value types, as listed for the rules authors. The table properties
 that rules read through `$properties` and `$dispatchingProperties` have an interface type now, which affects the Java
 code that uses that type, as listed for the developers.
 
@@ -27,6 +28,28 @@ code that uses that type, as listed for the developers.
   `results[(result) select first having result.$Code == result.$Wanted]`, to keep the empty value of an element
   without the step.
 
+* **The names of the old value types are no longer read.** `DoubleValue`, `IntValue` and the other value types of
+  `org.openl.meta`, which have stood for the Java types since OpenL Tablets 5.26.0, are not found now: a table that
+  names one, as `Method DoubleValue premium(IntValue age)`, stops with `Type 'DoubleValue' is not found.`, and
+  `DoubleValue.class` with `Identifier 'DoubleValue' is not found.` Write the Java type instead, with the same
+  results. The `rules.value-types` step of `openl:migrate` replaces the names, the qualified ones such as
+  `org.openl.meta.IntValue` included, where the compiler rejects them: in the headers of the tables, in the types of
+  the fields, the steps and the parameters, and in the code of the cells. A step or a Datatype of the project named
+  like one of these types keeps its name.
+
+  | Before                              | After        |
+  |-------------------------------------|--------------|
+  | `DoubleValue`, `DoubleValuePercent` | `Double`     |
+  | `FloatValue`                        | `Float`      |
+  | `BigDecimalValue`                   | `BigDecimal` |
+  | `BigIntegerValue`                   | `BigInteger` |
+  | `LongValue`                         | `Long`       |
+  | `IntValue`                          | `Integer`    |
+  | `ShortValue`                        | `Short`      |
+  | `ByteValue`                         | `Byte`       |
+  | `StringValue`                       | `String`     |
+  | `ObjectValue`                       | `Object`     |
+
 ## Developers
 
 * **`org.openl.rules.binding.TableProperties` is an interface.** `$properties` and `$dispatchingProperties` return
@@ -37,7 +60,6 @@ code that uses that type, as listed for the developers.
   the service. Code that created it with `new TableProperties(properties)` no longer compiles: the properties come
   from rules only.
 * **`org.openl.meta.StringValue` is removed.** It was the last of the value types with meta information, and the
-  engine no longer used it for the values of rules. A table that names the `StringValue` type works as before: the
-  name has meant `String` since those types were replaced. Java code that uses the class, such as a field of a bean,
-  no longer compiles: use `String`. `org.openl.meta.ValueMetaInfo` is removed with it.
+  engine no longer used it for the values of rules. Java code that uses the class, such as a field of a bean, no
+  longer compiles: use `String`. `org.openl.meta.ValueMetaInfo` is removed with it.
   `TableSyntaxNode.getHeaderLineValue()` returns the text of the header as a `String`.

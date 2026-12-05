@@ -17,7 +17,7 @@ class ArrayInPropSectionTest extends BaseOpenlBuilderHelper {
 
     @Test
     void testLoadingArrayInPropertyTableSection() {
-        final var tableName = "Rules DoubleValue driverRiskScoreOverloadTest(String driverRisk)";
+        final var tableName = "Rules Double driverRiskScoreOverloadTest(String driverRisk)";
         var resultTsn = findTable(tableName);
 
         if (resultTsn != null) {

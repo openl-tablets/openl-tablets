@@ -16,6 +16,7 @@ import org.openl.binding.impl.module.MethodBindingContext;
 import org.openl.dependency.IDependencyManager;
 import org.openl.source.IOpenSourceCodeModule;
 import org.openl.source.impl.StringSourceCodeModule;
+import org.openl.source.impl.SubTextSourceCodeModule;
 import org.openl.syntax.code.IParsedCode;
 import org.openl.syntax.exception.CompositeOpenlException;
 import org.openl.syntax.exception.SyntaxNodeException;
@@ -94,6 +95,25 @@ public final class OpenLManager {
             return topNode.getType();
         }
         return NullOpenClass.the;
+    }
+
+    /**
+     * Makes the type the text names, read from the last place of the source that holds the text, so an error about the
+     * type points at that place. It suits a type that ends the source, as in {@code Step : Type} or
+     * {@code Datatype Name <Type>}, where the name before the type may hold the same text.
+     *
+     * <p>A text the source does not hold is read on its own, and an error about it points at the whole source.
+     */
+    public static IOpenClass makeTypeNamedLast(OpenL openl,
+                                               String text,
+                                               IOpenSourceCodeModule source,
+                                               IBindingContext bindingContext) {
+        var start = source.getCode().lastIndexOf(text);
+        if (start < 0) {
+            return makeType(openl, text, source, bindingContext);
+        }
+        var named = new SubTextSourceCodeModule(source, start, start + text.length());
+        return makeType(openl, null, named, bindingContext);
     }
 
     /**

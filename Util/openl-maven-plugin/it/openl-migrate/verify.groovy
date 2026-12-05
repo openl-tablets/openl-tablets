@@ -10,7 +10,9 @@ try {
     //   * has a <method-filter> on the module.
     // After migration every default-restating element disappears, leaving only the synthesised
     // <exposed-methods> derived from the previous <method-filter>.
-    // rules/Format.xlsx calls format() with a Double, which stays, and the removed dateToString() with a Date.
+    // rules/Format.xlsx calls format() with a Double, which stays, and the removed dateToString() with a Date. The
+    // header of the first rule names the removed DoubleValue type, which hides the code of the rule until it is
+    // replaced.
     // Its test tables check both rules in the `verify` phase that follows the migration.
     def expectedRulesXml = '''<project>
     <exposed-methods>
@@ -91,7 +93,9 @@ interface LegacyService {
     assert buildLog.contains('Migrate: rules-deploy.xml (replace the Jackson typing settings removed in OpenL 7.0.0)')
     // GroovyJakartaMigrator logs a relative path, so the separator is the platform one.
     assert buildLog =~ /Migrate groovy[\\\/]LegacyService\.groovy/
-    // RulesRemovedFunctionsMigrator logs every rewritten piece of a cell and then the workbook, by its relative path.
+    // The rules.* migrators log every rewritten piece of a cell and then the workbook, by its relative path.
+    assert buildLog.contains('Format!A1: DoubleValue -> Double')
+    assert buildLog =~ /Migrate: rules[\\\/]Format\.xlsx \(replace the value types removed in OpenL 7\.2\.0\)/
     assert !buildLog.contains('format(amount) ->')
     assert buildLog.contains('Format!A10: dateToString(date) -> toString(date, "M/d/yy")')
     assert buildLog =~ /Migrate: rules[\\\/]Format\.xlsx \(replace the functions removed in OpenL 7\.0\.0\)/
@@ -101,17 +105,18 @@ interface LegacyService {
     def strings = new java.util.zip.ZipFile(new File(folder, 'rules/Format.xlsx')).withCloseable { zip ->
         zip.getInputStream(zip.getEntry('xl/sharedStrings.xml')).getText('UTF-8').replace('&quot;', '"')
     }
+    assert strings.contains('Method String amount(Double amount)')
     assert strings.contains('return format(amount);')
     assert strings.contains('return toString(date, "M/d/yy");')
 
     // Tally every "Migrate: " line so an unexpected migrator (e.g. someone wires a noisy migrator without
     // updating this script) immediately surfaces. rules.xml: empty-tag + lib + classpath + cw-processor +
     // method-filter + default-modules = 5 lines; rules-deploy.xml: empty-tag + runtime-context +
-    // template-class + jackson-typing = 4 lines; rules/Format.xlsx: removed-functions = 1 line; pom.xml:
-    // unused-parameters = 1 line; total = 11. (GroovyJakartaMigrator emits "Migrate <path>", not "Migrate: ", so it doesn't count here.)
+    // template-class + jackson-typing = 4 lines; rules/Format.xlsx: value-types + removed-functions = 2 lines;
+    // pom.xml: unused-parameters = 1 line; total = 12. (GroovyJakartaMigrator emits "Migrate <path>", not "Migrate: ", so it doesn't count here.)
     def migrateColonLines = buildLog.readLines().findAll { it.contains('Migrate: ') }
-    assert migrateColonLines.size() == 11 :
-            "expected exactly 11 'Migrate: ' lines, got ${migrateColonLines.size()}:\n${migrateColonLines.join('\n')}"
+    assert migrateColonLines.size() == 12 :
+            "expected exactly 12 'Migrate: ' lines, got ${migrateColonLines.size()}:\n${migrateColonLines.join('\n')}"
 
     // setup.groovy created a fresh local git repository and made an "initial" commit. After openl:migrate
     // every migrator that actually changed files produced its own SCM commit. Read the log subjects (one per
@@ -143,6 +148,7 @@ interface LegacyService {
     assert commitFragments.contains('migrate: interceptingTemplateClassName to annotationTemplateClassName')
     assert commitFragments.contains('migrate: replace the Jackson typing settings removed in OpenL 7.0.0')
     assert commitFragments.contains('migrate: groovy scripts from javax to jakarta')
+    assert commitFragments.contains('migrate: replace the value types removed in OpenL 7.2.0')
     assert commitFragments.contains('migrate: replace the functions removed in OpenL 7.0.0')
     assert commitFragments.contains('migrate: drop unused openl-maven-plugin parameters')
 

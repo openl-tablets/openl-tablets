@@ -159,7 +159,9 @@ public class DatatypeNodeBinder extends AXlsTableBinder {
         try {
             bindingContext.pushErrors();
             bindingContext.pushMessages();
-            baseOpenClass = OpenLManager.makeType(bindingContext.getOpenL(), type, tableSource, bindingContext);
+            // The base type ends the header, so an alias named like its base type is told apart from it
+            baseOpenClass = OpenLManager
+                    .makeTypeNamedLast(bindingContext.getOpenL(), type, tableSource, bindingContext);
             // Prevent NPE if type is not found
             if (bindingContext.getErrors().length > 0) {
                 if (bindingContext.getErrors().length == 1) {

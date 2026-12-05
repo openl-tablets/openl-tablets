@@ -49,19 +49,6 @@ public class TypeResolver implements INameSpacedTypeFactory {
     private static final HashMap<String, IOpenClass> CORE_CLASSES = new HashMap<>();
 
     static {
-        // For backward compatibility with old types in rules
-        putLegacy("BigDecimalValue", BigDecimal.class);
-        putLegacy("DoubleValue", Double.class);
-        putLegacy("DoubleValuePercent", Double.class);
-        putLegacy("FloatValue", Float.class);
-        putLegacy("BigIntegerValue", BigInteger.class);
-        putLegacy("LongValue", Long.class);
-        putLegacy("IntValue", Integer.class);
-        putLegacy("ShortValue", Short.class);
-        putLegacy("ByteValue", Byte.class);
-        putLegacy("StringValue", String.class);
-        putLegacy("ObjectValue", Object.class);
-
         // Primitives
         putClass(int.class);
         putClass(long.class);
@@ -360,13 +347,6 @@ public class TypeResolver implements INameSpacedTypeFactory {
             imported.put(cls.getSimpleName(), cls);
         }
         this.packages = packages;
-    }
-
-    /** Registers an old type of rules by its short and its qualified name. */
-    private static void putLegacy(String name, Class<?> type) {
-        var openClass = JavaOpenClass.getOpenClass(type);
-        CORE_CLASSES.put(name, openClass);
-        CORE_CLASSES.put("org.openl.meta." + name, openClass);
     }
 
     private static void putClass(Class<?> clazz) {

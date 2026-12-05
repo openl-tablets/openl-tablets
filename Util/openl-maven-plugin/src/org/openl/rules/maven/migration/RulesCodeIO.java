@@ -35,6 +35,7 @@ import org.openl.rules.project.resolving.ProjectResolver;
 import org.openl.rules.project.resolving.ProjectResolvingException;
 import org.openl.rules.table.xls.PoiExcelHelper;
 import org.openl.rules.table.xls.XlsUrlParser;
+import org.openl.source.SourceRange;
 import org.openl.util.FileTypeHelper;
 
 /**
@@ -125,23 +126,41 @@ final class RulesCodeIO {
         }
         var url = new XlsUrlParser(range.uri());
         var module = modules.stream().filter(m -> m.containsTable(range.uri())).findFirst().orElse(null);
-        if (module == null || url.getWsName() == null || url.getCell() == null) {
+        var sheet = url.getWsName();
+        var cell = url.getCell();
+        if (module == null || sheet == null || cell == null) {
             return null;
         }
-        var code = range.code();
-        var piece = code.substring(range.start(), range.end());
+        var file = fileOf(module, range.uri());
         return fixes.stream()
-                .map(fix -> fix.fix(piece, error))
+                .map(fix -> editOf(file, sheet, cell, range, fix, error))
                 .filter(Objects::nonNull)
                 .findFirst()
-                .map(replacement -> new Edit(fileOf(module, range.uri()),
-                        url.getWsName(),
-                        url.getCell(),
-                        code,
-                        range.start(),
-                        piece,
-                        CodeText.operand(replacement, code, range.start(), range.end())))
                 .orElse(null);
+    }
+
+    /**
+     * The edit of the fix for the error, or {@code null} when the fix is not for it.
+     */
+    private static @Nullable Edit editOf(Path file,
+                                         String sheet,
+                                         String cell,
+                                         SourceRange range,
+                                         CodeFix fix,
+                                         OpenLErrorMessage error) {
+        var code = range.code();
+        var at = fix.piece(code, range.start(), range.end(), error);
+        var piece = code.substring(at.start(), at.end());
+        var replacement = fix.fix(piece, error);
+        return replacement == null
+                ? null
+                : new Edit(file,
+                        sheet,
+                        cell,
+                        code,
+                        at.start(),
+                        piece,
+                        CodeText.operand(replacement, code, at.start(), at.end()));
     }
 
     /**

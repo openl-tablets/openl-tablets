@@ -16,12 +16,12 @@ class ArrayIndexTest {
     }
 
     @Test
-    void testArray1() {// ShortValue
+    void testArray1() {// Short
         assertEquals(Short.valueOf((short) -10), TestUtils.invoke(instance, "isWork1"));
     }
 
     @Test
-    void testArray2() {// IntValue
+    void testArray2() {// Integer
         assertEquals(Integer.valueOf(-10), TestUtils.invoke(instance, "isWork2"));
     }
 

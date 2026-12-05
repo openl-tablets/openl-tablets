@@ -43,6 +43,7 @@ import org.openl.rules.maven.migration.Migrator;
 import org.openl.rules.maven.migration.PomUnusedParametersMigrator;
 import org.openl.rules.maven.migration.RulesCurrencySignMigrator;
 import org.openl.rules.maven.migration.RulesRemovedFunctionsMigrator;
+import org.openl.rules.maven.migration.RulesValueTypesMigrator;
 import org.openl.rules.project.instantiation.RulesInstantiationException;
 import org.openl.rules.project.instantiation.SimpleProjectEngineFactory;
 import org.openl.rules.project.resolving.ProjectResolvingException;
@@ -251,6 +252,8 @@ public final class MigrateMojo extends BaseOpenLMojo {
                 new GroovyJakartaMigrator(),
                 new GroovyGenericStaticMigrator(),
                 new GroovyRemovedMathMigrator(),
+                // The value types go first among the rules: a table with an unknown type hides the errors of its code.
+                new RulesValueTypesMigrator(),
                 new RulesRemovedFunctionsMigrator(),
                 new RulesCurrencySignMigrator(),
                 new ConfigProjectMethodFilterMigrator(),
