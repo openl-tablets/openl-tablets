@@ -82,7 +82,15 @@ describe('ParametersInput', () => {
 
     it('shows the names of the codes the context takes and sends the code', async () => {
         const onChange = vi.fn()
-        const context = { ...runtimeContext, schema: { type: 'object', properties: { caRegion: { type: 'string', enum: ['QC', 'HQ'] } } } }
+        const context = {
+            ...runtimeContext,
+            schema: {
+                type: 'object',
+                properties: {
+                    caRegion: { type: 'string', enum: ['QC', 'HQ'], 'x-labels': { QC: 'Québec', HQ: 'Hors Québec' } },
+                },
+            },
+        }
         render(<ParametersInput onChange={onChange} parameters={[]} runtimeContext={context} />)
 
         await openNode('runtime-context')
@@ -91,6 +99,40 @@ describe('ParametersInput', () => {
         await userEvent.click(screen.getByTitle('Québec'))
         expect(parsed(onChange)).toEqual({ params: {}, runtimeContext: { caRegion: 'QC' } })
         expect(screen.getByTestId('value-runtime-context.caRegion')).toHaveTextContent(/^Québec$/)
+    })
+
+    it('shows the names a project gives the codes of its own fields and of a built-in list it replaced', async () => {
+        const onChange = vi.fn()
+        const context = {
+            ...runtimeContext,
+            schema: {
+                type: 'object',
+                properties: {
+                    channel: { type: 'string', enum: ['WEB', 'AGENT'], 'x-labels': { WEB: 'On the web', AGENT: 'By an agent' } },
+                    caRegion: { type: 'string', enum: ['QC', 'ROC'], 'x-labels': { QC: 'Quebec', ROC: 'Rest of Canada' } },
+                },
+            },
+        }
+        render(<ParametersInput onChange={onChange} parameters={[]} runtimeContext={context} />)
+
+        await openNode('runtime-context')
+        await userEvent.click(await screen.findByTestId('edit-runtime-context.channel'))
+        await userEvent.click(await screen.findByTitle('By an agent'))
+        expect(parsed(onChange)).toEqual({ params: {}, runtimeContext: { channel: 'AGENT' } })
+        await userEvent.click(await screen.findByTestId('edit-runtime-context.caRegion'))
+        expect(await screen.findByTitle('Rest of Canada')).toBeInTheDocument()
+        expect(screen.queryByTitle('Hors Québec')).toBeNull()
+    })
+
+    it('shows the codes of a list the schema gives no names for', async () => {
+        const onChange = vi.fn()
+        const context = { ...runtimeContext, schema: { type: 'object', properties: { caRegion: { type: 'string', enum: ['QC', 'HQ'] } } } }
+        render(<ParametersInput onChange={onChange} parameters={[]} runtimeContext={context} />)
+
+        await openNode('runtime-context')
+        await userEvent.click(await screen.findByTestId('edit-runtime-context.caRegion'))
+        expect(await screen.findByTitle('HQ')).toBeInTheDocument()
+        expect(screen.queryByTitle('Hors Québec')).toBeNull()
     })
 
     it('keeps a parameter of its own named runtimeContext apart from the context', async () => {

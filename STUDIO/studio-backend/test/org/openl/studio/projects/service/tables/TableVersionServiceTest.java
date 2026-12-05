@@ -20,9 +20,14 @@ import org.openl.rules.enumeration.UsStatesEnum;
 import org.openl.rules.lang.xls.syntax.TableSyntaxNode;
 import org.openl.rules.table.IOpenLTable;
 import org.openl.rules.table.properties.ITableProperties;
+import org.openl.rules.table.properties.def.PropertyDefinitions;
+import org.openl.rules.table.properties.model.PropertyModel;
+import org.openl.rules.table.properties.model.PropertyModelLoader;
 import org.openl.types.IOpenMember;
 
 class TableVersionServiceTest {
+
+    private static final PropertyDefinitions BUILT_IN = PropertyDefinitions.builtIn();
 
     private final TableVersionService service = new TableVersionService();
 
@@ -83,7 +88,7 @@ class TableVersionServiceTest {
     @Test
     void picksTheDimensionValuesOutOfTheOnesARequestDeclares() {
         var states = new UsStatesEnum[]{UsStatesEnum.AL, UsStatesEnum.CA};
-        var declared = service.declaredDimensions(Map.of("state", states, "version", "0.0.2"));
+        var declared = service.declaredDimensions(BUILT_IN, Map.of("state", states, "version", "0.0.2"));
 
         // The version is not a dimension: the engine does not dispatch on it.
         assertFalse(declared.containsKey("version"));
@@ -95,10 +100,25 @@ class TableVersionServiceTest {
     }
 
     @Test
+    void tellsTwoTablesApartByADimensionTheProjectDeclares() {
+        var own = PropertyDefinitions.of(PropertyModelLoader.load(List.of(PropertyModel.builtIn()),
+                Map.of("channel.properties", "WEB=Web\nAGENT=Agent\n")));
+        var request = Map.<String, Object>of("channel", new String[]{"WEB"}, "version", "0.0.2");
+
+        assertEquals(Set.of("channel"), service.declaredDimensions(own, request).keySet());
+        // The built-in properties know no channel, so the two tables would count as one version.
+        assertTrue(service.declaredDimensions(BUILT_IN, request).isEmpty());
+
+        var agent = properties(Map.of("channel", new String[]{"AGENT"}), null);
+        when(agent.getDefinitions()).thenReturn(own);
+        assertFalse(service.sameGroup(agent, service.declaredDimensions(own, request)));
+    }
+
+    @Test
     void keepsADeclaredValueTheWayTheEngineDoes() {
         // A table's own values are the ones the engine kept, so a declared one is kept the same way before the two
         // are compared: several values ordered, and a date closing a period moved to the end of its day.
-        var declared = service.declaredDimensions(Map.of(
+        var declared = service.declaredDimensions(BUILT_IN, Map.of(
                 "state", new UsStatesEnum[]{UsStatesEnum.CA, UsStatesEnum.AL},
                 "expirationDate", day(2009, 12, 31)));
 
@@ -106,7 +126,7 @@ class TableVersionServiceTest {
         assertEquals(endOfDay(2009, 12, 31), declared.get("expirationDate"));
         // A table declaring the day the request names answers the same requests, whichever moment of it was sent.
         assertTrue(service.sameGroup(properties(Map.of("expirationDate", endOfDay(2009, 12, 31)), null),
-                service.declaredDimensions(Map.of("expirationDate", day(2009, 12, 31)))));
+                service.declaredDimensions(BUILT_IN, Map.of("expirationDate", day(2009, 12, 31)))));
     }
 
     private static Date day(int year, int month, int dayOfMonth) {
@@ -142,6 +162,7 @@ class TableVersionServiceTest {
         var properties = mock(ITableProperties.class);
         when(properties.getTableProperties()).thenReturn(own);
         when(properties.getVersion()).thenReturn(version);
+        when(properties.getDefinitions()).thenReturn(BUILT_IN);
         return properties;
     }
 }

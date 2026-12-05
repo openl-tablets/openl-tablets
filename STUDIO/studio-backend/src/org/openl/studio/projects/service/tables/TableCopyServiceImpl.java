@@ -26,6 +26,7 @@ import org.openl.rules.table.ICell;
 import org.openl.rules.table.IGridTable;
 import org.openl.rules.table.IOpenLTable;
 import org.openl.rules.table.IWritableGrid;
+import org.openl.rules.table.properties.def.PropertyDefinitions;
 import org.openl.rules.table.ui.ICellStyle;
 import org.openl.rules.table.xls.XlsSheetGridModel;
 import org.openl.rules.table.xls.builder.CreateTableException;
@@ -67,7 +68,8 @@ public class TableCopyServiceImpl implements TableCopyService {
     @Override
     public String copyInto(IOpenLTable source, @Nullable String newName, @Nullable List<TableProperty> properties,
             IWritableGrid destGrid, TableSyntaxNode[] moduleTables, @Nullable XlsModuleOpenClass compiled) {
-        var declared = properties == null ? null : stamped(toPropertyMap(properties));
+        var definitions = OpenLTableUtils.definitionsOf(source);
+        var declared = properties == null ? null : stamped(toPropertyMap(definitions, properties));
         if (declared != null) {
             requireReadableVersion(source, declared.get(TableVersionService.VERSION_PROPERTY));
         }
@@ -131,7 +133,7 @@ public class TableCopyServiceImpl implements TableCopyService {
             throw new BadRequestException("table.copy.properties.required.message");
         }
         var version = declared.get(TableVersionService.VERSION_PROPERTY);
-        var dimensions = versionService.declaredDimensions(declared);
+        var dimensions = versionService.declaredDimensions(OpenLTableUtils.definitionsOf(source), declared);
         if (version != null) {
             requireFreeVersion(source, version.toString(), dimensions, moduleTables);
         }
@@ -330,20 +332,21 @@ public class TableCopyServiceImpl implements TableCopyService {
      * <p>Names and values are taken without the space around them, so a value is written as it was checked. A value
      * its property cannot be read from is refused.
      */
-    private static Map<String, Object> toPropertyMap(List<TableProperty> properties) {
+    private static Map<String, Object> toPropertyMap(PropertyDefinitions definitions,
+            List<TableProperty> properties) {
         var map = new LinkedHashMap<String, Object>();
         for (var property : properties) {
             var value = property.value();
             if (value != null && !value.isBlank()) {
                 var name = property.name().trim();
-                map.put(name, requireReadable(name, value.strip()));
+                map.put(name, requireReadable(definitions, name, value.strip()));
             }
         }
         return map;
     }
 
-    private static Object requireReadable(String name, String text) {
-        var value = TablePropertyText.read(name, text);
+    private static Object requireReadable(PropertyDefinitions definitions, String name, String text) {
+        var value = TablePropertyText.read(definitions, name, text);
         if (value == null) {
             throw new BadRequestException("table.copy.property.invalid.message", new Object[]{name, text});
         }

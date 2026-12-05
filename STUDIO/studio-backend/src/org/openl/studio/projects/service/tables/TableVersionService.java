@@ -19,6 +19,7 @@ import org.openl.rules.table.constraints.RegexpValueConstraint;
 import org.openl.rules.table.properties.DimensionPropertiesMethodKey;
 import org.openl.rules.table.properties.ITableProperties;
 import org.openl.rules.table.properties.TableProperties;
+import org.openl.rules.table.properties.def.PropertyDefinitions;
 import org.openl.rules.table.properties.def.TablePropertyDefinitionUtils;
 import org.openl.studio.projects.model.tables.TableVersionsView;
 
@@ -133,7 +134,8 @@ public class TableVersionService {
 
     /** The dimension values a table declares itself. */
     private Map<String, Object> dimensionsOf(@Nullable ITableProperties properties) {
-        return declaredDimensions(properties == null ? Map.of() : properties.getTableProperties());
+        return properties == null ? Map.of()
+                : declaredDimensions(properties.getDefinitions(), properties.getTableProperties());
     }
 
     /**
@@ -141,10 +143,13 @@ public class TableVersionService {
      *
      * <p>A table's own values are the ones the engine kept — several of them ordered, a date closing a period
      * moved to the end of its day — so a declared value is kept the same way before the two are compared.
+     *
+     * <p>The dimensions are those of the project, so two tables that differ by a business property the project
+     * declares are told apart.
      */
-    public Map<String, Object> declaredDimensions(Map<String, Object> declared) {
+    public Map<String, Object> declaredDimensions(PropertyDefinitions definitions, Map<String, Object> declared) {
         var values = new HashMap<String, Object>();
-        for (var name : TablePropertyDefinitionUtils.getDimensionalTablePropertiesNames()) {
+        for (var name : TablePropertyDefinitionUtils.getDimensionalTablePropertiesNames(definitions)) {
             var value = declared.get(name);
             if (value != null) {
                 values.put(name, TableProperties.preprocess(name, value));

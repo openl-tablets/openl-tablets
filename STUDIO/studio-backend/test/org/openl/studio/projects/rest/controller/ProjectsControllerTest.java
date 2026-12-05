@@ -212,15 +212,16 @@ class ProjectsControllerTest {
     }
 
     @Test
-    void getPropertiesDelegatesToMetadataService() {
-        var metadataService = mock(ProjectMetadataService.class);
-        var controller = controller(mock(WorkspaceProjectService.class), metadataService);
+    void getPropertiesAnswersForTheProject() {
+        var projectService = mock(WorkspaceProjectService.class);
+        var controller = controller(projectService);
+        var project = mock(RulesProject.class);
         var expected = List.of(new PropertyDefinitionView("state", "US States", "Business Dimension", "enum", true,
                 true, null, null, List.of(new PropertyValueView("AL", "Alabama"))));
-        when(metadataService.getProperties("Rules")).thenReturn(expected);
+        when(projectService.getProperties(project, "Rules")).thenReturn(expected);
 
-        assertEquals(expected, controller.getProperties(mock(RulesProject.class), "Rules"));
-        verify(metadataService).getProperties("Rules");
+        assertEquals(expected, controller.getProperties(project, "Rules"));
+        verify(projectService).getProperties(project, "Rules");
     }
 
     @Test

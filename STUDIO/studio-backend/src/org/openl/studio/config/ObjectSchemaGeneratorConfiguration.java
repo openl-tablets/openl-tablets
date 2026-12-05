@@ -27,6 +27,8 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Primary;
 import org.springframework.context.annotation.Scope;
 
+import org.openl.rules.serialization.RuntimeContextModule;
+
 /**
  * Configuration for JSON Schema generation using victools SchemaGenerator.
  * <p>
@@ -45,6 +47,9 @@ import org.springframework.context.annotation.Scope;
  * <p>
  * Both describe a {@link BigDecimal} as a number of the format {@code decimal}, which tells an exact decimal from a
  * {@code double}. No other number has a format.
+ * <p>
+ * Both describe the runtime context with the attributes the project of the object mapper declares, see
+ * {@link RuntimeContextAttributeOverride}.
  */
 @Configuration
 public class ObjectSchemaGeneratorConfiguration {
@@ -119,7 +124,8 @@ public class ObjectSchemaGeneratorConfiguration {
                 .withCustomDefinitionProvider(new JacksonBeanSchemaProvider(objectMapper))
                 .withCustomDefinitionProvider(ObjectSchemaGeneratorConfiguration::localeAsText)
                 .withTypeAttributeOverride(new MapEntriesAttributeOverride())
-                .withTypeAttributeOverride(ObjectSchemaGeneratorConfiguration::decimalFormat);
+                .withTypeAttributeOverride(ObjectSchemaGeneratorConfiguration::decimalFormat)
+                .withTypeAttributeOverride(new RuntimeContextAttributeOverride(RuntimeContextModule.modelOf(objectMapper)));
         return configBuilder;
     }
 
