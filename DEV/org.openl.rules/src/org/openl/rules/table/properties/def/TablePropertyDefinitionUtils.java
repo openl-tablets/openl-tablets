@@ -32,7 +32,6 @@ import org.openl.util.StringUtils;
 public final class TablePropertyDefinitionUtils {
 
     private static final TablePropertyDefinition[] NO_PROPERTIES = new TablePropertyDefinition[0];
-    private static final XlsNodeTypes[] ANY_TABLE_TYPE = new XlsNodeTypes[0];
 
     private TablePropertyDefinitionUtils() {
     }
@@ -94,11 +93,7 @@ public final class TablePropertyDefinitionUtils {
 
     /** The names of the properties of a project that tell the versions of a table apart, in their order. */
     public static List<String> getDimensionalTablePropertiesNames(PropertyDefinitions definitions) {
-        return definitions.all()
-                .stream()
-                .filter(TablePropertyDefinition::isDimensional)
-                .map(TablePropertyDefinition::getName)
-                .toList();
+        return definitions.dimensionalNames();
     }
 
     private static List<TablePropertyDefinition> dimensionalTableProperties;
@@ -173,18 +168,6 @@ public final class TablePropertyDefinitionUtils {
         return null;
     }
 
-    public static Class<?> getTypeByPropertyName(String propertyName) {
-        TablePropertyDefinition tablePropertyDefinition = TablePropertyDefinitionUtils.getPropertyByName(propertyName);
-        if (tablePropertyDefinition != null) {
-            return tablePropertyDefinition.getType().getInstanceClass();
-        }
-        return null;
-    }
-
-    public static boolean isPropertyExist(String propertyName) {
-        return getPropertyByName(propertyName) != null;
-    }
-
     /**
      * Gets map of properties that must me set for every table by default.
      *
@@ -203,16 +186,6 @@ public final class TablePropertyDefinitionUtils {
         return Arrays.stream(DefaultPropertyDefinitions.getDefaultDefinitions())
                 .filter(TablePropertyDefinition::isSystem)
                 .collect(Collectors.toCollection(ArrayList::new));
-    }
-
-    public static TablePropertyDefinition[] getDefaultDefinitionsForTable(String tableType) {
-        return getDefaultDefinitionsForTable(tableType, null, false);
-    }
-
-    public static TablePropertyDefinition[] getDefaultDefinitionsForTable(String tableType,
-                                                                          InheritanceLevel inheritanceLevel,
-                                                                          boolean ignoreSystem) {
-        return getDefinitionsForTable(PropertyDefinitions.builtIn(), tableType, inheritanceLevel, ignoreSystem);
     }
 
     /**
@@ -240,18 +213,6 @@ public final class TablePropertyDefinitionUtils {
         }
 
         return resultDefinitions.toArray(NO_PROPERTIES);
-    }
-
-    /**
-     * Gets the table types in which this property can be defined.
-     *
-     * @return the table types in which this property can be defined. An empty array if the property can be defined
-     * for each type of tables.
-     */
-    public static XlsNodeTypes[] getSuitableTableTypes(String propertyName) {
-        var propDefinition = getPropertyByName(propertyName);
-        var tableTypes = propDefinition == null ? null : propDefinition.getTableType();
-        return tableTypes == null ? ANY_TABLE_TYPE : tableTypes;
     }
 
     public static Map<String, Object> mergeGlobalProperties(Map<String, Object> properties1,

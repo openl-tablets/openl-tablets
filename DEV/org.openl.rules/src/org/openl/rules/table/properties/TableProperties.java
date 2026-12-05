@@ -19,9 +19,9 @@ import lombok.Setter;
 import org.openl.rules.lang.xls.syntax.TableSyntaxNode;
 import org.openl.rules.table.ILogicalTable;
 import org.openl.rules.table.properties.def.PropertyDefinitions;
+import org.openl.rules.table.properties.def.ValueTypes;
 import org.openl.rules.table.properties.inherit.InheritanceLevel;
 import org.openl.rules.table.properties.inherit.PropertiesChecker;
-import org.openl.util.ArrayTool;
 import org.openl.util.EnumUtils;
 import org.openl.util.StringUtils;
 import org.openl.util.print.NicePrinter;
@@ -305,7 +305,7 @@ public class TableProperties implements ITableProperties {
     @Override
     public org.openl.rules.enumeration.OriginsEnum getOrigin() {
         var origin = getPropertyValue("origin");
-        return origin instanceof String code ? constant(org.openl.rules.enumeration.OriginsEnum.class, code)
+        return origin instanceof String code ? ValueTypes.constant(org.openl.rules.enumeration.OriginsEnum.class, code)
                 : (org.openl.rules.enumeration.OriginsEnum) origin;
     }
 
@@ -558,19 +558,11 @@ public class TableProperties implements ITableProperties {
         var value = getPropertyValue(name);
         if (value instanceof String[] codes) {
             return Arrays.stream(codes)
-                .map(code -> constant(type, code))
+                .map(code -> ValueTypes.constant(type, code))
                 .filter(Objects::nonNull)
                 .toArray(size -> (E[]) Array.newInstance(type, size));
         }
         return (E[]) value;
-    }
-
-    private static <E extends Enum<E>> E constant(Class<E> type, String code) {
-        try {
-            return Enum.valueOf(type, code);
-        } catch (IllegalArgumentException e) {
-            return null;
-        }
     }
 
     @Override
@@ -584,38 +576,21 @@ public class TableProperties implements ITableProperties {
         if (propValue == null) {
             return null;
         }
-        String result = null;
         if (propValue instanceof Date date) {
             var definition = definitions.byName(key);
             var format = definition == null ? null : definition.getFormat();
-            if (format != null) {
-                var dateFormat = new SimpleDateFormat(format);
-                result = dateFormat.format(date);
-            }
-        } else if (EnumUtils.isEnum(propValue)) {
-            result = ((Enum<?>) propValue).name();
-        } else if (EnumUtils.isEnumArray(propValue)) {
-
-            var enums = (Object[]) propValue;
-
-            if (!ArrayTool.isEmpty(enums)) {
-
-                String[] names = EnumUtils.getNames(enums);
-                result = String.join(",", names);
-            } else {
-                result = "";
-            }
-        } else if (propValue.getClass().isArray()) {
-            var array = (Object[]) propValue;
-            if (!ArrayTool.isEmpty(array)) {
-                result = StringUtils.join(array, ",");
-            } else {
-                result = "";
-            }
-        } else {
-            result = propValue.toString();
+            return format == null ? null : new SimpleDateFormat(format).format(date);
         }
-        return result;
+        if (EnumUtils.isEnum(propValue)) {
+            return ((Enum<?>) propValue).name();
+        }
+        if (EnumUtils.isEnumArray(propValue)) {
+            return String.join(",", EnumUtils.getNames((Object[]) propValue));
+        }
+        if (propValue.getClass().isArray()) {
+            return StringUtils.join((Object[]) propValue, ",");
+        }
+        return propValue.toString();
     }
 
     @Override

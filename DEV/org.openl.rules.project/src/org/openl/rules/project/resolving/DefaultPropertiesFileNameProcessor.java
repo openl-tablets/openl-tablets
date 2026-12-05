@@ -20,7 +20,7 @@ import org.openl.rules.enumeration.UsStatesEnum;
 import org.openl.rules.table.properties.ITableProperties;
 import org.openl.rules.table.properties.TableProperties;
 import org.openl.rules.table.properties.def.PropertyDefinitions;
-import org.openl.types.IOpenClass;
+import org.openl.rules.table.properties.def.ValueTypes;
 import org.openl.util.BooleanUtils;
 
 public class DefaultPropertiesFileNameProcessor implements PropertiesFileNameProcessor {
@@ -246,7 +246,7 @@ public class DefaultPropertiesFileNameProcessor implements PropertiesFileNamePro
     private Object convert(String propertyName, String value) {
         var countryWide = STATE_PROPERTY_NAME.equals(propertyName) && CW_STATE_VALUE.equals(value);
         var type = definitions.byName(propertyName).getType();
-        var codes = codes(type);
+        var codes = type.isArray() ? ValueTypes.codes(type) : null;
         if (codes != null) {
             return countryWide || ALL_KEYWORD.equals(value) ? codes : listed(value, codes);
         }
@@ -266,17 +266,6 @@ public class DefaultPropertiesFileNameProcessor implements PropertiesFileNamePro
             }
         }
         return values;
-    }
-
-    /** Every code of the list of values of a project the property takes, or {@code null} when it takes no such list. */
-    private static String @Nullable [] codes(IOpenClass type) {
-        var value = type.isArray() ? type.getComponentClass() : null;
-        if (value == null || value.getInstanceClass() != String.class || value.getDomain() == null) {
-            return null;
-        }
-        var codes = new ArrayList<String>();
-        value.getDomain().forEach(code -> codes.add((String) code));
-        return codes.toArray(String[]::new);
     }
 
     private Object getObject(String propertyName, String value, Class<?> clazz) {

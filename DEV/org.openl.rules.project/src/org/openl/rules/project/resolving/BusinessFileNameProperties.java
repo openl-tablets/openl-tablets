@@ -70,7 +70,7 @@ public final class BusinessFileNameProperties {
     }
 
     /** Copies the messages of a module, which the modules compiled later must not get, and puts the copy back. */
-    private static Set<String> messages(Map<String, Object> parameters, String key) {
+    public static Set<String> messages(Map<String, Object> parameters, String key) {
         var copy = new LinkedHashSet<String>();
         if (parameters.get(key) instanceof Set<?> messages) {
             messages.forEach(message -> copy.add(String.valueOf(message)));

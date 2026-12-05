@@ -3,6 +3,7 @@ package org.openl.rules.table.properties.model;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNotSame;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
@@ -83,6 +84,8 @@ class PropertyModelLayersTest {
         assertEquals(ValueType.STRING, lob.type());
         assertEquals(List.of(new Value("AUTO", "Auto"), new Value("HOME", "Home")), lob.values());
         assertEquals(Role.IN, lob.properties().getFirst().role());
+        assertNull(lob.mismatch("AUTO"));
+        assertEquals("Its list of values has no such code.", lob.mismatch("LIFE"));
     }
 
     @Test

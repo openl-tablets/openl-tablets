@@ -1,7 +1,6 @@
 package org.openl.rules.openapi;
 
 import java.util.Iterator;
-import java.util.List;
 
 import com.fasterxml.jackson.databind.JavaType;
 import io.swagger.v3.core.converter.AnnotatedType;
@@ -19,7 +18,6 @@ import org.openl.rules.context.DefaultRulesRuntimeContext;
 import org.openl.rules.serialization.RuntimeContextModule;
 import org.openl.rules.table.properties.model.Dimension;
 import org.openl.rules.table.properties.model.PropertyModel;
-import org.openl.rules.table.properties.model.Value;
 
 /**
  * Makes the schema of the runtime context list the attributes of the business properties of a project.
@@ -63,15 +61,8 @@ final class RuntimeContextSchemaConverter implements ModelConverter {
     }
 
     private void addAttributes(Schema<?> schema) {
-        var redefined = RuntimeContextModule.redefined(model);
-        var builtIn = PropertyModel.builtIn();
-        for (var dimension : model.dimensions()) {
-            var name = dimension.name();
-            if (RuntimeContextModule.isAttribute(dimension)
-                    && (redefined.contains(name) || builtIn.dimension(name) == null)) {
-                schema.addProperty(name, schemaOf(dimension));
-            }
-        }
+        RuntimeContextModule.declaredAttributes(model)
+            .forEach(dimension -> schema.addProperty(dimension.name(), schemaOf(dimension)));
     }
 
     private static Schema<?> schemaOf(Dimension dimension) {
@@ -83,7 +74,7 @@ final class RuntimeContextSchemaConverter implements ModelConverter {
                 if (dimension.pattern() != null) {
                     text.setPattern(dimension.pattern().pattern());
                 }
-                List<String> codes = dimension.values().stream().map(Value::code).toList();
+                var codes = dimension.codes();
                 if (!codes.isEmpty()) {
                     text.setEnum(codes);
                 }
