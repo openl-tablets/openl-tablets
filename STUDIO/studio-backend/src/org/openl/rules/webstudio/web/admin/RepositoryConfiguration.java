@@ -1,7 +1,6 @@
 package org.openl.rules.webstudio.web.admin;
 
 import java.math.BigInteger;
-import java.util.Arrays;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Objects;
@@ -9,7 +8,6 @@ import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.BiFunction;
 import java.util.function.Predicate;
 import java.util.regex.Pattern;
-import java.util.stream.Collectors;
 import jakarta.validation.Valid;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
@@ -27,7 +25,6 @@ import org.openl.config.PropertiesHolder;
 import org.openl.config.ReadOnlyPropertiesHolder;
 import org.openl.rules.repository.RepositoryInstatiator;
 import org.openl.rules.repository.RepositoryMode;
-import org.openl.rules.webstudio.web.Props;
 import org.openl.rules.workspace.RepositorySettingNames;
 import org.openl.studio.settings.converter.SettingPropertyName;
 import org.openl.util.StringUtils;
@@ -327,17 +324,7 @@ public class RepositoryConfiguration implements ConfigPrefixSettingsHolder {
     private static BiFunction<String, String, String> createValueFinder(List<RepositoryConfiguration> configurations, RepositoryMode repoMode) {
         return (paramNameSuffix, defValue) -> {
             var max = new AtomicInteger(-1);
-            var configName = repoMode.getId();
-            var configNames = configurations.stream().map(RepositoryConfiguration::getConfigName).collect(Collectors
-                    .toSet());
-
-            //existingConfigNames can contain ids that were deleted but were not saved, such ids should not be assigned to a new repository
-            var existingConfigNames = Props.getEnvironment().getProperty(configName + "-repository-configs");
-            if (StringUtils.isNotEmpty(existingConfigNames)) {
-                configNames.addAll(Arrays.asList(existingConfigNames.split(",")));
-            }
-
-            configNames.forEach(rc -> configurations.forEach(configuration -> {
+            RepositoryEditor.knownConfigNames(configurations, repoMode.getId()).forEach(rc -> configurations.forEach(configuration -> {
                 var repoValue = configuration.getPropertiesToValidate()
                         .getProperty(RepositorySettingNames.PREFIX + rc + "." + paramNameSuffix);
                 updateMaxIndex(max, repoValue, defValue);

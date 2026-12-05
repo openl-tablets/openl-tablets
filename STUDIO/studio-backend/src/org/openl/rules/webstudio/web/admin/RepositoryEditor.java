@@ -6,6 +6,7 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.Set;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.stream.Collectors;
 
@@ -39,17 +40,7 @@ public class RepositoryEditor {
     public static String getNewConfigName(List<RepositoryConfiguration> configurations, RepositoryMode repoMode) {
         var max = new AtomicInteger(0);
         var configName = repoMode.getId();
-        var configNames = configurations.stream()
-                .map(RepositoryConfiguration::getConfigName)
-                .collect(Collectors.toSet());
-
-        // existingConfigNames can contain ids that were deleted but were not saved, such ids should not be assigned to
-        // a new repository
-        var existingConfigNames = Props.getEnvironment().getProperty(configName + "-repository-configs");
-        if (StringUtils.isNotEmpty(existingConfigNames)) {
-            configNames.addAll(Arrays.asList(existingConfigNames.split(",")));
-        }
-        configNames.forEach(rc -> {
+        knownConfigNames(configurations, configName).forEach(rc -> {
             if (rc.matches(configName + "\\d+")) {
                 var num = rc.substring(configName.length());
                 var i = Integer.parseInt(num);
@@ -59,6 +50,21 @@ public class RepositoryEditor {
             }
         });
         return configName + (max.incrementAndGet());
+    }
+
+    /**
+     * Returns the names of the given configurations and of the configurations saved for the mode. A saved name can
+     * belong to a repository deleted but not saved yet, so a new repository must not take it.
+     */
+    static Set<String> knownConfigNames(List<RepositoryConfiguration> configurations, String configName) {
+        var configNames = configurations.stream()
+                .map(RepositoryConfiguration::getConfigName)
+                .collect(Collectors.toSet());
+        var existingConfigNames = Props.getEnvironment().getProperty(configName + "-repository-configs");
+        if (StringUtils.isNotEmpty(existingConfigNames)) {
+            configNames.addAll(Arrays.asList(existingConfigNames.split(",")));
+        }
+        return configNames;
     }
 
     public Optional<RepositoryConfiguration> getRepositoryConfiguration(String id) {
