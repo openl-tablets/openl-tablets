@@ -69,10 +69,7 @@ class CellStylesCountTest {
     void testXlsCellDateWriter() {
         var sheetSource = new XlsSheetSourceCodeModule(0, wbSrc);
 
-        var writer = new XlsCellDateWriter();
-        writer.setCellToWrite(PoiExcelHelper.getOrCreateCell(0, 0, sheetSource.getSheet()));
-        writer.setValueToWrite(new Date());
-        writer.writeCellValue();
+        XlsCellDateWriter.write(PoiExcelHelper.getOrCreateCell(0, 0, sheetSource.getSheet()), new Date());
         assertTrue(wbSrc.getWorkbook().getNumCellStyles() < MAX_STYLES,
                 "Styles count should be less than " + MAX_STYLES);
     }

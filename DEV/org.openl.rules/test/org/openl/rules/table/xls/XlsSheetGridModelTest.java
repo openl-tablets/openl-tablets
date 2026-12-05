@@ -162,11 +162,7 @@ class XlsSheetGridModelTest {
             var style = workbook.createCellStyle();
             style.setDataFormat(workbook.createDataFormat().getFormat("[h]"));
             cell.setCellStyle(style);
-            var writer = new XlsCellArrayWriter();
-            writer.setCellToWrite(cell);
-            writer.setValueToWrite(new Date[]{date(1904, Calendar.JANUARY, 2)});
-
-            writer.writeCellValue();
+            XlsCellArrayWriter.write(cell, new Date[]{date(1904, Calendar.JANUARY, 2)});
 
             assertEquals("24", cell.getStringCellValue());
         }

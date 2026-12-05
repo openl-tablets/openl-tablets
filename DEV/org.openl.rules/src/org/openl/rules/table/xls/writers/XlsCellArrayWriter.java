@@ -8,6 +8,7 @@ import java.util.Locale;
 import java.util.function.Function;
 
 import org.apache.poi.hssf.usermodel.HSSFWorkbook;
+import org.apache.poi.ss.usermodel.Cell;
 import org.apache.poi.ss.usermodel.DataFormatter;
 import org.apache.poi.ss.usermodel.Date1904Support;
 import org.apache.poi.ss.usermodel.DateUtil;
@@ -17,17 +18,18 @@ import org.openl.rules.table.xls.formatters.FormatConstants;
 import org.openl.util.EnumUtils;
 import org.openl.util.StringUtils;
 
-public class XlsCellArrayWriter extends AXlsCellWriter {
+public final class XlsCellArrayWriter {
 
     private static final DateTimeFormatter GENERAL_DATE_TIME_FORMATTER =
             DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm:ss.SSS");
 
-    // XlsDateFormatter parses textual Excel dates with the JVM default locale.
-    private final DataFormatter dataFormatter = new DataFormatter(Locale.getDefault());
+    private XlsCellArrayWriter() {
+    }
 
-    @Override
-    public void writeCellValue() {
-        getCellToWrite().setCellValue(serialize((Object[]) getValueToWrite(), this::serializeElement));
+    public static void write(Cell cell, @Nullable Object[] values) {
+        cell.setCellValue(serialize(values,
+                value -> value instanceof Date date ? escapeSeparator(formatDate(cell, date))
+                                                    : serializeElementWithoutCellFormat(value)));
     }
 
     /**
@@ -50,29 +52,23 @@ public class XlsCellArrayWriter extends AXlsCellWriter {
         return String.join(",", elements);
     }
 
-    private String serializeElement(@Nullable Object value) {
-        if (value instanceof Date date) {
-            return escapeSeparator(formatDate(date));
-        }
-        return serializeElementWithoutCellFormat(value);
-    }
-
-    private String formatDate(Date value) {
-        var style = getCellToWrite().getCellStyle();
+    private static String formatDate(Cell cell, Date value) {
+        var style = cell.getCellStyle();
         var formatIndex = style.getDataFormat();
         var format = style.getDataFormatString();
         if (StringUtils.isBlank(format) || FormatConstants.GENERAL_FORMAT.equals(format)) {
             return GENERAL_DATE_TIME_FORMATTER.format(value.toInstant().atZone(ZoneId.systemDefault()));
         }
-        var use1904Windowing = uses1904DateWindowing();
-        return dataFormatter.formatRawCellContents(DateUtil.getExcelDate(value, use1904Windowing),
+        var use1904Windowing = uses1904DateWindowing(cell);
+        // XlsDateFormatter parses textual Excel dates with the JVM default locale.
+        return new DataFormatter(Locale.getDefault()).formatRawCellContents(DateUtil.getExcelDate(value, use1904Windowing),
                 formatIndex,
                 format,
                 use1904Windowing);
     }
 
-    private boolean uses1904DateWindowing() {
-        var workbook = getCellToWrite().getSheet().getWorkbook();
+    private static boolean uses1904DateWindowing(Cell cell) {
+        var workbook = cell.getSheet().getWorkbook();
         if (workbook instanceof Date1904Support date1904Support) {
             return date1904Support.isDate1904();
         }

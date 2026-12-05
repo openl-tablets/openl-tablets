@@ -12,6 +12,7 @@ import java.util.Comparator;
 import java.util.Date;
 import java.util.Set;
 import java.util.function.Consumer;
+import java.util.stream.Collectors;
 
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
@@ -55,15 +56,9 @@ import org.openl.rules.table.IWritableGrid;
 import org.openl.rules.table.RegionsPool;
 import org.openl.rules.table.ui.ICellStyle;
 import org.openl.rules.table.xls.PoiExcelHelper.ThemedColor;
-import org.openl.rules.table.xls.writers.AXlsCellWriter;
 import org.openl.rules.table.xls.writers.XlsCellArrayWriter;
-import org.openl.rules.table.xls.writers.XlsCellBooleanWriter;
 import org.openl.rules.table.xls.writers.XlsCellDateWriter;
-import org.openl.rules.table.xls.writers.XlsCellEnumArrayWriter;
-import org.openl.rules.table.xls.writers.XlsCellEnumWriter;
-import org.openl.rules.table.xls.writers.XlsCellFormulaWriter;
 import org.openl.rules.table.xls.writers.XlsCellNumberWriter;
-import org.openl.rules.table.xls.writers.XlsCellStringWriter;
 import org.openl.source.impl.StringSourceCodeModule;
 import org.openl.util.EnumUtils;
 import org.openl.util.StringUtils;
@@ -498,10 +493,7 @@ public class XlsSheetGridModel extends AGrid implements IWritableGrid {
         Cell poiCell = PoiExcelHelper.getOrCreateCell(col, row, getSheetToWrite());
         if (value != null) {
             dropInlineText(poiCell);
-            var cellWriter = getCellWriter(value);
-            cellWriter.setCellToWrite(poiCell);
-            cellWriter.setValueToWrite(value);
-            cellWriter.writeCellValue();
+            writeValue(poiCell, value);
         } else {
             poiCell.setBlank();
         }
@@ -536,10 +528,10 @@ public class XlsSheetGridModel extends AGrid implements IWritableGrid {
         Cell poiCell = PoiExcelHelper.getOrCreateCell(col, row, getSheetToWrite());
 
         if (formula != null) {
-            var cellWriter = new XlsCellFormulaWriter();
-            cellWriter.setCellToWrite(poiCell);
-            cellWriter.setValueToWrite(formula);
-            cellWriter.writeCellValue();
+            // The cell is blanked first, so that a formula fully overrides an inline rich text value, which Apache POI
+            // keeps otherwise and writes the formula next to it
+            poiCell.setBlank();
+            PoiExcelHelper.setFormula(poiCell, formula);
             apostrophes.set(poiCell);
         }
     }
@@ -784,22 +776,26 @@ public class XlsSheetGridModel extends AGrid implements IWritableGrid {
         poiCell.setCellComment(poiComment);
     }
 
-    private static AXlsCellWriter getCellWriter(Object value) {
-        if (value instanceof Number) {
-            return new XlsCellNumberWriter();
-        } else if (value instanceof Date) {
-            return new XlsCellDateWriter();
-        } else if (value instanceof Boolean) {
-            return new XlsCellBooleanWriter();
+    private static void writeValue(Cell cell, Object value) {
+        if (value instanceof Number number) {
+            XlsCellNumberWriter.write(cell, number);
+        } else if (value instanceof Date date) {
+            XlsCellDateWriter.write(cell, date);
+        } else if (value instanceof Boolean flag) {
+            cell.setCellValue(flag);
         } else if (EnumUtils.isEnum(value)) {
-            return new XlsCellEnumWriter();
+            cell.setCellValue(((Enum<?>) value).name());
         } else if (EnumUtils.isEnumArray(value)) {
-            return new XlsCellEnumArrayWriter();
+            cell.setCellValue(Arrays.stream((Object[]) value)
+                    .map(e -> e == null ? StringUtils.EMPTY : EnumUtils.getName((Enum<?>) e))
+                    .collect(Collectors.joining(",")));
         } else if (value.getClass().isArray()) {
-            return new XlsCellArrayWriter();
+            XlsCellArrayWriter.write(cell, (Object[]) value);
+        } else {
+            // A text starting with "=" is an OpenL formula. Excel formulas are written by setCellFormula alone.
+            cell.setBlank();
+            cell.setCellValue(String.valueOf(value));
         }
-        // A text starting with "=" is an OpenL formula. Excel formulas are written by setCellFormula alone.
-        return new XlsCellStringWriter();
     }
 
     private Sheet getSheet() {

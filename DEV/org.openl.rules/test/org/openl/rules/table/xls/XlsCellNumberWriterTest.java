@@ -111,12 +111,9 @@ class XlsCellNumberWriterTest {
     void storesNumbersAsExcel(String written, String stored) throws IOException {
         try (var workbook = new XSSFWorkbook()) {
             var cell = workbook.createSheet().createRow(0).createCell(0);
-            var writer = new XlsCellNumberWriter();
-            writer.setCellToWrite(cell);
             // The cast keeps the conditional from unboxing an Integer into a double.
-            writer.setValueToWrite(written.contains(".") ? (Number) Double.valueOf(written) : Integer.valueOf(written));
-
-            writer.writeCellValue();
+            XlsCellNumberWriter.write(cell,
+                    written.contains(".") ? (Number) Double.valueOf(written) : Integer.valueOf(written));
 
             assertEquals(stored, cell.getCTCell().getV());
             assertFalse(cell.getCTCell().isSetT(), "a number is the type a cell has by default");
@@ -233,11 +230,7 @@ class XlsCellNumberWriterTest {
     void storesWholeDaysAsExcel() throws IOException {
         try (var workbook = new XSSFWorkbook()) {
             var cell = workbook.createSheet().createRow(0).createCell(0);
-            var writer = new XlsCellDateWriter();
-            writer.setCellToWrite(cell);
-            writer.setValueToWrite(new GregorianCalendar(2023, Calendar.MARCH, 15).getTime());
-
-            writer.writeCellValue();
+            XlsCellDateWriter.write(cell, new GregorianCalendar(2023, Calendar.MARCH, 15).getTime());
 
             assertEquals("45000", cell.getCTCell().getV());
         }
@@ -288,10 +281,7 @@ class XlsCellNumberWriterTest {
         try (var workbook = new XSSFWorkbook()) {
             var cell = workbook.createSheet().createRow(0).createCell(0);
             cell.setCellFormula("1+1");
-            var writer = new XlsCellNumberWriter();
-            writer.setCellToWrite(cell);
-            writer.setValueToWrite(Double.NaN);
-            writer.writeCellValue();
+            XlsCellNumberWriter.write(cell, Double.NaN);
             try (var output = Files.newOutputStream(path)) {
                 workbook.write(output);
             }
@@ -308,10 +298,7 @@ class XlsCellNumberWriterTest {
     private static XSSFCell writeNumber(XSSFWorkbook workbook, Number value) {
         var sheet = workbook.getNumberOfSheets() == 0 ? workbook.createSheet() : workbook.getSheetAt(0);
         var cell = sheet.createRow(sheet.getPhysicalNumberOfRows()).createCell(0);
-        var writer = new XlsCellNumberWriter();
-        writer.setCellToWrite(cell);
-        writer.setValueToWrite(value);
-        writer.writeCellValue();
+        XlsCellNumberWriter.write(cell, value);
         return cell;
     }
 
@@ -340,10 +327,7 @@ class XlsCellNumberWriterTest {
     private void writeValue(Path path, Number value) throws IOException {
         var updatedPath = tempDir.resolve("updated-special-numbers.xlsx");
         try (var workbook = WorkbookFactory.create(path.toFile())) {
-            var writer = new XlsCellNumberWriter();
-            writer.setCellToWrite(workbook.getSheetAt(0).getRow(5).getCell(2));
-            writer.setValueToWrite(value);
-            writer.writeCellValue();
+            XlsCellNumberWriter.write(workbook.getSheetAt(0).getRow(5).getCell(2), value);
             try (var output = Files.newOutputStream(updatedPath)) {
                 workbook.write(output);
             }
