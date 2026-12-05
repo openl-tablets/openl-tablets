@@ -10,7 +10,7 @@ import org.jspecify.annotations.Nullable;
  *
  * @author PUdalau
  */
-public class RegexpValueConstraint extends AbstractConstraint {
+public class RegexpValueConstraint extends Constraint {
     public static final String CONSTRAINT_MATCH = "^\\s*regexp\\s*:\\s*(\\S+)\\s*";
     @Getter
     private final String regexp;

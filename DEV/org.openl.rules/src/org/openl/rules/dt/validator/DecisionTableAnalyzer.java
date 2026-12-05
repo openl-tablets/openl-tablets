@@ -122,14 +122,13 @@ public class DecisionTableAnalyzer {
      */
     @SuppressWarnings("deprecation")
     public IOpenClass transformSignatureType(IParameterDeclaration paramDeclarationFromSignature,
-                                             IDecisionTableValidatedObject decisionTableToValidate) {
+                                             DecisionTableValidatedObject decisionTableToValidate) {
 
         var paramDescription = usedParamsFromSignature
                 .get(paramDeclarationFromSignature.getName());
 
         if (paramDescription == null) {
-            var newType = decisionTableToValidate.getTransformer()
-                    .transformSignatureType(paramDeclarationFromSignature);
+            var newType = decisionTableToValidate.transformSignatureType(paramDeclarationFromSignature);
             paramDescription = new DecisionTableParamDescription(paramDeclarationFromSignature, newType);
 
             usedParamsFromSignature.put(paramDeclarationFromSignature.getName(), paramDescription);

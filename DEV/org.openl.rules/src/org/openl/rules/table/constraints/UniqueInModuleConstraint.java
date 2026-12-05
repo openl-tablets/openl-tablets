@@ -1,6 +1,6 @@
 package org.openl.rules.table.constraints;
 
-public class UniqueInModuleConstraint extends AbstractConstraint {
+public class UniqueInModuleConstraint extends Constraint {
 
     public static final String CONSTRAINT_MATCH = "^\\s*unique\\s+in\\s*:\\s*module\\s*$";
 

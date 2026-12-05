@@ -38,7 +38,7 @@ import org.openl.types.java.JavaOpenClass;
  * @author snshor
  */
 @Slf4j
-public class DecisionTableValidatedObject implements IDecisionTableValidatedObject, IConditionTransformer {
+public class DecisionTableValidatedObject {
 
 
     @Getter
@@ -59,11 +59,6 @@ public class DecisionTableValidatedObject implements IDecisionTableValidatedObje
         return domainMap;
     }
 
-    @Override
-    public IConditionTransformer getTransformer() {
-        return this;
-    }
-
     private IDomainAdaptor makeDomainAdaptor(IDomain<?> domain) {
         IDomainAdaptor result = null;
         switch (domain) {
@@ -79,7 +74,6 @@ public class DecisionTableValidatedObject implements IDecisionTableValidatedObje
         return new HashMap<>();
     }
 
-    @Override
     public IntExp makeSignatureVar(String parameterName, IOpenClass paramType, Constrainer constrainer) {
         var domain = domainAdaptorOf(parameterName, paramType);
         if (domain == null && paramType.getDomain() == null
@@ -96,7 +90,6 @@ public class DecisionTableValidatedObject implements IDecisionTableValidatedObje
 
     }
 
-    @Override
     public IOpenClass transformParameterType(IParameterDeclaration parameterDeclaration) {
 
         Class<?> instanceClass = parameterDeclaration.getType().getInstanceClass();
@@ -124,7 +117,6 @@ public class DecisionTableValidatedObject implements IDecisionTableValidatedObje
         return null;
     }
 
-    @Override
     public Object transformLocalParameterValue(String name,
                                                IBaseCondition condition,
                                                Object value,
@@ -219,7 +211,6 @@ public class DecisionTableValidatedObject implements IDecisionTableValidatedObje
         return first < 0 ? new CtrIntRange(numbers.size(), numbers.size()) : new CtrIntRange(first, last);
     }
 
-    @Override
     public IOpenClass transformSignatureType(IParameterDeclaration parameterDeclaration) {
 
         Class<?> instanceClass = parameterDeclaration.getType().getInstanceClass();
@@ -242,7 +233,6 @@ public class DecisionTableValidatedObject implements IDecisionTableValidatedObje
         return null;
     }
 
-    @Override
     public Object transformSignatureValueBack(String name, int intValue, DecisionTableAnalyzer dtAnalyzer) {
         Object result;
 
@@ -271,9 +261,13 @@ public class DecisionTableValidatedObject implements IDecisionTableValidatedObje
         return result;
     }
 
-    @Override
+    /**
+     * Returns whether a rule of the {@link IDecisionTable} is applied before the rules below it: usually the case for a
+     * decision table that returns a value.
+     *
+     * @see org.openl.ie.constrainer.DTChecker
+     */
     public boolean isOverrideAscending() {
-        // 1. if return type is void, return false
         return !JavaOpenClass.VOID.equals(decisionTable.getMethod().getType());
     }
 

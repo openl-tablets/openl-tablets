@@ -36,7 +36,6 @@ import org.openl.binding.impl.module.ModuleSpecificOpenField;
 import org.openl.binding.impl.module.ModuleSpecificType;
 import org.openl.classloader.OpenLClassLoader;
 import org.openl.dependency.CompiledDependency;
-import org.openl.engine.ExtendableModuleOpenClass;
 import org.openl.engine.OpenLSystemProperties;
 import org.openl.exception.OpenlNotCheckedException;
 import org.openl.rules.binding.MessageCall;
@@ -75,7 +74,7 @@ import org.openl.types.impl.MethodSignature;
  * @author snshor
  */
 @Slf4j
-public class XlsModuleOpenClass extends ModuleOpenClass implements ExtendableModuleOpenClass {
+public class XlsModuleOpenClass extends ModuleOpenClass {
 
 
     private final IDataBase dataBase;
@@ -499,7 +498,6 @@ public class XlsModuleOpenClass extends ModuleOpenClass implements ExtendableMod
                 || openField instanceof DataOpenField field && XlsNodeTypes.XLS_DATA.equals(field.getNodeType());
     }
 
-    @Override
     public void applyToDependentParsedCode(IParsedCode parsedCode) {
         Objects.requireNonNull(parsedCode, "parsedCode cannot be null");
         if (parsedCode.getTopNode() instanceof XlsModuleSyntaxNode xlsModuleSyntaxNode) {

@@ -6,7 +6,6 @@ import org.openl.exception.OpenLRuntimeException;
 import org.openl.syntax.ISyntaxNode;
 import org.openl.types.IMethodCaller;
 import org.openl.types.IOpenClass;
-import org.openl.types.IOwnTargetMethod;
 import org.openl.vm.IRuntimeEnv;
 
 /**
@@ -31,7 +30,8 @@ public class MethodBoundNode extends ATargetBoundNode {
         try {
             var target = getTarget(env);
             var pars = evaluateChildren(env);
-            if (target == null && !(boundMethod instanceof IOwnTargetMethod) && !boundMethod.getMethod().isStatic()) {
+            if (target == null && !(boundMethod instanceof TypeBindingContext.LocalVarMethodCaller)
+                    && !boundMethod.getMethod().isStatic()) {
                 return getType().nullObject();
             }
             return boundMethod.invoke(target, pars, env);

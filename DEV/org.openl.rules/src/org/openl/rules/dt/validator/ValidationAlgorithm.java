@@ -28,13 +28,13 @@ import org.openl.types.java.JavaOpenClass;
 
 public class ValidationAlgorithm {
 
-    private final IDecisionTableValidatedObject decisionTableToValidate;
+    private final DecisionTableValidatedObject decisionTableToValidate;
     private List<IntExp> vars;
     private final OpenL openl;
 
     private final Constrainer constrainer = new Constrainer();
 
-    public ValidationAlgorithm(IDecisionTableValidatedObject validatedObject, OpenL openl) {
+    public ValidationAlgorithm(DecisionTableValidatedObject validatedObject, OpenL openl) {
         this.decisionTableToValidate = validatedObject;
         this.openl = openl;
     }
@@ -66,7 +66,7 @@ public class ValidationAlgorithm {
 
             return new DecisionTableValidationResult(overlappings.toArray(new Overlapping[0]),
                     completeness.toArray(new Uncovered[0]),
-                    decisionTableToValidate.getTransformer(),
+                    decisionTableToValidate,
                     analyzer);
         }
         return new DecisionTableValidationResult();
@@ -198,7 +198,7 @@ public class ValidationAlgorithm {
 
         for (IParameterDeclaration paramDeclaration : paramDeclarations) {
 
-            var newType = decisionTableToValidate.getTransformer().transformParameterType(paramDeclaration);
+            var newType = decisionTableToValidate.transformParameterType(paramDeclaration);
 
             if (newType == null) {
                 transformeedParameters.add(paramDeclaration);
@@ -244,7 +244,7 @@ public class ValidationAlgorithm {
             var varName = paramDescriptor.getParameterDeclaration().getName();
             var varType = paramDescriptor.getParameterDeclaration().getType();
 
-            var signatureVar = decisionTableToValidate.getTransformer().makeSignatureVar(varName, varType, constrainer);
+            var signatureVar = decisionTableToValidate.makeSignatureVar(varName, varType, constrainer);
 
             if (signatureVar != null) {
                 signatureVars.add(signatureVar);
@@ -258,7 +258,7 @@ public class ValidationAlgorithm {
 
     @SuppressWarnings("deprecation")
     private Object transformValue(String name, IBaseCondition condition, Object value, DecisionTableAnalyzer analyzer) {
-        return decisionTableToValidate.getTransformer().transformLocalParameterValue(name, condition, value, analyzer);
+        return decisionTableToValidate.transformLocalParameterValue(name, condition, value, analyzer);
     }
 
 }

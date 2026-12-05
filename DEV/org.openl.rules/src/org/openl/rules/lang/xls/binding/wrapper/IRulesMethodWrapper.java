@@ -8,7 +8,10 @@ import org.openl.types.IOpenMethod;
 import org.openl.vm.IRuntimeEnv;
 import org.openl.vm.SimpleRuntimeEnv;
 
-public interface IRulesMethodWrapper extends IOpenMethodWrapper {
+public interface IRulesMethodWrapper {
+
+    IOpenMethod getDelegate();
+
     default Object invokeDelegateWithContextPropertiesInjector(Object target,
                                                                Object[] params,
                                                                IRuntimeEnv env,

@@ -4,6 +4,7 @@ import java.lang.reflect.InvocationTargetException;
 import java.util.List;
 
 import lombok.Getter;
+import lombok.RequiredArgsConstructor;
 import org.jspecify.annotations.Nullable;
 
 import org.openl.binding.IBindingContext;
@@ -18,7 +19,6 @@ import org.openl.types.IMethodCaller;
 import org.openl.types.IOpenClass;
 import org.openl.types.IOpenField;
 import org.openl.types.IOpenMethod;
-import org.openl.types.IOwnTargetMethod;
 import org.openl.types.java.CustomJavaOpenClass;
 import org.openl.vm.IRuntimeEnv;
 
@@ -146,20 +146,17 @@ public class TypeBindingContext extends BindingContextDelegator {
         return res == null ? super.findMethodCaller(namespace, name, parTypes) : res;
     }
 
-    private static class LocalVarMethodCaller implements IMethodCaller, IOwnTargetMethod {
+    /** Calls a method on a local variable, so it needs no target of its own. */
+    @RequiredArgsConstructor
+    static final class LocalVarMethodCaller implements IMethodCaller {
 
         private final ILocalVar localvar;
         private final IMethodCaller method;
 
-        private LocalVarMethodCaller(ILocalVar localvar, IMethodCaller method) {
-            this.localvar = localvar;
-            this.method = method;
-        }
-
         @Override
         public Object invoke(Object target, Object[] params, IRuntimeEnv env) {
             var newTarget = localvar.get(target, env);
-            if (newTarget == null && !(method instanceof IOwnTargetMethod) && !method.getMethod().isStatic()) {
+            if (newTarget == null && !(method instanceof LocalVarMethodCaller) && !method.getMethod().isStatic()) {
                 // An empty element gives an empty result, as the call with the named element does.
                 return method.getMethod().getType().nullObject();
             }

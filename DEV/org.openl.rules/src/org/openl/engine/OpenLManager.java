@@ -3,11 +3,11 @@ package org.openl.engine;
 import org.openl.CompiledOpenClass;
 import org.openl.OpenL;
 import org.openl.binding.IBindingContext;
-import org.openl.binding.IBoundMethodHeader;
 import org.openl.binding.IBoundMethodNode;
 import org.openl.binding.IBoundNode;
 import org.openl.binding.impl.ANodeBinder;
 import org.openl.binding.impl.MethodCastNode;
+import org.openl.binding.impl.MethodHeaderNode;
 import org.openl.binding.impl.ParameterDeclarationNode;
 import org.openl.binding.impl.TypeBoundNode;
 import org.openl.binding.impl.TypeCastException;
@@ -66,7 +66,7 @@ public final class OpenLManager {
                                                      IBindingContext bindingContext) {
         var parsedCode = openl.getParser().parseAsMethodHeader(source);
         IBoundNode topNode = getBoundNode(openl, bindingContext, parsedCode, true);
-        if (topNode instanceof IBoundMethodHeader header) {
+        if (topNode instanceof MethodHeaderNode header) {
             return header.getMethodHeader();
         }
         return null;

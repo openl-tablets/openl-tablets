@@ -32,7 +32,7 @@ public class DecisionTableValidationResult {
 
     public DecisionTableValidationResult(Overlapping[] overlappings,
                                          Uncovered[] uncovered,
-                                         IConditionTransformer transformer,
+                                         DecisionTableValidatedObject transformer,
                                          DecisionTableAnalyzer analyzer) {
 
         this.overlappings = convertOverlappings(overlappings, transformer, analyzer);
@@ -40,7 +40,7 @@ public class DecisionTableValidationResult {
     }
 
     private DecisionTableOverlapping[] convertOverlappings(Overlapping[] overlappings,
-                                                           IConditionTransformer transformer,
+                                                           DecisionTableValidatedObject transformer,
                                                            DecisionTableAnalyzer analyzer) {
 
         DecisionTableOverlapping[] tableOverlappings = new DecisionTableOverlapping[overlappings.length];
@@ -66,7 +66,7 @@ public class DecisionTableValidationResult {
     }
 
     private DecisionTableUncovered[] convertUncovered(Uncovered[] uncovered,
-                                                      IConditionTransformer transformer,
+                                                      DecisionTableValidatedObject transformer,
                                                       DecisionTableAnalyzer analyzer) {
 
         DecisionTableUncovered[] tableUncovered = new DecisionTableUncovered[uncovered.length];

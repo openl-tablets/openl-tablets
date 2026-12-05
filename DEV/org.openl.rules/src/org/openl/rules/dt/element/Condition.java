@@ -38,7 +38,7 @@ import org.openl.rules.helpers.INumberRange;
 import org.openl.rules.helpers.IntRange;
 import org.openl.rules.helpers.NumberUtils;
 import org.openl.rules.helpers.StringRange;
-import org.openl.rules.lang.xls.binding.wrapper.IOpenMethodWrapper;
+import org.openl.rules.lang.xls.binding.wrapper.IRulesMethodWrapper;
 import org.openl.rules.lang.xls.syntax.TableSyntaxNode;
 import org.openl.rules.method.ExecutableRulesMethod;
 import org.openl.rules.table.GridTableUtils;
@@ -549,7 +549,7 @@ public class Condition extends FunctionalRow implements ICondition {
      */
     private static String singleExpressionBody(IOpenMethod method) {
         var unwrapped = method;
-        while (unwrapped instanceof IOpenMethodWrapper wrapper) {
+        while (unwrapped instanceof IRulesMethodWrapper wrapper) {
             unwrapped = wrapper.getDelegate();
         }
         return unwrapped instanceof ExecutableRulesMethod executable ? executable.getSingleExpression() : null;
