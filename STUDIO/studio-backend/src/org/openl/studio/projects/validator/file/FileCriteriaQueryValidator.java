@@ -19,8 +19,6 @@ public class FileCriteriaQueryValidator implements Validator {
 
     private static final int MAX_NAME_PATTERN_LENGTH = 255;
     private static final int MAX_EXTENSION_LENGTH = 20;
-    private static final String BASE_PATH_FIELD = "basePath";
-    private static final String BASE_PATH_INVALID = "file.base-path.invalid.message";
     private static final String EXTENSIONS_FIELD = "extensions";
 
     @Override
@@ -42,40 +40,24 @@ public class FileCriteriaQueryValidator implements Validator {
      * Validates base path for path traversal attacks.
      */
     private void validateBasePath(String basePath, Errors errors) {
-        if (StringUtils.isBlank(basePath)) {
-            return;
+        if (StringUtils.isNotBlank(basePath) && !isSafeBasePath(basePath)) {
+            errors.rejectValue("basePath", "file.base-path.invalid.message", new Object[]{basePath}, null);
         }
+    }
 
-        // Null byte injection check
-        if (basePath.contains("\0")) {
-            errors.rejectValue(BASE_PATH_FIELD, BASE_PATH_INVALID, new Object[]{basePath}, null);
-            return;
+    private static boolean isSafeBasePath(String basePath) {
+        // Null byte injection and the obvious attacks
+        if (basePath.contains("\0") || basePath.startsWith("/") || basePath.startsWith("\\")
+                || basePath.contains("..")) {
+            return false;
         }
-
-        // Quick check for obvious attacks
-        if (basePath.startsWith("/") || basePath.startsWith("\\") || basePath.contains("..")) {
-            errors.rejectValue(BASE_PATH_FIELD, BASE_PATH_INVALID, new Object[]{basePath}, null);
-            return;
-        }
-
         try {
-            // Normalize and validate
             var normalized = Path.of(basePath).normalize();
-
-            // Check if normalization changed the path (traversal attempt detected)
-            var normalizedStr = normalized.toString().replace('\\', '/');
-            var originalNormalized = basePath.replace('\\', '/');
-            if (!originalNormalized.equals(normalizedStr)) {
-                errors.rejectValue(BASE_PATH_FIELD, BASE_PATH_INVALID, new Object[]{basePath}, null);
-                return;
-            }
-
-            // Verify it's not absolute
-            if (normalized.isAbsolute()) {
-                errors.rejectValue(BASE_PATH_FIELD, BASE_PATH_INVALID, new Object[]{basePath}, null);
-            }
+            // A path that normalization changes is a traversal attempt
+            return basePath.replace('\\', '/').equals(normalized.toString().replace('\\', '/'))
+                    && !normalized.isAbsolute();
         } catch (IllegalArgumentException e) {
-            errors.rejectValue(BASE_PATH_FIELD, BASE_PATH_INVALID, new Object[]{basePath}, null);
+            return false;
         }
     }
 
@@ -94,11 +76,10 @@ public class FileCriteriaQueryValidator implements Validator {
         }
     }
 
-    private void validateExtensions(Set<String> extensions, Errors errors) {
-        if (extensions == null || extensions.isEmpty()) {
+    static void validateExtensions(Set<String> extensions, Errors errors) {
+        if (extensions == null) {
             return;
         }
-
         for (String ext : extensions) {
             if (ext == null || ext.length() > MAX_EXTENSION_LENGTH || !ext.matches("^[a-zA-Z0-9]+$")) {
                 errors.rejectValue(EXTENSIONS_FIELD, "file.extension.invalid.message", new Object[]{ext}, null);
