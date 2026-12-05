@@ -28,14 +28,11 @@ class EventReaderMergedRegionTest {
             }
         }
 
-        var reader = new EventReader(file.toString());
-        try {
+        try (var reader = new EventReader(file.toString())) {
             var cells = reader.getCells(reader.getSheets().getFirst());
             assertEquals(1, cells.length);
             assertEquals(1, cells[0].length);
             assertEquals("x", cells[0][0]);
-        } finally {
-            reader.close();
         }
     }
 }

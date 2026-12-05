@@ -159,8 +159,7 @@ class MappedRepositoryTest {
         var delegate = watchedRepository(listener);
         delegate.setId("design");
         var told = new ArrayList<ProjectsChangedOutside>();
-        var mapped = MappedRepository.create(delegate, "DESIGN/", false, told::add);
-        try {
+        try (var mapped = MappedRepository.create(delegate, "DESIGN/", false, told::add)) {
             mapped.setListener(() -> {
             });
             assertEquals(2, mapped.listFolders("DESIGN/").size());
@@ -174,8 +173,6 @@ class MappedRepositoryTest {
             var onChange = Objects.requireNonNull(listener.get(), "The mapped repository listens to the repository");
             onChange.onChange();
             onChange.onChange();
-        } finally {
-            mapped.close();
         }
 
         assertEquals(List.of(new ProjectsChangedOutside("design",
@@ -203,8 +200,7 @@ class MappedRepositoryTest {
             return result;
         }).when(delegate).save(any(FileData.class), any(), any(ChangesetType.class));
         var told = new ArrayList<ProjectsChangedOutside>();
-        var mapped = MappedRepository.create(delegate, "DESIGN/", false, told::add);
-        try {
+        try (var mapped = MappedRepository.create(delegate, "DESIGN/", false, told::add)) {
             mapped.setListener(() -> {
             });
             var first = mapped.listFolders("DESIGN/").getFirst();
@@ -215,8 +211,6 @@ class MappedRepositoryTest {
             assertTrue(mapped.delete(first), "The project must be deleted");
 
             assertEquals(List.of("Second"), businessNames(mapped.listFolders("DESIGN/")));
-        } finally {
-            mapped.close();
         }
         assertEquals(List.of(), told);
     }
@@ -267,8 +261,7 @@ class MappedRepositoryTest {
         doThrow(new IOException("The disk is full")).when(delegate)
                 .save(any(FileData.class), any(), any(ChangesetType.class));
         var told = new ArrayList<ProjectsChangedOutside>();
-        var mapped = MappedRepository.create(delegate, "DESIGN/", false, told::add);
-        try {
+        try (var mapped = MappedRepository.create(delegate, "DESIGN/", false, told::add)) {
             mapped.setListener(() -> {
             });
             assertEquals(2, mapped.listFolders("DESIGN/").size());
@@ -283,8 +276,6 @@ class MappedRepositoryTest {
             Files.delete(root.resolve("rules/third"));
 
             onChange.onChange();
-        } finally {
-            mapped.close();
         }
 
         assertEquals(List.of(new ProjectsChangedOutside(null,
@@ -393,18 +384,12 @@ class MappedRepositoryTest {
         var feature = branchRepository("feature/rates", "features/rates-project", "RatesProject");
         when(main.forBranch("feature/rates")).thenReturn(feature);
 
-        var mapped = (BranchRepository) MappedRepository.create(main, "DESIGN/");
-        try {
+        try (var mapped = (BranchRepository) MappedRepository.create(main, "DESIGN/")) {
             assertEquals(List.of("MainProject"), businessNames(mapped.listFolders("DESIGN/")));
 
-            var featureMapped = mapped.forBranch("feature/rates");
-            try {
+            try (var featureMapped = mapped.forBranch("feature/rates")) {
                 assertEquals(List.of("RatesProject"), businessNames(featureMapped.listFolders("DESIGN/")));
-            } finally {
-                featureMapped.close();
             }
-        } finally {
-            mapped.close();
         }
     }
 
@@ -442,15 +427,12 @@ class MappedRepositoryTest {
         when(repository.listChanges("project", null, "after")).thenReturn(changes);
         when(repository.findConflicts("project", "ours", "theirs")).thenReturn(Set.of("project/rules.xml"));
 
-        var mapped = MappedRepository.create(repository, "DESIGN/");
-        try {
+        try (var mapped = MappedRepository.create(repository, "DESIGN/")) {
             assertEquals(scope, ((BranchRepository) mapped).getMergeScope("feature", "main"));
             assertEquals(outcome, ((BranchRepository) mapped).merge("feature", null, null));
             assertEquals(changes, ((BranchRepository) mapped).listChanges("project", null, "after"));
             assertEquals(Set.of("project/rules.xml"),
                     ((BranchRepository) mapped).findConflicts("project", "ours", "theirs"));
-        } finally {
-            mapped.close();
         }
     }
 
@@ -520,14 +502,11 @@ class MappedRepositoryTest {
                 new ByteArrayInputStream(
                         "<project><name>Project</name></project>".getBytes(StandardCharsets.UTF_8))));
 
-        var mapped = MappedRepository.create(repository, "DESIGN/");
-        try {
+        try (var mapped = MappedRepository.create(repository, "DESIGN/")) {
             verify(folder, never()).isDeleted();
             verify(folder, never()).getModifiedAt();
             verify(descriptor, never()).isDeleted();
             verify(descriptor, never()).getModifiedAt();
-        } finally {
-            mapped.close();
         }
     }
 
@@ -560,18 +539,11 @@ class MappedRepositoryTest {
         var feature = branchRepository("feature", "rules/project", "Project", "descriptor-1", "tree-1");
         when(main.forBranch("feature")).thenReturn(feature);
 
-        var mapped = (BranchRepository) MappedRepository.create(main, "DESIGN/");
-        try {
-            var featureMapped = mapped.forBranch("feature");
-            try {
-                assertEquals(List.of("Project"), businessNames(featureMapped.listFolders("DESIGN/")));
-                verify(feature, never()).listFolders("");
-                verify(feature, never()).read("rules/project/rules.xml");
-            } finally {
-                featureMapped.close();
-            }
-        } finally {
-            mapped.close();
+        try (var mapped = (BranchRepository) MappedRepository.create(main, "DESIGN/");
+                var featureMapped = mapped.forBranch("feature")) {
+            assertEquals(List.of("Project"), businessNames(featureMapped.listFolders("DESIGN/")));
+            verify(feature, never()).listFolders("");
+            verify(feature, never()).read("rules/project/rules.xml");
         }
     }
 
@@ -581,17 +553,10 @@ class MappedRepositoryTest {
         var feature = branchRepository("feature", "rules/project", "Project", "descriptor-1", "tree-2");
         when(main.forBranch("feature")).thenReturn(feature);
 
-        var mapped = (BranchRepository) MappedRepository.create(main, "DESIGN/");
-        try {
-            var featureMapped = mapped.forBranch("feature");
-            try {
-                assertEquals(List.of("Project"), businessNames(featureMapped.listFolders("DESIGN/")));
-                verify(feature, never()).read("rules/project/rules.xml");
-            } finally {
-                featureMapped.close();
-            }
-        } finally {
-            mapped.close();
+        try (var mapped = (BranchRepository) MappedRepository.create(main, "DESIGN/");
+                var featureMapped = mapped.forBranch("feature")) {
+            assertEquals(List.of("Project"), businessNames(featureMapped.listFolders("DESIGN/")));
+            verify(feature, never()).read("rules/project/rules.xml");
         }
     }
 
@@ -601,17 +566,10 @@ class MappedRepositoryTest {
         var feature = branchRepository("feature", "rules/project-two", "", "descriptor-1", "tree-2");
         when(main.forBranch("feature")).thenReturn(feature);
 
-        var mapped = (BranchRepository) MappedRepository.create(main, "DESIGN/");
-        try {
-            var featureMapped = mapped.forBranch("feature");
-            try {
-                assertEquals(List.of("project-two"), businessNames(featureMapped.listFolders("DESIGN/")));
-                verify(feature, never()).read("rules/project-two/rules.xml");
-            } finally {
-                featureMapped.close();
-            }
-        } finally {
-            mapped.close();
+        try (var mapped = (BranchRepository) MappedRepository.create(main, "DESIGN/");
+                var featureMapped = mapped.forBranch("feature")) {
+            assertEquals(List.of("project-two"), businessNames(featureMapped.listFolders("DESIGN/")));
+            verify(feature, never()).read("rules/project-two/rules.xml");
         }
     }
 
