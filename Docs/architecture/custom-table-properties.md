@@ -852,8 +852,8 @@ Each stage is one change that builds and passes on its own.
     - `PropertiesChecker.checkTexts` checks each text a table or a Properties table sets for a `String` dimension
       against its list of values, such as a list a project gives `lob`, and its `@pattern`. The error is
       `Value '<text>' of the property '<name>' is not valid.` followed by `Its list of values has no such code.`,
-      or by the `~pattern.message`, or by the pattern when the project wrote no message. A value a call gives is
-      checked in stage 7.
+      or by the `~pattern.message`, or by the pattern when the project wrote no message. `Dimension.mismatch` tells
+      the reason, and a value a call gives is checked by it in stage 7.
 6. **Priority.** Done. `priority.conf` and `specific`.
     - `PropertyModelLoader` reads the rules of `priority.conf` in the order of its lines and tells the line of a
       mistake. The list of a project replaces the list under it, and two dependencies with different lists make

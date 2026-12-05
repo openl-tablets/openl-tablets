@@ -94,11 +94,7 @@ public final class TablePropertyDefinitionUtils {
 
     /** The names of the properties of a project that tell the versions of a table apart, in their order. */
     public static List<String> getDimensionalTablePropertiesNames(PropertyDefinitions definitions) {
-        return definitions.all()
-                .stream()
-                .filter(TablePropertyDefinition::isDimensional)
-                .map(TablePropertyDefinition::getName)
-                .toList();
+        return definitions.dimensionalNames();
     }
 
     private static List<TablePropertyDefinition> dimensionalTableProperties;
@@ -203,16 +199,6 @@ public final class TablePropertyDefinitionUtils {
         return Arrays.stream(DefaultPropertyDefinitions.getDefaultDefinitions())
                 .filter(TablePropertyDefinition::isSystem)
                 .collect(Collectors.toCollection(ArrayList::new));
-    }
-
-    public static TablePropertyDefinition[] getDefaultDefinitionsForTable(String tableType) {
-        return getDefaultDefinitionsForTable(tableType, null, false);
-    }
-
-    public static TablePropertyDefinition[] getDefaultDefinitionsForTable(String tableType,
-                                                                          InheritanceLevel inheritanceLevel,
-                                                                          boolean ignoreSystem) {
-        return getDefinitionsForTable(PropertyDefinitions.builtIn(), tableType, inheritanceLevel, ignoreSystem);
     }
 
     /**

@@ -27,6 +27,7 @@ import org.openl.rules.table.constraints.RegexpValueConstraint;
 import org.openl.rules.table.properties.def.PropertyDefinitions;
 import org.openl.rules.table.properties.def.TablePropertyDefinition;
 import org.openl.rules.table.properties.def.TablePropertyDefinitionUtils;
+import org.openl.rules.table.properties.def.ValueTypes;
 import org.openl.rules.table.properties.inherit.InheritanceLevel;
 import org.openl.rules.table.properties.model.PropertyModel;
 import org.openl.rules.ui.ProjectModel;
@@ -263,7 +264,7 @@ public class ProjectMetadataService {
         var multiple = type != null && type.isArray();
         var element = multiple ? type.getComponentType() : type;
         var dimension = model.dimensionOf(definition.getName());
-        if (dimension != null && isListOfProject(definition)) {
+        if (dimension != null && ValueTypes.codes(definition.getType()) != null) {
             return describe(definition, "enum", multiple, dimension.values()
                     .stream()
                     .map(value -> new PropertyValueView(value.code(), value.displayName()))
@@ -292,13 +293,6 @@ public class ProjectMetadataService {
                 // the expression the compiler validates the property with, so a dialog refuses what the module would
                 RegexpValueConstraint.regexpOf(definition.getConstraints()),
                 values);
-    }
-
-    /** Whether the values of the property are the codes of a list a project declares, not of a Java enum. */
-    private static boolean isListOfProject(TablePropertyDefinition definition) {
-        var type = definition.getType();
-        var element = type != null && type.isArray() ? type.getComponentClass() : type;
-        return element instanceof DomainOpenClass && !element.getInstanceClass().isEnum();
     }
 
     /** What a value that is not one of a list looks like. */

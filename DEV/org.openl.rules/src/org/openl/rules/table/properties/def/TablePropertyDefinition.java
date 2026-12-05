@@ -33,13 +33,11 @@ public class TablePropertyDefinition {
     private MatchingExpression expression;
     private Severity errorSeverity;
     /**
-     * Why tables should not set the property any more; {@code null} for a property in use. {@link #DISABLED} tells a
-     * property no table may set.
+     * Why tables should not set the property any more; {@code null} for a property in use.
      */
     private String deprecation;
-
-    /** The {@link #getDeprecation() deprecation} of a property of a dimension a project disabled. */
-    public static final String DISABLED = "disabled";
+    /** Whether the project disabled the dimension of the property: no table may set it, and it is not dispatched by. */
+    private boolean disabled;
 
     public enum SystemValuePolicy {
         IF_BLANK_ONLY,

@@ -214,13 +214,13 @@ public class MatchingOpenMethodDispatcher extends OpenMethodDispatcher {
 
     @Override
     public List<IOpenMethod> getCandidates() {
-        var candidates = candidatesSorted;
-        if (candidates == null) {
-            candidates = new ArrayList<>(super.getCandidates());
-            candidates.sort(Comparator.comparing(PropertiesHelper::getTableProperties, plan().order()));
-            candidatesSorted = candidates;
+        List<IOpenMethod> sorted = candidatesSorted;
+        if (sorted == null) {
+            sorted = new ArrayList<>(super.getCandidates());
+            sorted.sort(Comparator.comparing(PropertiesHelper::getTableProperties, plan().order()));
+            candidatesSorted = sorted;
         }
-        return candidates;
+        return sorted;
     }
 
 }

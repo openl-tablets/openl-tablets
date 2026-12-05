@@ -183,8 +183,7 @@ public class XlsModuleOpenClass extends ModuleOpenClass {
                 .isDispatchingValidationEnabled(bindingContext.getExternalParams());
         this.propertyModel = propertyModel(bindingContext.getExternalParams(), usingModules);
         this.propertyDefinitions = PropertyDefinitions.of(propertyModel);
-        this.dispatchPlan = propertyModel == PropertyModel.builtIn() ? DispatchPlan.builtIn()
-                : new DispatchPlan(propertyModel);
+        this.dispatchPlan = DispatchPlan.of(propertyModel);
         this.classLoader = classLoader;
         this.messageSource = new OpenLMessageSource(classLoader);
         this.classGenerationClassLoader = new OpenLClassLoader(null);

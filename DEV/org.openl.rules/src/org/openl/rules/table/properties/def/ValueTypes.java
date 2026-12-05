@@ -10,11 +10,11 @@ import org.jspecify.annotations.Nullable;
 import org.openl.domain.EnumDomain;
 import org.openl.rules.table.properties.model.Dimension;
 import org.openl.rules.table.properties.model.PropertyModel;
-import org.openl.rules.table.properties.model.Value;
 import org.openl.rules.table.properties.model.ValueType;
 import org.openl.types.IOpenClass;
 import org.openl.types.impl.DomainOpenClass;
 import org.openl.types.java.JavaOpenClass;
+import org.openl.util.StringUtils;
 
 /**
  * The value types of the business dimensions of a project: the types the rules see the lists of values as.
@@ -38,7 +38,7 @@ public final class ValueTypes {
     /** The name of the value type of a dimension. */
     public static String name(Dimension dimension) {
         var name = dimension.name();
-        return Character.toUpperCase(name.charAt(0)) + name.substring(1);
+        return StringUtils.capitalize(name);
     }
 
     /** The value type of a dimension, or {@code null} when the dimension has no list of values. */
@@ -50,8 +50,29 @@ public final class ValueTypes {
         if (builtIn != null && !dimension.ownList()) {
             return JavaOpenClass.getOpenClass(builtIn);
         }
-        var codes = dimension.values().stream().map(Value::code).toArray(String[]::new);
+        var codes = dimension.codes().toArray(String[]::new);
         return new DomainOpenClass(name(dimension), JavaOpenClass.STRING, new EnumDomain<>(codes), null, null);
+    }
+
+    /**
+     * The codes of a list of values a project declares.
+     *
+     * @param type the type of one value, or of an array of values
+     * @return the codes in the order of the list, or {@code null} for any other type, a Java enum included
+     */
+    public static String @Nullable [] codes(@Nullable IOpenClass type) {
+        var value = type != null && type.isArray() ? type.getComponentClass() : type;
+        var javaClass = value == null ? null : value.getInstanceClass();
+        return javaClass == null || javaClass.isEnum() ? null : DomainOpenClass.vocabularyValues(value);
+    }
+
+    /** The constant of a built-in enum a code names, or {@code null} for a code the enum does not have. */
+    public static <E extends Enum<E>> @Nullable E constant(Class<E> type, String code) {
+        try {
+            return Enum.valueOf(type, code);
+        } catch (IllegalArgumentException e) {
+            return null;
+        }
     }
 
     /** The value types of a model by their names, in the order of the dimensions. */

@@ -14,6 +14,7 @@ import jakarta.xml.bind.annotation.adapters.XmlAdapter;
 
 import lombok.Getter;
 
+import org.openl.rules.table.properties.def.ValueTypes;
 import org.openl.rules.types.OpenMethodDispatcher;
 import org.openl.types.IOpenMethod;
 
@@ -263,14 +264,14 @@ public class DefaultRulesRuntimeContext implements IRulesRuntimeContext, IRulesR
      */
     private boolean setCode(String name, String code) {
         switch (name) {
-            case US_STATE_KEY -> usState = constant(org.openl.rules.enumeration.UsStatesEnum.class, code);
-            case COUNTRY_KEY -> country = constant(org.openl.rules.enumeration.CountriesEnum.class, code);
-            case US_REGION_KEY -> usRegion = constant(org.openl.rules.enumeration.UsRegionsEnum.class, code);
-            case CURRENCY_KEY -> currency = constant(org.openl.rules.enumeration.CurrenciesEnum.class, code);
-            case LANG_KEY -> lang = constant(org.openl.rules.enumeration.LanguagesEnum.class, code);
-            case REGION_KEY -> region = constant(org.openl.rules.enumeration.RegionsEnum.class, code);
-            case CA_PROVINCE_KEY -> caProvince = constant(org.openl.rules.enumeration.CaProvincesEnum.class, code);
-            case CA_REGION_KEY -> caRegion = constant(org.openl.rules.enumeration.CaRegionsEnum.class, code);
+            case US_STATE_KEY -> usState = ValueTypes.constant(org.openl.rules.enumeration.UsStatesEnum.class, code);
+            case COUNTRY_KEY -> country = ValueTypes.constant(org.openl.rules.enumeration.CountriesEnum.class, code);
+            case US_REGION_KEY -> usRegion = ValueTypes.constant(org.openl.rules.enumeration.UsRegionsEnum.class, code);
+            case CURRENCY_KEY -> currency = ValueTypes.constant(org.openl.rules.enumeration.CurrenciesEnum.class, code);
+            case LANG_KEY -> lang = ValueTypes.constant(org.openl.rules.enumeration.LanguagesEnum.class, code);
+            case REGION_KEY -> region = ValueTypes.constant(org.openl.rules.enumeration.RegionsEnum.class, code);
+            case CA_PROVINCE_KEY -> caProvince = ValueTypes.constant(org.openl.rules.enumeration.CaProvincesEnum.class, code);
+            case CA_REGION_KEY -> caRegion = ValueTypes.constant(org.openl.rules.enumeration.CaRegionsEnum.class, code);
             default -> {
                 return false;
             }
@@ -278,14 +279,6 @@ public class DefaultRulesRuntimeContext implements IRulesRuntimeContext, IRulesR
         internalMap.put(name, code);
         cache = null;
         return true;
-    }
-
-    private static <E extends Enum<E>> E constant(Class<E> type, String code) {
-        try {
-            return Enum.valueOf(type, code);
-        } catch (IllegalArgumentException e) {
-            return null;
-        }
     }
 
     /**

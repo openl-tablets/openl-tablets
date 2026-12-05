@@ -15,7 +15,6 @@ import org.openl.rules.table.properties.model.PriorityRule;
 import org.openl.rules.table.properties.model.PropertyModel;
 import org.openl.rules.table.properties.model.Role;
 import org.openl.rules.table.properties.model.Status;
-import org.openl.rules.table.properties.model.Value;
 
 /**
  * How the tables overloaded by business properties are told apart, as a model of the business properties declares.
@@ -34,7 +33,7 @@ public final class DispatchPlan {
     private final List<Comparator<ITableProperties>> priority;
     private final Comparator<ITableProperties> order;
 
-    public DispatchPlan(PropertyModel model) {
+    private DispatchPlan(PropertyModel model) {
         var compared = new ArrayList<Check>();
         for (var dimension : model.dimensions()) {
             dimension.properties()
@@ -55,6 +54,12 @@ public final class DispatchPlan {
 
     private static boolean isDisabled(@Nullable Dimension dimension) {
         return dimension != null && dimension.status() == Status.DISABLED;
+    }
+
+    /** The plan of the business properties of a model. */
+    public static DispatchPlan of(PropertyModel model) {
+        return model == PropertyModel.builtIn() ? BUILT_IN
+                : model.derived(DispatchPlan.class, () -> new DispatchPlan(model));
     }
 
     /** The plan of the business properties OpenL Tablets ships. */
@@ -95,7 +100,7 @@ public final class DispatchPlan {
 
     /** The codes of the dimension in the order of its file; none for a dimension that takes any value. */
     private static List<String> codes(@Nullable Dimension dimension) {
-        return dimension == null ? List.of() : dimension.values().stream().map(Value::code).toList();
+        return dimension == null ? List.of() : dimension.codes();
     }
 
     private static Comparator<ITableProperties> comparator(PriorityRule rule, List<String> codes) {
@@ -120,7 +125,7 @@ public final class DispatchPlan {
      */
     @SuppressWarnings("unchecked")
     private static int compare(List<String> codes, Object value, Object expected) {
-        var first = codes.indexOf(code(value));
+        var first = codes.isEmpty() ? -1 : codes.indexOf(code(value));
         var second = first < 0 ? -1 : codes.indexOf(code(expected));
         if (second >= 0) {
             return Integer.compare(first, second);

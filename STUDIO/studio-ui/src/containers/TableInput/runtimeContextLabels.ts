@@ -1,3 +1,5 @@
+import { isRecord } from 'components/schemaForm/schema'
+
 /**
  * Names of the codes the built-in fields of the runtime context take.
  *
@@ -314,9 +316,6 @@ export const RUNTIME_CONTEXT_LABELS: Record<string, Record<string, string>> = {
         HQ: 'Hors Québec',
     },
 }
-
-const isRecord = (value: unknown): value is Record<string, unknown> =>
-    typeof value === 'object' && value !== null && !Array.isArray(value)
 
 /**
  * Names of the codes of every field of the runtime context of a project.

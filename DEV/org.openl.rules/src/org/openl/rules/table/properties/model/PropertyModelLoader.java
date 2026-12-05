@@ -203,7 +203,7 @@ public final class PropertyModelLoader {
 
     /** A file of a language gives texts and display names only, for a dimension and for the values it has. */
     private static void checkLocale(Source locale, Map<String, Source> sources) {
-        var name = locale.name().substring(0, locale.name().indexOf('_'));
+        var name = dimensionOf(locale.name());
         var source = sources.get(name);
         if (source == null) {
             throw new PropertyModelException(locale.file(),
