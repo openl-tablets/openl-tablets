@@ -4,7 +4,10 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Function;
 
+import org.jspecify.annotations.Nullable;
+
 import org.openl.rules.table.ICell;
+import org.openl.rules.table.IOpenLTable;
 import org.openl.rules.table.ITable;
 import org.openl.studio.projects.model.tables.AbstractDataView;
 import org.openl.studio.projects.model.tables.DataHeaderView;
@@ -22,6 +25,34 @@ public abstract class AbstractDataTableReader<T extends AbstractDataView, R exte
 
     protected AbstractDataTableReader(java.util.function.Supplier<R> builderCreator) {
         super(builderCreator);
+    }
+
+    @Override
+    protected void initialize(R builder, IOpenLTable openLTable) {
+        super.initialize(builder, openLTable);
+
+        var tsn = openLTable.getSyntaxNode();
+        readHeader(builder, secondToken(tsn.getHeader().getSourceString()));
+        var tableBody = tsn.getTableBody();
+        if (tableBody != null) {
+            readAndSetTableBody(builder, tableBody, new CellValueReader(tsn.getMetaInfoReader()));
+        }
+    }
+
+    /**
+     * Sets what the second word of the table header names: the type of a Data table in {@code Data Bank bankData},
+     * the tested table of a Test table in {@code Test BankLimitIndex BankLimitIndexTest}.
+     *
+     * @param secondToken the second word of the header, or {@code null} when the header has none
+     */
+    protected abstract void readHeader(R builder, @Nullable String secondToken);
+
+    private static @Nullable String secondToken(String headerSource) {
+        if (StringUtils.isBlank(headerSource)) {
+            return null;
+        }
+        var tokens = headerSource.trim().split("\\s+");
+        return tokens.length >= 2 ? StringUtils.trimToNull(tokens[1]) : null;
     }
 
     /**

@@ -17,7 +17,6 @@ import org.openl.studio.projects.model.tables.SmartRulesAppend;
 import org.openl.studio.projects.model.tables.SmartRulesHeaderView;
 import org.openl.studio.projects.model.tables.SmartRulesView;
 import org.openl.studio.projects.service.tables.read.SmartRulesTableReader;
-import org.openl.util.CollectionUtils;
 
 /**
  * Writes {@link SmartRulesView} model to {@code SmartRules} table.
@@ -36,17 +35,7 @@ public class SmartRulesWriter extends ExecutableTableWriter<SmartRulesView> {
 
     @Override
     protected void mergeHeaderCells(SmartRulesView tableView) {
-        if (!isUpdateMode()) {
-            var latestCol = tableView.headers.stream()
-                    .mapToInt(h -> Math.max(h.width, 1))
-                    .sum() - 1;
-            if (CollectionUtils.isNotEmpty(tableView.properties)) {
-                latestCol = Math.max(NUMBER_PROPERTIES_COLUMNS - 1, latestCol);
-            }
-            var gridTable = getGridTable();
-            var mergeTitleRegion = new GridRegion(0, 0, 0, latestCol);
-            applyMergeRegions(gridTable, List.of(mergeTitleRegion));
-        }
+        mergeTitle(tableView, tableView.headers.stream().mapToInt(h -> Math.max(h.width, 1)).sum());
     }
 
     @Override

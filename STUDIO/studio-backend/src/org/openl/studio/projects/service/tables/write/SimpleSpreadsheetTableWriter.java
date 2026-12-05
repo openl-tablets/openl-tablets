@@ -1,11 +1,9 @@
 package org.openl.studio.projects.service.tables.write;
 
-import java.util.List;
 
 import org.openl.rules.lang.xls.IXlsTableNames;
 import org.openl.rules.lang.xls.XlsNodeTypes;
 import org.openl.rules.lang.xls.types.meta.MetaInfoWriter;
-import org.openl.rules.table.GridRegion;
 import org.openl.rules.table.GridRegionUtils;
 import org.openl.rules.table.IGridTable;
 import org.openl.rules.table.IOpenLTable;
@@ -13,7 +11,6 @@ import org.openl.studio.projects.model.tables.SimpleSpreadsheetAppend;
 import org.openl.studio.projects.model.tables.SimpleSpreadsheetView;
 import org.openl.studio.projects.model.tables.SpreadsheetStepView;
 import org.openl.studio.projects.service.tables.OpenLTableUtils;
-import org.openl.util.CollectionUtils;
 import org.openl.util.StringUtils;
 
 /**
@@ -38,15 +35,7 @@ public class SimpleSpreadsheetTableWriter extends ExecutableTableWriter<SimpleSp
 
     @Override
     protected void mergeHeaderCells(SimpleSpreadsheetView tableView) {
-        if (!isUpdateMode()) {
-            var latestCol = STEP_VALUE_COLUMN;
-            if (CollectionUtils.isNotEmpty(tableView.properties)) {
-                latestCol = NUMBER_PROPERTIES_COLUMNS - 1;
-            }
-            var gridTable = getGridTable();
-            var mergeTitleRegion = new GridRegion(0, 0, 0, latestCol);
-            applyMergeRegions(gridTable, List.of(mergeTitleRegion));
-        }
+        mergeTitle(tableView, STEP_VALUE_COLUMN + 1);
     }
 
     @Override

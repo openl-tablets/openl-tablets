@@ -17,7 +17,6 @@ import org.openl.studio.projects.model.tables.LookupAppend;
 import org.openl.studio.projects.model.tables.LookupHeaderView;
 import org.openl.studio.projects.model.tables.LookupView;
 import org.openl.studio.projects.service.tables.read.LookupTableReader;
-import org.openl.util.CollectionUtils;
 
 /**
  * Writes {@link LookupView} model to {@code SmartLookup} or {@code SimpleLookup} table.
@@ -36,16 +35,7 @@ public class LookupWriter extends ExecutableTableWriter<LookupView> {
 
     @Override
     protected void mergeHeaderCells(LookupView tableView) {
-        if (!isUpdateMode()) {
-            var latestCol = tableView.headers.stream()
-                    .mapToInt(h -> Math.max(h.getWidth(), 1))
-                    .sum();
-            if (CollectionUtils.isNotEmpty(tableView.properties)) {
-                latestCol = Math.max(NUMBER_PROPERTIES_COLUMNS, latestCol);
-            }
-            var mergeTitleRegion = new GridRegion(0, 0, 0, latestCol - 1);
-            applyMergeRegions(getGridTable(), List.of(mergeTitleRegion));
-        }
+        mergeTitle(tableView, tableView.headers.stream().mapToInt(h -> Math.max(h.getWidth(), 1)).sum());
     }
 
     @Override

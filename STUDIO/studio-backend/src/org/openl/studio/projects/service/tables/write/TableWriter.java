@@ -68,6 +68,7 @@ import org.openl.studio.projects.service.tables.format.RegionShift;
 import org.openl.studio.projects.service.tables.format.TableRegionLayout;
 import org.openl.studio.projects.service.tables.format.TableRegions;
 import org.openl.studio.projects.service.tables.read.CellValueReader;
+import org.openl.util.CollectionUtils;
 import org.openl.util.NumberUtils;
 import org.openl.util.RuntimeExceptionWrapper;
 
@@ -1083,6 +1084,19 @@ public abstract class TableWriter<T extends TableView> {
         var bottom = mr.getBottom() + tableRegion.getTop();
         var right = mr.getRight() + tableRegion.getLeft();
         return new GridRegion(top, left, bottom, right);
+    }
+
+    /**
+     * Merges the title of a new table over its columns, and over the columns of the properties when it has any.
+     *
+     * @param columns how many columns the body of the table takes
+     */
+    protected final void mergeTitle(T tableView, int columns) {
+        if (!isUpdateMode()) {
+            var width = CollectionUtils.isNotEmpty(tableView.properties) ? Math.max(NUMBER_PROPERTIES_COLUMNS, columns)
+                    : columns;
+            applyMergeRegions(getGridTable(), List.of(new GridRegion(0, 0, 0, width - 1)));
+        }
     }
 
     protected boolean isUpdateMode() {

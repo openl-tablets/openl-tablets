@@ -6,7 +6,6 @@ import java.util.Objects;
 
 import org.openl.rules.lang.xls.IXlsTableNames;
 import org.openl.rules.lang.xls.types.meta.MetaInfoWriter;
-import org.openl.rules.table.GridRegion;
 import org.openl.rules.table.GridRegionUtils;
 import org.openl.rules.table.IGridTable;
 import org.openl.rules.table.IOpenLTable;
@@ -15,7 +14,6 @@ import org.openl.studio.projects.model.tables.SpreadsheetAppend;
 import org.openl.studio.projects.model.tables.SpreadsheetCellView;
 import org.openl.studio.projects.model.tables.SpreadsheetRowView;
 import org.openl.studio.projects.model.tables.SpreadsheetView;
-import org.openl.util.CollectionUtils;
 
 /**
  * Writes {@link SpreadsheetView} model to legacy {@code Spreadsheet} table.
@@ -37,14 +35,7 @@ public class SpreadsheetTableWriter extends ExecutableTableWriter<SpreadsheetVie
 
     @Override
     protected void mergeHeaderCells(SpreadsheetView tableView) {
-        if (!isUpdateMode()) {
-            var latestCol = tableView.columns.size();
-            if (CollectionUtils.isNotEmpty(tableView.properties)) {
-                latestCol = Math.max(NUMBER_PROPERTIES_COLUMNS - 1, latestCol);
-            }
-            var mergeTitleRegion = new GridRegion(0, 0, 0, latestCol);
-            applyMergeRegions(getGridTable(), List.of(mergeTitleRegion));
-        }
+        mergeTitle(tableView, tableView.columns.size() + 1);
     }
 
 
