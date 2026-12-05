@@ -92,52 +92,7 @@ public abstract class AbstractDependencyManager implements IDependencyManager {
         return buildResolvedDependency(module.getProject().getName(), module.getName());
     }
 
-    public static class DependencyRelation {
-        IDependencyLoader dependOnThisDependency;
-        IDependencyLoader dependency;
-
-        public DependencyRelation(IDependencyLoader dependency, IDependencyLoader dependOnThisDependency) {
-            this.dependency = dependency;
-            this.dependOnThisDependency = dependOnThisDependency;
-        }
-
-        public IDependencyLoader getDependency() {
-            return dependency;
-        }
-
-        public IDependencyLoader getDependOnThisDependency() {
-            return dependOnThisDependency;
-        }
-
-        @Override
-        public int hashCode() {
-            var result = 1;
-            result = 31 * result + (dependOnThisDependency == null ? 0 : dependOnThisDependency.hashCode());
-            result = 31 * result + (dependency == null ? 0 : dependency.hashCode());
-            return result;
-        }
-
-        @Override
-        public boolean equals(Object obj) {
-            if (this == obj) {
-                return true;
-            }
-            if (!(obj instanceof DependencyRelation other)) {
-                return false;
-            }
-            if (dependOnThisDependency == null) {
-                if (other.dependOnThisDependency != null) {
-                    return false;
-                }
-            } else if (!dependOnThisDependency.equals(other.dependOnThisDependency)) {
-                return false;
-            }
-            if (dependency == null) {
-                return other.dependency == null;
-            } else {
-                return dependency.equals(other.dependency);
-            }
-        }
+    public record DependencyRelation(IDependencyLoader dependency, IDependencyLoader dependOnThisDependency) {
 
         @Override
         public String toString() {
@@ -598,9 +553,9 @@ public abstract class AbstractDependencyManager implements IDependencyManager {
         while (!queue.isEmpty()) {
             var depLoader = queue.poll();
             for (DependencyRelation dependencyReference : dependencyRelations) {
-                if (dependencyReference.getDependency().equals(depLoader)
-                        && dependencies.add(dependencyReference.getDependOnThisDependency())) {
-                    queue.add(dependencyReference.getDependOnThisDependency());
+                if (dependencyReference.dependency().equals(depLoader)
+                        && dependencies.add(dependencyReference.dependOnThisDependency())) {
+                    queue.add(dependencyReference.dependOnThisDependency());
                 }
             }
         }
@@ -626,7 +581,7 @@ public abstract class AbstractDependencyManager implements IDependencyManager {
         var projectClassloaderToReset = new HashSet<ProjectDescriptor>();
         var dependenciesToReset = collectDependenciesToReset(dependencyLoader, projectClassloaderToReset);
         var dependenciesReferencesToRemove = dependencyRelations.stream()
-                .filter(dependencyReference -> dependenciesToReset.contains(dependencyReference.getDependency()))
+                .filter(dependencyReference -> dependenciesToReset.contains(dependencyReference.dependency()))
                 .toList();
         for (IDependencyLoader dependencyToReset : dependenciesToReset) {
             if (dependencyToReset.getRefToCompiledDependency() != null) {
@@ -661,9 +616,9 @@ public abstract class AbstractDependencyManager implements IDependencyManager {
         while (!queue.isEmpty()) {
             var depLoader = queue.poll();
             for (DependencyRelation dependencyReference : dependencyRelations) {
-                if (dependencyReference.getDependOnThisDependency().equals(depLoader)
-                        && dependenciesToReset.add(dependencyReference.getDependency())) {
-                    queue.add(dependencyReference.getDependency());
+                if (dependencyReference.dependOnThisDependency().equals(depLoader)
+                        && dependenciesToReset.add(dependencyReference.dependency())) {
+                    queue.add(dependencyReference.dependency());
                 }
             }
             if (isAppliedChangesToClasspath(depLoader)) {

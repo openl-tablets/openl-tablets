@@ -33,20 +33,7 @@ public class ObjectToDataConvertorFactory {
         // Utility class
     }
 
-    @RequiredArgsConstructor
-    public static class ClassCastPair {
-        private final Class<?> from;
-        private final Class<?> to;
-
-        @Override
-        public int hashCode() {
-            return to.hashCode() + from.hashCode();
-        }
-
-        @Override
-        public boolean equals(Object obj) {
-            return obj instanceof ClassCastPair pair && from == pair.from && to == pair.to;
-        }
+    public record ClassCastPair(Class<?> from, Class<?> to) {
     }
 
     @RequiredArgsConstructor
