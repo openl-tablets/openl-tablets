@@ -68,6 +68,7 @@ import org.openl.rules.project.abstraction.RulesProject;
 import org.openl.rules.project.dependencies.ProjectExternalDependenciesHelper;
 import org.openl.rules.project.impl.local.LocalRepository;
 import org.openl.rules.project.instantiation.AbstractDependencyManager;
+import org.openl.rules.project.instantiation.BusinessProperties;
 import org.openl.rules.project.instantiation.IDependencyLoader;
 import org.openl.rules.project.instantiation.ReloadType;
 import org.openl.rules.project.instantiation.RulesInstantiationException;
@@ -1980,8 +1981,26 @@ public class ProjectModel {
             return false;
         }
         var modificationTime = moduleLastModified;
-        moduleLastModified = lastModified(moduleInfo.getRulesPath());
+        moduleLastModified = Math.max(lastModified(moduleInfo.getRulesPath()),
+            businessPropertiesLastModified(moduleInfo.getProject().getProjectFolder()));
         return modificationTime != moduleLastModified;
+    }
+
+    /**
+     * When the business properties of a project were changed last: the latest time of the folder and of its files.
+     * A module is read by them, so it changes with them.
+     */
+    static long businessPropertiesLastModified(@Nullable Path projectFolder) {
+        var folder = projectFolder == null ? null : projectFolder.resolve(BusinessProperties.FOLDER);
+        if (folder == null || !Files.isDirectory(folder)) {
+            return 0;
+        }
+        try (var files = Files.walk(folder)) {
+            return files.mapToLong(file -> file.toFile().lastModified()).max().orElse(0);
+        } catch (IOException | UncheckedIOException e) {
+            // Unreadable: taken as changed, so the module is compiled again
+            return -1;
+        }
     }
 
     /**

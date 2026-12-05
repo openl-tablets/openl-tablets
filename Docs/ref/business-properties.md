@@ -26,8 +26,11 @@ my-project/
 
 - Every file is optional. The files are UTF-8; a `.properties` file takes the escapes of the format.
 - `<name>` is the attribute of the runtime context: a Java identifier in lower camel case, such as `salesChannel`.
-- A file of another extension, such as `README.md`, is not read. A file in a subfolder is an error.
-- A mistake in a file is a compilation error of the project that names the file and the line.
+- A file of another extension, such as `README.md` or a picture, is not read. A file in a subfolder is an error.
+- A file with `_` in its name is a file of a locale. Names that differ only by the case of their letters are an error.
+- A mistake in a file is a compilation error of the project that names the file, and the line when it has one.
+  The file is left out, with the files of its locales, and the project is compiled with the other files.
+- A file that is not a text in UTF-8 is such a mistake. A byte order mark at the start of a file is dropped.
 
 ## Dimension File
 
@@ -67,7 +70,10 @@ The first character of a line tells what the line is.
 | `@label=<property>` | One value | Always: a label is not compared | Every type |
 
 - A file gives `@from` and `@to`, one of the two, `@in`, `@is` or `@label`; any other combination is an error.
-- A table with no value of the property fits every call. A call with no value of the attribute takes every table.
+- A table with no value of the property fits every call. A call with no value of the attribute takes every table:
+  it is ambiguous when no priority rule tells the versions apart.
+- The bounds of a range are not compared when the more specific version is chosen. A version with `@from` and a
+  version with no value both fit a call inside the range, so give a priority rule, such as `max minAge`.
 - The name of a table property is taken once. It cannot be the name of an OpenL property or of another file.
 - A label has no attribute in the runtime context. Tables that differ only by a label are duplicates, unless a
   priority rule names the label, as `max origin` does.
@@ -139,6 +145,9 @@ max origin
 - An `@` or a `~` key is taken from the highest layer that gives it. A file may give a title and nothing else.
 - A list of values and the priority list are taken whole from the highest layer that gives them.
 - Two dependencies that give one key, or one list, differently are an error unless the project gives it itself.
+  A dependency that only passes on what a layer under the other one gives does not disagree with it.
+- A table of a dependency that sets a property the project renamed, took away or disabled, or holds a code the
+  list of the project does not have, is an error of the project that names the table.
 - A project that gives a built-in dimension a list of its own, such as `country.properties`, holds its codes as texts.
 
 ## Built-in Dimensions

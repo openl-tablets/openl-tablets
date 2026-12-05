@@ -1,0 +1,18 @@
+<project>
+    <name>EPBDS-7115_Dependencies_diamond</name>
+    <modules>
+        <module>
+            <rules-root path="rules/Main"/>
+        </module>
+    </modules>
+    <dependencies>
+        <dependency>
+            <name>Product_line</name>
+            <autoIncluded>true</autoIncluded>
+        </dependency>
+        <dependency>
+            <name>Product</name>
+            <autoIncluded>true</autoIncluded>
+        </dependency>
+    </dependencies>
+</project>

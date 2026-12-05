@@ -2,6 +2,7 @@ package org.openl.rules.ui;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.IOException;
 import java.nio.file.Files;
@@ -55,5 +56,17 @@ class ProjectModelLastModifiedTest {
         Files.setLastModifiedTime(folder, FileTime.fromMillis(1_000_000));
 
         assertEquals(1_000_000, ProjectModel.lastModified(folder));
+    }
+
+    @Test
+    void businessPropertiesChangeWithAnyFileOfTheirFolder() throws IOException {
+        assertEquals(0, ProjectModel.businessPropertiesLastModified(null));
+        assertEquals(0, ProjectModel.businessPropertiesLastModified(project));
+        var file = Files.createDirectories(project.resolve("business-properties")).resolve("channel.properties");
+        Files.writeString(file, "WEB=Web\n");
+        assertTrue(file.toFile().setLastModified(3_000_000));
+        assertTrue(file.getParent().toFile().setLastModified(1_000_000));
+
+        assertEquals(3_000_000, ProjectModel.businessPropertiesLastModified(project));
     }
 }
