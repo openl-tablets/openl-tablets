@@ -9,6 +9,8 @@ import java.util.Set;
 import java.util.jar.Manifest;
 
 import lombok.Getter;
+import lombok.Setter;
+import lombok.experimental.Accessors;
 
 import org.openl.rules.project.model.Module;
 import org.openl.rules.project.model.ProjectDescriptor;
@@ -103,6 +105,8 @@ public final class ServiceDescription {
      *
      * @author Marat Kamalov
      */
+    @Setter
+    @Accessors(chain = true)
     public static class ServiceDescriptionBuilder {
         private String name;
         private String url;
@@ -129,40 +133,11 @@ public final class ServiceDescription {
             return this;
         }
 
-        public ServiceDescriptionBuilder setRulesDeploy(RulesDeploy rulesDeploy) {
-            this.rulesDeploy = rulesDeploy;
-            return this;
-        }
-
-        /**
-         * Sets annotation template class name
-         */
-        public ServiceDescriptionBuilder setAnnotationTemplateClassName(String annotationTemplateClassName) {
-            this.annotationTemplateClassName = annotationTemplateClassName;
-            return this;
-        }
-
         /**
          * Sets name to the builder.
          */
         public ServiceDescriptionBuilder setName(String name) {
             this.name = Objects.requireNonNull(name, "name cannot be null");
-            return this;
-        }
-
-        /**
-         * Sets url to the builder.
-         */
-        public ServiceDescriptionBuilder setUrl(String url) {
-            this.url = url;
-            return this;
-        }
-
-        /**
-         * Sets servicePath to the builder.
-         */
-        public ServiceDescriptionBuilder setServicePath(String servicePath) {
-            this.servicePath = servicePath;
             return this;
         }
 
@@ -175,42 +150,6 @@ public final class ServiceDescription {
             } else {
                 this.modules = new HashSet<>(modules);
             }
-            return this;
-        }
-
-        /**
-         * Sets provideRuntimeContext to the builder.
-         */
-        public ServiceDescriptionBuilder setProvideRuntimeContext(boolean provideRuntimeContext) {
-            this.provideRuntimeContext = provideRuntimeContext;
-            return this;
-        }
-
-        /**
-         * Sets class name to the builder. (Optional)
-         */
-        public ServiceDescriptionBuilder setServiceClassName(String serviceClassName) {
-            this.serviceClassName = serviceClassName;
-            return this;
-        }
-
-        public ServiceDescriptionBuilder setDeployment(DeploymentDescription deployment) {
-            this.deployment = deployment;
-            return this;
-        }
-
-        public ServiceDescriptionBuilder setConfiguration(Map<String, Object> configuration) {
-            this.configuration = configuration;
-            return this;
-        }
-
-        public ServiceDescriptionBuilder setManifest(Manifest manifest) {
-            this.manifest = manifest;
-            return this;
-        }
-
-        public ServiceDescriptionBuilder setProjectDescriptor(ProjectDescriptor projectDescriptor) {
-            this.projectDescriptor = projectDescriptor;
             return this;
         }
 
@@ -232,6 +171,5 @@ public final class ServiceDescription {
             }
             return new ServiceDescription(this);
         }
-
     }
 }
