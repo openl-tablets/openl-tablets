@@ -552,6 +552,9 @@ All 41 properties from `DefaultPropertyDefinitions.java`, ordered by group.
 | `calculateAllCells`        | Calculate All Cells        | Dev      | Boolean                     | SPR                      | Default: `true`; calculate all cells regardless of return type |
 | `parallel`                 | Concurrent Execution       | Dev      | Boolean                     | DT, SPR, TBASIC, CM, MTH | Default: `false`; enable parallel row evaluation               |
 
+The `Business` properties are the built-in ones. A project adds its own and changes their values in its folder
+`business-properties`, see [Business Properties](business-properties.md).
+
 **Table abbreviations:** DT = Decision Table, SPR = Spreadsheet, TBASIC = TBasic, CM = Column Match, MTH = Method,
 DTA = Datatype, TEST = Test, ALL = all table types.
 
