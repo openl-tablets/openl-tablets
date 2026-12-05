@@ -2833,12 +2833,7 @@ public class GitRepository implements BranchRepository, IgnoringRepository, Clos
 
     @Override
     public MergeScope getMergeScope(String from, String to) throws IOException {
-        initializeGit(true);
-
-        var readLock = repositoryLock.readLock();
-        try {
-            log.debug("getMergeScope(): lock");
-            readLock.lock();
+        return readLocked("getMergeScope", () -> {
             var repository = git().getRepository();
             var source = resolveBranchTip(repository, from);
             var target = resolveBranchTip(repository, to);
@@ -2850,20 +2845,12 @@ public class GitRepository implements BranchRepository, IgnoringRepository, Clos
             } finally {
                 resetLfsCredentials();
             }
-        } finally {
-            readLock.unlock();
-            log.debug("getMergeScope(): unlock");
-        }
+        });
     }
 
     @Override
     public RevisionChanges listChanges(String path, @Nullable String from, String to) throws IOException {
-        initializeGit(true);
-
-        var readLock = repositoryLock.readLock();
-        try {
-            log.debug("listChanges(): lock");
-            readLock.lock();
+        return readLocked("listChanges", () -> {
             var repository = git().getRepository();
             try (var walk = new RevWalk(repository)) {
                 var later = commitOf(walk, to);
@@ -2872,39 +2859,23 @@ public class GitRepository implements BranchRepository, IgnoringRepository, Clos
                         revisionOf(path, later),
                         changesBetween(repository, earlier, later, path));
             }
-        } finally {
-            readLock.unlock();
-            log.debug("listChanges(): unlock");
-        }
+        });
     }
 
     @Override
     public @Nullable FileData findCommonRevision(String path, String first, String second) throws IOException {
-        initializeGit(true);
-
-        var readLock = repositoryLock.readLock();
-        try {
-            log.debug("findCommonRevision(): lock");
-            readLock.lock();
+        return readLocked("findCommonRevision", () -> {
             var repository = git().getRepository();
             try (var walk = new RevWalk(repository)) {
                 var common = mergeBaseOf(repository, commitOf(walk, first), commitOf(walk, second));
                 return common == null ? null : revisionOf(path, walk.parseCommit(common));
             }
-        } finally {
-            readLock.unlock();
-            log.debug("findCommonRevision(): unlock");
-        }
+        });
     }
 
     @Override
     public Set<String> findConflicts(String path, String first, String second) throws IOException {
-        initializeGit(true);
-
-        var readLock = repositoryLock.readLock();
-        try {
-            log.debug("findConflicts(): lock");
-            readLock.lock();
+        return readLocked("findConflicts", () -> {
             var repository = git().getRepository();
             try (var walk = new RevWalk(repository)) {
                 var ours = commitOf(walk, first);
@@ -2916,10 +2887,7 @@ public class GitRepository implements BranchRepository, IgnoringRepository, Clos
                     resetLfsCredentials();
                 }
             }
-        } finally {
-            readLock.unlock();
-            log.debug("findConflicts(): unlock");
-        }
+        });
     }
 
     /** The estimate of the conflicts of a merge, reading a workbook kept in LFS as it is. */
@@ -3558,6 +3526,27 @@ public class GitRepository implements BranchRepository, IgnoringRepository, Clos
 
     @Override
     public Map<String, BranchStatus> getBranchStatuses(Collection<String> branchNames) throws IOException {
+        return readBranches(branchNames, "status", (repository, walk, branchName) ->
+                getBranchStatus(repository, walk, branchName, isBranchProtected(branchName)));
+    }
+
+    @Override
+    public Map<String, BranchTreeRevision> getBranchTreeRevisions(Collection<String> branchNames,
+                                                                  String path) throws IOException {
+        if (branchNames.isEmpty()) {
+            return Map.of();
+        }
+        var normalizedPath = path.endsWith("/") ? path.substring(0, path.length() - 1) : path;
+        return readBranches(branchNames, "tree revision", (repository, walk, branchName) ->
+                getBranchTreeRevision(repository, walk, branchName, normalizedPath));
+    }
+
+    /**
+     * Reads something of each of the branches. A branch that fails to be read is logged and left out.
+     */
+    private <T> Map<String, T> readBranches(Collection<String> branchNames,
+                                            String what,
+                                            BranchReader<T> reader) throws IOException {
         if (branchNames.isEmpty()) {
             return Map.of();
         }
@@ -3567,14 +3556,13 @@ public class GitRepository implements BranchRepository, IgnoringRepository, Clos
         try {
             readLock.lock();
             var repository = git().getRepository();
-            var result = new HashMap<String, BranchStatus>();
+            var result = new HashMap<String, T>();
             try (var walk = new RevWalk(repository)) {
                 for (String branchName : branchNames) {
                     try {
-                        getBranchStatus(repository, walk, branchName, isBranchProtected(branchName))
-                                .ifPresent(status -> result.put(branchName, status));
+                        reader.read(repository, walk, branchName).ifPresent(value -> result.put(branchName, value));
                     } catch (IOException | RuntimeException e) {
-                        log.warn("Failed to read status for branch '{}'", branchName, e);
+                        log.warn("Failed to read {} for branch '{}'", what, branchName, e);
                     }
                 }
             }
@@ -3584,34 +3572,29 @@ public class GitRepository implements BranchRepository, IgnoringRepository, Clos
         }
     }
 
-    @Override
-    public Map<String, BranchTreeRevision> getBranchTreeRevisions(Collection<String> branchNames,
-                                                                  String path) throws IOException {
-        if (branchNames.isEmpty()) {
-            return Map.of();
-        }
+    private interface BranchReader<T> {
+        Optional<T> read(Repository repository, RevWalk walk, String branchName) throws IOException;
+    }
+
+    /**
+     * Runs a reading of the repository under its read lock, after the repository is initialized.
+     */
+    private <T> T readLocked(String operation, IOCallable<T> reading) throws IOException {
         initializeGit(true);
 
-        var normalizedPath = path.endsWith("/") ? path.substring(0, path.length() - 1) : path;
         var readLock = repositoryLock.readLock();
         try {
+            log.debug("{}(): lock", operation);
             readLock.lock();
-            var repository = git().getRepository();
-            var result = new HashMap<String, BranchTreeRevision>();
-            try (var walk = new RevWalk(repository)) {
-                for (String branchName : branchNames) {
-                    try {
-                        getBranchTreeRevision(repository, walk, branchName, normalizedPath)
-                                .ifPresent(revision -> result.put(branchName, revision));
-                    } catch (IOException | RuntimeException e) {
-                        log.warn("Failed to read tree revision for branch '{}'", branchName, e);
-                    }
-                }
-            }
-            return result;
+            return reading.call();
         } finally {
             readLock.unlock();
+            log.debug("{}(): unlock", operation);
         }
+    }
+
+    private interface IOCallable<T> {
+        T call() throws IOException;
     }
 
     @Override
