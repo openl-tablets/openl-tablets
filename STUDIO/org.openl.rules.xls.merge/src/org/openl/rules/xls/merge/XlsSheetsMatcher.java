@@ -606,29 +606,14 @@ public class XlsSheetsMatcher {
             return false;
         }
 
-        if (differs(baseCursor,
-                "merged region FirstColumn",
-                mergedRegion1.getFirstColumn(),
-                mergedRegion2.getFirstColumn())) {
-            return false;
-        }
-
-        if (differs(baseCursor,
-                "merged region LastColumn",
-                mergedRegion1.getLastColumn(),
-                mergedRegion2.getLastColumn())) {
-            return false;
-        }
-
-        if (differs(baseCursor, "merged region FirstRow", mergedRegion1.getFirstRow(), mergedRegion2.getFirstRow())) {
-            return false;
-        }
-
-        if (differs(baseCursor, "merged region LastRow", mergedRegion1.getLastRow(), mergedRegion2.getLastRow())) {
-            return false;
-        }
-
-        return true;
+        return !differs(baseCursor, "merged region FirstColumn",
+                        mergedRegion1.getFirstColumn(), mergedRegion2.getFirstColumn())
+                && !differs(baseCursor, "merged region LastColumn",
+                        mergedRegion1.getLastColumn(), mergedRegion2.getLastColumn())
+                && !differs(baseCursor, "merged region FirstRow",
+                        mergedRegion1.getFirstRow(), mergedRegion2.getFirstRow())
+                && !differs(baseCursor, "merged region LastRow",
+                        mergedRegion1.getLastRow(), mergedRegion2.getLastRow());
     }
 
     /**
@@ -727,36 +712,16 @@ public class XlsSheetsMatcher {
             }
         }
 
-        if (differs(baseCursor,
-                "horizontalAlignment",
-                baseCursor.cellStyle.getAlignment(),
-                cursor.cellStyle.getAlignment())) {
-            return false;
-        }
-
-        if (differs(baseCursor,
-                "VerticalAlignment",
-                baseCursor.cellStyle.getVerticalAlignment(),
-                cursor.cellStyle.getVerticalAlignment())) {
-            return false;
-        }
-
-        if (differs(baseCursor, "Indention", baseCursor.cellStyle.getIndention(), cursor.cellStyle.getIndention())) {
-            return false;
-        }
-
-        if (differs(baseCursor, "Rotation", baseCursor.cellStyle.getRotation(), cursor.cellStyle.getRotation())) {
-            return false;
-        }
-
-        if (differs(baseCursor, "WrapText", baseCursor.cellStyle.getWrapText(), cursor.cellStyle.getWrapText())) {
-            return false;
-        }
-
-        if (differs(baseCursor,
-                "ShrinkToFit",
-                baseCursor.cellStyle.getShrinkToFit(),
-                cursor.cellStyle.getShrinkToFit())) {
+        if (differs(baseCursor, "horizontalAlignment",
+                        baseCursor.cellStyle.getAlignment(), cursor.cellStyle.getAlignment())
+                || differs(baseCursor, "VerticalAlignment",
+                        baseCursor.cellStyle.getVerticalAlignment(), cursor.cellStyle.getVerticalAlignment())
+                || differs(baseCursor, "Indention",
+                        baseCursor.cellStyle.getIndention(), cursor.cellStyle.getIndention())
+                || differs(baseCursor, "Rotation", baseCursor.cellStyle.getRotation(), cursor.cellStyle.getRotation())
+                || differs(baseCursor, "WrapText", baseCursor.cellStyle.getWrapText(), cursor.cellStyle.getWrapText())
+                || differs(baseCursor, "ShrinkToFit",
+                        baseCursor.cellStyle.getShrinkToFit(), cursor.cellStyle.getShrinkToFit())) {
             return false;
         }
 
@@ -775,11 +740,9 @@ public class XlsSheetsMatcher {
         var baseFont = baseCursor.workbook.getFontAt(baseCursor.cellStyle.getFontIndex());
         var font = cursor.workbook.getFontAt(cursor.cellStyle.getFontIndex());
 
-        if (differs(baseCursor, "FontName", baseFont.getFontName(), font.getFontName())) {
-            return false;
-        }
-
-        if (differs(baseCursor, "FontHeightInPoints", baseFont.getFontHeightInPoints(), font.getFontHeightInPoints())) {
+        if (differs(baseCursor, "FontName", baseFont.getFontName(), font.getFontName())
+                || differs(baseCursor, "FontHeightInPoints",
+                        baseFont.getFontHeightInPoints(), font.getFontHeightInPoints())) {
             return false;
         }
 
@@ -796,22 +759,10 @@ public class XlsSheetsMatcher {
             }
         }
 
-        if (differs(baseCursor, "FontColor", baseFont.getColor(), font.getColor())) {
-            return false;
-        }
-
-        if (differs(baseCursor, "font Bold", baseFont.getBold(), font.getBold())) {
-            return false;
-        }
-
-        if (differs(baseCursor, "font Underline", baseFont.getUnderline(), font.getUnderline())) {
-            return false;
-        }
-
-        if (differs(baseCursor, "font Italic", baseFont.getItalic(), font.getItalic())) {
-            return false;
-        }
-        return true;
+        return !differs(baseCursor, "FontColor", baseFont.getColor(), font.getColor())
+                && !differs(baseCursor, "font Bold", baseFont.getBold(), font.getBold())
+                && !differs(baseCursor, "font Underline", baseFont.getUnderline(), font.getUnderline())
+                && !differs(baseCursor, "font Italic", baseFont.getItalic(), font.getItalic());
     }
 
     /**
@@ -822,25 +773,14 @@ public class XlsSheetsMatcher {
      * @return {@code true} if no changes is detected, otherwise {@code false}
      */
     private static boolean equalBorderInCell(Cursor baseCursor, Cursor cursor) {
-        if (differs(baseCursor,
-                "BorderBottom",
-                baseCursor.cellStyle.getBorderBottom(),
-                cursor.cellStyle.getBorderBottom())) {
-            return false;
-        }
-
-        if (differs(baseCursor, "BorderLeft", baseCursor.cellStyle.getBorderLeft(), cursor.cellStyle.getBorderLeft())) {
-            return false;
-        }
-
-        if (differs(baseCursor, "BorderTop", baseCursor.cellStyle.getBorderTop(), cursor.cellStyle.getBorderTop())) {
-            return false;
-        }
-
-        if (differs(baseCursor,
-                "BorderRight",
-                baseCursor.cellStyle.getBorderRight(),
-                cursor.cellStyle.getBorderRight())) {
+        if (differs(baseCursor, "BorderBottom",
+                        baseCursor.cellStyle.getBorderBottom(), cursor.cellStyle.getBorderBottom())
+                || differs(baseCursor, "BorderLeft",
+                        baseCursor.cellStyle.getBorderLeft(), cursor.cellStyle.getBorderLeft())
+                || differs(baseCursor, "BorderTop",
+                        baseCursor.cellStyle.getBorderTop(), cursor.cellStyle.getBorderTop())
+                || differs(baseCursor, "BorderRight",
+                        baseCursor.cellStyle.getBorderRight(), cursor.cellStyle.getBorderRight())) {
             return false;
         }
 
@@ -855,65 +795,25 @@ public class XlsSheetsMatcher {
                                                       XSSFCellStyle baseCellStyle) {
         var cellStyle = (XSSFCellStyle) cursor.cellStyle;
 
-        if (differsInColor(baseCursor,
-                "BottomBorderColor",
-                baseCellStyle.getBottomBorderXSSFColor(),
-                cellStyle.getBottomBorderXSSFColor())) {
-            return false;
-        }
-
-        if (differsInColor(baseCursor,
-                "LeftBorderColor",
-                baseCellStyle.getLeftBorderXSSFColor(),
-                cellStyle.getLeftBorderXSSFColor())) {
-            return false;
-        }
-
-        if (differsInColor(baseCursor,
-                "TopBorderColor",
-                baseCellStyle.getTopBorderXSSFColor(),
-                cellStyle.getTopBorderXSSFColor())) {
-            return false;
-        }
-
-        if (differsInColor(baseCursor,
-                "RightBorderColor",
-                baseCellStyle.getRightBorderXSSFColor(),
-                cellStyle.getRightBorderXSSFColor())) {
-            return false;
-        }
-        return true;
+        return !differsInColor(baseCursor, "BottomBorderColor",
+                        baseCellStyle.getBottomBorderXSSFColor(), cellStyle.getBottomBorderXSSFColor())
+                && !differsInColor(baseCursor, "LeftBorderColor",
+                        baseCellStyle.getLeftBorderXSSFColor(), cellStyle.getLeftBorderXSSFColor())
+                && !differsInColor(baseCursor, "TopBorderColor",
+                        baseCellStyle.getTopBorderXSSFColor(), cellStyle.getTopBorderXSSFColor())
+                && !differsInColor(baseCursor, "RightBorderColor",
+                        baseCellStyle.getRightBorderXSSFColor(), cellStyle.getRightBorderXSSFColor());
     }
 
     private static boolean equalBorderColorInCell(Cursor baseCursor, Cursor cursor) {
-        if (differs(baseCursor,
-                "BottomBorderColor",
-                baseCursor.cellStyle.getBottomBorderColor(),
-                cursor.cellStyle.getBottomBorderColor())) {
-            return false;
-        }
-
-        if (differs(baseCursor,
-                "LeftBorderColor",
-                baseCursor.cellStyle.getLeftBorderColor(),
-                cursor.cellStyle.getLeftBorderColor())) {
-            return false;
-        }
-
-        if (differs(baseCursor,
-                "TopBorderColor",
-                baseCursor.cellStyle.getTopBorderColor(),
-                cursor.cellStyle.getTopBorderColor())) {
-            return false;
-        }
-
-        if (differs(baseCursor,
-                "RightBorderColor",
-                baseCursor.cellStyle.getRightBorderColor(),
-                cursor.cellStyle.getRightBorderColor())) {
-            return false;
-        }
-        return true;
+        return !differs(baseCursor, "BottomBorderColor",
+                        baseCursor.cellStyle.getBottomBorderColor(), cursor.cellStyle.getBottomBorderColor())
+                && !differs(baseCursor, "LeftBorderColor",
+                        baseCursor.cellStyle.getLeftBorderColor(), cursor.cellStyle.getLeftBorderColor())
+                && !differs(baseCursor, "TopBorderColor",
+                        baseCursor.cellStyle.getTopBorderColor(), cursor.cellStyle.getTopBorderColor())
+                && !differs(baseCursor, "RightBorderColor",
+                        baseCursor.cellStyle.getRightBorderColor(), cursor.cellStyle.getRightBorderColor());
     }
 
     /**
@@ -927,57 +827,29 @@ public class XlsSheetsMatcher {
         if (baseCursor.cellStyle instanceof XSSFCellStyle baseCellStyle) {
             var cellStyle = (XSSFCellStyle) cursor.cellStyle;
 
-            if (differsInColor(baseCursor,
-                    "FillBackgroundColor",
-                    baseCellStyle.getFillBackgroundXSSFColor(),
-                    cellStyle.getFillBackgroundXSSFColor())) {
-                return false;
-            }
-
-            if (differsInColor(baseCursor,
-                    "FillForegroundColor",
-                    baseCellStyle.getFillForegroundXSSFColor(),
-                    cellStyle.getFillForegroundXSSFColor())) {
+            if (differsInColor(baseCursor, "FillBackgroundColor",
+                            baseCellStyle.getFillBackgroundXSSFColor(), cellStyle.getFillBackgroundXSSFColor())
+                    || differsInColor(baseCursor, "FillForegroundColor",
+                            baseCellStyle.getFillForegroundXSSFColor(), cellStyle.getFillForegroundXSSFColor())) {
                 return false;
             }
         } else {
-            if (differs(baseCursor,
-                    "FillBackgroundColor",
-                    baseCursor.cellStyle.getFillBackgroundColor(),
-                    cursor.cellStyle.getFillBackgroundColor())) {
-                return false;
-            }
-
-            if (differs(baseCursor,
-                    "FillForegroundColor",
-                    baseCursor.cellStyle.getFillForegroundColor(),
-                    cursor.cellStyle.getFillForegroundColor())) {
+            if (differs(baseCursor, "FillBackgroundColor",
+                            baseCursor.cellStyle.getFillBackgroundColor(), cursor.cellStyle.getFillBackgroundColor())
+                    || differs(baseCursor, "FillForegroundColor",
+                            baseCursor.cellStyle.getFillForegroundColor(), cursor.cellStyle.getFillForegroundColor())) {
                 return false;
             }
         }
 
-        if (differs(baseCursor,
-                "FillPattern",
-                baseCursor.cellStyle.getFillPattern(),
-                cursor.cellStyle.getFillPattern())) {
-            return false;
-        }
-
-        if (differs(baseCursor,
-                "FillForegroundColorColor",
-                baseCursor.cellStyle.getFillForegroundColorColor(),
-                cursor.cellStyle.getFillForegroundColorColor())) {
-            return false;
-        }
-
-        if (differs(baseCursor,
-                "FillBackgroundColorColor",
-                baseCursor.cellStyle.getFillBackgroundColorColor(),
-                cursor.cellStyle.getFillBackgroundColorColor())) {
-            return false;
-        }
-
-        return true;
+        return !differs(baseCursor, "FillPattern",
+                        baseCursor.cellStyle.getFillPattern(), cursor.cellStyle.getFillPattern())
+                && !differs(baseCursor, "FillForegroundColorColor",
+                        baseCursor.cellStyle.getFillForegroundColorColor(),
+                        cursor.cellStyle.getFillForegroundColorColor())
+                && !differs(baseCursor, "FillBackgroundColorColor",
+                        baseCursor.cellStyle.getFillBackgroundColorColor(),
+                        cursor.cellStyle.getFillBackgroundColorColor());
     }
 
     /**
