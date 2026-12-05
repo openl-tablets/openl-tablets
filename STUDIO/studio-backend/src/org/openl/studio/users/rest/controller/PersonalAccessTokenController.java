@@ -7,7 +7,7 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
-import org.springframework.beans.factory.annotation.Autowired;
+import lombok.RequiredArgsConstructor;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnExpression;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
@@ -38,20 +38,12 @@ import org.openl.studio.users.service.pat.PersonalAccessTokenService;
 @RequestMapping(value = "/users/personal-access-tokens", produces = MediaType.APPLICATION_JSON_VALUE)
 @NotPatAuth
 @Tag(name = "Users: Personal Access Tokens")
+@RequiredArgsConstructor
 public class PersonalAccessTokenController {
 
     private final PersonalAccessTokenService crudService;
     private final PatGeneratorService generatorService;
     private final CurrentUserInfo currentUserInfo;
-
-    @Autowired
-    public PersonalAccessTokenController(PersonalAccessTokenService crudService,
-                                         PatGeneratorService generatorService,
-                                         CurrentUserInfo currentUserInfo) {
-        this.crudService = crudService;
-        this.generatorService = generatorService;
-        this.currentUserInfo = currentUserInfo;
-    }
 
     @Operation(summary = "pat.create.summary", description = "pat.create.desc")
     @ApiResponse(responseCode = "201", description = "pat.create.201.desc")

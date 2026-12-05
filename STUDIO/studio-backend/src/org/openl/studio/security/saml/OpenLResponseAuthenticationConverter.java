@@ -10,6 +10,7 @@ import java.util.Optional;
 import java.util.function.BiFunction;
 import java.util.function.Consumer;
 
+import lombok.RequiredArgsConstructor;
 import org.opensaml.core.xml.XMLObject;
 import org.opensaml.core.xml.schema.XSAny;
 import org.opensaml.core.xml.schema.XSString;
@@ -34,19 +35,12 @@ import org.openl.util.StringUtils;
  *
  * @author Eugene Biruk
  */
+@RequiredArgsConstructor
 public class OpenLResponseAuthenticationConverter implements Converter<OpenSaml5AuthenticationProvider.ResponseToken, Saml2Authentication> {
 
-    private final BiFunction<String, Collection<? extends GrantedAuthority>, Collection<GrantedAuthority>> privilegeMapper;
-    private final Consumer<SimpleUser> syncUserData;
     private final PropertyResolver propertyResolver;
-
-    public OpenLResponseAuthenticationConverter(PropertyResolver propertyResolver,
-                                                Consumer<SimpleUser> syncUserData,
-                                                BiFunction<String, Collection<? extends GrantedAuthority>, Collection<GrantedAuthority>> privilegeMapper) {
-        this.propertyResolver = propertyResolver;
-        this.syncUserData = syncUserData;
-        this.privilegeMapper = privilegeMapper;
-    }
+    private final Consumer<SimpleUser> syncUserData;
+    private final BiFunction<String, Collection<? extends GrantedAuthority>, Collection<GrantedAuthority>> privilegeMapper;
 
     /**
      * Creates Saml2Authentication and SimpleUser based on the ResponseToken from the IDP.

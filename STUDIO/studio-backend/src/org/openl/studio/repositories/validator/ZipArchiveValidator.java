@@ -9,6 +9,7 @@ import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
 
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.eclipse.jgit.errors.CorruptObjectException;
 import org.eclipse.jgit.util.SystemReader;
@@ -29,15 +30,12 @@ import org.openl.util.ZipUtils;
 
 @Slf4j
 @Component
+@RequiredArgsConstructor
 public class ZipArchiveValidator implements Validator {
 
+    @Qualifier("zipFilter")
     private final PathFilter zipFilter;
     private final ZipCharsetDetector zipCharsetDetector;
-
-    public ZipArchiveValidator(@Qualifier("zipFilter") PathFilter zipFilter, ZipCharsetDetector zipCharsetDetector) {
-        this.zipFilter = zipFilter;
-        this.zipCharsetDetector = zipCharsetDetector;
-    }
 
     @Override
     public boolean supports(Class<?> clazz) {

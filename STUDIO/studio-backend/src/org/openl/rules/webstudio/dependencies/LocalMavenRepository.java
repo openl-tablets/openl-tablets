@@ -16,6 +16,8 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.function.ToLongFunction;
 
+import lombok.AccessLevel;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.jspecify.annotations.Nullable;
 
@@ -35,6 +37,7 @@ import org.openl.util.FileUtils;
  * @author Yury Molchan
  */
 @Slf4j
+@RequiredArgsConstructor(access = AccessLevel.PACKAGE)
 final class LocalMavenRepository {
 
     /** The marker file whose modification time is the last use of a version. */
@@ -44,11 +47,6 @@ final class LocalMavenRepository {
 
     private final Path root;
     private final Clock clock;
-
-    LocalMavenRepository(Path root, Clock clock) {
-        this.root = root;
-        this.clock = clock;
-    }
 
     /**
      * Records that a project uses the version the file belongs to: a downloaded file, or an unpacked folder.

@@ -8,6 +8,7 @@ import jakarta.validation.ConstraintViolation;
 import jakarta.validation.ConstraintViolationException;
 import jakarta.validation.Path;
 
+import lombok.RequiredArgsConstructor;
 import org.springframework.beans.TypeMismatchException;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.context.MessageSource;
@@ -31,15 +32,13 @@ import org.openl.studio.common.model.ValidationError;
 import org.openl.util.StringUtils;
 
 @Service
+@RequiredArgsConstructor
 public class ExceptionMappingService {
 
     private static final String DEF_ERROR_PREFIX = "openl.error.";
 
+    @Qualifier("validationMessageSource")
     private final MessageSource messageSource;
-
-    public ExceptionMappingService(@Qualifier("validationMessageSource") MessageSource messageSource) {
-        this.messageSource = messageSource;
-    }
 
     public String buildDefaultErrorCode(HttpStatusCode status) {
         return buildErrorCode(status.value() + ".default.message");

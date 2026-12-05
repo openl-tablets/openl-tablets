@@ -6,6 +6,8 @@ import java.time.Instant;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
+import lombok.AccessLevel;
+import lombok.RequiredArgsConstructor;
 import org.eclipse.aether.AbstractRepositoryListener;
 import org.eclipse.aether.RepositoryEvent;
 import org.eclipse.aether.RepositorySystemSession;
@@ -34,6 +36,7 @@ import org.eclipse.aether.util.artifact.ArtifactIdUtils;
  *
  * @author Yury Molchan
  */
+@RequiredArgsConstructor(access = AccessLevel.PACKAGE)
 final class MissingArtifacts extends AbstractRepositoryListener implements RemoteRepositoryFilterSource {
 
     private static final RemoteRepositoryFilter.Result ACCEPTED = new Answer(true, "");
@@ -42,11 +45,6 @@ final class MissingArtifacts extends AbstractRepositoryListener implements Remot
     private final Duration period;
     /** Until when each missing one is not asked for again, by its repository and its coordinates. */
     private final Map<String, Instant> missing = new ConcurrentHashMap<>();
-
-    MissingArtifacts(Clock clock, Duration period) {
-        this.clock = clock;
-        this.period = period;
-    }
 
     /** Each repository that answered it does not have the artifact. */
     @Override

@@ -10,6 +10,7 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.function.Predicate;
 
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.cache.Cache;
 import org.springframework.security.acls.domain.PrincipalSid;
@@ -32,6 +33,7 @@ import org.openl.security.acl.SidManagingAclService;
 import org.openl.security.acl.oid.AclObjectIdentityProvider;
 
 @Slf4j
+@RequiredArgsConstructor
 public class SimpleRepositoryAclServiceImpl implements SimpleRepositoryAclService {
 
     /**
@@ -39,10 +41,7 @@ public class SimpleRepositoryAclServiceImpl implements SimpleRepositoryAclServic
      */
     private static final String PATH_SEPARATOR = ":/";
 
-    protected final SidManagingAclService aclService;
-    private final Sid relevantSystemWideSid;
     private final AclCache springCacheBasedAclCache;
-    protected final SidRetrievalStrategy sidRetrievalStrategy;
 
     /**
      * The identities known to carry no ACL of their own, so that the walk to the parent skips the read that
@@ -53,21 +52,10 @@ public class SimpleRepositoryAclServiceImpl implements SimpleRepositoryAclServic
      */
     private final Cache missingAclCache;
 
+    protected final SidManagingAclService aclService;
+    private final Sid relevantSystemWideSid;
+    protected final SidRetrievalStrategy sidRetrievalStrategy;
     protected final AclObjectIdentityProvider oidProvider;
-
-    public SimpleRepositoryAclServiceImpl(AclCache springCacheBasedAclCache,
-                                          Cache missingAclCache,
-                                          SidManagingAclService aclService,
-                                          Sid relevantSystemWideSid,
-                                          SidRetrievalStrategy sidRetrievalStrategy,
-                                          AclObjectIdentityProvider oidProvider) {
-        this.springCacheBasedAclCache = springCacheBasedAclCache;
-        this.missingAclCache = missingAclCache;
-        this.aclService = aclService;
-        this.relevantSystemWideSid = relevantSystemWideSid;
-        this.sidRetrievalStrategy = sidRetrievalStrategy;
-        this.oidProvider = oidProvider;
-    }
 
     /**
      * Forgets everything remembered about one identity, whether it carries an ACL or is known not to.

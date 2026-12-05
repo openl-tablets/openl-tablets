@@ -7,6 +7,7 @@ import java.util.Map;
 import java.util.function.BiFunction;
 import java.util.function.Consumer;
 
+import lombok.RequiredArgsConstructor;
 import org.springframework.core.convert.converter.Converter;
 import org.springframework.core.env.PropertyResolver;
 import org.springframework.security.core.GrantedAuthority;
@@ -18,19 +19,12 @@ import org.openl.util.StringUtils;
 /**
  * Converts OAuth2 user info claims to {@link SimpleUser}.
  */
+@RequiredArgsConstructor
 public class UserInfoClaimsConverter implements Converter<Map<String, Object>, SimpleUser> {
 
     private final PropertyResolver propertyResolver;
     private final Consumer<SimpleUser> syncUserData;
     private final BiFunction<String, Collection<? extends GrantedAuthority>, Collection<GrantedAuthority>> privilegeMapper;
-
-    public UserInfoClaimsConverter(PropertyResolver propertyResolver,
-                                   Consumer<SimpleUser> syncUserData,
-                                   BiFunction<String, Collection<? extends GrantedAuthority>, Collection<GrantedAuthority>> privilegeMapper) {
-        this.syncUserData = syncUserData;
-        this.propertyResolver = propertyResolver;
-        this.privilegeMapper = privilegeMapper;
-    }
 
     @Override
     public SimpleUser convert(Map<String, Object> claims) {
