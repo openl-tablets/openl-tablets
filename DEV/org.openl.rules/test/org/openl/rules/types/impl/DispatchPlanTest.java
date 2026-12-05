@@ -172,7 +172,7 @@ class DispatchPlanTest {
             "@type=String\n@in=lob\n",
             "priority.conf",
             "specific lob\n"), Set.of());
-        var plan = new DispatchPlan(model);
+        var plan = DispatchPlan.of(model);
 
         assertEquals(List.of(new DispatchPlan.Check("lob", "lob", Role.IN, List.of())), plan.checks());
         assertTrue(plan.comparePriority(lob("a"), lob("b", "c")) < 0);
@@ -184,7 +184,7 @@ class DispatchPlanTest {
     @Test
     void attributeOfAProjectTakesPartInItsCheck() {
         var model = PropertyModelLoader.load(List.of(PropertyModel.builtIn()), Map.of("channel.properties", "WEB=Web\n"));
-        var plan = new DispatchPlan(model);
+        var plan = DispatchPlan.of(model);
         var context = new DefaultRulesRuntimeContext();
         context.setValue("channel", "WEB");
 
@@ -196,7 +196,7 @@ class DispatchPlanTest {
     void disabledDimensionHasNoCheckAndNoPriorityRule() {
         var model = PropertyModelLoader.load(List.of(PropertyModel.builtIn()),
             Map.of("lob.properties", "@status=disabled\n", "priority.conf", "specific lob\n"));
-        var plan = new DispatchPlan(model);
+        var plan = DispatchPlan.of(model);
 
         assertTrue(plan.checks().stream().noneMatch(check -> "lob".equals(check.property())));
         assertTrue(plan.checks().stream().anyMatch(check -> "state".equals(check.property())));
@@ -210,7 +210,7 @@ class DispatchPlanTest {
 
     @Test
     void rangeOfCodesGoesByTheirOrderInTheFile() {
-        var plan = new DispatchPlan(tiers("@from=minRiskTier\n@to=maxRiskTier\n", Map.of()));
+        var plan = DispatchPlan.of(tiers("@from=minRiskTier\n@to=maxRiskTier\n", Map.of()));
         var context = new DefaultRulesRuntimeContext();
         context.setValue("riskTier", "HIGH");
 
@@ -225,8 +225,8 @@ class DispatchPlanTest {
 
     @Test
     void maxAndMinRulesGoByTheOrderOfTheCodes() {
-        var max = new DispatchPlan(tiers("@from=minRiskTier\n", Map.of("priority.conf", "max minRiskTier\n")));
-        var min = new DispatchPlan(tiers("@from=minRiskTier\n", Map.of("priority.conf", "min minRiskTier\n")));
+        var max = DispatchPlan.of(tiers("@from=minRiskTier\n", Map.of("priority.conf", "max minRiskTier\n")));
+        var min = DispatchPlan.of(tiers("@from=minRiskTier\n", Map.of("priority.conf", "min minRiskTier\n")));
         var medium = tier("minRiskTier", "MEDIUM");
         var high = tier("minRiskTier", "HIGH");
 

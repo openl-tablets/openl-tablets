@@ -15,7 +15,7 @@ import org.openl.rules.table.formatters.FormattersManager;
 import org.openl.rules.table.properties.TableProperties;
 import org.openl.rules.table.properties.def.PropertyDefinitions;
 import org.openl.rules.table.properties.def.TablePropertyDefinition;
-import org.openl.types.impl.DomainOpenClass;
+import org.openl.rules.table.properties.def.ValueTypes;
 
 /**
  * The text a table property's value is written as on the copy API, and the value such a text stands for.
@@ -104,13 +104,12 @@ public final class TablePropertyText {
 
     /** Whether the list of values of the property has every code of the value; a property with no list takes any. */
     private static boolean isListed(TablePropertyDefinition definition, @Nullable Object value) {
-        var type = definition.getType();
-        var element = type.isArray() ? type.getComponentClass() : type;
         // A constant of a Java enum is already one of its list: the formatter read it.
-        if (!(element instanceof DomainOpenClass list) || value == null || element.getInstanceClass().isEnum()) {
+        var list = ValueTypes.codes(definition.getType());
+        if (list == null || value == null) {
             return true;
         }
-        var codes = Set.of(DomainOpenClass.vocabularyValues(list));
+        var codes = Set.of(list);
         var given = value instanceof Object[] values ? values : new Object[]{value};
         return Arrays.stream(given).allMatch(codes::contains);
     }

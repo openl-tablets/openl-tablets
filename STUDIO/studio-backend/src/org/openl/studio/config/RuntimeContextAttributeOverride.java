@@ -43,12 +43,7 @@ class RuntimeContextAttributeOverride implements TypeAttributeOverrideV2 {
             return;
         }
         var properties = node.withObjectProperty(context.getKeyword(SchemaKeyword.TAG_PROPERTIES));
-        var redefined = RuntimeContextModule.redefined(model);
-        model.dimensions()
-                .stream()
-                .filter(RuntimeContextModule::isAttribute)
-                .filter(dimension -> redefined.contains(dimension.name())
-                        || PropertyModel.builtIn().dimension(dimension.name()) == null)
+        RuntimeContextModule.declaredAttributes(model)
                 .forEach(dimension -> describe(properties.putObject(dimension.name()), dimension, context));
         model.dimensions().forEach(dimension -> name(properties.get(dimension.name()), dimension));
     }

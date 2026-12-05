@@ -1,5 +1,4 @@
-const isRecord = (value: unknown): value is Record<string, unknown> =>
-    typeof value === 'object' && value !== null && !Array.isArray(value)
+import { isRecord } from 'components/schemaForm/schema'
 
 /**
  * Names of the codes of every field of the runtime context of a project.
