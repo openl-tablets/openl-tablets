@@ -4,45 +4,13 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Stack;
 
-import lombok.Getter;
-
 import org.openl.rules.tbasic.TBasicSpecificationKey;
 
 /**
  * @author User
  */
 public class LabelManager {
-    private static class LabelType {
-        @Getter
-        private boolean loopLabel;
-
-        @Getter
-        private String name;
-
-        @Override
-        public boolean equals(Object other) {
-            return other instanceof LabelType otherLabelType
-                    && name.equals(otherLabelType.name) && loopLabel == otherLabelType.loopLabel;
-        }
-
-        @Override
-        public int hashCode() {
-            return name.hashCode() + (loopLabel ? 11 : 0);
-        }
-
-        /**
-         * @param labelType the labelType to set
-         */
-        public void setLabelType(String labelType) {
-            name = labelType;
-        }
-
-        /**
-         * @param isLoopLabel the isLoopLabel to set
-         */
-        public void setLoopLabel(boolean isLoopLabel) {
-            loopLabel = isLoopLabel;
-        }
+    private record LabelType(String name, boolean loopLabel) {
     }
 
     private static final String LABEL_INSTRUCTION_PREFIX = "gen_label_";
@@ -70,7 +38,7 @@ public class LabelManager {
     }
 
     public String generateLabel(LabelType labelType) {
-        var namePrefix = labelType.getName();
+        var namePrefix = labelType.name();
         var label = namePrefix + "Label" + nextLabelNumber++;
 
         currentLabels.put(labelType, label);
@@ -83,7 +51,7 @@ public class LabelManager {
 
         if (existingLabels.containsKey(labelType)) {
             label = existingLabels.get(labelType);
-        } else if (!isLoopOperationSet && labelType.isLoopLabel()) {
+        } else if (!isLoopOperationSet && labelType.loopLabel()) {
             label = getLabelFromStack(labelType);
         }
 
@@ -114,7 +82,7 @@ public class LabelManager {
                 return label;
             }
         }
-        throw new IllegalStateException("No enclosing operation has the '%s' label.".formatted(labelType.getName()));
+        throw new IllegalStateException("No enclosing operation has the '%s' label.".formatted(labelType.name()));
     }
 
     private LabelType getLabelType(String labelInstruction) {
@@ -131,8 +99,6 @@ public class LabelManager {
         var loopKeyword = "loop";
         var instructionParts = instruction.split("_");
 
-        var labelType = new LabelType();
-
         // label should contain 1 or 2 parts, first with label name, second with
         // loop keyword
         if (instructionParts.length < 1 || instructionParts.length > 2 || instructionParts.length == 2 && !loopKeyword
@@ -142,12 +108,7 @@ public class LabelManager {
                             labelInstruction));
         }
 
-        labelType.setLabelType(instructionParts[0]);
-        if (instructionParts.length > 1) {
-            labelType.setLoopLabel(true);
-        }
-
-        return labelType;
+        return new LabelType(instructionParts[0], instructionParts.length > 1);
     }
 
     public boolean isLabelInstruction(String labelInstruction) {

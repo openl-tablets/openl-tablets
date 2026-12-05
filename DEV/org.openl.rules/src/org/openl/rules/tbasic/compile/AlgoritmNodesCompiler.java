@@ -1,6 +1,7 @@
 package org.openl.rules.tbasic.compile;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 
 import org.openl.binding.IBindingContext;
@@ -20,11 +21,6 @@ public class AlgoritmNodesCompiler {
     private final CompileContext currentCompileContext;
     private final ParameterConverterManager parameterConverter;
     private final OperationFactory operationFactory;
-
-    private final List<OperationAnalyzer> operationAnalyzers = List.of(
-            new CommonOperations(),
-            new NotCompileOperations(),
-            new NotCheckLabelOperations());
 
     /**
      * Create an instance of <code>AlgoritmNodesCompiler</code>.
@@ -176,13 +172,7 @@ public class AlgoritmNodesCompiler {
             label = labelManager.getLabelByInstruction(conversionStep.getLabelInstruction());
         }
 
-        var operationType = conversionStep.getOperationType();
-        var emittedOperations = new ArrayList<RuntimeOperation>();
-        for (OperationAnalyzer analyzer : operationAnalyzers) {
-            if (analyzer.suits(operationType)) {
-                emittedOperations.addAll(analyzer.getOperations(nodesToCompile, conversionStep, bindingContext));
-            }
-        }
+        var emittedOperations = new ArrayList<>(emit(nodesToCompile, conversionStep, bindingContext));
 
         if (!emittedOperations.isEmpty() && label != null) {
             // register internal generated label label
@@ -193,74 +183,28 @@ public class AlgoritmNodesCompiler {
         return emittedOperations;
     }
 
-    public interface OperationAnalyzer {
-        boolean suits(String operationType);
-
-        List<RuntimeOperation> getOperations(List<AlgorithmTreeNode> nodesToCompile,
-                                             ConversionRuleStep conversionStep,
-                                             IBindingContext bindingContext);
-    }
-
-    private final class CommonOperations implements OperationAnalyzer {
-
-        @Override
-        public boolean suits(String operationType) {
-            return !operationType.startsWith("!");
+    private List<RuntimeOperation> emit(List<AlgorithmTreeNode> nodesToCompile,
+                                        ConversionRuleStep conversionStep,
+                                        IBindingContext bindingContext) {
+        var operationType = conversionStep.getOperationType();
+        if (!operationType.startsWith("!")) {
+            return Collections
+                    .singletonList(operationFactory.createOperation(nodesToCompile, conversionStep, bindingContext));
         }
-
-        @Override
-        public List<RuntimeOperation> getOperations(List<AlgorithmTreeNode> nodesToCompile,
-                                                    ConversionRuleStep conversionStep,
-                                                    IBindingContext bindingContext) {
-            var emittedOperations = new ArrayList<RuntimeOperation>();
-            var emittedOperation = operationFactory
-                    .createOperation(nodesToCompile, conversionStep, bindingContext);
-            emittedOperations.add(emittedOperation);
-            return emittedOperations;
+        if (operationType.equals(OperationType.COMPILE.toString())) {
+            return compileNestedNodes(AlgorithmCompilerTool
+                    .getNestedInstructionsBlock(nodesToCompile, conversionStep.getOperationParam1(), bindingContext),
+                    bindingContext);
         }
-    }
-
-    private final class NotCompileOperations implements OperationAnalyzer {
-
-        @Override
-        public boolean suits(String operationType) {
-            return operationType.equals(OperationType.COMPILE.toString());
-        }
-
-        @Override
-        public List<RuntimeOperation> getOperations(List<AlgorithmTreeNode> nodesToCompile,
-                                                    ConversionRuleStep conversionStep,
-                                                    IBindingContext bindingContext) {
-            List<AlgorithmTreeNode> nodesToProcess;
-            nodesToProcess = AlgorithmCompilerTool
-                    .getNestedInstructionsBlock(nodesToCompile, conversionStep.getOperationParam1(), bindingContext);
-            return new ArrayList<>(compileNestedNodes(nodesToProcess,
-                    bindingContext));
-        }
-    }
-
-    private final class NotCheckLabelOperations implements OperationAnalyzer {
-
-        @Override
-        public boolean suits(String operationType) {
-            return operationType.equals(OperationType.CHECK_LABEL.toString());
-        }
-
-        @Override
-        public List<RuntimeOperation> getOperations(List<AlgorithmTreeNode> nodesToCompile,
-                                                    ConversionRuleStep conversionStep,
-                                                    IBindingContext bindingContext) {
+        if (operationType.equals(OperationType.CHECK_LABEL.toString())) {
             var labelName = (String) parameterConverter
                     .convertParam(nodesToCompile, String.class, conversionStep.getOperationParam1(), bindingContext);
             if (!currentCompileContext.isLabelRegistered(labelName)) {
-                var errorSource = nodesToCompile.getFirst()
-                        .getAlgorithmRow()
-                        .getOperation();
+                var errorSource = nodesToCompile.getFirst().getAlgorithmRow().getOperation();
                 var errorMessage = "Such label is not available from this place: '%s'.".formatted(labelName);
                 BindHelper.processError(errorMessage, errorSource, bindingContext);
             }
-            return List.of();
         }
+        return List.of();
     }
-
 }
