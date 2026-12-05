@@ -4,13 +4,13 @@ import java.lang.reflect.Array;
 import java.lang.reflect.Method;
 import java.util.Arrays;
 import java.util.Map;
+import java.util.function.Supplier;
 
 import lombok.RequiredArgsConstructor;
 
 import org.openl.rules.context.IRulesRuntimeContext;
 import org.openl.rules.lang.xls.binding.XlsModuleOpenClass;
 import org.openl.runtime.IOpenLMethodHandler;
-import org.openl.runtime.IRuntimeEnvBuilder;
 import org.openl.types.IOpenField;
 import org.openl.types.IOpenMember;
 import org.openl.types.IOpenMethod;
@@ -23,7 +23,7 @@ public class OpenLRulesMethodHandler implements IOpenLMethodHandler<Method, IOpe
     private static final Object[] NO_PARAMS = new Object[0];
     private final Object openlInstance;
     private final Map<Method, IOpenMember> methodMap;
-    private final IRuntimeEnvBuilder runtimeEnvBuilder;
+    private final Supplier<IRuntimeEnv> runtimeEnvBuilder;
 
     @Override
     public Object invoke(Method method, Object[] args) throws Exception {
@@ -32,7 +32,7 @@ public class OpenLRulesMethodHandler implements IOpenLMethodHandler<Method, IOpe
         }
 
         var member = methodMap.get(method);
-        var env = runtimeEnvBuilder.buildRuntimeEnv();
+        var env = runtimeEnvBuilder.get();
         args = takeRuntimeContext(args, member, env);
 
         StringBuilder output = null;

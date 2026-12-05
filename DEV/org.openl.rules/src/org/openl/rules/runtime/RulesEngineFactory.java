@@ -6,6 +6,7 @@ import java.util.Arrays;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.concurrent.atomic.AtomicReference;
+import java.util.function.Supplier;
 
 import lombok.Getter;
 import lombok.Setter;
@@ -24,7 +25,6 @@ import org.openl.rules.lang.xls.XlsBinder;
 import org.openl.rules.lang.xls.binding.XlsModuleOpenClass;
 import org.openl.rules.vm.SimpleRulesVM;
 import org.openl.runtime.ASMProxyFactory;
-import org.openl.runtime.IRuntimeEnvBuilder;
 import org.openl.source.IOpenSourceCodeModule;
 import org.openl.source.impl.URLSourceCodeModule;
 import org.openl.types.IOpenClass;
@@ -33,6 +33,7 @@ import org.openl.types.java.JavaOpenClass;
 import org.openl.util.ClassUtils;
 import org.openl.validation.ValidatedCompiledOpenClass;
 import org.openl.validation.ValidationManager;
+import org.openl.vm.IRuntimeEnv;
 import org.openl.xls.Parser;
 import org.openl.xls.RulesCompileContext;
 
@@ -58,7 +59,7 @@ public class RulesEngineFactory<T> {
     private boolean executionMode;
     @Setter
     private @Nullable IDependencyManager dependencyManager;
-    private final IRuntimeEnvBuilder runtimeEnvBuilder = () -> new SimpleRulesVM().getRuntimeEnv();
+    private final Supplier<IRuntimeEnv> runtimeEnvBuilder = () -> new SimpleRulesVM().getRuntimeEnv();
     // Published atomically for the double-checked locking in getOpenL()
     private final AtomicReference<OpenL> openl = new AtomicReference<>();
 
@@ -212,7 +213,7 @@ public class RulesEngineFactory<T> {
             var openClass = ignoreCompilationErrors ? compiled.getOpenClassWithErrors() : compiled.getOpenClass();
             var clz = getInterfaceClass();
             var methodMap = prepareMethodMap(clz, openClass);
-            var openClassInstance = openClass.newInstance(runtimeEnvBuilder.buildRuntimeEnv());
+            var openClassInstance = openClass.newInstance(runtimeEnvBuilder.get());
             var handler = new OpenLRulesMethodHandler(openClassInstance, methodMap, runtimeEnvBuilder);
             return ASMProxyFactory.newProxyInstance(clz.getClassLoader(), handler, clz);
         } catch (OpenlNotCheckedException ex) {
