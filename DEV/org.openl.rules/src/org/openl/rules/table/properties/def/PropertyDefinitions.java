@@ -62,6 +62,11 @@ public final class PropertyDefinitions {
         return valueTypes.get(name);
     }
 
+    /** The value types by their names, in the order of the dimensions. */
+    public Map<String, IOpenClass> valueTypes() {
+        return valueTypes;
+    }
+
     /** Every definition, in the order the properties are listed in. */
     public Collection<TablePropertyDefinition> all() {
         return Collections.unmodifiableCollection(definitions.values());

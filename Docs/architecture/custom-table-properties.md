@@ -526,8 +526,8 @@ Rules String commission(Channel channel)
 - **A clash of names** — a value type named as a Datatype table, or as a class the project imports, is no error.
   The type of the project wins: the name stands for the Datatype or the class, and the vocabulary has no name in
   the rules. The dimension still takes only its codes, and its fields are of the type `String`.
-- **The clash is told** by a warning on the vocabulary, the file of the dimension: two types of different
-  packages share the name, with both packages and the one the name stands for. It is given once per name.
+- **The clash is told** by a warning of the module that declares or imports the type: it names the list and the
+  class the name stands for. It is given once per name, and a module that depends on that one does not repeat it.
 
 ### The built-in types
 
@@ -840,8 +840,12 @@ Each stage is one change that builds and passes on its own.
       '<name>' does not match file name pattern '<pattern>'`, as a constant an enum does not have is.
     - `BusinessFileNameProperties` reads the file name again for every project that declares business properties,
       not only when the built-in properties refused the pattern, so a redefined built-in list is used too.
-    - Still to do: the warning of a clash of names, and the order of the codes in the `<` of a rule and in the
-      dispatcher table, which still compare the codes as texts.
+    - A list of a project whose name a Datatype table or an imported class took gives the warning `The list of
+      values 'Channel' has no name in the rules: the name stands for the type '<class>'.` `XlsBinder` gives it once
+      a module, after its Datatype tables, and not for a name a dependency of the module already took. It is a
+      warning of the module, not of the file of the dimension, and a built-in list gives none.
+    - Still to do: the order of the codes in the `<` of a rule and in the dispatcher table, which still compare
+      the codes as texts.
     - `PropertiesChecker.checkTexts` checks each text a table or a Properties table sets for a `String` dimension
       against its list of values, such as a list a project gives `lob`, and its `@pattern`. The error is
       `Value '<text>' of the property '<name>' is not valid.` followed by `Its list of values has no such code.`,

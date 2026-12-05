@@ -38,6 +38,7 @@ import org.openl.binding.impl.BoundCode;
 import org.openl.binding.impl.ErrorBoundNode;
 import org.openl.binding.impl.cast.CastFactory;
 import org.openl.binding.impl.module.ModuleNode;
+import org.openl.binding.impl.module.ModuleOpenClass;
 import org.openl.conf.LibrariesRegistry;
 import org.openl.conf.OpenLConfigurationException;
 import org.openl.conf.TypeResolver;
@@ -46,6 +47,7 @@ import org.openl.engine.OpenLManager;
 import org.openl.exception.OpenLCompilationException;
 import org.openl.exception.OpenlNotCheckedException;
 import org.openl.message.OpenLMessage;
+import org.openl.message.OpenLMessagesUtils;
 import org.openl.rules.binding.RecursiveOpenMethodPreBinder;
 import org.openl.rules.binding.RulesModuleBindingContext;
 import org.openl.rules.calc.CustomSpreadsheetResultOpenClass;
@@ -87,6 +89,7 @@ import org.openl.types.IMemberMetaInfo;
 import org.openl.types.IMethodSignature;
 import org.openl.types.IOpenClass;
 import org.openl.types.IOpenField;
+import org.openl.types.impl.DomainOpenClass;
 import org.openl.types.impl.OpenMethodHeader;
 import org.openl.types.java.JavaOpenClass;
 import org.openl.util.RuntimeExceptionWrapper;
@@ -347,6 +350,8 @@ public class XlsBinder implements IOpenBinder {
                     customSpreadsheetResultOpenClassMap,
                     openl,
                     rulesModuleBindingContext);
+
+            warnOfHiddenValueTypes(rulesModuleBindingContext, moduleOpenClass);
 
             bindInternal(moduleNode,
                     moduleOpenClass,
@@ -710,6 +715,30 @@ public class XlsBinder implements IOpenBinder {
         }
 
         return new ModuleNode(moduleSyntaxNode, rulesModuleBindingContext.getModule());
+    }
+
+    /**
+     * Warns of every list of values of the project whose name stands for another type: a Datatype table or an
+     * imported class of the name wins, and the list has no name in the rules.
+     *
+     * <p>A name a dependency of the module already took is told by that dependency.
+     */
+    private static void warnOfHiddenValueTypes(RulesModuleBindingContext bindingContext, XlsModuleOpenClass module) {
+        module.getPropertyDefinitions().valueTypes().forEach((name, list) -> {
+            var type = list instanceof DomainOpenClass ? bindingContext.findType(name) : null;
+            if (type != null && type != list && !isTypeOfDependency(module, name)) {
+                bindingContext.addMessage(OpenLMessagesUtils.newWarnMessage(
+                        "The list of values '%s' has no name in the rules: the name stands for the type '%s'."
+                                .formatted(name, type.getJavaName())));
+            }
+        });
+    }
+
+    private static boolean isTypeOfDependency(XlsModuleOpenClass module, String name) {
+        return module.getDependencies()
+                .stream()
+                .map(dependency -> dependency.getCompiledOpenClass().getOpenClassWithErrors())
+                .anyMatch(dependency -> dependency instanceof ModuleOpenClass types && types.findType(name) != null);
     }
 
     /**
