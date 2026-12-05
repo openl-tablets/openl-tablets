@@ -17,6 +17,9 @@
           dependency project never applies to it, and a project that no publisher publishes applies none
     - `Service.groovy` - service interface which defined in `rules-deploy.xml` as `serviceClass`
 - `tests/` - for Test, Data and Run tables
+- `business-properties/` - the business dimensions of this project, see [Business Properties](business-properties.md)
+    - `channel.properties` - a dimension: its settings, its texts and its values
+    - `priority.conf` - the order the versions of a table that fit a call are compared in
 - `tags.properties` - tag definitions of this project
 - `openapi.json` - OpenAPI specification file for reconciliation or rules generation
 - `kafka-deploy.yaml` - Deployment configuration for the Kafka Publisher.
