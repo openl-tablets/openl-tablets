@@ -20,7 +20,7 @@ public class TablePropertyValidatorsWrapper {
     private final String name;
     private final Constraints constraints;
 
-    TablePropertyValidatorsWrapper(TablePropertyDefinition tablePropertyDefinition) {
+    public TablePropertyValidatorsWrapper(TablePropertyDefinition tablePropertyDefinition) {
         name = tablePropertyDefinition.getName();
         constraints = tablePropertyDefinition.getConstraints();
 

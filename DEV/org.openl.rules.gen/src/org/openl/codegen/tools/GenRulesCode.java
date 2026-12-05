@@ -5,15 +5,15 @@ import java.io.IOException;
 import java.io.StringWriter;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-import org.openl.codegen.tools.type.ContextPropertyDefinitionWrappers;
 import org.openl.codegen.tools.type.TablePriorityRuleWrappers;
 import org.openl.codegen.tools.type.TablePropertyDefinitionWrapper;
 import org.openl.codegen.tools.type.TablePropertyDefinitionWrappers;
-import org.openl.codegen.tools.type.TablePropertyValidatorsWrappers;
+import org.openl.codegen.tools.type.TablePropertyValidatorsWrapper;
 import org.openl.rules.binding.TablePropertiesImpl;
 import org.openl.rules.context.DefaultRulesRuntimeContext;
 import org.openl.rules.context.IRulesRuntimeContext;
@@ -38,8 +38,6 @@ public final class GenRulesCode {
     private ContextPropertyDefinition[] contextPropertyDefinitions;
 
     private TablePropertyDefinitionWrappers tablePropertyDefinitionWrappers;
-    private TablePropertyValidatorsWrappers tablePropertyValidatorsWrappers;
-    private ContextPropertyDefinitionWrappers contextPropertyDefinitionWrappers;
     private TablePriorityRuleWrappers tablePriorityRuleWrappers;
 
     public static void main(String[] args) throws Exception {
@@ -137,7 +135,8 @@ public final class GenRulesCode {
 
     private void generateRulesCompileContextCode() throws IOException {
         var variables = new HashMap<String, Object>();
-        variables.put("validatorsDefinitions", tablePropertyValidatorsWrappers.asList());
+        variables.put("validatorsDefinitions",
+                Arrays.stream(tablePropertyDefinitions).map(TablePropertyValidatorsWrapper::new).toList());
 
         String sourceFilePath = getClassSourcePathInRulesModule(RulesCompileContext.class);
 
@@ -160,7 +159,6 @@ public final class GenRulesCode {
         List<TablePropertyDefinitionWrapper> dimensionalTablePropertyDefinitions = tablePropertyDefinitionWrappers
                 .getDimensionalPropertiesWithMatchExpression();
         variables.put("tablePropertyDefinitions", dimensionalTablePropertyDefinitions);
-        variables.put("contextPropertyDefinitionWrappers", contextPropertyDefinitionWrappers);
 
         String sourceFilePath = getClassSourcePathInRulesModule(DefaultPropertiesContextMatcher.class);
 
@@ -196,10 +194,8 @@ public final class GenRulesCode {
 
         tablePropertyDefinitions = loader.getDefinitions();
         tablePropertyDefinitionWrappers = new TablePropertyDefinitionWrappers(tablePropertyDefinitions);
-        tablePropertyValidatorsWrappers = new TablePropertyValidatorsWrappers(tablePropertyDefinitions);
 
         contextPropertyDefinitions = loader.getContextDefinitions();
-        contextPropertyDefinitionWrappers = new ContextPropertyDefinitionWrappers(contextPropertyDefinitions);
 
         var tablePriorityRules = loader.getTablesPriorityRules();
         tablePriorityRuleWrappers = new TablePriorityRuleWrappers(tablePriorityRules);
