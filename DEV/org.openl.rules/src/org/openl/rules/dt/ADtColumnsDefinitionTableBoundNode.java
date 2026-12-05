@@ -35,6 +35,7 @@ import org.openl.rules.dt.element.ConditionHelper;
 import org.openl.rules.fuzzy.OpenLFuzzyUtils;
 import org.openl.rules.lang.xls.binding.ATableBoundNode;
 import org.openl.rules.lang.xls.binding.DTColumnsDefinition;
+import org.openl.rules.lang.xls.binding.DTColumnsDefinitionType;
 import org.openl.rules.lang.xls.binding.ExpressionIdentifier;
 import org.openl.rules.lang.xls.binding.XlsModuleOpenClass;
 import org.openl.rules.lang.xls.syntax.TableSyntaxNode;
@@ -53,7 +54,7 @@ import org.openl.types.impl.MethodSignature;
 import org.openl.types.java.JavaOpenClass;
 import org.openl.vm.IRuntimeEnv;
 
-public abstract class ADtColumnsDefinitionTableBoundNode extends ATableBoundNode implements IMemberBoundNode {
+public class ADtColumnsDefinitionTableBoundNode extends ATableBoundNode implements IMemberBoundNode {
     private static final String PARAMETER_CELL_FORMAT = "Parameter cell format: <type> or <type> <name>";
 
     @Getter
@@ -77,10 +78,12 @@ public abstract class ADtColumnsDefinitionTableBoundNode extends ATableBoundNode
      */
     @Getter
     private @Nullable IGridTable titles;
+    private final DTColumnsDefinitionType type;
 
-    protected ADtColumnsDefinitionTableBoundNode(TableSyntaxNode tableSyntaxNode, OpenL openl) {
+    ADtColumnsDefinitionTableBoundNode(TableSyntaxNode tableSyntaxNode, OpenL openl, DTColumnsDefinitionType type) {
         super(tableSyntaxNode);
         this.openl = Objects.requireNonNull(openl, "openl cannot be null");
+        this.type = type;
     }
 
     public void preBind(XlsModuleOpenClass module, IBindingContext bindingContext) {
@@ -381,11 +384,6 @@ public abstract class ADtColumnsDefinitionTableBoundNode extends ATableBoundNode
         titles = null;
     }
 
-    protected abstract DTColumnsDefinition createDefinition(IOpenMethodHeader header,
-                                                            String expression,
-                                                            List<ExpressionIdentifier> identifiers,
-                                                            Map<String, List<IParameterDeclaration>> dtDTColumnsDefinitionParameters);
-
     protected final void createAndAddDefinition(IOpenMethodHeader header,
                                                 Map<String, List<IParameterDeclaration>> parameters,
                                                 IGridTable expressionTable,
@@ -393,11 +391,14 @@ public abstract class ADtColumnsDefinitionTableBoundNode extends ATableBoundNode
         var expressionCellSourceCodeModule = new GridCellSourceCodeModule(expressionTable,
                 bindingContext);
         var parsedCode = openl.getParser().parseAsMethodBody(expressionCellSourceCodeModule);
-        var dtColumnsDefinition = createDefinition(header,
+        var dtColumnsDefinition = new DTColumnsDefinition(type,
+                getTableName(),
+                header,
                 expressionCell.getStringValue() != null ? expressionCell.getStringValue() : StringUtils.EMPTY,
                 parsedCode.getErrors().length == 0 ? DecisionTableUtils.extractIdentifiers(parsedCode.getTopNode())
                         : List.of(),
-                parameters);
+                parameters,
+                getTableSyntaxNode());
         dtColumnsDefinition.setCompositeMethodInitializer(() -> this.addTo(getXlsModuleOpenClass()));
         definitions.put(dtColumnsDefinition,
                 new PreBindDetails(expressionCellSourceCodeModule, expressionCell, header));
@@ -539,19 +540,19 @@ public abstract class ADtColumnsDefinitionTableBoundNode extends ATableBoundNode
                           CompositeMethod compositeMethod,
                           IBindingContext bindingContext) {
         if (StringUtils.isBlank(expressionCellSourceCodeModule.getCode())) {
-            if (isConditions()) {
+            if (type == DTColumnsDefinitionType.CONDITION) {
                 BindHelper.processError("Expression is required for a condition.",
                         expressionCellSourceCodeModule,
                         bindingContext);
                 return;
-            } else if (isActions()) {
+            } else if (type == DTColumnsDefinitionType.ACTION) {
                 BindHelper.processError("Expression is required for an action.",
                         expressionCellSourceCodeModule,
                         bindingContext);
                 return;
             }
         }
-        if (isConditions() && compositeMethod.getType().getInstanceClass() != boolean.class && compositeMethod.getType()
+        if (type == DTColumnsDefinitionType.CONDITION && compositeMethod.getType().getInstanceClass() != boolean.class && compositeMethod.getType()
                 .getInstanceClass() != Boolean.class) {
 
             if (isSimplifiedSyntaxUsed(expressionCellSourceCodeModule.getCode(), header.getSignature())) {
@@ -643,8 +644,4 @@ public abstract class ADtColumnsDefinitionTableBoundNode extends ATableBoundNode
                     cell.getStringValue());
         }
     }
-
-    protected abstract boolean isConditions();
-
-    protected abstract boolean isActions();
 }

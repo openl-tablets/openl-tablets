@@ -1,34 +1,41 @@
 package org.openl.rules.dt.storage;
 
+import static org.openl.rules.dt.storage.IStorage.StorageType.ELSE;
+import static org.openl.rules.dt.storage.IStorage.StorageType.SPACE;
+import static org.openl.rules.dt.storage.StorageUtils.isFormula;
+
 import java.util.Map;
 
-public class ObjectStorageBuilder extends StorageBuilder<Object> {
+import lombok.Getter;
+
+public class ObjectStorageBuilder implements IStorageBuilder {
 
     private static final int MIN_MAPPED_SIZE = 16;
     final ObjectStorage storage;
+    @Getter
+    final StorageInfo info = new StorageInfo();
 
     ObjectStorageBuilder(int size) {
         this.storage = new ObjectStorage(size);
     }
 
     @Override
-    public void writeValue(Object value, int index) {
-        storage.setValue(index, value);
-    }
+    public void writeObject(Object loadedValue, int index) {
+        if (loadedValue == null || loadedValue == SPACE) {
+            storage.setSpace(index);
+            info.addSpaceIndex();
+        } else if (loadedValue == ELSE) {
+            storage.setElse(index);
+            info.addElseIndex();
+        } else if (isFormula(loadedValue)) {
+            storage.setFormula(index, loadedValue);
+            info.addFormulaIndex();
+        } else {
+            Map<Object, Integer> diffValues = info.getUniqueIndex();
+            diffValues.putIfAbsent(loadedValue, diffValues.size());
 
-    @Override
-    public void writeSpace(int index) {
-        storage.setSpace(index);
-    }
-
-    @Override
-    public void writeElse(int index) {
-        storage.setElse(index);
-    }
-
-    @Override
-    public void writeFormula(Object formula, int index) {
-        storage.setFormula(index, formula);
+            storage.setValue(index, loadedValue);
+        }
     }
 
     @Override
@@ -121,11 +128,6 @@ public class ObjectStorageBuilder extends StorageBuilder<Object> {
         double uniqueValues = info.getTotalNumberOfUniqueValues();
 
         return uniqueValues / size() < 0.7 && uniqueValues > 0;
-    }
-
-    @Override
-    protected void checkMinMax(Object loadedValue) {
-        // DO NOTHING
     }
 
     @Override

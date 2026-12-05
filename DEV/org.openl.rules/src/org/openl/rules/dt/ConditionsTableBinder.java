@@ -1,8 +1,7 @@
 package org.openl.rules.dt;
 
-import org.openl.OpenL;
-import org.openl.rules.lang.xls.binding.XlsModuleOpenClass;
-import org.openl.rules.lang.xls.syntax.TableSyntaxNode;
+import org.openl.rules.lang.xls.binding.DTColumnsDefinitionType;
+
 
 /**
  * Binder for conditions table.
@@ -14,12 +13,7 @@ public class ConditionsTableBinder extends ADtColumnsDefinitionTableBinder {
     private static final String DEFAULT_TABLE_NAME_PREFIX = "Conditions: ";
 
     public ConditionsTableBinder() {
-        super(DEFAULT_TABLE_NAME_PREFIX);
-    }
-
-    @Override
-    protected ADtColumnsDefinitionTableBoundNode makeNode(TableSyntaxNode tsn, XlsModuleOpenClass module, OpenL openl) {
-        return new ConditionsTableBoundNode(tsn, openl);
+        super(DEFAULT_TABLE_NAME_PREFIX, DTColumnsDefinitionType.CONDITION);
     }
 
 }

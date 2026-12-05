@@ -2,11 +2,14 @@ package org.openl.rules.dt;
 
 import static org.openl.util.TableNameChecker.NAME_ERROR_MESSAGE;
 
+import java.util.Objects;
+
 import org.openl.OpenL;
 import org.openl.binding.IMemberBoundNode;
 import org.openl.message.OpenLMessagesUtils;
 import org.openl.rules.binding.RulesModuleBindingContext;
 import org.openl.rules.data.DataNodeBinder;
+import org.openl.rules.lang.xls.binding.DTColumnsDefinitionType;
 import org.openl.rules.lang.xls.binding.XlsModuleOpenClass;
 import org.openl.rules.lang.xls.syntax.TableSyntaxNode;
 import org.openl.rules.lang.xls.types.meta.DtColumnsDefinitionMetaInfoReader;
@@ -15,12 +18,11 @@ import org.openl.util.TableNameChecker;
 public abstract class ADtColumnsDefinitionTableBinder extends DataNodeBinder {
 
     final String tableNamePrefix;
+    private final DTColumnsDefinitionType type;
 
-    protected ADtColumnsDefinitionTableBinder(String tableNamePrefix) {
-        if (tableNamePrefix == null) {
-            throw new NullPointerException();
-        }
-        this.tableNamePrefix = tableNamePrefix;
+    protected ADtColumnsDefinitionTableBinder(String tableNamePrefix, DTColumnsDefinitionType type) {
+        this.tableNamePrefix = Objects.requireNonNull(tableNamePrefix);
+        this.type = type;
     }
 
     /** Writes the definitions of the table into the module as it binds them: not bound alone. */
@@ -35,7 +37,7 @@ public abstract class ADtColumnsDefinitionTableBinder extends DataNodeBinder {
                                     RulesModuleBindingContext bindingContext,
                                     XlsModuleOpenClass module) throws Exception {
 
-        var aDtColumnsDefinitionTableBoundNode = makeNode(tsn, module, openl);
+        var aDtColumnsDefinitionTableBoundNode = new ADtColumnsDefinitionTableBoundNode(tsn, openl, type);
 
         var in = parseTableName(tsn);
         String tableName;
@@ -55,8 +57,4 @@ public abstract class ADtColumnsDefinitionTableBinder extends DataNodeBinder {
 
         return aDtColumnsDefinitionTableBoundNode;
     }
-
-    protected abstract ADtColumnsDefinitionTableBoundNode makeNode(TableSyntaxNode tsn,
-                                                                   XlsModuleOpenClass module,
-                                                                   OpenL openl);
 }

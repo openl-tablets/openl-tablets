@@ -9,7 +9,7 @@ import org.openl.rules.dt.DTScale.RowScale;
 public class ScaleStorageBuilder implements IStorageBuilder {
 
     private final RowScale scale;
-    private final StorageBuilder sb;
+    private final ObjectStorageBuilder sb;
 
     @Override
     public void writeObject(Object loadedValue, int index) {
