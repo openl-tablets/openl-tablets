@@ -11,6 +11,10 @@ import java.util.TreeMap;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonView;
 import io.swagger.v3.oas.annotations.Parameter;
+import lombok.AccessLevel;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
+import lombok.experimental.Accessors;
 
 import org.openl.studio.common.model.GenericView;
 import org.openl.studio.projects.model.project.status.ProjectStatusViewModel;
@@ -138,6 +142,9 @@ public class ProjectViewModel extends AProjectViewModel {
         return new Builder();
     }
 
+    @Setter
+    @Accessors(fluent = true)
+    @NoArgsConstructor(access = AccessLevel.PRIVATE)
     public static class Builder extends ABuilder<Builder> {
         private String modifiedBy;
         private ZonedDateTime modifiedAt;
@@ -146,7 +153,9 @@ public class ProjectViewModel extends AProjectViewModel {
         private String path;
         private final Map<String, String> tags = new HashMap<>();
         private String comment;
+        @Setter(AccessLevel.NONE)
         private List<ProjectDependencyViewModel> dependencies;
+        @Setter(AccessLevel.NONE)
         private List<ProjectDependencyViewModel> usedBy;
         private List<String> libraries;
         private DescriptorViewModel descriptor;
@@ -159,29 +168,6 @@ public class ProjectViewModel extends AProjectViewModel {
         private ProjectCapabilities capabilities;
         private ProjectStatusViewModel compileStatus;
 
-        private Builder() {
-        }
-
-        public Builder modifiedBy(String modifiedBy) {
-            this.modifiedBy = modifiedBy;
-            return this;
-        }
-
-        public Builder lockInfo(ProjectLockInfo lockInfo) {
-            this.lockInfo = lockInfo;
-            return this;
-        }
-
-        public Builder modifiedAt(ZonedDateTime modifiedAt) {
-            this.modifiedAt = modifiedAt;
-            return this;
-        }
-
-        public Builder revision(String revision) {
-            this.revision = revision;
-            return this;
-        }
-
         public Builder path(String path) {
             this.path = StringUtils.isEmpty(path) ? null : path;
             return this;
@@ -189,11 +175,6 @@ public class ProjectViewModel extends AProjectViewModel {
 
         public Builder addTag(String name, String value) {
             this.tags.put(name, value);
-            return this;
-        }
-
-        public Builder comment(String comment) {
-            this.comment = comment;
             return this;
         }
 
@@ -205,61 +186,11 @@ public class ProjectViewModel extends AProjectViewModel {
             return this;
         }
 
-        public Builder libraries(List<String> libraries) {
-            this.libraries = libraries;
-            return this;
-        }
-
         public Builder addUsedBy(ProjectDependencyViewModel usedBy) {
             if (this.usedBy == null) {
                 this.usedBy = new ArrayList<>();
             }
             this.usedBy.add(usedBy);
-            return this;
-        }
-
-        public Builder descriptor(DescriptorViewModel descriptor) {
-            this.descriptor = descriptor;
-            return this;
-        }
-
-        public Builder branchProtected(boolean branchProtected) {
-            this.branchProtected = branchProtected;
-            return this;
-        }
-
-        public Builder branchDefault(boolean branchDefault) {
-            this.branchDefault = branchDefault;
-            return this;
-        }
-
-        public Builder inDefaultBranch(boolean inDefaultBranch) {
-            this.inDefaultBranch = inDefaultBranch;
-            return this;
-        }
-
-        public Builder overwritesNewerRevision(boolean overwritesNewerRevision) {
-            this.overwritesNewerRevision = overwritesNewerRevision;
-            return this;
-        }
-
-        public Builder readOnly(boolean readOnly) {
-            this.readOnly = readOnly;
-            return this;
-        }
-
-        public Builder repositoryInfo(ProjectRepositoryModel repositoryInfo) {
-            this.repositoryInfo = repositoryInfo;
-            return this;
-        }
-
-        public Builder capabilities(ProjectCapabilities capabilities) {
-            this.capabilities = capabilities;
-            return this;
-        }
-
-        public Builder compileStatus(ProjectStatusViewModel compileStatus) {
-            this.compileStatus = compileStatus;
             return this;
         }
 
