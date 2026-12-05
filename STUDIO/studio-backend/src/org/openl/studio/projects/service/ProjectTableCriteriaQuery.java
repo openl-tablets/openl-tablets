@@ -2,12 +2,12 @@ package org.openl.studio.projects.service;
 
 import java.util.Collection;
 import java.util.Collections;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
 import lombok.Getter;
+import lombok.Singular;
 
 import org.openl.studio.projects.model.tables.TableSearchScope;
 import org.openl.studio.projects.model.tables.TableSort;
@@ -40,17 +40,25 @@ public class ProjectTableCriteriaQuery {
     @Getter
     private final TableSort sort;
 
-    private ProjectTableCriteriaQuery(Builder builder) {
-        this.kinds = builder.kinds == null ? List.of()
-                : Collections.unmodifiableCollection(builder.kinds);
-        this.name = builder.name;
-        this.module = builder.module;
-        this.header = builder.header;
-        this.text = builder.text;
-        this.scope = builder.scope;
-        this.properties = Map.copyOf(builder.properties);
-        this.includeOther = builder.includeOther;
-        this.sort = builder.sort;
+    @lombok.Builder(builderClassName = "Builder")
+    private ProjectTableCriteriaQuery(Collection<String> kinds,
+                                      String name,
+                                      String module,
+                                      String header,
+                                      String text,
+                                      TableSearchScope scope,
+                                      @Singular("property") Map<String, Object> properties,
+                                      boolean includeOther,
+                                      TableSort sort) {
+        this.kinds = kinds == null ? List.of() : Collections.unmodifiableCollection(kinds);
+        this.name = name;
+        this.module = module;
+        this.header = header;
+        this.text = text;
+        this.scope = scope;
+        this.properties = Map.copyOf(properties);
+        this.includeOther = includeOther;
+        this.sort = sort;
     }
 
     public Optional<String> getName() {
@@ -96,69 +104,8 @@ public class ProjectTableCriteriaQuery {
         return Optional.ofNullable(scope);
     }
 
-    public static Builder builder() {
-        return new Builder();
-    }
-
     public static class Builder {
-        private Collection<String> kinds;
-        private String name;
-        private String module;
-        private String header;
-        private String text;
-        private TableSearchScope scope;
-        private final Map<String, Object> properties = new HashMap<>();
-        private boolean includeOther;
         private TableSort sort = TableSort.NAME;
-
-        public Builder kinds(Collection<String> kinds) {
-            this.kinds = kinds;
-            return this;
-        }
-
-        public Builder includeOther(boolean includeOther) {
-            this.includeOther = includeOther;
-            return this;
-        }
-
-        public Builder sort(TableSort sort) {
-            this.sort = sort;
-            return this;
-        }
-
-        public Builder name(String name) {
-            this.name = name;
-            return this;
-        }
-
-        public Builder module(String module) {
-            this.module = module;
-            return this;
-        }
-
-        public Builder header(String header) {
-            this.header = header;
-            return this;
-        }
-
-        public Builder text(String text) {
-            this.text = text;
-            return this;
-        }
-
-        public Builder scope(TableSearchScope scope) {
-            this.scope = scope;
-            return this;
-        }
-
-        public Builder property(String name, Object value) {
-            this.properties.put(name, value);
-            return this;
-        }
-
-        public ProjectTableCriteriaQuery build() {
-            return new ProjectTableCriteriaQuery(this);
-        }
     }
 
 }
