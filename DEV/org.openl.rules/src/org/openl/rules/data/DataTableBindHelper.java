@@ -827,7 +827,6 @@ public class DataTableBindHelper {
         private IOpenField[] fieldAccessorChain;
         private boolean hasAccessByArrayId;
         private final StringBuilder partPathFromRoot = new StringBuilder();
-        private final boolean isResult;
         private final boolean multiRowsArentSupported;
         private boolean stop;
 
@@ -839,7 +838,7 @@ public class DataTableBindHelper {
             this.table = table;
             this.type = type;
             this.loadedFieldType = type;
-            this.isResult = fieldAccessorChainTokens[0].getIdentifier()
+            var isResult = fieldAccessorChainTokens[0].getIdentifier()
                     .startsWith(TestMethodHelper.EXPECTED_RESULT_NAME) || fieldAccessorChainTokens[0].getIdentifier()
                     .startsWith(TestMethodHelper.EXPECTED_ERROR);
             var last = fieldAccessorChainTokens.length - 1;

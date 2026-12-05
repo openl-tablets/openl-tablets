@@ -35,11 +35,6 @@ public class CastNode extends ABoundNode {
     }
 
     @Override
-    public IBoundNode getTargetNode() {
-        return null;
-    }
-
-    @Override
     public IOpenClass getType() {
         return castedType;
     }
