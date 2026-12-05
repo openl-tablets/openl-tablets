@@ -880,7 +880,14 @@ Each stage is one change that builds and passes on its own.
       with no folder is the schema of the bean, unchanged.
     - The enumerations of the context are written in the schema of the context itself, as before, so no schema is
       renamed after a value type.
-    - Still to do: the message in the language of `Accept-Language`; logging; a test through a running service.
+    - `PropertyModel.dimension(name, locale)` gives a dimension with the texts of a language. The model keeps the
+      files of the languages of its layers: a text falls back to the language without its country, then to the
+      file with no language, and a project that replaces a list drops the display names the lower layers gave it.
+    - The message of a pattern is given in the language of the request, which `RulesRuntimeContextFactory` keeps for
+      the thread that serves it.
+    - Logging needs no change: a stored request and response hold the JSON of the context, which the same mapper
+      writes with the attributes of the project.
+    - Still to do: a test through a running service.
 8. **OpenL Studio.** The REST definitions from the model, the editors, the MCP tool.
 9. **Documentation.** `Docs/ref/business-properties.md` as the specification, with the properties reference of
    `Docs/ref/table-types.md` pointing at the built-in files; `Docs/ref/project-structure.md`; the Reference Guide
