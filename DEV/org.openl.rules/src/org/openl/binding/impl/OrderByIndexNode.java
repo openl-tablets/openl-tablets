@@ -2,7 +2,7 @@ package org.openl.binding.impl;
 
 import java.util.ArrayList;
 import java.util.Comparator;
-import java.util.Map;
+import java.util.List;
 import java.util.TreeMap;
 
 import lombok.Getter;
@@ -54,44 +54,16 @@ class OrderByIndexNode<T extends Comparable<T>> extends ABoundNode {
             return null;
         }
 
-        var map = new TreeMap<>(
+        // Elements with equal keys keep the order they come in.
+        var map = new TreeMap<T, List<Object>>(
                 Comparator.<T>nullsLast(isDecreasing ? Comparator.reverseOrder() : Comparator.naturalOrder()));
 
         variables.forEach(targetNode.getType().getAggregateInfo().getIterator(target),
                 env,
-                (element, value) -> putElement(map, (T) orderBy.evaluate(env), sourceIsArray ? element : value));
+                (element, value) -> map.computeIfAbsent((T) orderBy.evaluate(env), key -> new ArrayList<>())
+                        .add(sourceIsArray ? element : value));
 
-        var objects = new ArrayList<>();
-        for (Object element : map.values()) {
-            if (element instanceof OrderList list) {
-                objects.addAll(list);
-            } else {
-                objects.add(element);
-            }
-        }
+        var objects = map.values().stream().flatMap(List::stream).toList();
         return CollectionUtils.toArray(objects, componentClass);
-    }
-
-    /**
-     * Puts the element by its key. Elements with equal keys are collected into a list in the order they are put.
-     */
-    private static <K> void putElement(Map<K, Object> map, K key, Object element) {
-        var prev = map.put(key, element);
-        if (prev != null) {
-            OrderList list;
-            if (prev.getClass() != OrderList.class) {
-                list = new OrderList();
-                list.add(prev);
-            } else {
-                list = (OrderList) prev;
-            }
-
-            list.add(element);
-            map.put(key, list);
-        }
-    }
-
-    private static class OrderList extends ArrayList<Object> {
-        private static final long serialVersionUID = 1L;
     }
 }
