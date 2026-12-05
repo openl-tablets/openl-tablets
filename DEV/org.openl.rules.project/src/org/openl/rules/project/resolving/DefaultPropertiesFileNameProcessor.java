@@ -180,8 +180,7 @@ public class DefaultPropertiesFileNameProcessor implements PropertiesFileNamePro
         for (String propertyName : propertyGroup) {
             var definition = definitions.byName(propertyName);
             if (definition == null) {
-                throw new InvalidFileNamePatternException(
-                        "Found unsupported property '%s' in file name pattern.".formatted(propertyName));
+                throw new UnknownFileNamePropertyException(propertyName);
             }
             if (!propertyNames.add(propertyName)) {
                 throw new InvalidFileNamePatternException(

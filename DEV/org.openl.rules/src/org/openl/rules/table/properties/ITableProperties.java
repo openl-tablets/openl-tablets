@@ -5,6 +5,7 @@ import java.util.Map;
 import org.openl.rules.lang.xls.syntax.TableSyntaxNode;
 import org.openl.rules.table.ILogicalTable;
 import org.openl.rules.table.properties.def.DefaultPropertyDefinitions;
+import org.openl.rules.table.properties.def.PropertyDefinitions;
 import org.openl.rules.table.properties.def.TablePropertyDefinitionUtils;
 import org.openl.rules.table.properties.inherit.InheritanceLevel;
 
@@ -287,5 +288,11 @@ public interface ITableProperties {
     void setDefaultProperties(Map<String, Object> defaultProperties);
 
     void setCurrentTableType(String currentTableType);
+
+    /**
+     * The definitions of the properties of the project the table belongs to: the built-in properties and the
+     * business properties the project declares.
+     */
+    PropertyDefinitions getDefinitions();
 
 }

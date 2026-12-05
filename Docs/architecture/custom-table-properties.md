@@ -679,7 +679,7 @@ project: the definitions of its model.
 | `TableVersionService`, `OpenLTableUtils.dimensionsOf` | The dimensions of the model, so two tables that differ by a property of the project are two versions |
 | Search by `properties.<name>` | Reads the value by the type of the model |
 | Property editors | The choices come from the list of values of the project, with its display names |
-| Run, trace and benchmark input | The schema of the runtime context from the mapper of the project. `RuntimeContextAttributeOverride` adds the attributes of the model: the type, the codes, the pattern, and the display names of the codes under `x-labels`. The request is read by the `RuntimeContextModule` of OpenL Rule Services |
+| Run, trace and benchmark input | The schema of the runtime context from the mapper of the project. `RuntimeContextAttributeOverride` adds the attributes of the model: the type, the codes, the pattern, and the display names of the codes under `x-labels`. A built-in list has its display names under `x-labels` too, so the form keeps no names of its own and shows the codes of a list that has none. The request is read by the `RuntimeContextModule` of OpenL Rule Services |
 | `ProjectDescriptorValidator` | Checks a file name pattern against the built-in properties and those of the folder of the working copy (`BusinessProperties.own`). A property no definition names is an `UnknownFileNamePropertyException`; in a project with dependencies, which may declare it, it is left to the compilation |
 
 Two screens spell out built-in names themselves:

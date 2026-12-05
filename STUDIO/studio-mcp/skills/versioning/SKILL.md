@@ -25,7 +25,9 @@ mechanics are in the guides Studio serves — find them with `openl_list_guides`
   in a File Name** (`CW`, `Any`) — inherited properties and module versioning.
 - `spec/rules.xml` — `properties-file-name-pattern`.
 
-Allowed property names, types and enum values for a table: `openl_list_table_property_definitions`.
+Allowed property names, types and enum values for a table: `openl_list_table_property_definitions`. A project may
+declare dimensions of its own in its folder `business-properties` (`spec/business-properties`), such as `channel`;
+the list names them with their codes, and a table is versioned by them as by the built-in ones.
 
 ## Procedure
 

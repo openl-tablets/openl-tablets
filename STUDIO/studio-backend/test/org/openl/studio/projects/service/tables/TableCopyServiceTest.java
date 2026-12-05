@@ -30,6 +30,7 @@ import org.openl.rules.lang.xls.syntax.TableSyntaxNode;
 import org.openl.rules.lang.xls.syntax.TableSyntaxNodeAdapter;
 import org.openl.rules.project.resolving.ProjectResolver;
 import org.openl.rules.table.IOpenLTable;
+import org.openl.rules.table.properties.def.PropertyDefinitions;
 import org.openl.rules.tableeditor.model.TableEditorModel;
 import org.openl.rules.ui.ProjectModel;
 import org.openl.rules.ui.WebStudio;
@@ -47,6 +48,8 @@ import org.openl.studio.projects.service.tables.write.TableWriter;
  * with a merged header and a {@code String[]} column, so the copy exercises styles, merges and a typed column at once.
  */
 class TableCopyServiceTest {
+
+    private static final PropertyDefinitions BUILT_IN = PropertyDefinitions.builtIn();
 
     private static final Path FIXTURE = Path
             .of("test-resources/org/openl/studio/projects/service/tables/copy/BankLimits.xlsx");
@@ -535,7 +538,7 @@ class TableCopyServiceTest {
         var grid = table.table().getGridTable();
         grid.edit();
         try {
-            new TableEditorModel(table.table()).setProperty(name, TablePropertyText.parse(name, value));
+            new TableEditorModel(table.table()).setProperty(name, TablePropertyText.parse(BUILT_IN, name, value));
         } finally {
             grid.stopEditing();
         }

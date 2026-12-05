@@ -61,7 +61,7 @@ public final class RuntimeContextModule extends SimpleModule {
         .collect(Collectors.toUnmodifiableSet());
 
     /** Makes the mapper read and write the context attributes of the model, and remember the model. */
-    static void register(ObjectMapper mapper, PropertyModel model) {
+    public static void register(ObjectMapper mapper, PropertyModel model) {
         mapper.registerModule(new RuntimeContextModule(model));
         mapper.setConfig(mapper.getSerializationConfig().withAttribute(PropertyModel.class, model));
     }
