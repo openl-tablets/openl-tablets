@@ -1,0 +1,1 @@
+ERROR: business-properties/channel.properties:1: 'AGENT,BROKER' is not a code: a code is a text with no comma.

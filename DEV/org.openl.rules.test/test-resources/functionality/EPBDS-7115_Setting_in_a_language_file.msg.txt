@@ -1,0 +1,1 @@
+ERROR: business-properties/channel_fr.properties:1: The setting '@type' is given in 'channel.properties' only.

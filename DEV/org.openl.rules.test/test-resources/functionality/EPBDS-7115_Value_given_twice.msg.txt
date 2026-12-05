@@ -1,0 +1,1 @@
+ERROR: business-properties/channel.properties:2: The value 'AGENT' is given twice.

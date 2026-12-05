@@ -1,0 +1,1 @@
+ERROR: business-properties/channel.properties: An Enum needs a list of values.

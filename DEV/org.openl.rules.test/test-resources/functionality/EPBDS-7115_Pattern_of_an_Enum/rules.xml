@@ -1,0 +1,8 @@
+<project>
+    <name>EPBDS-7115_Pattern_of_an_Enum</name>
+    <modules>
+        <module>
+            <rules-root path="rules/Main"/>
+        </module>
+    </modules>
+</project>

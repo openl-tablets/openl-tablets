@@ -1,0 +1,8 @@
+<project>
+    <name>EPBDS-7115_Text_out_of_the_list_of_a_String</name>
+    <modules>
+        <module>
+            <rules-root path="rules/Main"/>
+        </module>
+    </modules>
+</project>

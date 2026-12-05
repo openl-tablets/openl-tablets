@@ -1,0 +1,8 @@
+<project>
+    <name>EPBDS-7115_Property_of_a_built_in_dimension</name>
+    <modules>
+        <module>
+            <rules-root path="rules/Main"/>
+        </module>
+    </modules>
+</project>

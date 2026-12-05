@@ -1,0 +1,1 @@
+ERROR: business-properties/priority.conf:2: 'latest startRequestDate' is not a rule. A rule is 'max', 'min' or 'specific' and the name of a property.

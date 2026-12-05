@@ -1,0 +1,14 @@
+<project>
+    <name>EPBDS-7115_Dependency_type_changed</name>
+    <modules>
+        <module>
+            <rules-root path="rules/Main"/>
+        </module>
+    </modules>
+    <dependencies>
+        <dependency>
+            <name>Shared_age</name>
+            <autoIncluded>true</autoIncluded>
+        </dependency>
+    </dependencies>
+</project>

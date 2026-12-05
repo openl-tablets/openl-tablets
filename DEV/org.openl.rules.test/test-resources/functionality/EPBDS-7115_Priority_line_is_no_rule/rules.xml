@@ -1,0 +1,8 @@
+<project>
+    <name>EPBDS-7115_Priority_line_is_no_rule</name>
+    <modules>
+        <module>
+            <rules-root path="rules/Main"/>
+        </module>
+    </modules>
+</project>

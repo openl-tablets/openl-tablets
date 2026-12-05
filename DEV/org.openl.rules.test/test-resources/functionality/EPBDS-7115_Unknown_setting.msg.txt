@@ -1,0 +1,1 @@
+ERROR: business-properties/channel.properties:1: The key '@kind' is unknown.

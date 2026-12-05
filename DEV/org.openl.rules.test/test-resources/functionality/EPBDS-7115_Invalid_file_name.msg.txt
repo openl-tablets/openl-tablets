@@ -1,0 +1,1 @@
+ERROR: business-properties/SalesChannel.properties:1: 'SalesChannel' is not a name: a name is in lower camel case, as 'salesChannel'.
