@@ -7,6 +7,7 @@ import java.util.IdentityHashMap;
 import java.util.Map;
 
 import com.fasterxml.jackson.core.JsonParser;
+import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.core.JsonToken;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.util.TokenBuffer;
@@ -63,7 +64,9 @@ public class TableInputParserServiceImpl implements TableInputParserService {
         } catch (IOException e) {
             // The input is typed or pasted by the user, so a value that does not fit the signature is a
             // client error, not a server failure.
-            throw new BadRequestException("table.input.invalid.message", new Object[]{e.getMessage()});
+            // The place in the source Jackson adds to its message tells the user nothing
+            var message = e instanceof JsonProcessingException json ? json.getOriginalMessage() : e.getMessage();
+            throw new BadRequestException("table.input.invalid.message", new Object[]{message});
         }
     }
 

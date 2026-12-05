@@ -46,11 +46,13 @@ import org.openl.rules.table.properties.model.Status;
  * type of its dimension: a date, a whole number or a text.
  *
  * <p>A text that is no code of the list of values of the dimension, or that does not match its pattern, is refused,
- * and so is a value of another type. The message of a pattern is given in the language of the request. A key the project does not declare is dropped, or refused when the mapper fails
- * on unknown properties.
+ * and so is a value of another type. The message of a pattern is given in the language of the request. A key the
+ * project does not declare is dropped, or refused when the mapper fails on unknown properties.
  *
  * @author Yury Molchan
  */
+// Sonar reads the annotation of the class as one of its nested classes too.
+@SuppressWarnings("java:S6665")
 @NullMarked
 public final class RuntimeContextModule extends SimpleModule {
 
@@ -172,7 +174,7 @@ public final class RuntimeContextModule extends SimpleModule {
     /** Reads the context as a bean, then gives every attribute of a project the type of its dimension. */
     private static final class Reader extends DelegatingDeserializer {
 
-        private final PropertyModel model;
+        private final transient PropertyModel model;
         private final Set<String> redefined;
 
         Reader(JsonDeserializer<?> delegate, PropertyModel model, Set<String> redefined) {
@@ -217,7 +219,7 @@ public final class RuntimeContextModule extends SimpleModule {
             }
             return switch (dimension.type()) {
                 case DATE -> switch (value) {
-                    case String text -> context.parseDate(text);
+                    case String text -> date(parser, context, name, text);
                     case Number millis -> new Date(millis.longValue());
                     default -> throw refused(parser, name, value, "A date is expected.", Date.class);
                 };
@@ -234,6 +236,15 @@ public final class RuntimeContextModule extends SimpleModule {
                     throw refused(parser, name, value, "A text is expected.", String.class);
                 }
             };
+        }
+
+        private static Date date(JsonParser parser, DeserializationContext context, String name, String text)
+                throws IOException {
+            try {
+                return context.parseDate(text);
+            } catch (IllegalArgumentException e) {
+                throw refused(parser, name, text, "A date is expected.", Date.class);
+            }
         }
 
         private static String checked(JsonParser parser, Dimension dimension, String text) throws IOException {
