@@ -5,6 +5,7 @@ import java.io.IOException;
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collection;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -56,6 +57,7 @@ public class KafkaRuleServicePublisher implements RuleServicePublisher {
 
 
     private static final ObjectMapper YAML = new ObjectMapper(new YAMLFactory());
+    private static final Class<?>[] CONSTRUCTOR_ARGUMENTS = {OpenLService.class, ObjectMapper.class, Method.class};
 
     private final Map<OpenLService, Triple<Collection<KafkaService>, Collection<KafkaProducer<?, ?>>, Collection<KafkaConsumer<?, ?>>>> runningServices = new HashMap<>();
 
@@ -150,10 +152,13 @@ public class KafkaRuleServicePublisher implements RuleServicePublisher {
         }
     }
 
-    private <T> T getConfiguredValueDeserializer(OpenLService service,
-                                                 ObjectMapper objectMapper,
-                                                 Method method,
-                                                 String className)
+    /**
+     * Creates a configured serializer or deserializer. The constructor taking the given arguments is preferred, the
+     * no-argument one is the fallback.
+     */
+    private static <T> T newConfigured(OpenLService service,
+                                       String className,
+                                       Object... args)
             throws ReflectiveOperationException, RuleServiceInstantiationException {
         if (className == null) {
             return null;
@@ -161,39 +166,10 @@ public class KafkaRuleServicePublisher implements RuleServicePublisher {
         @SuppressWarnings("unchecked")
         var clazz = (Class<T>) service.getClassLoader().loadClass(className);
         try {
-            var constructor = clazz.getConstructor(OpenLService.class, ObjectMapper.class, Method.class);
-            return constructor.newInstance(service, objectMapper, method);
+            return clazz.getConstructor(Arrays.copyOf(CONSTRUCTOR_ARGUMENTS, args.length)).newInstance(args);
         } catch (NoSuchMethodException e) {
             return clazz.getDeclaredConstructor().newInstance();
         }
-    }
-
-    private <T> T getConfiguredValueSerializer(OpenLService service,
-                                               ObjectMapper objectMapper,
-                                               String className)
-            throws ReflectiveOperationException, RuleServiceInstantiationException {
-        if (className == null) {
-            return null;
-        }
-        @SuppressWarnings("unchecked")
-        var clazz = (Class<T>) service.getClassLoader().loadClass(className);
-        try {
-            var constructor = clazz.getConstructor(OpenLService.class, ObjectMapper.class);
-            return constructor.newInstance(service, objectMapper);
-        } catch (NoSuchMethodException e) {
-            return clazz.getDeclaredConstructor().newInstance();
-        }
-    }
-
-    private <T> T getConfiguredKeySerializerOrDeserializer(OpenLService service,
-                                                           String className)
-            throws ReflectiveOperationException, RuleServiceInstantiationException {
-        if (className == null) {
-            return null;
-        }
-        @SuppressWarnings("unchecked")
-        var clazz = (Class<T>) service.getClassLoader().loadClass(className);
-        return clazz.getDeclaredConstructor().newInstance();
     }
 
     private KafkaProducer<String, Object> buildProducer(OpenLService service,
@@ -202,10 +178,8 @@ public class KafkaRuleServicePublisher implements RuleServicePublisher {
         Serializer<String> keySerializer;
         Serializer<Object> valueSerializer;
         try {
-            keySerializer = getConfiguredKeySerializerOrDeserializer(service, configs.getProperty("key.serializer"));
-            valueSerializer = getConfiguredValueSerializer(service,
-                    objectMapper,
-                    configs.getProperty("value.serializer"));
+            keySerializer = newConfigured(service, configs.getProperty("key.serializer"));
+            valueSerializer = newConfigured(service, configs.getProperty("value.serializer"), service, objectMapper);
         } catch (Exception e) {
             throw new KafkaServiceConfigurationException("Failed to constuct key/value deserializer for producer.", e);
         }
@@ -223,12 +197,12 @@ public class KafkaRuleServicePublisher implements RuleServicePublisher {
         Deserializer<String> keyDeserializer;
         Deserializer<RequestMessage> valueDeserializer;
         try {
-            keyDeserializer = getConfiguredKeySerializerOrDeserializer(service,
-                    configs.getProperty("key.deserializer"));
-            valueDeserializer = getConfiguredValueDeserializer(service,
+            keyDeserializer = newConfigured(service, configs.getProperty("key.deserializer"));
+            valueDeserializer = newConfigured(service,
+                    configs.getProperty("value.deserializer"),
+                    service,
                     objectMapper,
-                    method,
-                    configs.getProperty("value.deserializer"));
+                    method);
         } catch (Exception e) {
             throw new KafkaServiceConfigurationException("Failed to constuct key/value deserializer for consumer.", e);
         }
@@ -286,7 +260,7 @@ public class KafkaRuleServicePublisher implements RuleServicePublisher {
             kafkaProducers.add(dltProducer);
         }
         var requestIdHeaderKey = org.openl.util.StringUtils.trimToNull(env.getProperty("log.request-id.header"));
-        final KafkaService kafkaService = KafkaService.createService(service,
+        final KafkaService kafkaService = new KafkaService(service,
                 requestIdHeaderKey,
                 mergedKafkaConfig.getInTopic(),
                 mergedKafkaConfig.getOutTopic(),

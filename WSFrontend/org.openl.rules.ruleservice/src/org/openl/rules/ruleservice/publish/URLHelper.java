@@ -4,6 +4,8 @@ import java.net.URI;
 import java.net.URISyntaxException;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
+import java.util.Arrays;
+import java.util.stream.Collectors;
 
 import lombok.extern.slf4j.Slf4j;
 
@@ -20,18 +22,11 @@ public final class URLHelper {
             ret = ret.substring(1);
         }
         var parts = ret.split("/", -1);
-        var sb = new StringBuilder();
-        var f = false;
-        for (String s : parts) {
-            if (!f) {
-                f = true;
-            } else {
-                sb.append("/");
-            }
-            sb.append(URLEncoder.encode(s, StandardCharsets.UTF_8).replace("+", "%20"));
-        }
+        var encoded = Arrays.stream(parts)
+                .map(part -> URLEncoder.encode(part, StandardCharsets.UTF_8).replace("+", "%20"))
+                .collect(Collectors.joining("/"));
         try {
-            var uri = new URI(sb.toString());
+            var uri = new URI(encoded);
             uri = uri.normalize();
             return uri.toString();
         } catch (URISyntaxException e) {

@@ -4,6 +4,7 @@ import java.lang.reflect.Method;
 import java.lang.reflect.Parameter;
 import java.util.Arrays;
 import java.util.HashSet;
+import java.util.function.BiFunction;
 
 import lombok.extern.slf4j.Slf4j;
 
@@ -11,6 +12,7 @@ import org.openl.binding.MethodUtil;
 import org.openl.rules.context.IRulesRuntimeContext;
 import org.openl.rules.ruleservice.core.annotations.ExternalParam;
 import org.openl.rules.ruleservice.core.annotations.Name;
+import org.openl.types.IMethodSignature;
 import org.openl.types.IOpenClass;
 import org.openl.types.IOpenField;
 import org.openl.types.IOpenMember;
@@ -43,30 +45,43 @@ public final class MethodUtils {
         }
     }
 
-    public static IOpenClass[] getParameterTypes(IOpenMember openMember,
-                                                 Method method,
-                                                 boolean provideRuntimeContext) {
-        IOpenClass[] parameterTypes = new IOpenClass[method.getParameterCount()];
+    /** Writes what the rule declares for each parameter of the method, the runtime context first when provided. */
+    private static <T> void fill(T[] target,
+                                 IOpenMember openMember,
+                                 Method method,
+                                 boolean provideRuntimeContext,
+                                 T runtimeContext,
+                                 BiFunction<IMethodSignature, Integer, T> declared) {
+        var contextFirst = provideRuntimeContext && method.getParameterCount() > 0
+                && IRulesRuntimeContext.class.isAssignableFrom(method.getParameterTypes()[0]);
         if (openMember instanceof IOpenMethod openMethod) {
             var i = 0;
             var j = 0;
             var methodSignature = openMethod.getSignature();
             for (Parameter parameter : method.getParameters()) {
-                if (i == 0 && provideRuntimeContext && method
-                        .getParameterTypes().length > 0 && IRulesRuntimeContext.class
-                        .isAssignableFrom(method.getParameterTypes()[0])) {
-                    parameterTypes[i] = JAVA_OPEN_CLASS_RUNTIME_CONTEXT;
+                if (i == 0 && contextFirst) {
+                    target[i] = runtimeContext;
                 } else if (!parameter.isAnnotationPresent(ExternalParam.class)) {
-                    parameterTypes[i] = methodSignature.getParameterType(j++);
+                    target[i] = declared.apply(methodSignature, j++);
                 }
                 i++;
             }
         } else if (openMember instanceof IOpenField openField
-                && ClassUtils.getter(openField.getName()).equals(method.getName())
-                && provideRuntimeContext && method.getParameterTypes().length > 0 && IRulesRuntimeContext.class
-                .isAssignableFrom(method.getParameterTypes()[0])) {
-            parameterTypes[0] = JAVA_OPEN_CLASS_RUNTIME_CONTEXT;
+                && ClassUtils.getter(openField.getName()).equals(method.getName()) && contextFirst) {
+            target[0] = runtimeContext;
         }
+    }
+
+    public static IOpenClass[] getParameterTypes(IOpenMember openMember,
+                                                 Method method,
+                                                 boolean provideRuntimeContext) {
+        IOpenClass[] parameterTypes = new IOpenClass[method.getParameterCount()];
+        fill(parameterTypes,
+                openMember,
+                method,
+                provideRuntimeContext,
+                JAVA_OPEN_CLASS_RUNTIME_CONTEXT,
+                IMethodSignature::getParameterType);
         return parameterTypes;
     }
 
@@ -74,26 +89,12 @@ public final class MethodUtils {
                                              Method method,
                                              boolean provideRuntimeContext) {
         String[] parameterNames = new String[method.getParameterCount()];
-        if (openMember instanceof IOpenMethod openMethod) {
-            var i = 0;
-            var j = 0;
-            var methodSignature = openMethod.getSignature();
-            for (Parameter parameter : method.getParameters()) {
-                if (i == 0 && provideRuntimeContext && method
-                        .getParameterTypes().length > 0 && IRulesRuntimeContext.class
-                        .isAssignableFrom(method.getParameterTypes()[0])) {
-                    parameterNames[i] = "runtimeContext";
-                } else if (!parameter.isAnnotationPresent(ExternalParam.class)) {
-                    parameterNames[i] = methodSignature.getParameterName(j++);
-                }
-                i++;
-            }
-        } else if (openMember instanceof IOpenField openField
-                && ClassUtils.getter(openField.getName()).equals(method.getName())
-                && provideRuntimeContext && method.getParameterTypes().length > 0 && IRulesRuntimeContext.class
-                .isAssignableFrom(method.getParameterTypes()[0])) {
-            parameterNames[0] = "runtimeContext";
-        }
+        fill(parameterNames,
+                openMember,
+                method,
+                provideRuntimeContext,
+                "runtimeContext",
+                IMethodSignature::getParameterName);
         var j = 0;
         for (var i = 0; i < parameterNames.length; i++) {
             if (parameterNames[i] == null) {

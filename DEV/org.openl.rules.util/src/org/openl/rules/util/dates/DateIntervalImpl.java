@@ -20,27 +20,17 @@ final class DateIntervalImpl extends DateInterval {
     private final boolean isNegative;
 
     DateIntervalImpl(Date start, Date end) {
-        if (start.after(end)) {
-            this.startDate = new CalendarWrapper(end);
-            this.endDate = new CalendarWrapper(start);
-            this.isNegative = true;
-        } else {
-            this.startDate = new CalendarWrapper(start);
-            this.endDate = new CalendarWrapper(end);
-            this.isNegative = false;
-        }
+        this(new CalendarWrapper(start), new CalendarWrapper(end), start.after(end));
     }
 
     DateIntervalImpl(Calendar start, Calendar end) {
-        if (start.after(end)) {
-            this.startDate = new CalendarWrapper(end);
-            this.endDate = new CalendarWrapper(start);
-            this.isNegative = true;
-        } else {
-            this.startDate = new CalendarWrapper(start);
-            this.endDate = new CalendarWrapper(end);
-            this.isNegative = false;
-        }
+        this(new CalendarWrapper(start), new CalendarWrapper(end), start.after(end));
+    }
+
+    private DateIntervalImpl(CalendarWrapper start, CalendarWrapper end, boolean negative) {
+        this.startDate = negative ? end : start;
+        this.endDate = negative ? start : end;
+        this.isNegative = negative;
     }
 
     @Override

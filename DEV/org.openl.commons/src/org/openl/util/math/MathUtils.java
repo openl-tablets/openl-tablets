@@ -4,6 +4,7 @@ import java.math.BigDecimal;
 import java.math.BigInteger;
 import java.util.Arrays;
 import java.util.function.DoubleBinaryOperator;
+import java.util.function.IntToDoubleFunction;
 
 import org.openl.rules.util.DecimalArithmetic;
 import org.openl.util.ArrayTool;
@@ -13,80 +14,14 @@ import org.openl.util.ArrayTool;
  */
 public class MathUtils {
 
-    private static final double[] EMPTY_DOUBLE_ARRAY = new double[0];
-
     private MathUtils() {
         // Utility class
     }
 
-    private static <T extends Number> double[] numberArrayToDoubleArray(T[] values) {
-        if (values == null) {
-            return EMPTY_DOUBLE_ARRAY;
-        }
-        double[] doubleArray = new double[values.length];
-        for (var i = 0; i < values.length; i++) {
-            if (values[i] != null) {
-                doubleArray[i] = values[i].doubleValue();
-            }
-        }
-        return doubleArray;
-    }
-
-    private static double[] byteArrayToDoubleArray(byte[] values) {
-        if (values == null) {
-            return EMPTY_DOUBLE_ARRAY;
-        }
-        double[] doubleArray = new double[values.length];
-        for (var i = 0; i < values.length; i++) {
-            doubleArray[i] = values[i];
-        }
-        return doubleArray;
-    }
-
-    private static double[] shortArrayToDoubleArray(short[] values) {
-        if (values == null) {
-            return EMPTY_DOUBLE_ARRAY;
-        }
-        double[] doubleArray = new double[values.length];
-        for (var i = 0; i < values.length; i++) {
-            doubleArray[i] = values[i];
-        }
-        return doubleArray;
-    }
-
-    private static double[] intArrayToDoubleArray(int[] values) {
-        if (values == null) {
-            return EMPTY_DOUBLE_ARRAY;
-        }
-        double[] doubleArray = new double[values.length];
-        for (var i = 0; i < values.length; i++) {
-            doubleArray[i] = values[i];
-        }
-        return doubleArray;
-    }
-
-    // The widening to floating point is intended; an explicit cast here is reported as redundant (java:S1905).
-    @SuppressWarnings("java:S9395")
-    private static double[] longArrayToDoubleArray(long[] values) {
-        if (values == null) {
-            return EMPTY_DOUBLE_ARRAY;
-        }
-        double[] doubleArray = new double[values.length];
-        for (var i = 0; i < values.length; i++) {
-            doubleArray[i] = values[i];
-        }
-        return doubleArray;
-    }
-
-    private static double[] floatArrayToDoubleArray(float[] values) {
-        if (values == null) {
-            return EMPTY_DOUBLE_ARRAY;
-        }
-        double[] doubleArray = new double[values.length];
-        for (var i = 0; i < values.length; i++) {
-            doubleArray[i] = values[i];
-        }
-        return doubleArray;
+    private static double[] doubles(int length, IntToDoubleFunction valueAt) {
+        var result = new double[length];
+        Arrays.setAll(result, valueAt);
+        return result;
     }
 
     // SMALL
@@ -282,8 +217,8 @@ public class MathUtils {
         if (values.length == 0) {
             return null;
         }
-        double[] doubleArray = numberArrayToDoubleArray(values);
-        return median(doubleArray, mean);
+        var numbers = values;
+        return median(doubles(numbers.length, i -> numbers[i].doubleValue()), mean);
     }
 
     public static BigDecimal median(BigInteger[] values) {
@@ -379,23 +314,25 @@ public class MathUtils {
     }
 
     public static Double median(byte[] values) {
-        return median(byteArrayToDoubleArray(values));
+        return values == null ? null : median(doubles(values.length, i -> values[i]));
     }
 
     public static Double median(short[] values) {
-        return median(shortArrayToDoubleArray(values));
+        return values == null ? null : median(doubles(values.length, i -> values[i]));
     }
 
     public static Double median(int[] values) {
-        return median(intArrayToDoubleArray(values));
+        return values == null ? null : median(doubles(values.length, i -> values[i]));
     }
 
+    // The widening to floating point is intended; an explicit cast here is reported as redundant (java:S1905).
+    @SuppressWarnings("java:S9395")
     public static Double median(long[] values) {
-        return median(longArrayToDoubleArray(values));
+        return values == null ? null : median(doubles(values.length, i -> values[i]));
     }
 
     public static Float median(float[] values) {
-        Double median = median(floatArrayToDoubleArray(values), MathUtils::binaryMean);
+        Double median = values == null ? null : median(doubles(values.length, i -> values[i]), MathUtils::binaryMean);
         return median == null ? null : median.floatValue();
     }
 

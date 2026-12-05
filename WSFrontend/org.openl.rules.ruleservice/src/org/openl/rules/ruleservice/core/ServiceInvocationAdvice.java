@@ -251,14 +251,7 @@ public final class ServiceInvocationAdvice extends AbstractOpenLMethodHandler<Me
         var annotation = method.getAnnotation(ServiceCallAroundInterceptor.class);
         if (annotation != null) {
             var interceptorClass = annotation.value();
-            try {
-                var aroundInterceptor = createBean(method, interceptorClass);
-                aroundInterceptors.put(method, aroundInterceptor);
-            } catch (Exception e) {
-                throw new RuleServiceRuntimeException("Failed to instantiate 'around' interceptor for method '%s'. Please, check that class '%s' is not abstract and has a default constructor.".formatted(
-                        MethodUtil.printQualifiedMethodName(method),
-                        interceptorClass.getTypeName()), e);
-            }
+            aroundInterceptors.put(method, createInterceptor(method, interceptorClass, "'around' interceptor"));
         }
     }
 
@@ -266,15 +259,20 @@ public final class ServiceInvocationAdvice extends AbstractOpenLMethodHandler<Me
         var annotations = method.getAnnotationsByType(ServiceCallBeforeInterceptor.class);
         for (var annotation : annotations) {
             for (var interceptorClass : annotation.value()) {
-                try {
-                    var preInterceptor = createBean(method, interceptorClass);
-                    beforeInterceptors.computeIfAbsent(method, e -> new ArrayList<>()).add(preInterceptor);
-                } catch (Exception e) {
-                    throw new RuleServiceRuntimeException("Failed to instantiate 'before' interceptor for method '%s'. Please, check that class '%s' is not abstract and has a default constructor.".formatted(
-                            MethodUtil.printQualifiedMethodName(method),
-                            interceptorClass.getTypeName()), e);
-                }
+                beforeInterceptors.computeIfAbsent(method, e -> new ArrayList<>())
+                        .add(createInterceptor(method, interceptorClass, "'before' interceptor"));
             }
+        }
+    }
+
+    private <T> T createInterceptor(Method method, Class<T> type, String what) {
+        try {
+            return createBean(method, type);
+        } catch (Exception e) {
+            throw new RuleServiceRuntimeException(("Failed to instantiate %s for method '%s'. Please, check that class"
+                    + " '%s' is not abstract and has a default constructor.").formatted(what,
+                    MethodUtil.printQualifiedMethodName(method),
+                    type.getTypeName()), e);
         }
     }
 
@@ -303,14 +301,8 @@ public final class ServiceInvocationAdvice extends AbstractOpenLMethodHandler<Me
         var annotation = method.getAnnotation(ServiceExtraMethod.class);
         if (annotation != null) {
             var serviceExtraMethodHandlerClass = annotation.value();
-            try {
-                var serviceExtraMethodHandler = createBean(method, serviceExtraMethodHandlerClass);
-                serviceExtraMethodAnnotations.put(method, serviceExtraMethodHandler);
-            } catch (Exception e) {
-                throw new RuleServiceRuntimeException("Failed to instantiate service method handler for method '%s'. Please, check that class '%s' is not abstract and has a default constructor.".formatted(
-                        MethodUtil.printQualifiedMethodName(method),
-                        serviceExtraMethodHandlerClass.getTypeName()), e);
-            }
+            serviceExtraMethodAnnotations.put(method,
+                    createInterceptor(method, serviceExtraMethodHandlerClass, "service method handler"));
         }
     }
 
@@ -318,14 +310,8 @@ public final class ServiceInvocationAdvice extends AbstractOpenLMethodHandler<Me
         var annotations = method.getAnnotationsByType(ServiceCallAfterInterceptor.class);
         for (var annotation : annotations) {
             for (var interceptorClass : annotation.value()) {
-                try {
-                    var postInterceptor = createBean(method, interceptorClass);
-                    afterInterceptors.computeIfAbsent(method, e -> new ArrayList<>()).add(postInterceptor);
-                } catch (Exception e) {
-                    throw new RuleServiceRuntimeException("Failed to instantiate 'afterReturning' interceptor for method '%s'. Please, check that class '%s' is not abstract and has a default constructor.".formatted(
-                            MethodUtil.printQualifiedMethodName(method),
-                            interceptorClass.getTypeName()), e);
-                }
+                afterInterceptors.computeIfAbsent(method, e -> new ArrayList<>())
+                        .add(createInterceptor(method, interceptorClass, "'afterReturning' interceptor"));
             }
         }
     }
@@ -426,9 +412,6 @@ public final class ServiceInvocationAdvice extends AbstractOpenLMethodHandler<Me
                                                            Object[] args,
                                                            @Nullable Object ret,
                                                            @Nullable Exception ex) {
-        if (serviceMethodAdviceListeners.isEmpty()) {
-            return;
-        }
         var inst = new Inst(interfaceMethod);
         notifyListeners(ex,
                 listener -> listener.afterServiceMethodAdvice(interceptor, interfaceMethod, args, ret, ex, inst));
@@ -439,9 +422,6 @@ public final class ServiceInvocationAdvice extends AbstractOpenLMethodHandler<Me
                                                             Object[] args,
                                                             @Nullable Object ret,
                                                             @Nullable Exception ex) {
-        if (serviceMethodAdviceListeners.isEmpty()) {
-            return;
-        }
         var inst = new Inst(interfaceMethod);
         notifyListeners(ex,
                 listener -> listener.beforeServiceMethodAdvice(interceptor, interfaceMethod, args, ret, ex, inst));
@@ -647,9 +627,6 @@ public final class ServiceInvocationAdvice extends AbstractOpenLMethodHandler<Me
                                                         Object[] args,
                                                         @Nullable Object result,
                                                         @Nullable Exception ex) {
-        if (serviceMethodAdviceListeners.isEmpty()) {
-            return;
-        }
         var inst = new Inst(interfaceMethod);
         notifyListeners(ex, listener -> listener.afterMethodInvocation(interfaceMethod, args, result, ex, inst));
     }
@@ -657,9 +634,6 @@ public final class ServiceInvocationAdvice extends AbstractOpenLMethodHandler<Me
     private void invokeBeforeMethodInvocationOnListeners(Method interfaceMethod,
                                                          Object[] args,
                                                          @Nullable Exception ex) {
-        if (serviceMethodAdviceListeners.isEmpty()) {
-            return;
-        }
         var inst = new Inst(interfaceMethod);
         notifyListeners(ex, listener -> listener.beforeMethodInvocation(interfaceMethod, args, null, ex, inst));
     }

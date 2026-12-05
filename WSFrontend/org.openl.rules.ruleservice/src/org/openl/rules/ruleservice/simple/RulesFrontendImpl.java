@@ -3,10 +3,12 @@ package org.openl.rules.ruleservice.simple;
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collection;
 import java.util.Map;
 import java.util.Objects;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.stream.Collectors;
 
 import lombok.extern.slf4j.Slf4j;
 
@@ -92,17 +94,9 @@ public class RulesFrontendImpl implements RulesFrontend {
     }
 
     private static String printTypes(Class<?>[] inputParamsTypes) {
-        var sb = new StringBuilder();
-        var f = true;
-        for (Class<?> param : inputParamsTypes) {
-            if (!f) {
-                sb.append(",");
-            } else {
-                f = false;
-            }
-            sb.append(param != null ? param.getTypeName() : "null-class");
-        }
-        return sb.toString();
+        return Arrays.stream(inputParamsTypes)
+                .map(param -> param != null ? param.getTypeName() : "null-class")
+                .collect(Collectors.joining(","));
     }
 
     private static Object invoke(Method serviceMethod,

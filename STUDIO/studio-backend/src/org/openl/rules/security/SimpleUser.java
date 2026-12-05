@@ -67,17 +67,7 @@ public class SimpleUser implements User {
     }
 
     public boolean hasPrivilege(String privilege) {
-        for (var auth : privileges) {
-            if (auth.getAuthority().equals(privilege)) {
-                return true;
-            }
-
-            if (auth instanceof Group group && group.hasPrivilege(privilege)) {
-                return true;
-            }
-        }
-
-        return false;
+        return Group.hasPrivilege(privileges, privilege);
     }
 
     @Override

@@ -83,46 +83,18 @@ public final class KafkaService implements Runnable {
 
     // The service owns its topics, its Kafka clients and the log storage it writes to.
     @SuppressWarnings("java:S107")
-    public static KafkaService createService(OpenLService service,
-                                             String requestIdHeaderKey,
-                                             String inTopic,
-                                             String outTopic,
-                                             String dltTopic,
-                                             KafkaConsumer<String, RequestMessage> consumer,
-                                             KafkaProducer<String, Object> producer,
-                                             KafkaProducer<String, byte[]> dltProducer,
-                                             ObjectSerializer objectSerializer,
-                                             StoreLogDataManager storeLogDataManager,
-                                             boolean storeLogDataEnabled,
-                                             RulesDeploy rulesDeploy) throws KafkaServiceException {
-        return new KafkaService(service,
-                requestIdHeaderKey,
-                inTopic,
-                outTopic,
-                dltTopic,
-                consumer,
-                producer,
-                dltProducer,
-                objectSerializer,
-                storeLogDataManager,
-                storeLogDataEnabled,
-                rulesDeploy);
-    }
-
-    // The service owns its topics, its Kafka clients and the log storage it writes to.
-    @SuppressWarnings("java:S107")
-    private KafkaService(OpenLService service,
-                         String requestIdHeaderKey,
-                         String inTopic,
-                         String outTopic,
-                         String dltTopic,
-                         KafkaConsumer<String, RequestMessage> consumer,
-                         KafkaProducer<String, Object> producer,
-                         KafkaProducer<String, byte[]> dltProducer,
-                         ObjectSerializer objectSerializer,
-                         StoreLogDataManager storeLogDataManager,
-                         boolean storageEnabled,
-                         RulesDeploy rulesDeploy) throws KafkaServiceException {
+    KafkaService(OpenLService service,
+                 String requestIdHeaderKey,
+                 String inTopic,
+                 String outTopic,
+                 String dltTopic,
+                 KafkaConsumer<String, RequestMessage> consumer,
+                 KafkaProducer<String, Object> producer,
+                 KafkaProducer<String, byte[]> dltProducer,
+                 ObjectSerializer objectSerializer,
+                 StoreLogDataManager storeLogDataManager,
+                 boolean storageEnabled,
+                 RulesDeploy rulesDeploy) throws KafkaServiceException {
         this.service = Objects.requireNonNull(service);
         this.requestIdHeaderKey = requestIdHeaderKey;
         this.inTopic = Objects.requireNonNull(inTopic);

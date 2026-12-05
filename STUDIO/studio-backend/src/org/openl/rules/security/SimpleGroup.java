@@ -36,21 +36,6 @@ public class SimpleGroup implements Group {
     }
 
     @Override
-    public boolean hasPrivilege(String privilege) {
-        for (var auth : privileges) {
-            if (auth.getAuthority().equals(privilege)) {
-                return true;
-            }
-
-            if (auth instanceof Group group && group.hasPrivilege(privilege)) {
-                return true;
-            }
-        }
-
-        return false;
-    }
-
-    @Override
     public String toString() {
         return name;
     }
