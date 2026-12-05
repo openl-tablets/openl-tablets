@@ -72,12 +72,9 @@ class SpreadsheetsConverterTest {
         Optional<StepModel> first = spreadsheetModel.getSteps().stream().findFirst();
         assertTrue(first.isPresent());
         var stepModel = first.get();
-        validateGeneratedModel("Double[]",
-                stepModel.getType(),
-                "Result",
-                stepModel.getName(),
-                "= new Double[]{}",
-                stepModel.getValue());
+        assertEquals("Double[]", stepModel.getType());
+        assertEquals("Result", stepModel.getName());
+        assertEquals("= new Double[]{}", stepModel.getValue());
 
         var blaArrayModel = findSpreadsheet(spreadsheetModels, "BlaArray");
         List<StepModel> blaSteps = blaArrayModel.getSteps();
@@ -174,36 +171,24 @@ class SpreadsheetsConverterTest {
         assertEquals(4, parameters.size());
 
         var objParameter = findInputParameter(parameters, "objField");
-        validateGeneratedModel("Object",
-                objParameter.getType().getSimpleName(),
-                "java.lang.Object",
-                objParameter.getType().getJavaName(),
-                "objField",
-                objParameter.getFormattedName());
+        assertEquals("Object", objParameter.getType().getSimpleName());
+        assertEquals("java.lang.Object", objParameter.getType().getJavaName());
+        assertEquals("objField", objParameter.getFormattedName());
 
         var mapParameter = findInputParameter(parameters, "mapField");
-        validateGeneratedModel("Object",
-                mapParameter.getType().getSimpleName(),
-                "java.lang.Object",
-                mapParameter.getType().getJavaName(),
-                "mapField",
-                mapParameter.getFormattedName());
+        assertEquals("Object", mapParameter.getType().getSimpleName());
+        assertEquals("java.lang.Object", mapParameter.getType().getJavaName());
+        assertEquals("mapField", mapParameter.getFormattedName());
 
         var listParameter = findInputParameter(parameters, "listField");
-        validateGeneratedModel("Object[]",
-                listParameter.getType().getSimpleName(),
-                "[Ljava.lang.Object;",
-                listParameter.getType().getJavaName(),
-                "listField",
-                listParameter.getFormattedName());
+        assertEquals("Object[]", listParameter.getType().getSimpleName());
+        assertEquals("[Ljava.lang.Object;", listParameter.getType().getJavaName());
+        assertEquals("listField", listParameter.getFormattedName());
 
         var doubleParameter = findInputParameter(parameters, "doubleField");
-        validateGeneratedModel("Double",
-                doubleParameter.getType().getSimpleName(),
-                "java.lang.Double",
-                doubleParameter.getType().getJavaName(),
-                "doubleField",
-                doubleParameter.getFormattedName());
+        assertEquals("Double", doubleParameter.getType().getSimpleName());
+        assertEquals("java.lang.Double", doubleParameter.getType().getJavaName());
+        assertEquals("doubleField", doubleParameter.getFormattedName());
 
         var mySpr2Model = findSpreadsheet(spreadsheetModels, "mySpr2");
         assertEquals("Object", mySpr2Model.getType());
@@ -229,12 +214,9 @@ class SpreadsheetsConverterTest {
         var apiBlaModel = findSpreadsheet(spreadsheetModels, "apiBla");
         List<StepModel> steps = apiBlaModel.getSteps();
         var step = steps.getFirst();
-        validateGeneratedModel("Result",
-                step.getName(),
-                "DriverRisk",
-                step.getType(),
-                "= new DriverRisk()",
-                step.getValue());
+        assertEquals("Result", step.getName());
+        assertEquals("DriverRisk", step.getType());
+        assertEquals("= new DriverRisk()", step.getValue());
     }
 
     @Test
@@ -401,7 +383,9 @@ class SpreadsheetsConverterTest {
         assertEquals("Pet", spreadsheetModel.getType());
         assertEquals(1, spreadsheetModel.getSteps().size());
         var step = spreadsheetModel.getSteps().getFirst();
-        validateGeneratedModel("Pet", step.getType(), "Result", step.getName(), "= new Pet()", step.getValue());
+        assertEquals("Pet", step.getType());
+        assertEquals("Result", step.getName());
+        assertEquals("= new Pet()", step.getValue());
     }
 
     @Test
@@ -519,34 +503,22 @@ class SpreadsheetsConverterTest {
 
         var apiBlaModel = findSpreadsheet(spreadsheetResultModels, "apiBla");
         var apiBlaModelPathInfo = apiBlaModel.getPathInfo();
-        validateGeneratedModel("/api/Bla",
-                apiBlaModelPathInfo.getOriginalPath(),
-                "apiBla",
-                apiBlaModelPathInfo.getFormattedPath(),
-                "application/json",
-                apiBlaModelPathInfo.getConsumes());
-        validateGeneratedModel("text/plain",
-                apiBlaModelPathInfo.getProduces(),
-                PathInfo.Operation.POST,
-                apiBlaModelPathInfo.getOperation(),
-                "AnotherDatatype",
-                apiBlaModelPathInfo.getReturnType().getSimpleName());
+        assertEquals("/api/Bla", apiBlaModelPathInfo.getOriginalPath());
+        assertEquals("apiBla", apiBlaModelPathInfo.getFormattedPath());
+        assertEquals("application/json", apiBlaModelPathInfo.getConsumes());
+        assertEquals("text/plain", apiBlaModelPathInfo.getProduces());
+        assertEquals(PathInfo.Operation.POST, apiBlaModelPathInfo.getOperation());
+        assertEquals("AnotherDatatype", apiBlaModelPathInfo.getReturnType().getSimpleName());
         assertEquals("org.openl.rules.calc.SpreadsheetResult", apiBlaModelPathInfo.getReturnType().getJavaName());
 
         var apiTodoModel = findSpreadsheet(spreadsheetResultModels, "apiTodo");
         var apiTodoModelPathInfo = apiTodoModel.getPathInfo();
-        validateGeneratedModel("/api/Todo",
-                apiTodoModelPathInfo.getOriginalPath(),
-                "apiTodo",
-                apiTodoModelPathInfo.getFormattedPath(),
-                "text/csv",
-                apiTodoModelPathInfo.getConsumes());
-        validateGeneratedModel("text/html",
-                apiTodoModelPathInfo.getProduces(),
-                PathInfo.Operation.POST,
-                apiTodoModelPathInfo.getOperation(),
-                "Integer",
-                apiTodoModelPathInfo.getReturnType().getSimpleName());
+        assertEquals("/api/Todo", apiTodoModelPathInfo.getOriginalPath());
+        assertEquals("apiTodo", apiTodoModelPathInfo.getFormattedPath());
+        assertEquals("text/csv", apiTodoModelPathInfo.getConsumes());
+        assertEquals("text/html", apiTodoModelPathInfo.getProduces());
+        assertEquals(PathInfo.Operation.POST, apiTodoModelPathInfo.getOperation());
+        assertEquals("Integer", apiTodoModelPathInfo.getReturnType().getSimpleName());
         assertEquals("java.lang.Integer", apiTodoModelPathInfo.getReturnType().getJavaName());
 
     }
@@ -680,12 +652,9 @@ class SpreadsheetsConverterTest {
 
         List<StepModel> mySpr2Steps = findSpreadsheet(spreadsheetResultModels, "mySpr2").getSteps();
         var step = mySpr2Steps.getFirst();
-        validateGeneratedModel("Step1",
-                step.getName(),
-                "AnySpreadsheetResult",
-                step.getType(),
-                "= mySmart(null)",
-                step.getValue());
+        assertEquals("Step1", step.getName());
+        assertEquals("AnySpreadsheetResult", step.getType());
+        assertEquals("= mySmart(null)", step.getValue());
 
         converter.extractProjectModel("test.converter/spreadsheets/smallExampleWithAnyAsLost.json");
     }
@@ -726,12 +695,9 @@ class SpreadsheetsConverterTest {
         var setStepSome = findSpreadsheet(spreadsheetResultModels, "SetStepSome");
         assertEquals(4, setStepSome.getSteps().size());
         var midStepSomePerAgeBand = findStep(setStepSome.getSteps(), "MidStepSomePerAgeBand");
-        validateGeneratedModel("MidStepSome",
-                midStepSomePerAgeBand.getType(),
-                "MidStepSomePerAgeBand",
-                midStepSomePerAgeBand.getName(),
-                "= MidStepSome1(null, null)",
-                midStepSomePerAgeBand.getValue());
+        assertEquals("MidStepSome", midStepSomePerAgeBand.getType());
+        assertEquals("MidStepSomePerAgeBand", midStepSomePerAgeBand.getName());
+        assertEquals("= MidStepSome1(null, null)", midStepSomePerAgeBand.getValue());
 
     }
 
@@ -776,16 +742,5 @@ class SpreadsheetsConverterTest {
                 .findFirst();
         assertTrue(param.isPresent());
         return param.get();
-    }
-
-    private <T, R, G> void validateGeneratedModel(final T expectedType,
-                                                  final T type,
-                                                  final R expectedName,
-                                                  final R name,
-                                                  final G expectedValue,
-                                                  final G value) {
-        assertEquals(expectedType, type);
-        assertEquals(expectedName, name);
-        assertEquals(expectedValue, value);
     }
 }

@@ -16,54 +16,14 @@ class PathInfoTest {
 
     @Test
     void testPathInfoCreation() {
-        var xyzPath = new PathInfo("/x/y/z",
-                "xyz",
-                PathInfo.Operation.POST,
-                new TypeInfo(Double.class),
-                APPLICATION_JSON,
-                TEXT_PLAIN);
-        var xyzPathText = new PathInfo("/x/y/z",
-                "xyz",
-                PathInfo.Operation.POST,
-                new TypeInfo(Double.class),
-                TEXT_PLAIN,
-                TEXT_PLAIN);
-        var xyzPathJSON = new PathInfo("/x/y/z",
-                "xyz",
-                PathInfo.Operation.POST,
-                new TypeInfo(Double.class),
-                APPLICATION_JSON,
-                APPLICATION_JSON);
-        var oneMoreXyzPath = new PathInfo("/x/y/z",
-                "xyz",
-                PathInfo.Operation.POST,
-                new TypeInfo(Double.class),
-                APPLICATION_JSON,
-                TEXT_PLAIN);
-        var xyzStringPath = new PathInfo("/x/y/z",
-                "xyz",
-                PathInfo.Operation.POST,
-                new TypeInfo(String.class),
-                APPLICATION_JSON,
-                TEXT_PLAIN);
-        var xyFormattedPath = new PathInfo("/x/y/z",
-                "xy",
-                PathInfo.Operation.POST,
-                new TypeInfo(Double.class),
-                TEXT_JAVASCRIPT,
-                TEXT_PLAIN);
-        var xyOriginalPath = new PathInfo("/x/y",
-                "xyz",
-                PathInfo.Operation.POST,
-                new TypeInfo(Double.class),
-                TEXT_JAVASCRIPT,
-                TEXT_JAVASCRIPT);
-        var xyzPUT = new PathInfo("/x/y/z",
-                "xyz",
-                PathInfo.Operation.PUT,
-                new TypeInfo(Double.class),
-                TEXT_PLAIN,
-                APPLICATION_JSON);
+        var xyzPath = info("/x/y/z", "xyz", PathInfo.Operation.POST, Double.class, APPLICATION_JSON, TEXT_PLAIN);
+        var xyzPathText = info("/x/y/z", "xyz", PathInfo.Operation.POST, Double.class, TEXT_PLAIN, TEXT_PLAIN);
+        var xyzPathJSON = info("/x/y/z", "xyz", PathInfo.Operation.POST, Double.class, APPLICATION_JSON, APPLICATION_JSON);
+        var oneMoreXyzPath = info("/x/y/z", "xyz", PathInfo.Operation.POST, Double.class, APPLICATION_JSON, TEXT_PLAIN);
+        var xyzStringPath = info("/x/y/z", "xyz", PathInfo.Operation.POST, String.class, APPLICATION_JSON, TEXT_PLAIN);
+        var xyFormattedPath = info("/x/y/z", "xy", PathInfo.Operation.POST, Double.class, TEXT_JAVASCRIPT, TEXT_PLAIN);
+        var xyOriginalPath = info("/x/y", "xyz", PathInfo.Operation.POST, Double.class, TEXT_JAVASCRIPT, TEXT_JAVASCRIPT);
+        var xyzPUT = info("/x/y/z", "xyz", PathInfo.Operation.PUT, Double.class, TEXT_PLAIN, APPLICATION_JSON);
 
         assertEquals(xyzPath, oneMoreXyzPath);
         assertEquals(xyzPath.hashCode(), oneMoreXyzPath.hashCode());
@@ -98,5 +58,14 @@ class PathInfoTest {
         assertEquals("Double", bankRatingPath.getReturnType().getSimpleName());
         assertEquals(APPLICATION_JSON, bankRatingPath.getProduces());
         assertEquals(TEXT_PLAIN, bankRatingPath.getConsumes());
+    }
+
+    private static PathInfo info(String path,
+                                 String formatted,
+                                 PathInfo.Operation operation,
+                                 Class<?> type,
+                                 String consumes,
+                                 String produces) {
+        return new PathInfo(path, formatted, operation, new TypeInfo(type), consumes, produces);
     }
 }
