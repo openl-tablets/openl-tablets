@@ -66,7 +66,12 @@ public class DeploymentManager implements InitializingBean {
         return deployers;
     }
 
-    public DeployID deploy(DeploymentRequest request) throws DeploymentException {
+    /**
+     * Deploys the projects of the request.
+     *
+     * @return the name of the deployment
+     */
+    public String deploy(DeploymentRequest request) throws DeploymentException {
         if (!deployers.contains(request.productionRepositoryId())) {
             throw new IllegalArgumentException("Repository '%s' is not found.".formatted(request.productionRepositoryId()));
         }
@@ -78,12 +83,12 @@ public class DeploymentManager implements InitializingBean {
             if (apiVersion != null) {
                 sb.append(API_VERSION_SEPARATOR).append(apiVersion);
             }
-            var id = new DeployID(sb.toString());
+            var id = sb.toString();
 
             var deployRepo = repositoryFactoryProxy.getRepositoryInstance(request.productionRepositoryId());
             var deploymentsPath = repositoryFactoryProxy.getBasePath(request.productionRepositoryId());
 
-            var deploymentName = deploymentsPath + id.getName();
+            var deploymentName = deploymentsPath + id;
             var deploymentPath = deploymentName + PATH_SEPARATOR;
 
             var rulesPath = designRepository.getRulesLocation();
@@ -95,11 +100,7 @@ public class DeploymentManager implements InitializingBean {
                         request.currentUser().getUserName(),
                         projectFiles,
                         request.extras())) {
-                    var deploymentData = new FileData();
-                    deploymentData.setName(deploymentName);
-                    deploymentData.setAuthor(request.currentUser().getUserInfo());
-                    deploymentData.setComment(request.comment());
-                    deployRepo.save(deploymentData, changes, ChangesetType.FULL);
+                    deployRepo.save(fileData(request, deploymentName), changes, ChangesetType.FULL);
                 }
             } else {
                 var existingProjects = deployRepo.list(deploymentPath);
@@ -140,10 +141,7 @@ public class DeploymentManager implements InitializingBean {
         var projectPath = pd.path();
         var branch = pd.branch();
 
-        var dest = new FileData();
-        dest.setName(deploymentPath + projectName);
-        dest.setAuthor(request.currentUser().getUserInfo());
-        dest.setComment(request.comment());
+        var dest = fileData(request, deploymentPath + projectName);
 
         var manifestBuilder = new DeploymentManifestBuilder()
                 .setBuiltBy(request.currentUser().getUserName())
@@ -192,11 +190,16 @@ public class DeploymentManager implements InitializingBean {
                                          Repository deployRepo,
                                          String deploymentPath) throws IOException {
         var archive = DeploymentExtras.archiveOf(folder);
-        var dest = new FileData();
-        dest.setName(deploymentPath + name);
-        dest.setAuthor(request.currentUser().getUserInfo());
-        dest.setComment(request.comment());
-        save(deployRepo, dest, archive);
+        save(deployRepo, fileData(request, deploymentPath + name), archive);
+    }
+
+    /** What is recorded about a file of the deployment: its name, and the author and the comment of the request. */
+    private static FileData fileData(DeploymentRequest request, String name) {
+        var data = new FileData();
+        data.setName(name);
+        data.setAuthor(request.currentUser().getUserInfo());
+        data.setComment(request.comment());
+        return data;
     }
 
     public String validateOnMainBranch(DeploymentRequest request) {

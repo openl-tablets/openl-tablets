@@ -91,7 +91,7 @@ class DeploymentManagerTest {
                 .downloadedFolder(domain)
                 .build();
 
-        assertEquals("Domain_Vv2", manager.deploy(request).getName());
+        assertEquals("Domain_Vv2", manager.deploy(request));
 
         assertEquals(List.of("deploy/Domain_Vv2/Domain"), new ArrayList<>(saved.keySet()));
         assertEquals(List.of("deploy/Domain_Vv2/Gone"), deleted, "the downloaded project is saved over, not deleted");
