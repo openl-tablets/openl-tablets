@@ -9,6 +9,7 @@ import org.openl.rules.lang.xls.syntax.TableSyntaxNodeAdapter;
 import org.openl.rules.table.GridTableUtils;
 import org.openl.rules.table.IOpenLTable;
 import org.openl.rules.table.properties.ITableProperties;
+import org.openl.rules.table.properties.def.PropertyDefinitions;
 import org.openl.rules.table.properties.def.TablePropertyDefinition;
 import org.openl.rules.table.properties.def.TablePropertyDefinitionUtils;
 import org.openl.rules.table.properties.inherit.InheritanceLevel;
@@ -51,11 +52,12 @@ final class TablePropertyRules {
      * The properties this kind of table may be given on a table of its own.
      *
      * <p>A property recorded by OpenL Studio rather than typed, one the dictionary has retired, and the version
-     * — which a table is given by being copied — are not among them.
+     * — which a table is given by being copied — are not among them. The business properties the project of the
+     * table declares are.
      */
-    static Set<String> writable(String tableType) {
+    static Set<String> writable(PropertyDefinitions definitions, String tableType) {
         return Arrays.stream(TablePropertyDefinitionUtils
-                        .getDefaultDefinitionsForTable(tableType, InheritanceLevel.TABLE, true))
+                        .getDefinitionsForTable(definitions, tableType, InheritanceLevel.TABLE, true))
                 .filter(definition -> definition.getDeprecation() == null)
                 .map(TablePropertyDefinition::getName)
                 .filter(name -> !VERSION_PROPERTY.equals(name))
@@ -64,8 +66,8 @@ final class TablePropertyRules {
 
     /** The same, less the properties the table already shows: those are changed where they stand. */
     static List<String> available(IOpenLTable table, ITableProperties properties) {
-        return Arrays.stream(TablePropertyDefinitionUtils
-                        .getDefaultDefinitionsForTable(table.getType(), InheritanceLevel.TABLE, true))
+        return Arrays.stream(TablePropertyDefinitionUtils.getDefinitionsForTable(properties
+                        .getDefinitions(), table.getType(), InheritanceLevel.TABLE, true))
                 .filter(definition -> definition.getDeprecation() == null)
                 .map(TablePropertyDefinition::getName)
                 .filter(name -> !VERSION_PROPERTY.equals(name))

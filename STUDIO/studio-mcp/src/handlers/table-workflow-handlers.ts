@@ -174,7 +174,7 @@ export function registerTableWorkflowHandlers(): void {
         name: 'list_table_property_definitions',
         title: 'List Allowed Table Properties',
         description:
-            'List the properties a table of the kind tableType may declare: their type, whether they take several values or are dimensional, their default and their allowed values.',
+            'List the properties a table of the kind tableType may declare, the business properties the project declares included: their type, whether they take several values or are dimensional, their default and their allowed values.',
         schema: schemas.listTablePropertyDefinitionsSchema,
         annotations: {
             readOnlyHint: true,

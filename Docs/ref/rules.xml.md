@@ -147,7 +147,9 @@ editor, or a direct call — and the one the OpenAPI tables generation writes. T
 - `properties-file-name-processor` names a class the project cannot provide, or one that is not a
   `PropertiesFileNameProcessor`;
 - `properties-file-name-pattern` names an unknown property, repeats a property, groups properties of different types,
-  or carries a date format the engine cannot use.
+  or carries a date format the engine cannot use. A property is known when it is a built-in one or one the project
+  declares in [`business-properties`](business-properties.md); in a project with dependencies, which may declare
+  it, an unknown property is left to the compilation.
 
 Only what a write changes is checked, so a descriptor rewritten for another reason — a module registered, a project
 migrated — is never rejected for a module or a setting it inherited. An upload of several files or of an archive

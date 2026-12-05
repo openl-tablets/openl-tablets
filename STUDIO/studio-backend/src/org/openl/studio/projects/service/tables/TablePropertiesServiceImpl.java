@@ -14,7 +14,7 @@ import org.springframework.stereotype.Service;
 
 import org.openl.rules.table.GridTableUtils;
 import org.openl.rules.table.IOpenLTable;
-import org.openl.rules.table.properties.def.DefaultPropertyDefinitions;
+import org.openl.rules.table.properties.def.PropertyDefinitions;
 import org.openl.rules.tableeditor.model.TableEditorModel;
 import org.openl.studio.common.exception.BadRequestException;
 import org.openl.studio.projects.model.tables.TableProperty;
@@ -53,17 +53,18 @@ public class TablePropertiesServiceImpl implements TablePropertiesService {
         var placed = new HashSet<String>();
         // Known properties first, in the order the Table Properties panel lists them (the default definitions order),
         // so the copy dialog prefills deterministically rather than in HashMap iteration order.
-        for (var definition : DefaultPropertyDefinitions.getDefaultDefinitions()) {
+        var definitions = properties.getDefinitions();
+        for (var definition : definitions.all()) {
             var name = definition.getName();
             if (defined.containsKey(name) && placed.add(name)) {
-                ordered.add(property(name, defined.get(name)));
+                ordered.add(property(definitions, name, defined.get(name)));
             }
         }
         // Any property the definitions do not know, appended in a stable alphabetical order.
         defined.entrySet().stream()
                 .filter(entry -> !placed.contains(entry.getKey()))
                 .sorted(Map.Entry.comparingByKey())
-                .forEach(entry -> ordered.add(property(entry.getKey(), entry.getValue())));
+                .forEach(entry -> ordered.add(property(definitions, entry.getKey(), entry.getValue())));
         return ordered;
     }
 
@@ -74,8 +75,9 @@ public class TablePropertiesServiceImpl implements TablePropertiesService {
         }
         var declared = table.getProperties() == null ? Set.<String>of() : table.getProperties().getTableProperties()
                 .keySet();
+        var definitions = OpenLTableUtils.definitionsOf(table);
         // What this kind of table takes is read once, not once per property.
-        var writable = TablePropertyRules.writable(table.getType());
+        var writable = TablePropertyRules.writable(definitions, table.getType());
         properties.forEach(property -> requireWritable(declared, writable, property));
         var gridTable = table.getGridTable();
         // Laid out before the properties move the body, which the table is then formatted in as a save of it is. A
@@ -85,7 +87,7 @@ public class TablePropertiesServiceImpl implements TablePropertiesService {
         try {
             var editor = new TableEditorModel(table);
             for (var property : properties) {
-                editor.setProperty(property.name(), value(property));
+                editor.setProperty(property.name(), value(definitions, property));
             }
             // Who edited the table and when is recorded by the installation, not by the author, and this is an
             // edit like any other.
@@ -102,10 +104,11 @@ public class TablePropertiesServiceImpl implements TablePropertiesService {
     }
 
     /** The value to write, or {@code null} for a property the write takes away. */
-    private static @Nullable Object value(TableProperty property) {
+    private static @Nullable Object value(PropertyDefinitions definitions, TableProperty property) {
         var text = property.value();
-        return StringUtils.isBlank(text) ? null : TablePropertyText.parse(property.name(), text);
+        return StringUtils.isBlank(text) ? null : TablePropertyText.parse(definitions, property.name(), text);
     }
+
 
     /**
      * Refuses a property this table cannot be given.
@@ -122,7 +125,7 @@ public class TablePropertiesServiceImpl implements TablePropertiesService {
         throw new BadRequestException("table.properties.unsupported-property.message", new Object[]{name});
     }
 
-    private static TableProperty property(String name, @Nullable Object value) {
-        return new TableProperty(name, TablePropertyText.format(name, value));
+    private static TableProperty property(PropertyDefinitions definitions, String name, @Nullable Object value) {
+        return new TableProperty(name, TablePropertyText.format(definitions, name, value));
     }
 }

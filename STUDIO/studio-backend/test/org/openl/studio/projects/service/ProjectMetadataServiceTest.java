@@ -14,6 +14,7 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Arrays;
+import java.util.LinkedHashMap;
 import java.util.List;
 
 import org.apache.poi.xssf.usermodel.XSSFWorkbook;
@@ -29,6 +30,8 @@ import org.openl.rules.project.abstraction.RulesProject;
 import org.openl.rules.runtime.RulesEngineFactory;
 import org.openl.rules.table.properties.def.DefaultPropertyDefinitions;
 import org.openl.rules.table.properties.def.TablePropertyDefinition;
+import org.openl.rules.table.properties.model.PropertyModel;
+import org.openl.rules.table.properties.model.PropertyModelLoader;
 import org.openl.rules.ui.ProjectModel;
 import org.openl.studio.common.exception.BadRequestException;
 import org.openl.studio.projects.model.ProjectTypeFieldView;
@@ -47,6 +50,8 @@ import org.openl.studio.projects.service.tables.TableTestProjects;
 import org.openl.types.IOpenClass;
 
 class ProjectMetadataServiceTest {
+
+    private static final PropertyModel BUILT_IN = PropertyModel.builtIn();
 
     private final ProjectFilesService projectFilesService = mock(ProjectFilesService.class);
     private final ProjectFileRootFactory projectFileRootFactory = mock(ProjectFileRootFactory.class);
@@ -144,7 +149,7 @@ class ProjectMetadataServiceTest {
 
     @Test
     void describesWhatAValueOfEachPropertyLooksLike() {
-        var properties = service.getProperties(null);
+        var properties = service.getProperties(null, BUILT_IN);
 
         // A dimension property offers the values of its enum, several at a time.
         var state = property(properties, "state");
@@ -164,10 +169,39 @@ class ProjectMetadataServiceTest {
         assertTrue(property(properties, "category").values().isEmpty());
     }
 
+    @Test
+    void offersTheBusinessPropertiesAProjectDeclares() {
+        var files = new LinkedHashMap<String, String>();
+        files.put("channel.properties", "~displayName=Sales channel\nWEB=Web\nAGENT=Agent\n");
+        files.put("country.properties", "US=United States\nXK=Kosovo\n");
+        files.put("policy.properties", "@type=String\n@is=policy\n@pattern=P-\\\\d+\n");
+        var model = PropertyModelLoader.load(List.of(BUILT_IN), files);
+
+        var properties = service.getProperties("Rules", model);
+
+        // A list of the project is offered as its codes, in the order of the file.
+        var channel = property(properties, "channel");
+        assertEquals("Sales channel", channel.displayName());
+        assertEquals("enum", channel.type());
+        assertTrue(channel.multiple());
+        assertTrue(channel.dimensional());
+        assertEquals(List.of(new PropertyValueView("WEB", "Web"), new PropertyValueView("AGENT", "Agent")),
+                channel.values());
+        // A built-in dimension the project gave a list of its own offers that list.
+        assertEquals(List.of(new PropertyValueView("US", "United States"), new PropertyValueView("XK", "Kosovo")),
+                property(properties, "country").values());
+        assertEquals("text", property(properties, "policy").type());
+        // The built-in properties stay, and a project with no folder is answered with them alone.
+        assertEquals("enum", property(properties, "state").type());
+        assertEquals(properties.size() - 2, service.getProperties("Rules", BUILT_IN).size());
+        assertEquals(service.getProperties(null, BUILT_IN).size() + 2,
+                service.getProperties(null, model).size());
+    }
+
     /** The values of an enum come in the alphabetical order of their names, whatever the order of their codes. */
     @Test
     void listsTheValuesOfAnEnumByTheirNames() {
-        var countries = property(service.getProperties(null), "country").values();
+        var countries = property(service.getProperties(null, BUILT_IN), "country").values();
 
         assertEquals(new PropertyValueView("AL", "Albania"), countries.getFirst());
         assertEquals(countries.stream().map(PropertyValueView::value).sorted(String.CASE_INSENSITIVE_ORDER).toList(),
@@ -176,7 +210,7 @@ class ProjectMetadataServiceTest {
 
     @Test
     void namesAndGroupsPropertiesTheWayTableDetailsDoes() {
-        var properties = service.getProperties("Rules");
+        var properties = service.getProperties("Rules", BUILT_IN);
 
         var state = property(properties, "state");
         assertEquals("US States", state.displayName());
@@ -201,7 +235,7 @@ class ProjectMetadataServiceTest {
     @Test
     void offersOnlyPropertiesAPropertiesTableMayDeclare() {
         // A Properties table declares nothing on itself: asked for that kind, the dictionary is of its contents.
-        var names = service.getProperties("Properties").stream().map(PropertyDefinitionView::name).toList();
+        var names = service.getProperties("Properties", BUILT_IN).stream().map(PropertyDefinitionView::name).toList();
 
         // Stamped by OpenL Studio, never typed.
         assertFalse(names.contains("createdBy"));
@@ -214,8 +248,8 @@ class ProjectMetadataServiceTest {
 
     @Test
     void offersPropertiesForTheRequestedTableTypeAndLevel() {
-        var rules = service.getProperties("Rules").stream().map(PropertyDefinitionView::name).toList();
-        var spreadsheet = service.getProperties("Spreadsheet").stream().map(PropertyDefinitionView::name).toList();
+        var rules = service.getProperties("Rules", BUILT_IN).stream().map(PropertyDefinitionView::name).toList();
+        var spreadsheet = service.getProperties("Spreadsheet", BUILT_IN).stream().map(PropertyDefinitionView::name).toList();
 
         assertTrue(rules.containsAll(List.of("version", "active", "failOnMiss")));
         assertFalse(rules.contains("scope"));
@@ -227,7 +261,7 @@ class ProjectMetadataServiceTest {
 
     @Test
     void offersEveryPropertyATableMayCarryWhenAskedForNoKind() {
-        var names = service.getProperties(null).stream().map(PropertyDefinitionView::name).toList();
+        var names = service.getProperties(null, BUILT_IN).stream().map(PropertyDefinitionView::name).toList();
 
         // Written on a table, declared for it by a Properties table, or stamped by OpenL Studio: a search across
         // tables of every kind may narrow by any of them.
@@ -240,7 +274,7 @@ class ProjectMetadataServiceTest {
                 .filter(definition -> definition.getDeprecation() != null)
                 .map(TablePropertyDefinition::getName)
                 .toList();
-        var names = service.getProperties(null).stream().map(PropertyDefinitionView::name).toList();
+        var names = service.getProperties(null, BUILT_IN).stream().map(PropertyDefinitionView::name).toList();
 
         assertFalse(deprecated.isEmpty(), "the dictionary keeps a deprecated property to leave out");
         assertTrue(deprecated.stream().noneMatch(names::contains));
@@ -248,7 +282,7 @@ class ProjectMetadataServiceTest {
 
     @Test
     void rejectsAnUnknownTableType() {
-        assertThrows(BadRequestException.class, () -> service.getProperties("Unknown"));
+        assertThrows(BadRequestException.class, () -> service.getProperties("Unknown", BUILT_IN));
     }
 
     @Test

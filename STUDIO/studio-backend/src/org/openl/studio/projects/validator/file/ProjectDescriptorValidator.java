@@ -1,6 +1,7 @@
 package org.openl.studio.projects.validator.file;
 
 import java.io.IOException;
+import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.LinkOption;
 import java.nio.file.Path;
@@ -20,12 +21,16 @@ import org.springframework.validation.Errors;
 import org.springframework.validation.Validator;
 
 import org.openl.rules.project.abstraction.RulesProject;
+import org.openl.rules.project.instantiation.BusinessProperties;
 import org.openl.rules.project.model.Module;
 import org.openl.rules.project.model.OpenAPI;
 import org.openl.rules.project.model.ProjectDescriptor;
 import org.openl.rules.project.resolving.InvalidFileNamePatternException;
 import org.openl.rules.project.resolving.InvalidFileNameProcessorException;
 import org.openl.rules.project.resolving.PropertiesFileNameProcessorBuilder;
+import org.openl.rules.project.resolving.UnknownFileNamePropertyException;
+import org.openl.rules.table.properties.def.PropertyDefinitions;
+import org.openl.rules.table.properties.model.PropertyModelException;
 import org.openl.rules.webstudio.util.NameChecker;
 import org.openl.util.CollectionUtils;
 import org.openl.util.FileUtils;
@@ -41,7 +46,9 @@ import org.openl.util.formatters.FileNameFormatter;
  * the author what the engine will not read.
  *
  * <p>The settings are checked with the engine itself: the processor class must be loadable from the
- * project, and every pattern must name existing properties in a form the engine can compile. Invalid
+ * project, and every pattern must name existing properties in a form the engine can compile. The properties are
+ * the built-in ones and the business properties the project declares; a property no definition names is left to
+ * the compilation when the project depends on other projects, which may declare it. Invalid
  * settings are reported when the descriptor is saved instead of surfacing later as a compilation
  * failure.
  *
@@ -414,9 +421,14 @@ public class ProjectDescriptorValidator implements Validator {
         descriptor.setProjectFolder(projectFolder);
         var processorBuilder = new PropertiesFileNameProcessorBuilder();
         try {
-            processorBuilder.build(descriptor);
+            processorBuilder.build(descriptor, definitions());
         } catch (InvalidFileNameProcessorException e) {
             reject(errors, PROCESSOR_FIELD, processorChanged, e);
+        } catch (UnknownFileNamePropertyException e) {
+            // A project the descriptor depends on may declare the property: only its compilation knows.
+            if (CollectionUtils.isEmpty(descriptor.getDependencies())) {
+                reject(errors, PATTERNS_FIELD, patternsChanged, e);
+            }
         } catch (InvalidFileNamePatternException e) {
             reject(errors, PATTERNS_FIELD, patternsChanged, e);
         } catch (RuntimeException e) {
@@ -428,6 +440,22 @@ public class ProjectDescriptorValidator implements Validator {
         } finally {
             processorBuilder.destroy();
             descriptor.releaseClassPath();
+        }
+    }
+
+    /**
+     * The definitions of the properties a pattern may name: the built-in ones and the business properties the
+     * working copy declares in its folder {@code business-properties}. A folder with a mistake gives the built-in
+     * ones, and the compilation of the project reports the mistake.
+     */
+    private PropertyDefinitions definitions() {
+        if (projectFolder == null) {
+            return PropertyDefinitions.builtIn();
+        }
+        try {
+            return PropertyDefinitions.of(BusinessProperties.own(projectFolder));
+        } catch (PropertyModelException | UncheckedIOException e) {
+            return PropertyDefinitions.builtIn();
         }
     }
 

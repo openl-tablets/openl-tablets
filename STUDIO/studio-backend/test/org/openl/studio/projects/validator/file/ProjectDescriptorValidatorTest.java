@@ -19,6 +19,7 @@ import org.springframework.validation.Errors;
 
 import org.openl.rules.project.model.Module;
 import org.openl.rules.project.model.OpenAPI;
+import org.openl.rules.project.model.ProjectDependencyDescriptor;
 import org.openl.rules.project.model.ProjectDescriptor;
 import org.openl.rules.project.resolving.PropertiesFileNameProcessor;
 import org.openl.rules.table.properties.ITableProperties;
@@ -321,6 +322,28 @@ class ProjectDescriptorValidatorTest {
         descriptor.setPropertiesFileNamePatterns(new String[]{"%lob%-%state%"});
 
         assertFalse(validate(descriptor).hasErrors());
+    }
+
+    @Test
+    void propertyTheProjectDeclaresIsAcceptedInAPattern() throws Exception {
+        var folder = Files.createDirectories(projectFolder.resolve("business-properties"));
+        Files.writeString(folder.resolve("channel.properties"), "WEB=Web\nAGENT=Agent\n");
+
+        assertFalse(validate(descriptorWithPatterns("%lob%-%channel%")).hasErrors());
+        assertTrue(validate(descriptorWithPatterns("%lob%-%segment%")).hasFieldErrors("propertiesFileNamePatterns"));
+    }
+
+    @Test
+    void unknownPropertyOfAProjectWithDependenciesIsLeftToItsCompilation() {
+        var descriptor = descriptorWithPatterns("%lob%-%channel%");
+        var dependency = new ProjectDependencyDescriptor();
+        dependency.setName("Base");
+        descriptor.setDependencies(List.of(dependency));
+
+        // A project it depends on may declare the property, which only the compilation knows.
+        assertFalse(validate(descriptor).hasErrors());
+        descriptor.setPropertiesFileNamePatterns(new String[]{"%effectiveDate:ttt%"});
+        assertTrue(validate(descriptor).hasFieldErrors("propertiesFileNamePatterns"));
     }
 
     @Test
