@@ -1,7 +1,7 @@
 package org.openl.binding.impl;
 
-
 import lombok.Getter;
+import lombok.RequiredArgsConstructor;
 import lombok.experimental.Delegate;
 
 import org.openl.binding.IBindingContext;
@@ -10,15 +10,12 @@ import org.openl.types.IOpenClass;
 /**
  * @author snshor
  */
+@RequiredArgsConstructor
 public class BindingContextDelegator implements IBindingContext {
 
     @Delegate(excludes = NotForwarded.class)
     @Getter
     protected final IBindingContext delegate;
-
-    public BindingContextDelegator(IBindingContext delegate) {
-        this.delegate = delegate;
-    }
 
     @Override
     public IOpenClass findClosestClass(IOpenClass openClass1, IOpenClass openClass2) {

@@ -6,6 +6,8 @@ import java.util.function.Function;
 import java.util.function.Predicate;
 import java.util.stream.Stream;
 
+import lombok.AccessLevel;
+import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.env.PropertyResolver;
 import org.springframework.security.acls.domain.BasePermission;
@@ -18,6 +20,7 @@ import org.openl.security.acl.repository.RepositoryAclServiceProvider;
 import org.openl.security.acl.repository.SimpleRepositoryAclService;
 
 @Service("secureDeploymentRepositoryService")
+@RequiredArgsConstructor(access = AccessLevel.PACKAGE)
 public class SecureDeploymentRepositoryServiceImpl implements SecureDeploymentRepositoryService {
 
     private final DeploymentManager deploymentManager;
@@ -31,15 +34,6 @@ public class SecureDeploymentRepositoryServiceImpl implements SecureDeploymentRe
         this(deploymentManager,
                 aclServiceProvider.getProdRepoAclService(),
                 configName -> new RepositoryConfiguration(configName, propertyResolver));
-    }
-
-    // For tests
-    SecureDeploymentRepositoryServiceImpl(DeploymentManager deploymentManager,
-                                          SimpleRepositoryAclService productionRepositoryAclService,
-                                          Function<String, RepositoryConfiguration> repositoryConfigurationFactory) {
-        this.deploymentManager = deploymentManager;
-        this.productionRepositoryAclService = productionRepositoryAclService;
-        this.repositoryConfigurationFactory = repositoryConfigurationFactory;
     }
 
     @Override

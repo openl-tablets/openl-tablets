@@ -2,6 +2,8 @@ package org.openl.rules.testmethod.result;
 
 import java.util.Objects;
 
+import lombok.AccessLevel;
+import lombok.RequiredArgsConstructor;
 import org.jspecify.annotations.Nullable;
 
 import org.openl.rules.convertor.String2DataConvertorFactory;
@@ -9,6 +11,7 @@ import org.openl.rules.convertor.String2DataConvertorFactory;
 /**
  * @author Yury Molchan
  */
+@RequiredArgsConstructor(access = AccessLevel.PACKAGE)
 class ObjectComparator extends GenericComparator<Object> {
 
     static final TestResultComparator INSTANCE = new ObjectComparator();
@@ -20,10 +23,6 @@ class ObjectComparator extends GenericComparator<Object> {
      */
     private ObjectComparator() {
         this(null);
-    }
-
-    ObjectComparator(@Nullable Tolerance tolerance) {
-        this.tolerance = tolerance;
     }
 
     @Override

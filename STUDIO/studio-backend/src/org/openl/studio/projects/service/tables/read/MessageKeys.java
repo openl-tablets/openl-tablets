@@ -9,6 +9,8 @@ import java.util.function.Function;
 import java.util.function.Supplier;
 import java.util.stream.Stream;
 
+import lombok.AccessLevel;
+import lombok.RequiredArgsConstructor;
 import org.jspecify.annotations.Nullable;
 
 import org.openl.rules.binding.MessageCall;
@@ -28,6 +30,7 @@ import org.openl.syntax.ISyntaxNode;
  * key while the project read writes it in no language. A key whose default text no file of the workspace writes, such
  * as one a library of the project gives, leads nowhere.
  */
+@RequiredArgsConstructor(access = AccessLevel.PRIVATE)
 public final class MessageKeys {
 
     /** Where the texts of a key are written, which a reader is sent to. */
@@ -62,14 +65,6 @@ public final class MessageKeys {
 
     /** Where each key is written, found the first time a key asks: a table of no key reads no localization file. */
     private @Nullable Function<String, Origin> origins;
-
-    private MessageKeys(OpenLMessageSource.@Nullable MessageBundle defaults,
-                        Set<ISyntaxNode> callKeys,
-                        Supplier<Function<String, Origin>> originsFrom) {
-        this.defaults = defaults;
-        this.callKeys = callKeys;
-        this.originsFrom = originsFrom;
-    }
 
     /** No keys at all: a table read outside a compiled project. */
     public static MessageKeys none() {

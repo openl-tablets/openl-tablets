@@ -3,19 +3,18 @@ package org.openl.rules.dt.algorithm;
 import java.util.ArrayList;
 import java.util.Iterator;
 
+import lombok.AccessLevel;
+import lombok.RequiredArgsConstructor;
+
 import org.openl.domain.AIntIterator;
 import org.openl.domain.IIntIterator;
 import org.openl.vm.IRuntimeEnv;
 
+@RequiredArgsConstructor(access = AccessLevel.PACKAGE)
 public class TwoDimensionalAlgorithm implements IDecisionTableAlgorithm {
 
     private final IDecisionTableAlgorithm va;
     private final IDecisionTableAlgorithm ha;
-
-    TwoDimensionalAlgorithm(IDecisionTableAlgorithm va, IDecisionTableAlgorithm ha) {
-        this.va = va;
-        this.ha = ha;
-    }
 
     @Override
     public void cleanParamValuesForIndexedConditions() {

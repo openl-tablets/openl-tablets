@@ -9,6 +9,8 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
 
+import lombok.AccessLevel;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.core.io.Resource;
 import org.springframework.core.io.support.PathMatchingResourcePatternResolver;
@@ -20,6 +22,7 @@ import org.springframework.web.util.UriUtils;
  * @author nsamatov.
  */
 @Slf4j
+@RequiredArgsConstructor(access = AccessLevel.PACKAGE)
 public class PredefinedTemplatesResolver extends TemplatesResolver {
 
     private static final String TEMPLATES_PATH = "org.openl.rules.demo.";
@@ -33,10 +36,6 @@ public class PredefinedTemplatesResolver extends TemplatesResolver {
 
     public PredefinedTemplatesResolver() {
         this(new PathMatchingResourcePatternResolver());
-    }
-
-    PredefinedTemplatesResolver(ResourcePatternResolver resourceResolver) {
-        this.resourceResolver = resourceResolver;
     }
 
     @Override

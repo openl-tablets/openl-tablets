@@ -7,6 +7,9 @@ import static org.openl.ie.constrainer.IntEvent.VALUE;
 import java.util.ArrayList;
 import java.util.List;
 
+import lombok.AccessLevel;
+import lombok.RequiredArgsConstructor;
+
 /**
  * A constrained integer expression: a variable, a constant, or an expression made of them.
  * <p>
@@ -18,6 +21,7 @@ import java.util.List;
  * {@code >=} to these methods by their names {@code add}, {@code eq}, {@code lt}, {@code le}, {@code gt} and
  * {@code ge}.
  */
+@RequiredArgsConstructor(access = AccessLevel.PACKAGE)
 public abstract class IntExp {
 
     /**
@@ -32,11 +36,6 @@ public abstract class IntExp {
 
     IntExp(Constrainer constrainer) {
         this(constrainer, "");
-    }
-
-    IntExp(Constrainer constrainer, String name) {
-        this.constrainer = constrainer;
-        this.name = name;
     }
 
     /**

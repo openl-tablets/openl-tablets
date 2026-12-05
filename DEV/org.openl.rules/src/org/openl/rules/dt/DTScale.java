@@ -1,14 +1,12 @@
 package org.openl.rules.dt;
 
+import lombok.RequiredArgsConstructor;
+
+@RequiredArgsConstructor
 public class DTScale {
 
     private final int vScale;
     private final int hScale;
-
-    public DTScale(int vScale, int hScale) {
-        this.vScale = vScale;
-        this.hScale = hScale;
-    }
 
     private void requireScaledSize(int size) {
         if (size != vScale * hScale) {

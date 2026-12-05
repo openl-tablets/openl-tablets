@@ -5,6 +5,8 @@ import java.util.IdentityHashMap;
 import java.util.Map;
 import java.util.Objects;
 
+import lombok.AccessLevel;
+import lombok.RequiredArgsConstructor;
 import org.apache.poi.ss.usermodel.CellStyle;
 import org.apache.poi.ss.usermodel.Font;
 import org.apache.poi.ss.usermodel.ReadingOrder;
@@ -24,14 +26,11 @@ import org.openl.rules.table.xls.XlsCellStyle;
  * <p>A style of the destination workbook that already looks the same is used instead of a new one, so
  * carrying the same style again costs the workbook nothing.
  */
+@RequiredArgsConstructor(access = AccessLevel.PACKAGE)
 final class CellStyleCarrier {
 
     private final Workbook destination;
     private final Map<Font, Font> fonts = new IdentityHashMap<>();
-
-    CellStyleCarrier(Workbook destination) {
-        this.destination = destination;
-    }
 
     /**
      * A style of the destination workbook that looks like the given one.

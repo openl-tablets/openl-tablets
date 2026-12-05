@@ -2,6 +2,8 @@ package org.openl.studio.projects.service.tables.format;
 
 import java.time.temporal.Temporal;
 
+import lombok.AccessLevel;
+import lombok.RequiredArgsConstructor;
 import org.apache.commons.lang3.ClassUtils;
 import org.jspecify.annotations.Nullable;
 
@@ -29,13 +31,10 @@ import org.openl.types.IOpenClass;
  */
 // Rules take values of java.util.Date, named in full: the type of such a value is told by that class, not chosen.
 @SuppressWarnings("java:S2143")
+@RequiredArgsConstructor(access = AccessLevel.PRIVATE)
 final class ValueTypes {
 
     private final @Nullable MetaInfoReader reader;
-
-    private ValueTypes(@Nullable MetaInfoReader reader) {
-        this.reader = reader;
-    }
 
     /**
      * The types of the values of a compiled table.

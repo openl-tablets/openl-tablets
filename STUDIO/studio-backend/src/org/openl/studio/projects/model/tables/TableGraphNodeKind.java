@@ -5,6 +5,7 @@ import java.util.Map;
 
 import com.fasterxml.jackson.annotation.JsonValue;
 import io.swagger.v3.oas.annotations.media.Schema;
+import lombok.RequiredArgsConstructor;
 
 /**
  * Kind of a node in the tables dependency graph.
@@ -16,6 +17,7 @@ import io.swagger.v3.oas.annotations.media.Schema;
  * @author Vladyslav Pikus
  */
 @Schema(description = "Kind of a graph node: a table kind, or the runtime dispatcher of same-named versions")
+@RequiredArgsConstructor
 public enum TableGraphNodeKind {
 
     RULES(TableKind.RULES),
@@ -42,10 +44,6 @@ public enum TableGraphNodeKind {
 
     TableGraphNodeKind(TableKind kind) {
         this.value = kind.value();
-    }
-
-    TableGraphNodeKind(String value) {
-        this.value = value;
     }
 
     /** The wire value: a table kind's label, or {@code Dispatcher}. */

@@ -8,6 +8,9 @@ import java.util.List;
 import java.util.SequencedSet;
 import java.util.function.Supplier;
 
+import lombok.AccessLevel;
+import lombok.RequiredArgsConstructor;
+
 /**
  * The owner of the variables and expressions of a problem, and the search for their values.
  * <p>
@@ -15,6 +18,7 @@ import java.util.function.Supplier;
  * to that point. Before the next step of the search, the changes of the variables are propagated to the expressions
  * that observe them.
  */
+@RequiredArgsConstructor(access = AccessLevel.PACKAGE)
 public final class Constrainer {
 
     /**
@@ -44,10 +48,6 @@ public final class Constrainer {
     /** Creates the owner of a problem whose searches stop after a million steps each. */
     public Constrainer() {
         this(MAX_STEPS);
-    }
-
-    Constrainer(long maxSteps) {
-        this.maxSteps = maxSteps;
     }
 
     /**

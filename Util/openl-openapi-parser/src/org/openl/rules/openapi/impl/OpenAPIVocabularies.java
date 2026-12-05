@@ -22,6 +22,8 @@ import io.swagger.v3.oas.models.media.Schema;
 import io.swagger.v3.oas.models.parameters.Parameter;
 import io.swagger.v3.oas.models.parameters.RequestBody;
 import io.swagger.v3.oas.models.responses.ApiResponse;
+import lombok.AccessLevel;
+import lombok.RequiredArgsConstructor;
 
 import org.openl.rules.model.scaffolding.VocabularyModel;
 import org.openl.rules.openapi.OpenAPIRefResolver;
@@ -41,6 +43,7 @@ import org.openl.util.StringUtils;
  *
  * <p>A {@code null} or an empty value of an {@code enum} is left out: a vocabulary table cannot hold it.
  */
+@RequiredArgsConstructor(access = AccessLevel.PRIVATE)
 final class OpenAPIVocabularies {
 
     private static final Set<String> BASE_TYPES = Set.of("string", "integer", "number");
@@ -55,11 +58,6 @@ final class OpenAPIVocabularies {
     /** The names given to datatypes, which a vocabulary named after a property or a parameter must not take. */
     private final Set<String> takenNames;
     private final Set<Schema<?>> visited = Collections.newSetFromMap(new IdentityHashMap<>());
-
-    private OpenAPIVocabularies(OpenAPIRefResolver refResolver, Set<String> takenNames) {
-        this.refResolver = refResolver;
-        this.takenNames = takenNames;
-    }
 
     /**
      * Collects the vocabularies of the specification, naming the inline enums on the way.

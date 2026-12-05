@@ -11,6 +11,8 @@ import java.util.stream.Collectors;
 import jakarta.validation.ConstraintValidator;
 import jakarta.validation.ConstraintValidatorContext;
 
+import lombok.AccessLevel;
+import lombok.RequiredArgsConstructor;
 import org.eclipse.jgit.errors.CorruptObjectException;
 import org.eclipse.jgit.util.SystemReader;
 import org.hibernate.validator.constraintvalidation.HibernateConstraintValidatorContext;
@@ -19,6 +21,7 @@ import org.openl.rules.webstudio.util.NameChecker;
 import org.openl.util.OS;
 import org.openl.util.StringUtils;
 
+@RequiredArgsConstructor(access = AccessLevel.PACKAGE)
 public class PathConstraintValidator implements ConstraintValidator<PathConstraint, String> {
 
     /**
@@ -35,10 +38,6 @@ public class PathConstraintValidator implements ConstraintValidator<PathConstrai
 
     public PathConstraintValidator() {
         this(OS.isWindows());
-    }
-
-    PathConstraintValidator(boolean windows) {
-        this.windows = windows;
     }
 
     @Override

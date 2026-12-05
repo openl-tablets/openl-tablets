@@ -5,11 +5,15 @@
  */
 package org.openl.util.conf;
 
+import lombok.AccessLevel;
+import lombok.RequiredArgsConstructor;
+
 import org.openl.util.StringUtils;
 
 /**
  * @author snshor
  */
+@RequiredArgsConstructor(access = AccessLevel.PRIVATE)
 public class Version implements Comparable<Version> {
 
     private class Parser {
@@ -90,10 +94,6 @@ public class Version implements Comparable<Version> {
         var v = new Version(pattern);
         v.parseIn(s, from);
         return v;
-    }
-
-    private Version(String pattern) {
-        this.pattern = pattern;
     }
 
     @Override

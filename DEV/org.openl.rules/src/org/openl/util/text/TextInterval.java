@@ -7,20 +7,17 @@
 package org.openl.util.text;
 
 import lombok.Getter;
+import lombok.RequiredArgsConstructor;
 
 /**
  * @author snshor
  */
 @Getter
+@RequiredArgsConstructor
 public class TextInterval implements ILocation {
 
     private final IPosition start;
     private final IPosition end;
-
-    public TextInterval(IPosition start, IPosition end) {
-        this.start = start;
-        this.end = end;
-    }
 
     @Override
     public boolean isTextLocation() {

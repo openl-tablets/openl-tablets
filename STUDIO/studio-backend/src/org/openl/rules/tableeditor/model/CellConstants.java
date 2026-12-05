@@ -4,6 +4,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
+import lombok.AccessLevel;
+import lombok.RequiredArgsConstructor;
 import org.jspecify.annotations.Nullable;
 
 import org.openl.rules.constants.ConstantOpenField;
@@ -16,6 +18,7 @@ import org.openl.util.ClassUtils;
  *
  * @author Yury Molchan
  */
+@RequiredArgsConstructor(access = AccessLevel.PRIVATE)
 public final class CellConstants {
 
     /** No constant: a module that is not compiled, or a cell read on its own. */
@@ -24,10 +27,6 @@ public final class CellConstants {
     private final List<ConstantOpenField> constants;
     /** The names already found for a type: every number cell of a table asks for its type. */
     private final Map<Class<?>, List<String>> namesByType = new ConcurrentHashMap<>();
-
-    private CellConstants(List<ConstantOpenField> constants) {
-        this.constants = constants;
-    }
 
     /**
      * The constants of a compiled module, those of the modules it depends on included.

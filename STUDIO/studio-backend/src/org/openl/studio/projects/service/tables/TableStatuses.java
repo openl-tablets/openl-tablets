@@ -6,6 +6,9 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
+import lombok.AccessLevel;
+import lombok.RequiredArgsConstructor;
+
 import org.openl.message.Severity;
 import org.openl.rules.lang.xls.syntax.TableSyntaxNode;
 import org.openl.rules.table.xls.XlsUrlParser;
@@ -22,15 +25,11 @@ import org.openl.types.IOpenMethod;
  *
  * @author Vladyslav Pikus
  */
+@RequiredArgsConstructor(access = AccessLevel.PRIVATE)
 public final class TableStatuses {
 
     private final Map<String, Integer> errors;
     private final Set<String> tested;
-
-    private TableStatuses(Map<String, Integer> errors, Set<String> tested) {
-        this.errors = errors;
-        this.tested = tested;
-    }
 
     /** Reads what the compilation says about the tables of the given model. */
     public static TableStatuses of(ProjectModel model) {
