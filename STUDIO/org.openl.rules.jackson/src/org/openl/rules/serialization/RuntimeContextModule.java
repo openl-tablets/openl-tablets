@@ -1,23 +1,34 @@
 package org.openl.rules.serialization;
 
 import java.io.IOException;
+import java.util.Arrays;
 import java.util.Date;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 import com.fasterxml.jackson.annotation.JsonAnyGetter;
 import com.fasterxml.jackson.annotation.JsonAnySetter;
+import com.fasterxml.jackson.core.JsonGenerator;
 import com.fasterxml.jackson.core.JsonParser;
 import com.fasterxml.jackson.databind.BeanDescription;
 import com.fasterxml.jackson.databind.DeserializationConfig;
 import com.fasterxml.jackson.databind.DeserializationContext;
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.JsonDeserializer;
+import com.fasterxml.jackson.databind.PropertyName;
+import com.fasterxml.jackson.databind.SerializationConfig;
+import com.fasterxml.jackson.databind.SerializerProvider;
+import com.fasterxml.jackson.databind.deser.BeanDeserializerBuilder;
 import com.fasterxml.jackson.databind.deser.BeanDeserializerModifier;
 import com.fasterxml.jackson.databind.deser.std.DelegatingDeserializer;
 import com.fasterxml.jackson.databind.exc.InvalidFormatException;
 import com.fasterxml.jackson.databind.exc.UnrecognizedPropertyException;
 import com.fasterxml.jackson.databind.module.SimpleModule;
+import com.fasterxml.jackson.databind.ser.BeanPropertyWriter;
+import com.fasterxml.jackson.databind.ser.BeanSerializerModifier;
 import org.jspecify.annotations.NullMarked;
 import org.jspecify.annotations.Nullable;
 
@@ -42,6 +53,11 @@ import org.openl.rules.table.properties.model.Value;
 @NullMarked
 final class RuntimeContextModule extends SimpleModule {
 
+    private static final Set<String> ENUM_ATTRIBUTES = Arrays.stream(DefaultRulesRuntimeContext.class.getMethods())
+        .filter(method -> method.getName().startsWith("get") && method.getReturnType().isEnum())
+        .map(method -> Character.toLowerCase(method.getName().charAt(3)) + method.getName().substring(4))
+        .collect(Collectors.toUnmodifiableSet());
+
     RuntimeContextModule(PropertyModel model) {
         super("openl-runtime-context");
         setMixInAnnotation(DefaultRulesRuntimeContext.class, Attributes.class);
@@ -54,7 +70,60 @@ final class RuntimeContextModule extends SimpleModule {
                         ? new Reader(deserializer, model)
                         : deserializer;
             }
+
+            @Override
+            public BeanDeserializerBuilder updateBuilder(DeserializationConfig config,
+                                                         BeanDescription beanDesc,
+                                                         BeanDeserializerBuilder builder) {
+                if (beanDesc.getBeanClass() == DefaultRulesRuntimeContext.class) {
+                    redefined(model).forEach(name -> builder.removeProperty(PropertyName.construct(name)));
+                }
+                return builder;
+            }
         });
+        setSerializerModifier(new BeanSerializerModifier() {
+            @Override
+            public List<BeanPropertyWriter> changeProperties(SerializationConfig config,
+                                                             BeanDescription beanDesc,
+                                                             List<BeanPropertyWriter> beanProperties) {
+                if (beanDesc.getBeanClass() == DefaultRulesRuntimeContext.class) {
+                    var redefined = redefined(model);
+                    beanProperties.replaceAll(writer -> redefined.contains(writer.getName()) ? new CodeWriter(writer)
+                            : writer);
+                }
+                return beanProperties;
+            }
+        });
+    }
+
+    /**
+     * The built-in attributes of an enum a project gave a list of its own. Their values are codes of that list, which
+     * the enum may not have.
+     */
+    private static Set<String> redefined(PropertyModel model) {
+        return model.dimensions()
+            .stream()
+            .filter(dimension -> dimension.ownList() && ENUM_ATTRIBUTES.contains(dimension.name()))
+            .map(Dimension::name)
+            .collect(Collectors.toSet());
+    }
+
+    /** Writes the code of a redefined built-in attribute, which its typed getter may have no constant for. */
+    private static final class CodeWriter extends BeanPropertyWriter {
+
+        CodeWriter(BeanPropertyWriter base) {
+            super(base);
+        }
+
+        @Override
+        public void serializeAsField(Object bean, JsonGenerator generator, SerializerProvider provider)
+                throws Exception {
+            if (((DefaultRulesRuntimeContext) bean).getValue(getName()) instanceof String code) {
+                generator.writeStringField(getName(), code);
+            } else {
+                super.serializeAsField(bean, generator, provider);
+            }
+        }
     }
 
     /** Tells Jackson where the context keeps the attributes of a project. */
@@ -88,6 +157,11 @@ final class RuntimeContextModule extends SimpleModule {
             for (var attribute : runtimeContext.customValues().entrySet()) {
                 runtimeContext.setValue(attribute.getKey(),
                     typed(parser, context, attribute.getKey(), attribute.getValue()));
+            }
+            for (var name : redefined(model)) {
+                if (runtimeContext.getValue(name) instanceof String code) {
+                    checked(parser, Objects.requireNonNull(model.dimension(name)), code);
+                }
             }
             return runtimeContext;
         }
