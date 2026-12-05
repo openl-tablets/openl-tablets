@@ -40,11 +40,6 @@ public class DtColumnsDefinitionMetaInfoReader extends BaseMetaInfoReader<ADtCol
     }
 
     @Override
-    protected CellMetaInfo getHeaderMetaInfo() {
-        return null;
-    }
-
-    @Override
     protected TableSyntaxNode getTableSyntaxNode() {
         return getBoundNode().getTableSyntaxNode();
     }

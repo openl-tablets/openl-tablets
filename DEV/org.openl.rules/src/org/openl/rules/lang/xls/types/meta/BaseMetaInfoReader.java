@@ -136,7 +136,12 @@ public abstract class BaseMetaInfoReader<T extends IMemberBoundNode> implements 
 
     protected abstract TableSyntaxNode getTableSyntaxNode();
 
-    protected abstract CellMetaInfo getHeaderMetaInfo();
+    /**
+     * Returns the meta info of the header cell, or {@code null} when the header links to nothing.
+     */
+    protected CellMetaInfo getHeaderMetaInfo() {
+        return null;
+    }
 
     protected abstract CellMetaInfo getBodyMetaInfo(int row, int col);
 

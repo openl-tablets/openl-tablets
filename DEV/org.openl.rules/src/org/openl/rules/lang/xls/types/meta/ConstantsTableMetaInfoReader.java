@@ -16,11 +16,6 @@ public class ConstantsTableMetaInfoReader extends BaseMetaInfoReader<ConstantsTa
     }
 
     @Override
-    protected CellMetaInfo getHeaderMetaInfo() {
-        return null;
-    }
-
-    @Override
     protected CellMetaInfo getBodyMetaInfo(int row, int col) {
         var boundNode = getBoundNode();
         var normalizedData = boundNode.getNormalizedData();

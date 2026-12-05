@@ -15,11 +15,6 @@ public class PropertyTableMetaInfoReader extends BaseMetaInfoReader<PropertyTabl
     }
 
     @Override
-    protected CellMetaInfo getHeaderMetaInfo() {
-        return null;
-    }
-
-    @Override
     protected CellMetaInfo getBodyMetaInfo(int row, int col) {
         return null;
     }

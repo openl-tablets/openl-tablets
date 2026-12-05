@@ -18,11 +18,6 @@ public class AliasDatatypeMetaInfoReader extends BaseMetaInfoReader<AliasDatatyp
     }
 
     @Override
-    protected CellMetaInfo getHeaderMetaInfo() {
-        return null;
-    }
-
-    @Override
     public CellMetaInfo getBodyMetaInfo(int row, int col) {
         var baseClass = getBoundNode().getDomainOpenClass().getBaseClass();
         var isArray = baseClass.isArray();
