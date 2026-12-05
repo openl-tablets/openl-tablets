@@ -220,11 +220,13 @@ class UsersControllerTest {
     }
 
     private static UserCreateModel newUser() {
-        return new UserCreateModel().setUsername("jdoe")
-                .setFirstName("John")
-                .setLastName("Doe")
-                .setEmail("jdoe@example.com")
-                .setDisplayName("John Doe");
+        var user = new UserCreateModel();
+        user.setUsername("jdoe");
+        user.setFirstName("John");
+        user.setLastName("Doe");
+        user.setEmail("jdoe@example.com");
+        user.setDisplayName("John Doe");
+        return user;
     }
 
     @Test

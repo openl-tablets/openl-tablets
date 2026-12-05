@@ -37,21 +37,6 @@ public class UserModel extends UserCreateModel {
         return this;
     }
 
-    @Override
-    public UserModel setInternalPassword(InternalPasswordModel internalPassword) {
-        return (UserModel) super.setInternalPassword(internalPassword);
-    }
-
-    @Override
-    public UserModel setUsername(String username) {
-        return (UserModel) super.setUsername(username);
-    }
-
-    @Override
-    public UserModel setPassword(String password) {
-        return (UserModel) super.setPassword(password);
-    }
-
     public UserModel setCurrentUser(boolean currentUser) {
         this.currentUser = currentUser;
         return this;
@@ -70,31 +55,6 @@ public class UserModel extends UserCreateModel {
     public UserModel setExternalFlags(UserExternalFlags externalFlags) {
         this.externalFlags = externalFlags;
         return this;
-    }
-
-    @Override
-    public UserModel setFirstName(String firstName) {
-        return (UserModel) super.setFirstName(firstName);
-    }
-
-    @Override
-    public UserModel setLastName(String lastName) {
-        return (UserModel) super.setLastName(lastName);
-    }
-
-    @Override
-    public UserModel setEmail(String email) {
-        return (UserModel) super.setEmail(email);
-    }
-
-    @Override
-    public UserModel setDisplayName(String displayName) {
-        return (UserModel) super.setDisplayName(displayName);
-    }
-
-    @Override
-    public UserModel setGroups(Set<String> groups) {
-        return (UserModel) super.setGroups(groups);
     }
 
     public UserModel setNotMatchedExternalGroupsCount(Long notMatchedExternalGroupsCount) {

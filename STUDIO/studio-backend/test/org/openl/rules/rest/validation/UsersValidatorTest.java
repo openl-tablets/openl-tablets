@@ -366,24 +366,28 @@ class UsersValidatorTest extends AbstractConstraintValidatorTest {
     private UserCreateModel getValidUserCreateModel() {
         var groups = new HashSet<String>();
         groups.add("Administrators");
-        return new UserCreateModel().setDisplayName("John Smith")
-                .setFirstName("John")
-                .setEmail("jsmith@email")
-                .setLastName("Smith")
-                .setInternalPassword(new InternalPasswordModel().setPassword("pass"))
-                .setGroups(groups)
-                .setUsername("jsmith");
+        var user = new UserCreateModel();
+        user.setDisplayName("John Smith");
+        user.setFirstName("John");
+        user.setEmail("jsmith@email");
+        user.setLastName("Smith");
+        user.setInternalPassword(new InternalPasswordModel().setPassword("pass"));
+        user.setGroups(groups);
+        user.setUsername("jsmith");
+        return user;
     }
 
     private UserEditModel getValidUserEditModel() {
         var groups = new HashSet<String>();
         groups.add("Administrators");
-        return new UserEditModel().setDisplayName("John Smith")
-                .setFirstName("John")
-                .setEmail("jsmith@email")
-                .setLastName("Smith")
-                .setPassword("pass")
-                .setGroups(groups);
+        var user = new UserEditModel();
+        user.setDisplayName("John Smith");
+        user.setFirstName("John");
+        user.setEmail("jsmith@email");
+        user.setLastName("Smith");
+        user.setPassword("pass");
+        user.setGroups(groups);
+        return user;
     }
 
     private UserInfoModel getValidUserInfoModel() {
@@ -394,19 +398,23 @@ class UsersValidatorTest extends AbstractConstraintValidatorTest {
     }
 
     private UserInfoEditModel getValidUserInfoEditModel() {
-        return new UserInfoEditModel().setDisplayName("John Smith")
-                .setFirstName("John")
-                .setEmail("jsmith@email")
-                .setLastName("Smith");
+        var user = new UserInfoEditModel();
+        user.setDisplayName("John Smith");
+        user.setFirstName("John");
+        user.setEmail("jsmith@email");
+        user.setLastName("Smith");
+        return user;
     }
 
     private UserProfileEditModel getValidUserProfileEditModel() {
-        return new UserProfileEditModel().setChangePassword(
-                        new ChangePasswordModel().setConfirmPassword("pass2").setNewPassword("pass2").setCurrentPassword("pass"))
-                .setDisplayName("John Smith")
-                .setFirstName("John")
-                .setEmail("jsmith@email")
-                .setLastName("Smith");
+        var user = new UserProfileEditModel();
+        user.setChangePassword(
+                new ChangePasswordModel().setConfirmPassword("pass2").setNewPassword("pass2").setCurrentPassword("pass"));
+        user.setDisplayName("John Smith");
+        user.setFirstName("John");
+        user.setEmail("jsmith@email");
+        user.setLastName("Smith");
+        return user;
     }
 
     private void assertOptionalNamesValid(UserInfoModel userInfoModel) {

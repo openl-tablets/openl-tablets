@@ -29,34 +29,14 @@ public class UserProfileEditModel extends UserInfoModel {
     }
 
     @Override
-    public UserProfileEditModel setFirstName(String firstName) {
-        return (UserProfileEditModel) super.setFirstName(firstName);
-    }
-
-    @Override
-    public UserProfileEditModel setLastName(String lastName) {
-        return (UserProfileEditModel) super.setLastName(lastName);
-    }
-
-    @Override
     @Pattern(regexp = NOT_BLANK, message = "{jakarta.validation.constraints.NotBlank.message}")
     public String getEmail() {
         return super.getEmail();
     }
 
     @Override
-    public UserProfileEditModel setEmail(String email) {
-        return (UserProfileEditModel) super.setEmail(email);
-    }
-
-    @Override
     @Pattern(regexp = NOT_BLANK, message = "{jakarta.validation.constraints.NotBlank.message}")
     public String getDisplayName() {
         return super.getDisplayName();
-    }
-
-    @Override
-    public UserProfileEditModel setDisplayName(String displayName) {
-        return (UserProfileEditModel) super.setDisplayName(displayName);
     }
 }

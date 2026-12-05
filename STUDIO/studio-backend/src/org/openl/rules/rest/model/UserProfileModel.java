@@ -25,26 +25,6 @@ public class UserProfileModel extends UserInfoModel {
         return this;
     }
 
-    @Override
-    public UserProfileModel setFirstName(String firstName) {
-        return (UserProfileModel) super.setFirstName(firstName);
-    }
-
-    @Override
-    public UserProfileModel setLastName(String lastName) {
-        return (UserProfileModel) super.setLastName(lastName);
-    }
-
-    @Override
-    public UserProfileModel setEmail(String email) {
-        return (UserProfileModel) super.setEmail(email);
-    }
-
-    @Override
-    public UserProfileModel setDisplayName(String displayName) {
-        return (UserProfileModel) super.setDisplayName(displayName);
-    }
-
     public UserProfileModel setAdministrator(boolean administrator) {
         this.administrator = administrator;
         return this;

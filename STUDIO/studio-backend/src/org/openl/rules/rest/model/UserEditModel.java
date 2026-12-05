@@ -25,29 +25,9 @@ public class UserEditModel extends UserInfoModel {
     }
 
     @Override
-    public UserEditModel setEmail(String email) {
-        return (UserEditModel) super.setEmail(email);
-    }
-
-    @Override
     @NotBlank
     public String getDisplayName() {
         return super.getDisplayName();
-    }
-
-    @Override
-    public UserEditModel setDisplayName(String displayName) {
-        return (UserEditModel) super.setDisplayName(displayName);
-    }
-
-    @Override
-    public UserEditModel setFirstName(String firstName) {
-        return (UserEditModel) super.setFirstName(firstName);
-    }
-
-    @Override
-    public UserEditModel setLastName(String lastName) {
-        return (UserEditModel) super.setLastName(lastName);
     }
 
     public UserEditModel setPassword(String password) {

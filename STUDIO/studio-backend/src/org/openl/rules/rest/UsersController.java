@@ -239,13 +239,15 @@ public class UsersController {
         var authentication = SecurityContextHolder.getContext().getAuthentication();
         var isAdmin = SecurityUtils.hasAuthority(authentication, Privileges.ADMIN.getAuthority());
 
-        return new UserProfileModel().setFirstName(user.getFirstName())
-                .setLastName(user.getLastName())
-                .setEmail(user.getEmail())
-                .setDisplayName(user.getDisplayName())
-                .setUsername(user.getUsername())
-                .setExternalFlags(user.getExternalFlags())
-                .setAdministrator(isAdmin);
+        var profile = new UserProfileModel();
+        profile.setFirstName(user.getFirstName());
+        profile.setLastName(user.getLastName());
+        profile.setEmail(user.getEmail());
+        profile.setDisplayName(user.getDisplayName());
+        profile.setUsername(user.getUsername());
+        profile.setExternalFlags(user.getExternalFlags());
+        profile.setAdministrator(isAdmin);
+        return profile;
     }
 
     @Operation(description = "users.delete-user.desc", summary = "users.delete-user.summary")
@@ -288,18 +290,19 @@ public class UsersController {
     }
 
     private UserModel mapUser(User user) {
-        var userModel = new UserModel().setFirstName(user.getFirstName())
-                .setLastName(user.getLastName())
-                .setEmail(user.getEmail())
-                .setUsername(user.getUsername())
-                .setCurrentUser(Objects.equals(currentUserInfo.getUserName(), user.getUsername()))
-                .setSuperUser(adminUsersInitializer.isSuperuser(user.getUsername()))
-                .setUnsafePassword(
-                        user.getPassword() != null && passwordEncoder.matches(user.getUsername(), user.getPassword()))
-                .setDisplayName(user.getDisplayName())
-                .setOnline(userManagementService.isUserOnline(user.getUsername()))
-                .setLastLoginTime(user.getLastLoginTime())
-                .setExternalFlags(user.getExternalFlags());
+        var userModel = new UserModel();
+        userModel.setFirstName(user.getFirstName());
+        userModel.setLastName(user.getLastName());
+        userModel.setEmail(user.getEmail());
+        userModel.setUsername(user.getUsername());
+        userModel.setCurrentUser(Objects.equals(currentUserInfo.getUserName(), user.getUsername()));
+        userModel.setSuperUser(adminUsersInitializer.isSuperuser(user.getUsername()));
+        userModel.setUnsafePassword(
+                user.getPassword() != null && passwordEncoder.matches(user.getUsername(), user.getPassword()));
+        userModel.setDisplayName(user.getDisplayName());
+        userModel.setOnline(userManagementService.isUserOnline(user.getUsername()));
+        userModel.setLastLoginTime(user.getLastLoginTime());
+        userModel.setExternalFlags(user.getExternalFlags());
 
         if (!groupsDisabled) {
             var extGroups = extGroupService.findMatchedForUser(user.getUsername());

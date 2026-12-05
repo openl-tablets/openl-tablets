@@ -1,6 +1,5 @@
 package org.openl.rules.rest.model;
 
-import java.util.Set;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 
@@ -33,31 +32,6 @@ public class UserCreateModel extends UserEditModel {
     public UserCreateModel setInternalPassword(InternalPasswordModel internalPassword) {
         this.internalPassword = internalPassword;
         return this;
-    }
-
-    @Override
-    public UserCreateModel setFirstName(String firstName) {
-        return (UserCreateModel) super.setFirstName(firstName);
-    }
-
-    @Override
-    public UserCreateModel setLastName(String lastName) {
-        return (UserCreateModel) super.setLastName(lastName);
-    }
-
-    @Override
-    public UserCreateModel setEmail(String email) {
-        return (UserCreateModel) super.setEmail(email);
-    }
-
-    @Override
-    public UserCreateModel setDisplayName(String displayName) {
-        return (UserCreateModel) super.setDisplayName(displayName);
-    }
-
-    @Override
-    public UserCreateModel setGroups(Set<String> groups) {
-        return (UserCreateModel) super.setGroups(groups);
     }
 
 }
