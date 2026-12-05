@@ -56,32 +56,6 @@ public class OpenAPIProjectCreator extends AProjectCreator {
 
     // The creator takes the target repository and every field of the project creation request.
     @SuppressWarnings("java:S107")
-    public OpenAPIProjectCreator(ProjectFile projectFile,
-                                 String repositoryId,
-                                 String projectName,
-                                 String projectFolder,
-                                 UserWorkspace userWorkspace,
-                                 String comment,
-                                 String modelsPath,
-                                 String algorithmsPath,
-                                 String modelsModuleName,
-                                 String algorithmsModuleName,
-                                 Map<String, String> tags) throws ProjectException {
-        this(userWorkspace.getDesignTimeRepository().getRepository(repositoryId),
-                projectFile,
-                projectName,
-                projectFolder,
-                userWorkspace,
-                comment,
-                modelsPath,
-                algorithmsPath,
-                modelsModuleName,
-                algorithmsModuleName,
-                tags);
-    }
-
-    // The creator takes the target repository and every field of the project creation request.
-    @SuppressWarnings("java:S107")
     public OpenAPIProjectCreator(Repository repository,
                                  ProjectFile projectFile,
                                  String projectName,

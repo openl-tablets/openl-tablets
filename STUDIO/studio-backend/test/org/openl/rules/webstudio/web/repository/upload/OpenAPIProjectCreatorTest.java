@@ -130,8 +130,8 @@ class OpenAPIProjectCreatorTest {
     void refusesAModulePathANameCannotHave() throws Exception {
         var source = Path.of(DIR, "EPBDS-11041-openapiDateTime.yaml");
         var projectFile = new ProjectFile("openapi.yaml", Files.newInputStream(source));
-        var projectCreator = new OpenAPIProjectCreator(projectFile,
-                REPO_ID,
+        var projectCreator = new OpenAPIProjectCreator(tempRepo,
+                projectFile,
                 "invalid-module-path",
                 "invalid-module-path",
                 userWorkspaceMock,
@@ -156,8 +156,8 @@ class OpenAPIProjectCreatorTest {
         var projectFile = new ProjectFile("schema", new ByteArrayInputStream(new byte[0]));
         try {
             var exception = assertThrows(OpenAPIProjectException.class,
-                    () -> new OpenAPIProjectCreator(projectFile,
-                            REPO_ID,
+                    () -> new OpenAPIProjectCreator(tempRepo,
+                            projectFile,
                             "schema",
                             "schema",
                             userWorkspaceMock,
@@ -323,8 +323,8 @@ class OpenAPIProjectCreatorTest {
     private Path createProject(String projectName, ProjectFile projectFile) throws ProjectException {
         OpenAPIProjectCreator projectCreator = null;
         try {
-            projectCreator = new OpenAPIProjectCreator(projectFile,
-                    REPO_ID,
+            projectCreator = new OpenAPIProjectCreator(tempRepo,
+                    projectFile,
                     projectName,
                     projectName,
                     userWorkspaceMock,
