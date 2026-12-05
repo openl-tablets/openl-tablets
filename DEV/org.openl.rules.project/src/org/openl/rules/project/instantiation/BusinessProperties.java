@@ -4,8 +4,12 @@ import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
+
+import org.openl.rules.table.properties.model.PropertyModel;
+import org.openl.rules.table.properties.model.PropertyModelLoader;
 
 /**
  * Reads the files of the business properties of a project: the folder {@code business-properties} beside
@@ -13,11 +17,25 @@ import java.util.TreeMap;
  *
  * @author Yury Molchan
  */
-final class BusinessProperties {
+public final class BusinessProperties {
 
-    static final String FOLDER = "business-properties";
+    /** The name of the folder of the business properties of a project. */
+    public static final String FOLDER = "business-properties";
 
     private BusinessProperties() {
+    }
+
+    /**
+     * The business properties the folder of a project declares, over the built-in ones. The properties of the
+     * projects it depends on are not among them: those are known to the compilation of the project only.
+     *
+     * @param projectFolder the folder of the project
+     * @throws org.openl.rules.table.properties.model.PropertyModelException when a file has a mistake
+     */
+    public static PropertyModel own(Path projectFolder) {
+        var files = read(projectFolder);
+        return files.isEmpty() ? PropertyModel.builtIn()
+                : PropertyModelLoader.load(List.of(PropertyModel.builtIn()), files);
     }
 
     /**

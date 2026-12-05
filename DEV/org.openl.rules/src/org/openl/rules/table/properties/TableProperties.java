@@ -688,6 +688,11 @@ public class TableProperties implements ITableProperties {
         reset();
     }
 
+    @Override
+    public PropertyDefinitions getDefinitions() {
+        return definitions;
+    }
+
     /** Sets the value of a property by its name, as the setter of the property does. */
     public void setPropertyValue(String name, Object value) {
         setFieldValue(name, value);

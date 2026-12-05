@@ -22,6 +22,17 @@ public final class PropertiesFileNameProcessorBuilder {
     public PropertiesFileNameProcessor build(
             ProjectDescriptor projectDescriptor) throws InvalidFileNameProcessorException,
             InvalidFileNamePatternException {
+        return build(projectDescriptor, PropertyDefinitions.builtIn());
+    }
+
+    /**
+     * Builds the processor of the file names of a project.
+     *
+     * @param definitions the definitions of the properties the patterns may name, the business properties of the
+     *                    project included; a processor class of the project reads its patterns its own way
+     */
+    public PropertiesFileNameProcessor build(ProjectDescriptor projectDescriptor,
+            PropertyDefinitions definitions) throws InvalidFileNameProcessorException, InvalidFileNamePatternException {
         if (processor != null) {
             throw new IllegalStateException("Processor is already built! Use a new builder.");
         }
@@ -29,7 +40,7 @@ public final class PropertiesFileNameProcessorBuilder {
         var prcClass = projectDescriptor.getPropertiesFileNameProcessor();
 
         if (isDefault(prcClass)) {
-            processor = buildDefault(patterns);
+            processor = buildDefault(definitions, patterns);
         } else {
             var clazz = loadProcessorClass(getCustomClassLoader(projectDescriptor), prcClass);
             processor = newProcessor(clazz, prcClass, patterns);

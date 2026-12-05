@@ -698,20 +698,21 @@ the project today and answers from static caches of the built-in definitions.
 
 | Place | Today | With the model |
 |---|---|---|
-| `ProjectMetadataService` | Static lists of `DefaultPropertyDefinitions`, values of the Java enums | The model of the project, read from the files with no compilation, cached per project |
+| `ProjectMetadataService` | Static lists of `DefaultPropertyDefinitions`, values of the Java enums | The model of the project, read from its compiled module |
 | `TablePropertyRules`, `TablePropertiesServiceImpl` | A name outside the static list is refused on write | The definitions of the model |
 | `TableDetailsServiceImpl` | Shows only the static list | The definitions of the model |
 | `TablePropertyText` | Reads and writes a value by the Java class of its definition | By the type of the model: a code is checked against the list of values |
 | `TableVersionService`, `OpenLTableUtils.dimensionsOf` | The static dimension names tell the versions of a table apart | The dimensions of the model. Without it two tables that differ by `channel` would count as one version |
 | Search by `properties.<name>` | Parses the value by the static definition | By the type of the model |
-| Cell editors | The choices of an enum cell come from the Java enum | From the list of values, with the display names of the locale |
-| Run, trace and benchmark input | The form is the bean `DefaultRulesRuntimeContext` | The context attributes of the model |
-| `ProjectDescriptorValidator` | Checks a file name pattern against the static list | Against the model |
+| Property editors | The choices of an enum property come from the Java enum | From the list of values of the project, with its display names |
+| Run, trace and benchmark input | The form is the bean `DefaultRulesRuntimeContext` | The bean with the context attributes of the model |
+| `ProjectDescriptorValidator` | Checks a file name pattern against the static list | Against the properties of the folder of the project |
 
 The screens need no new code but for what they spell out themselves:
 
-- `runtimeContextLabels.ts` copies the display names of the built-in values. The labels come with the run form.
-- `PropertiesPatternHelpModal.tsx` lists the property names a pattern takes. The list comes from the definitions.
+- `runtimeContextLabels.ts` copies the display names of the built-in values. The names of the values of a project
+  come with the schema of the run form.
+- `PropertiesPatternHelpModal.tsx` lists the built-in property names a pattern takes.
 
 Further:
 
@@ -892,7 +893,33 @@ Each stage is one change that builds and passes on its own.
     - `ITEST/itest.smoke` deploys the project `business-properties` and calls it: an attribute of the project, a
       code of a redefined built-in list, a text of a pattern, the refusals, the message in French, a key no
       dimension is named by, and the OpenAPI document.
-8. **OpenL Studio.** The REST definitions from the model, the editors, the MCP tool.
+8. **OpenL Studio.** Done. The REST definitions from the model, the table services, the form of a run.
+    - `GET /projects/{projectId}/properties` answers for the project: `ProjectMetadataService` describes the
+      definitions of its model, a list of the project as its codes with their display names in the order of the
+      file. The model is read from the compiled module of the opened project (`ProjectModel.getPropertyModel`). A
+      project with no folder `business-properties` and no dependency is not opened for the answer.
+    - `ITableProperties.getDefinitions` gives the definitions of the project of a table. `TablePropertyRules`,
+      `TablePropertiesServiceImpl`, `TableDetailsServiceImpl`, `TableCopyServiceImpl`, `TableVersionService`,
+      `OpenLTableUtils.dimensionsOf` and `TableRegionLayout` read them, so a property of the project is shown,
+      written, copied and tells the versions of a table apart.
+    - `TablePropertyText` reads and writes a value by the definitions of the project. A text with a code the list
+      of the project does not have is not read, so a copy and a write refuse it. The search by
+      `properties.<name>` reads its value the same way.
+    - The form of a run, a trace and a benchmark takes the schema of the runtime context from the mapper of the
+      project. `RuntimeContextAttributeOverride` adds the attributes of the model to it: the type, the codes, the
+      pattern, and the display names of the codes under `x-labels`. `runtimeContextLabels.ts` keeps the names of
+      the built-in codes and takes the names of the project from the schema. The request is read by the same
+      `RuntimeContextModule` as in OpenL Rule Services.
+    - `ProjectDescriptorValidator` checks a file name pattern against the built-in properties and those of the
+      folder of the working copy (`BusinessProperties.own`). A property no definition names is an
+      `UnknownFileNamePropertyException`; in a project with dependencies, which may declare it, it is left to the
+      compilation.
+    - MCP: `openl_list_table_property_definitions`, `openl_set_table_properties` and `openl_copy_table` pass
+      through to these endpoints. The skills `versioning` and `trace-investigation` tell that a project may declare
+      dimensions of its own.
+    - Not done: OpenL Studio shows the texts of the file with no language, as it has one language itself. The
+      help of the file name pattern lists the built-in property names only. The files are edited as text; a form
+      for them is a later step.
 9. **Documentation.** `Docs/ref/business-properties.md` as the specification, with the properties reference of
    `Docs/ref/table-types.md` pointing at the built-in files; `Docs/ref/project-structure.md`; the Reference Guide
    pages of the table properties and of the context variables; `Docs/developer-guides/rules-projects.md`, which tells

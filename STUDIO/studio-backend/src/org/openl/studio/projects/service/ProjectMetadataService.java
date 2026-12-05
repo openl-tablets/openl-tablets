@@ -24,10 +24,11 @@ import org.openl.rules.lang.xls.XlsNodeTypes;
 import org.openl.rules.lang.xls.types.DatatypeOpenClass;
 import org.openl.rules.project.abstraction.RulesProject;
 import org.openl.rules.table.constraints.RegexpValueConstraint;
-import org.openl.rules.table.properties.def.DefaultPropertyDefinitions;
+import org.openl.rules.table.properties.def.PropertyDefinitions;
 import org.openl.rules.table.properties.def.TablePropertyDefinition;
 import org.openl.rules.table.properties.def.TablePropertyDefinitionUtils;
 import org.openl.rules.table.properties.inherit.InheritanceLevel;
+import org.openl.rules.table.properties.model.PropertyModel;
 import org.openl.rules.ui.ProjectModel;
 import org.openl.studio.common.exception.BadRequestException;
 import org.openl.studio.projects.model.ProjectTypeFieldView;
@@ -76,9 +77,12 @@ public class ProjectMetadataService {
      * stamped by OpenL Studio — so a search across tables of every kind may narrow by any of them.
      */
     private static final List<PropertyDefinitionView> ALL = dictionary(
-            Arrays.stream(DefaultPropertyDefinitions.getDefaultDefinitions()));
+            PropertyDefinitions.builtIn().all().stream(), PropertyModel.builtIn());
 
-    /** The properties each kind of table may declare, resolved once per kind: the definitions never change. */
+    /**
+     * The built-in properties each kind of table may declare, resolved once per kind: these definitions never
+     * change. The properties of a project that declares its own are resolved for each question.
+     */
     private static final Map<String, List<PropertyDefinitionView>> BY_TABLE_TYPE = new ConcurrentHashMap<>();
 
     private final ProjectFilesService projectFilesService;
@@ -91,19 +95,33 @@ public class ProjectMetadataService {
      * tables of its scope, every other kind on itself. Without one, these are every property a table may carry,
      * however it comes by it.
      *
+     * <p>The properties are those of the project: the built-in ones and the business properties its folder
+     * {@code business-properties} declares. A property with a list of values of the project offers the codes of
+     * that list with their display names, in the order of the list.
+     *
      * @param tableType public table kind, or {@code null} for every property of the dictionary
+     * @param model     the business properties of the project
      */
-    public List<PropertyDefinitionView> getProperties(@Nullable String tableType) {
+    public List<PropertyDefinitionView> getProperties(@Nullable String tableType, PropertyModel model) {
+        var builtIn = model == PropertyModel.builtIn();
+        var definitions = PropertyDefinitions.of(model);
         if (StringUtils.isBlank(tableType)) {
-            return ALL;
+            return builtIn ? ALL : dictionary(definitions.all().stream(), model);
         }
         var internalType = OpenLTableUtils.getTableTypeItems().inverse().get(tableType);
         if (internalType == null) {
             throw new BadRequestException("project.properties.table-type.message", new Object[]{tableType});
         }
-        return BY_TABLE_TYPE.computeIfAbsent(internalType, type -> dictionary(declaredAt(type).stream()
-                .flatMap(level -> Arrays.stream(
-                        TablePropertyDefinitionUtils.getDefaultDefinitionsForTable(type, level, true)))));
+        return builtIn ? BY_TABLE_TYPE.computeIfAbsent(internalType, type -> declared(type, definitions, model))
+                : declared(internalType, definitions, model);
+    }
+
+    private static List<PropertyDefinitionView> declared(String type, PropertyDefinitions definitions,
+            PropertyModel model) {
+        return dictionary(declaredAt(type).stream()
+                .flatMap(level -> Arrays
+                        .stream(TablePropertyDefinitionUtils.getDefinitionsForTable(definitions, type, level, true))),
+                model);
     }
 
     /**
@@ -120,9 +138,10 @@ public class ProjectMetadataService {
     }
 
     /** The definitions as a dialog offers them: each once, by name, the deprecated ones left out. */
-    private static List<PropertyDefinitionView> dictionary(Stream<TablePropertyDefinition> definitions) {
+    private static List<PropertyDefinitionView> dictionary(Stream<TablePropertyDefinition> definitions,
+            PropertyModel model) {
         return definitions.filter(definition -> definition.getDeprecation() == null)
-                .map(ProjectMetadataService::describe)
+                .map(definition -> describe(definition, model))
                 .distinct()
                 .sorted(BY_NAME)
                 .toList();
@@ -236,11 +255,20 @@ public class ProjectMetadataService {
      * {@code state} holds a comma-separated list of the values its enum names.
      *
      * <p>The values of an enum are listed in the alphabetical order of what the author reads, not of their codes.
+     * The values of a list a project declares keep the order of the list, which is the order its codes are
+     * compared in.
      */
-    private static PropertyDefinitionView describe(TablePropertyDefinition definition) {
+    private static PropertyDefinitionView describe(TablePropertyDefinition definition, PropertyModel model) {
         var type = definition.getType() == null ? null : definition.getType().getInstanceClass();
         var multiple = type != null && type.isArray();
         var element = multiple ? type.getComponentType() : type;
+        var dimension = model.dimensionOf(definition.getName());
+        if (dimension != null && isListOfProject(definition)) {
+            return describe(definition, "enum", multiple, dimension.values()
+                    .stream()
+                    .map(value -> new PropertyValueView(value.code(), value.displayName()))
+                    .toList());
+        }
         if (element != null && element.isEnum()) {
             var codes = EnumUtils.getNames(element);
             var displayValues = EnumUtils.getValues(element);
@@ -264,6 +292,13 @@ public class ProjectMetadataService {
                 // the expression the compiler validates the property with, so a dialog refuses what the module would
                 RegexpValueConstraint.regexpOf(definition.getConstraints()),
                 values);
+    }
+
+    /** Whether the values of the property are the codes of a list a project declares, not of a Java enum. */
+    private static boolean isListOfProject(TablePropertyDefinition definition) {
+        var type = definition.getType();
+        var element = type != null && type.isArray() ? type.getComponentClass() : type;
+        return element instanceof DomainOpenClass && !element.getInstanceClass().isEnum();
     }
 
     /** What a value that is not one of a list looks like. */

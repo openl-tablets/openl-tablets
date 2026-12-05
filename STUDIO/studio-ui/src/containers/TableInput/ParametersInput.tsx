@@ -5,7 +5,7 @@ import { initialFormValue, SchemaForm, type SchemaFormParameter } from 'componen
 import { isRecord, primaryType, resolveSchema, type JsonSchema } from 'components/schemaForm/schema'
 import type { TraceParameterValue } from 'types/trace'
 import { parseJson } from 'utils/exactJson'
-import { RUNTIME_CONTEXT_LABELS } from './runtimeContextLabels'
+import { runtimeContextLabelsOf } from './runtimeContextLabels'
 import { rememberedInput, rememberInput } from './sharedInput'
 
 // The editor the Projects tab opens a file with. It is loaded on first use, as CodeMirror is heavy.
@@ -107,6 +107,7 @@ const readInput = (parsed: unknown, parameters: TraceParameterValue[]): {
  *
  * The runtime context, when the project provides one, is the last line of the form, under the parameters the
  * rule declares. Its fields show the names of their codes, such as `Québec` for `QC`. The code is what is sent.
+ * The fields a project declares in its folder `business-properties` are among them, with the names it gives.
  *
  * Switching to JSON shows what the form holds. Switching back reads the text into the form when it parses, the way
  * the run reads it, so the value of the only parameter pasted as it is fills that parameter.
@@ -126,7 +127,7 @@ export const ParametersInput: React.FC<ParametersInputProps> = ({ parameters, ru
                 label: t('input.runtimeContext'),
                 type: runtimeContext.description,
                 schema: runtimeContext.schema,
-                labels: RUNTIME_CONTEXT_LABELS,
+                labels: runtimeContextLabelsOf(runtimeContext.schema),
             }]
             : []),
     ], [parameters, runtimeContext, t])

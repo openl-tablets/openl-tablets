@@ -47,7 +47,7 @@ public class TableDetailsServiceImpl implements TableDetailsService {
         }
         var byGroup = new LinkedHashMap<String, List<TablePropertyDetailView>>();
         for (TablePropertyDefinition definition : TablePropertyDefinitionUtils
-                .getDefaultDefinitionsForTable(table.getType())) {
+                .getDefinitionsForTable(properties.getDefinitions(), table.getType(), null, false)) {
             var property = read(definition, properties);
             if (property != null) {
                 byGroup.computeIfAbsent(definition.getGroup(), group -> new ArrayList<>()).add(property);
@@ -80,7 +80,7 @@ public class TableDetailsServiceImpl implements TableDetailsService {
         return TablePropertyDetailView.builder()
                 .name(name)
                 .displayName(definition.getDisplayName())
-                .value(TablePropertyText.format(name, value))
+                .value(TablePropertyText.format(properties.getDefinitions(), name, value))
                 .inheritedFrom(inheritance)
                 .inheritedTableId(inheritance == null ? null : inheritedTableId(level, properties))
                 .build();

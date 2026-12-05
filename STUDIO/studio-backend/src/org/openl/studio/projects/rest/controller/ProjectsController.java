@@ -587,9 +587,7 @@ public class ProjectsController {
             @RequestParam(value = "tableType", required = false)
             @Parameter(description = "projects.properties.list.param.table-type.desc")
             @Nullable String tableType) {
-        // The properties are the same for every project, but the path variable is still resolved: resolving it is
-        // what checks that the caller may read this project.
-        return metadataService.getProperties(tableType);
+        return projectService.getProperties(project, tableType);
     }
 
     @GetMapping("/{projectId}/types")
