@@ -108,19 +108,9 @@ class GitRepositoryMergeConflictsInExcelTest {
      * Clones the remote repository into a local repository of its own.
      */
     private GitRepository createRepository(String localName) throws IOException {
-        var remote = new File(root, "remote");
         var localRepositoriesFolder = new File(root, "repositories").getAbsolutePath();
-        var local = new File(localRepositoriesFolder, localName);
-        var newRepo = new GitRepository();
-        newRepo.setId(REPO_ID);
-        var uri = remote.toURI().toString();
-        newRepo.setUri(uri);
-        newRepo.setLocalRepositoriesFolder(localRepositoriesFolder);
-        newRepo.setBranch("master");
-        newRepo.setGcAutoDetach(false);
-        newRepo.initialize(TestGitUtils.mockGitRootFactory(REPO_ID, uri, local, localRepositoriesFolder, true, true));
-
-        return newRepo;
+        return TestGitUtils.openRepository(REPO_ID, new File(root, "remote").toURI().toString(),
+                new File(localRepositoriesFolder, localName), localRepositoriesFolder, "master", true, true);
     }
 
     @Test

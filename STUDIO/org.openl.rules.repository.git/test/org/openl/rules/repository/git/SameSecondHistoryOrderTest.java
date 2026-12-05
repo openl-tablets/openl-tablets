@@ -103,16 +103,7 @@ class SameSecondHistoryOrderTest {
     }
 
     private GitRepository createRepository(File local, String branch) throws IOException {
-        var newRepo = new GitRepository();
-        newRepo.setId(REPO_ID);
-        var uri = local.getAbsolutePath();
-        newRepo.setUri(uri);
-        var repositoriesFolder = localRepositoriesFolder.toFile().getAbsolutePath();
-        newRepo.setLocalRepositoriesFolder(repositoriesFolder);
-        newRepo.setBranch(branch);
-        newRepo.setGcAutoDetach(false);
-        newRepo.initialize(TestGitUtils.mockGitRootFactory(REPO_ID, uri, local, repositoriesFolder, false, false));
-
-        return newRepo;
+        return TestGitUtils.openRepository(REPO_ID, local.getAbsolutePath(), local,
+                localRepositoriesFolder.toFile().getAbsolutePath(), branch, false, false);
     }
 }

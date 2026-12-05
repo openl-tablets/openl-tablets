@@ -82,15 +82,7 @@ class GitRepositoryLockTest {
     }
 
     private GitRepository createRepository(Path local) throws IOException {
-        GitRepository newRepo = new GitRepository();
-        newRepo.setId(REPO_ID);
-        String uri = local.toAbsolutePath().toString();
-        newRepo.setUri(uri);
-        String localRepositoriesFolderString = this.localRepositoriesFolder.toFile().getAbsolutePath();
-        newRepo.setLocalRepositoriesFolder(localRepositoriesFolderString);
-        newRepo.setGcAutoDetach(false);
-        newRepo.initialize(TestGitUtils.mockGitRootFactory(REPO_ID, uri, local.toFile(), localRepositoriesFolderString, false, true));
-
-        return newRepo;
+        return TestGitUtils.openRepository(REPO_ID, local.toAbsolutePath().toString(), local.toFile(),
+                localRepositoriesFolder.toFile().getAbsolutePath(), null, false, true);
     }
 }

@@ -44,14 +44,8 @@ class GitRevisionChangesTest {
     @BeforeEach
     void setUp() throws IOException {
         var local = new File(root, "design-repository");
-        repo = new GitRepository();
-        repo.setId(REPO_ID);
-        var uri = local.getAbsolutePath();
-        repo.setUri(uri);
-        var repositoriesFolder = localRepositoriesFolder.toFile().getAbsolutePath();
-        repo.setLocalRepositoriesFolder(repositoriesFolder);
-        repo.setGcAutoDetach(false);
-        repo.initialize(TestGitUtils.mockGitRootFactory(REPO_ID, uri, local, repositoriesFolder, false, true));
+        repo = TestGitUtils.openRepository(REPO_ID, local.getAbsolutePath(), local,
+                localRepositoriesFolder.toFile().getAbsolutePath(), null, false, true);
     }
 
     @Test

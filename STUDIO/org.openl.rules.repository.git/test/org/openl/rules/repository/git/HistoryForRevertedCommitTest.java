@@ -99,16 +99,8 @@ class HistoryForRevertedCommitTest {
     }
 
     private GitRepository createRepository() throws IOException {
-        var newRepo = new GitRepository();
-        newRepo.setId(REPO_ID);
         var localPath = new File(REPO_URI);
-        var uri = localPath.getAbsolutePath();
-        newRepo.setUri(uri);
-        var localRepositoriesFolderString = localRepositoriesFolder.toFile().getAbsolutePath();
-        newRepo.setLocalRepositoriesFolder(localRepositoriesFolderString);
-        newRepo.setGcAutoDetach(false);
-        newRepo.setBranch("main");
-        newRepo.initialize(TestGitUtils.mockGitRootFactory(REPO_ID, uri, localPath, localRepositoriesFolderString, false, false));
-        return newRepo;
+        return TestGitUtils.openRepository(REPO_ID, localPath.getAbsolutePath(), localPath,
+                localRepositoriesFolder.toFile().getAbsolutePath(), "main", false, false);
     }
 }

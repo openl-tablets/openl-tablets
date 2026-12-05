@@ -59,15 +59,7 @@ class MergeLfsRepoTest {
     }
 
     private GitRepository createRepository(File gitRepo) throws IOException {
-        var newRepo = new GitRepository();
-        newRepo.setId(REPO_ID);
-        var repoPath = gitRepo.getAbsolutePath();
-        newRepo.setUri(repoPath);
-        var localRepositoriesFolderString = localRepositoriesFolder.getAbsolutePath();
-        newRepo.setLocalRepositoriesFolder(localRepositoriesFolderString);
-        newRepo.setGcAutoDetach(false);
-        newRepo.setBranch("main");
-        newRepo.initialize(TestGitUtils.mockGitRootFactory(REPO_ID, repoPath, gitRepo, localRepositoriesFolderString, false, false));
-        return newRepo;
+        return TestGitUtils.openRepository(REPO_ID, gitRepo.getAbsolutePath(), gitRepo,
+                localRepositoriesFolder.getAbsolutePath(), "main", false, false);
     }
 }

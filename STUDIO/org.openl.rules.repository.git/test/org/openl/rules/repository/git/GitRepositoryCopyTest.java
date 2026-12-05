@@ -54,20 +54,8 @@ class GitRepositoryCopyTest {
     }
 
     private GitRepository createRepository(Path local) throws IOException {
-        var repositoriesFolder = root.resolve("repositories").toString();
-        var newRepo = new GitRepository();
-        newRepo.setId(REPO_ID);
-        newRepo.setUri(local.toString());
-        newRepo.setLocalRepositoriesFolder(repositoriesFolder);
-        newRepo.setBranch(BRANCH);
-        newRepo.setGcAutoDetach(false);
-        newRepo.initialize(TestGitUtils.mockGitRootFactory(REPO_ID,
-                local.toString(),
-                local.toFile(),
-                repositoriesFolder,
-                false,
-                false));
-        return newRepo;
+        return TestGitUtils.openRepository(REPO_ID, local.toString(), local.toFile(),
+                root.resolve("repositories").toString(), BRANCH, false, false);
     }
 
     private static FileMode storedMode(Path local, String path) throws IOException {

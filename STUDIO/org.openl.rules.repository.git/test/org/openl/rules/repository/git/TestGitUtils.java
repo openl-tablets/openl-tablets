@@ -14,6 +14,7 @@ import java.util.List;
 
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
+import org.jspecify.annotations.Nullable;
 
 import org.openl.rules.repository.api.FileData;
 import org.openl.rules.repository.api.UserInfo;
@@ -120,5 +121,25 @@ final class TestGitUtils {
         GitRootFactory gitRootFactory = mock(GitRootFactory.class);
         when(gitRootFactory.create(repositoryId, uri, localRepositoriesFolder)).thenReturn(new GitRoot(remote, gitRoot, empty));
         return gitRootFactory;
+    }
+
+    /** Opens a repository over a Git root; the branch is the default one when {@code null}. */
+    static GitRepository openRepository(String id,
+                                        String uri,
+                                        File gitRoot,
+                                        String repositoriesFolder,
+                                        @Nullable String branch,
+                                        boolean remote,
+                                        boolean empty) throws IOException {
+        var repository = new GitRepository();
+        repository.setId(id);
+        repository.setUri(uri);
+        repository.setLocalRepositoriesFolder(repositoriesFolder);
+        if (branch != null) {
+            repository.setBranch(branch);
+        }
+        repository.setGcAutoDetach(false);
+        repository.initialize(mockGitRootFactory(id, uri, gitRoot, repositoriesFolder, remote, empty));
+        return repository;
     }
 }

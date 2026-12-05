@@ -492,16 +492,13 @@ class LocalGitRepositoryTest {
     }
 
     private GitRepository createRepository(File local) throws IOException {
-        var newRepo = new GitRepository();
-        newRepo.setId(REPO_ID);
-        var uri = local.getAbsolutePath();
-        newRepo.setUri(uri);
-        var repositoriesFolder = localRepositoriesFolder.toFile().getAbsolutePath();
-        newRepo.setLocalRepositoriesFolder(repositoriesFolder);
-        newRepo.setGcAutoDetach(false);
-        newRepo.initialize(TestGitUtils.mockGitRootFactory(REPO_ID, uri, local, repositoriesFolder, false, true));
-
-        return newRepo;
+        return TestGitUtils.openRepository(REPO_ID,
+                local.getAbsolutePath(),
+                local,
+                localRepositoriesFolder.toFile().getAbsolutePath(),
+                null,
+                false,
+                true);
     }
 
     /** The revisions that change the project, the head of the branch it stands on aside when it changes nothing. */

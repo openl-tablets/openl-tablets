@@ -118,20 +118,8 @@ class GitRepositoryHostConfigTest {
     }
 
     private GitRepository createRepository(String uri, Path gitRoot, boolean remote, boolean empty) throws IOException {
-        var repositoriesFolder = root.resolve("repositories").toString();
-        var newRepo = new GitRepository();
-        newRepo.setId(REPO_ID);
-        newRepo.setUri(uri);
-        newRepo.setLocalRepositoriesFolder(repositoriesFolder);
-        newRepo.setBranch(BRANCH);
-        newRepo.setGcAutoDetach(false);
-        newRepo.initialize(TestGitUtils.mockGitRootFactory(REPO_ID,
-                uri,
-                gitRoot.toFile(),
-                repositoriesFolder,
-                remote,
-                empty));
-        return newRepo;
+        return TestGitUtils.openRepository(REPO_ID, uri, gitRoot.toFile(),
+                root.resolve("repositories").toString(), BRANCH, remote, empty);
     }
 
     private static String read(FileItem item) throws IOException {

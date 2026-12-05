@@ -79,16 +79,8 @@ class GitRepositoryForcePullTest {
     }
 
     private GitRepository createRepository(File remote, File local, String repositoriesFolder) throws IOException {
-        var newRepo = new GitRepository();
-        newRepo.setId(REPO_ID);
-        var uri = remote.toURI().toString();
-        newRepo.setUri(uri);
-        newRepo.setLocalRepositoriesFolder(repositoriesFolder);
-        newRepo.setBranch("master");
-        newRepo.setGcAutoDetach(false);
-        newRepo.initialize(TestGitUtils.mockGitRootFactory(REPO_ID, uri, local, repositoriesFolder, true, true));
-
-        return newRepo;
+        return TestGitUtils.openRepository(REPO_ID, remote.toURI().toString(), local, repositoriesFolder,
+                "master", true, true);
     }
 
     @Test
