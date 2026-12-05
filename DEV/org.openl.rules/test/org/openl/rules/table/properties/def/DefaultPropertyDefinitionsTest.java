@@ -1,9 +1,12 @@
 package org.openl.rules.table.properties.def;
 
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.fail;
 
 import java.util.Arrays;
+import java.util.EnumSet;
 import java.util.HashSet;
 
 import org.junit.jupiter.api.Test;
@@ -34,21 +37,18 @@ class DefaultPropertyDefinitionsTest {
 
     @Test
     void dimensionalPropertiesNodeTypeTest() {
-        var dimensionalPropertiesNodeTypes = new HashSet<XlsNodeTypes>();
-        dimensionalPropertiesNodeTypes.add(XlsNodeTypes.XLS_DT);
-        dimensionalPropertiesNodeTypes.add(XlsNodeTypes.XLS_SPREADSHEET);
-        dimensionalPropertiesNodeTypes.add(XlsNodeTypes.XLS_TBASIC);
-        dimensionalPropertiesNodeTypes.add(XlsNodeTypes.XLS_COLUMN_MATCH);
-        dimensionalPropertiesNodeTypes.add(XlsNodeTypes.XLS_METHOD);
-        dimensionalPropertiesNodeTypes.add(XlsNodeTypes.XLS_PROPERTIES);
+        var dimensionalPropertiesNodeTypes = EnumSet.of(XlsNodeTypes.XLS_DT,
+                XlsNodeTypes.XLS_SPREADSHEET,
+                XlsNodeTypes.XLS_TBASIC,
+                XlsNodeTypes.XLS_COLUMN_MATCH,
+                XlsNodeTypes.XLS_METHOD,
+                XlsNodeTypes.XLS_PROPERTIES);
         final var failMessage = "All dimensional properties must have XLS_DT, XLS_SPREADSHEET, XLS_TBASIC, XLS_COLUMN_MATCH, XLS_METHOD, XLS_PROPERTIES only in table types.";
         for (TablePropertyDefinition tablePropertyDefinition : DefaultPropertyDefinitions.getDefaultDefinitions()) {
             if (tablePropertyDefinition.isDimensional()) {
                 var set = new HashSet<>(Arrays.asList(tablePropertyDefinition.getTableType()));
                 set.retainAll(dimensionalPropertiesNodeTypes);
-                if (set.size() != dimensionalPropertiesNodeTypes.size()) {
-                    fail(failMessage);
-                }
+                assertEquals(dimensionalPropertiesNodeTypes.size(), set.size(), failMessage);
             }
         }
     }
@@ -58,18 +58,8 @@ class DefaultPropertyDefinitionsTest {
         final var failMessage = "All info properties must have TABLE inheritance level.";
         for (TablePropertyDefinition tablePropertyDefinition : DefaultPropertyDefinitions.getDefaultDefinitions()) {
             if ("Info".equalsIgnoreCase(tablePropertyDefinition.getGroup())) {
-                if (tablePropertyDefinition.getInheritanceLevel().length == 0) {
-                    fail(failMessage);
-                } else {
-                    var found = false;
-                    for (InheritanceLevel inheritanceLevel : tablePropertyDefinition.getInheritanceLevel()) {
-                        if (InheritanceLevel.TABLE.equals(inheritanceLevel)) {
-                            found = true;
-                            break;
-                        }
-                    }
-                    assertTrue(found, failMessage);
-                }
+                var levels = Arrays.asList(tablePropertyDefinition.getInheritanceLevel());
+                assertTrue(levels.contains(InheritanceLevel.TABLE), failMessage);
             }
         }
     }
@@ -79,33 +69,26 @@ class DefaultPropertyDefinitionsTest {
         final var failMessage = "All version properties must have TABLE inheritance level only.";
         for (TablePropertyDefinition tablePropertyDefinition : DefaultPropertyDefinitions.getDefaultDefinitions()) {
             if ("Version".equalsIgnoreCase(tablePropertyDefinition.getGroup())) {
-                if (tablePropertyDefinition.getInheritanceLevel().length != 1) {
-                    fail(failMessage);
-                } else {
-                    if (!InheritanceLevel.TABLE.equals(tablePropertyDefinition.getInheritanceLevel()[0])) {
-                        fail(failMessage);
-                    }
-                }
+                assertArrayEquals(new InheritanceLevel[]{InheritanceLevel.TABLE},
+                        tablePropertyDefinition.getInheritanceLevel(),
+                        failMessage);
             }
         }
     }
 
     @Test
     void versionPropertiesNodeTypeTest() {
-        var dimensionalPropertiesNodeTypes = new HashSet<XlsNodeTypes>();
-        dimensionalPropertiesNodeTypes.add(XlsNodeTypes.XLS_DT);
-        dimensionalPropertiesNodeTypes.add(XlsNodeTypes.XLS_SPREADSHEET);
-        dimensionalPropertiesNodeTypes.add(XlsNodeTypes.XLS_TBASIC);
-        dimensionalPropertiesNodeTypes.add(XlsNodeTypes.XLS_COLUMN_MATCH);
-        dimensionalPropertiesNodeTypes.add(XlsNodeTypes.XLS_METHOD);
+        var dimensionalPropertiesNodeTypes = EnumSet.of(XlsNodeTypes.XLS_DT,
+                XlsNodeTypes.XLS_SPREADSHEET,
+                XlsNodeTypes.XLS_TBASIC,
+                XlsNodeTypes.XLS_COLUMN_MATCH,
+                XlsNodeTypes.XLS_METHOD);
         final var failMessage = "All dimensional properties must have XLS_DT, XLS_SPREADSHEET, XLS_TBASIC, XLS_COLUMN_MATCH, XLS_METHOD only in table types.";
         for (TablePropertyDefinition tablePropertyDefinition : DefaultPropertyDefinitions.getDefaultDefinitions()) {
             if ("Version".equalsIgnoreCase(tablePropertyDefinition.getGroup())) {
                 var set = new HashSet<>(Arrays.asList(tablePropertyDefinition.getTableType()));
                 set.retainAll(dimensionalPropertiesNodeTypes);
-                if (set.size() != dimensionalPropertiesNodeTypes.size()) {
-                    fail(failMessage);
-                }
+                assertEquals(dimensionalPropertiesNodeTypes.size(), set.size(), failMessage);
             }
         }
     }
