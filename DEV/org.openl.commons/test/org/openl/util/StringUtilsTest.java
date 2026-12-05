@@ -234,102 +234,54 @@ class StringUtilsTest {
         assertEquals("a-bar", StringUtils.camelToKebab("aBAR"), "Returned string is not valid");
     }
 
-    static Stream<Arguments> testFirst() {
+    static Stream<Arguments> testFirstAndLast() {
         return Stream.of(
-                arguments(CONTROLS_AND_SPACES, 0, CONTROLS_AND_SPACES.length(), -1),
-                arguments("", 0, 0, -1),
-                arguments("", 1, 0, -1),
-                arguments("", -1, 1, -1),
-                arguments("", 0, -1, -1),
+                arguments(CONTROLS_AND_SPACES, 0, CONTROLS_AND_SPACES.length(), -1, -1),
+                arguments("", 0, 0, -1, -1),
+                arguments("", 1, 0, -1, -1),
+                arguments("", -1, 1, -1, -1),
+                arguments("", 0, -1, -1, -1),
 
-                arguments("X", -1, 1, -1),
-                arguments("X", 0, 1, -1),
+                arguments("X", -1, 1, -1, -1),
+                arguments("X", 0, 1, -1, -1),
 
-                arguments("XY", 0, 2, -1),
-                arguments("XY", 1, 2, -1),
-                arguments("XY", 2, 2, -1),
+                arguments("XY", 0, 2, -1, -1),
+                arguments("XY", 1, 2, -1, -1),
+                arguments("XY", 2, 2, -1, -1),
 
-                arguments("!", 0, 0, -1),
-                arguments("!", 0, 1, 0),
-                arguments("!", 1, 0, -1),
-                arguments("!", 0, -1, -1),
-                arguments("!", -1, 2, 0),
+                arguments("!", 0, 0, -1, -1),
+                arguments("!", 0, 1, 0, 0),
+                arguments("!", 1, 0, -1, -1),
+                arguments("!", 0, -1, -1, -1),
+                arguments("!", -1, 2, 0, 0),
 
-                arguments("X!", 0, 0, -1),
-                arguments("X!", 0, 1, -1),
-                arguments("X!", 0, 2, 1),
-                arguments("X!", 1, 0, -1),
-                arguments("X!", 1, 1, -1),
-                arguments("X!", 1, 2, 1),
-                arguments("X!", 2, 0, -1),
-                arguments("X!", 2, 1, -1),
-                arguments("X!", 2, 2, -1),
-                arguments("X!", 1, 3, 1),
-                arguments("X!", 2, 3, -1),
+                arguments("X!", 0, 0, -1, -1),
+                arguments("X!", 0, 1, -1, -1),
+                arguments("X!", 0, 2, 1, 1),
+                arguments("X!", 1, 0, -1, -1),
+                arguments("X!", 1, 1, -1, -1),
+                arguments("X!", 1, 2, 1, 1),
+                arguments("X!", 2, 0, -1, -1),
+                arguments("X!", 2, 1, -1, -1),
+                arguments("X!", 2, 2, -1, -1),
+                arguments("X!", 1, 3, 1, 1),
+                arguments("X!", 2, 3, -1, -1),
 
-                arguments("!!!", 0, 3, 0),
-                arguments("X!!", 0, 3, 1),
-                arguments("XY!", 0, 3, 2),
-                arguments("XYZ", 0, 3, -1),
-                arguments("!YZ", 0, 3, 0),
-                arguments("!!Z", 0, 3, 0),
-                arguments("X!Z", 0, 3, 1),
-                arguments("!Y!", 0, 3, 0));
+                arguments("!!!", 0, 3, 0, 2),
+                arguments("X!!", 0, 3, 1, 2),
+                arguments("XY!", 0, 3, 2, 2),
+                arguments("XYZ", 0, 3, -1, -1),
+                arguments("!YZ", 0, 3, 0, 0),
+                arguments("!!Z", 0, 3, 0, 1),
+                arguments("X!Z", 0, 3, 1, 1),
+                arguments("!Y!", 0, 3, 0, 2));
     }
 
     @ParameterizedTest
     @MethodSource
-    void testFirst(String text, int from, int to, int expected) {
-        assertEquals(expected, StringUtils.first(text, from, to, (int x) -> x == '!'));
-    }
-
-    static Stream<Arguments> testLast() {
-        return Stream.of(
-                arguments(CONTROLS_AND_SPACES, 0, CONTROLS_AND_SPACES.length(), -1),
-                arguments("", 0, 0, -1),
-                arguments("", 1, 0, -1),
-                arguments("", -1, 1, -1),
-                arguments("", 0, -1, -1),
-
-                arguments("X", -1, 1, -1),
-                arguments("X", 0, 1, -1),
-
-                arguments("XY", 0, 2, -1),
-                arguments("XY", 1, 2, -1),
-                arguments("XY", 2, 2, -1),
-
-                arguments("!", 0, 0, -1),
-                arguments("!", 0, 1, 0),
-                arguments("!", 1, 0, -1),
-                arguments("!", 0, -1, -1),
-                arguments("!", -1, 2, 0),
-
-                arguments("X!", 0, 0, -1),
-                arguments("X!", 0, 1, -1),
-                arguments("X!", 0, 2, 1),
-                arguments("X!", 1, 0, -1),
-                arguments("X!", 1, 1, -1),
-                arguments("X!", 1, 2, 1),
-                arguments("X!", 2, 0, -1),
-                arguments("X!", 2, 1, -1),
-                arguments("X!", 2, 2, -1),
-                arguments("X!", 1, 3, 1),
-                arguments("X!", 2, 3, -1),
-
-                arguments("!!!", 0, 3, 2),
-                arguments("X!!", 0, 3, 2),
-                arguments("XY!", 0, 3, 2),
-                arguments("XYZ", 0, 3, -1),
-                arguments("!YZ", 0, 3, 0),
-                arguments("!!Z", 0, 3, 1),
-                arguments("X!Z", 0, 3, 1),
-                arguments("!Y!", 0, 3, 2));
-    }
-
-    @ParameterizedTest
-    @MethodSource
-    void testLast(String text, int from, int to, int expected) {
-        assertEquals(expected, StringUtils.last(text, from, to, (int x) -> x == '!'));
+    void testFirstAndLast(String text, int from, int to, int first, int last) {
+        assertEquals(first, StringUtils.first(text, from, to, (int x) -> x == '!'));
+        assertEquals(last, StringUtils.last(text, from, to, (int x) -> x == '!'));
     }
 
     static Stream<Arguments> testFirstNonSpace() {
