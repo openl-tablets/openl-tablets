@@ -1,0 +1,18 @@
+<project>
+    <name>EPBDS-7115_Dependencies_disagree</name>
+    <modules>
+        <module>
+            <rules-root path="rules/Main"/>
+        </module>
+    </modules>
+    <dependencies>
+        <dependency>
+            <name>Shared_one</name>
+            <autoIncluded>true</autoIncluded>
+        </dependency>
+        <dependency>
+            <name>Shared_two</name>
+            <autoIncluded>true</autoIncluded>
+        </dependency>
+    </dependencies>
+</project>

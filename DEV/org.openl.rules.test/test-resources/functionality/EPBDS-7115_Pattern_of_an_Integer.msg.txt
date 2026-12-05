@@ -1,0 +1,1 @@
+ERROR: business-properties/age.properties:3: '@pattern' is for a String with no list of values.

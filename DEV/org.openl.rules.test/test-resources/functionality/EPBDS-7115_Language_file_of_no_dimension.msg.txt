@@ -1,0 +1,1 @@
+ERROR: business-properties/channel_fr.properties: The dimension 'channel' is not declared: add 'channel.properties'.

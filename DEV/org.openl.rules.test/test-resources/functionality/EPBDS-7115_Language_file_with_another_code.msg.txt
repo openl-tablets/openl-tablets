@@ -1,0 +1,1 @@
+ERROR: business-properties/channel_fr.properties:1: 'BROKER' is not a value of 'channel'.

@@ -1,0 +1,1 @@
+ERROR: business-properties/note.properties:1: The key '~label.displayName' is unknown.

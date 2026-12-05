@@ -5,5 +5,9 @@
             <name>Greeting</name>
             <rules-root path="Greeting.xlsx"/>
         </module>
+        <module>
+            <rules-root path="rules/*"/>
+        </module>
     </modules>
+    <properties-file-name-pattern>Offer-%channel%</properties-file-name-pattern>
 </project>

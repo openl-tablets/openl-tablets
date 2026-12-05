@@ -1,0 +1,8 @@
+<project>
+    <name>EPBDS-7115_In_of_a_Date</name>
+    <modules>
+        <module>
+            <rules-root path="rules/Main"/>
+        </module>
+    </modules>
+</project>
