@@ -167,28 +167,14 @@ class SpreadsheetsConverterTest {
         List<SpreadsheetModel> spreadsheetModels = projectModel.getSpreadsheetResultModels();
         var mySprModel = findSpreadsheet(spreadsheetModels, "mySpr");
         assertEquals("Double", mySprModel.getType());
-        List<InputParameter> parameters = mySprModel.getParameters();
-        assertEquals(4, parameters.size());
-
-        var objParameter = findInputParameter(parameters, "objField");
-        assertEquals("Object", objParameter.getType().getSimpleName());
-        assertEquals("java.lang.Object", objParameter.getType().getJavaName());
-        assertEquals("objField", objParameter.getFormattedName());
-
-        var mapParameter = findInputParameter(parameters, "mapField");
-        assertEquals("Object", mapParameter.getType().getSimpleName());
-        assertEquals("java.lang.Object", mapParameter.getType().getJavaName());
-        assertEquals("mapField", mapParameter.getFormattedName());
-
-        var listParameter = findInputParameter(parameters, "listField");
-        assertEquals("Object[]", listParameter.getType().getSimpleName());
-        assertEquals("[Ljava.lang.Object;", listParameter.getType().getJavaName());
-        assertEquals("listField", listParameter.getFormattedName());
-
-        var doubleParameter = findInputParameter(parameters, "doubleField");
-        assertEquals("Double", doubleParameter.getType().getSimpleName());
-        assertEquals("java.lang.Double", doubleParameter.getType().getJavaName());
-        assertEquals("doubleField", doubleParameter.getFormattedName());
+        var typesByName = mySprModel.getParameters()
+                .stream()
+                .collect(Collectors.toMap(InputParameter::getFormattedName,
+                        p -> List.of(p.getType().getSimpleName(), p.getType().getJavaName())));
+        assertEquals(Map.of("objField", List.of("Object", "java.lang.Object"),
+                "mapField", List.of("Object", "java.lang.Object"),
+                "listField", List.of("Object[]", "[Ljava.lang.Object;"),
+                "doubleField", List.of("Double", "java.lang.Double")), typesByName);
 
         var mySpr2Model = findSpreadsheet(spreadsheetModels, "mySpr2");
         assertEquals("Object", mySpr2Model.getType());

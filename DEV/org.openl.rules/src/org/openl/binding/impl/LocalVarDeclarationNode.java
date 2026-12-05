@@ -26,7 +26,7 @@ public final class LocalVarDeclarationNode extends ABoundNode {
                             @Nullable IBoundNode typeNode,
                             @Nullable IBoundNode initNode,
                             ILocalVar localVar) {
-        super(syntaxNode, Arrays.removeNulls(new IBoundNode[]{typeNode, initNode}));
+        super(syntaxNode, Arrays.removeNulls(typeNode, initNode));
 
         this.initNode = initNode;
         this.localVar = localVar;

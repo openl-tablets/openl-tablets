@@ -485,6 +485,7 @@ public class ADtColumnsDefinitionTableBoundNode extends ATableBoundNode implemen
 
     @Override
     public void finalizeBind(IBindingContext bindingContext) {
+        // The definitions are compiled when they are added to the module.
     }
 
     private void compileAndAddDefinition(DTColumnsDefinition dtColumnsDefinition,

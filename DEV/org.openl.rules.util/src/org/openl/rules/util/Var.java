@@ -140,7 +140,8 @@ public final class Var {
                 if (counter <= 1) {
                     return sample ? null : 0.0;
                 }
-                return current == null ? null : current / (sample ? counter - 1 : counter);
+                var divisor = sample ? counter - 1 : counter;
+                return current == null ? null : current / divisor;
             }
         });
     }
@@ -158,7 +159,8 @@ public final class Var {
                 if (counter <= 1) {
                     return sample ? null : 0.0f;
                 }
-                return current == null ? null : current / (sample ? counter - 1 : counter);
+                var divisor = sample ? counter - 1 : counter;
+                return current == null ? null : current / divisor;
             }
         });
     }
@@ -178,8 +180,9 @@ public final class Var {
                 if (counter <= 1) {
                     return sample ? null : BigDecimal.ZERO;
                 }
+                var divisor = BigDecimal.valueOf(sample ? counter - 1L : counter);
                 return current == null || BigDecimal.ZERO.compareTo(current) == 0 ? current
-                        : current.divide(BigDecimal.valueOf(sample ? counter - 1L : counter), DECIMAL128);
+                        : current.divide(divisor, DECIMAL128);
             }
         });
     }

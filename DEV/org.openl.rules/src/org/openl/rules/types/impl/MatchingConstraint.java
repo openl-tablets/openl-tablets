@@ -21,17 +21,17 @@ public class MatchingConstraint<P, C> {
         return matchValues(propertyValue.apply(properties), actual);
     }
 
-    public MatchingResult matchValues(P propertyValue, C contextValue) {
+    private MatchingResult matchValues(P property, C actual) {
 
-        if (propertyValue == null || contextValue == null) {
+        if (property == null || actual == null) {
             return MatchingResult.MATCH_BY_DEFAULT;
         }
 
-        if (propertyValue.getClass().isArray() && Array.getLength(propertyValue) == 0) {
+        if (property.getClass().isArray() && Array.getLength(property) == 0) {
             return MatchingResult.MATCH_BY_DEFAULT;
         }
 
-        if (notNullsMatcher.test(propertyValue, contextValue)) {
+        if (notNullsMatcher.test(property, actual)) {
             return MatchingResult.MATCH;
         }
 
