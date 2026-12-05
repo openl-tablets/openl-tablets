@@ -7,7 +7,6 @@ import java.util.Optional;
 import lombok.Getter;
 import lombok.Setter;
 
-import org.openl.rules.common.ArtefactPath;
 import org.openl.rules.common.CommonUser;
 import org.openl.rules.common.ProjectException;
 import org.openl.rules.common.ProjectVersion;
@@ -46,7 +45,7 @@ public class AProjectArtefact implements IProjectArtefact {
         }
     }
 
-    public ArtefactPath getArtefactPath() {
+    public ArtefactPathImpl getArtefactPath() {
         return new ArtefactPathImpl(getFileData().getName());
     }
 

@@ -7,7 +7,6 @@ import lombok.Getter;
 
 import org.openl.rules.common.CommonVersion;
 import org.openl.rules.common.ProjectVersion;
-import org.openl.rules.common.VersionInfo;
 
 public class RepositoryProjectVersionImpl implements ProjectVersion {
     @Serial
@@ -21,12 +20,12 @@ public class RepositoryProjectVersionImpl implements ProjectVersion {
     private final String revision;
     private transient String versionName;
     @Getter
-    private final VersionInfo versionInfo;
+    private final RepositoryVersionInfoImpl versionInfo;
 
     @Getter
     private boolean deleted;
 
-    public RepositoryProjectVersionImpl(CommonVersion version, VersionInfo versionInfo) {
+    public RepositoryProjectVersionImpl(CommonVersion version, RepositoryVersionInfoImpl versionInfo) {
         Objects.requireNonNull(version, "version cannot be null");
         major = version.getMajor();
         minor = version.getMinor();
@@ -38,7 +37,7 @@ public class RepositoryProjectVersionImpl implements ProjectVersion {
         this("0", null, deleted);
     }
 
-    public RepositoryProjectVersionImpl(String revision, VersionInfo versionInfo, boolean deleted) {
+    public RepositoryProjectVersionImpl(String revision, RepositoryVersionInfoImpl versionInfo, boolean deleted) {
         this.revision = revision;
         this.versionInfo = versionInfo;
         this.deleted = deleted;

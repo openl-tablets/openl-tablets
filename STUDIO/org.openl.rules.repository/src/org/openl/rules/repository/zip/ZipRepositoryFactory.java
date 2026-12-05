@@ -16,11 +16,6 @@ public class ZipRepositoryFactory implements RepositoryFactory {
     private static final String ID = "repo-zip";
 
     @Override
-    public boolean accept(String factoryID) {
-        return factoryID.equals(ID);
-    }
-
-    @Override
     public String getRefID() {
         return ID;
     }

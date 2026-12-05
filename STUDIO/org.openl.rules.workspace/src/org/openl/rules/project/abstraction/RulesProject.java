@@ -16,7 +16,6 @@ import lombok.Setter;
 import lombok.extern.slf4j.Slf4j;
 import org.jspecify.annotations.Nullable;
 
-import org.openl.rules.common.ArtefactPath;
 import org.openl.rules.common.CommonUser;
 import org.openl.rules.common.ProjectException;
 import org.openl.rules.common.ProjectVersion;
@@ -860,7 +859,7 @@ public class RulesProject extends UserWorkspaceProject {
     }
 
     @Override
-    public ArtefactPath getArtefactPath() {
+    public ArtefactPathImpl getArtefactPath() {
         // Return artefact name inside the project including project name. In the case of project it's just project
         // name.
         if (isOpened()) {

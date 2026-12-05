@@ -9,7 +9,8 @@ import org.openl.exception.OpenLCompilationException;
 import org.openl.message.OpenLMessage;
 import org.openl.message.OpenLMessagesUtils;
 import org.openl.message.Severity;
-import org.openl.rules.lang.xls.load.LazyWorkbookLoaderFactory;
+import org.openl.rules.lang.xls.load.GreedyLazyWorkbookLoader;
+import org.openl.rules.lang.xls.load.UnloadableLazyWorkbookLoader;
 import org.openl.rules.lang.xls.load.WorkbookLoaders;
 import org.openl.rules.project.instantiation.AbstractDependencyManager;
 import org.openl.rules.project.instantiation.IDependencyLoader;
@@ -78,9 +79,8 @@ final class WebStudioDependencyLoader extends SimpleDependencyLoader {
     @Override
     protected CompiledDependency compileDependency() throws OpenLCompilationException {
         try {
-            var factory = new LazyWorkbookLoaderFactory(
-                    ((WebStudioWorkspaceRelatedDependencyManager) getDependencyManager()).isCanUnload());
-            WorkbookLoaders.setCurrentFactory(factory);
+            var canUnload = ((WebStudioWorkspaceRelatedDependencyManager) getDependencyManager()).isCanUnload();
+            WorkbookLoaders.setCurrentFactory(canUnload ? UnloadableLazyWorkbookLoader::new : GreedyLazyWorkbookLoader::new);
             return super.compileDependency();
         } finally {
             WorkbookLoaders.resetCurrentFactory();

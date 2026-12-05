@@ -5,7 +5,6 @@ import java.util.Map;
 
 import lombok.Getter;
 
-import org.openl.rules.common.ArtefactPath;
 import org.openl.rules.common.ProjectException;
 import org.openl.rules.common.impl.ArtefactPathImpl;
 import org.openl.rules.project.abstraction.IProjectArtefact;
@@ -36,7 +35,7 @@ public class LocalProjectFolder extends ALocalProjectArtefact implements IProjec
     }
 
     @Override
-    public ArtefactPath getArtefactPath() {
+    public ArtefactPathImpl getArtefactPath() {
         return new ArtefactPathImpl(getFolderPath());
     }
 

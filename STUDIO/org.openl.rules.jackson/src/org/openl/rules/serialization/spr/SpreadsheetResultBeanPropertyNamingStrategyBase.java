@@ -1,5 +1,7 @@
 package org.openl.rules.serialization.spr;
 
+import java.util.function.IntUnaryOperator;
+
 import com.fasterxml.jackson.databind.PropertyNamingStrategy;
 import com.fasterxml.jackson.databind.cfg.MapperConfig;
 import com.fasterxml.jackson.databind.introspect.AnnotatedMember;
@@ -13,33 +15,21 @@ import org.openl.util.StringUtils;
 abstract class SpreadsheetResultBeanPropertyNamingStrategyBase extends PropertyNamingStrategy implements SpreadsheetResultBeanPropertyNamingStrategy {
 
     protected String toUpperCamelCase(String input) {
-        input = JavaKeywordUtils.toJavaIdentifier(input);
-        if (input == null) {
-            return null;
-        }
-        var c = input.charAt(0);
-        var uc = Character.toUpperCase(c);
-        if (c == uc) {
-            return input;
-        }
-        var sb = new StringBuilder(input);
-        sb.setCharAt(0, uc);
-        return sb.toString();
+        return withFirstChar(input, Character::toUpperCase);
     }
 
     protected String toLowerCamelCase(String input) {
+        return withFirstChar(input, Character::toLowerCase);
+    }
+
+    private static String withFirstChar(String input, IntUnaryOperator changeCase) {
         input = JavaKeywordUtils.toJavaIdentifier(input);
         if (input == null) {
             return null;
         }
         var c = input.charAt(0);
-        var uc = Character.toLowerCase(c);
-        if (c == uc) {
-            return input;
-        }
-        var sb = new StringBuilder(input);
-        sb.setCharAt(0, uc);
-        return sb.toString();
+        var changed = (char) changeCase.applyAsInt(c);
+        return c == changed ? input : changed + input.substring(1);
     }
 
     @Override

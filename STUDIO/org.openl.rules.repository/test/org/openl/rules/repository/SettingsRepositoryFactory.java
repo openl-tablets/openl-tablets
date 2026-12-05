@@ -19,11 +19,6 @@ public class SettingsRepositoryFactory implements RepositoryFactory {
     static final Map<String, String> GIVEN = new HashMap<>();
 
     @Override
-    public boolean accept(String factoryID) {
-        return getRefID().equals(factoryID);
-    }
-
-    @Override
     public String getRefID() {
         return "repo-settings-test-only";
     }

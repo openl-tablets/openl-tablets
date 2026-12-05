@@ -1,7 +1,6 @@
 package org.openl.rules.lang.xls.load;
 
 import lombok.RequiredArgsConstructor;
-import org.apache.poi.ss.usermodel.Cell;
 import org.apache.poi.ss.usermodel.Sheet;
 
 import org.openl.rules.table.xls.PoiExcelHelper;
@@ -34,7 +33,7 @@ public class SimpleSheetLoader implements SheetLoader {
 
     @Override
     public CellLoader getCellLoader(int column, int row) {
-        Cell cell = PoiExcelHelper.getCell(column, row, sheet);
-        return cell == null ? NullCellLoader.INSTANCE : new SimpleCellLoader(cell);
+        var cell = PoiExcelHelper.getCell(column, row, sheet);
+        return () -> cell;
     }
 }

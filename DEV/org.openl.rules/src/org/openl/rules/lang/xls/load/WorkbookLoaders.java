@@ -9,7 +9,7 @@ public final class WorkbookLoaders {
     private WorkbookLoaders() {
     }
 
-    private static final WorkbookLoaderFactory DEFAULT_FACTORY = new LazyWorkbookLoaderFactory(true);
+    private static final WorkbookLoaderFactory DEFAULT_FACTORY = UnloadableLazyWorkbookLoader::new;
     private static final ThreadLocal<WorkbookLoaderFactory> workbookLoaderFactoryHolder = new ThreadLocal<>();
 
     public static void setCurrentFactory(WorkbookLoaderFactory factory) {

@@ -12,7 +12,12 @@ import org.openl.rules.repository.api.Repository;
  */
 public interface RepositoryFactory {
 
-    boolean accept(String factoryID);
+    /**
+     * Tells whether the factory creates the repositories of the type with the given id.
+     */
+    default boolean accept(String factoryID) {
+        return factoryID.equals(getRefID());
+    }
 
     String getRefID();
 

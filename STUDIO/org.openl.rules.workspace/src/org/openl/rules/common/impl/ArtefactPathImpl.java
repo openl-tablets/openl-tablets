@@ -4,14 +4,13 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
 
-import org.openl.rules.common.ArtefactPath;
 
 /**
  * Implementation of Artefact Path.
  * <p>
  * Only absolute paths are supported now.
  */
-public class ArtefactPathImpl implements ArtefactPath {
+public class ArtefactPathImpl {
     public static final char SEGMENT_DELIMITER = '/';
     private String stringValue;
     private final List<String> segments = new ArrayList<>();
@@ -52,7 +51,9 @@ public class ArtefactPathImpl implements ArtefactPath {
         return segments;
     }
 
-    @Override
+    /**
+     * Gets the path as a single string: all the segments joined by the delimiter '/'.
+     */
     public String getStringValue() {
         if (stringValue == null) {
             // All paths should be relative. See ArtefactPathImpl(String pathAsString) constructor

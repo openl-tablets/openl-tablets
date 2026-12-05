@@ -15,11 +15,6 @@ public class JarRepositoryFactory implements RepositoryFactory {
     private static final String ID = "repo-jar";
 
     @Override
-    public boolean accept(String factoryID) {
-        return factoryID.equals(ID);
-    }
-
-    @Override
     public String getRefID() {
         return ID;
     }

@@ -1,7 +1,7 @@
 package org.openl.rules.project.abstraction;
 
-import org.openl.rules.common.ArtefactPath;
 import org.openl.rules.common.ProjectException;
+import org.openl.rules.common.impl.ArtefactPathImpl;
 
 public interface IProjectFolder extends IProjectArtefact {
 
@@ -9,6 +9,6 @@ public interface IProjectFolder extends IProjectArtefact {
 
     IProjectArtefact getArtefact(String name) throws ProjectException;
 
-    ArtefactPath getArtefactPath();
+    ArtefactPathImpl getArtefactPath();
 
 }

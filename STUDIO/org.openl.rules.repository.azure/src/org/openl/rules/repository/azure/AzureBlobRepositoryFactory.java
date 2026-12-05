@@ -10,11 +10,6 @@ public class AzureBlobRepositoryFactory implements RepositoryFactory {
     private static final String ID = "repo-azure-blob";
 
     @Override
-    public boolean accept(String factoryID) {
-        return factoryID.equals(ID);
-    }
-
-    @Override
     public String getRefID() {
         return ID;
     }
