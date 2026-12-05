@@ -34,7 +34,7 @@ import org.openl.rules.table.ILogicalTable;
 import org.openl.rules.table.IOpenLTable;
 import org.openl.rules.table.LogicalTableHelper;
 import org.openl.rules.table.properties.PropertiesHelper;
-import org.openl.rules.table.properties.def.TablePropertyDefinitionUtils;
+import org.openl.rules.table.properties.def.PropertyDefinitions;
 import org.openl.rules.table.xls.ReadOnceSheetGrid;
 import org.openl.rules.table.xls.XlsSheetGridModel;
 import org.openl.studio.projects.model.tables.RawTableGroups;
@@ -326,7 +326,7 @@ public final class TableRegionLayout {
         var types = typesOf(cells, grid, ValueTypes.of(node, region));
         var text = Objects.requireNonNullElse(logical.getCell(0, 0).getStringValue(), "");
         var regions = new Roles(cells, types, transposed).regions(groups, SignatureSplitter.split(text));
-        return withPropertyDates(regions, region, logical);
+        return withPropertyDates(regions, region, logical, OpenLTableUtils.definitionsOf(table));
     }
 
     /**
@@ -340,7 +340,8 @@ public final class TableRegionLayout {
      * @param logical the table read with its merged cells
      * @return the regions, the values of the date properties typed as dates
      */
-    private static TableRegions withPropertyDates(TableRegions regions, IGridRegion region, ILogicalTable logical) {
+    private static TableRegions withPropertyDates(TableRegions regions, IGridRegion region, ILogicalTable logical,
+            PropertyDefinitions definitions) {
         var section = PropertiesHelper.getPropertiesTableSection(logical);
         if (section == null) {
             return regions;
@@ -354,7 +355,8 @@ public final class TableRegionLayout {
         var types = new HashMap<>(regions.types());
         for (var row = 0; row < rows.getHeight(); row++) {
             var value = rows.getCell(1, row);
-            if (isDateProperty(rows.getCell(0, row).getStringValue()) && !StringUtils.isBlank(value.getStringValue())) {
+            if (isDateProperty(definitions, rows.getCell(0, row).getStringValue())
+                    && !StringUtils.isBlank(value.getStringValue())) {
                 types.put(new TableRegions.Cell(value.getAbsoluteRow() - region.getTop(),
                         value.getAbsoluteColumn() - region.getLeft()), RawTableValueType.DATE);
             }
@@ -363,8 +365,8 @@ public final class TableRegionLayout {
     }
 
     /** Whether a property of the given name holds a date. */
-    private static boolean isDateProperty(@Nullable String name) {
-        var definition = name == null ? null : TablePropertyDefinitionUtils.getPropertyByName(name.trim());
+    private static boolean isDateProperty(PropertyDefinitions definitions, @Nullable String name) {
+        var definition = name == null ? null : definitions.byName(name.trim());
         return definition != null && Date.class.equals(definition.getType().getInstanceClass());
     }
 

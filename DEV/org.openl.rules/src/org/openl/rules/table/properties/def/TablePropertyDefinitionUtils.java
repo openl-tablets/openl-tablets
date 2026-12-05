@@ -92,6 +92,11 @@ public final class TablePropertyDefinitionUtils {
         return dimensionalTablePropertiesNames;
     }
 
+    /** The names of the properties of a project that tell the versions of a table apart, in their order. */
+    public static List<String> getDimensionalTablePropertiesNames(PropertyDefinitions definitions) {
+        return definitions.dimensionalNames();
+    }
+
     private static List<TablePropertyDefinition> dimensionalTableProperties;
 
     /**
@@ -118,12 +123,10 @@ public final class TablePropertyDefinitionUtils {
         if (properties == null) {
             return false;
         }
-        for (TablePropertyDefinition dimensionProperty : getDimensionalTableProperties()) {
-            if (StringUtils.isNotEmpty(properties.getPropertyValueAsString(dimensionProperty.getName()))) {
-                return true;
-            }
-        }
-        return false;
+        return properties.getAllDimensionalProperties()
+                .keySet()
+                .stream()
+                .anyMatch(name -> StringUtils.isNotEmpty(properties.getPropertyValueAsString(name)));
     }
 
     public static Map<String, Object> getGlobalPropertiesToBeSetByDefault() {
@@ -198,18 +201,23 @@ public final class TablePropertyDefinitionUtils {
                 .collect(Collectors.toCollection(ArrayList::new));
     }
 
-    public static TablePropertyDefinition[] getDefaultDefinitionsForTable(String tableType) {
-        return getDefaultDefinitionsForTable(tableType, null, false);
-    }
-
-    public static TablePropertyDefinition[] getDefaultDefinitionsForTable(String tableType,
-                                                                          InheritanceLevel inheritanceLevel,
-                                                                          boolean ignoreSystem) {
+    /**
+     * The properties of a project a table of the type may hold.
+     *
+     * @param definitions      the definitions of the properties of the project
+     * @param tableType        the type of the table
+     * @param inheritanceLevel the level the property is set at, or {@code null} for any level
+     * @param ignoreSystem     whether the properties OpenL Studio fills in are left out
+     */
+    public static TablePropertyDefinition[] getDefinitionsForTable(PropertyDefinitions definitions,
+                                                                   String tableType,
+                                                                   InheritanceLevel inheritanceLevel,
+                                                                   boolean ignoreSystem) {
         var resultDefinitions = new ArrayList<TablePropertyDefinition>();
 
-        for (TablePropertyDefinition propertyDefinition : DefaultPropertyDefinitions.getDefaultDefinitions()) {
+        for (TablePropertyDefinition propertyDefinition : definitions.all()) {
             var name = propertyDefinition.getName();
-            if (PropertiesChecker.isPropertySuitableForTableType(name, tableType) && (inheritanceLevel == null // any
+            if (PropertiesChecker.isPropertySuitableForTableType(definitions, name, tableType) && (inheritanceLevel == null // any
                     // level
                     || ArrayUtils.contains(propertyDefinition.getInheritanceLevel(),
                     inheritanceLevel)) && (!ignoreSystem || !propertyDefinition.isSystem())) {

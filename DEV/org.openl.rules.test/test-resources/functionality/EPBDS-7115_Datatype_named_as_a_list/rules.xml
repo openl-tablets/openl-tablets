@@ -1,0 +1,8 @@
+<project>
+    <name>EPBDS-7115_Datatype_named_as_a_list</name>
+    <modules>
+        <module>
+            <rules-root path="rules/Main"/>
+        </module>
+    </modules>
+</project>

@@ -1,0 +1,1 @@
+ERROR: business-properties/age.properties:3: '@from' and '@to' name one property 'age'.

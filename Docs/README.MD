@@ -27,7 +27,8 @@ Studio.
 - [Developer Guide](developer-guides/index.md) — rules projects, the business language, externalized configuration, and
   invoking rules from Java.
 - Reference sheets: [Table Types](ref/table-types.md), [Rules Project Structure](ref/project-structure.md),
-  [rules.xml](ref/rules.xml.md), [rules-deploy.xml](ref/rules-deploy.xml.md), and the
+  [rules.xml](ref/rules.xml.md), [rules-deploy.xml](ref/rules-deploy.xml.md),
+  [Business Properties](ref/business-properties.md), and the
   [OpenL Maven Plugin](ref/openl-maven-plugin.md).
 
 ## Contributing to OpenL Tablets
@@ -49,8 +50,9 @@ Studio.
   [internals](architecture/mcp-server-internals.md), [MCP File Transfer Links](architecture/mcp-file-transfer.md),
   [Table Formatting](architecture/table-formatting.md) with its
   [Single-Table Bind for Format on Save](architecture/single-table-bind.md),
-  [Stable Table Ids](architecture/table-ids.md), [Stable Project Ids](architecture/project-ids.md), and
-  [Maven Dependencies in OpenL Studio](architecture/maven-dependencies.md).
+  [Stable Table Ids](architecture/table-ids.md), [Stable Project Ids](architecture/project-ids.md),
+  [Maven Dependencies in OpenL Studio](architecture/maven-dependencies.md), and the design of
+  [Custom Table Properties](architecture/custom-table-properties.md).
 - [Release Checklist](release.md) — the steps of a release.
 - The conventions of the code are in the `AGENTS.md` files: [repository](../AGENTS.md), [DEV](../DEV/AGENTS.md),
   [STUDIO](../STUDIO/AGENTS.md), [studio-ui](../STUDIO/studio-ui/AGENTS.md),

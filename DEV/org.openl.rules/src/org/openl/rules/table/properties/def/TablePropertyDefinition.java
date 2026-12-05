@@ -32,7 +32,12 @@ public class TablePropertyDefinition {
     private String description;
     private MatchingExpression expression;
     private Severity errorSeverity;
+    /**
+     * Why tables should not set the property any more; {@code null} for a property in use.
+     */
     private String deprecation;
+    /** Whether the project disabled the dimension of the property: no table may set it, and it is not dispatched by. */
+    private boolean disabled;
 
     public enum SystemValuePolicy {
         IF_BLANK_ONLY,

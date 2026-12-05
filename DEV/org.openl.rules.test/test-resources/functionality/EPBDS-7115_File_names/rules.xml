@@ -1,0 +1,18 @@
+<project>
+    <name>EPBDS-7115_File_names</name>
+    <modules>
+        <module>
+            <rules-root path="rules/*"/>
+        </module>
+        <module>
+            <name>tests</name>
+            <rules-root path="tests"/>
+        </module>
+    </modules>
+    <properties-file-name-pattern>Offer-%channel%</properties-file-name-pattern>
+    <properties-file-name-pattern>Age-%minAge%</properties-file-name-pattern>
+    <properties-file-name-pattern>Tariff-%validFrom:yyyyMMdd%</properties-file-name-pattern>
+    <properties-file-name-pattern>Product-%product%</properties-file-name-pattern>
+    <properties-file-name-pattern>State-%state%</properties-file-name-pattern>
+    <properties-file-name-pattern>tests</properties-file-name-pattern>
+</project>

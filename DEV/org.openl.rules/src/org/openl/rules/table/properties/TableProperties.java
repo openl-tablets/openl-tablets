@@ -1,5 +1,6 @@
 package org.openl.rules.table.properties;
 
+import java.lang.reflect.Array;
 import java.text.SimpleDateFormat;
 import java.util.Arrays;
 import java.util.Calendar;
@@ -9,6 +10,7 @@ import java.util.Date;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Map.Entry;
+import java.util.Objects;
 import java.util.Set;
 
 import lombok.Getter;
@@ -16,8 +18,8 @@ import lombok.Setter;
 
 import org.openl.rules.lang.xls.syntax.TableSyntaxNode;
 import org.openl.rules.table.ILogicalTable;
-import org.openl.rules.table.properties.def.TablePropertyDefinition;
-import org.openl.rules.table.properties.def.TablePropertyDefinitionUtils;
+import org.openl.rules.table.properties.def.PropertyDefinitions;
+import org.openl.rules.table.properties.def.ValueTypes;
 import org.openl.rules.table.properties.inherit.InheritanceLevel;
 import org.openl.rules.table.properties.inherit.PropertiesChecker;
 import org.openl.util.ArrayTool;
@@ -32,6 +34,9 @@ public class TableProperties implements ITableProperties {
     private static final String END_REQUEST_DATE = "endRequestDate";
 
     private final HashMap<String, Object> fieldValues = new HashMap<>();
+
+    /** The definitions of the properties of the project the table belongs to. */
+    private PropertyDefinitions definitions = PropertyDefinitions.builtIn();
 
     private String currentTableType;
     /**
@@ -80,7 +85,7 @@ public class TableProperties implements ITableProperties {
             var upLevelPropertyName = upLevelProperty.getKey();
             var upLevelPropertyValue = upLevelProperty.getValue();
 
-            if (PropertiesChecker.isPropertySuitableForTableType(upLevelPropertyName, currentTableType)
+            if (PropertiesChecker.isPropertySuitableForTableType(definitions, upLevelPropertyName, currentTableType)
                     && !downLevelProperties.containsKey(upLevelPropertyName)) {
                 downLevelProperties.put(upLevelPropertyName, upLevelPropertyValue);
             }
@@ -88,7 +93,6 @@ public class TableProperties implements ITableProperties {
         return downLevelProperties;
     }
 
-    // <<< INSERT >>>
 
     @Override
     public java.lang.String getName() {
@@ -224,7 +228,7 @@ public class TableProperties implements ITableProperties {
 
     @Override
     public org.openl.rules.enumeration.CaRegionsEnum[] getCaRegions() {
-        return (org.openl.rules.enumeration.CaRegionsEnum[]) getPropertyValue("caRegions");
+        return constants("caRegions", org.openl.rules.enumeration.CaRegionsEnum.class);
     }
 
     @Override
@@ -235,7 +239,7 @@ public class TableProperties implements ITableProperties {
 
     @Override
     public org.openl.rules.enumeration.CaProvincesEnum[] getCaProvinces() {
-        return (org.openl.rules.enumeration.CaProvincesEnum[]) getPropertyValue("caProvinces");
+        return constants("caProvinces", org.openl.rules.enumeration.CaProvincesEnum.class);
     }
 
     @Override
@@ -246,7 +250,7 @@ public class TableProperties implements ITableProperties {
 
     @Override
     public org.openl.rules.enumeration.CountriesEnum[] getCountry() {
-        return (org.openl.rules.enumeration.CountriesEnum[]) getPropertyValue("country");
+        return constants("country", org.openl.rules.enumeration.CountriesEnum.class);
     }
 
     @Override
@@ -257,7 +261,7 @@ public class TableProperties implements ITableProperties {
 
     @Override
     public org.openl.rules.enumeration.RegionsEnum[] getRegion() {
-        return (org.openl.rules.enumeration.RegionsEnum[]) getPropertyValue("region");
+        return constants("region", org.openl.rules.enumeration.RegionsEnum.class);
     }
 
     @Override
@@ -268,7 +272,7 @@ public class TableProperties implements ITableProperties {
 
     @Override
     public org.openl.rules.enumeration.CurrenciesEnum[] getCurrency() {
-        return (org.openl.rules.enumeration.CurrenciesEnum[]) getPropertyValue("currency");
+        return constants("currency", org.openl.rules.enumeration.CurrenciesEnum.class);
     }
 
     @Override
@@ -279,7 +283,7 @@ public class TableProperties implements ITableProperties {
 
     @Override
     public org.openl.rules.enumeration.LanguagesEnum[] getLang() {
-        return (org.openl.rules.enumeration.LanguagesEnum[]) getPropertyValue("lang");
+        return constants("lang", org.openl.rules.enumeration.LanguagesEnum.class);
     }
 
     @Override
@@ -301,7 +305,9 @@ public class TableProperties implements ITableProperties {
 
     @Override
     public org.openl.rules.enumeration.OriginsEnum getOrigin() {
-        return (org.openl.rules.enumeration.OriginsEnum) getPropertyValue("origin");
+        var origin = getPropertyValue("origin");
+        return origin instanceof String code ? ValueTypes.constant(org.openl.rules.enumeration.OriginsEnum.class, code)
+                : (org.openl.rules.enumeration.OriginsEnum) origin;
     }
 
     @Override
@@ -312,7 +318,7 @@ public class TableProperties implements ITableProperties {
 
     @Override
     public org.openl.rules.enumeration.UsRegionsEnum[] getUsregion() {
-        return (org.openl.rules.enumeration.UsRegionsEnum[]) getPropertyValue("usregion");
+        return constants("usregion", org.openl.rules.enumeration.UsRegionsEnum.class);
     }
 
     @Override
@@ -323,7 +329,7 @@ public class TableProperties implements ITableProperties {
 
     @Override
     public org.openl.rules.enumeration.UsStatesEnum[] getState() {
-        return (org.openl.rules.enumeration.UsStatesEnum[]) getPropertyValue("state");
+        return constants("state", org.openl.rules.enumeration.UsStatesEnum.class);
     }
 
     @Override
@@ -541,7 +547,24 @@ public class TableProperties implements ITableProperties {
         setFieldValue("nature", nature);
         reset();
     }
-    // <<< END INSERT >>>
+
+    /**
+     * The values of a property of a built-in list as the constants of its enum.
+     *
+     * <p>A project may give the list codes of its own. The constants of those codes are returned then, and a code
+     * the enum does not have is left out; every code is read with {@link #getPropertyValue(String)}.
+     */
+    @SuppressWarnings("unchecked")
+    private <E extends Enum<E>> E[] constants(String name, Class<E> type) {
+        var value = getPropertyValue(name);
+        if (value instanceof String[] codes) {
+            return Arrays.stream(codes)
+                .map(code -> ValueTypes.constant(type, code))
+                .filter(Objects::nonNull)
+                .toArray(size -> (E[]) Array.newInstance(type, size));
+        }
+        return (E[]) value;
+    }
 
     @Override
     public Object getPropertyValue(String key) {
@@ -556,7 +579,8 @@ public class TableProperties implements ITableProperties {
         }
         String result = null;
         if (propValue instanceof Date date) {
-            var format = TablePropertyDefinitionUtils.getPropertyByName(key).getFormat();
+            var definition = definitions.byName(key);
+            var format = definition == null ? null : definition.getFormat();
             if (format != null) {
                 var dateFormat = new SimpleDateFormat(format);
                 result = dateFormat.format(date);
@@ -648,6 +672,26 @@ public class TableProperties implements ITableProperties {
         fieldValues.put(name, preprocess(name, value));
     }
 
+    /**
+     * Tells which project the table belongs to, by the definitions of its properties. A table takes the built-in
+     * definitions until it is told.
+     */
+    public void useDefinitions(PropertyDefinitions definitions) {
+        this.definitions = definitions;
+        reset();
+    }
+
+    @Override
+    public PropertyDefinitions getDefinitions() {
+        return definitions;
+    }
+
+    /** Sets the value of a property by its name, as the setter of the property does. */
+    public void setPropertyValue(String name, Object value) {
+        setFieldValue(name, value);
+        reset();
+    }
+
     @Override
     public Map<String, Object> getTableProperties() {
         return Collections.unmodifiableMap(fieldValues);
@@ -660,8 +704,7 @@ public class TableProperties implements ITableProperties {
             Map<String, Object> props = getAllProperties();
             for (Map.Entry<String, Object> property : props.entrySet()) {
                 var propName = property.getKey();
-                TablePropertyDefinition propertyDefinition = TablePropertyDefinitionUtils.getPropertyByName(propName);
-                if (propertyDefinition.isDimensional()) {
+                if (definitions.isDimensional(propName)) {
                     tmp.put(propName, property.getValue());
                 }
             }

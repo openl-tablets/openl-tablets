@@ -1,0 +1,8 @@
+<project>
+    <name>EPBDS-7115_Disabled_dimension</name>
+    <modules>
+        <module>
+            <rules-root path="rules/Main"/>
+        </module>
+    </modules>
+</project>

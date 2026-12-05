@@ -46,7 +46,7 @@ values, and an offer to apply the fix.
 3. **Reproduce, then run the trace.** Run the entry table with the user's input
    (`openl_run_table`) first; trace whenever the cause is not visible in the table that
    produced the value. Add `runtimeContext` only when the rules dispatch on it (`lob`,
-   `usState`, dates). Default sequence: profiling
+   `usState`, dates, or an attribute the project declares in `business-properties`). Default sequence: profiling
    overview → `openl_watch_trace_cells` on the suspect factors → replay with a `<ref>@<instance>`
    breakpoint at the outlier → `openl_inspect_trace_frame` → `openl_stop_trace`.
 4. **Analyse.** Read [references/root-cause-catalog.md](references/root-cause-catalog.md) — the

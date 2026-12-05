@@ -67,6 +67,7 @@ import org.openl.rules.project.abstraction.RepositoryWriteException;
 import org.openl.rules.project.abstraction.RulesProject;
 import org.openl.rules.project.abstraction.UserWorkspaceProject;
 import org.openl.rules.project.impl.local.LockEngineImpl;
+import org.openl.rules.project.instantiation.BusinessProperties;
 import org.openl.rules.project.instantiation.ReloadType;
 import org.openl.rules.project.model.Module;
 import org.openl.rules.project.model.ModuleNames;
@@ -88,6 +89,8 @@ import org.openl.rules.serialization.ProjectJacksonObjectMapperFactoryBean;
 import org.openl.rules.table.GridTableUtils;
 import org.openl.rules.table.IGridTable;
 import org.openl.rules.table.IOpenLTable;
+import org.openl.rules.table.properties.def.PropertyDefinitions;
+import org.openl.rules.table.properties.model.PropertyModel;
 import org.openl.rules.table.xls.XlsSheetGridModel;
 import org.openl.rules.tableeditor.model.CellConstants;
 import org.openl.rules.testmethod.ProjectHelper;
@@ -132,6 +135,7 @@ import org.openl.studio.projects.model.ProjectRepositoryModel;
 import org.openl.studio.projects.model.ProjectStatusUpdateModel;
 import org.openl.studio.projects.model.ProjectTypeView;
 import org.openl.studio.projects.model.ProjectViewModel;
+import org.openl.studio.projects.model.PropertyDefinitionView;
 import org.openl.studio.projects.model.merge.MergeConflictInfo;
 import org.openl.studio.projects.model.project.status.DetailedMessageDescription;
 import org.openl.studio.projects.model.project.status.ProjectStatusViewModel;
@@ -2109,7 +2113,7 @@ public class WorkspaceProjectService extends AbstractProjectService<RulesProject
         // What the compilation made of each table — its errors, and whether anything tests it — read once for
         // the whole list rather than worked out again for every row of it.
         var statuses = TableStatuses.of(moduleModel);
-        var selectors = buildTableSelector(query);
+        var selectors = buildTableSelector(query, moduleModel.getPropertyDefinitions());
         // The module hands its tables over where the compiler read them; a reader looking for one by name is
         // answered by name instead.
         var byName = query.getSort() == TableSort.NAME;
@@ -2152,7 +2156,8 @@ public class WorkspaceProjectService extends AbstractProjectService<RulesProject
                 ? displayName.substring(0, displayName.length() - SHORTENED_NAME_MARK.length())
                 : displayName;
         var query = ProjectTableCriteriaQuery.builder().name(searchedName).includeOther(true).build();
-        return moduleModel.search(buildTableSelector(query), SearchScope.CURRENT_MODULE)
+        return moduleModel.search(buildTableSelector(query, moduleModel.getPropertyDefinitions()),
+                SearchScope.CURRENT_MODULE)
                 .stream()
                 .map(summaryTableReader::read)
                 .filter(table -> table.name.equalsIgnoreCase(tableName) || table.name.equalsIgnoreCase(displayName))
@@ -2188,7 +2193,8 @@ public class WorkspaceProjectService extends AbstractProjectService<RulesProject
         return view.reported(statuses.errorsOf(uri), statuses.isTested(uri));
     }
 
-    private Predicate<TableSyntaxNode> buildTableSelector(ProjectTableCriteriaQuery query) {
+    private Predicate<TableSyntaxNode> buildTableSelector(ProjectTableCriteriaQuery query,
+            PropertyDefinitions definitions) {
         var tableTypes = query.getKinds()
                 .stream()
                 .map(OpenLTableUtils.getTableTypeItems().inverse()::get)
@@ -2225,7 +2231,8 @@ public class WorkspaceProjectService extends AbstractProjectService<RulesProject
                     .entrySet()
                     .stream()
                     .collect(Collectors.toMap(Map.Entry::getKey,
-                            entry -> TablePropertyText.parse(entry.getKey(), String.valueOf(entry.getValue()))));
+                            entry -> TablePropertyText.parse(definitions, entry.getKey(),
+                                    String.valueOf(entry.getValue()))));
             selectors = selectors.and(new TablePropertiesSelector(wanted));
         }
 
@@ -2684,6 +2691,39 @@ public class WorkspaceProjectService extends AbstractProjectService<RulesProject
                 .filter(module -> module.getName() != null)
                 .map(module -> ModuleViewModel.module(module.getName(), module.getRulesRootPath()))
                 .toList();
+    }
+
+    /**
+     * The properties a table of the project may carry: the built-in ones and the business properties the project
+     * declares.
+     *
+     * @param project   project whose properties are read
+     * @param tableType public table kind, or {@code null} for every property
+     */
+    public List<PropertyDefinitionView> getProperties(RulesProject project, @Nullable String tableType) {
+        return metadataService.getProperties(tableType, propertyModelOf(project));
+    }
+
+    /**
+     * The business properties of a project. A project with no folder {@code business-properties}, of its own or
+     * of a project it depends on, is not opened for the answer: its properties are the built-in ones.
+     *
+     * <p>A closed project answers with the built-in properties, as it did before a project could declare its own:
+     * its folder is not on the disk to be read.
+     */
+    private PropertyModel propertyModelOf(RulesProject project) {
+        if (!project.isOpened()) {
+            return PropertyModel.builtIn();
+        }
+        var descriptor = getProjectDescriptor(project);
+        if (descriptor.getModules().isEmpty()) {
+            return PropertyModel.builtIn();
+        }
+        var noDependencies = descriptor.getDependencies() == null || descriptor.getDependencies().isEmpty();
+        if (noDependencies && !Files.isDirectory(descriptor.getProjectFolder().resolve(BusinessProperties.FOLDER))) {
+            return PropertyModel.builtIn();
+        }
+        return openProject(project).project().getPropertyModel();
     }
 
     /**

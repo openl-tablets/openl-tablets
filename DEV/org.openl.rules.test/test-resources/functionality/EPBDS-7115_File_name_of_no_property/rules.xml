@@ -1,0 +1,9 @@
+<project>
+    <name>EPBDS-7115_File_name_of_no_property</name>
+    <modules>
+        <module>
+            <rules-root path="rules/*"/>
+        </module>
+    </modules>
+    <properties-file-name-pattern>Offer-%salesChannel%</properties-file-name-pattern>
+</project>

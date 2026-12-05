@@ -408,28 +408,26 @@ This section describes how to customize table properties and introduces table pr
 -   [Tables Priority Rules](#tables-priority-rules)
 
 #### Understanding Table Properties Customization
-The declaration of all table properties is in the `DEV/org.openl.rules/doc/TablePropertyDefinition.xlsx` workbook. The `org.openl.rules.gen` module generates the Java code of the properties from it, for example `DefaultPropertyDefinitions`, by running `org.openl.codegen.tools.GenRulesCode`.
+The business properties are declared as text files, one file for a dimension, in the `org/openl/rules/business-properties` folder of the `org.openl.rules` module. `PropertyModel.builtIn()` reads them, and `DefaultPropertyDefinitions` builds the definitions of the business properties from that model. The properties of OpenL Tablets itself, such as `name`, `version` or `active`, are declared in `OpenLPropertyDefinitions`.
 
-Updating table properties requires regenerating this code and recompiling OpenL Tablets.
+The format of the files is described in [Business Properties as Text Files](../architecture/custom-table-properties.md).
 
 #### Tables Priority Rules
-To make tables dispatching more flexible, **tablesPriorityRules** DataTable in `TablePropertyDefinition.xlsx` is used. Each element of this table defines one rule of how to compare two tables using their properties to find more suitable table if several tables are matched by properties. Priority rules are used sequentially in comparison of two tables: if one priority rule gives result of the same priority of tables, the next priority rule is used.
+To make tables dispatching more flexible, the priority rules are used. They are listed in the `priority.conf` file of the `business-properties` folder, and `DispatchPlan` applies them. A project replaces the list with a `priority.conf` file in its own `business-properties` folder, beside `rules.xml`; a project with no such file takes the list of the projects it depends on, or the built-in one. Each priority rule defines how to compare two tables using their properties to find more suitable table if several tables are matched by properties. Priority rules are used sequentially in comparison of two tables: if one priority rule gives result of the same priority of tables, the next priority rule is used.
 
 Priority rules select a suitable table if there are several tables matched by dimension Properties. They are used after the tables that correspond to the current runtime context are selected: all matched tables are sorted in order to select one with the highest priority. If it is impossible to find the priority with the highest rule when several tables have the same priority and are of a higher priority than all other tables, `AmbiguousMethodException` is thrown.
 
-There are two predefined priority rules and possibility to implement Java class that compares two tables using their properties:
+There are two kinds of priority rules:
 
--   **min(\<property name\>)**
-    <br/>A table that has lower value of property specified will have a higher priority. The property specified by name must be `instanceof Comparable<class of property value>`.
--   **max(\<property name\>)**
-    <br/>A table that has a higher value of property specified will have a higher priority. The property specified by name must be `instanceof Comparable<class of property value>`.
-
-To specify the Java comparator of tables, the `javaclass:<java class name>` expression must be used. Java class must implement `Comparator<ITableProperties>`.
+-   **min \<property name\>**
+    <br/>A table that has a lower value of the property has a higher priority.
+-   **max \<property name\>**
+    <br/>A table that has a higher value of the property has a higher priority.
 
 ### Tables Validation
 The validation phase follows the binding phase and allows checking all tables for errors and accumulating all errors.
 
-All possible validators are stored in `ICompileContext` of the OpenL class. The default compile context is `org.openl.xls.RulesCompileContext` that is generated automatically.
+All possible validators are stored in `ICompileContext` of the OpenL class. The default compile context is `org.openl.xls.RulesCompileContext`.
 Validators get the OpenL Tablets and array of `TableSyntaxNodes` that represent tables for check and must return `ValidationResult`. Validation results are as follows:
 
 -   status, which can be fail or success
@@ -441,18 +439,14 @@ This section includes the following topics:
 -   [Existing Validators](#existing-validators)
 
 #### Table Properties Validators
-The table properties that are described in `TablePropertyDefinition.xlsx` can have constraints. Some constraints have predefined validators associated with them.
+The table properties that are declared in `OpenLPropertyDefinitions` can have constraints. Some constraints have predefined validators associated with them.
 
 To add a property validator, proceed as follows:
 
-1.  Add constraint as follows:
-2.  Define constraint in `TablePropertyDefinition.xlsx`, in the constraints field.
-3.  Create constraint class and add it to `ConstraintFactory`.
-4.  Create a validator as follows:
-5.  Create a class of the validator and associate it with the constraint in the constructor of `org.openl.codegen.tools.type.TablePropertyValidatorsWrapper`.
-6.  If necessary, modify the velocity script `RulesCompileContext-validators.vm` in project `org.openl.rules.gen` that generates `org.openl.xls.RulesCompileContext`*.*
-7.  To generate new `org.openl.xls.RulesCompileContext` with the validator, run `org.openl.codegen.tools.GenRulesCode.main(String[])`.
-8.  Write unit tests.
+1.  Define the constraint of the property in `OpenLPropertyDefinitions`, in the constraints field.
+2.  Create the constraint class and add it to `ConstraintFactory`.
+3.  Create a class of the validator and register it in the constructor of `org.openl.xls.RulesCompileContext`.
+4.  Write unit tests.
 
 #### Existing Validators
 The existing validators are as follows:

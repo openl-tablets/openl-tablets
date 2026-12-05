@@ -30,7 +30,7 @@ import org.openl.meta.TableMetaInfo;
 import org.openl.rules.calc.CustomSpreadsheetResultOpenClass;
 import org.openl.rules.calc.Spreadsheet;
 import org.openl.rules.calc.SpreadsheetResultOpenClass;
-import org.openl.rules.context.DefaultRulesRuntimeContext;
+import org.openl.rules.context.ContextAttributes;
 import org.openl.rules.context.IRulesRuntimeContext;
 import org.openl.rules.context.RulesRuntimeContextFactory;
 import org.openl.rules.convertor.String2DataConvertorFactory;
@@ -115,13 +115,14 @@ public class RulesModuleBindingContext extends ModuleBindingContext {
         internalMethods.add(new EmptyRuntimeContextMethod());
         internalMethods.add(new RestoreRuntimeContextMethod());
         internalMethods.add(new SetRuntimeContextMethod());
-        internalMethods.add(new ModifyRuntimeContextMethod());
+        internalMethods.add(new ModifyRuntimeContextMethod(ContextAttributes.of(module.getPropertyModel())));
         internalMethods.add(new MessageSourceResourceMethod(module, keepsMessageCalls));
 
-        var tablePropertiesOpenField = new TablePropertiesOpenField();
+        var ruleProperties = RulePropertiesOpenClass.of(module.getPropertyDefinitions());
+        var tablePropertiesOpenField = new TablePropertiesOpenField(ruleProperties);
         internalVariables.put(tablePropertiesOpenField.getName(), tablePropertiesOpenField);
         noStrictInternalVariables.put(tablePropertiesOpenField.getName().toLowerCase(), tablePropertiesOpenField);
-        var dispatchingTablePropertiesOpenField = new DispatchingTablePropertiesOpenField();
+        var dispatchingTablePropertiesOpenField = new DispatchingTablePropertiesOpenField(ruleProperties);
         internalVariables.put(dispatchingTablePropertiesOpenField.getName(), dispatchingTablePropertiesOpenField);
         noStrictInternalVariables.put(dispatchingTablePropertiesOpenField.getName().toLowerCase(),
                 dispatchingTablePropertiesOpenField);
@@ -171,8 +172,17 @@ public class RulesModuleBindingContext extends ModuleBindingContext {
         return null;
     }
 
+    /**
+     * Finds the method of the name. Two codes of one list of values of the project are compared by their place in
+     * the list, see {@link CodeOrderCaller}.
+     */
     @Override
     public @Nullable IMethodCaller findMethodCaller(String namespace, final String methodName, IOpenClass[] parTypes) {
+        return CodeOrderCaller.of(findCaller(namespace, methodName, parTypes), namespace, methodName, parTypes,
+                getModule().getPropertyDefinitions());
+    }
+
+    private @Nullable IMethodCaller findCaller(String namespace, final String methodName, IOpenClass[] parTypes) {
         var select = CollectionUtils.findAll(
                 preBinderMethods.values().stream().map(IOpenMethod.class::cast).toList(),
                 e -> Objects.equals(methodName, e.getName()));
@@ -313,7 +323,8 @@ public class RulesModuleBindingContext extends ModuleBindingContext {
                 && !csrOpenClass.isIgnoreCompilation()) {
             preBindSpreadsheetsOf(csrOpenClass);
         }
-        return openClass;
+        // A type of the project or an imported class of the name wins over a list of values
+        return openClass != null ? openClass : getModule().getPropertyDefinitions().valueType(typeName);
     }
 
     public void addDataTableBinder(String uri, Runnable binder) {
@@ -490,9 +501,8 @@ public class RulesModuleBindingContext extends ModuleBindingContext {
 
     public static final class DispatchingTablePropertiesOpenField extends AOpenField {
 
-        DispatchingTablePropertiesOpenField() {
-            super("$dispatchingProperties",
-                    JavaOpenClass.getOpenClass(TableProperties.class).getArrayType(1));
+        DispatchingTablePropertiesOpenField(IOpenClass ruleProperties) {
+            super("$dispatchingProperties", ruleProperties.getArrayType(1));
         }
 
         @Override
@@ -526,8 +536,8 @@ public class RulesModuleBindingContext extends ModuleBindingContext {
 
     public static final class TablePropertiesOpenField extends AOpenField {
 
-        TablePropertiesOpenField() {
-            super("$properties", JavaOpenClass.getOpenClass(TableProperties.class));
+        TablePropertiesOpenField(IOpenClass ruleProperties) {
+            super("$properties", ruleProperties);
         }
 
         @Override
@@ -652,19 +662,22 @@ public class RulesModuleBindingContext extends ModuleBindingContext {
     public static final class ModifyRuntimeContextMethod extends RuntimeContextMethod {
         static final String MODIFY_CONTEXT_METHOD_NAME = "modifyContext";
 
-        ModifyRuntimeContextMethod() {
+        private final Map<String, Class<?>> attributes;
+
+        ModifyRuntimeContextMethod(Map<String, Class<?>> attributes) {
             super(MODIFY_CONTEXT_METHOD_NAME,
                     JavaOpenClass.VOID,
                     new MethodSignature(new ParameterDeclaration(JavaOpenClass.STRING, "property"),
                             new ParameterDeclaration(JavaOpenClass.OBJECT, "value")));
+            this.attributes = attributes;
         }
 
         /**
          * A text given for a property of another type, such as a state or a date, is read as a value of that type,
          * the way a cell of a table is.
          */
-        private static @Nullable Object propertyValue(String propertyName, @Nullable Object value) {
-            var type = DefaultRulesRuntimeContext.CONTEXT_PROPERTIES.get(propertyName);
+        private @Nullable Object propertyValue(String propertyName, @Nullable Object value) {
+            var type = attributes.get(propertyName);
             return value instanceof String text && type != null && type != String.class
                     ? String2DataConvertorFactory.parse(type, text, null)
                     : value;

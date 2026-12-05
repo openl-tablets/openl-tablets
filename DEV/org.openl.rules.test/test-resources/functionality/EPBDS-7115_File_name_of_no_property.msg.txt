@@ -1,0 +1,1 @@
+ERROR: Found unsupported property 'salesChannel' in file name pattern.

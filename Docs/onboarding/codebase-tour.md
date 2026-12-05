@@ -43,7 +43,6 @@ A folder-specific `AGENTS.md` describes the conventions of `DEV/`, `STUDIO/`, `S
 | `org.openl.rules.project`    | Project model (`rules.xml`, `rules-deploy.xml`), instantiation strategies        |
 | `org.openl.rules.util`       | Functions that rules call                                                       |
 | `org.openl.rules.annotations`| Annotations for extending rules                                                 |
-| `org.openl.rules.gen`        | Code generation of the table properties from `TablePropertyDefinition.xlsx`     |
 | `org.openl.rules.test`       | Functional tests of the engine                                                  |
 | `org.openl.rules.demo`       | The demo projects of OpenL Studio: templates, examples and tutorials, tested in the build |
 | `org.openl.spring`           | Spring integration: property sources, conditional beans                         |

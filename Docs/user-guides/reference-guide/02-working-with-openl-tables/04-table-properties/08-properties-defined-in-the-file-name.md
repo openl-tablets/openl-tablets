@@ -8,7 +8,7 @@
 The file name pattern can include the following:
 
 -   text symbols
--   table property names enclosed in ‘%’ marks
+-   table property names enclosed in ‘%’ marks, the properties the project declares itself included, see [Business Properties of a Project](11-business-properties-of-a-project.md#business-properties-of-a-project)
 
     Multiple properties can be defined under one pattern and then parsed into different properties. For example, the .\*-%lob%-%effectiveDate,startRequestDate:ddMMyyyy%-%state% pattern allows a user to parse effectiveDate and start RequestDate property values.
 

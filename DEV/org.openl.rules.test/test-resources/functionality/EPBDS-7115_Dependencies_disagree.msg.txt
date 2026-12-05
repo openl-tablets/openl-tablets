@@ -1,0 +1,1 @@
+ERROR: business-properties/channel.properties: The dependencies give a different '~displayName': give it in this project.

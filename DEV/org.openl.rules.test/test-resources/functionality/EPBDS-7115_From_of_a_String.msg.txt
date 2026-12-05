@@ -1,0 +1,1 @@
+ERROR: business-properties/segment.properties:2: '@from' does not fit the type of the dimension.

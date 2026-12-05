@@ -1,0 +1,1 @@
+ERROR: business-properties/day.properties: A list of values needs the type Enum or String.

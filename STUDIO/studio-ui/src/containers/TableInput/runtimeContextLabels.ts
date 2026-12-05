@@ -1,8 +1,11 @@
+import { isRecord } from 'components/schemaForm/schema'
+
 /**
- * Names of the codes the fields of the runtime context take.
+ * Names of the codes the built-in fields of the runtime context take.
  *
  * The schema of the context lists the codes only. The names are those of the OpenL enumerations the context
- * declares, and are kept here so the form needs no request to show them.
+ * declares, and are kept here so the form needs no request to show them. A project that declares business
+ * properties of its own names its codes in the schema, see `runtimeContextLabelsOf`.
  */
 export const RUNTIME_CONTEXT_LABELS: Record<string, Record<string, string>> = {
     usState: {
@@ -312,4 +315,19 @@ export const RUNTIME_CONTEXT_LABELS: Record<string, Record<string, string>> = {
         QC: 'Québec',
         HQ: 'Hors Québec',
     },
+}
+
+/**
+ * Names of the codes of every field of the runtime context of a project.
+ *
+ * A field the project declares, and a built-in field the project gave a list of its own, carries the names of
+ * its codes in the schema under `x-labels`. They replace the built-in names of that field.
+ */
+export const runtimeContextLabelsOf = (schema: unknown): Record<string, Record<string, string>> => {
+    const properties = isRecord(schema) && isRecord(schema['properties']) ? schema['properties'] : {}
+    const declared = Object.entries(properties).flatMap(([field, described]) => {
+        const labels = isRecord(described) ? described['x-labels'] : undefined
+        return isRecord(labels) ? [[field, labels as Record<string, string>] as const] : []
+    })
+    return { ...RUNTIME_CONTEXT_LABELS, ...Object.fromEntries(declared) }
 }

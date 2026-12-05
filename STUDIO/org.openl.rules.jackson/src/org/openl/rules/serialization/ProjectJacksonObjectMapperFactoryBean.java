@@ -329,6 +329,7 @@ public class ProjectJacksonObjectMapperFactoryBean {
             if (propertyNamingStrategy != null) {
                 objectMapper.setPropertyNamingStrategy(propertyNamingStrategy);
             }
+            RuntimeContextModule.register(objectMapper, xlsModuleOpenClass.getPropertyModel());
             processTypesFromXlsModuleOpenClass(objectMapper, xlsModuleOpenClass);
             xlsModuleOpenClass.getExternalXlsModuleOpenClasses()
                     .forEach(e -> processTypesFromXlsModuleOpenClass(objectMapper, e));

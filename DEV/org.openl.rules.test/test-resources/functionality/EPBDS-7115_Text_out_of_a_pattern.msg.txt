@@ -1,0 +1,1 @@
+ERROR: Value 'auto' of the property 'product' is not valid. It does not match the pattern '[A-Z]{2}-[0-9]{4}'.

@@ -1,0 +1,1 @@
+ERROR: business-properties/age.properties: The type cannot change from Integer to Date: the tables of a lower layer would not be read.

@@ -4,8 +4,11 @@ import java.lang.reflect.Constructor;
 import java.lang.reflect.InvocationTargetException;
 import java.net.URLClassLoader;
 
+import org.jspecify.annotations.Nullable;
+
 import org.openl.classloader.ClassLoaderUtils;
 import org.openl.rules.project.model.ProjectDescriptor;
+import org.openl.rules.table.properties.def.PropertyDefinitions;
 import org.openl.util.CollectionUtils;
 import org.openl.util.StringUtils;
 
@@ -19,15 +22,25 @@ public final class PropertiesFileNameProcessorBuilder {
     public PropertiesFileNameProcessor build(
             ProjectDescriptor projectDescriptor) throws InvalidFileNameProcessorException,
             InvalidFileNamePatternException {
+        return build(projectDescriptor, PropertyDefinitions.builtIn());
+    }
+
+    /**
+     * Builds the processor of the file names of a project.
+     *
+     * @param definitions the definitions of the properties the patterns may name, the business properties of the
+     *                    project included; a processor class of the project reads its patterns its own way
+     */
+    public PropertiesFileNameProcessor build(ProjectDescriptor projectDescriptor,
+            PropertyDefinitions definitions) throws InvalidFileNameProcessorException, InvalidFileNamePatternException {
         if (processor != null) {
             throw new IllegalStateException("Processor is already built! Use a new builder.");
         }
         var patterns = projectDescriptor.getPropertiesFileNamePatterns();
         var prcClass = projectDescriptor.getPropertiesFileNameProcessor();
 
-        if (StringUtils.isBlank(prcClass) || prcClass
-                .equals("org.openl.rules.project.resolving.CWPropertyFileNameProcessor")) {
-            processor = buildDefault(patterns);
+        if (isDefault(prcClass)) {
+            processor = buildDefault(definitions, patterns);
         } else {
             var clazz = loadProcessorClass(getCustomClassLoader(projectDescriptor), prcClass);
             processor = newProcessor(clazz, prcClass, patterns);
@@ -85,11 +98,28 @@ public final class PropertiesFileNameProcessorBuilder {
         }
     }
 
+    /** Whether the project reads its file names with the processor of OpenL Tablets. */
+    static boolean isDefault(@Nullable String prcClass) {
+        return StringUtils.isBlank(prcClass)
+                || "org.openl.rules.project.resolving.CWPropertyFileNameProcessor".equals(prcClass);
+    }
+
     static PropertiesFileNameProcessor buildDefault(String... patterns) throws InvalidFileNamePatternException {
+        return buildDefault(PropertyDefinitions.builtIn(), patterns);
+    }
+
+    /**
+     * Builds the processor of OpenL Tablets for the patterns of a project.
+     *
+     * @param definitions the definitions of the properties of the project, its business properties included
+     * @return the processor, or {@code null} when the project has no pattern
+     */
+    static @Nullable PropertiesFileNameProcessor buildDefault(PropertyDefinitions definitions,
+                                                              String... patterns) throws InvalidFileNamePatternException {
         if (CollectionUtils.isNotEmpty(patterns)) {
             PropertiesFileNameProcessor[] processors = new PropertiesFileNameProcessor[patterns.length];
             for (var i = 0; i < patterns.length; i++) {
-                processors[i] = new DefaultPropertiesFileNameProcessor(patterns[i]);
+                processors[i] = new DefaultPropertiesFileNameProcessor(patterns[i], definitions);
             }
 
             return wrapProcessors(processors);

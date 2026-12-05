@@ -3,6 +3,8 @@ package org.openl.rules.lang.xls.binding;
 import java.util.Arrays;
 import java.util.Collection;
 import java.util.Objects;
+import java.util.TreeMap;
+import java.util.stream.Collectors;
 
 import org.openl.OpenL;
 import org.openl.binding.IBindingContext;
@@ -121,9 +123,13 @@ public abstract class AExecutableNodeBinder<T extends IMemberBoundNode> extends 
         // Dimensional properties and version
         //
         var tableProperties = tableSyntaxNode.getTableProperties();
-        var values = Arrays.stream(TablePropertyDefinitionUtils.getDimensionalTablePropertiesNames())
-                .map(tableProperties::getPropertyValue)
-                .toList();
+        var builtIn = TablePropertyDefinitionUtils.getDimensionalTablePropertiesNames();
+        var values = Arrays.stream(builtIn).map(tableProperties::getPropertyValue).collect(Collectors.toList());
+        // The business properties the project declares itself, in the order of their names
+        var own = new TreeMap<>(tableProperties.getAllDimensionalProperties());
+        own.keySet().removeAll(Arrays.asList(builtIn));
+        own.forEach((name, value) -> values.add(name + "=" + (value instanceof Object[] array ? Arrays.toString(array)
+                : value)));
 
         builder.append("[").append(join(values)).append(tableProperties.getVersion()).append("]");
 

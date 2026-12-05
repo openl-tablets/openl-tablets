@@ -19,7 +19,6 @@ Application Layer (Generated Proxies)  →  Runtime (VM, Context)
   gap/overlap check
 - **org.openl.commons** — Shared utilities (`org.openl.util`, `org.openl.message`)
 - **org.openl.rules.annotations** — Annotation processing for rules
-- **org.openl.rules.gen** — Code generation for bindings
 - **org.openl.rules.project** — Project model, instantiation strategies, resource resolution
 - **org.openl.rules.test** — Functional test framework (test table implementations). Its
   `test-resources/functionality` holds what a user showcase cannot: regressions of specific defects, expected

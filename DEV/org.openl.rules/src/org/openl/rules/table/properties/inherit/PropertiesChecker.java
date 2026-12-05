@@ -1,7 +1,9 @@
 package org.openl.rules.table.properties.inherit;
 
 import java.util.Arrays;
+import java.util.Map;
 import java.util.Set;
+import java.util.stream.Stream;
 
 import lombok.extern.slf4j.Slf4j;
 
@@ -12,8 +14,10 @@ import org.openl.rules.lang.xls.syntax.TableSyntaxNode;
 import org.openl.rules.table.ILogicalTable;
 import org.openl.rules.table.openl.GridCellSourceCodeModule;
 import org.openl.rules.table.properties.def.DefaultPropertyDefinitions;
+import org.openl.rules.table.properties.def.PropertyDefinitions;
 import org.openl.rules.table.properties.def.TablePropertyDefinition;
-import org.openl.rules.table.properties.def.TablePropertyDefinitionUtils;
+import org.openl.rules.table.properties.model.PropertyModel;
+import org.openl.rules.table.properties.model.ValueType;
 import org.openl.syntax.ISyntaxNode;
 import org.openl.syntax.exception.SyntaxNodeException;
 import org.openl.syntax.exception.SyntaxNodeExceptionUtils;
@@ -48,9 +52,10 @@ public final class PropertiesChecker {
                                        Set<String> propertyNamesToCheck,
                                        TableSyntaxNode tableSyntaxNode,
                                        ILogicalTable propertiesSection,
-                                       InheritanceLevel level) {
-        checkForErrors(bindingContext, propertyNamesToCheck, tableSyntaxNode, level);
-        checkForDeprecation(bindingContext, propertyNamesToCheck, tableSyntaxNode, propertiesSection);
+                                       InheritanceLevel level,
+                                       PropertyDefinitions definitions) {
+        checkForErrors(bindingContext, propertyNamesToCheck, tableSyntaxNode, level, definitions);
+        checkForDeprecation(bindingContext, propertyNamesToCheck, tableSyntaxNode, propertiesSection, definitions);
     }
 
     /**
@@ -59,17 +64,18 @@ public final class PropertiesChecker {
     private static void checkForErrors(IBindingContext bindingContext,
                                        Set<String> propertyNamesToCheck,
                                        TableSyntaxNode tableSyntaxNode,
-                                       InheritanceLevel level) {
+                                       InheritanceLevel level,
+                                       PropertyDefinitions definitions) {
         var tableType = tableSyntaxNode.getType();
         String typeName = getTypeName(tableSyntaxNode);
 
         for (String propertyNameToCheck : propertyNamesToCheck) {
-            if (!PropertiesChecker.isPropertySuitableForTableType(propertyNameToCheck, tableType)) {
+            if (!isPropertySuitableForTableType(definitions, propertyNameToCheck, tableType)) {
                 var message = "Property '%s' cannot be defined in '%s' table."
                         .formatted(propertyNameToCheck, typeName);
                 SyntaxNodeException error = SyntaxNodeExceptionUtils.createError(message, tableSyntaxNode);
                 bindingContext.addError(error);
-            } else if (level != null && !PropertiesChecker.isPropertySuitableForLevel(level, propertyNameToCheck)) {
+            } else if (level != null && !isPropertySuitableForLevel(definitions, level, propertyNameToCheck)) {
                 var message = "Property '%s' cannot be defined on level '%s'.".formatted(
                         propertyNameToCheck,
                         level.getDisplayName());
@@ -80,16 +86,21 @@ public final class PropertiesChecker {
     }
 
     /**
-     * Checks if properties were deprecated.
+     * Checks if properties were deprecated. A property of a dimension the project disabled is an error.
      */
     private static void checkForDeprecation(IBindingContext bindingContext,
                                             Set<String> propertyNamesToCheck,
                                             TableSyntaxNode tableSyntaxNode,
-                                            ILogicalTable propertiesSection) {
+                                            ILogicalTable propertiesSection,
+                                            PropertyDefinitions definitions) {
         for (String propertyNameToCheck : propertyNamesToCheck) {
-            TablePropertyDefinition propertyDefinition = TablePropertyDefinitionUtils
-                    .getPropertyByName(propertyNameToCheck);
-            if (propertyDefinition != null && propertyDefinition.getDeprecation() != null && !propertyDefinition
+            TablePropertyDefinition propertyDefinition = definitions.byName(propertyNameToCheck);
+            if (propertyDefinition != null && propertyDefinition.isDisabled()) {
+                var message = "Property '%s' is disabled in the project. Please remove it."
+                        .formatted(propertyNameToCheck);
+                bindingContext.addError(SyntaxNodeExceptionUtils.createError(message,
+                        propertyNameNode(propertiesSection, propertyNameToCheck, tableSyntaxNode)));
+            } else if (propertyDefinition != null && propertyDefinition.getDeprecation() != null && !propertyDefinition
                     .getDeprecation()
                     .isEmpty()) {
                 var message = "Property '%s' was deprecated. Please remove it.".formatted(propertyNameToCheck);
@@ -97,6 +108,46 @@ public final class PropertiesChecker {
                         propertyNameNode(propertiesSection, propertyNameToCheck, tableSyntaxNode)));
             }
         }
+    }
+
+    /**
+     * Checks the texts of the properties of a {@code String} dimension against its list of values and its pattern.
+     * A text the dimension refuses is an error on the cell that names the property.
+     *
+     * <p>The error names the property and the text, then tells why: the list has no such code, or the text does not
+     * match the pattern. A pattern is told by the message the project wrote, or by itself when it wrote none.
+     *
+     * <p>A dimension of the type {@code Enum} is not checked here: its type refuses a code out of the list.
+     *
+     * @param values            the values of the properties the table sets, by the names of the properties
+     * @param propertiesSection rows of the table that define the properties, the name in the first column
+     * @param model             the business properties of the project
+     */
+    public static void checkTexts(IBindingContext bindingContext,
+                                  Map<String, Object> values,
+                                  TableSyntaxNode tableSyntaxNode,
+                                  ILogicalTable propertiesSection,
+                                  PropertyModel model) {
+        values.forEach((name, value) -> {
+            var dimension = model.dimensionOf(name);
+            if (dimension != null && dimension.type() == ValueType.STRING) {
+                texts(value).forEach(text -> {
+                    var hint = dimension.mismatch(text);
+                    if (hint != null) {
+                        bindingContext.addError(SyntaxNodeExceptionUtils.createError(
+                            "Value '%s' of the property '%s' is not valid. %s".formatted(text, name, hint),
+                            propertyNameNode(propertiesSection, name, tableSyntaxNode)));
+                    }
+                });
+            }
+        });
+    }
+
+    /** The texts a property holds: one text, or each text of a list. */
+    private static Stream<String> texts(Object value) {
+        return (value instanceof Object[] list ? Arrays.stream(list) : Stream.of(value))
+            .filter(String.class::isInstance)
+            .map(String.class::cast);
     }
 
     /**
@@ -123,8 +174,15 @@ public final class PropertiesChecker {
      * @return true if property with income name can be defined in income level.
      */
     public static boolean isPropertySuitableForLevel(InheritanceLevel currentLevel, String propertyName) {
+        return isPropertySuitableForLevel(PropertyDefinitions.builtIn(), currentLevel, propertyName);
+    }
+
+    /** Checks if the property of a project can be defined on the level. */
+    public static boolean isPropertySuitableForLevel(PropertyDefinitions definitions,
+                                                     InheritanceLevel currentLevel,
+                                                     String propertyName) {
         var result = false;
-        TablePropertyDefinition propertyDefinition = TablePropertyDefinitionUtils.getPropertyByName(propertyName);
+        TablePropertyDefinition propertyDefinition = definitions.byName(propertyName);
         if (propertyDefinition != null) {
             var inheritanceLevels = propertyDefinition.getInheritanceLevel();
             if (inheritanceLevels != null && inheritanceLevels.length > 0) {
@@ -146,7 +204,17 @@ public final class PropertiesChecker {
      * @return TRUE if given property can be set for given type of table.
      */
     public static boolean isPropertySuitableForTableType(String propertyName, String tableType) {
-        XlsNodeTypes[] definitionTableTypes = TablePropertyDefinitionUtils.getSuitableTableTypes(propertyName);
+        return isPropertySuitableForTableType(PropertyDefinitions.builtIn(), propertyName, tableType);
+    }
+
+    /** Checks if the property of a project can be set for the type of table. */
+    public static boolean isPropertySuitableForTableType(PropertyDefinitions definitions,
+                                                         String propertyName,
+                                                         String tableType) {
+        var definition = definitions.byName(propertyName);
+        XlsNodeTypes[] definitionTableTypes = definition == null || definition.getTableType() == null
+                ? new XlsNodeTypes[0]
+                : definition.getTableType();
         if (definitionTableTypes.length > 0) {
             for (XlsNodeTypes nodeType : definitionTableTypes) {
                 if (nodeType.toString().equals(tableType)) {

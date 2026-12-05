@@ -1,0 +1,1 @@
+ERROR: business-properties/channel.properties: 'channel' is a property of the dimension 'partner': change 'partner.properties'.

@@ -8,11 +8,13 @@ import java.util.ArrayDeque;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Set;
 import java.util.TreeMap;
 import jakarta.xml.bind.annotation.adapters.XmlAdapter;
 
 import lombok.Getter;
 
+import org.openl.rules.table.properties.def.ValueTypes;
 import org.openl.rules.types.OpenMethodDispatcher;
 import org.openl.types.IOpenMethod;
 
@@ -31,6 +33,20 @@ public class DefaultRulesRuntimeContext implements IRulesRuntimeContext, IRulesR
     private static final String CA_PROVINCE_KEY = "caProvince";
     private static final String CA_REGION_KEY = "caRegion";
     private static final String LOCALE_KEY = "locale";
+
+    private static final Set<String> BUILT_IN_KEYS = Set.of(CURRENT_DATE_KEY,
+        REQUEST_DATE_KEY,
+        LOB_KEY,
+        NATURE_KEY,
+        US_STATE_KEY,
+        COUNTRY_KEY,
+        US_REGION_KEY,
+        CURRENCY_KEY,
+        LANG_KEY,
+        REGION_KEY,
+        CA_PROVINCE_KEY,
+        CA_REGION_KEY,
+        LOCALE_KEY);
 
     @Serial
     private static final long serialVersionUID = 670283457423670894L;
@@ -156,7 +172,6 @@ public class DefaultRulesRuntimeContext implements IRulesRuntimeContext, IRulesR
         }
     }
 
-    // <<< INSERT >>>
 
     /**
      * The default implementation Object.clone() method returns a Shallow Copy.
@@ -181,6 +196,9 @@ public class DefaultRulesRuntimeContext implements IRulesRuntimeContext, IRulesR
 
     @Override
     public void setValue(String name, Object value) {
+        if (value instanceof String code && setCode(name, code)) {
+            return;
+        }
         if (CURRENT_DATE_KEY.equals(name)) {
             setCurrentDate((java.util.Date) value);
             return;
@@ -231,7 +249,57 @@ public class DefaultRulesRuntimeContext implements IRulesRuntimeContext, IRulesR
         }
         if (LOCALE_KEY.equals(name)) {
             setLocale((java.util.Locale) value);
+            return;
         }
+        setCustomValue(name, value);
+    }
+
+    /**
+     * Keeps a code of a list of values a project gave to a built-in attribute in place of its enum.
+     *
+     * <p>The code is the value of the attribute. The typed getter gives the constant of the code, and {@code null}
+     * for a code the enum does not have.
+     *
+     * @return {@code false} when the attribute is no built-in one of an enum
+     */
+    private boolean setCode(String name, String code) {
+        switch (name) {
+            case US_STATE_KEY -> usState = ValueTypes.constant(org.openl.rules.enumeration.UsStatesEnum.class, code);
+            case COUNTRY_KEY -> country = ValueTypes.constant(org.openl.rules.enumeration.CountriesEnum.class, code);
+            case US_REGION_KEY -> usRegion = ValueTypes.constant(org.openl.rules.enumeration.UsRegionsEnum.class, code);
+            case CURRENCY_KEY -> currency = ValueTypes.constant(org.openl.rules.enumeration.CurrenciesEnum.class, code);
+            case LANG_KEY -> lang = ValueTypes.constant(org.openl.rules.enumeration.LanguagesEnum.class, code);
+            case REGION_KEY -> region = ValueTypes.constant(org.openl.rules.enumeration.RegionsEnum.class, code);
+            case CA_PROVINCE_KEY -> caProvince = ValueTypes.constant(org.openl.rules.enumeration.CaProvincesEnum.class, code);
+            case CA_REGION_KEY -> caRegion = ValueTypes.constant(org.openl.rules.enumeration.CaRegionsEnum.class, code);
+            default -> {
+                return false;
+            }
+        }
+        internalMap.put(name, code);
+        cache = null;
+        return true;
+    }
+
+    /**
+     * The values of the attributes a project declares, by their names in the order of the alphabet.
+     *
+     * <p>The built-in attributes are left out: their typed getters give them.
+     */
+    public Map<String, Object> customValues() {
+        var values = new TreeMap<String, Object>(internalMap);
+        values.keySet().removeAll(BUILT_IN_KEYS);
+        return values;
+    }
+
+    /** Keeps the value of an attribute a project declares; no value takes the attribute away. */
+    private void setCustomValue(String name, Object value) {
+        if (value == null) {
+            internalMap.remove(name);
+        } else {
+            internalMap.put(name, (Serializable) value);
+        }
+        cache = null;
     }
 
     @Getter
@@ -383,6 +451,5 @@ public class DefaultRulesRuntimeContext implements IRulesRuntimeContext, IRulesR
         contextFields.put(LOCALE_KEY, java.util.Locale.class);
         CONTEXT_PROPERTIES = Collections.unmodifiableMap(contextFields);
     }
-    // <<< END INSERT >>>
 
 }

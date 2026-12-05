@@ -16,6 +16,7 @@ import org.openl.rules.lang.xls.syntax.TableSyntaxNode;
 import org.openl.rules.table.IOpenLTable;
 import org.openl.rules.table.ITable;
 import org.openl.rules.table.properties.ITableProperties;
+import org.openl.rules.table.properties.def.PropertyDefinitions;
 import org.openl.rules.table.properties.def.TablePropertyDefinitionUtils;
 import org.openl.studio.projects.model.tables.LookupView;
 import org.openl.studio.projects.model.tables.SimpleRulesView;
@@ -65,6 +66,12 @@ public abstract class OpenLTableUtils {
         return name == null ? TableKind.OTHER : TableKind.fromValue(name);
     }
 
+    /** The definitions of the properties of the project of a table; the built-in ones for a table with none. */
+    public static PropertyDefinitions definitionsOf(IOpenLTable table) {
+        var properties = table.getProperties();
+        return properties == null ? PropertyDefinitions.builtIn() : properties.getDefinitions();
+    }
+
     /**
      * The values of the dimension properties of a table, inherited ones included, in the order of their definitions.
      *
@@ -73,7 +80,8 @@ public abstract class OpenLTableUtils {
     public static Map<String, Object> dimensionsOf(@Nullable ITableProperties properties) {
         var dimensions = new LinkedHashMap<String, Object>();
         if (properties != null) {
-            for (var name : TablePropertyDefinitionUtils.getDimensionalTablePropertiesNames()) {
+            for (var name : TablePropertyDefinitionUtils
+                    .getDimensionalTablePropertiesNames(properties.getDefinitions())) {
                 var value = properties.getPropertyValue(name);
                 if (value != null && !(value instanceof Object[] values && values.length == 0)) {
                     dimensions.put(name, value);

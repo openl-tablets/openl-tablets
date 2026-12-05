@@ -19,7 +19,6 @@ import org.openl.rules.table.properties.def.TablePropertyDefinitionUtils;
 import org.openl.rules.table.properties.inherit.InheritanceLevel;
 import org.openl.rules.table.properties.inherit.PropertiesChecker;
 import org.openl.types.IOpenClass;
-import org.openl.types.java.JavaOpenClass;
 
 /**
  * Loads all kinds of properties to tsn. At first load all properties defined in source table. Then load category,
@@ -50,7 +49,8 @@ public class PropertiesLoader {
         var dataNodeBinder = new DataNodeBinder();
 
         var propertyTable = bindingContext.getDataBase().registerTable(propertySectionName, tableSyntaxNode);
-        IOpenClass propertiesClass = JavaOpenClass.getOpenClass(TableProperties.class);
+        var definitions = module.getPropertyDefinitions();
+        IOpenClass propertiesClass = TablePropertiesOpenClass.of(definitions);
         ILogicalTable propertiesSection = PropertiesHelper.getPropertiesTableSection(tableSyntaxNode.getTable());
 
         if (propertiesSection != null) {
@@ -64,6 +64,7 @@ public class PropertiesLoader {
 
             var propertiesInstance = ((TableProperties[]) propertyTable.getDataArray())[0];
             propertiesInstance.setPropertiesSection(propertiesSection);
+            propertiesInstance.useDefinitions(definitions);
 
             var tableType = tableSyntaxNode.getType();
             Set<String> propertyNamesToCheck = propertiesInstance.getTableProperties().keySet();
@@ -72,7 +73,13 @@ public class PropertiesLoader {
                     propertyNamesToCheck,
                     tableSyntaxNode,
                     propertiesSection,
-                    InheritanceLevel.TABLE);
+                    InheritanceLevel.TABLE,
+                    definitions);
+            PropertiesChecker.checkTexts(bindingContext,
+                    propertiesInstance.getTableProperties(),
+                    tableSyntaxNode,
+                    propertiesSection,
+                    module.getPropertyModel());
 
             propertiesInstance.setCurrentTableType(tableType);
 
@@ -174,6 +181,7 @@ public class PropertiesLoader {
     private void createTableProperties(TableSyntaxNode tableSyntaxNode) {
 
         var properties = new TableProperties();
+        properties.useDefinitions(module.getPropertyDefinitions());
         properties.setCurrentTableType(tableSyntaxNode.getType());
 
         tableSyntaxNode.setTableProperties(properties);

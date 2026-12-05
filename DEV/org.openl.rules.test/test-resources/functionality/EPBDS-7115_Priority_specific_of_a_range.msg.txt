@@ -1,0 +1,1 @@
+ERROR: business-properties/priority.conf:1: 'specific' needs a property that lists values, and 'effectiveDate' does not.

@@ -68,6 +68,7 @@ import org.openl.rules.project.abstraction.RulesProject;
 import org.openl.rules.project.dependencies.ProjectExternalDependenciesHelper;
 import org.openl.rules.project.impl.local.LocalRepository;
 import org.openl.rules.project.instantiation.AbstractDependencyManager;
+import org.openl.rules.project.instantiation.BusinessProperties;
 import org.openl.rules.project.instantiation.IDependencyLoader;
 import org.openl.rules.project.instantiation.ReloadType;
 import org.openl.rules.project.instantiation.RulesInstantiationException;
@@ -82,6 +83,8 @@ import org.openl.rules.table.CompositeGrid;
 import org.openl.rules.table.GridTableUtils;
 import org.openl.rules.table.IGridTable;
 import org.openl.rules.table.IOpenLTable;
+import org.openl.rules.table.properties.def.PropertyDefinitions;
+import org.openl.rules.table.properties.model.PropertyModel;
 import org.openl.rules.table.xls.XlsUrlParser;
 import org.openl.rules.testmethod.ProjectHelper;
 import org.openl.rules.testmethod.TestSuite;
@@ -245,6 +248,30 @@ public class ProjectModel {
 
     public CompiledOpenClass getOpenedModuleCompiledOpenClass() {
         return openedModuleCompiledOpenClass.get();
+    }
+
+    /**
+     * The business properties of the opened project: the built-in ones under those its folder
+     * {@code business-properties} and its dependencies declare.
+     *
+     * <p>They are read from the compiled module, so a project that is not compiled yet answers with the built-in
+     * ones.
+     */
+    public PropertyModel getPropertyModel() {
+        var module = openedModule();
+        return module == null ? PropertyModel.builtIn() : module.getPropertyModel();
+    }
+
+    /** The definitions of the table properties of the opened project; see {@link #getPropertyModel()}. */
+    public PropertyDefinitions getPropertyDefinitions() {
+        var module = openedModule();
+        return module == null ? PropertyDefinitions.builtIn() : module.getPropertyDefinitions();
+    }
+
+    private @Nullable XlsModuleOpenClass openedModule() {
+        var compiled = openedModuleCompiledOpenClass.get();
+        return compiled != null && compiled.getOpenClassWithErrors() instanceof XlsModuleOpenClass module ? module
+                : null;
     }
 
     public synchronized RulesProject getProject() {
@@ -1954,8 +1981,26 @@ public class ProjectModel {
             return false;
         }
         var modificationTime = moduleLastModified;
-        moduleLastModified = lastModified(moduleInfo.getRulesPath());
+        moduleLastModified = Math.max(lastModified(moduleInfo.getRulesPath()),
+            businessPropertiesLastModified(moduleInfo.getProject().getProjectFolder()));
         return modificationTime != moduleLastModified;
+    }
+
+    /**
+     * When the business properties of a project were changed last: the latest time of the folder and of its files.
+     * A module is read by them, so it changes with them.
+     */
+    static long businessPropertiesLastModified(@Nullable Path projectFolder) {
+        var folder = projectFolder == null ? null : projectFolder.resolve(BusinessProperties.FOLDER);
+        if (folder == null || !Files.isDirectory(folder)) {
+            return 0;
+        }
+        try (var files = Files.walk(folder)) {
+            return files.mapToLong(file -> file.toFile().lastModified()).max().orElse(0);
+        } catch (IOException | UncheckedIOException e) {
+            // Unreadable: taken as changed, so the module is compiled again
+            return -1;
+        }
     }
 
     /**

@@ -29,16 +29,8 @@ import org.openl.types.IOpenMethod;
 @SuppressWarnings("java:S1135")
 // TODO: refactor invoke functionality. Use org.openl.rules.method.RulesMethodInvoker.
 public class MatchingOpenMethodDispatcher extends OpenMethodDispatcher {
-    // The fields below hold only algorithms and they don't change during
-    // application lifetime. There is no need
-    // to hold a new instance of that objects for every of thousands of
-    // MatchingOpenMethodDispatchers. That's why
-    // they were made static.
-    private static final DefaultPropertiesContextMatcher matcher = new DefaultPropertiesContextMatcher();
-    private static final DefaultTablePropertiesSorter prioritySorter = new DefaultTablePropertiesSorter();
-    private static final DefaultPropertiesIntersectionFinder intersectionMatcher = new DefaultPropertiesIntersectionFinder();
-
-    private List<IOpenMethod> candidatesSorted;
+    private List<IOpenMethod> candidatesSorted = List.of();
+    private boolean sorted;
 
     @Setter
     private IOpenMethod decisionTableOpenMethod;
@@ -50,10 +42,15 @@ public class MatchingOpenMethodDispatcher extends OpenMethodDispatcher {
         super(method, xlsModuleOpenClass);
     }
 
+    /** The plan of the module that holds this dispatcher. */
+    private DispatchPlan plan() {
+        return getDeclaringClass().getDispatchPlan();
+    }
+
     @Override
     public void addMethod(IOpenMethod candidate) {
         super.addMethod(candidate);
-        candidatesSorted = null;
+        sorted = false;
     }
 
     // The message breaks lines with \n so it reads the same on every platform.
@@ -62,8 +59,10 @@ public class MatchingOpenMethodDispatcher extends OpenMethodDispatcher {
     protected IOpenMethod findMatchingMethod(List<IOpenMethod> candidates, IRuntimeContext context) {
         var selected = new HashSet<>(candidates);
 
-        selectCandidates(selected, (IRulesRuntimeContext) context);
-        maxMinSelectCandidates(selected, (IRulesRuntimeContext) context);
+        var plan = plan();
+        var checks = plan.checks((IRulesRuntimeContext) context);
+        selectCandidates(selected, (IRulesRuntimeContext) context, checks);
+        maxMinSelectCandidates(selected, plan, checks);
 
         return switch (selected.size()) {
             case 0 -> throw new OpenLRuntimeException(
@@ -105,24 +104,23 @@ public class MatchingOpenMethodDispatcher extends OpenMethodDispatcher {
         return getDispatcherTable().getMember().getInfo();
     }
 
-    private void maxMinSelectCandidates(Set<IOpenMethod> selected, IRulesRuntimeContext context) {
+    private void maxMinSelectCandidates(Set<IOpenMethod> selected, DispatchPlan plan, List<DispatchPlan.Check> checks) {
         // If more that one method
         if (selected.size() > 1) {
             var notPriorMethods = new ArrayList<IOpenMethod>();
 
-            var notNullPropertyNames = getNotNullPropertyNames(context);
             // Find the most high priority method
             var mostPriority = new ArrayList<IOpenMethod>();
-            selectMaxMinPriority(selected, mostPriority, notPriorMethods);
+            selectMaxMinPriority(selected, plan, mostPriority, notPriorMethods);
             notPriorMethods.forEach(selected::remove);
             if (selected.size() > 1) {
                 notPriorMethods.clear();
                 mostPriority.clear();
                 for (IOpenMethod candidate : selected) {
-                    if (mostPriority.isEmpty() || notNullPropertyNames.isEmpty()) {
+                    if (mostPriority.isEmpty() || checks.isEmpty()) {
                         mostPriority.add(candidate);
                     } else {
-                        selectByProperties(candidate, mostPriority, notPriorMethods, notNullPropertyNames);
+                        selectByProperties(candidate, mostPriority, notPriorMethods, checks);
                     }
                 }
             }
@@ -134,6 +132,7 @@ public class MatchingOpenMethodDispatcher extends OpenMethodDispatcher {
      * Splits the candidates into the methods of the highest max/min priority and the others.
      */
     private void selectMaxMinPriority(Set<IOpenMethod> selected,
+                                      DispatchPlan plan,
                                       List<IOpenMethod> mostPriority,
                                       List<IOpenMethod> notPriorMethods) {
         ITableProperties mostPriorityProperties = null;
@@ -144,7 +143,7 @@ public class MatchingOpenMethodDispatcher extends OpenMethodDispatcher {
                 mostPriorityProperties = PropertiesHelper.getTableProperties(candidate);
             } else {
                 ITableProperties candidateProperties = PropertiesHelper.getTableProperties(candidate);
-                var cmp = compareMaxMinPriorities(candidateProperties, mostPriorityProperties);
+                var cmp = plan.comparePriority(candidateProperties, mostPriorityProperties);
                 if (cmp < 0) {
                     notPriorMethods.addAll(mostPriority);
                     mostPriority.clear();
@@ -166,13 +165,13 @@ public class MatchingOpenMethodDispatcher extends OpenMethodDispatcher {
     private void selectByProperties(IOpenMethod candidate,
                                     List<IOpenMethod> mostPriority,
                                     List<IOpenMethod> notPriorMethods,
-                                    List<String> notNullPropertyNames) {
+                                    List<DispatchPlan.Check> checks) {
         ITableProperties candidateProperties = PropertiesHelper.getTableProperties(candidate);
         var higherCount = 0;
         var lowerCount = 0;
         for (IOpenMethod m : mostPriority) {
             ITableProperties mProperties = PropertiesHelper.getTableProperties(m);
-            var priority = intersectionMatcher.compareNesting(notNullPropertyNames, candidateProperties, mProperties);
+            var priority = DispatchPlan.compareNesting(checks, candidateProperties, mProperties);
             if (priority < 0) {
                 higherCount++;
             } else if (priority > 0) {
@@ -190,35 +189,23 @@ public class MatchingOpenMethodDispatcher extends OpenMethodDispatcher {
         }
     }
 
-    private int compareMaxMinPriorities(ITableProperties properties1, ITableProperties properties2) {
-        for (Comparator<ITableProperties> comparator : prioritySorter.getMaxMinPriorityRules()) {
-            var cmp = comparator.compare(properties1, properties2);
-            if (cmp != 0) {
-                return cmp;
-            }
+    private void selectCandidates(Set<IOpenMethod> selected,
+                                  IRulesRuntimeContext context,
+                                  List<DispatchPlan.Check> checks) {
+        if (!checks.isEmpty()) {
+            selected.removeIf(method -> !fits(PropertiesHelper.getTableProperties(method), context, checks));
         }
-        return 0;
     }
 
-    private void selectCandidates(Set<IOpenMethod> selected, IRulesRuntimeContext context) {
-        var nomatched = new ArrayList<IOpenMethod>();
-
-        var notNullPropertyNames = getNotNullPropertyNames(context);
-
-        for (IOpenMethod method : selected) {
-            ITableProperties props = PropertiesHelper.getTableProperties(method);
-
-            for (String propName : notNullPropertyNames) {
-                var res = matcher.match(propName, props, context);
-
-                if (MatchingResult.NO_MATCH.equals(res)) {
-                    nomatched.add(method);
-                    break;
-                }
+    private static boolean fits(ITableProperties properties,
+                                IRulesRuntimeContext context,
+                                List<DispatchPlan.Check> checks) {
+        for (var check : checks) {
+            if (!check.fits(properties, context)) {
+                return false;
             }
         }
-
-        nomatched.forEach(selected::remove);
+        return true;
     }
 
     private String toString(Collection<IOpenMethod> methods) {
@@ -234,63 +221,13 @@ public class MatchingOpenMethodDispatcher extends OpenMethodDispatcher {
 
     @Override
     public List<IOpenMethod> getCandidates() {
-        var candidates = candidatesSorted;
-        if (candidates == null) {
-            candidates = prioritySorter.sort(super.getCandidates());
+        if (!sorted) {
+            var candidates = new ArrayList<>(super.getCandidates());
+            candidates.sort(Comparator.comparing(PropertiesHelper::getTableProperties, plan().order()));
             candidatesSorted = candidates;
+            sorted = true;
         }
-        return candidates;
+        return candidatesSorted;
     }
 
-    // <<< INSERT MatchingProperties >>>
-    private List<String> getNotNullPropertyNames(IRulesRuntimeContext context) {
-        var propNames = new ArrayList<String>();
-
-        if (context.getCurrentDate() != null) {
-            propNames.add("effectiveDate");
-        }
-        if (context.getCurrentDate() != null) {
-            propNames.add("expirationDate");
-        }
-        if (context.getRequestDate() != null) {
-            propNames.add("startRequestDate");
-        }
-        if (context.getRequestDate() != null) {
-            propNames.add("endRequestDate");
-        }
-        if (context.getCaRegion() != null) {
-            propNames.add("caRegions");
-        }
-        if (context.getCaProvince() != null) {
-            propNames.add("caProvinces");
-        }
-        if (context.getCountry() != null) {
-            propNames.add("country");
-        }
-        if (context.getRegion() != null) {
-            propNames.add("region");
-        }
-        if (context.getCurrency() != null) {
-            propNames.add("currency");
-        }
-        if (context.getLang() != null) {
-            propNames.add("lang");
-        }
-        if (context.getLob() != null) {
-            propNames.add("lob");
-        }
-        if (context.getUsRegion() != null) {
-            propNames.add("usregion");
-        }
-        if (context.getUsState() != null) {
-            propNames.add("state");
-        }
-        if (context.getNature() != null) {
-            propNames.add("nature");
-        }
-
-        return propNames;
-    }
-
-    // <<< END INSERT MatchingProperties >>>
 }

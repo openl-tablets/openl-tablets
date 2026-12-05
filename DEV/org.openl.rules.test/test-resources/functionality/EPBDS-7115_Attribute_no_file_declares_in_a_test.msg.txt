@@ -1,0 +1,1 @@
+ERROR: Field 'salesChannel' is not found in type 'org.openl.rules.context.DefaultRulesRuntimeContext'.

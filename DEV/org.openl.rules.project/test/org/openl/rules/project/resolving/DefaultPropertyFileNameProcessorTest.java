@@ -10,6 +10,9 @@ import static org.junit.jupiter.api.Assertions.fail;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
 import java.util.Date;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Set;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -17,6 +20,9 @@ import org.junit.jupiter.params.provider.CsvSource;
 
 import org.openl.rules.enumeration.CurrenciesEnum;
 import org.openl.rules.enumeration.UsStatesEnum;
+import org.openl.rules.table.properties.def.PropertyDefinitions;
+import org.openl.rules.table.properties.model.PropertyModel;
+import org.openl.rules.table.properties.model.PropertyModelLoader;
 
 class DefaultPropertyFileNameProcessorTest {
 
@@ -361,4 +367,32 @@ class DefaultPropertyFileNameProcessorTest {
         assertEquals(dateFormat.parse("12072020"), properties.getStartRequestDate());
     }
 
+
+    @Test
+    void businessPropertiesOfAProjectAreReadByTheirTypes() throws Exception {
+        var files = new LinkedHashMap<String, String>();
+        files.put("channel.properties", "WEB=Web\nAGENT=Agent\nPHONE=Phone\n");
+        files.put("age.properties", "@type=Integer\n@from=minAge\n");
+        files.put("signed.properties", "@type=Date\n@to=signedBefore\n");
+        var model = PropertyModelLoader.load(List.of(PropertyModel.builtIn()), files);
+        var definitions = PropertyDefinitions.of(model);
+
+        var processor = new DefaultPropertiesFileNameProcessor("%channel%_%minAge%_%signedBefore:yyyy-MM-dd%_%lob%",
+            definitions);
+        var properties = processor.process("WEB,AGENT_18_2026-12-04_auto.xlsx");
+
+        assertArrayEquals(new String[]{ "AGENT", "WEB" }, (String[]) properties.getPropertyValue("channel"));
+        assertEquals(18, properties.getPropertyValue("minAge"));
+        assertEquals("2026-12-04",
+            new SimpleDateFormat("yyyy-MM-dd").format((Date) properties.getPropertyValue("signedBefore")));
+        assertArrayEquals(new String[]{ "auto" }, properties.getLob());
+        assertEquals(Set.of("channel", "minAge", "signedBefore", "lob"),
+            properties.getAllDimensionalProperties().keySet());
+        assertThrows(NoMatchFileNameException.class, () -> processor.process("WEB_old_2026-12-04_auto.xlsx"));
+        assertArrayEquals(new String[]{ "AGENT", "PHONE", "WEB" },
+            (String[]) processor.process("Any_18_2026-12-04_auto.xlsx").getPropertyValue("channel"));
+        assertThrows(NoMatchFileNameException.class, () -> processor.process("WEB,FAX_18_2026-12-04_auto.xlsx"));
+        assertThrows(InvalidFileNamePatternException.class,
+            () -> new DefaultPropertiesFileNameProcessor("%channel%"));
+    }
 }

@@ -1,0 +1,1 @@
+ERROR: business-properties/release.properties: 'version' is a property of OpenL and cannot be declared.
