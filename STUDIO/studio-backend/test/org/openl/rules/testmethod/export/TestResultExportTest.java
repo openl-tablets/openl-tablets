@@ -23,6 +23,7 @@ import java.io.FileOutputStream;
 import java.io.IOException;
 import java.text.SimpleDateFormat;
 import java.util.Arrays;
+import java.util.Comparator;
 
 import org.apache.poi.ss.usermodel.Cell;
 import org.apache.poi.ss.usermodel.DateUtil;
@@ -82,7 +83,7 @@ class TestResultExportTest {
         }
 
         // Tests can appear in a random order. For testing convenience sort them alphabetically
-        Arrays.sort(results, (o1, o2) -> o1.getName().compareTo(o2.getName()));
+        Arrays.sort(results, Comparator.comparing(TestUnitsResults::getName));
 
         return results;
     }
@@ -701,21 +702,15 @@ class TestResultExportTest {
     }
 
     private String asString(Cell cell) {
-        switch (cell.getCellType()) {
-            case BLANK:
-                return null;
-            case BOOLEAN:
-                return "" + cell.getBooleanCellValue();
-            case NUMERIC:
-                if (DateUtil.isCellDateFormatted(cell)) {
-                    return new SimpleDateFormat(DATE_FORMAT).format(cell.getDateCellValue());
-                }
-                return "" + NumberUtils.intOrDouble(cell.getNumericCellValue());
-            case STRING:
-                return cell.getStringCellValue();
-            default:
-                throw new UnsupportedOperationException();
-        }
+        return switch (cell.getCellType()) {
+            case BLANK -> null;
+            case BOOLEAN -> "" + cell.getBooleanCellValue();
+            case NUMERIC -> DateUtil.isCellDateFormatted(cell)
+                    ? new SimpleDateFormat(DATE_FORMAT).format(cell.getDateCellValue())
+                    : "" + NumberUtils.intOrDouble(cell.getNumericCellValue());
+            case STRING -> cell.getStringCellValue();
+            default -> throw new UnsupportedOperationException();
+        };
     }
 
     static class TempFileExporter implements AutoCloseable {

@@ -24,12 +24,7 @@ class ThreadInvocationCaptor {
     }
 
     void capture() {
-        Long threadId = Thread.currentThread().getId();
-        AtomicInteger times = counterMap.get(threadId);
-        if (times == null) {
-            times = new AtomicInteger();
-            counterMap.put(threadId, times);
-        }
+        var times = counterMap.computeIfAbsent(Thread.currentThread().threadId(), id -> new AtomicInteger());
         int cnt = times.incrementAndGet();
         if (cnt <= atLeast) {
             waiter.countDown();

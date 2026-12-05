@@ -21,14 +21,7 @@ public class ServiceExtraMethodHandlerImpl implements ServiceExtraMethodHandler<
 
     @Override
     public boolean equals(Object var1) {
-        if (this == var1) {
-            return true;
-        } else if (var1 == null) {
-            return false;
-        } else if (this.getClass() != var1.getClass()) {
-            return false;
-        }
-        return true;
+        return this == var1 || var1 != null && getClass() == var1.getClass();
     }
 
     @Override

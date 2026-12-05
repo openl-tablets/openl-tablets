@@ -40,8 +40,7 @@ public abstract class BaseOpenlBuilderHelper {
     protected TableSyntaxNode findDispatcherForMethod(String methodName) {
         var moduleOpenClass = getCompiledOpenClass().getOpenClass();
         for (IOpenMethod method : moduleOpenClass.getMethods()) {
-            if (method.getInfo() != null && method.getInfo().getSyntaxNode() instanceof TableSyntaxNode) {
-                var tsn = (TableSyntaxNode) method.getInfo().getSyntaxNode();
+            if (method.getInfo() != null && method.getInfo().getSyntaxNode() instanceof TableSyntaxNode tsn) {
                 if (DispatcherTablesBuilder.isDispatcherTable(tsn) && method.getName().endsWith(methodName)) {
                     return tsn;
                 }

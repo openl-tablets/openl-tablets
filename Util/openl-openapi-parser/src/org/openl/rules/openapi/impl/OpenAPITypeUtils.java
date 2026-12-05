@@ -193,10 +193,8 @@ public class OpenAPITypeUtils {
         } else if (foundSchema instanceof ArraySchema) {
             TypeInfo typeInfo = extractType(openAPIRefResolver, foundSchema, false);
             return typeInfo.isReference();
-        } else if (OBJECT.equalsIgnoreCase(foundSchema.getType())) {
-            return true;
         }
-        return false;
+        return OBJECT.equalsIgnoreCase(foundSchema.getType());
     }
 
     public static String getArrayClassName(String javaName, int dim) {

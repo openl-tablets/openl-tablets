@@ -44,6 +44,7 @@ import org.openl.studio.common.model.SortOrder;
 import org.openl.studio.projects.model.localization.LocalizationAction;
 import org.openl.studio.projects.model.localization.LocalizationKeyView;
 import org.openl.studio.projects.model.localization.LocalizationLanguageView;
+import org.openl.studio.projects.model.localization.LocalizationMessageView;
 import org.openl.studio.projects.model.localization.LocalizationSharedValueView;
 import org.openl.studio.projects.model.localization.LocalizationWarningView;
 import org.openl.studio.projects.model.project.status.DetailedMessageDescription;
@@ -107,7 +108,7 @@ class ProjectLocalizationServiceTest {
                 page.getLanguages());
         assertEquals(3L, page.getTotal());
         var rows = List.copyOf(page.getContent());
-        assertEquals(List.of("greeting", "farewell"), rows.stream().map(row -> row.key()).toList());
+        assertEquals(List.of("greeting", "farewell"), rows.stream().map(LocalizationMessageView::key).toList());
         assertEquals(Map.of("", "Hello, {0}!", "de", "Hallo, {0}!"), rows.get(0).values());
         assertEquals(List.of(new LocalizationWarningView("de", "Something is wrong.", List.of(new TextSpot(0, 5)))),
                 rows.get(0).warnings());
@@ -119,7 +120,7 @@ class ProjectLocalizationServiceTest {
         var query = new LocalizationQuery("nothing", true, List.of(), null);
         var page = service.messages(project, query, "total", Page.of(0, 50));
 
-        assertEquals(List.of("total"), page.getContent().stream().map(row -> row.key()).toList());
+        assertEquals(List.of("total"), page.getContent().stream().map(LocalizationMessageView::key).toList());
         assertTrue(service.messages(project, LocalizationQuery.ALL, "unknown", Page.of(0, 50))
                 .getContent()
                 .isEmpty());
@@ -159,7 +160,7 @@ class ProjectLocalizationServiceTest {
         return service.messages(project, query, null, Page.of(0, 50))
                 .getContent()
                 .stream()
-                .map(row -> row.key())
+                .map(LocalizationMessageView::key)
                 .toList();
     }
 

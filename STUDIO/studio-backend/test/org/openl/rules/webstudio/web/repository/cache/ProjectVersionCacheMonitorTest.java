@@ -214,11 +214,11 @@ class ProjectVersionCacheMonitorTest {
 
     private Repository createRepository(File local) {
         return new GitRepositoryFactory().create(s -> switch (s) {
-                case "id" -> "design";
-                case "uri" -> local.toURI().toString();
-                case "local-repositories-folder" -> localRepositoriesFolder.getAbsolutePath();
-                default -> null;
-            });
+            case "id" -> "design";
+            case "uri" -> local.toURI().toString();
+            case "local-repositories-folder" -> localRepositoriesFolder.getAbsolutePath();
+            default -> null;
+        });
     }
 
     private FileData createFileData(String path, String text) {

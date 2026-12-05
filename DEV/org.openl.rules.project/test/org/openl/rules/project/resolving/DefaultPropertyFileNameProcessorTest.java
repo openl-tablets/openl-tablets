@@ -96,12 +96,9 @@ class DefaultPropertyFileNameProcessorTest {
 
     @Test
     void testPatternProperty_with_unknownEnumValue_array() {
-        assertThrows(NoMatchFileNameException.class, () -> {
-
-            new DefaultPropertiesFileNameProcessor(
-                    ".*-%lob%-%effectiveDate:ddMMyyyy%-%startRequestDate:ddMMyyyy%-%currency%")
-                    .process("Project-PMT,CMT-01012017-01012018-EUR,DEFAULT,UAH.xlsx");
-        });
+        assertThrows(NoMatchFileNameException.class, () -> new DefaultPropertiesFileNameProcessor(
+                ".*-%lob%-%effectiveDate:ddMMyyyy%-%startRequestDate:ddMMyyyy%-%currency%")
+                .process("Project-PMT,CMT-01012017-01012018-EUR,DEFAULT,UAH.xlsx"));
     }
 
     @Test

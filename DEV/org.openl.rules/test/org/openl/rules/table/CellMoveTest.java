@@ -104,7 +104,7 @@ class CellMoveTest {
 
     private static IGridRegion region(String area) {
         var range = CellRangeAddress.valueOf(area);
-        var top = range.getFirstRow() < 0 ? 0 : range.getFirstRow();
+        var top = Math.max(0, range.getFirstRow());
         var bottom = range.getLastRow() < 0 ? 1048575 : range.getLastRow();
         return new GridRegion(top, range.getFirstColumn(), bottom, range.getLastColumn());
     }
