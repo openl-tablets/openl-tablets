@@ -1,0 +1,7 @@
+HTTP/1.1 400
+Content-Type: application/json
+
+{
+  "message": "Value '12' of the attribute 'policy' of the runtime context is not valid. Two letters, a dash and two digits.",
+  "type": "BAD_REQUEST"
+}

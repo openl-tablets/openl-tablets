@@ -8,6 +8,17 @@ Content-Type: application/json
   "deployerEnabled": false,
   "services": [
     {
+      "deploymentName": "business-properties",
+      "hasManifest": false,
+      "name": "business-properties_business-properties",
+      "servicePath": "business-properties/business-properties",
+      "startedTime": "*",
+      "status": "DEPLOYED",
+      "urls": {
+        "RESTFUL": "business-properties"
+      }
+    },
+    {
       "deploymentName": "multimodule",
       "hasManifest": false,
       "name": "multi_project_project1(version=2.0)",

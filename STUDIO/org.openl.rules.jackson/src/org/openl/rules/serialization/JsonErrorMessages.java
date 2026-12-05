@@ -12,7 +12,8 @@ import org.jspecify.annotations.Nullable;
  * Builds sanitized, user-friendly messages for malformed JSON requests.
  *
  * <p>Raw Jackson messages are deliberately discarded. They expose internal class names, package paths, framework
- * details and generated OpenL bean names.
+ * details and generated OpenL bean names. The one message kept is of a refused attribute of the runtime context,
+ * which OpenL writes for the caller.
  *
  * @author Yury Molchan
  */
@@ -31,6 +32,9 @@ public final class JsonErrorMessages {
         if (cause instanceof UnrecognizedPropertyException upe) {
             var field = formatPath(upe.getPath());
             return field.isEmpty() ? "Unknown field in request" : "Unknown field '%s'".formatted(field);
+        }
+        if (cause instanceof InvalidContextAttributeException attribute) {
+            return attribute.getOriginalMessage();
         }
         if (cause instanceof InvalidFormatException ife) {
             var field = formatPath(ife.getPath());
