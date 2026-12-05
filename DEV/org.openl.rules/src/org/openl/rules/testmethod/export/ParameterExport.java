@@ -32,9 +32,9 @@ class ParameterExport extends BaseParameterExport {
 
         var hasPrimaryKey = primaryKeyColumns(test.getTestSuite().getTests());
         var lowestRight = writeHeaderForFields(sheet, start, test, nonEmptyFields, hasPrimaryKey);
-        var rowNum = lowestRight.getRowNum() + 1;
+        var rowNum = lowestRight.rowNum() + 1;
 
-        return writeValuesForFields(sheet, new Cursor(rowNum, start.getColNum()), test, nonEmptyFields,
+        return writeValuesForFields(sheet, new Cursor(rowNum, start.colNum()), test, nonEmptyFields,
                 hasPrimaryKey);
     }
 
@@ -60,8 +60,8 @@ class ParameterExport extends BaseParameterExport {
                                         boolean[] hasPrimaryKey) {
         var tasks = new TreeSet<>(WriteTask.BY_POSITION);
 
-        var rowNum = start.getRowNum();
-        var colNum = start.getColNum();
+        var rowNum = start.rowNum();
+        var colNum = start.colNum();
 
         tasks.add(new WriteTask(new Cursor(rowNum, colNum++), "ID", styles.header));
 
@@ -188,8 +188,8 @@ class ParameterExport extends BaseParameterExport {
                                List<FieldDescriptor> fields,
                                String prefix,
                                ParameterWithValueDeclaration param) {
-        var colNum = cursor.getColNum();
-        var rowNum = cursor.getRowNum();
+        var colNum = cursor.colNum();
+        var rowNum = cursor.rowNum();
 
         for (FieldDescriptor fieldDescriptor : fields) {
             var fieldName = fieldDescriptor.getField().getName();
@@ -224,7 +224,7 @@ class ParameterExport extends BaseParameterExport {
                                      TestUnitsResults test,
                                      List<List<FieldDescriptor>> nonEmptyFields,
                                      boolean[] hasPrimaryKey) {
-        var rowNum = start.getRowNum();
+        var rowNum = start.rowNum();
         var colNum = FIRST_COLUMN;
         var lastColNum = getLastColumn(test, nonEmptyFields, hasPrimaryKey);
 
@@ -264,7 +264,7 @@ class ParameterExport extends BaseParameterExport {
 
             var cursor = performWrite(sheet, new Cursor(rowNum, FIRST_COLUMN), tasks, lastColNum);
 
-            rowNum = cursor.getRowNum() + 1;
+            rowNum = cursor.rowNum() + 1;
             colNum = FIRST_COLUMN;
         }
 
@@ -338,8 +338,8 @@ class ParameterExport extends BaseParameterExport {
                                List<FieldDescriptor> fields,
                                Object value,
                                int rowHeight) {
-        var colNum = cursor.getColNum();
-        var rowNum = cursor.getRowNum();
+        var colNum = cursor.colNum();
+        var rowNum = cursor.rowNum();
 
         if (value != null && value.getClass().isArray()) {
             addArrayValueTasks(tasks, rowNum, colNum, fields, value, rowHeight);

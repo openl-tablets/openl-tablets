@@ -14,7 +14,6 @@ import java.util.stream.Collectors;
 
 import lombok.AccessLevel;
 import lombok.Getter;
-import lombok.RequiredArgsConstructor;
 import lombok.Setter;
 import org.apache.commons.lang3.ArrayUtils;
 import org.apache.commons.lang3.RandomStringUtils;
@@ -361,11 +360,9 @@ public class ADtColumnsDefinitionTableBoundNode extends ATableBoundNode implemen
         return new ComponentBindingContext(bindingContext, decisionTableDataType);
     }
 
-    @RequiredArgsConstructor
-    private static class PreBindDetails {
-        private final GridCellSourceCodeModule expressionCellSourceCodeModule;
-        private final ICell expressionCell;
-        private final IOpenMethodHeader header;
+    private record PreBindDetails(GridCellSourceCodeModule expressionCellSourceCodeModule,
+                                  ICell expressionCell,
+                                  IOpenMethodHeader header) {
     }
 
     @Override

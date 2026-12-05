@@ -10,7 +10,6 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
@@ -95,10 +94,7 @@ public class AlgorithmBuilder {
     };
 
     // Section Description Operation Condition Action Before After
-    @RequiredArgsConstructor(access = AccessLevel.PRIVATE)
-    private static final class AlgorithmColumn {
-        private final String id;
-        private final int columnIndex;
+    private record AlgorithmColumn(String id, int columnIndex) {
     }
 
     private static final String OPERATION = "Operation";

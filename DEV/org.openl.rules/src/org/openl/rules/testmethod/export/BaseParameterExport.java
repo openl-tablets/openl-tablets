@@ -113,17 +113,17 @@ abstract class BaseParameterExport extends BaseExport {
      * rowAccessWindowSize
      */
     protected Cursor performWrite(Sheet sheet, Cursor start, TreeSet<WriteTask> tasks, int lastCellNum) {
-        var lowestRowNum = start.getRowNum();
-        var rightColNum = start.getColNum();
+        var lowestRowNum = start.rowNum();
+        var rightColNum = start.colNum();
         var row = sheet.createRow(lowestRowNum);
 
         for (WriteTask task : tasks) {
             var cursor = task.getCursor();
-            var rowNum = cursor.getRowNum();
-            var colNum = cursor.getColNum();
+            var rowNum = cursor.rowNum();
+            var colNum = cursor.colNum();
 
             if (rowNum > lowestRowNum) {
-                styleEmptyCells(row, start.getColNum(), lastCellNum);
+                styleEmptyCells(row, start.colNum(), lastCellNum);
                 row = sheet.createRow(rowNum);
                 lowestRowNum = rowNum;
             }
@@ -143,7 +143,7 @@ abstract class BaseParameterExport extends BaseExport {
 
         }
 
-        styleEmptyCells(row, start.getColNum(), lastCellNum);
+        styleEmptyCells(row, start.colNum(), lastCellNum);
 
         return new Cursor(lowestRowNum, rightColNum);
     }
@@ -163,8 +163,8 @@ abstract class BaseParameterExport extends BaseExport {
          * Orders the tasks by rows, and the tasks of one row by columns.
          */
         static final Comparator<WriteTask> BY_POSITION = Comparator
-                .comparingInt((WriteTask task) -> task.getCursor().getRowNum())
-                .thenComparingInt(task -> task.getCursor().getColNum());
+                .comparingInt((WriteTask task) -> task.getCursor().rowNum())
+                .thenComparingInt(task -> task.getCursor().colNum());
 
         @Getter
         private final Cursor cursor;

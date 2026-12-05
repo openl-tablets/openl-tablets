@@ -3,9 +3,7 @@ package org.openl.excel.parser.sax;
 import java.util.HashMap;
 import java.util.Map;
 
-import lombok.AccessLevel;
 import lombok.Getter;
-import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.poi.ss.SpreadsheetVersion;
 import org.apache.poi.ss.formula.FormulaParser;
@@ -120,11 +118,11 @@ public class StyleIndexHandler extends DefaultHandler {
     }
 
     private String convertSharedFormula(SharedFormulaDefinition formulaDefinition) {
-        CellRangeAddress ref = CellRangeAddress.valueOf(formulaDefinition.getRef());
+        CellRangeAddress ref = CellRangeAddress.valueOf(formulaDefinition.ref());
 
         var sf = new SharedFormula(SpreadsheetVersion.EXCEL2007);
         Ptg[] parsedTokens = FormulaParser.parse(formulaDefinition
-                .getValue(), formulaParsingWorkbook, FormulaType.CELL, sheetIndex, current.getRow());
+                .value(), formulaParsingWorkbook, FormulaType.CELL, sheetIndex, current.getRow());
         var convertedTokens = sf.convertSharedFormulas(parsedTokens,
                 current.getRow() - ref.getFirstRow(),
                 current.getColumn() - ref.getFirstColumn());
@@ -132,12 +130,7 @@ public class StyleIndexHandler extends DefaultHandler {
         return FormulaRenderer.toFormulaString(null, convertedTokens);
     }
 
-    @RequiredArgsConstructor(access = AccessLevel.PRIVATE)
-    private static class SharedFormulaDefinition {
-        @Getter
-        private final String value;
-        @Getter
-        private final String ref;
+    private record SharedFormulaDefinition(String value, String ref) {
     }
 
 }

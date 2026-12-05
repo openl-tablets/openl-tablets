@@ -7,9 +7,7 @@ import java.util.List;
 import java.util.Objects;
 import java.util.Set;
 
-import lombok.AccessLevel;
 import lombok.Getter;
-import lombok.RequiredArgsConstructor;
 import org.apache.commons.lang3.ArrayUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.jspecify.annotations.Nullable;
@@ -205,7 +203,7 @@ public class ForeignKeyColumnDescriptor extends ColumnDescriptor {
                 if (chainRes == null) {
                     throw createIndexNotFoundError(foreignTable, valueTable, key, null, bindingContext);
                 }
-                result = chainRes.getValue();
+                result = chainRes.value();
             }
 
         } catch (SyntaxNodeException ex) {
@@ -389,7 +387,7 @@ public class ForeignKeyColumnDescriptor extends ColumnDescriptor {
                 if (chainRes == null) {
                     throw createIndexNotFoundError(foreignTable, valuesTable, s, null, cxt);
                 }
-                return chainRes.getType();
+                return chainRes.type();
             }
         }
         return resType;
@@ -674,11 +672,6 @@ public class ForeignKeyColumnDescriptor extends ColumnDescriptor {
         return null;
     }
 
-    @RequiredArgsConstructor(access = AccessLevel.PACKAGE)
-    static class ResultChainObject {
-        @Getter
-        private final Object value;
-        @Getter
-        private final IOpenClass type;
+    record ResultChainObject(Object value, IOpenClass type) {
     }
 }

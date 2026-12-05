@@ -46,7 +46,7 @@ public class FlattenParameterExport extends BaseParameterExport {
                 for (var i = 0; i < maxArraySize; i++) {
                     final var idx = i;
                     rowNum = createAndWriteRowValues(sheet,
-                            new Cursor(rowNum, start.getColNum()),
+                            new Cursor(rowNum, start.colNum()),
                             params[paramN].getName() + "[" + i + "]",
                             fields,
                             descriptions,
@@ -56,7 +56,7 @@ public class FlattenParameterExport extends BaseParameterExport {
                 }
             } else {
                 rowNum = createAndWriteRowValues(sheet,
-                        new Cursor(rowNum, start.getColNum()),
+                        new Cursor(rowNum, start.colNum()),
                         params[paramN].getName(),
                         fields,
                         descriptions,
@@ -71,15 +71,15 @@ public class FlattenParameterExport extends BaseParameterExport {
     }
 
     private int createAndWriteRowIds(Sheet sheet, Cursor start, TestDescription[] descriptions) {
-        var colNum = start.getColNum();
+        var colNum = start.colNum();
         var tasks = new TreeSet<>(WriteTask.BY_POSITION);
-        tasks.add(new WriteTask(new Cursor(start.getRowNum(), colNum++), "ID", styles.header));
+        tasks.add(new WriteTask(new Cursor(start.rowNum(), colNum++), "ID", styles.header));
 
         for (var description : descriptions) {
-            tasks.add(new WriteTask(new Cursor(start.getRowNum(), colNum++), description.getId(), styles.parameterValue));
+            tasks.add(new WriteTask(new Cursor(start.rowNum(), colNum++), description.getId(), styles.parameterValue));
         }
         performWrite(sheet, start, tasks, colNum - 1);
-        return start.getRowNum() + 1;
+        return start.rowNum() + 1;
     }
 
     private int createAndWriteRowValues(Sheet sheet,
@@ -90,7 +90,7 @@ public class FlattenParameterExport extends BaseParameterExport {
                                         Function<Object, Optional<Object>> getFieldValueChain,
                                         Boolean skipEmptyParameters) {
 
-        var rowNum = start.getRowNum();
+        var rowNum = start.rowNum();
         if (CollectionUtils.isEmpty(fields)) {
             return writeRowValues(sheet, start, namePrefix, descriptions, getFieldValueChain, skipEmptyParameters);
         }
@@ -105,7 +105,7 @@ public class FlattenParameterExport extends BaseParameterExport {
                 for (var i = 0; i < maxSize; i++) {
                     final var idx = i;
                     rowNum = createAndWriteRowValues(sheet,
-                            new Cursor(rowNum, start.getColNum()),
+                            new Cursor(rowNum, start.colNum()),
                             fieldChainName + "[" + i + "]",
                             children,
                             descriptions,
@@ -115,7 +115,7 @@ public class FlattenParameterExport extends BaseParameterExport {
                 }
             } else {
                 rowNum = createAndWriteRowValues(sheet,
-                        new Cursor(rowNum, start.getColNum()),
+                        new Cursor(rowNum, start.colNum()),
                         fieldChainName,
                         children,
                         descriptions,
@@ -138,17 +138,17 @@ public class FlattenParameterExport extends BaseParameterExport {
                                TestDescription[] descriptions,
                                Function<Object, Optional<Object>> getFieldValueChain,
                                Boolean skipEmptyParameters) {
-        var rowNum = start.getRowNum();
+        var rowNum = start.rowNum();
         var tasks = new TreeSet<>(WriteTask.BY_POSITION);
-        var colNum = start.getColNum();
-        tasks.add(new WriteTask(new Cursor(start.getRowNum(), colNum++), namePrefix, styles.header));
+        var colNum = start.colNum();
+        tasks.add(new WriteTask(new Cursor(start.rowNum(), colNum++), namePrefix, styles.header));
         var emptyRow = true;
         for (var description : descriptions) {
             var fieldValue = getFieldValueChain.apply(description).orElse(null);
             if (fieldValue != null && !(fieldValue.getClass().isArray() && Array.getLength(fieldValue) == 0)) {
                 emptyRow = false;
             }
-            tasks.add(new WriteTask(new Cursor(start.getRowNum(), colNum++), fieldValue, styles.parameterValue));
+            tasks.add(new WriteTask(new Cursor(start.rowNum(), colNum++), fieldValue, styles.parameterValue));
         }
         if (Boolean.TRUE.equals(skipEmptyParameters) && emptyRow) {
             return rowNum;
