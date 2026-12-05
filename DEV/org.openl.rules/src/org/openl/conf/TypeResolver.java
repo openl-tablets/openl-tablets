@@ -50,29 +50,17 @@ public class TypeResolver implements INameSpacedTypeFactory {
 
     static {
         // For backward compatibility with old types in rules
-        CORE_CLASSES.put("BigDecimalValue", JavaOpenClass.getOpenClass(BigDecimal.class));
-        CORE_CLASSES.put("DoubleValue", JavaOpenClass.getOpenClass(Double.class));
-        CORE_CLASSES.put("DoubleValuePercent", JavaOpenClass.getOpenClass(Double.class));
-        CORE_CLASSES.put("FloatValue", JavaOpenClass.getOpenClass(Float.class));
-        CORE_CLASSES.put("BigIntegerValue", JavaOpenClass.getOpenClass(BigInteger.class));
-        CORE_CLASSES.put("LongValue", JavaOpenClass.getOpenClass(Long.class));
-        CORE_CLASSES.put("IntValue", JavaOpenClass.getOpenClass(Integer.class));
-        CORE_CLASSES.put("ShortValue", JavaOpenClass.getOpenClass(Short.class));
-        CORE_CLASSES.put("ByteValue", JavaOpenClass.getOpenClass(Byte.class));
-        CORE_CLASSES.put("StringValue", JavaOpenClass.getOpenClass(String.class));
-        CORE_CLASSES.put("ObjectValue", JavaOpenClass.getOpenClass(Object.class));
-
-        CORE_CLASSES.put("org.openl.meta.BigDecimalValue", JavaOpenClass.getOpenClass(BigDecimal.class));
-        CORE_CLASSES.put("org.openl.meta.DoubleValue", JavaOpenClass.getOpenClass(Double.class));
-        CORE_CLASSES.put("org.openl.meta.DoubleValuePercent", JavaOpenClass.getOpenClass(Double.class));
-        CORE_CLASSES.put("org.openl.meta.FloatValue", JavaOpenClass.getOpenClass(Float.class));
-        CORE_CLASSES.put("org.openl.meta.BigIntegerValue", JavaOpenClass.getOpenClass(BigInteger.class));
-        CORE_CLASSES.put("org.openl.meta.LongValue", JavaOpenClass.getOpenClass(Long.class));
-        CORE_CLASSES.put("org.openl.meta.IntValue", JavaOpenClass.getOpenClass(Integer.class));
-        CORE_CLASSES.put("org.openl.meta.ShortValue", JavaOpenClass.getOpenClass(Short.class));
-        CORE_CLASSES.put("org.openl.meta.ByteValue", JavaOpenClass.getOpenClass(Byte.class));
-        CORE_CLASSES.put("org.openl.meta.StringValue", JavaOpenClass.getOpenClass(String.class));
-        CORE_CLASSES.put("org.openl.meta.ObjectValue", JavaOpenClass.getOpenClass(Object.class));
+        putLegacy("BigDecimalValue", BigDecimal.class);
+        putLegacy("DoubleValue", Double.class);
+        putLegacy("DoubleValuePercent", Double.class);
+        putLegacy("FloatValue", Float.class);
+        putLegacy("BigIntegerValue", BigInteger.class);
+        putLegacy("LongValue", Long.class);
+        putLegacy("IntValue", Integer.class);
+        putLegacy("ShortValue", Short.class);
+        putLegacy("ByteValue", Byte.class);
+        putLegacy("StringValue", String.class);
+        putLegacy("ObjectValue", Object.class);
 
         // Primitives
         putClass(int.class);
@@ -372,6 +360,13 @@ public class TypeResolver implements INameSpacedTypeFactory {
             imported.put(cls.getSimpleName(), cls);
         }
         this.packages = packages;
+    }
+
+    /** Registers an old type of rules by its short and its qualified name. */
+    private static void putLegacy(String name, Class<?> type) {
+        var openClass = JavaOpenClass.getOpenClass(type);
+        CORE_CLASSES.put(name, openClass);
+        CORE_CLASSES.put("org.openl.meta." + name, openClass);
     }
 
     private static void putClass(Class<?> clazz) {

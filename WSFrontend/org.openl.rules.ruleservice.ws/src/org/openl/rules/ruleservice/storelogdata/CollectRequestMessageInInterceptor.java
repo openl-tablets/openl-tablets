@@ -54,19 +54,8 @@ public class CollectRequestMessageInInterceptor extends AbstractPhaseInterceptor
         if (message.containsKey(ID_KEY)) {
             return;
         }
-        var id = (String) message.getExchange().get(ID_KEY);
-        if (id == null) {
-            id = LoggingMessage.nextId();
-            message.getExchange().put(ID_KEY, id);
-        }
-        message.put(ID_KEY, id);
-        final var buffer = new LoggingMessage("Request", id);
-
-        append(message.get(Message.RESPONSE_CODE), buffer.getResponseCode());
-        append(message.get(Message.ENCODING), buffer.getEncoding());
-        append(message.get(Message.HTTP_REQUEST_METHOD), buffer.getHttpMethod());
-        append(message.get(Message.CONTENT_TYPE), buffer.getContentType());
-        append(message.get(Message.PROTOCOL_HEADERS), buffer.getHeader());
+        final var buffer = newLoggingMessage(message, "Request");
+        message.put(ID_KEY, buffer.getId());
 
         var uri = resolveUri(message);
         if (uri != null) {
@@ -109,6 +98,24 @@ public class CollectRequestMessageInInterceptor extends AbstractPhaseInterceptor
             }
         }
         return uri;
+    }
+
+    /**
+     * Creates the log of a message under the id of its exchange, which the first message of the exchange takes.
+     */
+    static LoggingMessage newLoggingMessage(Message message, String heading) {
+        var id = (String) message.getExchange().get(ID_KEY);
+        if (id == null) {
+            id = LoggingMessage.nextId();
+            message.getExchange().put(ID_KEY, id);
+        }
+        var buffer = new LoggingMessage(heading, id);
+        append(message.get(Message.RESPONSE_CODE), buffer.getResponseCode());
+        append(message.get(Message.ENCODING), buffer.getEncoding());
+        append(message.get(Message.HTTP_REQUEST_METHOD), buffer.getHttpMethod());
+        append(message.get(Message.CONTENT_TYPE), buffer.getContentType());
+        append(message.get(Message.PROTOCOL_HEADERS), buffer.getHeader());
+        return buffer;
     }
 
     private static void append(Object headers, StringBuilder builder) {

@@ -2924,6 +2924,14 @@ public class WorkspaceProjectService extends AbstractProjectService<RulesProject
      * @param moduleName module the table is written in, or {@code null} to look across the project
      * @return the table and the model it was resolved through
      */
+    /** The writer of the table, which stamps the edit and knows the compiled module of the table. */
+    private TableWriter<? extends TableView> editWriter(OpenLTableContext context, String tableType) {
+        var writer = tableWritersFactory.getTableWriter(context.table(), tableType);
+        writer.stampEditWith(systemPropertiesService.onEdit());
+        writer.setCompiledModule(context.module().compiledModuleOf(context.table().getSyntaxNode()));
+        return writer;
+    }
+
     private OpenLTableContext getWritableTable(RulesProject project, String tableId, @Nullable String moduleName) {
         var context = moduleName == null
                 ? getOpenLTable(project, tableId, true)
@@ -3066,9 +3074,7 @@ public class WorkspaceProjectService extends AbstractProjectService<RulesProject
     public String updateTable(RulesProject project, String tableId, EditableTableView tableView,
             @Nullable String moduleName, @Nullable String expectedVersion) {
         var context = getWritableTable(project, tableId, moduleName);
-        var writer = tableWritersFactory.getTableWriter(context.table(), tableView.getTableType());
-        writer.stampEditWith(systemPropertiesService.onEdit());
-        writer.setCompiledModule(context.module().compiledModuleOf(context.table().getSyntaxNode()));
+        var writer = editWriter(context, tableView.getTableType());
         return renamed(context,
                 writing(context, expectedVersion, () -> tableWriterExecutor.executeWrite(writer, tableView)));
     }
@@ -3089,9 +3095,7 @@ public class WorkspaceProjectService extends AbstractProjectService<RulesProject
                                    @Nullable String moduleName,
                                    @Nullable String expectedVersion) {
         var context = getWritableTable(project, tableId, moduleName);
-        var writer = tableWritersFactory.getTableWriter(context.table(), tableView.getTableType());
-        writer.stampEditWith(systemPropertiesService.onEdit());
-        writer.setCompiledModule(context.module().compiledModuleOf(context.table().getSyntaxNode()));
+        var writer = editWriter(context, tableView.getTableType());
         return renamed(context,
                 writing(context, expectedVersion, () -> tableWriterExecutor.executeAppend(writer, tableView)));
     }
@@ -3119,9 +3123,7 @@ public class WorkspaceProjectService extends AbstractProjectService<RulesProject
                                   @Nullable String expectedVersion) {
         var context = getWritableTable(project, tableId, moduleName);
         MarkdownTables.refuseStyle(context.table(), actions);
-        var writer = tableWritersFactory.getTableWriter(context.table(), RawTableView.TABLE_TYPE);
-        writer.stampEditWith(systemPropertiesService.onEdit());
-        writer.setCompiledModule(context.module().compiledModuleOf(context.table().getSyntaxNode()));
+        var writer = editWriter(context, RawTableView.TABLE_TYPE);
         return renamed(context,
                 writing(context, expectedVersion, () -> tableWriterExecutor.executeSourceAction(writer, actions)));
     }

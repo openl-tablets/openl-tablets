@@ -74,20 +74,7 @@ public class CollectResponseMessageOutInterceptor extends AbstractPhaseIntercept
     }
 
     private static LoggingMessage setupBuffer(Message message) {
-        var id = (String) message.getExchange().get(CollectRequestMessageInInterceptor.ID_KEY);
-        if (id == null) {
-            id = LoggingMessage.nextId();
-            message.getExchange().put(CollectRequestMessageInInterceptor.ID_KEY, id);
-        }
-        final var buffer = new LoggingMessage("Response", id);
-
-        append(message.get(Message.RESPONSE_CODE), buffer.getResponseCode());
-        append(message.get(Message.ENCODING), buffer.getEncoding());
-        append(message.get(Message.HTTP_REQUEST_METHOD), buffer.getHttpMethod());
-        append(message.get(Message.CONTENT_TYPE), buffer.getContentType());
-        append(message.get(Message.PROTOCOL_HEADERS), buffer.getHeader());
-
-
+        final var buffer = CollectRequestMessageInInterceptor.newLoggingMessage(message, "Response");
         var address = (String) message.get(Message.ENDPOINT_ADDRESS);
         if (address != null) {
             buffer.getAddress().append(address);
@@ -100,12 +87,6 @@ public class CollectResponseMessageOutInterceptor extends AbstractPhaseIntercept
             }
         }
         return buffer;
-    }
-
-    private static void append(Object responseCode, StringBuilder builder) {
-        if (responseCode != null) {
-            builder.append(responseCode);
-        }
     }
 
     private class LogWriter extends FilterWriter {
