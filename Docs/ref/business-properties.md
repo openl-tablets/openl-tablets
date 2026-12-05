@@ -53,7 +53,8 @@ The first character of a line tells what the line is.
 
 - A key given twice, an unknown `@` or `~` key and an `@` key in a file of a language are errors.
 - A key with an empty value, such as `@pattern=`, takes the key back to its default.
-- The order of the values is the order of the file; it is the order a range and a priority rule compare codes in.
+- The order of the values is the order of the file. A range and a priority rule compare codes in it, and so do
+  `<`, `<=`, `>` and `>=` of two values of the list in a rule: with `LOW`, `MEDIUM`, `HIGH`, `LOW < HIGH` is true.
 
 ### Table Properties
 

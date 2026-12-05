@@ -62,7 +62,8 @@ A dimension of the project is used as the built-in ones are:
 
 Two tables of one name that differ by `channel` are two versions of one rule, and the value of `channel` in the
 runtime context chooses the version. A value that is not in the list is an error of the table, and OpenL Rule
-Services refuse a request that gives one.
+Services refuse a request that gives one. A rule compares two values of the list by their place in the file: the
+first value is the least one.
 
 OpenL Studio offers the properties of the project where it offers the built-in ones: in the properties of a table,
 when a new version of a table is created, in the search by properties, and in the form a rule is run and traced with.
