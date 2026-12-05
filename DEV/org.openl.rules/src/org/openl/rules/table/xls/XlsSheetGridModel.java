@@ -10,8 +10,6 @@ import java.io.IOException;
 import java.util.Arrays;
 import java.util.Comparator;
 import java.util.Date;
-import java.util.HashMap;
-import java.util.Map;
 import java.util.Set;
 import java.util.function.Consumer;
 
@@ -88,7 +86,6 @@ public class XlsSheetGridModel extends AGrid implements IWritableGrid {
 
     private RegionsPool mergedRegionsPool;
 
-    private final Map<String, AXlsCellWriter> cellWriters = new HashMap<>();
     private final Apostrophes apostrophes = new Apostrophes();
 
     /**
@@ -114,20 +111,6 @@ public class XlsSheetGridModel extends AGrid implements IWritableGrid {
             var reg = sheet.getMergedRegion(i);
             mergedRegionsPool.add(new XlsGridRegion(reg));
         }
-    }
-
-    // Kept as an open refactoring task: it needs a design change beyond this cleanup.
-    @SuppressWarnings("java:S1135")
-    // TODO: move to factory class.
-    private void initCellWriters() {
-        cellWriters.put(AXlsCellWriter.ARRAY_WRITER, new XlsCellArrayWriter());
-        cellWriters.put(AXlsCellWriter.BOOLEAN_WRITER, new XlsCellBooleanWriter());
-        cellWriters.put(AXlsCellWriter.DATE_WRITER, new XlsCellDateWriter());
-        cellWriters.put(AXlsCellWriter.ENUM_ARRAY_WRITER, new XlsCellEnumArrayWriter());
-        cellWriters.put(AXlsCellWriter.ENUM_WRITER, new XlsCellEnumWriter());
-        cellWriters.put(AXlsCellWriter.FORMULA_WRITER, new XlsCellFormulaWriter());
-        cellWriters.put(AXlsCellWriter.NUMBER_WRITER, new XlsCellNumberWriter());
-        cellWriters.put(AXlsCellWriter.STRING_WRITER, new XlsCellStringWriter());
     }
 
     /**
@@ -553,7 +536,7 @@ public class XlsSheetGridModel extends AGrid implements IWritableGrid {
         Cell poiCell = PoiExcelHelper.getOrCreateCell(col, row, getSheetToWrite());
 
         if (formula != null) {
-            var cellWriter = getCellWriters().get(AXlsCellWriter.FORMULA_WRITER);
+            var cellWriter = new XlsCellFormulaWriter();
             cellWriter.setCellToWrite(poiCell);
             cellWriter.setValueToWrite(formula);
             cellWriter.writeCellValue();
@@ -564,13 +547,6 @@ public class XlsSheetGridModel extends AGrid implements IWritableGrid {
     @Override
     public void moveReferences(CellMove move) {
         FormulaReferences.move(getSheetToWrite(), move);
-    }
-
-    private Map<String, AXlsCellWriter> getCellWriters() {
-        if (cellWriters.isEmpty()) {
-            initCellWriters();
-        }
-        return cellWriters;
     }
 
     @Override
@@ -808,29 +784,22 @@ public class XlsSheetGridModel extends AGrid implements IWritableGrid {
         poiCell.setCellComment(poiComment);
     }
 
-    // Kept as an open refactoring task: it needs a design change beyond this cleanup.
-    @SuppressWarnings("java:S1135")
-    // TODO: move to factory.
-    public AXlsCellWriter getCellWriter(Object value) {
-        Map<String, AXlsCellWriter> writers = getCellWriters();
-        AXlsCellWriter result;
+    private static AXlsCellWriter getCellWriter(Object value) {
         if (value instanceof Number) {
-            result = writers.get(AXlsCellWriter.NUMBER_WRITER);
+            return new XlsCellNumberWriter();
         } else if (value instanceof Date) {
-            result = writers.get(AXlsCellWriter.DATE_WRITER);
+            return new XlsCellDateWriter();
         } else if (value instanceof Boolean) {
-            result = writers.get(AXlsCellWriter.BOOLEAN_WRITER);
+            return new XlsCellBooleanWriter();
         } else if (EnumUtils.isEnum(value)) {
-            result = writers.get(AXlsCellWriter.ENUM_WRITER);
+            return new XlsCellEnumWriter();
         } else if (EnumUtils.isEnumArray(value)) {
-            result = writers.get(AXlsCellWriter.ENUM_ARRAY_WRITER);
+            return new XlsCellEnumArrayWriter();
         } else if (value.getClass().isArray()) {
-            result = writers.get(AXlsCellWriter.ARRAY_WRITER);
-        } else {
-            // A text starting with "=" is an OpenL formula. Excel formulas are written by setCellFormula alone.
-            result = writers.get(AXlsCellWriter.STRING_WRITER);
+            return new XlsCellArrayWriter();
         }
-        return result;
+        // A text starting with "=" is an OpenL formula. Excel formulas are written by setCellFormula alone.
+        return new XlsCellStringWriter();
     }
 
     private Sheet getSheet() {

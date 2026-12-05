@@ -47,10 +47,8 @@ import org.openl.rules.calc.element.SpreadsheetExpressionMarker;
 import org.openl.rules.calc.element.SpreadsheetRangeField;
 import org.openl.rules.calc.element.SpreadsheetStructureBuilderHolder;
 import org.openl.rules.calc.result.ArrayResultBuilder;
-import org.openl.rules.calc.result.EmptyResultBuilder;
 import org.openl.rules.calc.result.IResultBuilder;
 import org.openl.rules.calc.result.ScalarResultBuilder;
-import org.openl.rules.calc.result.SpreadsheetResultBuilder;
 import org.openl.rules.constants.ConstantOpenField;
 import org.openl.rules.convertor.String2DataConvertorFactory;
 import org.openl.rules.lang.xls.binding.XlsModuleOpenClass;
@@ -1285,11 +1283,25 @@ public class SpreadsheetStructureBuilder {
         return Collections.unmodifiableMap(columnHeaders);
     }
 
+    private static SpreadsheetResult toSpreadsheetResult(SpreadsheetResultCalculator calculator) {
+        var spreadsheet = calculator.getSpreadsheet();
+        return new SpreadsheetResult(calculator.getValues(),
+                spreadsheet.getRowNames(),
+                spreadsheet.getColumnNames(),
+                spreadsheet.getRowNamesForResultModel(),
+                spreadsheet.getColumnNamesForResultModel(),
+                spreadsheet.getFieldsCoordinates());
+    }
+
     public IResultBuilder buildResultBuilder(Spreadsheet spreadsheet,
                                              IBindingContext bindingContext) throws SyntaxNodeException {
 
         if (OpenClassUtils.isVoid(spreadsheet.getHeader().getType())) {
-            return new EmptyResultBuilder();
+            // the cells are calculated, and nothing is returned
+            return calculator -> {
+                calculator.getValues();
+                return null;
+            };
         }
 
         IResultBuilder resultBuilder;
@@ -1297,7 +1309,7 @@ public class SpreadsheetStructureBuilder {
         if (!isExistsReturnHeader() && bindingContext
                 .findType(SpreadsheetResult.class.getSimpleName())
                 .equals(spreadsheet.getHeader().getType())) {
-            resultBuilder = new SpreadsheetResultBuilder();
+            resultBuilder = SpreadsheetStructureBuilder::toSpreadsheetResult;
         } else if (returnHeaderDefinition == null) {
             // No step has a name, so there is no step to return
             throw SyntaxNodeExceptionUtils.createError(

@@ -20,13 +20,13 @@ import org.openl.vm.SimpleRuntimeEnv;
 
 @Slf4j
 class ContextPropertiesInjector {
-    private static final IContextPropertyInjection[] PROPERTY_INJECTIONS = new IContextPropertyInjection[0];
-    private final IContextPropertyInjection[] contextPropertyInjections;
+    private static final AbstractContextPropertyInjector[] PROPERTY_INJECTIONS = new AbstractContextPropertyInjector[0];
+    private final AbstractContextPropertyInjector[] contextPropertyInjections;
 
     public ContextPropertiesInjector(IMethodSignature methodSignature, ICastFactory castFactory) {
         var paramTypes = methodSignature.getParameterTypes();
         var i = 0;
-        var contextInjections = new LinkedHashMap<String, IContextPropertyInjection>();
+        var contextInjections = new LinkedHashMap<String, AbstractContextPropertyInjector>();
         for (IOpenClass paramType : paramTypes) {
             var paramIndex = i;
             try {
@@ -57,10 +57,10 @@ class ContextPropertiesInjector {
                 : null;
     }
 
-    private static IContextPropertyInjection createParameterContextPropertyInjection(int paramIndex,
-                                                                                     IOpenClass type,
-                                                                                     String contextProperty,
-                                                                                     ICastFactory castFactory) {
+    private static AbstractContextPropertyInjector createParameterContextPropertyInjection(int paramIndex,
+                                                                                           IOpenClass type,
+                                                                                           String contextProperty,
+                                                                                           ICastFactory castFactory) {
         Class<?> contextType = DefaultRulesRuntimeContext.CONTEXT_PROPERTIES.get(contextProperty);
         if (contextType == null) {
             throw new IllegalStateException("Context property '%s' is not found.".formatted(contextProperty));
@@ -79,9 +79,9 @@ class ContextPropertiesInjector {
         }
     }
 
-    private static IContextPropertyInjection createFieldContextPropertyInjection(int paramIndex,
-                                                                                 IOpenField field,
-                                                                                 ICastFactory castFactory) {
+    private static AbstractContextPropertyInjector createFieldContextPropertyInjection(int paramIndex,
+                                                                                       IOpenField field,
+                                                                                       ICastFactory castFactory) {
         Class<?> contextType = DefaultRulesRuntimeContext.CONTEXT_PROPERTIES.get(field.getContextProperty());
         if (contextType == null) {
             throw new IllegalStateException(
@@ -106,7 +106,7 @@ class ContextPropertiesInjector {
     public boolean push(Object[] params, IRuntimeEnv env, SimpleRuntimeEnv simpleRuntimeEnv) {
         if (contextPropertyInjections != null) {
             IRulesRuntimeContext rulesRuntimeContext = null;
-            for (IContextPropertyInjection contextPropertiesInjector : contextPropertyInjections) {
+            for (AbstractContextPropertyInjector contextPropertiesInjector : contextPropertyInjections) {
                 rulesRuntimeContext = contextPropertiesInjector
                         .inject(params, env, simpleRuntimeEnv, rulesRuntimeContext);
             }

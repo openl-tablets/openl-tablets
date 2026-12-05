@@ -6,16 +6,6 @@ import org.apache.poi.ss.usermodel.Cell;
 
 public abstract class AXlsCellWriter {
 
-    public static final String ARRAY_WRITER = "Array Writer";
-    public static final String BOOLEAN_WRITER = "Boolean Writer";
-    public static final String DATE_WRITER = "Date Writer";
-
-    public static final String ENUM_ARRAY_WRITER = "Enum Array Writer";
-    public static final String ENUM_WRITER = "Enum Writer";
-    public static final String FORMULA_WRITER = "Formula Writer";
-    public static final String NUMBER_WRITER = "Number Writer";
-    public static final String STRING_WRITER = "String Writer";
-
     @Getter
     @Setter
     private Cell cellToWrite;

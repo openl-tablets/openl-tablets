@@ -21,158 +21,84 @@ public final class AliasWrapperLogic {
     // A wrapper is the table method it wraps, and the hierarchy of the engine methods is that deep already.
     // A wrapper equals the table it wraps; the alias is that table's id property, so equal tables have equal aliases.
     @SuppressWarnings({"java:S110", "java:S2160"})
-    private static class AliasAlgorithmWrapper extends AbstractAlgorithmWrapper {
-        private final String aliasMethodName;
-
-        public AliasAlgorithmWrapper(Algorithm delegate, String aliasMethodName) {
-            super(delegate);
-            this.aliasMethodName = aliasMethodName;
-        }
-
-        @Override
-        public String getName() {
-            return aliasMethodName;
-        }
-
-        @Override
-        public boolean isAlias() {
-            return true;
-        }
-    }
-
-    // A wrapper is the table method it wraps, and the hierarchy of the engine methods is that deep already.
-    // A wrapper equals the table it wraps; the alias is that table's id property, so equal tables have equal aliases.
-    @SuppressWarnings({"java:S110", "java:S2160"})
-    private static class AliasAlgorithmSubroutineMethodWrapper extends AbstractAlgorithmSubroutineMethodWrapper {
-        private final String aliasMethodName;
-
-        public AliasAlgorithmSubroutineMethodWrapper(AlgorithmSubroutineMethod delegate, String aliasMethodName) {
-            super(delegate);
-            this.aliasMethodName = aliasMethodName;
-        }
-
-        @Override
-        public String getName() {
-            return aliasMethodName;
-        }
-
-        @Override
-        public boolean isAlias() {
-            return true;
-        }
-
-    }
-
-    // A wrapper is the table method it wraps, and the hierarchy of the engine methods is that deep already.
-    // A wrapper equals the table it wraps; the alias is that table's id property, so equal tables have equal aliases.
-    @SuppressWarnings({"java:S110", "java:S2160"})
-    private static class AliasDecisionTableWrapper extends AbstractDecisionTableWrapper {
-        private final String aliasMethodName;
-
-        public AliasDecisionTableWrapper(DecisionTable delegate, String aliasMethodName) {
-            super(delegate);
-            this.aliasMethodName = aliasMethodName;
-        }
-
-        @Override
-        public String getName() {
-            return aliasMethodName;
-        }
-
-        @Override
-        public boolean isAlias() {
-            return true;
-        }
-
-    }
-
-    // A wrapper is the table method it wraps, and the hierarchy of the engine methods is that deep already.
-    // A wrapper equals the table it wraps; the alias is that table's id property, so equal tables have equal aliases.
-    @SuppressWarnings({"java:S110", "java:S2160"})
-    private static class AliasColumnMatchWrapper extends AbstractColumnMatchWrapper {
-        private final String aliasMethodName;
-
-        public AliasColumnMatchWrapper(ColumnMatch delegate, String aliasMethodName) {
-            super(delegate);
-            this.aliasMethodName = aliasMethodName;
-        }
-
-        @Override
-        public String getName() {
-            return aliasMethodName;
-        }
-
-        @Override
-        public boolean isAlias() {
-            return true;
-        }
-
-    }
-
-    // A wrapper is the table method it wraps, and the hierarchy of the engine methods is that deep already.
-    // A wrapper equals the table it wraps; the alias is that table's id property, so equal tables have equal aliases.
-    @SuppressWarnings({"java:S110", "java:S2160"})
-    private static class AliasSpreadsheetWrapper extends AbstractSpreadsheetWrapper {
-        private final String aliasMethodName;
-
-        public AliasSpreadsheetWrapper(Spreadsheet delegate, String aliasMethodName) {
-            super(delegate);
-            this.aliasMethodName = aliasMethodName;
-        }
-
-        @Override
-        public String getName() {
-            return aliasMethodName;
-        }
-
-        @Override
-        public boolean isAlias() {
-            return true;
-        }
-
-    }
-
-    // A wrapper is the table method it wraps, and the hierarchy of the engine methods is that deep already.
-    // A wrapper equals the table it wraps; the alias is that table's id property, so equal tables have equal aliases.
-    @SuppressWarnings({"java:S110", "java:S2160"})
-    private static class AliasTableMethodWrapper extends AbstractTableMethodWrapper {
-        private final String aliasMethodName;
-
-        public AliasTableMethodWrapper(TableMethod delegate, String aliasMethodName) {
-            super(delegate);
-            this.aliasMethodName = aliasMethodName;
-        }
-
-        @Override
-        public String getName() {
-            return aliasMethodName;
-        }
-
-        @Override
-        public boolean isAlias() {
-            return true;
-        }
-
-    }
-
     public static IOpenMethod wrapOpenMethod(final IOpenMethod openMethod, final String aliasMethodName) {
         if (openMethod instanceof Algorithm algorithm) {
-            return new AliasAlgorithmWrapper(algorithm, aliasMethodName);
+            return new AbstractAlgorithmWrapper(algorithm) {
+                @Override
+                public String getName() {
+                    return aliasMethodName;
+                }
+
+                @Override
+                public boolean isAlias() {
+                    return true;
+                }
+            };
         }
         if (openMethod instanceof AlgorithmSubroutineMethod method) {
-            return new AliasAlgorithmSubroutineMethodWrapper(method, aliasMethodName);
+            return new AbstractAlgorithmSubroutineMethodWrapper(method) {
+                @Override
+                public String getName() {
+                    return aliasMethodName;
+                }
+
+                @Override
+                public boolean isAlias() {
+                    return true;
+                }
+            };
         }
         if (openMethod instanceof DecisionTable table) {
-            return new AliasDecisionTableWrapper(table, aliasMethodName);
+            return new AbstractDecisionTableWrapper(table) {
+                @Override
+                public String getName() {
+                    return aliasMethodName;
+                }
+
+                @Override
+                public boolean isAlias() {
+                    return true;
+                }
+            };
         }
         if (openMethod instanceof ColumnMatch match) {
-            return new AliasColumnMatchWrapper(match, aliasMethodName);
+            return new AbstractColumnMatchWrapper(match) {
+                @Override
+                public String getName() {
+                    return aliasMethodName;
+                }
+
+                @Override
+                public boolean isAlias() {
+                    return true;
+                }
+            };
         }
         if (openMethod instanceof Spreadsheet spreadsheet) {
-            return new AliasSpreadsheetWrapper(spreadsheet, aliasMethodName);
+            return new AbstractSpreadsheetWrapper(spreadsheet) {
+                @Override
+                public String getName() {
+                    return aliasMethodName;
+                }
+
+                @Override
+                public boolean isAlias() {
+                    return true;
+                }
+            };
         }
         if (openMethod instanceof TableMethod method) {
-            return new AliasTableMethodWrapper(method, aliasMethodName);
+            return new AbstractTableMethodWrapper(method) {
+                @Override
+                public String getName() {
+                    return aliasMethodName;
+                }
+
+                @Override
+                public boolean isAlias() {
+                    return true;
+                }
+            };
         }
         throw new IllegalStateException(
                 "Unsupported method type '%s' for method wrapping with alias functionality".formatted(

@@ -6,7 +6,7 @@ import java.util.Map;
 import org.openl.rules.context.IRulesRuntimeContext;
 import org.openl.rules.table.properties.ITableProperties;
 
-public class DefaultPropertiesContextMatcher implements IPropertiesContextMatcher {
+public class DefaultPropertiesContextMatcher {
 
     private final Map<String, MatchingConstraint<?, ?>> constraints = new HashMap<>();
 
@@ -14,7 +14,12 @@ public class DefaultPropertiesContextMatcher implements IPropertiesContextMatche
         initialize();
     }
 
-    @Override
+    /**
+     * Compares one table property with the runtime context.
+     *
+     * @return NO_MATCH when the property does not match the context value, MATCH_BY_DEFAULT when the property is
+     *         empty, for example the context has a value for LOB but the table does not, and MATCH otherwise
+     */
     public MatchingResult match(String propName, ITableProperties props, IRulesRuntimeContext context) {
         MatchingConstraint<?, ?> mc = constraints.get(propName);
 

@@ -5,11 +5,10 @@ import org.openl.rules.context.IRulesRuntimeContext;
 import org.openl.vm.IRuntimeEnv;
 import org.openl.vm.SimpleRuntimeEnv;
 
-abstract class AbstractContextPropertyInjector implements IContextPropertyInjection {
+abstract class AbstractContextPropertyInjector {
 
     // Telling an undefined request value from null is a product decision about the runtime context.
     @SuppressWarnings("java:S1135")
-    @Override
     public IRulesRuntimeContext inject(Object[] params,
                                        IRuntimeEnv env,
                                        SimpleRuntimeEnv simpleRuntimeEnv,

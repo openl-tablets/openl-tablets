@@ -34,7 +34,7 @@ public class MatchingOpenMethodDispatcher extends OpenMethodDispatcher {
     // to hold a new instance of that objects for every of thousands of
     // MatchingOpenMethodDispatchers. That's why
     // they were made static.
-    private static final IPropertiesContextMatcher matcher = new DefaultPropertiesContextMatcher();
+    private static final DefaultPropertiesContextMatcher matcher = new DefaultPropertiesContextMatcher();
     private static final DefaultTablePropertiesSorter prioritySorter = new DefaultTablePropertiesSorter();
     private static final DefaultPropertiesIntersectionFinder intersectionMatcher = new DefaultPropertiesIntersectionFinder();
 

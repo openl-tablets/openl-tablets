@@ -1,30 +1,13 @@
 package org.openl.syntax.exception;
 
-import java.util.HashMap;
-import java.util.Map;
-
 import lombok.extern.slf4j.Slf4j;
 
 import org.openl.source.IOpenSourceCodeModule;
 import org.openl.syntax.ISyntaxNode;
-import org.openl.syntax.exception.formatter.ClassCastExceptionFormatter;
-import org.openl.syntax.exception.formatter.ExceptionMessageFormatter;
-import org.openl.syntax.exception.formatter.IndexOutOfBoundsExceptionFormatter;
-import org.openl.syntax.exception.formatter.NoClassDefFoundErrorFormatter;
-import org.openl.syntax.exception.formatter.NullPointerExceptionFormatter;
 import org.openl.util.text.ILocation;
 
 @Slf4j
 public class SyntaxNodeExceptionUtils {
-
-    private static final Map<Class<?>, ExceptionMessageFormatter> formatters = new HashMap<>();
-
-    static {
-        formatters.put(ArrayIndexOutOfBoundsException.class, new IndexOutOfBoundsExceptionFormatter());
-        formatters.put(NoClassDefFoundError.class, new NoClassDefFoundErrorFormatter());
-        formatters.put(NullPointerException.class, new NullPointerExceptionFormatter());
-        formatters.put(ClassCastException.class, new ClassCastExceptionFormatter());
-    }
 
     private SyntaxNodeExceptionUtils() {
     }
@@ -59,14 +42,29 @@ public class SyntaxNodeExceptionUtils {
     }
 
     private static String formatErrorMessage(Throwable ex) {
-        var formattedMessage = ex.getMessage();
-        var filter = formatters.get(ex.getClass());
-        if (filter != null) {
-            formattedMessage = filter.format(ex);
+        var type = ex.getClass();
+        var message = ex.getMessage();
+        if (type == ArrayIndexOutOfBoundsException.class) {
+            message = "There is no index %s in the sequence".formatted(message);
+        } else if (type == NullPointerException.class) {
+            message = "The element is null.";
+        } else if (type == NoClassDefFoundError.class && ex.getCause() != null) {
+            message = "Cannot load type '%s'.".formatted(ex.getCause().getMessage());
+        } else if (type == ClassCastException.class) {
+            message = classCastMessage(message);
         }
-        if (formattedMessage == null) {
-            return ex.getClass().getSimpleName();
+        return message == null ? type.getSimpleName() : message;
+    }
+
+    private static String classCastMessage(String msg) {
+        if (msg.startsWith("class ")) {
+            msg = msg.substring("class ".length());
         }
-        return formattedMessage;
+        if (msg.contains(" (")) {
+            msg = msg.substring(0, msg.indexOf(" ("));
+        }
+        var classFrom = msg.substring(0, msg.indexOf(' '));
+        var classTo = msg.substring(msg.lastIndexOf(' ') + 1);
+        return "Class '%s' cannot be cast to class '%s'.".formatted(classFrom, classTo);
     }
 }
