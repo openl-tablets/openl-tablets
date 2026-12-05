@@ -8,6 +8,7 @@ import java.util.ArrayDeque;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Set;
 import java.util.TreeMap;
 import jakarta.xml.bind.annotation.adapters.XmlAdapter;
 
@@ -31,6 +32,20 @@ public class DefaultRulesRuntimeContext implements IRulesRuntimeContext, IRulesR
     private static final String CA_PROVINCE_KEY = "caProvince";
     private static final String CA_REGION_KEY = "caRegion";
     private static final String LOCALE_KEY = "locale";
+
+    private static final Set<String> BUILT_IN_KEYS = Set.of(CURRENT_DATE_KEY,
+        REQUEST_DATE_KEY,
+        LOB_KEY,
+        NATURE_KEY,
+        US_STATE_KEY,
+        COUNTRY_KEY,
+        US_REGION_KEY,
+        CURRENCY_KEY,
+        LANG_KEY,
+        REGION_KEY,
+        CA_PROVINCE_KEY,
+        CA_REGION_KEY,
+        LOCALE_KEY);
 
     @Serial
     private static final long serialVersionUID = 670283457423670894L;
@@ -271,6 +286,17 @@ public class DefaultRulesRuntimeContext implements IRulesRuntimeContext, IRulesR
         } catch (IllegalArgumentException e) {
             return null;
         }
+    }
+
+    /**
+     * The values of the attributes a project declares, by their names in the order of the alphabet.
+     *
+     * <p>The built-in attributes are left out: their typed getters give them.
+     */
+    public Map<String, Object> customValues() {
+        var values = new TreeMap<String, Object>(internalMap);
+        values.keySet().removeAll(BUILT_IN_KEYS);
+        return values;
     }
 
     /** Keeps the value of an attribute a project declares; no value takes the attribute away. */
