@@ -14,6 +14,12 @@ public class RulesRuntimeContextFactory {
         LOCALE_HOLDER.set(locale);
     }
 
+    /** The locale of the request the thread serves, or {@link Locale#ROOT} when no request gave one. */
+    public static Locale getLocale() {
+        var locale = LOCALE_HOLDER.get();
+        return locale == null ? Locale.ROOT : locale;
+    }
+
     public static void removeLocale() {
         LOCALE_HOLDER.remove();
     }
