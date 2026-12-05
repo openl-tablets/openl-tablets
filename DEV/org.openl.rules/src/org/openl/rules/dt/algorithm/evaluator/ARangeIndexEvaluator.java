@@ -155,11 +155,6 @@ public abstract class ARangeIndexEvaluator extends AConditionEvaluator {
     }
 
     @Override
-    public boolean isIndexed() {
-        return true;
-    }
-
-    @Override
     public int countUniqueKeys(ICondition condition, IIntIterator it) {
         return 0;
     }

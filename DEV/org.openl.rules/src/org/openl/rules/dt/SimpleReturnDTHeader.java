@@ -7,22 +7,7 @@ class SimpleReturnDTHeader extends DTHeader {
     }
 
     @Override
-    boolean isCondition() {
-        return false;
-    }
-
-    @Override
-    boolean isAction() {
-        return false;
-    }
-
-    @Override
     boolean isReturn() {
         return true;
-    }
-
-    @Override
-    boolean isRule() {
-        return false;
     }
 }

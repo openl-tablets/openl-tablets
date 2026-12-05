@@ -22,11 +22,6 @@ public class BitSetIterator extends AIntIterator {
     }
 
     @Override
-    public Integer next() {
-        return nextInt();
-    }
-
-    @Override
     public int nextInt() {
         if (!hasNext()) {
             throw new NoSuchElementException();

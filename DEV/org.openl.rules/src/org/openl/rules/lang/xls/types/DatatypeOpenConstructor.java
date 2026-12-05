@@ -66,11 +66,6 @@ public class DatatypeOpenConstructor extends JavaOpenConstructor {
         return declaringClass;
     }
 
-    @Override
-    public String toString() {
-        return getDeclaringClass().getName();
-    }
-
     /** The methods the delegate is not asked for. */
     private interface NotForwarded {
         IOpenMethod getMethod();

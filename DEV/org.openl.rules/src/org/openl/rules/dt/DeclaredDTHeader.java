@@ -51,11 +51,6 @@ class DeclaredDTHeader extends DTHeader {
     }
 
     @Override
-    boolean isRule() {
-        return false;
-    }
-
-    @Override
     String getStatement() {
         return matchedDefinition.getStatementWithReplacedIdentifiers();
     }

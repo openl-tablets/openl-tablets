@@ -54,11 +54,6 @@ public abstract class AContainsInArrayIndexedEvaluator extends AConditionEvaluat
     }
 
     @Override
-    public boolean isIndexed() {
-        return true;
-    }
-
-    @Override
     public int countUniqueKeys(ICondition condition, IIntIterator it) {
         if (uniqueKeysSize < 0) {
             countUniqueKeysAndMaxArrayLength(condition, it);

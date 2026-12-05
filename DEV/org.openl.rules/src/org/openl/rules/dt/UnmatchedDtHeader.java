@@ -14,19 +14,4 @@ class UnmatchedDtHeader extends DTHeader {
     boolean isHCondition() {
         return horizontal;
     }
-
-    @Override
-    boolean isAction() {
-        return false;
-    }
-
-    @Override
-    boolean isReturn() {
-        return false;
-    }
-
-    @Override
-    boolean isRule() {
-        return false;
-    }
 }

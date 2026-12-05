@@ -4,7 +4,6 @@ import java.lang.reflect.Method;
 
 import lombok.Getter;
 
-import org.openl.types.IMemberMetaInfo;
 import org.openl.types.IOpenClass;
 import org.openl.types.java.JavaOpenMethod;
 import org.openl.vm.IRuntimeEnv;
@@ -30,28 +29,8 @@ public class DatatypeOpenMethod extends JavaOpenMethod {
     }
 
     @Override
-    public IMemberMetaInfo getInfo() {
-        return null;
-    }
-
-    @Override
     public String getName() {
         return method.getName();
-    }
-
-    @Override
-    public int getNumberOfParameters() {
-        return getParameterTypes().length;
-    }
-
-    @Override
-    public String getParameterName(int i) {
-        return null;
-    }
-
-    @Override
-    public IOpenClass getParameterType(int i) {
-        return getParameterTypes()[i];
     }
 
     @Override

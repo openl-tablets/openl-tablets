@@ -11,27 +11,7 @@ class SimpleDTHeader extends DTHeader {
     }
 
     @Override
-    public int getRow() {
-        return row;
-    }
-
-    @Override
     boolean isCondition() {
         return true;
-    }
-
-    @Override
-    boolean isAction() {
-        return false;
-    }
-
-    @Override
-    boolean isReturn() {
-        return false;
-    }
-
-    @Override
-    boolean isRule() {
-        return false;
     }
 }

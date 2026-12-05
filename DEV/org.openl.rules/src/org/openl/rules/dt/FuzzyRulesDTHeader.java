@@ -10,37 +10,7 @@ public class FuzzyRulesDTHeader extends DTHeader {
     }
 
     @Override
-    boolean isCondition() {
-        return false;
-    }
-
-    @Override
-    boolean isReturn() {
-        return false;
-    }
-
-    @Override
-    boolean isAction() {
-        return false;
-    }
-
-    @Override
     boolean isRule() {
         return true;
-    }
-
-    @Override
-    boolean isMethodParameterUsed() {
-        return false;
-    }
-
-    @Override
-    int getMethodParameterIndex() {
-        throw new IllegalStateException();
-    }
-
-    @Override
-    int[] getMethodParameterIndexes() {
-        return EMPTY_INDEXES;
     }
 }

@@ -41,11 +41,6 @@ abstract class AEqualsIndexedEvaluator extends AConditionEvaluator {
     }
 
     @Override
-    public boolean isIndexed() {
-        return true;
-    }
-
-    @Override
     protected IDomain<Object> indexedDomain(IBaseCondition condition) {
         var len = condition.getNumberOfRules();
         var list = new ArrayList<>(len);

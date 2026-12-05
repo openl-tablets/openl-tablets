@@ -176,11 +176,6 @@ public class DatatypeOpenClass extends ADynamicClass implements BelongsToModuleO
     }
 
     @Override
-    public Collection<IOpenField> getDeclaredFields() {
-        return Collections.unmodifiableCollection(fieldMap().values());
-    }
-
-    @Override
     public Object newInstance(IRuntimeEnv env) {
         Object instance = null;
         try {

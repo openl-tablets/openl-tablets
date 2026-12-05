@@ -26,6 +26,11 @@ public abstract class AConditionEvaluator implements IConditionEvaluator {
         this.conditionCasts = Objects.requireNonNull(conditionCasts, "conditionCasts cannot be null");
     }
 
+    @Override
+    public boolean isIndexed() {
+        return true;
+    }
+
     /**
      * Makes the evaluator serve a condition whose only parameter the optimizer has moved out of its expression.
      *

@@ -67,16 +67,6 @@ class FuzzyDTHeader extends DTHeader {
     }
 
     @Override
-    boolean isAction() {
-        return false;
-    }
-
-    @Override
-    boolean isRule() {
-        return false;
-    }
-
-    @Override
     boolean isMethodParameterUsed() {
         return !returnDTHeader && super.isMethodParameterUsed();
     }

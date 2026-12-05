@@ -36,17 +36,25 @@ abstract class DTHeader {
         this.horizontal = horizontal;
     }
 
-    abstract boolean isCondition();
+    boolean isCondition() {
+        return false;
+    }
 
     boolean isHCondition() {
         return isCondition() && horizontal;
     }
 
-    abstract boolean isAction();
+    boolean isAction() {
+        return false;
+    }
 
-    abstract boolean isReturn();
+    boolean isReturn() {
+        return false;
+    }
 
-    abstract boolean isRule();
+    boolean isRule() {
+        return false;
+    }
 
     boolean isMethodParameterUsed() {
         return getMethodParameterIndexes().length != 0;
