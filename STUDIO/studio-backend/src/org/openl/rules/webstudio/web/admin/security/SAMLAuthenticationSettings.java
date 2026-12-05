@@ -1,6 +1,5 @@
 package org.openl.rules.webstudio.web.admin.security;
 
-import java.util.Optional;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
@@ -63,9 +62,7 @@ public class SAMLAuthenticationSettings extends InheritedAuthenticationSettings 
         entityId = properties.getProperty(ENTITY_ID);
         metadataUrl = properties.getProperty(METADATA_URL);
         serverCertificate = properties.getProperty(SERVER_CERTIFICATE);
-        forceAuthN = Optional.ofNullable(properties.getProperty(FORCE_AUTHN))
-                .map(Boolean::parseBoolean)
-                .orElse(false);
+        forceAuthN = Boolean.parseBoolean(properties.getProperty(FORCE_AUTHN));
         attributes.load(properties);
     }
 

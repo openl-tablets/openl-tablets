@@ -1,6 +1,5 @@
 package org.openl.rules.webstudio.web.admin;
 
-import java.util.Optional;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
@@ -73,9 +72,7 @@ public class AzureBlobRepositorySettings extends RepositorySettings {
         uri = properties.getProperty(uriProperty);
         accountName = properties.getProperty(accountNameProperty);
         accountKey = properties.getProperty(accountKeyProperty);
-        listenerTimerPeriod = Optional.ofNullable(properties.getProperty(listenerTimerPeriodProperty))
-                .map(Integer::parseInt)
-                .orElse(null);
+        listenerTimerPeriod = PropertiesHolder.integerOf(properties, listenerTimerPeriodProperty);
     }
 
     @Override

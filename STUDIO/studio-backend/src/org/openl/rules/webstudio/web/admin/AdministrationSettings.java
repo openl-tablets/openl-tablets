@@ -1,7 +1,6 @@
 package org.openl.rules.webstudio.web.admin;
 
 
-import java.util.Optional;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotNull;
@@ -111,32 +110,17 @@ public final class AdministrationSettings implements SettingsHolder {
 
     @Override
     public void load(PropertiesHolder properties) {
-        projectHistoryCount = Optional.ofNullable(properties.getProperty(PROJECT_HISTORY_COUNT))
-                .map(Integer::parseInt)
-                .orElse(null);
-        detectProjectsByExcelFiles = Optional.ofNullable(properties.getProperty(PROJECT_DETECT_BY_EXCEL_FILES))
-                .map(Boolean::parseBoolean)
-                .orElse(false);
+        projectHistoryCount = PropertiesHolder.integerOf(properties, PROJECT_HISTORY_COUNT);
+        detectProjectsByExcelFiles = Boolean.parseBoolean(properties.getProperty(PROJECT_DETECT_BY_EXCEL_FILES));
         ignoredPaths = properties.getProperty(IgnoredPaths.PROPERTY);
-        updateSystemProperties = Optional.ofNullable(properties.getProperty(UPDATE_SYSTEM_PROPERTIES))
-                .map(Boolean::parseBoolean)
-                .orElse(null);
-        formatTablesOnSave = Optional.ofNullable(properties.getProperty(FORMAT_TABLES_ON_SAVE))
-                .map(Boolean::parseBoolean)
-                .orElse(null);
-        testRunThreadCount = Optional.ofNullable(properties.getProperty(TEST_RUN_THREAD_COUNT_PROPERTY))
-                .map(Integer::parseInt)
-                .orElse(null);
-        dispatchingValidationEnabled = Optional.ofNullable(properties.getProperty(OpenLSystemProperties.DISPATCHING_VALIDATION))
-                .map(Boolean::parseBoolean)
-                .orElse(null);
-        autoCompile = Optional.ofNullable(properties.getProperty(AUTO_COMPILE))
-                .map(Boolean::parseBoolean)
-                .orElse(null);
+        updateSystemProperties = PropertiesHolder.booleanOf(properties, UPDATE_SYSTEM_PROPERTIES);
+        formatTablesOnSave = PropertiesHolder.booleanOf(properties, FORMAT_TABLES_ON_SAVE);
+        testRunThreadCount = PropertiesHolder.integerOf(properties, TEST_RUN_THREAD_COUNT_PROPERTY);
+        dispatchingValidationEnabled = PropertiesHolder
+                .booleanOf(properties, OpenLSystemProperties.DISPATCHING_VALIDATION);
+        autoCompile = PropertiesHolder.booleanOf(properties, AUTO_COMPILE);
         auditRetention = properties.getProperty(AUDIT_RETENTION);
-        auditOutputsConsole = Optional.ofNullable(properties.getProperty(AUDIT_OUTPUTS_CONSOLE))
-                .map(Boolean::parseBoolean)
-                .orElse(null);
+        auditOutputsConsole = PropertiesHolder.booleanOf(properties, AUDIT_OUTPUTS_CONSOLE);
         db.load(properties);
     }
 

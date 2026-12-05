@@ -1,6 +1,5 @@
 package org.openl.rules.webstudio.web.admin;
 
-import java.util.Optional;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
@@ -47,9 +46,7 @@ public class DBSettings implements SettingsHolder {
         url = properties.getProperty(DB_URL);
         user = properties.getProperty(DB_USER);
         password = properties.getProperty(DB_PASSWORD);
-        maximumPoolSize = Optional.ofNullable(properties.getProperty(DB_MAX_POOL_SIZE))
-                .map(Integer::parseInt)
-                .orElse(null);
+        maximumPoolSize = PropertiesHolder.integerOf(properties, DB_MAX_POOL_SIZE);
     }
 
     @Override

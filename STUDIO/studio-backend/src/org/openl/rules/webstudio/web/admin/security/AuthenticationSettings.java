@@ -1,6 +1,5 @@
 package org.openl.rules.webstudio.web.admin.security;
 
-import java.util.Optional;
 import jakarta.validation.constraints.NotNull;
 
 import com.fasterxml.jackson.annotation.JsonSubTypes;
@@ -45,12 +44,8 @@ public abstract class AuthenticationSettings implements SettingsHolder {
     @Override
     public void load(PropertiesHolder properties) {
         userMode = UserMode.fromValue(properties.getProperty(USER_MODE));
-        allowProjectCreateDelete = Optional.ofNullable(properties.getProperty(ALLOW_PROJECT_CREATE_DELETE))
-                .map(Boolean::parseBoolean)
-                .orElse(false);
-        allowBypassProtectedBranches = Optional.ofNullable(properties.getProperty(ALLOW_BYPASS_PROTECTED_BRANCHES))
-                .map(Boolean::parseBoolean)
-                .orElse(false);
+        allowProjectCreateDelete = Boolean.parseBoolean(properties.getProperty(ALLOW_PROJECT_CREATE_DELETE));
+        allowBypassProtectedBranches = Boolean.parseBoolean(properties.getProperty(ALLOW_BYPASS_PROTECTED_BRANCHES));
     }
 
     @Override

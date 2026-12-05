@@ -1,7 +1,6 @@
 package org.openl.rules.webstudio.web.admin;
 
 import java.util.List;
-import java.util.Optional;
 import java.util.Set;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
@@ -123,9 +122,7 @@ public class AWSS3RepositorySettings extends RepositorySettings {
         secretKey = properties.getProperty(secretKeyPath);
         sseAlgorithm = ServerSideEncryption.fromValue(StringUtils.trim(properties.getProperty(sseAlgorithmPath)));
         sseKmsKeyId = properties.getProperty(sseKmsKeyIdPath);
-        listenerTimerPeriod = Optional.ofNullable(properties.getProperty(listenerTimerPeriodPath))
-                .map(Integer::parseInt)
-                .orElse(null);
+        listenerTimerPeriod = PropertiesHolder.integerOf(properties, listenerTimerPeriodPath);
     }
 
     public List<AWSS3Region> getAllAllowedRegions() {

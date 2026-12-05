@@ -172,15 +172,9 @@ public class GitRepositorySettings extends RepositorySettings {
         password = properties.getProperty(passwordProperty);
         branch = properties.getProperty(branchProperty);
         tagPrefix = properties.getProperty(tagPrefixProperty);
-        listenerTimerPeriod = Optional.ofNullable(properties.getProperty(listenerTimerPeriodProperty))
-                .map(Integer::parseInt)
-                .orElse(null);
-        connectionTimeout = Optional.ofNullable(properties.getProperty(connectionTimeoutProperty))
-                .map(Integer::parseInt)
-                .orElse(null);
-        failedAuthenticationSeconds = Optional.ofNullable(properties.getProperty(failedAuthenticationSecondsProperty))
-                .map(Integer::parseInt)
-                .orElse(null);
+        listenerTimerPeriod = PropertiesHolder.integerOf(properties, listenerTimerPeriodProperty);
+        connectionTimeout = PropertiesHolder.integerOf(properties, connectionTimeoutProperty);
+        failedAuthenticationSeconds = PropertiesHolder.integerOf(properties, failedAuthenticationSecondsProperty);
         maxAuthenticationAttempts = Optional.ofNullable(properties.getProperty(maxAuthenticationAttemptsProperty))
                 .filter(StringUtils::isNotBlank)
                 .map(Integer::parseInt)
