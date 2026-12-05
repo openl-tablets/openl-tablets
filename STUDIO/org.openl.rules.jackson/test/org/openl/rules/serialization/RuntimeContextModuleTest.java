@@ -9,6 +9,7 @@ import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -20,6 +21,7 @@ import org.junit.jupiter.params.provider.CsvSource;
 
 import org.openl.rules.context.DefaultRulesRuntimeContext;
 import org.openl.rules.enumeration.CountriesEnum;
+import org.openl.rules.enumeration.UsStatesEnum;
 import org.openl.rules.table.properties.model.PropertyModel;
 import org.openl.rules.table.properties.model.PropertyModelLoader;
 
@@ -70,6 +72,29 @@ class RuntimeContextModuleTest {
         assertNull(context.getValue("origin"));
         assertThrows(UnrecognizedPropertyException.class,
             () -> mapper(true).readValue(json, DefaultRulesRuntimeContext.class));
+    }
+
+    @Test
+    void codeOfARedefinedBuiltInListIsReadAndWrittenBack() throws Exception {
+        var mapper = new ObjectMapper().registerModule(new RuntimeContextModule(PropertyModelLoader
+            .load(List.of(PropertyModel.builtIn()), Map.of("country.properties", "US=United States\nXK=Kosovo\n"))));
+
+        var context = mapper.readValue("{\"country\": \"XK\", \"usState\": \"NY\"}",
+            DefaultRulesRuntimeContext.class);
+        var known = mapper.readValue("{\"country\": \"US\"}", DefaultRulesRuntimeContext.class);
+        var json = mapper.readTree(mapper.writeValueAsString(context));
+
+        assertEquals("XK", context.getValue("country"));
+        assertNull(context.getCountry());
+        assertEquals(UsStatesEnum.NY, context.getUsState());
+        assertEquals(CountriesEnum.US, known.getCountry());
+        assertEquals("XK", json.get("country").asText());
+        assertEquals("NY", json.get("usState").asText());
+        assertTrue(json.get("currency").isNull());
+        var e = assertThrows(InvalidFormatException.class,
+            () -> mapper.readValue("{\"country\": \"DE\"}", DefaultRulesRuntimeContext.class));
+        assertEquals("Value 'DE' of the attribute 'country' of the runtime context is not valid. "
+                + "Its list of values has no such code.", e.getOriginalMessage());
     }
 
     @ParameterizedTest
