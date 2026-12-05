@@ -1,0 +1,1 @@
+ERROR: Property 'salesChannel' is not found in the context.

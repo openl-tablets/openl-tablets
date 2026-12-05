@@ -1,0 +1,1 @@
+ERROR: business-properties/old/channel.properties: A file in a subfolder is not allowed: move it up to the folder.

@@ -1,0 +1,8 @@
+<project>
+    <name>EPBDS-7115_Priority_property_named_twice</name>
+    <modules>
+        <module>
+            <rules-root path="rules/Main"/>
+        </module>
+    </modules>
+</project>

@@ -1,0 +1,1 @@
+ERROR: business-properties/product.properties:2: '[A-Z' is not a regular expression: Unclosed character class

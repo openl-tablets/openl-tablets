@@ -1,0 +1,8 @@
+<project>
+    <name>EPBDS-7115_Code_with_a_comma</name>
+    <modules>
+        <module>
+            <rules-root path="rules/Main"/>
+        </module>
+    </modules>
+</project>

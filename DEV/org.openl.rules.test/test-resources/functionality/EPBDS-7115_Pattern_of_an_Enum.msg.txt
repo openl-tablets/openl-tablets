@@ -1,0 +1,1 @@
+ERROR: business-properties/channel.properties:1: '@pattern' is for a String with no list of values.

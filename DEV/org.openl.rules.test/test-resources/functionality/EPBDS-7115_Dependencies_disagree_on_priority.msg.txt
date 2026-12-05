@@ -1,0 +1,1 @@
+ERROR: business-properties/priority.conf: The dependencies give different rules: give the list of the rules in this project.

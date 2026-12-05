@@ -1,0 +1,1 @@
+ERROR: Value '1002' of the property 'zips' is not valid. A zip code is five digits

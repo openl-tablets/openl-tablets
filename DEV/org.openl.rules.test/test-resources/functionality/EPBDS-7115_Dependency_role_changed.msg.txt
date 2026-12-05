@@ -1,0 +1,1 @@
+ERROR: business-properties/age.properties: A dimension keeps its '@from' of a lower layer: the tables of that layer would not be read.

@@ -1,0 +1,1 @@
+ERROR: business-properties/product.properties:2: '~pattern.message' needs a '@pattern'.

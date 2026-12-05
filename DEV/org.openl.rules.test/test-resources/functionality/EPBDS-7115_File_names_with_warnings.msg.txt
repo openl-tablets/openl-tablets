@@ -1,0 +1,2 @@
+Message: The list of values has no code 'PHONE'.
+WARN: File 'rules/Bonus' does not match file name pattern 'Offer-%channel%'.
