@@ -2,6 +2,7 @@ package org.openl.rules.types.impl;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.Date;
@@ -235,6 +236,20 @@ class DispatchPlanTest {
         assertTrue(min.comparePriority(medium, high) < 0);
         assertTrue(max.comparePriority(medium, new TableProperties()) < 0);
         assertEquals(0, max.comparePriority(high, tier("minRiskTier", "HIGH")));
+    }
+
+    @Test
+    void valueOfAnotherTypeIsAnErrorThatNamesTheAttribute() {
+        var plan = DispatchPlan.of(PropertyModelLoader.load(List.of(PropertyModel.builtIn()),
+            Map.of("age.properties", "@type=Integer\n@from=minAge\n")));
+        var context = new DefaultRulesRuntimeContext();
+        context.setValue("age", 20L);
+        var table = table(properties -> properties.setFieldValue("minAge", 18));
+
+        var e = assertThrows(IllegalArgumentException.class, () -> fits(plan, table, context));
+
+        assertEquals("Value '20' of the attribute 'age' of the runtime context is of the type Long, which is not the "
+                + "type of the property 'minAge'.", e.getMessage());
     }
 
     /** A dimension whose codes are not in the order of the alphabet. */

@@ -29,7 +29,8 @@ import org.openl.types.IOpenMethod;
 @SuppressWarnings("java:S1135")
 // TODO: refactor invoke functionality. Use org.openl.rules.method.RulesMethodInvoker.
 public class MatchingOpenMethodDispatcher extends OpenMethodDispatcher {
-    private List<IOpenMethod> candidatesSorted;
+    private List<IOpenMethod> candidatesSorted = List.of();
+    private boolean sorted;
 
     @Setter
     private IOpenMethod decisionTableOpenMethod;
@@ -49,7 +50,7 @@ public class MatchingOpenMethodDispatcher extends OpenMethodDispatcher {
     @Override
     public void addMethod(IOpenMethod candidate) {
         super.addMethod(candidate);
-        candidatesSorted = null;
+        sorted = false;
     }
 
     // The message breaks lines with \n so it reads the same on every platform.
@@ -58,8 +59,10 @@ public class MatchingOpenMethodDispatcher extends OpenMethodDispatcher {
     protected IOpenMethod findMatchingMethod(List<IOpenMethod> candidates, IRuntimeContext context) {
         var selected = new HashSet<>(candidates);
 
-        selectCandidates(selected, (IRulesRuntimeContext) context);
-        maxMinSelectCandidates(selected, (IRulesRuntimeContext) context);
+        var plan = plan();
+        var checks = plan.checks((IRulesRuntimeContext) context);
+        selectCandidates(selected, (IRulesRuntimeContext) context, checks);
+        maxMinSelectCandidates(selected, plan, checks);
 
         return switch (selected.size()) {
             case 0 -> throw new OpenLRuntimeException(
@@ -101,15 +104,14 @@ public class MatchingOpenMethodDispatcher extends OpenMethodDispatcher {
         return getDispatcherTable().getMember().getInfo();
     }
 
-    private void maxMinSelectCandidates(Set<IOpenMethod> selected, IRulesRuntimeContext context) {
+    private void maxMinSelectCandidates(Set<IOpenMethod> selected, DispatchPlan plan, List<DispatchPlan.Check> checks) {
         // If more that one method
         if (selected.size() > 1) {
             var notPriorMethods = new ArrayList<IOpenMethod>();
 
-            var checks = plan().checks(context);
             // Find the most high priority method
             var mostPriority = new ArrayList<IOpenMethod>();
-            selectMaxMinPriority(selected, mostPriority, notPriorMethods);
+            selectMaxMinPriority(selected, plan, mostPriority, notPriorMethods);
             notPriorMethods.forEach(selected::remove);
             if (selected.size() > 1) {
                 notPriorMethods.clear();
@@ -130,6 +132,7 @@ public class MatchingOpenMethodDispatcher extends OpenMethodDispatcher {
      * Splits the candidates into the methods of the highest max/min priority and the others.
      */
     private void selectMaxMinPriority(Set<IOpenMethod> selected,
+                                      DispatchPlan plan,
                                       List<IOpenMethod> mostPriority,
                                       List<IOpenMethod> notPriorMethods) {
         ITableProperties mostPriorityProperties = null;
@@ -140,7 +143,7 @@ public class MatchingOpenMethodDispatcher extends OpenMethodDispatcher {
                 mostPriorityProperties = PropertiesHelper.getTableProperties(candidate);
             } else {
                 ITableProperties candidateProperties = PropertiesHelper.getTableProperties(candidate);
-                var cmp = plan().comparePriority(candidateProperties, mostPriorityProperties);
+                var cmp = plan.comparePriority(candidateProperties, mostPriorityProperties);
                 if (cmp < 0) {
                     notPriorMethods.addAll(mostPriority);
                     mostPriority.clear();
@@ -186,19 +189,23 @@ public class MatchingOpenMethodDispatcher extends OpenMethodDispatcher {
         }
     }
 
-    private void selectCandidates(Set<IOpenMethod> selected, IRulesRuntimeContext context) {
-        var nomatched = new ArrayList<IOpenMethod>();
+    private void selectCandidates(Set<IOpenMethod> selected,
+                                  IRulesRuntimeContext context,
+                                  List<DispatchPlan.Check> checks) {
+        if (!checks.isEmpty()) {
+            selected.removeIf(method -> !fits(PropertiesHelper.getTableProperties(method), context, checks));
+        }
+    }
 
-        var checks = plan().checks(context);
-
-        for (IOpenMethod method : selected) {
-            ITableProperties props = PropertiesHelper.getTableProperties(method);
-            if (!checks.stream().allMatch(check -> check.fits(props, context))) {
-                nomatched.add(method);
+    private static boolean fits(ITableProperties properties,
+                                IRulesRuntimeContext context,
+                                List<DispatchPlan.Check> checks) {
+        for (var check : checks) {
+            if (!check.fits(properties, context)) {
+                return false;
             }
         }
-
-        nomatched.forEach(selected::remove);
+        return true;
     }
 
     private String toString(Collection<IOpenMethod> methods) {
@@ -214,13 +221,13 @@ public class MatchingOpenMethodDispatcher extends OpenMethodDispatcher {
 
     @Override
     public List<IOpenMethod> getCandidates() {
-        List<IOpenMethod> sorted = candidatesSorted;
-        if (sorted == null) {
-            sorted = new ArrayList<>(super.getCandidates());
-            sorted.sort(Comparator.comparing(PropertiesHelper::getTableProperties, plan().order()));
-            candidatesSorted = sorted;
+        if (!sorted) {
+            var candidates = new ArrayList<>(super.getCandidates());
+            candidates.sort(Comparator.comparing(PropertiesHelper::getTableProperties, plan().order()));
+            candidatesSorted = candidates;
+            sorted = true;
         }
-        return sorted;
+        return candidatesSorted;
     }
 
 }

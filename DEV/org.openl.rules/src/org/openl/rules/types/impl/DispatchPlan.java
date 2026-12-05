@@ -1,8 +1,11 @@
 package org.openl.rules.types.impl;
 
+import java.util.AbstractList;
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 import org.jspecify.annotations.NullMarked;
 import org.jspecify.annotations.Nullable;
@@ -74,7 +77,13 @@ public final class DispatchPlan {
 
     /** The checks a context takes part in: those of the attributes it gives a value. */
     public List<Check> checks(IRulesRuntimeContext context) {
-        return checks.stream().filter(check -> context.getValue(check.attribute()) != null).toList();
+        var taken = new ArrayList<Check>(checks.size());
+        for (var check : checks) {
+            if (context.getValue(check.attribute()) != null) {
+                taken.add(check);
+            }
+        }
+        return taken;
     }
 
     /**
@@ -100,7 +109,36 @@ public final class DispatchPlan {
 
     /** The codes of the dimension in the order of its file; none for a dimension that takes any value. */
     private static List<String> codes(@Nullable Dimension dimension) {
-        return dimension == null ? List.of() : dimension.codes();
+        return dimension == null || dimension.codes().isEmpty() ? List.of() : new Codes(dimension.codes());
+    }
+
+    /** The codes of a dimension, which finds the place of a code without going through the list. */
+    private static final class Codes extends AbstractList<String> {
+
+        private final List<String> codes;
+        private final Map<Object, Integer> places = new HashMap<>();
+
+        Codes(List<String> codes) {
+            this.codes = codes;
+            for (var place = codes.size() - 1; place >= 0; place--) {
+                places.put(codes.get(place), place);
+            }
+        }
+
+        @Override
+        public String get(int index) {
+            return codes.get(index);
+        }
+
+        @Override
+        public int size() {
+            return codes.size();
+        }
+
+        @Override
+        public int indexOf(Object code) {
+            return places.getOrDefault(code, -1);
+        }
     }
 
     private static Comparator<ITableProperties> comparator(PriorityRule rule, List<String> codes) {
@@ -192,6 +230,17 @@ public final class DispatchPlan {
             if (value == null || expected == null) {
                 return true;
             }
+            try {
+                return compared(value, expected);
+            } catch (ClassCastException e) {
+                throw new IllegalArgumentException(
+                    "Value '%s' of the attribute '%s' of the runtime context is of the type %s, which is not the type of the property '%s'."
+                        .formatted(expected, attribute, expected.getClass().getSimpleName(), property),
+                    e);
+            }
+        }
+
+        private boolean compared(Object value, Object expected) {
             return switch (role) {
                 case FROM -> compare(codes, value, expected) <= 0;
                 case TO -> compare(codes, value, expected) >= 0;
