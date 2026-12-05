@@ -62,6 +62,8 @@ The following table contains a list of **Business Dimension** properties used in
 | Origin                       | origin                          |                            | Module Category Table                    | Enum     | Origin of rule to enable hierarchy of more generic <br/>and more specific rules.                                                                                                                                                                                      |
 | Nature                       | nature                          | nature                     | Module Category Table                    | String   | Property of any kind holding user-defined <br/>business meaning.                                                                                                                                                                                                      |
 
+These are the built-in properties. A project can add Business Dimension properties of its own and change the values of the built-in ones, as described in [Business Properties of a Project](11-business-properties-of-a-project.md#business-properties-of-a-project).
+
 The table properties can be obtained using the following syntax:
 
 | Variable                     | Description                     |

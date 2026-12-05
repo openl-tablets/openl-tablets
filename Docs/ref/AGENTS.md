@@ -24,6 +24,8 @@ Reference sheets and specification for OpenL Tablets, optimized for human scanni
 Verify content against source code, not existing docs:
 
 - `DefaultPropertyDefinitions.java` — all table properties
+- `PropertyModelLoader.java` and the files of `org/openl/rules/business-properties` — the format of `business-properties`
+  and the built-in dimensions
 - `IXlsTableNames.java` — table type keywords
 - `RulesDeploy.java` — rules-deploy.xml model
 - `ProjectDescriptor.java` — rules.xml model

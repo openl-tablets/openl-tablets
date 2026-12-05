@@ -27,7 +27,8 @@ Studio.
 - [Developer Guide](developer-guides/index.md) — rules projects, the business language, externalized configuration, and
   invoking rules from Java.
 - Reference sheets: [Table Types](ref/table-types.md), [Rules Project Structure](ref/project-structure.md),
-  [rules.xml](ref/rules.xml.md), [rules-deploy.xml](ref/rules-deploy.xml.md), and the
+  [rules.xml](ref/rules.xml.md), [rules-deploy.xml](ref/rules-deploy.xml.md),
+  [Business Properties](ref/business-properties.md), and the
   [OpenL Maven Plugin](ref/openl-maven-plugin.md).
 
 ## Contributing to OpenL Tablets

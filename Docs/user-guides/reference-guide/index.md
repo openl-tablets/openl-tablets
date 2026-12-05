@@ -58,6 +58,7 @@ Specialized table types for specific use cases:
 - [Properties in File Names](02-working-with-openl-tables/04-table-properties/08-properties-defined-in-the-file-name.md) - File name-based properties
 - [Properties in Folder Names](02-working-with-openl-tables/04-table-properties/09-properties-defined-in-the-folder-name.md) - Folder-based properties
 - [Keywords Usage in File Names](02-working-with-openl-tables/04-table-properties/10-keywords-usage-in-a-file-name.md) - File name keywords
+- [Business Properties of a Project](02-working-with-openl-tables/04-table-properties/11-business-properties-of-a-project.md) - Dimensions and values a project declares as text files
 
 ### OpenL Tablets Functions and Supported Data Types
 

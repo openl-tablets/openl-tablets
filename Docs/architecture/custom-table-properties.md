@@ -920,10 +920,10 @@ Each stage is one change that builds and passes on its own.
     - Not done: OpenL Studio shows the texts of the file with no language, as it has one language itself. The
       help of the file name pattern lists the built-in property names only. The files are edited as text; a form
       for them is a later step.
-9. **Documentation.** `Docs/ref/business-properties.md` as the specification, with the properties reference of
-   `Docs/ref/table-types.md` pointing at the built-in files; `Docs/ref/project-structure.md`; the Reference Guide
-   pages of the table properties and of the context variables; `Docs/developer-guides/rules-projects.md`, which tells
-   to edit the workbook and to run `GenRulesCode`; the example in `Example-4-Reference-Guide`.
+9. **Documentation.** Done. [`ref/business-properties.md`](../ref/business-properties.md) is the specification;
+   `ref/table-types.md`, `ref/project-structure.md` and `ref/rules.xml.md` point at it. The Reference Guide has the
+   page **Business Properties of a Project**, linked from the pages of rule versioning, of the file name pattern
+   and of the context variables of a Test table. `developer-guides/rules-projects.md` describes the built-in files.
 
 Stages 1 to 3 change nothing a user sees, and already solve the binary source and the generator.
 
