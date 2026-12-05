@@ -112,7 +112,8 @@ class RuntimeContextModuleTest {
         var e = assertThrows(InvalidFormatException.class,
             () -> mapper(false).readValue(json, DefaultRulesRuntimeContext.class));
 
-        assertTrue(e.getOriginalMessage().equals(message), e::getOriginalMessage);
+        assertEquals(message, e.getOriginalMessage());
+        assertEquals(message, JsonErrorMessages.describe(e));
     }
 
     @Test

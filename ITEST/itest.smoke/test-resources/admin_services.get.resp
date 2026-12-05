@@ -4,6 +4,16 @@ Content-Type: application/json
 [
   {
     "startedTime": "#####",
+    "name": "business-properties_business-properties",
+    "servicePath": "business-properties/business-properties",
+    "urls": {
+      "RESTFUL": "business-properties"
+    },
+    "hasManifest": false,
+    "deploymentName": "business-properties",
+    "status": "DEPLOYED"
+  }, {
+    "startedTime": "#####",
     "name": "multi_project_project1(version=2.0)",
     "servicePath": "multimodule/project1",
     "urls": {

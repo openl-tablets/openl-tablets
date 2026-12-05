@@ -1,0 +1,2 @@
+GET /business-properties/openapi.json HTTP/1.1
+
