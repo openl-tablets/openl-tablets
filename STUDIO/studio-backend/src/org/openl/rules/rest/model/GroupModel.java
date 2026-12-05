@@ -2,12 +2,11 @@ package org.openl.rules.rest.model;
 
 import lombok.Getter;
 
+@Getter
 public class GroupModel {
 
-    @Getter
     private String name;
 
-    @Getter
     private GroupType type;
 
     public GroupModel setName(String name) {

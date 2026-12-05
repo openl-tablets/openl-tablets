@@ -4,13 +4,11 @@ import lombok.Getter;
 import lombok.Setter;
 import org.junit.jupiter.api.Disabled;
 
+@Getter
+@Setter
 @Disabled("Auxiliary class")
 public class TestObj {
-    @Getter
-    @Setter
     private String tempLevel;
-    @Getter
-    @Setter
     private Integer wind;
 
     public TestObj(String tempLevel, int wind) {

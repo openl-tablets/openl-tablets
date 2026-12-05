@@ -7,15 +7,14 @@ import lombok.RequiredArgsConstructor;
 
 import org.openl.security.acl.permission.AclRole;
 
+@Getter
 @RequiredArgsConstructor
 @Schema(description = "ACL Role Model")
 public class AclRoleModel {
 
-    @Getter
     @Parameter(description = "Code", required = true)
     private final AclRole code;
 
-    @Getter
     @Parameter(description = "Description", required = true)
     private final String description;
 

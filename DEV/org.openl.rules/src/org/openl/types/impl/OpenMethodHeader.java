@@ -14,6 +14,7 @@ import org.openl.util.text.ILocation;
 /**
  * @author snshor
  */
+@Setter
 public class OpenMethodHeader implements IOpenMethodHeader {
 
     @Getter
@@ -21,16 +22,12 @@ public class OpenMethodHeader implements IOpenMethodHeader {
     @Getter
     private final IMethodSignature signature;
     @Getter
-    @Setter
     private IOpenClass declaringClass;
-    @Setter
     private IOpenClass typeClass;
 
     @Getter
-    @Setter
     private ILocation typeLocation;
     @Getter
-    @Setter
     private ILocation[] paramTypeLocations;
 
     public OpenMethodHeader(String name,

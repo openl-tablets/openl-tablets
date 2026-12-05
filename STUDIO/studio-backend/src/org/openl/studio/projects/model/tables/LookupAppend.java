@@ -12,15 +12,13 @@ import lombok.Setter;
  *
  * @author Vladyslav Pikus
  */
+@Getter
+@Setter
 public class LookupAppend implements AppendTableView {
 
-    @Getter
     @Schema(description = "Type of lookup table (SmartLookup or SimpleLookup)")
-    @Setter
     public String tableType;
 
-    @Getter
     @Schema(description = "Data rows with hierarchical structure to append")
-    @Setter
     private List<LinkedHashMap<String, Object>> rows;
 }

@@ -7,17 +7,15 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.Getter;
 import lombok.Setter;
 
+@Getter
+@Setter
 public final class KafkaDeploy {
 
 
-    @Getter
     @JsonProperty("service")
-    @Setter
     private KafkaServiceConfig serviceConfig;
 
-    @Getter
     @JsonProperty("methods")
-    @Setter
     private List<KafkaMethodConfig> methodConfigs = new ArrayList<>();
 
 }

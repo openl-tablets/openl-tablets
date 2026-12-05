@@ -5,27 +5,15 @@ import java.util.Objects;
 import lombok.Getter;
 import lombok.Setter;
 
+@Getter
+@Setter
 public class PathInfo {
-    @Getter
-    @Setter
     private String originalPath;
-    @Getter
-    @Setter
     private String formattedPath;
-    @Getter
-    @Setter
     private String consumes;
-    @Getter
-    @Setter
     private String produces;
-    @Getter
-    @Setter
     private Operation operation;
-    @Getter
-    @Setter
     private TypeInfo returnType;
-    @Getter
-    @Setter
     private InputParameter runtimeContextParameter;
 
     public PathInfo() {

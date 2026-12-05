@@ -7,14 +7,13 @@ import jakarta.validation.constraints.Size;
 import io.swagger.v3.oas.annotations.Parameter;
 import lombok.Getter;
 
+@Getter
 public class UserEditModel extends UserInfoModel {
 
-    @Getter
     @Size(max = 25, message = "{openl.constraints.size.max.message}")
     @Parameter(description = "Password", example = "qwerty")
     private String password;
 
-    @Getter
     @Parameter(description = "Assigned Groups")
     private Set<String> groups;
 

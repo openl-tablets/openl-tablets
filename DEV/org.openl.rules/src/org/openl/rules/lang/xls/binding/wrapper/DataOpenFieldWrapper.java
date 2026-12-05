@@ -8,6 +8,7 @@ import org.openl.rules.data.DataOpenField;
 import org.openl.rules.lang.xls.binding.wrapper.base.WrapperValidation;
 import org.openl.types.IOpenClass;
 
+@Getter
 @RequiredArgsConstructor
 public class DataOpenFieldWrapper extends DataOpenField {
     static {
@@ -15,9 +16,7 @@ public class DataOpenFieldWrapper extends DataOpenField {
     }
 
     @Delegate
-    @Getter
     private final DataOpenField delegate;
-    @Getter
     private final IOpenClass type;
 
     @Override

@@ -5,11 +5,10 @@ import lombok.Getter;
 /**
  * @author snshor
  */
+@Getter
 public class GridTable extends AGridTable {
 
-    @Getter
     private final IGridRegion region;
-    @Getter
     private final IGrid grid;
 
     public GridTable(IGridRegion reg, IGrid grid) {

@@ -5,12 +5,11 @@ import java.util.Objects;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 
+@Getter
 @RequiredArgsConstructor
 public class Cursor {
 
-    @Getter
     private final int column;
-    @Getter
     private final int row;
 
     public Cursor moveLeft(int x) {

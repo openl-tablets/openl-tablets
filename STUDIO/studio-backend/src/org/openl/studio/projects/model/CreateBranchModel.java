@@ -11,15 +11,13 @@ import lombok.Setter;
  *
  * @author Vladyslav Pikus
  */
+@Getter
+@Setter
 public class CreateBranchModel {
 
-    @Getter
     @NotNull
-    @Setter
     private String branch;
 
-    @Getter
     @Parameter(description = "Revision to branch from. Allows to branch from specific revision, tag or another branch. If not specified, HEAD revision will be used.")
-    @Setter
     private String revision;
 }

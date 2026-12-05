@@ -8,13 +8,12 @@ import lombok.Setter;
 
 import org.openl.rules.model.scaffolding.Model;
 
+@Setter
 public class EnvironmentModel implements Model {
     public static final String ENVIRONMENT = "Environment";
     @Getter
-    @Setter
     private List<String> imports = new ArrayList<>();
     @Getter
-    @Setter
     private List<String> dependencies = new ArrayList<>();
 
     public EnvironmentModel() {

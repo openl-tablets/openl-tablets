@@ -13,34 +13,30 @@ import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import lombok.Setter;
 
+@Setter
 public class Pet {
 
     @Getter
     @JsonProperty("tags")
-    @Setter
     private List<Tag> tags;
 
     @Getter
     @JsonProperty("category")
-    @Setter
     private Category category;
 
     @Getter
     @JsonProperty("id")
-    @Setter
     private Long id;
 
     @Getter
     @JsonProperty("name")
     @Parameter(example = "doggie")
-    @Setter
     @NotNull
     private String name;
 
     @Getter
     @JsonProperty("photoUrls")
     @NotNull
-    @Setter
     private List<String> photoUrls = new ArrayList<>();
 
     /**
@@ -76,6 +72,5 @@ public class Pet {
     @Getter
     @JsonProperty("status")
     @Parameter(description = "pet status in the store")
-    @Setter
     private StatusEnum status;
 }

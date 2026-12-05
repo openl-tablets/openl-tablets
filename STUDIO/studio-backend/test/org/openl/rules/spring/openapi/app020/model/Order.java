@@ -12,29 +12,25 @@ import lombok.RequiredArgsConstructor;
 import lombok.Setter;
 import org.springframework.format.annotation.DateTimeFormat;
 
+@Setter
 public class Order {
     @Getter
     @JsonProperty("complete")
-    @Setter
     private Boolean complete;
 
     @Getter
     @JsonProperty("id")
-    @Setter
     private Long id;
 
     @Getter
     @JsonProperty("petId")
-    @Setter
     private Long petId;
 
     @Getter
     @JsonProperty("quantity")
-    @Setter
     private Integer quantity;
 
     @JsonProperty("shipDate")
-    @Setter
     @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME)
     @Getter
     private OffsetDateTime shipDate;
@@ -72,6 +68,5 @@ public class Order {
     @Getter
     @JsonProperty("status")
     @Schema(description = "Order Status")
-    @Setter
     private StatusEnum status;
 }

@@ -12,13 +12,11 @@ import org.openl.types.Invokable;
  * The <code>RuntimeOperation</code> class describes operation in common. Contains link to source of this operation and
  * can be executed with debug mode.
  */
+@Getter
+@Setter
 public abstract class RuntimeOperation implements Invokable<Object, TBasicContextHolderEnv> {
-    @Getter
-    @Setter
     private AlgorithmOperationSource sourceCode;
 
-    @Getter
-    @Setter
     private String nameForDebug;
 
     /**

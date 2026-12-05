@@ -6,10 +6,9 @@ import lombok.Getter;
 
 import org.openl.util.text.ILocation;
 
+@Getter
 public class ExpressionIdentifier {
-    @Getter
     private final String identifier;
-    @Getter
     private final ILocation location;
 
     public ExpressionIdentifier(String identifier, ILocation location) {

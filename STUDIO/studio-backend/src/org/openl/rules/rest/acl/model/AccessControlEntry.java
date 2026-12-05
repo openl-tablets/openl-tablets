@@ -10,18 +10,17 @@ import lombok.extern.jackson.Jacksonized;
 
 import org.openl.security.acl.permission.AclRole;
 
+@Getter
 @Schema(description = "Assigns a role to a subject for a given resource")
 @lombok.Builder(builderClassName = "Builder")
 @Jacksonized
 public class AccessControlEntry {
 
 
-    @Getter
     @Parameter(description = "Name of the role to assign")
     @NotNull
     private final AclRole role;
 
-    @Getter
     @Parameter(description = "The subject to whom the role is assigned")
     @NotNull
     @Valid

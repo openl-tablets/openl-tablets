@@ -6,17 +6,15 @@ import io.swagger.v3.oas.annotations.Parameter;
 import lombok.Getter;
 import lombok.Setter;
 
+@Getter
+@Setter
 public class RepositoriesBatchRequest {
 
-    @Getter
     @Parameter(description = "Design repositories")
-    @Setter
     @Valid
     private RepositoriesBatchModel design;
 
-    @Getter
     @Parameter(description = "Production repositories")
-    @Setter
     @Valid
     private RepositoriesBatchModel production;
 

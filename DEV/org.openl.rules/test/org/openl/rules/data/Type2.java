@@ -3,13 +3,11 @@ package org.openl.rules.data;
 import lombok.Getter;
 import lombok.Setter;
 
+@Getter
+@Setter
 public class Type2 {
 
-    @Getter
-    @Setter
     private String name;
-    @Getter
-    @Setter
     private Type1[] types;
 
     public Type2() {

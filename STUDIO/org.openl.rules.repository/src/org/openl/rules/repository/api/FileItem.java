@@ -10,10 +10,9 @@ import lombok.Getter;
 /**
  * @author Yury Molchan
  */
+@Getter
 public class FileItem implements Closeable {
-    @Getter
     private final FileData data;
-    @Getter
     private final InputStream stream;
 
     /**

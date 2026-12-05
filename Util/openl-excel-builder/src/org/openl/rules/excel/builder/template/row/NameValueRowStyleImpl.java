@@ -4,11 +4,10 @@ import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import org.apache.poi.ss.usermodel.CellStyle;
 
+@Getter
 @RequiredArgsConstructor
 public class NameValueRowStyleImpl implements NameValueRowStyle {
 
-    @Getter
     private final CellStyle nameStyle;
-    @Getter
     private final CellStyle valueStyle;
 }

@@ -8,12 +8,11 @@ import lombok.RequiredArgsConstructor;
  *
  * @author Vladyslav Pikus
  */
+@Getter
 @RequiredArgsConstructor
 public class WorkbookDiffResult {
 
-    @Getter
     private final SheetDiffResult sheetDiffResult;
-    @Getter
     private final HSSFPaletteDiffResult paletteDiffResult;
 
     public boolean hasConflicts() {

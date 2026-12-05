@@ -4,11 +4,10 @@ import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import org.apache.poi.ss.util.CellRangeAddress;
 
+@Getter
 @RequiredArgsConstructor
 public class CellRangeSettings {
-    @Getter
     private final int height;
-    @Getter
     private final int width;
 
     public CellRangeSettings(CellRangeAddress cellRangeAddress) {

@@ -7,17 +7,13 @@ import lombok.Setter;
 
 import org.openl.excel.parser.SheetDescriptor;
 
+@Setter
+@Getter
 @RequiredArgsConstructor(access = AccessLevel.PACKAGE)
 public class DOMSheetDescriptor implements SheetDescriptor {
-    @Getter
     private final String name;
-    @Getter
     private final int index;
 
-    @Getter
-    @Setter
     private int firstRowNum;
-    @Getter
-    @Setter
     private int firstColNum;
 }

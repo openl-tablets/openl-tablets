@@ -7,6 +7,7 @@ import lombok.Setter;
 
 import org.openl.excel.parser.SheetDescriptor;
 
+@Setter
 @RequiredArgsConstructor(access = AccessLevel.PACKAGE)
 @Getter
 public final class SAXSheetDescriptor implements SheetDescriptor {
@@ -14,8 +15,6 @@ public final class SAXSheetDescriptor implements SheetDescriptor {
     private final int index;
     private final String relationId;
 
-    @Setter
     private int firstRowNum;
-    @Setter
     private int firstColNum;
 }

@@ -8,6 +8,7 @@ import org.openl.rules.constants.ConstantOpenField;
 import org.openl.rules.lang.xls.binding.wrapper.base.WrapperValidation;
 import org.openl.types.IOpenClass;
 
+@Getter
 @RequiredArgsConstructor
 public class ConstantOpenFieldWrapper extends ConstantOpenField {
     static {
@@ -16,9 +17,7 @@ public class ConstantOpenFieldWrapper extends ConstantOpenField {
     }
 
     @Delegate
-    @Getter
     private final ConstantOpenField delegate;
-    @Getter
     private final IOpenClass type;
 
     @Override

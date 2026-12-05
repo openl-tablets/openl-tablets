@@ -8,12 +8,11 @@ import lombok.RequiredArgsConstructor;
 import software.amazon.awssdk.regions.Region;
 import software.amazon.awssdk.regions.RegionMetadata;
 
+@Getter
 @RequiredArgsConstructor(access = AccessLevel.PRIVATE)
 public class AWSS3Region {
 
-    @Getter
     private final String id;
-    @Getter
     private final String description;
 
     public static AWSS3Region from(Region region) {

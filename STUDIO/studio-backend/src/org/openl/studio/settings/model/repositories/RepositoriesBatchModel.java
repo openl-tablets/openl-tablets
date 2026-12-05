@@ -7,16 +7,14 @@ import io.swagger.v3.oas.annotations.Parameter;
 import lombok.Getter;
 import lombok.Setter;
 
+@Getter
+@Setter
 public class RepositoriesBatchModel {
 
-    @Getter
     @Parameter(description = "List of repository settings to create or update")
-    @Setter
     @Valid
     private List<CURepositoryConfigurationModel> createOrUpdate;
 
-    @Getter
     @Parameter(description = "List of repository IDs to delete")
-    @Setter
     private List<String> delete;
 }

@@ -6,17 +6,14 @@ import lombok.Setter;
 
 import org.openl.rules.table.IGridTable;
 
+@Setter
 @RequiredArgsConstructor
 @Getter
 public class TablePart {
 
-    @Setter
     String partName;
-    @Setter
     int part;
-    @Setter
     boolean vertical;
-    @Setter
     int size;
 
     final IGridTable table;

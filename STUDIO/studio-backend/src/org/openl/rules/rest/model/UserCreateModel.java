@@ -10,9 +10,9 @@ import org.openl.rules.rest.validation.InternalPasswordConstraint;
 import org.openl.rules.rest.validation.UsernameExistsConstraint;
 import org.openl.rules.security.standalone.persistence.UsernameConstraints;
 
+@Getter
 public class UserCreateModel extends UserEditModel {
 
-    @Getter
     @NotBlank
     @Size(max = 25, message = "{openl.constraints.size.max.message}")
     @UsernameConstraints
@@ -20,7 +20,6 @@ public class UserCreateModel extends UserEditModel {
     @Parameter(description = "Username", example = "jdoe")
     private String username;
 
-    @Getter
     @InternalPasswordConstraint
     private InternalPasswordModel internalPassword;
 

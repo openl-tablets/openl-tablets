@@ -4,14 +4,12 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.Getter;
 import lombok.Setter;
 
+@Getter
+@Setter
 public class KafkaMethodConfig extends KafkaServiceConfig {
-    @Getter
     @JsonProperty(value = "method.name", required = true)
-    @Setter
     private String methodName;
 
-    @Getter
     @JsonProperty("method.parameters")
-    @Setter
     private String methodParameters;
 }

@@ -5,20 +5,14 @@ import java.util.Objects;
 import lombok.Getter;
 import lombok.Setter;
 
+@Setter
+@Getter
 public class TypeInfo {
 
-    @Getter
-    @Setter
     private String javaName;
-    @Getter
     private final String simpleName;
-    @Getter
-    @Setter
     private Type type;
-    @Getter
-    @Setter
     private int dimension;
-    @Getter
     private final boolean reference;
 
     public TypeInfo(Class<?> javaName) {

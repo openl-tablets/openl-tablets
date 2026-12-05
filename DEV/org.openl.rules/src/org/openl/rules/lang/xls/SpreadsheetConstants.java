@@ -3,11 +3,10 @@ package org.openl.rules.lang.xls;
 import lombok.Getter;
 import org.apache.poi.ss.SpreadsheetVersion;
 
+@Getter
 public class SpreadsheetConstants {
 
-    @Getter
     private final int maxRowIndex;
-    @Getter
     private final int maxColumnIndex;
 
     public SpreadsheetConstants(SpreadsheetVersion spreadsheetVersion) {

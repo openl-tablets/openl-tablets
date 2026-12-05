@@ -9,12 +9,11 @@ import org.openl.types.IOpenClass;
 import org.openl.types.impl.ADefaultOpenField;
 import org.openl.vm.IRuntimeEnv;
 
+@Getter
 @RequiredArgsConstructor(access = AccessLevel.PACKAGE)
 public class ConditionOrActionParameterField extends ADefaultOpenField {
 
-    @Getter
     private final IBaseDecisionRow conditionOrAction;
-    @Getter
     private final int paramNum;
 
     @Override

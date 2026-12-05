@@ -9,10 +9,9 @@ import org.openl.vm.IRuntimeEnv;
 /**
  * @author snshor
  */
+@Getter
 public class LiteralBoundNode extends ABoundNode {
-    @Getter
     protected final Object value;
-    @Getter
     protected final IOpenClass type;
 
     public LiteralBoundNode(ISyntaxNode syntaxNode, Object value, IOpenClass type) {

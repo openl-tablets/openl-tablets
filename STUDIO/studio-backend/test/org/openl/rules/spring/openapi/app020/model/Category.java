@@ -7,14 +7,12 @@ import lombok.Setter;
 /**
  * Category
  */
+@Getter
+@Setter
 public class Category {
-    @Getter
     @JsonProperty("id")
-    @Setter
     private Long id;
 
-    @Getter
     @JsonProperty("name")
-    @Setter
     private String name;
 }
