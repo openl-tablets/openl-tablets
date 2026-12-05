@@ -6,13 +6,16 @@ import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
+import java.util.function.Supplier;
 import java.util.stream.Collectors;
 
+import lombok.Synchronized;
 import org.jspecify.annotations.Nullable;
 
 import org.openl.rules.table.properties.def.OpenLPropertyDefinitions;
@@ -57,6 +60,7 @@ public final class PropertyModel {
     private final Map<String, PropertyModelLoader.Source> sources;
     private final Map<String, PropertyModelLoader.Source> locales;
     private final Set<String> reservedNames;
+    private final Map<Object, Object> derived = new HashMap<>();
 
     PropertyModel(List<Dimension> dimensions,
                   List<PriorityRule> priority,
@@ -78,6 +82,23 @@ public final class PropertyModel {
     /** The model of the business properties OpenL Tablets ships. */
     public static PropertyModel builtIn() {
         return BuiltIn.MODEL;
+    }
+
+    /**
+     * Gives what is built from the model once and kept with it, such as the definitions of its table properties.
+     *
+     * @param key     tells the built things apart
+     * @param factory builds the thing the first time it is asked for
+     */
+    @Synchronized("derived")
+    @SuppressWarnings("unchecked")
+    public <T> T derived(Object key, Supplier<T> factory) {
+        var value = derived.get(key);
+        if (value == null) {
+            value = factory.get();
+            derived.put(key, value);
+        }
+        return (T) value;
     }
 
     /** The dimensions and the labels, in the order they were declared. */

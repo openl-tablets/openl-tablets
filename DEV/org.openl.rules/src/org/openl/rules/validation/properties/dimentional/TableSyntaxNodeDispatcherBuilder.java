@@ -378,7 +378,7 @@ public class TableSyntaxNodeDispatcherBuilder {
      */
     private boolean isSuitable(TablePropertyDefinition dimensionProperty, List<ITableProperties> methodsProperties) {
         return dimensionProperty.getExpression() != null
-                && !TablePropertyDefinition.DISABLED.equals(dimensionProperty.getDeprecation())
+                && !dimensionProperty.isDisabled()
                 && isPropertyPresented(dimensionProperty.getName(), methodsProperties);
     }
 

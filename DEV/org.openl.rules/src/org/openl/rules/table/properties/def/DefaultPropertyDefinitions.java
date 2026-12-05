@@ -2,6 +2,7 @@ package org.openl.rules.table.properties.def;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.stream.Collectors;
 
@@ -22,6 +23,7 @@ import org.openl.rules.table.properties.model.Dimension;
 import org.openl.rules.table.properties.model.PriorityRule;
 import org.openl.rules.table.properties.model.PropertyModel;
 import org.openl.rules.table.properties.model.Role;
+import org.openl.rules.table.properties.model.Status;
 import org.openl.rules.table.properties.model.TableProperty;
 import org.openl.rules.table.properties.model.ValueType;
 import org.openl.types.IOpenClass;
@@ -61,11 +63,8 @@ public final class DefaultPropertyDefinitions {
             "usState",
             UsStatesEnum.class);
 
-    /** How a table property of a role is compared with the attribute of its dimension. */
-    private static final Map<Role, String> OPERATIONS = Map
-            .of(Role.FROM, "le", Role.TO, "ge", Role.IN, "contains", Role.IS, "eq");
-
-    private static final TablePropertyDefinition[] definitions = definitions(PropertyModel.builtIn());
+    private static final TablePropertyDefinition[] definitions = definitions(PropertyModel.builtIn(),
+        ValueTypes.of(PropertyModel.builtIn()));
 
     private DefaultPropertyDefinitions() {
     }
@@ -74,10 +73,10 @@ public final class DefaultPropertyDefinitions {
      * Puts the business properties among the properties of OpenL at the places they always had: after the group
      * Info, and the last one at the end.
      */
-    static TablePropertyDefinition[] definitions(PropertyModel model) {
+    static TablePropertyDefinition[] definitions(PropertyModel model, Map<String, IOpenClass> valueTypes) {
         var openl = List.of(OpenLPropertyDefinitions.getDefinitions());
         var info = (int) openl.stream().takeWhile(definition -> INFO.equals(definition.getGroup())).count();
-        var business = businessDefinitions(model);
+        var business = businessDefinitions(model, valueTypes);
         var result = new ArrayList<>(openl.subList(0, info));
         business.stream().filter(definition -> !LAST.equals(definition.getName())).forEach(result::add);
         result.addAll(openl.subList(info, openl.size()));
@@ -85,12 +84,16 @@ public final class DefaultPropertyDefinitions {
         return result.toArray(TablePropertyDefinition[]::new);
     }
 
-    private static List<TablePropertyDefinition> businessDefinitions(PropertyModel model) {
+    private static List<TablePropertyDefinition> businessDefinitions(PropertyModel model,
+                                                                     Map<String, IOpenClass> valueTypes) {
         var ranked = model.priority().stream().map(PriorityRule::property).collect(Collectors.toSet());
         var business = new ArrayList<TablePropertyDefinition>();
         for (var dimension : model.dimensions()) {
             dimension.properties()
-                .forEach(property -> business.add(definition(dimension, property, ranked.contains(property.name()))));
+                .forEach(property -> business.add(definition(dimension,
+                    property,
+                    ranked.contains(property.name()),
+                    valueTypes.get(ValueTypes.name(dimension)))));
         }
         return business;
     }
@@ -100,8 +103,12 @@ public final class DefaultPropertyDefinitions {
      * priority rule names it: the tables that differ by any other label are duplicates.
      *
      * @param ranked whether a priority rule names the property
+     * @param list   the type of the list of values of the dimension, or {@code null} when it has none
      */
-    private static TablePropertyDefinition definition(Dimension dimension, TableProperty property, boolean ranked) {
+    private static TablePropertyDefinition definition(Dimension dimension,
+                                                      TableProperty property,
+                                                      boolean ranked,
+                                                      IOpenClass list) {
         var definition = new TablePropertyDefinition();
         definition.setName(property.name());
         definition.setDisplayName(property.displayName());
@@ -109,15 +116,13 @@ public final class DefaultPropertyDefinitions {
         definition.setGroup(BUSINESS_DIMENSION);
         definition.setDimensional(property.role() != Role.LABEL || ranked);
         definition.setSystem(false);
-        definition.setType(type(dimension, property.role()));
+        definition.setType(type(dimension, property.role(), list));
         definition.setFormat(dimension.type() == ValueType.DATE ? OpenLPropertyDefinitions.DATE_TIME_FORMAT : null);
         definition.setExpression(expression(dimension, property.role()));
         definition.setConstraints(constraints(dimension, property.role()));
-        definition.setDeprecation(switch (dimension.status()) {
-            case ACTIVE -> null;
-            case DEPRECATED -> "deprecated";
-            case DISABLED -> TablePropertyDefinition.DISABLED;
-        });
+        definition.setDeprecation(dimension.status() == Status.ACTIVE ? null
+                : dimension.status().name().toLowerCase(Locale.ROOT));
+        definition.setDisabled(dimension.status() == Status.DISABLED);
         definition.setInheritanceLevel(
             new InheritanceLevel[]{ InheritanceLevel.MODULE, InheritanceLevel.CATEGORY, InheritanceLevel.TABLE });
         definition.setTableType(new XlsNodeTypes[]{ XlsNodeTypes.XLS_DT,
@@ -130,14 +135,13 @@ public final class DefaultPropertyDefinitions {
     }
 
     /** The type of a table property: the type of one value, or an array of it for a list. */
-    private static IOpenClass type(Dimension dimension, Role role) {
-        var list = ValueTypes.of(dimension);
+    private static IOpenClass type(Dimension dimension, Role role, IOpenClass list) {
         var value = list != null ? list : JavaOpenClass.getOpenClass(dimension.type().getJavaType());
         return role == Role.IN ? value.getArrayType(1) : value;
     }
 
     private static MatchingExpression expression(Dimension dimension, Role role) {
-        var operation = OPERATIONS.get(role);
+        var operation = role.getOperation();
         return operation == null ? null : new MatchingExpression("%s(%s)".formatted(operation, dimension.name()));
     }
 

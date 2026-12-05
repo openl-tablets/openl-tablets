@@ -7,6 +7,7 @@ import java.util.TreeMap;
 import org.jspecify.annotations.NullMarked;
 import org.jspecify.annotations.Nullable;
 
+import org.openl.rules.table.properties.def.PropertyDefinitions;
 import org.openl.rules.table.properties.def.ValueTypes;
 import org.openl.rules.table.properties.model.Dimension;
 import org.openl.rules.table.properties.model.PropertyModel;
@@ -37,6 +38,10 @@ public final class ContextAttributes {
         if (model == PropertyModel.builtIn()) {
             return DefaultRulesRuntimeContext.CONTEXT_PROPERTIES;
         }
+        return model.derived(ContextAttributes.class, () -> attributes(model));
+    }
+
+    private static Map<String, Class<?>> attributes(PropertyModel model) {
         var attributes = new TreeMap<>(DefaultRulesRuntimeContext.CONTEXT_PROPERTIES);
         model.dimensions()
             .stream()
@@ -57,7 +62,7 @@ public final class ContextAttributes {
      */
     public static IOpenClass openClass(PropertyModel model) {
         return model == PropertyModel.builtIn() ? JavaOpenClass.getOpenClass(DefaultRulesRuntimeContext.class)
-                : new ContextOpenClass(model);
+                : model.derived(ContextOpenClass.class, () -> new ContextOpenClass(model));
     }
 
     /** Whether the attribute holds a code of a list a project gave in place of a built-in one. */
@@ -82,10 +87,22 @@ public final class ContextAttributes {
             this.fields = Map.copyOf(own);
         }
 
+        /** The type of a project is itself only: another project declares other attributes. */
+        @Override
+        public boolean equals(Object obj) {
+            return this == obj;
+        }
+
+        @Override
+        public int hashCode() {
+            return System.identityHashCode(this);
+        }
+
         /** The value type of the list of the project the attribute takes its values from, or its Java type. */
         private static IOpenClass type(PropertyModel model, String name, Class<?> javaType) {
             var dimension = model.dimension(name);
-            var valueType = dimension == null ? null : ValueTypes.of(dimension);
+            var valueType = dimension == null ? null
+                    : PropertyDefinitions.of(model).valueType(ValueTypes.name(dimension));
             return valueType != null ? valueType : JavaOpenClass.getOpenClass(javaType);
         }
 

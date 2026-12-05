@@ -33,7 +33,7 @@ public final class DispatchPlan {
     private final List<Comparator<ITableProperties>> priority;
     private final Comparator<ITableProperties> order;
 
-    public DispatchPlan(PropertyModel model) {
+    private DispatchPlan(PropertyModel model) {
         var compared = new ArrayList<Check>();
         for (var dimension : model.dimensions()) {
             dimension.properties()
@@ -54,6 +54,12 @@ public final class DispatchPlan {
 
     private static boolean isDisabled(@Nullable Dimension dimension) {
         return dimension != null && dimension.status() == Status.DISABLED;
+    }
+
+    /** The plan of the business properties of a model. */
+    public static DispatchPlan of(PropertyModel model) {
+        return model == PropertyModel.builtIn() ? BUILT_IN
+                : model.derived(DispatchPlan.class, () -> new DispatchPlan(model));
     }
 
     /** The plan of the business properties OpenL Tablets ships. */

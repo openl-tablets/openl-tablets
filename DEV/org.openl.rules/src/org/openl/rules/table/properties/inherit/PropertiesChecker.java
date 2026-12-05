@@ -95,8 +95,7 @@ public final class PropertiesChecker {
                                             PropertyDefinitions definitions) {
         for (String propertyNameToCheck : propertyNamesToCheck) {
             TablePropertyDefinition propertyDefinition = definitions.byName(propertyNameToCheck);
-            if (propertyDefinition != null && TablePropertyDefinition.DISABLED
-                    .equals(propertyDefinition.getDeprecation())) {
+            if (propertyDefinition != null && propertyDefinition.isDisabled()) {
                 var message = "Property '%s' is disabled in the project. Please remove it."
                         .formatted(propertyNameToCheck);
                 bindingContext.addError(SyntaxNodeExceptionUtils.createError(message,

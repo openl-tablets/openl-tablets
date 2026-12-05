@@ -47,7 +47,7 @@ public final class TablePropertiesOpenClass extends JavaOpenClass {
      */
     public static IOpenClass of(Class<?> javaClass, PropertyDefinitions definitions, FieldFactory factory) {
         return definitions == PropertyDefinitions.builtIn() ? JavaOpenClass.getOpenClass(javaClass)
-                : new TablePropertiesOpenClass(javaClass, definitions, factory);
+                : definitions.openClass(javaClass, key -> new TablePropertiesOpenClass(key, definitions, factory));
     }
 
     /** Makes the field of a property a project declares. */
@@ -59,6 +59,17 @@ public final class TablePropertiesOpenClass extends JavaOpenClass {
     @Override
     protected Map<String, IOpenField> fieldMap() {
         return fields;
+    }
+
+    /** The type of a project is itself only: another project declares other properties. */
+    @Override
+    public boolean equals(Object obj) {
+        return this == obj;
+    }
+
+    @Override
+    public int hashCode() {
+        return System.identityHashCode(this);
     }
 
     /** A property a project declares: {@link TableProperties} has no getter and no setter for it. */

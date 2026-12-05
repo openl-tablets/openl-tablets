@@ -6,6 +6,8 @@ import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.Function;
 
 import org.jspecify.annotations.NullMarked;
 import org.jspecify.annotations.Nullable;
@@ -31,6 +33,7 @@ public final class PropertyDefinitions {
     private final Map<String, TablePropertyDefinition> definitions = new LinkedHashMap<>();
     private final Map<String, IOpenClass> valueTypes;
     private final List<String> dimensionalNames;
+    private final Map<Class<?>, IOpenClass> openClasses = new ConcurrentHashMap<>();
 
     private PropertyDefinitions(TablePropertyDefinition[] definitions, Map<String, IOpenClass> valueTypes) {
         this.valueTypes = valueTypes;
@@ -50,8 +53,19 @@ public final class PropertyDefinitions {
 
     /** The definitions of the properties of a model. */
     public static PropertyDefinitions of(PropertyModel model) {
-        return model == PropertyModel.builtIn() ? BUILT_IN
-                : new PropertyDefinitions(DefaultPropertyDefinitions.definitions(model), ValueTypes.of(model));
+        return model == PropertyModel.builtIn() ? BUILT_IN : model.derived(PropertyDefinitions.class, () -> {
+            var valueTypes = ValueTypes.of(model);
+            return new PropertyDefinitions(DefaultPropertyDefinitions.definitions(model, valueTypes), valueTypes);
+        });
+    }
+
+    /**
+     * Gives the type the properties are read as by a Java class, built once for the definitions.
+     *
+     * @param factory builds the type of the class the first time it is asked for
+     */
+    public IOpenClass openClass(Class<?> javaClass, Function<Class<?>, IOpenClass> factory) {
+        return openClasses.computeIfAbsent(javaClass, factory);
     }
 
     /** The definition of the property, or {@code null} when the project has no such property. */
