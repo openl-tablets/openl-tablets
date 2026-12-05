@@ -870,9 +870,11 @@ Each stage is one change that builds and passes on its own.
       `~pattern.message` for a pattern.
     - A key no dimension is named by, a label and a `disabled` dimension are dropped, or refused when the service
       sets `failOnUnknownProperties`.
-    - Still to do: a code of a redefined built-in list such as `country`, which the bean still reads as its enum;
-      the message in the language of `Accept-Language`; the OpenAPI schema; logging; a test through a running
-      service.
+    - A built-in attribute of an enum whose list the project redefined, such as `country`, is read and written
+      as a code of that list: the module takes the property of the enum off the bean for such a service. A code the
+      list does not have is refused the same way. The typed getter gives the constant of the code, or `null`.
+    - Still to do: the message in the language of `Accept-Language`; the OpenAPI schema; logging; a test through
+      a running service.
 8. **OpenL Studio.** The REST definitions from the model, the editors, the MCP tool.
 9. **Documentation.** `Docs/ref/business-properties.md` as the specification, with the properties reference of
    `Docs/ref/table-types.md` pointing at the built-in files; `Docs/ref/project-structure.md`; the Reference Guide
