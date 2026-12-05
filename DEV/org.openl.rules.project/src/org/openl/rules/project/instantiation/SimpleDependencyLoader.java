@@ -24,7 +24,6 @@ import org.openl.rules.runtime.RulesEngineFactory;
 import org.openl.rules.source.impl.VirtualSourceCodeModule;
 import org.openl.rules.table.properties.def.PropertyDefinitions;
 import org.openl.rules.table.properties.model.PropertyModel;
-import org.openl.rules.table.properties.model.PropertyModelException;
 import org.openl.source.IOpenSourceCodeModule;
 import org.openl.syntax.code.IDependency;
 import org.openl.validation.ValidationManager;
@@ -96,18 +95,19 @@ public class SimpleDependencyLoader implements IDependencyLoader {
 
     /**
      * Gives the compilation the business properties of the project, and the ones the file name of the module tells.
-     * A mistake of their files is an error of the compilation, which then goes on with the built-in properties.
+     * A mistake of their files is an error of the compilation, which goes on with the files that have none.
      */
     private void putPropertyModel(Map<String, Object> parameters) {
-        try {
-            var model = dependencyManager.getPropertyModel(project);
-            parameters.put(PropertyModel.EXTERNAL_PARAMETER, model);
-            if (module != null && model != PropertyModel.builtIn()) {
-                BusinessFileNameProperties.apply(project, module, PropertyDefinitions.of(model), parameters);
-            }
-        } catch (PropertyModelException e) {
-            BusinessFileNameProperties.messages(parameters, OpenLCompileManager.ADDITIONAL_ERROR_MESSAGES_KEY)
-                .add("%s/%s".formatted(BusinessProperties.FOLDER, e.getMessage()));
+        var model = dependencyManager.getPropertyModel(project);
+        parameters.put(PropertyModel.EXTERNAL_PARAMETER, model);
+        if (module != null && model != PropertyModel.builtIn()) {
+            BusinessFileNameProperties.apply(project, module, PropertyDefinitions.of(model), parameters);
+        }
+        var mistakes = dependencyManager.getPropertyModelMistakes(project);
+        if (!mistakes.isEmpty()) {
+            var messages = BusinessFileNameProperties.messages(parameters,
+                OpenLCompileManager.ADDITIONAL_ERROR_MESSAGES_KEY);
+            mistakes.forEach(mistake -> messages.add("%s/%s".formatted(BusinessProperties.FOLDER, mistake)));
         }
     }
 

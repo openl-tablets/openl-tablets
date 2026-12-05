@@ -24,6 +24,7 @@ import org.openl.rules.project.model.RulesDeploy;
 import org.openl.rules.runtime.InterfaceClassGenerator;
 import org.openl.rules.runtime.RulesEngineFactory;
 import org.openl.rules.source.impl.VirtualSourceCodeModule;
+import org.openl.rules.table.properties.model.PropertyModel;
 import org.openl.source.IOpenSourceCodeModule;
 import org.openl.syntax.code.IDependency;
 import org.openl.util.IOUtils;
@@ -243,6 +244,17 @@ public class SimpleMultiModuleInstantiationStrategy implements RulesInstantiatio
     }
 
     /**
+     * Gives the virtual module the business properties of the project of its modules. Without them it would take
+     * the model of one of the projects it depends on, which lacks what the other ones declare.
+     */
+    private void putPropertyModel(Map<String, Object> params) {
+        if (!modules.isEmpty() && dependencyManager instanceof AbstractDependencyManager manager) {
+            params.computeIfAbsent(PropertyModel.EXTERNAL_PARAMETER,
+                key -> manager.getPropertyModel(modules.iterator().next().getProject()));
+        }
+    }
+
+    /**
      * @return Special empty virtual {@link IOpenSourceCodeModule} with dependencies on all modules.
      */
     protected IOpenSourceCodeModule createSource() {
@@ -262,6 +274,7 @@ public class SimpleMultiModuleInstantiationStrategy implements RulesInstantiatio
             dependencies.addAll(externalDependencies);
         }
         params.put(OpenLCompileManager.EXTERNAL_DEPENDENCIES_KEY, dependencies);
+        putPropertyModel(params);
 
         var source = new VirtualSourceCodeModule();
         source.setParams(params);

@@ -1,0 +1,14 @@
+<project>
+    <name>Product</name>
+    <modules>
+        <module>
+            <rules-root path="rules/Main"/>
+        </module>
+    </modules>
+    <dependencies>
+        <dependency>
+            <name>Company</name>
+            <autoIncluded>true</autoIncluded>
+        </dependency>
+    </dependencies>
+</project>

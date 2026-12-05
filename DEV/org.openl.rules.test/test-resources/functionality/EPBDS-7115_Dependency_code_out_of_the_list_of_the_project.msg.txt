@@ -1,0 +1,1 @@
+ERROR: Table 'offer' of a dependency holds the code 'BROKER' of the property 'channel', which the list of values of the project does not have.

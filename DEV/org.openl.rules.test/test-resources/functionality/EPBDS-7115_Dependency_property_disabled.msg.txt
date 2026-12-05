@@ -1,0 +1,1 @@
+ERROR: Table 'offer' of a dependency sets the property 'channel', which the business properties of the project do not have or disable.

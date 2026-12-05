@@ -2,15 +2,18 @@ package org.openl.rules.project.instantiation;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNotSame;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
+import java.util.Map;
 
 import org.apache.poi.ss.usermodel.Sheet;
 import org.apache.poi.ss.util.CellRangeAddress;
@@ -27,6 +30,7 @@ import org.openl.rules.enumeration.CountriesEnum;
 import org.openl.rules.lang.xls.binding.XlsModuleOpenClass;
 import org.openl.rules.lang.xls.syntax.TableSyntaxNode;
 import org.openl.rules.project.instantiation.SimpleProjectEngineFactory.SimpleProjectEngineFactoryBuilder;
+import org.openl.rules.project.resolving.ProjectResolver;
 import org.openl.rules.table.properties.model.PropertyModel;
 import org.openl.rules.testmethod.TestUnitsResults;
 import org.openl.rules.validation.properties.dimentional.DispatcherTablesBuilder;
@@ -75,7 +79,7 @@ class BusinessPropertiesProjectTest {
         var factory = factory();
 
         assertEquals("Base", greet(factory));
-        assertTrue(module(factory).getPropertyModel().dimension("channel") != null);
+        assertNotNull(module(factory).getPropertyModel().dimension("channel"));
     }
 
     @Test
@@ -89,7 +93,8 @@ class BusinessPropertiesProjectTest {
     @Test
     void specificRuleOfAProjectTellsApartTheTablesNoOtherStepDoes() throws Exception {
         writeCrossedVersions();
-        assertThrows(OpenLRuntimeException.class, () -> greetWebRetail(factory()));
+        var crossed = factory();
+        assertThrows(OpenLRuntimeException.class, () -> greetWebRetail(crossed));
 
         write("main/business-properties/priority.conf", "specific channel\n");
         assertEquals("channel", greetWebRetail(factory()));
@@ -151,6 +156,126 @@ class BusinessPropertiesProjectTest {
 
         assertTrue(messages.contains("business-properties/priority.conf:1: 'first origin' is not a rule. "
                 + "A rule is 'max', 'min' or 'specific' and the name of a property."), messages::toString);
+    }
+
+    @Test
+    void mistakeOfOneFileKeepsTheOtherFiles() throws Exception {
+        write("main/business-properties/channel.properties", "WEB=Web\nAGENT=Agent\n");
+        write("main/business-properties/channel_fr.properties", "FAX=Fax\n");
+        writeWorkbook("main", "greet", "channel", "WEB", "AGENT");
+        var factory = factory();
+
+        var errors = errors(factory);
+
+        assertEquals(1, errors.size(), errors::toString);
+        assertTrue(errors.getFirst().startsWith("business-properties/channel_fr.properties:1:"), errors::toString);
+        assertEquals("AGENT", greet(factory, "AGENT"));
+    }
+
+    @Test
+    void fileThatIsNoTextInUtf8IsAMistakeThatNamesIt() throws Exception {
+        write("main/business-properties/channel.properties", "WEB=Web\nAGENT=Agent\n");
+        Files.write(workspace.resolve("main/business-properties/channel_fr.properties"),
+            "~displayName=Réseau\n".getBytes(StandardCharsets.ISO_8859_1));
+        Files.write(workspace.resolve("main/business-properties/diagram.png"), new byte[]{ (byte) 0x89, (byte) 0xFF });
+        writeWorkbook("main", "greet", "channel", "WEB", "AGENT");
+
+        var errors = errors(factory());
+
+        assertEquals(List.of("business-properties/channel_fr.properties: The file is not a text in UTF-8: "
+                + "save it in UTF-8."), errors);
+    }
+
+    @Test
+    void byteOrderMarkOfAFileIsDropped() throws Exception {
+        write("main/business-properties/channel.properties", "\uFEFFWEB=Web\nAGENT=Agent\n");
+        writeWorkbook("main", "greet", "channel", "WEB", "AGENT");
+        var factory = factory();
+
+        assertEquals(List.of(), errors(factory));
+        assertEquals("WEB", greet(factory, "WEB"));
+    }
+
+    @Test
+    void tableOfADependencyWithACodeTheProjectDroppedIsAnError() throws Exception {
+        writeProject("main", "<dependencies><dependency><name>shared</name><autoIncluded>true</autoIncluded></dependency></dependencies>");
+        write("shared/business-properties/channel.properties", "WEB=Web\nAGENT=Agent\n");
+        writeWorkbook("shared", "offer", "channel", "WEB", "AGENT");
+        write("main/business-properties/channel.properties", "WEB=Web\n");
+        writeWorkbook("main", "greet", "channel", "WEB", "WEB");
+
+        var errors = errors(factory());
+
+        assertTrue(errors.contains("Table 'offer' of a dependency holds the code 'AGENT' of the property 'channel', "
+                + "which the list of values of the project does not have."), errors::toString);
+    }
+
+    @Test
+    void tableOfADependencyWithAPropertyTheProjectDisabledIsAnError() throws Exception {
+        writeProject("main", "<dependencies><dependency><name>shared</name><autoIncluded>true</autoIncluded></dependency></dependencies>");
+        write("shared/business-properties/channel.properties", "WEB=Web\nAGENT=Agent\n");
+        writeWorkbook("shared", "offer", "channel", "WEB", "AGENT");
+        write("main/business-properties/channel.properties", "@status=disabled\n");
+        writeWorkbook("main", "greet", "lob", "auto", "home");
+
+        var errors = errors(factory());
+
+        assertTrue(errors.contains("Table 'offer' of a dependency sets the property 'channel', which the business "
+                + "properties of the project do not have or disable."), errors::toString);
+    }
+
+    @Test
+    void projectOverTwoDependenciesTakesTheDimensionsOfBoth() throws Exception {
+        var shared = "<dependencies><dependency><name>shared</name><autoIncluded>true</autoIncluded></dependency></dependencies>";
+        writeProject("line", shared);
+        write("line/business-properties/lineGroup.properties", "MOTOR=Motor\nHOME=Home\n");
+        writeWorkbook("line", "line", "lineGroup", "MOTOR", "HOME");
+        writeProject("product", shared);
+        write("product/business-properties/segment.properties", "RETAIL=Retail\nFLEET=Fleet\n");
+        writeWorkbook("product", "product", "segment", "RETAIL", "FLEET");
+        writeProject("main", """
+                <dependencies>
+                    <dependency><name>line</name><autoIncluded>true</autoIncluded></dependency>
+                    <dependency><name>product</name><autoIncluded>true</autoIncluded></dependency>
+                </dependencies>
+                """);
+        var factory = factory();
+
+        assertEquals(List.of(), errors(factory));
+        var model = module(factory).getPropertyModel();
+        assertNotNull(model.dimension("lineGroup"));
+        assertNotNull(model.dimension("segment"));
+    }
+
+    @Test
+    void modelOfAProjectIsKeptUntilItsFolderChanges() throws Exception {
+        write("main/business-properties/channel.properties", "WEB=Web\nAGENT=Agent\n");
+        writeWorkbook("main", "greet", "channel", "WEB", "AGENT");
+        var project = ProjectResolver.getInstance().resolve(workspace.resolve("main"));
+        var manager = new SimpleDependencyManager(List.of(project),
+            Thread.currentThread().getContextClassLoader(),
+            false,
+            Map.of());
+        var module = AbstractDependencyManager.buildResolvedDependency(project.getModules().getFirst());
+        manager.loadDependency(module);
+        var model = manager.getPropertyModel(project);
+
+        manager.reset(module);
+        assertSame(model, manager.getPropertyModel(project));
+
+        write("main/business-properties/channel.properties", "WEB=Web\n");
+        manager.reset(module);
+        var changed = manager.getPropertyModel(project);
+        assertNotSame(model, changed);
+        assertEquals(List.of("WEB"), changed.dimension("channel").codes());
+        assertTrue(manager.loadDependency(module).getCompiledOpenClass().hasErrors());
+
+        Files.write(workspace.resolve("main/business-properties/channel.properties"), new byte[]{ (byte) 0xFF });
+        manager.reset(module);
+        assertEquals(List.of("channel.properties: The file is not a text in UTF-8: save it in UTF-8."),
+            manager.getPropertyModelMistakes(project));
+        assertSame(PropertyModel.builtIn(), manager.getPropertyModel(project));
+        assertSame(PropertyModel.builtIn(), manager.getPropertyModel(project));
     }
 
     @Test
@@ -241,8 +366,10 @@ class BusinessPropertiesProjectTest {
 
         var warnings = warnings(factory());
 
-        assertEquals(List.of("File 'rules-PHONE.xlsx' does not match file name pattern 'rules-%channel%'.\r\n"
-                + " Invalid property: channel.\r\n Message: The list of values has no code 'PHONE'."), warnings);
+        assertEquals(List.of("""
+            File 'rules-PHONE.xlsx' does not match file name pattern 'rules-%channel%'.\r
+             Invalid property: channel.\r
+             Message: The list of values has no code 'PHONE'."""), warnings);
     }
 
     @Test
