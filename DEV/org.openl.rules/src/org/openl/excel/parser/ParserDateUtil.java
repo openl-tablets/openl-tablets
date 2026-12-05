@@ -2,44 +2,12 @@ package org.openl.excel.parser;
 
 import java.util.HashMap;
 import java.util.Map;
-import java.util.Objects;
 
 import org.apache.poi.ss.usermodel.DateUtil;
 
 public final class ParserDateUtil {
 
-    private static class CacheKey {
-        final int formatIndex;
-        final String formatString;
-
-        public CacheKey(int formatIndex, String formatString) {
-            this.formatIndex = formatIndex;
-            this.formatString = formatString;
-        }
-
-        @Override
-        public int hashCode() {
-            final var prime = 31;
-            var result = 1;
-            result = prime * result + formatIndex;
-            result = prime * result + (formatString == null ? 0 : formatString.hashCode());
-            return result;
-        }
-
-        @Override
-        public boolean equals(Object obj) {
-            if (this == obj) {
-                return true;
-            }
-            if (obj == null) {
-                return false;
-            }
-            if (getClass() != obj.getClass()) {
-                return false;
-            }
-            var other = (CacheKey) obj;
-            return formatIndex == other.formatIndex && Objects.equals(formatString, other.formatString);
-        }
+    private record CacheKey(int formatIndex, String formatString) {
     }
 
     private final Map<CacheKey, Boolean> cache = new HashMap<>();

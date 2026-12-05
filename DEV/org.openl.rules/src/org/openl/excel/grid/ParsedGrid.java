@@ -3,12 +3,10 @@ package org.openl.excel.grid;
 import java.util.ArrayList;
 import java.util.LinkedHashSet;
 import java.util.List;
-import java.util.Objects;
 import java.util.concurrent.atomic.AtomicReference;
 
 import lombok.AccessLevel;
 import lombok.Getter;
-import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.jspecify.annotations.Nullable;
 
@@ -352,27 +350,7 @@ public class ParsedGrid extends AGrid {
     private record Editing(IWritableGrid grid, long editor) {
     }
 
-    @RequiredArgsConstructor(access = AccessLevel.PRIVATE)
-    private static class CellRowCol {
-        final int row;
-        final int col;
-
-        @Override
-        public boolean equals(Object o) {
-            if (this == o) {
-                return true;
-            }
-            if (o == null || getClass() != o.getClass()) {
-                return false;
-            }
-            var that = (CellRowCol) o;
-            return row == that.row && col == that.col;
-        }
-
-        @Override
-        public int hashCode() {
-            return Objects.hash(row, col);
-        }
+    private record CellRowCol(int row, int col) {
     }
 
     private class WorkbookSaveListener implements XlsWorkbookListener {
