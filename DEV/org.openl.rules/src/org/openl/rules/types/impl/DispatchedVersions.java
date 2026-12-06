@@ -2,8 +2,11 @@ package org.openl.rules.types.impl;
 
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.HashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Map;
+import java.util.stream.Stream;
 
 import org.jspecify.annotations.NullMarked;
 import org.jspecify.annotations.Nullable;
@@ -11,6 +14,7 @@ import org.jspecify.annotations.Nullable;
 import org.openl.rules.context.IRulesRuntimeContext;
 import org.openl.rules.table.properties.ITableProperties;
 import org.openl.rules.table.properties.PropertiesHelper;
+import org.openl.rules.table.properties.model.Role;
 import org.openl.types.IOpenMethod;
 
 /**
@@ -31,54 +35,134 @@ final class DispatchedVersions {
     private final IOpenMethod[] methods;
     /** The place of a version among the priorities: versions the priority rules do not tell apart share it. */
     private final int[] priorities;
+    /** Every version, in the order of the priorities. */
+    private final int[] all;
     /** The checks of the properties at least one version gives a value to. */
     private final DispatchPlan.Check[] checks;
     /** The value each version gives to the property of each check. */
     private final @Nullable Object[][] values;
     /** The classes of the values the versions give to the property of each check. */
     private final Class<?>[][] types;
+    /**
+     * For a check of codes: the versions that take a code, by the code, each list in the order of the versions.
+     * A check that is compared in another way, or whose lists would be too long, has none.
+     */
+    private final @Nullable Map<String, int[]>[] byCode;
+    /** For a check of codes: the versions that take every code, which are the ones that give no code. */
+    private final int[] @Nullable [] anyCode;
 
     DispatchedVersions(List<IOpenMethod> candidates, DispatchPlan plan) {
         var count = candidates.size();
-        var properties = new ITableProperties[count];
-        for (var i = 0; i < count; i++) {
-            properties[i] = PropertiesHelper.getTableProperties(candidates.get(i));
-        }
+        var properties = candidates.stream()
+            .map(PropertiesHelper::getTableProperties)
+            .toArray(ITableProperties[]::new);
         var order = new Integer[count];
         Arrays.setAll(order, i -> i);
         Arrays.sort(order, (first, second) -> plan.comparePriority(properties[first], properties[second]));
 
         this.methods = new IOpenMethod[count];
         this.priorities = new int[count];
+        this.all = new int[count];
         for (var i = 0; i < count; i++) {
             methods[i] = candidates.get(order[i]);
-            priorities[i] = i > 0 && plan.comparePriority(properties[order[i - 1]], properties[order[i]]) == 0
-                    ? priorities[i - 1]
-                    : i;
+            all[i] = i;
+            var same = i > 0 && plan.comparePriority(properties[order[i - 1]], properties[order[i]]) == 0;
+            priorities[i] = same ? priorities[i - 1] : i;
         }
 
-        var used = new ArrayList<DispatchPlan.Check>();
-        for (var check : plan.checks()) {
-            if (Arrays.stream(properties).anyMatch(version -> version.getPropertyValue(check.property()) != null)) {
-                used.add(check);
-            }
-        }
-        this.checks = used.toArray(DispatchPlan.Check[]::new);
+        this.checks = plan.checks()
+            .stream()
+            .filter(check -> Arrays.stream(properties)
+                .anyMatch(version -> version.getPropertyValue(check.property()) != null))
+            .toArray(DispatchPlan.Check[]::new);
         this.values = new Object[count][checks.length];
         this.types = new Class<?>[checks.length][];
         for (var c = 0; c < checks.length; c++) {
-            var classes = new LinkedHashSet<Class<?>>();
             for (var i = 0; i < count; i++) {
-                var value = properties[order[i]].getPropertyValue(checks[c].property());
-                values[i][c] = value;
-                if (value instanceof Object[] list) {
-                    Arrays.stream(list).forEach(element -> classes.add(element == null ? Void.class : element.getClass()));
-                } else if (value != null) {
-                    classes.add(value.getClass());
+                values[i][c] = properties[order[i]].getPropertyValue(checks[c].property());
+            }
+            types[c] = typesOf(c);
+        }
+        this.byCode = newIndexes(checks.length);
+        this.anyCode = new int[checks.length][];
+        if (count >= INDEXED) {
+            for (var c = 0; c < checks.length; c++) {
+                index(c);
+            }
+        }
+    }
+
+    /** The classes of the values the versions give to the property of a check. */
+    private Class<?>[] typesOf(int check) {
+        var classes = new LinkedHashSet<Class<?>>();
+        for (var version : values) {
+            for (var element : given(version[check])) {
+                classes.add(element == null ? Void.class : element.getClass());
+            }
+        }
+        return classes.toArray(Class<?>[]::new);
+    }
+
+    /** The values a version gives to a property: the elements of its list, its only value, or none. */
+    private static @Nullable Object[] given(@Nullable Object value) {
+        if (value instanceof Object[] list) {
+            return list;
+        }
+        return value == null ? NONE : new Object[]{value};
+    }
+
+    private static final Object[] NONE = {};
+
+    /** The least number of versions that are worth an index: fewer are compared one by one as fast. */
+    private static final int INDEXED = 16;
+
+    @SuppressWarnings("unchecked")
+    private static @Nullable Map<String, int[]>[] newIndexes(int checks) {
+        return new Map[checks];
+    }
+
+    /**
+     * Lists the versions by the codes they give to the property of a check, when the property holds codes: texts
+     * or constants of an enum. A version that gives no code is in the list of every code.
+     */
+    private void index(int check) {
+        var role = checks[check].role();
+        var codes = types[check].length > 0 && Arrays.stream(types[check]).allMatch(DispatchedVersions::isCode);
+        if (role != Role.IN && role != Role.IS || !codes) {
+            return;
+        }
+        var listed = new HashMap<String, List<Integer>>();
+        var any = new ArrayList<Integer>();
+        var places = 0;
+        for (var i = 0; i < methods.length; i++) {
+            var given = given(values[i][check]);
+            if (given.length == 0) {
+                any.add(i);
+            }
+            for (var code : given) {
+                var versions = listed.computeIfAbsent(code(code), key -> new ArrayList<>());
+                if (versions.isEmpty() || versions.getLast() != i) {
+                    versions.add(i);
+                    places++;
                 }
             }
-            types[c] = classes.toArray(Class<?>[]::new);
         }
+        if (places + listed.size() * any.size() > 8 * methods.length) {
+            return;
+        }
+        var index = HashMap.<String, int[]>newHashMap(listed.size());
+        listed.forEach((code, versions) -> index.put(code,
+            Stream.concat(versions.stream(), any.stream()).mapToInt(Integer::intValue).sorted().toArray()));
+        byCode[check] = index;
+        anyCode[check] = any.stream().mapToInt(Integer::intValue).toArray();
+    }
+
+    private static boolean isCode(Class<?> type) {
+        return type == String.class || Enum.class.isAssignableFrom(type);
+    }
+
+    private static String code(Object value) {
+        return value instanceof Enum<?> constant ? constant.name() : (String) value;
     }
 
     /**
@@ -99,10 +183,36 @@ final class DispatchedVersions {
             plain = plain && (value == null || isOfTypes(value, types[c]));
         }
 
+        // The versions that take the code of the context are the only ones that may fit; the shortest list of
+        // them is looked through.
+        return choose(plain ? narrowed(expected) : all, plain, expected);
+    }
+
+    /** The versions that take the codes of the context: the shortest list of them, or every version. */
+    private int[] narrowed(@Nullable Object[] expected) {
+        var narrowed = all;
+        for (var c = 0; c < checks.length; c++) {
+            var index = byCode[c];
+            if (index != null && expected[c] != null) {
+                var taking = index.getOrDefault(code(expected[c]), anyCode[c]);
+                if (taking.length < narrowed.length) {
+                    narrowed = taking;
+                }
+            }
+        }
+        return narrowed;
+    }
+
+    /**
+     * Chooses among the looked versions, which go in the order of the priorities.
+     *
+     * @param plain whether the versions of a lower priority than a fitting one need no look
+     */
+    private List<IOpenMethod> choose(int[] looked, boolean plain, @Nullable Object[] expected) {
         var first = -1;
         int[] fitting = null;
         var size = 0;
-        for (var i = 0; i < methods.length; i++) {
+        for (var i : looked) {
             var lower = first >= 0 && priorities[i] != priorities[first];
             if (lower && plain) {
                 break;
@@ -110,13 +220,9 @@ final class DispatchedVersions {
             if (fits(i, expected) && !lower) {
                 if (first < 0) {
                     first = i;
+                    size = 1;
                 } else {
-                    if (fitting == null) {
-                        fitting = new int[Math.min(methods.length, 8)];
-                        fitting[size++] = first;
-                    } else if (size == fitting.length) {
-                        fitting = Arrays.copyOf(fitting, Math.min(methods.length, size * 2));
-                    }
+                    fitting = grown(fitting, size, first);
                     fitting[size++] = i;
                 }
             }
@@ -128,6 +234,16 @@ final class DispatchedVersions {
             return List.of(methods[first]);
         }
         return mostSpecific(fitting, size, expected);
+    }
+
+    /** The fitting versions with a place for one more; a new list starts with the first fitting version. */
+    private int[] grown(int @Nullable [] fitting, int size, int first) {
+        if (fitting == null) {
+            var started = new int[Math.min(methods.length, 8)];
+            started[0] = first;
+            return started;
+        }
+        return size == fitting.length ? Arrays.copyOf(fitting, Math.min(methods.length, size * 2)) : fitting;
     }
 
     private boolean fits(int version, @Nullable Object[] expected) {
@@ -203,11 +319,15 @@ final class DispatchedVersions {
                     case NO_INTERSECTION, PARTLY_INTERSECTS -> {
                         return 0;
                     }
-                    // an equal or unknown intersection does not affect the order
-                    default -> { }
+                    default -> {
+                        // an equal or unknown intersection does not affect the order
+                    }
                 }
             }
         }
-        return nested == contains ? 0 : nested ? -1 : 1;
+        if (nested == contains) {
+            return 0;
+        }
+        return nested ? -1 : 1;
     }
 }
