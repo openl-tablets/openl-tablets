@@ -447,7 +447,7 @@ To add a property validator, proceed as follows:
 
 1.  Add constraint as follows:
 2.  Define constraint in `TablePropertyDefinition.xlsx`, in the constraints field.
-3.  Create constraint class and add it to `ConstraintFactory`.
+3.  Create constraint class and add it to `Constraints`.
 4.  Create a validator as follows:
 5.  Create a class of the validator and associate it with the constraint in the constructor of `org.openl.codegen.tools.type.TablePropertyValidatorsWrapper`.
 6.  If necessary, modify the velocity script `RulesCompileContext-validators.vm` in project `org.openl.rules.gen` that generates `org.openl.xls.RulesCompileContext`*.*
