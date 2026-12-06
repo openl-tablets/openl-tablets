@@ -68,8 +68,7 @@ class OwnListOfBuiltInDimensionTest {
         assertArrayEquals(new String[]{ "US", "XK" }, DomainOpenClass.vocabularyValues(definitions.valueType("Country")));
         assertEquals(String[].class, definitions.byName("country").getType().getInstanceClass());
         assertEquals(UsStatesEnum[].class, definitions.byName("state").getType().getInstanceClass());
-        assertEquals(String.class, ContextAttributes.of(OWN).get("country"));
-        assertEquals(UsStatesEnum.class, ContextAttributes.of(OWN).get("usState"));
+        assertEquals(String.class, ContextAttributes.types(OWN).get("country").getInstanceClass());
         assertEquals("Country", ContextAttributes.openClass(OWN).getField("country").getType().getName());
         assertEquals(UsStatesEnum.class, ContextAttributes.openClass(OWN).getField("usState").getType().getInstanceClass());
         assertEquals("Country", ContextAttributes.types(OWN).get("country").getName());

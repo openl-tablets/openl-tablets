@@ -97,6 +97,9 @@ The first character of a line tells what the line is.
 - A built-in list keeps its Java enum, also named after its dimension: `Country` is `CountriesEnum`.
 - A built-in list a project redefines is read by the type of the project: `$properties.country` is `Country[]` and
   `getContext().country` is `Country`, the codes of the project.
+- A Datatype field or a parameter marked `: context.<name>`, and `modifyContext`, take an attribute of a list of the
+  project by the type of the list. A text is accepted, and one the list does not have fails the call:
+  `Object 'DE' is outside of valid domain 'Country'. Valid values: [US, XK]`.
 
 ### Status
 

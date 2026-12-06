@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.util.ArrayList;
 import java.util.Date;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -34,15 +35,28 @@ class ContextAttributesTest {
     @Test
     void builtInModelGivesTheBuiltInAttributes() {
         assertSame(DefaultRulesRuntimeContext.CONTEXT_PROPERTIES, ContextAttributes.of(PropertyModel.builtIn()));
-        assertSame(DefaultRulesRuntimeContext.CONTEXT_PROPERTIES, ContextAttributes.of((Map<String, Object>) null));
-        assertSame(DefaultRulesRuntimeContext.CONTEXT_PROPERTIES, ContextAttributes.of(Map.of()));
+        var types = ContextAttributes.types(PropertyModel.builtIn());
+        assertSame(types, ContextAttributes.types((Map<String, Object>) null));
+        assertSame(types, ContextAttributes.types(Map.of()));
+        assertEquals(new ArrayList<>(DefaultRulesRuntimeContext.CONTEXT_PROPERTIES.keySet()),
+            new ArrayList<>(types.keySet()));
+        // The types are kept with the model, while the cache of the Java types may be emptied meanwhile.
+        DefaultRulesRuntimeContext.CONTEXT_PROPERTIES
+            .forEach((name, type) -> assertEquals(JavaOpenClass.getOpenClass(type), types.get(name), name));
         assertSame(JavaOpenClass.getOpenClass(DefaultRulesRuntimeContext.class),
             ContextAttributes.openClass(PropertyModel.builtIn()));
     }
 
     @Test
     void dimensionOfAProjectGivesAnAttributeOfItsType() {
-        var attributes = ContextAttributes.of(Map.of(PropertyModel.EXTERNAL_PARAMETER, OWN));
+        var attributes = ContextAttributes.of(OWN);
+        var types = ContextAttributes.types(Map.of(PropertyModel.EXTERNAL_PARAMETER, OWN));
+
+        assertSame(ContextAttributes.types(OWN), types);
+        assertEquals("Channel", types.get("channel").getName());
+        assertEquals(String.class, types.get("channel").getInstanceClass());
+        assertEquals(Integer.class, types.get("age").getInstanceClass());
+        assertEquals(new ArrayList<>(attributes.keySet()), new ArrayList<>(types.keySet()));
 
         assertEquals(String.class, attributes.get("channel"));
         assertEquals(Integer.class, attributes.get("age"));

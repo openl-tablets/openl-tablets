@@ -6,15 +6,13 @@ import java.util.Map;
 import lombok.extern.slf4j.Slf4j;
 
 import org.openl.binding.ICastFactory;
-import org.openl.binding.impl.cast.EnumToStringCast;
-import org.openl.binding.impl.cast.StringToEnumCast;
+import org.openl.binding.impl.cast.IOpenCast;
 import org.openl.binding.impl.module.ContextPropertyBinderUtils;
 import org.openl.rules.context.IRulesRuntimeContext;
 import org.openl.types.IMethodSignature;
 import org.openl.types.IOpenClass;
 import org.openl.types.IOpenField;
 import org.openl.types.impl.MethodSignature;
-import org.openl.types.java.JavaOpenClass;
 import org.openl.vm.IRuntimeEnv;
 import org.openl.vm.SimpleRuntimeEnv;
 
@@ -25,7 +23,7 @@ class ContextPropertiesInjector {
 
     public ContextPropertiesInjector(IMethodSignature methodSignature,
                                      ICastFactory castFactory,
-                                     Map<String, Class<?>> attributes) {
+                                     Map<String, IOpenClass> attributes) {
         var paramTypes = methodSignature.getParameterTypes();
         var i = 0;
         var contextInjections = new LinkedHashMap<String, AbstractContextPropertyInjector>();
@@ -64,46 +62,47 @@ class ContextPropertiesInjector {
                                                                                      IOpenClass type,
                                                                                      String contextProperty,
                                                                                      ICastFactory castFactory,
-                                                                                     Map<String, Class<?>> attributes) {
-        Class<?> contextType = attributes.get(contextProperty);
+                                                                                     Map<String, IOpenClass> attributes) {
+        return new ParameterContextPropertyInjection(paramIndex,
+                contextProperty,
+                cast(contextProperty, type, "", castFactory, attributes));
+    }
+
+    /**
+     * The cast of a value to the type of the attribute of the context it is put in.
+     *
+     * @param owner names what holds the value in the error of a type mismatch, or is empty
+     * @throws IllegalStateException when the context has no such attribute or cannot take a value of the type
+     */
+    private static IOpenCast cast(String contextProperty,
+                                  IOpenClass type,
+                                  String owner,
+                                  ICastFactory castFactory,
+                                  Map<String, IOpenClass> attributes) {
+        var contextType = attributes.get(contextProperty);
         if (contextType == null) {
             throw new IllegalStateException("Context property '%s' is not found.".formatted(contextProperty));
         }
-        IOpenClass contextTypeOpenClass = JavaOpenClass.getOpenClass(contextType);
-        var openCast = castFactory.getCast(type, contextTypeOpenClass);
-        if (openCast == null || !openCast
-                .isImplicit() && !(openCast instanceof EnumToStringCast) && !(openCast instanceof StringToEnumCast)) {
+        var openCast = castFactory.getCast(type, contextType);
+        if (ContextPropertyBinderUtils.isNonValidCastForContextProperty(openCast)) {
             throw new IllegalStateException(
-                    "Type mismatch for context property '%s'. Cannot convert from '%s' to '%s'.".formatted(
+                    "Type mismatch for context property '%s'%s. Cannot convert from '%s' to '%s'.".formatted(
                             contextProperty,
+                            owner,
                             type.getName(),
-                            contextTypeOpenClass.getName()));
+                            contextType.getName()));
         }
-        return new ParameterContextPropertyInjection(paramIndex, contextProperty, openCast);
+        return openCast;
     }
 
     private static AbstractContextPropertyInjector createFieldContextPropertyInjection(int paramIndex,
                                                                                  IOpenField field,
                                                                                  ICastFactory castFactory,
-                                                                                 Map<String, Class<?>> attributes) {
-        Class<?> contextType = attributes.get(field.getContextProperty());
-        if (contextType == null) {
-            throw new IllegalStateException(
-                    "Context property '%s' is not found.".formatted(field.getContextProperty()));
-        }
-        IOpenClass contextTypeOpenClass = JavaOpenClass.getOpenClass(contextType);
-        var openCast = castFactory.getCast(field.getType(), contextTypeOpenClass);
-        if (ContextPropertyBinderUtils.isNonValidCastForContextProperty(openCast)) {
-            throw new IllegalStateException("""
-                    Type mismatch for context property '%s' for field '%s' in class '%s'. \
-                    Cannot convert from '%s' to '%s'.""".formatted(
-                    field.getContextProperty(),
-                    field.getName(),
-                    field.getDeclaringClass().getName(),
-                    field.getType().getName(),
-                    contextTypeOpenClass.getName()));
-        }
-        return new FieldContextPropertyInjection(paramIndex, field, openCast);
+                                                                                 Map<String, IOpenClass> attributes) {
+        var owner = " for field '%s' in class '%s'".formatted(field.getName(), field.getDeclaringClass().getName());
+        return new FieldContextPropertyInjection(paramIndex,
+                field,
+                cast(field.getContextProperty(), field.getType(), owner, castFactory, attributes));
     }
 
     public boolean push(Object[] params, IRuntimeEnv env, SimpleRuntimeEnv simpleRuntimeEnv) {
