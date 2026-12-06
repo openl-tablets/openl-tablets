@@ -1,8 +1,11 @@
 package org.openl.rules.types.impl;
 
+import java.util.AbstractList;
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 import org.jspecify.annotations.NullMarked;
 import org.jspecify.annotations.Nullable;
@@ -24,6 +27,8 @@ import org.openl.rules.table.properties.model.Status;
  *
  * @author Yury Molchan
  */
+// Sonar reads the annotation of the class as one of its nested classes too.
+@SuppressWarnings("java:S6665")
 @NullMarked
 public final class DispatchPlan {
 
@@ -74,7 +79,13 @@ public final class DispatchPlan {
 
     /** The checks a context takes part in: those of the attributes it gives a value. */
     public List<Check> checks(IRulesRuntimeContext context) {
-        return checks.stream().filter(check -> context.getValue(check.attribute()) != null).toList();
+        var taken = new ArrayList<Check>(checks.size());
+        for (var check : checks) {
+            if (context.getValue(check.attribute()) != null) {
+                taken.add(check);
+            }
+        }
+        return taken;
     }
 
     /**
@@ -100,7 +111,38 @@ public final class DispatchPlan {
 
     /** The codes of the dimension in the order of its file; none for a dimension that takes any value. */
     private static List<String> codes(@Nullable Dimension dimension) {
-        return dimension == null ? List.of() : dimension.codes();
+        return dimension == null || dimension.codes().isEmpty() ? List.of() : new Codes(dimension.codes());
+    }
+
+    /** The codes of a dimension, which finds the place of a code without going through the list. */
+    // Two lists are equal by their codes, which is what the parent compares: the places are found from them.
+    @SuppressWarnings("java:S2160")
+    private static final class Codes extends AbstractList<String> {
+
+        private final List<String> list;
+        private final Map<Object, Integer> places = new HashMap<>();
+
+        Codes(List<String> codes) {
+            this.list = codes;
+            for (var place = codes.size() - 1; place >= 0; place--) {
+                places.put(codes.get(place), place);
+            }
+        }
+
+        @Override
+        public String get(int index) {
+            return list.get(index);
+        }
+
+        @Override
+        public int size() {
+            return list.size();
+        }
+
+        @Override
+        public int indexOf(Object code) {
+            return places.getOrDefault(code, -1);
+        }
     }
 
     private static Comparator<ITableProperties> comparator(PriorityRule rule, List<String> codes) {
@@ -162,11 +204,15 @@ public final class DispatchPlan {
                 case NO_INTERSECTION, PARTLY_INTERSECTS -> {
                     return 0;
                 }
-                // an equal or unknown intersection does not affect the order
-                default -> { }
+                default -> {
+                    // an equal or unknown intersection does not affect the order
+                }
             }
         }
-        return nested == contains ? 0 : nested ? -1 : 1;
+        if (nested == contains) {
+            return 0;
+        }
+        return nested ? -1 : 1;
     }
 
     /**
@@ -187,11 +233,31 @@ public final class DispatchPlan {
          * value of the attribute takes every table.
          */
         public boolean fits(ITableProperties properties, IRulesRuntimeContext context) {
-            var expected = context.getValue(attribute);
-            var value = properties.getPropertyValue(property);
+            return fits(properties.getPropertyValue(property), context.getValue(attribute));
+        }
+
+        /**
+         * Tells whether a value of this property fits a value of the attribute of the context; see
+         * {@link #fits(ITableProperties, IRulesRuntimeContext)}.
+         *
+         * @param value    the value a table gives to the property, or {@code null} when it gives none
+         * @param expected the value the context gives to the attribute, or {@code null} when it gives none
+         */
+        public boolean fits(@Nullable Object value, @Nullable Object expected) {
             if (value == null || expected == null) {
                 return true;
             }
+            try {
+                return compared(value, expected);
+            } catch (ClassCastException e) {
+                throw new IllegalArgumentException(
+                    "Value '%s' of the attribute '%s' of the runtime context is of the type %s, which is not the type of the property '%s'."
+                        .formatted(expected, attribute, expected.getClass().getSimpleName(), property),
+                    e);
+            }
+        }
+
+        private boolean compared(Object value, Object expected) {
             return switch (role) {
                 case FROM -> compare(codes, value, expected) <= 0;
                 case TO -> compare(codes, value, expected) >= 0;
@@ -211,8 +277,17 @@ public final class DispatchPlan {
             if (role != Role.IN && role != Role.IS) {
                 return IntersectionType.UNKNOWN;
             }
-            var firstValue = first.getPropertyValue(property);
-            var secondValue = second.getPropertyValue(property);
+            return intersection(first.getPropertyValue(property), second.getPropertyValue(property));
+        }
+
+        /**
+         * Tells how two values of this property relate; see
+         * {@link #intersection(ITableProperties, ITableProperties)}.
+         */
+        public IntersectionType intersection(@Nullable Object firstValue, @Nullable Object secondValue) {
+            if (role != Role.IN && role != Role.IS) {
+                return IntersectionType.UNKNOWN;
+            }
             if (firstValue == secondValue) {
                 return IntersectionType.EQUALS;
             }
