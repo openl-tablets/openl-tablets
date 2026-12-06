@@ -13,6 +13,7 @@ import java.nio.file.Path;
 import java.util.Arrays;
 import java.util.Date;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.stream.Collectors;
@@ -97,6 +98,13 @@ class PropertyModelTest {
             assertSame(element == Date.class ? Date.class : String.class, element, property.name());
             assertTrue(dimension.values().isEmpty(), property.name());
         }
+    }
+
+    @Test
+    void theCountriesAreTheIsoCodesInTheirOrder() {
+        var codes = model.dimension("country").values().stream().map(Value::code).toList();
+        var iso = Locale.getISOCountries(Locale.IsoCountryCode.PART1_ALPHA2).stream().sorted().toList();
+        assertEquals(iso, codes);
     }
 
     @Test

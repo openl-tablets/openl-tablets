@@ -39,6 +39,12 @@ OpenL Studio filters by the exact name of a branch, as listed for the developers
   project with `A file in a subfolder is not allowed: move it up to the folder.`, and a file that is not in UTF-8 with
   `The file is not a text in UTF-8: save it in UTF-8.` Before, the folder was not read. Rename a folder of that name
   that holds files of another purpose.
+* **The built-in list of countries is the whole ISO 3166-1 alpha-2 list.** The `country` property and the context
+  attribute take 249 codes, such as `RS` for Serbia and `ME` for Montenegro, and no longer take `CS`, Serbia and
+  Montenegro, which ISO withdrew in 2006. A table or a call that names `CS` stops with an error: write `RS`, `ME` or
+  both instead, as Java code that uses `CountriesEnum.CS` must. A project that must keep `CS` lists its countries,
+  `CS` among them, in `business-properties/country.properties`. Some countries are shown under their current names:
+  Czechia, North Macedonia, Türkiye, and Bosnia and Herzegovina. The codes stay as they were.
 
 ## Developers
 

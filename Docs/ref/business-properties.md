@@ -175,6 +175,9 @@ max origin
 | `nature` | `String` | `@is=nature` | `String` |
 | `origin`, no attribute | `Enum` | `@label=origin` | `Origin`, `OriginsEnum` |
 
+- `country` lists every code of ISO 3166-1 alpha-2, 249 countries and territories, under its English short name,
+  such as `CZ=Czechia`. A name drops the qualifiers ISO adds, such as `(Plurinational State of)`.
+
 ## Where a Business Property Is Used
 
 | Place | A dimension `channel` with the codes `AGENT`, `BROKER` |
