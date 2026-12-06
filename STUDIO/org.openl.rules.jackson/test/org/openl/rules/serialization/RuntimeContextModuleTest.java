@@ -24,6 +24,7 @@ import org.openl.rules.context.DefaultRulesRuntimeContext;
 import org.openl.rules.context.RulesRuntimeContextFactory;
 import org.openl.rules.enumeration.CountriesEnum;
 import org.openl.rules.enumeration.UsStatesEnum;
+import org.openl.rules.table.properties.model.Dimension;
 import org.openl.rules.table.properties.model.PropertyModel;
 import org.openl.rules.table.properties.model.PropertyModelLoader;
 
@@ -97,6 +98,30 @@ class RuntimeContextModuleTest {
             () -> mapper.readValue("{\"country\": \"DE\"}", DefaultRulesRuntimeContext.class));
         assertEquals("Value 'DE' of the attribute 'country' of the runtime context is not valid. "
                 + "Its list of values has no such code.", e.getOriginalMessage());
+    }
+
+    @Test
+    void textOfABuiltInAttributeIsCheckedAgainstTheListAndThePatternOfAProject() throws Exception {
+        var model = PropertyModelLoader.load(List.of(PropertyModel.builtIn()),
+            Map.of("lob.properties", "AUTO=Auto\nHOME=Homeowners\n", "nature.properties", "@pattern=[a-z]+\n"));
+        var mapper = new ObjectMapper().registerModule(new RuntimeContextModule(model));
+
+        var context = mapper.readValue("{\"lob\": \"AUTO\", \"nature\": \"new\"}",
+            DefaultRulesRuntimeContext.class);
+
+        assertEquals("AUTO", context.getLob());
+        assertEquals("new", context.getNature());
+        assertEquals("AUTO", mapper.readTree(mapper.writeValueAsString(context)).get("lob").asText());
+        var lob = assertThrows(InvalidFormatException.class,
+            () -> mapper.readValue("{\"lob\": \"BOAT\"}", DefaultRulesRuntimeContext.class));
+        assertEquals("Value 'BOAT' of the attribute 'lob' of the runtime context is not valid. "
+                + "Its list of values has no such code.", lob.getOriginalMessage());
+        var nature = assertThrows(InvalidFormatException.class,
+            () -> mapper.readValue("{\"nature\": \"NEW\"}", DefaultRulesRuntimeContext.class));
+        assertEquals("Value 'NEW' of the attribute 'nature' of the runtime context is not valid. "
+                + "It does not match the pattern '[a-z]+'.", nature.getOriginalMessage());
+        assertEquals(List.of("lob", "nature"),
+            RuntimeContextModule.declaredAttributes(model).stream().map(Dimension::name).sorted().toList());
     }
 
     @ParameterizedTest

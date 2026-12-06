@@ -37,6 +37,7 @@ class RuntimeContextSchemaTest {
         files.put("policy.properties", "@type=String\n@is=policy\n@pattern=[A-Z]{2}\n");
         files.put("country.properties", "US=United States\nXK=Kosovo\n");
         files.put("lob.properties", "@status=disabled\n");
+        files.put("nature.properties", "NEW=New\nRENEWAL=Renewal\n");
         var context = context(PropertyModelLoader.load(List.of(PropertyModel.builtIn()), files));
 
         assertEquals(List.of("WEB", "AGENT"), property(context, "channel").getEnum());
@@ -46,6 +47,7 @@ class RuntimeContextSchemaTest {
         assertEquals("[A-Z]{2}", property(context, "policy").getPattern());
         assertNull(property(context, "policy").getEnum());
         assertEquals(List.of("US", "XK"), property(context, "country").getEnum());
+        assertEquals(List.of("NEW", "RENEWAL"), property(context, "nature").getEnum());
         assertEquals(56, property(context, "usState").getEnum().size());
         assertFalse(context.getProperties().containsKey("origin"));
     }
