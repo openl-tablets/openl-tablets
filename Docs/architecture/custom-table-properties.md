@@ -704,9 +704,10 @@ The steps do not change. Only their source does.
   dispatcher prepares its tables: it orders them by the priority list and keeps the values they give to the
   properties at least one of them sets. A call then reads each such attribute of the context once and stops at the
   first group of tables of one priority that has a fitting table, so its time does not grow with the number of
-  the tables of a lower priority. A value of the context that is not of the type of its property is still
-  compared with every table, to be reported as before. `DispatchBenchmark` of `org.openl.rules.test` measures a
-  call.
+  the tables of a lower priority. A dispatcher of 16 tables or more also lists its tables by the codes of each
+  `@in` and `@is` property, and looks only through the tables of the code of the context. A value of the context
+  that is not of the type of its property is still compared with every table, to be reported as before.
+  `DispatchBenchmark` of `org.openl.rules.test` measures a call.
 - **Messages** — the texts of the errors and the list of the candidates stay as they are.
 
 ## OpenL Studio
