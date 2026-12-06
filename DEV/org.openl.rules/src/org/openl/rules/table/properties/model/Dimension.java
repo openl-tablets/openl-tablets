@@ -38,7 +38,7 @@ public record Dimension(String name,
 
     public Dimension {
         properties = List.copyOf(properties);
-        values = List.copyOf(values);
+        values = Values.of(values);
     }
 
     /** Whether the dimension only describes a table and is never compared with a call. */
@@ -46,9 +46,12 @@ public record Dimension(String name,
         return properties.getFirst().role() == Role.LABEL;
     }
 
-    /** The codes of the values, in the order of the list; empty when any value of the type is taken. */
+    /**
+     * The codes of the values, in the order of the list; empty when any value of the type is taken. The list is
+     * kept by the dimension, and it tells whether it has a code, and at which place, without going through itself.
+     */
     public List<String> codes() {
-        return values.stream().map(Value::code).toList();
+        return ((Values) values).codes();
     }
 
     /**
@@ -58,7 +61,7 @@ public record Dimension(String name,
      * @return what a person is told, or {@code null} when the text is taken
      */
     public @Nullable String mismatch(String text) {
-        if (!values.isEmpty() && values.stream().noneMatch(value -> value.code().equals(text))) {
+        if (!values.isEmpty() && !codes().contains(text)) {
             return "Its list of values has no such code.";
         }
         if (pattern == null || text.matches(pattern)) {
