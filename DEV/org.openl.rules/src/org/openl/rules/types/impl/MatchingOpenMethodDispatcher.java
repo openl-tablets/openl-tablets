@@ -3,9 +3,7 @@ package org.openl.rules.types.impl;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Comparator;
-import java.util.HashSet;
 import java.util.List;
-import java.util.Set;
 import java.util.stream.Collectors;
 
 import lombok.Setter;
@@ -29,7 +27,10 @@ import org.openl.types.IOpenMethod;
 @SuppressWarnings("java:S1135")
 // TODO: refactor invoke functionality. Use org.openl.rules.method.RulesMethodInvoker.
 public class MatchingOpenMethodDispatcher extends OpenMethodDispatcher {
-    private List<IOpenMethod> candidatesSorted;
+    private List<IOpenMethod> candidatesSorted = List.of();
+    private boolean sorted;
+    /** What is known of the versions, kept from the first choice of a version until a version is added. */
+    private volatile DispatchedVersions versions;
 
     @Setter
     private IOpenMethod decisionTableOpenMethod;
@@ -49,17 +50,20 @@ public class MatchingOpenMethodDispatcher extends OpenMethodDispatcher {
     @Override
     public void addMethod(IOpenMethod candidate) {
         super.addMethod(candidate);
-        candidatesSorted = null;
+        sorted = false;
+        versions = null;
     }
 
     // The message breaks lines with \n so it reads the same on every platform.
     @SuppressWarnings("java:S3457")
     @Override
     protected IOpenMethod findMatchingMethod(List<IOpenMethod> candidates, IRuntimeContext context) {
-        var selected = new HashSet<>(candidates);
-
-        selectCandidates(selected, (IRulesRuntimeContext) context);
-        maxMinSelectCandidates(selected, (IRulesRuntimeContext) context);
+        var known = versions;
+        if (known == null) {
+            known = new DispatchedVersions(candidates, plan());
+            versions = known;
+        }
+        var selected = known.select((IRulesRuntimeContext) context);
 
         return switch (selected.size()) {
             case 0 -> throw new OpenLRuntimeException(
@@ -67,12 +71,12 @@ public class MatchingOpenMethodDispatcher extends OpenMethodDispatcher {
                             toString(candidates),
                             context.toString(),
                             candidates.getFirst().getName()));
-            case 1 -> selected.iterator().next();
+            case 1 -> selected.getFirst();
             default -> throw new OpenLRuntimeException(
                     "Ambiguous dispatch for method '%3$s'. Details: \n%1$s\nContext: %2$s".formatted(
                             toString(selected),
                             context.toString(),
-                            selected.iterator().next().getName()));
+                            selected.getFirst().getName()));
         };
     }
 
@@ -101,106 +105,6 @@ public class MatchingOpenMethodDispatcher extends OpenMethodDispatcher {
         return getDispatcherTable().getMember().getInfo();
     }
 
-    private void maxMinSelectCandidates(Set<IOpenMethod> selected, IRulesRuntimeContext context) {
-        // If more that one method
-        if (selected.size() > 1) {
-            var notPriorMethods = new ArrayList<IOpenMethod>();
-
-            var checks = plan().checks(context);
-            // Find the most high priority method
-            var mostPriority = new ArrayList<IOpenMethod>();
-            selectMaxMinPriority(selected, mostPriority, notPriorMethods);
-            notPriorMethods.forEach(selected::remove);
-            if (selected.size() > 1) {
-                notPriorMethods.clear();
-                mostPriority.clear();
-                for (IOpenMethod candidate : selected) {
-                    if (mostPriority.isEmpty() || checks.isEmpty()) {
-                        mostPriority.add(candidate);
-                    } else {
-                        selectByProperties(candidate, mostPriority, notPriorMethods, checks);
-                    }
-                }
-            }
-            notPriorMethods.forEach(selected::remove);
-        }
-    }
-
-    /**
-     * Splits the candidates into the methods of the highest max/min priority and the others.
-     */
-    private void selectMaxMinPriority(Set<IOpenMethod> selected,
-                                      List<IOpenMethod> mostPriority,
-                                      List<IOpenMethod> notPriorMethods) {
-        ITableProperties mostPriorityProperties = null;
-
-        for (IOpenMethod candidate : selected) {
-            if (mostPriority.isEmpty()) {
-                mostPriority.add(candidate);
-                mostPriorityProperties = PropertiesHelper.getTableProperties(candidate);
-            } else {
-                ITableProperties candidateProperties = PropertiesHelper.getTableProperties(candidate);
-                var cmp = plan().comparePriority(candidateProperties, mostPriorityProperties);
-                if (cmp < 0) {
-                    notPriorMethods.addAll(mostPriority);
-                    mostPriority.clear();
-                    mostPriority.add(candidate);
-                    mostPriorityProperties = PropertiesHelper.getTableProperties(candidate);
-                } else if (cmp == 0) {
-                    mostPriority.add(candidate);
-                } else {
-                    notPriorMethods.add(candidate);
-                }
-            }
-        }
-    }
-
-    /**
-     * Compares the properties of the candidate with the ones of the most priority methods: a candidate higher than
-     * all of them replaces them, a candidate lower than all of them is not prior, any other candidate joins them.
-     */
-    private void selectByProperties(IOpenMethod candidate,
-                                    List<IOpenMethod> mostPriority,
-                                    List<IOpenMethod> notPriorMethods,
-                                    List<DispatchPlan.Check> checks) {
-        ITableProperties candidateProperties = PropertiesHelper.getTableProperties(candidate);
-        var higherCount = 0;
-        var lowerCount = 0;
-        for (IOpenMethod m : mostPriority) {
-            ITableProperties mProperties = PropertiesHelper.getTableProperties(m);
-            var priority = DispatchPlan.compareNesting(checks, candidateProperties, mProperties);
-            if (priority < 0) {
-                higherCount++;
-            } else if (priority > 0) {
-                lowerCount++;
-            }
-        }
-        if (higherCount == mostPriority.size()) {
-            notPriorMethods.addAll(mostPriority);
-            mostPriority.clear();
-            mostPriority.add(candidate);
-        } else if (lowerCount == mostPriority.size()) {
-            notPriorMethods.add(candidate);
-        } else {
-            mostPriority.add(candidate);
-        }
-    }
-
-    private void selectCandidates(Set<IOpenMethod> selected, IRulesRuntimeContext context) {
-        var nomatched = new ArrayList<IOpenMethod>();
-
-        var checks = plan().checks(context);
-
-        for (IOpenMethod method : selected) {
-            ITableProperties props = PropertiesHelper.getTableProperties(method);
-            if (!checks.stream().allMatch(check -> check.fits(props, context))) {
-                nomatched.add(method);
-            }
-        }
-
-        nomatched.forEach(selected::remove);
-    }
-
     private String toString(Collection<IOpenMethod> methods) {
         return methods.stream().map(method -> {
             ITableProperties tableProperties = PropertiesHelper.getTableProperties(method);
@@ -214,13 +118,13 @@ public class MatchingOpenMethodDispatcher extends OpenMethodDispatcher {
 
     @Override
     public List<IOpenMethod> getCandidates() {
-        List<IOpenMethod> sorted = candidatesSorted;
-        if (sorted == null) {
-            sorted = new ArrayList<>(super.getCandidates());
-            sorted.sort(Comparator.comparing(PropertiesHelper::getTableProperties, plan().order()));
-            candidatesSorted = sorted;
+        if (!sorted) {
+            var candidates = new ArrayList<>(super.getCandidates());
+            candidates.sort(Comparator.comparing(PropertiesHelper::getTableProperties, plan().order()));
+            candidatesSorted = candidates;
+            sorted = true;
         }
-        return sorted;
+        return candidatesSorted;
     }
 
 }

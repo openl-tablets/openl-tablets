@@ -686,9 +686,13 @@ The steps do not change. Only their source does.
 
 - **Which model decides** — the model of the module that holds the dispatcher. A table of a dependency called
   through a project is dispatched by the model of the project.
-- **Speed** — a dispatcher is asked once per context: the context caches the table it chose. A check reads the
-  property of a table and the attribute of the context by their names, which is what the typed getters it replaces
-  did. The performance tests of the engine must show no change for the default model.
+- **Speed** — a dispatcher is asked once per context: the context caches the table it chose. On its first call a
+  dispatcher prepares its tables: it orders them by the priority list and keeps the values they give to the
+  properties at least one of them sets. A call then reads each such attribute of the context once and stops at the
+  first group of tables of one priority that has a fitting table, so its time does not grow with the number of
+  the tables of a lower priority. A value of the context that is not of the type of its property is still
+  compared with every table, to be reported as before. `DispatchBenchmark` of `org.openl.rules.test` measures a
+  call.
 - **Messages** — the texts of the errors and the list of the candidates stay as they are.
 
 ## OpenL Studio
