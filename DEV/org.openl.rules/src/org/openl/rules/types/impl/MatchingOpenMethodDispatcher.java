@@ -30,6 +30,8 @@ public class MatchingOpenMethodDispatcher extends OpenMethodDispatcher {
     private List<IOpenMethod> candidatesSorted = List.of();
     private boolean sorted;
     /** What is known of the versions, kept from the first choice of a version until a version is added. */
+    // The versions never change once they are built, so the volatile reference alone publishes them safely.
+    @SuppressWarnings("java:S3077")
     private volatile DispatchedVersions versions;
 
     @Setter
