@@ -33,11 +33,13 @@ import org.openl.vm.IRuntimeEnv;
 @NullMarked
 public final class ContextAttributes {
 
+    private static final Object TYPES = new Object();
+
     private ContextAttributes() {
     }
 
     /** The Java type of each attribute of the context of a model, by the name of the attribute. */
-    public static Map<String, Class<?>> of(PropertyModel model) {
+    static Map<String, Class<?>> of(PropertyModel model) {
         if (model == PropertyModel.builtIn()) {
             return DefaultRulesRuntimeContext.CONTEXT_PROPERTIES;
         }
@@ -53,9 +55,14 @@ public final class ContextAttributes {
         return Collections.unmodifiableMap(attributes);
     }
 
-    /** The attributes of the context of the project a compilation is run for, by its external parameters. */
-    public static Map<String, Class<?>> of(@Nullable Map<String, Object> externalParams) {
-        return of(externalParams != null && externalParams
+    /**
+     * The types of the attributes of the context of the project a compilation is run for, by its external
+     * parameters.
+     *
+     * @see #types(PropertyModel)
+     */
+    public static Map<String, IOpenClass> types(@Nullable Map<String, Object> externalParams) {
+        return types(externalParams != null && externalParams
             .get(PropertyModel.EXTERNAL_PARAMETER) instanceof PropertyModel model ? model : PropertyModel.builtIn());
     }
 
@@ -71,12 +78,24 @@ public final class ContextAttributes {
     /**
      * The types the rules see the attributes of the context of a model as, by their names: an attribute of a list
      * of values a project declares is of the value type of the list, such as {@code Channel} or {@code Country}.
+     *
+     * <p>A Datatype field and a parameter marked {@code : context.<name>}, {@code modifyContext} and the dispatcher
+     * table take an attribute by this type.
      */
     public static Map<String, IOpenClass> types(PropertyModel model) {
+        return model == PropertyModel.builtIn() ? BuiltIn.TYPES : model.derived(TYPES, () -> typesOf(model));
+    }
+
+    private static Map<String, IOpenClass> typesOf(PropertyModel model) {
         var context = openClass(model);
         var types = new LinkedHashMap<String, IOpenClass>();
         of(model).keySet().forEach(name -> types.put(name, context.getField(name).getType()));
-        return types;
+        return Collections.unmodifiableMap(types);
+    }
+
+    /** The types of the built-in attributes, which every project without a business property of its own shares. */
+    private static final class BuiltIn {
+        static final Map<String, IOpenClass> TYPES = typesOf(PropertyModel.builtIn());
     }
 
     /**

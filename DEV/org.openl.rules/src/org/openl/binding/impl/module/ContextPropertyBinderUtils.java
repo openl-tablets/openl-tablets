@@ -7,7 +7,6 @@ import org.openl.binding.impl.cast.IOpenCast;
 import org.openl.binding.impl.cast.StringToEnumCast;
 import org.openl.rules.context.ContextAttributes;
 import org.openl.types.IOpenClass;
-import org.openl.types.java.JavaOpenClass;
 
 public final class ContextPropertyBinderUtils {
 
@@ -18,14 +17,13 @@ public final class ContextPropertyBinderUtils {
                                                  IOpenClass expectedType,
                                                  IBindingContext bindingContext) {
         String errorMessage = null;
-        var attributes = ContextAttributes.of(bindingContext.getExternalParams());
-        Class<?> contextPropertyClass = attributes.get(contextProperty);
-        if (contextPropertyClass == null) {
+        var attributes = ContextAttributes.types(bindingContext.getExternalParams());
+        IOpenClass contextPropertyType = attributes.get(contextProperty);
+        if (contextPropertyType == null) {
             errorMessage = "Property '%s' is not found in the context. Available properties: [%s].".formatted(
                     contextProperty,
                     String.join(", ", attributes.keySet()));
         } else {
-            IOpenClass contextPropertyType = JavaOpenClass.getOpenClass(contextPropertyClass);
             IOpenCast openCast = null;
             try {
                 openCast = bindingContext.getCast(expectedType, contextPropertyType);

@@ -148,7 +148,7 @@ public final class WrapperLogic {
         var model = xlsModuleOpenClass.getPropertyModel();
         var injector = new ContextPropertiesInjector(openMethod.getSignature(),
                 xlsModuleOpenClass.getRulesModuleBindingContext(),
-                ContextAttributes.of(model == null ? PropertyModel.builtIn() : model));
+                ContextAttributes.types(model == null ? PropertyModel.builtIn() : model));
 
         return switch (openMethod) {
             case MatchingOpenMethodDispatcher dispatcher ->

@@ -77,6 +77,6 @@ class ValueTypesTest {
 
         assertEquals("Channel", context.getField("channel").getType().getName());
         assertEquals(Integer.class, context.getField("age").getType().getInstanceClass());
-        assertSame(String.class, ContextAttributes.of(OWN).get("channel"));
+        assertSame(String.class, ContextAttributes.types(OWN).get("channel").getInstanceClass());
     }
 }
