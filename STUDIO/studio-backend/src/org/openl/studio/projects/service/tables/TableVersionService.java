@@ -152,7 +152,7 @@ public class TableVersionService {
         for (var name : TablePropertyDefinitionUtils.getDimensionalTablePropertiesNames(definitions)) {
             var value = declared.get(name);
             if (value != null) {
-                values.put(name, TableProperties.preprocess(name, value));
+                values.put(name, TableProperties.preprocess(definitions, name, value));
             }
         }
         return values;

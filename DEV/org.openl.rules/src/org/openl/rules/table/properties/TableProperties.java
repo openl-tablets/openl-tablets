@@ -11,7 +11,6 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Map.Entry;
 import java.util.Objects;
-import java.util.Set;
 
 import lombok.Getter;
 import lombok.Setter;
@@ -651,7 +650,7 @@ public class TableProperties implements ITableProperties {
     }
 
     public void setFieldValue(String name, Object value) {
-        fieldValues.put(name, preprocess(name, value));
+        fieldValues.put(name, preprocess(definitions, name, value));
     }
 
     /**
@@ -659,7 +658,11 @@ public class TableProperties implements ITableProperties {
      * definitions until it is told.
      */
     public void useDefinitions(PropertyDefinitions definitions) {
-        this.definitions = definitions;
+        if (this.definitions != definitions) {
+            this.definitions = definitions;
+            // a value set before the project was known is kept as the project keeps it
+            fieldValues.replaceAll((name, value) -> preprocess(definitions, name, value));
+        }
         reset();
     }
 
@@ -742,24 +745,18 @@ public class TableProperties implements ITableProperties {
     }
 
     /**
-     * The properties whose value stands for the close of the day it names.
-     *
-     * <p>A table stays in force through its last day, so the moment such a property is kept as is the end of that
-     * day rather than its start. The date a table declares names the day; the moment is the engine's.
-     */
-    public static final Set<String> END_OF_DAY_PROPERTIES = Set.of(EXPIRATION_DATE, END_REQUEST_DATE);
-
-    /**
      * The value a property stands for, as the engine keeps it.
      *
      * <p>Several values are ordered, so that two tables declaring the same ones in another order answer the same
-     * requests. A date closing a period stands for the end of its day.
+     * requests. A table stays in force through its last day, so a date closing a period stands for the end of its
+     * day: the date a table declares names the day, and the moment is the engine's.
      *
-     * @param name  name of the property the value belongs to
-     * @param value the value as it was read
+     * @param definitions the definitions of the properties of the project, which tell the end of a period
+     * @param name        name of the property the value belongs to
+     * @param value       the value as it was read
      * @return the value the engine keeps for it
      */
-    public static Object preprocess(String name, Object value) {
+    public static Object preprocess(PropertyDefinitions definitions, String name, Object value) {
         if (value == null) {
             return null;
         }
@@ -773,7 +770,7 @@ public class TableProperties implements ITableProperties {
                 return ((Object[]) value).clone();
             }
         }
-        if (END_OF_DAY_PROPERTIES.contains(name) && value instanceof Date date) {
+        if (value instanceof Date date && definitions.isPeriodEnd(name)) {
             Calendar calendar = Calendar.getInstance();
             calendar.setTime(date);
             calendar.set(Calendar.HOUR_OF_DAY, 23);
@@ -788,7 +785,7 @@ public class TableProperties implements ITableProperties {
     private Map<String, Object> extractPropertiesMap(Map<String, Object> externalProperties) {
         var tmp = new HashMap<String, Object>();
         for (Entry<String, Object> entry : externalProperties.entrySet()) {
-            tmp.put(entry.getKey(), preprocess(entry.getKey(), entry.getValue()));
+            tmp.put(entry.getKey(), preprocess(definitions, entry.getKey(), entry.getValue()));
         }
         return Collections.unmodifiableMap(tmp);
     }

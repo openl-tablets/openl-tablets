@@ -12,7 +12,6 @@ import org.jspecify.annotations.Nullable;
 
 import org.openl.rules.convertor.String2DataConvertorFactory;
 import org.openl.rules.table.formatters.FormattersManager;
-import org.openl.rules.table.properties.TableProperties;
 import org.openl.rules.table.properties.def.PropertyDefinitions;
 import org.openl.rules.table.properties.def.TablePropertyDefinition;
 import org.openl.rules.table.properties.def.ValueTypes;
@@ -55,7 +54,7 @@ public final class TablePropertyText {
         if (value instanceof Date date) {
             // A property closing a period stands for the end of its day, which is the engine's moment rather than
             // a value the author wrote: the day it names is what crosses, the way Table Properties shows it.
-            return TableProperties.END_OF_DAY_PROPERTIES.contains(name) ? isoDay(date) : iso(date);
+            return definitions.isPeriodEnd(name) ? isoDay(date) : iso(date);
         }
         var definition = definitions.byName(name);
         if (definition == null) {

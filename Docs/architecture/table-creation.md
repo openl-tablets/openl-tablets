@@ -161,7 +161,8 @@ date the copied table declares opens the picker rather than an empty field. A va
 that moment: the picker chooses a day, and a dimension date would otherwise be moved to midnight by being touched,
 which changes the requests the table answers.
 
-A property closing a period — **Expiration Date**, **End Request Date** — is the exception. A table stays in force
+A property closing a period of dates — **Expiration Date**, **End Request Date**, the `@to` date of a dimension a
+project declares — is the exception. A table stays in force
 through its last day, so the engine keeps such a value at the close of the day it names. That moment is the engine's
 rather than one an author wrote, and it is left where the Table Properties editor leaves it: the day is what crosses the
 network, and the engine stamps the end of it again when the value is read back. A declared dimension value is

@@ -6,13 +6,19 @@ import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
+import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Function;
+import java.util.stream.Collectors;
 
 import org.jspecify.annotations.NullMarked;
 import org.jspecify.annotations.Nullable;
 
 import org.openl.rules.table.properties.model.PropertyModel;
+import org.openl.rules.table.properties.model.Role;
+import org.openl.rules.table.properties.model.TableProperty;
+import org.openl.rules.table.properties.model.ValueType;
 import org.openl.types.IOpenClass;
 
 /**
@@ -26,17 +32,27 @@ import org.openl.types.IOpenClass;
 @NullMarked
 public final class PropertyDefinitions {
 
-    private static final PropertyDefinitions BUILT_IN = new PropertyDefinitions(
+    private static final PropertyDefinitions BUILT_IN = new PropertyDefinitions(PropertyModel.builtIn(),
         DefaultPropertyDefinitions.getDefaultDefinitions(),
         ValueTypes.of(PropertyModel.builtIn()));
 
     private final Map<String, TablePropertyDefinition> definitions = new LinkedHashMap<>();
     private final Map<String, IOpenClass> valueTypes;
     private final List<String> dimensionalNames;
+    private final Set<String> periodEnds;
     private final Map<Class<?>, IOpenClass> openClasses = new ConcurrentHashMap<>();
 
-    private PropertyDefinitions(TablePropertyDefinition[] definitions, Map<String, IOpenClass> valueTypes) {
+    private PropertyDefinitions(PropertyModel model,
+                                TablePropertyDefinition[] definitions,
+                                Map<String, IOpenClass> valueTypes) {
         this.valueTypes = valueTypes;
+        this.periodEnds = model.dimensions()
+            .stream()
+            .filter(dimension -> dimension.type() == ValueType.DATE)
+            .map(dimension -> dimension.property(Role.TO))
+            .filter(Objects::nonNull)
+            .map(TableProperty::name)
+            .collect(Collectors.toUnmodifiableSet());
         for (var definition : definitions) {
             this.definitions.put(definition.getName(), definition);
         }
@@ -55,7 +71,9 @@ public final class PropertyDefinitions {
     public static PropertyDefinitions of(PropertyModel model) {
         return model == PropertyModel.builtIn() ? BUILT_IN : model.derived(PropertyDefinitions.class, () -> {
             var valueTypes = ValueTypes.of(model);
-            return new PropertyDefinitions(DefaultPropertyDefinitions.definitions(model, valueTypes), valueTypes);
+            return new PropertyDefinitions(model,
+                DefaultPropertyDefinitions.definitions(model, valueTypes),
+                valueTypes);
         });
     }
 
@@ -102,5 +120,14 @@ public final class PropertyDefinitions {
     public boolean isDimensional(String name) {
         var definition = definitions.get(name);
         return definition != null && definition.isDimensional();
+    }
+
+    /**
+     * Whether the property is the end of a period of dates, such as {@code expirationDate}.
+     *
+     * <p>A table stays in force through its last day, so the date of such a property stands for the end of that day.
+     */
+    public boolean isPeriodEnd(String name) {
+        return periodEnds.contains(name);
     }
 }
