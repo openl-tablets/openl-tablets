@@ -1,11 +1,8 @@
 package org.openl.rules.types.impl;
 
-import java.util.AbstractList;
 import java.util.ArrayList;
 import java.util.Comparator;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 
 import org.jspecify.annotations.NullMarked;
 import org.jspecify.annotations.Nullable;
@@ -111,38 +108,7 @@ public final class DispatchPlan {
 
     /** The codes of the dimension in the order of its file; none for a dimension that takes any value. */
     private static List<String> codes(@Nullable Dimension dimension) {
-        return dimension == null || dimension.codes().isEmpty() ? List.of() : new Codes(dimension.codes());
-    }
-
-    /** The codes of a dimension, which finds the place of a code without going through the list. */
-    // Two lists are equal by their codes, which is what the parent compares: the places are found from them.
-    @SuppressWarnings("java:S2160")
-    private static final class Codes extends AbstractList<String> {
-
-        private final List<String> list;
-        private final Map<Object, Integer> places = new HashMap<>();
-
-        Codes(List<String> codes) {
-            this.list = codes;
-            for (var place = codes.size() - 1; place >= 0; place--) {
-                places.put(codes.get(place), place);
-            }
-        }
-
-        @Override
-        public String get(int index) {
-            return list.get(index);
-        }
-
-        @Override
-        public int size() {
-            return list.size();
-        }
-
-        @Override
-        public int indexOf(Object code) {
-            return places.getOrDefault(code, -1);
-        }
+        return dimension == null ? List.of() : dimension.codes();
     }
 
     private static Comparator<ITableProperties> comparator(PriorityRule rule, List<String> codes) {
@@ -274,9 +240,6 @@ public final class DispatchPlan {
          * not compared: the answer is {@link IntersectionType#UNKNOWN}.
          */
         public IntersectionType intersection(ITableProperties first, ITableProperties second) {
-            if (role != Role.IN && role != Role.IS) {
-                return IntersectionType.UNKNOWN;
-            }
             return intersection(first.getPropertyValue(property), second.getPropertyValue(property));
         }
 
