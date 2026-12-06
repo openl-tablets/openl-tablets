@@ -1,6 +1,7 @@
 package org.openl.rules.context;
 
 import java.util.Collections;
+import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.TreeMap;
 
@@ -65,6 +66,26 @@ public final class ContextAttributes {
     public static IOpenClass openClass(PropertyModel model) {
         return model == PropertyModel.builtIn() ? JavaOpenClass.getOpenClass(DefaultRulesRuntimeContext.class)
                 : model.derived(ContextOpenClass.class, () -> new ContextOpenClass(model));
+    }
+
+    /**
+     * The types the rules see the attributes of the context of a model as, by their names: an attribute of a list
+     * of values a project declares is of the value type of the list, such as {@code Channel} or {@code Country}.
+     */
+    public static Map<String, IOpenClass> types(PropertyModel model) {
+        var context = openClass(model);
+        var types = new LinkedHashMap<String, IOpenClass>();
+        of(model).keySet().forEach(name -> types.put(name, context.getField(name).getType()));
+        return types;
+    }
+
+    /**
+     * The type the rules of a model read a context as, with {@code getContext()} and {@code emptyContext()}: the
+     * interface of the context, or the type of the model that adds the attributes of the project.
+     */
+    public static IOpenClass ruleType(PropertyModel model) {
+        return model == PropertyModel.builtIn() ? JavaOpenClass.getOpenClass(IRulesRuntimeContext.class)
+                : openClass(model);
     }
 
     /** Whether the attribute holds a code of a list a project gave in place of a built-in one. */

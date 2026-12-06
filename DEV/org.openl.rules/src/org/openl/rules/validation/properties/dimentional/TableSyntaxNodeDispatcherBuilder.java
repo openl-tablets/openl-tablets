@@ -41,7 +41,6 @@ import org.openl.types.impl.MethodKey;
 import org.openl.types.impl.MethodSignature;
 import org.openl.types.impl.OpenMethodHeader;
 import org.openl.types.impl.ParameterDeclaration;
-import org.openl.types.java.JavaOpenClass;
 import org.openl.util.StringUtils;
 
 /**
@@ -88,10 +87,7 @@ public class TableSyntaxNodeDispatcherBuilder {
      * project declares, by their names.
      */
     private Map<String, IOpenClass> contextParams() {
-        var params = new LinkedHashMap<String, IOpenClass>();
-        ContextAttributes.of(moduleOpenClass.getPropertyModel())
-                .forEach((name, type) -> params.put(name, JavaOpenClass.getOpenClass(type)));
-        return params;
+        return ContextAttributes.types(moduleOpenClass.getPropertyModel());
     }
 
     /** The properties of the project a dispatcher table may get a condition for. */
