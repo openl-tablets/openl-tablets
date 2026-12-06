@@ -4,49 +4,10 @@ How a project declares its own table properties, their values, their rules of us
 in, as text and with no code.
 
 > [!Note]
-> This is a design, implemented by [stages](#stages). All the stages are done: a project
-> declares its business properties in the folder `business-properties`, and the built-in ones are read from the
-> same files. The workbook, the CSV files and the generator are deleted. It answers
+> A project declares its business properties in the folder `business-properties`, and the built-in ones are read
+> from the same files. The design answers
 > [EPBDS-9930](https://jira.eisgroup.com/browse/EPBDS-9930) and
 > [EPBDS-7115](https://jira.eisgroup.com/browse/EPBDS-7115).
-
-## Today
-
-The table properties are fixed when OpenL Tablets is built. Before this work they were generated:
-
-```mermaid
-flowchart LR
-    X["TablePropertyDefinition.xlsx<br>41 properties, 13 context attributes, 4 priority rules"]
-    C["8 CSV files<br>countries, states, currencies, ..."]
-    G["org.openl.rules.gen<br>Velocity templates"]
-    J["12 Java classes of org.openl.rules<br>code between INSERT marks"]
-    E["8 Java enums"]
-    X --> G
-    C --> G
-    G --> J
-    G --> E
-```
-
-- **Definitions** — `DefaultPropertyDefinitions` holds every definition in a static array; the static methods of
-  `TablePropertyDefinitionUtils` read it from everywhere.
-- **Accessors** — `ITableProperties`, `TableProperties`, `binding.TableProperties` and `TablePropertiesImpl` carry a
-  typed getter and setter per property; `IRulesRuntimeContext` and `DefaultRulesRuntimeContext` carry one per context
-  attribute.
-- **Dispatching** — `DefaultPropertiesContextMatcher`, `DefaultPropertiesIntersectionFinder`,
-  `DefaultTablePropertiesSorter` and `MatchingOpenMethodDispatcher` are generated per property and held in static
-  fields, one set for the JVM.
-- **Validation** — `RulesCompileContext` registers a generated validator per constraint.
-- **Values** — `CountriesEnum`, `UsStatesEnum`, `CurrenciesEnum`, `LanguagesEnum`, `RegionsEnum`, `UsRegionsEnum`,
-  `CaProvincesEnum` and `CaRegionsEnum` are generated from the CSV files.
-
-What is wrong with it:
-
-- **A binary source** — the workbook cannot be reviewed, compared or merged as text.
-- **A release per change** — a new country needs a new version of OpenL Tablets.
-- **No property of one's own** — a project cannot add a business dimension, such as a sales channel, nor limit `lob`
-  to its lines of business.
-- **One behavior for the JVM** — the statics make it impossible for two projects to differ.
-- **Dropped values** — `DefaultRulesRuntimeContext.setValue` ignores a name it does not know.
 
 ## Goals
 
@@ -54,11 +15,11 @@ What is wrong with it:
 - **Declarative** — a property, its values, where it is allowed, how it matches the runtime context and its place in
   the priority are declared. No Java, no build of OpenL Tablets.
 - **Per project** — a project extends or overrides what OpenL Tablets ships; two projects in one JVM may differ.
-- **Compatible** — a project without the folder compiles and runs exactly as today, with the same Java API, the same
-  REST requests and the same messages.
-- **One source** — OpenL Tablets ships its own business properties in the same format. The workbook, the CSV files
-  and the generator go away.
-- **No more than needed** — only the business properties become text. The properties the engine and OpenL Studio
+- **Compatible** — a project without the folder compiles and runs with the built-in properties alone, with the same
+  Java API, the same REST requests and the same messages.
+- **One source** — OpenL Tablets ships its own business properties in the same format, and generates no code from
+  them.
+- **No more than needed** — only the business properties are text. The properties the engine and OpenL Studio
   read for themselves stay defined in Java.
 
 Not goals:
@@ -83,7 +44,7 @@ Not goals:
 | Labels | A file may declare a property that only describes a table, with `@label`. It takes no part in choosing one. |
 | Texts | `~displayName` and `~description` are the title and the hint. The `~` tells what a translation may give. |
 | Localization | `<name>_<locale>.properties` gives the texts of a locale, optional. It is the file of the dimension without its `@` lines, and adds no value of its own. The codes are never translated. |
-| Built-in definitions | The same folder inside the `org.openl.rules` jar: 13 files for the 15 business properties of today. |
+| Built-in definitions | The same folder inside the `org.openl.rules` jar: 13 files for 15 business properties. |
 | Layers | Built-in, then the projects the project depends on, then the project. No folder of an installation. |
 | Overriding a dimension | Key by key: an `@` or a `~` key of the project replaces the key of the lower layers, the other keys stay. |
 | Overriding values | A list replaces the list of the lower layers as a whole. No value is added to it or taken from it. |
@@ -93,10 +54,10 @@ Not goals:
 | Built-in value types | `country` gives `Country`, and `CountriesEnum` stays as an alias. OpenAPI schemas keep the codes inline in the schema of the context. |
 | Custom values at run time | Codes. Matching compares codes, so an enum constant and a code of the same name are equal. |
 | Runtime context | A custom attribute is read and written by name. The typed accessors stay for the built-in ones. |
-| Priority | `priority.conf`, a rule per line: `max`, `min` and the new `specific`, in the order of the lines. The built-in list is today's order. |
+| Priority | `priority.conf`, a rule per line: `max`, `min` and `specific`, in the order of the lines. |
 | State of a dimension | One key, `@status`: `active`, `deprecated` or `disabled`. |
 | No format of a date | A dimension tells its type only. How a date is written belongs to the place that shows it. |
-| Code generation | Removed. The typed accessors and the enums become plain sources that no longer grow. |
+| No generated code | The typed accessors and the enums are plain sources for the built-in properties. A property of a project is read by its name. |
 | Scope of a model | A compiled project. The built-in model is one shared instance. |
 
 ## The folder
@@ -188,12 +149,12 @@ SC=Scotland
 SN=Senegal
 ```
 
-The built-in list is not used any more; the built-in settings, title and hint of `country` stay. A project that only
+The project does not use the built-in list; the built-in settings, title and hint of `country` stay. A project that only
 needs one more country copies the codes of the built-in file and adds its line.
 
 ### Example: lines of business and a new order
 
-`business-properties/lob.properties` gives the built-in `lob`, a free text today, a list of values:
+`business-properties/lob.properties` gives the built-in `lob`, a free text, a list of values:
 
 ```properties
 AUTO=Personal Auto
@@ -213,7 +174,7 @@ specific lob
 max origin
 ```
 
-`lob` takes only the two codes now. The effective date wins over the request date. A table that names a state wins
+`lob` takes only the two codes. The effective date wins over the request date. A table that names a state wins
 over one that names a line of business.
 
 ### Dimensions
@@ -250,7 +211,7 @@ The first character of a line tells what the line is.
 | `@status` | A table that sets a property of the dimension | OpenL Studio |
 |---|---|---|
 | `active` | Is accepted | Offers the properties |
-| `deprecated` | Gets a warning; the dimension works as before | Shows them where they are set, and does not offer them for a new table |
+| `deprecated` | Gets a warning; the dimension works as an active one | Shows them where they are set, and does not offer them for a new table |
 | `disabled` | Is an error; the dimension takes no part in the dispatching | Does not show them |
 
 - **The two prefixes** tell a setting and a text from a value. A code cannot start with `@` or with `~`, so a
@@ -275,7 +236,7 @@ The first character of a line tells what the line is.
 - The `@` lines, then the `~` lines, are written before the values by convention. Their place in the file changes
   nothing.
 - No key tells how a date is written. A table holds a date as a date cell of Excel, a request holds an ISO
-  date, and OpenL Studio shows a date in its own format. The definition of a `Date` property keeps the one format OpenL Studio always showed a
+  date, and OpenL Studio shows a date in its own format. The definition of a `Date` property has the one format OpenL Studio shows a
   date of a table property in, `MM/dd/yyyy hh:mm a`.
 - What is the same for every business property is no key: it is set on the tables that are dispatched and on
   Properties tables, at the levels of the module, the category and the table, it has no default value, and OpenL
@@ -305,8 +266,8 @@ fits the call. No operation is written.
   table that says `MEDIUM`. A project that puts the codes of a lower layer in another order changes which tables
   fit.
 - **A period is checked.** The `@from` property of a table must be before its `@to` property, or the table has an
-  error. The workbook writes it as two constraints, `< expirationDate` and `> effectiveDate`.
-- **A cell of an `@in` property** holds the values separated by commas, as today.
+  error.
+- **A cell of an `@in` property** holds the values separated by commas.
 - **The name of a table property is taken once**: by one setting of one file. It cannot be the name of an
   [OpenL property](#business-properties-and-openl-properties), nor the name of another file.
 - **A file named as a table property** of another dimension is an error that tells where to look:
@@ -316,8 +277,6 @@ fits the call. No operation is written.
   renamed property keeps its texts, and a file of a locale needs no name of a property. A property with no text
   of its own shows the texts of the dimension, so a dimension of one property needs `~displayName` only.
 - A text for a setting the dimension does not have, such as `~to.displayName` with no `@to`, is an error.
-- These are the comparisons of today. The workbook writes `le(currentDate)`, `ge(currentDate)`,
-  `contains(usState)` and `eq(nature)`, one per property. `lt` and `gt` were never used and are not carried over.
 
 ### Labels
 
@@ -331,7 +290,7 @@ A label is a business property that only describes a table: the document a rule 
 | The file has | It is | Tables that differ only by it |
 |---|---|---|
 | `@from`, `@to`, `@in` or `@is`, or values and none of them | A dimension | Are versions; the call chooses one |
-| `@label`, or no value and none of them | A label | Are the same table twice: a duplicate, as today for `description` |
+| `@label`, or no value and none of them | A label | Are the same table twice: a duplicate, as tables that differ only by `description` are |
 
 - **A label** takes a type, values, a value type and translations as a dimension does. It holds one value, is
   never compared with a call, and the runtime context has no attribute for it.
@@ -397,10 +356,9 @@ locale is spelled as in the names of the `i18n/message` files. The file is optio
 - The codes are never translated. The tables, the requests and the file names hold the same codes in every locale.
 - A project that replaces the list of a dimension drops the files of the locales of the lower layers for it: their
   display names belong to another list. The `~` texts of the lower layers stay.
-- Who reads them: nobody yet. OpenL Studio shows the texts of the file with no locale, whatever the language of
-  the user or `Accept-Language`; showing them by language is a later step. The engine and OpenL Rule Services read
-  no title, hint or display name.
-- `~pattern.message` is the one text they read too. An error of a table gives the text of the file with no
+- OpenL Studio shows the texts of the file with no locale, whatever the language of the user or
+  `Accept-Language`. The engine and OpenL Rule Services read no title, hint or display name.
+- `~pattern.message` is the one text they read. An error of a table gives the text of the file with no
   locale, as every message of the compilation is in one language. OpenL Rule Services answer a request in the
   language it asks for.
 - A file with `_` in its name is always a locale file: a name of a dimension is a Java identifier in lower camel
@@ -418,18 +376,17 @@ Several tables may fit one context. They are compared rule by rule, in the order
 | `min p` | The one with the lesser value of `p` |
 | `specific p` | The one that lists fewer values of `p`, an `@in` property. A table with no value of `p` loses. |
 
-- A table with no value of `p` loses to a table with one, as today.
-- After the list, the most specific table wins as today: a table whose every dimension is equal to or narrower than
+- A table with no value of `p` loses to a table with one.
+- After the list, the most specific table wins: a table whose every dimension is equal to or narrower than
   the same dimension of the other. This last step is always there and cannot be moved.
-- Tables no step tells apart fail the call with `Ambiguous dispatch for method`, as today.
+- Tables no step tells apart fail the call with `Ambiguous dispatch for method`.
 - A line is a rule: the word `max`, `min` or `specific`, a space, the name of a table property. The line of a rule is
   its place in the order.
 - An empty line and a line that starts with `#` are skipped. A property named by two lines is an error.
-- The built-in list is `max startRequestDate`, `min endRequestDate`, `max effectiveDate`, `max origin`. The
-  workbook writes them as `max(startRequestDate)`; the file needs no brackets, commas or line continuations.
+- The built-in list is `max startRequestDate`, `min endRequestDate`, `max effectiveDate`, `max origin`.
 - The `priority.conf` of a project replaces the whole list. A list is an order, so merging two lists has no clear
   meaning.
-- `specific` is new. It lets a project say which dimension matters more, where today such tables are ambiguous. It
+- `specific` lets a project say which dimension matters more, where the tables would be ambiguous otherwise. It
   compares a count, so the order it gives never depends on the order of the tables.
 
 ## Layers
@@ -445,7 +402,7 @@ flowchart TB
 
 | Layer | Who owns it | Typical use |
 |---|---|---|
-| Built-in | OpenL Tablets | Today's properties, values and priority |
+| Built-in | OpenL Tablets | The properties, values and priority every project starts with |
 | Dependencies | A shared project of a company | The dimensions and the values every project of the company uses |
 | Project | The project | What only this project needs |
 
@@ -483,7 +440,7 @@ OpenL keeps two different things under the one word *property*. They share a pla
   call, the priority and the localization of this design are about them alone.
 - **OpenL properties stay Java.** Each is read by code written for it, so a text file would add a second place for
   what the code already fixes. A new one comes with a release, as the code that reads it does.
-- **The built-in business properties** are the group **Business Dimension** of today: `effectiveDate`,
+- **The built-in business properties** are the group **Business Dimension**: `effectiveDate`,
   `expirationDate`, `startRequestDate`, `endRequestDate`, `caRegions`, `caProvinces`, `country`, `region`,
   `currency`, `lang`, `lob`, `origin`, `usregion`, `state` and `nature`. They are the properties of 12 dimensions
   and one label. See [The built-in types](#the-built-in-types).
@@ -543,7 +500,7 @@ Rules String commission(Channel channel)
 
 ### The built-in types
 
-The 13 built-in files of the jar, for the 15 business properties of today.
+The 13 built-in files of the jar, for 15 business properties.
 
 | File, the context attribute | `@type` | Table properties | Type in the rules | Alias, the Java enum |
 |---|---|---|---|---|
@@ -570,12 +527,12 @@ The 13 built-in files of the jar, for the 15 business properties of today.
   A project that wants the type says `@type=Enum`.
 - **`origin`** is a [label](#labels): no call names an origin. The priority rule `max origin` compares the tables
   by it.
-- **The built-in lists** are the Java enums of today. Each gets the name its file gives, and keeps the name of
-  its enum as an alias, so the rules, the tables and the Java code of today keep compiling.
+- **The built-in lists** are Java enums. Each gets the name its file gives, and keeps the name of its enum as an
+  alias, so rules, tables and Java code compile with either name.
 
 | The list of values of `country` is | `Country` is | `CountriesEnum` is | `$properties.country` is |
 |---|---|---|---|
-| The built-in one | The Java enum | The Java enum | `CountriesEnum[]`, as today |
+| The built-in one | The Java enum | The Java enum | `CountriesEnum[]` |
 | Redefined by a project | The list of codes of the project | Still the Java enum of the jar, for the rules and the Java code written against it | `Country[]`, codes |
 
 - **A type of the project wins.** `Country`, `UsState`, `Region` and `Currency` are names a project may have given
@@ -590,8 +547,8 @@ The 13 built-in files of the jar, for the 15 business properties of today.
 - **Typed accessors keep working.** `context.setCountry(CountriesEnum.US)` matches in every project.
   `context.getCountry()` gives the constant of the code, and `null` for a code the enum does not have; such a code is
   read with `getValue("country")`.
-- **The enums stop growing.** A value OpenL Tablets itself adds later goes to the built-in file and to the enum
-  together; a unit test keeps the two alike.
+- **An enum and its file hold the same codes.** A value OpenL Tablets adds goes to the built-in file and to the
+  enum together; a unit test keeps the two alike.
 - **A redefined list is not bound**, even when its content is the built-in one: what a rule gets depends on where
   the file is, never on what it holds.
 
@@ -599,10 +556,10 @@ The 13 built-in files of the jar, for the 15 business properties of today.
 
 No schema is named after a value type, and no schema is renamed.
 
-- The enumerations of the runtime context are written in the schema `DefaultRulesRuntimeContext` itself, as
-  before. An attribute a project declares is one more property of that schema, with its codes as an enumeration.
-- The documents of a project with no folder do not change, so `OpenApiProjectValidator` and
-  `openl-openapi-parser` need no second name to read.
+- The enumerations of the runtime context are written in the schema `DefaultRulesRuntimeContext` itself.
+  An attribute a project declares is one more property of that schema, with its codes as an enumeration.
+- The document of a project with no folder has the built-in attributes only, so `OpenApiProjectValidator` and
+  `openl-openapi-parser` read one name per schema.
 
 ## Engine
 
@@ -633,9 +590,9 @@ flowchart LR
   dependencies. The loader and the model live in `org.openl.rules`, which must read the built-in folder with no
   project around. The files are read with `PropertiesUtils`, which keeps the order of the lines.
 - **How it reaches the compilation** — as an external parameter of the compilation, the way the properties a file
-  name gives arrive today. `RulesModuleBindingContext` hands it to the binders and `XlsModuleOpenClass` keeps it.
+  name gives arrive. `RulesModuleBindingContext` hands it to the binders and `XlsModuleOpenClass` keeps it.
 - **One instance for the default** — a project with no folder anywhere in its layers shares `PropertyModel.builtIn()`.
-  Its memory and its speed do not change.
+  It costs such a project no memory and no time.
 - **A workbook compiled alone** — through `RulesEngineFactory`, with no project — takes the default model.
 - **A module made of other modules** — the one a project or a service of several modules is compiled into — takes
   the model of the project of its modules, so it has what every dependency of that project declares. Compiled with
@@ -643,43 +600,41 @@ flowchart LR
 - **The execution mode** keeps the model: the dispatching needs it. Of the texts it reads the `~pattern.message` only,
   in every locale: the titles, the hints and the display names are for OpenL Studio.
 
-### What replaces the generated code
+### The Java sources
 
-| Generated today | Becomes |
+No code is generated from the files. The Java classes cover the built-in properties, and the model adds the ones of
+a project.
+
+| Class | Holds |
 |---|---|
-| `DefaultPropertyDefinitions` | `OpenLPropertyDefinitions` is the plain source of the OpenL properties. Its list also gives the business properties of `PropertyModel.builtIn()`, for the callers outside the engine |
-| `TablePropertyDefinitionUtils` statics | Methods of `PropertyModel`; the statics stay as views of the default model and are deprecated |
-| `ITableProperties`, `TableProperties` accessors | Plain source, frozen: the built-in properties only. A custom property is read with `getPropertyValue(name)`, which the typed getters already call |
-| `binding.TableProperties`, `TablePropertiesImpl` | Plain source, frozen. `$properties` of a project with custom properties is a type of the model that adds them as fields |
-| `IRulesRuntimeContext`, `DefaultRulesRuntimeContext` accessors | Plain source, frozen. `getValue` and `setValue` take every attribute of the model |
-| `DefaultPropertiesContextMatcher`, `DefaultPropertiesIntersectionFinder` | `DispatchPlan`: one matcher per dimension, built from the model |
-| `DefaultTablePropertiesSorter` | `DispatchPlan`: the comparators of the priority list |
-| `MatchingOpenMethodDispatcher` statics | The plan of the module that holds the dispatcher |
-| `RulesCompileContext` validators | Plain source for the OpenL properties; registered from the constraints of the model for the business ones |
-| The enums | Plain source, frozen |
-| `org.openl.rules.gen`, the workbook, the CSV files | Deleted |
-
-An OpenL property is a definition in Java, written by hand where the generated array is today, and a typed getter.
-The model of a project is these definitions and the business properties its layers give.
+| `OpenLPropertyDefinitions` | The definitions of the OpenL properties, written by hand. Its list also gives the business properties of `PropertyModel.builtIn()`, for the callers outside the engine |
+| `PropertyDefinitions` | The definitions of the table properties of one project: the OpenL ones and the business ones of its model |
+| `TablePropertyDefinitionUtils` | Static views of the built-in definitions, and helpers that take the `PropertyDefinitions` of a project |
+| `ITableProperties`, `TableProperties` | A typed accessor per built-in property. A property of a project is read with `getPropertyValue(name)`, which the typed getters call too |
+| `binding.TableProperties`, `TablePropertiesImpl` | The built-in fields of `$properties`. A project with properties of its own gets a type of the model that adds them as fields |
+| `IRulesRuntimeContext`, `DefaultRulesRuntimeContext` | A typed accessor per built-in attribute. `getValue` and `setValue` take every attribute of the model |
+| `DispatchPlan` | A check per compared table property and the comparators of the priority list, built from the model of a module |
+| `RulesCompileContext` | The validators of the tables and of the OpenL properties. The values of the business properties are checked by `PropertiesChecker` with the definitions of the model |
+| The enums, such as `CountriesEnum` | The codes of the built-in lists |
 
 ### Where the engine reads the model
 
-| Place | Today | With the model |
-|---|---|---|
-| The properties of a table | A Data table of the Java class `TableProperties` (`PropertiesLoader`) | A type of the model: the fields of the class and the custom properties |
-| Checks of a property | `PropertiesChecker` with the static definitions | The definitions of the model |
-| `$properties`, `$dispatchingProperties` | The Java interface | The type of the model |
-| `_context_` of a Test table, `getContext()` | The Java interface `IRulesRuntimeContext` | A type of the model: the interface and the custom attributes as fields |
-| `modifyContext(name, value)` | `DefaultRulesRuntimeContext.CONTEXT_PROPERTIES` | The dimensions of the model |
-| The dispatcher table | The getters of `IRulesRuntimeContext` by reflection (`TableSyntaxNodeDispatcherBuilder`) | The context attributes of the model |
-| The same version of a table | `DimensionPropertiesMethodKey` with the static dimension names | The dimensions of the model, the labels left out |
-| Overlap of versions | `DimensionalPropertyValidator`, `IntersectedPropertiesPriorityRule` | The dimensions of the model |
-| File name patterns | `DefaultPropertiesFileNameProcessor` with the static definitions and `Enum.valueOf` | The definitions of the model. `Any` is every code of the list of values; `CW` stays the keyword of `state` |
-| A Datatype field marked `: context.<name>` | The built-in attributes | The context attributes of the model |
+| Place | Reads |
+|---|---|
+| The properties of a table | A type of the model: the fields of the Java class `TableProperties` and the properties of the project |
+| Checks of a property | `PropertiesChecker` with the definitions of the model |
+| `$properties`, `$dispatchingProperties` | The type of the model |
+| `_context_` of a Test table, `getContext()` | A type of the model: the interface `IRulesRuntimeContext` and the attributes of the project as fields |
+| `modifyContext(name, value)` | The dimensions of the model |
+| The dispatcher table | The context attributes of the model (`TableSyntaxNodeDispatcherBuilder`) |
+| The same version of a table | `DimensionPropertiesMethodKey` with the dimensions of the model, the labels left out |
+| Overlap of versions | `DimensionalPropertyValidator` and `IntersectedPropertiesPriorityRule` with the dimensions of the model |
+| File name patterns | The definitions of the model. `Any` is every code of the list of values; `CW` is the keyword of `state` |
+| A Datatype field marked `: context.<name>` | The context attributes of the model |
 
 ### The runtime context
 
-- `DefaultRulesRuntimeContext.setValue` keeps a value of any name. Today it drops a name it does not know.
+- `DefaultRulesRuntimeContext.setValue` keeps a value of any name.
 - A value is not checked when it is set: a context is made by a client that knows no project. It is checked where a
   project is known, as [OpenL Rule Services](#openl-rule-services) tell.
 - A context attribute with no value fits every table, as a built-in attribute does. A client that does not send a
@@ -691,7 +646,7 @@ The model of a project is these definitions and the business properties its laye
 
 ### Dispatching
 
-The steps do not change. Only their source does.
+A call is dispatched in four steps.
 
 1. Take the tables that fit the context in every dimension.
 2. Compare them by the priority list and keep the best ones.
@@ -706,41 +661,39 @@ The steps do not change. Only their source does.
   first group of tables of one priority that has a fitting table, so its time does not grow with the number of
   the tables of a lower priority. A dispatcher of 16 tables or more also lists its tables by the codes of each
   `@in` and `@is` property, and looks only through the tables of the code of the context. A value of the context
-  that is not of the type of its property is still compared with every table, to be reported as before.
+  that is not of the type of its property is compared with every table, so the call reports it.
   `DispatchBenchmark` of `org.openl.rules.test` measures a call.
-- **Messages** — the texts of the errors and the list of the candidates stay as they are.
 
 ## OpenL Studio
 
-OpenL Studio already draws its property screens from `GET /projects/{projectId}/properties`. That endpoint ignores
-the project today and answers from static caches of the built-in definitions.
+OpenL Studio draws its property screens from `GET /projects/{projectId}/properties`, which answers for the
+project: the definitions of its model.
 
-| Place | Today | With the model |
-|---|---|---|
-| `ProjectMetadataService` | Static lists of `DefaultPropertyDefinitions`, values of the Java enums | The model of the project, read from its compiled module |
-| `TablePropertyRules`, `TablePropertiesServiceImpl` | A name outside the static list is refused on write | The definitions of the model |
-| `TableDetailsServiceImpl` | Shows only the static list | The definitions of the model |
-| `TablePropertyText` | Reads and writes a value by the Java class of its definition | By the type of the model: a code is checked against the list of values |
-| `TableVersionService`, `OpenLTableUtils.dimensionsOf` | The static dimension names tell the versions of a table apart | The dimensions of the model. Without it two tables that differ by `channel` would count as one version |
-| Search by `properties.<name>` | Parses the value by the static definition | By the type of the model |
-| Property editors | The choices of an enum property come from the Java enum | From the list of values of the project, with its display names |
-| Run, trace and benchmark input | The form is the bean `DefaultRulesRuntimeContext` | The bean with the context attributes of the model |
-| `ProjectDescriptorValidator` | Checks a file name pattern against the static list | Against the properties of the folder of the project |
+| Place | Reads |
+|---|---|
+| `ProjectMetadataService` | The model of the project, from its compiled module (`ProjectModel.getPropertyModel`). A list of the project is answered as its codes with their display names, in the order of the file. A project with no folder `business-properties` and no dependency is not opened for the answer |
+| `TablePropertyRules`, `TablePropertiesServiceImpl`, `TableDetailsServiceImpl`, `TableCopyServiceImpl`, `TableRegionLayout` | The definitions of the project of a table (`ITableProperties.getDefinitions`), so a property of the project is shown, written and copied |
+| `TablePropertyText` | Reads and writes a value by the type of its definition. A code the list of the project does not have is not read, so a copy and a write refuse it |
+| `TableVersionService`, `OpenLTableUtils.dimensionsOf` | The dimensions of the model, so two tables that differ by a property of the project are two versions |
+| Search by `properties.<name>` | Reads the value by the type of the model |
+| Property editors | The choices come from the list of values of the project, with its display names |
+| Run, trace and benchmark input | The schema of the runtime context from the mapper of the project. `RuntimeContextAttributeOverride` adds the attributes of the model: the type, the codes, the pattern, and the display names of the codes under `x-labels`. The request is read by the `RuntimeContextModule` of OpenL Rule Services |
+| `ProjectDescriptorValidator` | Checks a file name pattern against the built-in properties and those of the folder of the working copy (`BusinessProperties.own`). A property no definition names is an `UnknownFileNamePropertyException`; in a project with dependencies, which may declare it, it is left to the compilation |
 
-The screens need no new code but for what they spell out themselves:
+Two screens spell out built-in names themselves:
 
-- `runtimeContextLabels.ts` copies the display names of the built-in values. The names of the values of a project
+- `runtimeContextLabels.ts` holds the display names of the built-in values. The names of the values of a project
   come with the schema of the run form.
-- `PropertiesPatternHelpModal.tsx` lists the built-in property names a pattern takes.
+- `PropertiesPatternHelpModal.tsx` lists the built-in property names a pattern takes, and no property of a project.
 
 Further:
 
 - **Editing the files** — the files of `business-properties` are files of the project, edited as text. Their errors
-  are shown with the compilation errors of the project. A form for them is a later step.
+  are shown with the compilation errors of the project. There is no form for them.
 - **A changed file** recompiles the project, as a changed `rules.xml` does, and drops the cached model.
 - **MCP** — `openl_list_table_property_definitions`, `openl_set_table_properties` and `openl_copy_table` pass through
-  to the endpoints above and follow them. The skills `versioning` and `trace-investigation` name the built-in
-  dimensions as examples and tell to list the definitions of the project.
+  to the endpoints above. The skills `versioning` and `trace-investigation` name the built-in dimensions as
+  examples and tell to list the definitions of the project.
 
 ## OpenL Rule Services
 
@@ -757,7 +710,7 @@ The runtime context of a request is read by Jackson into the bean `DefaultRulesR
   the codes of its list as an enumeration, as [OpenAPI](#openapi) tells.
 - **Reconciliation** — `OpenApiProjectValidator` compares the `openapi.json` of a project with the schema of its
   model, not of the bean.
-- **Java clients** — the typed setters work as today. A custom attribute is set with `setValue(name, value)`.
+- **Java clients** — the typed setters set the built-in attributes. A custom attribute is set with `setValue(name, value)`.
 - **Generated projects** — `openl-openapi-parser` tells the context by the name of its schema and ignores its fields.
   It does not write a `business-properties` folder from them.
 
@@ -766,187 +719,146 @@ The runtime context of a request is read by Jackson into the bean `DefaultRulesR
 - The plugin compiles and tests a project with its model: the folder is a part of the project and of its archive.
 - A generated interface keeps `IRulesRuntimeContext` as the type of the context.
 
+## Implementation
+
+What each part of the design is made of.
+
+### A model per project
+
+- `PropertyModelLoader.load(lower, files)` reads a folder over the models under it, with the checks of the
+  layers and of the files of a language.
+- `AbstractDependencyManager.getPropertyModel(project)` reads the folder of a project over the models of its
+  dependencies, once per project, and `SimpleDependencyLoader` gives it to every compilation of the project as
+  the external parameter `PropertyModel.EXTERNAL_PARAMETER`. A mistake of a file is an error of the compilation.
+- `XlsModuleOpenClass` keeps the model and the `DispatchPlan` built from it, and a dispatcher takes the plan of
+  its module. So `priority.conf` of a project decides its dispatching.
+- `DefaultRulesRuntimeContext.setValue` keeps the value of any name, so a context carries the attributes a
+  project declares.
+- `PropertyDefinitions` holds the definitions of the table properties of one project, and
+  `XlsModuleOpenClass` keeps them. The properties of a table are read as `TablePropertiesOpenClass`, which adds
+  the properties of the project to the ones of the Java class. So a property a project declares is set in a
+  table and in a Properties table, is checked as a built-in business one, tells the versions of a table apart
+  and takes part in the dispatching.
+- A value of a list of the project is kept as its code, a `String`.
+- `@status` is the `deprecation` of the definitions of the dimension. A table that sets a property of a
+  `deprecated` dimension gets a warning, and one of a `disabled` dimension an error. `DispatchPlan` has no
+  check and no priority rule for a `disabled` dimension, and the dispatcher table no condition.
+- `ContextAttributes` gives the attributes of the context of a project. A Test table fills an attribute the
+  project declares in a `_context_` column, a Datatype field and a parameter take one with `: context.<name>`,
+  and `modifyContext` reads a text as its type. A test case copies its context with the attributes of the
+  project.
+- A file name pattern of `rules.xml` names the business properties of the project as it names the built-in
+  ones; a whole number is read as well. A project is resolved before its properties are known, so
+  `BusinessFileNameProperties` reads the file name of a module again when the module is compiled. A project
+  with a file name processor of its own is left as it is.
+- The dispatcher table generated for the versions of a rule takes the attributes of the context of the
+  project as its parameters, and gets a condition for each property of the project the versions differ by. A
+  label gets no condition.
+- A rule reads the properties of the project it is written for through `$properties` and
+  `$dispatchingProperties`, as it reads the built-in ones: `$properties.channel`. Rules only read them.
+
+### Value types and codes
+
+- `ValueTypes` gives a type per list of values a project declares: `Channel` for `channel.properties`, a text
+  limited to the codes. The table property and the attribute of the context take it, so a code out of the list
+  is an error of the table, of the Properties table and of the `_context_` column of a Test table.
+- `RulesModuleBindingContext` finds the type by its name after the types of the project and the imported
+  classes, so a Datatype table or a class of the same name wins. A rule declares parameters of it.
+- A built-in list is named after its dimension too, in every project: `Country` is the type `CountriesEnum`,
+  `UsState` is `UsStatesEnum`. The name of the enum stays.
+- A rule that names one of these nine types and declares none of the name compiles against the built-in list.
+- A project that gives a built-in dimension a list of its own, such as `country.properties` with its
+  countries, gets the codes of that list: `Dimension.ownList` tells it, whatever the list holds. The table
+  property and the attribute of the context take the type `Country` of the codes, and `CountriesEnum` stays the
+  enum of the jar.
+- `DispatchPlan` compares a constant of an enum and a code by the name of the constant, so a table of a
+  dependency compiled with the enum and a context filled with a code match.
+- `DefaultRulesRuntimeContext.setValue` takes a code for an attribute of a built-in enum. `getValue` gives the
+  code, and the typed getter the constant of the code, or `null` for a code the enum does not have. The typed
+  getters of `TableProperties` give the constants of the codes the same way and leave the other codes out.
+- `DispatchPlan` orders two codes of a dimension by their place in its list: a `@from` or a `@to` property
+  fits a call by it, and so does a `max` or a `min` priority rule. A value out of the list, and a dimension with
+  no list, keep the natural order of the type.
+- A file name gives the codes of the list of the project: `Any` is every code of it, and so is `CW` of
+  `state` for a project with its own list of states. A code the list does not have is the warning `File
+  '<name>' does not match file name pattern '<pattern>'`, as a constant an enum does not have is.
+- `BusinessFileNameProperties` reads the file name again for every project that declares business properties,
+  so a redefined built-in list is used too.
+- A list of a project whose name a Datatype table or an imported class took gives the warning `The list of
+  values 'Channel' has no name in the rules: the name stands for the type '<class>'.` `XlsBinder` gives it once
+  a module, after its Datatype tables, and not for a name a dependency of the module already took. It is a
+  warning of the module, not of the file of the dimension, and a built-in list gives none.
+- `<`, `<=`, `>` and `>=` of two values of one list of a project compare the codes by their place in the
+  list, in a rule and in the dispatcher table alike: `CodeOrderCaller` wraps the comparison of texts that
+  `RulesModuleBindingContext` finds for the type of the list. A value out of the list, a built-in enum and a
+  Datatype table that took the name of the list keep their own comparison.
+- `PropertiesChecker.checkTexts` checks each text a table or a Properties table sets for a `String` dimension
+  against its list of values, such as a list a project gives `lob`, and its `@pattern`. The error is
+  `Value '<text>' of the property '<name>' is not valid.` followed by `Its list of values has no such code.`,
+  or by the `~pattern.message`, or by the pattern when the project wrote no message. `Dimension.mismatch` tells
+  the reason, and a value a call gives is checked by it too.
+
+### Priority
+
+- `PropertyModelLoader` reads the rules of `priority.conf` in the order of its lines and tells the line of a
+  mistake. The list of a project replaces the list under it, and two dependencies with different lists make
+  the project give its own.
+- `DispatchPlan` compares the tables that fit a call rule by rule: `max` and `min` by the value, `specific` by
+  the number of the listed values, where a table with no value loses. The more specific table wins after
+  the list.
+- Two tables each narrower than the other in one dimension fail the call with `Ambiguous dispatch for method`.
+  A `specific` rule of the project tells them apart, and the first of two such rules decides.
+- The dispatcher table OpenL Studio shows lists the versions in the order of the same plan.
+
+### Requests of OpenL Rule Services
+
+- `RuntimeContextModule` of the JSON mapper of a service reads a key of the context that a dimension of the
+  project is named by, and writes it back. `DefaultRulesRuntimeContext.customValues()` gives these attributes.
+- A value is read by the type of its dimension: a date as the mapper reads dates, a whole number, a text. A
+  code out of the list, a text that does not match the `@pattern` and a value of another type are refused with
+  `Value '<value>' of the attribute '<name>' of the runtime context is not valid.` and the reason, which is the
+  `~pattern.message` for a pattern.
+- A key no dimension is named by, a label and a `disabled` dimension are dropped, or refused when the service
+  sets `failOnUnknownProperties`.
+- A built-in attribute of an enum whose list the project redefined, such as `country`, is read and written
+  as a code of that list: the module takes the property of the enum off the bean for such a service. A code the
+  list does not have is refused the same way. The typed getter gives the constant of the code, or `null`.
+- The OpenAPI schema `DefaultRulesRuntimeContext` of a service lists the attributes of its model:
+  `RuntimeContextSchemaConverter` adds a property per attribute the project declares, of the type of its
+  dimension, with the codes of its list as an enumeration and its `@pattern`. A redefined built-in list
+  enumerates the codes of the project. The mapper of the service carries the model, so the schema of a project
+  with no folder is the schema of the bean.
+- `PropertyModel.dimension(name, locale)` gives a dimension with the texts of a language. The model keeps the
+  files of the languages of its layers: a text falls back to the language without its country, then to the
+  file with no language, and a project that replaces a list drops the display names the lower layers gave it.
+- The message of a pattern is given in the language of the request, which `RulesRuntimeContextFactory` keeps for
+  the thread that serves it.
+- A stored request and response hold the JSON of the context, which the same mapper writes with the attributes
+  of the project.
+- A refused value is an `InvalidContextAttributeException`, whose message `JsonErrorMessages` passes to the
+  caller as it is: the answer is `400` with the type `BAD_REQUEST`. Every other message of Jackson stays hidden.
+- `ITEST/itest.smoke` deploys the project `business-properties` and calls it: an attribute of the project, a
+  code of a redefined built-in list, a text of a pattern, the refusals, the message in French, a key no
+  dimension is named by, and the OpenAPI document.
+
+### Documentation
+
+- [`ref/business-properties.md`](../ref/business-properties.md) is the specification; `ref/table-types.md`,
+  `ref/project-structure.md` and `ref/rules.xml.md` point at it.
+- The Reference Guide has the page **Business Properties of a Project**, linked from the pages of rule versioning,
+  of the file name pattern and of the context variables of a Test table.
+- `developer-guides/rules-projects.md` describes the built-in files.
+
 ## Compatibility
 
 | What | Guarantee |
 |---|---|
-| A project without a `business-properties` folder | The same model as today: the same properties, values, defaults, messages and dispatching |
-| Java API | No method is removed. The typed accessors and the enums keep their signatures |
-| REST requests and responses | Unchanged for a service of a project with no folder |
-| OpenAPI documents | Unchanged for a project with no folder. No schema is renamed |
-| A project with a type named `Country`, `UsState`, `Region` or `Currency` | Its type wins; the built-in list keeps the name of its enum |
-| Tables | A table that compiles today compiles the same |
-| `properties-file-name-pattern` | Unchanged. A `properties-file-name-processor` class keeps working with the typed setters; it sets a custom property with `setFieldValue(name, value)` |
-| A project that redefines a built-in list of values | Values of that property are codes of its value type in its rules, no enum constants. The release notes tell it |
-| The operations `lt` and `gt` of a matching expression | The workbook never used them. They are not carried over |
-| The priority rule written as a Java class | The template for it never compiled, and the workbook never used it. It is not carried over |
-| `primaryKey`, `securityFilter` of a definition | Nothing reads them. They are not carried over to the files |
-
-## Stages
-
-Each stage is one change that builds and passes on its own.
-
-1. **The built-in folder.** Done. Write the files of the business properties from the workbook and the CSV files. Add
-   `PropertyModel` and its loader. A test compares the model with the business definitions of
-   `DefaultPropertyDefinitions`, the enums and the priority rules of today, entry by entry.
-2. **The model behind the statics.** `DefaultPropertyDefinitions` keeps the OpenL properties as plain source and
-   takes the business ones from the model; `TablePropertyDefinitionUtils` reads the model. Delete
-   `org.openl.rules.gen`, the workbook and the CSV files; the `INSERT` marks go. Done: `OpenLPropertyDefinitions`
-   holds the OpenL properties. The definitions keep their order and attributes, but for the `list:` constraint of
-   `lob` and `nature`, the primary key and the security filter of the business ones, which nothing read.
-3. **Dispatching from the model.** Done. `DispatchPlan` replaces the generated matcher, intersection finder and
-   sorter: a check per compared table property and the rules of `priority.conf`. Still the default model only, held
-   in a static field of `MatchingOpenMethodDispatcher`. The validators of the business properties come with
-   `@pattern` in stage 4: the built-in files declare none.
-4. **A model per project.** Read the folder of a project and of its dependencies, layer, check, pass it to the
-   compilation. Custom properties in tables, in `$properties`, in `_context_`, in the dispatcher table and in file
-   name patterns. The context keeps custom attributes. Done:
-    - `PropertyModelLoader.load(lower, files)` reads a folder over the models under it, with the checks of the
-      layers and of the files of a language.
-    - `AbstractDependencyManager.getPropertyModel(project)` reads the folder of a project over the models of its
-      dependencies, once per project, and `SimpleDependencyLoader` gives it to every compilation of the project as
-      the external parameter `PropertyModel.EXTERNAL_PARAMETER`. A mistake of a file is an error of the compilation.
-    - `XlsModuleOpenClass` keeps the model and the `DispatchPlan` built from it, and a dispatcher takes the plan of
-      its module. So `priority.conf` of a project already decides its dispatching.
-    - `DefaultRulesRuntimeContext.setValue` keeps the value of any name, so a context carries the attributes a
-      project declares.
-    - `PropertyDefinitions` holds the definitions of the table properties of one project, and
-      `XlsModuleOpenClass` keeps them. The properties of a table are read as `TablePropertiesOpenClass`, which adds
-      the properties of the project to the ones of the Java class. So a property a project declares is set in a
-      table and in a Properties table, is checked as a built-in business one, tells the versions of a table apart
-      and takes part in the dispatching.
-    - A value of a list of the project is kept as its code, a `String`.
-    - `@status` is the `deprecation` of the definitions of the dimension. A table that sets a property of a
-      `deprecated` dimension gets a warning, and one of a `disabled` dimension an error. `DispatchPlan` has no
-      check and no priority rule for a `disabled` dimension, and the dispatcher table no condition.
-    - `ContextAttributes` gives the attributes of the context of a project. A Test table fills an attribute the
-      project declares in a `_context_` column, a Datatype field and a parameter take one with `: context.<name>`,
-      and `modifyContext` reads a text as its type. A test case copies its context with the attributes of the
-      project.
-    - A file name pattern of `rules.xml` names the business properties of the project as it names the built-in
-      ones; a whole number is read as well. A project is resolved before its properties are known, so
-      `BusinessFileNameProperties` reads the file name of a module again when the module is compiled. A project
-      with a file name processor of its own is left as it is.
-    - The dispatcher table generated for the versions of a rule takes the attributes of the context of the
-      project as its parameters, and gets a condition for each property of the project the versions differ by. A
-      label gets no condition.
-    - A rule reads the properties of the project it is written for through `$properties` and
-      `$dispatchingProperties`, as it reads the built-in ones: `$properties.channel`. Rules only read them.
-5. **Value types.** The type of a property with values, the aliases of the built-in enums, a list of the
-   project for a built-in property; matching by codes. Done.
-    - `ValueTypes` gives a type per list of values a project declares: `Channel` for `channel.properties`, a text
-      limited to the codes. The table property and the attribute of the context take it, so a code out of the list
-      is an error of the table, of the Properties table and of the `_context_` column of a Test table.
-    - `RulesModuleBindingContext` finds the type by its name after the types of the project and the imported
-      classes, so a Datatype table or a class of the same name wins. A rule declares parameters of it.
-    - A built-in list is named after its dimension too, in every project: `Country` is the type `CountriesEnum`,
-      `UsState` is `UsStatesEnum`. The name of the enum stays.
-    - A rule that names one of these nine types and declares none of the name got the error `Type 'Country' is
-      not found`. It now compiles against the built-in list.
-    - A project that gives a built-in dimension a list of its own, such as `country.properties` with its
-      countries, gets the codes of that list: `Dimension.ownList` tells it, whatever the list holds. The table
-      property and the attribute of the context take the type `Country` of the codes, and `CountriesEnum` stays the
-      enum of the jar.
-    - `DispatchPlan` compares a constant of an enum and a code by the name of the constant, so a table of a
-      dependency compiled with the enum and a context filled with a code match.
-    - `DefaultRulesRuntimeContext.setValue` takes a code for an attribute of a built-in enum. `getValue` gives the
-      code, and the typed getter the constant of the code, or `null` for a code the enum does not have. The typed
-      getters of `TableProperties` give the constants of the codes the same way and leave the other codes out.
-    - `DispatchPlan` orders two codes of a dimension by their place in its list: a `@from` or a `@to` property
-      fits a call by it, and so does a `max` or a `min` priority rule. A value out of the list, and a dimension with
-      no list, keep the natural order of the type.
-    - A file name gives the codes of the list of the project: `Any` is every code of it, and so is `CW` of
-      `state` for a project with its own list of states. A code the list does not have is the warning `File
-      '<name>' does not match file name pattern '<pattern>'`, as a constant an enum does not have is.
-    - `BusinessFileNameProperties` reads the file name again for every project that declares business properties,
-      not only when the built-in properties refused the pattern, so a redefined built-in list is used too.
-    - A list of a project whose name a Datatype table or an imported class took gives the warning `The list of
-      values 'Channel' has no name in the rules: the name stands for the type '<class>'.` `XlsBinder` gives it once
-      a module, after its Datatype tables, and not for a name a dependency of the module already took. It is a
-      warning of the module, not of the file of the dimension, and a built-in list gives none.
-    - `<`, `<=`, `>` and `>=` of two values of one list of a project compare the codes by their place in the
-      list, in a rule and in the dispatcher table alike: `CodeOrderCaller` wraps the comparison of texts that
-      `RulesModuleBindingContext` finds for the type of the list. A value out of the list, a built-in enum and a
-      Datatype table that took the name of the list keep their own comparison.
-    - `PropertiesChecker.checkTexts` checks each text a table or a Properties table sets for a `String` dimension
-      against its list of values, such as a list a project gives `lob`, and its `@pattern`. The error is
-      `Value '<text>' of the property '<name>' is not valid.` followed by `Its list of values has no such code.`,
-      or by the `~pattern.message`, or by the pattern when the project wrote no message. `Dimension.mismatch` tells
-      the reason, and a value a call gives is checked by it in stage 7.
-6. **Priority.** Done. `priority.conf` and `specific`.
-    - `PropertyModelLoader` reads the rules of `priority.conf` in the order of its lines and tells the line of a
-      mistake. The list of a project replaces the list under it, and two dependencies with different lists make
-      the project give its own.
-    - `DispatchPlan` compares the tables that fit a call rule by rule: `max` and `min` by the value, `specific` by
-      the number of the listed values, where a table with no value loses. The more specific table still wins after
-      the list.
-    - Two tables each narrower than the other in one dimension fail the call with `Ambiguous dispatch for method`
-      as before. A `specific` rule of the project tells them apart, and the first of two such rules decides.
-    - The dispatcher table OpenL Studio shows lists the versions in the order of the same plan.
-7. **OpenL Rule Services.** Done. Requests, the OpenAPI schema of the context, logging.
-    - `RuntimeContextModule` of the JSON mapper of a service reads a key of the context that a dimension of the
-      project is named by, and writes it back. `DefaultRulesRuntimeContext.customValues()` gives these attributes.
-    - A value is read by the type of its dimension: a date as the mapper reads dates, a whole number, a text. A
-      code out of the list, a text that does not match the `@pattern` and a value of another type are refused with
-      `Value '<value>' of the attribute '<name>' of the runtime context is not valid.` and the reason, which is the
-      `~pattern.message` for a pattern.
-    - A key no dimension is named by, a label and a `disabled` dimension are dropped, or refused when the service
-      sets `failOnUnknownProperties`.
-    - A built-in attribute of an enum whose list the project redefined, such as `country`, is read and written
-      as a code of that list: the module takes the property of the enum off the bean for such a service. A code the
-      list does not have is refused the same way. The typed getter gives the constant of the code, or `null`.
-    - The OpenAPI schema `DefaultRulesRuntimeContext` of a service lists the attributes of its model:
-      `RuntimeContextSchemaConverter` adds a property per attribute the project declares, of the type of its
-      dimension, with the codes of its list as an enumeration and its `@pattern`. A redefined built-in list
-      enumerates the codes of the project. The mapper of the service carries the model, so the schema of a project
-      with no folder is the schema of the bean, unchanged.
-    - The enumerations of the context are written in the schema of the context itself, as before, so no schema is
-      renamed after a value type.
-    - `PropertyModel.dimension(name, locale)` gives a dimension with the texts of a language. The model keeps the
-      files of the languages of its layers: a text falls back to the language without its country, then to the
-      file with no language, and a project that replaces a list drops the display names the lower layers gave it.
-    - The message of a pattern is given in the language of the request, which `RulesRuntimeContextFactory` keeps for
-      the thread that serves it.
-    - Logging needs no change: a stored request and response hold the JSON of the context, which the same mapper
-      writes with the attributes of the project.
-    - A refused value is an `InvalidContextAttributeException`, whose message `JsonErrorMessages` passes to the
-      caller as it is: the answer is `400` with the type `BAD_REQUEST`. Every other message of Jackson stays hidden.
-    - `ITEST/itest.smoke` deploys the project `business-properties` and calls it: an attribute of the project, a
-      code of a redefined built-in list, a text of a pattern, the refusals, the message in French, a key no
-      dimension is named by, and the OpenAPI document.
-8. **OpenL Studio.** Done. The REST definitions from the model, the table services, the form of a run.
-    - `GET /projects/{projectId}/properties` answers for the project: `ProjectMetadataService` describes the
-      definitions of its model, a list of the project as its codes with their display names in the order of the
-      file. The model is read from the compiled module of the opened project (`ProjectModel.getPropertyModel`). A
-      project with no folder `business-properties` and no dependency is not opened for the answer.
-    - `ITableProperties.getDefinitions` gives the definitions of the project of a table. `TablePropertyRules`,
-      `TablePropertiesServiceImpl`, `TableDetailsServiceImpl`, `TableCopyServiceImpl`, `TableVersionService`,
-      `OpenLTableUtils.dimensionsOf` and `TableRegionLayout` read them, so a property of the project is shown,
-      written, copied and tells the versions of a table apart.
-    - `TablePropertyText` reads and writes a value by the definitions of the project. A text with a code the list
-      of the project does not have is not read, so a copy and a write refuse it. The search by
-      `properties.<name>` reads its value the same way.
-    - The form of a run, a trace and a benchmark takes the schema of the runtime context from the mapper of the
-      project. `RuntimeContextAttributeOverride` adds the attributes of the model to it: the type, the codes, the
-      pattern, and the display names of the codes under `x-labels`. `runtimeContextLabels.ts` keeps the names of
-      the built-in codes and takes the names of the project from the schema. The request is read by the same
-      `RuntimeContextModule` as in OpenL Rule Services.
-    - `ProjectDescriptorValidator` checks a file name pattern against the built-in properties and those of the
-      folder of the working copy (`BusinessProperties.own`). A property no definition names is an
-      `UnknownFileNamePropertyException`; in a project with dependencies, which may declare it, it is left to the
-      compilation.
-    - MCP: `openl_list_table_property_definitions`, `openl_set_table_properties` and `openl_copy_table` pass
-      through to these endpoints. The skills `versioning` and `trace-investigation` tell that a project may declare
-      dimensions of its own.
-    - Not done: OpenL Studio shows the texts of the file with no language, as it has one language itself. The
-      help of the file name pattern lists the built-in property names only. The files are edited as text; a form
-      for them is a later step.
-9. **Documentation.** Done. [`ref/business-properties.md`](../ref/business-properties.md) is the specification;
-   `ref/table-types.md`, `ref/project-structure.md` and `ref/rules.xml.md` point at it. The Reference Guide has the
-   page **Business Properties of a Project**, linked from the pages of rule versioning, of the file name pattern
-   and of the context variables of a Test table. `developer-guides/rules-projects.md` describes the built-in files.
-
-Stages 1 to 3 change nothing a user sees, and already solve the binary source and the generator.
+| A project without a `business-properties` folder | The built-in model: its properties, values, defaults, messages and dispatching |
+| Java API | The typed accessors and the enums are there for every built-in property and attribute |
+| REST requests, responses and OpenAPI documents | A service of a project with no folder has the built-in attributes only. No schema is named after a value type |
+| A project with a type named `Country`, `UsState`, `Region` or `Currency` | Its type wins; the built-in list is reached by the name of its enum |
+| `properties-file-name-pattern` | A `properties-file-name-processor` class works with the typed setters; it sets a custom property with `setFieldValue(name, value)` |
+| A project that redefines a built-in list of values | Values of that property are codes of its value type in its rules, no enum constants |
 
 ## Alternatives
 
@@ -964,7 +876,7 @@ Stages 1 to 3 change nothing a user sees, and already solve the binary source an
 | An Excel or a Markdown table of the project | It must be compiled before it can be read, yet the compilation itself needs the definitions |
 | A folder of the installation | One project would compile differently on two servers |
 | Enums generated at run time | A class per project: no client, interface or bean compiled against an enum could take it |
-| A Java extension point for properties | It needs code and a build, which is what the change removes |
+| A Java extension point for properties | It needs code and a build, which the text files spare |
 | Every value as a text, the enums dropped | It changes the types in the rules of every existing project |
 
 ## Open questions
