@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.LinkedHashMap;
@@ -14,6 +15,7 @@ import org.junit.jupiter.api.Test;
 
 import org.openl.rules.context.ContextAttributes;
 import org.openl.rules.context.DefaultRulesRuntimeContext;
+import org.openl.rules.context.IRulesRuntimeContext;
 import org.openl.rules.enumeration.CountriesEnum;
 import org.openl.rules.enumeration.OriginsEnum;
 import org.openl.rules.enumeration.UsStatesEnum;
@@ -70,6 +72,13 @@ class OwnListOfBuiltInDimensionTest {
         assertEquals(UsStatesEnum.class, ContextAttributes.of(OWN).get("usState"));
         assertEquals("Country", ContextAttributes.openClass(OWN).getField("country").getType().getName());
         assertEquals(UsStatesEnum.class, ContextAttributes.openClass(OWN).getField("usState").getType().getInstanceClass());
+        assertEquals("Country", ContextAttributes.types(OWN).get("country").getName());
+        assertEquals(UsStatesEnum.class, ContextAttributes.types(OWN).get("usState").getInstanceClass());
+        assertEquals(DefaultRulesRuntimeContext.CONTEXT_PROPERTIES.keySet(),
+            ContextAttributes.types(PropertyModel.builtIn()).keySet());
+        assertSame(ContextAttributes.openClass(OWN), ContextAttributes.ruleType(OWN));
+        assertEquals(IRulesRuntimeContext.class,
+            ContextAttributes.ruleType(PropertyModel.builtIn()).getInstanceClass());
     }
 
     @Test

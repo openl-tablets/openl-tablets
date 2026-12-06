@@ -95,6 +95,8 @@ The first character of a line tells what the line is.
 - A list of a project gives the rules a type named after the file: `Channel` for `channel.properties`, a text limited
   to the codes. A Datatype table or an imported class of the same name wins, with a warning.
 - A built-in list keeps its Java enum, also named after its dimension: `Country` is `CountriesEnum`.
+- A built-in list a project redefines is read by the type of the project: `$properties.country` is `Country[]` and
+  `getContext().country` is `Country`, the codes of the project.
 
 ### Status
 

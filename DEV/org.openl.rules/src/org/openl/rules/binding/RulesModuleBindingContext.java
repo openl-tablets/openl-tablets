@@ -111,8 +111,9 @@ public class RulesModuleBindingContext extends ModuleBindingContext {
                                         boolean keepsMessageCalls) {
         super(delegate, module);
         internalMethods = new ArrayList<>();
-        internalMethods.add(new CurrentRuntimeContextMethod());
-        internalMethods.add(new EmptyRuntimeContextMethod());
+        var contextType = ContextAttributes.ruleType(module.getPropertyModel());
+        internalMethods.add(new CurrentRuntimeContextMethod(contextType));
+        internalMethods.add(new EmptyRuntimeContextMethod(contextType));
         internalMethods.add(new RestoreRuntimeContextMethod());
         internalMethods.add(new SetRuntimeContextMethod());
         internalMethods.add(new ModifyRuntimeContextMethod(ContextAttributes.of(module.getPropertyModel())));
@@ -586,10 +587,8 @@ public class RulesModuleBindingContext extends ModuleBindingContext {
     public static final class CurrentRuntimeContextMethod extends RuntimeContextMethod {
         static final String CURRENT_CONTEXT_METHOD_NAME = "getContext";
 
-        CurrentRuntimeContextMethod() {
-            super(CURRENT_CONTEXT_METHOD_NAME,
-                    JavaOpenClass.getOpenClass(IRulesRuntimeContext.class),
-                    IMethodSignature.VOID);
+        CurrentRuntimeContextMethod(IOpenClass contextType) {
+            super(CURRENT_CONTEXT_METHOD_NAME, contextType, IMethodSignature.VOID);
         }
 
         @Override
@@ -607,10 +606,8 @@ public class RulesModuleBindingContext extends ModuleBindingContext {
     public static final class EmptyRuntimeContextMethod extends RuntimeContextMethod {
         static final String EMPTY_CONTEXT_METHOD_NAME = "emptyContext";
 
-        EmptyRuntimeContextMethod() {
-            super(EMPTY_CONTEXT_METHOD_NAME,
-                    JavaOpenClass.getOpenClass(IRulesRuntimeContext.class),
-                    IMethodSignature.VOID);
+        EmptyRuntimeContextMethod(IOpenClass contextType) {
+            super(EMPTY_CONTEXT_METHOD_NAME, contextType, IMethodSignature.VOID);
         }
 
         @Override
