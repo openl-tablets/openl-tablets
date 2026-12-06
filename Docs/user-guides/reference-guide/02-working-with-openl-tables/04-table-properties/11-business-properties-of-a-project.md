@@ -45,6 +45,9 @@ The settings declare other kinds of dimensions:
 | `@pattern`                               | A regular expression every value of a `String` dimension matches       |
 | `@status`                                | `deprecated` warns of a table that sets the property, `disabled` refuses it |
 
+A period of dates runs through its last day: a table whose `@to` date is December 31 is used for a request at any
+time of that day, as a table with the **Expiration Date** of that day is.
+
 A mistake in a file is reported as an error of the project, with the file and, when it has one, the line. The
 other files of the folder stay in effect.
 

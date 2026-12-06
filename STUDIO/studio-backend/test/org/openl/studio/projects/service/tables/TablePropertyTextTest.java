@@ -48,7 +48,9 @@ class TablePropertyTextTest {
         assertEquals("2009-12-31", format("endRequestDate", date("2009-12-31T23:59:59.999")));
         // Read back, it stands for the same moment again: the engine stamps the end of the day onto it.
         assertEquals(date("2009-12-31T23:59:59.999"),
-                TableProperties.preprocess("expirationDate", parse("expirationDate", "2009-12-31")));
+                TableProperties.preprocess(PropertyDefinitions.builtIn(),
+                        "expirationDate",
+                        parse("expirationDate", "2009-12-31")));
     }
 
     @Test

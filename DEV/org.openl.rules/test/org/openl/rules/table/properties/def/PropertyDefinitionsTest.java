@@ -9,6 +9,8 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.util.Calendar;
+import java.util.GregorianCalendar;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -113,6 +115,32 @@ class PropertyDefinitionsTest {
         assertTrue(PropertiesChecker.isPropertySuitableForLevel(OWN, InheritanceLevel.MODULE, "channel"));
         assertFalse(PropertiesChecker.isPropertySuitableForLevel(OWN, InheritanceLevel.GLOBAL, "channel"));
         assertFalse(PropertiesChecker.isPropertySuitableForLevel(InheritanceLevel.TABLE, "channel"));
+    }
+
+    @Test
+    void endOfAPeriodOfDatesStandsForTheEndOfItsDay() {
+        var own = PropertyDefinitions.of(PropertyModelLoader.load(List.of(PropertyModel.builtIn()),
+            Map.of("term.properties", "@type=Date\n@from=termStart\n@to=termEnd\n")));
+        var day = new GregorianCalendar(2026, Calendar.DECEMBER, 31).getTime();
+        var end = new GregorianCalendar(2026, Calendar.DECEMBER, 31, 23, 59, 59).getTime();
+        end.setTime(end.getTime() + 999);
+        var told = new TableProperties();
+        told.useDefinitions(own);
+        told.setFieldValue("termStart", day);
+        told.setFieldValue("termEnd", day);
+        var toldLater = new TableProperties();
+        toldLater.setFieldValue("termEnd", day);
+        toldLater.useDefinitions(own);
+
+        assertTrue(own.isPeriodEnd("termEnd"));
+        assertFalse(own.isPeriodEnd("termStart"));
+        assertFalse(OWN.isPeriodEnd("maxAge"));
+        assertTrue(PropertyDefinitions.builtIn().isPeriodEnd("expirationDate"));
+        assertTrue(own.isPeriodEnd("endRequestDate"));
+        assertFalse(PropertyDefinitions.builtIn().isPeriodEnd("termEnd"));
+        assertEquals(day, told.getPropertyValue("termStart"));
+        assertEquals(end, told.getPropertyValue("termEnd"));
+        assertEquals(end, toldLater.getPropertyValue("termEnd"));
     }
 
     @Test

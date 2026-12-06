@@ -74,6 +74,8 @@ The first character of a line tells what the line is.
   it is ambiguous when no priority rule tells the versions apart.
 - The bounds of a range are not compared when the more specific version is chosen. A version with `@from` and a
   version with no value both fit a call inside the range, so give a priority rule, such as `max minAge`.
+- The `@to` property of a `Date` dimension stands for the end of its day: a table that ends on December 31 fits a
+  call at any time of that day.
 - The name of a table property is taken once. It cannot be the name of an OpenL property or of another file.
 - A label has no attribute in the runtime context. Tables that differ only by a label are duplicates, unless a
   priority rule names the label, as `max origin` does.
