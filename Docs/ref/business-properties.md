@@ -91,7 +91,7 @@ The first character of a line tells what the line is.
 
 - A dimension with values is an `Enum`. Its values are the whole list: a code out of the list is an error of the table.
 - A `String` with values, such as a list a project gives `lob`, keeps the type `String`, and a text out of the list is
-  an error of the table too.
+  an error of the table too. OpenL Rule Services refuse such a text in a request.
 - A list of a project gives the rules a type named after the file: `Channel` for `channel.properties`, a text limited
   to the codes. A Datatype table or an imported class of the same name wins, with a warning.
 - A built-in list keeps its Java enum, also named after its dimension: `Country` is `CountriesEnum`.

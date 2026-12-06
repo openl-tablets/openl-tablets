@@ -4,7 +4,6 @@ import java.io.IOException;
 import java.util.Date;
 import java.util.List;
 import java.util.Map;
-import java.util.Objects;
 import java.util.Set;
 import java.util.stream.Collectors;
 
@@ -75,28 +74,36 @@ public final class RuntimeContextModule extends SimpleModule {
     }
 
     /**
-     * The built-in attributes of an enum a project gave a list of its own. Their values are codes of that list, which
-     * the enum may not have.
+     * Whether the dimension is a built-in attribute of an enum a project gave a list of its own. Its values are codes
+     * of that list, which the enum may not have.
      */
-    private static Set<String> redefined(PropertyModel model) {
-        return model.dimensions()
-            .stream()
-            .filter(dimension -> dimension.ownList() && ENUM_ATTRIBUTES.contains(dimension.name()))
-            .map(Dimension::name)
-            .collect(Collectors.toSet());
+    private static boolean isRedefined(Dimension dimension) {
+        return dimension.ownList() && ENUM_ATTRIBUTES.contains(dimension.name());
     }
 
     /**
-     * The attributes a project adds to the built-in ones of the context: the dimensions it declares itself and the
-     * built-in lists it gave codes of its own. A schema of the context describes them beside the built-in ones.
+     * Whether the dimension is a built-in attribute whose text a project limits: a list it gave codes of its own, or
+     * a free text, such as {@code lob}, it gave a list of values or a pattern. A text of a request is checked
+     * against it.
+     */
+    private static boolean isLimited(Dimension dimension) {
+        return isRedefined(dimension)
+                || DefaultRulesRuntimeContext.CONTEXT_PROPERTIES.get(dimension.name()) == String.class
+                        && isAttribute(dimension)
+                        && (!dimension.values().isEmpty() || dimension.pattern() != null);
+    }
+
+    /**
+     * The attributes a project adds to the built-in ones of the context: the dimensions it declares itself, the
+     * built-in lists it gave codes of its own and the built-in texts it gave a list or a pattern. A schema of the
+     * context describes them beside the built-in ones.
      */
     public static List<Dimension> declaredAttributes(PropertyModel model) {
-        var redefined = redefined(model);
         var builtIn = PropertyModel.builtIn();
         return model.dimensions()
             .stream()
             .filter(dimension -> isAttribute(dimension)
-                    && (redefined.contains(dimension.name()) || builtIn.dimension(dimension.name()) == null))
+                    && (isLimited(dimension) || builtIn.dimension(dimension.name()) == null))
             .toList();
     }
 
@@ -108,14 +115,18 @@ public final class RuntimeContextModule extends SimpleModule {
     RuntimeContextModule(PropertyModel model) {
         super("openl-runtime-context");
         setMixInAnnotation(DefaultRulesRuntimeContext.class, Attributes.class);
-        var redefined = redefined(model);
+        var limited = model.dimensions().stream().filter(RuntimeContextModule::isLimited).toList();
+        var redefined = limited.stream()
+            .filter(RuntimeContextModule::isRedefined)
+            .map(Dimension::name)
+            .collect(Collectors.toSet());
         setDeserializerModifier(new BeanDeserializerModifier() {
             @Override
             public JsonDeserializer<?> modifyDeserializer(DeserializationConfig config,
                                                           BeanDescription beanDesc,
                                                           JsonDeserializer<?> deserializer) {
                 return beanDesc.getBeanClass() == DefaultRulesRuntimeContext.class
-                        ? new Reader(deserializer, model, redefined)
+                        ? new Reader(deserializer, model, limited)
                         : deserializer;
             }
 
@@ -175,17 +186,17 @@ public final class RuntimeContextModule extends SimpleModule {
     private static final class Reader extends DelegatingDeserializer {
 
         private final transient PropertyModel model;
-        private final Set<String> redefined;
+        private final transient List<Dimension> limited;
 
-        Reader(JsonDeserializer<?> delegate, PropertyModel model, Set<String> redefined) {
+        Reader(JsonDeserializer<?> delegate, PropertyModel model, List<Dimension> limited) {
             super(delegate);
             this.model = model;
-            this.redefined = redefined;
+            this.limited = limited;
         }
 
         @Override
         protected JsonDeserializer<?> newDelegatingInstance(JsonDeserializer<?> delegate) {
-            return new Reader(delegate, model, redefined);
+            return new Reader(delegate, model, limited);
         }
 
         @Override
@@ -195,9 +206,9 @@ public final class RuntimeContextModule extends SimpleModule {
                 runtimeContext.setValue(attribute.getKey(),
                     typed(parser, context, attribute.getKey(), attribute.getValue()));
             }
-            for (var name : redefined) {
-                if (runtimeContext.getValue(name) instanceof String code) {
-                    checked(parser, Objects.requireNonNull(model.dimension(name)), code);
+            for (var dimension : limited) {
+                if (runtimeContext.getValue(dimension.name()) instanceof String code) {
+                    checked(parser, dimension, code);
                 }
             }
             return runtimeContext;
