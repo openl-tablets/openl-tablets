@@ -10,7 +10,7 @@ class WebStudioTest {
 
     @Test
     void disabled_settings() throws Exception {
-        var smtpServer = new GreenMail(new ServerSetup(0, null, ServerSetup.PROTOCOL_SMTP));
+        var smtpServer = new GreenMail(new ServerSetup(0, null, ServerSetup.PROTOCOL_SMTP).startTlsEnabled(false));
         smtpServer.setUser("username@email", "password");
         try {
             smtpServer.start();

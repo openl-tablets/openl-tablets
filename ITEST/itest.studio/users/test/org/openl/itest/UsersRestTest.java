@@ -54,7 +54,7 @@ class UsersRestTest {
                 .withInitParam("db.url", dbUrl)
                 .start();
 
-        smtpServer = new GreenMail(new ServerSetup(0, null, ServerSetup.PROTOCOL_SMTP));
+        smtpServer = new GreenMail(new ServerSetup(0, null, ServerSetup.PROTOCOL_SMTP).startTlsEnabled(false));
         smtpServer.setUser("username@email", "password");
         smtpServer.start();
 
