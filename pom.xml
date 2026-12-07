@@ -221,7 +221,7 @@
         <bouncycastle.version>1.87</bouncycastle.version>
         <groovy.version>6.0.1</groovy.version>
         <poi.version>6.0.0</poi.version>
-        <velocity.version>2.4.1</velocity.version>
+        <velocity.version>2.5</velocity.version>
         <guava.version>33.8.0-jre</guava.version>
         <xmlsec.version>4.0.4</xmlsec.version>
         <jcodemodel.version>4.1.0</jcodemodel.version>
