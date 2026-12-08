@@ -1,5 +1,7 @@
 package org.openl.rules.webstudio.web.admin.security;
 
+import java.nio.charset.StandardCharsets;
+
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -24,7 +26,7 @@ public class Credentials {
 
     @JsonCreator
     public static Credentials decode(String encoded) {
-        var decoded = new String(java.util.Base64.getDecoder().decode(encoded));
+        var decoded = new String(java.util.Base64.getDecoder().decode(encoded), StandardCharsets.UTF_8);
         var parts = decoded.split(":");
         if (parts.length != 2) {
             throw new IllegalArgumentException("Invalid credentials value: " + encoded);

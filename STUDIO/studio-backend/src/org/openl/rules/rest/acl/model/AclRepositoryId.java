@@ -1,5 +1,6 @@
 package org.openl.rules.rest.acl.model;
 
+import java.nio.charset.StandardCharsets;
 import java.util.Base64;
 import jakarta.validation.constraints.NotNull;
 
@@ -35,12 +36,12 @@ public final class AclRepositoryId {
         if (id != null) {
             src += ID_SEPARATOR + id;
         }
-        return Base64.getEncoder().encodeToString(src.getBytes());
+        return Base64.getEncoder().encodeToString(src.getBytes(StandardCharsets.UTF_8));
     }
 
     @JsonCreator
     public static AclRepositoryId decode(String encoded) {
-        var decoded = new String(Base64.getDecoder().decode(encoded));
+        var decoded = new String(Base64.getDecoder().decode(encoded), StandardCharsets.UTF_8);
         var separator = decoded.indexOf(ID_SEPARATOR);
         var type = separator < 0 ? decoded : decoded.substring(0, separator);
         var id = separator < 0 ? null : decoded.substring(separator + ID_SEPARATOR.length());

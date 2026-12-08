@@ -9,6 +9,7 @@ package org.openl.source.impl;
 import java.io.ByteArrayInputStream;
 import java.io.InputStream;
 import java.io.Reader;
+import java.nio.charset.StandardCharsets;
 import java.util.Map;
 
 import lombok.Getter;
@@ -33,7 +34,7 @@ public class StringSourceCodeModule implements IOpenSourceCodeModule {
 
     @Override
     public InputStream getByteStream() {
-        return new ByteArrayInputStream(code.getBytes());
+        return new ByteArrayInputStream(code.getBytes(StandardCharsets.UTF_8));
     }
 
     @Override

@@ -649,8 +649,8 @@ public final class Migrator {
                     if (Files.isRegularFile(version)) {
                         var prName = dir.getFileName().toString();
                         var projectPath = nonFlatProjectPaths.getOrDefault(prName, "DESIGN/rules/" + prName);
-                        Files.write(version,
-                                ("\nrepository-id=design\npath-in-repository=" + projectPath + "\n").getBytes(),
+                        Files.writeString(version,
+                                "\nrepository-id=design\npath-in-repository=" + projectPath + "\n",
                                 StandardOpenOption.APPEND);
                     }
                     return FileVisitResult.CONTINUE;
