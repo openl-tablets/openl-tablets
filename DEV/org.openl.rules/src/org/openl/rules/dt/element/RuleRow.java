@@ -1,10 +1,7 @@
 package org.openl.rules.dt.element;
 
-import java.util.HashMap;
 import java.util.Map;
-import java.util.concurrent.locks.Lock;
-import java.util.concurrent.locks.ReadWriteLock;
-import java.util.concurrent.locks.ReentrantReadWriteLock;
+import java.util.concurrent.ConcurrentHashMap;
 
 import lombok.RequiredArgsConstructor;
 import org.apache.commons.lang3.StringUtils;
@@ -18,34 +15,20 @@ public class RuleRow {
     private final int row;
     private final ILogicalTable table;
 
-    private final Map<Integer, String> cache = new HashMap<>();
-    private final ReadWriteLock lock = new ReentrantReadWriteLock();
-    private final Lock readLock = lock.readLock();
-    private final Lock writeLock = lock.writeLock();
+    private final Map<Integer, String> cache = new ConcurrentHashMap<>();
 
     public String getRuleName(int col) {
-        try {
-            readLock.lock();
-            var ruleName = cache.get(col);
-            if (ruleName != null) {
-                return ruleName;
-            }
-        } finally {
-            readLock.unlock();
+        var cached = cache.get(col);
+        if (cached != null) {
+            return cached;
         }
-        try {
-            var valueCell = table
-                    .getSubtable(col + IDecisionTableConstants.SERVICE_COLUMNS_NUMBER, row, 1, 1);
-            var ruleName = valueCell.getSource().getCell(0, 0).getStringValue();
-            if (ruleName == null) {
-                ruleName = StringUtils.EMPTY;
-            }
-            writeLock.lock();
-            cache.put(col, ruleName);
-            return ruleName;
-        } finally {
-            writeLock.unlock();
+        var valueCell = table.getSubtable(col + IDecisionTableConstants.SERVICE_COLUMNS_NUMBER, row, 1, 1);
+        var ruleName = valueCell.getSource().getCell(0, 0).getStringValue();
+        if (ruleName == null) {
+            ruleName = StringUtils.EMPTY;
         }
+        cache.put(col, ruleName);
+        return ruleName;
     }
 
 }
