@@ -224,7 +224,7 @@ public class DecisionTableOptimizedAlgorithm implements IDecisionTableAlgorithm 
         table.updateDependency(dependencies);
     }
 
-    private static IRangeAdaptor<? extends Object, ? extends Comparable<?>> getRangeAdaptor(IOpenClass methodType,
+    private static IRangeAdaptor<?, ? extends Comparable<?>> getRangeAdaptor(IOpenClass methodType,
                                                                                             IOpenClass paramType) {
         if (NumberUtils.isNonFloatPointType(methodType.getInstanceClass()) && isIntRangeType(paramType)) {
             return IntRangeAdaptor.getInstance();

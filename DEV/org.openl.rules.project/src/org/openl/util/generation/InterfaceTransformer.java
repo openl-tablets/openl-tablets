@@ -248,7 +248,7 @@ public class InterfaceTransformer {
             for (Method m : annotation.annotationType().getDeclaredMethods()) {
                 try {
                     var attributeValue = m.invoke(annotation);
-                    Class<? extends Object> attributeType = attributeValue.getClass();
+                    Class<?> attributeType = attributeValue.getClass();
                     if (attributeType.isArray()) {
                         var arrayVisitor = av.visitArray(m.getName());
                         var array = (Object[]) attributeValue;
@@ -270,7 +270,7 @@ public class InterfaceTransformer {
     private static void visitNonArrayAnnotationAttribute(AnnotationVisitor av,
                                                          String attributeName,
                                                          Object attributeValue) {
-        Class<? extends Object> attributeType = attributeValue.getClass();
+        Class<?> attributeType = attributeValue.getClass();
         if (attributeValue instanceof Class<?> class1) {
             av.visit(attributeName, Type.getType(class1));
         } else if (attributeType.isEnum()) {
