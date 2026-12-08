@@ -276,7 +276,7 @@ public class RepositoryConfiguration implements ConfigPrefixSettingsHolder {
     }
 
     protected static class NameWithNumbersComparator implements Comparator<RepositoryConfiguration> {
-        private static final Pattern pattern = Pattern.compile("([^\\d]*+)(\\d*+)");
+        private static final Pattern pattern = Pattern.compile("(\\D*+)(\\d*+)");
 
         @Override
         public int compare(RepositoryConfiguration o1, RepositoryConfiguration o2) {

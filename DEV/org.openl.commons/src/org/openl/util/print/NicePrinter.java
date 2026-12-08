@@ -74,7 +74,7 @@ public class NicePrinter {
 
         switch (obj) {
             case Enum<?> ignored -> adaptor.printPrimitive(obj, this);
-            case Map<?, ?> map -> adaptor.printMap((Map<Object, Object>) map, null, this);
+            case Map<?, ?> map -> adaptor.printMap(map, null, this);
             case Collection<?> collection -> adaptor.printCollection(collection, this);
             case Object array when array.getClass().isArray() -> adaptor.printArray(array, this);
             default -> adaptor.printObject(obj, newID, this);
