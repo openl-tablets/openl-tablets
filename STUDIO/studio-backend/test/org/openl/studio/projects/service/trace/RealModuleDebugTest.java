@@ -50,7 +50,7 @@ class RealModuleDebugTest {
 
         // Stepping into the spreadsheet lands on a cell sub-step in the same frame.
         assertEquals(DebugStatus.SUSPENDED, debugger.command(DebugCommand.STEP_INTO, 10_000));
-        var current = debugger.stack().get(debugger.stack().size() - 1);
+        var current = debugger.stack().getLast();
         assertEquals("MyRule", current.getName());
         assertNotNull(current.getLocation(), "stepping into a spreadsheet exposes a current cell");
         assertEquals(LocationKind.CELL, current.getLocation().kind());

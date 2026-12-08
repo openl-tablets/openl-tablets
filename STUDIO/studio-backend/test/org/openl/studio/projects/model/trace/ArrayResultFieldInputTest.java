@@ -88,7 +88,7 @@ class ArrayResultFieldInputTest {
         // Run the frame to its own exit so its steps have executed and their inputs can be read back.
         assertEquals(DebugStatus.SUSPENDED, debugger.command(DebugCommand.STEP_OUT, 20_000));
         var stack = debugger.stack();
-        var frame = stack.get(stack.size() - 1);
+        var frame = stack.getLast();
         assertEquals("Caller", frame.getName());
 
         var objectMapper = new ObjectMapper();

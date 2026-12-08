@@ -55,7 +55,7 @@ class TraceFrameHighlightTest {
 
             // Step onto the first cell so there is a current line to overlay.
             assertEquals(DebugStatus.SUSPENDED, debugger.command(DebugCommand.STEP_INTO, 10_000));
-            var frame = debugger.stack().get(debugger.stack().size() - 1);
+            var frame = debugger.stack().getLast();
 
             var highlights = service.computeHighlights(frame);
             assertFalse(highlights.isEmpty(), "the current cell must be exposed as a highlight");
@@ -88,7 +88,7 @@ class TraceFrameHighlightTest {
             assertEquals(DebugStatus.SUSPENDED, debugger.awaitInitialHalt(20_000));
             // Run the table to its own exit, where the rule has fired and the result is on the frame.
             assertEquals(DebugStatus.SUSPENDED, debugger.command(DebugCommand.STEP_OUT, 20_000));
-            DebugFrame dt = debugger.stack().get(debugger.stack().size() - 1);
+            DebugFrame dt = debugger.stack().getLast();
             assertInstanceOf(IDecisionTable.class, dt.getSource(), "the frame is the decision table");
             assertFalse(dt.getFiredRules().isEmpty(), "a rule fired — recorded independently of the current step");
 
@@ -126,7 +126,7 @@ class TraceFrameHighlightTest {
         try {
             assertEquals(DebugStatus.SUSPENDED, debugger.awaitInitialHalt(20_000));
             assertEquals(DebugStatus.SUSPENDED, debugger.command(DebugCommand.STEP_OUT, 20_000));
-            DebugFrame lookup = debugger.stack().get(debugger.stack().size() - 1);
+            DebugFrame lookup = debugger.stack().getLast();
 
             List<CellHighlight> highlights = new TraceHighlightServiceImpl().computeHighlights(lookup);
             // the returned price, the model and the region of the fired rule

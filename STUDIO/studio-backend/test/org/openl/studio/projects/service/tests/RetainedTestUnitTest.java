@@ -88,10 +88,10 @@ class RetainedTestUnitTest {
 
         var written = retained(unit).getResultParams();
 
-        assertEquals("premium", written.get(0).getFieldName());
-        assertEquals(TestStatus.TR_NEQ, written.get(0).getStatus());
-        var expected = assertInstanceOf(ParameterWithValueDeclaration.class, written.get(0).getExpectedValue());
-        var actual = assertInstanceOf(ParameterWithValueDeclaration.class, written.get(0).getActualValue());
+        assertEquals("premium", written.getFirst().getFieldName());
+        assertEquals(TestStatus.TR_NEQ, written.getFirst().getStatus());
+        var expected = assertInstanceOf(ParameterWithValueDeclaration.class, written.getFirst().getExpectedValue());
+        var actual = assertInstanceOf(ParameterWithValueDeclaration.class, written.getFirst().getActualValue());
         assertEquals("premium", expected.getName());
         assertEquals(100, expected.getValue());
         assertEquals("premium", actual.getName());

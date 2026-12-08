@@ -472,7 +472,7 @@ class ProjectMigrationServiceTest {
         assertTrue(migrated.getClasspath().isEmpty());
         assertEquals(List.of("rules/Main.xlsx"),
                 migrated.getModules().stream().map(Module::getRulesRootPath).toList());
-        assertTrue(migrated.getModules().get(0).getWebstudioConfiguration().isCompileThisModuleOnly());
+        assertTrue(migrated.getModules().getFirst().getWebstudioConfiguration().isCompileThisModuleOnly());
     }
 
     @Test

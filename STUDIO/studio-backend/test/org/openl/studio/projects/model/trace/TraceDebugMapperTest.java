@@ -70,7 +70,7 @@ class TraceDebugMapperTest {
             var stackView = TraceDebugMapper.toStackView(DebugStatus.SUSPENDED, stack, null);
             assertEquals(DebugStatus.SUSPENDED, stackView.status());
             assertFalse(stackView.frames().isEmpty(), "a suspended session has a stack");
-            var top = stackView.frames().get(stackView.frames().size() - 1);
+            var top = stackView.frames().getLast();
             assertEquals(FrameKind.SPREADSHEET, top.kind());
             assertEquals("MyRule", top.name());
             assertTrue(top.active(), "the deepest frame is the active one");
@@ -111,7 +111,7 @@ class TraceDebugMapperTest {
         try {
             List<DebugFrame> stack = debugger.stack();
             var stackView = TraceDebugMapper.toStackView(DebugStatus.SUSPENDED, stack, null);
-            var top = stackView.frames().get(stackView.frames().size() - 1);
+            var top = stackView.frames().getLast();
 
             assertNotNull(top.steps(), "every frame carries its step outline");
             assertFalse(top.steps().isEmpty(), "a spreadsheet frame outlines its cells");

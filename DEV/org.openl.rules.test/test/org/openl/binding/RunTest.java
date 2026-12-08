@@ -334,7 +334,7 @@ class RunTest {
                 List.of("0", "-3"),
                 List.of("7", "0"),
                 List.of("0", "0"));
-        return types.flatMap(type -> operands.stream().map(xy -> arguments(type, xy.get(0), xy.get(1))));
+        return types.flatMap(type -> operands.stream().map(xy -> arguments(type, xy.getFirst(), xy.get(1))));
     }
 
     @ParameterizedTest

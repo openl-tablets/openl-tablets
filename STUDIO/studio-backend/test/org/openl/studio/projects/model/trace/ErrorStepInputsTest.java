@@ -39,7 +39,7 @@ class ErrorStepInputsTest {
     @DisplayName("The step the run failed on carries the error; a step that finished does not")
     void erroringStepCarriesTheError() {
         var parked = parkOnError();
-        var frame = parked.stack().get(parked.stack().size() - 1);
+        var frame = parked.stack().getLast();
         assertEquals("Validate", frame.getName(), "parked on the frame that threw");
 
         var mapper = mapper();
