@@ -70,7 +70,7 @@ export const PersonalAccessTokens: React.FC = () => {
     const showError = useCallback((error: unknown) => {
         const errorMessage = error instanceof Error ? error.message : t('common:error')
         notification.error({ title: errorMessage })
-    }, [t])
+    }, [notification, t])
 
     const fetchTokens = useCallback(async () => {
         setLoading(true)

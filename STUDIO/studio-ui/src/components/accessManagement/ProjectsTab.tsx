@@ -59,7 +59,7 @@ export const ProjectsTab: React.FC<ProjectsTabProps> = ({ designRepositories, se
                 description: errorMessage
             })
         }
-    }, [designRepositories, t])
+    }, [designRepositories, notification, t])
 
     useEffect(() => {
         // Fetch projects - they will be displayed even if repository is not found in designRepositories

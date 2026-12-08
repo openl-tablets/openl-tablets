@@ -716,7 +716,7 @@ export const ProjectsHome = () => {
                 notification.error({ title: t(failKey), description: errorMessage(e) })
             })
             .finally(() => setBusy(projectId, null))
-    }, [setBusy, t])
+    }, [notification, setBusy, t])
 
     /**
      * Runs an action on a row and shows its result: the list is read again afterwards, so the row stays

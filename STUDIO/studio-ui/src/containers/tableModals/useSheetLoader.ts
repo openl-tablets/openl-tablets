@@ -92,7 +92,7 @@ export const useSheetLoader = (errorTitle: string, initialSheetName = ''): Sheet
                 setLoading(false)
             }
         }
-    }, [errorTitle, selectSheet])
+    }, [errorTitle, notification, selectSheet])
 
     return { sheets, sheetName, setSheetName, loading, load, prime }
 }
