@@ -1,5 +1,6 @@
 package org.openl.rules.common.impl;
 
+import java.math.BigInteger;
 import java.util.regex.Pattern;
 
 import lombok.Getter;
@@ -72,10 +73,11 @@ public class CommonVersionImpl implements CommonVersion {
         var otherRevision = other.getRevision();
 
         if (ONLY_DIGITS.matcher(revision).matches() && ONLY_DIGITS.matcher(otherRevision).matches()) {
-            return Integer.parseInt(revision) - Integer.parseInt(otherRevision);
+            // A revision may be longer than an int holds: a Git commit id made of digits only is one
+            return new BigInteger(revision).compareTo(new BigInteger(otherRevision));
         }
 
-        // Cannot be parsed as int. Compare as Strings.
+        // Not numbers. Compare as Strings.
         return revision.compareTo(otherRevision);
     }
 
