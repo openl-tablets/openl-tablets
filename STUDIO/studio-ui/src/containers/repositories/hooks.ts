@@ -33,7 +33,7 @@ export const useRepositoryConfiguration = (repositoryDataType: RepositoryDataTyp
     }
 
     const updateRepositoryConfiguration = async (values: unknown) => {
-        return await apiCall(`/admin/settings/repos/${repositoryDataType}`, mergePatch(values), true).then(() => {
+        return await apiCall(`/admin/settings/repos/${repositoryDataType}`, mergePatch(values), { throwError: true }).then(() => {
             notification.success({
                 title: t('repository:notifications.configuration_applied'),
                 description: t('repository:notifications.configuration_applied_description'),
@@ -48,7 +48,7 @@ export const useRepositoryConfiguration = (repositoryDataType: RepositoryDataTyp
     const deleteRepositoryConfiguration = async (id: string) => {
         return await apiCall(`/admin/settings/repos/${repositoryDataType}/${id}`, {
             method: 'DELETE'
-        }, true).then(() => {
+        }, { throwError: true }).then(() => {
             notification.success({
                 title: t('repository:notifications.repository_deleted'),
                 description: t('repository:notifications.repository_deleted_description'),

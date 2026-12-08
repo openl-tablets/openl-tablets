@@ -75,7 +75,7 @@ export const PersonalAccessTokens: React.FC = () => {
     const fetchTokens = useCallback(async () => {
         setLoading(true)
         try {
-            const response = await apiCall('/users/personal-access-tokens', undefined, true)
+            const response = await apiCall('/users/personal-access-tokens', undefined, { throwError: true })
             if (response) {
                 setTokens(response)
             }
@@ -130,7 +130,7 @@ export const PersonalAccessTokens: React.FC = () => {
             const response = await apiCall('/users/personal-access-tokens', jsonRequest('POST', {
                 name: values.name,
                 expiresAt,
-            }), true)
+            }), { throwError: true })
 
             if (response) {
                 setCreatedToken(response)
@@ -149,7 +149,7 @@ export const PersonalAccessTokens: React.FC = () => {
         try {
             await apiCall(`/users/personal-access-tokens/${publicId}`, {
                 method: 'DELETE',
-            }, true)
+            }, { throwError: true })
             await fetchTokens()
         } catch (error) {
             showError(error)

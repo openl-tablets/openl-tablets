@@ -111,7 +111,7 @@ export const System: React.FC = () => {
 
     const onFinish = async (values: SystemSettings) => {
         // Apply the changes to the system settings
-        await apiCall('/admin/settings/system', mergePatch({ ...values, testRunThreadCount: Number(values.testRunThreadCount) }), true).then(() => {
+        await apiCall('/admin/settings/system', mergePatch({ ...values, testRunThreadCount: Number(values.testRunThreadCount) }), { throwError: true }).then(() => {
             window.location.reload()
         }).catch(e => {
             notification.error({ title: `${t('common:error')}: ${errorMessage(e)}` })

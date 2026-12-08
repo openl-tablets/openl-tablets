@@ -200,12 +200,8 @@ const throwResponseError = async (response: Response, opts: ApiCallOptions): Pro
 const apiCall = async (
     url: string,
     params?: RequestInit,
-    options: boolean | ApiCallOptions = false
+    opts: ApiCallOptions = {}
 ) => {
-    // Support legacy boolean signature for backward compatibility
-    const opts: ApiCallOptions = typeof options === 'boolean'
-        ? { throwError: options }
-        : options || {}
 
     const responseParams = {
         ...fetchInitialConfig,

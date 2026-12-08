@@ -244,7 +244,7 @@ describe('ConflictResolutionStep', () => {
             expect(mockApiCall).toHaveBeenCalledWith(
                 '/projects/proj-1/merge/conflicts',
                 { method: 'GET' },
-                true
+                { throwError: true }
             )
         })
 
@@ -502,7 +502,7 @@ describe('ConflictResolutionStep', () => {
                 expect(mockApiCall).toHaveBeenCalledWith(
                     '/projects/proj-1/merge/conflicts/resolve',
                     expect.objectContaining({ method: 'POST' }),
-                    true
+                    { throwError: true }
                 )
             })
             // onResolveSuccess fires AFTER `await apiCall(...)` resolves inside
@@ -548,7 +548,7 @@ describe('ConflictResolutionStep', () => {
                 expect(mockApiCall).toHaveBeenCalledWith(
                     '/projects/proj-1/merge/conflicts/resolve',
                     expect.anything(),
-                    true
+                    { throwError: true }
                 )
             })
             const formData = resolvedForm()
@@ -572,7 +572,7 @@ describe('ConflictResolutionStep', () => {
                 expect(mockApiCall).toHaveBeenCalledWith(
                     '/projects/proj-1/merge/conflicts/resolve',
                     expect.anything(),
-                    true
+                    { throwError: true }
                 )
             })
             const formData = resolvedForm()
@@ -591,7 +591,7 @@ describe('ConflictResolutionStep', () => {
                 expect(mockApiCall).toHaveBeenCalledWith(
                     '/projects/proj-1/merge/conflicts/resolve',
                     expect.anything(),
-                    true
+                    { throwError: true }
                 )
             })
             const formData = resolvedForm()
@@ -632,7 +632,8 @@ describe('ConflictResolutionStep', () => {
             await userEvent.click(screen.getByText('merge:buttons.cancel'))
 
             expect(props.onCancel).toHaveBeenCalled()
-            expect(mockApiCall).not.toHaveBeenCalledWith('/projects/proj-1/merge/conflicts', { method: 'DELETE' }, true)
+            expect(mockApiCall).not.toHaveBeenCalledWith(
+                '/projects/proj-1/merge/conflicts', { method: 'DELETE' }, expect.anything())
         })
     })
 
@@ -750,7 +751,7 @@ describe('ConflictResolutionStep', () => {
             mockApiCall.mockResolvedValueOnce({})
             await userEvent.click(screen.getByText('merge:buttons.resolve'))
             await waitFor(() => expect(mockApiCall).toHaveBeenCalledWith(
-                '/projects/proj-1/merge/conflicts/resolve', expect.anything(), true))
+                '/projects/proj-1/merge/conflicts/resolve', expect.anything(), { throwError: true }))
             const formData = resolvedForm()
             expect(formData.get('resolutions[0].strategy')).toBe('OURS')
             expect(formData.get('resolutions[0].file')).toBeNull()

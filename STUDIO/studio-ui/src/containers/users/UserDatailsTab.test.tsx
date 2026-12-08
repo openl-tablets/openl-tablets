@@ -122,7 +122,7 @@ describe('UserDetailsTab', () => {
             await waitFor(() => expect(resend).toBeEnabled())
             await userEvent.click(resend)
 
-            expect(apiCall).toHaveBeenCalledExactlyOnceWith('/mail/send/jdoe', { method: 'POST' }, true)
+            expect(apiCall).toHaveBeenCalledExactlyOnceWith('/mail/send/jdoe', { method: 'POST' }, { throwError: true })
             // The email just sent is not sent again until the pause is over.
             await waitFor(() => expect(resend).toBeDisabled())
         })
