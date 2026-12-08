@@ -349,7 +349,7 @@ class MavenDependencyResolverTest {
                 projects.coordinatesByName(), "an archive that is no OpenL project is no project");
         assertTrue(single(projects.messages()).getSummary().contains("com.example:absent:zip:1.0.0"),
                 projects.messages()::toString);
-        assertSame(MavenDependencyResolver.PomProjects.NONE, resolver.projectsOfPom((ProjectPom) null));
+        assertSame(MavenDependencyResolver.PomProjects.NONE, resolver.projectsOfPom(null));
         var dependencies = MavenDependencyResolver.namedMavenDependenciesOf(List.of(projectDependency("Domain", null),
                 projectDependency("Common", "com.example:common-rules:1.0.0"),
                 projectDependency("Other", null),

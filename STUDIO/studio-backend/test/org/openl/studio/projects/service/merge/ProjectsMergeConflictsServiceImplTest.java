@@ -1145,7 +1145,7 @@ class ProjectsMergeConflictsServiceImplTest {
     /** Links the workbook of a sheet to another workbook, which is not kept. */
     private static void link(Sheet sheet, String workbookName) {
         try (var other = new XSSFWorkbook()) {
-            ((XSSFWorkbook) sheet.getWorkbook()).linkExternalWorkbook(workbookName, other);
+            sheet.getWorkbook().linkExternalWorkbook(workbookName, other);
         } catch (IOException e) {
             throw new UncheckedIOException(e);
         }

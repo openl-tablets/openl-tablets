@@ -700,69 +700,69 @@ class ComparisonTest {
 
     @Test
     void testCharSequenceEq() {
-        assertTrue(Comparison.string_eq((CharSequence) "aaa111aaa", (CharSequence) "aaa111aaa"));
-        assertTrue(Comparison.string_eq((CharSequence) "11", (CharSequence) "11"));
-        assertTrue(Comparison.string_eq((CharSequence) null, (CharSequence) null));
+        assertTrue(Comparison.string_eq("aaa111aaa", (CharSequence) "aaa111aaa"));
+        assertTrue(Comparison.string_eq("11", (CharSequence) "11"));
+        assertTrue(Comparison.string_eq(null, (CharSequence) null));
         assertFalse(Comparison.string_eq((CharSequence) null, "some"));
         assertFalse(Comparison.string_eq("some", (CharSequence) null));
-        assertFalse(Comparison.string_eq((CharSequence) "aaa111aaa", (CharSequence) "aaa222aaa"));
+        assertFalse(Comparison.string_eq("aaa111aaa", (CharSequence) "aaa222aaa"));
     }
 
     @Test
     void testCharSequenceNe() {
-        assertFalse(Comparison.string_ne((CharSequence) "aaa111aaa", (CharSequence) "aaa111aaa"));
-        assertFalse(Comparison.string_ne((CharSequence) "11", (CharSequence) "11"));
-        assertFalse(Comparison.string_ne((CharSequence) null, (CharSequence) null));
+        assertFalse(Comparison.string_ne("aaa111aaa", (CharSequence) "aaa111aaa"));
+        assertFalse(Comparison.string_ne("11", (CharSequence) "11"));
+        assertFalse(Comparison.string_ne(null, (CharSequence) null));
         assertTrue(Comparison.string_ne((CharSequence) null, "some"));
         assertTrue(Comparison.string_ne("some", (CharSequence) null));
-        assertTrue(Comparison.string_ne((CharSequence) "aaa111aaa", (CharSequence) "aaa222aaa"));
+        assertTrue(Comparison.string_ne("aaa111aaa", (CharSequence) "aaa222aaa"));
     }
 
     @Test
     void testCharSequenceLt() {
-        assertFalse(Comparison.string_lt((CharSequence) "aaa111aaa", (CharSequence) "aaa111aaa"));
-        assertFalse(Comparison.string_lt((CharSequence) "11", (CharSequence) "11"));
-        assertFalse(Comparison.string_lt((CharSequence) null, (CharSequence) null));
+        assertFalse(Comparison.string_lt("aaa111aaa", (CharSequence) "aaa111aaa"));
+        assertFalse(Comparison.string_lt("11", (CharSequence) "11"));
+        assertFalse(Comparison.string_lt(null, (CharSequence) null));
         assertTrue(Comparison.string_lt((CharSequence) null, "some"));
         assertFalse(Comparison.string_lt("some", (CharSequence) null));
-        assertTrue(Comparison.string_lt((CharSequence) "aaa111aaa", (CharSequence) "aaa222aaa"));
-        assertTrue(Comparison.string_lt((CharSequence) "a", (CharSequence) "b"));
-        assertTrue(Comparison.string_lt((CharSequence) "a11b3", (CharSequence) "a11b22"));
+        assertTrue(Comparison.string_lt("aaa111aaa", (CharSequence) "aaa222aaa"));
+        assertTrue(Comparison.string_lt("a", (CharSequence) "b"));
+        assertTrue(Comparison.string_lt("a11b3", (CharSequence) "a11b22"));
     }
 
     @Test
     void testCharSequenceLe() {
-        assertTrue(Comparison.string_le((CharSequence) "aaa111aaa", (CharSequence) "aaa111aaa"));
-        assertTrue(Comparison.string_le((CharSequence) "11", (CharSequence) "11"));
-        assertTrue(Comparison.string_le((CharSequence) null, (CharSequence) null));
+        assertTrue(Comparison.string_le("aaa111aaa", (CharSequence) "aaa111aaa"));
+        assertTrue(Comparison.string_le("11", (CharSequence) "11"));
+        assertTrue(Comparison.string_le(null, (CharSequence) null));
         assertTrue(Comparison.string_le((CharSequence) null, "some"));
         assertFalse(Comparison.string_le("some", (CharSequence) null));
-        assertTrue(Comparison.string_le((CharSequence) "aaa111aaa", (CharSequence) "aaa222aaa"));
-        assertTrue(Comparison.string_le((CharSequence) "a", (CharSequence) "b"));
-        assertTrue(Comparison.string_le((CharSequence) "a11b3", (CharSequence) "a11b22"));
+        assertTrue(Comparison.string_le("aaa111aaa", (CharSequence) "aaa222aaa"));
+        assertTrue(Comparison.string_le("a", (CharSequence) "b"));
+        assertTrue(Comparison.string_le("a11b3", (CharSequence) "a11b22"));
     }
 
     @Test
     void testCharSequenceGt() {
-        assertFalse(Comparison.string_gt((CharSequence) "aaa111aaa", (CharSequence) "aaa111aaa"));
-        assertFalse(Comparison.string_gt((CharSequence) "11", (CharSequence) "11"));
-        assertFalse(Comparison.string_gt((CharSequence) null, (CharSequence) null));
+        assertFalse(Comparison.string_gt("aaa111aaa", (CharSequence) "aaa111aaa"));
+        assertFalse(Comparison.string_gt("11", (CharSequence) "11"));
+        assertFalse(Comparison.string_gt(null, (CharSequence) null));
         assertFalse(Comparison.string_gt((CharSequence) null, "some"));
-        assertTrue(Comparison.string_gt((CharSequence) "aaa222aaa", (CharSequence) "aaa111aaa"));
-        assertTrue(Comparison.string_gt((CharSequence) "b", (CharSequence) "a"));
-        assertTrue(Comparison.string_gt((CharSequence) "a11b22", (CharSequence) "a11b3"));
+        assertTrue(Comparison.string_gt("aaa222aaa", (CharSequence) "aaa111aaa"));
+        assertTrue(Comparison.string_gt("b", (CharSequence) "a"));
+        assertTrue(Comparison.string_gt("a11b22", (CharSequence) "a11b3"));
     }
 
     @Test
     void testCharSequenceGe() {
-        assertTrue(Comparison.string_ge((CharSequence) "aaa111aaa", (CharSequence) "aaa111aaa"));
-        assertTrue(Comparison.string_ge((CharSequence) "11", (CharSequence) "11"));
-        assertTrue(Comparison.string_ge((CharSequence) null, (CharSequence) null));
+        assertTrue(Comparison.string_ge("aaa111aaa", (CharSequence) "aaa111aaa"));
+        assertTrue(Comparison.string_ge("11", (CharSequence) "11"));
+        assertTrue(Comparison.string_ge(null, (CharSequence) null));
         assertTrue(Comparison.string_ge("some", (CharSequence) null));
         assertFalse(Comparison.string_ge((CharSequence) null, "some"));
-        assertTrue(Comparison.string_ge((CharSequence) "aaa222aaa", (CharSequence) "aaa111aaa"));
-        assertTrue(Comparison.string_ge((CharSequence) "b", (CharSequence) "a"));
-        assertTrue(Comparison.string_ge((CharSequence) "a11b22", (CharSequence) "a11b3"));
+        assertTrue(Comparison.string_ge("aaa222aaa", (CharSequence) "aaa111aaa"));
+        assertTrue(Comparison.string_ge("b", (CharSequence) "a"));
+        assertTrue(Comparison.string_ge("a11b22", (CharSequence) "a11b3"));
     }
 
 }

@@ -43,7 +43,7 @@ class RangeParserDoubleMultithreadingTest {
         DoubleRange instance = factory.newInstance();
 
         for (var k = 1; k <= 154; k++) {
-            assertEquals((double) k, instance.CupCapAdj(-748 - k));
+            assertEquals(k, instance.CupCapAdj(-748 - k));
         }
     }
 

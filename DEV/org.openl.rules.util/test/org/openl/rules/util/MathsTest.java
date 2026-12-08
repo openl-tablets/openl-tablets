@@ -327,7 +327,7 @@ class MathsTest {
     void anyEmptyPowArgumentGivesEmptyValue() {
         assertNull(Maths.pow(null, 2.0));
         assertNull(Maths.pow(2.0, (Double) null));
-        assertNull(Maths.pow((Double) null, (Double) null));
+        assertNull(Maths.pow(null, (Double) null));
         assertNull(Maths.pow((Double) null, 2));
         assertNull(Maths.pow(2.0, (Integer) null));
         assertNull(Maths.pow((Long) null, 2));
@@ -342,18 +342,18 @@ class MathsTest {
     void anyEmptyArgumentGivesEmptyValue() {
         assertNull(Maths.atan2(null, 1.0));
         assertNull(Maths.atan2(1.0, null));
-        assertNull(Maths.copySign((Double) null, -1.0));
-        assertNull(Maths.copySign(3.0, (Double) null));
-        assertNull(Maths.copySign((Float) null, -1.0f));
-        assertNull(Maths.copySign(3.0f, (Float) null));
+        assertNull(Maths.copySign(null, -1.0));
+        assertNull(Maths.copySign(3.0, null));
+        assertNull(Maths.copySign(null, -1.0f));
+        assertNull(Maths.copySign(3.0f, null));
         assertNull(Maths.getExponent(null, 4.0));
         assertNull(Maths.getExponent(3.0, null));
         assertNull(Maths.IEEEremainder(null, 3.0));
         assertNull(Maths.IEEEremainder(10.0, null));
-        assertNull(Maths.nextAfter((Double) null, 1.0));
-        assertNull(Maths.nextAfter(1.0, (Double) null));
-        assertNull(Maths.nextAfter((Float) null, 1.0f));
-        assertNull(Maths.nextAfter(1.0f, (Float) null));
+        assertNull(Maths.nextAfter(null, 1.0));
+        assertNull(Maths.nextAfter(1.0, null));
+        assertNull(Maths.nextAfter(null, 1.0f));
+        assertNull(Maths.nextAfter(1.0f, null));
         assertNull(Maths.scalb((Double) null, 3));
         assertNull(Maths.scalb(1.5, null));
         assertNull(Maths.scalb((Float) null, 3));

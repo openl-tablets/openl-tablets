@@ -313,7 +313,7 @@ class JAXRSOpenLServiceEnhancerTest {
                     fail("Unexpected count of arguments");
 
             }
-            assertEquals(path, ((Path) pathAnnotation).value(), "Unexpected value in @Path annotation");
+            assertEquals(path, pathAnnotation.value(), "Unexpected value in @Path annotation");
         }
     }
 

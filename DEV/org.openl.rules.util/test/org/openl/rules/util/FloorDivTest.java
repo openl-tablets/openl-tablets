@@ -186,7 +186,7 @@ class FloorDivTest {
         assertNull(FloorDiv.floorDiv(null, 3.1f));
         assertNull(FloorDiv.floorDiv(4.5f, null));
         assertNull(FloorDiv.floorDiv(null, 3.1));
-        assertNull(FloorDiv.floorDiv(4.5, (Double) null));
+        assertNull(FloorDiv.floorDiv(4.5, null));
         assertNull(FloorDiv.floorDiv(null, BigInteger.valueOf(3)));
         assertNull(FloorDiv.floorDiv(BigInteger.valueOf(19), null));
         assertNull(FloorDiv.floorDiv(null, BigDecimal.valueOf(3)));

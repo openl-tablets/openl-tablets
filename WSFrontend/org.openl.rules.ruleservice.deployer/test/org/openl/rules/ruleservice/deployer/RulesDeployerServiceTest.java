@@ -289,7 +289,7 @@ class RulesDeployerServiceTest {
         var captor1 = forClass(fileDataClass);
         var captor2 = forClass(listClass);
 
-        verify((Repository) mockedDeployRepo, times(1)).save(captor1.capture(), captor2.capture(), eq(ChangesetType.FULL));
+        verify(mockedDeployRepo, times(1)).save(captor1.capture(), captor2.capture(), eq(ChangesetType.FULL));
         return captor1.getValue();
     }
 

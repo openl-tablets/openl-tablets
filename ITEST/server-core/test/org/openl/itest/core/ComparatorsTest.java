@@ -83,7 +83,7 @@ class ComparatorsTest {
     @Test
     void txt_reports_a_value_where_none_is_expected() {
         assertEquals("Header X-Trace ==> unexpected: <abc>",
-                failure(() -> Comparators.txt("Header X-Trace", (String) null, "abc")));
+                failure(() -> Comparators.txt("Header X-Trace", null, "abc")));
     }
 
     @Test

@@ -629,7 +629,7 @@ class GitRepositoryMergeConflictsInExcelTest {
      */
     private static void link(Sheet sheet, String workbookName) {
         try (var other = new XSSFWorkbook()) {
-            ((XSSFWorkbook) sheet.getWorkbook()).linkExternalWorkbook(workbookName, other);
+            sheet.getWorkbook().linkExternalWorkbook(workbookName, other);
         } catch (IOException e) {
             throw new IllegalStateException(e);
         }
