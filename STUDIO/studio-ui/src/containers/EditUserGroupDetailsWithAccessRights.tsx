@@ -67,6 +67,12 @@ enum TabKeys {
 
 type RootRoleFormValue = Role | typeof NONE_ROLE_VALUE
 
+/** The role of a user or a group in a repository or a project. */
+type RoleOf = Pick<RepositoryRole | ProjectRole, 'id' | 'role'>
+
+/** The headers of a request that changes a role. */
+const aclHeaders = () => new Headers({ 'Content-Type': 'application/json', Accept: 'application/json' })
+
 /**
  * The text a failure is reported with: the message of an error, or its name when it has none, and the text of
  * a string, a number or a boolean. Anything else says nothing readable and is reported as unknown.
@@ -271,67 +277,51 @@ export const EditUserGroupDetailsWithAccessRights: React.FC<EditUserGroupDetails
         }
     }, [isUser, user])
 
-    const saveReposRoles = async (repositories: RepositoryRole[], repoType: RepositoryType, sid: string) => {
-        const initialRoles = repoType === RepositoryType.DESIGN ? designRepos : deployRepos
+    /**
+     * Brings the roles the server keeps for a kind of resources to the ones of the form.
+     *
+     * The roles are written one at a time, the removed ones first. A failure does not stop the rest: all of them
+     * are counted and reported at once.
+     */
+    const saveRoles = async (
+        resource: 'repositories' | 'projects',
+        failure: string,
+        saved: RoleOf[],
+        wanted: RoleOf[],
+        sid: string
+    ) => {
+        const added = wanted.filter(role => !saved.some(r => r.id === role.id))
+        const deleted = saved.filter(role => !wanted.some(r => r.id === role.id))
+        const updated = wanted.filter(role => saved.some(r => r.id === role.id && r.role !== role.role))
 
-        const addedRoles = repositories.filter(role => !initialRoles.some(r => r.id === role.id))
-        const deletedRoles = initialRoles.filter(role => !repositories.some(r => r.id === role.id))
-        const updatedRoles = repositories.filter(role => initialRoles.find(r => r.id === role.id && r.role !== role.role))
+        const headers = aclHeaders()
+        const url = (id: string) => `/acls/${resource}/${id}?sid=${sid}${isPrincipal ? '&principal=true' : ''}`
+        const put = ({ id, role }: RoleOf) => apiCall(url(id), { method: 'PUT', headers, body: JSON.stringify({ role }) })
 
-        const headers = new Headers()
-        headers.append('Content-Type', 'application/json')
-        headers.append('Accept', 'application/json')
-
-        const generateURL = (id: string) => {
-            let url = `/acls/repositories/${id}?sid=${sid}`
-            if (isPrincipal) {
-                url += '&principal=true'
-            }
-            return url
-        }
-
-        // Sequential execution with error accumulation: continue on failure so remaining operations
-        // still run; then report all failures at once. See saveProjectRoles for the same pattern.
-        const deleteFailures = await runSequentialCollectErrors(deletedRoles, (repo) =>
-            apiCall(generateURL(repo.id), { method: 'DELETE', headers })
-        )
-        const addFailures = await runSequentialCollectErrors(addedRoles, (repo) =>
-            apiCall(generateURL(repo.id), {
-                method: 'PUT',
-                headers,
-                body: JSON.stringify({ role: repo.role })
-            })
-        )
-        const updateFailures = await runSequentialCollectErrors(updatedRoles, (repo) =>
-            apiCall(generateURL(repo.id), {
-                method: 'PUT',
-                headers,
-                body: JSON.stringify({ role: repo.role })
-            })
-        )
-
-        const totalFailures = deleteFailures.length + addFailures.length + updateFailures.length
-        if (totalFailures > 0) {
+        const failures = [
+            ...await runSequentialCollectErrors(deleted, ({ id }) => apiCall(url(id), { method: 'DELETE', headers })),
+            ...await runSequentialCollectErrors(added, put),
+            ...await runSequentialCollectErrors(updated, put),
+        ]
+        if (failures.length > 0) {
             notification.error({
                 title: t('common:error'),
-                description: t('users:some_role_operations_failed', { count: totalFailures })
+                description: t('users:some_role_operations_failed', { count: failures.length })
             })
-            throw new Error(`Repository roles: ${totalFailures} operation(s) failed`)
+            throw new Error(`${failure}: ${failures.length} operation(s) failed`)
         }
     }
 
     const saveDesignRepositoriesRoles = async (values: FormValues, sid: string) => {
-        return saveReposRoles(values.designRepos, RepositoryType.DESIGN, sid)
+        return saveRoles('repositories', 'Repository roles', designRepos, values.designRepos, sid)
     }
 
     const saveDeployRepositoriesRoles = async (values: FormValues, sid: string) => {
-        return saveReposRoles(values.deployRepos, RepositoryType.PROD, sid)
+        return saveRoles('repositories', 'Repository roles', deployRepos, values.deployRepos, sid)
     }
 
     const saveRootRepositoriesRoles = async (values: FormValues, sid: string) => {
-        const headers = new Headers()
-        headers.append('Content-Type', 'application/json')
-        headers.append('Accept', 'application/json')
+        const headers = aclHeaders()
 
         const generateRootURL = (type: RepositoryType) => {
             const rootId = rootRepositoryRoles[type]?.id || ROOT_REPOSITORY_ID_MAP[type]
@@ -387,55 +377,7 @@ export const EditUserGroupDetailsWithAccessRights: React.FC<EditUserGroupDetails
     }
 
     const saveProjectRoles = async (values: FormValues, sid: string) => {
-        const projectRoles = values.projects.map(item => ({
-            id: item.id,
-            name: item.name,
-            role: item.role
-        }))
-
-        const addedRoles = projectRoles.filter(role => !projects.some(r => r.id === role.id))
-        const deletedRoles = projects.filter(role => !projectRoles.some(r => r.id === role.id))
-        const updatedRoles = projectRoles.filter(role => projects.find(r => r.id === role.id && r.role !== role.role))
-
-        const headers = new Headers()
-        headers.append('Content-Type', 'application/json')
-        headers.append('Accept', 'application/json')
-
-        const generateURL = (id: string) => {
-            let url = `/acls/projects/${id}?sid=${sid}`
-            if (isPrincipal) {
-                url += '&principal=true'
-            }
-            return url
-        }
-
-        // Sequential execution with error accumulation; see saveReposRoles.
-        const deleteFailures = await runSequentialCollectErrors(deletedRoles, (project) =>
-            apiCall(generateURL(project.id), { method: 'DELETE', headers })
-        )
-        const addFailures = await runSequentialCollectErrors(addedRoles, (project) =>
-            apiCall(generateURL(project.id), {
-                method: 'PUT',
-                headers,
-                body: JSON.stringify({ role: project.role })
-            })
-        )
-        const updateFailures = await runSequentialCollectErrors(updatedRoles, (project) =>
-            apiCall(generateURL(project.id), {
-                method: 'PUT',
-                headers,
-                body: JSON.stringify({ role: project.role })
-            })
-        )
-
-        const totalFailures = deleteFailures.length + addFailures.length + updateFailures.length
-        if (totalFailures > 0) {
-            notification.error({
-                title: t('common:error'),
-                description: t('users:some_role_operations_failed', { count: totalFailures })
-            })
-            throw new Error(`Project roles: ${totalFailures} operation(s) failed`)
-        }
+        return saveRoles('projects', 'Project roles', projects, values.projects, sid)
     }
 
     const accessTabs = useMemo(() => [
