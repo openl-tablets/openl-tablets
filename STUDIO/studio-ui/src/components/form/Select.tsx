@@ -5,13 +5,14 @@ import type { DefaultOptionType } from 'antd/es/select'
 import { useFieldDisabled, useRules } from './hooks'
 import { getFieldValueProps } from './utils'
 
-// @ts-ignore
-export interface SelectOption extends DefaultOptionType {
+/** An option of a select. Unlike an Ant Design one, its value may be a flag: a setting that is on or off. */
+export interface SelectOption extends Pick<DefaultOptionType, 'label' | 'disabled' | 'title'> {
     value: string | number | boolean | null;
+    /** The options of a group, when this one is a group of them. */
+    options?: SelectOption[]
 }
 
-// @ts-ignore
-interface SelectProps extends Omit<AntdSelectProps, 'filterOption' | 'onSearch'> {
+interface SelectProps extends Omit<AntdSelectProps, 'filterOption' | 'onSearch' | 'options'> {
     name: string | string[]
     label?: string
     tooltip?: FormItemProps['tooltip']
@@ -74,10 +75,9 @@ const Select: FC<SelectProps> = ({
         >
             <AntdSelect
                 defaultActiveFirstOption={defaultActiveFirstOption}
-                disabled={isDisabled}
-                // @ts-ignore
-                options={predefinedOptions || options}
+                options={(predefinedOptions || options) as DefaultOptionType[]}
                 showSearch={showSearch}
+                {...(isDisabled !== undefined && { disabled: isDisabled })}
                 {...(mode !== undefined && { mode })}
                 {...(notFoundContent !== undefined && { notFoundContent })}
                 {...(onBlur !== undefined && { onBlur })}

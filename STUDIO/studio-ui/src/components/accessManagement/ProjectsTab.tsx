@@ -42,11 +42,11 @@ export const ProjectsTab: React.FC<ProjectsTabProps> = ({ designRepositories, se
                         label: repositoryLabel,
                         title: project.repository,
                         value: null,
-                        options: [] as SelectOption[]
+                        options: []
                     }) - 1
                 }
                 if (indexOfOption !== -1) {
-                    acc[indexOfOption]!['options'].push({ label: project.name, value: project.id })
+                    acc[indexOfOption]!.options?.push({ label: project.name, value: project.id })
                 }
                 return acc
             }, [] as SelectOption[])
@@ -71,7 +71,7 @@ export const ProjectsTab: React.FC<ProjectsTabProps> = ({ designRepositories, se
             return {
                 label: project.label,
                 ...(project.title !== undefined && { title: project.title }),
-                options: project['options'].map((option: SelectOption) => ({
+                options: (project.options ?? []).map(option => ({
                     label: option.label,
                     value: option.value,
                     disabled: selectedProjects.includes(option.value as string)

@@ -18,6 +18,7 @@ type InputProps = {
     required?: boolean
     type?: string
     autoComplete?: string
+    dependencies?: NonNullable<FormItemProps['dependencies']>
 }
 
 const Input: FC<InputProps> = ({
