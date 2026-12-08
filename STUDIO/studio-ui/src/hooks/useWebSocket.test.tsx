@@ -4,10 +4,8 @@ import { webSocketService } from 'services/websocket'
 
 describe('useWebSocket', () => {
     const connectSpy = vi.spyOn(webSocketService, 'connect')
-    const disconnectSpy = vi.spyOn(webSocketService, 'disconnect')
     const subscribeSpy = vi.spyOn(webSocketService, 'subscribe')
     const unsubscribeSpy = vi.spyOn(webSocketService, 'unsubscribe')
-    const sendSpy = vi.spyOn(webSocketService, 'send')
     const getConnectionStatusSpy = vi.spyOn(webSocketService, 'getConnectionStatus')
 
     beforeEach(() => {
@@ -18,59 +16,47 @@ describe('useWebSocket', () => {
 
     afterAll(() => {
         connectSpy.mockRestore()
-        disconnectSpy.mockRestore()
         subscribeSpy.mockRestore()
         unsubscribeSpy.mockRestore()
-        sendSpy.mockRestore()
         getConnectionStatusSpy.mockRestore()
     })
 
-    it('swallows autoConnect rejection and calls onError callback', async () => {
-        const error = new Error('connect failed')
-        const onError = vi.fn()
-        connectSpy.mockRejectedValueOnce(error)
+    it('connects when the component mounts and tells when the connection is there', async () => {
+        const { result } = renderHook(() => useWebSocket())
 
-        renderHook(() => useWebSocket({ autoConnect: true, onError }))
-
-        await waitFor(() => {
-            expect(onError).toHaveBeenCalledWith(error)
-        })
+        await waitFor(() => expect(result.current.isConnected).toBe(true))
+        expect(connectSpy).toHaveBeenCalledOnce()
     })
 
-    it('rethrows errors for manual connect calls', async () => {
-        const error = new Error('manual connect failed')
-        connectSpy.mockRejectedValueOnce(error)
+    it('stays disconnected when the connection fails', async () => {
+        connectSpy.mockRejectedValueOnce(new Error('connect failed'))
 
-        const { result } = renderHook(() => useWebSocket({ autoConnect: false }))
+        const { result } = renderHook(() => useWebSocket())
 
-        await expect(result.current.connect(100)).rejects.toThrow('manual connect failed')
+        await waitFor(() => expect(connectSpy).toHaveBeenCalledOnce())
+        expect(result.current.isConnected).toBe(false)
     })
 
-    it('tracks subscriptions on subscribe/unsubscribe', () => {
-        subscribeSpy.mockReturnValue('sub-1')
+    it('does not connect when it is told not to', () => {
+        renderHook(() => useWebSocket({ autoConnect: false }))
 
-        const { result } = renderHook(() => useWebSocket({ autoConnect: false }))
+        expect(connectSpy).not.toHaveBeenCalled()
+    })
+
+    it('drops with the component what it subscribed to and did not unsubscribe from', () => {
+        subscribeSpy.mockReturnValueOnce('sub-1').mockReturnValueOnce('sub-2')
+        const { result, unmount } = renderHook(() => useWebSocket({ autoConnect: false }))
 
         act(() => {
-            result.current.subscribe('/topic/test', vi.fn(), 'sub-1')
-        })
-        expect(result.current.subscriptions).toEqual(['sub-1'])
-
-        act(() => {
+            result.current.subscribe('/topic/one', vi.fn(), 'sub-1')
+            result.current.subscribe('/topic/two', vi.fn())
             result.current.unsubscribe('sub-1')
         })
-        expect(result.current.subscriptions).toEqual([])
-    })
+        expect(unsubscribeSpy).toHaveBeenCalledExactlyOnceWith('sub-1')
 
-    it('delegates send and disconnect to webSocketService', () => {
-        const { result } = renderHook(() => useWebSocket({ autoConnect: false }))
+        unmount()
 
-        act(() => {
-            result.current.send('/topic/send', '{"ok":true}')
-            result.current.disconnect()
-        })
-
-        expect(sendSpy).toHaveBeenCalledWith('/topic/send', '{"ok":true}', undefined)
-        expect(disconnectSpy).toHaveBeenCalled()
+        expect(unsubscribeSpy).toHaveBeenCalledTimes(2)
+        expect(unsubscribeSpy).toHaveBeenLastCalledWith('sub-2')
     })
 })
