@@ -13,7 +13,7 @@ import org.openl.types.java.JavaOpenClass;
 public class ParameterWithValueDeclaration extends ParameterDeclaration {
     public static final ParameterWithValueDeclaration[] EMPTY_ARRAY = new ParameterWithValueDeclaration[0];
     @Getter
-    private Object value;
+    private final Object value;
 
     /**
      * The key field for the value. For example firstName for a Driver. Can be first field for an object. For now the

@@ -36,7 +36,7 @@ public class TableSyntaxNode extends NaryNode {
     public static final TableSyntaxNode[] EMPTY_ARRAY = new TableSyntaxNode[0];
 
     @Getter
-    private ILogicalTable table;
+    private final ILogicalTable table;
 
     private final HeaderSyntaxNode headerNode;
 

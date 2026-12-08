@@ -577,7 +577,7 @@ public class DecisionTableOptimizedAlgorithm implements IDecisionTableAlgorithm 
         @Getter
         private final ICondition condition;
         @Getter
-        private IConditionEvaluator evaluator;
+        private final IConditionEvaluator evaluator;
 
         ConditionToEvaluatorHolder(ICondition condition, IConditionEvaluator evaluator, IndexInfo localInfo) {
             this.condition = condition;
