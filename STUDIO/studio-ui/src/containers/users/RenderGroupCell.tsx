@@ -106,27 +106,25 @@ export const RenderGroupCell: FC<RenderGroupCellProps> = ({
 
     return (
         <Flex wrap gap={4}>
-            {groups
-                && groups.length > 0
-                && groups.map((group) => (
-                    <EditUserGroupDetailsWithAccessRights
-                        key={group.name}
-                        group={selectedGroup}
-                        onClose={onCloseEditDrawer}
-                        reloadGroups={reloadGroups}
-                        reloadUsers={reloadUsers}
-                        sid={selectedGroup?.name}
-                        renderButton={(onOpenEditDrawer) => (
-                            <Tag
-                                onClick={() => onClickGroup(group, onOpenEditDrawer)}
-                                style={{ cursor: 'pointer' }}
-                                {...(group.color !== undefined && { color: group.color })}
-                            >
-                                {group.name}
-                            </Tag>
-                        )}
-                    />
-                ))}
+            {groups.map((group) => (
+                <EditUserGroupDetailsWithAccessRights
+                    key={group.name}
+                    group={selectedGroup}
+                    onClose={onCloseEditDrawer}
+                    reloadGroups={reloadGroups}
+                    reloadUsers={reloadUsers}
+                    sid={selectedGroup?.name}
+                    renderButton={(onOpenEditDrawer) => (
+                        <Tag
+                            onClick={() => onClickGroup(group, onOpenEditDrawer)}
+                            style={{ cursor: 'pointer' }}
+                            {...(group.color !== undefined && { color: group.color })}
+                        >
+                            {group.name}
+                        </Tag>
+                    )}
+                />
+            ))}
             {notMatchedExternalGroups !== null && notMatchedExternalGroupsCount ? (
                 <Button onClick={() => setNotMatchedExternalGroups(null)} size="small" type="link">
                     {t('users:collapse_groups')}

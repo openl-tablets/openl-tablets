@@ -401,8 +401,8 @@ const pausedAtTarget = (
     stepType: SimpleInspectTarget['stepType'],
     focus: SimpleStepFocus | undefined
 ): boolean =>
-    top?.uri === frameUri && top?.instance === frameInstance && !top?.completed
-        && (stepType === 'over' ? top?.location?.ref === focus?.ref : !top?.location)
+    top?.uri === frameUri && top.instance === frameInstance && !top.completed
+        && (stepType === 'over' ? top.location?.ref === focus?.ref : !top.location)
 
 /**
  * The table a business-view inspection targets: the clicked call, or the owner of the clicked step. Null with

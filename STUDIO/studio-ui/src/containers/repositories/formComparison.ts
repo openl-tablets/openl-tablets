@@ -45,8 +45,8 @@ const areArraysEqual = (arr1: unknown[], arr2: unknown[]): boolean => {
 const areSensitiveValuesEqual = (cur: unknown, sav: unknown): boolean => {
     // For sensitive fields, treat empty string, undefined, and null as equal
     // This prevents false positives when InputPassword automatically sets field to undefined
-    const curIsEmpty = cur === '' || cur == null || cur === undefined
-    const savIsEmpty = sav === '' || sav == null || sav === undefined
+    const curIsEmpty = cur === '' || cur == null
+    const savIsEmpty = sav === '' || sav == null
 
     // If both are empty, they are equal
     if (curIsEmpty && savIsEmpty) {

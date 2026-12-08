@@ -1072,7 +1072,7 @@ export const ProjectsTree = ({
         // When the screen supplies the projects, it owns the read: ask it to refresh and hand them down.
         // The controlled shape guarantees a refresh, so a supplied tree never falls back to reading itself.
         if (controlled) {
-            onRefresh?.()
+            onRefresh()
             return
         }
         // A failed read is not remembered, so reading again asks the server anew.

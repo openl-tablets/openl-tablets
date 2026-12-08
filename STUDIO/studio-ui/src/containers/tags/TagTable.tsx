@@ -156,16 +156,12 @@ export const TagTable: FC<TagTableProps> = ({
     }
 
     const onUpdateTagType = (tagType: TagType, name: string | null = null, extensible: boolean | null = null, nullable: boolean | null = null) => {
-        if (tagType) {
-            return updateTagType({
-                ...tagType,
-                name: name ?? tagType.name,
-                extensible: extensible ?? tagType.extensible,
-                nullable: nullable ?? tagType.nullable,
-            })
-        }
-
-        return false
+        return updateTagType({
+            ...tagType,
+            name: name ?? tagType.name,
+            extensible: extensible ?? tagType.extensible,
+            nullable: nullable ?? tagType.nullable,
+        })
     }
 
     const onChangeTagTypeName = (tagType: TagType) => (name: string) => {
