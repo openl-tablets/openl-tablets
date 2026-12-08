@@ -27,10 +27,10 @@ interface SheetLoader {
  * toggle. Only the newest request may answer: switching modules twice in quick succession must not leave the
  * first module's sheets on screen.
  */
-export const useSheetLoader = (errorTitle: string, initialSheetName = ''): SheetLoader => {
+export const useSheetLoader = (errorTitle: string): SheetLoader => {
     const { notification } = App.useApp()
     const [sheets, setSheets] = useState<string[]>([])
-    const [sheetName, setSheetName] = useState(initialSheetName)
+    const [sheetName, setSheetName] = useState('')
     const [loading, setLoading] = useState(false)
     const token = useRef(0)
     const cache = useRef(new Map<string, string[]>())

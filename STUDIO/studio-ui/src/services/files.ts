@@ -26,11 +26,11 @@ const readFile = async (projectId: string, path: string, version?: string): Prom
 }
 
 /**
- * Read a project file's raw text content, optionally at a specific historical revision. The body is always read
- * as text, so a JSON file keeps its exact formatting instead of being parsed into an object.
+ * Read a project file's raw text content. The body is always read as text, so a JSON file keeps its exact
+ * formatting instead of being parsed into an object.
  */
-export async function getFileContent(projectId: string, path: string, version?: string): Promise<string> {
-    return (await readFile(projectId, path, version)).text()
+export async function getFileContent(projectId: string, path: string): Promise<string> {
+    return (await readFile(projectId, path)).text()
 }
 
 /**

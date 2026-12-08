@@ -142,13 +142,10 @@ export async function getProject(
 /**
  * List a project's files as a flat, recursive set of nodes (files and folders) with their paths.
  */
-export async function getProjectFiles(projectId: string, recursive = true, version?: string): Promise<FsNode[]> {
+export async function getProjectFiles(projectId: string, recursive = true): Promise<FsNode[]> {
     const params = new URLSearchParams({ viewMode: 'FLAT' })
     if (recursive) {
         params.set('recursive', 'true')
-    }
-    if (version) {
-        params.set('version', version)
     }
     const response = await apiCall(
         `/projects/${encodeURIComponent(projectId)}/files/?${params.toString()}`,
@@ -434,9 +431,9 @@ export interface ProjectBranch {
     base?: boolean
 }
 
-/** Create a new branch for a project, optionally from a specific revision (defaults to HEAD). */
-export async function createProjectBranch(projectId: string, branch: string, revision?: string): Promise<void> {
-    await apiCall(`/projects/${encodeURIComponent(projectId)}/branches`, jsonRequest('POST', revision ? { branch, revision } : { branch }), { throwError: true })
+/** Create a new branch for a project, from the revision it is opened at. */
+export async function createProjectBranch(projectId: string, branch: string): Promise<void> {
+    await apiCall(`/projects/${encodeURIComponent(projectId)}/branches`, jsonRequest('POST', { branch }), { throwError: true })
 }
 
 interface RevisionAuthor {

@@ -143,13 +143,13 @@ describe('getProjects', () => {
         expect(apiCall).toHaveBeenLastCalledWith('/projects/abc', undefined, apiOptions)
     })
 
-    it('requests files at a specific revision', async () => {
+    it('requests the files of every folder of a project', async () => {
         vi.mocked(apiCall).mockResolvedValue([])
 
-        await getProjectFiles('abc=', true, 'rev 1')
+        await getProjectFiles('abc=')
 
         expect(apiCall).toHaveBeenCalledWith(
-            '/projects/abc%3D/files/?viewMode=FLAT&recursive=true&version=rev+1',
+            '/projects/abc%3D/files/?viewMode=FLAT&recursive=true',
             undefined,
             { throwError: true, suppressErrorPages: true }
         )
@@ -400,15 +400,15 @@ describe('getProjects', () => {
         )
     })
 
-    it('creates branches with optional revision pins', async () => {
+    it('creates a branch of a project', async () => {
         vi.mocked(apiCall).mockResolvedValue(undefined)
 
-        await createProjectBranch('abc', 'feature', 'rev-1')
+        await createProjectBranch('abc', 'feature')
 
         expect(apiCall).toHaveBeenCalledWith('/projects/abc/branches', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ branch: 'feature', revision: 'rev-1' }),
+            body: JSON.stringify({ branch: 'feature' }),
         }, { throwError: true })
     })
 
