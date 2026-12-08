@@ -450,8 +450,11 @@ export const getModuleTables = async (
 /** Where a property that applies to a table is defined, when it is not written on the table itself. */
 export type PropertyInheritance = 'category' | 'module' | 'external'
 
-/** One property that applies to a table, as the details panel lists it. */
-interface TablePropertyDetail {
+/**
+ * One property that applies to a table, as the details panel lists it: what the table says about it, or what the
+ * reader is writing.
+ */
+export interface TablePropertyDetail {
     name: string
     displayName: string
     value: string

@@ -8,7 +8,7 @@ import {
 } from '@ant-design/icons'
 import { createStyles, useTheme } from 'antd-style'
 import type { ProjectProperty } from 'types/tables'
-import type { PropertyInheritance, TableDetails } from '../../services/modules'
+import type { PropertyInheritance, TableDetails, TablePropertyDetail } from '../../services/modules'
 import { keptTableDetails, readTableDetails } from '../../services/keptReads'
 import { getProjectProperties } from '../../services/projects'
 import { useReadAgain } from '../../hooks/useReadAgain'
@@ -101,15 +101,6 @@ const useStyles = createStyles(({ css, token }) => ({
         margin-top: ${token.marginXS}px;
     `,
 }))
-
-/** One property as the panel draws it: what the table says about it, or what the reader is writing. */
-interface PropertyRow {
-    name: string
-    displayName: string
-    value: string
-    inheritedFrom?: PropertyInheritance
-    inheritedTableId?: string
-}
 
 /** What the reader has written but not saved: a value for each property they touched, {@code null} to take away. */
 type PropertyDraft = Record<string, string | null>
@@ -294,7 +285,7 @@ export const TableDetailsPanel = ({
             name: group.name,
             properties: group.properties
                 .filter(property => draft[property.name] !== null)
-                .map((property): PropertyRow => ({
+                .map((property): TablePropertyDetail => ({
                     ...property,
                     value: property.name in draft ? draft[property.name] ?? '' : property.value,
                 })),
@@ -306,7 +297,7 @@ export const TableDetailsPanel = ({
             if (known.has(name) || draft[name] === null || !definition) {
                 continue
             }
-            const row: PropertyRow = {
+            const row: TablePropertyDetail = {
                 name,
                 displayName: definition.displayName,
                 value: draft[name] ?? '',
@@ -365,12 +356,12 @@ export const TableDetailsPanel = ({
     }
 
     /** A value as the reader reads it: a date in the formats of the reader, anything else as it is written. */
-    const shownValue = (property: PropertyRow) => definitionOf(property.name)?.type === 'date'
+    const shownValue = (property: TablePropertyDetail) => definitionOf(property.name)?.type === 'date'
         ? formatLocalDateTime(property.value)
         : property.value
 
     /** One property as it is written: the editor its own type asks for, and the way to take it away. */
-    const written = (property: PropertyRow) => (
+    const written = (property: TablePropertyDetail) => (
         <div className={styles.value} data-testid={`table-details-${property.name}`}>
             <PropertyValueInput
                 aria-label={property.displayName}
