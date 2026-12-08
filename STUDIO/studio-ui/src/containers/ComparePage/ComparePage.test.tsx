@@ -131,7 +131,7 @@ vi.mock('../projects/RevisionChanges', async importOriginal => ({
 // Whether the socket is up; the screen hears a comparison only over a connection that is.
 let connected = true
 vi.mock('hooks/useWebSocket', () => ({
-    useWebSocket: () => ({ isConnected: connected }),
+    useWebSocket: () => connected,
 }))
 
 vi.mock('react-i18next', () => {

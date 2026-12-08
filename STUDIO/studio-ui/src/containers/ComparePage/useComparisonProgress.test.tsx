@@ -13,7 +13,7 @@ vi.mock('services/stompTopic', () => ({
 // Whether the socket is up; a topic is listened to only over a connection that is.
 let connected = true
 vi.mock('hooks/useWebSocket', () => ({
-    useWebSocket: () => ({ isConnected: connected }),
+    useWebSocket: () => connected,
 }))
 
 const Probe = ({ comparisonId, onProgress }: {

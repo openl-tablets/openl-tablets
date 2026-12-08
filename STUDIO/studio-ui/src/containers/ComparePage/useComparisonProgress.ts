@@ -25,7 +25,7 @@ export interface ComparisonProgress {
  * ends before that has to be asked about.
  */
 export const useComparisonProgress = (comparisonId: string | null): ComparisonProgress => {
-    const { isConnected } = useWebSocket()
+    const isConnected = useWebSocket()
     const [progress, setProgress] = useState<ComparisonProgress>(
         { status: null, error: null, subscribed: false }
     )
