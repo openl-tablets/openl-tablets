@@ -7,9 +7,6 @@ public class KafkaServiceConfigurationException extends KafkaServiceException {
     @Serial
     private static final long serialVersionUID = 1L;
 
-    public KafkaServiceConfigurationException() {
-    }
-
     public KafkaServiceConfigurationException(String message, Throwable cause) {
         super(message, cause);
     }

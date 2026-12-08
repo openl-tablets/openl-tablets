@@ -90,10 +90,6 @@ public final class LocalizationCheck {
             return tag.isEmpty() ? "the default language" : locale().getDisplayName(Locale.ENGLISH);
         }
 
-        String fileName() {
-            return file.getFileName().toString();
-        }
-
         /** The locale the engine reads the language in: its language, country and variant. */
         Locale locale() {
             return localeOf(tag);

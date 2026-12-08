@@ -12,12 +12,6 @@ public class RuleServiceUndeployException extends RuleServiceException {
     private static final long serialVersionUID = -5393130145512014248L;
 
     /**
-     * Constructs a new RuleServiceUndeployException.
-     */
-    public RuleServiceUndeployException() {
-    }
-
-    /**
      * Constructs a new RuleServiceUndeployException with the specified detail message
      *
      * @param message the detail message (which is saved for later retrieval by the {@link #getMessage()} method).
