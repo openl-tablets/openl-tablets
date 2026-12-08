@@ -4,24 +4,12 @@ import { useTraceStore } from 'store'
 import type { DebugStatus, TraceProgressMessage } from 'types/trace'
 import { traceStatusTopic } from 'containers/execution/topics'
 
-interface UseTraceProgressOptions {
-    projectId: string
-    tableId: string
-    enabled?: boolean
-}
-
 /**
  * Hook for subscribing to trace execution progress via WebSocket.
  * Automatically connects and subscribes to the trace status topic.
  */
-export const useTraceProgress = ({
-    projectId,
-    tableId,
-    enabled = true,
-}: UseTraceProgressOptions): void => {
-    const { isConnected, subscribe, unsubscribe } = useWebSocket({
-        autoConnect: enabled,
-    })
+export const useTraceProgress = (projectId: string, tableId: string): void => {
+    const { isConnected, subscribe, unsubscribe } = useWebSocket()
     const onSocketStatus = useTraceStore(s => s.onSocketStatus)
     const subscriptionIdRef = useRef<string | null>(null)
 
@@ -40,7 +28,7 @@ export const useTraceProgress = ({
     )
 
     useEffect(() => {
-        if (!enabled || !isConnected || !projectId || !tableId) {
+        if (!isConnected || !projectId || !tableId) {
             return
         }
 
@@ -60,7 +48,7 @@ export const useTraceProgress = ({
                 subscriptionIdRef.current = null
             }
         }
-    }, [enabled, isConnected, projectId, tableId, subscribe, unsubscribe, handleMessage])
+    }, [isConnected, projectId, tableId, subscribe, unsubscribe, handleMessage])
 }
 
 export default useTraceProgress

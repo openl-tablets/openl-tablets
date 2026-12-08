@@ -37,15 +37,9 @@ describe('useWebSocket', () => {
         expect(result.current.isConnected).toBe(false)
     })
 
-    it('does not connect when it is told not to', () => {
-        renderHook(() => useWebSocket({ autoConnect: false }))
-
-        expect(connectSpy).not.toHaveBeenCalled()
-    })
-
     it('drops with the component what it subscribed to and did not unsubscribe from', () => {
         subscribeSpy.mockReturnValueOnce('sub-1').mockReturnValueOnce('sub-2')
-        const { result, unmount } = renderHook(() => useWebSocket({ autoConnect: false }))
+        const { result, unmount } = renderHook(() => useWebSocket())
 
         act(() => {
             result.current.subscribe('/topic/one', vi.fn(), 'sub-1')

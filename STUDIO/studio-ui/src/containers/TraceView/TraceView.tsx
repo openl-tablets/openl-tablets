@@ -113,11 +113,7 @@ const TraceView: React.FC = () => {
         }
     }, [profiling, viewMode])
 
-    useTraceProgress({
-        projectId: projectId || '',
-        tableId: tableId || '',
-        enabled: !!projectId && !!tableId,
-    })
+    useTraceProgress(projectId || '', tableId || '')
 
     // There is no Stop button — closing the debugger window terminates the session instead.
     useTerminateOnClose(projectId)
