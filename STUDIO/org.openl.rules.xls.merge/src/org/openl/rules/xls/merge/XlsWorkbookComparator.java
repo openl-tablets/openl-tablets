@@ -438,13 +438,12 @@ public final class XlsWorkbookComparator {
 
     /**
      * The lines of the first version of a table paired with the lines of the second one, in the same order in both.
-     *
-     * @param sideOf the line of the second version by the line of the first one, {@code -1} for none
-     * @param baseOf the line of the first version by the line of the second one, {@code -1} for none
      */
     @RequiredArgsConstructor
     private static final class Pairing {
+        /** The line of the second version by the line of the first one, {@code -1} for none. */
         private final int[] sideOf;
+        /** The line of the first version by the line of the second one, {@code -1} for none. */
         private final int[] baseOf;
 
         int[] sideOf() {

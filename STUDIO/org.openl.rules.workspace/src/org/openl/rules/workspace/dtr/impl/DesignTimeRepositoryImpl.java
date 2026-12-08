@@ -74,10 +74,7 @@ public class DesignTimeRepositoryImpl implements DesignTimeRepository {
     private volatile boolean projectsRefreshNeeded = true;
     private volatile boolean destroyed;
 
-    /**
-     * Project Cache
-     */
-    /** In the order they are listed: the index entries before the fallbacks, so the index tells a folder first. */
+    /** The cache of the projects. In the order they are listed: the index entries before the fallbacks, so the index tells a folder first. */
     private final HashMap<ProjectKey, AProject> projects = new LinkedHashMap<>();
     private final HashMap<ProjectKey, AProject> projectsVersions = new HashMap<>();
     private final HashMap<ProjectKey, BranchedProject> branchedProjects = new HashMap<>();

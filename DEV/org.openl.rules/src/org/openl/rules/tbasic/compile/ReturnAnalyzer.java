@@ -8,7 +8,6 @@ import org.openl.binding.impl.BindHelper;
 import org.openl.rules.tbasic.AlgorithmTreeNode;
 import org.openl.rules.tbasic.TBasicSpecificationKey;
 import org.openl.source.IOpenSourceCodeModule;
-import org.openl.syntax.exception.SyntaxNodeException;
 import org.openl.types.IOpenClass;
 import org.openl.types.java.JavaOpenClass;
 import org.openl.util.StringUtils;
@@ -37,7 +36,6 @@ public class ReturnAnalyzer {
      *
      * @param nodesToAnalyze Body of some function to analyze.
      * @return Correctness of code.
-     * @throws SyntaxNodeException If function contains unreachable code or incorrect return type.
      */
     public SuitablityAsReturn analyze(List<AlgorithmTreeNode> nodesToAnalyze, IBindingContext bindingContext) {
         if (returnType != JavaOpenClass.VOID) {

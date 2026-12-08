@@ -488,10 +488,6 @@ class ConflictWorkbookMapper {
     }
 
     /**
-     * The text of the first cell of a table, which heads an OpenL table, or the place of the table when the cell has
-     * no text.
-     */
-    /**
      * The first version that has the table: the base version, else your version, else their version.
      */
     private static Read anyOf(@Nullable Read base, @Nullable Read ours, @Nullable Read theirs) {
@@ -501,6 +497,10 @@ class ConflictWorkbookMapper {
         return ours != null ? ours : Objects.requireNonNull(theirs, "A conflicting table is in some version.");
     }
 
+    /**
+     * The text of the first cell of a table, which heads an OpenL table, or the place of the table when the cell has
+     * no text.
+     */
     private static String nameOf(Read version) {
         return version.cells()
                 .stream()

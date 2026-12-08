@@ -50,8 +50,6 @@ public class AlgorithmFunctionCompiler {
 
     /**
      * Compile body of function.
-     *
-     * @throws Exception If code of function has errors.
      */
     public void compile(IBindingContext bindingContext) {
         compileContext.addOperations(new AlgoritmNodesCompiler(getReturnType(), compileContext, compiler)

@@ -65,10 +65,10 @@ final class OpenApiContext {
     }
 
     /**
-     * Get the list of tags for bean class
+     * Get the tags of a bean class
      *
      * @param beanType bean class
-     * @return the list of tags or null
+     * @return the tags by their names, or null
      */
     public Map<String, Tag> getClassTags(Class<?> beanType) {
         return controllerTags.get(beanType);

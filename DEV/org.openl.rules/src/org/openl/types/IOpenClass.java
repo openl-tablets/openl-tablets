@@ -99,7 +99,7 @@ public interface IOpenClass extends IType, IMethodFactory, IMetaHolder {
      * an array class this method returns null.
      *
      * @return the <code>IOpenClass</code> representing the component type of this class if this class is an array
-     * @see {@link IOpenClass#isArray()}
+     * @see IOpenClass#isArray()
      */
     IOpenClass getComponentClass();
 

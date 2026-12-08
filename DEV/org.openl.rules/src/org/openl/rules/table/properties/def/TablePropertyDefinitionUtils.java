@@ -169,9 +169,9 @@ public final class TablePropertyDefinitionUtils {
     }
 
     /**
-     * Gets map of properties that must me set for every table by default.
+     * Gets map of properties that must be set for every table by default.
      *
-     * @return list of properties.
+     * @return the default values by the names of the properties.
      */
     public static Map<String, Object> getPropertiesMapToBeSetByDefault() {
         return PROPERTIES_MAP_TO_BE_SET_BY_DEFAULT;

@@ -44,10 +44,6 @@ public final class RepositoryUtils {
     }
 
     /**
-     * Writes a project of a design repository with folders as a ZIP archive to deploy, with the manifest given in
-     * place of its own. The protected files of the project are left out.
-     */
-    /**
      * Whether a deployment carries a file of a project: the old manifest is replaced, and the protected files, such as
      * {@code pom.xml}, are not deployed.
      *
@@ -57,6 +53,10 @@ public final class RepositoryUtils {
         return !projectFiles.isProtected(internalPath) && !JarFile.MANIFEST_NAME.equals(internalPath);
     }
 
+    /**
+     * Writes a project of a design repository with folders as a ZIP archive to deploy, with the manifest given in
+     * place of its own. The protected files of the project are left out.
+     */
     public static void archive(DesignTimeRepository designTimeRepository,
                                Repository folderRepository,
                                String rulesPath,

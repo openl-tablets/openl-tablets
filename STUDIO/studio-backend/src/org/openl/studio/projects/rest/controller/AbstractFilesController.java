@@ -37,7 +37,7 @@ import org.openl.studio.projects.validator.file.FileCriteriaQueryValidator;
  *
  * <p>Subclasses keep the framework-bound endpoint methods so each mount resolves its own
  * {@link FileRoot} (a project working copy or a repository subtree); the request handling lives here
- * once. A mount with a working copy refreshes its derived state through {@link #postWrite(FileRoot, String)}, and
+ * once. A mount with a working copy refreshes its derived state through {@link #postWrite(FileRoot, String, List)}, and
  * follows up an upload through {@link #postUpload(FileRoot, Collection)}.
  *
  * @author Yury Molchan
