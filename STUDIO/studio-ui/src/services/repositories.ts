@@ -473,7 +473,7 @@ export interface RevisionQuery {
     branch?: string
 }
 
-/** Default page size for the project history, matching the legacy UI's incremental loading. */
+/** How many revisions of the project history are read at a time. */
 export const REVISIONS_PAGE_SIZE = 20
 
 /** The query a history endpoint is asked with; shared by the project history and a single file's. */
