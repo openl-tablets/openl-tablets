@@ -74,7 +74,7 @@ class TraceStepInputsTest {
         assertEquals(DebugStatus.SUSPENDED, debugger.command(DebugCommand.STEP_OUT, 20_000));
 
         List<DebugFrame> stack = debugger.stack();
-        frame = stack.get(stack.size() - 1);
+        frame = stack.getLast();
         assertEquals("BankRatingCalculation", frame.getName());
         assertTrue(frame.isCompleted(), "the frame paused at its own exit");
     }
@@ -104,7 +104,7 @@ class TraceStepInputsTest {
         List<ParameterValue> inputs = mapper().freezeStepInputs(frame, "R0C1", classLoader, false).inputs();
 
         assertEquals(List.of("currentFinancialData"), names(inputs));
-        assertEquals("FinancialData", inputs.get(0).description());
+        assertEquals("FinancialData", inputs.getFirst().description());
     }
 
     @Test
@@ -128,8 +128,8 @@ class TraceStepInputsTest {
                 "$BalanceDynamicIndexCalculation",
                 "$BankQualitativeIndexCalculation",
                 "$IsAdequateNormativeIndexCalculation"), names);
-        assertEquals("Double", inputs.get(0).description());
-        assertNotNull(inputs.get(0).value(), "the field is read off the recorded result");
+        assertEquals("Double", inputs.getFirst().description());
+        assertNotNull(inputs.getFirst().value(), "the field is read off the recorded result");
     }
 
     @Test
@@ -205,8 +205,8 @@ class TraceStepInputsTest {
             List<CallNode.Step> returned = dt.steps().stream()
                     .filter(s -> s.decision() == DecisionRow.RETURNED).toList();
             assertEquals(1, returned.size(), "exactly one returned-rule row");
-            assertTrue(returned.get(0).label() != null && returned.get(0).label().startsWith("Returned rule: ["),
-                    "the returned rule keeps the legacy label: " + returned.get(0).label());
+            assertTrue(returned.getFirst().label() != null && returned.getFirst().label().startsWith("Returned rule: ["),
+                    "the returned rule keeps the legacy label: " + returned.getFirst().label());
         } finally {
             local.terminate(20_000);
         }
@@ -306,7 +306,7 @@ class TraceStepInputsTest {
             assertEquals(DebugStatus.SUSPENDED, local.awaitInitialHalt(20_000));
             assertEquals(DebugStatus.SUSPENDED, local.command(DebugCommand.STEP_OUT, 20_000));
             List<DebugFrame> stack = local.stack();
-            DebugFrame owner = stack.get(stack.size() - 1);
+            DebugFrame owner = stack.getLast();
             assertEquals("BankQualitativeIndexCalculation", owner.getName());
 
             List<ParameterValue> inputs = mapper().freezeStepInputs(owner,
@@ -314,8 +314,8 @@ class TraceStepInputsTest {
 
             List<String> names = names(inputs);
             assertEquals(6, names.size(), "every step the range spans is an input: " + names);
-            assertEquals("$Value$LossesInThisYearScore", names.get(0));
-            assertEquals("$Value$TotalBalanceScore", names.get(names.size() - 1));
+            assertEquals("$Value$LossesInThisYearScore", names.getFirst());
+            assertEquals("$Value$TotalBalanceScore", names.getLast());
             assertTrue(inputs.stream().allMatch(input -> input.value() != null),
                     "each spanned step carries its recorded value");
         } finally {

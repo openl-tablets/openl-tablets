@@ -147,7 +147,7 @@ class TextRunsTest {
 
     private static void assertHeaderRuns(List<TextRun> runs) {
         assertEquals(3, runs.size());
-        assertEquals("Datatype", runs.get(0).text());
+        assertEquals("Datatype", runs.getFirst().text());
         assertArrayEquals(GREY, runs.get(0).font().getFontColor());
         assertFalse(runs.get(0).font().isBold());
         assertEquals(" ", runs.get(1).text());

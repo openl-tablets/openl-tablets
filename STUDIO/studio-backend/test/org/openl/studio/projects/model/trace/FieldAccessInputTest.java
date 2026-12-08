@@ -68,11 +68,11 @@ class FieldAccessInputTest {
             var root = mapper.freezeVariables(stack.get(0), classLoader, false).parameters();
             var callee = mapper.freezeVariables(stack.get(1), classLoader, false).parameters();
 
-            assertEquals("policy", root.get(0).name());
-            assertEquals("Policy", root.get(0).type(), "a value not read yet is named by its type, as the case list names it");
-            assertEquals("P-5", root.get(0).key(), "the case's key stands for the policy the table was given");
-            assertEquals("census", callee.get(0).name());
-            assertNull(callee.get(0).key(), "a value the rules computed is referred to by no key");
+            assertEquals("policy", root.getFirst().name());
+            assertEquals("Policy", root.getFirst().type(), "a value not read yet is named by its type, as the case list names it");
+            assertEquals("P-5", root.getFirst().key(), "the case's key stands for the policy the table was given");
+            assertEquals("census", callee.getFirst().name());
+            assertNull(callee.getFirst().key(), "a value the rules computed is referred to by no key");
         } finally {
             debugger.terminate(20_000);
         }
@@ -100,7 +100,7 @@ class FieldAccessInputTest {
         // Run the frame to its own exit so its Count step has executed and its inputs can be read back.
         assertEquals(DebugStatus.SUSPENDED, debugger.command(DebugCommand.STEP_OUT, 20_000));
         var stack = debugger.stack();
-        var frame = stack.get(stack.size() - 1);
+        var frame = stack.getLast();
         assertEquals("Caller", frame.getName());
 
         var objectMapper = new ObjectMapper();
@@ -112,9 +112,9 @@ class FieldAccessInputTest {
 
         assertEquals(List.of("policy.census"), inputs.stream().map(ParameterValue::name).toList(),
                 "the field access is the precise input, not the root parameter");
-        assertEquals("Integer", inputs.get(0).description());
-        assertNotNull(inputs.get(0).value(), "the field's recorded value is shown");
-        assertEquals(5, inputs.get(0).value().asInt());
+        assertEquals("Integer", inputs.getFirst().description());
+        assertNotNull(inputs.getFirst().value(), "the field's recorded value is shown");
+        assertEquals(5, inputs.getFirst().value().asInt());
     }
 
     @Test
@@ -141,7 +141,7 @@ class FieldAccessInputTest {
         // Run the frame to its own exit so its Pick step has executed and its inputs can be read back.
         assertEquals(DebugStatus.SUSPENDED, debugger.command(DebugCommand.STEP_OUT, 20_000));
         var stack = debugger.stack();
-        var frame = stack.get(stack.size() - 1);
+        var frame = stack.getLast();
         assertEquals("TwoPolicies", frame.getName());
 
         var objectMapper = new ObjectMapper();

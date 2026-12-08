@@ -258,7 +258,7 @@ class TraceDebuggerIntegrationTest {
         debugger.start("instance-bp", null, false, body);
 
         assertEquals(DebugStatus.SUSPENDED, debugger.awaitInitialHalt(TIMEOUT));
-        var top = debugger.stack().get(debugger.stack().size() - 1);
+        var top = debugger.stack().getLast();
         assertEquals("T1", top.getName());
         assertEquals(1, top.getInvocationIndex(), "stopped on T1's second execution, not the first");
         assertEquals(DebugStatus.COMPLETED, debugger.command(DebugCommand.RESUME, TIMEOUT));
