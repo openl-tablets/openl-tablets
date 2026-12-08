@@ -5,7 +5,6 @@ import { CompoundResultOption, FailuresOption } from 'containers/execution/Resul
 import { isFinished, useExecutionProgress, useQuietSpells } from 'containers/execution/useExecutionProgress'
 import { runStatusTopic, testsTopics } from 'containers/execution/topics'
 import { carriesCases, isRunTable } from 'constants/tableKinds'
-import { useEventProject } from 'hooks'
 import {
     getRunResult,
     getRunResultWorkbook,
@@ -21,9 +20,9 @@ import {
 import { isStillRunning } from 'services/taskResult'
 import { launchInWindow, publishExecution, type ExecutionWindowRequest } from 'services/executionWindow'
 import { savedTestsOptions } from 'store/settingsStore'
-import type { Project } from 'types/projects'
 import { saveFile } from 'utils/download'
 import { errorMessage } from 'utils/errorMessage'
+import { launchHost, type LaunchProps } from './launchHost'
 import { TableInputLauncher, type TableLaunchDetail, type TableLaunchValue } from './TableInputLauncher'
 
 /** What the run writes into a file: how the workbook is laid out, or that the result is saved as JSON. */
@@ -42,13 +41,7 @@ type RunResults = 'run' | 'tests'
 /** What a run of the collected value reports: the input of a rule table runs it, the picked cases are tested. */
 const resultsOf = (value: TableLaunchValue): RunResults => (value.inputJson === undefined ? 'tests' : 'run')
 
-interface RunLaunchProps {
-    detail: TableLaunchDetail
-    project: Project
-    onClose: () => void
-}
-
-const RunLaunch: React.FC<RunLaunchProps> = ({ detail, project, onClose }) => {
+const RunLaunch: React.FC<LaunchProps<TableLaunchDetail>> = ({ detail, project, onClose }) => {
     const { t } = useTranslation('execution')
     // A test table runs the cases it carries; a Run table among them states no expected values, so its cases
     // are run rather than tested.
@@ -271,11 +264,6 @@ const RunLaunch: React.FC<RunLaunchProps> = ({ detail, project, onClose }) => {
  * The second button saves what came out without showing it: the workbook of the run or the returned value in
  * JSON for a rule table, the workbook of the results for a test table.
  */
-export const RunLaunchHost: React.FC = () => {
-    const { detail, project, close } = useEventProject<TableLaunchDetail>('openRunLaunch', 'execution:input.loadFailed')
-    return detail && project
-        ? <RunLaunch key={`${project.id} ${detail.tableId}`} detail={detail} onClose={close} project={project} />
-        : null
-}
+export const RunLaunchHost = launchHost(RunLaunch, 'openRunLaunch', 'execution:input.loadFailed')
 
 export default RunLaunchHost
