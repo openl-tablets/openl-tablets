@@ -1,4 +1,3 @@
-import { AWS_SSE_ALGORITHM } from './constants'
 import { FormInstance } from 'antd'
 import { Field, InputTextField } from '../../global'
 
@@ -17,13 +16,14 @@ interface AWSS3Region {
 export interface AWSS3RepositorySettings extends DefaultSettings {
     accessKey?: string
     allAllowedRegions?: AWSS3Region[]
-    allSseAlgorithms?: AWS_SSE_ALGORITHM[]
+    /** The names of the algorithms the server can encrypt with, such as `AWS_KMS`. */
+    allSseAlgorithms?: string[]
     bucketName: string
     listenerTimerPeriod: number // "format" : "int32", "minimum" : 1
     regionName: string
     secretKey?: string
     serviceEndpoint?: string,
-    sseAlgorithm?: AWS_SSE_ALGORITHM
+    sseAlgorithm?: string
     sseKmsKeyId?: string
 }
 
