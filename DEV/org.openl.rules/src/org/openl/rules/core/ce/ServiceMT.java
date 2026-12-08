@@ -1,5 +1,6 @@
 package org.openl.rules.core.ce;
 
+import java.io.Serial;
 import java.util.concurrent.ForkJoinPool;
 import java.util.concurrent.RecursiveAction;
 import java.util.concurrent.RejectedExecutionException;
@@ -115,6 +116,7 @@ public final class ServiceMT {
 
     @RequiredArgsConstructor(access = AccessLevel.PRIVATE)
     private static class RunnableRecursiveAction extends RecursiveAction {
+        @Serial
         private static final long serialVersionUID = -6827837658658403954L;
         private final transient Runnable runnable;
         private final transient SimpleRuntimeEnv env;

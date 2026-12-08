@@ -133,8 +133,8 @@ public final class ServiceInvocationAdvice extends AbstractOpenLMethodHandler<Me
                     object = SpreadsheetResult.convertSpreadsheetResult(x, sprBeanPropertyNamingStrategy);
                 }
                 return mapper.writeValueAsString(object);
-            } catch (Exception ignore) {
-                log.warn("Exception.", ignore);
+            } catch (Exception e) {
+                log.warn("Exception.", e);
                 return x.toString();
             }
         };
