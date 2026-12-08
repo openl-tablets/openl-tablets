@@ -151,14 +151,6 @@ const textIn = (shown: ShownTexts, tag: string): { text: string, project?: TextS
 }
 
 /**
- * Whether a language shows the default text of its own project for a key, having no text of its own, of a parent
- * language or of a dependency in the language. A text the default language of a dependency gives is that
- * project's to translate.
- */
-export const showsDefaultText = (cell: MessageCell): boolean =>
-    cell.kind === 'inherited' && cell.from === '' && cell.project === undefined
-
-/**
  * What a language shows for a key: its own text, or else the text of the nearest language it falls back to, or
  * nothing at all when no language down to the default one has the key — the rule then returns the key itself.
  *
