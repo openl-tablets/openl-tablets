@@ -31,6 +31,7 @@ import org.springframework.mock.env.MockEnvironment;
 import org.springframework.security.acls.domain.BasePermission;
 
 import org.openl.rules.project.abstraction.AProject;
+import org.openl.rules.project.abstraction.Deployment;
 import org.openl.rules.project.abstraction.RulesProject;
 import org.openl.rules.repository.api.FeaturesBuilder;
 import org.openl.rules.repository.api.FileData;
@@ -135,6 +136,25 @@ class DeploymentServiceImplTest {
 
         assertEquals(1, deployments.size());
         assertEquals("rules", deployments.getFirst().getDeploymentName());
+    }
+
+    @Test
+    void a_folder_with_no_number_after_the_separator_is_a_deployment_of_that_name() throws IOException {
+        var repository = deployRepository("valid");
+        var numbered = new FileData();
+        numbered.setName("deploy/rules#2/project");
+        var named = new FileData();
+        named.setName("deploy/claims#beta/project");
+        named.setVersion("7");
+        when(repository.list("deploy/")).thenReturn(List.of(numbered, named));
+        when(deploymentManager.getDeployRepository("valid")).thenReturn(repository);
+        when(deploymentRepositoryService.getRepositories()).thenReturn(List.of(valid));
+
+        var deployments = service.getDeployments(DeploymentCriteriaQuery.builder().build());
+
+        // One oddly named folder used to fail the listing, which hid every deployment of the repository
+        assertEquals(List.of("claims#beta", "rules"),
+                deployments.stream().map(Deployment::getDeploymentName).sorted().toList());
     }
 
     @Test

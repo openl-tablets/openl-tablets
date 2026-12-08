@@ -10,6 +10,7 @@ import java.util.stream.Stream;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.exception.ExceptionUtils;
+import org.jspecify.annotations.Nullable;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.core.env.PropertyResolver;
 import org.springframework.security.acls.domain.BasePermission;
@@ -90,6 +91,21 @@ public class DeploymentServiceImpl implements DeploymentService {
         }
     }
 
+    /**
+     * The version a deployment folder is numbered with after the separator, or {@code null} when it is not: a folder
+     * put there by another tool may carry the separator in its name.
+     */
+    private static @Nullable Integer numberAfter(String folderName, int separatorPosition) {
+        if (separatorPosition < 0) {
+            return null;
+        }
+        try {
+            return Integer.valueOf(folderName.substring(separatorPosition + 1));
+        } catch (NumberFormatException e) {
+            return null;
+        }
+    }
+
     private Stream<Deployment> listDeployments(RepositoryConfiguration config) throws IOException {
         var repository = deploymentManager.getDeployRepository(config.getId());
         var basePath = deploymentManager.repositoryFactoryProxy.getBasePath(config.getId());
@@ -112,9 +128,10 @@ public class DeploymentServiceImpl implements DeploymentService {
             var deploymentName = deploymentFolderName;
             var version = 0;
             CommonVersionImpl commonVersion;
-            if (separatorPosition >= 0) {
+            var numbered = numberAfter(deploymentFolderName, separatorPosition);
+            if (numbered != null) {
                 deploymentName = deploymentFolderName.substring(0, separatorPosition);
-                version = Integer.parseInt(deploymentFolderName.substring(separatorPosition + 1));
+                version = numbered;
                 commonVersion = new CommonVersionImpl(version);
             } else {
                 commonVersion = new CommonVersionImpl(fileData.getVersion());
