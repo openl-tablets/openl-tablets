@@ -1,5 +1,6 @@
 import apiCall, { asArray } from './apiCall'
 import { Role } from '../constants'
+import { jsonRequest } from './requests'
 
 interface AclSubject {
     sid: string
@@ -56,7 +57,7 @@ export async function searchProjectAclSubjects(
 export async function setProjectAcl(projectId: string, sid: string, role: Role, principal: boolean): Promise<void> {
     await apiCall(
         `/acls/projects/${encodeURIComponent(projectId)}?sid=${encodeURIComponent(sid)}&principal=${principal}`,
-        { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ role }) },
+        jsonRequest('PUT', { role }),
         { throwError: true }
     )
 }

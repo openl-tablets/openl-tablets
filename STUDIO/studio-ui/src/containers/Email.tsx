@@ -4,6 +4,7 @@ import { Input, InputPassword, Checkbox } from '../components'
 import { useTranslation } from 'react-i18next'
 import { WIDTH_OF_FORM_LABEL } from '../constants'
 import { apiCall } from '../services'
+import { mergePatch } from '../services/requests'
 
 interface EmailSettings {
     password: string // empty string
@@ -39,13 +40,7 @@ export const Email: React.FC = () => {
                 })
             })
         } else {
-            await apiCall('/admin/settings/mail', {
-                method: 'PATCH',
-                headers: {
-                    'Content-Type': 'application/merge-patch+json'
-                },
-                body: JSON.stringify(restValues)
-            }).then(() => {
+            await apiCall('/admin/settings/mail', mergePatch(restValues)).then(() => {
                 notification.success({
                     title: t('email:email_server_configuration'),
                     description: t('email:email_server_configuration_saved'),

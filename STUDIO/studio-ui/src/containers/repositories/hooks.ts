@@ -6,6 +6,7 @@ import { errorMessage } from '../../utils/errorMessage'
 import { useTranslation } from 'react-i18next'
 import { useSearchParams } from 'react-router'
 import { RepositoryResponse } from './index'
+import { jsonRequest, mergePatch } from '../../services/requests'
 
 export const useRepositoryConfiguration = (repositoryDataType: RepositoryDataType) => {
     const { notification } = App.useApp()
@@ -26,25 +27,13 @@ export const useRepositoryConfiguration = (repositoryDataType: RepositoryDataTyp
     }
 
     const fetchRepositoryConfigurationTemplate = async (repositoryType: string) => {
-        return await apiCall(`/admin/settings/repos/${repositoryDataType}/template`, {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-            },
-            body: JSON.stringify({
-                type: repositoryType
-            })
-        })
+        return await apiCall(`/admin/settings/repos/${repositoryDataType}/template`, jsonRequest('POST', {
+            type: repositoryType
+        }))
     }
 
     const updateRepositoryConfiguration = async (values: unknown) => {
-        return await apiCall(`/admin/settings/repos/${repositoryDataType}`, {
-            method: 'PATCH',
-            headers: {
-                'Content-Type': 'application/merge-patch+json',
-            },
-            body: JSON.stringify(values)
-        }, true).then(() => {
+        return await apiCall(`/admin/settings/repos/${repositoryDataType}`, mergePatch(values), true).then(() => {
             notification.success({
                 title: t('repository:notifications.configuration_applied'),
                 description: t('repository:notifications.configuration_applied_description'),

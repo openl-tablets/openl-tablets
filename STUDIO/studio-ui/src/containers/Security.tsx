@@ -14,6 +14,7 @@ import InfoFieldModal from '../components/modal/InfoFieldModal'
 import { SingleMode } from './security/SingleMode'
 import { fieldValue } from '../components/form/utils'
 import type { InputTextField } from '../global'
+import { jsonRequest } from '../services/requests'
 
 /** The authentication settings as the server sends them, each field alone or wrapped with its flags. */
 interface SecuritySettings {
@@ -137,13 +138,7 @@ export const Security = () => {
     }
 
     const fetchSecuritySettingsTemplate = async () => {
-        const response = await apiCall('/admin/settings/authentication/template', {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-            },
-            body: JSON.stringify({ userMode: mode }),
-        })
+        const response = await apiCall('/admin/settings/authentication/template', jsonRequest('POST', { userMode: mode }))
         form.setFieldsValue(response)
     }
 

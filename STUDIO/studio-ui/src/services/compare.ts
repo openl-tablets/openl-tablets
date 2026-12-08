@@ -11,6 +11,7 @@ import type {
     ConflictComparisonTableData,
 } from 'types/compare'
 import type { RawTableCell, RawTableCellData, RawTableCellStyle } from 'types/tables'
+import { jsonRequest } from './requests'
 
 const API_OPTIONS = { throwError: true, suppressErrorPages: true }
 
@@ -50,11 +51,7 @@ export const startLocalHistoryComparison = async (
     second: string
 ): Promise<string> => {
     const query = moduleName ? `?module=${encodeURIComponent(moduleName)}` : ''
-    const response = await apiCall(`/projects/${projectId}/local-history/compare${query}`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ first, second }),
-    }, API_OPTIONS) as { id: string }
+    const response = await apiCall(`/projects/${projectId}/local-history/compare${query}`, jsonRequest('POST', { first, second }), API_OPTIONS) as { id: string }
     return response.id
 }
 
@@ -84,11 +81,7 @@ export const startProjectComparison = async (
     second: ProjectFileSide,
     base?: ProjectFileSide
 ): Promise<string> => {
-    const response = await apiCall(`/projects/${projectId}/compare`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(base ? { first, second, base } : { first, second }),
-    }, API_OPTIONS) as { id: string }
+    const response = await apiCall(`/projects/${projectId}/compare`, jsonRequest('POST', base ? { first, second, base } : { first, second }), API_OPTIONS) as { id: string }
     return response.id
 }
 
@@ -427,16 +420,12 @@ export const mergeConflictWorkbook = async (
 ): Promise<Blob> =>
     await apiCall(
         `/projects/${projectId}/merge/conflicts/workbook?file=${encodeURIComponent(path)}`,
-        {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-                decisions: [
-                    ...Object.entries(decisions).map(([id, side]) => ({ id, side })),
-                    ...Object.entries(byCells).map(([id, cells]) => ({ id, cells })),
-                ],
-            }),
-        },
+        jsonRequest('POST', {
+            decisions: [
+                ...Object.entries(decisions).map(([id, side]) => ({ id, side })),
+                ...Object.entries(byCells).map(([id, cells]) => ({ id, cells })),
+            ],
+        }),
         // The merge changes nothing in the workspace, so it tells no other screen to read it again.
         { ...API_OPTIONS, responseType: 'blob', skipWorkspaceEvent: true }
     ) as Blob

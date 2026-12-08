@@ -1,4 +1,5 @@
 import apiCall from './apiCall'
+import { jsonRequest } from './requests'
 
 /** Where a project's specification was written, and whether the file was added or written over. */
 interface OpenApiSchema {
@@ -78,7 +79,7 @@ export async function getOpenApiGenerationPlan(
 export async function generateOpenApiTables(projectId: string, asked: OpenApiGeneration): Promise<void> {
     await apiCall(
         openApiUrl(projectId, 'generation'),
-        { method: 'POST', body: JSON.stringify(asked), headers: { 'Content-Type': 'application/json' } },
+        jsonRequest('POST', asked),
         { throwError: true }
     )
 }

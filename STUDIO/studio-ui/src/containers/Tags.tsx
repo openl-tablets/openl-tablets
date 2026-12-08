@@ -11,6 +11,7 @@ import { useStyles } from './tags/TagTable.styles'
 import { FillTagsModal } from './tags/FillTagsModal'
 import { TagTypesFoundInProjects, type DefineTags } from './tags/TagsFoundInProjects'
 import { tagsInProjects } from './tags/tagsInProjects'
+import { jsonRequest } from '../services/requests'
 
 
 export const Tags: React.FC = () => {
@@ -51,30 +52,18 @@ export const Tags: React.FC = () => {
     }
 
     const createTagType = async (tagTypeName: string) => {
-        const headers = new Headers()
-        headers.append('Content-Type', 'application/json')
         setIsLoading(true)
-        await apiCall('/admin/tag-config/types', {
-            method: 'POST',
-            headers,
-            body: JSON.stringify({
-                name: tagTypeName,
-                nullable: false,
-                extensible: false,
-            }),
-        })
+        await apiCall('/admin/tag-config/types', jsonRequest('POST', {
+            name: tagTypeName,
+            nullable: false,
+            extensible: false,
+        }))
         setIsLoading(false)
     }
 
     const updateTagType = async (tagType: TagType) => {
-        const headers = new Headers()
-        headers.append('Content-Type', 'application/json')
         setIsLoading(true)
-        const result = await apiCall(`/admin/tag-config/types/${tagType.id}`, {
-            method: 'PUT',
-            headers,
-            body: JSON.stringify(tagType),
-        })
+        const result = await apiCall(`/admin/tag-config/types/${tagType.id}`, jsonRequest('PUT', tagType))
         setIsLoading(false)
         return result
     }
@@ -93,11 +82,7 @@ export const Tags: React.FC = () => {
         setTagTypes(ordered)
         setIsLoading(true)
         try {
-            await apiCall('/admin/tag-config/types/order', {
-                method: 'PUT',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify(ordered.map(tagType => tagType.id)),
-            }, LOCAL_LOAD_API_OPTIONS)
+            await apiCall('/admin/tag-config/types/order', jsonRequest('PUT', ordered.map(tagType => tagType.id)), LOCAL_LOAD_API_OPTIONS)
         } catch (e) {
             notification.error({ title: e instanceof Error ? e.message : t('tags:reorder_error') })
         } finally {
@@ -183,13 +168,7 @@ export const Tags: React.FC = () => {
 
     const saveTemplatesRequest = async () => {
         const templateList = templates.split('\n').filter(line => line.trim() !== '')
-        const headers = new Headers()
-        headers.append('Content-Type', 'application/json')
-        await apiCall('/admin/tag-config/templates', {
-            method: 'PUT',
-            headers,
-            body: JSON.stringify(templateList),
-        }, { throwError: true })
+        await apiCall('/admin/tag-config/templates', jsonRequest('PUT', templateList), { throwError: true })
     }
 
     const onSaveTemplates = async () => {

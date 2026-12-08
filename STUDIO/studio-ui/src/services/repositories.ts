@@ -7,6 +7,7 @@ import type { FsNode } from '../types/files'
 import { ProjectStatus } from '../constants/project'
 import { recentBranches } from '../utils/recentChoices'
 import type { ProjectFileChange } from './projectStatus'
+import { jsonRequest } from './requests'
 
 const THROW_API_OPTIONS = { throwError: true } satisfies ApiCallOptions
 const PROJECT_MODIFIED_ERROR_CODE = 'openl.error.409.project.close.modified.message'
@@ -217,17 +218,13 @@ export async function copyProject(
 ): Promise<string> {
     const created = await apiCall(
         `/repos/${encodeURIComponent(targetRepositoryId)}/projects/${encodeURIComponent(newName)}/from-project`,
-        {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-                sourceProject: sourceProjectId,
-                ...(comment?.trim() ? { comment: comment.trim() } : {}),
-                ...(path?.trim() ? { path: path.trim() } : {}),
-                ...(revision?.trim() ? { revision: revision.trim() } : {}),
-                ...(branch?.trim() ? { branch: branch.trim() } : {}),
-            }),
-        },
+        jsonRequest('POST', {
+            sourceProject: sourceProjectId,
+            ...(comment?.trim() ? { comment: comment.trim() } : {}),
+            ...(path?.trim() ? { path: path.trim() } : {}),
+            ...(revision?.trim() ? { revision: revision.trim() } : {}),
+            ...(branch?.trim() ? { branch: branch.trim() } : {}),
+        }),
         // The dialog shows a refusal itself, such as a protected branch, rather than the full-page error.
         LOCAL_LOAD_API_OPTIONS
     ) as { id: string }
@@ -371,11 +368,7 @@ interface DiscardChangesOptions {
 
 /** Send a PATCH to the single-project endpoint with a JSON body. */
 async function patchProject(projectId: string, body: Record<string, unknown>): Promise<void> {
-    await apiCall(`/projects/${encodeURIComponent(projectId)}`, {
-        method: 'PATCH',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(body),
-    }, { throwError: true })
+    await apiCall(`/projects/${encodeURIComponent(projectId)}`, jsonRequest('PATCH', body), { throwError: true })
 }
 
 /**
@@ -443,11 +436,7 @@ export interface ProjectBranch {
 
 /** Create a new branch for a project, optionally from a specific revision (defaults to HEAD). */
 export async function createProjectBranch(projectId: string, branch: string, revision?: string): Promise<void> {
-    await apiCall(`/projects/${encodeURIComponent(projectId)}/branches`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(revision ? { branch, revision } : { branch }),
-    }, { throwError: true })
+    await apiCall(`/projects/${encodeURIComponent(projectId)}/branches`, jsonRequest('POST', revision ? { branch, revision } : { branch }), { throwError: true })
 }
 
 interface RevisionAuthor {
@@ -648,11 +637,7 @@ export interface TagType {
  * optional, and each value is added to its tag type unless it has it already.
  */
 export async function defineTags(tags: Record<string, string[]>): Promise<void> {
-    await apiCall('/admin/tag-config/tags', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(tags),
-    }, LOCAL_LOAD_API_OPTIONS)
+    await apiCall('/admin/tag-config/tags', jsonRequest('POST', tags), LOCAL_LOAD_API_OPTIONS)
 }
 
 /**

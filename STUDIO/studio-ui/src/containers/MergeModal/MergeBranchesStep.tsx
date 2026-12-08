@@ -11,6 +11,7 @@ import { MergeScopeTabs } from './MergeScopeTabs'
 import { MERGE_API_OPTIONS, mergeBranches } from './mergeBranches'
 import { BranchSelect } from '../projects/BranchSelect'
 import { getProjectBranches } from '../../services/repositories'
+import { jsonRequest } from '../../services/requests'
 
 const BYPASS_REQUIRED_CODE = 'openl.error.409.protected.branch.bypass.required'
 
@@ -202,11 +203,7 @@ export const MergeBranchesStep: React.FC<MergeBranchesStepProps> = ({
         try {
             const result = await apiCall(
                 `/projects/${projectId}/merge/check`,
-                {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ mode, otherBranch: branch }),
-                },
+                jsonRequest('POST', { mode, otherBranch: branch }),
                 MERGE_API_OPTIONS
             ) as CheckMergeResult
             return { result, error: null }
