@@ -249,7 +249,11 @@ public final class Cloner {
             return cloner;
         }
 
-        var ref = cache.get(clazz);
+        WeakReference<ICloner<?>> ref;
+        synchronized (cache) {
+            // A WeakHashMap drops the entries of unloaded classes on a read too, so a read takes the lock as well
+            ref = cache.get(clazz);
+        }
         if (ref != null) {
             cloner = ref.get();
             if (cloner != null) {

@@ -1,6 +1,7 @@
 package org.openl.binding;
 
-import java.util.HashMap;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 
 import org.openl.binding.impl.ArrayInitializationBinder;
 import org.openl.binding.impl.AssignOperatorNodeBinder;
@@ -62,7 +63,8 @@ public final class NodeBinders {
         // Utility class
     }
 
-    private static final HashMap<String, INodeBinder> BINDERS = new HashMap<>();
+    // Compilations running at once look binders up and add the ones found for a parent node
+    private static final Map<String, INodeBinder> BINDERS = new ConcurrentHashMap<>();
 
     static {
         BINDERS.put("literal", new LiteralNodeBinder());
