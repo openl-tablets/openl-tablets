@@ -1,9 +1,7 @@
 package org.openl.rules.dt.index;
 
-import java.math.BigDecimal;
 import java.util.BitSet;
 import java.util.Collections;
-import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
 import java.util.TreeMap;
@@ -14,9 +12,7 @@ import org.openl.rules.dt.DecisionTableRuleNode;
 import org.openl.rules.dt.DecisionTableRuleNodeBuilder;
 import org.openl.rules.dt.EqualsIndexDecisionTableRuleNode;
 import org.openl.rules.dt.IDecisionTableRuleNodeV2;
-import org.openl.rules.dt.algorithm.evaluator.FloatTypeComparator;
 import org.openl.rules.dt.element.ConditionCasts;
-import org.openl.rules.helpers.NumberUtils;
 
 /**
  * A new implementation of Equals Index for decision tables.
@@ -178,19 +174,9 @@ public class EqualsIndexV2 extends ARuleIndexV2 {
                 throw new IllegalArgumentException("Invalid state! Index based on comparable interface.");
             }
             if (map == null) {
-                if (NumberUtils.isObjectFloatPointNumber(value)) {
-                    if (value instanceof BigDecimal) {
-                        map = new TreeMap<>();
-                        result = new TreeMap<>();
-                    } else {
-                        map = new TreeMap<>(FloatTypeComparator.getInstance());
-                        result = new TreeMap<>(FloatTypeComparator.getInstance());
-                    }
-                    comparatorBasedMap = true;
-                } else {
-                    map = new HashMap<>();
-                    result = new HashMap<>();
-                }
+                map = EqualsIndex.newValueMap(value);
+                result = EqualsIndex.newValueMap(value);
+                comparatorBasedMap = map instanceof TreeMap;
             }
 
             var builder = map.computeIfAbsent(value, e -> new DecisionTableRuleNodeBuilder());
