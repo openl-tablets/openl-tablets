@@ -1,12 +1,12 @@
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { App, Input, Modal, Typography } from 'antd'
-import { errorMessage } from '../../utils/errorMessage'
+import { Input, Modal, Typography } from 'antd'
 import { copyFile } from '../../services/files'
 import { isValidFileName } from '../../utils/fileName'
 import { FieldRow } from '../../components/FieldRow'
 import { ProjectFolderInput } from './ProjectFolderInput'
 import { basename, joinProjectPath, normalizeProjectPath, parentFolder } from './projectPaths'
+import { useFileAction } from './useFileAction'
 
 const LABEL_WIDTH = 130
 
@@ -43,11 +43,10 @@ export const CopyFileModal = ({
     onClose,
     onCopied,
 }: CopyFileModalProps) => {
-    const { notification } = App.useApp()
     const { t } = useTranslation('repository')
     const [name, setName] = useState('')
     const [target, setTarget] = useState('')
-    const [busy, setBusy] = useState(false)
+    const { busy, run } = useFileAction(onClose)
 
     useEffect(() => {
         if (open) {
@@ -67,16 +66,7 @@ export const CopyFileModal = ({
             onClose()
             return
         }
-        setBusy(true)
-        try {
-            await copyFile(projectId, path, destination)
-            onCopied()
-            onClose()
-        } catch (e) {
-            notification.error({ title: t('browser.files.copy_failed'), description: errorMessage(e) })
-        } finally {
-            setBusy(false)
-        }
+        await run(() => copyFile(projectId, path, destination), onCopied, t('browser.files.copy_failed'))
     }
 
     return (
