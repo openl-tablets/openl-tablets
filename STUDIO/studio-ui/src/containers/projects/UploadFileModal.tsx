@@ -1,12 +1,12 @@
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { App, Input, Modal, type UploadFile } from 'antd'
-import { errorMessage } from '../../utils/errorMessage'
+import { Input, Modal, type UploadFile } from 'antd'
 import { uploadFile, uploadFiles } from '../../services/files'
 import { FieldRow } from '../../components/FieldRow'
 import { FileDropzone } from '../../components/FileDropzone'
 import { ProjectFolderInput } from './ProjectFolderInput'
 import { normalizeProjectPath, uploadTargetPath } from './projectPaths'
+import { useFileAction } from './useFileAction'
 
 const LABEL_WIDTH = 80
 
@@ -35,12 +35,11 @@ export const UploadFileModal = ({
     onClose,
     onUploaded,
 }: UploadFileModalProps) => {
-    const { notification } = App.useApp()
     const { t } = useTranslation('repository')
     const [fileList, setFileList] = useState<UploadFile[]>([])
     const [name, setName] = useState('')
     const [folder, setFolder] = useState('')
-    const [submitting, setSubmitting] = useState(false)
+    const { busy, run } = useFileAction(onClose)
 
     useEffect(() => {
         if (open) {
@@ -57,26 +56,20 @@ export const UploadFileModal = ({
     const canSubmit = files.length > 0 && (!single || !!normalizeProjectPath(name))
 
     const submit = async () => {
-        if (!canSubmit) {
-            return
-        }
-        setSubmitting(true)
-        try {
+        if (canSubmit) {
             const target = uploadTargetPath(folder)
-            await (single ? uploadFile(projectId, target, files[0]!, name.trim()) : uploadFiles(projectId, target, files))
-            onUploaded()
-            onClose()
-        } catch (e) {
-            notification.error({ title: t('browser.files.upload_failed'), description: errorMessage(e) })
-        } finally {
-            setSubmitting(false)
+            await run(
+                () => (single ? uploadFile(projectId, target, files[0]!, name.trim()) : uploadFiles(projectId, target, files)),
+                onUploaded,
+                t('browser.files.upload_failed')
+            )
         }
     }
 
     return (
         <Modal
             destroyOnHidden
-            confirmLoading={submitting}
+            confirmLoading={busy}
             okButtonProps={{ 'data-testid': 'files-upload-submit', disabled: !canSubmit }}
             onCancel={onClose}
             onOk={submit}

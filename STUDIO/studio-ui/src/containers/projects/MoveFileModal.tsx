@@ -1,11 +1,11 @@
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { App, Input, Modal } from 'antd'
-import { errorMessage } from '../../utils/errorMessage'
+import { Input, Modal } from 'antd'
 import { moveFile } from '../../services/files'
 import { FieldRow } from '../../components/FieldRow'
 import { ProjectFolderInput } from './ProjectFolderInput'
 import { basename, joinProjectPath, normalizeProjectPath, parentFolder } from './projectPaths'
+import { useFileAction } from './useFileAction'
 
 const LABEL_WIDTH = 130
 
@@ -28,11 +28,10 @@ interface MoveFileModalProps {
  * offers — a rename is a move within the same folder — so this dialog does whichever the mode asks for.
  */
 export const MoveFileModal = ({ open, projectId, path, folders, mode, onClose, onMoved }: MoveFileModalProps) => {
-    const { notification } = App.useApp()
     const { t } = useTranslation('repository')
     const [name, setName] = useState('')
     const [target, setTarget] = useState('')
-    const [busy, setBusy] = useState(false)
+    const { busy, run } = useFileAction(onClose)
 
     useEffect(() => {
         if (open) {
@@ -53,19 +52,11 @@ export const MoveFileModal = ({ open, projectId, path, folders, mode, onClose, o
             onClose()
             return
         }
-        setBusy(true)
-        try {
-            await moveFile(projectId, path, destination)
-            onMoved(destination)
-            onClose()
-        } catch (e) {
-            notification.error({
-                title: t(renaming ? 'browser.files.rename_failed' : 'browser.files.move_failed'),
-                description: errorMessage(e),
-            })
-        } finally {
-            setBusy(false)
-        }
+        await run(
+            () => moveFile(projectId, path, destination),
+            () => onMoved(destination),
+            t(renaming ? 'browser.files.rename_failed' : 'browser.files.move_failed')
+        )
     }
 
     return (

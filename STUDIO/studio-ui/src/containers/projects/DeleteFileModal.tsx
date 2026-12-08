@@ -1,10 +1,9 @@
-import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Alert, App, Flex, Modal } from 'antd'
-import { errorMessage } from '../../utils/errorMessage'
+import { Alert, Flex, Modal } from 'antd'
 import { deleteFile } from '../../services/files'
 import { isApiHttpError } from '../../services/apiCall'
 import { basename } from './projectPaths'
+import { useFileAction } from './useFileAction'
 
 interface DeleteFileModalProps {
     open: boolean
@@ -43,25 +42,15 @@ export const DeleteFileModal = ({
     onClose,
     onDeleted,
 }: DeleteFileModalProps) => {
-    const { notification } = App.useApp()
     const { t } = useTranslation('repository')
-    const [busy, setBusy] = useState(false)
+    const { busy, run } = useFileAction(onClose)
 
-    const submit = async () => {
-        setBusy(true)
-        try {
-            await deleteFile(projectId, path)
-            onDeleted()
-            onClose()
-        } catch (e) {
-            notification.error({ title: t('browser.files.delete_failed'), description: errorMessage(e) })
-            if (isRefusal(e)) {
-                onClose()
-            }
-        } finally {
-            setBusy(false)
-        }
-    }
+    const submit = () => run(
+        () => deleteFile(projectId, path),
+        onDeleted,
+        t('browser.files.delete_failed'),
+        error => isRefusal(error) && onClose()
+    )
 
     return (
         <Modal

@@ -1,11 +1,11 @@
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { App, Input, Modal } from 'antd'
-import { errorMessage } from '../../utils/errorMessage'
+import { Input, Modal } from 'antd'
 import { createTextFile } from '../../services/files'
 import { FieldRow } from '../../components/FieldRow'
 import { ProjectFolderInput } from './ProjectFolderInput'
 import { joinProjectPath, normalizeProjectPath } from './projectPaths'
+import { useFileAction } from './useFileAction'
 
 const LABEL_WIDTH = 80
 
@@ -29,11 +29,10 @@ export const NewFileModal = ({
     onClose,
     onCreated,
 }: NewFileModalProps) => {
-    const { notification } = App.useApp()
     const { t } = useTranslation('repository')
     const [name, setName] = useState('')
     const [folder, setFolder] = useState('')
-    const [submitting, setSubmitting] = useState(false)
+    const { busy, run } = useFileAction(onClose)
 
     useEffect(() => {
         if (open) {
@@ -43,25 +42,19 @@ export const NewFileModal = ({
     }, [open, targetFolder])
 
     const submit = async () => {
-        if (submitting || !normalizeProjectPath(name)) {
-            return
-        }
-        setSubmitting(true)
-        try {
-            await createTextFile(projectId, joinProjectPath(folder, name))
-            onCreated()
-            onClose()
-        } catch (e) {
-            notification.error({ title: t('browser.files.text_file_failed'), description: errorMessage(e) })
-        } finally {
-            setSubmitting(false)
+        if (normalizeProjectPath(name)) {
+            await run(
+                () => createTextFile(projectId, joinProjectPath(folder, name)),
+                onCreated,
+                t('browser.files.text_file_failed')
+            )
         }
     }
 
     return (
         <Modal
             destroyOnHidden
-            confirmLoading={submitting}
+            confirmLoading={busy}
             okButtonProps={{ 'data-testid': 'files-text-file-submit', disabled: !normalizeProjectPath(name) }}
             onCancel={onClose}
             onOk={submit}
