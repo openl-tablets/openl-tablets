@@ -1,7 +1,7 @@
-import React, { FC, useEffect, useMemo, useState } from 'react'
+import React, { FC, useMemo } from 'react'
 import { InputNumber as AntdInputNumber, Form } from 'antd'
 import type { FormItemProps, FormRule } from 'antd'
-import { useRules } from './hooks'
+import { useFieldDisabled, useRules } from './hooks'
 import { getFieldValueProps } from './utils'
 
 type InputNumberProps = {
@@ -28,25 +28,8 @@ const InputNumber: FC<InputNumberProps> = ({
     rules = [],
     ...rest
 }) => {
-    const form = Form.useFormInstance()
-    const value = Form.useWatch(name, form)
-    const [isDisabled, setIsDisabled] = useState(disabled)
+    const isDisabled = useFieldDisabled(name, disabled)
     const { allRules } = useRules({ required, rules })
-
-    useEffect(() => {
-        if (disabled !== undefined) {
-            setIsDisabled(disabled)
-        }
-    }, [disabled])
-
-    useEffect(() => {
-        if (value !== null && typeof value === 'object') {
-            if (value.readOnly) {
-                setIsDisabled(true)
-            }
-            form.setFieldValue(name, value.value)
-        }
-    }, [value])
 
     const inputStyle = useMemo(() => ({
         width: '100%',

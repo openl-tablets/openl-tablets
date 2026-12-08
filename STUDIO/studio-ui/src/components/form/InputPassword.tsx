@@ -1,7 +1,7 @@
 import React, { FC, useEffect, useMemo, useState } from 'react'
 import { Input as AntdInput, Form } from 'antd'
 import type { FormItemProps, FormRule } from 'antd'
-import { usePasswordRules } from './hooks'
+import { useRules } from './hooks'
 import { getFieldValueProps } from './utils'
 import { useTranslation } from 'react-i18next'
 
@@ -36,7 +36,7 @@ const InputPassword: FC<InputProps> = ({
     const value = Form.useWatch(name, form)
     const [isDisabled, setIsDisabled] = useState(disabled)
     const [isSecret, setSecret] = useState(false)
-    const { allRules } = usePasswordRules({ required, isSecret, rules })
+    const { allRules } = useRules({ required: required && !isSecret, rules })
 
     useEffect(() => {
         if (disabled !== undefined) {
@@ -55,14 +55,14 @@ const InputPassword: FC<InputProps> = ({
                 form.setFieldValue(name, undefined)
             }
         }
-    }, [value])
+    }, [value, form, name])
 
     const passwordPlaceholder = useMemo(() => {
         if (isSecret && !isDisabled) {
             return t('common:validation.leave_blank')
         }
         return placeholder
-    }, [placeholder, isSecret, isDisabled])
+    }, [placeholder, isSecret, isDisabled, t])
 
     return (
         <Form.Item
