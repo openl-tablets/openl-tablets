@@ -792,7 +792,7 @@ public class SpreadsheetStructureBuilder {
 
     private SpreadsheetOpenClass makeColumnComponentOpenClass(int physicalColumnIndex) {
         // create name for the column open class
-        var columnOpenClassName = "%sColType%d".formatted(spreadsheetHeader.getName(), physicalColumnIndex);
+        var columnOpenClassName = spreadsheetHeader.getName() + "ColType" + physicalColumnIndex;
 
         var columnOpenClass = new SpreadsheetOpenClass(columnOpenClassName, bindingContext.getOpenL());
 
@@ -811,7 +811,7 @@ public class SpreadsheetStructureBuilder {
     private IBindingContext makeRowContext(int physicalRowIndex) {
 
         /* create name for the row open class */
-        var rowOpenClassName = "%sRowType%d".formatted(spreadsheetHeader.getName(), physicalRowIndex);
+        var rowOpenClassName = spreadsheetHeader.getName() + "RowType" + physicalRowIndex;
 
         // create row open class for current row
         var rowOpenClass = new SpreadsheetOpenClass(rowOpenClassName, bindingContext.getOpenL());

@@ -482,7 +482,7 @@ public class OpenApiSpringMvcReaderImpl {
         String operationIdToFind = null;
         var counter = 0;
         while (operationIdUsed) {
-            operationIdToFind = "%s_%d".formatted(operationId, ++counter);
+            operationIdToFind = operationId + "_" + ++counter;
             operationIdUsed = existOperationId(apiContext, operationIdToFind);
         }
         if (operationIdToFind != null) {

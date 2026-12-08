@@ -14,6 +14,7 @@ import java.util.Set;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import org.junitpioneer.jupiter.DefaultLocale;
 import org.springframework.validation.BeanPropertyBindingResult;
 import org.springframework.validation.Errors;
 
@@ -78,6 +79,14 @@ class ProjectDescriptorValidatorTest {
         var errors = validate(withModules(module("Rates", "*.xlsx"), module("Rates", "rules/*.xlsx")));
 
         assertFalse(errors.hasFieldErrors("modules[0].name"));
+        assertTrue(errors.hasFieldErrors("modules[1].name"));
+    }
+
+    @Test
+    @DefaultLocale("ar-EG")
+    void aModuleFieldIsNamedByItsIndexInPlainDigitsUnderALocaleWithDigitsOfItsOwn() {
+        var errors = validate(withModules(module("Rates", "*.xlsx"), module("Rates", "rules/*.xlsx")));
+
         assertTrue(errors.hasFieldErrors("modules[1].name"));
     }
 
