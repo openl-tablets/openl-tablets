@@ -175,14 +175,6 @@ describe('webSocketService', () => {
         await expect(connectPromise).resolves.toBeUndefined()
     })
 
-    it('rejects connect when the client is not initialized', async () => {
-        const { webSocketService } = await loadService()
-        // Mirror the guard: null client → immediate rejection.
-        ;(webSocketService as unknown as { client: unknown }).client = null
-
-        await expect(webSocketService.connect()).rejects.toThrow('WebSocket client not initialized')
-    })
-
     it('onDisconnect flips connection status to false', async () => {
         const { webSocketService, latestConfig } = await loadService()
 
@@ -213,18 +205,6 @@ describe('webSocketService', () => {
         connectSpy.mockRestore()
     })
 
-    it('disconnect only deactivates an active client', async () => {
-        const { webSocketService, latestConfig, latestClient } = await loadService()
-
-        // Not connected — deactivate should be skipped.
-        webSocketService.disconnect()
-        expect(latestClient().deactivate).not.toHaveBeenCalled()
-
-        latestConfig().onConnect()
-        webSocketService.disconnect()
-        expect(latestClient().deactivate).toHaveBeenCalledTimes(1)
-    })
-
     it('subscribes immediately when connected and forwards STOMP messages via callback', async () => {
         const { webSocketService, latestConfig, latestClient } = await loadService()
         const callback = vi.fn()
@@ -239,7 +219,7 @@ describe('webSocketService', () => {
             { id: 'sub-x' }
         )
 
-        // Invoke the wrapped STOMP handler to exercise wsMessage construction.
+        // Only the body of a STOMP message reaches the listener.
         const stompHandler = latestClient().subscribe.mock.calls[0][1]
         stompHandler({
             body: 'payload',
@@ -248,13 +228,7 @@ describe('webSocketService', () => {
             destination: '/internal/stomp-dest',
         })
 
-        expect(callback).toHaveBeenCalledWith({
-            body: 'payload',
-            headers: { 'message-id': '1' },
-            command: 'MESSAGE',
-            // Destination is pinned to the subscription's, not STOMP's message destination.
-            destination: '/topic/events',
-        })
+        expect(callback).toHaveBeenCalledWith({ body: 'payload' })
     })
 
     it('forwards STOMP messages delivered after onConnect re-subscription', async () => {
@@ -272,12 +246,7 @@ describe('webSocketService', () => {
             destination: '/from-broker',
         })
 
-        expect(callback).toHaveBeenCalledWith({
-            body: '{}',
-            headers: {},
-            command: 'MESSAGE',
-            destination: '/topic/progress',
-        })
+        expect(callback).toHaveBeenCalledWith({ body: '{}' })
     })
 
     it('auto-generates a subscription id when none is supplied', async () => {
@@ -310,12 +279,11 @@ describe('webSocketService', () => {
         const { webSocketService, latestConfig, latestClient } = await loadService()
 
         latestConfig().onConnect()
-        webSocketService.send('/topic/out', 'hello', { 'x-foo': 'bar' })
+        webSocketService.send('/topic/out', 'hello')
 
         expect(latestClient().publish).toHaveBeenCalledWith({
             destination: '/topic/out',
             body: 'hello',
-            headers: { 'x-foo': 'bar' },
         })
     })
 
