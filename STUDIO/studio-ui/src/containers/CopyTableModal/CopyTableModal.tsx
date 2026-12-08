@@ -1,11 +1,10 @@
-import React, { useCallback, useMemo, useState } from 'react'
+import React, { useCallback, useState } from 'react'
 import { CopyOutlined, DeleteRowOutlined } from '@ant-design/icons'
 import { App, Input, Modal, Select, Space, Spin } from 'antd'
 import type { ModalProps } from 'antd'
 import { useTranslation } from 'react-i18next'
 import { FieldRow } from 'components/FieldRow'
 import { IconAction } from 'components/IconAction'
-import { SuggestInput } from 'components/SuggestInput'
 import { EXERCISING_KINDS } from 'constants/tableKinds'
 import { useGlobalEvents } from 'hooks'
 import { getModuleSheets, getProjectModules, getProjectProperties } from 'services/projects'
@@ -13,7 +12,6 @@ import { copyTable, getTableCopyInfo } from 'services/tables'
 import type { ProjectProperty, SummaryTable, TableCopyInfo } from 'types/tables'
 import { errorMessage } from 'utils/errorMessage'
 import {
-    asOptions,
     defaultModulePath,
     deleteAt,
     destinationOf,
@@ -26,10 +24,10 @@ import {
     sheetNameFrom,
     toModuleOptions,
     toPropertyGroups,
-    toSortedOptions,
     VERSION_PROPERTY,
     withTrailingBlank,
 } from '../tableModals/shared'
+import { DestinationFields } from '../tableModals/DestinationFields'
 import { useSharedStyles } from '../tableModals/sharedStyles'
 import { useSheetLoader } from '../tableModals/useSheetLoader'
 import { WriteButton } from '../tableModals/WriteButton'
@@ -174,8 +172,6 @@ const CopyTableForm: React.FC<{ detail: CopyTableModalDetail }> = ({ detail }) =
 
     const moduleName = selectedModule.trim()
     const isNewModule = Boolean(moduleName) && !modules.some(module => module.name === moduleName)
-    const moduleOptions = useMemo(() => toSortedOptions(modules), [modules])
-    const sheetOptions = useMemo(() => asOptions(sheets), [sheets])
     // A row picks from what the other rows do not hold: a property said twice would say two things about one
     // property, so one the copy already carries — the source's, or one the author added — is not offered again.
     const propertyOptionsFor = (index: number) => toPropertyGroups(projectProperties.filter(definition =>
@@ -358,36 +354,17 @@ const CopyTableForm: React.FC<{ detail: CopyTableModalDetail }> = ({ detail }) =
                                 </FieldRow>
                             </div>
                         </div>
-                        <div className={shared.fields}>
-                            <FieldRow
-                                required
-                                htmlFor="copy-table-module"
-                                label={t('project:copy_table_modal.module')}
-                            >
-                                <SuggestInput
-                                    className={shared.fullWidth}
-                                    data-testid="copy-table-module"
-                                    id="copy-table-module"
-                                    onChange={handleModuleChange}
-                                    options={moduleOptions}
-                                    value={selectedModule}
-                                />
-                            </FieldRow>
-                            <FieldRow
-                                required
-                                htmlFor="copy-table-sheet"
-                                label={t('project:copy_table_modal.sheet')}
-                            >
-                                <SuggestInput
-                                    className={shared.fullWidth}
-                                    data-testid="copy-table-sheet"
-                                    id="copy-table-sheet"
-                                    onChange={setSheetName}
-                                    options={sheetOptions}
-                                    value={sheetName}
-                                />
-                            </FieldRow>
-                        </div>
+                        <DestinationFields
+                            idPrefix="copy-table"
+                            module={selectedModule}
+                            moduleLabel={t('project:copy_table_modal.module')}
+                            modules={modules}
+                            onModuleChange={handleModuleChange}
+                            onSheetChange={setSheetName}
+                            sheet={sheetName}
+                            sheetLabel={t('project:copy_table_modal.sheet')}
+                            sheets={sheets}
+                        />
                         {!copiedAsItStands && (
                             <div className={shared.section}>
                                 <FieldRow alignTop label={t('project:copy_table_modal.properties')}>

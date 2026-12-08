@@ -86,9 +86,9 @@ import {
     sheetNameFrom,
     toModuleOptions,
     toPropertyGroups,
-    toSortedOptions,
     withTrailingBlank,
 } from '../tableModals/shared'
+import { DestinationFields } from '../tableModals/DestinationFields'
 import { useSharedStyles } from '../tableModals/sharedStyles'
 import { useSheetLoader } from '../tableModals/useSheetLoader'
 import { WriteButton } from '../tableModals/WriteButton'
@@ -645,7 +645,6 @@ const CreateTableForm: React.FC<{ detail: CreateTableModalDetail }> = ({ detail 
     const valid = !blocking
     const blockingReason = blocking && t(`project:create_table_modal.blocked.${blocking}`)
 
-    const moduleOptions = useMemo(() => toSortedOptions(modules), [modules])
 
     // The option arrays below are memoized so a keystroke anywhere in the modal does not hand every Select a new
     // array identity, which makes rc-select re-flatten and re-filter a project-wide list on each render.
@@ -654,7 +653,6 @@ const CreateTableForm: React.FC<{ detail: CreateTableModalDetail }> = ({ detail 
         value,
     })), [t])
 
-    const sheetOptions = useMemo(() => asOptions(sheets), [sheets])
 
     const datatypeOptions = useMemo(() => asOptions(namesOf(types, 'datatype')), [types])
 
@@ -1246,36 +1244,17 @@ const CreateTableForm: React.FC<{ detail: CreateTableModalDetail }> = ({ detail 
                                 </FieldRow>
                             ) : null}
                         </div>
-                        <div className={shared.fields}>
-                            <FieldRow
-                                required
-                                htmlFor="create-table-module"
-                                label={t('project:create_table_modal.module')}
-                            >
-                                <SuggestInput
-                                    className={shared.fullWidth}
-                                    data-testid="create-table-module"
-                                    id="create-table-module"
-                                    onChange={value => handleModuleChange(value)}
-                                    options={moduleOptions}
-                                    value={selectedModule}
-                                />
-                            </FieldRow>
-                            <FieldRow
-                                required
-                                htmlFor="create-table-sheet"
-                                label={t('project:create_table_modal.sheet')}
-                            >
-                                <SuggestInput
-                                    className={shared.fullWidth}
-                                    data-testid="create-table-sheet"
-                                    id="create-table-sheet"
-                                    onChange={setSheetName}
-                                    options={sheetOptions}
-                                    value={sheetName}
-                                />
-                            </FieldRow>
-                        </div>
+                        <DestinationFields
+                            idPrefix="create-table"
+                            module={selectedModule}
+                            moduleLabel={t('project:create_table_modal.module')}
+                            modules={modules}
+                            onModuleChange={handleModuleChange}
+                            onSheetChange={setSheetName}
+                            sheet={sheetName}
+                            sheetLabel={t('project:create_table_modal.sheet')}
+                            sheets={sheets}
+                        />
                         <div className={shared.fields}>
                             {preset === 'datatype' ? (
                                 <FieldRow
