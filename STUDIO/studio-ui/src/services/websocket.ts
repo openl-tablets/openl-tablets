@@ -1,10 +1,8 @@
 import { Client, IMessage, StompConfig } from '@stomp/stompjs'
 
+/** What the server pushed, as a listener takes it. */
 export interface WebSocketMessage {
     body: string
-    headers: Record<string, string>
-    command: string
-    destination: string
 }
 
 interface WebSocketSubscription {
@@ -28,7 +26,7 @@ function randomSuffix(): string {
 }
 
 class WebSocketService {
-    private client: Client | null = null
+    private readonly client: Client
     private readonly subscriptions: Map<string, WebSocketSubscription> = new Map()
     private isConnected = false
     private reconnectAttempts = 0
@@ -37,10 +35,6 @@ class WebSocketService {
     private readonly reconnectDelay = 5000
 
     constructor() {
-        this.initializeClient()
-    }
-
-    private initializeClient() {
         const url = new URL(document.baseURI)
         const proto = url.protocol === 'https:' ? 'wss:' : 'ws:'
         // The handshake has an address of its own, apart from the REST API; url.pathname already ends in a slash.
@@ -59,25 +53,21 @@ class WebSocketService {
         this.client = new Client(stompConfig)
     }
 
+    /** Asks the server for the messages of a subscription, and keeps what stops them. */
+    private listen(subscription: WebSocketSubscription) {
+        subscription.stompSubscription = this.client.subscribe(
+            subscription.destination,
+            (message: IMessage) => subscription.callback({ body: message.body }),
+            { id: subscription.id }
+        )
+    }
+
     private onConnect() {
         this.isConnected = true
         this.reconnectAttempts = 0
 
         // Re-subscribe to all previous subscriptions
-        this.subscriptions.forEach((subscription) => {
-            if (this.client) {
-                const stompSubscription = this.client.subscribe(subscription.destination, (message: IMessage) => {
-                    const wsMessage: WebSocketMessage = {
-                        body: message.body,
-                        headers: message.headers,
-                        command: message.command,
-                        destination: subscription.destination
-                    }
-                    subscription.callback(wsMessage)
-                }, { id: subscription.id })
-                subscription.stompSubscription = stompSubscription
-            }
-        })
+        this.subscriptions.forEach(subscription => this.listen(subscription))
         // A listener added before this connect waited without the connection, whether it was lost or not made yet
         this.reconnectListeners.forEach(listener => listener())
     }
@@ -118,11 +108,6 @@ class WebSocketService {
 
     public connect(timeoutMs = 8000): Promise<void> {
         return new Promise((resolve, reject) => {
-            if (!this.client) {
-                reject(new Error('WebSocket client not initialized'))
-                return
-            }
-
             if (this.isConnected) {
                 resolve()
                 return
@@ -155,12 +140,6 @@ class WebSocketService {
         })
     }
 
-    public disconnect() {
-        if (this.client && this.isConnected) {
-            void this.client.deactivate()
-        }
-    }
-
     public subscribe(
         destination: string,
         callback: (message: WebSocketMessage) => void,
@@ -176,18 +155,8 @@ class WebSocketService {
 
         this.subscriptions.set(id, subscription)
 
-        if (this.client && this.isConnected) {
-            const stompSubscription = this.client.subscribe(destination, (message: IMessage) => {
-                const wsMessage: WebSocketMessage = {
-                    body: message.body,
-                    headers: message.headers,
-                    command: message.command,
-                    destination // Use the subscription destination instead of message.destination
-                }
-                callback(wsMessage)
-            }, { id })
-            // Store the STOMP subscription for proper unsubscribe
-            subscription.stompSubscription = stompSubscription
+        if (this.isConnected) {
+            this.listen(subscription)
         }
 
         return id
@@ -196,24 +165,15 @@ class WebSocketService {
     public unsubscribe(subscriptionId: string) {
         const subscription = this.subscriptions.get(subscriptionId)
         if (subscription) {
-            // Use the stored STOMP subscription's unsubscribe method
-            if (subscription.stompSubscription) {
-                subscription.stompSubscription.unsubscribe()
-            }
+            subscription.stompSubscription?.unsubscribe()
             this.subscriptions.delete(subscriptionId)
         }
     }
 
-    public send(destination: string, body: string, headers?: Record<string, string>) {
-        if (!this.client || !this.isConnected) {
-            return
+    public send(destination: string, body: string) {
+        if (this.isConnected) {
+            this.client.publish({ destination, body })
         }
-
-        this.client.publish({
-            destination,
-            body,
-            ...(headers !== undefined && { headers })
-        })
     }
 
     public getConnectionStatus(): boolean {
