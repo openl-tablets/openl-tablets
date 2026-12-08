@@ -280,7 +280,7 @@ export const ProjectWorkspace = () => {
                 notification.info({ title: t('browser.live_project_synced') })
             }
         })
-    }, [load, project, t])
+    }, [load, notification, project, t])
 
     // A ping landing while the user's action runs answers the question the action is already asking,
     // so the hook holds it until the action's own answer is on screen.
@@ -350,7 +350,7 @@ export const ProjectWorkspace = () => {
                 notification.error({ title: t(failKey), description: errorMessage(e) })
             })
             .finally(() => setPendingId(null))
-    }, [t])
+    }, [notification, t])
 
     /**
      * Runs an action and shows its result: the project is read again afterwards, so the busy state only

@@ -79,7 +79,7 @@ export const UpdateProjectModal: React.FC = () => {
             return Upload.LIST_IGNORE
         }
         return false
-    }, [source, t])
+    }, [notification, source, t])
 
     const files = fileList
         .map(item => item.originFileObj)

@@ -232,7 +232,7 @@ const useFileText = (selection: FileSelection, editable: boolean, changedFiles: 
             .catch(e => { if (!cancelled) setError(message(e)) })
             .finally(() => { if (!cancelled) setLoading(false) })
         return () => { cancelled = true }
-    }, [projectId, path, editable, reloadToken])
+    }, [projectId, path, editable, reloadToken, notification])
 
     /** Takes what was just written as what the file now holds, so the re-read after it is no news. */
     const markSaved = (text: string) => {

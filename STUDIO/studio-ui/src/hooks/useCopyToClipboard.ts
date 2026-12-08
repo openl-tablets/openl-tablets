@@ -97,7 +97,7 @@ export const useCopyToClipboard = (): UseCopyToClipboardResult => {
         } finally {
             setCopying(false)
         }
-    }, [t])
+    }, [notification, t])
 
     useEffect(() => {
         return () => {
