@@ -1,6 +1,6 @@
-import React, { FC, useEffect, useMemo, useState } from 'react'
+import { FC, useEffect, useState } from 'react'
 import { Input as AntdInput, Form } from 'antd'
-import type { FormItemProps, FormRule } from 'antd'
+import type { FormRule } from 'antd'
 import { useRules } from './hooks'
 import { getFieldValueProps } from './utils'
 import { useTranslation } from 'react-i18next'
@@ -8,12 +8,6 @@ import { useTranslation } from 'react-i18next'
 type InputProps = {
     name: string | (string | number)[]
     label?: string
-    tooltip?: FormItemProps['tooltip']
-    disabled?: boolean,
-    style?: React.CSSProperties
-    formItemStyle?: React.CSSProperties,
-    placeholder?: string
-    defaultValue?: string
     rules?: FormRule[]
     required?: boolean
     autoComplete?: string
@@ -22,10 +16,6 @@ type InputProps = {
 const InputPassword: FC<InputProps> = ({
     name,
     label,
-    disabled,
-    style,
-    formItemStyle,
-    placeholder,
     required,
     rules = [],
     autoComplete,
@@ -34,15 +24,9 @@ const InputPassword: FC<InputProps> = ({
     const { t } = useTranslation()
     const form = Form.useFormInstance()
     const value = Form.useWatch(name, form)
-    const [isDisabled, setIsDisabled] = useState(disabled)
+    const [isDisabled, setIsDisabled] = useState(false)
     const [isSecret, setSecret] = useState(false)
     const { allRules } = useRules({ required: required && !isSecret, rules })
-
-    useEffect(() => {
-        if (disabled !== undefined) {
-            setIsDisabled(disabled)
-        }
-    }, [disabled])
 
     useEffect(() => {
         if (value !== null && typeof value === 'object') {
@@ -57,12 +41,7 @@ const InputPassword: FC<InputProps> = ({
         }
     }, [value, form, name])
 
-    const passwordPlaceholder = useMemo(() => {
-        if (isSecret && !isDisabled) {
-            return t('common:validation.leave_blank')
-        }
-        return placeholder
-    }, [placeholder, isSecret, isDisabled, t])
+    const placeholder = isSecret && !isDisabled ? t('common:validation.leave_blank') : undefined
 
     return (
         <Form.Item
@@ -70,14 +49,12 @@ const InputPassword: FC<InputProps> = ({
             label={label}
             name={name}
             rules={allRules}
-            {...(formItemStyle !== undefined && { style: formItemStyle })}
             {...rest}
         >
             <AntdInput.Password
                 {...(autoComplete !== undefined && { autoComplete })}
-                {...(isDisabled !== undefined && { disabled: isDisabled })}
-                {...(passwordPlaceholder !== undefined && { placeholder: passwordPlaceholder })}
-                {...(style !== undefined && { style })}
+                disabled={isDisabled}
+                {...(placeholder !== undefined && { placeholder })}
             />
         </Form.Item>
     )

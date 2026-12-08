@@ -1,6 +1,6 @@
 import { FC, ReactNode, CSSProperties, useEffect, useState } from 'react'
 import { Select as AntdSelect, Form, SelectProps as AntdSelectProps } from 'antd'
-import type { FormItemProps, FormRule } from 'antd'
+import type { FormRule } from 'antd'
 import type { DefaultOptionType } from 'antd/es/select'
 import { useFieldDisabled, useRules } from './hooks'
 import { getFieldValueProps } from './utils'
@@ -15,12 +15,10 @@ export interface SelectOption extends Pick<DefaultOptionType, 'label' | 'disable
 interface SelectProps extends Omit<AntdSelectProps, 'filterOption' | 'onSearch' | 'options'> {
     name: string | string[]
     label?: string
-    tooltip?: FormItemProps['tooltip']
     options: SelectOption[]
     disabled?: boolean
     style?: CSSProperties
     formItemStyle?: CSSProperties
-    defaultValue?: string
     rules?: FormRule[]
     mode?: 'multiple' | 'tags'
     defaultActiveFirstOption?: boolean

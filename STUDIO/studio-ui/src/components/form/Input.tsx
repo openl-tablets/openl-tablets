@@ -10,13 +10,10 @@ type InputProps = {
     disabled?: boolean,
     tooltip?: FormItemProps['tooltip']
     style?: React.CSSProperties
-    formItemStyle?: React.CSSProperties,
     placeholder?: string
-    defaultValue?: string
     hidden?: boolean
     rules?: FormRule[]
     required?: boolean
-    type?: string
     autoComplete?: string
     dependencies?: NonNullable<FormItemProps['dependencies']>
 }
@@ -26,11 +23,9 @@ const Input: FC<InputProps> = ({
     label,
     disabled,
     style,
-    formItemStyle,
     placeholder,
     required,
     rules = [],
-    type,
     autoComplete,
     ...rest
 }) => {
@@ -43,7 +38,6 @@ const Input: FC<InputProps> = ({
             label={label}
             name={name}
             rules={allRules}
-            {...(formItemStyle !== undefined && { style: formItemStyle })}
             {...rest}
         >
             <AntdInput
@@ -51,7 +45,6 @@ const Input: FC<InputProps> = ({
                 {...(isDisabled !== undefined && { disabled: isDisabled })}
                 {...(placeholder !== undefined && { placeholder })}
                 {...(style !== undefined && { style })}
-                {...(type !== undefined && { type })}
             />
         </Form.Item>
     )
