@@ -44,6 +44,14 @@ public class EqualsIndex extends ARuleIndex {
         return valueNodes.isEmpty();
     }
 
+    /** A new map keyed by values like the given one: sorted for floating-point numbers, hashed for the rest. */
+    static <V> Map<Object, V> newValueMap(Object value) {
+        if (!NumberUtils.isObjectFloatPointNumber(value)) {
+            return new HashMap<>();
+        }
+        return value instanceof BigDecimal ? new TreeMap<>() : new TreeMap<>(FloatTypeComparator.getInstance());
+    }
+
     public static class Builder {
         private Map<Object, DecisionTableRuleNodeBuilder> map;
         private Map<Object, DecisionTableRuleNode> nodeMap;
@@ -66,19 +74,9 @@ public class EqualsIndex extends ARuleIndex {
                 throw new IllegalArgumentException("Invalid state! Index based on comparable interface.");
             }
             if (map == null) {
-                if (NumberUtils.isObjectFloatPointNumber(value)) {
-                    if (value instanceof BigDecimal) {
-                        map = new TreeMap<>();
-                        nodeMap = new TreeMap<>();
-                    } else {
-                        map = new TreeMap<>(FloatTypeComparator.getInstance());
-                        nodeMap = new TreeMap<>(FloatTypeComparator.getInstance());
-                    }
-                    comparatorBasedMap = true;
-                } else {
-                    map = new HashMap<>();
-                    nodeMap = new HashMap<>();
-                }
+                map = EqualsIndex.newValueMap(value);
+                nodeMap = EqualsIndex.newValueMap(value);
+                comparatorBasedMap = map instanceof TreeMap;
             }
 
             var builder = map.computeIfAbsent(value,
