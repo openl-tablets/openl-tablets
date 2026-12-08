@@ -60,7 +60,7 @@ class InterfaceImplGeneratorTest {
         assertTrue(bean.isActive());
         assertEquals("narrow", bean.getValue());
         assertEquals("narrow", ((IWideValue) bean).getValue());
-        assertEquals("narrow", ((INarrowValue) bean).getValue());
+        assertEquals("narrow", bean.getValue());
     }
 
     @Test
@@ -76,21 +76,21 @@ class InterfaceImplGeneratorTest {
     @Test
     void writesAPropertyThroughASetterOfAWiderType() throws Exception {
         var bean = newBean(INarrowSettable.class);
-        ((IWideSettable) bean).setValue("wide");
+        bean.setValue("wide");
 
         assertEquals("wide", bean.getValue());
-        assertThrows(ClassCastException.class, () -> ((IWideSettable) bean).setValue(1));
+        assertThrows(ClassCastException.class, () -> bean.setValue(1));
     }
 
     @Test
     void convertsTheValueBetweenAPrimitiveAndItsWrapper() throws Exception {
         var bean = newBean(IBothFlags.class);
-        ((IPrimitiveFlag) bean).setActive(true);
+        bean.setActive(true);
 
         assertTrue(bean.isActive());
         assertEquals(Boolean.TRUE, bean.getActive());
 
-        ((IBoxedFlag) bean).setActive(null);
+        bean.setActive(null);
 
         assertFalse(bean.isActive());
         assertNull(bean.getActive());

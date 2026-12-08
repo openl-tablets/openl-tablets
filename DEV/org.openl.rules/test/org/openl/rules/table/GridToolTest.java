@@ -19,7 +19,6 @@ import org.apache.poi.ss.usermodel.FillPatternType;
 import org.apache.poi.ss.usermodel.IndexedColors;
 import org.apache.poi.ss.util.CellRangeAddress;
 import org.apache.poi.xssf.usermodel.XSSFCell;
-import org.apache.poi.xssf.usermodel.XSSFCellStyle;
 import org.apache.poi.xssf.usermodel.XSSFSheet;
 import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 import org.junit.jupiter.api.Test;
@@ -143,7 +142,7 @@ class GridToolTest {
     }
 
     private static String look(XSSFCell cell) {
-        var style = (XSSFCellStyle) cell.getCellStyle();
+        var style = cell.getCellStyle();
         var styles = cell.getSheet().getWorkbook().getStylesSource();
         var xf = style.getCoreXf();
         var comment = cell.getCellComment();

@@ -49,7 +49,7 @@ class DefaultRulesRuntimeContextTest {
         context.setValue("channel", "WEB");
 
         assertEquals("WEB", context.getValue("channel"));
-        assertEquals("WEB", ((DefaultRulesRuntimeContext) context.clone()).getValue("channel"));
+        assertEquals("WEB", context.clone().getValue("channel"));
 
         context.setValue("channel", null);
 

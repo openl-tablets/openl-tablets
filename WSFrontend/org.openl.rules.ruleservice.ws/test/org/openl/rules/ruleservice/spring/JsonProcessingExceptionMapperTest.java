@@ -87,55 +87,55 @@ class JsonProcessingExceptionMapperTest {
 
     @Test
     void invalidFormat_localDateTarget_returnsDateMessage() {
-        var ex = new InvalidFormatException((JsonParser) null, "msg", "x", LocalDate.class);
+        var ex = new InvalidFormatException(null, "msg", "x", LocalDate.class);
         assertResponse(ex, "Invalid date format");
     }
 
     @Test
     void invalidFormat_primitiveInt_returnsNumberMessage() {
-        var ex = new InvalidFormatException((JsonParser) null, "msg", "x", int.class);
+        var ex = new InvalidFormatException(null, "msg", "x", int.class);
         assertResponse(ex, "Invalid number format");
     }
 
     @Test
     void invalidFormat_primitiveBoolean_returnsBooleanMessage() {
-        var ex = new InvalidFormatException((JsonParser) null, "msg", "x", boolean.class);
+        var ex = new InvalidFormatException(null, "msg", "x", boolean.class);
         assertResponse(ex, "Invalid boolean format");
     }
 
     @Test
     void invalidFormat_stringTarget_returnsStringMessage() {
-        var ex = new InvalidFormatException((JsonParser) null, "msg", "x", String.class);
+        var ex = new InvalidFormatException(null, "msg", "x", String.class);
         assertResponse(ex, "Invalid string format");
     }
 
     @Test
     void invalidFormat_characterClass_returnsStringMessage() {
-        var ex = new InvalidFormatException((JsonParser) null, "msg", "x", Character.class);
+        var ex = new InvalidFormatException(null, "msg", "x", Character.class);
         assertResponse(ex, "Invalid string format");
     }
 
     @Test
     void invalidFormat_charPrimitive_returnsStringMessage() {
-        var ex = new InvalidFormatException((JsonParser) null, "msg", "x", char.class);
+        var ex = new InvalidFormatException(null, "msg", "x", char.class);
         assertResponse(ex, "Invalid string format");
     }
 
     @Test
     void invalidFormat_voidPrimitive_returnsValueMessage() {
-        var ex = new InvalidFormatException((JsonParser) null, "msg", "x", void.class);
+        var ex = new InvalidFormatException(null, "msg", "x", void.class);
         assertResponse(ex, "Invalid value format");
     }
 
     @Test
     void invalidFormat_nullTargetType_returnsValueMessage() {
-        var ex = new InvalidFormatException((JsonParser) null, "msg", "x", null);
+        var ex = new InvalidFormatException(null, "msg", "x", null);
         assertResponse(ex, "Invalid value format");
     }
 
     @Test
     void invalidFormat_unknownClass_returnsValueMessage() {
-        var ex = new InvalidFormatException((JsonParser) null, "msg", "x", Bean.class);
+        var ex = new InvalidFormatException(null, "msg", "x", Bean.class);
         assertResponse(ex, "Invalid value format");
     }
 

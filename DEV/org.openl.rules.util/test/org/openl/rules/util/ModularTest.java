@@ -198,9 +198,9 @@ class ModularTest {
 
     @Test
     void modBigIntegerNull() {
-        assertNull(Modular.mod((BigInteger) null, BigInteger.valueOf(13)));
-        assertNull(Modular.mod(BigInteger.valueOf(13), (BigInteger) null));
-        assertNull(Modular.mod((BigInteger) null, (BigInteger) null));
+        assertNull(Modular.mod(null, BigInteger.valueOf(13)));
+        assertNull(Modular.mod(BigInteger.valueOf(13), null));
+        assertNull(Modular.mod(null, (BigInteger) null));
     }
 
     @Test

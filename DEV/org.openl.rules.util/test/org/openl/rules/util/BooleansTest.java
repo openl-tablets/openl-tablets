@@ -47,7 +47,7 @@ class BooleansTest {
         return Stream.of(
                 // Empty
                 arguments(new Boolean[]{}, null),
-                arguments((Boolean[]) null, null),
+                arguments(null, null),
                 arguments(new Boolean[]{null}, null),
                 arguments(new Boolean[]{null, null}, null),
 
@@ -137,7 +137,7 @@ class BooleansTest {
         return Stream.of(
                 // Empty
                 arguments(new Boolean[]{}, null),
-                arguments((Boolean[]) null, null),
+                arguments(null, null),
                 arguments(new Boolean[]{null}, null),
                 arguments(new Boolean[]{null, null}, null),
 

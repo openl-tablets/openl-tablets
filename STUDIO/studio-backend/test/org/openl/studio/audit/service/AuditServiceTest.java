@@ -431,7 +431,7 @@ class AuditServiceTest {
         var limited = service.find(ALL, Offset.of(0, 20));
         var counted = service.find(ALL, Offset.of(0, 20));
 
-        assertEquals((long) AuditService.TOTAL_LIMIT, limited.getTotal());
+        assertEquals(AuditService.TOTAL_LIMIT, limited.getTotal());
         assertTrue(limited.isTotalLimited());
         assertEquals(7L, counted.getTotal());
         assertFalse(counted.isTotalLimited());
