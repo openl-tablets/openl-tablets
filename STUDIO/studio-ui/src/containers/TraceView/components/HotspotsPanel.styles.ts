@@ -72,13 +72,6 @@ export const useStyles = createStyles(({ css, token }) => ({
         font-size: 12px;
         color: ${token.colorText};
     `,
-    kind: css`
-        flex: 0 0 auto;
-        font-size: ${token.fontSizeSM}px;
-        text-transform: uppercase;
-        letter-spacing: 0.04em;
-        color: ${token.colorTextTertiary};
-    `,
     count: css`
         flex: 0 0 52px;
         text-align: right;
