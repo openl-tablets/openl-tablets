@@ -531,6 +531,8 @@ public final class XlsWorkbookMerger implements Closeable {
         }
         if (!diffResult.hasChangesToMerge()) {
             // Excel content identical so just take our revision
+            IOUtils.closeQuietly(their);
+            IOUtils.closeQuietly(base);
             IOUtils.copyAndClose(our, output);
             return;
         }
