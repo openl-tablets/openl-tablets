@@ -36,6 +36,7 @@ import io.swagger.v3.oas.models.media.Content;
 import io.swagger.v3.oas.models.media.IntegerSchema;
 import io.swagger.v3.oas.models.media.NumberSchema;
 import io.swagger.v3.oas.models.media.Schema;
+import io.swagger.v3.oas.models.responses.ApiResponses;
 import org.apache.commons.lang3.tuple.Pair;
 
 import org.openl.rules.calc.SpreadsheetResult;
@@ -953,7 +954,7 @@ public class OpenAPIScaffoldingConverter implements OpenAPIModelConverter {
 
             var responses = operation.getResponses();
             var successResponse = responses.get("200");
-            var defaultResponse = responses.getDefault();
+            var defaultResponse = responses.get(ApiResponses.DEFAULT);
             Content c = null;
             if (successResponse != null) {
                 c = successResponse.getContent();

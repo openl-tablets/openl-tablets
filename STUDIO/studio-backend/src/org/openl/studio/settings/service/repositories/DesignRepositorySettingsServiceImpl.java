@@ -5,7 +5,7 @@ import java.util.Objects;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.ObjectReader;
-import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.Strings;
 import org.jspecify.annotations.Nullable;
 
 import org.openl.rules.webstudio.web.admin.RepositoryConfiguration;
@@ -72,7 +72,7 @@ public class DesignRepositorySettingsServiceImpl extends ARepositorySettingsServ
 
     /** A place written with or without a slash at the end, as a folder is, is the same place. */
     private static @Nullable String place(@Nullable String value) {
-        return StringUtils.removeEnd(value, "/");
+        return Strings.CS.removeEnd(value, "/");
     }
 
     private void releaseLocks(String repositoryId) {

@@ -198,7 +198,7 @@ class ObjectMapperSupportModelResolver extends ModelResolver {
         }
         if (modelToUpdate.getProperties() == null || !modelToUpdate.getProperties().containsKey(typeInfoProp)) {
             var discriminatorSchema = new StringSchema().name(typeInfoProp);
-            modelToUpdate.addProperties(typeInfoProp, discriminatorSchema);
+            modelToUpdate.addProperty(typeInfoProp, discriminatorSchema);
             if (modelToUpdate.getRequired() == null || !modelToUpdate.getRequired().contains(typeInfoProp)) {
                 modelToUpdate.addRequiredItem(typeInfoProp);
             }

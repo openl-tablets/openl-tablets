@@ -28,8 +28,8 @@ class ParameterExportTest extends AbstractParameterExportTest {
     }
 
     @AfterEach
-    void tearDown() {
-        workbook.dispose();
+    void tearDown() throws IOException {
+        workbook.close();
     }
 
     @Test

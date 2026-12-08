@@ -45,7 +45,7 @@ public class DeclaredDefaultsAttributeOverride implements TypeAttributeOverrideV
             return;
         }
         var defaultKeyword = context.getKeyword(SchemaKeyword.TAG_DEFAULT);
-        properties.fields().forEachRemaining(property -> {
+        properties.properties().forEach(property -> {
             var value = values.get(property.getKey());
             if (value != null && !value.isNull() && property.getValue() instanceof ObjectNode propertySchema) {
                 propertySchema.set(defaultKeyword, value);

@@ -260,7 +260,7 @@ class LazyFileData extends FileData {
                 }
                 super.setComment(revision.message());
                 super.setAuthor(new UserInfo(null, committerIdent.getEmailAddress(), committerIdent.getName()));
-                super.setModifiedAt(committerIdent.getWhen());
+                super.setModifiedAt(Date.from(committerIdent.getWhenAsInstant()));
                 if (!versionLoaded) {
                     super.setVersion(version);
                     versionLoaded = true;

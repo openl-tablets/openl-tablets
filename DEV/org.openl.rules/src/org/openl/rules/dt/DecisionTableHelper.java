@@ -41,6 +41,7 @@ import lombok.RequiredArgsConstructor;
 import org.apache.commons.lang3.ArrayUtils;
 import org.apache.commons.lang3.RandomStringUtils;
 import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.Strings;
 import org.apache.commons.lang3.tuple.Pair;
 import org.apache.commons.lang3.tuple.Triple;
 import org.apache.poi.ss.SpreadsheetVersion;
@@ -562,7 +563,7 @@ public final class DecisionTableHelper {
             param = newParamName;
             usedAllParameterIdentifiers.put(newParamName, 1);
         }
-        if (!StringUtils.equalsIgnoreCase(parameterDeclaration.getName(), param)) {
+        if (!Strings.CI.equals(parameterDeclaration.getName(), param)) {
             declaredDTHeader.getMatchedDefinition()
                     .renameParameterName(parameterDeclaration.getName(), param);
             renamedParameters.put(parameterDeclaration.getName(), param);
