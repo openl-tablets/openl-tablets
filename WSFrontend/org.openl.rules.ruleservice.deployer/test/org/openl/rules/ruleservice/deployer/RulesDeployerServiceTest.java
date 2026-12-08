@@ -2,6 +2,7 @@ package org.openl.rules.ruleservice.deployer;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -20,6 +21,7 @@ import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
+import java.nio.charset.StandardCharsets;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
@@ -32,7 +34,6 @@ import java.util.zip.ZipInputStream;
 import java.util.zip.ZipOutputStream;
 
 import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 
@@ -41,10 +42,9 @@ import org.openl.rules.repository.api.FeaturesBuilder;
 import org.openl.rules.repository.api.FileData;
 import org.openl.rules.repository.api.FileItem;
 import org.openl.rules.repository.api.Repository;
-import org.openl.rules.repository.folder.FileChangesFromZip;
+import org.openl.rules.repository.folder.FileChangesFromFolder;
 import org.openl.util.IOUtils;
 
-@Disabled
 class RulesDeployerServiceTest {
 
     private static final String MULTIPLE_DEPLOYMENT = "multiple-deployment.zip";
@@ -56,25 +56,36 @@ class RulesDeployerServiceTest {
     private RulesDeployerService deployer;
     private ArgumentCaptor<FileData> fileDataCaptor;
     private ArgumentCaptor<InputStream> streamCaptor;
-    private ArgumentCaptor<FileChangesFromZip> fileChangesFromZipCaptor;
+    private ArgumentCaptor<Iterable<FileItem>> fileChangesCaptor;
 
     @BeforeEach
     void setUp() {
         fileDataCaptor = forClass(FileData.class);
         streamCaptor = forClass(InputStream.class);
-        fileChangesFromZipCaptor = forClass(FileChangesFromZip.class);
+        fileChangesCaptor = ArgumentCaptor.captor();
     }
 
-    private <T extends Repository> void init(Class<T> repo, boolean local) throws IOException {
-        mockedDeployRepo = mock(repo);
-        when(mockedDeployRepo.supports()).thenReturn(new FeaturesBuilder(mockedDeployRepo).setLocal(local).build());
+    /** A repository that keeps a deployed project as one archive. */
+    private void init(boolean local) throws IOException {
+        init(false, local);
+    }
+
+    /** A repository that keeps a deployed project as a folder of its files. */
+    private void initWithFolders(boolean local) throws IOException {
+        init(true, local);
+    }
+
+    private void init(boolean folders, boolean local) throws IOException {
+        mockedDeployRepo = mock(Repository.class);
+        when(mockedDeployRepo.supports())
+                .thenReturn(new FeaturesBuilder(mockedDeployRepo).setFolders(folders).setLocal(local).build());
         when(mockedDeployRepo.list(anyString())).thenReturn(List.of());
         deployer = new RulesDeployerService(mockedDeployRepo, DEPLOY_PATH);
     }
 
     @Test
     void test_deploy_singleDeployment() throws Exception {
-        init(Repository.class, false);
+        init(false);
         try (var is = getResourceAsStream(SINGLE_DEPLOYMENT)) {
             deployer.deploy(is, true);
         }
@@ -83,20 +94,20 @@ class RulesDeployerServiceTest {
 
     @Test
     void test_deploy_singleDeployment_whenFoldersSupports() throws Exception {
-        init(Repository.class, false);
+        initWithFolders(false);
         try (var is = getResourceAsStream(SINGLE_DEPLOYMENT)) {
             deployer.deploy(is, true);
         }
         verify(mockedDeployRepo, never()).save(any(FileData.class), any(InputStream.class));
         verify(mockedDeployRepo, times(1))
-                .save(fileDataCaptor.capture(), fileChangesFromZipCaptor.capture(), eq(ChangesetType.FULL));
-        assertNotNull(fileChangesFromZipCaptor.getValue());
-        assertNotNull(fileDataCaptor.getValue());
+                .save(fileDataCaptor.capture(), fileChangesCaptor.capture(), eq(ChangesetType.FULL));
+        assertInstanceOf(FileChangesFromFolder.class, fileChangesCaptor.getValue());
+        assertEquals(DEPLOY_PATH + "project2/project2", fileDataCaptor.getValue().getName());
     }
 
     @Test
     void test_deploy_singleDeployment_with_custom_name() throws Exception {
-        init(Repository.class, false);
+        init(false);
         try (var is = getResourceAsStream(SINGLE_DEPLOYMENT)) {
             deployer.deploy("customName", is, true);
         }
@@ -105,7 +116,7 @@ class RulesDeployerServiceTest {
 
     @Test
     void test_deploy_without_description() throws Exception {
-        init(Repository.class, false);
+        init(false);
         try (var is = getResourceAsStream(NO_NAME_DEPLOYMENT)) {
             deployer.deploy("customName", is, true);
         }
@@ -116,7 +127,7 @@ class RulesDeployerServiceTest {
 
     @Test
     void test_multideploy_without_name() throws Exception {
-        init(Repository.class, false);
+        init(false);
         try (var is = getResourceAsStream("noname-multiple-deployment.zip")) {
             deployer.deploy("customName-deployment", is, true);
         }
@@ -128,7 +139,7 @@ class RulesDeployerServiceTest {
 
     @Test
     void test_deploy_singleDeployment_whenNotOverridable() throws Exception {
-        init(Repository.class, false);
+        init(false);
         try (var is = getResourceAsStream(SINGLE_DEPLOYMENT)) {
             deployer.deploy(is, false);
         }
@@ -137,7 +148,7 @@ class RulesDeployerServiceTest {
 
     @Test
     void test_deploy_singleDeployment_whenNotOverridableAndDeployedAlready() throws Exception {
-        init(Repository.class, false);
+        init(false);
         when(mockedDeployRepo.list(DEPLOY_PATH + "project2/")).thenReturn(List.of(new FileData()));
         try (var is = getResourceAsStream(SINGLE_DEPLOYMENT)) {
             deployer.deploy(is, false);
@@ -147,7 +158,7 @@ class RulesDeployerServiceTest {
 
     @Test
     void test_deploy_singleDeployment_whenOverridableAndDeployedAlready() throws Exception {
-        init(Repository.class, false);
+        init(false);
         when(mockedDeployRepo.list(DEPLOY_PATH + "project2/")).thenReturn(List.of(new FileData()));
         try (var is = getResourceAsStream(SINGLE_DEPLOYMENT)) {
             deployer.deploy(is, true);
@@ -166,7 +177,7 @@ class RulesDeployerServiceTest {
 
     @Test
     void test_deploy_multipleDeployment() throws Exception {
-        init(Repository.class, false);
+        init(false);
         try (var is = getResourceAsStream(MULTIPLE_DEPLOYMENT)) {
             deployer.deploy(is, true);
         }
@@ -178,7 +189,7 @@ class RulesDeployerServiceTest {
 
     @Test
     void testRead() throws IOException {
-        init(Repository.class, false);
+        init(false);
         final var baseDeploymentPath = DEPLOY_PATH + "yaml_project/";
         when(mockedDeployRepo.read(baseDeploymentPath + "project1"))
                 .thenReturn(createFileItem(baseDeploymentPath + "project1", "single-deployment.zip"));
@@ -187,7 +198,8 @@ class RulesDeployerServiceTest {
         var output = new ByteArrayOutputStream();
         deployer.read("yaml_project", toSet("yaml_project/project1", "yaml_project/project2"), output);
         Map<String, byte[]> entries = unzip(new ByteArrayInputStream(output.toByteArray()));
-        assertEquals(4, entries.size());
+        assertEquals(5, entries.size());
+        assertEquals("name: yaml_project", new String(entries.get("deployment.yaml"), StandardCharsets.UTF_8));
         assertNotNull(entries.get("project2/no-name-deployment.xlsx"));
         assertNotNull(entries.get("project1/rules.xml"));
         assertNotNull(entries.get("project1/rules/Project2-Main.xlsx"));
@@ -196,7 +208,7 @@ class RulesDeployerServiceTest {
 
     @Test
     void testRead2() throws IOException {
-        init(Repository.class, false);
+        init(false);
         when(mockedDeployRepo.read(DEPLOY_PATH + "project2/project2"))
                 .thenReturn(createFileItem(DEPLOY_PATH + "project2/project2", "single-deployment.zip"));
         var output = new ByteArrayOutputStream();
@@ -217,7 +229,7 @@ class RulesDeployerServiceTest {
 
     @Test
     void test_EPBDS_10894() throws Exception {
-        init(Repository.class, false);
+        init(false);
         try (var is = getResourceAsStream("EPBDS-10894.zip")) {
             deployer.deploy(is, true);
         }
@@ -226,7 +238,7 @@ class RulesDeployerServiceTest {
 
     @Test
     void test_EPBDS_10894_CustomName_mustNotApplied() throws Exception {
-        init(Repository.class, false);
+        init(false);
         try (var is = getResourceAsStream("EPBDS-10894.zip")) {
             deployer.deploy("EPBDS-10894.zip", is, true);
         }
@@ -235,7 +247,7 @@ class RulesDeployerServiceTest {
 
     @Test
     void testMultiDeploymentFolderSupport_CustomName_mustNotApplied() throws Exception {
-        init(Repository.class, true);
+        initWithFolders(true);
         try (var is = getResourceAsStream("EPBDS-10894.zip")) {
             deployer.deploy("EPBDS-10894.zip", is, true);
         }
@@ -246,7 +258,7 @@ class RulesDeployerServiceTest {
 
     @Test
     void testMultiDeploymentFolderSupport_NoDeploymentName() throws Exception {
-        init(Repository.class, true);
+        initWithFolders(true);
         try (var is = getResourceAsStream("noname-multiple-deployment.zip")) {
             deployer.deploy("customName-deployment", is, true);
         }
@@ -257,8 +269,8 @@ class RulesDeployerServiceTest {
 
     @Test
     void testWrongFile() throws Exception {
-        init(Repository.class, true);
-        var notArchive = new ByteArrayInputStream("foo".getBytes());
+        init(true);
+        var notArchive = new ByteArrayInputStream("foo".getBytes(StandardCharsets.UTF_8));
         var e = assertThrows(Exception.class, () -> deployer.deploy("customName-deployment", notArchive, true));
         assertEquals("Provided file is not an archive!", e.getMessage());
         var baos = new ByteArrayOutputStream();
@@ -284,13 +296,10 @@ class RulesDeployerServiceTest {
     }
 
     private FileData catchDeployFolders() throws IOException {
-        Class<FileData> fileDataClass = FileData.class;
-        Class<List<FileItem>> listClass = (Class) List.class;
-        var captor1 = forClass(fileDataClass);
-        var captor2 = forClass(listClass);
-
-        verify(mockedDeployRepo, times(1)).save(captor1.capture(), captor2.capture(), eq(ChangesetType.FULL));
-        return captor1.getValue();
+        verify(mockedDeployRepo, times(1))
+                .save(fileDataCaptor.capture(), fileChangesCaptor.capture(), eq(ChangesetType.FULL));
+        assertInstanceOf(FileChangesFromFolder.class, fileChangesCaptor.getValue());
+        return fileDataCaptor.getValue();
     }
 
     private void assertMultipleDeployment(Set<String> expectedNames, List<FileItem> actualFileDatas) {
