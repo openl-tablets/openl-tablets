@@ -4,7 +4,7 @@ import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.Locale;
 
-public class ISO8601DateFormater {
+public final class ISO8601DateFormater {
 
     private ISO8601DateFormater() {
         // Utility class

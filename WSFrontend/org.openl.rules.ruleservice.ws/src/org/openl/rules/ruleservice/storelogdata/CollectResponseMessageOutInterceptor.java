@@ -92,7 +92,7 @@ public class CollectResponseMessageOutInterceptor extends AbstractPhaseIntercept
     private class LogWriter extends FilterWriter {
         StringWriter out2;
         int count;
-        Message message;
+        final Message message;
         final int lim;
 
         public LogWriter(Message message, Writer writer) {

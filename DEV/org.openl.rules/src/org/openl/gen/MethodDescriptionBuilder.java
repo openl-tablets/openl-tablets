@@ -11,7 +11,7 @@ import org.openl.util.StringUtils;
  *
  * @author Vladyslav Pikus
  */
-public class MethodDescriptionBuilder {
+public final class MethodDescriptionBuilder {
 
     private final String methodName;
     private final String returnType;

@@ -7,7 +7,7 @@ import org.openl.syntax.ISyntaxNode;
 import org.openl.util.text.ILocation;
 
 @Slf4j
-public class SyntaxNodeExceptionUtils {
+public final class SyntaxNodeExceptionUtils {
 
     private SyntaxNodeExceptionUtils() {
     }

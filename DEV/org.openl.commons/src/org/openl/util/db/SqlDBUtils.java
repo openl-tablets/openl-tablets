@@ -7,7 +7,7 @@ import java.sql.Statement;
 import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
-public class SqlDBUtils {
+public final class SqlDBUtils {
 
     private static final String UNEXPECTED_SQL_FAILURE = "Unexpected sql failure";
 

@@ -18,7 +18,7 @@ import org.openl.util.CollectionUtils;
  * @author Vladyslav Pikus
  */
 @JsonDeserialize(builder = SpreadsheetView.Builder.class)
-public class SpreadsheetView extends ExecutableView {
+public final class SpreadsheetView extends ExecutableView {
 
     protected static final int RESERVED_HEADER_HEIGHT = 1;
     private static final int RESERVED_STEPS_WIDTH = 1;
@@ -61,7 +61,7 @@ public class SpreadsheetView extends ExecutableView {
     @JsonPOJOBuilder(withPrefix = "")
     @Setter
     @Accessors(fluent = true)
-    public static class Builder extends ExecutableView.Builder<Builder> {
+    public static final class Builder extends ExecutableView.Builder<Builder> {
         private List<SpreadsheetRowView> rows;
         private List<SpreadsheetColumnView> columns;
         private SpreadsheetCellView[][] cells;

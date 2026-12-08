@@ -142,7 +142,7 @@ public final class JavaOpenClassCache {
         }
     }
 
-    private static class JavaOpenClassCacheHolder {
+    private static final class JavaOpenClassCacheHolder {
         private static final JavaOpenClassCache INSTANCE = new JavaOpenClassCache();
     }
 

@@ -270,7 +270,7 @@ final class FieldBoundNodeUsageCreator implements NodeUsageCreator {
         }
     }
 
-    private static class Holder {
+    private static final class Holder {
         private static final FieldBoundNodeUsageCreator INSTANCE = new FieldBoundNodeUsageCreator();
     }
 

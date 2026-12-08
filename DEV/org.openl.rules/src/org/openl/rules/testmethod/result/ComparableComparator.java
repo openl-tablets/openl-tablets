@@ -3,7 +3,7 @@ package org.openl.rules.testmethod.result;
 /**
  * @author Yury Molchan
  */
-class ComparableComparator<T extends Comparable<T>> extends GenericComparator<T> {
+final class ComparableComparator<T extends Comparable<T>> extends GenericComparator<T> {
 
     static final TestResultComparator INSTANCE = new ComparableComparator<>();
 

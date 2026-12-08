@@ -7,7 +7,7 @@ import org.openl.rules.helpers.IntRange;
 import org.openl.types.IOpenClass;
 import org.openl.util.ClassUtils;
 
-public class MatcherFactory {
+public final class MatcherFactory {
 
     private static final NumberMatchMatcher INTEGER = new NumberMatchMatcher(Integer.class, IntRange.class);
     private static final NumberMatchMatcher DOUBLE = new NumberMatchMatcher(Double.class, DoubleRange.class);

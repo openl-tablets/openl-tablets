@@ -116,7 +116,7 @@ public class CustomTemplatesResolver extends TemplatesResolver {
         return folder.toString().replace(File.separatorChar, '/');
     }
 
-    private static class TemplateResourceLoader implements ResourceLoader {
+    private static final class TemplateResourceLoader implements ResourceLoader {
         @Override
         public Resource getResource(String location) {
             return new FileSystemResource(location);

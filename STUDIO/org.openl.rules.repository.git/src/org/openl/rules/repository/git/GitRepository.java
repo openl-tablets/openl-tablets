@@ -4292,7 +4292,7 @@ public class GitRepository implements BranchRepository, IgnoringRepository, Clos
         }
     }
 
-    private class GitRevisionGetter implements RevisionGetter {
+    private final class GitRevisionGetter implements RevisionGetter {
 
         private final AtomicReference<@Nullable ObjectId> seen = new AtomicReference<>();
 
@@ -4396,7 +4396,7 @@ public class GitRepository implements BranchRepository, IgnoringRepository, Clos
         }
     }
 
-    private class ListFoldersCommand implements WalkCommand<List<FileData>> {
+    private final class ListFoldersCommand implements WalkCommand<List<FileData>> {
         @Override
         public List<FileData> apply(Repository repository,
                                     TreeWalk rootWalk,
@@ -4431,7 +4431,7 @@ public class GitRepository implements BranchRepository, IgnoringRepository, Clos
         }
     }
 
-    private class CheckCommand implements WalkCommand<FileData> {
+    private final class CheckCommand implements WalkCommand<FileData> {
         @Override
         public @Nullable FileData apply(Repository repository,
                                         TreeWalk rootWalk,
@@ -4443,7 +4443,7 @@ public class GitRepository implements BranchRepository, IgnoringRepository, Clos
         }
     }
 
-    private class ReadCommand implements WalkCommand<FileItem> {
+    private final class ReadCommand implements WalkCommand<FileItem> {
         @Override
         public @Nullable FileItem apply(Repository repository,
                                         TreeWalk rootWalk,

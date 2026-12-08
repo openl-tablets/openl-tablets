@@ -20,7 +20,7 @@ import org.openl.rules.util.dates.DateInterval;
  */
 @IgnoreVarargsMatching
 @Operator
-public class Operators {
+public final class Operators {
 
     private Operators() {
         // Utility class

@@ -55,7 +55,7 @@ import org.openl.util.text.LocationUtils;
 import org.openl.util.text.TextInterval;
 
 @Slf4j
-public class DataTableBindHelper {
+public final class DataTableBindHelper {
 
     private static final String ERROR_OCCURRED = "Error occurred: ";
 

@@ -9,7 +9,7 @@ import lombok.Getter;
 import org.openl.util.StringPool;
 
 @XmlRootElement
-public class NumericComparableString implements Comparable<NumericComparableString> {
+public final class NumericComparableString implements Comparable<NumericComparableString> {
 
     @Getter
     private final String value;

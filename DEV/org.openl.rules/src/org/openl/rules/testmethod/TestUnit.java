@@ -99,7 +99,7 @@ public class TestUnit extends BaseTestUnit {
         return false;
     }
 
-    public static class Builder implements ITestResultBuilder {
+    public static final class Builder implements ITestResultBuilder {
 
         @Getter
         private static final Builder instance = new Builder();

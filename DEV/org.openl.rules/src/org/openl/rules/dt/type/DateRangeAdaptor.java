@@ -5,7 +5,7 @@ import java.util.Date;
 import org.openl.rules.helpers.DateRange;
 import org.openl.rules.range.Range;
 
-public class DateRangeAdaptor implements IRangeAdaptor<DateRange, Long> {
+public final class DateRangeAdaptor implements IRangeAdaptor<DateRange, Long> {
 
     private static final class InstanceHolder {
         private static final DateRangeAdaptor INSTANCE = new DateRangeAdaptor();

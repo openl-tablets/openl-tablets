@@ -18,7 +18,7 @@ import lombok.experimental.Accessors;
 
 @Schema(description = "Access control entries for a specific resource")
 @JsonDeserialize(builder = AclResourceAccess.Builder.class)
-public class AclResourceAccess {
+public final class AclResourceAccess {
 
     @Getter
     @Parameter(description = "Resource reference (e.g., repo or project)")
@@ -48,7 +48,7 @@ public class AclResourceAccess {
     @JsonPOJOBuilder(withPrefix = "")
     @Setter
     @Accessors(fluent = true)
-    public static class Builder {
+    public static final class Builder {
         private AclResourceRef resourceRef;
         private List<AccessControlEntry> aces;
 

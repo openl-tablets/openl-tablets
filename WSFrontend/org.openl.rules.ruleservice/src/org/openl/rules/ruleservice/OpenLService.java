@@ -29,7 +29,7 @@ import org.openl.spring.env.PropertySourcesLoader;
  * OpenL RuleService is lazily initialized by the first call of the {@linkplain #call(String, String, Object...)}
  * and it can be reset for reinitialization by {@linkplain  #reset()} method.
  */
-public class OpenLService {
+public final class OpenLService {
 
     private static final String SERVICE_NOT_FOUND = "Service '%s' is not found.";
 
@@ -158,7 +158,7 @@ public class OpenLService {
     }
 
     @RequiredArgsConstructor(access = AccessLevel.PRIVATE)
-    private static class Invoker {
+    private static final class Invoker {
         private final Object instance;
         private final Method caller;
         private final Object[] args;

@@ -27,7 +27,7 @@ import org.slf4j.LoggerFactory;
  *
  * @author Yury Molchan
  */
-public class FileUtils {
+public final class FileUtils {
 
     private FileUtils() {
         // Utility class

@@ -3,7 +3,7 @@ package org.openl.rules.table;
 /**
  * Helper class, that provides methods for creation logical tables and calculating logical columns and rows.
  */
-public class LogicalTableHelper {
+public final class LogicalTableHelper {
 
     private LogicalTableHelper() {
     }

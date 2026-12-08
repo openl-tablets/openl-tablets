@@ -70,7 +70,7 @@ public class TestMethodNodeBinder extends DataNodeBinder {
         return boundNode;
     }
 
-    private static class TestedMethodBindingDetails {
+    private static final class TestedMethodBindingDetails {
         TestMethodBoundNode testMethodBoundNode;
         IOpenMethod testedMethod;
         TestMethodOpenClass testMethodOpenClass;
@@ -84,7 +84,7 @@ public class TestMethodNodeBinder extends DataNodeBinder {
      * fewest errors. The bindings without errors are collected when there are several of them, and so are the
      * bindings that tie on the fewest errors: none of them is a better guess than another.
      */
-    private static class TestedMethodBindingSelection {
+    private static final class TestedMethodBindingSelection {
         TestedMethodBindingDetails best;
         boolean hasNoErrorBinding;
         List<TestedMethodBindingDetails> noErrorsCases;

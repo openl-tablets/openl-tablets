@@ -14,7 +14,7 @@ public final class XlsModuleOpenClassHolder {
     private XlsModuleOpenClassHolder() {
     }
 
-    private static class XlsModuleOpenClassHolderHolder {
+    private static final class XlsModuleOpenClassHolderHolder {
         private static final XlsModuleOpenClassHolder INSTANCE = new XlsModuleOpenClassHolder();
     }
 

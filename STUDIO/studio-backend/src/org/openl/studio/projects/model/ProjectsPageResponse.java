@@ -23,7 +23,7 @@ import org.openl.studio.projects.model.project.status.ProjectStatusViewModel;
  * Compile statuses are present only when the client requests them and apply to the returned page content.
  */
 @Getter
-public class ProjectsPageResponse extends PageResponse<ProjectViewModel> {
+public final class ProjectsPageResponse extends PageResponse<ProjectViewModel> {
 
     @Parameter(description = "Per-status project counts. Present only when the summary is requested.")
     @JsonInclude(JsonInclude.Include.NON_NULL)

@@ -22,7 +22,7 @@ import lombok.experimental.Accessors;
  */
 @JsonInclude(JsonInclude.Include.NON_EMPTY)
 @Schema(description = "A graph node of a datatype table")
-public class DatatypeNodeView extends TableNodeView {
+public final class DatatypeNodeView extends TableNodeView {
 
     @Schema(description = "Identifier of the datatype this one extends, absent when it extends nothing of this graph")
     @JsonProperty("extends")

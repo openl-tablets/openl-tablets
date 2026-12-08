@@ -3,7 +3,7 @@ package org.openl.rules.webstudio.web.repository;
 import org.openl.rules.repository.api.BranchRepository;
 import org.openl.rules.repository.api.Repository;
 
-public class DeploymentRepositoriesUtil {
+public final class DeploymentRepositoriesUtil {
     private DeploymentRepositoriesUtil() {
     }
 

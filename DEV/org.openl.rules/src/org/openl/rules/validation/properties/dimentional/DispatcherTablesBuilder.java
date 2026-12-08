@@ -9,7 +9,7 @@ import org.openl.types.IOpenMethod;
  *
  * @author DLiauchuk
  */
-public class DispatcherTablesBuilder {
+public final class DispatcherTablesBuilder {
 
     private DispatcherTablesBuilder() {
         // Utility class

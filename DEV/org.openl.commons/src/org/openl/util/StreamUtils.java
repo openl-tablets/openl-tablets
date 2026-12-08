@@ -14,7 +14,7 @@ import java.util.stream.Collectors;
  *
  * @author Yury Molchan
  */
-public class StreamUtils {
+public final class StreamUtils {
 
     private StreamUtils() {
         // Utility class

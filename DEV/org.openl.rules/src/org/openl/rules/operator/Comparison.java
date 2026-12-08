@@ -36,7 +36,7 @@ import org.openl.rules.annotations.Operator;
 @SuppressWarnings({"java:S2234", "java:S100"})
 @IgnoreVarargsMatching
 @Operator
-public class Comparison {
+public final class Comparison {
 
     private Comparison() {
         // Utility class

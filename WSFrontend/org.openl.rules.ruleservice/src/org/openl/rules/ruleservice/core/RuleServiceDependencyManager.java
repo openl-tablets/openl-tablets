@@ -29,7 +29,7 @@ public class RuleServiceDependencyManager extends AbstractDependencyManager {
     private final ThreadLocal<Deque<CompilationInfo>> compilationInfoThreadLocal = ThreadLocal
             .withInitial(ArrayDeque::new);
 
-    private static class CompilationInfo {
+    private static final class CompilationInfo {
         long time;
         long embeddedTime;
     }

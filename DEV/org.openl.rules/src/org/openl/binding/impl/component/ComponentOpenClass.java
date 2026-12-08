@@ -74,7 +74,7 @@ public class ComponentOpenClass extends ADynamicClass {
         return res;
     }
 
-    private class DefaultInitializer implements IOpenMethod {
+    private final class DefaultInitializer implements IOpenMethod {
         private final List<IBoundNode> boundNodes = new ArrayList<>();
 
         public void addNode(IBoundNode node) {

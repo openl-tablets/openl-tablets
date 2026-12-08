@@ -13,7 +13,7 @@ import org.openl.rules.util.DecimalArithmetic;
 /**
  * @author DLiauchuk
  */
-public class MathUtils {
+public final class MathUtils {
 
     private MathUtils() {
         // Utility class

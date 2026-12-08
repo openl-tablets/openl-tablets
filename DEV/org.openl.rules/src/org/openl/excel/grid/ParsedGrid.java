@@ -353,7 +353,7 @@ public class ParsedGrid extends AGrid {
     private record CellRowCol(int row, int col) {
     }
 
-    private class WorkbookSaveListener implements XlsWorkbookListener {
+    private final class WorkbookSaveListener implements XlsWorkbookListener {
         @Override
         public void beforeSave(XlsWorkbookSourceCodeModule workbookSourceCodeModule) {
             // Do nothing

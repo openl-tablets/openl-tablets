@@ -44,7 +44,7 @@ final class StringLiteralNodeUsageCreator implements NodeUsageCreator {
         return Optional.of(new StringLiteralUsage(start, end, (String) literal.getValue(), literal.getSyntaxNode()));
     }
 
-    private static class Holder {
+    private static final class Holder {
         private static final StringLiteralNodeUsageCreator INSTANCE = new StringLiteralNodeUsageCreator();
     }
 

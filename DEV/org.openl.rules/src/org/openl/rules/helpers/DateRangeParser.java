@@ -5,7 +5,7 @@ import java.util.regex.Pattern;
 
 import org.openl.rules.range.RangeParser;
 
-public class DateRangeParser {
+public final class DateRangeParser {
 
     /**
      * A date in the US form {@code 12/31/2024} or in the ISO form {@code 2024-12-31}, with an optional time

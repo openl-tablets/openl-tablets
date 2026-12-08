@@ -5,7 +5,7 @@ import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import java.util.regex.Pattern;
 
-public class StringTool {
+public final class StringTool {
 
     private StringTool() {
         // Utility class

@@ -27,7 +27,7 @@ import org.openl.util.CollectionUtils;
 import org.openl.util.StringUtils;
 
 @Slf4j
-public class OpenAPITypeUtils {
+public final class OpenAPITypeUtils {
 
 
     protected static final Map<String, TypeInfo> PRIMITIVE_CLASSES = initPrimitiveMap();

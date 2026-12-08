@@ -16,7 +16,7 @@ import org.openl.rules.xls.merge.diff.XlsMatch;
  *
  * @author Vladyslav Pikus
  */
-public class HSSFPaletteMatcher {
+public final class HSSFPaletteMatcher {
 
     private HSSFPaletteMatcher() {
         // Utility class

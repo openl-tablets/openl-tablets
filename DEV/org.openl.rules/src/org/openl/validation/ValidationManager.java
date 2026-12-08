@@ -11,7 +11,7 @@ import org.openl.binding.IBindingContext;
 import org.openl.message.OpenLMessagesUtils;
 import org.openl.types.IOpenClass;
 
-public class ValidationManager {
+public final class ValidationManager {
 
     private ValidationManager() {
         // Utility class

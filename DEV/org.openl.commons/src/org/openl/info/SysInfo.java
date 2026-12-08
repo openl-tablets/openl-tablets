@@ -12,7 +12,7 @@ import java.util.Map;
 import java.util.function.Supplier;
 import java.util.stream.Stream;
 
-public class SysInfo {
+public final class SysInfo {
 
     private SysInfo() {
         // Utility class

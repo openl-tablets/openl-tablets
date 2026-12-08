@@ -16,7 +16,7 @@ import io.swagger.v3.oas.annotations.media.Schema;
  * @author Vladyslav Pikus
  */
 @JsonDeserialize(builder = TestView.Builder.class)
-public class TestView extends AbstractDataView implements EditableTableView {
+public final class TestView extends AbstractDataView implements EditableTableView {
 
     public static final String TABLE_TYPE = "Test";
 
@@ -39,7 +39,7 @@ public class TestView extends AbstractDataView implements EditableTableView {
     }
 
     @JsonPOJOBuilder(withPrefix = "")
-    public static class Builder extends AbstractDataView.Builder<Builder> {
+    public static final class Builder extends AbstractDataView.Builder<Builder> {
         private String testedTableName;
 
         private Builder() {

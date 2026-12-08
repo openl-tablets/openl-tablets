@@ -2,7 +2,7 @@ package org.openl.rules.convertor;
 
 import java.util.Locale;
 
-class LocaleDependConvertor {
+final class LocaleDependConvertor {
 
     private LocaleDependConvertor() {
     }

@@ -1,6 +1,6 @@
 package org.openl.rules.testmethod;
 
-public class TestMethodHelper {
+public final class TestMethodHelper {
 
     private TestMethodHelper() {
         // Utility class

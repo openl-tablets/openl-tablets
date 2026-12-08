@@ -10,7 +10,7 @@ import org.jspecify.annotations.Nullable;
 import org.openl.rules.helpers.NumberUtils;
 import org.openl.util.ClassUtils;
 
-public class TestResultComparatorFactory {
+public final class TestResultComparatorFactory {
 
     private TestResultComparatorFactory() {
     }

@@ -30,7 +30,7 @@ import org.openl.util.StringUtils;
  *
  * @author Vladyslav Pikus
  */
-public class OpenApiGenerator {
+public final class OpenApiGenerator {
 
     private final RulesInstantiationStrategy instantiationStrategy;
     private final CompiledOpenClass compiledOpenClass;

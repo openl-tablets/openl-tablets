@@ -841,16 +841,16 @@ public class DecisionTableMetaInfoReader extends AMethodMetaInfoReader<DecisionT
 
     private static class HeaderMetaInfo {
         @Getter
-        String header;
+        final String header;
         @Getter
-        String[] parameterNames;
-        String statement;
+        final String[] parameterNames;
+        final String statement;
         @Getter
-        IOpenClass[] columnTypes;
+        final IOpenClass[] columnTypes;
         @Getter
-        String additionalDetails;
+        final String additionalDetails;
         @Getter
-        String url;
+        final String url;
 
         public HeaderMetaInfo(String headerName,
                               String[] parameterNames,

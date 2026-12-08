@@ -4,7 +4,7 @@ import org.openl.IOpenRunner;
 import org.openl.binding.IBoundMethodNode;
 import org.openl.binding.IBoundNode;
 
-class SimpleRunner implements IOpenRunner {
+final class SimpleRunner implements IOpenRunner {
 
     static final SimpleRunner SIMPLE_RUNNER = new SimpleRunner();
 

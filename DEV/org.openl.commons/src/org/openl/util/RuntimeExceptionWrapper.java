@@ -9,7 +9,7 @@ package org.openl.util;
 /**
  * @author snshor
  */
-public class RuntimeExceptionWrapper {
+public final class RuntimeExceptionWrapper {
 
     private RuntimeExceptionWrapper() {
         // Utility class

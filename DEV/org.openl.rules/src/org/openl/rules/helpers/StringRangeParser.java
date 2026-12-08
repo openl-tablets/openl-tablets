@@ -9,7 +9,7 @@ public final class StringRangeParser {
     public static final String MAX_VALUE = String.valueOf(Character.MAX_VALUE);
     public static final String MIN_VALUE = String.valueOf(Character.MIN_VALUE);
 
-    private static class StringRangeParserHolder {
+    private static final class StringRangeParserHolder {
         private static final StringRangeParser INSTANCE = new StringRangeParser();
     }
 

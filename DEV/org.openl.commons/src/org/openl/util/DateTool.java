@@ -7,7 +7,7 @@ import org.jspecify.annotations.Nullable;
 
 import org.openl.rules.util.dates.DateInterval;
 
-public class DateTool {
+public final class DateTool {
 
     private DateTool() {
         // Utility class

@@ -73,7 +73,7 @@ final class MethodBoundNodeUsageCreator implements NodeUsageCreator {
         return caller.getMethod();
     }
 
-    private static class Holder {
+    private static final class Holder {
         private static final MethodBoundNodeUsageCreator INSTANCE = new MethodBoundNodeUsageCreator();
     }
 

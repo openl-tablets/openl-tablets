@@ -9,7 +9,7 @@ import java.nio.file.Path;
  *
  * @author Yury Molchan
  */
-public class ObjectUtils {
+public final class ObjectUtils {
 
     private ObjectUtils() {
         // Utility class

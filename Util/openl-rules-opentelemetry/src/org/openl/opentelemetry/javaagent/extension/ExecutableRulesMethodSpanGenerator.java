@@ -32,7 +32,7 @@ public class ExecutableRulesMethodSpanGenerator implements TypeInstrumentation {
     }
 
     @SuppressWarnings("unused")
-    public static class MethodAdvice {
+    public static final class MethodAdvice {
 
         private MethodAdvice() {
             // Byte Buddy inlines the static advice methods; the class is never instantiated.

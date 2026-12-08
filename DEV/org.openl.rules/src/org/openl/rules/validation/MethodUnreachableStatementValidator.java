@@ -22,9 +22,9 @@ import org.openl.validation.ValidationResult;
 /**
  * @author Vladyslav Pikus
  */
-public class MethodUnreachableStatementValidator implements IOpenLValidator {
+public final class MethodUnreachableStatementValidator implements IOpenLValidator {
 
-    private static class Holder {
+    private static final class Holder {
         private static final MethodUnreachableStatementValidator INSTANCE = new MethodUnreachableStatementValidator();
     }
 

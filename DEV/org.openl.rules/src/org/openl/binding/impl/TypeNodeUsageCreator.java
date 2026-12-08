@@ -132,7 +132,7 @@ final class TypeNodeUsageCreator implements NodeUsageCreator {
         return res instanceof IdentifierNode in ? in : null;
     }
 
-    private static class Holder {
+    private static final class Holder {
         private static final TypeNodeUsageCreator INSTANCE = new TypeNodeUsageCreator();
     }
 

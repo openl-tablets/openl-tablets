@@ -17,7 +17,7 @@ import org.openl.rules.util.InputStatistics.InputStatsFloat;
  * Supports various numeric types including primitive numbers wrapped in Number class, BigDecimal,
  * and BigInteger. The class implements both Pearson correlation coefficient and R-squared calculations.
  */
-public class Correl {
+public final class Correl {
 
     /**
      * Private constructor to prevent instantiation of this utility class.

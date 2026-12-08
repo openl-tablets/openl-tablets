@@ -12,7 +12,7 @@ import org.openl.exception.OpenLCompilationException;
 import org.openl.exception.OpenLException;
 import org.openl.syntax.ISyntaxNode;
 
-public class OpenLMessagesUtils {
+public final class OpenLMessagesUtils {
 
     private OpenLMessagesUtils() {
     }

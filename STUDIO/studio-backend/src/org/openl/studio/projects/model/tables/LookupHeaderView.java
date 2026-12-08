@@ -19,7 +19,7 @@ import io.swagger.v3.oas.annotations.media.Schema;
  * @author Vladyslav Pikus
  */
 @JsonDeserialize(builder = LookupHeaderView.Builder.class)
-public class LookupHeaderView extends ARuleHeaderView {
+public final class LookupHeaderView extends ARuleHeaderView {
 
     /**
      * Child headers for hierarchical header structures (e.g., sub-columns under a header).

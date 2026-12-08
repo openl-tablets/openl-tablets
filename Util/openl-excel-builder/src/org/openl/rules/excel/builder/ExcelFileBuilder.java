@@ -36,7 +36,7 @@ import org.openl.util.CollectionUtils;
  * Build the xlsx datatype spreadsheet from the given data type list
  */
 @Slf4j
-public class ExcelFileBuilder {
+public final class ExcelFileBuilder {
 
 
     private ExcelFileBuilder() {

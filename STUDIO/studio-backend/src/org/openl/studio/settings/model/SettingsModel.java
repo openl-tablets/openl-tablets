@@ -9,7 +9,7 @@ import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.Accessors;
 
-public class SettingsModel {
+public final class SettingsModel {
 
     @Getter
     @Parameter(description = "User management mode")
@@ -42,7 +42,7 @@ public class SettingsModel {
 
     @Setter
     @Accessors(fluent = true)
-    public static class Builder {
+    public static final class Builder {
         private UserManagementMode userMode;
         private SupportedFeaturesModel supportedFeatures;
         private List<String> scripts;

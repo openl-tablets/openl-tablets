@@ -10,7 +10,7 @@ public final class MaxThreadsForCompileSemaphore {
     private MaxThreadsForCompileSemaphore() {
     }
 
-    private static class MaxThreadsForCompileSemaphoreHolder {
+    private static final class MaxThreadsForCompileSemaphoreHolder {
         private static final MaxThreadsForCompileSemaphore INSTANCE = new MaxThreadsForCompileSemaphore();
     }
 

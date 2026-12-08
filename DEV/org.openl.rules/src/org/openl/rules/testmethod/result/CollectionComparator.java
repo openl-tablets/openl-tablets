@@ -6,7 +6,7 @@ import java.util.Iterator;
 /**
  * @author Yury Molchan
  */
-class CollectionComparator extends GenericComparator<Collection<?>> {
+final class CollectionComparator extends GenericComparator<Collection<?>> {
 
     static final TestResultComparator INSTANCE = new CollectionComparator();
 

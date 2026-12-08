@@ -8,7 +8,7 @@ import org.openl.util.StringUtils;
  *
  * @author Yury Molchan
  */
-public class ArraySplitter {
+public final class ArraySplitter {
 
     private ArraySplitter() {
         // Utility class

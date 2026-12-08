@@ -2,7 +2,7 @@ package org.openl.rules.context;
 
 import java.util.Locale;
 
-public class RulesRuntimeContextFactory {
+public final class RulesRuntimeContextFactory {
 
     private RulesRuntimeContextFactory() {
         // Utility class
