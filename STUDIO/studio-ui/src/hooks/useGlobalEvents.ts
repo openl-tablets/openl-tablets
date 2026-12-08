@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useState } from 'react'
 
 /**
- * Listens for the dialog-opening event the legacy pages dispatch, and closes the dialog again.
+ * Listens for the event a screen dispatches to open a dialog mounted once in the layout, and closes the dialog
+ * again.
  *
  * A dialog is closed by re-dispatching its own event with no detail, so the same event name is the whole
  * protocol: one side opens with a payload, the other clears it.

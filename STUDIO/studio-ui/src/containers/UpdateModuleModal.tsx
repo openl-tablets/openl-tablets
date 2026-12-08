@@ -5,7 +5,7 @@ import { WORKBOOK_EXTENSIONS } from 'utils/workbooks'
 import { UpdateFileModal } from './projects/UpdateFileModal'
 
 /**
- * Detail passed from the legacy JSF editor shell via the {@code openUpdateModuleModal} event.
+ * Detail passed by the editor via the {@code openUpdateModuleModal} event.
  */
 export interface UpdateModuleModalDetail {
     projectId: string
@@ -16,9 +16,8 @@ export interface UpdateModuleModalDetail {
 }
 
 /**
- * Replaces the open module's rules file, standing in for the RichFaces "Update module" popup. It is the
- * shared update dialog restricted to Excel files, mounted once in {@link DefaultLayout} and opened by the
- * legacy shell.
+ * Replaces the open module's rules file. It is the shared update dialog restricted to Excel files, mounted
+ * once in {@link DefaultLayout} and opened by the editor.
  *
  * @example globalThis.dispatchEvent(new CustomEvent('openUpdateModuleModal', {detail: {projectId, modulePath}}))
  */

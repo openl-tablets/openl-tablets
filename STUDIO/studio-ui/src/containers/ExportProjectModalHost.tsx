@@ -2,7 +2,7 @@ import React from 'react'
 import { useEventProject, type EventProjectDetail } from 'hooks'
 import { ExportProjectModal } from 'containers/projects/ExportProjectModal'
 
-/** Detail passed from the legacy JSF editor shell via the {@code openExportProjectModal} event. */
+/** Detail passed by the editor via the {@code openExportProjectModal} event. */
 interface ExportProjectModalDetail extends EventProjectDetail {
     /**
      * Project-relative path of a single file to export, e.g. the rules file of the open module. Omit it
@@ -12,7 +12,7 @@ interface ExportProjectModalDetail extends EventProjectDetail {
 }
 
 /**
- * Opens the shared Export dialog for the project the legacy editor has open, or for one file of it.
+ * Opens the shared Export dialog for the project the editor has open, or for one file of it.
  *
  * The dialog is the one the Projects tab uses: it downloads the workspace copy or any earlier revision.
  *

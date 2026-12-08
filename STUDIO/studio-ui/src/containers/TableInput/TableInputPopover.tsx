@@ -28,10 +28,10 @@ interface TableInputPopoverProps {
 }
 
 /**
- * A drop-down under a button of the legacy table page.
+ * A drop-down under the button that opened it.
  *
- * The page and the React app share one document, so the popover hangs under the button by its viewport
- * rectangle. An outside click closes it, as the legacy drop-downs did.
+ * The popover is mounted apart from the button, so it hangs under the button by its viewport rectangle. An
+ * outside click closes it.
  */
 export const TableInputPopover: React.FC<TableInputPopoverProps> = ({
     open,

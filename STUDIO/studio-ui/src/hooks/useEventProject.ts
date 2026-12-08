@@ -6,7 +6,7 @@ import { useAppStore } from '../store'
 import i18next from 'i18next'
 import type { Project } from '../types/projects'
 
-/** What every dialog opened from the legacy editor shell is given: the project to act on. */
+/** What every dialog opened by an event is given: the project to act on. */
 export interface EventProjectDetail {
     projectId: string
 }
@@ -21,10 +21,10 @@ interface EventProject<D> {
 }
 
 /**
- * Opens a shared project dialog on request from the legacy editor shell.
+ * Opens a shared project dialog on request from a screen.
  *
- * The shell sends the project id alone and the project is read here, so the editor page keeps no REST
- * calls of its own and every dialog is handed the same project the Projects tab works with.
+ * The screen sends the project id alone and the project is read here, so every dialog is handed the same
+ * project the Projects tab works with.
  *
  * A project that cannot be read leaves the dialog closed and reports why, rather than opening it empty.
  *
@@ -52,8 +52,8 @@ export const useEventProject = <D extends EventProjectDetail>(
             return
         }
         let active = true
-        // The read takes as long as the design repository does, and the legacy page has no spinner of its
-        // own, so the shared overlay both shows the work and blocks a second click from starting it again.
+        // The read takes as long as the design repository does, so the shared overlay both shows the work and
+        // blocks a second click from starting it again.
         showLoader()
         getProject(projectId, {}, LOCAL_LOAD_API_OPTIONS)
             .then(loaded => {
