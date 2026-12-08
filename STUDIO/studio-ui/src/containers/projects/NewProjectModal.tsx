@@ -540,18 +540,17 @@ export const NewProjectModal = ({
                 status: 'OPENED',
                 ...(repositorySupportsBranches ? { branch: branch.trim() } : {}),
             })
-        } else {
-            return await createProject(repository.id, trimmedName, {
-                files: contentFiles(),
-                ...(mode === 'openapi' ? { openApi } : {}),
-                path: mode === 'archive' ? archivePath() : repositoryPath(),
-                comment: repositorySupportsComments ? comment.trim() || undefined : undefined,
-                // Every source opens the new project, so an uploaded archive is no longer the odd
-                // one out that lands closed.
-                status: 'OPENED',
-                ...(repositorySupportsBranches ? { branch: branch.trim() } : {}),
-            })
         }
+        return await createProject(repository.id, trimmedName, {
+            files: contentFiles(),
+            ...(mode === 'openapi' ? { openApi } : {}),
+            path: mode === 'archive' ? archivePath() : repositoryPath(),
+            comment: repositorySupportsComments ? comment.trim() || undefined : undefined,
+            // Every source opens the new project, so an uploaded archive is no longer the odd
+            // one out that lands closed.
+            status: 'OPENED',
+            ...(repositorySupportsBranches ? { branch: branch.trim() } : {}),
+        })
     }
 
     const submit = async () => {

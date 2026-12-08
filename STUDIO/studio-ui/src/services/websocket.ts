@@ -182,7 +182,7 @@ class WebSocketService {
                     body: message.body,
                     headers: message.headers,
                     command: message.command,
-                    destination: destination // Use the subscription destination instead of message.destination
+                    destination // Use the subscription destination instead of message.destination
                 }
                 callback(wsMessage)
             }, { id })

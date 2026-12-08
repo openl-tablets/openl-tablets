@@ -12,7 +12,7 @@ export const useScript = (src: string | string[] | undefined) => {
             scripts = [src]
         }
         // Load all scripts sequentially
-        for (let script of scripts) {
+        for (const script of scripts) {
             const newScript = document.createElement('script')
 
             newScript.type = 'text/javascript'

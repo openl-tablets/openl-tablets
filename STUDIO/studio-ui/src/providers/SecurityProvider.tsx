@@ -33,13 +33,8 @@ export const SecurityProvider: FC<PropsWithChildren> = ({ children }) => {
     useEffect(() => {
         const version = openlInfo?.['openl.version'] || ''
         const buildNumber = openlInfo?.['openl.build.number'] || ''
-        const snapshotRE = /-SNAPSHOT/
-        // If the version ends with -SNAPSHOT, we don't want to show it in the UI. Replace it with the build number.
-        if (snapshotRE.test(version)) {
-            setAppVersion(`${version.replace(snapshotRE, '')}-${buildNumber}`)
-        } else {
-            setAppVersion(version)
-        }
+        // A snapshot is told from the others of its version by its build number.
+        setAppVersion(version.replace('-SNAPSHOT', `-${buildNumber}`))
 
     }, [openlInfo])
 
