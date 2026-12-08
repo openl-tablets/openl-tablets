@@ -113,7 +113,7 @@ public class TableVersionService {
         String candidate;
         do {
             variant++;
-            candidate = "%d.%d.%d".formatted(major, minor, variant);
+            candidate = major + "." + minor + "." + variant;
         } while (taken.contains(candidate));
         return candidate;
     }

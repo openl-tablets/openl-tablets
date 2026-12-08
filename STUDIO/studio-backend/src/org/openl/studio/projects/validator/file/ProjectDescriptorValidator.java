@@ -326,7 +326,7 @@ public class ProjectDescriptorValidator implements Validator {
 
     /** The module's field, named so the reader is told which of them the write is refused over. */
     private static String field(int index, String name) {
-        return "%s[%d].%s".formatted(MODULES_FIELD, index, name);
+        return MODULES_FIELD + "[" + index + "]." + name;
     }
 
     /**

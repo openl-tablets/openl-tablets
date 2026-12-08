@@ -15,6 +15,7 @@ import java.util.Map;
 import java.util.Set;
 
 import org.junit.jupiter.api.Test;
+import org.junitpioneer.jupiter.DefaultLocale;
 
 import org.openl.rules.enumeration.UsStatesEnum;
 import org.openl.rules.lang.xls.syntax.TableSyntaxNode;
@@ -42,6 +43,12 @@ class TableVersionServiceTest {
         // A number longer than the engine orders by is one of those, rather than an arithmetic failure.
         assertEquals("0.0.1", TableVersionService.next("2147483648.0.0", Set.of()));
         assertEquals("999999999.0.1", TableVersionService.next("999999999.0.0", Set.of()));
+    }
+
+    @Test
+    @DefaultLocale("ar-EG")
+    void writesTheNextVersionInTheDigitsTheEngineReadsUnderALocaleWithDigitsOfItsOwn() {
+        assertEquals("1.4.8", TableVersionService.next("1.4.7", Set.of()));
     }
 
     @Test
