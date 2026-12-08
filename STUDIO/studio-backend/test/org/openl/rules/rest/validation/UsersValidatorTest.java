@@ -58,7 +58,7 @@ class UsersValidatorTest extends AbstractConstraintValidatorTest {
     @Test
     void testUserInfo_firstName_notValid() {
         var userInfoModel = getValidUserInfoModel();
-        String wrongFirstName = RandomStringUtils.random(26, "John");
+        String wrongFirstName = RandomStringUtils.insecure().next(26, "John");
         userInfoModel.setFirstName(wrongFirstName);
         var bindingResult = validateAndGetResult(userInfoModel);
         assertFieldError("firstName", MUST_BE_LESS_THAN_25, wrongFirstName, bindingResult.getFieldError("firstName"));
@@ -67,7 +67,7 @@ class UsersValidatorTest extends AbstractConstraintValidatorTest {
     @Test
     void testUserInfo_lastName_notValid() {
         var userInfoModel = getValidUserInfoModel();
-        String wrongLastName = RandomStringUtils.random(26, "Smith");
+        String wrongLastName = RandomStringUtils.insecure().next(26, "Smith");
         userInfoModel.setLastName(wrongLastName);
         var bindingResult = validateAndGetResult(userInfoModel);
         assertFieldError("lastName", MUST_BE_LESS_THAN_25, wrongLastName, bindingResult.getFieldError("lastName"));
@@ -76,7 +76,7 @@ class UsersValidatorTest extends AbstractConstraintValidatorTest {
     @Test
     void testUserInfo_displayName_notValid() {
         var userInfoModel = getValidUserInfoModel();
-        String wrongDisplayName = RandomStringUtils.random(65, "John Smith");
+        String wrongDisplayName = RandomStringUtils.insecure().next(65, "John Smith");
         userInfoModel.setDisplayName(wrongDisplayName);
         var bindingResult = validateAndGetResult(userInfoModel);
         assertFieldError("displayName",
@@ -129,7 +129,7 @@ class UsersValidatorTest extends AbstractConstraintValidatorTest {
     @Test
     void testEditUser_password_notValid() {
         var userEditModel = getValidUserEditModel();
-        String wrongPassword = RandomStringUtils.random(26, "pass");
+        String wrongPassword = RandomStringUtils.insecure().next(26, "pass");
         userEditModel.setPassword(wrongPassword);
         var bindingResult = validateAndGetResult(userEditModel);
         assertFieldError("password", MUST_BE_LESS_THAN_25, wrongPassword, bindingResult.getFieldError("password"));
@@ -202,7 +202,7 @@ class UsersValidatorTest extends AbstractConstraintValidatorTest {
                 wrongInternalPassword,
                 bindingResult.getFieldError("internalPassword"));
 
-        wrongInternalPassword = new InternalPasswordModel().setPassword(RandomStringUtils.random(26, "pass"));
+        wrongInternalPassword = new InternalPasswordModel().setPassword(RandomStringUtils.insecure().next(26, "pass"));
         userCreateModel.setInternalPassword(wrongInternalPassword);
         bindingResult = validateAndGetResult(userCreateModel);
         assertFieldError("internalPassword",
@@ -216,7 +216,7 @@ class UsersValidatorTest extends AbstractConstraintValidatorTest {
         when(userManagementService.getUser(anyString())).thenReturn(null);
         var userCreateModel = getValidUserCreateModel();
 
-        String wrongUsername = RandomStringUtils.random(26, "jsmith");
+        String wrongUsername = RandomStringUtils.insecure().next(26, "jsmith");
         userCreateModel.setUsername(wrongUsername);
         var bindingResult = validateAndGetResult(userCreateModel);
         assertFieldError("username", MUST_BE_LESS_THAN_25, wrongUsername, bindingResult.getFieldError("username"));

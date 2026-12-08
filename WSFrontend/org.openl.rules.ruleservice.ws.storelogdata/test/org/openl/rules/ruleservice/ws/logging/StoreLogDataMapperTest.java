@@ -31,15 +31,15 @@ import org.openl.rules.ruleservice.storelogdata.annotation.Value;
 
 class StoreLogDataMapperTest {
 
-    private static final String SOME_VALUE = RandomStringUtils.random(10, true, true);
+    private static final String SOME_VALUE = RandomStringUtils.insecure().next(10, true, true);
 
     @Test
     void testPublisherFilteringMapping() {
         var mapper = new StoreLogDataMapper();
 
         var storeLogData = new StoreLogData();
-        final String customString1 = RandomStringUtils.random(10, true, true);
-        final String customString2 = RandomStringUtils.random(10, true, true);
+        final String customString1 = RandomStringUtils.insecure().next(10, true, true);
+        final String customString2 = RandomStringUtils.insecure().next(10, true, true);
 
         Map<String, Object> customValues = storeLogData.getCustomValues();
         customValues.put("customString1", customString1);
@@ -62,7 +62,7 @@ class StoreLogDataMapperTest {
         var mapper = new StoreLogDataMapper();
 
         var storeLogData = new StoreLogData();
-        final String customString1 = RandomStringUtils.random(10, true, true);
+        final String customString1 = RandomStringUtils.insecure().next(10, true, true);
 
         Map<String, Object> customValues = storeLogData.getCustomValues();
         customValues.put("customString1", " " + customString1 + " ");
@@ -81,21 +81,21 @@ class StoreLogDataMapperTest {
     void testSimpleMapping() throws Exception {
         var storeLogData = new StoreLogData();
 
-        final String customString1 = RandomStringUtils.random(10, true, true);
-        final String customString2 = RandomStringUtils.random(10, true, true);
-        final String customString3 = RandomStringUtils.random(10, true, true);
+        final String customString1 = RandomStringUtils.insecure().next(10, true, true);
+        final String customString2 = RandomStringUtils.insecure().next(10, true, true);
+        final String customString3 = RandomStringUtils.insecure().next(10, true, true);
 
         Map<String, Object> customValues = storeLogData.getCustomValues();
         customValues.put("customString1", customString1);
         customValues.put("customString2", customString2);
         customValues.put("customString3", customString3);
 
-        final String request = RandomStringUtils.random(10);
-        final String response = RandomStringUtils.random(10);
+        final String request = RandomStringUtils.insecure().next(10);
+        final String response = RandomStringUtils.insecure().next(10);
         storeLogData.setServiceMethod(StoreLogDataMapperTest.class.getDeclaredMethod("testSimpleMapping"));
-        final String url = RandomStringUtils.random(10);
+        final String url = RandomStringUtils.insecure().next(10);
         final var publisher = PublisherType.RESTFUL;
-        final String serviceName = RandomStringUtils.random(10);
+        final String serviceName = RandomStringUtils.insecure().next(10);
 
         final ZonedDateTime incomingMessageTime = ZonedDateTime.now();
         final var outcomingMessageTime = ZonedDateTime.now().plus(1, ChronoUnit.MINUTES);

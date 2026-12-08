@@ -121,7 +121,7 @@ class ExecutionValueLevelsTest {
     @Test
     void leavesOutTheFieldsTheObjectMapperLeavesOut() {
         var withoutNulls = new ExecutionValueLevels(new ObjectMapper()
-                .setSerializationInclusion(JsonInclude.Include.NON_NULL));
+                .setDefaultPropertyInclusion(JsonInclude.Include.NON_NULL));
         var driver = new Driver(null, 25, List.of());
 
         assertEquals(List.of("age", "licenses"), names(withoutNulls.levelOf(driver, 0, 100)));
