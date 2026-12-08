@@ -154,14 +154,11 @@ export interface BranchInfo {
     base?: boolean
 }
 
-// Modal detail passed from RichFaces via CustomEvent
+/** What the merge dialog is opened with. */
 export interface MergeModalDetail {
     projectId: string
     projectName: string
-    repositoryId: string
-    repositoryType: string
     currentBranch: string
-    targetBranch?: string
     branches: BranchInfo[]
     initialStep?: MergeStep
     onSuccess?: () => void

@@ -94,8 +94,7 @@ export const MergeModal: React.FC = () => {
     }, [detail, checkExistingConflicts])
 
     const handleClose = useCallback(() => {
-        // Dispatch event to notify RichFaces. The same event is consumed by
-        // `useGlobalEvents` above, which resets `detail` to null; that drives
+        // The event is consumed by `useGlobalEvents` above, which resets `detail` to null; that drives
         // the close-effect (sets `visible` to false). Resetting `detail` before
         // `visible` avoids rendering stale step content inside Ant Design's
         // leave animation (visible to users in unit tests where CSS animations
@@ -124,7 +123,7 @@ export const MergeModal: React.FC = () => {
             handleClose()
         }
 
-        // Call the success callback passed from RichFaces
+        // The screen the dialog was opened from reads the merged project again.
         detail?.onSuccess?.()
     }, [t, notification, handleClose, detail])
 
@@ -219,9 +218,6 @@ export const MergeModal: React.FC = () => {
                         onMergeSuccess={handleMergeSuccess}
                         onMergingChange={setMerging}
                         projectId={detail.projectId}
-                        projectName={detail.projectName}
-                        repositoryType={detail.repositoryType}
-                        {...(detail.targetBranch ? { targetBranch: detail.targetBranch } : {})}
                     />
                 )}
                 {detail && summary && (

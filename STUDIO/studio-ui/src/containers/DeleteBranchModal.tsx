@@ -23,7 +23,6 @@ export interface DeleteBranchModalDetail {
     /** The project's own id, as the server issued it. */
     projectId: string
     repositoryId: string
-    projectName: string
     branch: string
     mainBranch?: string
     /** Whether the branch is protected; deleting one asks the server for the protection bypass. */

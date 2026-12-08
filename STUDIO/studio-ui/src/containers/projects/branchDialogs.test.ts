@@ -53,8 +53,6 @@ describe('branch dialogs', () => {
         expect(merge.events[0]!.detail).toMatchObject({
             projectId: 'p1',
             projectName: 'Alpha',
-            repositoryId: 'design',
-            repositoryType: 'repo-git',
             currentBranch: 'feature',
             onSuccess,
         })
@@ -75,7 +73,6 @@ describe('branch dialogs', () => {
 
         expect(remove.events[0]!.detail).toMatchObject({
             repositoryId: 'design',
-            projectName: 'Alpha',
             branch: 'feature',
             mainBranch: 'main',
             onSuccess,

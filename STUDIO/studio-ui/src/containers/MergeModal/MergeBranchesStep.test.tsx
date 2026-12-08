@@ -83,8 +83,6 @@ const branches: BranchInfo[] = [
 
 const defaultProps = () => ({
     projectId: 'proj-1',
-    projectName: 'TestProject',
-    repositoryType: 'repo-git',
     currentBranch: 'main',
     branches,
     onMergeSuccess: vi.fn(),
@@ -193,32 +191,6 @@ describe('MergeBranchesStep', () => {
                 }),
                 expect.objectContaining({ throwError: true, suppressErrorPages: true })
             )
-        })
-
-        it('checks merge status immediately when a target branch is provided', async () => {
-            mockApiCall
-                .mockResolvedValueOnce(mergeableResult('feature', 'main'))
-                .mockResolvedValueOnce(mergeableResult('main', 'feature'))
-
-            render(<MergeBranchesStep {...defaultProps()} targetBranch="feature" />)
-
-            await waitFor(() => expect(mockApiCall).toHaveBeenCalledTimes(2))
-
-            expect(mockApiCall).toHaveBeenCalledWith(
-                '/projects/proj-1/merge/check',
-                expect.objectContaining({
-                    body: JSON.stringify({ mode: 'receive', otherBranch: 'feature' }),
-                }),
-                expect.objectContaining({ throwError: true, suppressErrorPages: true })
-            )
-            expect(mockApiCall).toHaveBeenCalledWith(
-                '/projects/proj-1/merge/check',
-                expect.objectContaining({
-                    body: JSON.stringify({ mode: 'send', otherBranch: 'feature' }),
-                }),
-                expect.objectContaining({ throwError: true, suppressErrorPages: true })
-            )
-            await waitFor(() => expect(getButton(/merge:actions.receive/i)).not.toBeDisabled())
         })
 
         it('shows what each direction brings in once the branches are checked', async () => {
@@ -365,7 +337,7 @@ describe('MergeBranchesStep', () => {
             mockApiCall
                 .mockResolvedValueOnce(mergeableResult('feature', 'main'))
                 .mockResolvedValueOnce(mergeableResult('main', 'feature'))
-            const props = { ...defaultProps(), repositoryType: 'repo-jdbc', onMergingChange: vi.fn() }
+            const props = { ...defaultProps(), onMergingChange: vi.fn() }
             render(<MergeBranchesStep {...props} />)
             await selectBranch('feature')
             await waitFor(() => expect(getButton(/merge:actions.receive/i)).not.toBeDisabled())
@@ -647,7 +619,7 @@ describe('MergeBranchesStep', () => {
             await screen.findByText('Connection failed')
         })
 
-        it('uses onCheckCommitInfo for git repositories before merging', async () => {
+        it('asks for the author of the commit before merging', async () => {
             mockApiCall
                 .mockResolvedValueOnce(mergeableResult('feature', 'main'))
                 .mockResolvedValueOnce(mergeableResult('main', 'feature'))
@@ -661,24 +633,6 @@ describe('MergeBranchesStep', () => {
             await userEvent.click(getButton(/merge:actions.receive/i))
 
             await waitFor(() => expect(props.onCheckCommitInfo).toHaveBeenCalled())
-        })
-
-        it('skips onCheckCommitInfo for non-git repositories', async () => {
-            mockApiCall
-                .mockResolvedValueOnce(mergeableResult('feature', 'main'))
-                .mockResolvedValueOnce(mergeableResult('main', 'feature'))
-
-            const props = defaultProps()
-            props.repositoryType = 'repo-jdbc'
-            render(<MergeBranchesStep {...props} />)
-            await selectBranch('feature')
-            await waitFor(() => expect(getButton(/merge:actions.receive/i)).not.toBeDisabled())
-
-            mockMergeBranches.mockResolvedValueOnce({ status: 'success', conflictGroups: [] })
-            await userEvent.click(getButton(/merge:actions.receive/i))
-
-            await waitFor(() => expect(props.onMergeSuccess).toHaveBeenCalled())
-            expect(props.onCheckCommitInfo).not.toHaveBeenCalled()
         })
     })
 

@@ -54,7 +54,6 @@ const PROJECT_ID = '2QK5V769WQEQ8'
 const createDetail = (overrides?: Partial<DeleteBranchModalDetail>): DeleteBranchModalDetail => ({
     projectId: PROJECT_ID,
     repositoryId: 'repo-1',
-    projectName: 'MyProject',
     branch: 'feature',
     mainBranch: 'master',
     onSuccess: vi.fn(),
