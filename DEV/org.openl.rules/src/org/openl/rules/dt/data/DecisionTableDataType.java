@@ -41,7 +41,7 @@ import org.openl.types.IOpenField;
 @SuppressWarnings("java:S2160")
 public class DecisionTableDataType extends ComponentOpenClass {
 
-    public static String EXPR_FIELD_NAME = SpreadsheetStructureBuilder.DOLLAR_SIGN + "Expr";
+    public static final String EXPR_FIELD_NAME = SpreadsheetStructureBuilder.DOLLAR_SIGN + "Expr";
 
     private final Map<String, List<IOpenField>> nonConflictConditionParamNames = new HashMap<>();
     private final Map<String, List<IOpenField>> nonConflictConditionParamNamesNonStrictMatch = new HashMap<>();
