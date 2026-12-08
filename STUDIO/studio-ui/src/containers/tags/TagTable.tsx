@@ -24,22 +24,10 @@ import { useTranslation } from 'react-i18next'
 import { TagTableCheckboxCell } from './TagTableCheckboxCell'
 import { CheckboxChangeEvent } from 'antd/es/checkbox'
 import { TagTableNameCell } from './TagTableNameCell'
-import { TagTableTagsCell } from './TagTableTagsCell'
+import { TagTableTagsCell, type Tag, type TagActions } from './TagTableTagsCell'
 import { useStyles } from './TagTable.styles'
 import { useSharedStyles } from '../projects/sharedStyles'
 import { DeleteOutlined, HolderOutlined } from '@ant-design/icons'
-
-export interface Tag {
-    id: number;
-    name: string;
-    tagTypeId: number;
-}
-
-export interface TagActions {
-    createTag: (tagName: string, tagTypeId: number) => void;
-    updateTag: (tag: Tag) => void;
-    deleteTag: (tag: Tag) => void;
-}
 
 export interface TagType {
     id: number;
