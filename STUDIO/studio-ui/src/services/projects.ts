@@ -3,7 +3,6 @@ import { errorMessage } from 'utils/errorMessage'
 import { recentProjects } from 'utils/recentChoices'
 import apiCall, { asArray, type ApiCallOptions } from './apiCall'
 import i18n from '../i18n'
-import { encodeProjectPath as encodePath } from './projectId'
 import type { ProjectModule } from 'types/projects'
 import type { ProjectProperty } from 'types/tables'
 
@@ -141,44 +140,6 @@ export async function deleteProject(projectId: string, projectName: string, comm
     } catch (error) {
         notification.error({
             title: i18n.t('repository:notifications.project_delete_failed'),
-            description: errorMessage(error),
-        })
-        return false
-    }
-}
-
-/**
- * Delete a file or folder from the project working copy. The change is staged in the
- * working copy and becomes part of the next project save.
- *
- * Shows a success notification when the resource is removed, or an error notification
- * carrying the backend message on failure. Returns whether the deletion succeeded, so
- * callers can react (e.g. close a dialog and refresh) without rendering feedback themselves.
- *
- * @param projectId URL-path-safe project identifier provided by the backend
- * @param path      file or folder path relative to the project root; may contain '/' separators
- * @param name      file or folder name used in the notification text
- * @param isFolder  whether the resource is a folder; affects the notification wording only
- * @returns {@code true} when the resource was deleted, {@code false} otherwise
- */
-export async function deleteProjectFile(
-    projectId: string,
-    path: string,
-    name: string,
-    isFolder: boolean
-): Promise<boolean> {
-    const encodedPath = encodePath(path)
-    const kind = isFolder ? 'folder' : 'file'
-    try {
-        await apiCall(`/projects/${projectId}/files/${encodedPath}`, { method: 'DELETE' }, PROJECT_API_OPTIONS)
-        notification.success({
-            title: i18n.t(`repository:notifications.${kind}_deleted`),
-            description: i18n.t(`repository:notifications.${kind}_deleted_description`, { name }),
-        })
-        return true
-    } catch (error) {
-        notification.error({
-            title: i18n.t(`repository:notifications.${kind}_delete_failed`),
             description: errorMessage(error),
         })
         return false
