@@ -113,7 +113,6 @@ export default defineConfig({
     },
     build: {
         sourcemap: true,
-        manifest: true,
         // `libraryNotices` adds the NOTICE of each library.
         license: {
             fileName: LICENSES_FILE,
