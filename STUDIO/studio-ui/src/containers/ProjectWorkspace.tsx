@@ -4,6 +4,7 @@ import { Link, useNavigate, useParams } from 'react-router'
 import { useTranslation } from 'react-i18next'
 import { App, Alert, Skeleton } from 'antd'
 import { createStyles } from 'antd-style'
+import { fillColumn } from '../styles/fillColumn'
 import {
     isProjectModifiedConflict,
     setProjectStatus,
@@ -52,11 +53,7 @@ const useStyles = createStyles(({ css, token }) => ({
     `,
     body: css`
         position: relative;
-        flex: 1;
-        min-width: 0;
-        min-height: 0;
-        display: flex;
-        flex-direction: column;
+        ${fillColumn}
     `,
     centered: css`
         display: flex;

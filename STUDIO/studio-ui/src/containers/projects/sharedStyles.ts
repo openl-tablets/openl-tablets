@@ -1,4 +1,5 @@
 import { createStyles } from 'antd-style'
+import { fillColumn } from '../../styles/fillColumn'
 import { captionSize, useListPageStyles } from '../../styles/listPageStyles'
 import { LIST_PAGE_COLORS } from '../../styles/listPageTheme'
 import { APP_HEADER_HEIGHT } from '../../constants/ui'
@@ -62,19 +63,11 @@ const useProjectSharedStyles = createStyles(({ css, token }) => ({
     `,
     /** A column that fills its parent and clips instead of stretching it — the body of a pane. */
     paneColumn: css`
-        flex: 1;
-        min-width: 0;
-        min-height: 0;
-        display: flex;
-        flex-direction: column;
+        ${fillColumn}
     `,
     /** The centred "nothing here yet" body of a pane, with its oversized icon. */
     panePlaceholder: css`
-        flex: 1;
-        min-width: 0;
-        min-height: 0;
-        display: flex;
-        flex-direction: column;
+        ${fillColumn}
         align-items: center;
         justify-content: center;
         gap: ${token.marginXS}px;
@@ -221,11 +214,7 @@ const useProjectSharedStyles = createStyles(({ css, token }) => ({
     /** What stands beside the rail of a workspace: its header, what it shows, and the problems under them. */
     workspaceMain: css`
         position: relative;
-        flex: 1;
-        min-width: 0;
-        min-height: 0;
-        display: flex;
-        flex-direction: column;
+        ${fillColumn}
     `,
     /** A word in the middle of a workspace, with what can be done about it under it. */
     workspaceCentered: css`

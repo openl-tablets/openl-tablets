@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { Alert, App, Button, Empty, Skeleton } from 'antd'
 import { ReloadOutlined } from '@ant-design/icons'
 import { createStyles } from 'antd-style'
+import { fillColumn } from '../styles/fillColumn'
 import type { ModuleTable, RawTableCellUsage, RawTableView, SummaryTable } from 'types/tables'
 import type { Project } from '../types/projects'
 import {
@@ -72,11 +73,7 @@ const useStyles = createStyles(({ css, token }) => ({
         min-height: 0;
     `,
     main: css`
-        display: flex;
-        flex: 1;
-        flex-direction: column;
-        min-width: 0;
-        min-height: 0;
+        ${fillColumn}
     `,
     /**
      * The table is drawn at the width its own text needs, and the canvas scrolls around it.

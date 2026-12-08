@@ -16,6 +16,7 @@ import {
     TeamOutlined,
 } from '@ant-design/icons'
 import { createStyles } from 'antd-style'
+import { fillColumn } from '../../styles/fillColumn'
 import { ProjectStatus } from '../../constants/project'
 import { COMPILE_RELEVANT_STATUSES } from '../../constants/projectStatusMeta'
 import { useLiveProjectStatus } from '../../hooks/useLiveProjectStatus'
@@ -46,11 +47,7 @@ import { supportsBranches, supportsRevisionSearch } from '../../utils/repository
 
 const useStyles = createStyles(({ css, token }) => ({
     root: css`
-        display: flex;
-        flex-direction: column;
-        flex: 1;
-        min-width: 0;
-        min-height: 0;
+        ${fillColumn}
         overflow: hidden;
         background: ${token.colorBgContainer};
     `,
@@ -67,11 +64,7 @@ const useStyles = createStyles(({ css, token }) => ({
         }
     `,
     tabs: css`
-        flex: 1;
-        min-width: 0;
-        min-height: 0;
-        display: flex;
-        flex-direction: column;
+        ${fillColumn}
 
         /* Bound the tabs body to the available height as a flex column. Target only the body
            wrappers here, never the panes: each pane is itself an '.ant-tabs-content', and a rule on
@@ -79,21 +72,13 @@ const useStyles = createStyles(({ css, token }) => ({
            un-hide inactive panes and stack them. */
         .ant-tabs-body-holder,
         .ant-tabs-body {
-            display: flex;
-            flex-direction: column;
-            flex: 1;
-            min-width: 0;
-            min-height: 0;
+            ${fillColumn}
         }
 
         /* The active pane fills the body and owns its scroll: taller panes (e.g. Deploy Configuration)
            scroll here. */
         .ant-tabs-content-active {
-            display: flex;
-            flex-direction: column;
-            flex: 1;
-            min-width: 0;
-            min-height: 0;
+            ${fillColumn}
             overflow: auto;
         }
     `,
