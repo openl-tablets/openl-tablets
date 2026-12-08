@@ -1,88 +1,43 @@
-import { FC, PropsWithChildren, useCallback, useEffect, useMemo, useState } from 'react'
+import { FC, PropsWithChildren, useEffect, useMemo, useState } from 'react'
 import { SystemContext, PermissionContext } from '../contexts'
 import { apiCall } from '../services'
 import { OpenlInfo, SystemSettings } from '../types/system'
 import { SystemUserMode } from '../constants/system'
 import { useUserStore } from 'store'
 
+/**
+ * Tells the screens what the system is set up to do and whether the user administers it.
+ *
+ * The settings are read again whenever the profile of the user is: what a user may see of them follows the profile.
+ */
 export const SecurityProvider: FC<PropsWithChildren> = ({ children }) => {
     const { userProfile } = useUserStore()
     const [systemSettings, setSystemSettings] = useState<SystemSettings>()
     const [openlInfo, setOpenlInfo] = useState<OpenlInfo>()
-    const [appVersion, setAppVersion] = useState<string>('')
-
-    const fetchSystemSettings = async () => {
-        const settings: SystemSettings = await apiCall('/settings')
-        setSystemSettings(settings)
-    }
-
-    const fetchOpenlInformation = async () => {
-        const openlInfo = await apiCall('/public/info/openl.json')
-        setOpenlInfo(openlInfo)
-    }
-
-    const loadUserProfileAndDetails = () => {
-        void fetchOpenlInformation()
-        void fetchSystemSettings()
-    }
 
     useEffect(() => {
-        loadUserProfileAndDetails()
+        void apiCall('/public/info/openl.json').then(setOpenlInfo)
+        void apiCall('/settings').then(setSystemSettings)
     }, [userProfile])
 
-    useEffect(() => {
-        const version = openlInfo?.['openl.version'] || ''
-        const buildNumber = openlInfo?.['openl.build.number'] || ''
-        // A snapshot is told from the others of its version by its build number.
-        setAppVersion(version.replace('-SNAPSHOT', `-${buildNumber}`))
+    const system = useMemo(() => {
+        const features = systemSettings?.supportedFeatures
+        return {
+            systemSettings,
+            isExternalAuthSystem: systemSettings?.userMode === SystemUserMode.EXTERNAL,
+            isUserManagementEnabled: features?.userManagement || false,
+            isGroupsManagementEnabled: features?.groupsManagement || false,
+            isPersonalAccessTokenEnabled: features?.personalAccessToken || false,
+            isAuditLogEnabled: features?.auditLog || false,
+            openlInfo,
+            // A snapshot is told from the others of its version by its build number.
+            appVersion: (openlInfo?.['openl.version'] || '')
+                .replace('-SNAPSHOT', `-${openlInfo?.['openl.build.number'] || ''}`),
+        }
+    }, [systemSettings, openlInfo])
 
-    }, [openlInfo])
-
-    const hasAdminPermission = useCallback(() => {
-        return !!userProfile?.administrator
-    }, [userProfile])
-
-    const isExternalAuthSystem = useMemo(() => {
-        return systemSettings?.userMode === SystemUserMode.EXTERNAL
-    }, [systemSettings])
-
-    const isUserManagementEnabled = useMemo(() => {
-        return systemSettings?.supportedFeatures?.userManagement || false
-    }, [systemSettings])
-
-    const isGroupsManagementEnabled = useMemo(() => {
-        return systemSettings?.supportedFeatures?.groupsManagement || false
-    }, [systemSettings])
-
-    const isPersonalAccessTokenEnabled = useMemo(() => {
-        return systemSettings?.supportedFeatures?.personalAccessToken || false
-    }, [systemSettings])
-
-    const isAuditLogEnabled = useMemo(() => {
-        return systemSettings?.supportedFeatures?.auditLog || false
-    }, [systemSettings])
-
-    const system = useMemo(() => ({
-        systemSettings,
-        isExternalAuthSystem,
-        isUserManagementEnabled,
-        isGroupsManagementEnabled,
-        isPersonalAccessTokenEnabled,
-        isAuditLogEnabled,
-        openlInfo,
-        appVersion,
-    }), [
-        systemSettings,
-        isExternalAuthSystem,
-        isUserManagementEnabled,
-        isGroupsManagementEnabled,
-        isPersonalAccessTokenEnabled,
-        isAuditLogEnabled,
-        openlInfo,
-        appVersion
-    ])
-
-    const permission = useMemo(() => ({ hasAdminPermission }), [hasAdminPermission])
+    const isAdministrator = !!userProfile?.administrator
+    const permission = useMemo(() => ({ hasAdminPermission: () => isAdministrator }), [isAdministrator])
 
     return (
         <SystemContext.Provider value={system}>
