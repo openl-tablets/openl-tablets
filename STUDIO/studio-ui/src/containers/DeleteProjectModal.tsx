@@ -25,7 +25,7 @@ interface DeleteProjectForm {
 export const DeleteProjectModal: React.FC = () => {
     const { t } = useTranslation()
     const [form] = Form.useForm<DeleteProjectForm>()
-    const { detail } = useGlobalEvents<DeleteProjectModalDetail>('openDeleteProjectModal')
+    const { detail, close: handleClose } = useGlobalEvents<DeleteProjectModalDetail>('openDeleteProjectModal')
     const { runWithCommitInfo, commitInfoModal } = useCommitInfoGuard()
     const [visible, setVisible] = useState(false)
     const [deleting, setDeleting] = useState(false)
@@ -55,10 +55,6 @@ export const DeleteProjectModal: React.FC = () => {
             form.resetFields()
         }
     }, [detail, form])
-
-    const handleClose = useCallback(() => {
-        globalThis.dispatchEvent(new CustomEvent('openDeleteProjectModal', { detail: null }))
-    }, [])
 
     const handleDelete = useCallback(async () => {
         if (!detail) {

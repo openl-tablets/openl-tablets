@@ -1,4 +1,4 @@
-import React, { useCallback } from 'react'
+import React from 'react'
 import { useTranslation } from 'react-i18next'
 import { useGlobalEvents } from 'hooks'
 import { WORKBOOK_EXTENSIONS } from 'utils/workbooks'
@@ -23,11 +23,7 @@ export interface UpdateModuleModalDetail {
  */
 export const UpdateModuleModal: React.FC = () => {
     const { t } = useTranslation()
-    const { detail } = useGlobalEvents<UpdateModuleModalDetail>('openUpdateModuleModal')
-
-    const close = useCallback(() => {
-        globalThis.dispatchEvent(new CustomEvent('openUpdateModuleModal', { detail: null }))
-    }, [])
+    const { detail, close } = useGlobalEvents<UpdateModuleModalDetail>('openUpdateModuleModal')
 
     const open = !!(detail && Object.keys(detail).length > 0)
     if (!detail) {

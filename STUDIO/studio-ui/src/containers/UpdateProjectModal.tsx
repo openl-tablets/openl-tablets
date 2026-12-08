@@ -49,7 +49,7 @@ export const toUploadEntries = (files: File[]): ProjectUploadEntry[] => {
 export const UpdateProjectModal: React.FC = () => {
     const { notification } = App.useApp()
     const { t } = useTranslation()
-    const { detail } = useGlobalEvents<UpdateProjectModalDetail>('openUpdateProjectModal')
+    const { detail, close: handleClose } = useGlobalEvents<UpdateProjectModalDetail>('openUpdateProjectModal')
     const [visible, setVisible] = useState(false)
     const [uploading, setUploading] = useState(false)
     const [source, setSource] = useState<UploadSource>('zip')
@@ -61,10 +61,6 @@ export const UpdateProjectModal: React.FC = () => {
         setSource('zip')
         setFileList([])
     }, [detail])
-
-    const handleClose = useCallback(() => {
-        globalThis.dispatchEvent(new CustomEvent('openUpdateProjectModal', { detail: null }))
-    }, [])
 
     const handleSourceChange = useCallback((value: UploadSource) => {
         setSource(value)

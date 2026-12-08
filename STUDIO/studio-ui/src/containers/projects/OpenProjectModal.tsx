@@ -61,7 +61,7 @@ const stopsShort = (dependencies: ProjectDependency[], otherBranch: ProjectDepen
  */
 export const OpenProjectModal: React.FC = () => {
     const { t } = useTranslation('repository')
-    const { detail } = useGlobalEvents<OpenProjectModalDetail>('openProjectModal')
+    const { detail, close: handleClose } = useGlobalEvents<OpenProjectModalDetail>('openProjectModal')
 
     const [openDependencies, setOpenDependencies] = useState(true)
     const [switchDependencies, setSwitchDependencies] = useState(true)
@@ -71,10 +71,6 @@ export const OpenProjectModal: React.FC = () => {
         setOpenDependencies(true)
         setSwitchDependencies(true)
     }, [detail])
-
-    const handleClose = useCallback(() => {
-        globalThis.dispatchEvent(new CustomEvent('openProjectModal', { detail: null }))
-    }, [])
 
     const moving = openDependencies && switchDependencies
 

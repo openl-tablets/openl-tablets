@@ -325,7 +325,7 @@ export const TableGraphModal: React.FC = () => {
     const { token } = theme.useToken()
     const palette = useMemo(() => graphPalette(token), [token])
     const navigate = useNavigate()
-    const { detail } = useGlobalEvents<TableGraphModalDetail>('openTableGraphModal')
+    const { detail, close: handleClose } = useGlobalEvents<TableGraphModalDetail>('openTableGraphModal')
 
     const [visible, setVisible] = useState(false)
     const [loading, setLoading] = useState(false)
@@ -482,10 +482,6 @@ export const TableGraphModal: React.FC = () => {
         () => new Set([...model.byId.keys()].filter(id => hiddenKinds.has(model.byId.get(id)?.kind ?? ''))),
         [model, hiddenKinds]
     )
-
-    const handleClose = useCallback(() => {
-        globalThis.dispatchEvent(new CustomEvent('openTableGraphModal', { detail: null }))
-    }, [])
 
     /** Leaves the graph for the table itself, in the module the editor reads it through. */
     const openTable = useCallback((node?: GraphNode) => {

@@ -27,7 +27,9 @@ import { openConflictCompareWindow } from '../projects/compare'
 export const MergeModal: React.FC = () => {
     const { notification } = App.useApp()
     const { t } = useTranslation()
-    const { detail } = useGlobalEvents<MergeModalDetail>('openMergeModal')
+    // Closing clears `detail`, and that hides the dialog: with the detail gone first, the leave animation of
+    // Ant Design does not draw the content of a step that is no longer there.
+    const { detail, close: handleClose } = useGlobalEvents<MergeModalDetail>('openMergeModal')
     const { runWithCommitInfo, commitInfoModal } = useCommitInfoGuard()
 
     // Modal state
@@ -92,15 +94,6 @@ export const MergeModal: React.FC = () => {
             })
         }
     }, [detail, checkExistingConflicts])
-
-    const handleClose = useCallback(() => {
-        // The event is consumed by `useGlobalEvents` above, which resets `detail` to null; that drives
-        // the close-effect (sets `visible` to false). Resetting `detail` before
-        // `visible` avoids rendering stale step content inside Ant Design's
-        // leave animation (visible to users in unit tests where CSS animations
-        // don't tick and the motion never "ends").
-        window.dispatchEvent(new CustomEvent('openMergeModal', { detail: null }))
-    }, [])
 
     /**
      * Ends a merge that is committed: the dialog sums up what it changed. When the server tells nothing, as for the

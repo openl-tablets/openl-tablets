@@ -40,7 +40,7 @@ export interface DeleteBranchModalDetail {
  */
 export const DeleteBranchModal: React.FC = () => {
     const { t } = useTranslation()
-    const { detail } = useGlobalEvents<DeleteBranchModalDetail>('openDeleteBranchModal')
+    const { detail, close: handleClose } = useGlobalEvents<DeleteBranchModalDetail>('openDeleteBranchModal')
     const { runWithCommitInfo, commitInfoModal } = useCommitInfoGuard()
 
     const [visible, setVisible] = useState(false)
@@ -106,10 +106,6 @@ export const DeleteBranchModal: React.FC = () => {
             cancelled = true
         }
     }, [detail])
-
-    const handleClose = useCallback(() => {
-        globalThis.dispatchEvent(new CustomEvent('openDeleteBranchModal', { detail: null }))
-    }, [])
 
     const handleDelete = useCallback(async () => {
         if (!detail) {

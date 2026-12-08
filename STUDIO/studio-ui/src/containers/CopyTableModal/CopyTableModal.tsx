@@ -1,4 +1,4 @@
-import React, { useCallback, useState } from 'react'
+import React, { useState } from 'react'
 import { CopyOutlined, DeleteRowOutlined } from '@ant-design/icons'
 import { App, Input, Modal, Select, Space, Spin } from 'antd'
 import type { ModalProps } from 'antd'
@@ -83,7 +83,7 @@ const isCompleteProperty = (property: TablePropertyInput): boolean =>
 const normalizeProperties = (properties: TablePropertyInput[]): TablePropertyInput[] =>
     withTrailingBlank(properties, isCompleteProperty, blankProperty)
 
-const CopyTableForm: React.FC<{ detail: CopyTableModalDetail }> = ({ detail }) => {
+const CopyTableForm: React.FC<{ detail: CopyTableModalDetail, close: () => void }> = ({ detail, close }) => {
     const { notification } = App.useApp()
     const { t } = useTranslation()
     const { styles: shared } = useSharedStyles()
@@ -98,10 +98,6 @@ const CopyTableForm: React.FC<{ detail: CopyTableModalDetail }> = ({ detail }) =
     const [copying, setCopying] = useState(false)
     const sheetLoader = useSheetLoader(t('project:copy_table_modal.options_load_failed'))
     const { sheets, sheetName, setSheetName } = sheetLoader
-
-    const close = useCallback(() => {
-        globalThis.dispatchEvent(new CustomEvent('openCopyTableModal', { detail: null }))
-    }, [])
 
     // The form is one session of one global event, and the dialog is unmounted when it closes, so everything it
     // holds is discarded with it. Depending on translated callbacks would restart that session after any render in
@@ -420,8 +416,8 @@ const CopyTableForm: React.FC<{ detail: CopyTableModalDetail }> = ({ detail }) =
  * the copied table's cells rather than holding them until the page is reloaded.
  */
 export const CopyTableModal: React.FC = () => {
-    const { detail } = useGlobalEvents<CopyTableModalDetail>('openCopyTableModal')
+    const { detail, close } = useGlobalEvents<CopyTableModalDetail>('openCopyTableModal')
     return detail
-        ? <CopyTableForm key={`${detail.projectId} ${detail.sourceTableId}`} detail={detail} />
+        ? <CopyTableForm key={`${detail.projectId} ${detail.sourceTableId}`} close={close} detail={detail} />
         : null
 }
