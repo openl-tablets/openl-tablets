@@ -39,7 +39,6 @@ public class ValidationAlgorithm {
         this.openl = openl;
     }
 
-    @SuppressWarnings("deprecation")
     public DecisionTableValidationResult validate() {
         var decisionTable = decisionTableToValidate.getDecisionTable();
         var analyzer = new DecisionTableAnalyzer(decisionTable);
@@ -191,7 +190,6 @@ public class ValidationAlgorithm {
         return new MethodSignature(parameters.toArray(IParameterDeclaration.EMPTY));
     }
 
-    @SuppressWarnings("deprecation")
     private List<IParameterDeclaration> getTransformedLocalParams(IParameterDeclaration[] paramDeclarations) {
 
         var transformeedParameters = new ArrayList<IParameterDeclaration>();
@@ -231,7 +229,6 @@ public class ValidationAlgorithm {
         return parameters;
     }
 
-    @SuppressWarnings("deprecation")
     private List<IntExp> makeVars(DecisionTableAnalyzer analyzer) {
 
         var signatureVars = new ArrayList<IntExp>();
@@ -256,7 +253,6 @@ public class ValidationAlgorithm {
         return signatureVars;
     }
 
-    @SuppressWarnings("deprecation")
     private Object transformValue(String name, IBaseCondition condition, Object value, DecisionTableAnalyzer analyzer) {
         return decisionTableToValidate.transformLocalParameterValue(name, condition, value, analyzer);
     }

@@ -1061,7 +1061,6 @@ public class OpenApiProjectValidator {
         return path.equals("/" + methodName) ? "" : " related to path '%s'".formatted(path);
     }
 
-    @SuppressWarnings("rawtypes")
     private void validateRequestBodyInput(Context context) {
         var expectedMediaType = context.getExpectedMediaType();
         var actualMediaType = context.getActualMediaType();
@@ -1574,7 +1573,6 @@ public class OpenApiProjectValidator {
     private record KeyByFieldType(IOpenClass openClass, IOpenClass openFieldType, String expectedSchemaRef) {
     }
 
-    @SuppressWarnings("rawtypes")
     private void validateType(Context context,
                               Schema<?> actualSchema,
                               Schema<?> expectedSchema,

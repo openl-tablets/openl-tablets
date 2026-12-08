@@ -168,7 +168,6 @@ class ObjectMapperSupportModelResolver extends ModelResolver {
         return defaultValue;
     }
 
-    @SuppressWarnings("rawtypes")
     @Override
     protected void resolveDiscriminatorProperty(JavaType type, ModelConverterContext context, Schema model) {
         final var beanDesc = _mapper.getSerializationConfig().introspect(type);

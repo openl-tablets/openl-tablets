@@ -170,7 +170,6 @@ public class PropertySchemaCustomizingConverter implements ModelConverter {
      * Generates discriminator with mapping and oneOf from Jackson's {@link JsonTypeInfo} and
      * {@link JsonSubTypes} annotations.
      */
-    @SuppressWarnings({"rawtypes", "unchecked"})
     private void applyDiscriminatorMapping(JavaType javaType, Schema definedSchema, ModelConverterContext context) {
         Class<?> rawClass = javaType.getRawClass();
         var typeInfo = rawClass.getAnnotation(JsonTypeInfo.class);
