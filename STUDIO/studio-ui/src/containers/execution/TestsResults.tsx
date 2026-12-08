@@ -101,7 +101,7 @@ const columnsOf = (
     const first = units[0]
     const inputs = first ? inputsOf(first) : []
     const assertions = units.find(unit => (unit.testAssertions ?? []).length > 0)?.testAssertions ?? []
-    const key = `${table.tableId}`
+    const key = table.tableId
     return [
         {
             key: 'id',

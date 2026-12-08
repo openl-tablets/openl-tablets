@@ -16,7 +16,7 @@ interface CopyJsonButtonProps {
  * Check if a parameter has unfetched lazy value.
  */
 const hasUnfetchedLazyValue = (param: TraceParameterValue): boolean => {
-    return param.lazy === true && param.value === undefined
+    return param.lazy && param.value === undefined
 }
 
 /**
