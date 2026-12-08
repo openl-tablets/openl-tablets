@@ -287,20 +287,17 @@ public class DataTableBindHelper {
             fieldName = fieldName.substring(endIndex + 1);
         }
 
-        // if it is field chain get first token
-        var dotIndex = fieldName.indexOf('.');
-        if (dotIndex > 0) {
-            fieldName = fieldName.substring(0, dotIndex);
-        }
-        // if it is array field correct field name
-        var brIndex = fieldName.indexOf('[');
-        if (brIndex > 0) {
-            fieldName = fieldName.substring(0, brIndex);
-        }
-
-        IOpenField field = findField(fieldName, null, openClass);
+        IOpenField field = findField(firstFieldName(fieldName), null, openClass);
 
         return field != null && !field.isConst() && field.isWritable();
+    }
+
+    /** The name of the first field of a chain of fields, without the array index written after it. */
+    private static String firstFieldName(String fieldChain) {
+        var dotIndex = fieldChain.indexOf('.');
+        var name = dotIndex > 0 ? fieldChain.substring(0, dotIndex) : fieldChain;
+        var brIndex = name.indexOf('[');
+        return brIndex > 0 ? name.substring(0, brIndex) : name;
     }
 
     /**
@@ -324,19 +321,8 @@ public class DataTableBindHelper {
     }
 
     private static int countResFields(ILogicalTable dataTable) {
-        return countFields(dataTable, fieldName -> {
-            // if it is field chain get first token
-            var dotIndex = fieldName.indexOf('.');
-            if (dotIndex > 0) {
-                fieldName = fieldName.substring(0, dotIndex);
-            }
-            // if it is array field correct field name
-            var brIndex = fieldName.indexOf('[');
-            if (brIndex > 0) {
-                fieldName = fieldName.substring(0, brIndex);
-            }
-            return TestMethodHelper.EXPECTED_RESULT_NAME.equals(fieldName);
-        });
+        return countFields(dataTable,
+                fieldName -> TestMethodHelper.EXPECTED_RESULT_NAME.equals(firstFieldName(fieldName)));
     }
 
     /**
