@@ -62,6 +62,10 @@ public class ExecutableRulesMethodSpanGenerator implements TypeInstrumentation {
                 @Advice.Local("otelContext") Context context,
                 @Advice.Local("otelScope") Scope scope,
                 @Advice.Thrown Throwable throwable) {
+            if (scope == null) {
+                // No span was started for this call
+                return;
+            }
             scope.close();
 
             instrumenter().end(context, openLTable, null, throwable);
