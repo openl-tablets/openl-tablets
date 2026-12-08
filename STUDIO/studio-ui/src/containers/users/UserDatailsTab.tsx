@@ -13,26 +13,22 @@ interface UserDetailsTabProps {
     isNewUser?: boolean | undefined
     displayPasswordField?: boolean | undefined
     externalFlags?: UserExternalFlags | undefined
-    showResendVerification?: boolean | undefined
     userProfile?: UserProfile | UserDetails | undefined
-    requireEmailAndDisplayName?: boolean | undefined
 }
 
 export const UserDetailsTab: FC<UserDetailsTabProps> = ({
     isNewUser,
     externalFlags,
     displayPasswordField = true,
-    showResendVerification = false,
     userProfile,
-    requireEmailAndDisplayName = false,
 }) => {
     const { notification } = App.useApp()
     const { t } = useTranslation()
     const { token } = theme.useToken()
     const form = Form.useFormInstance()
     // A detail an external system manages cannot be edited here, so it cannot be required either.
-    const requireEmail = requireEmailAndDisplayName && !externalFlags?.emailExternal
-    const requireDisplayName = requireEmailAndDisplayName && !externalFlags?.displayNameExternal
+    const requireEmail = !externalFlags?.emailExternal
+    const requireDisplayName = !externalFlags?.displayNameExternal
     const { isExternalAuthSystem, systemSettings } = useContext(SystemContext)
     const firstName = Form.useWatch('firstName', form)
     const lastName = Form.useWatch('lastName', form)
@@ -94,8 +90,8 @@ export const UserDetailsTab: FC<UserDetailsTabProps> = ({
     ), [t])
 
     const isResendVerificationButtonVisible: boolean = useMemo(() => {
-        return !!(showResendVerification && userProfile?.externalFlags && !userProfile.externalFlags.emailVerified && systemSettings?.supportedFeatures?.emailVerification)
-    }, [showResendVerification, userProfile, systemSettings])
+        return !!(userProfile?.externalFlags && !userProfile.externalFlags.emailVerified && systemSettings?.supportedFeatures?.emailVerification)
+    }, [userProfile, systemSettings])
 
     useEffect(() => {
         const formatted = formatDisplayName(form.getFieldValue('displayNameSelect'), firstName, lastName)

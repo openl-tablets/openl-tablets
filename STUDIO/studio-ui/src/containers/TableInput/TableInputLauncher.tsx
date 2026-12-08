@@ -295,7 +295,6 @@ export const TableInputLauncher: React.FC<TableInputLauncherProps> = ({
 
     return (
         <TableInputPopover
-            open
             anchor={detail.anchor}
             busy={busy}
             collecting={collecting}
