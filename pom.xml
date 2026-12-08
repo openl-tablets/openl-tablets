@@ -157,7 +157,7 @@
         <plexus-xml3.version>3.1.1</plexus-xml3.version>
 
         <!-- DEMO & ITEST -->
-        <jetty.version>12.1.15</jetty.version>
+        <jetty.version>12.1.16</jetty.version>
 
         <!-- Repositories -->
         <amazonaws.version>2.57.9</amazonaws.version>
