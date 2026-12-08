@@ -204,7 +204,6 @@ public final class SubtypeReferences {
             return replaced;
         }
 
-        @SuppressWarnings({"rawtypes", "unchecked"})
         private void visitSchema(Schema<?> schema) {
             if (!visited.add(schema)) {
                 return;
