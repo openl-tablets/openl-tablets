@@ -1,7 +1,7 @@
-import React, { FC, useEffect, useState } from 'react'
+import React, { FC } from 'react'
 import { Input as AntdInput, Form } from 'antd'
 import type { FormItemProps, FormRule } from 'antd'
-import { useRules } from './hooks'
+import { useFieldDisabled, useRules } from './hooks'
 import { getFieldValueProps } from './utils'
 
 type InputProps = {
@@ -33,25 +33,8 @@ const Input: FC<InputProps> = ({
     autoComplete,
     ...rest
 }) => {
-    const form = Form.useFormInstance()
-    const value = Form.useWatch(name, form)
-    const [isDisabled, setIsDisabled] = useState(disabled)
+    const isDisabled = useFieldDisabled(name, disabled)
     const { allRules } = useRules({ required, rules })
-
-    useEffect(() => {
-        if (disabled !== undefined) {
-            setIsDisabled(disabled)
-        }
-    }, [disabled])
-
-    useEffect(() => {
-        if (value !== null && typeof value === 'object') {
-            if (value.readOnly) {
-                setIsDisabled(true)
-            }
-            form.setFieldValue(name, value.value)
-        }
-    }, [value])
 
     return (
         <Form.Item

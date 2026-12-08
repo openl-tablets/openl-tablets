@@ -2,7 +2,7 @@ import { FC, ReactNode, CSSProperties, useEffect, useState } from 'react'
 import { Select as AntdSelect, Form, SelectProps as AntdSelectProps } from 'antd'
 import type { FormItemProps, FormRule } from 'antd'
 import type { DefaultOptionType } from 'antd/es/select'
-import { useRules } from './hooks'
+import { useFieldDisabled, useRules } from './hooks'
 import { getFieldValueProps } from './utils'
 
 // @ts-ignore
@@ -50,24 +50,9 @@ const Select: FC<SelectProps> = ({
 }) => {
     const form = Form.useFormInstance()
     const value = Form.useWatch(name, form)
-    const [isDisabled, setIsDisabled] = useState(disabled)
+    const isDisabled = useFieldDisabled(name, disabled)
     const [predefinedOptions, setPredefinedOptions] = useState<SelectOption[] | null>(null)
     const { allRules } = useRules({ required, rules })
-
-    useEffect(() => {
-        if (disabled !== undefined) {
-            setIsDisabled(disabled)
-        }
-    }, [disabled])
-
-    useEffect(() => {
-        if (value !== null && typeof value === 'object' && !Array.isArray(value)) {
-            if (value.readOnly) {
-                setIsDisabled(true)
-            }
-            form.setFieldValue(name, value.value)
-        }
-    }, [value])
 
     useEffect(() => {
         if (Array.isArray(value) && !open && mode === 'tags') {

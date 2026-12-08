@@ -1,6 +1,7 @@
-import React, { useEffect, useState } from 'react'
+import React from 'react'
 import { Form, Radio as AntdRadio } from 'antd'
 import type { FormItemProps } from 'antd'
+import { useFieldDisabled } from './hooks'
 
 interface RadioGroupProps {
     label?: string
@@ -17,18 +18,7 @@ const RadioGroup: React.FC<RadioGroupProps> = ({
     options,
     ...rest
 }) => {
-    const form = Form.useFormInstance()
-    const value = Form.useWatch(name, form)
-    const [isDisabled, setIsDisabled] = useState<boolean>()
-
-    useEffect(() => {
-        if (value !== null && typeof value === 'object') {
-            if (value.readOnly) {
-                setIsDisabled(true)
-            }
-            form.setFieldValue(name, value.value)
-        }
-    }, [value])
+    const isDisabled = useFieldDisabled(name)
 
     return (
         <Form.Item
