@@ -71,7 +71,7 @@ export const marksOf = (runs: readonly RawTableTextRun[] | undefined): RawTextMa
     }
     let from = 0
     const marks: RawTextMark[] = []
-    for (const run of runs ?? []) {
+    for (const run of runs) {
         const to = from + run.text.length
         const color = markOf(run.style)
         if (color !== undefined) {
@@ -85,8 +85,8 @@ export const marksOf = (runs: readonly RawTableTextRun[] | undefined): RawTextMa
 /** Whether two lists of joined marks mark the same pieces in the same colours. */
 export const sameMarks = (one: readonly RawTextMark[], other: readonly RawTextMark[]): boolean =>
     one.length === other.length
-    && one.every((mark, index) => mark.from === other[index]?.from && mark.to === other[index]?.to
-        && mark.color === other[index]?.color)
+    && one.every((mark, index) => mark.from === other[index]?.from && mark.to === other[index].to
+        && mark.color === other[index].color)
 
 /**
  * Marks a piece of a text in a colour, or takes the marks off it.

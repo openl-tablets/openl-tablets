@@ -61,7 +61,7 @@ export const DeleteBranchModal: React.FC = () => {
     useEffect(() => {
         const hasDetails = !!(detail && Object.keys(detail).length > 0)
         setVisible(hasDetails)
-        if (!hasDetails || !detail) {
+        if (!hasDetails) {
             return
         }
         let cancelled = false

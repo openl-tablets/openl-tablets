@@ -952,14 +952,14 @@ export const ProjectsHome = () => {
                     headerActions,
                     onClearFilters: resetFilters,
                     onPick: pickFilters,
-                    branchCounts: facets?.branchCounts,
+                    branchCounts: facets.branchCounts,
                     branches,
                     repos,
                     repositories,
-                    repositoryCounts: facets?.repositoryCounts,
-                    statusCounts: facets?.statusCounts,
+                    repositoryCounts: facets.repositoryCounts,
+                    statusCounts: facets.statusCounts,
                     statuses,
-                    tagCounts: facets?.tagCounts,
+                    tagCounts: facets.tagCounts,
                     tags,
                 })}
             />

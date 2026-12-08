@@ -504,9 +504,9 @@ export const ConflictResolutionStep: React.FC<ConflictResolutionStepProps> = ({
             {(conflictDetails?.oursRevision || conflictDetails?.theirsRevision || conflictDetails?.baseRevision) && (
                 <Descriptions bordered column={3} size="small" style={{ marginBottom: 16 }}>
                     {/* The versions stand as merge tools lay them out: yours, the base, theirs. */}
-                    {renderRevisionInfo(t('merge:revisions.yours'), conflictDetails?.oursRevision)}
-                    {renderRevisionInfo(t('merge:revisions.base'), conflictDetails?.baseRevision)}
-                    {renderRevisionInfo(t('merge:revisions.theirs'), conflictDetails?.theirsRevision)}
+                    {renderRevisionInfo(t('merge:revisions.yours'), conflictDetails.oursRevision)}
+                    {renderRevisionInfo(t('merge:revisions.base'), conflictDetails.baseRevision)}
+                    {renderRevisionInfo(t('merge:revisions.theirs'), conflictDetails.theirsRevision)}
                 </Descriptions>
             )}
             {/* Merge Message */}

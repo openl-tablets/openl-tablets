@@ -404,7 +404,7 @@ export const TableGraphModal: React.FC = () => {
     useEffect(() => {
         const hasDetails = !!detail?.projectId
         setVisible(hasDetails)
-        if (!hasDetails || !detail) {
+        if (!hasDetails) {
             return
         }
         projectIdRef.current = detail.projectId

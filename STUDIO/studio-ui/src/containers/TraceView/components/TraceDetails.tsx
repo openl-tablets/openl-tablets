@@ -96,7 +96,7 @@ const TraceDetails: React.FC = () => {
         }
         for (let i = frames.length - 1; i >= 0; i -= 1) {
             const candidate = frames[i]
-            if (candidate?.uri === focus.ownerUri && candidate?.instance === focus.ownerInstance) {
+            if (candidate?.uri === focus.ownerUri && candidate.instance === focus.ownerInstance) {
                 return i
             }
         }
