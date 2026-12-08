@@ -949,12 +949,6 @@ i18next.addResourceBundle('en', 'repository', {
         project_deleted: 'Project deleted',
         project_deleted_description: 'Project "{{project}}" was deleted successfully.',
         project_delete_failed: 'Project deletion failed',
-        file_deleted: 'File deleted',
-        file_deleted_description: 'File "{{name}}" was deleted successfully.',
-        file_delete_failed: 'File deletion failed',
-        folder_deleted: 'Folder deleted',
-        folder_deleted_description: 'Folder "{{name}}" was deleted successfully.',
-        folder_delete_failed: 'Folder deletion failed',
     },
     delete_project_modal: {
         title: 'Confirm Delete',
