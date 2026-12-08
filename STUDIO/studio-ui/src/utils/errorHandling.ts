@@ -78,8 +78,7 @@ export const setupGlobalErrorHandling = (): void => {
         })
 
         if (originalOnUnhandledRejection) {
-            // @ts-ignore
-            return originalOnUnhandledRejection(event)
+            return originalOnUnhandledRejection.call(window, event)
         }
     }
 }

@@ -243,7 +243,6 @@ export const UserDetailsTab: FC<UserDetailsTabProps> = ({
                                 max: 64,
                                 message: t('users:edit_modal.display_name_max_length')
                             },
-                            // @ts-ignore
                             ({ getFieldValue, setFieldValue }) => {
                                 if (previousDisplayNameSelect.current !== getFieldValue('displayNameSelect')) {
                                     previousDisplayNameSelect.current = getFieldValue('displayNameSelect')
@@ -262,7 +261,7 @@ export const UserDetailsTab: FC<UserDetailsTabProps> = ({
                                     }
                                 }
 
-                                return Promise.resolve()
+                                return {}
                             }
                         ]}
                     />

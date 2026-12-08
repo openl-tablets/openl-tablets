@@ -473,8 +473,7 @@ export const EditUserGroupDetailsWithAccessRights: React.FC<EditUserGroupDetails
             if (isUser) {
                 sid = await saveUser(values as UserFormValues)
             } else {
-                // @ts-ignore
-                sid = await saveGroup(values)
+                sid = await saveGroup(values as GroupFormValues)
             }
 
             if (!sid) {
@@ -605,8 +604,7 @@ export const EditUserGroupDetailsWithAccessRights: React.FC<EditUserGroupDetails
         }
 
         // use URLSearchParams to encode the body
-        // @ts-ignore
-        const encodedBody = new URLSearchParams(updatedGroup).toString()
+        const encodedBody = new URLSearchParams(Object.entries(updatedGroup).map(([key, value]) => [key, String(value)])).toString()
 
         const headers = new Headers()
         headers.append('Content-Type', 'application/x-www-form-urlencoded')
