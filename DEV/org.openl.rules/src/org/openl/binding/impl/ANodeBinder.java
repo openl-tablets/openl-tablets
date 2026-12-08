@@ -245,12 +245,6 @@ public abstract class ANodeBinder implements INodeBinder {
         return arrayType != null ? arrayType.getAggregateInfo().getIndexedAggregateType(arrayType) : NullOpenClass.the;
     }
 
-    protected static void assertCountOfChild(String message, ISyntaxNode node, int count) {
-        if (node.getNumberOfChildren() != count) {
-            throw new IllegalStateException(message);
-        }
-    }
-
     @Override
     public IBoundNode bindTarget(ISyntaxNode node,
                                  IBindingContext bindingContext,

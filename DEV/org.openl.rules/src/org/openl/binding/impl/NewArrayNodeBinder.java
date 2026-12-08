@@ -26,7 +26,9 @@ public class NewArrayNodeBinder extends ANodeBinder {
     @Override
     public IBoundNode bind(ISyntaxNode node, IBindingContext bindingContext) throws Exception {
 
-        assertCountOfChild("New array node must have 1 subnode", node, 1);
+        if (node.getNumberOfChildren() != 1) {
+            throw new IllegalStateException("New array node must have 1 subnode");
+        }
         var child = node.getChild(0);
 
         if (child.getType().equals("new.array.initialized")) {

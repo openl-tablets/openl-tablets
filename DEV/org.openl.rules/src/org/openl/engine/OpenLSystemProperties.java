@@ -12,13 +12,9 @@ public class OpenLSystemProperties {
     }
 
     public static boolean isDispatchingValidationEnabled(Map<String, Object> externalParameters) {
-        String dispatchingValidation = getProperty(externalParameters, DISPATCHING_VALIDATION);
+        var dispatchingValidation = externalParameters != null && externalParameters.containsKey(DISPATCHING_VALIDATION)
+                ? externalParameters.get(DISPATCHING_VALIDATION).toString()
+                : System.getProperty(DISPATCHING_VALIDATION);
         return BooleanUtils.toBoolean(dispatchingValidation);
-    }
-
-    private static String getProperty(Map<String, Object> externalParameters, String property) {
-        return externalParameters != null && externalParameters.containsKey(property)
-                ? externalParameters.get(property).toString()
-                : System.getProperty(property);
     }
 }
