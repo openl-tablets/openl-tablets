@@ -44,7 +44,7 @@ const goToSignIn = (loginPage: string) => {
 
 function App() {
     const { showLogin } = useAppStore()
-    const { fetchUserInfo, isLoggedIn, userProfile } = useUserStore()
+    const { fetchUserProfile, isLoggedIn, userProfile } = useUserStore()
     const { initializeWebSocket, cleanupWebSocket } = useNotificationStore()
 
     const loginPage = `${CONFIG.CONTEXT}/login`
@@ -54,7 +54,7 @@ function App() {
         // Set up global error handling
         setupGlobalErrorHandling()
 
-        void fetchUserInfo()
+        void fetchUserProfile()
     }, [])
 
     useEffect(() => {
@@ -120,7 +120,7 @@ function App() {
                                 <UserProfileCompletionModal
                                     open
                                     required
-                                    onSave={fetchUserInfo}
+                                    onSave={fetchUserProfile}
                                     profile={userProfile}
                                 />
                             )}

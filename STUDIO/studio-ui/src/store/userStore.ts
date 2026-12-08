@@ -1,40 +1,25 @@
 import { create } from 'zustand'
 import { apiCall } from '../services'
-import { UserDetails, UserProfile } from '../types/user'
+import { UserProfile } from '../types/user'
 
 interface UserStore {
     userProfile?: UserProfile | undefined
-    userDetails?: UserDetails | undefined
-    loading: boolean
-    error: unknown
     isLoggedIn: boolean
-    fetchUserInfo: () => Promise<void>
     fetchUserProfile: () => Promise<void>
 }
 
 export const useUserStore = create<UserStore>((set) => ({
     userProfile: undefined,
-    userDetails: undefined,
-    loading: false,
-    error: null,
     isLoggedIn: false,
-    fetchUserInfo: async () => {
-        set({ loading: true, error: null })
-        try {
-            const userProfile = await apiCall('/users/profile')
-            const userDetails = await apiCall(`/users/${userProfile.username}`)
-            set({ userProfile, userDetails, isLoggedIn: true, loading: false })
-        } catch (error) {
-            set({ error, loading: false })
-        }
-    },
+    /**
+     * Reads the profile of the user, who is signed in once it is read.
+     *
+     * A read that failed is reported by the request itself, and what is known of the user stays as it was.
+     */
     fetchUserProfile: async () => {
-        set({ loading: true, error: null })
-        try {
-            const userProfile = await apiCall('/users/profile')
-            set({ userProfile, isLoggedIn: true, loading: false })
-        } catch (error) {
-            set({ error, isLoggedIn: false, loading: false })
+        const userProfile: UserProfile | undefined = await apiCall('/users/profile')
+        if (userProfile) {
+            set({ userProfile, isLoggedIn: true })
         }
     }
 }))
