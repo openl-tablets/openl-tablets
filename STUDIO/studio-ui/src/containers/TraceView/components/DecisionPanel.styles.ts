@@ -1,26 +1,11 @@
 import { createStyles } from 'antd-style'
+import { sectionCard } from './sectionCard.styles'
 
 export const useStyles = createStyles(({ css, token }) => ({
     card: css`
         margin-top: ${token.marginSM}px;
 
-        .ant-card-head {
-            min-height: 36px;
-            padding: 0 ${token.paddingSM}px;
-        }
-
-        .ant-card-head .ant-card-head-title {
-            padding: ${token.paddingXS}px 0;
-            font-size: ${token.fontSizeSM}px;
-            font-weight: 600;
-            text-transform: uppercase;
-            letter-spacing: 0.05em;
-            color: ${token.colorTextTertiary};
-        }
-
-        .ant-card-body {
-            padding: ${token.paddingSM}px;
-        }
+        ${sectionCard(token)}
     `,
     summary: css`
         font-weight: 600;
