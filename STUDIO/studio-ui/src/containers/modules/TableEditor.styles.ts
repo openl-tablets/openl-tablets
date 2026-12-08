@@ -9,20 +9,6 @@ import { paperToken } from '../../styles/paper'
 export const useStyles = createStyles(({ css, token }, onPaper: boolean) => {
     const mark = onPaper ? paperToken() : token
     return {
-    /** The band of editing actions, directly above the table it acts on. */
-        toolbar: css`
-        display: flex;
-        align-items: center;
-        gap: ${token.marginXS}px;
-        padding: ${token.paddingXS}px ${token.padding}px;
-        border-bottom: 1px solid ${token.colorBorderSecondary};
-        background: ${token.colorBgContainer};
-    `,
-        /** What is left of the band once the actions have had their say: how much is waiting to be written. */
-        pending: css`
-        margin-left: auto;
-        color: ${token.colorTextSecondary};
-    `,
         /** A cell of the block the reader picked with Shift, shaded the way a spreadsheet shades a range. */
         selected: css`
         box-shadow: inset 0 0 0 100vmax ${mark.colorPrimaryBg};
