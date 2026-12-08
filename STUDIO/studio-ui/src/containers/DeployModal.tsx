@@ -64,7 +64,7 @@ export const DeployModal: React.FC = () => {
     const { t } = useTranslation()
     const [form] = Form.useForm()
     const selectedRepository = Form.useWatch('repository', form)
-    const { detail } = useGlobalEvents<DeployModalDetail>('openDeployModal')
+    const { detail, close } = useGlobalEvents<DeployModalDetail>('openDeployModal')
     const { runWithCommitInfo, commitInfoModal } = useCommitInfoGuard()
     const [visible, setVisible] = useState(false)
     const [searchString, setSearchString] = useState('')
@@ -145,7 +145,7 @@ export const DeployModal: React.FC = () => {
 
     const handleClose = () => {
         setVisible(false)
-        window.dispatchEvent(new CustomEvent('openDeployModal', { detail: null }))
+        close()
     }
 
     /** Sends the deployment the form describes, and tells whether it was sent. */

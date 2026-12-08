@@ -259,7 +259,7 @@ const blockingOf = (draft: TableDraft) => ([
     [!draft.typedValuesValid, 'values'],
 ] as const).find(([blocked]) => blocked)?.[1]
 
-const CreateTableForm: React.FC<{ detail: CreateTableModalDetail }> = ({ detail }) => {
+const CreateTableForm: React.FC<{ detail: CreateTableModalDetail, close: () => void }> = ({ detail, close }) => {
     const { notification } = App.useApp()
     const { t } = useTranslation()
     const { styles: shared } = useSharedStyles()
@@ -304,10 +304,6 @@ const CreateTableForm: React.FC<{ detail: CreateTableModalDetail }> = ({ detail 
     // The module read still on its way. Choosing a Test table names the sheet after the table it exercises while the
     // module's own worksheets are being read, and both write the sheet field: this is what orders the two.
     const moduleRead = useRef<Promise<void>>(Promise.resolve())
-
-    const close = useCallback(() => {
-        globalThis.dispatchEvent(new CustomEvent('openCreateTableModal', { detail: null }))
-    }, [])
 
     const typeIndex = useMemo(() => indexTypes(types), [types])
 
@@ -624,7 +620,6 @@ const CreateTableForm: React.FC<{ detail: CreateTableModalDetail }> = ({ detail 
     const submittedName = deriveTableName(preset,
         hasTableHeader(preset) ? generatedHeader : String(submittedBody[0]?.[0] ?? ''))
 
-
     const blocking = blockingOf({
         preset,
         moduleName,
@@ -645,14 +640,12 @@ const CreateTableForm: React.FC<{ detail: CreateTableModalDetail }> = ({ detail 
     const valid = !blocking
     const blockingReason = blocking && t(`project:create_table_modal.blocked.${blocking}`)
 
-
     // The option arrays below are memoized so a keystroke anywhere in the modal does not hand every Select a new
     // array identity, which makes rc-select re-flatten and re-filter a project-wide list on each render.
     const presetOptions = useMemo(() => TABLE_PRESETS.map(value => ({
         label: t(`project:create_table_modal.types.${value}`),
         value,
     })), [t])
-
 
     const datatypeOptions = useMemo(() => asOptions(namesOf(types, 'datatype')), [types])
 
@@ -1466,8 +1459,8 @@ const CreateTableForm: React.FC<{ detail: CreateTableModalDetail }> = ({ detail 
  * its callable-table list rather than holding them until the page is reloaded.
  */
 export const CreateTableModal: React.FC = () => {
-    const { detail } = useGlobalEvents<CreateTableModalDetail>('openCreateTableModal')
+    const { detail, close } = useGlobalEvents<CreateTableModalDetail>('openCreateTableModal')
     return detail
-        ? <CreateTableForm key={`${detail.projectId} ${detail.sourceTableId ?? ''}`} detail={detail} />
+        ? <CreateTableForm key={`${detail.projectId} ${detail.sourceTableId ?? ''}`} close={close} detail={detail} />
         : null
 }
