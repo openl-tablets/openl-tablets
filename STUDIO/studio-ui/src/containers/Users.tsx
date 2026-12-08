@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useMemo, useContext } from 'react'
-import { App, Alert, Badge, Button, Row, Table, Typography, Tooltip, theme } from 'antd'
+import { App, Badge, Button, Row, Table, Typography, Tooltip, theme } from 'antd'
 import {
     DeleteOutlined,
     EditOutlined,
@@ -14,6 +14,7 @@ import { UserGroupType } from '../constants'
 import { UserDetails } from '../types/user'
 import { ColumnsType } from 'antd/es/table/interface'
 import { RenderGroupCell } from './users/RenderGroupCell'
+import { GroupsLoadError } from './groups/GroupsLoadError'
 import { useGroups } from './groups/useGroups'
 import { formatDateTime, useDateFormats } from '../utils/dateFormat'
 import { tablePagination } from '../utils/tablePagination'
@@ -214,20 +215,7 @@ export const Users: React.FC = () => {
     return (
         <>
             {isGroupsManagementEnabled && <DefaultGroupInfo />}
-            {isGroupsManagementEnabled && groupsError && (
-                <Alert
-                    closable
-                    showIcon
-                    style={{ marginBottom: 16 }}
-                    title={t('groups:failed_to_load_groups')}
-                    type="error"
-                    action={
-                        <Button onClick={reloadGroups} size="small" type="primary">
-                            {t('groups:retry')}
-                        </Button>
-                    }
-                />
-            )}
+            {isGroupsManagementEnabled && groupsError && <GroupsLoadError onRetry={reloadGroups} />}
             <Table
                 columns={columns}
                 dataSource={filteredUsers}

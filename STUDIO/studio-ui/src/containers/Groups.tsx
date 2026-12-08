@@ -1,9 +1,10 @@
 import React, { useMemo, useState } from 'react'
-import { App, Alert, Button, Row, Table } from 'antd'
+import { App, Button, Row, Table } from 'antd'
 import { DeleteOutlined, EditOutlined } from '@ant-design/icons'
 import { apiCall } from 'services'
 import { useTranslation } from 'react-i18next'
 import { GroupItem } from '../types/group'
+import { GroupsLoadError } from './groups/GroupsLoadError'
 import { useGroups } from './groups/useGroups'
 import { GroupMembers } from './groups/GroupMembers'
 import { tablePagination } from '../utils/tablePagination'
@@ -103,20 +104,7 @@ export const Groups: React.FC = () => {
     return (
         <>
             <DefaultGroupInfo />
-            {error && (
-                <Alert
-                    closable
-                    showIcon
-                    style={{ marginBottom: 16 }}
-                    title={t('groups:failed_to_load_groups')}
-                    type="error"
-                    action={
-                        <Button onClick={reloadGroups} size="small" type="primary">
-                            {t('groups:retry')}
-                        </Button>
-                    }
-                />
-            )}
+            {error && <GroupsLoadError onRetry={reloadGroups} />}
             <Table
                 columns={columns}
                 dataSource={filteredGroups}
