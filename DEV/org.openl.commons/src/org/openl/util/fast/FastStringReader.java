@@ -2,6 +2,7 @@ package org.openl.util.fast;
 
 import java.io.IOException;
 import java.io.Reader;
+import java.io.Serial;
 
 public class FastStringReader extends Reader {
 
@@ -32,6 +33,7 @@ public class FastStringReader extends Reader {
     }
 
     private static final class StreamClosedException extends IOException {
+        @Serial
         private static final long serialVersionUID = 4942784446367469908L;
 
         @Override
