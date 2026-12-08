@@ -199,7 +199,7 @@ public final class Arrays {
         }
         var result = new ArrayList<>(java.util.Arrays.asList(array));
         java.util.Arrays.stream(elements).forEach(result::remove);
-        return (T[]) result.toArray();
+        return result.toArray((T[]) Array.newInstance(array.getClass().getComponentType(), 0));
     }
 
     /**

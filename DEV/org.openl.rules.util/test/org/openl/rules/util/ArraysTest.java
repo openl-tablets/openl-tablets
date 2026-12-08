@@ -9,6 +9,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.openl.rules.util.Arrays.isEmpty;
 import static org.openl.rules.util.Arrays.isNotEmpty;
 import static org.openl.rules.util.Arrays.length;
+import static org.openl.rules.util.Arrays.removeElement;
 import static org.openl.rules.util.Arrays.slice;
 
 import org.junit.jupiter.api.Test;
@@ -54,5 +55,16 @@ class ArraysTest {
         assertArrayEquals(new Object[]{3, 2}, slice(new Object[]{5, 4, 3, 2, 1}, 2, -1));
         assertArrayEquals(new Object[]{4, 3}, slice(new Object[]{5, 4, 3, 2, 1}, -4, 3));
         assertArrayEquals(new Object[0], slice(new Object[]{5, 4, 3, 2, 1}, -8, -5));
+    }
+
+    @Test
+    void removeElementKeepsTheTypeOfTheArray() {
+        String[] rest = removeElement(new String[]{"a", "b", "a"}, "a");
+        assertArrayEquals(new String[]{"b", "a"}, rest);
+        assertEquals(String[].class, rest.getClass());
+
+        Number[] numbers = removeElement(new Number[]{1, 2.5}, 1);
+        assertEquals(Number[].class, numbers.getClass());
+        assertArrayEquals(new Number[]{2.5}, numbers);
     }
 }
