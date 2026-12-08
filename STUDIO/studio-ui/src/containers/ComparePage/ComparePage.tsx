@@ -794,6 +794,17 @@ const ComparisonScreen: React.FC<ComparisonScreenProps> = ({ head, address, conf
     const titles = titleKeys && { first: t(titleKeys.first), second: t(titleKeys.second) }
     const secondOnLeft = !!shownView?.secondOnLeft
 
+    /** Brings back the tree of tables, where the reader has hidden it. */
+    const showTree = treeHidden && (
+        <Button
+            data-testid="compare-tree-show"
+            icon={<MenuUnfoldOutlined />}
+            onClick={() => setTreeHidden(false)}
+            size="small"
+            title={t('show_tree')}
+            type="text"
+        />
+    )
     // Side by side or as one table: offered wherever the versions can be drawn either way.
     const viewSwitch = (
         <Segmented<DiffView>
@@ -1011,26 +1022,18 @@ const ComparisonScreen: React.FC<ComparisonScreenProps> = ({ head, address, conf
                         {threeWay && (
                             <ConflictPanes
                                 error={tableError}
+                                leading={showTree}
                                 loading={tableLoading}
                                 panes={versions?.panes}
                                 showEqualRows={showEqualRows}
                                 table={conflictTable}
                                 trailing={versions?.panes && comparison && viewSwitch}
                                 view={versions?.panes ? view : 'sides'}
-                                leading={treeHidden && (
-                                    <Button
-                                        data-testid="compare-tree-show"
-                                        icon={<MenuUnfoldOutlined />}
-                                        onClick={() => setTreeHidden(false)}
-                                        size="small"
-                                        title={t('show_tree')}
-                                        type="text"
-                                    />
-                                )}
                             />
                         )}
                         {!threeWay && <ComparisonPanes
                             error={tableError}
+                            leading={showTree && <>{showTree}{back}</>}
                             loading={tableLoading}
                             secondOnLeft={secondOnLeft}
                             showEqualRows={showEqualRows}
@@ -1039,19 +1042,6 @@ const ComparisonScreen: React.FC<ComparisonScreenProps> = ({ head, address, conf
                             titles={titles}
                             trailing={comparison && viewSwitch}
                             view={view}
-                            leading={treeHidden && (
-                                <>
-                                    <Button
-                                        data-testid="compare-tree-show"
-                                        icon={<MenuUnfoldOutlined />}
-                                        onClick={() => setTreeHidden(false)}
-                                        size="small"
-                                        title={t('show_tree')}
-                                        type="text"
-                                    />
-                                    {back}
-                                </>
-                            )}
                         />}
                     </Splitter.Panel>
                 </Splitter>
