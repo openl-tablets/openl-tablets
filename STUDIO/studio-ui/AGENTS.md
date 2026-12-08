@@ -105,7 +105,9 @@ The build writes two pages (`build.rollupOptions.input`):
   also says what the cells of the whole table mean (`regions`, `groups`, `signature`), which a screen turns into the
   `roles` of the grid once per read (`rolesOf`).
 - **WebSocket**: `services/websocket.ts` connects to `${CONTEXT}/ws`, built from `document.baseURI`. The handshake has
-  an address of its own, so it is not under `CONFIG.API_ROOT`.
+  an address of its own, so it is not under `CONFIG.API_ROOT`. A screen listens to a topic through `subscribeTopic`
+  (`services/stompTopic.ts`), which keeps one server subscription per destination, and `useWebSocket` tells it
+  whether the connection is there.
 - **User guides**: `/docs/*` opens `containers/userGuides`, loaded as a lazy chunk with everything it draws the guides
   with; Mermaid is a chunk of its own, loaded with the first diagram, and so are the code grammars and the colour
   schemes of the code editor, shared with it and loaded with the first code block (`HighlightedCode`) or the first

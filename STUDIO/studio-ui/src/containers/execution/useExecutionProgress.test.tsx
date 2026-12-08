@@ -35,7 +35,7 @@ const { socket, webSocketService } = vi.hoisted(() => {
 })
 
 vi.mock('hooks/useWebSocket', () => ({
-    useWebSocket: () => ({ isConnected: true }),
+    useWebSocket: () => true,
 }))
 
 vi.mock('services/websocket', () => ({ webSocketService }))

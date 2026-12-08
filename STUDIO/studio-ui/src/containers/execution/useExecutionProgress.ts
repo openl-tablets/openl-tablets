@@ -32,7 +32,7 @@ interface ExecutionProgress {
  * @param resultsTopic topic each result is reported on, for a run that reports them
  */
 export const useExecutionProgress = (statusTopic: string | null, resultsTopic?: string | null): ExecutionProgress => {
-    const { isConnected } = useWebSocket()
+    const isConnected = useWebSocket()
     const [progress, setProgress] = useState<Omit<ExecutionProgress, 'reset'>>(
         { status: null, error: null, arrived: 0, subscribed: false }
     )

@@ -1,54 +1,34 @@
-import { useEffect, useCallback, useRef } from 'react'
+import { useEffect } from 'react'
 import { useWebSocket } from 'hooks/useWebSocket'
+import { subscribeTopic } from 'services/stompTopic'
 import { useTraceStore } from 'store'
 import type { DebugStatus, TraceProgressMessage } from 'types/trace'
 import { traceStatusTopic } from 'containers/execution/topics'
 
 /**
- * Hook for subscribing to trace execution progress via WebSocket.
- * Automatically connects and subscribes to the trace status topic.
+ * Tells the trace store what the server reports of the trace of a table, while the table is named and the
+ * connection is there.
+ *
+ * The status arrives as JSON, with the reason and the session it belongs to, or as a plain status.
  */
 export const useTraceProgress = (projectId: string, tableId: string): void => {
-    const { isConnected, subscribe, unsubscribe } = useWebSocket()
+    const isConnected = useWebSocket()
     const onSocketStatus = useTraceStore(s => s.onSocketStatus)
-    const subscriptionIdRef = useRef<string | null>(null)
-
-    const handleMessage = useCallback(
-        (message: { body: string }) => {
-            try {
-                // Try to parse as JSON first ({status, message, sessionId})
-                const data: TraceProgressMessage = JSON.parse(message.body)
-                onSocketStatus(data.status, data.message, data.sessionId)
-            } catch {
-                // Fall back to a plain status string
-                onSocketStatus(message.body as DebugStatus)
-            }
-        },
-        [onSocketStatus]
-    )
 
     useEffect(() => {
         if (!isConnected || !projectId || !tableId) {
             return
         }
-
-        // Subscribe to trace progress topic
-        const topic = traceStatusTopic(projectId, tableId)
-
-        subscriptionIdRef.current = subscribe(
-            topic,
-            handleMessage,
-            `trace-progress-${projectId}-${tableId}`
-        )
-
-        // Cleanup on unmount or when dependencies change
-        return () => {
-            if (subscriptionIdRef.current) {
-                unsubscribe(subscriptionIdRef.current)
-                subscriptionIdRef.current = null
+        const subscription = subscribeTopic(traceStatusTopic(projectId, tableId), body => {
+            try {
+                const data: TraceProgressMessage = JSON.parse(body)
+                onSocketStatus(data.status, data.message, data.sessionId)
+            } catch {
+                onSocketStatus(body as DebugStatus)
             }
-        }
-    }, [isConnected, projectId, tableId, subscribe, unsubscribe, handleMessage])
+        })
+        return () => subscription.unsubscribe()
+    }, [isConnected, projectId, tableId, onSocketStatus])
 }
 
 export default useTraceProgress
