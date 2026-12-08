@@ -12,6 +12,7 @@ import { apiCall } from '../services'
 import { UserProfileFormFields } from '../types/user'
 import { useUserStore } from 'store'
 import { useIsFormChanged } from '../hooks/useIsFormChanged'
+import { jsonRequest } from '../services/requests'
 
 export const UserProfile: React.FC = () => {
     const { notification } = App.useApp()
@@ -76,13 +77,7 @@ export const UserProfile: React.FC = () => {
 
             await apiCall(
                 '/users/profile',
-                {
-                    method: 'PUT',
-                    headers: {
-                        'Content-Type': 'application/json',
-                    },
-                    body: JSON.stringify(body)
-                },
+                jsonRequest('PUT', body),
                 { throwError: true }
             )
             followAllFields.current = true

@@ -7,6 +7,7 @@ import { isStillRunning } from '../../services/taskResult'
 import { mergeStatusTopic } from '../execution/topics'
 import { QUIET_SPELL_MS } from '../execution/useExecutionProgress'
 import type { MergeMode, MergeResultResponse } from './types'
+import { jsonRequest } from '../../services/requests'
 
 /**
  * The options of every merge request. They leave the projects snapshot alone: a check changes nothing, and a merge
@@ -51,11 +52,7 @@ export const mergeBranches = async (
         }
     })
     try {
-        await apiCall(force ? `/projects/${projectId}/merge?force=true` : `/projects/${projectId}/merge`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ mode, otherBranch }),
-        }, MERGE_API_OPTIONS)
+        await apiCall(force ? `/projects/${projectId}/merge?force=true` : `/projects/${projectId}/merge`, jsonRequest('POST', { mode, otherBranch }), MERGE_API_OPTIONS)
         onAccepted?.()
         for (;;) {
             const result = await readResult(projectId)

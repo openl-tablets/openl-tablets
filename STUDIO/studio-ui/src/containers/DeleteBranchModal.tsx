@@ -7,6 +7,7 @@ import { apiCall, type ApiCallOptions } from '../services'
 import { deleteBranch } from '../services/branches'
 import { recentBranches, recentProjects } from '../utils/recentChoices'
 import { ProjectStatus } from '../constants/project'
+import { jsonRequest } from '../services/requests'
 
 // Only reads here — a project fetch and a merge check — so the merge-check POST must not drop the snapshot.
 const CHECK_API_OPTIONS: ApiCallOptions = { throwError: true, suppressErrorPages: true, skipWorkspaceEvent: true }
@@ -79,11 +80,7 @@ export const DeleteBranchModal: React.FC = () => {
                 return
             }
             try {
-                const result = (await apiCall(`/projects/${id}/merge/check`, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ mode: 'send', otherBranch: detail.mainBranch }),
-                }, CHECK_API_OPTIONS)) as { status?: string }
+                const result = (await apiCall(`/projects/${id}/merge/check`, jsonRequest('POST', { mode: 'send', otherBranch: detail.mainBranch }), CHECK_API_OPTIONS)) as { status?: string }
                 if (!cancelled) {
                     setMergedIntoMain(result?.status === 'up-to-date')
                 }

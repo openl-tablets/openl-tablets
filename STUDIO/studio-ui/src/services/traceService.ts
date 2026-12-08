@@ -15,6 +15,7 @@ import type {
     TreeChildrenView,
     WatchView,
 } from 'types/trace'
+import { jsonRequest } from './requests'
 
 /** How a call that failed on a transient error is tried again. */
 const RETRY = {
@@ -307,11 +308,7 @@ export const traceService = {
     setBreakpoints: async (projectId: string, uris: string[]): Promise<void> =>
         retryApiCall<void>(
             `${base(projectId)}/breakpoints`,
-            {
-                method: 'PUT',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ uris }),
-            },
+            jsonRequest('PUT', { uris }),
             TRACE_API_OPTIONS
         ),
 
@@ -323,11 +320,7 @@ export const traceService = {
     setWatches: async (projectId: string, cells: string[]): Promise<void> =>
         retryApiCall<void>(
             `${base(projectId)}/watches`,
-            {
-                method: 'PUT',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ cells }),
-            },
+            jsonRequest('PUT', { cells }),
             TRACE_API_OPTIONS
         ),
 

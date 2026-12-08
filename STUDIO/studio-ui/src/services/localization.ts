@@ -1,6 +1,7 @@
 import apiCall, { LOCAL_LOAD_API_OPTIONS } from './apiCall'
 import type { ProjectStatusDetailedMessage } from './projectStatus'
 import type { LocalizationAction, MessagesPage } from '../types/localization'
+import { jsonRequest } from './requests'
 
 /** The folder of a project the engine reads the messages from. */
 export const BUNDLE_FOLDER = 'i18n'
@@ -89,7 +90,7 @@ export async function fetchMessages(
 export async function applyMessageActions(projectId: string, actions: LocalizationAction[]): Promise<void> {
     await apiCall(
         `/projects/${projectId}/localization/actions`,
-        { method: 'POST', body: JSON.stringify({ actions }), headers: { 'Content-Type': 'application/json' } },
+        jsonRequest('POST', { actions }),
         { throwError: true }
     )
 }

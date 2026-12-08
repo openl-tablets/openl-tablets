@@ -17,6 +17,7 @@ import { SelectedGroup } from './users/RenderGroupCell'
 import { runSequentialCollectErrors } from '../utils/async'
 import { useUserStore } from '../store'
 import { SystemContext } from '../contexts'
+import { jsonRequest } from '../services/requests'
 
 interface EditUserGroupDetailsWithAccessRightsProps {
     isOpenFromParent?: boolean | undefined
@@ -577,13 +578,7 @@ export const EditUserGroupDetailsWithAccessRights: React.FC<EditUserGroupDetails
 
         const url = isNewUser ? '/users' : `/users/${userData.username}`
 
-        const response = await apiCall(url, {
-            method: 'PUT',
-            headers: {
-                'Content-Type': 'application/json',
-            },
-            body: JSON.stringify(updatedUser),
-        })
+        const response = await apiCall(url, jsonRequest('PUT', updatedUser))
 
         // apiCall resolves to undefined when the backend rejected the request and
         // has already shown a specific notification (e.g. "username already exists").

@@ -6,6 +6,7 @@ import { WIDTH_OF_FORM_LABEL } from '../constants'
 import { apiCall } from '../services'
 import { LOCAL_LOAD_API_OPTIONS, notifyLoadFailure } from '../services/apiCall'
 import { formatMegabytes } from '../utils/fileSize'
+import { mergePatch } from '../services/requests'
 
 const SETTINGS_URL = '/admin/settings/maven'
 const CACHE_URL = `${SETTINGS_URL}/cache`
@@ -90,11 +91,7 @@ export const Maven: React.FC = () => {
     const onFinish = async (values: MavenRepositorySettings) => {
         setLoading(true)
         try {
-            await apiCall(SETTINGS_URL, {
-                method: 'PATCH',
-                headers: { 'Content-Type': 'application/merge-patch+json' },
-                body: JSON.stringify(values),
-            }, LOCAL_LOAD_API_OPTIONS)
+            await apiCall(SETTINGS_URL, mergePatch(values), LOCAL_LOAD_API_OPTIONS)
             notification.success({ title: t('maven:title'), description: t('maven:saved') })
             // Saving the settings restarts the application
             setTimeout(() => window.location.reload(), 1000)

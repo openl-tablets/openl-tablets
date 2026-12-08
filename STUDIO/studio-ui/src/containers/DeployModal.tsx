@@ -11,6 +11,7 @@ import type { ProjectDependency } from 'types/projects'
 import { Repository } from 'types/repositories'
 import { RepositoryType } from 'containers/repositories/constants'
 import { WIDTH_OF_FORM_LABEL_MODAL } from 'constants/ui'
+import { jsonRequest } from '../services/requests'
 
 interface DeployModalDetail {
     branch: string
@@ -155,19 +156,13 @@ export const DeployModal: React.FC = () => {
         const deployOptions = { throwError: true, suppressErrorPages: true }
         if (isNewDeployment) {
             // Create new deployment
-            await apiCall('/deployments', {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                },
-                body: JSON.stringify({
-                    comment,
-                    dependencySource,
-                    deploymentName,
-                    productionRepositoryId: repository,
-                    projectId,
-                }),
-            }, deployOptions)
+            await apiCall('/deployments', jsonRequest('POST', {
+                comment,
+                dependencySource,
+                deploymentName,
+                productionRepositoryId: repository,
+                projectId,
+            }), deployOptions)
             return true
         }
         // Deploy to existing deployment
@@ -180,17 +175,11 @@ export const DeployModal: React.FC = () => {
             })
             return false
         }
-        await apiCall(`/deployments/${selectedDeployment.id}`, {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-            },
-            body: JSON.stringify({
-                comment,
-                dependencySource,
-                projectId,
-            }),
-        }, deployOptions)
+        await apiCall(`/deployments/${selectedDeployment.id}`, jsonRequest('POST', {
+            comment,
+            dependencySource,
+            projectId,
+        }), deployOptions)
         return true
     }
 

@@ -1,4 +1,5 @@
 import apiCall, { LOCAL_LOAD_API_OPTIONS, asArray } from './apiCall'
+import { jsonRequest } from './requests'
 
 export interface LocalHistoryItem {
     id: string
@@ -23,9 +24,5 @@ export const restoreLocalHistory = async (
     version: string
 ): Promise<void> => {
     const query = moduleName ? `?module=${encodeURIComponent(moduleName)}` : ''
-    await apiCall(`/projects/${projectId}/local-history/restore${query}`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ version }),
-    }, { throwError: true, suppressErrorPages: true })
+    await apiCall(`/projects/${projectId}/local-history/restore${query}`, jsonRequest('POST', { version }), { throwError: true, suppressErrorPages: true })
 }

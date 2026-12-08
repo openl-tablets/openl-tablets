@@ -6,6 +6,7 @@ import { apiCall } from '../../services'
 import { DisplayUserName, WIDTH_OF_FORM_LABEL_MODAL } from '../../constants'
 import { deriveDisplayNameMode, formatDisplayName } from '../../utils/displayName'
 import type { UserProfile } from '../../types/user'
+import { jsonRequest } from '../../services/requests'
 
 interface UserProfileCompletionModalProps {
     open: boolean
@@ -80,16 +81,12 @@ export const UserProfileCompletionModal: React.FC<UserProfileCompletionModalProp
 
             await apiCall(
                 '/users/info',
-                {
-                    method: 'PUT',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({
-                        firstName: values.firstName.trim(),
-                        lastName: values.lastName.trim(),
-                        displayName: values.displayName.trim(),
-                        email: values.email.trim(),
-                    }),
-                },
+                jsonRequest('PUT', {
+                    firstName: values.firstName.trim(),
+                    lastName: values.lastName.trim(),
+                    displayName: values.displayName.trim(),
+                    email: values.email.trim(),
+                }),
                 { throwError: true }
             )
 

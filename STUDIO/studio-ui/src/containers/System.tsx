@@ -8,6 +8,7 @@ import { errorMessage } from '../utils/errorMessage'
 import { Input, InputNumber, Checkbox, InputPassword } from '../components'
 import { WIDTH_OF_FORM_LABEL } from '../constants'
 import { SystemContext } from '../contexts'
+import { mergePatch } from '../services/requests'
 
 interface SystemSettings {
     auditOutputsConsole: boolean
@@ -110,15 +111,7 @@ export const System: React.FC = () => {
 
     const onFinish = async (values: SystemSettings) => {
         // Apply the changes to the system settings
-        await apiCall('/admin/settings/system', {
-            method: 'PATCH',
-            // method: 'POST',
-            headers: {
-                'Content-Type': 'application/merge-patch+json',
-                // 'Content-Type': 'application/json',
-            },
-            body: JSON.stringify({ ...values, testRunThreadCount: Number(values.testRunThreadCount) }),
-        }, true).then(() => {
+        await apiCall('/admin/settings/system', mergePatch({ ...values, testRunThreadCount: Number(values.testRunThreadCount) }), true).then(() => {
             window.location.reload()
         }).catch(e => {
             notification.error({ title: `${t('common:error')}: ${errorMessage(e)}` })

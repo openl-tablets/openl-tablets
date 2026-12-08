@@ -510,6 +510,8 @@ Report: `coverage/lcov.info`. A line is uncovered when `DA:<line>,0`.
 
 - Use the `apiCall` wrapper, never raw `fetch` — files rather than REST are the exceptions: the user guides served at
   `/docs` and the lists of third-party libraries served at `/licenses`.
+- Build the parameters of a request that sends JSON with `jsonRequest(method, value)`, and of a JSON Merge Patch
+  with `mergePatch(value)` (`services/requests.ts`), instead of spelling out the method, the header and the body.
 - Guard screens with `PermissionContext` and `SystemContext` flags.
 - Add translations from day one — no hardcoded user-facing strings.
 - **No search box on a screen.** A screen under the header is searched from the header: hand the field a scope

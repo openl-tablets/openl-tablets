@@ -4,6 +4,7 @@ import CONFIG from './config'
 import { getProjectFiles, revisionQueryParams, toRevisionPage, type RevisionPage, type RevisionQuery } from './repositories'
 import { decodeText } from '../utils/decodeText'
 import { triggerDownload } from '../utils/download'
+import { jsonRequest } from './requests'
 
 /** Build the files-API URL for a single file, encoding each path segment while keeping the separators. */
 const fileUrl = (projectId: string, path: string): string =>
@@ -105,7 +106,7 @@ export async function rootFileExists(projectId: string, name: string): Promise<b
 export async function moveFile(projectId: string, sourcePath: string, destinationPath: string): Promise<void> {
     await apiCall(
         `/projects/${projectId}/file-move`,
-        { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ sourcePath, destinationPath }) },
+        jsonRequest('POST', { sourcePath, destinationPath }),
         { throwError: true }
     )
 }
@@ -114,7 +115,7 @@ export async function moveFile(projectId: string, sourcePath: string, destinatio
 export async function copyFile(projectId: string, sourcePath: string, destinationPath: string): Promise<void> {
     await apiCall(
         `/projects/${projectId}/file-copy`,
-        { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ sourcePath, destinationPath }) },
+        jsonRequest('POST', { sourcePath, destinationPath }),
         { throwError: true }
     )
 }

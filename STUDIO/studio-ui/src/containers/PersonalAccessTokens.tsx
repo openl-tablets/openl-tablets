@@ -26,6 +26,7 @@ import { SystemContext } from '../contexts'
 import { useCopyToClipboard } from '../hooks'
 import { datePickerFormat, formatDate, useDateFormats } from '../utils/dateFormat'
 import { useStyles } from './PersonalAccessTokens.styles'
+import { jsonRequest } from '../services/requests'
 
 interface PersonalAccessToken {
     publicId: string
@@ -126,16 +127,10 @@ export const PersonalAccessTokens: React.FC = () => {
         setCreating(true)
         try {
             const expiresAt = calculateExpirationDate(values.expirationOption as ExpirationOption, values.customDate)
-            const response = await apiCall('/users/personal-access-tokens', {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                },
-                body: JSON.stringify({
-                    name: values.name,
-                    expiresAt,
-                }),
-            }, true)
+            const response = await apiCall('/users/personal-access-tokens', jsonRequest('POST', {
+                name: values.name,
+                expiresAt,
+            }), true)
 
             if (response) {
                 setCreatedToken(response)

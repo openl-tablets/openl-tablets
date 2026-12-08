@@ -6,6 +6,7 @@ import { useTranslation } from 'react-i18next'
 import { ArrowRightOutlined } from '@ant-design/icons'
 import { apiCall } from '../../services'
 import { errorMessage } from '../../utils/errorMessage'
+import { jsonRequest } from '../../services/requests'
 
 /** What filling does with one derived tag value, as the backend reports it. */
 type TagFillState = 'assign' | 'create' | 'rejected' | 'keep'
@@ -163,11 +164,7 @@ export const FillTagsModal = ({ open, onClose, onFilled }: FillTagsModalProps) =
         setFilling(true)
         setError(null)
         try {
-            const filled = await apiCall('/admin/tag-config/fill', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify(selected),
-            }, { throwError: true }) as TagFillResult[] | undefined
+            const filled = await apiCall('/admin/tag-config/fill', jsonRequest('POST', selected), { throwError: true }) as TagFillResult[] | undefined
             // The projects are filled whether the window still shows them or not, so the catalog is read again.
             onFilled()
             if (session.current === current) {

@@ -15,6 +15,7 @@ import type {
 } from 'types/tables'
 import { errorMessage } from 'utils/errorMessage'
 import apiCall, { asArray, LOCAL_LOAD_API_OPTIONS, notifyLoadFailure } from './apiCall'
+import { jsonRequest } from './requests'
 
 /**
  * The module a write is made through, as the address says it.
@@ -51,11 +52,7 @@ const writeTable = async <T>(
     try {
         const table = await apiCall(
             url,
-            {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify(request),
-            },
+            jsonRequest('POST', request),
             LOCAL_LOAD_API_OPTIONS
         ) as SummaryTable | null
         // An empty 201 body means the compiled table could not be found again; apiCall turns that into the `true`
