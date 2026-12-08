@@ -72,7 +72,6 @@ public abstract class ResultExport extends BaseExport {
             workbook.write(outputStream);
         } finally {
             styles = null;
-            workbook.dispose();
             listsWithResults.clear();
         }
     }

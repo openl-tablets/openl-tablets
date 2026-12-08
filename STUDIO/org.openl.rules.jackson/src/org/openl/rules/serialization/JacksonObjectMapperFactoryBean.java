@@ -163,7 +163,7 @@ public class JacksonObjectMapperFactoryBean {
                 TypeFactory.defaultInstance());
 
         if (serializationInclusion != null) {
-            mapper.setSerializationInclusion(serializationInclusion);
+            mapper.setDefaultPropertyInclusion(serializationInclusion);
             secondaryIntrospector.setNonNillableInclusion(serializationInclusion);
         }
 

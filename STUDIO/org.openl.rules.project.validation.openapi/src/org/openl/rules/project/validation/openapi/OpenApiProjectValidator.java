@@ -747,11 +747,11 @@ public class OpenApiProjectValidator {
     private void validateSuccessResponse(Context context, ApiResponses expectedResponses, ApiResponses actualResponses) {
         var expectedApiResponse = expectedResponses.get("200");
         if (expectedApiResponse == null) {
-            expectedApiResponse = expectedResponses.getDefault();
+            expectedApiResponse = expectedResponses.get(ApiResponses.DEFAULT);
         }
         var actualApiResponse = actualResponses.get("200");
         if (actualApiResponse == null) {
-            actualApiResponse = actualResponses.getDefault();
+            actualApiResponse = actualResponses.get(ApiResponses.DEFAULT);
         }
         expectedApiResponse = context.getExpectedOpenAPIResolver()
                 .resolve(expectedApiResponse, ApiResponse::get$ref);
@@ -1983,7 +1983,7 @@ public class OpenApiProjectValidator {
             objectMapper = new ObjectMapper();
         }
         objectMapper.deactivateDefaultTyping();
-        objectMapper.setSerializationInclusion(JsonInclude.Include.NON_NULL);
+        objectMapper.setDefaultPropertyInclusion(JsonInclude.Include.NON_NULL);
         objectMapper.enable(SerializationFeature.INDENT_OUTPUT);
         try {
             return objectMapper.writeValueAsString(extractParentSchema);

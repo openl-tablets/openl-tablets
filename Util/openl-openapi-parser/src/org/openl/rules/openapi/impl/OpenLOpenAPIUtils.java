@@ -134,7 +134,7 @@ public class OpenLOpenAPIUtils {
             return null;
         }
         var successResponse = apiResponses.get("200");
-        var defaultResponse = apiResponses.getDefault();
+        var defaultResponse = apiResponses.get(ApiResponses.DEFAULT);
         ApiResponse result;
         if (successResponse != null) {
             result = successResponse;

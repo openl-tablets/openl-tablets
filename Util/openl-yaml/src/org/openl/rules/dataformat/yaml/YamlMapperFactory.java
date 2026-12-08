@@ -22,7 +22,8 @@ public final class YamlMapperFactory {
             var factory = new YAMLFactory().disable(YAMLGenerator.Feature.WRITE_DOC_START_MARKER)
                     .enable(YAMLGenerator.Feature.MINIMIZE_QUOTES);
             return YAMLMapper.builder(factory)
-                    .serializationInclusion(JsonInclude.Include.NON_NULL)
+                    .defaultPropertyInclusion(
+                            JsonInclude.Value.construct(JsonInclude.Include.NON_NULL, JsonInclude.Include.NON_NULL))
                     .disable(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS)
                     .deactivateDefaultTyping()
                     .enable(SerializationFeature.INDENT_OUTPUT)

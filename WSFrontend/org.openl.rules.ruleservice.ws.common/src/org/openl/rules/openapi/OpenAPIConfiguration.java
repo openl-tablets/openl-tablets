@@ -79,12 +79,12 @@ public final class OpenAPIConfiguration {
         Yaml.mapper().addMixIn(OpenAPI.class, SortedOpenAPIMixin.class);
 
         Json.mapper().enable(MapperFeature.SORT_PROPERTIES_ALPHABETICALLY);
-        Json.mapper().setSerializationInclusion(JsonInclude.Include.NON_NULL);
+        Json.mapper().setDefaultPropertyInclusion(JsonInclude.Include.NON_NULL);
         Json.mapper().enable(SerializationFeature.INDENT_OUTPUT);
         Json.mapper().setTimeZone(TimeZone.getDefault());
 
         Yaml.mapper().enable(MapperFeature.SORT_PROPERTIES_ALPHABETICALLY);
-        Yaml.mapper().setSerializationInclusion(JsonInclude.Include.NON_NULL);
+        Yaml.mapper().setDefaultPropertyInclusion(JsonInclude.Include.NON_NULL);
         Yaml.mapper().enable(SerializationFeature.INDENT_OUTPUT);
         Yaml.mapper().setTimeZone(TimeZone.getDefault());
 

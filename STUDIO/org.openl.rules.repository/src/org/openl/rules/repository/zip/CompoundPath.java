@@ -10,7 +10,7 @@ import java.util.function.Function;
 
 import lombok.AccessLevel;
 import lombok.Getter;
-import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.Strings;
 import org.jspecify.annotations.Nullable;
 
 class CompoundPath {
@@ -85,7 +85,7 @@ class CompoundPath {
             name.append(PATH_SEPARATOR).append(top.relativize(local));
         }
         if (pathToArchive != null) {
-            var pathInArchive = StringUtils.removeStart(resolvedPath.toString(), PATH_SEPARATOR);
+            var pathInArchive = Strings.CS.removeStart(resolvedPath.toString(), PATH_SEPARATOR);
             if (!pathInArchive.isEmpty()) {
                 name.append(PATH_SEPARATOR).append(pathInArchive);
             }
