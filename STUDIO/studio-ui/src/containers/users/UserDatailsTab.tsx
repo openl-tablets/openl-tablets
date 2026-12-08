@@ -1,13 +1,12 @@
-import React, { FC, useContext, useEffect, useMemo, useRef, useState } from 'react'
-import { App, Divider, Form, Space, Button, Flex, Input as AntInput, theme } from 'antd'
+import { FC, useContext, useEffect, useMemo, useRef, useState } from 'react'
+import { Divider, Form, Space, Button, Flex, Input as AntInput, theme } from 'antd'
 import { Input, Select, InputPassword } from '../../components'
 import { useTranslation } from 'react-i18next'
 import { DisplayUserName } from '../../constants'
 import { formatDisplayName } from '../../utils/displayName'
 import { UserExternalFlags, UserProfile, UserDetails } from '../../types/user'
 import { SystemContext } from '../../contexts'
-import { apiCall } from '../../services'
-import { errorHandler } from '../../utils/errorHandling'
+import { useResendVerification } from './useResendVerification'
 
 interface UserDetailsTabProps {
     isNewUser?: boolean | undefined
@@ -22,7 +21,6 @@ export const UserDetailsTab: FC<UserDetailsTabProps> = ({
     displayPasswordField = true,
     userProfile,
 }) => {
-    const { notification } = App.useApp()
     const { t } = useTranslation()
     const { token } = theme.useToken()
     const form = Form.useFormInstance()
@@ -34,43 +32,13 @@ export const UserDetailsTab: FC<UserDetailsTabProps> = ({
     const lastName = Form.useWatch('lastName', form)
     const [isDisplayNameFieldDisabled, setIsDisplayNameFieldDisabled] = useState<boolean>(true)
     const previousDisplayNameSelect = useRef('')
-    const [resending, setResending] = useState(false)
-    // The seconds left before the verification email can be sent once more.
-    const [cooldown, setCooldown] = useState(0)
+    const { sending, cooldown, resend } = useResendVerification(userProfile?.username)
 
     // The verification email goes to the address saved for the user, so it waits while the form holds another
     // one. Whether a field was touched says nothing of it: the form fills some fields by itself.
     const email = Form.useWatch('email', form)
     const isEmailChanged = (email ?? '') !== (userProfile?.email ?? '')
 
-    const handleResend = async () => {
-        if (!userProfile?.username) {
-            notification.error({ title: t('users:cannot_determine_current_user') })
-            return
-        }
-        setResending(true)
-        try {
-            await apiCall(`/mail/send/${userProfile.username}`, { method: 'POST' }, { throwError: true })
-            notification.success({ title: t('users:verification_email_sent') })
-            setCooldown(60)
-        } catch (error) {
-            errorHandler.logError(error instanceof Error ? error : new Error(String(error)))
-            notification.error({ title: t('users:failed_to_send_verification_email') })
-        } finally {
-            setResending(false)
-        }
-    }
-    React.useEffect(() => {
-        let timer: NodeJS.Timeout | undefined
-        if (cooldown > 0) {
-            timer = setInterval(() => {
-                setCooldown((prev) => (prev > 0 ? prev - 1 : 0))
-            }, 1000)
-        }
-        return () => {
-            if (timer) clearInterval(timer)
-        }
-    }, [cooldown])
 
     const displayNameOptions = useMemo(() => (
         [
@@ -157,8 +125,8 @@ export const UserDetailsTab: FC<UserDetailsTabProps> = ({
                         <div>
                             <Button
                                 disabled={cooldown > 0 || isEmailChanged}
-                                loading={resending}
-                                onClick={handleResend}
+                                loading={sending}
+                                onClick={resend}
                                 type="primary"
                             >
                                 {t('users:resend_verification_email')}
