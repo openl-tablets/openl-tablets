@@ -18,20 +18,28 @@ public final class MaxThreadsForCompileSemaphore {
         return MaxThreadsForCompileSemaphoreHolder.INSTANCE;
     }
 
+    /**
+     * Runs the task while holding one of the compilation permits. A task started by a task of this thread runs under
+     * the permit its caller holds.
+     *
+     * <p>A thread interrupted while it waits for a permit runs nothing and holds none.
+     */
     public <T> T run(Callable<T> callable) throws Exception {
-        var requiredSemaphore = threadsMarker.get() == null;
+        if (threadsMarker.get() != null) {
+            return callable.call();
+        }
+        limitCompilationThreadsSemaphore.acquire();
+        threadsMarker.set(Thread.currentThread());
         try {
-            if (requiredSemaphore) {
-                threadsMarker.set(Thread.currentThread());
-                limitCompilationThreadsSemaphore.acquire();
-            }
             return callable.call();
         } finally {
-            if (requiredSemaphore) {
-                threadsMarker.remove();
-                limitCompilationThreadsSemaphore.release();
-            }
+            threadsMarker.remove();
+            limitCompilationThreadsSemaphore.release();
         }
+    }
+
+    int availablePermits() {
+        return limitCompilationThreadsSemaphore.availablePermits();
     }
 
     public interface Callable<T> {
