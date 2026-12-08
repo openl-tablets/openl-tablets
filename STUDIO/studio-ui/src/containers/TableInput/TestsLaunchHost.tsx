@@ -4,7 +4,6 @@ import { useTranslation } from 'react-i18next'
 import { CompoundResultOption, CountSelect, FailuresOption } from 'containers/execution/ResultOptions'
 import { isFinished, useExecutionProgress, useQuietSpells } from 'containers/execution/useExecutionProgress'
 import { testsTopics } from 'containers/execution/topics'
-import { useEventProject } from 'hooks'
 import { ALL_TESTS_ON_A_PAGE, TESTS_PAGE_SIZES } from 'constants/tests'
 import {
     getTestsSummaryWorkbook,
@@ -16,9 +15,9 @@ import {
 import { isStillRunning } from 'services/taskResult'
 import { launchInWindow, publishExecution } from 'services/executionWindow'
 import { savedTestsOptions } from 'store/settingsStore'
-import type { Project } from 'types/projects'
 import { saveFile } from 'utils/download'
 import { errorMessage } from 'utils/errorMessage'
+import { launchHost, type LaunchProps } from './launchHost'
 import { TableInputPopover } from './TableInputPopover'
 import type { TableLaunchDetail } from './TableInputLauncher'
 
@@ -30,13 +29,7 @@ export interface TestsLaunchDetail extends Omit<TableLaunchDetail, 'tableId'> {
     tableId?: string
 }
 
-interface TestsLaunchProps {
-    detail: TestsLaunchDetail
-    project: Project
-    onClose: () => void
-}
-
-const TestsLaunch: React.FC<TestsLaunchProps> = ({ detail, project, onClose }) => {
+const TestsLaunch: React.FC<LaunchProps<TestsLaunchDetail>> = ({ detail, project, onClose }) => {
     const { t } = useTranslation('execution')
     const [moduleOnly, setModuleOnly] = useState(detail.moduleOnlyLocked ?? false)
     const [options, setOptions] = useState<TestsOptions>(savedTestsOptions)
@@ -213,11 +206,6 @@ const TestsLaunch: React.FC<TestsLaunchProps> = ({ detail, project, onClose }) =
  * Test into File saves the results as a workbook without showing them, which is what a run too large to read
  * on screen is taken with.
  */
-export const TestsLaunchHost: React.FC = () => {
-    const { detail, project, close } = useEventProject<TestsLaunchDetail>('openTestsLaunch', 'execution:tests.startFailed')
-    return detail && project
-        ? <TestsLaunch key={`${project.id} ${detail.tableId ?? 'all'}`} detail={detail} onClose={close} project={project} />
-        : null
-}
+export const TestsLaunchHost = launchHost(TestsLaunch, 'openTestsLaunch', 'execution:tests.startFailed')
 
 export default TestsLaunchHost

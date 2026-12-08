@@ -1,23 +1,16 @@
 import React, { useCallback, useState } from 'react'
 import { Checkbox, Tooltip } from 'antd'
 import { useTranslation } from 'react-i18next'
-import { useEventProject } from 'hooks'
 import { launchTrace, TRACE_WINDOW_BLOCKED } from 'services/traceLaunch'
 import { useSettingsStore } from 'store'
-import type { Project } from 'types/projects'
 import { errorMessage } from 'utils/errorMessage'
+import { launchHost, type LaunchProps } from './launchHost'
 import { TableInputLauncher, type TableLaunchDetail, type TableLaunchValue } from './TableInputLauncher'
 
 /** What the table page sends to start a trace of the table it shows. */
 export type TraceLaunchDetail = TableLaunchDetail
 
-interface TraceLaunchProps {
-    detail: TraceLaunchDetail
-    project: Project
-    onClose: () => void
-}
-
-const TraceLaunch: React.FC<TraceLaunchProps> = ({ detail, project, onClose }) => {
+const TraceLaunch: React.FC<LaunchProps<TraceLaunchDetail>> = ({ detail, project, onClose }) => {
     const { t } = useTranslation('trace')
     const showRealNumbers = useSettingsStore(state => state.settings.showRealNumbers)
     const [advanced, setAdvanced] = useState(false)
@@ -76,11 +69,6 @@ const TraceLaunch: React.FC<TraceLaunchProps> = ({ detail, project, onClose }) =
  * panel collects, and a test table with the one case picked. A table that takes no parameters is asked all the
  * same: the panel carries the settings of the trace and the trace into a file.
  */
-export const TraceLaunchHost: React.FC = () => {
-    const { detail, project, close } = useEventProject<TraceLaunchDetail>('openTraceLaunch', 'trace:launch.loadFailed')
-    return detail && project
-        ? <TraceLaunch key={`${project.id} ${detail.tableId}`} detail={detail} onClose={close} project={project} />
-        : null
-}
+export const TraceLaunchHost = launchHost(TraceLaunch, 'openTraceLaunch', 'trace:launch.loadFailed')
 
 export default TraceLaunchHost

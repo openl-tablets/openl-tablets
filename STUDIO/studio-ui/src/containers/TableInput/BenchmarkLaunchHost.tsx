@@ -1,19 +1,12 @@
 import React, { useCallback, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useEventProject } from 'hooks'
 import { startBenchmark } from 'services/execution'
 import { launchInWindow } from 'services/executionWindow'
-import type { Project } from 'types/projects'
 import { errorMessage } from 'utils/errorMessage'
+import { launchHost, type LaunchProps } from './launchHost'
 import { TableInputLauncher, type TableLaunchDetail, type TableLaunchValue } from './TableInputLauncher'
 
-interface BenchmarkLaunchProps {
-    detail: TableLaunchDetail
-    project: Project
-    onClose: () => void
-}
-
-const BenchmarkLaunch: React.FC<BenchmarkLaunchProps> = ({ detail, project, onClose }) => {
+const BenchmarkLaunch: React.FC<LaunchProps<TableLaunchDetail>> = ({ detail, project, onClose }) => {
     const { t } = useTranslation('execution')
     const [error, setError] = useState<string | null>(null)
     const [starting, setStarting] = useState(false)
@@ -67,11 +60,6 @@ const BenchmarkLaunch: React.FC<BenchmarkLaunchProps> = ({ detail, project, onCl
  * for, and each of the chosen cases on its own otherwise. Any other table is measured over the input the panel
  * collects; the panel of a table that takes nothing holds only the button, so the results window opens at its click.
  */
-export const BenchmarkLaunchHost: React.FC = () => {
-    const { detail, project, close } = useEventProject<TableLaunchDetail>('openBenchmarkLaunch', 'execution:benchmark.startFailed')
-    return detail && project
-        ? <BenchmarkLaunch key={`${project.id} ${detail.tableId}`} detail={detail} onClose={close} project={project} />
-        : null
-}
+export const BenchmarkLaunchHost = launchHost(BenchmarkLaunch, 'openBenchmarkLaunch', 'execution:benchmark.startFailed')
 
 export default BenchmarkLaunchHost
