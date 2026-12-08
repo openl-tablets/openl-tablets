@@ -13,7 +13,7 @@ import org.jspecify.annotations.Nullable;
  * @param width line width in pixels
  * @param color line colour as {@code #rrggbb}, absent when black (the default)
  */
-@Builder(toBuilder = true)
+@Builder
 @JsonInclude(JsonInclude.Include.NON_NULL)
 @Schema(description = "One side of a cell border: line style, width and colour")
 public record RawTableCellBorderSide(

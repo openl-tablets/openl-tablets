@@ -26,7 +26,7 @@ import org.jspecify.annotations.Nullable;
  * @param indent    left indent in Excel indent units, absent when zero
  * @param border    cell borders per side, absent when the cell has no borders
  */
-@Builder(toBuilder = true)
+@Builder
 @JsonInclude(JsonInclude.Include.NON_NULL)
 @Schema(description = "Excel cell style: background, font, alignment and borders")
 public record RawTableCellStyle(
