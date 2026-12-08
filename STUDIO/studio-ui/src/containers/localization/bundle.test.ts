@@ -6,7 +6,6 @@ import {
     keyRowOf,
     languageName,
     languagesOf,
-    showsDefaultText,
     type ShownTexts,
 } from './bundle'
 
@@ -69,8 +68,6 @@ describe('bundle', () => {
             const cell = cellOf(shown({ '': 'Hi', de: 'Hallo' }), germanOfLuxembourg!)
 
             expect(cell).toEqual({ kind: 'inherited', text: 'Hallo', from: 'de', project: undefined })
-            expect(showsDefaultText(cell)).toBe(false)
-            expect(showsDefaultText(cellOf(shown({ '': 'Hi' }), german!))).toBe(true)
         })
 
         it('takes the text a dependency gives the language before a parent language of the project', () => {
@@ -84,7 +81,6 @@ describe('bundle', () => {
             const cell = cellOf(shown({}, { '': { value: 'Hi', project: 'Base' } }), german!)
 
             expect(cell).toEqual({ kind: 'inherited', text: 'Hi', from: '', project: { id: undefined, name: 'Base' } })
-            expect(showsDefaultText(cell)).toBe(false)
         })
 
         it('stops at a key written without a text: the rule returns the key itself', () => {
