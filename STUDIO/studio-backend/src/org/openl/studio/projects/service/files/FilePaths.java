@@ -77,7 +77,7 @@ public final class FilePaths {
     /**
      * Removes leading and trailing slashes from the value. A {@code null} value becomes an empty string.
      */
-    static String trimSlashes(String value) {
+    public static String trimSlashes(@Nullable String value) {
         if (value == null) {
             return "";
         }
