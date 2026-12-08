@@ -207,7 +207,7 @@ class MathUtilsTest {
     }
 
     @Test
-    void testBigForByte() throws Throwable {
+    void testBigForByte() {
         byte[] values = {10, 45, 4, 44, 22};
         assertEquals((byte)45, MathUtils.big(values, 1));
         assertEquals((byte)44, MathUtils.big(values, 2));
@@ -220,7 +220,7 @@ class MathUtilsTest {
     }
 
     @Test
-    void testBigForShort() throws Throwable {
+    void testBigForShort() {
         short[] values = {10, 45, 4, 44, 22};
         assertEquals((short)45, MathUtils.big(values, 1));
         assertEquals((short)44, MathUtils.big(values, 2));
@@ -233,7 +233,7 @@ class MathUtilsTest {
     }
 
     @Test
-    void testBigForInt() throws Throwable {
+    void testBigForInt() {
         int[] values = {10, 45, 4, 44, 22};
         assertEquals(45, MathUtils.big(values, 1));
         assertEquals(44, MathUtils.big(values, 2));
@@ -246,7 +246,7 @@ class MathUtilsTest {
     }
 
     @Test
-    void testBigForLong() throws Throwable {
+    void testBigForLong() {
         long[] values = {10, 45, 4, 44, 22};
         assertEquals(45, MathUtils.big(values, 1));
         assertEquals(44, MathUtils.big(values, 2));
@@ -259,7 +259,7 @@ class MathUtilsTest {
     }
 
     @Test
-    void testBigForFloat() throws Throwable {
+    void testBigForFloat() {
         float[] values = {10, 45, 4, 44, 22};
         assertEquals(45, MathUtils.big(values, 1));
         assertEquals(44, MathUtils.big(values, 2));
@@ -272,7 +272,7 @@ class MathUtilsTest {
     }
 
     @Test
-    void testBigForDouble() throws Throwable {
+    void testBigForDouble() {
         double[] values = {10, 45, 4, 44, 22};
         assertEquals(45, MathUtils.big(values, 1));
         assertEquals(44, MathUtils.big(values, 2));
@@ -314,7 +314,7 @@ class MathUtilsTest {
     }
 
     @Test
-    void testSmallForByte() throws Throwable {
+    void testSmallForByte() {
         byte[] values = {10, 45, 4, 44, 22};
         assertEquals((byte)4, MathUtils.small(values, 1));
         assertEquals((byte)10, MathUtils.small(values, 2));
@@ -327,7 +327,7 @@ class MathUtilsTest {
     }
 
     @Test
-    void testSmallForShort() throws Throwable {
+    void testSmallForShort() {
         short[] values = {10, 45, 4, 44, 22};
         assertEquals((short)4, MathUtils.small(values, 1));
         assertEquals((short)10, MathUtils.small(values, 2));
@@ -340,7 +340,7 @@ class MathUtilsTest {
     }
 
     @Test
-    void testSmallForInt() throws Throwable {
+    void testSmallForInt() {
         int[] values = {10, 45, 4, 44, 22};
         assertEquals(4, MathUtils.small(values, 1));
         assertEquals(10, MathUtils.small(values, 2));
@@ -353,7 +353,7 @@ class MathUtilsTest {
     }
 
     @Test
-    void testSmallForLong() throws Throwable {
+    void testSmallForLong() {
         long[] values = {10, 45, 4, 44, 22};
         assertEquals(4,  MathUtils.small(values, 1));
         assertEquals(10, MathUtils.small(values, 2));
@@ -366,7 +366,7 @@ class MathUtilsTest {
     }
 
     @Test
-    void testSmallForFloat() throws Throwable {
+    void testSmallForFloat() {
         float[] values = {10, 45, 4, 44, 22};
         assertEquals(4,  MathUtils.small(values, 1));
         assertEquals(10, MathUtils.small(values, 2));
@@ -379,7 +379,7 @@ class MathUtilsTest {
     }
 
     @Test
-    void testSmallForDouble() throws Throwable {
+    void testSmallForDouble() {
         double[] values = {10, 45, 4, 44, 22};
         assertEquals(4,  MathUtils.small(values, 1));
         assertEquals(10, MathUtils.small(values, 2));

@@ -143,7 +143,7 @@ class ServiceInterfaceMethodInterceptingTest {
     public static class AfterConverter1 extends AbstractServiceMethodAfterReturningAdvice<String> {
 
         @Override
-        public String afterReturning(Method interfaceMethod, Object result, Object... args) throws Exception {
+        public String afterReturning(Method interfaceMethod, Object result, Object... args) {
             return result + "-1";
         }
     }
@@ -151,7 +151,7 @@ class ServiceInterfaceMethodInterceptingTest {
     public static class AfterConverter2 extends AbstractServiceMethodAfterReturningAdvice<String> {
 
         @Override
-        public String afterReturning(Method interfaceMethod, Object result, Object... args) throws Exception {
+        public String afterReturning(Method interfaceMethod, Object result, Object... args) {
             return result + "-2";
         }
     }
@@ -159,7 +159,7 @@ class ServiceInterfaceMethodInterceptingTest {
     public static class AfterConverter3 extends AbstractServiceMethodAfterReturningAdvice<String> {
 
         @Override
-        public String afterReturning(Method interfaceMethod, Object result, Object... args) throws Exception {
+        public String afterReturning(Method interfaceMethod, Object result, Object... args) {
             return result + "-3+" + vl2;
         }
 
@@ -176,7 +176,7 @@ class ServiceInterfaceMethodInterceptingTest {
     public static class AfterConverter4 extends AbstractServiceMethodAfterReturningAdvice<String> {
 
         @Override
-        public String afterReturning(Method interfaceMethod, Object result, Object... args) throws Exception {
+        public String afterReturning(Method interfaceMethod, Object result, Object... args) {
             return result + "-4";
         }
     }
@@ -187,7 +187,7 @@ class ServiceInterfaceMethodInterceptingTest {
         IOpenMember openMethod;
 
         @Override
-        public String afterReturning(Method interfaceMethod, Object result, Object... args) throws Exception {
+        public String afterReturning(Method interfaceMethod, Object result, Object... args) {
             return result + "-5: " + openMethod.getName() + " - @" + openMethod.getClass().getSimpleName();
         }
     }
