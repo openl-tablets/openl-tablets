@@ -46,11 +46,11 @@ public final class DefaultFormat {
         return buf;
     }
 
-    protected static StringBuilder formatArray(Object obj, StringBuilder buf) {
+    private static StringBuilder formatArray(Object obj, StringBuilder buf) {
         return formatIterator(AIndexedIterator.fromArrayObj(obj), buf, Array.getLength(obj), "[]");
     }
 
-    protected static StringBuilder formatBean(Object obj, StringBuilder buf) {
+    private static StringBuilder formatBean(Object obj, StringBuilder buf) {
         if (obj instanceof INamedThing thing) {
             return buf.append(thing.getDisplayName(INamedThing.REGULAR));
         }
@@ -59,7 +59,7 @@ public final class DefaultFormat {
         return buf.append(printer.getBuffer());
     }
 
-    protected static StringBuilder formatCollection(Collection<?> collection, StringBuilder buf) {
+    private static StringBuilder formatCollection(Collection<?> collection, StringBuilder buf) {
         buf.append(ClassUtils.getShortClassName(collection.getClass()));
 
         Object element = null;
@@ -104,7 +104,7 @@ public final class DefaultFormat {
         return buf;
     }
 
-    protected static StringBuilder formatMap(Map<?, ?> map, StringBuilder buf) {
+    private static StringBuilder formatMap(Map<?, ?> map, StringBuilder buf) {
         buf.append(ClassUtils.getShortClassName(map.getClass()));
 
         Map.Entry<?, ?> element = null;

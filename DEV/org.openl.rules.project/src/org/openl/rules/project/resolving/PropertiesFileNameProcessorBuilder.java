@@ -186,7 +186,7 @@ public final class PropertiesFileNameProcessorBuilder {
         }
     }
 
-    protected ClassLoader getCustomClassLoader(ProjectDescriptor projectDescriptor) {
+    private ClassLoader getCustomClassLoader(ProjectDescriptor projectDescriptor) {
         var urls = projectDescriptor.getClassPathUrls();
         classLoader = new URLClassLoader(urls, Thread.currentThread().getContextClassLoader());
         return classLoader;
