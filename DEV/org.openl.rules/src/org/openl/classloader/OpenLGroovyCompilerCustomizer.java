@@ -2,6 +2,7 @@ package org.openl.classloader;
 
 import java.io.IOException;
 import java.lang.reflect.Field;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
@@ -64,7 +65,7 @@ final class OpenLGroovyCompilerCustomizer extends CompilationCustomizer {
         try (var inputStream = OpenLGroovyCompilerCustomizer.class
                 .getResourceAsStream("OpenLGroovyCompilerCustomizer.ifMissedIgnoreAnnotations")) {
             if (inputStream != null) {
-                var scanner = new Scanner(inputStream);
+                var scanner = new Scanner(inputStream, StandardCharsets.UTF_8);
                 var annotations = new ArrayList<Annotation>();
                 while (scanner.hasNext()) {
                     var className = scanner.nextLine();

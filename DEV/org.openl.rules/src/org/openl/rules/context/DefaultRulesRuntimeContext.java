@@ -4,6 +4,7 @@ import java.io.ByteArrayOutputStream;
 import java.io.PrintStream;
 import java.io.Serial;
 import java.io.Serializable;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayDeque;
 import java.util.Collections;
 import java.util.HashMap;
@@ -59,10 +60,10 @@ public class DefaultRulesRuntimeContext implements IRulesRuntimeContext, IRulesR
     public String toString() {
 
         var out = new ByteArrayOutputStream();
-        var printStream = new PrintStream(out);
+        var printStream = new PrintStream(out, false, StandardCharsets.UTF_8);
         verbosePrint(printStream, null, internalMap, new ArrayDeque<>());
 
-        return out.toString();
+        return out.toString(StandardCharsets.UTF_8);
     }
 
     private transient Map<IOpenMethod, IOpenMethod> cache;

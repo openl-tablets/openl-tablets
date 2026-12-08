@@ -4,6 +4,7 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.io.Reader;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Objects;
@@ -29,7 +30,7 @@ public class PathSourceCodeModule extends ASourceCodeModule {
 
     @Override
     public Reader getCharacterStream() {
-        return new InputStreamReader(getByteStream());
+        return new InputStreamReader(getByteStream(), StandardCharsets.UTF_8);
     }
 
     @Override
