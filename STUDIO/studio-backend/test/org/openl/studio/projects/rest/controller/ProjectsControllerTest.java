@@ -72,7 +72,6 @@ import org.openl.studio.projects.model.tables.TableSort;
 import org.openl.studio.projects.model.tables.TestCaseView;
 import org.openl.studio.projects.model.tables.UpdateTarget;
 import org.openl.studio.projects.service.ProjectCriteriaQuery;
-import org.openl.studio.projects.service.ProjectMetadataService;
 import org.openl.studio.projects.service.ProjectMigrationService;
 import org.openl.studio.projects.service.ProjectObjectMapperService;
 import org.openl.studio.projects.service.ProjectTableCriteriaQuery;
@@ -488,7 +487,6 @@ class ProjectsControllerTest {
                 mock(ProjectsMergeConflictsSessionHolder.class),
                 mock(ProjectTablesGraphService.class),
                 mock(RepositoryConfigService.class),
-                mock(ProjectMetadataService.class),
                 mock(ProjectMigrationService.class),
                 mock(ProjectRevisionService.class),
                 mock(TableInputService.class),
@@ -501,7 +499,7 @@ class ProjectsControllerTest {
     }
 
     private static ProjectsController controller(WorkspaceProjectService projectService) {
-        return controller(projectService, mock(ProjectMetadataService.class));
+        return controller(projectService, mock(TableInputService.class), mock(ProjectObjectMapperService.class));
     }
 
     private static ProjectsController controller(WorkspaceProjectService projectService,
@@ -514,27 +512,19 @@ class ProjectsControllerTest {
                                                  TestsExecutorService testsExecutorService,
                                                  ExecutionTestsResultRegistry testsResultRegistry,
                                                  SocketProjectAllTestsExecutionProgressListenerFactory listeners) {
-        return controller(projectService, mock(ProjectMetadataService.class), mock(TableInputService.class),
+        return controller(projectService, mock(TableInputService.class),
                 mock(ProjectObjectMapperService.class), testsExecutorService, testsResultRegistry, listeners);
     }
 
     private static ProjectsController controller(WorkspaceProjectService projectService,
-                                                 ProjectMetadataService metadataService) {
-        return controller(projectService, metadataService, mock(TableInputService.class),
-                mock(ProjectObjectMapperService.class));
-    }
-
-    private static ProjectsController controller(WorkspaceProjectService projectService,
-                                                 ProjectMetadataService metadataService,
                                                  TableInputService tableInputService,
                                                  ProjectObjectMapperService objectMapperService) {
-        return controller(projectService, metadataService, tableInputService, objectMapperService,
+        return controller(projectService, tableInputService, objectMapperService,
                 mock(TestsExecutorService.class), mock(ExecutionTestsResultRegistry.class),
                 mock(SocketProjectAllTestsExecutionProgressListenerFactory.class));
     }
 
     private static ProjectsController controller(WorkspaceProjectService projectService,
-                                                 ProjectMetadataService metadataService,
                                                  TableInputService tableInputService,
                                                  ProjectObjectMapperService objectMapperService,
                                                  TestsExecutorService testsExecutorService,
@@ -551,7 +541,6 @@ class ProjectsControllerTest {
                 mock(ProjectsMergeConflictsSessionHolder.class),
                 mock(ProjectTablesGraphService.class),
                 mock(RepositoryConfigService.class),
-                metadataService,
                 mock(ProjectMigrationService.class),
                 mock(ProjectRevisionService.class),
                 tableInputService,
@@ -578,7 +567,7 @@ class ProjectsControllerTest {
         var projectService = mock(WorkspaceProjectService.class);
         var tableInputService = mock(TableInputService.class);
         var objectMapperService = mock(ProjectObjectMapperService.class);
-        var controller = controller(projectService, mock(ProjectMetadataService.class), tableInputService,
+        var controller = controller(projectService, tableInputService,
                 objectMapperService);
         var project = mock(RulesProject.class);
         var handle = mock(ProjectHandle.class);
@@ -600,7 +589,7 @@ class ProjectsControllerTest {
         var projectService = mock(WorkspaceProjectService.class);
         var tableInputService = mock(TableInputService.class);
         var objectMapperService = mock(ProjectObjectMapperService.class);
-        var controller = controller(projectService, mock(ProjectMetadataService.class), tableInputService,
+        var controller = controller(projectService, tableInputService,
                 objectMapperService);
         var project = mock(RulesProject.class);
         var handle = mock(ProjectHandle.class);
@@ -623,7 +612,7 @@ class ProjectsControllerTest {
         var projectService = mock(WorkspaceProjectService.class);
         var tableInputService = mock(TableInputService.class);
         var objectMapperService = mock(ProjectObjectMapperService.class);
-        var controller = controller(projectService, mock(ProjectMetadataService.class), tableInputService,
+        var controller = controller(projectService, tableInputService,
                 objectMapperService);
         var project = mock(RulesProject.class);
         var handle = mock(ProjectHandle.class);
@@ -646,7 +635,7 @@ class ProjectsControllerTest {
         var projectService = mock(WorkspaceProjectService.class);
         var tableInputService = mock(TableInputService.class);
         var objectMapperService = mock(ProjectObjectMapperService.class);
-        var controller = controller(projectService, mock(ProjectMetadataService.class), tableInputService,
+        var controller = controller(projectService, tableInputService,
                 objectMapperService);
         var project = mock(RulesProject.class);
         var handle = mock(ProjectHandle.class);

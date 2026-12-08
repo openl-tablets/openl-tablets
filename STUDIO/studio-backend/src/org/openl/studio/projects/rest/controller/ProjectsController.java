@@ -128,7 +128,6 @@ import org.openl.studio.projects.model.tests.TestsExecutionSummaryResponseMapper
 import org.openl.studio.projects.rest.annotations.ChangesNothing;
 import org.openl.studio.projects.rest.annotations.ProjectId;
 import org.openl.studio.projects.service.ProjectCriteriaQuery;
-import org.openl.studio.projects.service.ProjectMetadataService;
 import org.openl.studio.projects.service.ProjectMigrationService;
 import org.openl.studio.projects.service.ProjectObjectMapperService;
 import org.openl.studio.projects.service.ProjectTableCriteriaQuery;
@@ -182,7 +181,6 @@ public class ProjectsController {
     private final ProjectsMergeConflictsSessionHolder conflictsSessionHolder;
     private final ProjectTablesGraphService graphService;
     private final RepositoryConfigService repositoryConfigService;
-    private final ProjectMetadataService metadataService;
     private final ProjectMigrationService migrationService;
     private final ProjectRevisionService projectRevisionService;
     private final TableInputService tableInputService;
