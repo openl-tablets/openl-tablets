@@ -140,9 +140,9 @@ async function renderPanel(props: {
             <RevisionsPanel
                 branch="main"
                 currentRevision={props.currentRevision === undefined ? REVS[0]!.revisionNo : props.currentRevision}
+                headerSearch={props.headerSearch}
                 onOpened={props.onOpened ?? vi.fn()}
                 projectId="p1"
-                headerSearch={props.headerSearch}
                 searchable={props.searchable}
             />
         </MemoryRouter>
