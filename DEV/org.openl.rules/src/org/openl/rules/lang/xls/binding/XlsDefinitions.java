@@ -35,7 +35,7 @@ public class XlsDefinitions {
         }
 
         Set<String> titles1 = dtColumnDefinition1.getTitles();
-        Set<String> titles2 = dtColumnDefinition1.getTitles();
+        Set<String> titles2 = dtColumnDefinition2.getTitles();
         for (String title : titles1) {
             if (!titles2.contains(title)) {
                 return false;
@@ -76,8 +76,8 @@ public class XlsDefinitions {
             return false;
         }
         for (var i = 0; i < parameterDeclarations1.size(); i++) {
-            var parameterDeclaration1 = parameterDeclarations1.getFirst();
-            var parameterDeclaration2 = parameterDeclarations2.getFirst();
+            var parameterDeclaration1 = parameterDeclarations1.get(i);
+            var parameterDeclaration2 = parameterDeclarations2.get(i);
             if (parameterDeclaration1 == null || parameterDeclaration2 == null) {
                 if (parameterDeclaration1 == null && parameterDeclaration2 == null) {
                     continue;
