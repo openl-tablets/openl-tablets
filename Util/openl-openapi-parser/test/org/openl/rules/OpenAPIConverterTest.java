@@ -24,7 +24,6 @@ import org.openl.rules.model.scaffolding.data.DataModel;
 import org.openl.rules.openapi.OpenAPIModelConverter;
 import org.openl.rules.openapi.impl.OpenAPIScaffoldingConverter;
 
-@Disabled
 class OpenAPIConverterTest {
 
     private static final String SPREADSHEET_RESULT = "SpreadsheetResult";
@@ -143,6 +142,7 @@ class OpenAPIConverterTest {
     }
 
     @Test
+    @Disabled("Since the Swagger update of EPBDS-14145 a oneOf request is spread into the fields of its alternatives")
     void testOneAndAnyOfRequest() throws IOException {
         var oneOf = converter.extractProjectModel("test.converter/project/oneOfAndAnyOf/oneOfInRequest.json");
         List<SpreadsheetModel> spreadsheetModels = oneOf.getSpreadsheetResultModels();
@@ -186,6 +186,7 @@ class OpenAPIConverterTest {
     }
 
     @Test
+    @Disabled("Since the Swagger update of EPBDS-14145 a oneOf request is spread into the fields of its alternatives")
     void testOneOfWithAllOf() throws IOException {
         var projectModel = converter
                 .extractProjectModel("test.converter/project/oneOfWithAllOfInRequest.json");
@@ -204,6 +205,7 @@ class OpenAPIConverterTest {
     }
 
     @Test
+    @Disabled("Since the Swagger update of EPBDS-14145 an inline response is a datatype of its own")
     void testAllOfInResponse() throws IOException {
         // cat is used in expanding
         var projectModel = converter.extractProjectModel("test.converter/project/allOf/allOfInResponse.json");
@@ -244,6 +246,7 @@ class OpenAPIConverterTest {
     }
 
     @Test
+    @Disabled("Since the Swagger update of EPBDS-14145 an inline response is a datatype of its own")
     void testExpandablePropertyInsideNonExpandableScheme() throws IOException {
         var projectModel = converter.extractProjectModel("test.converter/project/expand/expand_test.json");
         List<SpreadsheetModel> spreadsheetModels = projectModel.getSpreadsheetResultModels();
@@ -275,6 +278,7 @@ class OpenAPIConverterTest {
     }
 
     @Test
+    @Disabled("Since the Swagger update of EPBDS-14145 an inline response is a datatype of its own")
     void testExpandableExceedingLimit() throws IOException {
         var projectModel = converter
                 .extractProjectModel("test.converter/project/expand/expand_exceeds_limit.json");
