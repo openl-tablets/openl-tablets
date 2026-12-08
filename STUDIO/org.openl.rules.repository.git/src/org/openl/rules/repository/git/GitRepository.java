@@ -3441,7 +3441,7 @@ public class GitRepository implements BranchRepository, IgnoringRepository, Clos
         }
     }
 
-    private Ref createGitBranch(String newBranch, @Nullable String startPoint) throws IOException, GitAPIException {
+    private void createGitBranch(String newBranch, @Nullable String startPoint) throws IOException, GitAPIException {
         if (isEmpty()) {
             throw new IOException("Cannot create a branch on the empty repository.");
         }
@@ -3452,9 +3452,8 @@ public class GitRepository implements BranchRepository, IgnoringRepository, Clos
         if (startCommit != null) {
             createBranchCommand.setStartPoint(startCommit);
         }
-        var branchRef = createBranchCommand.call();
+        createBranchCommand.call();
         pushBranch(new RefSpec().setSource(newBranch).setDestination(Constants.R_HEADS + newBranch));
-        return branchRef;
     }
 
     private void rollbackBranchCreation(String branch, boolean branchAbsentBefore) {
