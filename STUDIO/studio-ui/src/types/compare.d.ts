@@ -1,3 +1,4 @@
+import type { ExecutionStatus } from './execution'
 import type { RawTableCell, RawTableCellData, RawTableCellStyle } from './tables'
 
 /** How an element of the second file relates to the same element of the first one. */
