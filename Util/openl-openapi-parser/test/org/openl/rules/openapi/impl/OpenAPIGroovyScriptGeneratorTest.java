@@ -489,13 +489,12 @@ class OpenAPIGroovyScriptGeneratorTest {
         }
     }
 
-    private static void assertJavaClass(String expectedName, Class<?> clazz) throws IllegalAccessException,
-            InstantiationException {
+    private static void assertJavaClass(String expectedName, Class<?> clazz) throws ReflectiveOperationException {
 
         assertFalse(clazz.isInterface());
         assertTrue(Modifier.isPublic(clazz.getModifiers()), "Class must be public");
         assertEquals(expectedName, clazz.getName());
-        clazz.newInstance();// just for sure
+        clazz.getDeclaredConstructor().newInstance();// just for sure
     }
 
     private static void assertSetEquals(Set<String> expected, Set<String> actual) {
