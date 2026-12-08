@@ -19,7 +19,7 @@ public class CommonVersionImpl implements CommonVersion {
     private String versionName;
 
     public CommonVersionImpl(int revision) {
-        this.revision = "" + revision;
+        this.revision = String.valueOf(revision);
     }
 
     /**

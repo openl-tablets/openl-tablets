@@ -486,7 +486,7 @@ public class AzureBlobRepository implements Repository {
                 Path destFolder = fromNormalizedPath(path);
                 String newFile = normalizePath(destFolder.resolve(srcFolder.relativize(srcFile)));
 
-                try (final var stream = file.getStream()) {
+                try (var stream = file.getStream()) {
                     var blobClient = blobContainerClient.getBlobClient(CONTENT_PREFIX + newFile);
                     response = blobClient.uploadWithResponse(new BlobParallelUploadOptions(BinaryData.fromStream(stream)).setRequestConditions(
                                     new BlobRequestConditions()),
@@ -571,7 +571,7 @@ public class AzureBlobRepository implements Repository {
 
         var blobRequestConditions = new BlobRequestConditions();
         final Response<BlockBlobItem> response;
-        try (final var stream = file.getStream()) {
+        try (var stream = file.getStream()) {
             response = blobClient.uploadWithResponse(new BlobParallelUploadOptions(BinaryData.fromStream(stream)).setRequestConditions(blobRequestConditions),
                     null, Context.NONE);
         }

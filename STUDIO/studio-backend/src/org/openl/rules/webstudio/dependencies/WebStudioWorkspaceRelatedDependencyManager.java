@@ -402,6 +402,7 @@ public class WebStudioWorkspaceRelatedDependencyManager extends AbstractDependen
         backgroundGeneration.incrementAndGet();
     }
 
+    @Override
     protected Set<IDependencyLoader> initDependencyLoaders() {
         return buildDependencyLoaders(projects);
     }

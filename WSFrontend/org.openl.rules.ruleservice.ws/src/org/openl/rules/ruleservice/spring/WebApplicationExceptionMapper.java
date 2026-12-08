@@ -33,7 +33,7 @@ public class WebApplicationExceptionMapper implements ExceptionMapper<WebApplica
         var cause = exception.getCause();
         var message = cause != null ? cause.getMessage() : originalMessage;
         if (message == null) {
-            message = cause != null ? cause.getClass().getName() : ((Throwable) exception).getClass().getName();
+            message = cause != null ? cause.getClass().getName() : exception.getClass().getName();
         }
         return JAXRSUtils.fromResponse(response, false)
                 .type(MediaType.APPLICATION_JSON)
