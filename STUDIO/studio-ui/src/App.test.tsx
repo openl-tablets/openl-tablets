@@ -20,7 +20,7 @@ const appState = vi.hoisted(() => ({
     showLogin: false,
     isLoggedIn: true,
     userProfile: undefined as Profile | undefined,
-    fetchUserInfo: vi.fn(),
+    fetchUserProfile: vi.fn(),
     initializeWebSocket: vi.fn(),
     cleanupWebSocket: vi.fn(),
 }))
@@ -28,7 +28,7 @@ const appState = vi.hoisted(() => ({
 vi.mock('store', () => ({
     useAppStore: () => ({ showLogin: appState.showLogin }),
     useUserStore: () => ({
-        fetchUserInfo: appState.fetchUserInfo,
+        fetchUserProfile: appState.fetchUserProfile,
         isLoggedIn: appState.isLoggedIn,
         userProfile: appState.userProfile,
     }),
@@ -96,11 +96,11 @@ describe('App profile completion', () => {
         const modal = screen.getByTestId('profile-completion-modal')
         expect(modal).toHaveAttribute('data-required', 'true')
         expect(screen.getByTestId('router')).toBeInTheDocument()
-        expect(appState.fetchUserInfo).toHaveBeenCalledTimes(1)
+        expect(appState.fetchUserProfile).toHaveBeenCalledTimes(1)
 
         await userEvent.click(screen.getByRole('button', { name: 'Save profile' }))
 
-        expect(appState.fetchUserInfo).toHaveBeenCalledTimes(2)
+        expect(appState.fetchUserProfile).toHaveBeenCalledTimes(2)
     })
 
     it('starts the telemetry of the page once the user is signed in', () => {
