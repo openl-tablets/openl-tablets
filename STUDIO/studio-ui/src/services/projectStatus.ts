@@ -1,10 +1,7 @@
 import { projectTopic } from './projectId'
 import { subscribeTopic, type TopicSubscription } from './stompTopic'
 
-/**
- * Compilation severity values produced by the backend (`@JsonProperty` on the enum, but
- * the legacy compile API serialised them as the enum name, so we accept both forms).
- */
+/** The severity of a compilation message, as the backend names it. */
 export type ProjectStatusSeverity = 'INFO' | 'WARN' | 'ERROR'
 
 /**
@@ -221,8 +218,8 @@ function buildDestination(projectId: string, branch: string | null | undefined):
  * callback receives the full {@code ProjectStatusViewModel} for every transition
  * (compile-cycle start, per-module progress, terminal state).
  *
- * <p>Multiple legacy panels watch the same destination (testPanel, problems, table — all watching
- * the open project); the shared topic subscription fans the messages out locally.
+ * <p>Several panels watch the open project at once — its problems, its tests, its tables; the shared topic
+ * subscription fans the messages out locally.
  *
  * <p>Caller responsibilities:
  *   - read the current state first — {@code getProject} with the {@code status} expansion — STOMP
