@@ -3,6 +3,7 @@ package org.openl.rules.method.table;
 import org.openl.OpenL;
 import org.openl.binding.BindingDependencies;
 import org.openl.binding.IBindingContext;
+import org.openl.binding.impl.BindHelper;
 import org.openl.binding.impl.module.ModuleOpenClass;
 import org.openl.engine.OpenLManager;
 import org.openl.rules.lang.xls.binding.AMethodBasedNode;
@@ -11,8 +12,6 @@ import org.openl.rules.method.ExecutableRulesMethod;
 import org.openl.rules.table.openl.GridCellSourceCodeModule;
 import org.openl.source.IOpenSourceCodeModule;
 import org.openl.source.impl.CompositeSourceCodeModule;
-import org.openl.syntax.exception.SyntaxNodeException;
-import org.openl.syntax.exception.SyntaxNodeExceptionUtils;
 import org.openl.types.IOpenClass;
 import org.openl.types.IOpenMethodHeader;
 
@@ -46,8 +45,7 @@ public class MethodTableBoundNode extends AMethodBasedNode {
 
         if (bodyTable == null) {
             var errorMessage = "Body section is mandatory for Method table.";
-            SyntaxNodeException error = SyntaxNodeExceptionUtils.createError(errorMessage, tsn);
-            bindingContext.addError(error);
+            BindHelper.processError(errorMessage, tsn, bindingContext);
         } else {
             var height = bodyTable.getHeight();
 

@@ -1202,9 +1202,8 @@ public class SpreadsheetStructureBuilder {
                 }
             }
         } catch (OpenLCompilationException e) {
-            SyntaxNodeException error = SyntaxNodeExceptionUtils.createError(CANNOT_PARSE_HEADER,
-                    typeIdentifierNode);
-            bindingContext.addError(error);
+            BindHelper.processError(CANNOT_PARSE_HEADER,
+                    typeIdentifierNode, bindingContext);
         }
 
         return null;

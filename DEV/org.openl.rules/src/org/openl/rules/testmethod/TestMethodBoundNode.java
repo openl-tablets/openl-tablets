@@ -1,13 +1,12 @@
 package org.openl.rules.testmethod;
 
 import org.openl.binding.IBindingContext;
+import org.openl.binding.impl.BindHelper;
 import org.openl.binding.impl.module.ModuleOpenClass;
 import org.openl.rules.data.DataTableBoundNode;
 import org.openl.rules.lang.xls.binding.XlsModuleOpenClass;
 import org.openl.rules.lang.xls.syntax.TableSyntaxNode;
 import org.openl.rules.table.openl.GridCellSourceCodeModule;
-import org.openl.syntax.exception.SyntaxNodeException;
-import org.openl.syntax.exception.SyntaxNodeExceptionUtils;
 import org.openl.types.impl.DynamicObject;
 
 /**
@@ -51,10 +50,9 @@ public class TestMethodBoundNode extends DataTableBoundNode {
                         var cell = table.getRowTable(row).getColumn(column);
                         var cellSourceCodeModule = new GridCellSourceCodeModule(cell, cxt);
 
-                        SyntaxNodeException error = SyntaxNodeExceptionUtils.createError(
+                        BindHelper.processError(
                                 "Ambiguous expectation in the test case. Both expected result and expected error have been declared.",
-                                cellSourceCodeModule);
-                        cxt.addError(error);
+                                cellSourceCodeModule, cxt);
                     }
                 }
             }
