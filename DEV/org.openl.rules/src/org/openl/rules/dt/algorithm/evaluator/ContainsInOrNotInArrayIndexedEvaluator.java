@@ -226,12 +226,12 @@ public class ContainsInOrNotInArrayIndexedEvaluator implements IConditionEvaluat
     }
 
     @Override
-    public IDomain<? extends Object> getRuleParameterDomain(IBaseCondition condition) {
+    public IDomain<?> getRuleParameterDomain(IBaseCondition condition) {
         return null;
     }
 
     @Override
-    public IDomain<? extends Object> getConditionParameterDomain(int paramIdx, IBaseCondition condition) {
+    public IDomain<?> getConditionParameterDomain(int paramIdx, IBaseCondition condition) {
         return null;
     }
 

@@ -47,7 +47,7 @@ public abstract class AConditionEvaluator implements IConditionEvaluator {
     }
 
     @Override
-    public IDomain<? extends Object> getRuleParameterDomain(IBaseCondition condition) throws DomainCanNotBeDefined {
+    public IDomain<?> getRuleParameterDomain(IBaseCondition condition) throws DomainCanNotBeDefined {
         var mc = condition.getEvaluator();
         if (mc instanceof ParameterMethodCaller) {
             return indexedDomain(condition);
@@ -64,6 +64,6 @@ public abstract class AConditionEvaluator implements IConditionEvaluator {
 
     // Each evaluator builds a domain of its own value type, such as integer ranges or any indexed values.
     @SuppressWarnings("java:S1452")
-    protected abstract IDomain<? extends Object> indexedDomain(IBaseCondition condition) throws DomainCanNotBeDefined;
+    protected abstract IDomain<?> indexedDomain(IBaseCondition condition) throws DomainCanNotBeDefined;
 
 }
