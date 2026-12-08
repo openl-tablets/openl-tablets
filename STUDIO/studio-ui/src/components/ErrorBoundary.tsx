@@ -34,7 +34,6 @@ const ErrorDetails = ({ componentStack, error }: { componentStack: string | null
 
 interface Props {
     children: ReactNode;
-    fallback?: ReactNode;
     onError?: (error: Error, errorInfo: ErrorInfo) => void;
 }
 
@@ -86,11 +85,6 @@ export class ErrorBoundary extends Component<Props, State> {
 
     render() {
         if (this.state.hasError) {
-            // Custom fallback UI
-            if (this.props.fallback) {
-                return this.props.fallback
-            }
-
             // Default error UI
             return (
                 <div
