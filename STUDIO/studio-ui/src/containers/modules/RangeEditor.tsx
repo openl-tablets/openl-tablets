@@ -1,44 +1,15 @@
 import React, { useState } from 'react'
 import { Alert, Button, Checkbox, Divider, InputNumber, Segmented, Space, Tooltip, Typography } from 'antd'
 import { useTranslation } from 'react-i18next'
-import { createStyles } from 'antd-style'
 import { numberOnly } from './numberOnly'
 import { formatRange, parseRange, type RangeBounds, rangeProblem, type RangeShape, shapeOf } from './rangeValue'
+import { useStyles } from './RangeEditor.styles'
 
 /**
  * The class the panel is marked with, so the screen around it can tell a click inside the panel from one that
  * leaves it. A test id says what a test looks for; what the page itself acts on is a class of its own.
  */
 export const RANGE_PANEL = 'openl-range-panel'
-
-const useStyles = createStyles(({ css, token }) => ({
-    /** The panel hangs under the cell, so it is sized by what it holds rather than by the cell. */
-    panel: css`
-        display: flex;
-        flex-direction: column;
-        min-width: 240px;
-    `,
-    /** The shapes stand in a column beside the bounds, the way the old editor stacked them. */
-    shapes: css`
-        display: flex;
-        gap: ${token.margin}px;
-        align-items: flex-start;
-    `,
-    bounds: css`
-        flex: 1;
-        width: 100%;
-    `,
-    /** What the cell will hold, read back in the wording OpenL prints. */
-    result: css`
-        text-align: center;
-        font-weight: 600;
-    `,
-    done: css`
-        display: flex;
-        justify-content: center;
-        margin-top: ${token.marginXS}px;
-    `,
-}))
 
 /** The shapes the reader picks between, in the order the old editor stacked them. */
 const SHAPES = [

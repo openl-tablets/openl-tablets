@@ -2,7 +2,6 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router'
 import { useTranslation } from 'react-i18next'
 import { Alert, Button, Empty, Skeleton, Typography } from 'antd'
-import { createStyles } from 'antd-style'
 import { errorMessage } from '../utils/errorMessage'
 import { getDeployments, getProductionRepositories, type Deployment } from '../services/deployments'
 import type { Repository } from '../types/repositories'
@@ -12,44 +11,9 @@ import { withPage } from '../utils/pageParams'
 import { useSharedStyles } from './projects/sharedStyles'
 import { RepoBadge } from './projects/RepoBadge'
 import { useSearchScope } from '../hooks/useSearchScope'
+import { useStyles } from './DeploymentsHome.styles'
 
 type DeploymentsState = Deployment[] | 'error' | 'loading'
-
-const useStyles = createStyles(({ css, token }) => ({
-    /** The repository entry of the rail carries the badge across the whole line. */
-    repoBadge: css`
-        flex: 1;
-    `,
-    /**
-     * The deployment name is the way into the deployment, so the button owns the cell: it carries the
-     * padding the row would have given it, and the whole height of the line opens the deployment.
-     */
-    nameCell: css`
-        && {
-            padding: 0;
-        }
-    `,
-    nameButton: css`
-        display: flex;
-        align-items: center;
-        width: 100%;
-        min-height: 46px;
-        padding: ${token.paddingSM}px ${token.padding}px;
-        border: none;
-        background: none;
-        cursor: pointer;
-        color: inherit;
-
-        &:hover {
-            color: ${token.colorPrimary};
-        }
-    `,
-    name: css`
-        min-width: 0;
-        max-width: 460px;
-        font-weight: 600;
-    `,
-}))
 
 const deploymentMatches = (deployment: Deployment, search: string): boolean =>
     deployment.name.toLowerCase().includes(search.toLowerCase())

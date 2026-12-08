@@ -2,33 +2,11 @@ import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
 import { Button } from 'antd'
-import { createStyles } from 'antd-style'
+import { useStyles } from './GitCommitMessage.styles'
 
 const MAX_CHARS = 220
 // A multi-line message collapses to its first line — the subject — the way git shows a commit.
 const MAX_LINES = 1
-
-const useStyles = createStyles(({ css }) => ({
-    root: css`
-        min-width: 0;
-    `,
-    text: css`
-        white-space: pre-wrap;
-        overflow-wrap: anywhere;
-        line-height: 1.45;
-    `,
-    strong: css`
-        font-weight: 500;
-    `,
-    toggle: css`
-        display: inline-flex;
-        height: auto;
-        margin-top: 2px;
-        padding: 0;
-        font-size: 12px;
-        line-height: 1.4;
-    `,
-}))
 
 /** A message as three parts, the middle one leading somewhere: the text before it, itself, the text after it. */
 export interface MessageLink {

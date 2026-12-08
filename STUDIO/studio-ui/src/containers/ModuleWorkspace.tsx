@@ -3,8 +3,6 @@ import { useNavigate, useParams, useSearchParams } from 'react-router'
 import { useTranslation } from 'react-i18next'
 import { Alert, App, Button, Empty, Skeleton } from 'antd'
 import { ReloadOutlined } from '@ant-design/icons'
-import { createStyles } from 'antd-style'
-import { fillColumn } from '../styles/fillColumn'
 import type { ModuleTable, RawTableCellUsage, RawTableView, SummaryTable } from 'types/tables'
 import type { Project } from '../types/projects'
 import {
@@ -63,38 +61,7 @@ import {
 import { useLiveProjectChanges } from '../hooks/useLiveProjectChanges'
 import { useReadAgain } from '../hooks/useReadAgain'
 import { errorHandler } from '../utils/errorHandling'
-
-const useStyles = createStyles(({ css, token }) => ({
-    /** The table and, beside it, what the table says about itself. */
-    withDetails: css`
-        display: flex;
-        flex: 1;
-        min-width: 0;
-        min-height: 0;
-    `,
-    main: css`
-        ${fillColumn}
-    `,
-    /**
-     * The table is drawn at the width its own text needs, and the canvas scrolls around it.
-     *
-     * The canvas is the plain ground of the theme, and the frame around the table sets it apart from the page.
-     */
-    canvas: css`
-        flex: 1;
-        min-width: 0;
-        min-height: 0;
-        overflow: auto;
-        padding: ${token.padding}px;
-        background: ${token.colorBgBase};
-    `,
-    /** The invitation to read further, under the rows already drawn. */
-    more: css`
-        display: flex;
-        justify-content: center;
-        padding: ${token.paddingSM}px 0;
-    `,
-}))
+import { useStyles } from './ModuleWorkspace.styles'
 
 /**
  * How many rows of a table have to be read for the cell named in A1 notation to be among them, counted from its first
