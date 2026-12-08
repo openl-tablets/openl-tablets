@@ -6,7 +6,6 @@ import java.time.DateTimeException;
 import java.time.ZoneId;
 import java.util.Collection;
 import java.util.List;
-import java.util.Objects;
 import java.util.Set;
 import jakarta.servlet.http.HttpServletResponse;
 
@@ -45,6 +44,7 @@ import org.openl.studio.common.validation.BeanValidationProvider;
 import org.openl.studio.projects.rest.annotations.ProjectId;
 import org.openl.studio.projects.service.WorkspaceProjectService;
 import org.openl.studio.projects.service.files.ConflictPolicy;
+import org.openl.studio.projects.service.files.FilePaths;
 import org.openl.studio.projects.service.files.FileRoot;
 import org.openl.studio.projects.service.files.FileViewMode;
 import org.openl.studio.projects.service.files.ProjectFileRoot;
@@ -156,16 +156,7 @@ public class ProjectFilesController extends AbstractFilesController {
 
     /** The path in the project, without the slashes around it. */
     static String relative(@Nullable String path) {
-        var trimmed = Objects.requireNonNullElse(StringUtils.trim(path), "");
-        var from = 0;
-        var to = trimmed.length();
-        while (from < to && trimmed.charAt(from) == '/') {
-            from++;
-        }
-        while (to > from && trimmed.charAt(to - 1) == '/') {
-            to--;
-        }
-        return trimmed.substring(from, to);
+        return FilePaths.trimSlashes(StringUtils.trim(path));
     }
 
     /**
