@@ -43,6 +43,11 @@ import LoginPage from '../pages/LoginPage'
 import { RouteErrorFallback } from '../components/RouteErrorFallback'
 import { ModuleWorkspaceScreen, ProjectWorkspaceScreen } from './projectScreens'
 
+/** A screen whose code is loaded on demand, behind a skeleton while it loads. */
+const loaded = (screen: React.ReactNode) => (
+    <React.Suspense fallback={<Skeleton active style={{ padding: 24 }} />}>{screen}</React.Suspense>
+)
+
 const router = createBrowserRouter([
     {
         path: '/',
@@ -61,11 +66,7 @@ const router = createBrowserRouter([
             {
                 // The user guides OpenL Studio ships, each page at the address the documentation site gives it.
                 path: 'docs/*',
-                element: (
-                    <React.Suspense fallback={<Skeleton active style={{ padding: 24 }} />}>
-                        <UserGuides />
-                    </React.Suspense>
-                ),
+                element: loaded(<UserGuides />),
             },
             {
                 // The list and a project share one screen: its rail stays while the reader steps between them, a
@@ -77,11 +78,7 @@ const router = createBrowserRouter([
                         children: [
                             {
                                 path: ':projectId',
-                                element: (
-                                    <React.Suspense fallback={<Skeleton active style={{ padding: 24 }} />}>
-                                        <ProjectWorkspaceScreen />
-                                    </React.Suspense>
-                                ),
+                                element: loaded(<ProjectWorkspaceScreen />),
                             },
                         ],
                     },
@@ -89,11 +86,7 @@ const router = createBrowserRouter([
                         // A project downloaded from the Maven repository, addressed by its coordinates: the screen of
                         // a project of the workspace, which the project, opened read-only, keeps from writing.
                         path: 'maven/:groupId/:artifactId/:version',
-                        element: (
-                            <React.Suspense fallback={<Skeleton active style={{ padding: 24 }} />}>
-                                <ProjectWorkspaceScreen />
-                            </React.Suspense>
-                        ),
+                        element: loaded(<ProjectWorkspaceScreen />),
                     },
                 ],
             },
@@ -101,13 +94,7 @@ const router = createBrowserRouter([
                 // A module of that project, read-only: the screen of a module of a project of the workspace, which the
                 // project, opened read-only, keeps from writing.
                 path: 'maven/:groupId/:artifactId/:version/modules/:moduleName',
-                element: (
-                    <ProjectsThemeProvider>
-                        <React.Suspense fallback={<Skeleton active style={{ padding: 24 }} />}>
-                            <ModuleWorkspaceScreen />
-                        </React.Suspense>
-                    </ProjectsThemeProvider>
-                ),
+                element: <ProjectsThemeProvider>{loaded(<ModuleWorkspaceScreen />)}</ProjectsThemeProvider>,
             },
             {
                 path: 'deployments',
@@ -120,24 +107,12 @@ const router = createBrowserRouter([
             {
                 // A module of the project, opened for reading. It is part of the project, not a place of its own.
                 path: 'projects/:projectId/modules/:moduleName',
-                element: (
-                    <ProjectsThemeProvider>
-                        <React.Suspense fallback={<Skeleton active style={{ padding: 24 }} />}>
-                            <ModuleWorkspaceScreen />
-                        </React.Suspense>
-                    </ProjectsThemeProvider>
-                ),
+                element: <ProjectsThemeProvider>{loaded(<ModuleWorkspaceScreen />)}</ProjectsThemeProvider>,
             },
             {
                 // The messages of the project in every language: shared by its modules, so a place of the project.
                 path: 'projects/:projectId/localization',
-                element: (
-                    <ProjectsThemeProvider>
-                        <React.Suspense fallback={<Skeleton active style={{ padding: 24 }} />}>
-                            <LocalizationWorkspace />
-                        </React.Suspense>
-                    </ProjectsThemeProvider>
-                ),
+                element: <ProjectsThemeProvider>{loaded(<LocalizationWorkspace />)}</ProjectsThemeProvider>,
             },
             {
                 // The tab used to live here; keep old bookmarks working.
@@ -246,11 +221,7 @@ const router = createBrowserRouter([
     },
     {
         path: '/execution-results',
-        element: (
-            <React.Suspense fallback={<Skeleton active style={{ padding: 24 }} />}>
-                <ExecutionWindow />
-            </React.Suspense>
-        ),
+        element: loaded(<ExecutionWindow />),
         errorElement: <RouteErrorFallback />,
     },
     {
