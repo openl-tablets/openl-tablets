@@ -69,7 +69,6 @@ import org.openl.studio.projects.model.tests.TestCaseExecutionResult;
 import org.openl.studio.projects.model.tests.TestCaseValue;
 import org.openl.studio.projects.model.tests.TestUnitExecutionResult;
 import org.openl.studio.projects.model.tests.TestsExecutionSummary;
-import org.openl.studio.projects.service.ProjectMetadataService;
 import org.openl.studio.projects.service.ProjectMigrationService;
 import org.openl.studio.projects.service.ProjectObjectMapperService;
 import org.openl.studio.projects.service.WorkspaceProjectService;
@@ -125,7 +124,6 @@ class ProjectsControllerTestsSummaryTest {
                 mock(ProjectsMergeConflictsSessionHolder.class),
                 mock(ProjectTablesGraphService.class),
                 mock(RepositoryConfigService.class),
-                mock(ProjectMetadataService.class),
                 mock(ProjectMigrationService.class),
                 mock(ProjectRevisionService.class),
                 mock(TableInputService.class),

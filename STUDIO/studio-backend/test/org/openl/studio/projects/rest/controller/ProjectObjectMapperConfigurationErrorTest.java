@@ -34,7 +34,6 @@ import org.openl.studio.projects.messaging.SocketDebugListenerFactory;
 import org.openl.studio.projects.messaging.SocketProjectAllTestsExecutionProgressListenerFactory;
 import org.openl.studio.projects.messaging.SocketRunExecutionProgressListenerFactory;
 import org.openl.studio.projects.model.trace.StackViewMode;
-import org.openl.studio.projects.service.ProjectMetadataService;
 import org.openl.studio.projects.service.ProjectMigrationService;
 import org.openl.studio.projects.service.ProjectObjectMapperService;
 import org.openl.studio.projects.service.WorkspaceProjectService;
@@ -122,7 +121,6 @@ class ProjectObjectMapperConfigurationErrorTest {
                 mock(ProjectsMergeConflictsSessionHolder.class),
                 mock(ProjectTablesGraphService.class),
                 mock(RepositoryConfigService.class),
-                mock(ProjectMetadataService.class),
                 mock(ProjectMigrationService.class),
                 mock(ProjectRevisionService.class),
                 mock(TableInputService.class),
