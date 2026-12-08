@@ -1,7 +1,5 @@
 package org.openl.syntax.exception;
 
-import java.io.PrintWriter;
-import java.io.StringWriter;
 import java.util.ArrayList;
 import java.util.Collection;
 
@@ -14,10 +12,8 @@ import org.openl.message.OpenLMessage;
  */
 public class CompositeOpenlException extends RuntimeException {
 
-    /**
-     * Exception message.
-     */
-    private final String message;
+    private static final String SEPARATOR = "-".repeat(85);
+
     /**
      * Syntax errors.
      */
@@ -29,53 +25,28 @@ public class CompositeOpenlException extends RuntimeException {
                                    SyntaxNodeException[] errors,
                                    Collection<OpenLMessage> errorMessages) {
         super(message);
-        this.message = message;
         this.errors = errors != null ? errors : SyntaxNodeException.EMPTY_ARRAY;
         this.errorMessages = errorMessages != null ? new ArrayList<>(errorMessages) : new ArrayList<>();
     }
 
-    private String getMessage2() {
-
-        var stringWriter = new StringWriter();
-        var printWriter = new PrintWriter(stringWriter);
-
-        if (message != null) {
-            printWriter.print(message);
-            printWriter.print("\r\n");
-        }
-
-        if (errors != null) {
-            for (SyntaxNodeException error : errors) {
-                printWriter.print(error);
-                printWriter.print("\r\n");
-            }
-        }
-
-        printWriter.close();
-
-        return stringWriter.toString();
-    }
-
     @Override
     public String getMessage() {
-        var superMessage = getMessage2();
-        var stringWriter = new StringWriter();
-        var printWriter = new PrintWriter(stringWriter);
-
-        printWriter.print("+++There are " + errorMessages.size() + " exceptions\r\n");
-
-        for (OpenLMessage errorMessage : errorMessages) {
-            printWriter.print(errorMessage);
-            printWriter
-                    .print("\r\n-------------------------------------------------------------------------------------\r\n");
+        var text = new StringBuilder();
+        var message = super.getMessage();
+        if (message != null) {
+            text.append(message).append("\r\n");
         }
-
-        printWriter.close();
-
-        return superMessage + stringWriter;
+        for (SyntaxNodeException error : errors) {
+            text.append(error).append("\r\n");
+        }
+        text.append("+++There are ").append(errorMessages.size()).append(" exceptions\r\n");
+        for (OpenLMessage errorMessage : errorMessages) {
+            text.append(errorMessage).append("\r\n").append(SEPARATOR).append("\r\n");
+        }
+        return text.toString();
     }
 
     public OpenLMessage[] getErrorMessages() {
-        return new ArrayList<>(errorMessages).toArray(new OpenLMessage[errorMessages.size()]);
+        return errorMessages.toArray(OpenLMessage[]::new);
     }
 }
