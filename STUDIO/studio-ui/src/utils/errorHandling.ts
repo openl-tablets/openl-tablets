@@ -1,56 +1,35 @@
 // Error handling utilities for consistent error management across the application
 
-export interface ErrorInfo {
+/** What is known of an error besides the error itself. */
+interface ErrorInfo {
     message: string;
     stack?: string | undefined;
     componentStack?: string | undefined;
     timestamp: Date;
-    userId?: string | undefined;
-    sessionId?: string | undefined;
     url?: string | undefined;
     userAgent?: string | undefined;
 }
 
-class ErrorHandler {
-    private static instance: ErrorHandler
-    private readonly errorLog: ErrorInfo[] = []
-    private readonly maxLogSize = 100
-
-    private constructor() {}
-
-    static getInstance(): ErrorHandler {
-        if (!ErrorHandler.instance) {
-            ErrorHandler.instance = new ErrorHandler()
-        }
-        return ErrorHandler.instance
-    }
-
-    // Log an error with additional context
+export const errorHandler = {
+    /**
+     * Writes an error to the console of the browser with the page and the browser it happened in, and with
+     * whatever else the caller knows of it.
+     *
+     * Nothing is written in tests, where any output to the console fails the test.
+     */
     logError(error: Error, context?: Partial<ErrorInfo>): void {
-        const errorInfo: ErrorInfo = {
-            message: error.message,
-            stack: error.stack,
-            timestamp: new Date(),
-            url: window.location.href,
-            userAgent: navigator.userAgent,
-            ...context,
-        }
-
-        // Add to local log
-        this.errorLog.push(errorInfo)
-        if (this.errorLog.length > this.maxLogSize) {
-            this.errorLog.shift()
-        }
-
-        // Log to console outside tests so production failures stay diagnosable
         if (import.meta.env.MODE !== 'test') {
-            console.error('Error logged:', errorInfo)
+            console.error('Error logged:', {
+                message: error.message,
+                stack: error.stack,
+                timestamp: new Date(),
+                url: window.location.href,
+                userAgent: navigator.userAgent,
+                ...context,
+            })
         }
-    }
+    },
 }
-
-// Export singleton instance
-export const errorHandler = ErrorHandler.getInstance()
 
 // Global error event handlers
 export const setupGlobalErrorHandling = (): void => {
