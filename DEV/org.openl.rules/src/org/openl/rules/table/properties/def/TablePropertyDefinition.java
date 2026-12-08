@@ -16,14 +16,12 @@ public class TablePropertyDefinition {
 
     private String displayName;
     private String name;
-    private boolean primaryKey;
     private IOpenClass type;
     private String group;
     private boolean system;
     private String systemValueDescriptor;
     private SystemValuePolicy systemValuePolicy;
     private boolean dimensional;
-    private String securityFilter;
     private XlsNodeTypes[] tableType;
     private String defaultValue;
     private Constraints constraints;

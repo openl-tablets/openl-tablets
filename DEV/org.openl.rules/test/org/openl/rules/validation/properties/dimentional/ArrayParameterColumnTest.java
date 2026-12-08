@@ -97,8 +97,6 @@ class ArrayParameterColumnTest {
         arrayProperty.setInheritanceLevel(
                 new InheritanceLevel[]{InheritanceLevel.MODULE, InheritanceLevel.CATEGORY, InheritanceLevel.TABLE});
         arrayProperty.setName("country");
-        arrayProperty.setPrimaryKey(false);
-        arrayProperty.setSecurityFilter("yes (coma separated filter specification by user role: category/role pairs)");
         arrayProperty.setSystem(false);
         arrayProperty.setType(
                 JavaOpenClass.getOpenClass(CountriesEnum[].class));
