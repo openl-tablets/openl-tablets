@@ -1,7 +1,5 @@
-import { useEffect, useState } from 'react'
-import { useWebSocket } from 'hooks/useWebSocket'
-import { readStatus } from 'services/executionStatus'
-import { subscribeTopic } from 'services/stompTopic'
+import { useEffect } from 'react'
+import { useExecutionProgress } from 'containers/execution/useExecutionProgress'
 import { comparisonStatusTopic } from 'services/compare'
 import type { ComparisonStatus } from 'types/compare'
 
@@ -25,39 +23,14 @@ export interface ComparisonProgress {
  * ends before that has to be asked about.
  */
 export const useComparisonProgress = (comparisonId: string | null): ComparisonProgress => {
-    const isConnected = useWebSocket()
-    const [progress, setProgress] = useState<ComparisonProgress>(
-        { status: null, error: null, subscribed: false }
+    const { status, error, subscribed, reset } = useExecutionProgress(
+        comparisonId ? comparisonStatusTopic(comparisonId) : null
     )
 
     // What the previous comparison reported is forgotten, and only when another one is named: a
     // connection that drops and comes back says nothing about the comparison itself.
-    useEffect(() => {
-        setProgress({ status: null, error: null, subscribed: false })
-    }, [comparisonId])
+    useEffect(reset, [comparisonId, reset])
 
-    useEffect(() => {
-        if (!comparisonId || !isConnected) {
-            return
-        }
-        const subscription = subscribeTopic(comparisonStatusTopic(comparisonId), body => {
-            const reported = readStatus(body)
-            // A frame that says nothing this screen knows leaves what it knows alone, and a frame that
-            // carries no reason leaves the reason the last one gave: what went wrong is said once.
-            if (reported.status || reported.message) {
-                setProgress(current => ({
-                    ...current,
-                    ...(reported.status && { status: reported.status }),
-                    ...(reported.message && { error: reported.message }),
-                }))
-            }
-        })
-        setProgress(current => ({ ...current, subscribed: true }))
-        return () => {
-            subscription.unsubscribe()
-            setProgress(current => ({ ...current, subscribed: false }))
-        }
-    }, [comparisonId, isConnected])
-
-    return progress
+    // A reason that says nothing is no reason: the screen then says what happened in words of its own.
+    return { status, error: error || null, subscribed }
 }
