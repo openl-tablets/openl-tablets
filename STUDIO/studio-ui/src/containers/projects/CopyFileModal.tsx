@@ -30,9 +30,6 @@ export const suggestCopyName = (path: string): string => {
     return dot > 0 ? `${name.slice(0, dot)}-copy${name.slice(dot)}` : `${name}-copy`
 }
 
-// Re-exported so callers (and the test) that reach for it here still resolve it.
-export { parentFolder }
-
 /** Copies a file or folder of the project under a new name, into a folder the user picks. */
 export const CopyFileModal = ({
     open,

@@ -2,7 +2,8 @@ import { render, screen, waitFor } from '@testing-library/react'
 import { fireEvent } from '@testing-library/dom'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { CopyFileModal, parentFolder, suggestCopyName } from './CopyFileModal'
+import { CopyFileModal, suggestCopyName } from './CopyFileModal'
+import { parentFolder } from './projectPaths'
 import { copyFile } from '../../services/files'
 
 vi.mock('../../services/files', () => ({ copyFile: vi.fn() }))
