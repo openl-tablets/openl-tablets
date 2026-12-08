@@ -157,7 +157,7 @@ class ParameterExportTest extends AbstractParameterExportTest {
         second.put("b", 2);
         var result = mockResults(
                 params(new Class[]{ Map.class }, new Object[]{ null }),
-                params(new Class[]{ Map.class }, new Object[]{ second }));
+                params(new Class[]{ Map.class }, second));
         export.write(sheet, result, true);
         var sheetToCheck = saveAndReadSheet();
         var rowNum = BaseExport.FIRST_ROW + 2;

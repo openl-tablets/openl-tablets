@@ -48,17 +48,17 @@ class DecimalSumsTest {
         assertSame(979.1910247802734, Sum.sum(new Number[]{661.632f, 194.559f, 123f}));
         assertSame(((double) 539.41f + 185.92f + 305f) / 3, Avg.avg(new Number[]{539.41f, 185.92f, 305f}));
         // A Double among them computes with the decimals
-        assertSame(0.3, Sum.sum(new Number[]{0.5f, -0.2}));
+        assertSame(0.3, Sum.sum(0.5f, -0.2));
     }
 
     @Test
     void wholeNumbersAndBigDecimalsCountWithAllTheirDigits() {
         // 2^60 and -(2^60 + 256) are exact doubles, which show 1152921504606847000 and -1152921504606847200
-        assertSame(-128.0, Avg.avg(new Long[]{1L << 60, -((1L << 60) + 256)}));
-        assertSame(-256.0, Sum.sum(new Number[]{new BigDecimal(BigInteger.ONE.shiftLeft(60)), -((1L << 60) + 256)}));
-        assertSame(0.1, Sum.sum(new Number[]{new BigDecimal("0.30000000000000000001"), -0.2}));
-        assertSame(1.0E-20, Sum.sum(new Number[]{new BigDecimal("0.30000000000000000001"), -0.3}));
-        assertSame(6.0, Product.product(new Number[]{2, 3L, BigInteger.ONE, BigDecimal.ONE}));
+        assertSame(-128.0, Avg.avg(1L << 60, -((1L << 60) + 256)));
+        assertSame(-256.0, Sum.sum(new BigDecimal(BigInteger.ONE.shiftLeft(60)), -((1L << 60) + 256)));
+        assertSame(0.1, Sum.sum(new BigDecimal("0.30000000000000000001"), -0.2));
+        assertSame(1.0E-20, Sum.sum(new BigDecimal("0.30000000000000000001"), -0.3));
+        assertSame(6.0, Product.product(2, 3L, BigInteger.ONE, BigDecimal.ONE));
     }
 
     @Test

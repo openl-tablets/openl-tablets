@@ -201,10 +201,10 @@ class BooleansTest {
         // Empty
         assertFalse(Booleans.allTrue(new boolean[]{}));
         assertFalse(Booleans.allTrue((boolean[]) null));
-        assertFalse(Booleans.allTrue(new Boolean[]{}));
+        assertFalse(Booleans.allTrue());
         assertFalse(Booleans.allTrue((Boolean[]) null));
         assertFalse(Booleans.allTrue(new Boolean[]{null}));
-        assertFalse(Booleans.allTrue(new Boolean[]{null, null}));
+        assertFalse(Booleans.allTrue(null, null));
 
         // primitive
         assertFalse(Booleans.allTrue(new boolean[]{false}));
@@ -215,18 +215,18 @@ class BooleansTest {
         assertTrue(Booleans.allTrue(new boolean[]{true, true}));
 
         // Object type
-        assertFalse(Booleans.allTrue(new Boolean[]{false}));
-        assertTrue(Booleans.allTrue(new Boolean[]{true}));
-        assertFalse(Booleans.allTrue(new Boolean[]{false, false}));
-        assertFalse(Booleans.allTrue(new Boolean[]{false, true}));
-        assertFalse(Booleans.allTrue(new Boolean[]{true, false}));
-        assertTrue(Booleans.allTrue(new Boolean[]{true, true}));
+        assertFalse(Booleans.allTrue(false));
+        assertTrue(Booleans.allTrue(true));
+        assertFalse(Booleans.allTrue(false, false));
+        assertFalse(Booleans.allTrue(false, true));
+        assertFalse(Booleans.allTrue(true, false));
+        assertTrue(Booleans.allTrue(true, true));
 
         // Null
-        assertFalse(Booleans.allTrue(new Boolean[]{null, false}));
-        assertFalse(Booleans.allTrue(new Boolean[]{null, true}));
-        assertFalse(Booleans.allTrue(new Boolean[]{false, null}));
-        assertFalse(Booleans.allTrue(new Boolean[]{true, null}));
+        assertFalse(Booleans.allTrue(null, false));
+        assertFalse(Booleans.allTrue(null, true));
+        assertFalse(Booleans.allTrue(false, null));
+        assertFalse(Booleans.allTrue(true, null));
     }
 
     @Test
@@ -234,10 +234,10 @@ class BooleansTest {
         // Empty
         assertFalse(Booleans.allFalse(new boolean[]{}));
         assertFalse(Booleans.allFalse((boolean[]) null));
-        assertFalse(Booleans.allFalse(new Boolean[]{}));
+        assertFalse(Booleans.allFalse());
         assertFalse(Booleans.allFalse((Boolean[]) null));
         assertFalse(Booleans.allFalse(new Boolean[]{null}));
-        assertFalse(Booleans.allFalse(new Boolean[]{null, null}));
+        assertFalse(Booleans.allFalse(null, null));
 
         // primitive
         assertTrue(Booleans.allFalse(new boolean[]{false}));
@@ -248,18 +248,18 @@ class BooleansTest {
         assertFalse(Booleans.allFalse(new boolean[]{true, true}));
 
         // Object type
-        assertTrue(Booleans.allFalse(new Boolean[]{false}));
-        assertFalse(Booleans.allFalse(new Boolean[]{true}));
-        assertTrue(Booleans.allFalse(new Boolean[]{false, false}));
-        assertFalse(Booleans.allFalse(new Boolean[]{false, true}));
-        assertFalse(Booleans.allFalse(new Boolean[]{true, false}));
-        assertFalse(Booleans.allFalse(new Boolean[]{true, true}));
+        assertTrue(Booleans.allFalse(false));
+        assertFalse(Booleans.allFalse(true));
+        assertTrue(Booleans.allFalse(false, false));
+        assertFalse(Booleans.allFalse(false, true));
+        assertFalse(Booleans.allFalse(true, false));
+        assertFalse(Booleans.allFalse(true, true));
 
         // Null
-        assertFalse(Booleans.allFalse(new Boolean[]{null, false}));
-        assertFalse(Booleans.allFalse(new Boolean[]{null, true}));
-        assertFalse(Booleans.allFalse(new Boolean[]{false, null}));
-        assertFalse(Booleans.allFalse(new Boolean[]{true, null}));
+        assertFalse(Booleans.allFalse(null, false));
+        assertFalse(Booleans.allFalse(null, true));
+        assertFalse(Booleans.allFalse(false, null));
+        assertFalse(Booleans.allFalse(true, null));
     }
 
     @Test
@@ -267,10 +267,10 @@ class BooleansTest {
         // Empty
         assertFalse(Booleans.anyTrue(new boolean[]{}));
         assertFalse(Booleans.anyTrue((boolean[]) null));
-        assertFalse(Booleans.anyTrue(new Boolean[]{}));
+        assertFalse(Booleans.anyTrue());
         assertFalse(Booleans.anyTrue((Boolean[]) null));
         assertFalse(Booleans.anyTrue(new Boolean[]{null}));
-        assertFalse(Booleans.anyTrue(new Boolean[]{null, null}));
+        assertFalse(Booleans.anyTrue(null, null));
 
         // primitive
         assertFalse(Booleans.anyTrue(new boolean[]{false}));
@@ -281,18 +281,18 @@ class BooleansTest {
         assertTrue(Booleans.anyTrue(new boolean[]{true, true}));
 
         // Object type
-        assertFalse(Booleans.anyTrue(new Boolean[]{false}));
-        assertTrue(Booleans.anyTrue(new Boolean[]{true}));
-        assertFalse(Booleans.anyTrue(new Boolean[]{false, false}));
-        assertTrue(Booleans.anyTrue(new Boolean[]{false, true}));
-        assertTrue(Booleans.anyTrue(new Boolean[]{true, false}));
-        assertTrue(Booleans.anyTrue(new Boolean[]{true, true}));
+        assertFalse(Booleans.anyTrue(false));
+        assertTrue(Booleans.anyTrue(true));
+        assertFalse(Booleans.anyTrue(false, false));
+        assertTrue(Booleans.anyTrue(false, true));
+        assertTrue(Booleans.anyTrue(true, false));
+        assertTrue(Booleans.anyTrue(true, true));
 
         // Null
-        assertFalse(Booleans.anyTrue(new Boolean[]{null, false}));
-        assertTrue(Booleans.anyTrue(new Boolean[]{null, true}));
-        assertFalse(Booleans.anyTrue(new Boolean[]{false, null}));
-        assertTrue(Booleans.anyTrue(new Boolean[]{true, null}));
+        assertFalse(Booleans.anyTrue(null, false));
+        assertTrue(Booleans.anyTrue(null, true));
+        assertFalse(Booleans.anyTrue(false, null));
+        assertTrue(Booleans.anyTrue(true, null));
     }
 
     @Test
@@ -300,10 +300,10 @@ class BooleansTest {
         // Empty
         assertFalse(Booleans.anyFalse(new boolean[]{}));
         assertFalse(Booleans.anyFalse((boolean[]) null));
-        assertFalse(Booleans.anyFalse(new Boolean[]{}));
+        assertFalse(Booleans.anyFalse());
         assertFalse(Booleans.anyFalse((Boolean[]) null));
         assertFalse(Booleans.anyFalse(new Boolean[]{null}));
-        assertFalse(Booleans.anyFalse(new Boolean[]{null, null}));
+        assertFalse(Booleans.anyFalse(null, null));
 
         // primitive
         assertTrue(Booleans.anyFalse(new boolean[]{false}));
@@ -314,18 +314,18 @@ class BooleansTest {
         assertFalse(Booleans.anyFalse(new boolean[]{true, true}));
 
         // Object type
-        assertTrue(Booleans.anyFalse(new Boolean[]{false}));
-        assertFalse(Booleans.anyFalse(new Boolean[]{true}));
-        assertTrue(Booleans.anyFalse(new Boolean[]{false, false}));
-        assertTrue(Booleans.anyFalse(new Boolean[]{false, true}));
-        assertTrue(Booleans.anyFalse(new Boolean[]{true, false}));
-        assertFalse(Booleans.anyFalse(new Boolean[]{true, true}));
+        assertTrue(Booleans.anyFalse(false));
+        assertFalse(Booleans.anyFalse(true));
+        assertTrue(Booleans.anyFalse(false, false));
+        assertTrue(Booleans.anyFalse(false, true));
+        assertTrue(Booleans.anyFalse(true, false));
+        assertFalse(Booleans.anyFalse(true, true));
 
         // Null
-        assertTrue(Booleans.anyFalse(new Boolean[]{null, false}));
-        assertFalse(Booleans.anyFalse(new Boolean[]{null, true}));
-        assertTrue(Booleans.anyFalse(new Boolean[]{false, null}));
-        assertFalse(Booleans.anyFalse(new Boolean[]{true, null}));
+        assertTrue(Booleans.anyFalse(null, false));
+        assertFalse(Booleans.anyFalse(null, true));
+        assertTrue(Booleans.anyFalse(false, null));
+        assertFalse(Booleans.anyFalse(true, null));
     }
 
     @Test
