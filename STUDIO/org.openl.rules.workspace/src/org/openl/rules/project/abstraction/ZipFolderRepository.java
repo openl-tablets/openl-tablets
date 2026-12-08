@@ -134,7 +134,7 @@ class ZipFolderRepository implements Repository {
     }
 
     @Override
-    public FileData copyHistory(String srcName, FileData destData, String version) throws IOException {
+    public FileData copyHistory(String srcName, FileData destData, String version) {
         throw new UnsupportedOperationException();
     }
 

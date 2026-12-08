@@ -3552,7 +3552,7 @@ public class GitRepository implements BranchRepository, IgnoringRepository, Clos
      */
     private <T> Map<String, T> readBranches(Collection<String> branchNames,
                                             String what,
-                                            BranchReader<T> reader) throws IOException {
+                                            BranchReader<T> reader) {
         if (branchNames.isEmpty()) {
             return Map.of();
         }
@@ -3605,7 +3605,7 @@ public class GitRepository implements BranchRepository, IgnoringRepository, Clos
 
     @Override
     public Map<String, Set<String>> getPresentPaths(Collection<String> commits,
-                                                    Collection<String> paths) throws IOException {
+                                                    Collection<String> paths) {
         if (commits.isEmpty()) {
             return Map.of();
         }
