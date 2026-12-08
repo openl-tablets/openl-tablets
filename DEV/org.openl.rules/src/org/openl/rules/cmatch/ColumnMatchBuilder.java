@@ -3,6 +3,7 @@ package org.openl.rules.cmatch;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Locale;
 
 import lombok.RequiredArgsConstructor;
 
@@ -147,6 +148,6 @@ public class ColumnMatchBuilder {
         if (s == null) {
             return "";
         }
-        return s.trim().toLowerCase();
+        return s.trim().toLowerCase(Locale.ROOT);
     }
 }

@@ -14,6 +14,7 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.IdentityHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
@@ -414,7 +415,7 @@ public class XlsModuleOpenClass extends ModuleOpenClass {
         if (field == null && (strictMatch && hiddenFields.containsKey(fname) || !strictMatch && hiddenLowerCasedFields
                 .containsKey(fname))) {
             throw new AmbiguousFieldException(fname,
-                    strictMatch ? hiddenFields.get(fname) : hiddenLowerCasedFields.get(fname.toLowerCase()));
+                    strictMatch ? hiddenFields.get(fname) : hiddenLowerCasedFields.get(fname.toLowerCase(Locale.ROOT)));
         }
         return field;
     }
@@ -441,7 +442,7 @@ public class XlsModuleOpenClass extends ModuleOpenClass {
             } else {
                 var f = fields.get(i);
                 this.hiddenFields.computeIfAbsent(f.getName(), e -> new ArrayList<>()).add(f);
-                this.hiddenLowerCasedFields.computeIfAbsent(f.getName().toLowerCase(), e -> new ArrayList<>()).add(f);
+                this.hiddenLowerCasedFields.computeIfAbsent(f.getName().toLowerCase(Locale.ROOT), e -> new ArrayList<>()).add(f);
             }
         }
     }

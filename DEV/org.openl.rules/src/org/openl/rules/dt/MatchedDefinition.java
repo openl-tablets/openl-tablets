@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 
 import lombok.Getter;
@@ -49,7 +50,7 @@ class MatchedDefinition {
             if (parametersToRename == null) {
                 parametersToRename = new HashMap<>();
             }
-            parametersToRename.put(name.toLowerCase(), newName);
+            parametersToRename.put(name.toLowerCase(Locale.ROOT), newName);
             parametersRenamingIsUsed = true;
         }
     }
@@ -69,7 +70,7 @@ class MatchedDefinition {
         if (parametersToRename == null || name == null) {
             return name;
         }
-        var newName = parametersToRename.get(name.toLowerCase());
+        var newName = parametersToRename.get(name.toLowerCase(Locale.ROOT));
         return newName != null ? newName : name;
     }
 
@@ -115,6 +116,6 @@ class MatchedDefinition {
 
     private static String lookupKey(ExpressionIdentifier identifier, Boolean lowerCase) {
         var name = identifier.getIdentifier();
-        return Boolean.TRUE.equals(lowerCase) ? name.toLowerCase() : name;
+        return Boolean.TRUE.equals(lowerCase) ? name.toLowerCase(Locale.ROOT) : name;
     }
 }

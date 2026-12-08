@@ -1,5 +1,7 @@
 package org.openl.rules.webstudio.web.admin.security;
 
+import java.util.Locale;
+
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonValue;
 import lombok.AccessLevel;
@@ -20,7 +22,7 @@ public enum UserMode {
 
     @JsonCreator
     public static UserMode fromValue(String value) {
-        return UserMode.valueOf(value.toUpperCase());
+        return UserMode.valueOf(value.toUpperCase(Locale.ROOT));
     }
 
 }

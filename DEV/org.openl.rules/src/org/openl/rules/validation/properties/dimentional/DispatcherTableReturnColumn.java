@@ -1,5 +1,6 @@
 package org.openl.rules.validation.properties.dimentional;
 
+import java.util.Locale;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 
@@ -43,7 +44,7 @@ public class DispatcherTableReturnColumn {
     }
 
     public String getTitle() {
-        return getCodeExpression().toUpperCase();
+        return getCodeExpression().toUpperCase(Locale.ROOT);
     }
 
     public String getRuleValue(int ruleIndex) {

@@ -12,6 +12,7 @@ import java.util.IdentityHashMap;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.locks.Lock;
@@ -1256,8 +1257,8 @@ public class ProjectFilesServiceImpl implements ProjectFilesService {
 
         // Name pattern filter (case-insensitive contains)
         if (StringUtils.isNotBlank(query.namePattern())) {
-            var pattern = query.namePattern().toLowerCase();
-            filter = filter.and(artefact -> artefact.getName().toLowerCase().contains(pattern));
+            var pattern = query.namePattern().toLowerCase(Locale.ROOT);
+            filter = filter.and(artefact -> artefact.getName().toLowerCase(Locale.ROOT).contains(pattern));
         }
 
         // Extension filter (only applies to files, folders always pass to preserve tree structure)
@@ -1270,7 +1271,7 @@ public class ProjectFilesServiceImpl implements ProjectFilesService {
                     return true; // Folders always pass extension filter
                 }
                 var ext = FileUtils.getExtension(artefact.getName());
-                return ext != null && normalizedExtensions.contains(ext.toLowerCase());
+                return ext != null && normalizedExtensions.contains(ext.toLowerCase(Locale.ROOT));
             });
         }
 

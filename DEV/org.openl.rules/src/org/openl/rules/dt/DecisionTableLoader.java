@@ -9,6 +9,7 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Iterator;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 
@@ -69,7 +70,7 @@ public class DecisionTableLoader {
     }
 
     private RowScale getConditionScale(TableStructure tableStructure, String name) {
-        if (DecisionTableHelper.isValidHConditionHeader(name.toUpperCase())) {
+        if (DecisionTableHelper.isValidHConditionHeader(name.toUpperCase(Locale.ROOT))) {
             return tableStructure.info.getScale().getHScale();
         }
         return tableStructure.info.getScale().getVScale();
@@ -750,7 +751,7 @@ public class DecisionTableLoader {
             return StringUtils.EMPTY;
         }
 
-        return headerStr.toUpperCase();
+        return headerStr.toUpperCase(Locale.ROOT);
     }
 
     private void loadRow(DecisionTable decisionTable,

@@ -21,6 +21,7 @@ import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.LinkedList;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Map.Entry;
 import java.util.Objects;
@@ -2223,7 +2224,7 @@ public final class DecisionTableHelper {
     }
 
     private static String toLowerCase(String x) {
-        return x != null ? x.toLowerCase() : null;
+        return x != null ? x.toLowerCase(Locale.ROOT) : null;
     }
 
     private static MatchedDefinition matchByDTColumnDefinition(DecisionTable decisionTable,
@@ -5190,7 +5191,7 @@ public final class DecisionTableHelper {
         var cnt = 0;
         for (var i = 0; i < width; i++) {
             var value = table.getColumn(i).getSource().getCell(0, 0).getStringValue();
-            if (value != null && valid.test(value.toUpperCase())) {
+            if (value != null && valid.test(value.toUpperCase(Locale.ROOT))) {
                 cnt++;
             }
         }
@@ -5204,7 +5205,7 @@ public final class DecisionTableHelper {
         for (var i = 0; i < width; i++) {
             var value = table.getColumn(i).getSource().getCell(0, 0).getStringValue();
             if (value != null && !StringUtils.isEmpty(value)) {
-                value = value.toUpperCase();
+                value = value.toUpperCase(Locale.ROOT);
                 if (isConditionHeader(value) || isValidRetHeader(value) || isValidCRetHeader(
                         value) || isValidActionHeader(value) || isValidKeyHeader(value) || isValidRuleHeader(value)) {
                     cnt++;

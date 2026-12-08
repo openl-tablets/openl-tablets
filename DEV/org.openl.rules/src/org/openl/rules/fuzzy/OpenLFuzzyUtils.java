@@ -229,7 +229,7 @@ public final class OpenLFuzzyUtils {
     private static String[] cleanUpTokens(String[] tokens) {
         var t = new ArrayList<String>();
         for (String token : tokens) {
-            var s = token.trim().toLowerCase();
+            var s = token.trim().toLowerCase(Locale.ROOT);
             if (s.isEmpty()) {
                 continue;
             }
