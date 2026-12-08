@@ -4419,6 +4419,34 @@ class WorkspaceProjectServiceTest {
         verify(moduleModel, never()).cancelCompilation();
     }
 
+    @Test
+    void stopping_a_compilation_of_a_module_named_alike_in_another_project_stops_nothing() {
+        var webStudio = mock(WebStudio.class);
+        var service = newService(
+                mock(RepositoryAclService.class),
+                mock(ProtectedBranchBypassService.class),
+                null,
+                mock(ProjectStateValidator.class),
+                webStudio,
+                mock(AclProjectsHelper.class),
+                mock(TableCreatorService.class),
+                mock(SummaryTableReader.class));
+        var moduleModel = mock(ProjectModel.class);
+        var open = openedProject(webStudio, moduleModel, "Pricing", "Main");
+        when(open.getProjectId()).thenReturn(ProjectId.of("PRICING"));
+        var openModule = new Module();
+        openModule.setName("Main");
+        when(webStudio.getCurrentModule()).thenReturn(openModule);
+        var asked = mock(RulesProject.class);
+        when(asked.getProjectId()).thenReturn(ProjectId.of("CLAIMS"));
+        when(asked.getBranch()).thenReturn("main");
+
+        service.cancelModuleCompilation(asked, "Main");
+
+        // The session compiles the module of the project it has open, which nobody asked to stop.
+        verify(moduleModel, never()).cancelCompilation();
+    }
+
     /** A service that hands the module compiles it is asked for to the given launcher. */
     private static WorkspaceProjectService serviceCompilingWith(WebStudio webStudio,
                                                                 ModuleCompilationLauncher launcher) {
