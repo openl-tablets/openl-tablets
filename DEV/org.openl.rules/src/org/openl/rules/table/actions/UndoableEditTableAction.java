@@ -40,14 +40,11 @@ public abstract class UndoableEditTableAction implements IUndoableGridTableActio
      *
      * @param table          Table to move.
      * @param metaInfoWriter Needed to save meta info changes
-     * @return Actions that moved the table.
      */
-    public static synchronized IUndoableGridTableAction moveTable(IGridTable table, MetaInfoWriter metaInfoWriter) {
+    public static synchronized void moveTable(IGridTable table, MetaInfoWriter metaInfoWriter) {
         var moveTableAction = new UndoableMoveTableAction(metaInfoWriter);
         moveTableAction.doAction(table);
-        IUndoableGridTableAction changeRegions = setRegion(moveTableAction.getNewRegion(), table);
-        changeRegions.doAction(table);
-        return new UndoableCompositeAction(moveTableAction, changeRegions);
+        setRegion(moveTableAction.getNewRegion(), table).doAction(table);
     }
 
     /**

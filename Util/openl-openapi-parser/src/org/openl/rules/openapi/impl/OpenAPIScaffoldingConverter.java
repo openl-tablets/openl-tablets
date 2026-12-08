@@ -535,11 +535,10 @@ public class OpenAPIScaffoldingConverter implements OpenAPIModelConverter {
         }
     }
 
-    private Set<String> fillCallsInSteps(final List<SpreadsheetParserModel> models,
-                                         Set<String> datatypeRefs,
-                                         Set<String> dataModelRefs,
-                                         Set<String> lostDt) {
-        var calledRefs = new HashSet<String>();
+    private void fillCallsInSteps(final List<SpreadsheetParserModel> models,
+                                  Set<String> datatypeRefs,
+                                  Set<String> dataModelRefs,
+                                  Set<String> lostDt) {
         final var fixedDataTypes = Stream.concat(dataModelRefs.stream(), lostDt.stream())
                 .collect(Collectors.toSet());
         for (SpreadsheetParserModel model : models) {
@@ -558,9 +557,8 @@ public class OpenAPIScaffoldingConverter implements OpenAPIModelConverter {
 
         var sprResultNames = renameSpreadsheets(models, datatypeRefs, datatypeNames);
         for (SpreadsheetParserModel parserModel : models) {
-            fillCalls(models, parserModel, sprResultNames, calledRefs);
+            fillCalls(models, parserModel, sprResultNames);
         }
-        return calledRefs;
     }
 
     /**
@@ -618,8 +616,7 @@ public class OpenAPIScaffoldingConverter implements OpenAPIModelConverter {
      */
     private void fillCalls(List<SpreadsheetParserModel> models,
                            SpreadsheetParserModel parserModel,
-                           Set<Pair<String, String>> sprResultNames,
-                           Set<String> calledRefs) {
+                           Set<Pair<String, String>> sprResultNames) {
         var spreadsheetModel = parserModel.getModel();
         String refType = parserModel.getReturnRef() != null
                 ? OpenAPITypeUtils
@@ -644,12 +641,7 @@ public class OpenAPIScaffoldingConverter implements OpenAPIModelConverter {
             if (sprResultNames.stream().anyMatch(x -> x.getKey().equals(type))) {
                 var foundSpr = findCalledSpreadsheet(models, spreadsheetModel, willBeCalled, type);
                 // the called spreadsheet was found
-                if (foundSpr.isPresent()) {
-                    var calledSpr = foundSpr.get();
-                    var calledRef = calledSpr.getReturnRef();
-                    calledRefs.add(calledRef);
-                    setCall(step, calledSpr.getModel());
-                }
+                foundSpr.ifPresent(calledSpr -> setCall(step, calledSpr.getModel()));
             }
         }
     }
