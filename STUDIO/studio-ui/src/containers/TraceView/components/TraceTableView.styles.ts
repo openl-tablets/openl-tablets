@@ -1,5 +1,6 @@
 import { createStyles } from 'antd-style'
 import { paperToken } from '../../../styles/paper'
+import { sectionCard } from './sectionCard.styles'
 
 /**
  * The styles of the table of a frame. The marks of the trace lie on the cells: on the paper of the workbook where the
@@ -9,23 +10,7 @@ export const useStyles = createStyles(({ css, token }, onPaper: boolean) => {
     const mark = onPaper ? paperToken() : token
     return {
         card: css`
-        .ant-card-head {
-            min-height: 36px;
-            padding: 0 ${token.paddingSM}px;
-        }
-
-        .ant-card-head .ant-card-head-title {
-            padding: ${token.paddingXS}px 0;
-            font-size: ${token.fontSizeSM}px;
-            font-weight: 600;
-            text-transform: uppercase;
-            letter-spacing: 0.05em;
-            color: ${token.colorTextTertiary};
-        }
-
-        .ant-card-body {
-            padding: ${token.paddingSM}px;
-        }
+        ${sectionCard(token)}
     `,
         loading: css`
         display: flex;
