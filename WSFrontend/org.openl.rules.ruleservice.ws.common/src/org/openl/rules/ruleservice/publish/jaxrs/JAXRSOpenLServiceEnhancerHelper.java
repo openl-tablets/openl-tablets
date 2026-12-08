@@ -522,7 +522,7 @@ public final class JAXRSOpenLServiceEnhancerHelper {
                     var p = paramName;
                     var j = 1;
                     while (usedParamNames.contains(p)) {
-                        p = paramName + j;
+                        p = paramName + j++;
                     }
                     sb.append("/{").append(p).append(": .*}");
                     addPathParamAnnotation(mv, i, p);
@@ -546,7 +546,7 @@ public final class JAXRSOpenLServiceEnhancerHelper {
                     var p = paramName;
                     var j = 1;
                     while (usedParamNames.contains(p)) {
-                        p = paramName + j;
+                        p = paramName + j++;
                     }
                     addQueryParamAnnotation(mv, i, p);
                     usedParamNames.add(p);
@@ -644,7 +644,6 @@ public final class JAXRSOpenLServiceEnhancerHelper {
                 var annotation = parameter.getAnnotation(annotationClass);
                 if (annotation != null) {
                     usedPathParamValues.add(func.apply(annotation));
-                    break;
                 }
             }
             return usedPathParamValues;
