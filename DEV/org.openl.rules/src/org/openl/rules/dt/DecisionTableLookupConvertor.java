@@ -4,6 +4,7 @@ import static org.openl.rules.table.GridTableUtils.isSameMergedCell;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.stream.IntStream;
 
 import lombok.Getter;
@@ -196,7 +197,7 @@ public class DecisionTableLookupConvertor {
         for (var columnIndex = 0; columnIndex < headerRow.getSource().getWidth(); columnIndex++) {
             var headerStr = headerRow.getSource().getCell(columnIndex, 0).getStringValue();
             if (headerStr != null) {
-                headerStr = headerStr.toUpperCase();
+                headerStr = headerStr.toUpperCase(Locale.ROOT);
                 if (DecisionTableHelper.isValidRetHeader(headerStr) || DecisionTableHelper
                         .isValidCRetHeader(headerStr) || DecisionTableHelper.isValidHConditionHeader(headerStr)) {
                     return columnIndex;
@@ -214,7 +215,7 @@ public class DecisionTableLookupConvertor {
             var cell = headerRow.getSource().getCell(columnIndex, 0);
             var headerStr = cell.getStringValue();
             if (headerStr != null) {
-                headerStr = headerStr.toUpperCase();
+                headerStr = headerStr.toUpperCase(Locale.ROOT);
                 if (DecisionTableHelper.isValidHConditionHeader(headerStr)) {
                     hcOffsets.add(columnIndex);
                 } else if (DecisionTableHelper.isValidRetHeader(headerStr) || DecisionTableHelper
@@ -233,7 +234,7 @@ public class DecisionTableLookupConvertor {
         for (var columnIndex = 0; columnIndex < ncol; columnIndex++) {
             var headerStr = headerRow.getSource().getCell(columnIndex, 0).getStringValue();
             if (headerStr != null) {
-                headerStr = headerStr.toUpperCase();
+                headerStr = headerStr.toUpperCase(Locale.ROOT);
                 if (DecisionTableHelper.isValidRetHeader(headerStr) || DecisionTableHelper
                         .isValidCRetHeader(headerStr)) {
                     return;
@@ -329,7 +330,7 @@ public class DecisionTableLookupConvertor {
         if (stringValue == null) {
             stringValue = "";
         }
-        stringValue = stringValue.toUpperCase();
+        stringValue = stringValue.toUpperCase(Locale.ROOT);
         var valueTable = originalTable.getRows(DISPLAY_ROW + 1);
         if (DecisionTableHelper.isValidRuleHeader(stringValue) || DecisionTableHelper
                 .isValidMergedConditionHeader(stringValue)) {
@@ -465,7 +466,7 @@ public class DecisionTableLookupConvertor {
             var headerStr = headerRow.getSource().getColumn(columnIndex).getCell(0, 0).getStringValue();
 
             if (headerStr != null) {
-                headerStr = headerStr.toUpperCase();
+                headerStr = headerStr.toUpperCase(Locale.ROOT);
 
                 if (!(DecisionTableHelper.isValidRuleHeader(headerStr) || DecisionTableHelper
                         .isValidConditionHeader(headerStr) || DecisionTableHelper
@@ -504,7 +505,7 @@ public class DecisionTableLookupConvertor {
                                                   int column) throws OpenLCompilationException {
         var headerStr = hTable.getCell(0, 0).getStringValue();
         if (headerStr != null) {
-            headerStr = headerStr.toUpperCase();
+            headerStr = headerStr.toUpperCase(Locale.ROOT);
 
             if (DecisionTableHelper.isValidHConditionHeader(headerStr)) {
                 if (hTable.getCell(0, 0).getWidth() != 1) {

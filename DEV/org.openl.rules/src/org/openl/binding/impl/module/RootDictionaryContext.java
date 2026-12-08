@@ -3,6 +3,7 @@ package org.openl.binding.impl.module;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 
 import org.jspecify.annotations.Nullable;
@@ -98,7 +99,7 @@ public class RootDictionaryContext implements VariableInContextFinder {
 
     private void add(ContextField contextField) {
         addToMap(contextField.getName(), contextField, fields);
-        addToMap(contextField.getName().toLowerCase().replace(" ", ""), contextField, lowerCaseFields);
+        addToMap(contextField.getName().toLowerCase(Locale.ROOT).replace(" ", ""), contextField, lowerCaseFields);
     }
 
     private void addToMap(String fieldName, ContextField contextField, Map<String, List<IOpenField>> fields) {
@@ -123,7 +124,7 @@ public class RootDictionaryContext implements VariableInContextFinder {
         if (strictMatch) {
             return findFieldInMap(fields, fieldName);
         }
-        return findFieldInMap(lowerCaseFields, fieldName.toLowerCase());
+        return findFieldInMap(lowerCaseFields, fieldName.toLowerCase(Locale.ROOT));
     }
 
     private IOpenField findFieldInMap(Map<String, List<IOpenField>> fields, String fieldName) {

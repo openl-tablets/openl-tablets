@@ -3,6 +3,7 @@ package org.openl.rules.calc;
 import java.util.Collection;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
@@ -65,8 +66,8 @@ public final class SpreadsheetResultOpenClass extends JavaOpenClass {
         if (strictMatch && strictMatchCache.containsKey(fieldName)) {
             openField = strictMatchCache.get(fieldName);
         }
-        if (!strictMatch && noStrictMatchCache.containsKey(fieldName.toLowerCase())) {
-            openField = noStrictMatchCache.get(fieldName.toLowerCase());
+        if (!strictMatch && noStrictMatchCache.containsKey(fieldName.toLowerCase(Locale.ROOT))) {
+            openField = noStrictMatchCache.get(fieldName.toLowerCase(Locale.ROOT));
         }
         if (openField != null && openField != resolvingInProgress) {
             return openField;
@@ -85,15 +86,15 @@ public final class SpreadsheetResultOpenClass extends JavaOpenClass {
      */
     private IOpenField getBlankField(String fieldName, boolean strictMatch) {
         IOpenField f = strictMatch ? strictBlankCache.get(fieldName)
-                : noStrictBlankCache.get(fieldName.toLowerCase());
+                : noStrictBlankCache.get(fieldName.toLowerCase(Locale.ROOT));
         if (f == null) {
             f = new SpreadsheetResultField(this,
-                    strictMatch ? fieldName : fieldName.toLowerCase(),
+                    strictMatch ? fieldName : fieldName.toLowerCase(Locale.ROOT),
                     JavaOpenClass.OBJECT);
             if (strictMatch) {
                 strictBlankCache.put(fieldName, f);
             } else {
-                noStrictBlankCache.put(fieldName.toLowerCase(), f);
+                noStrictBlankCache.put(fieldName.toLowerCase(Locale.ROOT), f);
             }
         }
         return f;
@@ -106,7 +107,7 @@ public final class SpreadsheetResultOpenClass extends JavaOpenClass {
         if (strictMatch) {
             strictMatchCache.put(fieldName, resolvingInProgress);
         } else {
-            noStrictMatchCache.put(fieldName.toLowerCase(), resolvingInProgress);
+            noStrictMatchCache.put(fieldName.toLowerCase(Locale.ROOT), resolvingInProgress);
         }
         var openField = super.getField(fieldName, strictMatch);
         var g = SpreadsheetStructureBuilder.preventCellsLoopingOnThis.get() == null;
@@ -114,12 +115,12 @@ public final class SpreadsheetResultOpenClass extends JavaOpenClass {
             openField = findCellField(fieldName, strictMatch, g);
         }
         IOpenField f = strictMatch ? strictMatchCache.get(fieldName)
-                : noStrictMatchCache.get(fieldName.toLowerCase());
+                : noStrictMatchCache.get(fieldName.toLowerCase(Locale.ROOT));
         if (f == null || f == resolvingInProgress) {
             if (strictMatch) {
                 strictMatchCache.put(fieldName, openField);
             } else {
-                noStrictMatchCache.put(fieldName.toLowerCase(), openField);
+                noStrictMatchCache.put(fieldName.toLowerCase(Locale.ROOT), openField);
             }
             return openField;
         }

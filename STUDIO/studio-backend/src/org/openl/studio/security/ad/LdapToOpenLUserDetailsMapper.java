@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
 import java.util.Hashtable;
+import java.util.Locale;
 import java.util.function.BiFunction;
 import java.util.function.Consumer;
 import java.util.stream.Collectors;
@@ -56,7 +57,7 @@ public class LdapToOpenLUserDetailsMapper implements UserDetailsContextMapper {
         this.syncUserData = syncUserData;
         this.privilegeMapper = privilegeMapper;
         var domainProperty = propertyResolver.getProperty("security.ad.domain");
-        this.domain = StringUtils.isNotBlank(domainProperty) ? domainProperty.toLowerCase() : null;
+        this.domain = StringUtils.isNotBlank(domainProperty) ? domainProperty.toLowerCase(Locale.ROOT) : null;
         this.url = propertyResolver.getProperty("security.ad.server-url");
         this.searchFilter = propertyResolver.getProperty("security.ad.search-filter");
         this.groupFilter = propertyResolver.getProperty("security.ad.group-filter");
@@ -232,7 +233,7 @@ public class LdapToOpenLUserDetailsMapper implements UserDetailsContextMapper {
     }
 
     private String createBindPrincipal(String username) {
-        if (domain == null || username.toLowerCase().endsWith(domain)) {
+        if (domain == null || username.toLowerCase(Locale.ROOT).endsWith(domain)) {
             return username;
         }
 

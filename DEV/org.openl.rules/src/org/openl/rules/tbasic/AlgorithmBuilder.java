@@ -8,6 +8,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 
 import lombok.RequiredArgsConstructor;
@@ -222,7 +223,7 @@ public class AlgorithmBuilder {
     private static String safeId(String s) {
         if (s != null) {
             return s.trim()
-                    .toLowerCase();
+                    .toLowerCase(Locale.ROOT);
         }
         return "";
     }

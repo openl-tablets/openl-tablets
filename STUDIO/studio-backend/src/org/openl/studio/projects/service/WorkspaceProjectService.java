@@ -2214,12 +2214,12 @@ public class WorkspaceProjectService extends AbstractProjectService<RulesProject
         }
 
         if (query.getName().isPresent()) {
-            var nameFilter = query.getName().get().toLowerCase();
+            var nameFilter = query.getName().get().toLowerCase(Locale.ROOT);
             selectors = selectors.and(tsn -> {
                 var type = XlsNodeTypes.getEnumByValue(tsn.getType());
                 var header = tsn.getHeader();
                 var displayName = TableSyntaxNodeUtils.str2name(header.getSourceString(), type);
-                return displayName.toLowerCase().contains(nameFilter);
+                return displayName.toLowerCase(Locale.ROOT).contains(nameFilter);
             });
         }
 

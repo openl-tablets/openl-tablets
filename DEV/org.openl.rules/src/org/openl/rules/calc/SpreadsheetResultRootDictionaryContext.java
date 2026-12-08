@@ -1,6 +1,7 @@
 package org.openl.rules.calc;
 
 import java.util.List;
+import java.util.Locale;
 
 import org.jspecify.annotations.Nullable;
 
@@ -18,7 +19,7 @@ public class SpreadsheetResultRootDictionaryContext extends RootDictionaryContex
 
     @Override
     public IOpenField findField(String fieldName, boolean strictMatch) {
-        String name = strictMatch ? fieldName : fieldName.toLowerCase();
+        String name = strictMatch ? fieldName : fieldName.toLowerCase(Locale.ROOT);
         List<IOpenField> ff = strictMatch ? fields.get(name) : lowerCaseFields.get(name);
 
         if (ff == null) {

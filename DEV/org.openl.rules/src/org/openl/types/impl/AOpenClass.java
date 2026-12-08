@@ -13,6 +13,7 @@ import java.util.HashMap;
 import java.util.Iterator;
 import java.util.LinkedList;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 import java.util.concurrent.atomic.AtomicReference;
@@ -55,7 +56,7 @@ public abstract class AOpenClass implements IOpenClass {
     private void addFieldToLowerCaseMaps(IOpenField f,
                                          Map<String, IOpenField> uniqueLCaseFieldMap,
                                          Map<String, List<IOpenField>> nonUniqueLCaseFieldMap) {
-        var lname = f.getName().toLowerCase().replace(" ", "");
+        var lname = f.getName().toLowerCase(Locale.ROOT).replace(" ", "");
         if (uniqueLCaseFieldMap.containsKey(lname)) {
             var ff = new ArrayList<IOpenField>(2);
             ff.add(uniqueLCaseFieldMap.get(lname));
@@ -145,7 +146,7 @@ public abstract class AOpenClass implements IOpenClass {
             return searchFieldFromSuperClass(fname, strictMatch);
         }
 
-        var lfname = fname.toLowerCase();
+        var lfname = fname.toLowerCase(Locale.ROOT);
 
         f = getUniqueLowerCaseFieldMap().get(lfname);
         if (f != null) {

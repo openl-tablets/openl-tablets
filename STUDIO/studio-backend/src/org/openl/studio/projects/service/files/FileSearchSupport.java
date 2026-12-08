@@ -6,6 +6,7 @@ import java.nio.file.InvalidPathException;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.Set;
 import java.util.stream.Collectors;
 
@@ -54,7 +55,7 @@ class FileSearchSupport {
                 .collect(Collectors.toSet());
         String pattern = StringUtils.isBlank(query.pattern()) ? null : query.pattern();
         AntPathMatcher matcher = pattern == null ? null : new AntPathMatcher();
-        String contentNeedle = StringUtils.isBlank(query.content()) ? null : query.content().toLowerCase();
+        String contentNeedle = StringUtils.isBlank(query.content()) ? null : query.content().toLowerCase(Locale.ROOT);
 
         var result = new ArrayList<FsNode>();
         var queue = new ArrayDeque<AProjectFolder>();
@@ -108,7 +109,7 @@ class FileSearchSupport {
             return false;
         }
         String ext = FileUtils.getExtension(artefact.getName());
-        return ext != null && extensions.contains(ext.toLowerCase());
+        return ext != null && extensions.contains(ext.toLowerCase(Locale.ROOT));
     }
 
     /** Whether the artefact is a file whose text contains the needle, ignoring case. */
@@ -117,7 +118,7 @@ class FileSearchSupport {
             return false;
         }
         String text = readBoundedText((AProjectResource) artefact);
-        return text != null && text.toLowerCase().contains(contentNeedle);
+        return text != null && text.toLowerCase(Locale.ROOT).contains(contentNeedle);
     }
 
     /**

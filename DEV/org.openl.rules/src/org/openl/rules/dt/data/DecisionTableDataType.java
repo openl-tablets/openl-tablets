@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 
@@ -81,7 +82,7 @@ public class DecisionTableDataType extends ComponentOpenClass {
         if (strictMatch) {
             conditionParameterFields = nonConflictConditionParamNames.get(fname);
         } else {
-            conditionParameterFields = nonConflictConditionParamNamesNonStrictMatch.get(fname.toLowerCase());
+            conditionParameterFields = nonConflictConditionParamNamesNonStrictMatch.get(fname.toLowerCase(Locale.ROOT));
         }
         if (conditionParameterFields != null && !conditionParameterFields.isEmpty()) {
             return getConditionParameterField(fname, conditionParameterFields);
@@ -116,7 +117,7 @@ public class DecisionTableDataType extends ComponentOpenClass {
         if (f != null) {
             nonConflictConditionParamNames.computeIfAbsent(f.getName(), e -> new ArrayList<>()).add(f);
             nonConflictConditionParamNamesNonStrictMatch
-                    .computeIfAbsent(f.getName().toLowerCase(), e -> new ArrayList<>())
+                    .computeIfAbsent(f.getName().toLowerCase(Locale.ROOT), e -> new ArrayList<>())
                     .add(f);
         }
     }

@@ -1,5 +1,6 @@
 package org.openl.rules.webstudio.web.admin;
 
+import java.util.Locale;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.groups.Default;
 
@@ -114,7 +115,7 @@ public abstract class RepositorySettings implements ConfigPrefixSettingsHolder {
         basePath = properties.getProperty(basePathKey);
         if (StringUtils.isBlank(basePath) && repositoryMode != null) {
             // Try to get default base path for repository mode.
-            var defaultBasePathName = RepositoryConfiguration.REPOSITORY_DEFAULT_PREFIX + repositoryMode.name().toLowerCase() + BASE_PATH_SUFFIX;
+            var defaultBasePathName = RepositoryConfiguration.REPOSITORY_DEFAULT_PREFIX + repositoryMode.name().toLowerCase(Locale.ROOT) + BASE_PATH_SUFFIX;
             basePath = properties.getProperty(defaultBasePathName);
         }
     }

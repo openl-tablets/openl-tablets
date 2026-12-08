@@ -3,6 +3,7 @@ package org.openl.rules.webstudio.web.admin;
 import java.math.BigInteger;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Locale;
 import java.util.Objects;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.BiFunction;
@@ -80,9 +81,9 @@ public class RepositoryConfiguration implements ConfigPrefixSettingsHolder {
     }
 
     public RepositoryConfiguration(String configName, PropertiesHolder properties) {
-        this.configName = configName.toLowerCase();
+        this.configName = configName.toLowerCase(Locale.ROOT);
         this.properties = properties;
-        nameWithPrefix = RepositorySettingNames.PREFIX + configName.toLowerCase();
+        nameWithPrefix = RepositorySettingNames.PREFIX + configName.toLowerCase(Locale.ROOT);
         repositoryFactoryKey = nameWithPrefix + REPOSITORY_FACTORY_SUFFIX;
         repositoryRefKey = nameWithPrefix + ".$ref";
         repositoryNameKey = nameWithPrefix + REPOSITORY_NAME_SUFFIX;
@@ -130,7 +131,7 @@ public class RepositoryConfiguration implements ConfigPrefixSettingsHolder {
      * same as a fully read configuration reports it.
      */
     public static String getType(String configName, PropertyResolver propertyResolver) {
-        var factoryKey = RepositorySettingNames.PREFIX + configName.toLowerCase() + REPOSITORY_FACTORY_SUFFIX;
+        var factoryKey = RepositorySettingNames.PREFIX + configName.toLowerCase(Locale.ROOT) + REPOSITORY_FACTORY_SUFFIX;
         return supportedType(RepositoryInstatiator.getRefID(propertyResolver.getProperty(factoryKey))).factoryId;
     }
 

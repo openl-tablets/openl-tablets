@@ -5,6 +5,7 @@ import java.util.Arrays;
 import java.util.Collection;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 
@@ -349,7 +350,7 @@ public class SpreadsheetBoundNode extends AMethodBasedNode {
 
             var fName = getResultModelFieldName(spreadsheet, i, j, columnsForResultModelCount, rowsForResultModelCount);
             String key = fName.length() > 1 ? (Character.toLowerCase(fName.charAt(0)) + fName.substring(1))
-                    : fName.toLowerCase();
+                    : fName.toLowerCase(Locale.ROOT);
             var v = fNames.put(key, refName);
             if (v != null) {
                 return "Cells '%s' and '%s' conflict with each other in the spreadsheet output model.".formatted(v,

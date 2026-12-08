@@ -5,6 +5,7 @@ import java.util.Arrays;
 import java.util.HashMap;
 import java.util.IdentityHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
@@ -123,10 +124,10 @@ public class RulesModuleBindingContext extends ModuleBindingContext {
         var ruleProperties = RulePropertiesOpenClass.of(module.getPropertyDefinitions());
         var tablePropertiesOpenField = new TablePropertiesOpenField(ruleProperties);
         internalVariables.put(tablePropertiesOpenField.getName(), tablePropertiesOpenField);
-        noStrictInternalVariables.put(tablePropertiesOpenField.getName().toLowerCase(), tablePropertiesOpenField);
+        noStrictInternalVariables.put(tablePropertiesOpenField.getName().toLowerCase(Locale.ROOT), tablePropertiesOpenField);
         var dispatchingTablePropertiesOpenField = new DispatchingTablePropertiesOpenField(ruleProperties);
         internalVariables.put(dispatchingTablePropertiesOpenField.getName(), dispatchingTablePropertiesOpenField);
-        noStrictInternalVariables.put(dispatchingTablePropertiesOpenField.getName().toLowerCase(),
+        noStrictInternalVariables.put(dispatchingTablePropertiesOpenField.getName().toLowerCase(Locale.ROOT),
                 dispatchingTablePropertiesOpenField);
     }
 
@@ -169,7 +170,7 @@ public class RulesModuleBindingContext extends ModuleBindingContext {
             return internalVariables.get(name);
         }
         if (name != null) {
-            return noStrictInternalVariables.get(name.toLowerCase());
+            return noStrictInternalVariables.get(name.toLowerCase(Locale.ROOT));
         }
         return null;
     }

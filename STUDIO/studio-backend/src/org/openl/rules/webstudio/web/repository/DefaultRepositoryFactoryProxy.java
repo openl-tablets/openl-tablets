@@ -3,6 +3,7 @@ package org.openl.rules.webstudio.web.repository;
 import static org.openl.rules.webstudio.web.admin.AdministrationSettings.DESIGN_REPOSITORY_CONFIGS;
 import static org.openl.rules.webstudio.web.admin.AdministrationSettings.PRODUCTION_REPOSITORY_CONFIGS;
 
+import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 import java.util.concurrent.ConcurrentHashMap;
@@ -65,7 +66,7 @@ public class DefaultRepositoryFactoryProxy implements RepositoryFactoryProxy {
                 throw new IllegalArgumentException("Repository mode " + mode + " is not supported");
         }
         this.propertyResolver = propertyResolver;
-        this.defaultBasePathConfig = REPOSITORY_DEFAULT_BASE_PATH_TEMPLATE.formatted(mode.name().toLowerCase());
+        this.defaultBasePathConfig = REPOSITORY_DEFAULT_BASE_PATH_TEMPLATE.formatted(mode.name().toLowerCase(Locale.ROOT));
     }
 
     @Override
