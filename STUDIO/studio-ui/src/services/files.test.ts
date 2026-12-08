@@ -47,10 +47,10 @@ describe('files service', () => {
     it('loads file content through apiCall', async () => {
         vi.mocked(apiCall).mockResolvedValue(new Response('hello'))
 
-        await expect(getFileContent('06YZYX2FFV2RT', 'rules/My File.xml', 'rev 1')).resolves.toBe('hello')
+        await expect(getFileContent('06YZYX2FFV2RT', 'rules/My File.xml')).resolves.toBe('hello')
 
         expect(apiCall).toHaveBeenCalledWith(
-            '/projects/06YZYX2FFV2RT/files/rules/My%20File.xml?version=rev%201',
+            '/projects/06YZYX2FFV2RT/files/rules/My%20File.xml',
             undefined,
             // A missing file is reported inline, not by the global 404 page.
             { throwError: true, responseType: 'response', suppressErrorPages: true }
