@@ -1,100 +1,14 @@
-import React, { useEffect, useMemo } from 'react'
+import React, { useEffect, useState } from 'react'
 import { apiCall } from '../../services'
-import { Button, Divider, Flex, Form, Select as AntdSelect } from 'antd'
-import type { DefaultOptionType } from 'antd/es/select'
-import { DeleteOutlined, PlusOutlined } from '@ant-design/icons'
-import { NONE_ROLE_VALUE, REPOSITORY_SEARCH, roleOptions } from './utils'
-import { SelectOption } from '../form/Select'
+import { RepositoryRoles } from './RepositoryRoles'
 import { Repository } from '../../types/repositories'
-import { useTranslation } from 'react-i18next'
 
 export const DeployRepositoriesTab: React.FC<{ selectedRepositories: string[] }> = ({ selectedRepositories }) => {
-    const { t } = useTranslation()
-    const [deployRepositories, setDeployRepositories] = React.useState<SelectOption[]>([])
+    const [deployRepositories, setDeployRepositories] = useState<Repository[]>([])
 
-    const fetchDeployRepositories = async () => {
-        const response: Repository[] = await apiCall('/production-repos')
-        setDeployRepositories(response.map(repo => ({ label: repo.name, value: repo.aclId })))
-    }
     useEffect(() => {
-        void fetchDeployRepositories()
+        void apiCall('/production-repos').then(setDeployRepositories)
     }, [])
 
-    const repositoryOptions = useMemo(() => {
-        return deployRepositories.map(repository => ({
-            label: repository.label,
-            value: repository.value,
-            disabled: selectedRepositories.includes(repository.value as string)
-        }))
-    }, [deployRepositories, selectedRepositories])
-
-    const defaultRoleOptions = useMemo(() => ([
-        { label: t('common:none'), value: NONE_ROLE_VALUE },
-        ...roleOptions
-    ]), [t])
-
-    return (
-        <>
-            <Form.Item
-                label={t('users:default_deploy_repository_role')}
-                name="deployRootRole"
-                style={{ width: '100%' }}
-                tooltip={t('users:default_deploy_repository_role_tooltip')}
-            >
-                <AntdSelect
-                    options={defaultRoleOptions}
-                    placeholder={t('common:select_role')}
-                    style={{ width: '100%' }}
-                />
-            </Form.Item>
-            <Divider size="middle" />
-            <Form.List name="deployRepos">
-                {(fields, { add, remove }) => (
-                    <>
-                        {fields.map(({ key, name, ...restField }) => (
-                            <Flex key={key} align="center" gap="small" style={{ marginBottom: 8 }}>
-                                <Form.Item
-                                    {...restField}
-                                    name={[name, 'id']}
-                                    rules={[{ required: true, message: t('common:select_repository') }]}
-                                    style={{ flex: 1, minWidth: 0, marginBottom: 0 }}
-                                >
-                                    <AntdSelect
-                                        options={repositoryOptions as DefaultOptionType[]}
-                                        placeholder={t('common:deploy_repository')}
-                                        showSearch={REPOSITORY_SEARCH}
-                                        style={{ width: '100%' }}
-                                    />
-                                </Form.Item>
-                                <Form.Item
-                                    {...restField}
-                                    name={[name, 'role']}
-                                    rules={[{ required: true, message: t('common:select_role') }]}
-                                    style={{ flex: 1, minWidth: 0, marginBottom: 0 }}
-                                >
-                                    <AntdSelect
-                                        options={roleOptions}
-                                        placeholder={t('common:role_t')}
-                                        style={{ width: '100%' }}
-                                    />
-                                </Form.Item>
-                                <Button
-                                    aria-label={t('common:btn.delete')}
-                                    icon={<DeleteOutlined />}
-                                    onClick={() => remove(name)}
-                                    style={{ flexShrink: 0, alignSelf: 'flex-start' }}
-                                    type="text"
-                                />
-                            </Flex>
-                        ))}
-                        <Form.Item style={{ marginTop: 24 }}>
-                            <Button block icon={<PlusOutlined />} onClick={() => add()} type="dashed">
-                                {t('common:add_role')}
-                            </Button>
-                        </Form.Item>
-                    </>
-                )}
-            </Form.List>
-        </>
-    )
+    return <RepositoryRoles kind="deploy" repositories={deployRepositories} selectedRepositories={selectedRepositories} />
 }
