@@ -3,9 +3,15 @@ package org.openl.rules.lang.xls.binding.wrapper;
 import static org.awaitility.Awaitility.given;
 import static org.hamcrest.CoreMatchers.equalTo;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
 
 import java.lang.ref.Reference;
+import java.util.ArrayList;
 import java.util.concurrent.Callable;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
 import java.util.concurrent.TimeUnit;
 
 import org.junit.jupiter.api.Test;
@@ -35,7 +41,7 @@ class TopClassOpenMethodWrapperCacheTest {
         JavaOpenClassCache.getInstance().resetClassloader(Thread.currentThread().getContextClassLoader());
 
         // Initial test
-        assertEquals(3, cache.cache.size());
+        assertEquals(3, cache.size());
         awaitCacheSize(cache, 3, classes, methods);
 
         // Check cache when a method has dependency on a class
@@ -60,6 +66,64 @@ class TopClassOpenMethodWrapperCacheTest {
         awaitCacheSize(cache, 0, classes, methods);
     }
 
+    @Test
+    void answersTheMethodOfTheModuleAskedAndReplacesIt() {
+        var claims = new SomeOpenClass("Claims");
+        var pricing = new SomeOpenClass("Pricing");
+        var first = new SomeOpenMethod();
+        var second = new SomeOpenMethod();
+        var cache = new TopClassOpenMethodWrapperCache(null);
+
+        assertNull(cache.get(claims));
+
+        cache.put(claims, first);
+        cache.put(pricing, second);
+        assertSame(first, cache.get(claims));
+        assertSame(second, cache.get(pricing));
+
+        cache.put(claims, second);
+        assertSame(second, cache.get(claims));
+        assertEquals(2, cache.size());
+    }
+
+    @Test
+    void keepsEveryModuleWrittenWhileOthersRead() throws Exception {
+        var cache = new TopClassOpenMethodWrapperCache(null);
+        var classes = new SomeOpenClass[64];
+        var methods = new SomeOpenMethod[classes.length];
+        for (var i = 0; i < classes.length; i++) {
+            classes[i] = new SomeOpenClass("Module" + i);
+            methods[i] = new SomeOpenMethod();
+        }
+        var threads = 8;
+        var start = new CountDownLatch(1);
+        try (var pool = Executors.newFixedThreadPool(threads)) {
+            var done = new ArrayList<Future<?>>();
+            for (var t = 0; t < threads; t++) {
+                var offset = t;
+                done.add(pool.submit(() -> {
+                    start.await();
+                    for (var i = offset; i < classes.length; i += threads) {
+                        cache.put(classes[i], methods[i]);
+                        for (var j = 0; j <= i; j++) {
+                            cache.get(classes[j]);
+                        }
+                    }
+                    return null;
+                }));
+            }
+            start.countDown();
+            for (var future : done) {
+                future.get(AWAIT_TIMEOUT, TimeUnit.SECONDS);
+            }
+        }
+
+        for (var i = 0; i < classes.length; i++) {
+            assertSame(methods[i], cache.get(classes[i]));
+        }
+        assertEquals(classes.length, cache.size());
+    }
+
     /**
      * Waits until the cache holds the expected number of entries. The given objects stay strongly reachable until the
      * wait is over, so the garbage collector can clear only what the test has already released.
@@ -72,7 +136,7 @@ class TopClassOpenMethodWrapperCacheTest {
     private static Callable<Integer> getCacheSize(TopClassOpenMethodWrapperCache cache) {
         return () -> {
             System.gc();
-            return cache.cache.size();
+            return cache.size();
         };
     }
 
