@@ -1,4 +1,4 @@
-import { Button, Form } from 'antd'
+import { App as AntApp, Button, Form } from 'antd'
 import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { UserDetailsTab } from './UserDatailsTab'
@@ -6,6 +6,10 @@ import { SystemContext } from '../../contexts/SystemContext'
 import { DisplayUserName } from '../../constants'
 import type { UserExternalFlags, UserProfile } from '../../types/user'
 import type { SystemSettings } from '../../types/system'
+
+const { apiCall } = vi.hoisted(() => ({ apiCall: vi.fn() }))
+
+vi.mock('../../services', () => ({ apiCall }))
 
 vi.mock('react-i18next', () => {
     const t = (key: string) => key
@@ -78,51 +82,53 @@ describe('UserDetailsTab', () => {
             },
         } as UserProfile
 
-        const renderProfile = (onResendVerification: () => void) => render(
-            <SystemContext.Provider
-                value={{
-                    isExternalAuthSystem: false,
-                    isUserManagementEnabled: true,
-                    isGroupsManagementEnabled: true,
-                    isPersonalAccessTokenEnabled: false,
-                    isAuditLogEnabled: false,
-                    systemSettings: { supportedFeatures: { emailVerification: true } } as SystemSettings,
-                }}
-            >
-                <Form
-                    initialValues={{
-                        username: profile.username,
-                        email: profile.email,
-                        firstName: profile.firstName,
-                        lastName: profile.lastName,
-                        displayName: profile.displayName,
-                        displayNameSelect: DisplayUserName.FirstLast,
+        const renderProfile = () => render(
+            <AntApp>
+                <SystemContext.Provider
+                    value={{
+                        isExternalAuthSystem: false,
+                        isUserManagementEnabled: true,
+                        isGroupsManagementEnabled: true,
+                        isPersonalAccessTokenEnabled: false,
+                        isAuditLogEnabled: false,
+                        systemSettings: { supportedFeatures: { emailVerification: true } } as SystemSettings,
                     }}
                 >
-                    <UserDetailsTab
-                        showResendVerification
-                        cooldown={0}
-                        displayPasswordField={false}
-                        onResendVerification={onResendVerification}
-                        userProfile={profile}
-                    />
-                </Form>
-            </SystemContext.Provider>
+                    <Form
+                        initialValues={{
+                            username: profile.username,
+                            email: profile.email,
+                            firstName: profile.firstName,
+                            lastName: profile.lastName,
+                            displayName: profile.displayName,
+                            displayNameSelect: DisplayUserName.FirstLast,
+                        }}
+                    >
+                        <UserDetailsTab
+                            showResendVerification
+                            displayPasswordField={false}
+                            userProfile={profile}
+                        />
+                    </Form>
+                </SystemContext.Provider>
+            </AntApp>
         )
 
         it('resends the email from a form nobody changed', async () => {
-            const onResendVerification = vi.fn()
-            renderProfile(onResendVerification)
+            apiCall.mockResolvedValue(undefined)
+            renderProfile()
 
             const resend = await screen.findByRole('button', { name: 'users:resend_verification_email' })
             await waitFor(() => expect(resend).toBeEnabled())
             await userEvent.click(resend)
 
-            expect(onResendVerification).toHaveBeenCalledOnce()
+            expect(apiCall).toHaveBeenCalledExactlyOnceWith('/mail/send/jdoe', { method: 'POST' }, true)
+            // The email just sent is not sent again until the pause is over.
+            await waitFor(() => expect(resend).toBeDisabled())
         })
 
         it('keeps the email of the user, not changes to other fields, for the resend', async () => {
-            renderProfile(vi.fn())
+            renderProfile()
 
             await userEvent.type(screen.getByLabelText('users:edit_modal.first_name'), 'ny')
 
@@ -130,7 +136,7 @@ describe('UserDetailsTab', () => {
         })
 
         it('waits for a changed email to be saved before resending', async () => {
-            renderProfile(vi.fn())
+            renderProfile()
 
             const email = screen.getByDisplayValue('jdoe@example.com')
             await userEvent.clear(email)

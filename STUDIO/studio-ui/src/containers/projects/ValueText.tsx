@@ -10,16 +10,6 @@ const useStyles = createStyles(({ css, token }) => ({
     muted: css`
         color: ${token.colorTextTertiary};
     `,
-    filled: css`
-        display: inline-block;
-        max-width: 100%;
-        padding: 0 6px;
-        border-radius: ${token.borderRadiusSM}px;
-        background: ${token.colorFillTertiary};
-        color: ${token.colorTextSecondary};
-        line-height: 20px;
-        vertical-align: middle;
-    `,
     ellipsis: css`
         display: inline-block;
         max-width: 100%;
@@ -31,8 +21,6 @@ const useStyles = createStyles(({ css, token }) => ({
 
 interface ValueTextProps {
     children: ReactNode
-    /** Wraps the text in a subtle filled chip (used for the branch pill on list rows). */
-    filled?: boolean
     /** Truncate with an ellipsis instead of wrapping. */
     ellipsis?: boolean
     className?: string
@@ -41,14 +29,12 @@ interface ValueTextProps {
 }
 
 /**
- * Muted inline value text (repository names, branches, paths, revisions, service names). Plain by
- * default; `filled` renders a subtle chip. The font-size is inherited from the surrounding context, so
- * the same value reads at the size that context uses.
+ * Muted inline value text (repository names, branches, paths, revisions, service names). The font-size is
+ * inherited from the surrounding context, so the same value reads at the size that context uses.
  */
-export const ValueText = ({ children, filled, ellipsis, className, title, 'data-testid': testId }: ValueTextProps) => {
+export const ValueText = ({ children, ellipsis, className, title, 'data-testid': testId }: ValueTextProps) => {
     const { styles: shared } = useSharedStyles()
     const { styles, cx } = useStyles()
-    const clipped = filled || ellipsis
     return (
         <span
             data-testid={testId}
@@ -56,9 +42,8 @@ export const ValueText = ({ children, filled, ellipsis, className, title, 'data-
             className={cx(
                 styles.base,
                 styles.muted,
-                clipped && shared.ellipsis,
-                filled && styles.filled,
-                !filled && ellipsis && styles.ellipsis,
+                ellipsis && shared.ellipsis,
+                ellipsis && styles.ellipsis,
                 className
             )}
         >

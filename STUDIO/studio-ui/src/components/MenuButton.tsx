@@ -8,8 +8,6 @@ type Menu = NonNullable<DropdownProps['menu']>
 interface MenuButtonProps extends Omit<ButtonProps, 'onClick'> {
     /** Entries the button opens; the caller handles the choice through the menu's own onClick. */
     menu: Menu
-    /** Where the menu opens relative to the button. */
-    placement?: DropdownProps['placement']
     children: ReactNode
 }
 
@@ -19,8 +17,8 @@ interface MenuButtonProps extends Omit<ButtonProps, 'onClick'> {
  * Ant Design has no component for this — `Dropdown.Button` is its split-button variant and is deprecated —
  * so this is the composition it recommends, kept in one place instead of being re-assembled per screen.
  */
-export const MenuButton = ({ menu, placement, children, ...button }: MenuButtonProps) => (
-    <Dropdown menu={menu} {...(placement ? { placement } : {})}>
+export const MenuButton = ({ menu, children, ...button }: MenuButtonProps) => (
+    <Dropdown menu={menu}>
         <Button {...button}>
             {children}
             <DownOutlined />

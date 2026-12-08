@@ -30,14 +30,13 @@ const useStyles = createStyles(({ css, token }) => ({
 
 interface RepoIconProps {
     type?: string | undefined
-    className?: string
 }
 
 /** The icon a repository carries: a branch for Git, a disk for the local files, a database otherwise. */
-export const RepoIcon = ({ type, className }: RepoIconProps) => {
+export const RepoIcon = ({ type }: RepoIconProps) => {
     const kind = iconKind(type)
     const Icon = ICONS[kind]
-    return <Icon className={className} data-testid={`repo-badge-${kind}`} />
+    return <Icon data-testid={`repo-badge-${kind}`} />
 }
 
 interface RepoBadgeProps {

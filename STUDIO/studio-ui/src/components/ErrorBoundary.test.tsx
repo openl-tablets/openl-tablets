@@ -40,14 +40,4 @@ describe('ErrorBoundary', () => {
         expect(logError.mock.calls[0]?.[0]).toBeInstanceOf(Error)
         expect((logError.mock.calls[0]?.[0] as Error).message).toBe('boom')
     })
-
-    it('renders a custom fallback when provided', () => {
-        render(
-            <ErrorBoundary fallback={<div data-testid="custom-fallback" />}>
-                <Boom />
-            </ErrorBoundary>,
-            { onCaughtError: () => {} }
-        )
-        expect(screen.getByTestId('custom-fallback')).toBeInTheDocument()
-    })
 })

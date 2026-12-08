@@ -15,8 +15,6 @@ interface UserDetailsTabProps {
     externalFlags?: UserExternalFlags | undefined
     showResendVerification?: boolean | undefined
     userProfile?: UserProfile | UserDetails | undefined
-    cooldown?: number | undefined
-    onResendVerification?: (() => void) | undefined
     requireEmailAndDisplayName?: boolean | undefined
 }
 
@@ -26,8 +24,6 @@ export const UserDetailsTab: FC<UserDetailsTabProps> = ({
     displayPasswordField = true,
     showResendVerification = false,
     userProfile,
-    cooldown,
-    onResendVerification,
     requireEmailAndDisplayName = false,
 }) => {
     const { notification } = App.useApp()
@@ -42,10 +38,9 @@ export const UserDetailsTab: FC<UserDetailsTabProps> = ({
     const lastName = Form.useWatch('lastName', form)
     const [isDisplayNameFieldDisabled, setIsDisplayNameFieldDisabled] = useState<boolean>(true)
     const previousDisplayNameSelect = useRef('')
-    // Use parent-provided resend logic if available, otherwise manage locally
-    const [localResendLoading, setLocalResendLoading] = useState(false)
-    const [localCooldown, setLocalCooldown] = useState(0)
-    const cooldownToUse = typeof cooldown === 'number' ? cooldown : localCooldown
+    const [resending, setResending] = useState(false)
+    // The seconds left before the verification email can be sent once more.
+    const [cooldown, setCooldown] = useState(0)
 
     // The verification email goes to the address saved for the user, so it waits while the form holds another
     // one. Whether a field was touched says nothing of it: the form fills some fields by itself.
@@ -53,37 +48,33 @@ export const UserDetailsTab: FC<UserDetailsTabProps> = ({
     const isEmailChanged = (email ?? '') !== (userProfile?.email ?? '')
 
     const handleResend = async () => {
-        if (onResendVerification) {
-            onResendVerification()
-            return
-        }
         if (!userProfile?.username) {
             notification.error({ title: t('users:cannot_determine_current_user') })
             return
         }
-        setLocalResendLoading(true)
+        setResending(true)
         try {
             await apiCall(`/mail/send/${userProfile.username}`, { method: 'POST' }, true)
             notification.success({ title: t('users:verification_email_sent') })
-            setLocalCooldown(60)
+            setCooldown(60)
         } catch (error) {
             errorHandler.logError(error instanceof Error ? error : new Error(String(error)))
             notification.error({ title: t('users:failed_to_send_verification_email') })
         } finally {
-            setLocalResendLoading(false)
+            setResending(false)
         }
     }
     React.useEffect(() => {
         let timer: NodeJS.Timeout | undefined
-        if (!cooldown && localCooldown > 0) {
+        if (cooldown > 0) {
             timer = setInterval(() => {
-                setLocalCooldown((prev) => (prev > 0 ? prev - 1 : 0))
+                setCooldown((prev) => (prev > 0 ? prev - 1 : 0))
             }, 1000)
         }
         return () => {
             if (timer) clearInterval(timer)
         }
-    }, [localCooldown, cooldown])
+    }, [cooldown])
 
     const displayNameOptions = useMemo(() => (
         [
@@ -169,16 +160,16 @@ export const UserDetailsTab: FC<UserDetailsTabProps> = ({
                     {isResendVerificationButtonVisible && (
                         <div>
                             <Button
-                                disabled={cooldownToUse > 0 || isEmailChanged}
-                                loading={localResendLoading}
+                                disabled={cooldown > 0 || isEmailChanged}
+                                loading={resending}
                                 onClick={handleResend}
                                 type="primary"
                             >
                                 {t('users:resend_verification_email')}
                             </Button>
-                            {cooldownToUse > 0 && (
+                            {cooldown > 0 && (
                                 <div style={{ color: token.colorTextTertiary, fontSize: token.fontSizeSM, textAlign: 'right' }}>
-                                    {t('users:resend_verification_email_timer', { seconds: cooldownToUse })}
+                                    {t('users:resend_verification_email_timer', { seconds: cooldown })}
                                 </div>
                             )}
                         </div>
