@@ -21,10 +21,6 @@ public class NumberFormatter implements IFormatter {
 
     private final NumberFormat format;
 
-    public NumberFormatter() {
-        this(new DecimalFormat());
-    }
-
     public NumberFormatter(Locale locale) {
         this(NumberFormat.getInstance(locale == null ? Locale.getDefault() : locale));
     }
