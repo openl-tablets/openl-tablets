@@ -11,7 +11,6 @@ public class StringTool {
         // Utility class
     }
 
-    public static final String NEW_LINE = "\n";
     private static final Pattern PLUS = Pattern.compile("\\+");
 
     public static String encodeURL(String url) {
