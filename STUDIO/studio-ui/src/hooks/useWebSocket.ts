@@ -1,11 +1,6 @@
 import { useEffect, useRef, useState, useCallback } from 'react'
 import { webSocketService, WebSocketMessage } from '../services/websocket'
 
-interface UseWebSocketOptions {
-    /** Whether to open the connection when the component mounts. On by default. */
-    autoConnect?: boolean
-}
-
 interface UseWebSocketReturn {
     isConnected: boolean
     subscribe: (destination: string, callback: (message: WebSocketMessage) => void, subscriptionId?: string) => string
@@ -15,10 +10,10 @@ interface UseWebSocketReturn {
 /**
  * The connection to the server that a component listens to.
  *
- * The connection is shared by the whole application, so it stays open when the component goes. What the
- * component subscribed to is dropped with it.
+ * The connection is shared by the whole application: it is opened if it is not yet, and stays open when the
+ * component goes. What the component subscribed to is dropped with it.
  */
-export const useWebSocket = ({ autoConnect = true }: UseWebSocketOptions = {}): UseWebSocketReturn => {
+export const useWebSocket = (): UseWebSocketReturn => {
     const [isConnected, setIsConnected] = useState(false)
     const subscriptions = useRef(new Set<string>())
 
@@ -38,17 +33,15 @@ export const useWebSocket = ({ autoConnect = true }: UseWebSocketOptions = {}): 
     }, [])
 
     useEffect(() => {
-        if (autoConnect) {
-            // A connection that fails is tried again by the service, and the status below tells when it is there.
-            webSocketService.connect().then(() => setIsConnected(true), () => {})
-        }
+        // A connection that fails is tried again by the service, and the status below tells when it is there.
+        webSocketService.connect().then(() => setIsConnected(true), () => {})
 
         const subscribed = subscriptions.current
         return () => {
             subscribed.forEach(id => webSocketService.unsubscribe(id))
             subscribed.clear()
         }
-    }, [autoConnect])
+    }, [])
 
     // The service says nothing when the connection drops or returns, so its status is asked every second.
     useEffect(() => {
