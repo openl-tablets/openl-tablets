@@ -128,7 +128,7 @@ export const Security = () => {
                 'Content-Type': 'application/merge-patch+json',
             },
             body: JSON.stringify(values),
-        }, true)
+        }, { throwError: true })
             .then(() => {
                 window.location.reload()
             })

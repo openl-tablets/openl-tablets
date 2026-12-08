@@ -54,7 +54,7 @@ export const UserDetailsTab: FC<UserDetailsTabProps> = ({
         }
         setResending(true)
         try {
-            await apiCall(`/mail/send/${userProfile.username}`, { method: 'POST' }, true)
+            await apiCall(`/mail/send/${userProfile.username}`, { method: 'POST' }, { throwError: true })
             notification.success({ title: t('users:verification_email_sent') })
             setCooldown(60)
         } catch (error) {

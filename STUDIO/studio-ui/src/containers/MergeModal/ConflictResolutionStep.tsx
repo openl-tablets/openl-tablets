@@ -106,7 +106,7 @@ export const ConflictResolutionStep: React.FC<ConflictResolutionStepProps> = ({
             const details: ConflictDetails = await apiCall(
                 `/projects/${projectId}/merge/conflicts`,
                 { method: 'GET' },
-                true
+                { throwError: true }
             )
 
             setConflictDetails(details)
@@ -278,7 +278,7 @@ export const ConflictResolutionStep: React.FC<ConflictResolutionStepProps> = ({
                     method: 'POST',
                     body: formData,
                 },
-                true
+                { throwError: true }
             ) as ResolveConflictsResponse | undefined
 
             onResolveSuccess(response?.summary)

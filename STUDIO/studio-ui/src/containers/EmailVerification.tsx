@@ -35,7 +35,7 @@ export const EmailVerification = () => {
             return
         }
         setLoading(true)
-        apiCall(`/mail/verify/${token}`, undefined, true)
+        apiCall(`/mail/verify/${token}`, undefined, { throwError: true })
             .then(() => setStatus('success'))
             .catch(() => setStatus('error'))
             .finally(() => setLoading(false))
@@ -79,7 +79,7 @@ export const EmailVerification = () => {
         }
         setResendLoading(true)
         try {
-            await apiCall(`/mail/send/${userProfile.username}`, { method: 'POST' }, true)
+            await apiCall(`/mail/send/${userProfile.username}`, { method: 'POST' }, { throwError: true })
             notification.success({ title: t('users:verification_email_sent') })
             setCooldown(60)
         } catch (error) {
