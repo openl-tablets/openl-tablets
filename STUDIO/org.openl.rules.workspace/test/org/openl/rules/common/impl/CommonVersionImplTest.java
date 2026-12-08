@@ -40,6 +40,19 @@ class CommonVersionImplTest {
         assertNotEquals(version2, version1);
     }
 
+    @ParameterizedTest(name = "{0} < {1}")
+    @CsvSource({"9, 10",
+            "2147483647, 2147483648",
+            "1234567890123456789012345678901234567890, 1234567890123456789012345678901234567891",
+            "99999999999, 1234567890123456789012345678901234567890"})
+    void comparesRevisionsOfDigitsAsNumbersOfAnyLength(String lower, String higher) {
+        var version1 = new CommonVersionImpl(lower);
+        var version2 = new CommonVersionImpl(higher);
+        assertEquals(-1, version1.compareTo(version2));
+        assertEquals(1, version2.compareTo(version1));
+        assertNotEquals(version1, version2);
+    }
+
     @Test
     void testRevision() {
         var version = new CommonVersionImpl("17");
