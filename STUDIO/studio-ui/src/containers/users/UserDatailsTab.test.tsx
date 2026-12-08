@@ -16,7 +16,7 @@ vi.mock('react-i18next', () => {
     return { useTranslation: () => ({ t }) }
 })
 
-const renderUserDetails = (requireEmailAndDisplayName: boolean, externalFlags?: UserExternalFlags) => {
+const renderUserDetails = (externalFlags?: UserExternalFlags) => {
     const onFinish = vi.fn()
 
     render(
@@ -24,7 +24,6 @@ const renderUserDetails = (requireEmailAndDisplayName: boolean, externalFlags?: 
             <UserDetailsTab
                 displayPasswordField={false}
                 externalFlags={externalFlags}
-                requireEmailAndDisplayName={requireEmailAndDisplayName}
             />
             <Button htmlType="submit">Save</Button>
         </Form>
@@ -34,8 +33,8 @@ const renderUserDetails = (requireEmailAndDisplayName: boolean, externalFlags?: 
 }
 
 describe('UserDetailsTab', () => {
-    it('rejects an empty email and display name in the profile editor', async () => {
-        const onFinish = renderUserDetails(true)
+    it('rejects an empty email and display name', async () => {
+        const onFinish = renderUserDetails()
 
         await userEvent.click(screen.getByRole('button', { name: 'Save' }))
 
@@ -45,21 +44,13 @@ describe('UserDetailsTab', () => {
     })
 
     it('does not require an email or a display name that an external system manages', async () => {
-        const onFinish = renderUserDetails(true, {
+        const onFinish = renderUserDetails({
             emailExternal: true,
             displayNameExternal: true,
             firstNameExternal: false,
             lastNameExternal: false,
             emailVerified: false,
         })
-
-        await userEvent.click(screen.getByRole('button', { name: 'Save' }))
-
-        await waitFor(() => expect(onFinish).toHaveBeenCalledOnce())
-    })
-
-    it('keeps email and display name optional when the requirement is disabled', async () => {
-        const onFinish = renderUserDetails(false)
 
         await userEvent.click(screen.getByRole('button', { name: 'Save' }))
 
@@ -105,7 +96,6 @@ describe('UserDetailsTab', () => {
                         }}
                     >
                         <UserDetailsTab
-                            showResendVerification
                             displayPasswordField={false}
                             userProfile={profile}
                         />

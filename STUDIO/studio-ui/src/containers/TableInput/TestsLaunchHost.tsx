@@ -158,7 +158,6 @@ const TestsLaunch: React.FC<TestsLaunchProps> = ({ detail, project, onClose }) =
 
     return (
         <TableInputPopover
-            open
             anchor={detail.anchor}
             busy={starting}
             onClose={onClose}

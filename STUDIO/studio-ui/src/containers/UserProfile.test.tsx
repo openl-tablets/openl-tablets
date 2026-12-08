@@ -21,11 +21,8 @@ vi.mock('react-i18next', () => {
 vi.mock('./users/UserDatailsTab', async () => {
     const { Form, Input } = await vi.importActual<typeof import('antd')>('antd')
     return {
-        UserDetailsTab: ({ requireEmailAndDisplayName }: { requireEmailAndDisplayName?: boolean }) => (
-            <div
-                data-required-fields={requireEmailAndDisplayName}
-                data-testid="user-details-tab"
-            >
+        UserDetailsTab: () => (
+            <div data-testid="user-details-tab">
                 <Form.Item label="firstName" name="firstName">
                     <Input />
                 </Form.Item>
@@ -115,12 +112,6 @@ describe('UserProfile', () => {
         // The detail read anew reaches the untouched field, and the one being edited keeps what was typed.
         await waitFor(() => expect(screen.getByLabelText('firstName')).toHaveValue('Augusta'))
         expect(screen.getByLabelText('lastName')).toHaveValue('Byron')
-    })
-
-    it('requires email and display name in the profile editor', async () => {
-        render(<UserProfile />)
-
-        expect(screen.getByTestId('user-details-tab')).toHaveAttribute('data-required-fields', 'true')
     })
 
     it('shows an error notification when saving the profile fails', async () => {

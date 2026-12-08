@@ -110,11 +110,9 @@ export const UserProfile: React.FC = () => {
             wrapperCol={{ flex: 1 }}
         >
             <UserDetailsTab
-                requireEmailAndDisplayName
                 displayPasswordField={false}
                 externalFlags={userProfile?.externalFlags}
                 isNewUser={false}
-                showResendVerification={true}
                 userProfile={userProfile}
             />
             {canChangePassword && (

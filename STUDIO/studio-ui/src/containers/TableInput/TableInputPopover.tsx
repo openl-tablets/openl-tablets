@@ -10,7 +10,6 @@ export interface PopoverAnchor {
 }
 
 interface TableInputPopoverProps {
-    open: boolean
     anchor: PopoverAnchor
     /** Width of the popover content in pixels. */
     width: number
@@ -34,7 +33,6 @@ interface TableInputPopoverProps {
  * outside click closes it.
  */
 export const TableInputPopover: React.FC<TableInputPopoverProps> = ({
-    open,
     anchor,
     width,
     busy,
@@ -45,8 +43,8 @@ export const TableInputPopover: React.FC<TableInputPopoverProps> = ({
 }) => (
     <Popover
         destroyOnHidden
+        open
         arrow={false}
-        open={open}
         placement="bottomLeft"
         styles={{ content: { maxHeight: '75vh', overflow: 'auto' } }}
         trigger="click"

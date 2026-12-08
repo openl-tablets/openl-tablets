@@ -8,7 +8,7 @@ describe('TableInputPopover', () => {
     it('hangs under the button and closes on a click outside', async () => {
         const onClose = vi.fn()
         render(
-            <TableInputPopover open anchor={anchor} footer={<button>Go</button>} onClose={onClose} width={300}>
+            <TableInputPopover anchor={anchor} footer={<button>Go</button>} onClose={onClose} width={300}>
                 <span>content</span>
             </TableInputPopover>
         )
@@ -22,7 +22,7 @@ describe('TableInputPopover', () => {
     it('stays open while the action it started is running', async () => {
         const onClose = vi.fn()
         render(
-            <TableInputPopover busy open anchor={anchor} footer={<button>Go</button>} onClose={onClose} width={300}>
+            <TableInputPopover busy anchor={anchor} footer={<button>Go</button>} onClose={onClose} width={300}>
                 <span>content</span>
             </TableInputPopover>
         )
