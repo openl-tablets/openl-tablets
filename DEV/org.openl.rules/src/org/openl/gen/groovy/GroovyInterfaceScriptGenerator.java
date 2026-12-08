@@ -20,7 +20,7 @@ public class GroovyInterfaceScriptGenerator {
     private final List<GroovyMethodWriter> writers;
 
     public GroovyInterfaceScriptGenerator(String nameWithPackage, List<MethodDescription> methods) {
-        int lastDot = nameWithPackage.lastIndexOf(".");
+        int lastDot = nameWithPackage.lastIndexOf('.');
         String[] dividedName = {nameWithPackage.substring(0, lastDot), nameWithPackage.substring(lastDot + 1)};
         this.packageName = dividedName[0];
         this.name = dividedName[1];
@@ -76,26 +76,26 @@ public class GroovyInterfaceScriptGenerator {
     private String writeInterface() {
         StringBuilder s = new StringBuilder();
         s.append("package")
-                .append(" ")
+                .append(' ')
                 .append(packageName)
                 .append(GroovyMethodWriter.LINE_SEPARATOR)
                 .append(GroovyMethodWriter.LINE_SEPARATOR);
 
         for (String anImport : imports) {
-            s.append("import").append(" ").append(anImport);
+            s.append("import").append(' ').append(anImport);
             s.append(GroovyMethodWriter.LINE_SEPARATOR);
         }
 
         s.append(GroovyMethodWriter.LINE_SEPARATOR);
         s.append("interface")
-                .append(" ")
+                .append(' ')
                 .append(name)
-                .append(" ")
-                .append("{")
+                .append(' ')
+                .append('{')
                 .append(GroovyMethodWriter.LINE_SEPARATOR);
         writers.forEach(writer -> writer.write(s, true, imports));
 
-        s.append("}");
+        s.append('}');
         return s.toString();
     }
 

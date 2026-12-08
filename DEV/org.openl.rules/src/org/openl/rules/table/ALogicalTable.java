@@ -63,12 +63,12 @@ public abstract class ALogicalTable implements ILogicalTable {
     public String toString() {
         var tableVisualization = new StringBuilder();
         tableVisualization.append(super.toString())
-                .append("(")
+                .append('(')
                 .append(getWidth())
                 .append(" x ")
                 .append(getHeight())
-                .append(")")
-                .append("\n");
+                .append(')')
+                .append('\n');
 
         for (var i = 0; i < getSource().getHeight(); i++) {
             var length = 0;
@@ -79,11 +79,11 @@ public abstract class ALogicalTable implements ILogicalTable {
                 }
                 length += stringValue.length();
                 tableVisualization.append(stringValue);
-                tableVisualization.append("|");
+                tableVisualization.append('|');
             }
-            tableVisualization.append("\n");
+            tableVisualization.append('\n');
             tableVisualization.repeat('-', length + 1);
-            tableVisualization.append("\n");
+            tableVisualization.append('\n');
         }
 
         return tableVisualization.toString();

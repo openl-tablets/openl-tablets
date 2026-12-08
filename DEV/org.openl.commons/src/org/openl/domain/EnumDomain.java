@@ -49,7 +49,7 @@ public class EnumDomain<T> implements IDomain<T> {
         var f = false;
         for (Object o : index) {
             if (f) {
-                sb.append(",");
+                sb.append(',');
             } else {
                 f = true;
             }

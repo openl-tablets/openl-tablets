@@ -26,8 +26,8 @@ public class MatchingExpression {
         if (StringUtils.isEmpty(matchExpressionStr)) {
             throw new OpenLRuntimeException("Matching expression string is null.");
         }
-        var openBracketIndex = matchExpressionStr.indexOf("(");
-        var closeBracketIndex = matchExpressionStr.lastIndexOf(")");
+        var openBracketIndex = matchExpressionStr.indexOf('(');
+        var closeBracketIndex = matchExpressionStr.lastIndexOf(')');
         if (openBracketIndex < 0 || closeBracketIndex < 0) {
             throw new OpenLRuntimeException("Matching expression string is not valid.");
         }

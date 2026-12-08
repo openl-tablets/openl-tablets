@@ -758,7 +758,7 @@ public class AzureBlobRepository implements Repository {
         }
 
         do {
-            commitName = commitName.substring(0, commitName.lastIndexOf("/"));
+            commitName = commitName.substring(0, commitName.lastIndexOf('/'));
             var client = blobContainerClient.getBlobVersionClient(versionFileName(commitName), version);
             if (Boolean.TRUE.equals(client.exists())) {
                 return client;

@@ -20,7 +20,7 @@ public final class ProjectArtifactUtils {
     }
 
     private static String failSafePath(String s) {
-        var d = s.lastIndexOf(":");
+        var d = s.lastIndexOf(':');
         if (d > 0) {
             return s.substring(0, d);
         }

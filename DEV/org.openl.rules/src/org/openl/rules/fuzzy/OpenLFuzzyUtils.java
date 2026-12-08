@@ -262,7 +262,7 @@ public final class OpenLFuzzyUtils {
             if (!f) {
                 f = true;
             } else {
-                sb.append(" ");
+                sb.append(' ');
             }
             sb.append(s);
         }

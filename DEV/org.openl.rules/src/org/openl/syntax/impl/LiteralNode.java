@@ -23,7 +23,7 @@ public class LiteralNode extends TerminalNode {
     @Override
     protected void printMySelf(int level, StringBuilder buf) {
         super.printMySelf(level, buf);
-        buf.append("=").append(image);
+        buf.append('=').append(image);
     }
 
 }

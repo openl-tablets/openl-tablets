@@ -230,7 +230,7 @@ public class InterfaceClassGenerator {
     private static String getMethodSignature(String name, Class<?> returnType, IOpenClass[] parameterTypes) {
         var sb = new StringBuilder();
         sb.append(returnType.getCanonicalName());
-        sb.append(" ").append(name).append("(");
+        sb.append(' ').append(name).append('(');
         var first = true;
         for (IOpenClass paramType : parameterTypes) {
             if (first) {
@@ -240,7 +240,7 @@ public class InterfaceClassGenerator {
             }
             sb.append(paramType.getInstanceClass().getCanonicalName());
         }
-        sb.append(")");
+        sb.append(')');
         return sb.toString();
     }
 

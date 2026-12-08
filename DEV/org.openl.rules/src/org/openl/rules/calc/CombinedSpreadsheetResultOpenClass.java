@@ -164,7 +164,7 @@ public class CombinedSpreadsheetResultOpenClass extends CustomSpreadsheetResultO
         var c = 0L;
         if (name.length() > MAX_LENGTH_DISPLAY_NAME) {
             name = name.substring(0, MAX_LENGTH_DISPLAY_NAME);
-            name = name.substring(0, name.lastIndexOf("&"));
+            name = name.substring(0, name.lastIndexOf('&'));
             f = true;
             c = name.chars().filter(ch -> ch == '&').count() + 1;
         }

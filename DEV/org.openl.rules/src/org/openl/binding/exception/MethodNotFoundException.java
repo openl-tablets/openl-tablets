@@ -58,10 +58,10 @@ public class MethodNotFoundException extends OpenlNotCheckedException {
             sb.append(" in type '")
                     .append(target instanceof StaticOpenClass soc ? soc.getDelegate().getName()
                             : target.getName())
-                    .append("'");
+                    .append('\'');
         }
 
-        sb.append(".");
+        sb.append('.');
 
         return sb.toString();
     }

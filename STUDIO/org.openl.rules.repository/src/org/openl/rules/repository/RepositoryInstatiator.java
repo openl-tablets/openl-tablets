@@ -85,7 +85,7 @@ public final class RepositoryInstatiator {
         if (Objects.isNull(factoryId)) {
             throw new IllegalArgumentException(
                     "Invalid configuration for repository %s".formatted(
-                            prefix.substring(prefix.indexOf(".") + 1)
+                            prefix.substring(prefix.indexOf('.') + 1)
                     )
             );
         }

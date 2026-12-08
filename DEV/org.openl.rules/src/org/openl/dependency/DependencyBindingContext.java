@@ -42,7 +42,7 @@ public class DependencyBindingContext extends BindingContextDelegator {
             return type;
         }
         if (typeName.contains(".") && !typeName.endsWith(".")) {
-            var dependencyName = typeName.substring(0, typeName.indexOf("."));
+            var dependencyName = typeName.substring(0, typeName.indexOf('.'));
             var resolvedDependency = resolveDependency(dependencyName);
             if (resolvedDependency == null) {
                 return null;
@@ -61,7 +61,7 @@ public class DependencyBindingContext extends BindingContextDelegator {
                 }
                 return null;
             }
-            var tName = typeName.substring(typeName.indexOf(".") + 1);
+            var tName = typeName.substring(typeName.indexOf('.') + 1);
             return findTypeInDependency(compiledDependency, tName);
         }
         return null;

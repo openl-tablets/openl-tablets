@@ -185,7 +185,7 @@ public abstract class OpenMethodDispatcher implements IOpenMethod {
             var sb = new StringBuilder();
             sb.append("Method signature: ");
             MethodUtil.printMethod(this, sb);
-            sb.append("\n");
+            sb.append('\n');
             sb.append("Context: ");
             sb.append(context.toString());
 

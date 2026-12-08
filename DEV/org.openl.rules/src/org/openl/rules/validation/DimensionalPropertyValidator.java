@@ -105,13 +105,13 @@ public class DimensionalPropertyValidator implements IOpenLValidator {
             var pKey = vResult[2];
             var valueA = propertiesA.get(pKey);
             var valueB = propertiesB.get(pKey);
-            sb.append("(");
+            sb.append('(');
             writeMessageForProperty(sb, pKey, valueA);
-            sb.append(")");
+            sb.append(')');
             sb.append(" and ");
-            sb.append("(");
+            sb.append('(');
             writeMessageForProperty(sb, pKey, valueB);
-            sb.append(")");
+            sb.append(')');
         } else {
             var pKey1 = vResult[0];
             var value1A = propertiesA.get(pKey1);
@@ -119,17 +119,17 @@ public class DimensionalPropertyValidator implements IOpenLValidator {
             var pKey2 = vResult[1];
             var value2A = propertiesA.get(pKey2);
             var value2B = propertiesB.get(pKey2);
-            sb.append("(");
+            sb.append('(');
             writeMessageForProperty(sb, pKey1, value1A);
             sb.append(", ");
             writeMessageForProperty(sb, pKey2, value2A);
-            sb.append(")");
+            sb.append(')');
             sb.append(" and ");
-            sb.append("(");
+            sb.append('(');
             writeMessageForProperty(sb, pKey1, value1B);
             sb.append(", ");
             writeMessageForProperty(sb, pKey2, value2B);
-            sb.append(")");
+            sb.append(')');
         }
     }
 
@@ -271,7 +271,7 @@ public class DimensionalPropertyValidator implements IOpenLValidator {
                 writeObject(sb, value);
             }
         }
-        sb.append("}");
+        sb.append('}');
     }
 
     private void writeObject(StringBuilder sb, Object value) {

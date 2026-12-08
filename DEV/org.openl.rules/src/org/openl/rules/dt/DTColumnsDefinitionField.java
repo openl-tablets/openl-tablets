@@ -34,7 +34,7 @@ public class DTColumnsDefinitionField extends AOpenField {
     @Override
     public String getDisplayName(int mode) {
         var sb = new StringBuilder();
-        sb.append("'").append(getName()).append("'");
+        sb.append('\'').append(getName()).append('\'');
         if (!StringUtils.isEmpty(title)) {
             sb.append(" with column title '%s'".formatted(title));
         }
@@ -48,7 +48,7 @@ public class DTColumnsDefinitionField extends AOpenField {
         }
         sb.append(" table");
         if (!StringUtils.isEmpty(dtColumnsDefinition.getTableName())) {
-            sb.append(" '").append(dtColumnsDefinition.getTableName()).append("'");
+            sb.append(" '").append(dtColumnsDefinition.getTableName()).append('\'');
         }
         return sb.toString();
     }

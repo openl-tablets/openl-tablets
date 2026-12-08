@@ -62,7 +62,7 @@ public class CollectRequestMessageInInterceptor extends AbstractPhaseInterceptor
             buffer.getAddress().append(uri);
             var query = (String) message.get(Message.QUERY_STRING);
             if (query != null) {
-                buffer.getAddress().append("?").append(query);
+                buffer.getAddress().append('?').append(query);
             }
         }
 

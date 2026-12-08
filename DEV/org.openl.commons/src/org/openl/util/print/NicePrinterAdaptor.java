@@ -155,7 +155,7 @@ public class NicePrinterAdaptor {
 
         for (var i = 0; i < len; i++) {
             printer.startNewLine();
-            printer.getBuffer().append(entries[i].getKey()).append("=");
+            printer.getBuffer().append(entries[i].getKey()).append('=');
             printer.print(entries[i].getValue(), this);
         }
         printer.startNewLine();

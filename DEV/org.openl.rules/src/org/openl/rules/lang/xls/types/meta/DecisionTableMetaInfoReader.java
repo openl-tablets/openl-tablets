@@ -126,7 +126,7 @@ public class DecisionTableMetaInfoReader extends AMethodMetaInfoReader<DecisionT
         inputParametersToReturn.sort(Map.Entry.comparingByKey());
         for (Pair<String, String> p : inputParametersToReturn) {
             if (!sb.isEmpty()) {
-                sb.append("\n");
+                sb.append('\n');
             }
             sb.append("Input ");
             sb.append(p.getKey());
@@ -246,7 +246,7 @@ public class DecisionTableMetaInfoReader extends AMethodMetaInfoReader<DecisionT
         sb.append("Condition: ").append(header);
         if (!StringUtils.isEmpty(statement)) {
             if (!sb.isEmpty()) {
-                sb.append("\n");
+                sb.append('\n');
             }
             sb.append("Expression: ").append(statement.replace("\n", StringUtils.SPACE));
         }
@@ -260,7 +260,7 @@ public class DecisionTableMetaInfoReader extends AMethodMetaInfoReader<DecisionT
         }
         var i = 0;
         if (!sb.isEmpty()) {
-            sb.append("\n");
+            sb.append('\n');
         }
         sb.append(getParametersTitle(parameterNames, columnTypes));
         for (IOpenClass type : columnTypes) {
@@ -297,10 +297,10 @@ public class DecisionTableMetaInfoReader extends AMethodMetaInfoReader<DecisionT
         var sb = new StringBuilder();
         sb.append("Action: ").append(header);
         if (!StringUtils.isEmpty(statement)) {
-            sb.append("\n").append("Expression: ").append(statement.replace("\n", StringUtils.SPACE));
+            sb.append('\n').append("Expression: ").append(statement.replace("\n", StringUtils.SPACE));
         }
         if (!StringUtils.isEmpty(headerMetaInfo.getAdditionalDetails())) {
-            sb.append("\n").append(headerMetaInfo.getAdditionalDetails());
+            sb.append('\n').append(headerMetaInfo.getAdditionalDetails());
         }
         appendParameters(sb, parameterNames, columnTypes);
         return sb.toString();

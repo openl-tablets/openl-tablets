@@ -495,10 +495,10 @@ public final class TestMojo extends TestsSkippingMojo {
                             .append(expectedValue)
                             .append("> but was <")
                             .append(actualValue)
-                            .append(">");
+                            .append('>');
                 } else {
                     if (rowNum > 0) {
-                        summaryBuilder.append(",");
+                        summaryBuilder.append(',');
                     }
                     info("    Field " + fieldName + EXPECTED_PREFIX + expectedValue + "> but was: <" + actualValue
                             + ">");
@@ -509,7 +509,7 @@ public final class TestMojo extends TestsSkippingMojo {
                             .append(expectedValue)
                             .append("> but was <")
                             .append(actualValue)
-                            .append(">");
+                            .append('>');
                 }
                 rowNum++;
             }

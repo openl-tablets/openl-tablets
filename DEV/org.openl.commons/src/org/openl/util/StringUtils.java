@@ -458,7 +458,7 @@ public class StringUtils {
             if (Character.isUpperCase(c)) {
                 if (i > 0 && ((i < (length - 1) && Character.isLowerCase(camel.charAt(i + 1))) || Character
                         .isLowerCase(camel.charAt(i - 1)))) {
-                    sb.append("-");
+                    sb.append('-');
                 }
                 c = Character.toLowerCase(c);
                 sb.append(c);

@@ -47,7 +47,7 @@ public class XlsUrlParser {
         }
 
         if (cellRef == null && rangeRef != null) {
-            cellRef = rangeRef.substring(0, rangeRef.indexOf(":"));
+            cellRef = rangeRef.substring(0, rangeRef.indexOf(':'));
         }
 
         this.range = rangeRef;

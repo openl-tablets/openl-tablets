@@ -185,7 +185,7 @@ class JUnitReportWriter {
                             .append(comparisonResult.getExpectedValue())
                             .append("> but was <")
                             .append(comparisonResult.getActualValue())
-                            .append(">");
+                            .append('>');
                 } else {
                     summaryBuilder.append("Field ")
                             .append(comparisonResult.getFieldName())
@@ -193,7 +193,7 @@ class JUnitReportWriter {
                             .append(comparisonResult.getExpectedValue())
                             .append("> but was <")
                             .append(comparisonResult.getActualValue())
-                            .append(">");
+                            .append('>');
                 }
             }
         }

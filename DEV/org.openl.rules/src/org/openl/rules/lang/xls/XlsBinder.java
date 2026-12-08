@@ -568,12 +568,12 @@ public class XlsBinder implements IOpenBinder {
                 return null;
             }
             var code = headerModule.getCode().replaceAll("\\s+", " ");
-            var x = code.indexOf("(");
+            var x = code.indexOf('(');
             if (x < 1) {
                 return null;
             }
             var x1 = code.substring(0, x).trim();
-            var y = x1.lastIndexOf(" ");
+            var y = x1.lastIndexOf(' ');
             if (y < 0 || y == x1.length() - 1) {
                 return null;
             }
@@ -602,7 +602,7 @@ public class XlsBinder implements IOpenBinder {
                 .charAt(x1.length() - 1) == ']') {
             x1 = x1.substring(0, x1.length() - 1);
         }
-        var z = x1.lastIndexOf(" ");
+        var z = x1.lastIndexOf(' ');
         if (z < 0 || z == x1.length() - 1) {
             return false;
         }
