@@ -2,6 +2,7 @@ import { act, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { Form, Input as AntdInput, Modal, notification } from 'antd'
 import type { FormInstance } from 'antd'
+import type { Rule } from 'antd/es/form'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { PERIOD_RULE, System, THREAD_COUNT_RULE } from './System'
 import { SystemContext } from '../contexts'
@@ -174,27 +175,30 @@ describe('System', () => {
     })
 })
 
-describe('THREAD_COUNT_RULE', () => {
-    const validates = async (threads: number | string) => {
-        let form: FormInstance | undefined
-        const Harness = () => {
-            const [instance] = Form.useForm()
-            form = instance
-            return (
-                <Form form={instance} initialValues={{ threads }}>
-                    <Form.Item name="threads" rules={[THREAD_COUNT_RULE]}>
-                        <AntdInput />
-                    </Form.Item>
-                </Form>
-            )
-        }
-        render(<Harness />)
-        let valid = false
-        await act(async () => {
-            valid = await form!.validateFields().then(() => true, () => false)
-        })
-        return valid
+/** Whether a field of a form that starts with the value passes the rule. */
+const passes = async (rule: Rule, value: number | string | undefined) => {
+    let form: FormInstance | undefined
+    const Harness = () => {
+        const [instance] = Form.useForm()
+        form = instance
+        return (
+            <Form form={instance} initialValues={{ value }}>
+                <Form.Item name="value" rules={[rule]}>
+                    <AntdInput />
+                </Form.Item>
+            </Form>
+        )
     }
+    render(<Harness />)
+    let valid = false
+    await act(async () => {
+        valid = await form!.validateFields().then(() => true, () => false)
+    })
+    return valid
+}
+
+describe('THREAD_COUNT_RULE', () => {
+    const validates = (threads: number | string) => passes(THREAD_COUNT_RULE, threads)
 
     // The stored count arrives as a number; a typed one is text, which the field keeps as it is.
     it.each<[number | string, boolean]>([
@@ -221,26 +225,7 @@ describe('THREAD_COUNT_RULE', () => {
 })
 
 describe('PERIOD_RULE', () => {
-    const validates = async (retention: string | undefined) => {
-        let form: FormInstance | undefined
-        const Harness = () => {
-            const [instance] = Form.useForm()
-            form = instance
-            return (
-                <Form form={instance} initialValues={{ retention }}>
-                    <Form.Item name="retention" rules={[PERIOD_RULE]}>
-                        <AntdInput />
-                    </Form.Item>
-                </Form>
-            )
-        }
-        render(<Harness />)
-        let valid = false
-        await act(async () => {
-            valid = await form!.validateFields().then(() => true, () => false)
-        })
-        return valid
-    }
+    const validates = (retention: string | undefined) => passes(PERIOD_RULE, retention)
 
     // A bare number names no unit: it is refused rather than read as days, months or years.
     it.each<[string | undefined, boolean]>([
