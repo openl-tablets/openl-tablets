@@ -27,9 +27,6 @@ export const openMergeDialog = async (
         detail: {
             projectId: project.id,
             projectName: project.name,
-            repositoryId: project.repository,
-            // Only Git repositories support branches, so a branch project is always Git.
-            repositoryType: 'repo-git',
             currentBranch: project.branch || '',
             branches: await branchesOf(project.id),
             ...(initialStep ? { initialStep } : {}),
@@ -45,7 +42,6 @@ export const openDeleteBranchDialog = async (project: BranchProject, onSuccess: 
         detail: {
             projectId: project.id,
             repositoryId: project.repository,
-            projectName: project.name,
             branch: project.branch,
             // The warning about unmerged changes names the branch the project would have merged into.
             mainBranch: branches.find(branch => branch.base)?.name,

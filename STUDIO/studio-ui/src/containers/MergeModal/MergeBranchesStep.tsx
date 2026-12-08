@@ -42,10 +42,7 @@ const useStyles = createStyles(({ css, token }) => ({
 
 interface MergeBranchesStepProps {
     projectId: string
-    projectName: string
-    repositoryType: string
     currentBranch: string
-    targetBranch?: string
     branches: BranchInfo[]
     /** Reports the wider list so the marks survive into the conflict step. */
     onBranchesWidened?: (branches: BranchInfo[]) => void
@@ -59,10 +56,7 @@ interface MergeBranchesStepProps {
 
 export const MergeBranchesStep: React.FC<MergeBranchesStepProps> = ({
     projectId,
-    projectName: _projectName,
-    repositoryType,
     currentBranch,
-    targetBranch,
     branches,
     onBranchesWidened,
     onMergeSuccess,
@@ -75,7 +69,6 @@ export const MergeBranchesStep: React.FC<MergeBranchesStepProps> = ({
     const { styles } = useStyles()
     const [form] = Form.useForm()
     const [selectedBranch, setSelectedBranch] = useState<string | undefined>(undefined)
-    const autoCheckedBranch = useRef<string | null>(null)
 
     // Only the branches that hold the project are offered by default — the common case, and the shortest
     // list to pick from. Merging into a branch that does not hold it yet is legitimate (it is how a project
@@ -129,8 +122,6 @@ export const MergeBranchesStep: React.FC<MergeBranchesStepProps> = ({
         setShowEveryBranch(checked)
     }, [projectId, repositoryBranches, onBranchesWidened, t])
 
-    const isGitRepository = repositoryType === 'repo-git'
-
     const offeredBranches = showEveryBranch && repositoryBranches?.length ? repositoryBranches : branches
 
     // The branches to merge with — every branch but the current one — and the marks each carries.
@@ -156,7 +147,6 @@ export const MergeBranchesStep: React.FC<MergeBranchesStepProps> = ({
             setCheckResultSend(null)
             setReceiveError(null)
             setSendError(null)
-            autoCheckedBranch.current = null
         }
     }, [branchNames, selectedBranch])
 
@@ -191,9 +181,6 @@ export const MergeBranchesStep: React.FC<MergeBranchesStepProps> = ({
             ? t('merge:blocked.locked', { branch: target })
             : t('merge:blocked.protected', { branch: target })
     }, [t])
-
-    const canSelectBranch = useCallback((branch: string): boolean =>
-        branch !== currentBranch && offeredBranches.some(item => item.name === branch), [offeredBranches, currentBranch])
 
     /**
      * Asks where the two branches stand. The answer holds both parts: whether they differ, and whether this
@@ -233,15 +220,6 @@ export const MergeBranchesStep: React.FC<MergeBranchesStepProps> = ({
 
         setIsChecking(false)
     }, [runCheck])
-
-    useEffect(() => {
-        if (!targetBranch || !canSelectBranch(targetBranch) || autoCheckedBranch.current === targetBranch) {
-            return
-        }
-        autoCheckedBranch.current = targetBranch
-        setSelectedBranch(targetBranch)
-        void checkMergeStatus(targetBranch)
-    }, [canSelectBranch, checkMergeStatus, targetBranch])
 
     /**
      * Cancels the merge of the project: stops it while it runs, or drops the conflicts it has left. A merge that has
@@ -343,12 +321,8 @@ export const MergeBranchesStep: React.FC<MergeBranchesStepProps> = ({
             }
         }
 
-        // For Git repositories, check commit info first
-        if (isGitRepository) {
-            onCheckCommitInfo(() => doMerge(false))
-        } else {
-            void doMerge(false)
-        }
+        // A merge is a commit, so the author of it has to be known first.
+        onCheckCommitInfo(() => doMerge(false))
     }
 
     const bypassRequiredReceive = checkResultReceive?.blockedBy === 'bypass-required'

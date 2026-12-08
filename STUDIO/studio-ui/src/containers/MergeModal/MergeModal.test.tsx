@@ -153,8 +153,6 @@ const mockOpenConflictCompare = vi.mocked(openConflictCompareWindow)
 const createDetail = (overrides?: Partial<MergeModalDetail>): MergeModalDetail => ({
     projectId: 'proj-1',
     projectName: 'MyProject',
-    repositoryId: 'repo-1',
-    repositoryType: 'repo-git',
     currentBranch: 'main',
     branches: [
         { name: 'main', protected: false },
@@ -197,7 +195,7 @@ describe('MergeModal', () => {
     })
 
     it('passes correct props to MergeBranchesStep', async () => {
-        const detail = createDetail({ targetBranch: 'feature' })
+        const detail = createDetail()
         render(<MergeModal />)
         await dispatchOpenModal(detail)
 
@@ -207,11 +205,8 @@ describe('MergeModal', () => {
 
         const props = getLatestProps(mergeBranchesStepProps)
         expect(props.projectId).toBe('proj-1')
-        expect(props.projectName).toBe('MyProject')
         expect(props.currentBranch).toBe('main')
-        expect(props.targetBranch).toBe('feature')
         expect(props.branches).toEqual(detail.branches)
-        expect(props.repositoryType).toBe('repo-git')
     })
 
     it('displays branch title with project name', async () => {
