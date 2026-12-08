@@ -472,6 +472,7 @@ export const ProjectWorkspace = () => {
                             changedFiles={changedFiles}
                             files={files}
                             handlers={handlers}
+                            headerPrefix={<Link to="/projects">{t('home.title')}</Link>}
                             onBranchSwitching={busy => setPendingId(busy ? 'switchBranch' : null)}
                             onChanged={() => load()}
                             onCreateFolder={addVirtualFolder}
@@ -485,7 +486,6 @@ export const ProjectWorkspace = () => {
                             repoType={repoType}
                             statusReadAt={statusReadAt}
                             virtualFolders={virtualFolders}
-                            headerPrefix={<Link to="/projects">{t('home.title')}</Link>}
                         />
                         <CompileProblemsPanel
                             project={project}
