@@ -569,38 +569,18 @@ describe('EditUserGroupDetailsWithAccessRights', () => {
         })
     })
 
-    it('getUserInitialValues sets displayName select to FirstLast', async () => {
+    it.each([
+        ['the first name before the last', 'Test User', [{ name: 'Viewers' }]],
+        ['the last name before the first', 'User Test', []],
+        ['a name of its own', 'Custom Name', []],
+    ])('opens a user displayed with %s', async (_, displayName, userGroups) => {
         const user = {
             username: 'testuser',
             email: 'test@test.com',
             firstName: 'Test',
             lastName: 'User',
-            displayName: 'Test User',
-            userGroups: [{ name: 'Viewers' }],
-        }
-        mockApiCall.mockImplementation((url: string) => {
-            if (url === '/repos') return Promise.resolve([mockDesignRepo])
-            return Promise.resolve([])
-        })
-
-        await act(async () => {
-            renderComponent({ isOpenFromParent: true, user, sid: 'testuser' })
-        })
-
-        // Component renders without error — verifies getUserInitialValues path
-        await waitFor(() => {
-            expect(screen.getByTestId('user-details-tab')).toBeInTheDocument()
-        })
-    })
-
-    it('getUserInitialValues handles LastFirst display name pattern', async () => {
-        const user = {
-            username: 'testuser',
-            email: 'test@test.com',
-            firstName: 'Test',
-            lastName: 'User',
-            displayName: 'User Test',
-            userGroups: [],
+            displayName,
+            userGroups,
         }
         mockApiCall.mockImplementation((url: string) => {
             if (url === '/repos') return Promise.resolve([mockDesignRepo])
@@ -715,29 +695,6 @@ describe('EditUserGroupDetailsWithAccessRights', () => {
                 '/users/admin',
                 expect.objectContaining({ method: 'PUT' })
             )
-        })
-    })
-
-    it('getUserInitialValues handles custom display name', async () => {
-        const user = {
-            username: 'testuser',
-            email: 'test@test.com',
-            firstName: 'Test',
-            lastName: 'User',
-            displayName: 'Custom Name',
-            userGroups: [],
-        }
-        mockApiCall.mockImplementation((url: string) => {
-            if (url === '/repos') return Promise.resolve([mockDesignRepo])
-            return Promise.resolve([])
-        })
-
-        await act(async () => {
-            renderComponent({ isOpenFromParent: true, user, sid: 'testuser' })
-        })
-
-        await waitFor(() => {
-            expect(screen.getByTestId('user-details-tab')).toBeInTheDocument()
         })
     })
 

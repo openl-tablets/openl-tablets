@@ -380,10 +380,10 @@ describe('NewProjectModal', () => {
         expect(onCreated).not.toHaveBeenCalled()
     })
 
-    it('requires an archive before creating in archive mode', async () => {
+    it.each(['archive', 'excel'] as const)('requires a file before creating in %s mode', async (mode) => {
         renderWizard()
 
-        await toConfig('archive')
+        await toConfig(mode)
         await userEvent.type(screen.getByTestId('new-project-name'), 'Alpha')
         await userEvent.click(screen.getByTestId('new-project-submit'))
 
@@ -520,17 +520,6 @@ describe('NewProjectModal', () => {
         await toConfig('template')
 
         expect(screen.queryByTestId('new-project-path')).toBeNull()
-    })
-
-    it('requires an Excel file before creating in Excel mode', async () => {
-        renderWizard()
-
-        await toConfig('excel')
-        await userEvent.type(screen.getByTestId('new-project-name'), 'Alpha')
-        await userEvent.click(screen.getByTestId('new-project-submit'))
-
-        expect(screen.getByTestId('new-project-error')).toBeTruthy()
-        expect(createProject).not.toHaveBeenCalled()
     })
 
     it('creates a project from uploaded Excel files sent as raw files', async () => {
