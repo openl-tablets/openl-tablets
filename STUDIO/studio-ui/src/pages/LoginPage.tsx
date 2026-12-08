@@ -4,7 +4,7 @@ import { Alert, Button, Form, Input } from 'antd'
 import { useTranslation } from 'react-i18next'
 import { CONFIG } from '../services'
 import { isSafeRedirectUrl } from '../utils/loginRedirect'
-import Logo from '../components/Logo'
+import { SplashCard } from '../components/SplashCard'
 import { useStyles } from '../styles/splashCard.styles'
 
 const LoginPage = () => {
@@ -52,26 +52,23 @@ const LoginPage = () => {
     }, [search, t])
 
     return (
-        <div className={styles.container}>
-            <div className={styles.card}>
-                <Logo height={72} width={72} />
-                <div className={styles.title}>{t('sign_in_to_openl_studio')}</div>
-                {error && <Alert showIcon style={{ marginBottom: 16, width: '100%' }} title={error} type="error" />}
-                <Form layout="vertical" onFinish={onFinish} style={{ width: '100%' }}>
-                    <Form.Item label={t('username_label')} name="username" rules={[{ required: true, message: t('username_required') }]}>
-                        <Input autoFocus autoComplete="username" size="large" />
-                    </Form.Item>
-                    <Form.Item label={t('password_label')} name="password" rules={[{ required: true, message: t('password_required') }]}>
-                        <Input.Password autoComplete="current-password" size="large" />
-                    </Form.Item>
-                    <Form.Item>
-                        <Button block htmlType="submit" loading={loading} size="large" type="primary">
-                            {t('log_in_button')}
-                        </Button>
-                    </Form.Item>
-                </Form>
-            </div>
-        </div>
+        <SplashCard>
+            <div className={styles.title}>{t('sign_in_to_openl_studio')}</div>
+            {error && <Alert showIcon style={{ marginBottom: 16, width: '100%' }} title={error} type="error" />}
+            <Form layout="vertical" onFinish={onFinish} style={{ width: '100%' }}>
+                <Form.Item label={t('username_label')} name="username" rules={[{ required: true, message: t('username_required') }]}>
+                    <Input autoFocus autoComplete="username" size="large" />
+                </Form.Item>
+                <Form.Item label={t('password_label')} name="password" rules={[{ required: true, message: t('password_required') }]}>
+                    <Input.Password autoComplete="current-password" size="large" />
+                </Form.Item>
+                <Form.Item>
+                    <Button block htmlType="submit" loading={loading} size="large" type="primary">
+                        {t('log_in_button')}
+                    </Button>
+                </Form.Item>
+            </Form>
+        </SplashCard>
     )
 }
 

@@ -580,7 +580,8 @@ Report: `coverage/lcov.info`. A line is uncovered when `DA:<line>,0`.
       `containers/tableGraphTheme.ts` (`kindColor`, `kindRules`, `graphPalette`) and lists `token` among the
       dependencies of the effect that builds the instance, so it is rebuilt when the appearance changes.
     - **A shell-less screen wears the shared card.** The login page, the `403`/`404`/`500` pages and the e-mail
-      verification screen take `styles/splashCard.styles.ts` rather than repeating a card of their own.
+      verification screen stand in `components/SplashCard.tsx`, styled by `styles/splashCard.styles.ts`, rather than
+      repeating a card of their own; the three error pages are one `pages/ErrorPage.tsx`.
     - **A class component reads the theme through a child.** `createStyles` and `theme.useToken()` are hooks, so a
       class such as `ErrorBoundary` keeps its styled part in a small function component beside it.
 - **Form field labels** use the shared `FieldRow` component (right-aligned `Label :` with the required
