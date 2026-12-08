@@ -2511,9 +2511,9 @@ public class WorkspaceProjectService extends AbstractProjectService<RulesProject
      * rather than sitting it out. The module being compiled at this moment is finished — a module cannot be
      * abandoned halfway — and nothing after it is started, so this answers at once.
      *
-     * <p>Nothing is stopped when the session has moved on to another module: what it compiles now is what that
-     * module asked for. What was compiled before the stop stays readable, and the next request to compile the
-     * module builds it from the workbook.
+     * <p>Nothing is stopped when the session has moved on to another module, or to a module of the same name in
+     * another project or branch: what it compiles now is what that module asked for. What was compiled before the
+     * stop stays readable, and the next request to compile the module builds it from the workbook.
      *
      * @param project    project owning the module
      * @param moduleName module whose compilation is to stop
@@ -2521,13 +2521,20 @@ public class WorkspaceProjectService extends AbstractProjectService<RulesProject
     public void cancelModuleCompilation(RulesProject project, String moduleName) {
         var webStudio = getWebStudio();
         var currentModule = webStudio.getCurrentModule();
-        if (currentModule == null || !moduleName.equals(currentModule.getName())) {
+        if (currentModule == null || !moduleName.equals(currentModule.getName()) || !holds(webStudio, project)) {
             return;
         }
         var moduleModel = webStudio.getModel();
         if (moduleModel != null) {
             moduleModel.cancelCompilation();
         }
+    }
+
+    /** Whether the project the session has open is the given one, on the branch it is asked on. */
+    private static boolean holds(WebStudio webStudio, RulesProject project) {
+        var current = webStudio.getCurrentProject();
+        return current != null && Objects.equals(current.getProjectId(), project.getProjectId())
+                && Objects.equals(current.getBranch(), project.getBranch());
     }
 
     private ProjectHandle openProject(ProjectDescriptor projectDescriptor, RulesProject project, @Nullable Module module) {
