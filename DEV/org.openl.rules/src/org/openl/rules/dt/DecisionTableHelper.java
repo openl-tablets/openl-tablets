@@ -716,8 +716,7 @@ public final class DecisionTableHelper {
                 var parameterNames = new ArrayList<String>();
                 var typeOfColumns = new ArrayList<IOpenClass>();
                 var totalColumnsUnder = getTotalColumnsUnder(originalTable, c);
-                for (var paramIndex = 0; paramIndex < parameters.size(); paramIndex++) {
-                    var param = parameters.get(paramIndex);
+                for (var param : parameters) {
                     IOpenClass paramType = writeReturnParameter(grid,
                             declaredReturn,
                             param,

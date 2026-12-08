@@ -68,7 +68,7 @@ public abstract class ExecutableRulesMethod extends ExecutableMethod implements 
         return env.getTracer().invoke(invoke2, target, params, env, this);
     }
 
-    private final Invokable invoke2 = (Invokable) this::invoke2;
+    private final Invokable invoke2 = this::invoke2;
 
     private Object invoke2(Object target, Object[] params, IRuntimeEnv env) {
         if (hasAliasTypeParams) {
