@@ -14,7 +14,7 @@ public interface IPosition {
     /**
      * @param info text helper class
      * @return the absolute position (number of characters from the very beginning of text) starting from 0
-     * @throws {@link UnsupportedOperationException} when subclass doesn`t support this operation
+     * @throws UnsupportedOperationException when subclass doesn`t support this operation
      */
     int getAbsolutePosition(TextInfo info);
 

@@ -11,10 +11,10 @@ import org.openl.types.IOpenMethod;
 import org.openl.util.conf.Version;
 
 /**
- * Finds table with biggest version(it will later table) or "active" table;
+ * Finds table with biggest version(it will later table) or "active" table.
  *
- * @return -1 if the first later or "active", 1 if second later "active" and 0 if tables are "inactive" and have similar
- * versions
+ * <p>The comparison gives -1 if the first is later or "active", 1 if the second is later or "active", and 0 if the
+ * tables are "inactive" and have similar versions.
  */
 @Slf4j
 public final class TableVersionComparator implements Comparator<ITableProperties> {

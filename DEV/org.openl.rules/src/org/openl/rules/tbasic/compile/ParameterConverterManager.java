@@ -110,7 +110,7 @@ public class ParameterConverterManager {
             // return statements for the whole Algorithm(TBasic) should be casted to the return type of
             // whole Algorithm rule
             if (labelManager.isReturnInstruction(operationParam)) {
-                /** create method and cast its value to the appropriate return type */
+                // create method and cast its value to the appropriate return type
                 return compiler.makeMethodWithCast(cellContent, methodName, returnType);
             }
             return compiler.makeMethod(cellContent, methodName);

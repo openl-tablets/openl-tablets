@@ -41,9 +41,7 @@ public class SmartNumberFormatter implements IFormatter {
         }
 
         if (NumberUtils.isObjectFloatPointNumber(value)) {
-            /**
-             * Process as float point value
-             */
+            // Process as float point value
             var d = NumberUtils.convertToDouble(value);
             var d1 = d;
             var d2 = d;

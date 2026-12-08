@@ -64,17 +64,16 @@ public class ArrayFormatter implements IFormatter {
     }
 
     /**
-     * @param value <code>{@link String}</code> representation of the array.
-     * @return array of elements. <code>NULL</code> if input is empty or can`t get the component type of the array.
-     */
-    @Override
-    /**
      * The values the whole text stands for, or {@code null} where one of them stands for none.
      *
      * <p>An element left empty is a value of its own — the array holds nothing at that place — but an
      * element carrying text that stands for no value makes the whole text no array: answering with a blank
      * there would say less than the author wrote, and leave the reader nothing to correct.
+     *
+     * @param value the text of the array
+     * @return the array of elements, or {@code null} if the text is empty or the type of the elements is unknown
      */
+    @Override
     public Object parse(String value) {
         if (StringUtils.isBlank(value)) {
             return null;

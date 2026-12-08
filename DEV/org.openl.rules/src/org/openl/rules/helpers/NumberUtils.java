@@ -41,7 +41,7 @@ public final class NumberUtils {
      * the scale will be defined via value.doubleValue() method call. And the scale will differ from the income.
      *
      * @return number of values after the comma
-     * @throws {@link NullPointerException} if the income is <code>null</code>
+     * @throws NullPointerException if the income is <code>null</code>
      */
     public static int getScale(Number value) {
         if (value == null) {
@@ -49,21 +49,15 @@ public final class NumberUtils {
         }
 
         if (value instanceof BigDecimal decimal) {
-            /**
-             * If BigDecimal the scale can be taken directly
-             */
+            // If BigDecimal the scale can be taken directly
             return decimal.scale();
         }
 
         if (isObjectFloatPointNumber(value)) {
-            /**
-             * Process as float point value
-             */
+            // Process as float point value
             return getScale(convertToDouble(value).doubleValue());
         }
-        /**
-         * Process as integer value
-         */
+        // Process as integer value
         return BigDecimal.valueOf(value.longValue()).scale();
     }
 

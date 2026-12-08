@@ -32,7 +32,7 @@ public class AlgoritmNodesCompiler {
     public AlgoritmNodesCompiler(IOpenClass returnType,
                                  CompileContext currentCompileContext,
                                  AlgorithmCompiler compiler) {
-        /** Label Manager that controls the labels. **/
+        // Label Manager that controls the labels.
         this.labelManager = compiler.getLabelManager();
         this.currentCompileContext = currentCompileContext;
         this.parameterConverter = new ParameterConverterManager(compiler, returnType);
@@ -44,7 +44,6 @@ public class AlgoritmNodesCompiler {
      *
      * @param nodes Nodes to compile.
      * @return Compiled code.
-     * @throws Exception If nodes have errors.
      */
     public List<RuntimeOperation> compileNodes(List<AlgorithmTreeNode> nodes, IBindingContext bindingContext) {
         return compileNestedNodes(nodes, bindingContext);

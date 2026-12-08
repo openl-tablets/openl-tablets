@@ -18,37 +18,36 @@ public class FileData {
      */
     public static final long UNDEFINED_SIZE = -1;
 
-    @Setter
     /**
      * The full path of the file from the root folder. The path MUST not start from the '/' symbol. The allowed folder
      * separator is '/' symbol.
      *
      * The full path name from the root folder.
      */
-    private String name;
     @Setter
+    private String name;
     /**
      * The file size in bytes. The size of the deleted file is undefined, but can be equals to the size of the deleted
      * file.
      *
      * The file size.
      */
-    private long size = UNDEFINED_SIZE;
     @Setter
+    private long size = UNDEFINED_SIZE;
     /**
      * The author of the last modification. Can be empty.
      *
      * The author of the last modification.
      */
-    private UserInfo author;
     @Setter
+    private UserInfo author;
     /**
      * The comment for the file. Can be empty.
      *
      * The file comment.
      */
-    private String comment;
     @Setter
+    private String comment;
     /**
      * The last modification time. This value is get from the repository system.
      * <p>
@@ -56,8 +55,8 @@ public class FileData {
      *
      * The time the file was last modified.
      */
-    private Date modifiedAt;
     @Setter
+    private Date modifiedAt;
     /**
      * The version of the file. This value is get from the repository system. The latest file in the history MUST have
      * the latest modification time.
@@ -66,8 +65,8 @@ public class FileData {
      *
      * The version (revision) of the file.
      */
-    private String version;
     @Setter
+    private String version;
     /**
      * The mark that the file was deleted. This value is get from the repository system.
      * <p>
@@ -75,15 +74,15 @@ public class FileData {
      *
      * True if the file was deleted.
      */
-    private boolean deleted;
     @Setter
+    private boolean deleted;
     /**
      * Branch where the file can be found. If repository does not support branching, it will be null.
      *
      * Branch name
      */
-    private String branch;
     @Setter
+    private String branch;
     /**
      * The id of the content of the file, such as a hash: two revisions with one id hold the same content.
      *
@@ -93,6 +92,7 @@ public class FileData {
      *
      * The id, or {@code null} when the repository gives none
      */
+    @Setter
     private String uniqueId;
     @Setter
     private Path path;

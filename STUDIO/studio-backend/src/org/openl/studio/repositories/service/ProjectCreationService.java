@@ -62,7 +62,7 @@ import org.openl.util.StringUtils;
 
 /**
  * Creates projects the same way the legacy repository tab does, wrapping the reusable creation
- * primitives (template resolvers + {@link ExcelFilesProjectCreator}). The project is built in the
+ * primitives (template resolvers + {@code ExcelFilesProjectCreator}). The project is built in the
  * current user's workspace, granted a CONTRIBUTOR ACL, and the resulting file data is returned. Each creation, copy
  * and grant is recorded in the audit log.
  */

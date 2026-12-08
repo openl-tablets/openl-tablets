@@ -675,7 +675,7 @@ public class RulesModuleBindingContext extends ModuleBindingContext {
          * the way a cell of a table is. A text given for a property of a list of the project must be a code of the
          * list.
          *
-         * @throws OutsideOfValidDomainException when the list of the project has no such code
+         * @throws org.openl.binding.impl.cast.OutsideOfValidDomainException when the list of the project has no such code
          */
         private @Nullable Object propertyValue(String propertyName, @Nullable Object value, IRuntimeEnv env) {
             var type = attributes.get(propertyName);
