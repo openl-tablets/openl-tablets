@@ -324,6 +324,23 @@ export const buildSimpleOrder = (
     return order
 }
 
+/** The business-mode snapshot fields at rest, so a fresh run or a view switch returns the view to its Run prompt. */
+const SIMPLE_SNAPSHOT_RESET = {
+    simpleTree: null,
+    simpleRunId: null,
+    simpleChildren: {},
+    simpleBranchState: {},
+    simpleTreeReleased: false,
+    simpleOrder: {},
+    simpleReady: false,
+    simpleLoading: false,
+    simpleSelectedKey: null,
+    simpleLastInspected: null,
+    simpleFocus: null,
+    simpleInspectFrame: null,
+    simpleUnreached: false,
+}
+
 const initialState = {
     projectId: null,
     tableId: null,
@@ -351,39 +368,10 @@ const initialState = {
     watch: null,
     rawTableCache: {},
     advanced: false,
-    simpleTree: null,
-    simpleRunId: null,
-    simpleChildren: {},
-    simpleBranchState: {},
-    simpleTreeReleased: false,
-    simpleOrder: {},
-    simpleReady: false,
-    simpleLoading: false,
-    simpleSelectedKey: null,
-    simpleLastInspected: null,
-    simpleFocus: null,
-    simpleInspectFrame: null,
-    simpleUnreached: false,
+    ...SIMPLE_SNAPSHOT_RESET,
     showDetailed: false,
     loading: false,
     error: null,
-}
-
-/** The business-mode snapshot fields at rest, so a fresh run or a view switch returns the view to its Run prompt. */
-const SIMPLE_SNAPSHOT_RESET = {
-    simpleTree: null,
-    simpleRunId: null,
-    simpleChildren: {},
-    simpleBranchState: {},
-    simpleTreeReleased: false,
-    simpleOrder: {},
-    simpleReady: false,
-    simpleLoading: false,
-    simpleSelectedKey: null,
-    simpleLastInspected: null,
-    simpleFocus: null,
-    simpleInspectFrame: null,
-    simpleUnreached: false,
 }
 
 // A settled run whose frames can still be inspected: paused at a step, or finished (completed/failed) with
