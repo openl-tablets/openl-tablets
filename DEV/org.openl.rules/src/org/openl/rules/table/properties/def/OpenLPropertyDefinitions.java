@@ -19,7 +19,6 @@ import org.openl.types.java.JavaOpenClass;
  * @author snshor Created Jul 21, 2009
  */
 public final class OpenLPropertyDefinitions {
-    private static final String FILTER_BY_USER_ROLE = "yes (coma separated filter specification by user role: category/role pairs)";
     static final String DATE_TIME_FORMAT = "MM/dd/yyyy hh:mm a";
     private static final String VERSION = "Version";
     private static final String FALSE_VALUE = "false";
@@ -35,7 +34,6 @@ public final class OpenLPropertyDefinitions {
                     "Deprecated. The name of the table displayed in OpenL Tablets")
                 .levels(InheritanceLevel.TABLE)
                 .constraints("unique in:module")
-                .securityFilter("no")
                 .errorSeverity(Severity.WARN)
                 .deprecation("removed")
                 .build(),
@@ -43,20 +41,17 @@ public final class OpenLPropertyDefinitions {
                     "The category of the table. For a two-level category use the <category>-<subcategory> format.")
                 .levels(InheritanceLevel.CATEGORY, InheritanceLevel.TABLE)
                 .constraints("no")
-                .securityFilter(FILTER_BY_USER_ROLE)
                 .build(),
             new Definition("createdBy", "Created By", "Info", String.class,
                     "A name of a user created the table in OpenL Studio")
                 .levels(InheritanceLevel.TABLE)
                 .constraints("no")
-                .securityFilter("no")
                 .system("currentUser", SystemValuePolicy.IF_BLANK_ONLY)
                 .build(),
             new Definition("createdOn", "Created On", "Info", Date.class,
                     "Date of the table creation in OpenL Studio")
                 .levels(InheritanceLevel.TABLE)
                 .constraints("no")
-                .securityFilter("no")
                 .format(DATE_TIME_FORMAT)
                 .system("currentDate", SystemValuePolicy.IF_BLANK_ONLY)
                 .build(),
@@ -64,14 +59,12 @@ public final class OpenLPropertyDefinitions {
                     "A name of a user last modified the table in OpenL Studio")
                 .levels(InheritanceLevel.TABLE)
                 .constraints("no")
-                .securityFilter("no")
                 .system("currentUser", SystemValuePolicy.ON_EACH_EDIT)
                 .build(),
             new Definition("modifiedOn", "Modified On", "Info", Date.class,
                     "The date of the last table modification in OpenL Studio")
                 .levels(InheritanceLevel.TABLE)
                 .constraints("no")
-                .securityFilter("no")
                 .format(DATE_TIME_FORMAT)
                 .system("currentDate", SystemValuePolicy.ON_EACH_EDIT)
                 .build(),
@@ -79,13 +72,11 @@ public final class OpenLPropertyDefinitions {
                     "Any additional information to clarify the use of the table")
                 .levels(InheritanceLevel.TABLE)
                 .constraints("no")
-                .securityFilter("no")
                 .build(),
             new Definition("tags", "Tags", "Info", String[].class,
                     "Comma separated tags to be used for search, navigation, etc")
                 .levels(InheritanceLevel.TABLE)
                 .constraints("no")
-                .securityFilter("no")
                 .build(),
             new Definition("version", VERSION, VERSION, String.class,
                     "Defines a version of this table. The “version” should be different for each table with the same signature and business dimensional properties values")
@@ -106,20 +97,17 @@ public final class OpenLPropertyDefinitions {
                 .levels(InheritanceLevel.TABLE)
                 .methods()
                 .constraints("unique in:module&regexp:([a-zA-Z_][a-zA-Z0-9_]*)")
-                .securityFilter("no")
                 .errorSeverity(Severity.ERROR)
                 .build(),
             new Definition("buildPhase", "Build Phase", "Dev", String.class,
                     "The property to be used for managing dependencies between build phases")
                 .levels(InheritanceLevel.MODULE, InheritanceLevel.CATEGORY, InheritanceLevel.TABLE)
                 .constraints("one of: common, vocabulary[N], main[N]")
-                .securityFilter("no")
                 .build(),
             new Definition("validateDT", "Validate DT", "Dev", org.openl.rules.enumeration.ValidateDTEnum.class,
                     "On/Off validation mode for the rule table")
                 .levels(InheritanceLevel.MODULE, InheritanceLevel.CATEGORY, InheritanceLevel.TABLE)
                 .tables(XlsNodeTypes.XLS_DT, XlsNodeTypes.XLS_PROPERTIES)
-                .securityFilter("no")
                 .build(),
             new Definition("failOnMiss", "Fail On Miss", "Dev", Boolean.class,
                     "Defines whether to raise an error in case no rules are matched")
@@ -180,28 +168,24 @@ public final class OpenLPropertyDefinitions {
                     "Controls generation additional properties with table structure details in an output model")
                 .levels(InheritanceLevel.MODULE, InheritanceLevel.CATEGORY, InheritanceLevel.TABLE)
                 .tables(XlsNodeTypes.XLS_SPREADSHEET, XlsNodeTypes.XLS_PROPERTIES)
-                .securityFilter("no")
                 .defaultValue(FALSE_VALUE)
                 .build(),
             new Definition("autoType", "Auto Type Discovery", "Dev", Boolean.class,
                     "Controls new Spreadsheet Auto Type Discovery feature.")
                 .levels(InheritanceLevel.MODULE, InheritanceLevel.CATEGORY, InheritanceLevel.TABLE)
                 .tables(XlsNodeTypes.XLS_SPREADSHEET, XlsNodeTypes.XLS_PROPERTIES)
-                .securityFilter("no")
                 .defaultValue("true")
                 .build(),
             new Definition("calculateAllCells", "Calculate All Cells", "Dev", Boolean.class,
                     "If true calculates all cells in the Spreadsheet, otherwise calculates only cells these are requred for a result. By default = true.")
                 .levels(InheritanceLevel.MODULE, InheritanceLevel.CATEGORY, InheritanceLevel.TABLE)
                 .tables(XlsNodeTypes.XLS_SPREADSHEET, XlsNodeTypes.XLS_PROPERTIES)
-                .securityFilter("no")
                 .defaultValue("true")
                 .build(),
             new Definition("parallel", "Concurrent Execution", "Dev", Boolean.class,
                     "Controls parallel execution feature. By default = false.")
                 .levels(InheritanceLevel.MODULE, InheritanceLevel.CATEGORY, InheritanceLevel.TABLE)
                 .methods(XlsNodeTypes.XLS_PROPERTIES)
-                .securityFilter("no")
                 .defaultValue(FALSE_VALUE)
                 .build() };
 
@@ -245,11 +229,6 @@ public final class OpenLPropertyDefinitions {
 
         Definition constraints(String constraints) {
             built.setConstraints(new Constraints(constraints));
-            return this;
-        }
-
-        Definition securityFilter(String filter) {
-            built.setSecurityFilter(filter);
             return this;
         }
 
