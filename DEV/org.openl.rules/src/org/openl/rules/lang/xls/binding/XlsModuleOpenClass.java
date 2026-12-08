@@ -117,7 +117,7 @@ public class XlsModuleOpenClass extends ModuleOpenClass {
     @Getter
     private final XlsDefinitions xlsDefinitions = new XlsDefinitions();
 
-    private SpreadsheetResultOpenClass spreadsheetResultOpenClass;
+    private final SpreadsheetResultOpenClass spreadsheetResultOpenClass;
 
     @Getter
     private ITableProperties globalTableProperties;

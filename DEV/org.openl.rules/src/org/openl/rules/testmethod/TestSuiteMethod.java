@@ -52,7 +52,7 @@ public class TestSuiteMethod extends ExecutableRulesMethod {
 
     private static final Pattern DASH_SEPARATOR = Pattern.compile("\\s-\\s");
     @Getter
-    private IOpenMethod testedMethod;
+    private final IOpenMethod testedMethod;
     private TestDescription[] tests;
     private Map<String, Integer> indexes;
     @Getter
