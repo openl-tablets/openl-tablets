@@ -103,11 +103,6 @@ vi.mock('./projects/CopyProjectModal', () => ({
     },
 }))
 
-vi.mock('./projects/TagsModal', () => ({ TagsModal: () => null }))
-
-vi.mock('./projects/BranchSelector', () => ({ BranchSelector: () => null }))
-
-
 vi.mock('./projects/AddFilesMenu', () => ({
     AddFilesDialogs: () => null,
     AddFilesMenu: () => null,
@@ -140,7 +135,6 @@ vi.mock('./projects/PublishPanel', () => ({ PublishPanel: () => null }))
 vi.mock('./projects/AccessPanel', () => ({ AccessPanel: () => null }))
 
 vi.mock('../services/files', () => ({
-    isEditableTextFile: () => true,
     getFileContent: vi.fn(),
     updateFileContent: vi.fn(),
     deleteFile: vi.fn(),
