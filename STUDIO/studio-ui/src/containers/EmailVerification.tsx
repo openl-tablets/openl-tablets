@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router'
 import { App, Button, Spin } from 'antd'
-import Logo from '../components/Logo'
+import { SplashCard } from '../components/SplashCard'
 import { apiCall } from '../services'
 import { errorHandler } from '../utils/errorHandling'
 import { useUserStore } from 'store'
@@ -100,53 +100,47 @@ export const EmailVerification = () => {
 
     if (status === 'success') {
         return (
-            <div className={styles.container}>
-                <div className={styles.card}>
-                    <Logo height={72} width={72} />
-                    <div className={styles.title}>{t('users:email_verified_title')}</div>
-                    <div className={styles.subTitle}>
-                        {t('users:email_verified_message')}<br /><br />
-                        <span className={styles.note}>
-                            {t('users:email_verified_redirect', { seconds: redirectCountdown })}
-                        </span>
-                    </div>
-                    <Button block onClick={() => reloadHome()} size="large" type="primary">
-                        {t('users:go_to_main_page')}
-                    </Button>
+            <SplashCard>
+                <div className={styles.title}>{t('users:email_verified_title')}</div>
+                <div className={styles.subTitle}>
+                    {t('users:email_verified_message')}<br /><br />
+                    <span className={styles.note}>
+                        {t('users:email_verified_redirect', { seconds: redirectCountdown })}
+                    </span>
                 </div>
-            </div>
+                <Button block onClick={() => reloadHome()} size="large" type="primary">
+                    {t('users:go_to_main_page')}
+                </Button>
+            </SplashCard>
         )
     }
     if (status === 'error') {
         return (
-            <div className={styles.container}>
-                <div className={styles.card}>
-                    <Logo height={72} width={72} />
-                    <div className={cx(styles.title, styles.titleError)}>{t('users:verification_failed_title')}</div>
-                    <div className={styles.subTitle}>
-                        {t('users:verification_failed_message_1')}<br /><br />
-                        {t('users:verification_failed_message_2')}
-                    </div>
-                    <div className={styles.note} style={{ textAlign: 'center', width: '100%' }}>
-                        {t('users:verification_failed_resend_prompt')}
-                        <Button
-                            block
-                            disabled={!userProfile?.username || cooldown > 0}
-                            loading={resendLoading}
-                            onClick={handleResend}
-                            style={{ marginTop: 12 }}
-                            type="primary"
-                        >
-                            {t('users:send_verification_email')}
-                        </Button>
-                        {cooldown > 0 && (
-                            <div style={{ marginTop: 8 }}>
-                                {t('users:resend_verification_email_timer', { seconds: cooldown })}
-                            </div>
-                        )}
-                    </div>
+            <SplashCard>
+                <div className={cx(styles.title, styles.titleError)}>{t('users:verification_failed_title')}</div>
+                <div className={styles.subTitle}>
+                    {t('users:verification_failed_message_1')}<br /><br />
+                    {t('users:verification_failed_message_2')}
                 </div>
-            </div>
+                <div className={styles.note} style={{ textAlign: 'center', width: '100%' }}>
+                    {t('users:verification_failed_resend_prompt')}
+                    <Button
+                        block
+                        disabled={!userProfile?.username || cooldown > 0}
+                        loading={resendLoading}
+                        onClick={handleResend}
+                        style={{ marginTop: 12 }}
+                        type="primary"
+                    >
+                        {t('users:send_verification_email')}
+                    </Button>
+                    {cooldown > 0 && (
+                        <div style={{ marginTop: 8 }}>
+                            {t('users:resend_verification_email_timer', { seconds: cooldown })}
+                        </div>
+                    )}
+                </div>
+            </SplashCard>
         )
     }
     return null
