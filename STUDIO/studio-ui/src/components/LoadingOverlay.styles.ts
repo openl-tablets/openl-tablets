@@ -1,8 +1,7 @@
 import { createStyles } from 'antd-style'
 
 export const useStyles = createStyles(({ css }) => ({
-    // Transparent click shield: blocks interaction without dimming the page,
-    // above every legacy popup (they use z-indexes below 10000).
+    // Transparent click shield: blocks interaction without dimming the page, above every popup.
     overlay: css`
         position: fixed;
         inset: 0;

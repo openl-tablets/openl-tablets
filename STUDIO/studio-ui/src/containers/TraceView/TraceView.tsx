@@ -84,7 +84,7 @@ const TraceView: React.FC = () => {
     const tableId = searchParams.get('tableId')
     const fromModule = searchParams.get('fromModule')
     const testRanges = searchParams.get('testRanges')
-    // The trace mode is chosen at launch (the Advanced tracer checkbox on the JSF page), not in this view.
+    // The trace mode is chosen at launch (the Advanced tracer checkbox of the launch dialog), not in this view.
     const advancedLaunch = searchParams.get('advanced') === 'true'
 
     const setRouteParams = useTraceStore(s => s.setRouteParams)

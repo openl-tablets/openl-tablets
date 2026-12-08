@@ -628,7 +628,7 @@ export const useTraceStore = create<DebugState>((set, get) => {
                 fromModule: fromModule ?? null,
                 testRanges: testRanges ?? null,
                 inputJson: inputJson ?? null,
-                // The launch fixes the mode (Advanced tracer checkbox on the JSF page); the view no longer
+                // The launch fixes the mode (Advanced tracer checkbox of the launch dialog); the view no longer
                 // toggles it. Default off — the business view.
                 ...(advanced !== undefined && { advanced }),
             })

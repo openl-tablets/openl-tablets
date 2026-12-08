@@ -90,18 +90,16 @@ const yesterday = formatDateTime('2026-10-29T18:20:19Z')!
 
 describe('LocalChangesView', () => {
     const open = vi.fn()
-    const reload = vi.fn()
 
     beforeEach(() => {
         vi.clearAllMocks()
         vi.mocked(getLocalHistory).mockResolvedValue(history)
         vi.mocked(restoreLocalHistory).mockResolvedValue()
         vi.stubGlobal('open', open)
-        vi.stubGlobal('ws', { nav: { reload } })
     })
 
     it('loads the selected module and compares the two most recently selected versions', async () => {
-        render(<LocalChangesView moduleName="Pricing" projectId="p1" />)
+        render(<LocalChangesView moduleName="Pricing" onRestored={vi.fn()} projectId="p1" />)
 
         expect(await screen.findByText(yesterday)).toBeInTheDocument()
         // the revision the module was opened at has no moment of its own
@@ -126,8 +124,9 @@ describe('LocalChangesView', () => {
         )
     })
 
-    it('restores a version, refreshes history and reloads the legacy workspace', async () => {
-        render(<LocalChangesView moduleName="Pricing" projectId="p1" />)
+    it('restores a version, refreshes history and tells the screen that opened it to read the module again', async () => {
+        const onRestored = vi.fn()
+        render(<LocalChangesView moduleName="Pricing" onRestored={onRestored} projectId="p1" />)
         await screen.findByText(yesterday)
 
         await userEvent.click(screen.getAllByRole('link', { name: 'browser.local_history.restore' })[0]!)
@@ -141,26 +140,13 @@ describe('LocalChangesView', () => {
         expect(notification.success).toHaveBeenCalledWith({
             title: 'browser.local_history.restore_succeeded',
         })
-        expect(reload).toHaveBeenCalledWith(true)
-    })
-
-    it('tells the screen that opened it to read the module again, instead of reloading the page', async () => {
-        const onRestored = vi.fn()
-        render(<LocalChangesView moduleName="Pricing" onRestored={onRestored} projectId="p1" />)
-        await screen.findByText(yesterday)
-
-        await userEvent.click(screen.getAllByRole('link', { name: 'browser.local_history.restore' })[0]!)
-        await userEvent.click(screen.getByText('confirm restore'))
-
-        // The React editor has no legacy workspace to reload: it reads the module again where it stands.
-        await waitFor(() => expect(onRestored).toHaveBeenCalledTimes(1))
-        expect(reload).not.toHaveBeenCalled()
+        expect(onRestored).toHaveBeenCalledOnce()
     })
 
     it('shows the empty state when the module has no local changes', async () => {
         vi.mocked(getLocalHistory).mockResolvedValue([])
 
-        render(<LocalChangesView moduleName="Pricing" projectId="p1" />)
+        render(<LocalChangesView moduleName="Pricing" onRestored={vi.fn()} projectId="p1" />)
 
         expect(await screen.findByText('browser.local_history.empty')).toBeInTheDocument()
         expect(screen.queryByTestId('compare-local-history')).toBeNull()

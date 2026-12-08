@@ -292,7 +292,7 @@ export const buildStyle = (maxWeight: number, token: GlobalToken) => {
 }
 
 /**
- * Detail passed from the legacy JSF page via the {@code openTableGraphModal} event.
+ * Detail passed by the editor via the {@code openTableGraphModal} event.
  */
 interface TableGraphModalDetail {
     projectId: string
