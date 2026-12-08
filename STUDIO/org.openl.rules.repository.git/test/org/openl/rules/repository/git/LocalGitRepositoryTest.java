@@ -261,7 +261,7 @@ class LocalGitRepositoryTest {
     }
 
     @Test
-    void testHistoryWhenMergeWithConflictAndChooseTheirs() throws IOException, GitAPIException {
+    void testHistoryWhenMergeWithConflictAndChooseTheirs() throws IOException {
         final var project1 = "rules/project1";
         final var file = project1 + "/file1";
         final var textInMaster = "In master";
@@ -316,7 +316,7 @@ class LocalGitRepositoryTest {
     }
 
     @Test
-    void testHistoryWhenMergeWithConflictAndChooseYours() throws IOException, GitAPIException {
+    void testHistoryWhenMergeWithConflictAndChooseYours() throws IOException {
         final var project1 = "rules/project1";
         final var file = project1 + "/file1";
         final var textInMaster = "In master";

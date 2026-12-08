@@ -3,6 +3,7 @@ package org.openl.rules.table.xls;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.fail;
 
+import java.io.Serial;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.StringTokenizer;
@@ -89,6 +90,7 @@ class MergedRegionsTest {
      */
     @RequiredArgsConstructor
     private static class DifferentCellsException extends Exception {
+        @Serial
         private static final long serialVersionUID = 1L;
         @Getter
         private final ICell resultCell;

@@ -53,7 +53,7 @@ class JdbcSidManagingAclServiceConcurrencyTest {
      */
     @Test
     @WithMockUser(value = "admin", authorities = "Administrators")
-    void concurrentGrantPermissionsForSameSid() throws Exception {
+    void concurrentGrantPermissionsForSameSid() {
         var threadCount = 5;
         var runId = UUID.randomUUID().toString();
         var sid = new PrincipalSid("newUser-" + runId);
@@ -113,7 +113,7 @@ class JdbcSidManagingAclServiceConcurrencyTest {
      */
     @Test
     @WithMockUser(value = "admin", authorities = "Administrators")
-    void concurrentGrantPermissionsForMultipleSids() throws Exception {
+    void concurrentGrantPermissionsForMultipleSids() {
         var threadCount = 8;
         var runId = UUID.randomUUID().toString();
         var barrier = new CyclicBarrier(threadCount);

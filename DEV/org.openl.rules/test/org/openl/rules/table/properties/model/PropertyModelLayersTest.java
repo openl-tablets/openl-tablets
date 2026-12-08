@@ -1,11 +1,13 @@
 package org.openl.rules.table.properties.model;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNotSame;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -71,8 +73,8 @@ class PropertyModelLayersTest {
         var policy = model.dimension("policy");
         assertNotNull(policy);
         assertEquals("[A-Z]{3}", shared.dimension("policy").pattern().pattern());
-        assertEquals(null, policy.pattern());
-        assertEquals(null, policy.patternMessage());
+        assertNull(policy.pattern());
+        assertNull(policy.patternMessage());
     }
 
     @Test
@@ -337,10 +339,10 @@ class PropertyModelLayersTest {
 
     @Test
     void onlyTheFilesOfTheDimensionsAndOfThePriorityAreRead() {
-        assertEquals(true, PropertyModelLoader.isRead("channel.properties"));
-        assertEquals(true, PropertyModelLoader.isRead("priority.conf"));
-        assertEquals(false, PropertyModelLoader.isRead("diagram.png"));
-        assertEquals(false, PropertyModelLoader.isRead("README.md"));
+        assertTrue(PropertyModelLoader.isRead("channel.properties"));
+        assertTrue(PropertyModelLoader.isRead("priority.conf"));
+        assertFalse(PropertyModelLoader.isRead("diagram.png"));
+        assertFalse(PropertyModelLoader.isRead("README.md"));
     }
 
     private static PropertyModel over(PropertyModel lower, String... namesAndTexts) {

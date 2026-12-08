@@ -2,6 +2,7 @@ package org.openl.binding.impl;
 
 import static org.junit.jupiter.params.provider.Arguments.arguments;
 
+import java.io.Serial;
 import java.io.Serializable;
 import java.math.BigInteger;
 import java.util.stream.Stream;
@@ -158,6 +159,7 @@ class MethodSearchTest extends AbstractMethodSearchTest {
     }
 
     public static class SecondClassWithMethods extends ClassWithMethods implements Serializable {
+        @Serial
         private static final long serialVersionUID = 1L;
 
         @Override
@@ -222,6 +224,7 @@ class MethodSearchTest extends AbstractMethodSearchTest {
     }
 
     public static class ThirdClassWithMethods extends SecondClassWithMethods {
+        @Serial
         private static final long serialVersionUID = 1L;
     }
 

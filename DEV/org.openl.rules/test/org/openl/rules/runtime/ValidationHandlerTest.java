@@ -196,7 +196,6 @@ class ValidationHandlerTest {
     }
 
     private static DomainOpenClass vocabulary() {
-        @SuppressWarnings("unchecked")
         var domain = mock(IDomain.class);
         when(domain.selectObject("bad")).thenReturn(false);
         when(domain.iterator()).thenReturn(List.of("good").iterator());

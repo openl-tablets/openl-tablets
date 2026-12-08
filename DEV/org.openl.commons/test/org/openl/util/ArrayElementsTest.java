@@ -100,7 +100,6 @@ class ArrayElementsTest {
         }
     }
 
-    @SuppressWarnings("DataFlowIssue")
     private static Object nullArray() {
         return null;
     }

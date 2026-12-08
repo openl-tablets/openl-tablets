@@ -296,7 +296,6 @@ class TableInputParserServiceImplTest {
     }
 
     private static IOpenMethod aliasVersion() {
-        @SuppressWarnings("unchecked")
         var domain = mock(IDomain.class);
         when(domain.selectObject("gamma")).thenReturn(false);
         when(domain.iterator()).thenReturn(List.of("alpha").iterator());
