@@ -2,11 +2,9 @@ import React, { useCallback, useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Button, Checkbox, Empty, Modal, Select, Skeleton, Space, Spin, Tooltip, Tree, Typography } from 'antd'
 import { ApartmentOutlined, CheckCircleFilled, SlidersOutlined } from '@ant-design/icons'
-import { createStyles, useTheme } from 'antd-style'
+import { useTheme } from 'antd-style'
 import type { ModuleTable } from 'types/tables'
 import { type CellSearchScope, cellScopeOf } from '../../services/modules'
-import { compileColorsOf } from '../projects/projectsTheme'
-import { LIST_PAGE_COLORS } from '../../styles/listPageTheme'
 import { useSharedStyles } from '../projects/sharedStyles'
 import { ResizableRail } from '../projects/ResizableRail'
 import { railFolded } from '../projects/RailFold'
@@ -24,62 +22,13 @@ import { useSearchScope } from '../../hooks/useSearchScope'
 import { useStoredSetting } from '../../hooks/useStoredSetting'
 import { useElementSize } from '../../hooks/useElementSize'
 import { HiddenByFilterNote } from './HiddenByFilterNote'
+import { useStyles } from './ModuleTablesTree.styles'
 
 /** The width the rail was last dragged to, kept so a reader who made room for long names keeps it. */
 const WIDTH_STORAGE_KEY = 'openl.module.rail.width'
 const WIDTH = { min: 180, max: 640, fallback: 256 }
 /** Whether the reader folded the rail away, kept for the next module. */
 const moduleRailFolded = railFolded('openl.module.rail.collapsed')
-
-const useStyles = createStyles(({ css, token }) => ({
-    /**
-     * A table switched off by its `active` property is written in the module but takes no part in the rules.
-     * The Editor drew it faint, and the rail keeps that: the row is read as present but out of play.
-     */
-    inactive: css`
-        opacity: 0.45;
-    `,
-    state: css`
-        padding: ${token.paddingSM}px ${token.padding}px;
-    `,
-    /** The note telling how many tables the type filter hides from the search. */
-    hidden: css`
-        padding: ${token.paddingXXS}px ${token.padding}px;
-    `,
-    /** A row with errors under it, named the way the Editor named it: in the error colour. */
-    broken: css`
-        color: ${compileColorsOf(token).errors};
-    `,
-    /** How many errors the row stands for, as the badge the Editor put at the end of the row. */
-    errors: css`
-        display: inline-block;
-        min-width: 17px;
-        padding: 0 ${token.paddingXXS}px;
-        border-radius: ${token.borderRadiusSM}px;
-        /* The fill of a solid badge: deepened until its white count reads at 4.5:1 in every theme. */
-        background: ${LIST_PAGE_COLORS.statusFailed};
-        color: ${token.colorTextLightSolid};
-        font-size: ${token.fontSizeSM}px;
-        line-height: ${token.fontSizeSM + 5}px;
-        text-align: center;
-    `,
-    /** Holds the mark over the table's own icon, which the tree draws in a box of its own width. */
-    marked: css`
-        position: relative;
-    `,
-    /**
-     * The mark on a table some test exercises, in the corner of that table's icon, as the Editor drew it.
-     * It sits over the icon rather than beside it: the tree gives a row one icon's width, and a second glyph
-     * on that line would push the name out of place.
-     */
-    tested: css`
-        position: absolute;
-        right: -2px;
-        bottom: 0;
-        color: ${compileColorsOf(token).ok};
-        font-size: ${token.fontSizeSM - 3}px;
-    `,
-}))
 
 /** One node as the tree draws it. */
 interface TreeDataNode {

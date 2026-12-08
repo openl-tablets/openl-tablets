@@ -3,8 +3,6 @@ import { errorMessage } from '../utils/errorMessage'
 import { Link, useNavigate, useParams } from 'react-router'
 import { useTranslation } from 'react-i18next'
 import { App, Alert, Skeleton } from 'antd'
-import { createStyles } from 'antd-style'
-import { fillColumn } from '../styles/fillColumn'
 import {
     isProjectModifiedConflict,
     setProjectStatus,
@@ -37,36 +35,11 @@ import { buildFileChangeMap } from './projects/fileChanges'
 import type { ProjectFileChange } from '../services/projectStatus'
 import { keptProjectRead, readProject, readProjectFiles } from '../services/keptReads'
 import { useReadAgain } from '../hooks/useReadAgain'
+import { useStyles } from './ProjectWorkspace.styles'
 
 /** One empty list for every project without pending changes, so the memo below it holds. */
 const NO_FILE_CHANGES: ProjectFileChange[] = []
 
-
-const useStyles = createStyles(({ css, token }) => ({
-    /** The page beside the rail of the Projects screen: the project, and the dialogs over it. */
-    page: css`
-        display: flex;
-        flex: 1;
-        min-width: 0;
-        min-height: 0;
-        background: ${token.colorBgContainer};
-    `,
-    body: css`
-        position: relative;
-        ${fillColumn}
-    `,
-    centered: css`
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        flex: 1;
-        padding: ${token.paddingXL}px;
-    `,
-    skeleton: css`
-        width: 480px;
-        max-width: 100%;
-    `,
-}))
 
 /**
  * What the page shows in place of a project it has not got: why the project could not be read, that the link leads

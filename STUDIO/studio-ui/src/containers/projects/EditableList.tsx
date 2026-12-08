@@ -2,7 +2,6 @@ import { useId, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Button, Input, Tooltip } from 'antd'
 import { DeleteOutlined, HolderOutlined, PlusOutlined } from '@ant-design/icons'
-import { createStyles } from 'antd-style'
 import {
     closestCenter,
     DndContext,
@@ -22,28 +21,7 @@ import {
 } from '@dnd-kit/sortable'
 import { CSS } from '@dnd-kit/utilities'
 import { useSharedStyles } from './sharedStyles'
-
-const useStyles = createStyles(({ css, token }) => ({
-    list: css`
-        display: flex;
-        flex-direction: column;
-        gap: ${token.marginXS}px;
-    `,
-    item: css`
-        display: flex;
-        align-items: center;
-        gap: ${token.marginXS}px;
-        min-width: 0;
-    `,
-    field: css`
-        flex: 1;
-        min-width: 0;
-    `,
-    add: css`
-        align-self: flex-start;
-        padding: 0;
-    `,
-}))
+import { useStyles } from './EditableList.styles'
 
 interface EditableListProps<T> {
     items: T[]

@@ -1,12 +1,12 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Alert, Checkbox, Empty, Modal, Skeleton, Table, Tag as AntTag, Tooltip, Typography } from 'antd'
 import type { ModalProps } from 'antd'
-import { createStyles } from 'antd-style'
 import { useTranslation } from 'react-i18next'
 import { ArrowRightOutlined } from '@ant-design/icons'
 import { apiCall } from '../../services'
 import { errorMessage } from '../../utils/errorMessage'
 import { jsonRequest } from '../../services/requests'
+import { useStyles } from './FillTagsModal.styles'
 
 /** What filling does with one derived tag value, as the backend reports it. */
 type TagFillState = 'assign' | 'create' | 'rejected' | 'keep'
@@ -51,53 +51,6 @@ export interface TagFillResult {
     /** Why the project could not be changed, when it was not. */
     blocker?: TagFillBlocker
 }
-
-const useStyles = createStyles(({ css, token }) => ({
-    row: css`
-        display: flex;
-        align-items: center;
-        flex-wrap: wrap;
-        gap: 6px;
-    `,
-    /** The tag type the value belongs to. */
-    type: css`
-        color: ${token.colorTextTertiary};
-    `,
-    /** White — the value is configured and will be assigned. */
-    assign: css`
-        background: ${token.colorBgContainer};
-        border-color: ${token.colorBorder};
-        color: ${token.colorText};
-    `,
-    /** Green — the value will be created for its extensible tag type and assigned. */
-    create: css`
-        background: ${token.colorSuccessBg};
-        border-color: ${token.colorSuccessBorder};
-        color: ${token.colorSuccessText};
-    `,
-    /** Red — the value is not configured and its tag type does not take new values. */
-    rejected: css`
-        background: ${token.colorErrorBg};
-        border-color: ${token.colorErrorBorder};
-        color: ${token.colorErrorText};
-    `,
-    /** Grey — the project already carries the value, nothing changes. */
-    keep: css`
-        background: ${token.colorFillTertiary};
-        border-color: ${token.colorBorderSecondary};
-        color: ${token.colorTextTertiary};
-    `,
-    /** A project name stays on one line, however long the result next to it is. */
-    project: css`
-        white-space: nowrap;
-    `,
-    /** The values a project got or could not get, above why it was left alone. */
-    result: css`
-        display: flex;
-        flex-direction: column;
-        gap: 4px;
-    `,
-}))
 
 /** Once the projects are filled, the window only closes: the footer keeps just the OK button, which reads Close. */
 const closeOnlyFooter: ModalProps['footer'] = (_, { OkBtn }) => <OkBtn />

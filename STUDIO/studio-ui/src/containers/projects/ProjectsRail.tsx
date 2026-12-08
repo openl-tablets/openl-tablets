@@ -2,7 +2,6 @@ import { useEffect } from 'react'
 import { oneOf, storedSetting } from '../../utils/localStore'
 import { useDragSize } from '../../components/ResizeHandle'
 import { Segmented } from 'antd'
-import { createStyles } from 'antd-style'
 import { useTranslation } from 'react-i18next'
 import type { Project } from '../../types/projects'
 import type { NodeFilters } from './projectGrouping'
@@ -13,6 +12,7 @@ import { ProjectsTree, type ProjectsSource } from './ProjectsTree'
 import { useStoredSetting } from '../../hooks/useStoredSetting'
 import type { ProjectFileChangeType } from '../../services/projectStatus'
 import { FoldedRail, FoldRailButton, railFolded } from './RailFold'
+import { useStyles } from './ProjectsRail.styles'
 
 /** What the rail shows: the facet filters, or the grouped project tree. */
 type RailMode = 'filters' | 'tree'
@@ -29,40 +29,6 @@ const DEFAULT_WIDTH = 256
 const railMode = storedSetting<RailMode>(STORAGE_KEY, 'filters', oneOf(['filters', 'tree']))
 
 const railCollapsed = railFolded(COLLAPSED_STORAGE_KEY)
-
-const useStyles = createStyles(({ css, token }) => ({
-    rail: css`
-        position: relative;
-        flex: none;
-    `,
-    /** The row the panel is folded and unfolded from, above whatever the panel shows. */
-    top: css`
-        padding: 8px 12px 0;
-    `,
-    segmented: css`
-        width: 100%;
-    `,
-    /** The edge the rail is dragged by; it widens on hover so it can be grabbed without aiming. */
-    resizer: css`
-        position: absolute;
-        top: 0;
-        right: -3px;
-        bottom: 0;
-        width: 6px;
-        height: auto;
-        margin: 0;
-        border: none;
-        background: transparent;
-        cursor: col-resize;
-        touch-action: none;
-        z-index: 2;
-
-        &:hover,
-        &:active {
-            background: ${token.colorPrimaryBorder};
-        }
-    `,
-}))
 
 interface ProjectsRailBaseProps {
     /** The design repositories, when the screen has read them; the tree manages without. */

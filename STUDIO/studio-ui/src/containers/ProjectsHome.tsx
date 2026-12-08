@@ -14,7 +14,7 @@ import {
 import { useTranslation } from 'react-i18next'
 import { App, Alert, Button, Empty, Skeleton, Spin } from 'antd'
 import { ClearOutlined, LoadingOutlined, PlusOutlined } from '@ant-design/icons'
-import { createStyles, useTheme } from 'antd-style'
+import { useTheme } from 'antd-style'
 import {
     getProject,
     isProjectModifiedConflict,
@@ -87,6 +87,7 @@ import {
 } from '../services/projectStatus'
 import { useReadAgain } from '../hooks/useReadAgain'
 import { preloadProjectScreensWhenIdle } from '../routes/projectScreens'
+import { useStyles } from './ProjectsHome.styles'
 
 /** The facet counts of the rail, counted in the browser from the projects it already holds. */
 interface ProjectFacets {
@@ -97,44 +98,6 @@ interface ProjectFacets {
 }
 
 const SEARCH_DEBOUNCE_MS = 300
-
-const useStyles = createStyles(({ css, token }) => ({
-    compileStrip: css`
-        display: inline-flex;
-        flex-wrap: wrap;
-        align-items: center;
-        gap: ${token.marginXXS}px ${token.marginSM}px;
-    `,
-    compileItem: css`
-        display: inline-flex;
-        align-items: center;
-        gap: ${token.marginXXS}px;
-        color: ${token.colorTextSecondary};
-    `,
-    compileNum: css`
-        color: ${token.colorText};
-        font-weight: 600;
-        font-variant-numeric: tabular-nums;
-    `,
-    /** The indexing note sits in the summary line, so it reads as part of it rather than as a button. */
-    indexingToggle: css`
-        height: auto;
-        padding: 0;
-        font-size: ${token.fontSizeSM}px;
-    `,
-    /** The indexing notice opens above the summary line that offers it. */
-    indexingBanner: css`
-        margin: ${token.marginXS}px ${token.margin}px;
-    `,
-    content: css`
-        position: relative;
-        overflow: hidden;
-    `,
-    scroll: css`
-        height: 100%;
-        overflow: auto;
-    `,
-}))
 
 /**
  * Compile states shown in the summary line under the list, ordered so what needs attention comes first. Clean

@@ -1,7 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { App, Alert, Button, Checkbox, Flex, Form, Space, Spin, Tooltip } from 'antd'
 import { DownloadOutlined, UploadOutlined } from '@ant-design/icons'
-import { createStyles } from 'antd-style'
 import { useTranslation } from 'react-i18next'
 import { apiCall, hasErrorCode, isApiHttpError } from '../../services'
 import { WIDTH_OF_FORM_LABEL_MODAL } from '../../constants'
@@ -12,33 +11,9 @@ import { MERGE_API_OPTIONS, mergeBranches } from './mergeBranches'
 import { BranchSelect } from '../projects/BranchSelect'
 import { getProjectBranches } from '../../services/repositories'
 import { jsonRequest } from '../../services/requests'
+import { useStyles } from './MergeBranchesStep.styles'
 
 const BYPASS_REQUIRED_CODE = 'openl.error.409.protected.branch.bypass.required'
-
-const useStyles = createStyles(({ css, token }) => ({
-    form: css`
-        .ant-form-item-row {
-            flex-wrap: nowrap;
-        }
-
-        .ant-form-item-label {
-            flex: 0 0 ${WIDTH_OF_FORM_LABEL_MODAL};
-            max-width: ${WIDTH_OF_FORM_LABEL_MODAL};
-        }
-
-        .ant-form-item-control {
-            flex: 1 1 0;
-            min-width: 0;
-        }
-    `,
-    branchField: css`
-        display: flex;
-        flex-direction: column;
-        gap: ${token.marginXS}px;
-        width: 100%;
-        min-width: 0;
-    `,
-}))
 
 interface MergeBranchesStepProps {
     projectId: string

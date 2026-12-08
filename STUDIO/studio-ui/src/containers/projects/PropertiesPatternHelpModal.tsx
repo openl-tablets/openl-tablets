@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next'
 import { Modal } from 'antd'
-import { createStyles } from 'antd-style'
+import { useStyles } from './PropertiesPatternHelpModal.styles'
 
 /** The property names a module-level pattern may carry, as the engine reads them. */
 const PROPERTY_NAMES = [
@@ -28,41 +28,6 @@ const SEVERAL_PATTERNS_EXAMPLE = [
     '%state%-%startRequestDate:yyyyMMdd%-%effectiveDate:yyyyMMdd%',
     'Common-%startRequestDate,effectiveDate:yyyyMMdd%',
 ].join('\n')
-
-const useStyles = createStyles(({ css, token }) => ({
-    body: css`
-        font-size: 13px;
-        line-height: 1.6;
-
-        p {
-            margin: 0 0 12px;
-        }
-
-        ul {
-            margin: 0 0 12px;
-            padding-left: 20px;
-        }
-
-        li {
-            margin-bottom: 8px;
-        }
-
-        code {
-            font-family: ${token.fontFamilyCode};
-            font-size: 12px;
-        }
-
-        pre {
-            margin: 6px 0 0;
-            padding: 8px 10px;
-            border-radius: ${token.borderRadiusSM}px;
-            background: ${token.colorFillQuaternary};
-            font-family: ${token.fontFamilyCode};
-            font-size: 12px;
-            white-space: pre-wrap;
-        }
-    `,
-}))
 
 interface PropertiesPatternHelpModalProps {
     open: boolean
