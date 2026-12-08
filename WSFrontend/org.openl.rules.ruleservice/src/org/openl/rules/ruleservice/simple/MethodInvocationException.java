@@ -15,12 +15,6 @@ public class MethodInvocationException extends RuleServiceException {
     private static final long serialVersionUID = 6506393788240623317L;
 
     /**
-     * Constructs a new MethodInvocationException
-     */
-    public MethodInvocationException() {
-    }
-
-    /**
      * Constructs a new MethodInvocationException with the specified detail message
      *
      * @param message the detail message (which is saved for later retrieval by the {@link #getMessage()} method).

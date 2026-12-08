@@ -13,12 +13,6 @@ public class RuleServiceRuntimeException extends RuntimeException {
     private static final long serialVersionUID = -5355895091110317542L;
 
     /**
-     * Constructs a new RuleServiceException.
-     */
-    public RuleServiceRuntimeException() {
-    }
-
-    /**
      * Constructs a new RuleServiceException with the specified detail message and cause.
      *
      * @param message the detail message (which is saved for later retrieval by the {@link #getMessage()} method).

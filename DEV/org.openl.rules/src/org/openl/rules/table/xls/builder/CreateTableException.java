@@ -6,13 +6,6 @@ package org.openl.rules.table.xls.builder;
 public class CreateTableException extends Exception {
 
     /**
-     * Constructs a new exception with <code>null</code> as its detail message. The cause is not initialized, and may
-     * subsequently be initialized by a call to {@link #initCause}.
-     */
-    public CreateTableException() {
-    }
-
-    /**
      * Constructs a new exception with the specified detail message. The cause is not initialized, and may subsequently
      * be initialized by a call to {@link #initCause}.
      *

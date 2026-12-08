@@ -9,9 +9,6 @@ public class FormulaFormatter implements IFormatter {
 
     private IFormatter formulaResultFormatter;
 
-    public FormulaFormatter() {
-    }
-
     public FormulaFormatter(IFormatter formulaResultFormatter) {
         if (formulaResultFormatter instanceof FormulaFormatter) {
             throw new IllegalArgumentException();
