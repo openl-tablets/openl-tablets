@@ -1103,7 +1103,7 @@ public final class DecisionTableHelper {
         if (resultList == null) {
             resultList = bestFuzzyResultsMap.entrySet().stream().filter(e -> {
                 final var eParamIndex = fuzzyContext.getParameterTokens().getParameterIndex(e.getKey());
-                return paramIndex == eParamIndex && Arrays.equals(paramFieldsChain,
+                return Objects.equals(paramIndex, eParamIndex) && Arrays.equals(paramFieldsChain,
                         fuzzyContext.getParameterTokens().getFieldsChain(e.getKey()));
             }).map(Entry::getValue).findFirst().orElse(null);
             if (resultList == null) {
@@ -2468,9 +2468,7 @@ public final class DecisionTableHelper {
 
         var matchType = MatchType.STRICT;
         for (MatchType mt : matchTypes) {
-            var itr = methodParametersUsedInExpression.iterator();
-            while (itr.hasNext()) {
-                var param = itr.next();
+            for (var param : methodParametersUsedInExpression) {
                 if (methodParametersToRename.containsKey(param)) {
                     continue;
                 }

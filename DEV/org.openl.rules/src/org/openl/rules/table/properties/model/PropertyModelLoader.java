@@ -746,8 +746,7 @@ public final class PropertyModelLoader {
                 return priority;
             }
             var base = PropertyModel.builtIn().priority();
-            var mine = priority;
-            if (priority.equals(base) || model.lower().stream().anyMatch(lower -> lower.priority() == mine)) {
+            if (priority.equals(base) || model.lower().stream().anyMatch(lower -> lower.priority() == priority)) {
                 return rules;
             }
             if (!rules.equals(base)) {

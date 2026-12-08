@@ -39,7 +39,7 @@ final class BoundNodeAnalyzingUtils {
     private static boolean ifNodeMayCompleteNormally(IfNode ifNode) {
         if (ifNode.getConditionNode() instanceof LiteralBoundNode literal
                 && literal.getValue() instanceof Boolean value) {
-            return nodeMayCompleteNormally(value.booleanValue() ? ifNode.getThenNode() : ifNode.getElseNode());
+            return nodeMayCompleteNormally(value ? ifNode.getThenNode() : ifNode.getElseNode());
         }
         return nodeMayCompleteNormally(ifNode.getThenNode()) || nodeMayCompleteNormally(ifNode.getElseNode());
     }
