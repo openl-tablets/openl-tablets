@@ -28,7 +28,7 @@ import org.openl.vm.IRuntimeEnv;
  *
  * @author PUdalau
  */
-public class TypeBindingContext extends BindingContextDelegator {
+public final class TypeBindingContext extends BindingContextDelegator {
     private final VariableInContextFinder context;
     private final ILocalVar localVar;
     private final @Nullable ILocalVar variable;

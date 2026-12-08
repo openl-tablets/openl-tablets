@@ -22,7 +22,7 @@ import org.openl.security.acl.repository.AclRepositoryType;
 @Schema(description = "Identifies the target resource to apply ACL rules")
 @JsonDeserialize(builder = AclResourceRef.Builder.class)
 @Getter
-public class AclResourceRef {
+public final class AclResourceRef {
 
     public static final Comparator<AclResourceRef> COMPARATOR = Comparator.comparing(AclResourceRef::getRepositoryType)
             .thenComparing(AclResourceRef::getRepositoryId, Comparator.nullsFirst(Comparator.naturalOrder()))
@@ -84,7 +84,7 @@ public class AclResourceRef {
     @JsonPOJOBuilder(withPrefix = "")
     @Setter
     @Accessors(fluent = true)
-    public static class Builder {
+    public static final class Builder {
         private String repositoryId;
         private String projectName;
         private AclRepositoryType repositoryType = AclRepositoryType.DESIGN;

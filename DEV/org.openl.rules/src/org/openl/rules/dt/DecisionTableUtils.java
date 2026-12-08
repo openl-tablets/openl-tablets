@@ -12,7 +12,7 @@ import org.openl.syntax.ISyntaxNode;
 import org.openl.syntax.impl.IdentifierNode;
 import org.openl.types.impl.CompositeMethod;
 
-public class DecisionTableUtils {
+public final class DecisionTableUtils {
 
     private DecisionTableUtils() {
     }

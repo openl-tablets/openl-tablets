@@ -355,7 +355,7 @@ public class S3Repository implements Repository, Closeable {
         }
     }
 
-    private class S3RevisionGetter implements RevisionGetter {
+    private final class S3RevisionGetter implements RevisionGetter {
 
         @Override
         public Object getRevision() {

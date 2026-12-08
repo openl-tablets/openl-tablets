@@ -12,7 +12,7 @@ import org.openl.security.acl.permission.AclRole;
 import org.openl.security.acl.repository.AclRepositoryType;
 
 @Schema(description = "ACL Repository Model")
-public class AclRepositoryModel {
+public final class AclRepositoryModel {
 
     @Getter
     @JsonView({AclView.Repository.class, AclView.Root.class})
@@ -132,7 +132,7 @@ public class AclRepositoryModel {
         }
     }
 
-    public static class RepositoryBuilder extends RootRepositoryBuilder<RepositoryBuilder> {
+    public static final class RepositoryBuilder extends RootRepositoryBuilder<RepositoryBuilder> {
         private String name;
 
         private RepositoryBuilder() {
@@ -150,7 +150,7 @@ public class AclRepositoryModel {
         }
     }
 
-    public static class SidRepositoryBuilder extends ABuilder<SidRepositoryBuilder> {
+    public static final class SidRepositoryBuilder extends ABuilder<SidRepositoryBuilder> {
         private AclSubject sid;
 
         private SidRepositoryBuilder() {

@@ -10,7 +10,7 @@ import org.openl.util.text.TextInfo;
  *
  * @author Eugene Biruk
  */
-public class ConstructorNodeCreator implements NodeUsageCreator {
+public final class ConstructorNodeCreator implements NodeUsageCreator {
 
     private ConstructorNodeCreator() {
     }
@@ -46,7 +46,7 @@ public class ConstructorNodeCreator implements NodeUsageCreator {
         return Optional.of(new ConstructorUsage(constructorNode, pstart + startIndex, pend + startIndex, method));
     }
 
-    private static class Holder {
+    private static final class Holder {
         private static final ConstructorNodeCreator INSTANCE = new ConstructorNodeCreator();
     }
 

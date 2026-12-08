@@ -21,7 +21,7 @@ import org.openl.rules.spring.openapi.OpenApiUtils;
 /**
  * Information holder for methods of Spring REST Controllers
  */
-public class MethodInfo {
+public final class MethodInfo {
 
     private static final String[] ALL_MEDIA_TYPES = {MediaType.ALL_VALUE};
 
@@ -77,7 +77,7 @@ public class MethodInfo {
                 .equals(consumes[0]) || MediaType.MULTIPART_FORM_DATA_VALUE.equals(consumes[0]));
     }
 
-    public static class Builder {
+    public static final class Builder {
 
         private final HandlerMethod handler;
         private final String[] produces;

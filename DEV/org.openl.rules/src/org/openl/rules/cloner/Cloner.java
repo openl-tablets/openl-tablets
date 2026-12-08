@@ -75,7 +75,7 @@ import org.openl.types.IOpenMember;
  *
  * @author Yury Molchan
  */
-public class Cloner {
+public final class Cloner {
 
     private Cloner() {
         // Utility class

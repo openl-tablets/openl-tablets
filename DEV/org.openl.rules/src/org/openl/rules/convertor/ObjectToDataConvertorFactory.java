@@ -27,7 +27,7 @@ import org.openl.util.RuntimeExceptionWrapper;
  *
  * @author PUdalau
  */
-public class ObjectToDataConvertorFactory {
+public final class ObjectToDataConvertorFactory {
 
     private ObjectToDataConvertorFactory() {
         // Utility class

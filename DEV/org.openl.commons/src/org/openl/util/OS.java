@@ -5,7 +5,7 @@ import java.util.Locale;
 /**
  * Util class to get operating system information.
  */
-public class OS {
+public final class OS {
 
     private OS() {
     }

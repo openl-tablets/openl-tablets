@@ -30,9 +30,9 @@ public class UniqueMethodParameterNamesValidator implements IOpenLValidator {
     }
 
     private static class ParameterNameKey implements ParameterKey {
-        String name;
+        final String name;
         @Getter
-        IOpenMethod method;
+        final IOpenMethod method;
 
         public ParameterNameKey(String name, IOpenMethod method) {
             this.name = Objects.requireNonNull(name, "name cannot be null");
@@ -56,8 +56,8 @@ public class UniqueMethodParameterNamesValidator implements IOpenLValidator {
     }
 
     private static class MethodPairKey {
-        IOpenMethod methodA;
-        IOpenMethod methodB;
+        final IOpenMethod methodA;
+        final IOpenMethod methodB;
 
         public MethodPairKey(IOpenMethod methodA, IOpenMethod methodB) {
             this.methodA = Objects.requireNonNull(methodA, "methodA cannot be null");

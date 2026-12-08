@@ -48,7 +48,7 @@ import org.openl.util.CollectionUtils;
 import org.openl.util.StringUtils;
 
 @Slf4j
-public class OpenLOpenAPIUtils {
+public final class OpenLOpenAPIUtils {
 
     public static final String APPLICATION_JSON = "application/json";
     public static final String TEXT_PLAIN = "text/plain";

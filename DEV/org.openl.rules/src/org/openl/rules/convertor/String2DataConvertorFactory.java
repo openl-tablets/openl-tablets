@@ -33,7 +33,7 @@ import org.openl.types.IOpenClass;
 /**
  * @author snshor
  */
-public class String2DataConvertorFactory {
+public final class String2DataConvertorFactory {
 
     private String2DataConvertorFactory() {
         // Utility class

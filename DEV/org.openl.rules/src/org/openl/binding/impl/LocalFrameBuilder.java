@@ -27,7 +27,7 @@ import org.openl.vm.IRuntimeEnv;
  */
 public class LocalFrameBuilder {
     @RequiredArgsConstructor(access = AccessLevel.PRIVATE)
-    private static class LocalVar extends ADefaultOpenField implements ILocalVar {
+    private static final class LocalVar extends ADefaultOpenField implements ILocalVar {
         private final String namespace;
         private final String name;
         private final int indexInLocalFrame;

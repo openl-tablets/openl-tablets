@@ -11,7 +11,7 @@ import org.openl.gen.AnnotationDescription.AnnotationProperty;
  *
  * @author Vladyslav Pikus
  */
-public class AnnotationDescriptionBuilder {
+public final class AnnotationDescriptionBuilder {
 
     private final String annotationType;
 

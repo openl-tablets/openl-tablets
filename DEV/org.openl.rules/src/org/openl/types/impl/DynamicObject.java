@@ -76,7 +76,7 @@ public class DynamicObject implements IDynamicObject {
         return printer.getBuffer().toString();
     }
 
-    private static class DONIcePrinterAdaptor extends NicePrinterAdaptor {
+    private static final class DONIcePrinterAdaptor extends NicePrinterAdaptor {
 
         @Override
         protected String getTypeName(Object obj) {

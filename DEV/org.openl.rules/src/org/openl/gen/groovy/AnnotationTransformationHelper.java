@@ -8,7 +8,7 @@ import org.objectweb.asm.Type;
 import org.openl.gen.AnnotationDescription;
 import org.openl.gen.TypeDescription;
 
-public class AnnotationTransformationHelper {
+public final class AnnotationTransformationHelper {
 
     private AnnotationTransformationHelper() {
     }

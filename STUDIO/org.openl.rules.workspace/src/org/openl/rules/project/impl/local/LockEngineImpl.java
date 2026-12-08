@@ -6,7 +6,7 @@ import org.openl.rules.lock.LockInfo;
 import org.openl.rules.lock.LockManager;
 import org.openl.rules.project.abstraction.LockEngine;
 
-public class LockEngineImpl implements LockEngine {
+public final class LockEngineImpl implements LockEngine {
     public static final String LOCKS_FOLDER_NAME = ".locks";
     private final LockManager lockManager;
 

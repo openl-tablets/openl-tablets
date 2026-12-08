@@ -31,7 +31,7 @@ final class OpenLGroovyCompilerCustomizer extends CompilationCustomizer {
 
     private final Annotation[] ifMissedIgnoreAnnotations;
 
-    private static class OpenLGroovyCompilerCustomizerHolder {
+    private static final class OpenLGroovyCompilerCustomizerHolder {
         private static final OpenLGroovyCompilerCustomizer INSTANCE = new OpenLGroovyCompilerCustomizer(
                 CompilePhase.CONVERSION);
     }
@@ -41,8 +41,8 @@ final class OpenLGroovyCompilerCustomizer extends CompilationCustomizer {
     }
 
     private static class Annotation {
-        String packageName;
-        String nameWithoutPackage;
+        final String packageName;
+        final String nameWithoutPackage;
 
         public Annotation(String packageName, String annotationName) {
             this.packageName = packageName;

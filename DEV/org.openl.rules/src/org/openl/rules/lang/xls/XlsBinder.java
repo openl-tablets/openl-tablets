@@ -104,7 +104,7 @@ import org.openl.vm.IRuntimeEnv;
 @RequiredArgsConstructor
 public class XlsBinder implements IOpenBinder {
 
-    private static class BinderFactoryHolder {
+    private static final class BinderFactoryHolder {
         private static final Map<String, AXlsTableBinder> INSTANCE;
 
         private static final String[][] BINDERS = {
@@ -1080,7 +1080,7 @@ public class XlsBinder implements IOpenBinder {
         }
     }
 
-    private static class SyntaxNodeExceptionHolder {
+    private static final class SyntaxNodeExceptionHolder {
 
         private final List<SyntaxNodeException> syntaxNodeExceptions = new ArrayList<>();
 

@@ -11,7 +11,7 @@ import java.nio.charset.StandardCharsets;
  *
  * @author Yury Molchan
  */
-public class IOUtils {
+public final class IOUtils {
 
     private IOUtils() {
         // Utility class

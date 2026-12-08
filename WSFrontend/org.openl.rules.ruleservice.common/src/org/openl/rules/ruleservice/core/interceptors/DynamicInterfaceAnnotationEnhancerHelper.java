@@ -35,7 +35,7 @@ public final class DynamicInterfaceAnnotationEnhancerHelper {
     private DynamicInterfaceAnnotationEnhancerHelper() {
     }
 
-    private static class DynamicInterfaceAnnotationEnhancerClassVisitor extends ClassVisitor {
+    private static final class DynamicInterfaceAnnotationEnhancerClassVisitor extends ClassVisitor {
         private static final String DECORATED_CLASS_NAME_SUFFIX = "$Intercepted";
 
         private final Class<?> templateClass;

@@ -596,7 +596,7 @@ abstract class DBRepository implements Repository, Closeable {
         }
     }
 
-    private class DBRepositoryRevisionGetter implements RevisionGetter {
+    private final class DBRepositoryRevisionGetter implements RevisionGetter {
 
         @Override
         public @Nullable Object getRevision() {

@@ -20,7 +20,7 @@ import org.openl.rules.spring.openapi.OpenApiUtils;
  * Information holder for methods from beans annotated with
  * {@link org.springframework.web.bind.annotation.ControllerAdvice}
  */
-public class ExceptionHandlerInfo {
+public final class ExceptionHandlerInfo {
 
     @Getter
     private final Class<?> controllerAdviceBeanType;
@@ -44,7 +44,7 @@ public class ExceptionHandlerInfo {
         this.statusCode = from.statusCode;
     }
 
-    public static class Builder {
+    public static final class Builder {
 
         private final Class<?> controllerAdviceBeanType;
         private final Method method;

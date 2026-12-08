@@ -24,7 +24,7 @@ import org.openl.util.ClassUtils;
  */
 public class NicePrinterAdaptor {
 
-    private static class MapEntryComparator<K, V> implements Comparator<Map.Entry<K, V>> {
+    private static final class MapEntryComparator<K, V> implements Comparator<Map.Entry<K, V>> {
 
         @Override
         public int compare(Map.Entry<K, V> e1, Map.Entry<K, V> e2) {

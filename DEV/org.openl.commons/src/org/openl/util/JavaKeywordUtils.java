@@ -2,7 +2,7 @@ package org.openl.util;
 
 import java.util.Set;
 
-public class JavaKeywordUtils {
+public final class JavaKeywordUtils {
 
     private JavaKeywordUtils() {
         // Utility class

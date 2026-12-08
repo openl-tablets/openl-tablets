@@ -56,7 +56,7 @@ public class DecisionTableLoader {
 
     private static final int MAX_COLUMNS_IN_DT = 100;
 
-    private static class TableStructure {
+    private static final class TableStructure {
         private final List<IBaseCondition> conditions = new ArrayList<>();
         private final List<IBaseAction> actions = new ArrayList<>();
         private boolean hasReturnAction;
@@ -538,7 +538,7 @@ public class DecisionTableLoader {
         return tableBody;
     }
 
-    private static class CompilationErrors {
+    private static final class CompilationErrors {
         @Getter
         private final List<SyntaxNodeException> bindingSyntaxNodeException;
         private final Collection<OpenLMessage> openLMessages;

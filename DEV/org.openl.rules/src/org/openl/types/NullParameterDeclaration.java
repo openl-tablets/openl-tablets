@@ -1,6 +1,6 @@
 package org.openl.types;
 
-public class NullParameterDeclaration implements IParameterDeclaration {
+public final class NullParameterDeclaration implements IParameterDeclaration {
 
     public static final NullParameterDeclaration the = new NullParameterDeclaration();
 

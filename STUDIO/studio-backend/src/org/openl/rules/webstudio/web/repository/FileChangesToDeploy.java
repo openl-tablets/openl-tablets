@@ -73,7 +73,7 @@ class FileChangesToDeploy implements Iterable<FileItem>, Closeable {
      * Iterates over the files of every project to deploy, one project after another, and then over what the
      * deployment carries from the Maven repository that the projects do not hold themselves.
      */
-    private class DeploymentFilesIterator implements Iterator<FileItem> {
+    private final class DeploymentFilesIterator implements Iterator<FileItem> {
         private int descriptorIndex;
         private Iterator<FileItem> projectIterator;
         private boolean extrasStarted;
@@ -234,7 +234,7 @@ class FileChangesToDeploy implements Iterable<FileItem>, Closeable {
         openedStream = null;
     }
 
-    private class FolderIterator implements Iterator<FileItem> {
+    private final class FolderIterator implements Iterator<FileItem> {
         private final Repository baseRepo;
         private final List<FileData> files;
         private final String projectName;

@@ -60,7 +60,7 @@ public class SimpleRulesView extends ExecutableView {
     @JsonPOJOBuilder(withPrefix = "")
     @Setter
     @Accessors(fluent = true)
-    public static class Builder extends ExecutableView.Builder<Builder> {
+    public static final class Builder extends ExecutableView.Builder<Builder> {
 
         private Boolean collect;
         private List<SimpleRuleHeaderView> headers;

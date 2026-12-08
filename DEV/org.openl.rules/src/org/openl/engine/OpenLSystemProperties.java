@@ -4,7 +4,7 @@ import java.util.Map;
 
 import org.openl.util.BooleanUtils;
 
-public class OpenLSystemProperties {
+public final class OpenLSystemProperties {
 
     public static final String DISPATCHING_VALIDATION = "dispatching.validation";
 

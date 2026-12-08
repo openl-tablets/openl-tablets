@@ -9,7 +9,7 @@ import java.util.Objects;
  *
  * @author Vladyslav Pikus
  */
-public class MethodParameterBuilder {
+public final class MethodParameterBuilder {
 
     private final String parameterType;
     private final List<AnnotationDescription> annotations = new ArrayList<>();

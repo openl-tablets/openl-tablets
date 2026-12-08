@@ -5,7 +5,7 @@ import java.util.Map;
 /**
  * @author Yury Molchan
  */
-class MapComparator extends GenericComparator<Map<?, ?>> {
+final class MapComparator extends GenericComparator<Map<?, ?>> {
 
     static final TestResultComparator INSTANCE = new MapComparator();
 

@@ -10,7 +10,7 @@ import com.fasterxml.jackson.databind.annotation.JsonPOJOBuilder;
  * @author Vladyslav Pikus
  */
 @JsonDeserialize(builder = SimpleRuleHeaderView.Builder.class)
-public class SimpleRuleHeaderView extends ARuleHeaderView {
+public final class SimpleRuleHeaderView extends ARuleHeaderView {
 
     private SimpleRuleHeaderView(Builder builder) {
         super(builder);
@@ -22,7 +22,7 @@ public class SimpleRuleHeaderView extends ARuleHeaderView {
     }
 
     @JsonPOJOBuilder(withPrefix = "")
-    public static class Builder extends ARuleHeaderView.Builder<Builder> {
+    public static final class Builder extends ARuleHeaderView.Builder<Builder> {
 
         private Builder() {
         }

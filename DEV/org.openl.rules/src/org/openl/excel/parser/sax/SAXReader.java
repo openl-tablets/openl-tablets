@@ -311,7 +311,7 @@ public class SAXReader implements ExcelReader {
     }
 
     @RequiredArgsConstructor(access = AccessLevel.PRIVATE)
-    private static class ReadOnlyOPCPackage implements AutoCloseable {
+    private static final class ReadOnlyOPCPackage implements AutoCloseable {
         final OPCPackage pck;
 
         static ReadOnlyOPCPackage open(String fileName) throws InvalidFormatException {

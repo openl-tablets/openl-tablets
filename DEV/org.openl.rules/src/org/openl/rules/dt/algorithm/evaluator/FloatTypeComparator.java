@@ -13,7 +13,7 @@ import org.openl.rules.helpers.NumberUtils;
  * <p>{@code NaN} equals only {@code NaN}, and an infinity equals only the infinity of the same sign. Neither equals a
  * finite number.
  */
-public class FloatTypeComparator implements Comparator<Object> {
+public final class FloatTypeComparator implements Comparator<Object> {
     private static final FloatTypeComparator INSTANCE = new FloatTypeComparator();
 
     private FloatTypeComparator() {

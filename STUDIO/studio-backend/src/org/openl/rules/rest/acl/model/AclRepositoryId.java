@@ -13,7 +13,7 @@ import lombok.experimental.Accessors;
 import org.openl.security.acl.repository.AclRepositoryType;
 
 @Schema(implementation = String.class)
-public class AclRepositoryId {
+public final class AclRepositoryId {
 
     private static final String ID_SEPARATOR = ":";
 
@@ -61,7 +61,7 @@ public class AclRepositoryId {
 
     @Setter
     @Accessors(fluent = true)
-    public static class Builder {
+    public static final class Builder {
         private AclRepositoryType type;
         private String id;
 

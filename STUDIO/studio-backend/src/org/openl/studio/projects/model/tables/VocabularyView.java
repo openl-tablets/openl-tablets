@@ -17,7 +17,7 @@ import org.openl.util.CollectionUtils;
  * @author Vladyslav Pikus
  */
 @JsonDeserialize(builder = VocabularyView.Builder.class)
-public class VocabularyView extends TableView implements EditableTableView {
+public final class VocabularyView extends TableView implements EditableTableView {
 
     private static final int BASE_BODY_WIDTH = 1;
 
@@ -58,7 +58,7 @@ public class VocabularyView extends TableView implements EditableTableView {
     @JsonPOJOBuilder(withPrefix = "")
     @Setter
     @Accessors(fluent = true)
-    public static class Builder extends TableView.Builder<Builder> {
+    public static final class Builder extends TableView.Builder<Builder> {
         private String type;
         private Collection<VocabularyValueView> values;
 

@@ -491,7 +491,7 @@ public final class MethodSearch {
     }
 
     @RequiredArgsConstructor(access = AccessLevel.PRIVATE)
-    private static class Match {
+    private static final class Match {
         @Getter
         private final IOpenMethod method;
         private final IOpenClass[] originalCallParams;

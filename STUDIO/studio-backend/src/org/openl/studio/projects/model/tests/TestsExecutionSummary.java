@@ -11,7 +11,7 @@ import lombok.Singular;
 import org.openl.rules.repository.api.Pageable;
 import org.openl.studio.common.model.PageResponse;
 
-public class TestsExecutionSummary extends PageResponse<TestCaseExecutionResult> {
+public final class TestsExecutionSummary extends PageResponse<TestCaseExecutionResult> {
 
     @Getter
     @Parameter(description = "Total execution time of all tests in milliseconds")

@@ -10,7 +10,7 @@ import lombok.experimental.Accessors;
 
 import org.openl.studio.common.model.GenericView;
 
-public class ProjectDependencyViewModel extends AProjectViewModel {
+public final class ProjectDependencyViewModel extends AProjectViewModel {
 
     @Parameter(description = "Whether the dependency's branch is protected")
     @JsonView(GenericView.Full.class)
@@ -69,7 +69,7 @@ public class ProjectDependencyViewModel extends AProjectViewModel {
 
     @Setter
     @Accessors(fluent = true)
-    public static class Builder extends ABuilder<Builder> {
+    public static final class Builder extends ABuilder<Builder> {
 
         private boolean branchProtected;
         private boolean branchDefault;

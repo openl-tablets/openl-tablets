@@ -17,7 +17,7 @@ import org.openl.syntax.impl.UnaryNode;
 import org.openl.types.IOpenClass;
 import org.openl.types.IOpenField;
 
-class FullClassnameSupport {
+final class FullClassnameSupport {
 
     private FullClassnameSupport() {
         // Utility class

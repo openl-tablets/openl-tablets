@@ -2,7 +2,7 @@ package org.openl.rules.dt.storage;
 
 import org.openl.rules.dt.DTScale;
 
-public class StorageFactory {
+public final class StorageFactory {
 
     private StorageFactory() {
         // Utility class

@@ -46,7 +46,7 @@ import org.jspecify.annotations.Nullable;
 @JsonDeserialize(builder = RawTableView.Builder.class)
 @JsonIgnoreProperties("properties")
 @RawTableHeaderConstraint
-public class RawTableView extends TableView implements EditableTableView {
+public final class RawTableView extends TableView implements EditableTableView {
 
     public static final String TABLE_TYPE = "RawSource";
 
@@ -161,7 +161,7 @@ public class RawTableView extends TableView implements EditableTableView {
     @JsonPOJOBuilder(withPrefix = "")
     @Setter
     @Accessors(fluent = true)
-    public static class Builder extends TableView.Builder<Builder> {
+    public static final class Builder extends TableView.Builder<Builder> {
         private String pos;
         private List<List<RawTableCell>> source;
         private @Nullable List<RawTableCellStyle> styles;

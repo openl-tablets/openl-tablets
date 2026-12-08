@@ -56,7 +56,7 @@ import org.openl.binding.impl.module.VarDeclarationNodeBinder;
  *
  * @author Yury Molchan
  */
-public class NodeBinders {
+public final class NodeBinders {
 
     private NodeBinders() {
         // Utility class

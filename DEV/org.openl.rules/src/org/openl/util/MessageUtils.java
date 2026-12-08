@@ -3,7 +3,7 @@ package org.openl.util;
 import org.openl.types.IOpenClass;
 import org.openl.types.IOpenField;
 
-public class MessageUtils {
+public final class MessageUtils {
 
     public static final String EMPTY_UNQ_IDX_KEY = "Empty key in an unique index.";
 

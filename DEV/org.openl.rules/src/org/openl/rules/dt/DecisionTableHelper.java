@@ -2646,7 +2646,7 @@ public final class DecisionTableHelper {
     @SuppressWarnings("java:S2160")
     private static class PredicateToken extends Token {
         @Getter
-        boolean isTrue;
+        final boolean isTrue;
 
         public PredicateToken(String value, int distance, int minMatchedTokens, boolean isTrue) {
             super(value, distance, minMatchedTokens);
@@ -4492,9 +4492,9 @@ public final class DecisionTableHelper {
 
     private static class CellValue {
         @Getter
-        String value;
+        final String value;
         @Getter
-        ICell cell;
+        final ICell cell;
 
         public CellValue(ICell cell) {
             this.value = textOf(cell);
@@ -5262,7 +5262,7 @@ public final class DecisionTableHelper {
     }
 
     @RequiredArgsConstructor(access = AccessLevel.PRIVATE)
-    private static class FuzzyContext {
+    private static final class FuzzyContext {
         @Getter(AccessLevel.PACKAGE)
         final ParameterTokens parameterTokens;
         Token[] returnTokens;

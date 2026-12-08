@@ -376,7 +376,7 @@ public class JavaOpenClass extends AOpenClass {
         }
     }
 
-    private static class JavaArrayLengthField extends ArrayLengthOpenField {
+    private static final class JavaArrayLengthField extends ArrayLengthOpenField {
         @Override
         public int getLength(Object target) {
             if (target == null) {

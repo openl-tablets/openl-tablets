@@ -14,7 +14,7 @@ import org.openl.vm.IRuntimeEnv;
  */
 public class MethodDetailsMethodCaller extends MethodCallerDelegator {
 
-    private static class MethodDetailsHolder {
+    private static final class MethodDetailsHolder {
         private static final ThreadLocal<MethodDetails> METHOD_DETAILS_THREAD_LOCAL = new ThreadLocal<>();
     }
 

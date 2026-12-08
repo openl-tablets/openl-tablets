@@ -16,7 +16,7 @@ import org.openl.util.CollectionUtils;
  * @author Vladyslav Pikus
  */
 @JsonDeserialize(builder = SimpleSpreadsheetView.Builder.class)
-public class SimpleSpreadsheetView extends ExecutableView {
+public final class SimpleSpreadsheetView extends ExecutableView {
 
     private static final int DEFAULT_WIDTH = 2;
 
@@ -47,7 +47,7 @@ public class SimpleSpreadsheetView extends ExecutableView {
     }
 
     @JsonPOJOBuilder(withPrefix = "")
-    public static class Builder extends ExecutableView.Builder<Builder> {
+    public static final class Builder extends ExecutableView.Builder<Builder> {
         private List<SpreadsheetStepView> steps;
 
         private Builder() {

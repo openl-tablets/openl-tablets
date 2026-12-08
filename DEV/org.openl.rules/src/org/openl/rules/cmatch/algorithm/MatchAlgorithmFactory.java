@@ -1,6 +1,6 @@
 package org.openl.rules.cmatch.algorithm;
 
-public class MatchAlgorithmFactory {
+public final class MatchAlgorithmFactory {
 
     private MatchAlgorithmFactory() {
     }

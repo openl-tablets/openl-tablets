@@ -9,7 +9,7 @@ import org.openl.rules.types.OpenMethodDispatcher;
 import org.openl.types.IOpenClass;
 import org.openl.types.IOpenMethod;
 
-class OpenMethodDispatcherHelper {
+final class OpenMethodDispatcherHelper {
 
     private OpenMethodDispatcherHelper() {
     }

@@ -19,7 +19,7 @@ public final class ServiceMT {
 
     private final AtomicReference<ForkJoinPool> forkJoinPool = new AtomicReference<>();
 
-    private static class ServiceMTHolder {
+    private static final class ServiceMTHolder {
         private static final ServiceMT INSTANCE = new ServiceMT();
     }
 
@@ -115,7 +115,7 @@ public final class ServiceMT {
     }
 
     @RequiredArgsConstructor(access = AccessLevel.PRIVATE)
-    private static class RunnableRecursiveAction extends RecursiveAction {
+    private static final class RunnableRecursiveAction extends RecursiveAction {
         @Serial
         private static final long serialVersionUID = -6827837658658403954L;
         private final transient Runnable runnable;

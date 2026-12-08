@@ -17,7 +17,7 @@ import org.openl.studio.projects.model.tables.TableSort;
  *
  * @author Vladyslav Pikus
  */
-public class ProjectTableCriteriaQuery {
+public final class ProjectTableCriteriaQuery {
 
     @Getter
     private final Collection<String> kinds;

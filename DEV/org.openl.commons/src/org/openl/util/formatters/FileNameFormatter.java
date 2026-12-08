@@ -4,7 +4,7 @@ import java.nio.file.FileSystems;
 import java.nio.file.Path;
 import java.util.regex.Pattern;
 
-public class FileNameFormatter {
+public final class FileNameFormatter {
 
     private static final Pattern BACK_SLASH_PATTERN = Pattern.compile("\\\\+");
     private static final String NORMALIZED_SEPARATOR = "/";

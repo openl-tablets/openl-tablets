@@ -3,7 +3,7 @@ package org.openl.rules.runtime;
 import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
-public class LoggingHandler {
+public final class LoggingHandler {
 
     private LoggingHandler() {
         // Utility class

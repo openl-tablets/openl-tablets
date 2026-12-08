@@ -11,7 +11,7 @@ import com.fasterxml.jackson.databind.annotation.JsonPOJOBuilder;
  * @author Vladyslav Pikus
  */
 @JsonDeserialize(builder = SmartRulesHeaderView.Builder.class)
-public class SmartRulesHeaderView extends ARuleHeaderView {
+public final class SmartRulesHeaderView extends ARuleHeaderView {
 
     @JsonIgnore
     public int width;
@@ -27,7 +27,7 @@ public class SmartRulesHeaderView extends ARuleHeaderView {
     }
 
     @JsonPOJOBuilder(withPrefix = "")
-    public static class Builder extends ARuleHeaderView.Builder<Builder> {
+    public static final class Builder extends ARuleHeaderView.Builder<Builder> {
 
         public int width;
 

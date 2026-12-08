@@ -32,7 +32,7 @@ import org.jspecify.annotations.Nullable;
  * @author Yury Molchan
  */
 @Slf4j
-public class KeyPairCertUtils {
+public final class KeyPairCertUtils {
 
     private KeyPairCertUtils() {
         // Utility class

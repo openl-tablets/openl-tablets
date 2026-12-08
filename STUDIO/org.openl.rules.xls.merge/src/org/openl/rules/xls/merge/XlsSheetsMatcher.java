@@ -42,7 +42,7 @@ import org.openl.util.CollectionUtils;
  * @author Vladyslav Pikus
  */
 @Slf4j
-public class XlsSheetsMatcher {
+public final class XlsSheetsMatcher {
 
     private XlsSheetsMatcher() {
         // Utility class

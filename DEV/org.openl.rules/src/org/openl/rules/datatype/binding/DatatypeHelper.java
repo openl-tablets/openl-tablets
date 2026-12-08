@@ -15,7 +15,7 @@ import org.openl.types.IOpenClass;
 import org.openl.types.NullOpenClass;
 import org.openl.util.StringUtils;
 
-public class DatatypeHelper {
+public final class DatatypeHelper {
 
     private DatatypeHelper() {
         // Utility class

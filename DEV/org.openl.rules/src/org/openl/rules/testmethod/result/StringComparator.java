@@ -3,7 +3,7 @@ package org.openl.rules.testmethod.result;
 /**
  * @author Yury Molchan
  */
-class StringComparator extends GenericComparator<String> {
+final class StringComparator extends GenericComparator<String> {
 
     static final TestResultComparator INSTANCE = new StringComparator();
 

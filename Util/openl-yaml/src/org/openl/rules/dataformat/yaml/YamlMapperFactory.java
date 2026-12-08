@@ -15,7 +15,7 @@ import com.fasterxml.jackson.dataformat.yaml.YAMLMapper;
  */
 public final class YamlMapperFactory {
 
-    private static class Holder {
+    private static final class Holder {
         private static final YAMLMapper INSTANCE = createObjectMapper();
 
         private static YAMLMapper createObjectMapper() {

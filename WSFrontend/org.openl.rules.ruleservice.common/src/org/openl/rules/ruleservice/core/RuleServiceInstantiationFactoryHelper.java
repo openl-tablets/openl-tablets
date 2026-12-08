@@ -63,7 +63,7 @@ public final class RuleServiceInstantiationFactoryHelper {
      *
      * @author PUdalau
      */
-    private static class RuleServiceInterceptorsSupportClassVisitor extends ClassVisitor {
+    private static final class RuleServiceInterceptorsSupportClassVisitor extends ClassVisitor {
         private final Map<String, List<Pair<Method, MethodSignatureChanges>>> methodsWithSignatureNeedsChange;
         private final Map<String, List<Method>> methodsToRemove;
 
@@ -668,13 +668,13 @@ public final class RuleServiceInstantiationFactoryHelper {
         return null;
     }
 
-    private static class MethodSignatureChanges {
+    private static final class MethodSignatureChanges {
         @Getter(AccessLevel.PRIVATE)
-        boolean generateReturnConverters;
+        final boolean generateReturnConverters;
         @Getter(AccessLevel.PRIVATE)
-        Pair<Class<?>, Boolean>[] newParamTypes;
+        final Pair<Class<?>, Boolean>[] newParamTypes;
         @Getter(AccessLevel.PRIVATE)
-        Class<?> returnType;
+        final Class<?> returnType;
 
         private MethodSignatureChanges(Pair<Class<?>, Boolean>[] newParamTypes,
                                       Class<?> returnType,

@@ -5,7 +5,7 @@ import java.util.concurrent.locks.ReadWriteLock;
 import java.util.concurrent.locks.ReentrantReadWriteLock;
 
 public final class RuleServiceRedeployLock {
-    private static class RuleServiceRedeployLockHolder {
+    private static final class RuleServiceRedeployLockHolder {
         private static final RuleServiceRedeployLock INSTANCE = new RuleServiceRedeployLock();
     }
 

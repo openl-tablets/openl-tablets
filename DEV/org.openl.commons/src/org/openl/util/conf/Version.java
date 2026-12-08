@@ -16,7 +16,7 @@ import org.openl.util.StringUtils;
 @RequiredArgsConstructor(access = AccessLevel.PRIVATE)
 public class Version implements Comparable<Version> {
 
-    private class Parser {
+    private final class Parser {
         private int pos;
         private final String s;
 

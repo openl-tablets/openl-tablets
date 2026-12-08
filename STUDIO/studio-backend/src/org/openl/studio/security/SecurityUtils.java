@@ -9,7 +9,7 @@ import org.openl.rules.security.Group;
  *
  * @author Yury Molchan
  */
-public class SecurityUtils {
+public final class SecurityUtils {
 
     private SecurityUtils() {
         // Utility class

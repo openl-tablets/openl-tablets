@@ -7,7 +7,7 @@ import org.openl.util.formatters.IFormatter;
  */
 public class FormulaFormatter implements IFormatter {
 
-    private IFormatter formulaResultFormatter;
+    private final IFormatter formulaResultFormatter;
 
     public FormulaFormatter(IFormatter formulaResultFormatter) {
         if (formulaResultFormatter instanceof FormulaFormatter) {

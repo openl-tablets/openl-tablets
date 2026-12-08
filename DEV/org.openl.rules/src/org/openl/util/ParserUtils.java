@@ -5,7 +5,7 @@ package org.openl.util;
  *
  * @author Yury Molchan
  */
-public class ParserUtils {
+public final class ParserUtils {
 
     private ParserUtils() {
         // Utility class

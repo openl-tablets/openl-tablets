@@ -34,7 +34,7 @@ final class IndexParameterNodeUsageCreator implements NodeUsageCreator {
                 .toNodeUsage(sourceString, startIndex);
     }
 
-    private static class Holder {
+    private static final class Holder {
         private static final IndexParameterNodeUsageCreator INSTANCE = new IndexParameterNodeUsageCreator();
     }
 

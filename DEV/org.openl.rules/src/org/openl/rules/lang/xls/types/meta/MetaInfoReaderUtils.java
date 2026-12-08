@@ -22,7 +22,7 @@ import org.openl.util.CollectionUtils;
 /**
  * Compiles OpenL expressions from the cells and sets meta info about used methods.
  */
-public class MetaInfoReaderUtils {
+public final class MetaInfoReaderUtils {
 
     private MetaInfoReaderUtils() {
         // Utility class

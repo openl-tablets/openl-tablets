@@ -14,7 +14,7 @@ import io.swagger.v3.oas.annotations.media.Schema;
  * @author Vladyslav Pikus
  */
 @JsonDeserialize(builder = DatatypeView.Builder.class)
-public class DatatypeView extends TableView implements EditableTableView {
+public final class DatatypeView extends TableView implements EditableTableView {
 
     public static final String TABLE_TYPE = "Datatype";
 
@@ -52,7 +52,7 @@ public class DatatypeView extends TableView implements EditableTableView {
     }
 
     @JsonPOJOBuilder(withPrefix = "")
-    public static class Builder extends TableView.Builder<Builder> {
+    public static final class Builder extends TableView.Builder<Builder> {
         private String extendz;
         private Collection<DatatypeFieldView> fields;
 
