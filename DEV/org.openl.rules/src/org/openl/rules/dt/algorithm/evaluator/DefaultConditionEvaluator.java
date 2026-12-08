@@ -52,7 +52,7 @@ public class DefaultConditionEvaluator implements IConditionEvaluator {
     }
 
     @Override
-    public IDomain<?> getConditionParameterDomain(int paramIdx, IBaseCondition condition) throws DomainCanNotBeDefined {
+    public IDomain<?> getConditionParameterDomain(int paramIdx, IBaseCondition condition) {
         return null;
     }
 

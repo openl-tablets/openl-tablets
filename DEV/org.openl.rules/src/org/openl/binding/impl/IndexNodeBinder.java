@@ -28,7 +28,7 @@ public class IndexNodeBinder extends ANodeBinder {
     @Override
     public IBoundNode bindTarget(ISyntaxNode node,
                                  IBindingContext bindingContext,
-                                 IBoundNode targetNode) throws Exception {
+                                 IBoundNode targetNode) {
 
         if (node.getNumberOfChildren() != 1) {
             return makeErrorNode("Index node must have  exactly 1 subnode", node, bindingContext);

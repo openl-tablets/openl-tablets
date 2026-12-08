@@ -33,7 +33,7 @@ public class PercentNodeBinder extends ANodeBinder {
     @Override
     public IBoundNode bindTarget(ISyntaxNode node,
                                  IBindingContext bindingContext,
-                                 IBoundNode targetNode) throws Exception {
+                                 IBoundNode targetNode) {
 
         var thisNode = bind(node, bindingContext);
 

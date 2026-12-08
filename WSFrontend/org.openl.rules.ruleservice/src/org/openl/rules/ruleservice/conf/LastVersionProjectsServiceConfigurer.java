@@ -279,7 +279,7 @@ public class LastVersionProjectsServiceConfigurer implements ServiceConfigurer, 
     private Collection<RuleServicePublisher> supportedPublishers;
 
     @Override
-    public void afterPropertiesSet() throws Exception {
+    public void afterPropertiesSet() {
         for (String defPublisher : defaultPublishers) {
             var publisher = supportedPublishers.stream().filter(n -> n.name().equalsIgnoreCase(defPublisher)).findAny();
             if (publisher.isEmpty()) {

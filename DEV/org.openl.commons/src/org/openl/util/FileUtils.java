@@ -325,7 +325,7 @@ public class FileUtils {
         var theFirstException = new IOException[1];
         Files.walkFileTree(root, new SimpleFileVisitor<>() {
             @Override
-            public FileVisitResult visitFile(Path file, BasicFileAttributes attrs) throws IOException {
+            public FileVisitResult visitFile(Path file, BasicFileAttributes attrs) {
                 try {
                     Files.deleteIfExists(file);
                 } catch (IOException e) {
@@ -337,7 +337,7 @@ public class FileUtils {
             }
 
             @Override
-            public FileVisitResult postVisitDirectory(Path dir, IOException exc) throws IOException {
+            public FileVisitResult postVisitDirectory(Path dir, IOException exc) {
                 try {
                     Files.deleteIfExists(dir);
                 } catch (IOException e) {
