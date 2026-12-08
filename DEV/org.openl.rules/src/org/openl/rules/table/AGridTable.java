@@ -139,13 +139,13 @@ public abstract class AGridTable implements IGridTable {
         var tableVisualization = new StringBuilder();
         tableVisualization.append(super.toString())
                 .append(isNormalOrientation() ? "[N]" : "[T]")
-                .append("(")
+                .append('(')
                 .append(getWidth())
                 .append(" x ")
                 .append(getHeight())
-                .append(")")
+                .append(')')
                 .append(getRegion().toString())
-                .append("\n");
+                .append('\n');
         for (var i = 0; i < getHeight(); i++) {
             var length = 0;
             for (var j = 0; j < getWidth(); j++) {
@@ -155,11 +155,11 @@ public abstract class AGridTable implements IGridTable {
                 }
                 length += strValue.length();
                 tableVisualization.append(strValue);
-                tableVisualization.append("|");
+                tableVisualization.append('|');
             }
-            tableVisualization.append("\n");
+            tableVisualization.append('\n');
             tableVisualization.repeat('-', length + 1);
-            tableVisualization.append("\n");
+            tableVisualization.append('\n');
         }
 
         return tableVisualization.toString();

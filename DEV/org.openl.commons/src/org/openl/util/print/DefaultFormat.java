@@ -38,11 +38,11 @@ public final class DefaultFormat {
     }
 
     private static StringBuilder formatMapEntry(Map.Entry<?, ?> obj, StringBuilder buf) {
-        buf.append("(");
+        buf.append('(');
         format(obj.getKey(), buf);
         buf.append(" : ");
         format(obj.getValue(), buf);
-        buf.append(")");
+        buf.append(')');
         return buf;
     }
 

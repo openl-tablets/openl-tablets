@@ -81,7 +81,7 @@ public class DecisionTableAlgorithmBuilder {
             var v = stringTokenizer.nextToken();
             var arrayAccess = StringUtils.matches(ARRAY_ACCESS_PATTERN, v);
             if (arrayAccess) {
-                v = v.substring(0, v.indexOf("["));
+                v = v.substring(0, v.indexOf('['));
             }
             return v;
         }
@@ -102,7 +102,7 @@ public class DecisionTableAlgorithmBuilder {
                 continue;
             }
             if (arrayAccess) {
-                v = v.substring(0, v.indexOf("["));
+                v = v.substring(0, v.indexOf('['));
             }
             IOpenField field = type.getField(v);
             if (field == null) {

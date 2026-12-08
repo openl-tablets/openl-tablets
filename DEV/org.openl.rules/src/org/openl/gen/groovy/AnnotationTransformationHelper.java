@@ -23,7 +23,7 @@ public class AnnotationTransformationHelper {
             annotationText = new StringBuilder(lineOpening);
         }
         TypeDescription annotationType = annotation.getAnnotationType();
-        annotationText.append("@");
+        annotationText.append('@');
         String typeName = annotationType.getTypeName();
         if (imports.contains(typeName)) {
             annotationText.append(TypeHelper.makeImported(typeName));
@@ -36,13 +36,13 @@ public class AnnotationTransformationHelper {
         for (int j = 0; j < propertiesCount; j++) {
             AnnotationDescription.AnnotationProperty property = properties[j];
             if (j == 0) {
-                annotationText.append("(");
+                annotationText.append('(');
             }
             if (moreThanOneProperty) {
                 annotationText.append(GroovyMethodWriter.LINE_SEPARATOR);
                 annotationText.append(GroovyMethodWriter.TAB).append(GroovyMethodWriter.TAB);
             }
-            annotationText.append(property.getName()).append(" ").append("=").append(" ");
+            annotationText.append(property.getName()).append(' ').append('=').append(' ');
             appendValue(annotationText, property, imports);
             if (j != propertiesCount - 1) {
                 annotationText.append(", ");
@@ -51,7 +51,7 @@ public class AnnotationTransformationHelper {
                     annotationText.append(GroovyMethodWriter.LINE_SEPARATOR);
                     annotationText.append(GroovyMethodWriter.TAB);
                 }
-                annotationText.append(")");
+                annotationText.append(')');
             }
         }
         return annotationText.toString();
@@ -67,18 +67,18 @@ public class AnnotationTransformationHelper {
             annotationText.append(Type.getType((String) value).getClassName()).append(".class");
         } else if (property.isArray()) {
             if (value.getClass().isArray()) {
-                annotationText.append("[");
+                annotationText.append('[');
                 int length = Array.getLength(value);
                 for (int i = 0; i < length; i++) {
                     final Object elemValue = Array.get(value, i);
                     annotationText.append(convertValue(elemValue, imports));
                     if (i < length - 1) {
-                        annotationText.append(",");
+                        annotationText.append(',');
                     }
                 }
-                annotationText.append("]");
+                annotationText.append(']');
             } else {
-                annotationText.append("[").append(readableValue).append("]");
+                annotationText.append('[').append(readableValue).append(']');
             }
         } else {
             annotationText.append(readableValue);

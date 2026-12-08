@@ -102,8 +102,8 @@ public class ConstructorWithParametersWriter extends DefaultBeanByteCodeWriter {
             String javaType = field.getValue().getTypeDescriptor();
             signatureBuilder.append(javaType);
         }
-        signatureBuilder.append(")");
-        signatureBuilder.append("V");
+        signatureBuilder.append(')');
+        signatureBuilder.append('V');
         return signatureBuilder.toString();
     }
 }

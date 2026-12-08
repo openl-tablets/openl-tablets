@@ -370,7 +370,7 @@ public abstract class AbstractDependencyManager implements IDependencyManager {
                 .collect(Collectors.groupingBy(Module::getName));
 
         Iterator<IDependencyLoader> itr = compilationStack.iterator();
-        sb.append("'");
+        sb.append('\'');
         sb.insert(0,
                 !dependencyLoader.isProjectLoader() && p.get(dependencyLoader.getModule().getName())
                         .size() == 1 ? dependencyLoader.getModule().getName() : dependencyLoader.getDependency());

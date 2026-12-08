@@ -74,7 +74,7 @@ public class CopyProjectTransformer implements ResourceTransformer {
                 if (StringUtils.isNotBlank(rootPath)) {
                     fullName.append(rootPath);
                     if (! rootPath.endsWith("/")) {
-                        fullName.append("/");
+                        fullName.append('/');
                     }
                 }
                 fullName.append(TAGS_FILE_NAME);

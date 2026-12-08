@@ -45,7 +45,7 @@ public final class MethodUtil {
         for (Map.Entry<String, IOpenClass> name : params.entrySet()) {
             buf.append(prefix);
             prefix = ", ";
-            buf.append(DEFAULT_TYPE_CONVERTER.apply(name.getValue())).append(" ").append(name.getKey());
+            buf.append(DEFAULT_TYPE_CONVERTER.apply(name.getValue())).append(' ').append(name.getKey());
         }
         endPrintingMethodName(buf);
         return buf.toString();

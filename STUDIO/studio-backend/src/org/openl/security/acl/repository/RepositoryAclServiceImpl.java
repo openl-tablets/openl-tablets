@@ -135,7 +135,7 @@ public class RepositoryAclServiceImpl extends SimpleRepositoryAclServiceImpl imp
     }
 
     protected String cutRepositoryId(String identifier) {
-        var d = identifier.indexOf(":");
+        var d = identifier.indexOf(':');
         if (d >= 0) {
             return identifier.substring(d + 1);
         }

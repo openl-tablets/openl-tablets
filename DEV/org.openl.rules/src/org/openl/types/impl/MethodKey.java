@@ -126,18 +126,18 @@ public final class MethodKey {
     public String toString() {
 
         var sb = new StringBuilder();
-        sb.append(name).append("(");
+        sb.append(name).append('(');
 
         var first = true;
 
         for (IOpenClass c : internalParameters) {
             if (!first) {
-                sb.append(",");
+                sb.append(',');
             }
             sb.append(c.getName());
             first = false;
         }
-        sb.append(")");
+        sb.append(')');
 
         return sb.toString();
     }

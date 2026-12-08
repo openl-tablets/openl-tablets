@@ -103,7 +103,7 @@ class FullClassnameSupport {
         for (var j = 0; j < identifierChain.size(); j++) {
             var syntaxNode1 = identifierChain.get(j);
             if (!fullClassName.isEmpty()) {
-                fullClassName.append(".");
+                fullClassName.append('.');
             }
             fullClassName.append(syntaxNode1.getText());
             fullClassNames[j] = fullClassName.toString();
@@ -127,7 +127,7 @@ class FullClassnameSupport {
         for (var k = 0; k < j + 1; k++) {
             var syntaxNode1 = identifierChain.get(k);
             if (!originalFullClassName.isEmpty()) {
-                originalFullClassName.append(".");
+                originalFullClassName.append('.');
             }
             originalFullClassName.append(
                     syntaxNode1 instanceof IdentifierNode in ? in.getOriginalText()

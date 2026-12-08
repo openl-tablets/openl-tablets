@@ -83,7 +83,7 @@ public class GroovyInterfaceImplGenerator extends SimpleGroovyScriptGenerator {
             // Remove Generic parameters to use in imports
             var genericStart = defaultImport.indexOf('<');
             var importedType = genericStart >= 0 ? defaultImport.substring(0, genericStart) : defaultImport;
-            imports.append("import").append(" ").append(importedType);
+            imports.append("import").append(' ').append(importedType);
             imports.append(GroovyMethodWriter.LINE_SEPARATOR);
         }
         imports.append(GroovyMethodWriter.LINE_SEPARATOR);

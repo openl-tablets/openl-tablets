@@ -37,9 +37,9 @@ public class GroovyMethodWriter {
         for (AnnotationDescription returnTypeAnnotation : returnTypeAnnotations) {
             scriptText.append(AnnotationTransformationHelper.transformAnnotation(returnTypeAnnotation, null, imports));
         }
-        scriptText.append(" ");
+        scriptText.append(' ');
         String methodName = description.getName();
-        scriptText.append(methodName).append("(");
+        scriptText.append(methodName).append('(');
 
         TypeDescription[] argsTypes = description.getArgsTypes();
         if (argsTypes.length > 0) {
@@ -49,10 +49,10 @@ public class GroovyMethodWriter {
                 for (AnnotationDescription annotationDescription : argAnnotation) {
                     scriptText.append(
                             AnnotationTransformationHelper.transformAnnotation(annotationDescription, null, imports));
-                    scriptText.append(" ");
+                    scriptText.append(' ');
                 }
                 scriptText.append(changeCanonicalNameIfImported(imports, arg.getCanonicalName()))
-                        .append(" ")
+                        .append(' ')
                         .append(ARG_NAME)
                         .append(i);
                 if (i < argsTypes.length - 1) {
@@ -60,21 +60,21 @@ public class GroovyMethodWriter {
                 }
             }
         } else {
-            scriptText.append(" ");
+            scriptText.append(' ');
         }
-        scriptText.append(")");
+        scriptText.append(')');
 
         if (!isAbstract) {
-            scriptText.append(" ").append("{");
+            scriptText.append(' ').append('{');
             scriptText.append(LINE_SEPARATOR);
             scriptText.append(TAB)
                     .append(TAB)
                     .append(RETURN)
-                    .append(" ")
+                    .append(' ')
                     .append(getDefaultValue(description.getReturnType().getTypeName()))
-                    .append(";");
+                    .append(';');
             scriptText.append(LINE_SEPARATOR);
-            scriptText.append(TAB).append("}");
+            scriptText.append(TAB).append('}');
         }
         scriptText.append(LINE_SEPARATOR).append(LINE_SEPARATOR);
     }

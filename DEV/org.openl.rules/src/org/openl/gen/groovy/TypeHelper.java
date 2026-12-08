@@ -31,6 +31,6 @@ public class TypeHelper {
     }
 
     public static String makeImported(String nameWithPackage) {
-        return nameWithPackage.substring(nameWithPackage.lastIndexOf(".") + 1);
+        return nameWithPackage.substring(nameWithPackage.lastIndexOf('.') + 1);
     }
 }

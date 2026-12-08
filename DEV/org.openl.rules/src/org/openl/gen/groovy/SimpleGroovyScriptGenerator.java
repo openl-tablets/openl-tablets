@@ -21,7 +21,7 @@ public class SimpleGroovyScriptGenerator {
     private final String simpleClassName;
 
     public SimpleGroovyScriptGenerator(String beanFullName) {
-        int lastDot = beanFullName.lastIndexOf(".");
+        int lastDot = beanFullName.lastIndexOf('.');
         String[] dividedName = {beanFullName.substring(0, lastDot), beanFullName.substring(lastDot + 1)};
         this.packageName = dividedName[0];
         this.simpleClassName = dividedName[1];

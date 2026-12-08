@@ -53,13 +53,13 @@ public class RangeParser {
                 s.append(rangeType.right == Range.Bound.OPEN ? ')' : ']');
                 break;
             case LEFT_OPEN:
-                s.append(">").append(left);
+                s.append('>').append(left);
                 break;
             case LEFT_CLOSED:
                 s.append(">=").append(left);
                 break;
             case RIGHT_OPEN:
-                s.append("<").append(right);
+                s.append('<').append(right);
                 break;
             case RIGHT_CLOSED:
                 s.append("<=").append(right);

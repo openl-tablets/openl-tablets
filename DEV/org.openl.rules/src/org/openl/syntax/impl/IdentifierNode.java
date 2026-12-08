@@ -38,7 +38,7 @@ public class IdentifierNode extends TerminalNode {
     @Override
     protected void printMySelf(int level, StringBuilder buf) {
         super.printMySelf(level, buf);
-        buf.append("=").append(identifier);
+        buf.append('=').append(identifier);
     }
 
 }

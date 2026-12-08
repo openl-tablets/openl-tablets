@@ -20,7 +20,7 @@ public final class ByteCodeUtils {
         for (int i = parts.length - 2; i >= 0; i--) {
             builder.append(parts[i]);
             if (i != 0) {
-                builder.append(".");
+                builder.append('.');
             }
         }
         return builder.toString();

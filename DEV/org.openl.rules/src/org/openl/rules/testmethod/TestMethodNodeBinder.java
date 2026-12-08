@@ -133,7 +133,7 @@ public class TestMethodNodeBinder extends DataNodeBinder {
 
         String methodName = parsedHeader[TESTED_METHOD_INDEX].getOriginalText();
         IOpenClass moduleToSearch = module;
-        int d = methodName.indexOf(".");
+        int d = methodName.indexOf('.');
         if (d < methodName.length() - 1 && d > 1 && methodName.charAt(0) == '`' && methodName.charAt(d - 1) == '`') {
             String moduleName = methodName.substring(1, d - 1);
             methodName = methodName.substring(d + 1);

@@ -664,7 +664,7 @@ public final class DecisionTableHelper {
             var openField = type.getField(fieldsChain[i].getName(), true);
             fieldsChainSb.append(openField.getName());
             if (i < fieldsChain.length - 1) {
-                fieldsChainSb.append(".");
+                fieldsChainSb.append('.');
             }
             type = fieldsChain[i].getType();
         }
@@ -837,7 +837,7 @@ public final class DecisionTableHelper {
         var sb = new StringBuilder();
         sb.append(RETURN_PREFIX).append(header);
         if (!StringUtils.isEmpty(declaredReturn.getStatement())) {
-            sb.append("\n")
+            sb.append('\n')
                     .append("Expression: ")
                     .append(declaredReturn.getStatement().replace("\n", StringUtils.SPACE));
 
@@ -890,12 +890,12 @@ public final class DecisionTableHelper {
                 if (vm == null || vm.get(fieldsChain[j]) == null) {
                     varName = generateVariableName(generatedNames);
                     sb.append(getTypeNameForCode(type, module, cache))
-                            .append(" ")
+                            .append(' ')
                             .append(varName)
                             .append("=new ")
                             .append(getTypeNameForCode(type, module, cache))
                             .append("();");
-                    sb.append("int ").append(varName).append("_").append("=0;");
+                    sb.append("int ").append(varName).append('_').append("=0;");
                     vm = variables.computeIfAbsent(currentVariable, e -> new HashMap<>());
                     vm.put(fieldsChain[j], varName);
                     variableAssignments.add(currentVariable + "." + fieldsChain[j].getName() + "=" + varName
@@ -930,7 +930,7 @@ public final class DecisionTableHelper {
                                               String localVar,
                                               String insertStatement,
                                               Set<String> variablesInChain) {
-        sb.append(localVar).append("=").append(insertStatement).append(";");
+        sb.append(localVar).append('=').append(insertStatement).append(';');
         if (!variablesInChain.isEmpty()) {
             sb.append("if(").append(localVar).append("!=null){");
             for (String cv : variablesInChain) {
@@ -1215,12 +1215,12 @@ public final class DecisionTableHelper {
 
         var sb = new StringBuilder();
         sb.append(getTypeNameForCode(compoundReturnType, module, cache))
-                .append(" ")
+                .append(' ')
                 .append(FUZZY_RET_VARIABLE_NAME)
                 .append(" = new ")
                 .append(getTypeNameForCode(compoundReturnType, module, cache))
                 .append("();");
-        sb.append("int ").append(FUZZY_RET_VARIABLE_NAME).append("_").append(" = 0;");
+        sb.append("int ").append(FUZZY_RET_VARIABLE_NAME).append('_').append(" = 0;");
 
         var generatedNames = new HashSet<String>();
         while (generatedNames.size() < fuzzyReturns.size()) {
@@ -1274,10 +1274,10 @@ public final class DecisionTableHelper {
                 sb1.append(RETURN_PREFIX).append(header);
 
                 if (!StringUtils.isEmpty(statement)) {
-                    sb1.append("\n")
+                    sb1.append('\n')
                             .append("Expression: value for return ")
                             .append(compoundReturnType.getDisplayName(INamedThing.SHORT))
-                            .append(".")
+                            .append('.')
                             .append(statement);
                 }
                 DecisionTableMetaInfoReader.appendParameters(sb1, null, new IOpenClass[]{type});
@@ -1328,7 +1328,7 @@ public final class DecisionTableHelper {
             sb.append(RETURN_PREFIX).append(header);
             var cell = originalTable.getSource().getCell(simpleReturnDTHeader.getColumn(), 0);
             if (!StringUtils.isEmpty(simpleReturnDTHeader.getStatement())) {
-                sb.append("\n").append("Expression: ").append(simpleReturnDTHeader.getStatement());
+                sb.append('\n').append("Expression: ").append(simpleReturnDTHeader.getStatement());
             }
             DecisionTableMetaInfoReader
                     .appendParameters(sb, null, new IOpenClass[]{decisionTable.getHeader().getType()});
@@ -2908,7 +2908,7 @@ public final class DecisionTableHelper {
                         decisionTable.getSignature().getParameterType(paramIndex),
                         fieldsChain);
                 var chainStatement = c.getLeft();
-                conditionStatement.append(".");
+                conditionStatement.append('.');
                 conditionStatement.append(chainStatement);
             }
             return conditionStatement.toString();
@@ -3549,7 +3549,7 @@ public final class DecisionTableHelper {
             for (var i = 0; i < firstColumnHeight; i++) {
                 if (i > 0) {
                     sb.append(StringUtils.SPACE);
-                    sb.append("|");
+                    sb.append('|');
                     sb.append(StringUtils.SPACE);
                 }
                 sb.append(originalTable.getSource().getCell(c0, i).getStringValue());
@@ -4695,7 +4695,7 @@ public final class DecisionTableHelper {
                 bindingContext.pushErrors();
                 bindingContext.pushMessages();
                 var expressionCellSourceCodeModule = new StringSourceCodeModule(
-                        value.substring(value.indexOf("=")).trim(),
+                        value.substring(value.indexOf('=')).trim(),
                         null);
                 CompositeMethod compositeMethod = OpenLManager.makeMethodWithUnknownType(
                         bindingContext.getOpenL(),

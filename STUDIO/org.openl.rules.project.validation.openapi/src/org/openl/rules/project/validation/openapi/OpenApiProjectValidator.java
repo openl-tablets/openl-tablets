@@ -869,11 +869,11 @@ public class OpenApiProjectValidator {
         try {
             var i = 0;
             while (i < index) {
-                s = s.substring(s.indexOf("}") + 1);
+                s = s.substring(s.indexOf('}') + 1);
                 i++;
             }
-            s = s.substring(s.indexOf("{") + 1);
-            s = s.substring(0, s.indexOf("}"));
+            s = s.substring(s.indexOf('{') + 1);
+            s = s.substring(0, s.indexOf('}'));
             return s;
         } catch (IndexOutOfBoundsException e) {
             return null;

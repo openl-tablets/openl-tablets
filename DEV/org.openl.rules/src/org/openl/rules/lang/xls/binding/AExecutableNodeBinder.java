@@ -118,7 +118,7 @@ public abstract class AExecutableNodeBinder<T extends IMemberBoundNode> extends 
 
         var names = Arrays.stream(header.getSignature().getParameterTypes()).map(IOpenClass::getName).toList();
 
-        builder.append("(").append(String.join(", ", names)).append(")");
+        builder.append('(').append(String.join(", ", names)).append(')');
 
         // Dimensional properties and version
         //
@@ -131,7 +131,7 @@ public abstract class AExecutableNodeBinder<T extends IMemberBoundNode> extends 
         own.forEach((name, value) -> values.add(name + "=" + (value instanceof Object[] array ? Arrays.toString(array)
                 : value)));
 
-        builder.append("[").append(join(values)).append(tableProperties.getVersion()).append("]");
+        builder.append('[').append(join(values)).append(tableProperties.getVersion()).append(']');
 
         return builder.toString();
     }
