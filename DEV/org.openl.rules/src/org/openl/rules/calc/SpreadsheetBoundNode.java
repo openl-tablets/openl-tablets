@@ -169,8 +169,7 @@ public class SpreadsheetBoundNode extends AMethodBasedNode {
             } catch (Exception | LinkageError e) {
                 var message = "Cannot define type '%s'.".formatted(
                         Spreadsheet.SPREADSHEETRESULT_TYPE_PREFIX + spreadsheet.getName());
-                SyntaxNodeException error = SyntaxNodeExceptionUtils.createError(message, e, getTableSyntaxNode());
-                bindingContext.addError(error);
+                BindHelper.processError(message, e, getTableSyntaxNode(), bindingContext);
                 spreadsheet.setCustomSpreadsheetResultType(
                         (CustomSpreadsheetResultOpenClass) bindingContext.findType(
                                 Spreadsheet.SPREADSHEETRESULT_TYPE_PREFIX + spreadsheet.getName()));

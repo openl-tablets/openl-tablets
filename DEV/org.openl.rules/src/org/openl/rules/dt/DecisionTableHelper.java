@@ -50,6 +50,7 @@ import org.jspecify.annotations.Nullable;
 
 import org.openl.base.INamedThing;
 import org.openl.binding.IBindingContext;
+import org.openl.binding.impl.BindHelper;
 import org.openl.binding.impl.NumericStringComparator;
 import org.openl.binding.impl.module.ModuleOpenClass;
 import org.openl.domain.IDomain;
@@ -95,8 +96,6 @@ import org.openl.rules.table.LogicalTableHelper;
 import org.openl.rules.table.openl.GridCellSourceCodeModule;
 import org.openl.rules.table.xls.XlsSheetGridModel;
 import org.openl.source.impl.StringSourceCodeModule;
-import org.openl.syntax.exception.SyntaxNodeException;
-import org.openl.syntax.exception.SyntaxNodeExceptionUtils;
 import org.openl.types.IOpenClass;
 import org.openl.types.IOpenField;
 import org.openl.types.IOpenMethodHeader;
@@ -380,9 +379,7 @@ public final class DecisionTableHelper {
             if (lookupReturnDtHeader == null) {
                 var cellTable = uncutOriginalTable.getSource().getSubtable(0, 0, 1, 1);
                 var sourceCodeModule = new GridCellSourceCodeModule(cellTable, bindingContext);
-                SyntaxNodeException error = SyntaxNodeExceptionUtils
-                        .createError("Expected external return is not found.", sourceCodeModule);
-                bindingContext.addError(error);
+                BindHelper.processError("Expected external return is not found.", sourceCodeModule, bindingContext);
             }
         }
 
@@ -1773,10 +1770,9 @@ public final class DecisionTableHelper {
                     dtHeader.getColumn(),
                     firstColumnHeight - 1,
                     bindingContext);
-            SyntaxNodeException error = SyntaxNodeExceptionUtils.createError(
+            BindHelper.processError(
                     "Smart table has unmatched title '%s'.".formatted(eGridCellSourceCodeModule.getCode()),
-                    eGridCellSourceCodeModule);
-            bindingContext.addError(error);
+                    eGridCellSourceCodeModule, bindingContext);
         }
     }
 
@@ -4093,9 +4089,7 @@ public final class DecisionTableHelper {
                 .filter(e -> e.isHCondition() && !(e instanceof UnmatchedDtHeader))
                 .count();
         if (freeParameters + hConditionsMatched < numberOfHConditions) {
-            SyntaxNodeException error = SyntaxNodeExceptionUtils
-                    .createError("No input parameter found for horizontal condition.", tableSyntaxNode);
-            bindingContext.addError(error);
+            BindHelper.processError("No input parameter found for horizontal condition.", tableSyntaxNode, bindingContext);
             return fitHCond;
         }
         assignFreeParametersToHConditions(decisionTable,

@@ -25,6 +25,7 @@ import org.apache.commons.lang3.StringUtils;
 import org.jspecify.annotations.Nullable;
 
 import org.openl.binding.IBindingContext;
+import org.openl.binding.impl.BindHelper;
 import org.openl.exception.OpenLCompilationException;
 import org.openl.exception.OpenLRuntimeException;
 import org.openl.rules.OpenlToolAdaptor;
@@ -199,9 +200,8 @@ public class Table implements ITable {
             }
 
             if (errorMessage != null) {
-                SyntaxNodeException error = SyntaxNodeExceptionUtils.createError(errorMessage,
-                        new GridCellSourceCodeModule(gridTable));
-                cxt.addError(error);
+                BindHelper.processError(errorMessage,
+                        new GridCellSourceCodeModule(gridTable), cxt);
                 break;
             }
 

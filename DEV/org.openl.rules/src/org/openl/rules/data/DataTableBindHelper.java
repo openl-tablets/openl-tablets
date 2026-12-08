@@ -18,6 +18,7 @@ import org.jspecify.annotations.Nullable;
 import org.openl.OpenL;
 import org.openl.binding.IBindingContext;
 import org.openl.binding.MethodUtil;
+import org.openl.binding.impl.BindHelper;
 import org.openl.exception.OpenLCompilationException;
 import org.openl.rules.calc.SpreadsheetResult;
 import org.openl.rules.calc.SpreadsheetResultField;
@@ -680,19 +681,16 @@ public class DataTableBindHelper {
                 } catch (OpenLCompilationException e) {
                     log.debug(ERROR_OCCURRED, e);
                     var message = "Cannot parse field source '%s'".formatted(code);
-                    SyntaxNodeException error = SyntaxNodeExceptionUtils.createError(message, cellSourceModule);
-                    bindingContext.addError(error);
+                    BindHelper.processError(message, cellSourceModule, bindingContext);
                 }
                 if (identifiers.contains(new IdentifierNodesBucket(fieldAccessorChainTokens))) {
                     var message = "Found duplicate of field '%s'".formatted(code);
-                    SyntaxNodeException error = SyntaxNodeExceptionUtils.createError(message, cellSourceModule);
-                    bindingContext.addError(error);
+                    BindHelper.processError(message, cellSourceModule, bindingContext);
                 } else {
                     var added = identifiers.add(new IdentifierNodesBucket(fieldAccessorChainTokens));
                     if (!added) {
                         var message = "Found duplicate of field '%s'".formatted(code);
-                        SyntaxNodeException error = SyntaxNodeExceptionUtils.createError(message, cellSourceModule);
-                        bindingContext.addError(error);
+                        BindHelper.processError(message, cellSourceModule, bindingContext);
                     }
                 }
             } else {
@@ -937,9 +935,7 @@ public class DataTableBindHelper {
                 fieldAccessorChain = fieldAccessorChainTmp;
                 fieldAccessorChain[fieldAccessorChain.length - 1] = newDatatypeArrayMultiRowElementField;
             } else {
-                SyntaxNodeException error = SyntaxNodeExceptionUtils
-                        .createError("Primary key was defined incorrectly.", fieldNameNode);
-                bindingContext.addError(error);
+                BindHelper.processError("Primary key was defined incorrectly.", fieldNameNode, bindingContext);
             }
         }
 
@@ -1034,16 +1030,14 @@ public class DataTableBindHelper {
                             fieldName,
                             loadedFieldType.getName());
                 }
-                SyntaxNodeException error = SyntaxNodeExceptionUtils.createError(errorMessage, currentFieldNameNode);
-                bindingContext.addError(error);
+                BindHelper.processError(errorMessage, currentFieldNameNode, bindingContext);
                 return null;
             }
 
             if (!field.isWritable()) {
                 var message = "Field '%s' is not writable in type '%s'."
                         .formatted(fieldName, loadedFieldType.getName());
-                SyntaxNodeException error = SyntaxNodeExceptionUtils.createError(message, currentFieldNameNode);
-                bindingContext.addError(error);
+                BindHelper.processError(message, currentFieldNameNode, bindingContext);
                 return null;
             }
 
@@ -1067,8 +1061,7 @@ public class DataTableBindHelper {
             if (field == null) {
                 var message = "%s '%s' is not found."
                         .formatted(loadedFieldType.isStatic() ? "Static field" : "Field", name);
-                SyntaxNodeException error = SyntaxNodeExceptionUtils.createError(message, currentFieldNameNode);
-                bindingContext.addError(error);
+                BindHelper.processError(message, currentFieldNameNode, bindingContext);
                 return null;
             }
 
@@ -1078,8 +1071,7 @@ public class DataTableBindHelper {
                 var message = "Expected a collection type for field '%s', but found type '%s'.".formatted(
                         name,
                         field.getType().toString());
-                SyntaxNodeException error = SyntaxNodeExceptionUtils.createError(message, currentFieldNameNode);
-                bindingContext.addError(error);
+                BindHelper.processError(message, currentFieldNameNode, bindingContext);
                 return null;
             }
 
@@ -1103,8 +1095,7 @@ public class DataTableBindHelper {
             }
             if (!collectionAccessField.isWritable()) {
                 var message = "Field '%s' is not writable in %s.".formatted(name, loadedFieldType.getName());
-                SyntaxNodeException error = SyntaxNodeExceptionUtils.createError(message, currentFieldNameNode);
-                bindingContext.addError(error);
+                BindHelper.processError(message, currentFieldNameNode, bindingContext);
                 return null;
             }
 
@@ -1154,9 +1145,8 @@ public class DataTableBindHelper {
                 return null;
             } catch (Exception e) {
                 log.debug(ERROR_OCCURRED, e);
-                SyntaxNodeException error = SyntaxNodeExceptionUtils.createError("Failed to parse a map key.",
-                        currentFieldNameNode);
-                bindingContext.addError(error);
+                BindHelper.processError("Failed to parse a map key.",
+                        currentFieldNameNode, bindingContext);
                 return null;
             }
             IOpenClass elementType = getTypeForCollection(currentFieldNameNode,
@@ -1181,9 +1171,8 @@ public class DataTableBindHelper {
                 indexes = getCollectionIndexes(currentFieldNameNode);
             } catch (Exception e) {
                 log.debug(ERROR_OCCURRED, e);
-                SyntaxNodeException error = SyntaxNodeExceptionUtils.createError("Failed to parse an array index.",
-                        currentFieldNameNode);
-                bindingContext.addError(error);
+                BindHelper.processError("Failed to parse an array index.",
+                        currentFieldNameNode, bindingContext);
                 return null;
             }
             @Nullable IOpenField collectionAccessField = field;
@@ -1258,8 +1247,7 @@ public class DataTableBindHelper {
             var type = bindingContext.findType(typeName);
             if (type == null) {
                 var message = "Cannot bind node: '%s'. Cannot find type: '%s'.".formatted(identifierNode, typeName);
-                SyntaxNodeException error = SyntaxNodeExceptionUtils.createError(message, identifierNode);
-                bindingContext.addError(error);
+                BindHelper.processError(message, identifierNode, bindingContext);
             }
             return type;
         }

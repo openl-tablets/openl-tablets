@@ -8,6 +8,7 @@ import java.util.stream.Stream;
 import lombok.extern.slf4j.Slf4j;
 
 import org.openl.binding.IBindingContext;
+import org.openl.binding.impl.BindHelper;
 import org.openl.message.OpenLMessagesUtils;
 import org.openl.rules.lang.xls.XlsNodeTypes;
 import org.openl.rules.lang.xls.syntax.TableSyntaxNode;
@@ -19,7 +20,6 @@ import org.openl.rules.table.properties.def.TablePropertyDefinition;
 import org.openl.rules.table.properties.model.PropertyModel;
 import org.openl.rules.table.properties.model.ValueType;
 import org.openl.syntax.ISyntaxNode;
-import org.openl.syntax.exception.SyntaxNodeException;
 import org.openl.syntax.exception.SyntaxNodeExceptionUtils;
 import org.openl.syntax.impl.IdentifierNode;
 
@@ -73,14 +73,12 @@ public final class PropertiesChecker {
             if (!isPropertySuitableForTableType(definitions, propertyNameToCheck, tableType)) {
                 var message = "Property '%s' cannot be defined in '%s' table."
                         .formatted(propertyNameToCheck, typeName);
-                SyntaxNodeException error = SyntaxNodeExceptionUtils.createError(message, tableSyntaxNode);
-                bindingContext.addError(error);
+                BindHelper.processError(message, tableSyntaxNode, bindingContext);
             } else if (level != null && !isPropertySuitableForLevel(definitions, level, propertyNameToCheck)) {
                 var message = "Property '%s' cannot be defined on level '%s'.".formatted(
                         propertyNameToCheck,
                         level.getDisplayName());
-                SyntaxNodeException error = SyntaxNodeExceptionUtils.createError(message, tableSyntaxNode);
-                bindingContext.addError(error);
+                BindHelper.processError(message, tableSyntaxNode, bindingContext);
             }
         }
     }
