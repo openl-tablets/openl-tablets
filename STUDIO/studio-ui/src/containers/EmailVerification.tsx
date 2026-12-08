@@ -1,22 +1,20 @@
 import { useEffect, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router'
-import { App, Button, Spin } from 'antd'
+import { Button, Spin } from 'antd'
 import { SplashCard } from '../components/SplashCard'
 import { apiCall } from '../services'
-import { errorHandler } from '../utils/errorHandling'
+import { useResendVerification } from './users/useResendVerification'
 import { useUserStore } from 'store'
 import { useTranslation } from 'react-i18next'
 import { useStyles } from '../styles/splashCard.styles'
 
 export const EmailVerification = () => {
-    const { notification } = App.useApp()
     const location = useLocation()
     const navigate = useNavigate()
     const [loading, setLoading] = useState(false)
     const [status, setStatus] = useState<'success' | 'error' | null>(null)
-    const [resendLoading, setResendLoading] = useState(false)
     const { userProfile } = useUserStore()
-    const [cooldown, setCooldown] = useState(0)
+    const { sending, cooldown, resend } = useResendVerification(userProfile?.username)
     const [redirectCountdown, setRedirectCountdown] = useState(10)
     const { t } = useTranslation()
     const { cx, styles } = useStyles()
@@ -59,37 +57,6 @@ export const EmailVerification = () => {
         return () => {}
     }, [status])
 
-    // Cooldown timer effect
-    useEffect(() => {
-        let timer: NodeJS.Timeout | undefined
-        if (cooldown > 0) {
-            timer = setInterval(() => {
-                setCooldown((prev) => (prev > 0 ? prev - 1 : 0))
-            }, 1000)
-        }
-        return () => {
-            if (timer) clearInterval(timer)
-        }
-    }, [cooldown])
-
-    const handleResend = async () => {
-        if (!userProfile?.username) {
-            notification.error({ title: t('users:cannot_determine_current_user') })
-            return
-        }
-        setResendLoading(true)
-        try {
-            await apiCall(`/mail/send/${userProfile.username}`, { method: 'POST' }, { throwError: true })
-            notification.success({ title: t('users:verification_email_sent') })
-            setCooldown(60)
-        } catch (error) {
-            errorHandler.logError(error instanceof Error ? error : new Error(String(error)))
-            notification.error({ title: t('users:failed_to_send_verification_email') })
-        } finally {
-            setResendLoading(false)
-        }
-    }
-
     if (loading) {
         return (
             <div className={styles.container}>
@@ -127,8 +94,8 @@ export const EmailVerification = () => {
                     <Button
                         block
                         disabled={!userProfile?.username || cooldown > 0}
-                        loading={resendLoading}
-                        onClick={handleResend}
+                        loading={sending}
+                        onClick={resend}
                         style={{ marginTop: 12 }}
                         type="primary"
                     >
