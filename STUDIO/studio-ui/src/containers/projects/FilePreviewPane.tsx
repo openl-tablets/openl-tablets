@@ -377,7 +377,7 @@ export const FilePreviewPane = ({
                                     {t('browser.files.open_in_tab')}
                                 </Button>
                             )}
-                            {editable && canWrite && (
+                            {editable && canWrite && originalOfSelection !== null && (
                                 <Button data-testid="file-edit" icon={<EditOutlined />} onClick={() => setEditing(true)} size="small">
                                     {t('browser.editor.edit')}
                                 </Button>

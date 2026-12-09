@@ -755,4 +755,16 @@ describe('FilePreviewPane', () => {
 
         expect(await screen.findByTestId('file-preview-error')).toBeInTheDocument()
     })
+
+    it('neither shows nor offers to edit the text of the file left when the next one cannot be read', async () => {
+        const { rerender } = render(<FilePreviewPane {...baseProps} path="first.txt" reloadToken={0} />)
+        await screen.findByDisplayValue('first content')
+        vi.mocked(getFileContent).mockRejectedValue(new Error('load failed'))
+
+        rerender(<FilePreviewPane {...baseProps} path="second.txt" reloadToken={0} />)
+
+        expect(await screen.findByTestId('file-preview-error')).toBeInTheDocument()
+        expect(screen.queryByDisplayValue('first content')).not.toBeInTheDocument()
+        expect(screen.queryByTestId('file-edit')).not.toBeInTheDocument()
+    })
 })

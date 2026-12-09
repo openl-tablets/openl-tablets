@@ -112,7 +112,16 @@ export const useFileText = (selection: FileSelection, editable: boolean, changed
                 announceOtherWriter(notification, lastLoaded.current, key, text, path, tRef.current)
                 lastLoaded.current = { key, text }
             })
-            .catch(e => { if (!cancelled) setError(message(e)) })
+            .catch(e => {
+                if (cancelled) {
+                    return
+                }
+                // The text of the file shown before is not this one's: left on screen, a save would write it here.
+                setContent('')
+                setOriginal('')
+                setReadFor(null)
+                setError(message(e))
+            })
             .finally(() => { if (!cancelled) setLoading(false) })
         return () => { cancelled = true }
     }, [projectId, path, editable, reloadToken, notification])
