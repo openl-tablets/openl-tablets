@@ -1,6 +1,7 @@
 package org.openl.rules.helpers;
 
 import lombok.Getter;
+import lombok.RequiredArgsConstructor;
 
 import org.openl.binding.impl.cast.IOpenCast;
 import org.openl.binding.impl.cast.MethodDetails;
@@ -9,15 +10,10 @@ import org.openl.types.IOpenClass;
 /**
  * Implementation of {@link MethodDetails} for flatten method from {@link RulesUtils}.
  */
+@RequiredArgsConstructor
 @Getter
 public class FlattenMethodDetails implements MethodDetails {
     private final IOpenClass type;
     private final int[] dims;
     private final IOpenCast[] openCasts;
-
-    public FlattenMethodDetails(IOpenClass type, int[] dims, IOpenCast[] openCasts) {
-        this.type = type;
-        this.openCasts = openCasts;
-        this.dims = dims;
-    }
 }
