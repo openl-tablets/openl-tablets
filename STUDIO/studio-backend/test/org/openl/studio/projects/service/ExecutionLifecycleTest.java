@@ -3,6 +3,7 @@ package org.openl.studio.projects.service;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -71,6 +72,34 @@ class ExecutionLifecycleTest {
         assertNull(result.get());
         assertEquals(List.of(ExecutionStatus.STARTED, ExecutionStatus.INTERRUPTED), reported.statuses);
         assertNull(reported.error, "an interruption is not a failure to report");
+    }
+
+    @Test
+    void offersNoResultOfATaskThatWasInterrupted() throws Exception {
+        var reported = new Reported();
+
+        var result = ExecutionLifecycle.execute(reported, () -> {
+            throw new InterruptedException("interrupted");
+        });
+
+        assertNull(result.get());
+        assertEquals(List.of(ExecutionStatus.STARTED, ExecutionStatus.INTERRUPTED), reported.statuses);
+        assertNull(reported.error, "an interruption is not a failure to report");
+    }
+
+    @Test
+    void reportsAFailureByItsMessageAndFailsTheResultWithIt() {
+        var reported = new Reported();
+        var failure = new IllegalArgumentException("bad input");
+
+        var result = ExecutionLifecycle.execute(reported, () -> {
+            throw failure;
+        });
+
+        var thrown = assertThrows(ExecutionException.class, result::get);
+        assertSame(failure, thrown.getCause());
+        assertEquals(List.of(ExecutionStatus.STARTED), reported.statuses);
+        assertEquals("bad input", reported.error);
     }
 
     @Test

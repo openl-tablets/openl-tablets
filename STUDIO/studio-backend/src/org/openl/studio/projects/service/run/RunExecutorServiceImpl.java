@@ -1,5 +1,8 @@
 package org.openl.studio.projects.service.run;
 
+import static org.openl.studio.projects.service.ExecutableMethods.getDb;
+import static org.openl.studio.projects.service.ExecutableMethods.resolveMethod;
+
 import java.util.concurrent.CompletableFuture;
 import jakarta.validation.constraints.NotNull;
 
@@ -13,7 +16,7 @@ import org.openl.rules.testmethod.TestDescription;
 import org.openl.rules.testmethod.TestSuite;
 import org.openl.rules.testmethod.TestUnitsResults;
 import org.openl.rules.ui.ProjectModel;
-import org.openl.studio.projects.service.AbstractMethodExecutorService;
+import org.openl.studio.projects.service.ExecutionLifecycle;
 import org.openl.studio.projects.service.ExecutionProgressListener;
 
 /**
@@ -25,7 +28,7 @@ import org.openl.studio.projects.service.ExecutionProgressListener;
  */
 @Validated
 @Service
-public class RunExecutorServiceImpl extends AbstractMethodExecutorService implements RunExecutorService {
+public class RunExecutorServiceImpl implements RunExecutorService {
 
     @Override
     @Async("testSuiteExecutor")
@@ -35,7 +38,7 @@ public class RunExecutorServiceImpl extends AbstractMethodExecutorService implem
                                                          Object[] params,
                                                          IRulesRuntimeContext runtimeContext,
                                                          boolean currentOpenedModule) {
-        return executeWithLifecycle(listener, () -> {
+        return ExecutionLifecycle.execute(listener, () -> {
             var method = resolveMethod(projectModel, table, currentOpenedModule, runtimeContext);
             var db = getDb(projectModel, currentOpenedModule);
             var testSuite = new TestSuite(new TestDescription(method, runtimeContext, params, db));

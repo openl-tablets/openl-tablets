@@ -1,8 +1,5 @@
 package org.openl.studio.projects.service;
 
-import java.util.concurrent.Callable;
-import java.util.concurrent.CompletableFuture;
-
 import org.openl.CompiledOpenClass;
 import org.openl.rules.context.IRulesRuntimeContext;
 import org.openl.rules.data.IDataBase;
@@ -13,14 +10,13 @@ import org.openl.rules.ui.ProjectModel;
 import org.openl.types.IOpenMethod;
 
 /**
- * Abstract base for asynchronous method executor services (run, trace, etc.).
- * <p>
- * Provides shared logic for method resolution, database retrieval,
- * interruption detection, and a lifecycle template that handles
- * progress listener notifications.
- * </p>
+ * Finds what the executions of a table (run, trace, benchmark, test input) work on: the method to execute and the
+ * data of the module.
  */
-public abstract class AbstractMethodExecutorService {
+public final class ExecutableMethods {
+
+    private ExecutableMethods() {
+    }
 
     /**
      * Resolves the executable method from a table. Without runtime context, a dispatcher uses the requested table
@@ -32,7 +28,7 @@ public abstract class AbstractMethodExecutorService {
      * @return the resolved method
      * @throws IllegalStateException if a dispatcher method cannot be resolved
      */
-    protected static IOpenMethod resolveMethod(ProjectModel projectModel,
+    public static IOpenMethod resolveMethod(ProjectModel projectModel,
                                                IOpenLTable table,
                                                boolean currentOpenedModule,
                                                IRulesRuntimeContext runtimeContext) {
@@ -52,7 +48,7 @@ public abstract class AbstractMethodExecutorService {
     }
 
     /** Resolves a selected table version against the project when runtime context is supplied. */
-    protected static IOpenMethod resolveMethod(ProjectModel projectModel,
+    public static IOpenMethod resolveMethod(ProjectModel projectModel,
                                                IOpenMethod method,
                                                boolean currentOpenedModule,
                                                IRulesRuntimeContext runtimeContext) {
@@ -70,7 +66,7 @@ public abstract class AbstractMethodExecutorService {
      * @param currentOpenedModule if true, use the currently opened module
      * @return the compiled state to execute against
      */
-    protected static CompiledOpenClass compiledOpenClass(ProjectModel projectModel, boolean currentOpenedModule) {
+    public static CompiledOpenClass compiledOpenClass(ProjectModel projectModel, boolean currentOpenedModule) {
         return currentOpenedModule
                 ? projectModel.getOpenedModuleCompiledOpenClass()
                 : projectModel.getCompiledOpenClass();
@@ -82,7 +78,7 @@ public abstract class AbstractMethodExecutorService {
      * @param currentOpenedModule if true, use the currently opened module
      * @return the database, or {@code null} if unavailable
      */
-    protected static IDataBase getDb(ProjectModel projectModel, boolean currentOpenedModule) {
+    public static IDataBase getDb(ProjectModel projectModel, boolean currentOpenedModule) {
         if (projectModel == null) {
             return null;
         }
@@ -91,22 +87,6 @@ public abstract class AbstractMethodExecutorService {
             return xlsModuleOpenClass.getDataBase();
         }
         return null;
-    }
-
-    /**
-     * Executes a task within a standard lifecycle: notifies the listener of
-     * {@link ExecutionStatus#STARTED STARTED}, then on success
-     * {@link ExecutionStatus#COMPLETED COMPLETED} (or {@link ExecutionStatus#INTERRUPTED INTERRUPTED}
-     * if the thread was interrupted), and on failure delegates to the listener's error handler.
-     *
-     * @param listener progress listener
-     * @param task     the task to execute
-     * @param <T>      result type
-     * @return a future that completes with the task result
-     */
-    protected <T> CompletableFuture<T> executeWithLifecycle(ExecutionProgressListener listener,
-                                                            Callable<T> task) {
-        return ExecutionLifecycle.execute(listener, task);
     }
 
 }

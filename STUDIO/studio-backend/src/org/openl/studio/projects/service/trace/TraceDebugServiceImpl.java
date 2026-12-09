@@ -1,5 +1,7 @@
 package org.openl.studio.projects.service.trace;
 
+import static org.openl.studio.projects.service.ExecutableMethods.getDb;
+
 import java.util.HashMap;
 import java.util.Map;
 
@@ -12,7 +14,6 @@ import org.openl.rules.testmethod.TestDescription;
 import org.openl.rules.testmethod.TestSuite;
 import org.openl.rules.testmethod.TestSuiteMethod;
 import org.openl.studio.projects.model.ExecutionValueMapper;
-import org.openl.studio.projects.service.AbstractMethodExecutorService;
 import org.openl.studio.projects.service.DispatchedVersionCheck;
 
 /**
@@ -24,7 +25,7 @@ import org.openl.studio.projects.service.DispatchedVersionCheck;
  */
 @Service
 @RequiredArgsConstructor
-public class TraceDebugServiceImpl extends AbstractMethodExecutorService implements TraceDebugService {
+public class TraceDebugServiceImpl implements TraceDebugService {
 
     private final TableInputParserService inputParserService;
 

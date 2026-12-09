@@ -1,5 +1,7 @@
 package org.openl.studio.projects.service.tables;
 
+import static org.openl.studio.projects.service.ExecutableMethods.resolveMethod;
+
 import java.util.Arrays;
 import java.util.List;
 import java.util.stream.IntStream;
@@ -27,7 +29,6 @@ import org.openl.studio.projects.model.ExecutionValueMapper;
 import org.openl.studio.projects.model.ParameterValue;
 import org.openl.studio.projects.model.tables.TableInputView;
 import org.openl.studio.projects.model.tables.TestCaseView;
-import org.openl.studio.projects.service.AbstractMethodExecutorService;
 import org.openl.studio.projects.service.WorkspaceProjectService;
 import org.openl.studio.projects.service.trace.TableInputParserService;
 import org.openl.types.IOpenClass;
@@ -43,7 +44,7 @@ import org.openl.types.java.JavaOpenClass;
  */
 @Service
 @RequiredArgsConstructor
-public class TableInputServiceImpl extends AbstractMethodExecutorService implements TableInputService {
+public class TableInputServiceImpl implements TableInputService {
 
     private final WorkspaceProjectService projectService;
 

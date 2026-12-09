@@ -1,5 +1,9 @@
 package org.openl.studio.projects.service.benchmark;
 
+import static org.openl.studio.projects.service.ExecutableMethods.compiledOpenClass;
+import static org.openl.studio.projects.service.ExecutableMethods.getDb;
+import static org.openl.studio.projects.service.ExecutableMethods.resolveMethod;
+
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
@@ -21,7 +25,7 @@ import org.openl.rules.testmethod.TestDescription;
 import org.openl.rules.testmethod.TestSuite;
 import org.openl.rules.testmethod.TestSuiteMethod;
 import org.openl.rules.ui.ProjectModel;
-import org.openl.studio.projects.service.AbstractMethodExecutorService;
+import org.openl.studio.projects.service.ExecutionLifecycle;
 import org.openl.studio.projects.service.ExecutionProgressListener;
 import org.openl.studio.projects.service.tables.TableModules;
 
@@ -34,7 +38,7 @@ import org.openl.studio.projects.service.tables.TableModules;
  */
 @Validated
 @Service
-public class BenchmarkExecutorServiceImpl extends AbstractMethodExecutorService implements BenchmarkExecutorService {
+public class BenchmarkExecutorServiceImpl implements BenchmarkExecutorService {
 
     /**
      * How long one measurement lasts at the least. A measurement that ends sooner says more about the state
@@ -54,7 +58,7 @@ public class BenchmarkExecutorServiceImpl extends AbstractMethodExecutorService 
                                                                    Object @Nullable [] params,
                                                                    @Nullable IRulesRuntimeContext runtimeContext,
                                                                    boolean currentOpenedModule) {
-        return executeWithLifecycle(listener, () -> {
+        return ExecutionLifecycle.execute(listener, () -> {
             var method = resolveMethod(projectModel, table, currentOpenedModule, runtimeContext);
             var testSuite = method instanceof TestSuiteMethod testSuiteMethod
                     ? suiteOf(testSuiteMethod, testRanges)

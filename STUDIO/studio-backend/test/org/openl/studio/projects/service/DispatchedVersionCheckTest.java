@@ -228,7 +228,7 @@ class DispatchedVersionCheckTest {
         var requested = version("Price", 2009);
         var context = on(2009, 6, 1);
         var dispatcher = assertInstanceOf(OpenMethodDispatcher.class, WrapperLogic.unwrapOpenMethod(
-                AbstractMethodExecutorService.resolveMethod(module, requested, true, context)));
+                ExecutableMethods.resolveMethod(module, requested, true, context)));
         var control = on(2009, 6, 1);
         var env = new SimpleRulesVM().getRuntimeEnv();
         env.setContext(control);

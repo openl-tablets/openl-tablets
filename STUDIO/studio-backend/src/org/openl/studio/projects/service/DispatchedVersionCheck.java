@@ -48,14 +48,14 @@ public final class DispatchedVersionCheck {
                                    @Nullable IRulesRuntimeContext runtimeContext,
                                    @Nullable Object[] params,
                                    boolean currentOpenedModule) {
-        var module = AbstractMethodExecutorService.compiledOpenClass(projectModel, currentOpenedModule)
+        var module = ExecutableMethods.compiledOpenClass(projectModel, currentOpenedModule)
                 .getOpenClassWithErrors();
         if (runtimeContext == null) {
             var version = projectModel.getCurrentDispatcherMethod(method, uri);
             return new Selection(version, version, module);
         }
         try {
-            var executable = AbstractMethodExecutorService
+            var executable = ExecutableMethods
                     .resolveMethod(projectModel, method, currentOpenedModule, runtimeContext);
             return new Selection(executable, contextVersion(executable, runtimeContext, params), module);
         } catch (RuntimeException | LinkageError e) {
