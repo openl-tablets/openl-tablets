@@ -18,13 +18,15 @@ public class ProjectStatusConverter implements Converter<String, ProjectStatus> 
 
     @Override
     public ProjectStatus convert(String source) {
-        if (source.isEmpty()) {
-            return null;
-        }
-        if ("OPENED".equals(source)) {
-            return ProjectStatus.VIEWING;
-        }
+        return source.isEmpty() ? null : parse(source);
+    }
 
-        return ProjectStatus.valueOf(source);
+    /**
+     * Reads a status by its name. {@code OPENED}, the former name of {@link ProjectStatus#VIEWING}, is read as it.
+     *
+     * @throws IllegalArgumentException when no status has the name
+     */
+    static ProjectStatus parse(String name) {
+        return "OPENED".equals(name) ? ProjectStatus.VIEWING : ProjectStatus.valueOf(name);
     }
 }

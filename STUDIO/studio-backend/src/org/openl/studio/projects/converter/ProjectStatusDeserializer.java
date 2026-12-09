@@ -18,15 +18,6 @@ public class ProjectStatusDeserializer extends JsonDeserializer<ProjectStatus> {
     @Override
     public ProjectStatus deserialize(JsonParser parser, DeserializationContext ctx) throws IOException {
         var value = parser.getValueAsString();
-
-        if (value == null) {
-            return null;
-        }
-
-        if ("OPENED".equals(value)) {
-            return ProjectStatus.VIEWING;
-        }
-
-        return ProjectStatus.valueOf(value);
+        return value == null ? null : ProjectStatusConverter.parse(value);
     }
 }
