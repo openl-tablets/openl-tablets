@@ -29,20 +29,20 @@ public class JavaBeanClassBuilder {
 
     public JavaBeanClassBuilder addParentField(String name, FieldDescription type) {
         Objects.requireNonNull(name, "name cannot be null");
-        Objects.requireNonNull(type, "type type be null");
+        Objects.requireNonNull(type, "type cannot be null");
         Object put = parentFields.put(name, type);
         if (put != null) {
-            throw new IllegalArgumentException("The same parent field '%s has been added.".formatted(name));
+            throw new IllegalArgumentException("The same parent field '%s' has been added.".formatted(name));
         }
         return this;
     }
 
     public JavaBeanClassBuilder addField(String name, FieldDescription type) {
         Objects.requireNonNull(name, "name cannot be null");
-        Objects.requireNonNull(type, "type type be null");
+        Objects.requireNonNull(type, "type cannot be null");
         Object put = fields.put(name, type);
         if (put != null) {
-            throw new IllegalArgumentException("The same field '%s has been added.".formatted(name));
+            throw new IllegalArgumentException("The same field '%s' has been added.".formatted(name));
         }
         return this;
     }

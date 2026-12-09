@@ -26,11 +26,6 @@ public class ScoreAlgorithmCompiler extends WeightedAlgorithmCompiler {
     }
 
     @Override
-    public int getSpecialRowCount() {
-        return 1; // score
-    }
-
-    @Override
     protected void parseSpecialRows(IBindingContext bindingContext,
                                     ColumnMatch columnMatch) throws SyntaxNodeException {
         var retType = columnMatch.getHeader().getType();

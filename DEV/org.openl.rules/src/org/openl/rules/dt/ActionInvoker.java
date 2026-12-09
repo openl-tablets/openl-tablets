@@ -2,7 +2,6 @@ package org.openl.rules.dt;
 
 import java.lang.reflect.Array;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.Collection;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -196,12 +195,7 @@ public class ActionInvoker implements Invokable {
     }
 
     private static boolean[] newFlagsIfAbsent(boolean[] f, int length) {
-        if (f != null) {
-            return f;
-        }
-        var flags = new boolean[length];
-        Arrays.fill(flags, false);
-        return flags;
+        return f != null ? f : new boolean[length];
     }
 
     /**

@@ -620,7 +620,7 @@ public final class DataTableBindHelper {
                     .tokenize(foreignKeyTable.getModule(), LINK_DELIMETERS, foreignKeyTable.getLocation());
 
             if (!ArrayUtils.isEmpty(accessorChainTokens)) {
-                foreignKeyTable = accessorChainTokens.length > 0 ? accessorChainTokens[0] : null;
+                foreignKeyTable = accessorChainTokens[0];
             }
         }
         return new ForeignKey(foreignKeyTable, foreignKey, accessorChainTokens, foreignKeyCell);
@@ -673,15 +673,9 @@ public final class DataTableBindHelper {
                     var message = "Cannot parse field source '%s'".formatted(code);
                     BindHelper.processError(message, cellSourceModule, bindingContext);
                 }
-                if (identifiers.contains(new IdentifierNodesBucket(fieldAccessorChainTokens))) {
+                if (!identifiers.add(new IdentifierNodesBucket(fieldAccessorChainTokens))) {
                     var message = "Found duplicate of field '%s'".formatted(code);
                     BindHelper.processError(message, cellSourceModule, bindingContext);
-                } else {
-                    var added = identifiers.add(new IdentifierNodesBucket(fieldAccessorChainTokens));
-                    if (!added) {
-                        var message = "Found duplicate of field '%s'".formatted(code);
-                        BindHelper.processError(message, cellSourceModule, bindingContext);
-                    }
                 }
             } else {
                 identifiers.add(new IdentifierNodesBucket(null));

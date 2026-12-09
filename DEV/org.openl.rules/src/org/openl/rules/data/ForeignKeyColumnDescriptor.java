@@ -478,9 +478,9 @@ public class ForeignKeyColumnDescriptor extends ColumnDescriptor {
                 value = cast.convert(value);
             }
             if (isList) {
-                ((List<Object>) v).set(i, cast != null ? cast.convert(value) : value);
+                ((List<Object>) v).set(i, value);
             } else if (isSet) {
-                ((Set<Object>) v).add(cast != null ? cast.convert(value) : value);
+                ((Set<Object>) v).add(value);
             } else {
                 Array.set(v, i, value);
             }

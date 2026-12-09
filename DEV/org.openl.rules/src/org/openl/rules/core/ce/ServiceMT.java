@@ -103,13 +103,9 @@ public final class ServiceMT {
         }
     }
 
-    private SimpleRuntimeEnv extractSimpleRulesRuntimeEnv(IRuntimeEnv env) {
+    private static SimpleRuntimeEnv extractSimpleRulesRuntimeEnv(IRuntimeEnv env) {
         if (env instanceof TBasicContextHolderEnv holderEnv) {
-            var env1 = holderEnv.getEnv();
-            if (env1 instanceof TBasicContextHolderEnv) {
-                return extractSimpleRulesRuntimeEnv(env1);
-            }
-            return (SimpleRuntimeEnv) env1;
+            return extractSimpleRulesRuntimeEnv(holderEnv.getEnv());
         }
         return (SimpleRuntimeEnv) env;
     }

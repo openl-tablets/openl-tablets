@@ -235,16 +235,8 @@ public final class DatatypeHelper {
         var row = table.getRow(0);
         for (var i = 1; i < width; i++) {
             var code = row.getCell(i, 0).getStringValue();
-
-            if (StringUtils.isBlank(code)) {
-                continue;
-            }
-
-            for (String title : COLUMN_TITLES) {
-                if (title.equals(code)) {
-                    count += 1;
-                    break;
-                }
+            if (code != null && COLUMN_TITLES.contains(code)) {
+                count++;
             }
         }
 

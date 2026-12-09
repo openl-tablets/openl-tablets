@@ -294,7 +294,7 @@ public final class DecisionTableHelper {
         return new FuzzyContext(parameterTokens);
     }
 
-    public static boolean isSmartLookupAndResultTitleInFirstRow(TableSyntaxNode tableSyntaxNode,
+    static boolean isSmartLookupAndResultTitleInFirstRow(TableSyntaxNode tableSyntaxNode,
                                                                 ILogicalTable originalTable) {
         if (isSmartLookupTable(tableSyntaxNode) && StringUtils
                 .isNotBlank(originalTable.getCell(0, 0).getStringValue())) {
@@ -315,7 +315,7 @@ public final class DecisionTableHelper {
         return false;
     }
 
-    public static ILogicalTable cutResultTitleInFirstRow(ILogicalTable originalTable) {
+    static ILogicalTable cutResultTitleInFirstRow(ILogicalTable originalTable) {
         return originalTable.getSubtable(0, 1, originalTable.getWidth(), originalTable.getHeight() - 1);
     }
 
@@ -682,10 +682,10 @@ public final class DecisionTableHelper {
             dim++;
         }
         if (g instanceof BelongsToModuleOpenClass class1 && !module.isDependencyModule(class1.getModule(), cache)) {
-            return class1.getExternalRefName() + "[]".repeat(Math.max(0, dim));
+            return class1.getExternalRefName() + "[]".repeat(dim);
         }
         if (NullOpenClass.the.equals(g)) {
-            return JavaOpenClass.OBJECT.getName() + "[]".repeat(Math.max(0, dim));
+            return JavaOpenClass.OBJECT.getName() + "[]".repeat(dim);
         }
         return type.getName();
     }
@@ -3682,7 +3682,7 @@ public final class DecisionTableHelper {
         MERGED_COLUMN
     }
 
-    public static Pair<Integer, WithVerticalTitles> getFirstColumnForHCondition(ILogicalTable originalTable,
+    static Pair<Integer, WithVerticalTitles> getFirstColumnForHCondition(ILogicalTable originalTable,
                                                                                 int numberOfHConditions,
                                                                                 int firstColumnHeight,
                                                                                 boolean isSmartLookup) {
@@ -4164,7 +4164,7 @@ public final class DecisionTableHelper {
         return sb.toString();
     }
 
-    public static int getNumberOfHConditions(ILogicalTable originalTable) {
+    static int getNumberOfHConditions(ILogicalTable originalTable) {
         return calculateRowsCount(originalTable,
                 originalTable.getSource().getWidth() - 1,
                 originalTable.getSource().getCell(0, 0).getHeight());
@@ -5146,7 +5146,7 @@ public final class DecisionTableHelper {
         return isSimpleDecisionTable(tableSyntaxNode) || isSimpleLookupTable(tableSyntaxNode);
     }
 
-    public static boolean isLookup(TableSyntaxNode tableSyntaxNode) {
+    static boolean isLookup(TableSyntaxNode tableSyntaxNode) {
         return isSimpleLookupTable(tableSyntaxNode) || isSmartLookupTable(tableSyntaxNode);
     }
 
@@ -5234,7 +5234,7 @@ public final class DecisionTableHelper {
     }
 
     @RequiredArgsConstructor
-    public static class NumberOfColumnsUnderTitleCounter {
+    static final class NumberOfColumnsUnderTitleCounter {
         final ILogicalTable logicalTable;
         final int firstColumnHeight;
         final Map<Integer, List<Integer>> numberOfColumnsMap = new HashMap<>();
@@ -5251,12 +5251,12 @@ public final class DecisionTableHelper {
             return w1;
         }
 
-        public int get(int column) {
+        int get(int column) {
             List<Integer> numberOfColumns = numberOfColumnsMap.computeIfAbsent(column, e -> init(column));
             return numberOfColumns.size();
         }
 
-        public int getWidth(int column, int num) {
+        int getWidth(int column, int num) {
             List<Integer> numberOfColumns = numberOfColumnsMap.computeIfAbsent(column, e -> init(column));
             return numberOfColumns.get(num);
         }

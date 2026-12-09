@@ -450,9 +450,7 @@ public class DatatypeTableBoundNode implements IMemberBoundNode {
         Method getterMethod = null;
         try {
             getterMethod = datatypeClass.getMethod("get" + name);
-            if ((fieldDescription.isTransient() && !getterMethod
-                    .isAnnotationPresent(XmlTransient.class)) || (!fieldDescription.isTransient() && getterMethod
-                    .isAnnotationPresent(XmlTransient.class))) {
+            if (fieldDescription.isTransient() != getterMethod.isAnnotationPresent(XmlTransient.class)) {
                 String errorMessage = ("The '%s' field is " + (fieldDescription
                         .isTransient() ? "not "
                         : "") + "transient in the '%s' class. " + "Update the class so that it is compatible with the datatype.").formatted(
@@ -495,9 +493,8 @@ public class DatatypeTableBoundNode implements IMemberBoundNode {
                                        IBindingContext cxt) {
         try {
             var field = datatypeClass.getDeclaredField(fieldName);
-            if (fieldDescription.isTransient() != Modifier.isTransient(field.getModifiers()) || (fieldDescription
-                    .isTransient() && !field.isAnnotationPresent(XmlTransient.class)) || (!fieldDescription
-                    .isTransient() && field.isAnnotationPresent(XmlTransient.class))) {
+            if (fieldDescription.isTransient() != Modifier.isTransient(field.getModifiers())
+                    || fieldDescription.isTransient() != field.isAnnotationPresent(XmlTransient.class)) {
                 String errorMessage = ("The '%s' field is " + (fieldDescription
                         .isTransient() ? "not "
                         : "") + "transient in the '%s' class. "
@@ -809,8 +806,6 @@ public class DatatypeTableBoundNode implements IMemberBoundNode {
         var fieldDescriptionBuilder = FieldDescriptionBuilder.create(fieldType.getJavaName())
                 .setTransient(isTransient)
                 .setContextPropertyName(contextProperty);
-
-        fieldDescriptionBuilder.setContextPropertyName(contextProperty);
 
         if (fieldType.getDomain() != null) {
             fieldDescriptionBuilder.setAllowableValues(DomainUtils.values(fieldType.getDomain()));
