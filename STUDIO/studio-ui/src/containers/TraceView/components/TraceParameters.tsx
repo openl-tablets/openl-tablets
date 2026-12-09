@@ -19,7 +19,7 @@ interface ParameterTreeProps {
  * A value too large to travel with the frame is read from the trace session when the user asks for it.
  */
 export const ParameterTree: React.FC<ParameterTreeProps> = ({ param, paramKey }) => {
-    const { fetchLazyParameter } = useTraceStore()
+    const fetchLazyParameter = useTraceStore(s => s.fetchLazyParameter)
     const { parameterId } = param
     const load = useCallback(
         (): Promise<TraceParameterValue> => fetchLazyParameter(parameterId as number),
@@ -62,7 +62,7 @@ interface TraceParametersProps {
 const TraceParameters: React.FC<TraceParametersProps> = ({ parameters, title, emptyText, copyButton }) => {
     const { t } = useTranslation('trace')
     const { styles } = useStyles()
-    const { fetchLazyParameter } = useTraceStore()
+    const fetchLazyParameter = useTraceStore(s => s.fetchLazyParameter)
     const load = useCallback(
         (index: number): Promise<TraceParameterValue | undefined> => {
             // A value the trace did not register cannot be read on its own; the line keeps what it has.
