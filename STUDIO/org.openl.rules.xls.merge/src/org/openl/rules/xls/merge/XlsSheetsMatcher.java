@@ -221,7 +221,7 @@ public final class XlsSheetsMatcher {
 
         var lastCellNum = Math.max(baseCursor.row.getLastCellNum(), cursor.row.getLastCellNum());
         var firstCellNum = Math.min(baseCursor.row.getFirstCellNum(), cursor.row.getFirstCellNum());
-        for (var i = firstCellNum; i <= lastCellNum; i++) {
+        for (var i = firstCellNum; i < lastCellNum; i++) {
             baseCursor.cell = baseCursor.row.getCell(i);
             cursor.cell = cursor.row.getCell(i);
             if (!equalContentInCell(baseCursor, cursor)) {

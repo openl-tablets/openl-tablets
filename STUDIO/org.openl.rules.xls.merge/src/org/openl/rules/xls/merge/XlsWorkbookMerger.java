@@ -74,30 +74,8 @@ public final class XlsWorkbookMerger implements Closeable {
      */
     @Override
     public void close() throws IOException {
-        IOException e = null;
-        try {
-            baseWorkbook.close();
-        } catch (IOException e1) {
-            e = e1;
-        }
-        try {
-            ourWorkbook.close();
-        } catch (IOException e1) {
-            if (e != null) {
-                e1.addSuppressed(e);
-            }
-            e = e1;
-        }
-        try {
-            theirWorkbook.close();
-        } catch (IOException e1) {
-            if (e != null) {
-                e1.addSuppressed(e);
-            }
-            e = e1;
-        }
-        if (e != null) {
-            throw e;
+        try (baseWorkbook; ourWorkbook; theirWorkbook) {
+            // closes all of them, the last one first
         }
     }
 

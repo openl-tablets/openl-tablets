@@ -216,16 +216,11 @@ public final class XlsSheetCopier {
     private static void copyRow(Cursor src, Cursor dest) {
         dest.row.setHeight(src.row.getHeight());
         dest.row.setZeroHeight(src.row.getZeroHeight());
-        for (var cellNum = src.row.getFirstCellNum(); cellNum <= src.row.getLastCellNum(); cellNum++) {
-            if (cellNum < 0) {
-                break;
-            }
-            src.cell = src.row.getCell(cellNum);
-            if (src.cell != null) {
-                dest.cell = dest.row.createCell(cellNum);
-                copyCell(src, dest);
-                dest.cellStyle = src.cellStyle = null;
-            }
+        for (var cell : src.row) {
+            src.cell = cell;
+            dest.cell = dest.row.createCell(cell.getColumnIndex());
+            copyCell(src, dest);
+            dest.cellStyle = src.cellStyle = null;
             dest.cell = src.cell = null;
         }
     }

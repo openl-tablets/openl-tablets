@@ -79,11 +79,6 @@ class StreamWorkbook implements Workbook {
         }
     }
 
-    @Override
-    public int linkExternalWorkbook(String name, Workbook workbook) {
-        return this.delegator.linkExternalWorkbook(name, workbook);
-    }
-
     /** The methods the delegate is not asked for. */
     private interface NotForwarded {
         void forEach(java.util.function.Consumer<? super Sheet> action);
