@@ -58,6 +58,9 @@ export const AddAccessModal = ({ open, projectId, projectName, onClose, onGrante
     const [suggestions, setSuggestions] = useState<string[]>([])
     const [searching, setSearching] = useState(false)
     const suggestionGeneration = useRef(0)
+    // Whether the key pressed in the subject field picked a suggestion: Enter then takes it rather than granting the
+    // text typed so far, which the field reports before it picks the suggestion.
+    const pickedByKey = useRef(false)
 
     const resetSubjectSearch = useCallback(() => {
         setSid('')
@@ -180,10 +183,16 @@ export const AddAccessModal = ({ open, projectId, projectName, onClose, onGrante
                     showSearch={{ filterOption: false }}
                     style={{ width: '100%' }}
                     value={sid}
-                    onInputKeyDown={event => {
-                        if (event.key === 'Enter') {
+                    onInputKeyDown={() => {
+                        pickedByKey.current = false
+                    }}
+                    onKeyDown={event => {
+                        if (event.key === 'Enter' && !pickedByKey.current) {
                             void grant()
                         }
+                    }}
+                    onSelect={() => {
+                        pickedByKey.current = true
                     }}
                 />
             </FieldRow>
