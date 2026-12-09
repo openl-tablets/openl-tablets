@@ -46,9 +46,12 @@ export async function withComparison<T>(
     }
 }
 
-/** The tables of a sheet that differ between the two versions. */
+/**
+ * The OpenL tables of a sheet that differ between the two versions. The cells outside OpenL tables, such as a note
+ * beside them, which Studio compares as tables of their own, are no table.
+ */
 export function differingTables(sheet: Types.ComparisonNodeView): Types.ComparisonNodeView[] {
-    return (sheet.children ?? []).filter((table) => table.status !== 'equal')
+    return (sheet.children ?? []).filter((table) => table.status !== 'equal' && !table.other)
 }
 
 /**
@@ -72,7 +75,8 @@ export async function changedTablesIfCompared(
 
 /**
  * The tables the second version holds otherwise than the first, of the comparison `start` asks Studio for; a sheet
- * Studio compares as a whole, without its tables, is named alone. The comparison is dropped once read.
+ * Studio compares as a whole, without its tables, is named alone. A sheet changed only outside its OpenL tables is
+ * not named. The comparison is dropped once read.
  */
 export async function changedTables(
     client: OpenLClient,
@@ -81,7 +85,9 @@ export async function changedTables(
 ): Promise<ChangedTable[]> {
     return withComparison(client, start, (comparison) => comparison.sheets.flatMap((sheet) => {
         const tables = differingTables(sheet).map((table) => ({ sheet: sheet.name, table: table.name, status: table.status }))
-        if (tables.length > 0 || sheet.status === 'equal') {
+        const outsideTablesOnly = sheet.status === 'changed'
+            && (sheet.children ?? []).some((table) => table.status !== 'equal')
+        if (tables.length > 0 || sheet.status === 'equal' || outsideTablesOnly) {
             return tables
         }
         return [{ sheet: sheet.name, table: '', status: sheet.status }]

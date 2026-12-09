@@ -633,6 +633,8 @@ export interface ComparisonNodeView {
     /** Where a table stands in the first and the second workbook, in A1 notation. */
     firstRange?: string
     secondRange?: string
+    /** True for cells outside OpenL tables, such as a note beside them, which Studio compares as a table. */
+    other?: boolean
     children?: ComparisonNodeView[]
 }
 

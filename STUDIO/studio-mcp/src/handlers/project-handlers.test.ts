@@ -615,6 +615,11 @@ describe('project status', () => {
                 // a table only pushed down by the rows inserted above it holds the same
                 { name: 'Base', status: 'equal' },
                 { name: 'Limits', status: 'moved' },
+                // a note beside the tables is no table
+                { name: 'Note: rates are approximate', status: 'changed', other: true },
+            ] },
+            { name: 'Notes', status: 'changed', children: [
+                { name: 'Reviewed in May', status: 'changed', other: true },
             ] },
         ] })
         harness.mockHttp.onDelete('/compare/c1').reply(204)

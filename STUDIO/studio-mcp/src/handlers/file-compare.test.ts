@@ -406,10 +406,14 @@ describe('openl_repository_project_revision_changes of a file', () => {
         answerMeta('notes.txt', 'r1')
         answerMeta('notes.txt', undefined)
         harness.mockHttp.onPost('/projects/p1/compare').reply(202, { id: 'c1' })
-        harness.mockHttp.onGet('/compare/c1').reply(200, { id: 'c1', identical: true, sheets: [{
+        // A note beside the tables is no table, though Studio compares its cells as one
+        harness.mockHttp.onGet('/compare/c1').reply(200, { id: 'c1', identical: false, sheets: [{
             name: 'Rates',
-            status: 'equal',
-            children: [{ id: '0-0', name: 'Rules rate', status: 'equal' }],
+            status: 'changed',
+            children: [
+                { id: '0-0', name: 'Rules rate', status: 'equal' },
+                { id: '0-1', name: 'Note: rates are approximate', status: 'changed', other: true },
+            ],
         }]})
         harness.mockHttp.onDelete('/compare/c1').reply(204)
 
