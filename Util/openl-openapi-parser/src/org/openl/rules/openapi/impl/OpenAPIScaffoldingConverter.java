@@ -908,7 +908,7 @@ public class OpenAPIScaffoldingConverter implements OpenAPIModelConverter {
                 }
                 var addToDataTypes = stepModels.stream()
                         .anyMatch(x -> OpenAPITypeUtils.removeArrayBrackets(x.getType()).equals(nameOfSchema));
-                spreadsheetParserModel.setStoreInModels(addToDataTypes || isArrayOrChild);
+                spreadsheetParserModel.setRefIsDataType(addToDataTypes || isArrayOrChild);
             }
             spreadsheetParserModel.setReturnRef(SCHEMAS_LINK + nameOfSchema);
         } else {
