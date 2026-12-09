@@ -214,5 +214,16 @@ class RoundTest {
         assertEquals(2251799813685249.0, Round.round(2251799813685249.0, 0));
         assertEquals(4503599627370497.0, Round.round(4503599627370497.0, 0));
         assertEquals(4503599627370490.0, Round.round(4503599627370494.0, -1));
+
+        // a value with fewer decimal places than asked is kept
+        assertEquals(0.1, Round.round(0.1, 17));
+        assertEquals(-0.1, Round.round(-0.1, 17));
+        assertEquals(1.1, Round.round(1.1, 16));
+        assertEquals(123.456, Round.round(123.456, 14));
+        assertEquals(1e-5, Round.round(1e-5, 21));
+        assertEquals(Double.MIN_VALUE, Round.round(Double.MIN_VALUE, 400));
+        // with as many places as it shows, a computed value still rounds as the next one does
+        assertEquals(1.0, Round.round(1 - 1e-16, 16));
+        assertEquals(2.5, Round.round(2.4999999999999996, 16));
     }
 }

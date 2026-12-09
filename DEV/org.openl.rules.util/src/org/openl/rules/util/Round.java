@@ -191,6 +191,10 @@ public final class Round {
      * A fraction stored just below a half rounds as that half does: 2.675 is stored as 2.67499999..., yet rounds to
      * 2.68. A whole number is not changed by that, so with zero or more decimal places it is returned as it is.
      * <p>
+     * A value that shows fewer decimal places than asked has nothing to round off and is returned as it is:
+     * {@code round(0.1, 17)} is {@code 0.1}. With as many places as it shows, a fraction stored just below the next
+     * value rounds as that value does: {@code round(1 - 1e-16, 16)} is {@code 1.0}.
+     * <p>
      * NaN, an infinity and an empty value are returned as they are.
      *
      * @param value the value to round
@@ -205,6 +209,10 @@ public final class Round {
     }
 
     private static double round(double value, int scale) {
+        if (value == 0 || !Double.isFinite(value) || BigDecimal.valueOf(value).scale() < scale) {
+            // Nothing to round off: the one-ulp correction would stay in the result
+            return value;
+        }
         return round(correct(value), scale, HALF_UP);
     }
 
