@@ -4,6 +4,7 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 import org.openl.rules.lang.xls.syntax.TableSyntaxNodeAdapter;
 import org.openl.rules.table.GridTableUtils;
@@ -56,23 +57,22 @@ final class TablePropertyRules {
      * table declares are.
      */
     static Set<String> writable(PropertyDefinitions definitions, String tableType) {
-        return Arrays.stream(TablePropertyDefinitionUtils
-                        .getDefinitionsForTable(definitions, tableType, InheritanceLevel.TABLE, true))
-                .filter(definition -> definition.getDeprecation() == null)
-                .map(TablePropertyDefinition::getName)
-                .filter(name -> !VERSION_PROPERTY.equals(name))
-                .collect(Collectors.toSet());
+        return writableNames(definitions, tableType).collect(Collectors.toSet());
     }
 
     /** The same, less the properties the table already shows: those are changed where they stand. */
     static List<String> available(IOpenLTable table, ITableProperties properties) {
-        return Arrays.stream(TablePropertyDefinitionUtils.getDefinitionsForTable(properties
-                        .getDefinitions(), table.getType(), InheritanceLevel.TABLE, true))
-                .filter(definition -> definition.getDeprecation() == null)
-                .map(TablePropertyDefinition::getName)
-                .filter(name -> !VERSION_PROPERTY.equals(name))
+        return writableNames(properties.getDefinitions(), table.getType())
                 .filter(name -> !isDeclared(name, properties))
                 .toList();
+    }
+
+    private static Stream<String> writableNames(PropertyDefinitions definitions, String tableType) {
+        return Arrays.stream(TablePropertyDefinitionUtils
+                        .getDefinitionsForTable(definitions, tableType, InheritanceLevel.TABLE, true))
+                .filter(definition -> definition.getDeprecation() == null)
+                .map(TablePropertyDefinition::getName)
+                .filter(name -> !VERSION_PROPERTY.equals(name));
     }
 
     /** Whether some level declares the property, which is what makes it apply to the table. */
