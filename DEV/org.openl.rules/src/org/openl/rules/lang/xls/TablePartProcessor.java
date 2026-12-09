@@ -155,7 +155,7 @@ public class TablePartProcessor {
         return new GridCellSourceCodeModule(table);
     }
 
-    final Map<String, TreeSet<TablePart>> tableParts = new HashMap<>();
+    private final Map<String, TreeSet<TablePart>> tableParts = new HashMap<>();
 
     public void register(IGridTable table, XlsSheetSourceCodeModule source) throws OpenLCompilationException {
         var tablePart = new TablePart(table, source);
@@ -190,7 +190,7 @@ public class TablePartProcessor {
         tablePart.setVertical(colOrRow.equals("row"));
     }
 
-    private synchronized void addToParts(TablePart tablePart) throws OpenLCompilationException {
+    private void addToParts(TablePart tablePart) throws OpenLCompilationException {
         var key = tablePart.getPartName();
         var set = tableParts.computeIfAbsent(key, e -> new TreeSet<>(BY_PART));
         var res = set.add(tablePart);
