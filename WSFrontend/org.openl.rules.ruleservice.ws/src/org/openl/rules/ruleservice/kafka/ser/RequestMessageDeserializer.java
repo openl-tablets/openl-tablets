@@ -119,7 +119,7 @@ public class RequestMessageDeserializer implements Deserializer<RequestMessage> 
             default -> {
                 Object[] parameters = new Object[numOfParameters];
 
-                var tree = objectMapper.readTree(rawData);
+                var tree = objectMapper.readTree(new String(rawData, encoding));
                 if (!tree.isObject()) {
                     throw new IllegalArgumentException("Expecting a JSON object");
                 }
