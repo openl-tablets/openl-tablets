@@ -321,6 +321,28 @@ describe('TraceDetails', () => {
         expect(await screen.findByText('details.noResult')).toBeInTheDocument()
     })
 
+    it('says the values of a focused step could not be read instead of showing it without any', async () => {
+        const getStepInputs = traceService.getStepInputs as ReturnType<typeof vi.fn>
+        getStepInputs.mockRejectedValue(new Error('Server is down'))
+        useTraceStore.setState({
+            status: 'suspended',
+            frames: [frame({
+                uri: 'uOwner',
+                steps: [{ ref: 'S9', label: '$Value$Limit', cell: 'C7', status: 'pending' }]
+            })],
+            selectedFrameIndex: 0,
+            variables: null,
+            variablesLoading: false,
+            simpleFocus: { ref: 'S9', label: '$Value$Limit', ownerUri: 'uOwner', ownerInstance: 0 },
+        })
+        render(<TraceDetails />)
+
+        expect(await screen.findByText('details.stepFailed')).toBeInTheDocument()
+        expect(screen.getByText('Server is down')).toBeInTheDocument()
+        expect(screen.queryByText('details.noParameters')).toBeNull()
+        expect(screen.queryByText('details.noResult')).toBeNull()
+    })
+
     it('ignores the step focus in the advanced mode and shows the frame as-is', () => {
         useTraceStore.setState({
             status: 'suspended',

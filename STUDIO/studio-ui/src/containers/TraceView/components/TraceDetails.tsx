@@ -10,6 +10,7 @@ import SpreadsheetGrid from './SpreadsheetGrid'
 import DecisionPanel from './DecisionPanel'
 import CopyJsonButton from './CopyJsonButton'
 import { useStyles } from './TraceDetails.styles'
+import { errorMessage } from 'utils/errorMessage'
 
 /**
  * Component for displaying trace errors/warnings.
@@ -109,7 +110,10 @@ const TraceDetails: React.FC = () => {
     // records more values.
     const [stepInputs, setStepInputs] = useState<StepInputsView | null>(null)
     const [stepInputsLoading, setStepInputsLoading] = useState(false)
+    // Why the values of the focused step could not be read: told in their place, never shown as a step without any.
+    const [stepInputsFailure, setStepInputsFailure] = useState<string | null>(null)
     useEffect(() => {
+        setStepInputsFailure(null)
         if (!focus || !projectId || ownerIndex < 0) {
             setStepInputs(null)
             setStepInputsLoading(false)
@@ -124,8 +128,11 @@ const TraceDetails: React.FC = () => {
             .then(step => {
                 if (!cancelled) setStepInputs(step)
             })
-            .catch(() => {
-                if (!cancelled) setStepInputs(null)
+            .catch((error: unknown) => {
+                if (!cancelled) {
+                    setStepInputs(null)
+                    setStepInputsFailure(errorMessage(error))
+                }
             })
             .finally(() => {
                 if (!cancelled) setStepInputsLoading(false)
@@ -203,6 +210,7 @@ const TraceDetails: React.FC = () => {
     const hasErrors = (shownErrors?.length ?? 0) > 0
     // A focused step is self-contained from step-inputs; only the frame view waits on the variables payload.
     const loadingDetails = stepView ? stepInputsLoading : variablesLoading
+    const stepFailed = stepView !== null && stepInputsFailure !== null
 
     return (
         <div ref={setScroller} className={styles.scroller} data-testid="debug-details">
@@ -212,11 +220,20 @@ const TraceDetails: React.FC = () => {
                 {/* Parameters and Result/Errors come first, so they stay reachable above a large traced table.
                     A failed frame or step has no return value — show the error in Result's place instead of an
                     empty Result plus a second Errors block below the table (same layout in both views). */}
-                {loadingDetails ? (
+                {loadingDetails && (
                     <div className={styles.detailsCentered}>
                         <Spin description={t('loadingDetails')} />
                     </div>
-                ) : (
+                )}
+                {!loadingDetails && stepFailed && (
+                    <Alert
+                        showIcon
+                        description={stepInputsFailure}
+                        title={t('details.stepFailed')}
+                        type="error"
+                    />
+                )}
+                {!loadingDetails && !stepFailed && (
                     <>
                         <TraceParameters
                             copyButton={<CopyJsonButton data={shownParameters} tooltipKey="copy.parameters" />}
