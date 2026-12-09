@@ -41,6 +41,7 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
 * Opening or refreshing the projects of a local design repository reads each project folder once instead of twice when
   its revision is checked.
 * Test results of Test tables with a map parameter and many test cases are exported faster.
+* Saving the groups of a user takes one database query instead of one per group.
 
 ### OpenL Maven Plugin
 

@@ -262,13 +262,8 @@ public class UserManagementService {
      */
     private void doUpdateAuthorities(String user, Set<String> authorities, Set<Group> currentGroups) {
         var groups = new HashSet<Group>();
-        if (authorities != null) {
-            for (String auth : authorities) {
-                var group = groupDao.getGroupByName(auth);
-                if (group != null) {
-                    groups.add(group);
-                }
-            }
+        if (authorities != null && !authorities.isEmpty()) {
+            groups.addAll(groupDao.getGroupsByNames(authorities));
         }
         userDao.updateGroupsForUser(user, groups);
         var before = currentGroups.stream().map(Group::getName).toList();
