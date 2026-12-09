@@ -145,7 +145,8 @@ public class StaticOpenClass implements IOpenClass {
 
     @Override
     public IOpenClass findType(String name) {
-        return new StaticOpenClass(delegate.findType(name));
+        var type = delegate.findType(name);
+        return type == null ? null : new StaticOpenClass(type);
     }
 
     @Override
