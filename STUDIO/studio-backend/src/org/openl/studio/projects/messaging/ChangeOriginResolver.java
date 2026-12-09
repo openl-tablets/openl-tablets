@@ -7,10 +7,10 @@ import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
-import jakarta.annotation.Nullable;
 import jakarta.servlet.http.HttpServletRequest;
 
 import lombok.RequiredArgsConstructor;
+import org.jspecify.annotations.Nullable;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Component;
 import org.springframework.web.context.request.RequestContextHolder;
@@ -134,8 +134,7 @@ public class ChangeOriginResolver {
      *
      * @return the name, or {@code null} when no request is making the change
      */
-    @Nullable
-    public String current() {
+    public @Nullable String current() {
         if (RequestContextHolder.getRequestAttributes() instanceof ServletRequestAttributes attributes) {
             return originOf(attributes.getRequest());
         }
@@ -171,8 +170,7 @@ public class ChangeOriginResolver {
         return created;
     }
 
-    @Nullable
-    private static String currentUserName() {
+    private static @Nullable String currentUserName() {
         var authentication = SecurityContextHolder.getContext().getAuthentication();
         return authentication == null || !authentication.isAuthenticated() ? null : authentication.getName();
     }

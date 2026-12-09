@@ -3,8 +3,6 @@ package org.openl.studio.projects.converter;
 import java.util.List;
 import java.util.Optional;
 import java.util.function.Function;
-import javax.annotation.ParametersAreNonnullByDefault;
-import jakarta.annotation.Nonnull;
 
 import lombok.RequiredArgsConstructor;
 import org.jspecify.annotations.Nullable;
@@ -41,7 +39,6 @@ import org.openl.studio.dependencies.service.MavenCoordinates;
  * @see ProjectIds
  */
 @Component
-@ParametersAreNonnullByDefault
 @RequiredArgsConstructor
 public class ProjectIdConverter implements Converter<String, RulesProject> {
 
@@ -62,7 +59,6 @@ public class ProjectIdConverter implements Converter<String, RulesProject> {
     }
 
     @Override
-    @Nonnull
     public RulesProject convert(String id) {
         return resolve(ProjectId.of(id));
     }

@@ -6,10 +6,9 @@ import java.util.Collection;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
-import javax.annotation.ParametersAreNonnullByDefault;
-import jakarta.annotation.Nullable;
 
 import lombok.RequiredArgsConstructor;
+import org.jspecify.annotations.Nullable;
 import org.springframework.messaging.simp.SimpMessagingTemplate;
 import org.springframework.messaging.simp.user.SimpUserRegistry;
 import org.springframework.stereotype.Service;
@@ -22,13 +21,12 @@ import org.openl.studio.projects.service.ExecutionStatus;
 import org.openl.studio.projects.service.tests.TestExecutionStatus;
 
 @Service
-@ParametersAreNonnullByDefault
 @RequiredArgsConstructor
 public class ProjectSocketNotificationService {
 
     private static final String ORIGINS = "origins";
 
-    private static final  String STATUS = "/status";
+    private static final String STATUS = "/status";
     private static final String RESULTS = "/results";
     private static final String TOPIC_PROJECTS_TESTS = "/topic/projects/%s/tests";
     private static final String TOPIC_PROJECTS_TABLES_TESTS = "/topic/projects/%s/tables/%s/tests";

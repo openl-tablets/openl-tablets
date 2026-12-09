@@ -1,7 +1,5 @@
 package org.openl.studio.projects.converter;
 
-import javax.annotation.ParametersAreNonnullByDefault;
-
 import lombok.RequiredArgsConstructor;
 import org.springframework.core.convert.converter.Converter;
 import org.springframework.stereotype.Component;
@@ -18,7 +16,6 @@ import org.openl.studio.common.exception.NotFoundException;
  * {@code 410 Gone}, while the server runs.
  */
 @Component
-@ParametersAreNonnullByDefault
 @RequiredArgsConstructor
 public class AProjectConverter implements Converter<String, AProject> {
 
