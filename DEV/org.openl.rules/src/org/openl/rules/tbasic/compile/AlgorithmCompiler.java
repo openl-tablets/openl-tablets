@@ -1,10 +1,11 @@
 package org.openl.rules.tbasic.compile;
 
+import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.Deque;
 import java.util.List;
 import java.util.Map;
-import java.util.Stack;
 
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
@@ -64,7 +65,7 @@ public class AlgorithmCompiler {
             OperationType.SUBROUTINE.toString(), new DeclareSubroutinePreprocessor(),
             OperationType.FUNCTION.toString(), new DeclareFunctionPreprocessor());
 
-    private final Stack<Collection<IOpenField>> variablesStack = new Stack<>();
+    private final Deque<Collection<IOpenField>> variablesStack = new ArrayDeque<>();
 
     /***************************************************************************
      * Main logic

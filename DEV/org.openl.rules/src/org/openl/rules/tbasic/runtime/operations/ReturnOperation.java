@@ -12,7 +12,6 @@ import org.openl.types.IMethodCaller;
  * @author User
  */
 public class ReturnOperation extends OpenLEvaluationOperation {
-    private final boolean hasReturnValue;
 
     /**
      * Create an instance of <code>ReturnOperation</code>.
@@ -22,12 +21,11 @@ public class ReturnOperation extends OpenLEvaluationOperation {
      */
     public ReturnOperation(IMethodCaller openLStatement) {
         super(openLStatement);
-        hasReturnValue = openLStatement != null;
     }
 
     @Override
     public Result execute(TBasicContextHolderEnv environment, Object param) {
-        return new Result(ReturnType.RETURN, hasReturnValue ? evaluateStatement(environment) : null);
+        return new Result(ReturnType.RETURN, evaluateStatement(environment));
     }
 
 }

@@ -1,8 +1,9 @@
 package org.openl.rules.tbasic.compile;
 
+import java.util.ArrayDeque;
+import java.util.Deque;
 import java.util.HashMap;
 import java.util.Map;
-import java.util.Stack;
 
 import org.jspecify.annotations.Nullable;
 
@@ -19,7 +20,7 @@ public class LabelManager {
 
     private Map<LabelType, String> currentLabels;
     private boolean isLoopOperationSet;
-    private final Stack<Map<LabelType, String>> labelsStack = new Stack<>();
+    private final Deque<Map<LabelType, String>> labelsStack = new ArrayDeque<>();
 
     private int nextLabelNumber;
 
@@ -73,7 +74,7 @@ public class LabelManager {
      * @throws IllegalStateException if no enclosing operation set has the label
      */
     private String getLabelFromStack(LabelType labelType) {
-        for (var stackedLabels : labelsStack.reversed()) {
+        for (var stackedLabels : labelsStack) {
             var label = stackedLabels.get(labelType);
             if (label != null) {
                 return label;
