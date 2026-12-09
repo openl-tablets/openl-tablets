@@ -342,6 +342,25 @@ class FieldProjectionResponseBodyAdviceTest {
         assertEquals("1@example.com", owner.get("email").asText());
     }
 
+    @ParameterizedTest
+    @ValueSource(strings = {"owner,owner(contact(phone))", "owner(contact(phone)),owner"})
+    void anOwnerSelectedWholeKeepsTheFieldsOfItsContact(String fields) throws Exception {
+        var body = json(get("/projection-test/nested").param("fields", fields));
+        var owner = body.get("owner");
+        assertEquals("login-1", owner.get("login").asText());
+        assertEquals("555-0100", owner.get("contact").get("phone").asText());
+        assertEquals("1@example.com", owner.get("contact").get("email").asText());
+    }
+
+    @Test
+    void aContactSubSelectionTwoLevelsDeepKeepsOnlyItsFields() throws Exception {
+        var body = json(get("/projection-test/nested").param("fields", "owner(contact(phone))"));
+        var owner = body.get("owner");
+        assertFalse(owner.has("login"));
+        assertEquals("555-0100", owner.get("contact").get("phone").asText());
+        assertFalse(owner.get("contact").has("email"));
+    }
+
     @Test
     void activeJsonViewAloneRestrictsResponseWithoutProjection() throws Exception {
         // Class-level @JsonView(Public) on the controller -> JsonViewControllerAdvice applies the view.

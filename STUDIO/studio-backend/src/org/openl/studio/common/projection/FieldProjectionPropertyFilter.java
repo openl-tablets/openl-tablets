@@ -16,7 +16,8 @@ import lombok.RequiredArgsConstructor;
  * Applies a hierarchical {@code ?fields=} selection to every projectable bean in a response.
  *
  * <p>For each property, the filter looks up the matching node by its path relative to the projection
- * root. A node with explicit children keeps only those children; a leaf node keeps the whole value.
+ * root. A node with explicit children keeps only those children; a leaf node, or a field selected whole, keeps
+ * the whole value at every depth beneath it.
  * Nested objects and arrays are projected the same way -- their own beans resolve to the
  * corresponding sub-nodes.
  *
@@ -73,7 +74,8 @@ public class FieldProjectionPropertyFilter extends SimpleBeanPropertyFilter {
         }
         var node = root;
         for (var i = anchor.length; i < path.size(); i++) {
-            if (node == null || node.isEmpty()) {
+            // A field selected whole keeps everything beneath it, whatever sub-selection it also has.
+            if (node == null || node.isEmpty() || node.isWhole()) {
                 return node;
             }
             node = node.child(path.get(i));

@@ -45,6 +45,12 @@ public class ProjectionTestController {
         return new RightsTestView("1", new RightsTestView.Rights(new Capabilities(true, true), true));
     }
 
+    @GetMapping("/nested")
+    public NestedTestView nested() {
+        return new NestedTestView("1",
+                new NestedTestView.Owner("login-1", new NestedTestView.Contact("555-0100", "1@example.com")));
+    }
+
     @GetMapping("/list")
     public List<ProjectTestView> list() {
         return List.of(project("1"), project("2"));

@@ -371,6 +371,8 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
   the lines before the conflict and pointing back at the same page.
 * Fixed progress notifications of the built-in MCP server repeating the same value during long waits, while MCP requires
   it to grow.
+* Fixed REST responses filtered with the `fields` parameter: a field asked for both whole and with a sub-selection, as
+  in `owner,owner(contact(phone))`, lost the nested fields the sub-selection left out below its first level.
 
 ### OpenL Rule Services
 
