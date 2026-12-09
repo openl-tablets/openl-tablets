@@ -11,8 +11,6 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Setter;
 import lombok.experimental.Accessors;
 
-import org.openl.util.CollectionUtils;
-
 /**
  * {@code SimpleRules} table model
  *
@@ -43,13 +41,12 @@ public class SimpleRulesView extends ExecutableView {
 
     @Override
     protected int getBodyHeight() {
-        var height = CollectionUtils.isNotEmpty(rules) ? rules.size() : 0;
-        return height + DEFAULT_HEADER_HEIGHT;
+        return rules.size() + DEFAULT_HEADER_HEIGHT;
     }
 
     @Override
     protected int getBodyWidth() {
-        return CollectionUtils.isNotEmpty(headers) ? headers.size() : 0;
+        return headers.size();
     }
 
     @JsonCreator

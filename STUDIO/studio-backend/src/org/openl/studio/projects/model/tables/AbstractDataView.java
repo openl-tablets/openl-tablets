@@ -4,10 +4,8 @@ import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 
-import com.fasterxml.jackson.annotation.JsonIgnore;
 import io.swagger.v3.oas.annotations.media.Schema;
 
-import org.openl.util.CollectionUtils;
 import org.openl.util.StringUtils;
 
 /**
@@ -34,18 +32,13 @@ public abstract class AbstractDataView extends TableView {
 
     @Override
     protected int getBodyHeight() {
-        return rows.size() + getHeaderHeight();
+        var hasForeignKey = headers.stream().anyMatch(h -> StringUtils.isNotBlank(h.foreignKey));
+        return rows.size() + (hasForeignKey ? DEFAULT_HEADER_HEIGHT + 1 : DEFAULT_HEADER_HEIGHT);
     }
 
     @Override
     protected int getBodyWidth() {
-        return CollectionUtils.isNotEmpty(headers) ? headers.size() : 0;
-    }
-
-    @JsonIgnore
-    public int getHeaderHeight() {
-        var hasForeignKey = headers.stream().anyMatch(h -> StringUtils.isNotBlank(h.foreignKey));
-        return hasForeignKey ? DEFAULT_HEADER_HEIGHT + 1 : DEFAULT_HEADER_HEIGHT;
+        return headers.size();
     }
 
     public abstract static class Builder<T extends Builder<T>> extends TableView.Builder<T> {

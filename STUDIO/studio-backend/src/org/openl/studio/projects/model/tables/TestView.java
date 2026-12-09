@@ -4,6 +4,8 @@ import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
 import com.fasterxml.jackson.databind.annotation.JsonPOJOBuilder;
 import io.swagger.v3.oas.annotations.media.Schema;
+import lombok.Setter;
+import lombok.experimental.Accessors;
 
 /**
  * Test table model for getting and updating Test tables
@@ -39,16 +41,13 @@ public final class TestView extends AbstractDataView implements EditableTableVie
     }
 
     @JsonPOJOBuilder(withPrefix = "")
+    @Setter
+    @Accessors(fluent = true)
     public static final class Builder extends AbstractDataView.Builder<Builder> {
         private String testedTableName;
 
         private Builder() {
             tableType(TABLE_TYPE);
-        }
-
-        public Builder testedTableName(String testedTableName) {
-            this.testedTableName = testedTableName;
-            return this;
         }
 
         @Override

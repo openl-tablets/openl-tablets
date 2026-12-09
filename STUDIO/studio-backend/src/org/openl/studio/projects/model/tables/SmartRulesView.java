@@ -5,14 +5,11 @@ import java.util.List;
 import java.util.Optional;
 
 import com.fasterxml.jackson.annotation.JsonCreator;
-import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
 import com.fasterxml.jackson.databind.annotation.JsonPOJOBuilder;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Setter;
 import lombok.experimental.Accessors;
-
-import org.openl.util.CollectionUtils;
 
 @JsonDeserialize(builder = SmartRulesView.Builder.class)
 public class SmartRulesView extends ExecutableView {
@@ -38,20 +35,11 @@ public class SmartRulesView extends ExecutableView {
 
     @Override
     protected int getBodyHeight() {
-        var height = CollectionUtils.isNotEmpty(rules) ? rules.size() : 0;
-        return height + DEFAULT_HEADER_HEIGHT;
+        return rules.size() + DEFAULT_HEADER_HEIGHT;
     }
 
     @Override
     protected int getBodyWidth() {
-        return getConditionHeaderWidth();
-    }
-
-    @JsonIgnore
-    public int getConditionHeaderWidth() {
-        if (CollectionUtils.isEmpty(headers)) {
-            return 0;
-        }
         return headers.stream()
                 .mapToInt(h -> Math.max(h.width, 1))
                 .sum();

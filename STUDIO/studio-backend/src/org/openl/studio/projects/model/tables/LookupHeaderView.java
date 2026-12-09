@@ -8,6 +8,8 @@ import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
 import com.fasterxml.jackson.databind.annotation.JsonPOJOBuilder;
 import io.swagger.v3.oas.annotations.media.Schema;
+import lombok.Setter;
+import lombok.experimental.Accessors;
 
 /**
  * Header model for {@link LookupView} table (SmartLookup or SimpleLookup).
@@ -76,14 +78,10 @@ public final class LookupHeaderView extends ARuleHeaderView {
     }
 
     @JsonPOJOBuilder(withPrefix = "")
+    @Setter
+    @Accessors(fluent = true)
     public static class Builder extends ARuleHeaderView.Builder<Builder> {
-
         private List<LookupHeaderView> children;
-
-        public Builder children(List<LookupHeaderView> children) {
-            this.children = children;
-            return this;
-        }
 
         @Override
         protected Builder self() {

@@ -7,8 +7,8 @@ import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
 import com.fasterxml.jackson.databind.annotation.JsonPOJOBuilder;
 import io.swagger.v3.oas.annotations.media.Schema;
-
-import org.openl.util.CollectionUtils;
+import lombok.Setter;
+import lombok.experimental.Accessors;
 
 /**
  * {@code SimpleSpreadsheet} table model
@@ -32,8 +32,7 @@ public final class SimpleSpreadsheetView extends ExecutableView {
 
     @Override
     protected int getBodyHeight() {
-        var stepsCount = CollectionUtils.isNotEmpty(steps) ? steps.size() : 0;
-        return stepsCount + SpreadsheetView.RESERVED_HEADER_HEIGHT;
+        return steps.size() + SpreadsheetView.RESERVED_HEADER_HEIGHT;
     }
 
     @Override
@@ -47,6 +46,8 @@ public final class SimpleSpreadsheetView extends ExecutableView {
     }
 
     @JsonPOJOBuilder(withPrefix = "")
+    @Setter
+    @Accessors(fluent = true)
     public static final class Builder extends ExecutableView.Builder<Builder> {
         private List<SpreadsheetStepView> steps;
 
@@ -56,11 +57,6 @@ public final class SimpleSpreadsheetView extends ExecutableView {
 
         @Override
         protected Builder self() {
-            return this;
-        }
-
-        public Builder steps(List<SpreadsheetStepView> steps) {
-            this.steps = steps;
             return this;
         }
 

@@ -100,12 +100,7 @@ public class LookupView extends ExecutableView {
 
     @Override
     protected int getBodyHeight() {
-        return rows.size() + getHeaderHeight();
-    }
-
-    @JsonIgnore
-    public int getHeaderHeight() {
-        return LookupHeaderView.getHeaderDepth(this.headers);
+        return rows.size() + LookupHeaderView.getHeaderDepth(headers);
     }
 
     @Override
@@ -116,7 +111,7 @@ public class LookupView extends ExecutableView {
     @JsonIgnore
     public int getHeaderWidth() {
         return headers.stream()
-                .mapToInt(h -> Math.max(h.getWidth(), 1))
+                .mapToInt(LookupHeaderView::getWidth)
                 .sum();
     }
 

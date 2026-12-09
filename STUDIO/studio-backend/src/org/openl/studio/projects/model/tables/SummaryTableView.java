@@ -149,16 +149,6 @@ public class SummaryTableView extends TableView {
             return this;
         }
 
-        public Builder dimensions(Map<String, Object> dimensions) {
-            this.dimensions = dimensions;
-            return this;
-        }
-
-        public Builder category(@Nullable String category) {
-            this.category = category;
-            return this;
-        }
-
         @Override
         public SummaryTableView build() {
             return new SummaryTableView(this);

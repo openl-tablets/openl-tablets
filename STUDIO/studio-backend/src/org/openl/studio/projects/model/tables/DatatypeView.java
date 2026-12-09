@@ -7,6 +7,8 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
 import com.fasterxml.jackson.databind.annotation.JsonPOJOBuilder;
 import io.swagger.v3.oas.annotations.media.Schema;
+import lombok.Setter;
+import lombok.experimental.Accessors;
 
 /**
  * Datatype table model
@@ -52,8 +54,10 @@ public final class DatatypeView extends TableView implements EditableTableView {
     }
 
     @JsonPOJOBuilder(withPrefix = "")
+    @Accessors(fluent = true)
     public static final class Builder extends TableView.Builder<Builder> {
         private String extendz;
+        @Setter
         private Collection<DatatypeFieldView> fields;
 
         private Builder() {
@@ -63,11 +67,6 @@ public final class DatatypeView extends TableView implements EditableTableView {
         @JsonProperty("extends")
         public Builder extendz(String extendz) {
             this.extendz = extendz;
-            return this;
-        }
-
-        public Builder fields(Collection<DatatypeFieldView> fields) {
-            this.fields = fields;
             return this;
         }
 

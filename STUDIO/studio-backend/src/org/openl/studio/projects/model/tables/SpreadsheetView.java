@@ -20,7 +20,7 @@ import org.openl.util.CollectionUtils;
 @JsonDeserialize(builder = SpreadsheetView.Builder.class)
 public final class SpreadsheetView extends ExecutableView {
 
-    protected static final int RESERVED_HEADER_HEIGHT = 1;
+    static final int RESERVED_HEADER_HEIGHT = 1;
     private static final int RESERVED_STEPS_WIDTH = 1;
 
     public static final String TABLE_TYPE = "Spreadsheet";

@@ -35,7 +35,7 @@ public class LookupWriter extends ExecutableTableWriter<LookupView> {
 
     @Override
     protected void mergeHeaderCells(LookupView tableView) {
-        mergeTitle(tableView, tableView.headers.stream().mapToInt(h -> Math.max(h.getWidth(), 1)).sum());
+        mergeTitle(tableView, tableView.getHeaderWidth());
     }
 
     @Override

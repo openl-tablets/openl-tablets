@@ -175,26 +175,6 @@ public final class RawTableView extends TableView implements EditableTableView {
             tableType(TABLE_TYPE);
         }
 
-        public Builder styles(@Nullable List<RawTableCellStyle> styles) {
-            this.styles = styles;
-            return this;
-        }
-
-        public Builder regions(@Nullable List<RawTableRegion> regions) {
-            this.regions = regions;
-            return this;
-        }
-
-        public Builder groups(@Nullable RawTableGroups groups) {
-            this.groups = groups;
-            return this;
-        }
-
-        public Builder signature(@Nullable List<RawTableSignaturePiece> signature) {
-            this.signature = signature;
-            return this;
-        }
-
         @Override
         public Builder properties(Map<String, Object> properties) {
             // Ignore properties for RawTableView as they are part of the raw source
