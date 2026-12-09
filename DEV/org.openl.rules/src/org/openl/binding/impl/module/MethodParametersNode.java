@@ -72,7 +72,7 @@ public class MethodParametersNode extends ABoundNode {
     }
 
     public ILocation getParamTypeLocation(int paramNum) {
-        // 0-th child is param type, 1-st child is param name. See ParameterDeclarationNodeBinder
+        // 0-th child is the type, 1-st one is the name, see ParameterDeclarationNodeBinderWithContextParameterSupport
         var typeNode = children[paramNum].getSyntaxNode().getChild(0);
 
         while (typeNode.getNumberOfChildren() == 1 && !(typeNode instanceof IdentifierNode)) {
