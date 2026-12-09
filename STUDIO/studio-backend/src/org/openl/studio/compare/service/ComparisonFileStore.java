@@ -5,6 +5,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collection;
 import java.util.List;
 import jakarta.annotation.PostConstruct;
@@ -67,16 +68,7 @@ public class ComparisonFileStore {
      * @throws IOException when a file cannot be written
      */
     public List<Path> store(MultipartFile... uploads) throws IOException {
-        var stored = new ArrayList<Path>(uploads.length);
-        try {
-            for (MultipartFile upload : uploads) {
-                stored.add(storeOne(upload));
-            }
-        } catch (Exception e) {
-            delete(stored);
-            throw e;
-        }
-        return stored;
+        return storeAll(Arrays.asList(uploads), this::storeOne);
     }
 
     /**
@@ -88,16 +80,29 @@ public class ComparisonFileStore {
      * @throws IOException when a file cannot be copied
      */
     public List<Path> copy(List<Path> files) throws IOException {
-        var stored = new ArrayList<Path>(files.size());
+        return storeAll(files, this::copyOne);
+    }
+
+    /**
+     * Writes a file for each item, in the order given. Nothing is left behind when one of them cannot be written.
+     */
+    private <T> List<Path> storeAll(Collection<T> items, ItemWriter<T> writer) throws IOException {
+        var stored = new ArrayList<Path>(items.size());
         try {
-            for (Path file : files) {
-                stored.add(copyOne(file));
+            for (T item : items) {
+                stored.add(writer.write(item));
             }
         } catch (Exception e) {
             delete(stored);
             throw e;
         }
         return stored;
+    }
+
+    /** Writes the file of one item and tells where. */
+    @FunctionalInterface
+    private interface ItemWriter<T> {
+        Path write(T item) throws IOException;
     }
 
     /**
