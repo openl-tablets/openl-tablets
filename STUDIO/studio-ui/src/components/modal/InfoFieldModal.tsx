@@ -24,7 +24,7 @@ export const InfoFieldModal: React.FC<InfoFieldModalProps> = ({ text }) => {
         <>
             <InfoCircleOutlined onClick={showModal} style={{ color: token.colorTextTertiary, marginInlineStart: token.marginXXS }} />
             <Modal
-                footer={[<Button key="ok" onClick={handleClose}>OK</Button>]}
+                footer={[<Button key="ok" onClick={handleClose}>{t('common:btn.ok')}</Button>]}
                 onCancel={handleClose}
                 open={isModalOpen}
                 title={t('common:details')}
