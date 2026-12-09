@@ -46,7 +46,7 @@ public class TestMethodBoundNode extends DataTableBoundNode {
                     if (identifiers.length > 0 && TestMethodHelper.EXPECTED_ERROR
                             .equals(identifiers[0].getIdentifier()) && descriptor.getColumnValue(testCase) != null) {
                         var row = table.getRowIndex(testCase);
-                        var column = table.getColumnIndex(descriptor.getDisplayName());
+                        var column = descriptor.getColumnIdx();
                         var cell = table.getRowTable(row).getColumn(column);
                         var cellSourceCodeModule = new GridCellSourceCodeModule(cell, cxt);
 

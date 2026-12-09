@@ -145,6 +145,8 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
 * Fixed the merging of global properties: a priority that was set no longer loses to the default value 0.
 * Fixed a service method declared `void` for a rule returning `Void` failing with an error after the rule had run.
 * Fixed rules not finding a constant that a Java class inherits from its superclass, such as `GregorianCalendar.YEAR`.
+* Fixed the "Ambiguous expectation in the test case" error of a Test table pointing at a cell left of the test case
+  instead of its expected error cell.
 
 ### Server Locale and Charset
 
