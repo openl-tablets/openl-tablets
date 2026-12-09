@@ -188,6 +188,7 @@ public class WorkbookListener implements HSSFListener {
     private void processFormula(FormulaRecord frec) {
         var row = frec.getRow();
         var column = frec.getColumn();
+        indent = formatListener.getIndent(frec);
 
         switch (frec.getCachedResultType()) {
             case NUMERIC -> {
@@ -207,7 +208,6 @@ public class WorkbookListener implements HSSFListener {
                 // A formula computes no blank cell and no other formula
             }
         }
-        indent = formatListener.getIndent(frec);
     }
 
     private void processFormulaString(StringRecord srec) {
