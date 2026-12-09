@@ -1392,6 +1392,18 @@ describe('CreateTableModal', () => {
         await waitFor(() => expect(mockGetTables).toHaveBeenCalledTimes(2))
     })
 
+    it('names the sheet after the tested table when the sheets are read once more as Create Test opens', async () => {
+        // The sheets read with the rest of the dialog fail, so the module is read again on its own.
+        mockGetSheets.mockRejectedValueOnce(new Error('busy')).mockResolvedValueOnce(['Main', 'Rates'])
+        render(<CreateTableModal />)
+        await openModal({ sourceTableId: 'source-table-id' })
+        await waitFor(() => expect(mockGetSheets).toHaveBeenCalledTimes(2))
+
+        await waitFor(() => expect(screen.getByTestId('create-table-sheet')).toHaveValue('Eligibility'))
+        await new Promise(resolve => setTimeout(resolve, 0))
+        expect(screen.getByTestId('create-table-sheet')).toHaveValue('Eligibility')
+    })
+
     it('reads the callable tables once when Create Test opens on one of them', async () => {
         const user = userEvent.setup({ delay: null })
         render(<CreateTableModal />)

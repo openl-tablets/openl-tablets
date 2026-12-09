@@ -386,6 +386,13 @@ const CreateTableForm: React.FC<{ detail: CreateTableModalDetail, close: () => v
                 setProperties(loadedProperties)
                 const firstDatatype = namesOf(loadedTypes, 'datatype')[0] ?? ''
                 setDatatypeName(firstDatatype)
+                // The sheets of the module are taken before the tested table names the sheet: it waits for a read
+                // still on its way, so the module's first sheet does not take the place of its name.
+                if (loadedSheets.length && resolvedModule === detail.currentModuleName) {
+                    sheetLoader.prime(resolvedModule, loadedSheets)
+                } else {
+                    moduleRead.current = sheetLoader.load(detail.projectId, resolvedModule, available)
+                }
                 const sourceTable = callable.find(table => table.id === detail.sourceTableId)
                 if (sourceTable) {
                     setPreset('test')
@@ -399,11 +406,6 @@ const CreateTableForm: React.FC<{ detail: CreateTableModalDetail, close: () => v
                             title: t('project:create_table_modal.tested_table_load_failed'),
                         })
                     }
-                }
-                if (loadedSheets.length && resolvedModule === detail.currentModuleName) {
-                    sheetLoader.prime(resolvedModule, loadedSheets)
-                } else {
-                    void sheetLoader.load(detail.projectId, resolvedModule, available)
                 }
             })
             .catch(error => {
