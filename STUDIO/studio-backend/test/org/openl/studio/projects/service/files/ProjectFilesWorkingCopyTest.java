@@ -12,6 +12,7 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
 import java.util.List;
+import java.util.Locale;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -52,6 +53,7 @@ class ProjectFilesWorkingCopyTest {
     private File workspacesRoot;
     private ProjectFileRoot root;
     private ProjectFilesServiceImpl service;
+    private FileSearchSupport search;
 
     @BeforeEach
     void openTheProject() throws IOException {
@@ -69,7 +71,9 @@ class ProjectFilesWorkingCopyTest {
         root = new ProjectFileRoot(project, acl, new ProjectStateValidatorImpl(mock(ProtectedBranchBypassService.class)),
                 mock(ProjectFileLookupService.class), () -> new UserInfo("admin", "admin@example.com", "Admin"),
                 mock(DesignTimeRepository.class));
-        service = new ProjectFilesServiceImpl(acl, new FileNodeMapperImpl(ProjectFiles.of(null, null)), mock(FileSearchSupport.class),
+        var mapper = new FileNodeMapperImpl(ProjectFiles.of(null, null));
+        search = new FileSearchSupport(acl, mapper);
+        service = new ProjectFilesServiceImpl(acl, mapper, mock(FileSearchSupport.class),
                 new FileArchiveSupport(acl), new ProjectDescriptorCleaner(acl), new BeanValidationProvider(List.of()),
                 new UploadFormatting(mock(TableFormatting.class)), IgnoredPaths.of(null), ProjectFiles.of(null, null), false);
     }
@@ -103,6 +107,31 @@ class ProjectFilesWorkingCopyTest {
         assertThrows(NotFoundException.class, () -> service.getResource(root, "rules/Rating/rate.md", null));
         assertEquals(List.of("rate.md"), namesUnder("rules/Rating/Factors"));
         assertEquals(List.of("rate.md"), namesUnder("rules/Rating"));
+    }
+
+    /** An extension is matched regardless of its case, whatever language the server runs in. */
+    @Test
+    void filtersByAnExtensionInCapitalsUnderTheTurkishLocale() {
+        service.createResource(root, "rules/Config/app.ini", content("[app]"), true);
+        var locale = Locale.getDefault();
+        Locale.setDefault(Locale.forLanguageTag("tr"));
+        try {
+            var query = FileCriteriaQuery.builder().extension("INI").build();
+            var listed = service.getResources(root, query, true, FileViewMode.FLAT, null)
+                    .stream()
+                    .filter(node -> "file".equals(node.getType()))
+                    .map(FsNode::getName)
+                    .toList();
+            var found = search.search(root, FileSearchQuery.builder().extension("INI").recursive(true).build())
+                    .stream()
+                    .map(FsNode::getName)
+                    .toList();
+
+            assertEquals(List.of("app.ini"), listed);
+            assertEquals(List.of("app.ini"), found);
+        } finally {
+            Locale.setDefault(locale);
+        }
     }
 
     /** The names of the files under a folder of the project, at any depth. */

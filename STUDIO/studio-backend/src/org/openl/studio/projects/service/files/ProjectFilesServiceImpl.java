@@ -1264,7 +1264,7 @@ public class ProjectFilesServiceImpl implements ProjectFilesService {
         // Extension filter (only applies to files, folders always pass to preserve tree structure)
         if (!query.extensions().isEmpty()) {
             Set<String> normalizedExtensions = query.extensions().stream()
-                    .map(String::toLowerCase)
+                    .map(ext -> ext.toLowerCase(Locale.ROOT))
                     .collect(Collectors.toSet());
             filter = filter.and(artefact -> {
                 if (artefact.isFolder()) {

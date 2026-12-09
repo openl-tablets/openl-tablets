@@ -51,7 +51,7 @@ class FileSearchSupport {
             return searchAncestors(root, query);
         }
         var extensions = query.extensions().stream()
-                .map(String::toLowerCase)
+                .map(ext -> ext.toLowerCase(Locale.ROOT))
                 .collect(Collectors.toSet());
         String pattern = StringUtils.isBlank(query.pattern()) ? null : query.pattern();
         AntPathMatcher matcher = pattern == null ? null : new AntPathMatcher();
