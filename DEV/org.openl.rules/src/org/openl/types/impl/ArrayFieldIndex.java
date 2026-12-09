@@ -24,29 +24,39 @@ public class ArrayFieldIndex implements IOpenIndex {
     private final IOpenClass elementType;
     private final IOpenField indexField;
 
+    /**
+     * Returns the first element whose index field equals the index, or {@code null} when none does.
+     *
+     * <p>A text index of a whole number field, as in {@code person["12"]}, is compared as the number it reads. A text
+     * that is no whole number matches no element. Null elements and elements without a value of the field are
+     * skipped.
+     */
     @Override
-    public @Nullable Object getValue(Object container, Object index) {
-        if (index != null) {
-            var len = Array.getLength(container);
-
-            for (var i = 0; i < len; i++) {
-                Object obj = ArrayElements.get(container, i);
-
-                var fieldValue = indexField.get(obj, null);
-
-                // handles the case when index field of Datatype is of type int, and we try to get String index
-                // e.g. person["12"], so we need to try cast String index value to Integer, and then compare them.
-                // see DatatypeArrayTest
-                if (index instanceof String string && IntegerValuesUtils.isIntegerValue(fieldValue.getClass())) {
-                    index = IntegerValuesUtils.createNewObjectByType(fieldValue.getClass(), string);
-                }
-
-                if (fieldValue.equals(index)) {
-                    return obj;
-                }
+    public @Nullable Object getValue(Object container, @Nullable Object index) {
+        var key = toKey(index);
+        if (key == null) {
+            return null;
+        }
+        var len = Array.getLength(container);
+        for (var i = 0; i < len; i++) {
+            var obj = ArrayElements.get(container, i);
+            if (obj != null && key.equals(indexField.get(obj, null))) {
+                return obj;
             }
         }
         return null;
+    }
+
+    private @Nullable Object toKey(@Nullable Object index) {
+        var fieldClass = indexField.getType().getInstanceClass();
+        if (index instanceof String text && IntegerValuesUtils.isIntegerValue(fieldClass)) {
+            try {
+                return IntegerValuesUtils.createNewObjectByType(fieldClass, text);
+            } catch (NumberFormatException e) {
+                return null;
+            }
+        }
+        return index;
     }
 
     @Override
