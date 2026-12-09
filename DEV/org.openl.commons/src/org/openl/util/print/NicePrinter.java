@@ -8,7 +8,7 @@
 package org.openl.util.print;
 
 import java.util.Collection;
-import java.util.HashMap;
+import java.util.IdentityHashMap;
 import java.util.Map;
 
 import lombok.Getter;
@@ -24,7 +24,7 @@ public class NicePrinter {
     @Getter
     private final StringBuilder buffer;
     private int ident;
-    private final HashMap<Object, Integer> printedObjects = new HashMap<>();
+    private final Map<Object, Integer> printedObjects = new IdentityHashMap<>();
     private int printedID;
 
     public static String print(Object obj) {
