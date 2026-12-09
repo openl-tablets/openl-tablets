@@ -13,15 +13,8 @@ public final class AnnotationTransformationHelper {
     private AnnotationTransformationHelper() {
     }
 
-    public static String transformAnnotation(AnnotationDescription annotation,
-                                             Character lineOpening,
-                                             Set<String> imports) {
-        StringBuilder annotationText;
-        if (lineOpening == null) {
-            annotationText = new StringBuilder();
-        } else {
-            annotationText = new StringBuilder(lineOpening);
-        }
+    public static String transformAnnotation(AnnotationDescription annotation, Set<String> imports) {
+        var annotationText = new StringBuilder();
         TypeDescription annotationType = annotation.getAnnotationType();
         annotationText.append('@');
         String typeName = annotationType.getTypeName();

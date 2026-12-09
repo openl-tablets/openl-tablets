@@ -43,14 +43,14 @@ public class SimpleGroovyScriptGenerator {
                         new AnnotationDescription.AnnotationProperty("name", simpleClassName)});
 
         result.append(
-                AnnotationTransformationHelper.transformAnnotation(xmlRootElemDescription, null, getDefaultImports()));
+                AnnotationTransformationHelper.transformAnnotation(xmlRootElemDescription, getDefaultImports()));
         result.append(GroovyMethodWriter.LINE_SEPARATOR);
 
         AnnotationDescription xmlAccessorType = new AnnotationDescription(XmlAccessorType.class,
                 new AnnotationDescription.AnnotationProperty[]{
                         new AnnotationDescription.AnnotationProperty("value", XmlAccessType.FIELD)});
 
-        result.append(AnnotationTransformationHelper.transformAnnotation(xmlAccessorType, null, getDefaultImports()));
+        result.append(AnnotationTransformationHelper.transformAnnotation(xmlAccessorType, getDefaultImports()));
         result.append(GroovyMethodWriter.LINE_SEPARATOR);
 
         AnnotationDescription xmlType = new AnnotationDescription(XmlType.class,
@@ -58,7 +58,7 @@ public class SimpleGroovyScriptGenerator {
                         new AnnotationDescription.AnnotationProperty("namespace", namespace),
                         new AnnotationDescription.AnnotationProperty("name", simpleClassName)});
 
-        result.append(AnnotationTransformationHelper.transformAnnotation(xmlType, null, getDefaultImports()));
+        result.append(AnnotationTransformationHelper.transformAnnotation(xmlType, getDefaultImports()));
         result.append(GroovyMethodWriter.LINE_SEPARATOR);
         return result.toString();
     }

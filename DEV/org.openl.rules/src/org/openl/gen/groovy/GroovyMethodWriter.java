@@ -25,7 +25,7 @@ public class GroovyMethodWriter {
         AnnotationDescription[] annotations = description.getAnnotations();
         for (AnnotationDescription annotation : annotations) {
             scriptText.append(TAB);
-            scriptText.append(AnnotationTransformationHelper.transformAnnotation(annotation, '\t', imports));
+            scriptText.append(AnnotationTransformationHelper.transformAnnotation(annotation, imports));
             scriptText.append(LINE_SEPARATOR);
         }
         scriptText.append(TAB);
@@ -35,7 +35,7 @@ public class GroovyMethodWriter {
         scriptText.append(changeCanonicalNameIfImported(imports, canonicalName));
         AnnotationDescription[] returnTypeAnnotations = returnType.getAnnotations();
         for (AnnotationDescription returnTypeAnnotation : returnTypeAnnotations) {
-            scriptText.append(AnnotationTransformationHelper.transformAnnotation(returnTypeAnnotation, null, imports));
+            scriptText.append(AnnotationTransformationHelper.transformAnnotation(returnTypeAnnotation, imports));
         }
         scriptText.append(' ');
         String methodName = description.getName();
@@ -48,7 +48,7 @@ public class GroovyMethodWriter {
                 AnnotationDescription[] argAnnotation = arg.getAnnotations();
                 for (AnnotationDescription annotationDescription : argAnnotation) {
                     scriptText.append(
-                            AnnotationTransformationHelper.transformAnnotation(annotationDescription, null, imports));
+                            AnnotationTransformationHelper.transformAnnotation(annotationDescription, imports));
                     scriptText.append(' ');
                 }
                 scriptText.append(changeCanonicalNameIfImported(imports, arg.getCanonicalName()))
