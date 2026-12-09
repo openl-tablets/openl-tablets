@@ -34,7 +34,7 @@ public class UndoableSetValueAction extends AUndoableCellAction {
 
         var prevMetaInfo = metaInfoWriter.getMetaInfo(getRow(), getCol());
 
-        var convertedValue = convertToCellType(newValue);
+        var convertedValue = convertToCellType(newValue, prevMetaInfo);
         grid.setCellValue(getCol(), getRow(), convertedValue);
         var newMetaInfo = getNewMetaInfo(convertedValue, prevMetaInfo);
         if (newMetaInfo != null) {
@@ -42,8 +42,7 @@ public class UndoableSetValueAction extends AUndoableCellAction {
         }
     }
 
-    private Object convertToCellType(Object value) {
-        var metaInfo = metaInfoWriter.getMetaInfo(getRow(), getCol());
+    private static Object convertToCellType(Object value, CellMetaInfo metaInfo) {
         if (metaInfo != null && metaInfo.getDataType() != null) {
             var targetType = metaInfo.getDataType().getInstanceClass();
             if (metaInfo.isMultiValue() && value instanceof Object[] values) {
