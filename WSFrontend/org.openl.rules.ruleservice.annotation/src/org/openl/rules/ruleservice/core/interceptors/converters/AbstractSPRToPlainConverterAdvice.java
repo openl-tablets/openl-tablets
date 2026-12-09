@@ -102,7 +102,7 @@ public abstract class AbstractSPRToPlainConverterAdvice<T> extends AbstractServi
                 t = class1.getBeanClass();
             }
             if (dim > 0) {
-                t = Array.newInstance(t, dim).getClass();
+                t = Array.newInstance(t, new int[dim]).getClass();
                 openClass = openClass.getArrayType(dim);
             }
             convertToType1 = Pair.of(t, openClass);

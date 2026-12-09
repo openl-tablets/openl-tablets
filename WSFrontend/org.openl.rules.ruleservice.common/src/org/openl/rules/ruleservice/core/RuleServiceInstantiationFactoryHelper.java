@@ -421,7 +421,7 @@ public final class RuleServiceInstantiationFactoryHelper {
                 return switch (type) {
                     case CustomSpreadsheetResultOpenClass class2 -> {
                         Class<?> t = class2.getBeanClass();
-                        yield dim > 0 ? Array.newInstance(t, dim).getClass() : t;
+                        yield dim > 0 ? Array.newInstance(t, new int[dim]).getClass() : t;
                     }
                     case SpreadsheetResultOpenClass class1 -> {
                         Class<?> t;
@@ -431,7 +431,7 @@ public final class RuleServiceInstantiationFactoryHelper {
                         } else {
                             t = type.getInstanceClass();
                         }
-                        yield dim > 0 ? Array.newInstance(t, dim).getClass() : t;
+                        yield dim > 0 ? Array.newInstance(t, new int[dim]).getClass() : t;
                     }
                     default -> returnType.getInstanceClass();
                 };
@@ -599,7 +599,7 @@ public final class RuleServiceInstantiationFactoryHelper {
         } else if (!toServiceClass && !parameter
                 .isAnnotationPresent(NoTypeConversion.class) && baseParameterType
                 .isAnnotationPresent(SpreadsheetResultBeanClass.class)) {
-            Class<?> methodParamType = dim > 0 ? Array.newInstance(SpreadsheetResult.class, dim).getClass()
+            Class<?> methodParamType = dim > 0 ? Array.newInstance(SpreadsheetResult.class, new int[dim]).getClass()
                     : SpreadsheetResult.class;
             return Pair.of(methodParamType, Boolean.TRUE);
         }
@@ -629,7 +629,7 @@ public final class RuleServiceInstantiationFactoryHelper {
             }
             if (parameter.getType() != customSpreadsheetResultOpenClass.getBeanClass()) {
                 Class<?> t = customSpreadsheetResultOpenClass.getBeanClass();
-                return Pair.of(dim > 0 ? Array.newInstance(t, dim).getClass() : t, Boolean.TRUE);
+                return Pair.of(dim > 0 ? Array.newInstance(t, new int[dim]).getClass() : t, Boolean.TRUE);
             }
         }
         return Pair.of(method.getParameterTypes()[i], Boolean.FALSE);

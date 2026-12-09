@@ -54,7 +54,8 @@ public final class RuleServiceOpenLServiceInstantiationHelper {
         if (!elementType.isAnnotationPresent(SpreadsheetResultBeanClass.class)) {
             return type;
         }
-        return dimensions > 0 ? Array.newInstance(SpreadsheetResult.class, dimensions).getClass() : SpreadsheetResult.class;
+        return dimensions > 0 ? Array.newInstance(SpreadsheetResult.class, new int[dimensions]).getClass()
+                : SpreadsheetResult.class;
     }
 
     public static IOpenMember getOpenMember(String methodName, Class<?>[] paramTypes, Object serviceTarget) {
