@@ -1,9 +1,12 @@
 package org.openl.rules.rest.acl.service;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 import java.util.ArrayList;
@@ -137,6 +140,23 @@ class BulkAclOverwriteServiceImplTest {
 
         assertEquals(List.of("ROLE_REVOKED Pricing Testers {repository=design, path=claims/Pricing, from=MANAGER}",
                 "ROLE_REVOKED Pricing jdoe {repository=design, path=sales/Pricing, from=VIEWER}"), announced(events));
+    }
+
+    @Test
+    void overwrite_failsWhenInterruptedWhileWaitingForTheLock() throws InterruptedException {
+        var lock = mock(Lock.class);
+        when(lockRegistry.obtain("bulk-acl-overwrite-lock")).thenReturn(lock);
+        when(lock.tryLock(30, TimeUnit.SECONDS)).thenThrow(new InterruptedException());
+        var service = service(new ArrayList<>());
+        var request = new BulkAclOverwriteRequest(List.of());
+
+        try {
+            assertThrows(IllegalStateException.class, () -> service.process(request));
+            assertTrue(Thread.currentThread().isInterrupted(), "The interrupt is kept");
+        } finally {
+            Thread.interrupted();
+        }
+        verifyNoInteractions(groupManagementService);
     }
 
     private BulkAclOverwriteServiceImpl service(List<AuditEvent> events) {

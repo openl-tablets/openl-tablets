@@ -10,7 +10,6 @@ import java.util.function.Supplier;
 import java.util.stream.Stream;
 
 import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
 import org.springframework.integration.support.locks.LockRegistry;
 import org.springframework.security.acls.domain.GrantedAuthoritySid;
 import org.springframework.security.acls.domain.PrincipalSid;
@@ -34,7 +33,6 @@ import org.openl.security.acl.repository.AclRepositoryType;
 import org.openl.security.acl.repository.RepositoryAclServiceProvider;
 
 @RequiredArgsConstructor
-@Slf4j
 public class BulkAclOverwriteServiceImpl implements BulkAclOverwriteService {
 
 
@@ -63,7 +61,7 @@ public class BulkAclOverwriteServiceImpl implements BulkAclOverwriteService {
             processInTransaction(request);
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
-            log.error("Bulk ACL overwrite interrupted", e);
+            throw new IllegalStateException("Bulk ACL overwrite was interrupted", e);
         } finally {
             if (lockAcquired) {
                 lock.unlock();
