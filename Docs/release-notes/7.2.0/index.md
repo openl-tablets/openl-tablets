@@ -1,0 +1,413 @@
+---
+title: OpenL Tablets 7.2.0 Release Notes
+description: OpenL Tablets 7.2.0 fixes defects of the rules engine, OpenL Studio, OpenL Rule Services and the OpenL
+    Maven Plugin, and compiles projects, saves files and reads tables faster.
+---
+
+OpenL Tablets **7.2.0** fixes defects of the rules engine, OpenL Studio, its built-in MCP server, OpenL Rule Services
+and the OpenL Maven Plugin, and makes compilation, saving and reading of projects faster.
+
+## Improvements
+
+### Rules Engine
+
+* A rule called through a module that does not define it no longer searches for it on every call.
+* A project whose dependencies hold many Data tables and constants compiles faster.
+* A project of many Datatypes compiles faster.
+* A decision table whose column titles are matched to input fields compiles faster.
+* A call of a function taking a variable number of generic arguments compiles faster.
+* A value of an alias type is checked once per execution also when it passes a chain of casts or goes into a one-element
+  array.
+* A two-dimensional decision table with a single vertical rule is indexed now, so it runs faster.
+
+### OpenL Studio
+
+* A project of many files is saved faster to a file system repository.
+* The files of two versions of a project of many files are compared faster on a save.
+* A CSV export of one page of the audit log no longer counts all the matching events.
+* A workbook of many tables uploads faster when its tables are formatted on save.
+* A paged read of a table lays out only the rows of the page, not one more.
+* Reading the cells of a table with many date values is faster.
+* The built-in MCP server reads the counts of a test run without a page of failed tests.
+* The project status of the built-in MCP server needs one request fewer when the project has unsaved changes.
+* The projects list checks fewer permissions to tell whether a project can be copied.
+* The tracer redraws its parameter and watch trees less often while stepping.
+* The comparison tree opens its folders at once instead of animating them.
+* Opening a comparison of a revision reads the project history once instead of twice.
+* Starting or closing a comparison no longer makes the open windows read their data again.
+* The confirmation of deleting a tag type is translated and names the tag type.
+
+## Bug Fixes
+
+### Rules Engine
+
+* Fixed `removeElement` returning an `Object[]` for an array of another type, which failed a Java caller with
+  `ClassCastException`.
+* Fixed a Conditions, Actions or Returns definition dropped as a duplicate of another one that differs only in a later
+  parameter or in its titles.
+* Fixed the read of a rule name of a decision table failing with `IllegalMonitorStateException`, which hid the cause.
+* Fixed rare failures of compilations running at once, and of rules calling the rules of another module from several
+  threads, caused by caches shared without a lock.
+* Fixed a `null` argument of a generic function shifting the arguments its type is read from, so that
+  `addElement(null, 0, "a")` failed with `ClassCastException`.
+* Fixed the common type of two values, such as the branches of a condition, found as `Object` or an interface instead
+  of their common superclass when that superclass is reached through a type of the rules over a Java class.
+* Fixed a Rules table comparing an input with `>` or `<=` against a text, a decimal or a date that skipped a matching
+  rule or picked a wrong one, such as `"abcd" > "abc"` or a date with a time of day against the same date.
+* Fixed the gap and overlap check of a decision table showing two of three blocking rules and miscounting the rules it
+  did not show.
+* Fixed a table header ending after `Collect as <type>`, such as one still being typed, failing the whole workbook
+  instead of its table only.
+* Fixed a Float `NaN` value found in a number range with no upper bound, such as `>= 5`.
+* Fixed a Data table declared in two dependencies and referenced in another letter case reported as not found instead of
+  ambiguous.
+* Fixed false "Duplicated key" and "Foreign table has errors" messages on a reference to a Data table whose first column
+  is the key of a nested level, such as `drivers._PK_`.
+* Fixed an internal `ClassCastException` for `NaN`, `Infinity` or `-Infinity` in a BigDecimal or BigInteger cell, which
+  reports now that the value cannot be converted to a number.
+* Fixed a rare corruption of the cache that picks the version of a rule to call when the rules call it from parallel
+  threads or clone the runtime context.
+* Fixed an index error on a Data table whose field row has a cell of separators only, such as `.`, which reports now
+  that the field cannot be parsed.
+* Fixed the error of a Datatype Java class without a default constructor reported twice and with a stray `" + "` in its
+  text.
+* Fixed a Collect rules table with a wrong number of parameters naming the element type instead of the return type, such
+  as `Map$Entry` instead of `Map`.
+* Fixed a numeric formula cell of an `.xls` workbook taking the indent of the cell before it instead of its own.
+* Fixed a `NullPointerException` reading an `.xls` workbook with a number cell whose custom number format is missing
+  from the file.
+* Fixed texts that compare as equal but are written with digits of different scripts, such as `1` and the Arabic-Indic
+  `١`, taken as different values in sets and lookups.
+* Fixed a `NullPointerException` compiling a project when the dispatching validation parameter is passed without a
+  value.
+* Fixed `msg()` giving garbled numbers or dates, or failing, when parallel requests format the same message at the same
+  time.
+* Fixed the code excerpt of an error underlining a later line when the code has blank lines.
+* Fixed a number outside the values of an alias Datatype reported three times instead of once.
+* Fixed reading a large workbook failing when a cell uses the last cell style of the workbook.
+* Fixed reading a large workbook written by a tool other than Excel failing with `Cannot parse null string` on a style
+  without a number format.
+* Fixed the default value of a date or time field of a Datatype losing its fractions of a second.
+* Fixed a Spreadsheet returning an array of numbers, such as `double[]`, failing on an empty return cell.
+* Fixed an error naming a combined Spreadsheet result type whose first Spreadsheet has a name longer than 150
+  characters.
+* Fixed a lookup of a Datatype array element by its key, such as `people["John"]`, failing on an empty element or one
+  without that key; a text that is no whole number used for a number key finds nothing now.
+* Fixed a compilation error when two dependencies of equal priority give different values of one global property.
+* Fixed wrong or failing lookups of the cells in columns 128 to 255 of a table.
+* Fixed `contains` of one range in another judging the bounds by their kind only, so that `[5..10]` was said to contain
+  `[1..6]`.
+* Fixed duplicate versions of a table going undetected when the project redefines the dimensions or a dimension value is
+  empty.
+* Fixed a FUNCTION subroutine of an Algorithm table returning void always giving `null` instead of its result.
+* Fixed cell addresses from column AAA on, such as those of trace highlights and table addresses, printed as `[A1` and
+  alike.
+* Fixed a compilation error from an unusual type cast failure crashing and hiding the original error, or showing a
+  garbled `Class 'Cannot' cannot be cast` message.
+* Fixed the ON ERROR handler of an Algorithm table never running and failing with `NullPointerException` instead.
+* Fixed FOR EACH of an Algorithm table over an array of primitives, such as `int[]`, failing with `ClassCastException`.
+* Fixed the error of a text cell read as a date reporting `Cannot get a NUMERIC value from a STRING cell` instead of
+  naming the text.
+* Fixed a module path pattern with `**/`, such as `rules/**/calc/*.xlsx`, also matching a folder whose name only ends
+  with the next name, such as `rules/oldcalc`.
+* Fixed a file name pattern whose date format has a dot, such as `%effectiveDate:dd.MM.yyyy%`, matching no module and
+  setting no properties.
+* Fixed `like` never matching a pattern with `^` and reading `&&` in a set of characters specially; both stand for
+  themselves now, as the Reference Guide describes.
+* Fixed a `StackOverflowError` building an engine from projects that depend on each other.
+* Fixed trace and error texts printing a second object equal to an earlier one as a reference `(id=..)` instead of its
+  values.
+* Fixed printed values of objects leaving out the fields named `s`, `ss`, `ass` or `lass`.
+* Fixed `substr` returning an empty text for a very large length instead of the rest of the text.
+* Fixed a stray quote ending the "Field '...' is not found" error of a spreadsheet range with an unknown cell.
+* Fixed `correl` and `rsq` returning an empty value instead of 0 for varying but uncorrelated data, such as `correl({1,
+  2, 1}, {1, 2, 3})`.
+* Fixed `round(x, n)` changing the last digit of a value with fewer decimal places than `n`: `round(0.1, 17)` gave
+  0.10000000000000002.
+* Fixed `roundStrict` returning -9223372036854775807 instead of the smallest Long value for a number at or below -2^63.
+* Fixed `median` returning Infinity when the sum of the two middle values overflows, as in `median(1.7e308, 1.7e308)`.
+
+### Server Locale and Charset
+
+* Fixed field names, decision table headers, repository setting keys and the user mode not found under a Turkish
+  server locale, which maps `I` to a dotless `i`.
+* Fixed the type names of Spreadsheet columns and rows, the table versions of OpenL Studio, the operation ids of the
+  OpenAPI schema of a service and the field paths of the `rules.xml` errors written in the digits of the server
+  locale, such as Arabic digits.
+* Fixed ids and credentials sent in Base64, text sources and the migrated `.version` file read or written in the
+  charset of `-Dfile.encoding` instead of UTF-8.
+
+### OpenL Studio
+
+* Fixed a merge of branches with no commit in common failing instead of showing the conflicts.
+* Fixed the workbooks of the other branch and of the base left open after a merge that had nothing to combine.
+* Fixed a `500` error when a file of a closed project kept as an archive is written.
+* Fixed stopping the compilation of a module also stopping a module of the same name in another project or branch.
+* Fixed the deployments of a deployment repository not listed while it holds a folder named with a `#` and no number
+  after it, such as `claims#beta`.
+* Fixed `NumberFormatException` comparing versions whose revision is all digits and longer than an `int` holds, such
+  as a Git commit id made of digits only.
+* Fixed the profile of a signed-in user cleared from the screens when a repeated read of it failed.
+* Fixed a branch name of one character, such as `a`, and a pattern of new branch names of one character refused as
+  starting with `.` or `/`, and an unknown placeholder in that pattern reported twice.
+* Fixed an intermittent error, or two local workspaces of one user, when several users opened OpenL Studio at the same
+  moment.
+* Fixed a database repository listing in a folder with `_` in its name the files of another folder whose name differs
+  only at that character.
+* Fixed a damaged project archive unpacked in part without an error, which deleted the project files it did not reach;
+  the unpacking fails now and keeps the files.
+* Fixed a rare `NullPointerException` reading the files of a project that another request refreshed at the same time.
+* Fixed a failed save or deletion of several files in a database repository keeping a part of the change with a driver
+  that commits on close, such as Oracle.
+* Fixed a `NullPointerException` instead of a "not found" error copying a project whose archive the source repository no
+  longer holds.
+* Fixed two requests opening a module at the same time, with auto-compile turned off, reading its file twice and losing
+  an edit.
+* Fixed the hint over a field of several spreadsheet results showing a wrong or negative number of the tables left out,
+  such as `(-1) more`.
+* Fixed the hint and the link of a constructor call such as `new Foo (1)` covering the spaces before the brackets.
+* Fixed the OpenAPI validation of a project failing with an internal error when a parameter or response schema refers to
+  a schema that does not exist; it reports the invalid `$ref` now.
+* Fixed the errors of the OpenAPI generation about a service class showing its name wrapped in `Optional[...]`.
+* Fixed an Azure Blob repository listing a folder once for every project it holds.
+* Fixed the paged history search of a repository accepting a path outside the repository, and its merge check accepting
+  an invalid branch name.
+* Fixed a `${random.int(5,5)}` property with an empty range failing with an unclear message instead of `Illegal range`.
+* Fixed the public `/rest/public/info/http.json` endpoint giving back the session cookie and the `Authorization` and
+  `Proxy-Authorization` credentials of the request, which let a script read the HttpOnly session cookie; their values
+  show as `***` now.
+* Fixed the status of a project not updated live on a branch whose name has `!`, `'`, `(` or `)`.
+* Fixed a failed or timed-out creation of a project from a ZIP archive removing the lock of another user, so that two
+  creations of one project could run at once.
+* Fixed resolving merge conflicts with a resolution without a strategy or with a blank file path answering an internal
+  server error instead of 400 with the field errors.
+* Fixed a trace of a test table started for a test case the table does not have answering an internal server error
+  instead of 400 naming the case, as Run Tests and Benchmark do.
+* Fixed the Run and Trace REST endpoints answering 404 for an empty `fromModule` parameter instead of running against
+  the whole project.
+* Fixed resolving merge conflicts reordering the modules of `rules.xml` when the resolution adds a module, and failing
+  after the merge was committed when `rules.xml` of the branch cannot be read.
+* Fixed deleting the OpenAPI file of a project, or the folder that holds it, leaving `rules.xml` pointing at the deleted
+  file, or failing, when the project name differs from its folder.
+* Fixed the local history of a module failing to open when its history folder exists but is empty.
+* Fixed copying a rule whose parameter type has the name of the rule renaming the parameter type instead of the rule.
+* Fixed filtering the files of a project by an extension with a capital `I`, such as `INI`, finding nothing on a server
+  running in a Turkish locale.
+* Fixed the upgrade from 5.23 or older leaving without a local folder a production Git repository configured by its
+  class name.
+* Fixed the upgrade from 5.23 or older replacing the local folder set for a design Git repository configured by its
+  class name.
+* Fixed a deployment failing with an unclear internal error instead of naming the project missing from the design
+  repository.
+* Fixed a table moved or resized in the editor keeping the address of its old cell range.
+* Fixed editing a property of a table whose header is merged over several rows.
+* Fixed an error of a table edit splitting a merged cell one row high.
+* Fixed the editor not knowing the type of a property value for a property the project declares or whose list of values
+  it replaces.
+* Fixed a temporary file left behind each time a merge met a workbook it could not open.
+* Fixed an interrupted bulk overwrite of access rights reporting success although nothing was written.
+* Fixed resending a verification email failing with a server error for an unknown user or a user without an email
+  address, instead of answering that the user is not found or has no address.
+* Fixed the API documentation sending its "try it" requests to the host, port and scheme of whoever opened it first,
+  which failed when OpenL Studio is reached at several addresses.
+* Fixed the built-in MCP server answering 401 to a client of the 2025 protocol once its access token was renewed: the
+  calls kept the token of the first request.
+* Fixed the test results of the built-in MCP server reporting all tests passed while test tables that do not compile
+  were skipped; the results name those tables now.
+* Fixed the built-in MCP server listing notes and other cells outside OpenL tables as changed tables of a workbook
+  comparison.
+* Fixed cells left watched by a failed watch run of the built-in MCP server and captured again by every later trace.
+* Fixed a wrong file path or a missing base revision of a file comparison of the built-in MCP server reported as an
+  internal error.
+* Fixed the built-in MCP server accepting two resolutions of one file in a merge, which kept either; such a call is
+  refused now.
+* Fixed the built-in MCP server listing no deployments of a production repository named by its name instead of its id.
+* Fixed the Data tables of a module generated from an OpenAPI file showing dates with a time and date-times as raw
+  numbers.
+* Fixed `?` of a project name template acting as a regular expression quantifier instead of standing for any single
+  symbol as documented, so that a template starting with `?` broke filling tags for every project.
+* Fixed creating a project from an OpenAPI file leaving an empty module without an error when the workbook could not be
+  written.
+* Fixed an OAuth2 sign-in storing a list-valued claim, such as the email, as `[a@x]` instead of its first value.
+* Fixed every Active Directory sign-in leaving an LDAP connection open.
+* Fixed an Active Directory user name lowercased in the language of the server, so that `ADMIN` became `admın` on a
+  Turkish system.
+* Fixed generating modules from an OpenAPI file failing on a data type or a spreadsheet whose name or signature has `$`.
+* Fixed the batch update of repository settings accepting a repository without a type or a name, answering an internal
+  error or saving an empty name instead of a validation error.
+* Fixed deleting the last design repository showing the raw message code `openl.error.403.At least one repository
+  configuration should be present`, and deleting an unknown repository answering 403 instead of not found.
+* Fixed uploading or creating a project leaving a file open for each renamed `rules.xml`.
+* Fixed an error of the SAML sign-in handling while the identity provider cannot be reached.
+* Fixed exported test parameters writing the values held in a map as grey text in the header style instead of as values.
+* Fixed the table search of the Rules Editor hiding the matching tables of a sheet or group other than that of the open
+  table.
+* Fixed the Table Properties pane saying that the table declares no properties when it failed to read them.
+* Fixed the breakpoint picker of the tracer staying empty for the whole session after one failed read of the tables.
+* Fixed the tracer showing "No parameters" and "No result" for a step whose values failed to load.
+* Fixed the error lists of test runs and of the tracer dropping or repeating a message when two messages share a
+  summary.
+* Fixed the Save dialog of a project page replacing the comment being typed with the suggested one on each background
+  refresh of the project.
+* Fixed the file preview keeping the text of the previous file when the next one failed to read, which Edit and Save
+  then wrote into the new file.
+* Fixed Enter in the Add Access dialog granting the role to the name typed so far instead of the highlighted suggestion.
+* Fixed the branch switcher listing the branches read when it was first opened, without those created or deleted since.
+* Fixed the New Project dialog in the copy mode reading the whole project list again on every refresh of the projects
+  page.
+* Fixed the revision lists showing no author for a commit whose author has a blank display name; they show the email
+  now.
+* Fixed the project history listing a revision twice after Load more when someone committed meanwhile.
+* Fixed the project settings showing an error and empty rules after a successful save when a refresh started before the
+  save failed.
+* Fixed the project tree showing an older project list when an earlier read answered last.
+* Fixed the folder picker of a repository listing the folders of the previously chosen repository when its read answered
+  last.
+* Fixed a screen opened while the connection to the server was lost, by a server restart or a network drop, crashing
+  with "Something went wrong".
+* Fixed the access-rights dialog of a user or a group crashing when the deployment repositories failed to load.
+* Fixed the Users and Groups pages showing "Default group: none" when the default group failed to load.
+* Fixed an existing default group marked as not found when the list of groups failed to load.
+* Fixed a failed load of the groups replacing any administration page with the error page; the Users and Groups pages
+  show their own retry message now.
+* Fixed a created or changed group missing from the list when an older, slower load answered last.
+* Fixed the project list of the access-rights dialog offering only the first 500 projects.
+* Fixed the administration menu selecting no item for the System page opened at `/administration`.
+* Fixed an empty failure message over the sign-in page when the session expired during the deletion of a project or a
+  branch or the upload of a project.
+* Fixed Sign Out and the audit log and Personal Access Tokens menu items vanishing until a reload when a re-read of the
+  system settings failed.
+* Fixed a trace duration just under a second shown as "1000 ms" instead of "1.0 s".
+* Fixed a file size just under 10 kB shown as "10.0 kB" instead of "10 kB".
+* Fixed the OK button of the field information dialog not following the language of the interface.
+* Fixed saving a group, such as after an edit of its description only, taking away its role on all design or all
+  deployment repositories.
+* Fixed the access rights of a group or a user whose name has a character such as `&`, `+` or `#` read and saved for
+  another group or user.
+* Fixed the user and group editor closing as saved when the server refused some role changes; it stays open now and
+  names the failed changes.
+* Fixed the user and group editor reading the design repositories over and over when there are none, and failing when
+  they could not be read.
+* Fixed the user editor showing, and saving against, the access rights of the user opened before when the server
+  answered slowly.
+* Fixed saving, deleting, resending the verification email to, and listing the unmatched external groups of a user whose
+  name has `/`, `#` or `%`.
+* Fixed the Users table loading forever when the users could not be read.
+* Fixed the Deploy dialog reading the deployment repositories over and over when there are none, and failing to open
+  when they could not be read.
+* Fixed the Deploy dialog listing, and deploying into, the deployments of the previously picked repository when the
+  repository was switched quickly.
+* Fixed refused changes of the email server settings, Clear all history and Restore defaults reported as done and
+  reloading the page, which hid the error.
+* Fixed the profile completion dialog saying that the save failed when only a required field was left empty.
+* Fixed the Security settings switching back to the previously picked user mode when the mode was changed quickly.
+* Fixed the Deployments link of a deployment page opening the deployments of the first repository instead of the
+  repository of the deployment.
+* Fixed a new tag type created twice, with an error, when Enter was pressed and the field then left.
+* Fixed the merge-conflict dialog listing the files of both projects under each of two projects of one name in different
+  folders.
+* Fixed the Copy Table dialog closing with an error when a business property of the project uses a Java-only regular
+  expression, such as `(?i)`.
+* Fixed the Sync dialog showing the status and buttons of a previously picked branch when the target branch was changed
+  quickly.
+* Fixed a failed load or save in the merge-conflict and Fill Tags dialogs replacing the whole screen with an error page
+  instead of showing the error in the dialog.
+* Fixed the Add Key dialog of the Localization screen opening with a key offered or added before instead of the key it
+  was opened for.
+* Fixed the Run and Tests panels letting a second run start while the first one was still starting or being saved to a
+  file.
+* Fixed Within Current Module Only of the Run and Trace panels keeping the case page and the case picked in the whole
+  project.
+* Fixed the input typed in the JSON tab of the Run panel not carried over to the next Trace or Benchmark panel of the
+  table.
+* Fixed the Localization screen showing and compiling the modules of the previous branch after a branch switch.
+* Fixed renaming a tag value applying to another value when the list changed while the field was open.
+* Fixed Create Test putting the new test on the first sheet of the module instead of the sheet named after the tested
+  table.
+* Fixed a project created from an OpenAPI file losing the media types of the request bodies and responses defined as
+  reusable components.
+* Fixed creating a project from an OpenAPI file failing when a response header refers to a header the file does not
+  declare.
+* Fixed the merge of Excel files ignoring a change of strikeout, superscript, subscript or a half-point font size, and
+  losing the strikeout of a sheet taken whole from the other branch.
+* Fixed the merge of an Excel file failing on a sheet with two pictures of one name, as files written by Apache POI
+  have.
+* Fixed a merge that takes a whole sheet from the other branch fixing the height of every row, which cut off wrapped
+  text and large fonts.
+* Fixed the merge of `.xls` files seeing changes and conflicts in blank cells of the default style.
+* Fixed uploading a ZIP archive made by macOS creating an empty project when the name of the project folder sorts after
+  `__MACOSX`.
+* Fixed copying a project into a JDBC or JNDI repository wiping the tags of the copy.
+* Fixed the Active Directory connection check refusing a password with a colon and showing the encoded credentials in
+  its error.
+* Fixed the project version cache keeping its database connections open after the settings were saved and OpenL Studio
+  reloaded.
+* Fixed the verification email showing a first name with `<`, `>` or `&` garbled or as HTML markup.
+* Fixed the error of an oversized file in a ZIP upload naming a 100MB limit instead of the real 1000 MB one.
+* Fixed the error of importing a broken OpenAPI file losing the reason the file was refused.
+* Fixed a repository renamed in the settings saved with the spaces around its new name.
+* Fixed updating a Spreadsheet table keeping the removed steps and columns on the sheet with their old values.
+* Fixed SimpleRules and SmartRules tables losing their column titles when an update removed their last rule.
+* Fixed an internal error writing or appending a SmartLookup or SimpleLookup row that gives no values for a grouped
+  column.
+* Fixed a new Spreadsheet table reserving room on the sheet by its number of steps instead of its columns, which could
+  make it grow into the cells next to it or fail to be created near the last column.
+* Fixed inserting several empty rows or columns at once inside a merged cell, such as a table header, refused after the
+  first line.
+* Fixed Enter or Space on a load, retry or more link of a parameter value in the list of test cases picking or unpicking
+  the case instead of reading the value.
+* Fixed the comparison of a conflicted file drawn as one table showing the previously picked table, with no spinner or
+  error, while the next one loaded or after it failed.
+* Fixed the trace debugger showing the variables of the previous frame after a step when a large value expanded before
+  the step finished loading.
+* Fixed the merge window showing empty tables and a row range such as "250–200" for a table whose conflicting cells all
+  lie past its first 200 rows.
+* Fixed a trace watch that the server failed to apply staying in the watch list with no message.
+* Fixed the table editor saving a merge again after a block that included an earlier merge was merged and then taken
+  apart.
+* Fixed the table editor not offering the indent buttons in Column Match tables while the Excel formatting is hidden.
+* Fixed merges made in the table editor saved other than drawn after rows or columns were added or removed around them.
+* Fixed the built-in MCP server reading a conflicted text file whose conflict is too large for one answer returning only
+  the lines before the conflict and pointing back at the same page.
+* Fixed progress notifications of the built-in MCP server repeating the same value during long waits, while MCP requires
+  it to grow.
+
+### OpenL Rule Services
+
+* Fixed a service deployment hanging in an endless loop when a method parameter without a JAX-RS annotation took a name
+  that the annotated parameters used with an index already, and two parameters sharing one name.
+* Fixed an interrupted wait for a compilation raising the number of projects compiled at once above the limit.
+* Fixed the OpenTelemetry agent extension raising and swallowing a `NullPointerException` on each rule call that no
+  span covers.
+* Fixed the deployer reading the files or URLs that the external entities of `rules.xml` or `rules-deploy.xml` of an
+  uploaded archive refer to.
+* Fixed a service failing that returns or takes a two-dimensional array of spreadsheet results, typed as a
+  one-dimensional array.
+* Fixed the annotation template not applied to a method whose `@ExternalParam` parameter comes before a `@RulesType`
+  parameter.
+* Fixed a Kafka dead-letter record carrying the header of the original message key twice.
+* Fixed a failed send to a Kafka dead-letter topic stored in the logs as delivered when the ERROR logging is off.
+* Fixed a Kafka request of several parameters read as UTF-8 whatever encoding the deserializer is configured with.
+* Fixed the error answer of the `OpenLService` API being invalid JSON when the message has line breaks or control
+  characters.
+* Fixed a service skipped when the groups listed in `rules-deploy.xml` have spaces after the commas.
+* Fixed a connection pool of the store-log database left open when logs were saved concurrently or during an
+  undeployment.
+* Fixed the OpenAPI generation failing on a type listed in `@JsonSubTypes` of a parent without `@JsonTypeInfo`.
+* Fixed the warning about an invalid `@Name` parameter naming `java.lang.reflect.Method` instead of the service class.
+* Fixed an error of the `jackson.propertyNamingStrategy` setting naming the setting instead of the class that failed; an
+  unknown `jackson.jsonTypeInfoId` value is reported now as a configuration error listing the allowed values.
+* Fixed a date field with a JSON format of an explicit locale writing and reading the names of months and days in the
+  default locale of the server.
+* Fixed a named Properties table losing the business dimensions the project declares.
+* Fixed the OpenAPI generation failing for a service whose annotation template puts the Swagger `@Parameter` annotation
+  on a method or a parameter.
+
+### OpenL Maven Plugin
+
+* Fixed the `openl:test` goal failing when `threadCount` is 0 or a per-core value such as `0.5C` gives less than one
+  thread; it runs with one thread now.
+* Fixed `openl:test` writing a truncated JUnit report and counting an extra error for a test failing with an exception
+  without a message.
+* Fixed the JUnit reports of `openl:test` showing arrays as `[I@1b6d…` instead of their elements and times over 1000
+  seconds as `1,234.5`, which report readers cannot parse.
