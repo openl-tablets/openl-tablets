@@ -102,10 +102,10 @@ export const SaveProjectModal = ({ open, project, onClose, onSaved }: SaveProjec
     const commentError = useCommentError(comment, config)
     const pending = usePendingSave(open, project?.id)
 
-    // A fresh dialog starts from the suggested comment again.
+    // A fresh dialog starts from the suggested comment again; a new copy of the same project keeps the typed one.
     useEffect(() => {
         setCommentTouched(false)
-    }, [open, project])
+    }, [open, project?.id])
 
     // The comment is suggested and stays editable. Saving a project opened on an older revision restores that
     // revision, which the suggested comment names.

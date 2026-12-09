@@ -266,6 +266,19 @@ describe('SaveProjectModal', () => {
         expect(getProject).toHaveBeenCalledTimes(1)
     })
 
+    it('keeps the typed comment when it is handed a new copy of the same project', async () => {
+        const { rerender } = render(<SaveProjectModal open onClose={vi.fn()} onSaved={vi.fn()} project={project} />)
+        const comment = screen.getByTestId<HTMLTextAreaElement>('save-project-comment')
+        await waitFor(() => expect(comment.value).toBe('Project Alpha is saved.'))
+        await userEvent.clear(comment)
+        await userEvent.type(comment, 'my message')
+
+        rerender(<SaveProjectModal open onClose={vi.fn()} onSaved={vi.fn()} project={{ ...project as object } as never} />)
+
+        await waitFor(() => expect(getProject).toHaveBeenCalledTimes(1))
+        expect(screen.getByTestId<HTMLTextAreaElement>('save-project-comment').value).toBe('my message')
+    })
+
     it('saves without listing the files when they cannot be read', async () => {
         vi.mocked(getProject).mockRejectedValue(new ApiHttpError(500, 'failed'))
         render(<SaveProjectModal open onClose={vi.fn()} onSaved={vi.fn()} project={project} />)
