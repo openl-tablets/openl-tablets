@@ -53,7 +53,7 @@ import org.openl.util.StringUtils;
  * @author Vladyslav Pikus
  */
 @Service
-public class OpenApiParameterServiceImpl implements OpenApiParameterService, DisposableBean {
+public class OpenApiParameterServiceImpl implements DisposableBean {
 
     /**
      * Header parameters with these (case-insensitive) names are ignored by the OpenAPI specification; their values are
@@ -111,7 +111,6 @@ public class OpenApiParameterServiceImpl implements OpenApiParameterService, Dis
      * @param paramInfos the list of query, cookie, path and header method parameters
      * @return collection of parsed parameters
      */
-    @Override
     public Collection<Parameter> generateParameters(OpenApiContext apiContext,
                                                     MethodInfo methodInfo,
                                                     List<ParameterInfo> paramInfos,
@@ -343,7 +342,6 @@ public class OpenApiParameterServiceImpl implements OpenApiParameterService, Dis
      * @param paramInfo method parameter
      * @param schema    schema to apply validation annotations
      */
-    @Override
     public void applyValidationAnnotations(ParameterInfo paramInfo, Schema<?> schema) {
         if (schema == null) {
             return;
@@ -379,7 +377,6 @@ public class OpenApiParameterServiceImpl implements OpenApiParameterService, Dis
      * @return resolved schema or null
      */
     @SuppressWarnings("rawtypes")
-    @Override
     public Schema resolveSchema(Type type, Components components, JsonView jsonView) {
         var resolvedSchema = ModelConverters.getInstance()
                 .resolveAsResolvedSchema(new AnnotatedType(type).resolveAsRef(true).jsonViewAnnotation(jsonView));
@@ -408,7 +405,6 @@ public class OpenApiParameterServiceImpl implements OpenApiParameterService, Dis
     // The deprecated comparators decide which media types collapse into one; a replacement would change the
     // published OpenAPI.
     @SuppressWarnings("java:S5738")
-    @Override
     public String[] getMediaTypesForType(Class<?> cl) {
         if (cl == null) {
             cl = Object.class;

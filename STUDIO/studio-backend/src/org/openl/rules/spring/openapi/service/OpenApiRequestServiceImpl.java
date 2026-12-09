@@ -52,7 +52,7 @@ import org.openl.util.StringUtils;
 @RequiredArgsConstructor
 public class OpenApiRequestServiceImpl {
 
-    private final OpenApiParameterService apiParameterService;
+    private final OpenApiParameterServiceImpl apiParameterService;
     private final OpenApiPropertyResolver propertyResolver;
 
     /**

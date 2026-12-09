@@ -13,7 +13,7 @@ import org.openl.rules.spring.openapi.model.SecuritySchemePair;
  * @author Vladyslav Pikus
  */
 @Service
-public class OpenApiSecurityServiceImpl implements OpenApiSecurityService {
+public class OpenApiSecurityServiceImpl {
 
     private final SecuritySchemePair securitySchemePair;
 
@@ -35,7 +35,6 @@ public class OpenApiSecurityServiceImpl implements OpenApiSecurityService {
      *
      * @param apiContext curren OpenAPI context
      */
-    @Override
     public void generateGlobalSecurity(OpenApiContext apiContext) {
         if (securitySchemePair != null) {
             apiContext.getOpenAPI().addSecurityItem(new SecurityRequirement().addList(securitySchemePair.key));

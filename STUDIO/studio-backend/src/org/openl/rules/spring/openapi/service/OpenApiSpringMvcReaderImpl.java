@@ -65,18 +65,18 @@ import org.openl.util.StringUtils;
 public class OpenApiSpringMvcReaderImpl {
 
     private final SpringMvcHandlerMethodsHelper handlerMethodsHelper;
-    private final OpenApiResponseService apiResponseService;
+    private final OpenApiResponseServiceImpl apiResponseService;
     private final OpenApiRequestServiceImpl apiRequestService;
-    private final OpenApiParameterService apiParameterService;
-    private final OpenApiSecurityService apiSecurityService;
+    private final OpenApiParameterServiceImpl apiParameterService;
+    private final OpenApiSecurityServiceImpl apiSecurityService;
     private final OpenApiPropertyResolver apiPropertyResolver;
     private final List<OpenApiOperationCustomizer> operationCustomizers;
 
     public OpenApiSpringMvcReaderImpl(SpringMvcHandlerMethodsHelper handlerMethodsHelper,
-                                      OpenApiResponseService apiResponseService,
+                                      OpenApiResponseServiceImpl apiResponseService,
                                       OpenApiRequestServiceImpl apiRequestService,
-                                      OpenApiParameterService apiParameterService,
-                                      OpenApiSecurityService apiSecurityService,
+                                      OpenApiParameterServiceImpl apiParameterService,
+                                      OpenApiSecurityServiceImpl apiSecurityService,
                                       OpenApiPropertyResolver apiPropertyResolver,
                                       ObjectProvider<OpenApiOperationCustomizer> operationCustomizers) {
         this.handlerMethodsHelper = handlerMethodsHelper;

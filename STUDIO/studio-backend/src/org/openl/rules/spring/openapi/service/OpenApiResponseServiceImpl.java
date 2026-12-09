@@ -51,14 +51,14 @@ import org.openl.util.StringUtils;
  * @author Vladyslav Pikus
  */
 @Service
-public class OpenApiResponseServiceImpl implements OpenApiResponseService {
+public class OpenApiResponseServiceImpl {
 
     private static final Set<String> ALLOWED_EXCEPTIONS_PACKAGES = Set.of("org.openl.rules.rest", "org.openl.studio.common.exception");
-    private final OpenApiParameterService apiParameterService;
+    private final OpenApiParameterServiceImpl apiParameterService;
     private final Map<Class<?>, ExceptionHandlerMethodResolver> exHandlerAdviceCache;
     private final OpenApiPropertyResolver apiPropertyResolver;
 
-    public OpenApiResponseServiceImpl(OpenApiParameterService apiParameterService,
+    public OpenApiResponseServiceImpl(OpenApiParameterServiceImpl apiParameterService,
                                       SpringMvcHandlerMethodsHelper handlerMethodsHelper,
                                       OpenApiPropertyResolver apiPropertyResolver) {
         this.apiParameterService = apiParameterService;
@@ -77,7 +77,6 @@ public class OpenApiResponseServiceImpl implements OpenApiResponseService {
      * @param apiContext           current OpenApi context
      * @param controllerAdviceInfo controller advice to scan
      */
-    @Override
     public void generateResponses(OpenApiContext apiContext, ControllerAdviceInfo controllerAdviceInfo) {
         var beanType = controllerAdviceInfo.getControllerAdvice().getClass();
 
@@ -197,7 +196,6 @@ public class OpenApiResponseServiceImpl implements OpenApiResponseService {
      * @param methodInfo Spring method handler
      * @return resulted API responses or empty
      */
-    @Override
     public ApiResponses generateResponses(OpenApiContext apiContext, MethodInfo methodInfo) {
         var responses = new ApiResponses();
 
