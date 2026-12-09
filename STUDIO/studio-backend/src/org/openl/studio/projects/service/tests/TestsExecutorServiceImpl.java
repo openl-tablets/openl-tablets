@@ -76,15 +76,9 @@ public class TestsExecutorServiceImpl implements TestsExecutorService {
                                                      IOpenLTable table,
                                                      boolean currentOpenedModule) {
         var run = new Compiled(projectModel, currentOpenedModule);
-        var uri = table.getUri();
-        IOpenMethod method = currentOpenedModule ? projectModel.getOpenedModuleMethod(uri) : projectModel.getMethod(uri);
         var executionResult = new ArrayList<TestUnitsResults>();
         listener.onStatusChanged(TestExecutionStatus.STARTED);
-        if (method instanceof TestSuiteMethod) {
-            listener.onStatusChanged(TestExecutionStatus.COMPLETED);
-            return CompletableFuture.completedFuture(new TestRun(executionResult, modules));
-        }
-        var testMethods = projectModel.getTestMethods(uri, currentOpenedModule);
+        var testMethods = projectModel.getTestMethods(table.getUri(), currentOpenedModule);
         runAllTests(listener, executionResult, run, testMethods);
         return CompletableFuture.completedFuture(new TestRun(executionResult, modules));
     }

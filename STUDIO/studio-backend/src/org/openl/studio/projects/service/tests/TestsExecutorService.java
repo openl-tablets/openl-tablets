@@ -50,7 +50,7 @@ public interface TestsExecutorService {
      *
      * @param listener execution progress listener
      * @param modules the modules the tested tables are written in, kept with the results of the run
-     * @param table the table to run tests for
+     * @param table the table to run tests for, which is not a test table or a run table itself
      * @param currentOpenedModule if true, run tests only in the currently opened module; otherwise, run tests in all modules
      * @return a future that will be completed with the test run
      */
