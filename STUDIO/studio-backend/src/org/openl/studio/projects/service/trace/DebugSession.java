@@ -7,6 +7,7 @@ import java.util.function.Supplier;
 
 import lombok.AccessLevel;
 import lombok.Getter;
+import lombok.Locked;
 import lombok.RequiredArgsConstructor;
 import org.jspecify.annotations.Nullable;
 
@@ -70,13 +71,9 @@ public final class DebugSession {
     }
 
     /** Run a stack inspection under the session lock so it cannot interleave with a step or resume. */
+    @Locked("lock")
     public <T> T inLock(Supplier<T> action) {
-        lock.lock();
-        try {
-            return action.get();
-        } finally {
-            lock.unlock();
-        }
+        return action.get();
     }
 
     /** Run a command under the session lock so it cannot interleave with a concurrent inspection. */

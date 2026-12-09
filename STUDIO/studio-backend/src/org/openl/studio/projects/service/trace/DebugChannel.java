@@ -3,6 +3,7 @@ import java.util.concurrent.TimeUnit;
 import java.util.concurrent.locks.Condition;
 import java.util.concurrent.locks.ReentrantLock;
 
+import lombok.Locked;
 import org.jspecify.annotations.Nullable;
 
 import org.openl.studio.projects.model.trace.DebugStatus;
@@ -30,13 +31,9 @@ final class DebugChannel {
     private boolean terminateRequested;
     private long haltCount;
 
+    @Locked("lock")
     void markRunning() {
-        lock.lock();
-        try {
-            status = DebugStatus.RUNNING;
-        } finally {
-            lock.unlock();
-        }
+        status = DebugStatus.RUNNING;
     }
 
     /**
@@ -45,36 +42,28 @@ final class DebugChannel {
      * @return the command the controller posted to continue
      * @throws DebugTerminationError if termination was requested while halted
      */
+    @Locked("lock")
     DebugCommand awaitCommand() {
-        lock.lock();
-        try {
-            status = DebugStatus.SUSPENDED;
-            haltCount++;
-            halted.signalAll();
-            // Wait for a command; a concurrent terminate (set under this lock while parked) also wakes and
-            // exits the loop, so it is re-checked below and turned into a clean unwind.
-            while (pending == null && !terminateRequested) {
-                commandPosted.awaitUninterruptibly();
-            }
-            if (terminateRequested) {
-                throw new DebugTerminationError();
-            }
-            var command = pending;
-            pending = null;
-            status = DebugStatus.RUNNING;
-            return command;
-        } finally {
-            lock.unlock();
+        status = DebugStatus.SUSPENDED;
+        haltCount++;
+        halted.signalAll();
+        // Wait for a command; a concurrent terminate (set under this lock while parked) also wakes and
+        // exits the loop, so it is re-checked below and turned into a clean unwind.
+        while (pending == null && !terminateRequested) {
+            commandPosted.awaitUninterruptibly();
         }
+        if (terminateRequested) {
+            throw new DebugTerminationError();
+        }
+        var command = pending;
+        pending = null;
+        status = DebugStatus.RUNNING;
+        return command;
     }
 
+    @Locked("lock")
     boolean isTerminateRequested() {
-        lock.lock();
-        try {
-            return terminateRequested;
-        } finally {
-            lock.unlock();
-        }
+        return terminateRequested;
     }
 
     void markCompleted() {
@@ -89,49 +78,33 @@ final class DebugChannel {
         finish(DebugStatus.TERMINATED);
     }
 
+    @Locked("lock")
     private void finish(DebugStatus terminal) {
-        lock.lock();
-        try {
-            status = terminal;
-            haltCount++;
-            halted.signalAll();
-        } finally {
-            lock.unlock();
-        }
+        status = terminal;
+        haltCount++;
+        halted.signalAll();
     }
 
     /** Post a resume command to a suspended worker. Ignored if not suspended. */
+    @Locked("lock")
     void postCommand(DebugCommand command) {
-        lock.lock();
-        try {
-            if (status != DebugStatus.SUSPENDED) {
-                return;
-            }
-            pending = command;
-            status = DebugStatus.RUNNING;
-            commandPosted.signalAll();
-        } finally {
-            lock.unlock();
+        if (status != DebugStatus.SUSPENDED) {
+            return;
         }
+        pending = command;
+        status = DebugStatus.RUNNING;
+        commandPosted.signalAll();
     }
 
+    @Locked("lock")
     void requestTerminate() {
-        lock.lock();
-        try {
-            terminateRequested = true;
-            commandPosted.signalAll();
-        } finally {
-            lock.unlock();
-        }
+        terminateRequested = true;
+        commandPosted.signalAll();
     }
 
+    @Locked("lock")
     DebugStatus status() {
-        lock.lock();
-        try {
-            return status;
-        } finally {
-            lock.unlock();
-        }
+        return status;
     }
 
     /**
@@ -140,8 +113,8 @@ final class DebugChannel {
      *
      * @return the status observed when waiting ended
      */
+    @Locked("lock")
     DebugStatus awaitHalt(long afterHalt, long timeoutMillis) {
-        lock.lock();
         try {
             var remaining = TimeUnit.MILLISECONDS.toNanos(timeoutMillis);
             while (haltCount <= afterHalt && !status.isTerminal() && remaining > 0) {
@@ -151,17 +124,11 @@ final class DebugChannel {
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
             return status;
-        } finally {
-            lock.unlock();
         }
     }
 
+    @Locked("lock")
     long haltCount() {
-        lock.lock();
-        try {
-            return haltCount;
-        } finally {
-            lock.unlock();
-        }
+        return haltCount;
     }
 }
