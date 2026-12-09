@@ -1,6 +1,7 @@
 package org.openl.rules.maven;
 
 import java.io.File;
+import java.io.IOException;
 import java.net.MalformedURLException;
 import java.net.URL;
 import java.util.ArrayList;
@@ -27,6 +28,7 @@ import org.openl.rules.project.instantiation.SimpleProjectEngineFactory;
 import org.openl.rules.project.model.ProjectDescriptor;
 import org.openl.rules.project.model.RulesDeploy;
 import org.openl.util.CollectionUtils;
+import org.openl.util.FileUtils;
 import org.openl.util.ZipUtils;
 
 abstract class BaseOpenLMojo extends AbstractMojo {
@@ -132,11 +134,7 @@ abstract class BaseOpenLMojo extends AbstractMojo {
             if (hasDependencies) {
                 debug("Has ", dependencies.size(), " dependencies");
                 for (Artifact artifact : dependencies) {
-                    debug("Extract dependency ", artifact.getArtifactId());
-                    var projectFolder = new File(workspaceFolder, artifact.getArtifactId());
-                    if (!projectFolder.exists()) {
-                        ZipUtils.extractAll(artifact.getFile(), projectFolder);
-                    }
+                    extractDependency(artifact);
                 }
             }
             var openlRoot = getSourceDirectory();
@@ -147,6 +145,29 @@ abstract class BaseOpenLMojo extends AbstractMojo {
             throw new MojoFailureException("Execution failure.", ex);
         } finally {
             info(SEPARATOR);
+        }
+    }
+
+    /**
+     * Extracts an OpenL project this project depends on into the workspace folder.
+     * <p>
+     * A project extracted before is kept while its archive stays the same. An archive built again, or another version
+     * of it, replaces the extracted project, so no goal reads the rules of a previous build.
+     */
+    void extractDependency(Artifact artifact) throws IOException {
+        var archive = artifact.getFile();
+        var projectFolder = new File(workspaceFolder, artifact.getArtifactId());
+        // The folder takes the time of the archive it holds, which tells whether the archive changed since.
+        if (projectFolder.exists()) {
+            if (projectFolder.lastModified() == archive.lastModified()) {
+                return;
+            }
+            FileUtils.delete(projectFolder.toPath());
+        }
+        debug("Extract dependency ", artifact.getArtifactId());
+        ZipUtils.extractAll(archive, projectFolder);
+        if (!projectFolder.setLastModified(archive.lastModified())) {
+            debug("Cannot set the time of '", projectFolder, "', the dependency is extracted again next time.");
         }
     }
 

@@ -1,15 +1,23 @@
 package org.openl.rules.maven;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.IOException;
 import java.io.UncheckedIOException;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.attribute.FileTime;
 import java.util.List;
+import java.util.Map;
+import java.util.zip.ZipEntry;
+import java.util.zip.ZipOutputStream;
 
 import org.apache.maven.artifact.Artifact;
+import org.apache.maven.artifact.DefaultArtifact;
+import org.apache.maven.artifact.handler.DefaultArtifactHandler;
 import org.apache.maven.model.Dependency;
 import org.apache.maven.model.Model;
 import org.apache.maven.model.Plugin;
@@ -132,6 +140,56 @@ class BaseOpenLMojoTest {
         assertTrue(allowed.contains("g1:a-no-scope"));
         assertTrue(allowed.contains("g2:a-compile"));
         assertFalse(allowed.contains("g3:a-test"));
+    }
+
+    @Test
+    void rebuiltDependencyIsExtractedAgain(@TempDir Path tmp) throws IOException {
+        var mojo = newMojo(GID, AID);
+        mojo.workspaceFolder = tmp.resolve("workspace").toFile();
+        var zip = tmp.resolve("dep.zip");
+        var artifact = new DefaultArtifact("com.example", "dep", "1.0", "compile", "zip", null,
+                new DefaultArtifactHandler("zip"));
+        artifact.setFile(zip.toFile());
+
+        writeZip(zip, Map.of("rules.xml", "<project/>", "Old.xlsx", "old"));
+        Files.setLastModifiedTime(zip, FileTime.fromMillis(1_000_000_000_000L));
+        mojo.extractDependency(artifact);
+        writeZip(zip, Map.of("rules.xml", "<project/>", "New.xlsx", "new"));
+        Files.setLastModifiedTime(zip, FileTime.fromMillis(1_000_000_060_000L));
+        mojo.extractDependency(artifact);
+
+        var folder = tmp.resolve("workspace/dep");
+        assertTrue(Files.isRegularFile(folder.resolve("New.xlsx")), "the rules of the rebuilt dependency");
+        assertFalse(Files.exists(folder.resolve("Old.xlsx")), "no file left of the previous build");
+    }
+
+    @Test
+    void unchangedDependencyIsKept(@TempDir Path tmp) throws IOException {
+        var mojo = newMojo(GID, AID);
+        mojo.workspaceFolder = tmp.resolve("workspace").toFile();
+        var zip = tmp.resolve("dep.zip");
+        var artifact = new DefaultArtifact("com.example", "dep", "1.0", "compile", "zip", null,
+                new DefaultArtifactHandler("zip"));
+        artifact.setFile(zip.toFile());
+        writeZip(zip, Map.of("rules.xml", "<project/>"));
+        mojo.extractDependency(artifact);
+        var rulesXml = Files.writeString(tmp.resolve("workspace/dep/rules.xml"),
+                "<project><name>kept</name></project>");
+
+        mojo.extractDependency(artifact);
+
+        assertEquals("<project><name>kept</name></project>", Files.readString(rulesXml),
+                "a dependency whose archive did not change is not extracted again");
+    }
+
+    private static void writeZip(Path zip, Map<String, String> entries) throws IOException {
+        try (var out = new ZipOutputStream(Files.newOutputStream(zip))) {
+            for (var entry : entries.entrySet()) {
+                out.putNextEntry(new ZipEntry(entry.getKey()));
+                out.write(entry.getValue().getBytes(StandardCharsets.UTF_8));
+                out.closeEntry();
+            }
+        }
     }
 
     private static MavenProject newProjectWithDependencies(Dependency... deps) {

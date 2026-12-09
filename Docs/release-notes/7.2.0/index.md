@@ -444,3 +444,5 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
   coordinates or failed; such a project is now reported as blocked.
 * Fixed `openl:migrate` without an SCM connection rewriting every file and still succeeding; it now fails before
   changing anything unless `dryRun` is set.
+* Fixed the OpenL Maven Plugin compiling and testing against the old rules of a dependent OpenL project when the build
+  ran without `clean`.
