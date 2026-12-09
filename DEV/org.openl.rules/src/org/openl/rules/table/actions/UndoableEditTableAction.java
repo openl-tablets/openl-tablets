@@ -6,6 +6,8 @@ import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 
 import org.openl.rules.lang.xls.types.meta.MetaInfoWriter;
+import org.openl.rules.service.TableServiceException;
+import org.openl.rules.service.TableServiceImpl;
 import org.openl.rules.table.AGridTableDecorator;
 import org.openl.rules.table.GridTableUtils;
 import org.openl.rules.table.IGridRegion;
@@ -38,9 +40,13 @@ public abstract class UndoableEditTableAction implements IUndoableGridTableActio
      * @param metaInfoWriter Needed to save meta info changes
      */
     public static synchronized void moveTable(IGridTable table, MetaInfoWriter metaInfoWriter) {
-        var moveTableAction = new UndoableMoveTableAction(metaInfoWriter);
-        moveTableAction.doAction(table);
-        setRegion(moveTableAction.getNewRegion(), table).doAction(table);
+        IGridRegion newRegion;
+        try {
+            newRegion = new TableServiceImpl(metaInfoWriter).moveTable(GridTableUtils.getOriginalTable(table));
+        } catch (TableServiceException e) {
+            throw new IllegalStateException(e);
+        }
+        setRegion(newRegion, table).doAction(table);
     }
 
     /**

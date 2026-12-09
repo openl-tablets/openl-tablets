@@ -19,7 +19,7 @@ public class TableServiceImpl {
         this(null);
     }
 
-    public void removeTable(IGridTable table) throws TableServiceException {
+    private void removeTable(IGridTable table) throws TableServiceException {
         try {
             var tableRegion = table.getRegion();
             var left = tableRegion.getLeft();
