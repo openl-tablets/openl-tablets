@@ -82,12 +82,12 @@ import org.openl.util.StringUtils;
 @Component
 public class RawTableReader extends TableReader<RawTableView, RawTableView.Builder> {
 
+    /** Picks the editor a cell asks for, the way the Editor picks it. */
+    private static final CellEditorSelector EDITOR_SELECTOR = new CellEditorSelector();
+
     public RawTableReader() {
         super(RawTableView::builder);
     }
-
-    /** Picks the editor a cell asks for, the way the Editor picks it. */
-    private static final CellEditorSelector EDITOR_SELECTOR = new CellEditorSelector();
 
     @Override
     protected void initialize(RawTableView.Builder builder, IOpenLTable openLTable) {

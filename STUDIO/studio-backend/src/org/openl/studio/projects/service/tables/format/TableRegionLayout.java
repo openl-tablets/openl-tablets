@@ -73,6 +73,9 @@ import org.openl.util.StringUtils;
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class TableRegionLayout {
 
+    /** How many rows of a table a probe binds: the header, the titles and the first lines of the body. */
+    public static final int PROBE_ROWS = 64;
+
     /** The layouts of the compiled tables, kept until a compilation replaces the table. */
     private static final Map<TableSyntaxNode, TableRegions> LAYOUTS = Collections.synchronizedMap(new WeakHashMap<>());
 
@@ -138,9 +141,6 @@ public final class TableRegionLayout {
         var node = TableIds.nodeOf(written);
         return node == null ? null : of(new TableSyntaxNodeAdapter(node), written);
     }
-
-    /** How many rows of a table a probe binds: the header, the titles and the first lines of the body. */
-    public static final int PROBE_ROWS = 64;
 
     /**
      * The regions of a table written but not saved yet, laid out in the roles the compiler gives it as it stands now.
