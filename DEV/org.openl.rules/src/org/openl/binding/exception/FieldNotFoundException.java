@@ -42,9 +42,10 @@ public class FieldNotFoundException extends OpenLCompilationException {
         if (type != null) {
             sb.append(" in type '")
                     .append(type instanceof StaticOpenClass soc ? soc.getDelegate().getName()
-                            : type.getName());
+                            : type.getName())
+                    .append('\'');
         }
-        sb.append("'.");
+        sb.append('.');
         return sb.toString();
     }
 }
