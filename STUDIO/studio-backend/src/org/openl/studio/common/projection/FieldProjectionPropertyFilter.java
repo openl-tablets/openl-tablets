@@ -52,7 +52,7 @@ public class FieldProjectionPropertyFilter extends SimpleBeanPropertyFilter {
         }
         var node = resolveNode(gen);
         // No node here, explicit whole selection, or empty group -> the whole object is kept.
-        return node == null || node.isWhole() || !node.hasChildren() || node.contains(writer.getName());
+        return node == null || node.isWhole() || node.isEmpty() || node.contains(writer.getName());
     }
 
     /**
@@ -73,7 +73,7 @@ public class FieldProjectionPropertyFilter extends SimpleBeanPropertyFilter {
         }
         var node = root;
         for (var i = anchor.length; i < path.size(); i++) {
-            if (node == null || !node.hasChildren()) {
+            if (node == null || node.isEmpty()) {
                 return node;
             }
             node = node.child(path.get(i));

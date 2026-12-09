@@ -30,10 +30,6 @@ public final class FieldNode {
     @Getter
     private boolean whole;
 
-    public boolean hasChildren() {
-        return !children.isEmpty();
-    }
-
     /**
      * Whether no fields were requested under this node.
      *

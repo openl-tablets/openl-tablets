@@ -4,7 +4,6 @@ import java.lang.reflect.ParameterizedType;
 import java.lang.reflect.Type;
 import java.util.ArrayDeque;
 import java.util.Arrays;
-import java.util.Collection;
 import java.util.concurrent.atomic.AtomicInteger;
 import jakarta.servlet.http.HttpServletRequest;
 
@@ -171,8 +170,7 @@ public class FieldProjectionSupport {
     private static boolean isContainer(Class<?> rawType) {
         return HttpEntity.class.isAssignableFrom(rawType)
                 || PageResponse.class.isAssignableFrom(rawType)
-                || Iterable.class.isAssignableFrom(rawType)
-                || Collection.class.isAssignableFrom(rawType);
+                || Iterable.class.isAssignableFrom(rawType);
     }
 
     private static Class<?> firstElementType(Iterable<?> elements) {
