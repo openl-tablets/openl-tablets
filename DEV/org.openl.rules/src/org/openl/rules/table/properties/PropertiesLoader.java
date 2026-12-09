@@ -159,7 +159,6 @@ public class PropertiesLoader {
                 tableProperties.setGlobalPropertiesTableSyntaxNode(
                         module.getGlobalTableProperties().getGlobalPropertiesTableSyntaxNode());
             }
-            tableProperties.setDefaultProperties(TablePropertyDefinitionUtils.getGlobalPropertiesToBeSetByDefault());
         }
     }
 
