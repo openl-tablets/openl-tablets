@@ -154,7 +154,7 @@ public final class BranchedProjectIndexService implements AutoCloseable {
     }
 
     /**
-     * Stops pending work and prevents in-flight generations from publishing.
+     * Stops pending work and prevents the work in flight from publishing.
      */
     @Override
     public void close() {
@@ -408,7 +408,6 @@ public final class BranchedProjectIndexService implements AutoCloseable {
         private boolean dirtyRepository;
         private boolean scheduled;
         private boolean stopped;
-        private long generation;
         private long invalidationSequence;
 
         private Coordinator(BranchRepository repository, String discoveryPath, Consumer<Boolean> onPublished) {
@@ -484,7 +483,7 @@ public final class BranchedProjectIndexService implements AutoCloseable {
                     if (!dirtyRepository && dirtyBranches.isEmpty()) {
                         return;
                     }
-                    work = new Work(Set.copyOf(dirtyBranches), generation, invalidationSequence);
+                    work = new Work(Set.copyOf(dirtyBranches), invalidationSequence);
                     dirtyRepository = false;
                     dirtyBranches.clear();
                 }
@@ -495,7 +494,7 @@ public final class BranchedProjectIndexService implements AutoCloseable {
                 synchronized (monitor) {
                     // An abandoned pass stopped part-way through the branches, so its result describes less than
                     // the repository holds and must never replace the published snapshot.
-                    if (stopped || abandoned() || generation != work.generation()) {
+                    if (stopped || abandoned()) {
                         continue;
                     }
                     previous = snapshot.getAndSet(outcome.snapshot());
@@ -505,7 +504,7 @@ public final class BranchedProjectIndexService implements AutoCloseable {
                 notifyPublished(previous, outcome.snapshot());
                 completions.forEach(WaiterCompletion::complete);
                 if (!outcome.staleForks().isEmpty()) {
-                    publishForks(work, outcome.snapshot(), outcome.staleForks());
+                    publishForks(outcome.snapshot(), outcome.staleForks());
                 }
             }
         }
@@ -519,13 +518,13 @@ public final class BranchedProjectIndexService implements AutoCloseable {
          * so steady writes never keep the forks from being read. Readers are told only when an answer about a
          * project changes, not for forks told anew for moved tips.
          */
-        private void publishForks(Work work, RepositorySnapshot built, Set<String> stale) {
+        private void publishForks(RepositorySnapshot built, Set<String> stale) {
             if (abandoned()) {
                 return;
             }
             var read = readForks(built, stale);
             synchronized (monitor) {
-                if (stopped || abandoned() || generation != work.generation() || snapshot.get() != built) {
+                if (stopped || abandoned() || snapshot.get() != built) {
                     return;
                 }
                 snapshot.set(read);
@@ -635,7 +634,7 @@ public final class BranchedProjectIndexService implements AutoCloseable {
             if (candidates.remove(baseBranch)) {
                 scanCandidate(baseBranch, scan);
                 if (!previous.published()) {
-                    publishIntermediate(intermediateSnapshot(branchNames, baseBranch, scan), work);
+                    publishIntermediate(intermediateSnapshot(branchNames, baseBranch, scan));
                 }
             }
 
@@ -1045,14 +1044,14 @@ public final class BranchedProjectIndexService implements AutoCloseable {
             }
         }
 
-        private void publishIntermediate(RepositorySnapshot intermediate, Work work) {
+        private void publishIntermediate(RepositorySnapshot intermediate) {
             if (intermediate.projects().isEmpty()) {
                 // Nothing to show yet: keep the placeholder so readers stay on the configured-branch listing.
                 return;
             }
             RepositorySnapshot previous;
             synchronized (monitor) {
-                if (stopped || abandoned() || generation != work.generation()) {
+                if (stopped || abandoned()) {
                     return;
                 }
                 previous = snapshot.getAndSet(intermediate);
@@ -1144,7 +1143,6 @@ public final class BranchedProjectIndexService implements AutoCloseable {
             List<CompletableFuture<RepositorySnapshot>> pending;
             synchronized (monitor) {
                 stopped = true;
-                generation++;
                 pending = waiters.stream().map(Waiter::future).toList();
                 waiters.clear();
                 dirtyBranches.clear();
@@ -1262,7 +1260,7 @@ public final class BranchedProjectIndexService implements AutoCloseable {
         return Collections.unmodifiableMap(new LinkedHashMap<>(source));
     }
 
-    private record Work(Set<String> branches, long generation, long invalidationSequence) {
+    private record Work(Set<String> branches, long invalidationSequence) {
     }
 
     private record Forks(Map<String, BranchSnapshot> branches, Set<String> stale) {
