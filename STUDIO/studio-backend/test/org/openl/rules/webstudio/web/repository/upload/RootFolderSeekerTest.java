@@ -4,8 +4,12 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 
 import java.util.HashSet;
+import java.util.List;
+import java.util.TreeSet;
 
 import org.junit.jupiter.api.Test;
+
+import org.openl.rules.repository.IgnoredPaths;
 
 class RootFolderSeekerTest {
 
@@ -49,6 +53,23 @@ class RootFolderSeekerTest {
         assertEquals("file.txt", folderExtractor.extractFromRootFolder("file.txt"));
         assertEquals("hello/package/hello/", folderExtractor.extractFromRootFolder("hello/package/hello/"));
         assertNull(folderExtractor.extractFromRootFolder(null));
+    }
+
+    @Test
+    void takesTheRootFolderTheFilterKeepsWhenAnIgnoredFolderSortsFirst() {
+        // A ZIP archive made by macOS: the resource forks sort before a project folder named in lower case.
+        var folderNames = new TreeSet<>(List.of("__MACOSX/",
+                "__MACOSX/rating/",
+                "__MACOSX/rating/._Main.xlsx",
+                "rating/",
+                "rating/Main.xlsx",
+                "rating/rules.xml"));
+        var ignoredPaths = IgnoredPaths.of("**/__MACOSX/**, **/._*");
+        var folderExtractor = new RootFolderExtractor(folderNames, path -> !ignoredPaths.matches(path));
+
+        assertEquals("rules.xml", folderExtractor.extractFromRootFolder("rating/rules.xml"));
+        assertEquals("Main.xlsx", folderExtractor.extractFromRootFolder("rating/Main.xlsx"));
+        assertNull(folderExtractor.extractFromRootFolder("__MACOSX/rating/._Main.xlsx"));
     }
 
 }

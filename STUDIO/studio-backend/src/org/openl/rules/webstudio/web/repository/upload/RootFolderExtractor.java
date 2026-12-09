@@ -2,6 +2,8 @@ package org.openl.rules.webstudio.web.repository.upload;
 
 import java.util.Set;
 
+import org.jspecify.annotations.Nullable;
+
 import org.openl.rules.workspace.filter.PathFilter;
 import org.openl.util.StringUtils;
 
@@ -12,28 +14,14 @@ import org.openl.util.StringUtils;
  */
 public class RootFolderExtractor {
     private final Set<String> folderNames;
-    private String rootName;
+    private final @Nullable String rootName;
     private final PathFilter filter;
 
     public RootFolderExtractor(Set<String> folderNames, PathFilter filter) {
         this.folderNames = folderNames;
         this.filter = filter;
-        initRootFolderPath();
-    }
-
-    /**
-     * Inits the root folder name is exists from the set of folder names.
-     */
-    private void initRootFolderPath() {
-        if (needToExtract()) {
-            for (String folderName : folderNames) {
-                var ind = folderName.indexOf('/');
-                if (ind > 0) {
-                    rootName = folderName.substring(0, ind + 1);
-                    return;
-                }
-            }
-        }
+        var rootFolder = findRootFolder();
+        rootName = rootFolder == null ? null : rootFolder + "/";
     }
 
     /**
@@ -56,29 +44,29 @@ public class RootFolderExtractor {
     }
 
     /**
-     * Check if there is a single root folder in the set of folder names. Algorithm: if there is only one folder path
-     * which contains first found symbol '/', and it`s number is equal to path length.
+     * Finds the single folder every name lies in. A folder the filter leaves out, such as the {@code __MACOSX} folder
+     * of an archive made by macOS, is not taken into account.
      *
-     * @return true if there is a single root folder in the set of folder names
+     * @return the name of the root folder, or {@code null} when a name lies outside it or there are several
      */
-    private boolean needToExtract() {
-        String firstFolderName = null;
+    private @Nullable String findRootFolder() {
+        String rootFolder = null;
 
         for (String name : folderNames) {
             if (!name.contains("/")) {
-                return false;
+                return null;
             }
             if (isValidFolderName(name)) {
-                var secondFolderName = getFolderName(name);
-                firstFolderName = StringUtils.isNotEmpty(firstFolderName) ? firstFolderName : secondFolderName;
+                var folder = getFolderName(name);
+                rootFolder = StringUtils.isNotEmpty(rootFolder) ? rootFolder : folder;
 
-                if (!secondFolderName.equals(firstFolderName)) {
-                    return false;
+                if (!folder.equals(rootFolder)) {
+                    return null;
                 }
             }
         }
 
-        return StringUtils.isNotEmpty(firstFolderName);
+        return StringUtils.isNotEmpty(rootFolder) ? rootFolder : null;
     }
 
     private boolean isValidFolderName(String name) {
