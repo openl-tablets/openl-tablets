@@ -69,6 +69,26 @@ describe('ListTable', () => {
         expect(onRowClick).toHaveBeenLastCalledWith(rows[1])
     })
 
+    it('leaves the keys pressed on a control of a row to the control', async () => {
+        const onRowClick = vi.fn()
+        const onRead = vi.fn()
+        const own: ListTableColumn<Row> = {
+            key: 'read',
+            title: 'Read',
+            ownClicks: true,
+            render: row => <button onClick={() => onRead(row.id)} type="button">{`read ${row.id}`}</button>,
+        }
+        renderTable({ columns: [...columns, own], onRowClick })
+
+        screen.getByText('read 2').focus()
+        await userEvent.keyboard('{Enter}')
+        await userEvent.keyboard(' ')
+
+        expect(onRead).toHaveBeenCalledTimes(2)
+        expect(onRead).toHaveBeenLastCalledWith('2')
+        expect(onRowClick).not.toHaveBeenCalled()
+    })
+
     it('leaves a row that is only read out of the keyboard order', () => {
         renderTable()
 

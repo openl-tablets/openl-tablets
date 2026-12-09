@@ -57,6 +57,19 @@ interface ListTableProps<T> {
 
 const keepClick = (event: React.MouseEvent) => event.stopPropagation()
 
+/**
+ * Picks a row by Enter or Space while the row itself has the focus. A key pressed on a control inside the row, such as
+ * a link that reads a value, is the control's own.
+ */
+const pickByKeys = (pick: () => void) => {
+    const activate = onActivate(pick)
+    return (event: React.KeyboardEvent) => {
+        if (event.target === event.currentTarget) {
+            activate(event)
+        }
+    }
+}
+
 /** How wide a column not drawn yet is taken to be, in pixels. */
 const COLUMN_ESTIMATE = 120
 
@@ -382,7 +395,7 @@ const RowsList = <T, >({
                     <tr
                         key={rowKey(row)}
                         onClick={onRowClick && (() => onRowClick(row))}
-                        onKeyDown={onRowClick && onActivate(() => onRowClick(row))}
+                        onKeyDown={onRowClick && pickByKeys(() => onRowClick(row))}
                         // A row that is chosen is reached by the keyboard as well, so it takes focus.
                         tabIndex={onRowClick ? 0 : undefined}
                         className={cx(
