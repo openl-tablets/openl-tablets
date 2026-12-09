@@ -41,12 +41,11 @@ public class DelegatedDynamicObject extends DynamicObject {
         }
     }
 
-    public void setFieldValue(String name, Object value, boolean ignoreDeligate) {
-        if (ignoreDeligate) {
-            super.setFieldValue(name, value);
-        } else {
-            this.setFieldValue(name, value);
-        }
+    /**
+     * Sets the value of a field of this instance, even when only the wrapped instance declares the field.
+     */
+    public void setOwnFieldValue(String name, Object value) {
+        super.setFieldValue(name, value);
     }
 
 }

@@ -23,7 +23,7 @@ public class DeclareIteratorOperation extends RuntimeOperation {
     @Override
     public Result execute(TBasicContextHolderEnv environment, Object param) {
         var iterator = getIterator(param);
-        environment.getTbasicTarget().setFieldValue(IteratorNextOperation.ITERATOR + elementName, iterator, true);
+        environment.getTbasicTarget().setOwnFieldValue(IteratorNextOperation.ITERATOR + elementName, iterator);
 
         return new Result(ReturnType.NEXT, iterator);
     }
