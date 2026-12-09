@@ -217,6 +217,8 @@ export class OpenLClient {
     readonly publicUrl: string
     private readonly http: HttpClient
     private repositoriesCache: Types.Repository[] | null = null
+    /** The `Authorization` header the calls carry: the one of the latest request to the MCP server. */
+    private authorization: string | undefined
     /** The address of the client of the MCP server the calls are made for. */
     private clientAddress: string | undefined
     /** The MCP client the calls are made for, once it is known. */
@@ -231,6 +233,7 @@ export class OpenLClient {
         const baseUrl = normalizeOpenLBaseUrl(config.baseUrl)
         // The base the client calls ends with /rest: its parent is the address of Studio.
         this.publicUrl = config.publicUrl ?? new URL('.', baseUrl).href
+        this.authorization = config.authorization
         this.clientAddress = config.clientAddress
         this.mcpClient = config.mcpClient
 
@@ -242,13 +245,24 @@ export class OpenLClient {
             headers: {
                 'Content-Type': 'application/json',
                 'Accept': 'application/json',
-                ...authorizationHeaders(config.authorization),
             },
-            // Read for every call: a session of the 2025 protocol may go on from another address, and a client of the
-            // stateless protocol names itself in each of its requests
-            headersOf: () => callerHeaders(config.mcpSecret, this.clientAddress, this.mcpClient),
-            onError: (error) => logUnauthorized(error, config.authorization),
+            // Read for every call: a session of the 2025 protocol may go on from another address and with a renewed
+            // token, and a client of the stateless protocol names itself in each of its requests
+            headersOf: () => ({
+                ...authorizationHeaders(this.authorization),
+                ...callerHeaders(config.mcpSecret, this.clientAddress, this.mcpClient),
+            }),
+            onError: (error) => logUnauthorized(error, this.authorization),
         })
+    }
+
+    /**
+   * Names the `Authorization` header the calls carry from now, as the latest request to the MCP server sent it, which
+   * OpenL Studio has checked: a client renews an expiring access token and sends the new one. A request without the
+   * header makes the calls anonymous.
+   */
+    callsWith(authorization: string | undefined): void {
+        this.authorization = authorization
     }
 
     /**

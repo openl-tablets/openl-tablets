@@ -59,7 +59,8 @@ All paths are under `STUDIO/studio-mcp/src`.
    JSON-RPC error.
 3. A 2026-07-28 request goes to the stateless handler, which builds a fresh `McpServer` and a fresh `OpenLClient` with
    the `Authorization` header of the request. A 2025 client gets a sessionful transport per `Mcp-Session-Id`, with a
-   client of its own. The client also knows the address of OpenL Studio the caller opened, for
+   client of its own, which takes the `Authorization` header of each request of the session, as a client renews an
+   expiring access token. The client also knows the address of OpenL Studio the caller opened, for
    `openl_get_server_info`, the file transfer links and the links of the Compare window (`compare-links.ts`), from
    `OpenL-Public-Url`. A link to the Compare window names the project, the revisions and the file, and the window
    starts the comparison in the user's browser: a comparison Studio holds for the credential of the server is not
@@ -190,7 +191,8 @@ Tool names are bare inside the registry (`get_table`); the `openl_` prefix is ad
 
 - **Concurrent table runs** — `openl_run_table` refuses a second run only within one client. Over 2026-07-28 every
   request has a client of its own, so two runs with one token share the single run slot Studio keeps for it.
-- **Legacy sessions** have no idle timeout and no limit, and keep the credential sent with `initialize`.
+- **Legacy sessions** have no idle timeout and no limit. A request is matched to its session by `Mcp-Session-Id`
+  alone, not by the user its credential names.
 - **`tools/list`** carries no `ttlMs` or `cacheScope`.
 - **`Host`** is not validated.
 - **A text write** travels in the MCP request, whose whole body — JSON escaping included — is limited to 5 MB, so

@@ -169,7 +169,8 @@ function createLegacyHandler(
         return session
     }
 
-    // A session is in use until the response of its request ends. Its client may go on from another address.
+    // A session is in use until the response of its request ends. Its client may go on from another address, and with
+    // another credential, such as a renewed access token.
     const serveInSession = async (
         session: LegacySession,
         req: IncomingMessage,
@@ -177,6 +178,7 @@ function createLegacyHandler(
         body: unknown,
         headers: Headers
     ): Promise<void> => {
+        session.client.callsWith(headers.get('authorization') ?? undefined)
         session.client.callsFrom(headers.get('openl-client-address') ?? undefined)
         session.inProgress++
         res.once('close', () => {

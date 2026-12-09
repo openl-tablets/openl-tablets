@@ -306,7 +306,9 @@ anonymous (single-user Studio).
 - `McpProxyServlet` of OpenL Studio passes each request on to the server once the security of Studio has checked it, and tells the server where to call Studio in the `OpenL-Base-Url` header and the address of Studio the client opened in the `OpenL-Public-Url` header.
 - Browser origins are a matter of OpenL Studio: its `cors.allowed.*` settings answer `/mcp` as `/rest`, and `cors.exposed.headers` exposes `Mcp-Session-Id` to an allowed origin for legacy clients. The server checks no `Origin`.
 - Every legacy MCP session owns a distinct `OpenLClient`. Never reuse a client across MCP sessions. Each request of a
-  session names the address its client calls from now (`OpenLClient.callsFrom`), as it may go on from another one.
+  session names the address its client calls from now (`OpenLClient.callsFrom`), as it may go on from another one,
+  and the `Authorization` header its calls carry (`OpenLClient.callsWith`), as a client renews an expiring access
+  token.
 - Most legacy clients never close their session, so opening a session closes the others no request has used for
   `LEGACY_SESSION_IDLE_MS`, the 30-minute HTTP session timeout of Studio. A session with a request in progress, its
   stream of server messages included, is in use.

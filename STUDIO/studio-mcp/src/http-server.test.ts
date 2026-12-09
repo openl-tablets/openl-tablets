@@ -292,7 +292,7 @@ describe('idle legacy sessions', () => {
         }
     })
 
-    it('names to OpenL Studio the address each request of a session comes from', async () => {
+    it('calls OpenL Studio with the address and the credential each request of a session comes with', async () => {
         vi.stubEnv('OPENL_MCP_SECRET', 's3cret')
         const mocks: MockHttp[] = []
         await using server = await listen(createHttpApp({
@@ -309,7 +309,7 @@ describe('idle legacy sessions', () => {
         try {
             const response = await fetch(url, {
                 method: 'POST',
-                headers: { ...json, ...fromStudio, 'openl-client-address': '10.0.0.5' },
+                headers: { ...json, ...fromStudio, 'openl-client-address': '10.0.0.5', authorization: 'Bearer t1' },
                 body: JSON.stringify({
                     jsonrpc: '2.0',
                     id: 1,
@@ -322,7 +322,14 @@ describe('idle legacy sessions', () => {
 
             const call = await fetch(url, {
                 method: 'POST',
-                headers: { ...json, ...fromStudio, ...inSession(sessionId), 'openl-client-address': '10.0.0.9' },
+                headers: {
+                    ...json,
+                    ...fromStudio,
+                    ...inSession(sessionId),
+                    'openl-client-address': '10.0.0.9',
+                    // The access token of an identity provider expires, and the client sends the one it renewed.
+                    authorization: 'Bearer t2',
+                },
                 body: JSON.stringify({
                     jsonrpc: '2.0',
                     id: 2,
@@ -335,6 +342,7 @@ describe('idle legacy sessions', () => {
             const calls = mocks.flatMap((mock) => mock.history.get)
             expect(calls.length).toBeGreaterThan(0)
             expect(calls.map((sent) => sent.headers['OpenL-Client-Address'])).toEqual(calls.map(() => '10.0.0.9'))
+            expect(calls.map((sent) => sent.headers.Authorization)).toEqual(calls.map(() => 'Bearer t2'))
         } finally {
             vi.unstubAllEnvs()
         }
