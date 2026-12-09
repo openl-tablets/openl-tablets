@@ -61,6 +61,30 @@ class SourceCodeURLToolTest {
         assertEquals(expected, actual);
     }
 
+    @Test
+    void anEmptyLineKeepsTheErrorUnderTheLineThatFailed() {
+        var src = "int a = 1;\n\nint b = y;\nreturn b;";
+        // "y" is the 9th character of the third line.
+        var location = LocationUtils.createTextInterval(20, 20);
+
+        var stringWriter = new StringWriter();
+        try (var printWriter = new PrintWriter(stringWriter)) {
+            SourceCodeURLTool.printCodeAndError(location, src, printWriter);
+        }
+
+        var expected = """
+                Openl Code Fragment:\r
+                =======================\r
+                int a = 1;\r
+                \r
+                int b = y;\r
+                        ^\r
+                return b;\r
+                =======================\r
+                """;
+        assertEquals(expected, stringWriter.toString());
+    }
+
     private static final String B2 = "file:/wb.xlsx?sheet=Main&cell=B2";
     private static final String A5 = "file:/wb.xlsx?sheet=Main&cell=A5";
     private static final String A6 = "file:/wb.xlsx?sheet=Main&cell=A6";

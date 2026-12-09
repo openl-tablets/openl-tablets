@@ -31,7 +31,7 @@ import org.openl.util.text.TextInfo;
 @Slf4j
 public final class SourceCodeURLTool {
 
-    private static final Pattern NEW_LINE = Pattern.compile("[\r\n]+");
+    private static final Pattern NEW_LINE = Pattern.compile("\r\n|\r|\n");
 
     /** The place of a message raised about no module, such as one of the whole project. */
     public static final String NO_MODULE = "NO_MODULE";
