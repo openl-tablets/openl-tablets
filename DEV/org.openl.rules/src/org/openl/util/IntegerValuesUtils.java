@@ -12,23 +12,16 @@ public final class IntegerValuesUtils {
     }
 
     public static Object createNewObjectByType(Class<?> clazz, String value) {
-        if (byte.class == clazz) {
+        var type = ClassUtils.primitiveToWrapper(clazz);
+        if (Byte.class == type) {
             return Byte.valueOf(value);
-        } else if (short.class == clazz) {
+        } else if (Short.class == type) {
             return Short.valueOf(value);
-        } else if (int.class == clazz) {
+        } else if (Integer.class == type) {
             return Integer.valueOf(value);
-        } else if (long.class == clazz) {
+        } else if (Long.class == type) {
             return Long.valueOf(value);
-        } else if (Byte.class == clazz) {
-            return Byte.valueOf(value);
-        } else if (Short.class == clazz) {
-            return Short.valueOf(value);
-        } else if (Integer.class == clazz) {
-            return Integer.valueOf(value);
-        } else if (Long.class == clazz) {
-            return Long.valueOf(value);
-        } else if (BigInteger.class == clazz) {
+        } else if (BigInteger.class == type) {
             return new BigInteger(value);
         }
 
