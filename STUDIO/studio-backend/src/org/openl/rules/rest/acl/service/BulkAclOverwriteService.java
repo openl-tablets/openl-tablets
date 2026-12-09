@@ -158,19 +158,15 @@ public class BulkAclOverwriteService {
 
     private void syncRepositoriesPermissions(List<AclResourceAccess> resourceAccesses) {
         // Delete all permissions first
+        var designRepoAclService = aclServiceProvider.getDesignRepoAclService();
         designTimeRepository.getRepositories().stream()
                 .map(Repository::getId)
-                .forEach(repoId -> {
-                    var designRepoAclService = aclServiceProvider.getDesignRepoAclService();
-                    designRepoAclService.removePermissions(repoId, null);
-                });
+                .forEach(repoId -> designRepoAclService.removePermissions(repoId, null));
 
+        var prodRepoAclService = aclServiceProvider.getProdRepoAclService();
         deploymentRepositoryService.getRepositories().stream()
                 .map(RepositoryConfiguration::getId)
-                .forEach(repoId -> {
-                    var prodRepoAclService = aclServiceProvider.getProdRepoAclService();
-                    prodRepoAclService.removePermissions(repoId, null);
-                });
+                .forEach(repoId -> prodRepoAclService.removePermissions(repoId, null));
 
         // Add permissions for repositories
         for (var resourceAccess : resourceAccesses) {
