@@ -24,6 +24,7 @@ import org.openl.domain.IDomain;
 import org.openl.exception.OpenLCompilationException;
 import org.openl.meta.IMetaInfo;
 import org.openl.rules.OpenlToolAdaptor;
+import org.openl.rules.calc.element.SpreadsheetExpressionMarker;
 import org.openl.rules.constants.ConstantOpenField;
 import org.openl.rules.convertor.IObjectToDataConvertor;
 import org.openl.rules.convertor.ObjectToDataConvertorFactory;
@@ -366,8 +367,7 @@ public final class RuleRowHelper {
 
                 // The braces enclose the code, as in a Spreadsheet cell: they are not a block of statements.
                 var braces = source.startsWith("{") && source.endsWith("}");
-                if (braces || source.startsWith("=") && (source.length() > 2 || source.length() == 2 && Character
-                        .isLetterOrDigit(source.charAt(1)))) {
+                if (SpreadsheetExpressionMarker.isFormula(source)) {
 
                     var gridSource = new GridCellSourceCodeModule(cell.getSource(), bindingContext);
                     // The code is cut out where the text stands in the cell, so spaces around it do not count
