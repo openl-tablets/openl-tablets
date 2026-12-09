@@ -71,6 +71,9 @@ type RootRoleFormValue = Role | typeof NONE_ROLE_VALUE
 /** The role of a user or a group in a repository or a project. */
 type RoleOf = Pick<RepositoryRole | ProjectRole, 'id' | 'role'>
 
+/** The design repositories of a drawer that has not read them yet. */
+const NO_REPOSITORIES: Repository[] = []
+
 /** The parameter that gives a group a root role, or none when the group is to have no such role. */
 const rootRoleParam = (name: 'designRole' | 'prodRole', value?: RootRoleFormValue) =>
     (value && value !== NONE_ROLE_VALUE ? { [name]: value } : {})
@@ -116,7 +119,8 @@ export const EditUserGroupDetailsWithAccessRights: React.FC<EditUserGroupDetails
     const [rootRepositoryRoles, setRootRepositoryRoles] = useState<Partial<Record<RepositoryType, RepositoryRootRole>>>({})
     const [selectedRepositories, setSelectedRepositories] = useState<string[]>([])
     const [selectedProjects, setSelectedProjects] = useState<string[]>([])
-    const [designRepositories, setDesignRepositories] = React.useState<Repository[]>([])
+    // Not read yet while undefined.
+    const [designRepositories, setDesignRepositories] = React.useState<Repository[] | undefined>()
     const [loadingDesignRepositories, setLoadingDesignRepositories] = React.useState<boolean>(false)
     const [hasErrorOnTab, setHasErrorOnTab] = useState<Partial<Record<TabKeys, boolean>>>({})
 
@@ -168,8 +172,9 @@ export const EditUserGroupDetailsWithAccessRights: React.FC<EditUserGroupDetails
 
     const fetchDesignRepositories = async () => {
         setLoadingDesignRepositories(true)
-        const response: Repository[] = await apiCall('/repos').finally(() => setLoadingDesignRepositories(false))
-        setDesignRepositories(response)
+        const response: unknown = await apiCall('/repos').finally(() => setLoadingDesignRepositories(false))
+        // A failed read was reported by apiCall; the drawer goes on without repositories instead of reading again.
+        setDesignRepositories(Array.isArray(response) ? response : [])
     }
 
     const isNewGroup = useMemo(() => {
@@ -203,7 +208,7 @@ export const EditUserGroupDetailsWithAccessRights: React.FC<EditUserGroupDetails
     }
 
     useEffect(() => {
-        if ((isOpenFromParent || isOpen) && !designRepositories.length && !loadingDesignRepositories) {
+        if ((isOpenFromParent || isOpen) && !designRepositories && !loadingDesignRepositories) {
             void fetchDesignRepositories()
         }
     }, [isOpenFromParent, isOpen, designRepositories, loadingDesignRepositories])
@@ -394,7 +399,12 @@ export const EditUserGroupDetailsWithAccessRights: React.FC<EditUserGroupDetails
             icon: hasErrorOnTab[TabKeys.DESIGN_REPOSITORIES]
                 ? <WarningOutlined style={{ color: token.colorError }} />
                 : null,
-            children: <DesignRepositoriesTab designRepositories={designRepositories} selectedRepositories={selectedRepositories} />
+            children: (
+                <DesignRepositoriesTab
+                    designRepositories={designRepositories ?? NO_REPOSITORIES}
+                    selectedRepositories={selectedRepositories}
+                />
+            )
         },
         {
             label: t('users:deploy_repositories'),
@@ -412,7 +422,7 @@ export const EditUserGroupDetailsWithAccessRights: React.FC<EditUserGroupDetails
             icon: hasErrorOnTab[TabKeys.PROJECTS]
                 ? <WarningOutlined style={{ color: token.colorError }} />
                 : null,
-            children: <ProjectsTab designRepositories={designRepositories} selectedProjects={selectedProjects} />
+            children: <ProjectsTab designRepositories={designRepositories ?? NO_REPOSITORIES} selectedProjects={selectedProjects} />
         }
     ], [hasErrorOnTab, selectedRepositories, selectedProjects, designRepositories, t, token])
 

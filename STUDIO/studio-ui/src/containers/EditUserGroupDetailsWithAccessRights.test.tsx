@@ -131,7 +131,6 @@ const defaultSystemCtx = {
     isAuditLogEnabled: false,
 }
 
-// Mock repo data — must be non-empty to prevent infinite re-fetch loop in the component's useEffect
 const mockDesignRepo = { id: 'repo1', name: 'design-repo', type: 'design' }
 
 const renderComponent = (props: any = {}) => {
@@ -302,6 +301,19 @@ describe('EditUserGroupDetailsWithAccessRights', () => {
         await waitFor(() => {
             expect(mockApiCall).toHaveBeenCalledWith('/repos')
         })
+    })
+
+    it.each([
+        ['no design repository', () => Promise.resolve([])],
+        ['a failed read', () => Promise.resolve(undefined)],
+    ])('reads the design repositories once when there is %s', async (_, answer) => {
+        mockApiCall.mockImplementation((url: string) => (url === '/repos' ? answer() : Promise.resolve([])))
+
+        renderComponent({ isOpenFromParent: true, newUser: true })
+        expect(await screen.findByTestId('design-repos-tab')).toBeInTheDocument()
+        await act(() => new Promise(resolve => setTimeout(resolve, 50)))
+
+        expect(mockApiCall.mock.calls.filter(([url]) => url === '/repos')).toHaveLength(1)
     })
 
     it('renders with renderButton prop', () => {
