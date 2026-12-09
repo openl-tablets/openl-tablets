@@ -49,14 +49,7 @@ public class OpenLClassLoader extends GroovyClassLoader {
     }
 
     public OpenLClassLoader(URL[] urls, ClassLoader parent) {
-        this(urls, parent, buildOpenLConfiguration(), true);
-    }
-
-    private OpenLClassLoader(URL[] urls,
-                             ClassLoader parent,
-                             CompilerConfiguration config,
-                             boolean useConfigurationClasspath) {
-        super(parent, config, useConfigurationClasspath);
+        super(parent, buildOpenLConfiguration(), true);
         if (urls != null && urls.length > 0) {
             for (URL url : urls) {
                 addURL(url);
@@ -68,18 +61,13 @@ public class OpenLClassLoader extends GroovyClassLoader {
         }
     }
 
-    private static ClassLoader applyGroovySupport(ClassLoader classLoader, URL[] urls) {
+    private static ClassLoader applyGroovySupport(ClassLoader classLoader) {
         if (classLoader instanceof GroovyClassLoader) {
             return classLoader;
         }
         GroovyClassLoader groovyClassLoader = new GroovyClassLoader(classLoader, buildOpenLConfiguration(), true);
         groovyClassLoader
                 .setResourceLoader(new JaxrsBeanSkippingResourceLoader(groovyClassLoader.getResourceLoader()));
-        if (urls != null) {
-            for (URL url : urls) {
-                groovyClassLoader.addURL(url);
-            }
-        }
         return groovyClassLoader;
     }
 
@@ -93,7 +81,7 @@ public class OpenLClassLoader extends GroovyClassLoader {
         if (classLoader instanceof OpenLClassLoader loader && loader.containsClassLoader(this)) {
             throw new IllegalArgumentException("Bundle class loader cannot register class loader containing himself");
         }
-        ClassLoader classLoader1 = applyGroovySupport(classLoader, new URL[0]);
+        ClassLoader classLoader1 = applyGroovySupport(classLoader);
         if (classLoader1 instanceof GroovyClassLoader loader && classLoader1 != classLoader) {
             groovyClassLoaders.add(loader);
         }
