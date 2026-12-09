@@ -118,11 +118,9 @@ public class JacksonObjectMapperFactoryBean {
         }
         String className = classFor.getName() + "$EnhancedMixInClassWithSubTypes$" + incrementer.getAndIncrement();
         ClassWriter classWriter = new ClassWriter(0);
-        String resolvedTypingPropertyName = StringUtils.isNotBlank(
-                getTypingPropertyName()) ? getTypingPropertyName() : JsonTypeInfo.Id.CLASS.getDefaultPropertyName();
-        if (DefaultTypingMode.DISABLED.equals(getDefaultTypingMode())) {
-            resolvedTypingPropertyName = null;
-        }
+        var resolvedTypingPropertyName = DefaultTypingMode.DISABLED.equals(getDefaultTypingMode())
+                ? null
+                : resolveTypingPropertyName();
         ClassVisitor classVisitor = new SubtypeMixInClassWriter(classWriter,
                 originalClass,
                 parentTypeClass,
@@ -183,10 +181,12 @@ public class JacksonObjectMapperFactoryBean {
             basicPolymorphicTypeValidatorBuilder.allowIfSubType(DefaultRulesRuntimeContext.class);
         }
 
-        Set<Class<?>> allOverrideClasses = extractOverrideClasses(basicPolymorphicTypeValidatorBuilder,
+        var loadedOverrideClasses = loadOverrideClasses();
+        Set<Class<?>> allOverrideClasses = extractOverrideClasses(loadedOverrideClasses,
+                basicPolymorphicTypeValidatorBuilder,
                 validatePolymorphicTypes);
 
-        addConfigurationMixIns(mapper);
+        addConfigurationMixIns(mapper, loadedOverrideClasses);
 
         if (!DefaultTypingMode.DISABLED.equals(getDefaultTypingMode())) {
             ObjectMapper.DefaultTyping defaultTyping = switch (getDefaultTypingMode()) {
@@ -201,8 +201,7 @@ public class JacksonObjectMapperFactoryBean {
                     validatePolymorphicTypes ? basicPolymorphicTypeValidatorBuilder.build()
                             : LaissezFaireSubTypeValidator.instance,
                     defaultTyping,
-                    StringUtils.isNotBlank(getTypingPropertyName()) ? getTypingPropertyName()
-                            : JsonTypeInfo.Id.CLASS.getDefaultPropertyName());
+                    resolveTypingPropertyName());
         } else {
             mapper.deactivateDefaultTyping();
         }
@@ -238,9 +237,11 @@ public class JacksonObjectMapperFactoryBean {
      * Registers the configuration classes annotated with {@link MixInClass} as mix-ins of the types they name. A type
      * named by a class name that cannot be loaded is skipped.
      */
-    private void addConfigurationMixIns(ObjectMapper mapper) throws ClassNotFoundException {
-        for (Class<?> clazz : getConfigurationClasses()) {
-            MixInClass mixInRulesClass = clazz.getAnnotation(MixInClass.class);
+    private void addConfigurationMixIns(ObjectMapper mapper, List<Class<?>> loadedOverrideClasses) {
+        for (Class<?> clazz : loadedOverrideClasses) {
+            MixInClass mixInRulesClass = JacksonBindingConfigurationUtils.isConfiguration(clazz)
+                    ? clazz.getAnnotation(MixInClass.class)
+                    : null;
             if (mixInRulesClass != null) {
                 Arrays.stream(mixInRulesClass.types()).forEach(forClass -> mapper.addMixIn(forClass, clazz));
                 for (String className : mixInRulesClass.value()) {
@@ -255,41 +256,35 @@ public class JacksonObjectMapperFactoryBean {
         }
     }
 
-    private Set<Class<?>> extractOverrideClasses(BasicPolymorphicTypeValidator.Builder basicPolymorphicTypeValidatorBuilder,
-                                                 boolean polymorphicTypeValidation) throws ClassNotFoundException {
-        Set<Class<?>> classes = new HashSet<>();
+    private String resolveTypingPropertyName() {
+        return StringUtils.isNotBlank(getTypingPropertyName()) ? getTypingPropertyName()
+                : JsonTypeInfo.Id.CLASS.getDefaultPropertyName();
+    }
+
+    /**
+     * Loads the override types, then adds the override classes.
+     */
+    private List<Class<?>> loadOverrideClasses() throws ClassNotFoundException {
+        List<Class<?>> classes = new ArrayList<>();
         if (getOverrideTypes() != null) {
             for (String className : getOverrideTypes()) {
-                Class<?> clazz = loadClass(className);
-                registerOverrideClass(basicPolymorphicTypeValidatorBuilder, polymorphicTypeValidation, classes, clazz);
+                classes.add(loadClass(className));
             }
         }
         if (getOverrideClasses() != null) {
-            for (Class<?> clazz : getOverrideClasses()) {
-                registerOverrideClass(basicPolymorphicTypeValidatorBuilder, polymorphicTypeValidation, classes, clazz);
-            }
+            classes.addAll(getOverrideClasses());
         }
         return classes;
     }
 
-    private List<Class<?>> getConfigurationClasses() throws ClassNotFoundException {
-        List<Class<?>> configurationClasses = new ArrayList<>();
-        if (getOverrideTypes() != null) {
-            for (String className : getOverrideTypes()) {
-                Class<?> clazz = loadClass(className);
-                if (JacksonBindingConfigurationUtils.isConfiguration(clazz)) {
-                    configurationClasses.add(clazz);
-                }
-            }
+    private Set<Class<?>> extractOverrideClasses(List<Class<?>> loadedOverrideClasses,
+                                                 BasicPolymorphicTypeValidator.Builder basicPolymorphicTypeValidatorBuilder,
+                                                 boolean polymorphicTypeValidation) {
+        Set<Class<?>> classes = new HashSet<>();
+        for (Class<?> clazz : loadedOverrideClasses) {
+            registerOverrideClass(basicPolymorphicTypeValidatorBuilder, polymorphicTypeValidation, classes, clazz);
         }
-        if (getOverrideClasses() != null) {
-            for (Class<?> clazz : getOverrideClasses()) {
-                if (JacksonBindingConfigurationUtils.isConfiguration(clazz)) {
-                    configurationClasses.add(clazz);
-                }
-            }
-        }
-        return configurationClasses;
+        return classes;
     }
 
     private void registerOverrideClass(BasicPolymorphicTypeValidator.Builder basicPolymorphicTypeValidatorBuilder,
