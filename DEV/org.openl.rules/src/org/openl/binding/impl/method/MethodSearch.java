@@ -777,7 +777,7 @@ public final class MethodSearch {
         }
 
         private static int countMultiCallParams(Match match) {
-            if (match == NO_MATCH || match.multiCallParams == null) {
+            if (match.multiCallParams == null) {
                 return Integer.MAX_VALUE;
             }
             return countTrues(match.multiCallParams);
@@ -786,9 +786,6 @@ public final class MethodSearch {
         private static boolean lq(Match match, Match bestMethodMatch) {
             if (bestMethodMatch == NO_MATCH) {
                 return true;
-            }
-            if (match == NO_MATCH) {
-                return false;
             }
             int[] dims1 = match.getSortedDims();
             int[] dims2 = bestMethodMatch.getSortedDims();
@@ -1219,7 +1216,16 @@ public final class MethodSearch {
                                            ICastFactory castFactory,
                                            IMethodFactory factory,
                                            boolean allowMultiCalls) throws AmbiguousMethodException {
-        return findMethod(name, params, castFactory, factory, false, allowMultiCalls);
+        IMethodCaller caller;
+        if (factory instanceof ADynamicClass aDynamicClass) {
+            caller = aDynamicClass.getMethod(name, params, true);
+        } else {
+            caller = factory.getMethod(name, params);
+        }
+        if (caller != null || castFactory == null) {
+            return caller;
+        }
+        return findMethod(name, params, castFactory, factory.methods(name), allowMultiCalls);
     }
 
     public static IMethodCaller findConstructor(IOpenClass[] params,
@@ -1238,30 +1244,6 @@ public final class MethodSearch {
             return null;
         }
         return findCastingMethod("<init>", params, casts, factory.constructors(), false);
-    }
-
-    public static IMethodCaller findMethod(String name,
-                                           IOpenClass[] params,
-                                           ICastFactory castFactory,
-                                           IMethodFactory factory,
-                                           boolean strictMatch,
-                                           boolean allowMultiCalls) throws AmbiguousMethodException {
-        IMethodCaller caller;
-        if (factory instanceof ADynamicClass aDynamicClass) {
-            caller = aDynamicClass.getMethod(name, params, true);
-        } else {
-            caller = factory.getMethod(name, params);
-        }
-        if (caller != null) {
-            return caller;
-        }
-        if (castFactory == null) {
-            return null;
-        }
-        if (!strictMatch) {
-            return findMethod(name, params, castFactory, factory.methods(name), allowMultiCalls);
-        }
-        return null;
     }
 
     public static IMethodCaller findMethod(String name,
