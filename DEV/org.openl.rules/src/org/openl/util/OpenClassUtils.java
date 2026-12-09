@@ -162,7 +162,7 @@ public final class OpenClassUtils {
         return false;
     }
 
-    public static String generateKey(Object[] array) {
+    private static String generateKey(Object[] array) {
         return Arrays.stream(array)
                 .filter(Objects::nonNull)
                 .map(Object::toString)  // Convert each element to a string

@@ -30,14 +30,6 @@ public class DynamicObject implements IDynamicObject {
      * Added to support deployment of OpenL project as web services
      */
 
-    public static NicePrinterAdaptor getNicePrinterAdaptor() {
-        return new DONIcePrinterAdaptor();
-    }
-
-    /*
-     * Added to support deployment of OpenL project as web services
-     */
-
     public DynamicObject() {
     }
 
@@ -72,7 +64,7 @@ public class DynamicObject implements IDynamicObject {
     @Override
     public String toString() {
         var printer = new NicePrinter();
-        printer.print(this, getNicePrinterAdaptor());
+        printer.print(this, new DONIcePrinterAdaptor());
         return printer.getBuffer().toString();
     }
 
