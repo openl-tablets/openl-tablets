@@ -1,6 +1,7 @@
 package org.openl.rules.lang.xls.binding.wrapper;
 
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 
 import lombok.extern.slf4j.Slf4j;
@@ -29,14 +30,13 @@ class ContextPropertiesInjector {
         var contextInjections = new LinkedHashMap<String, AbstractContextPropertyInjector>();
         for (IOpenClass paramType : paramTypes) {
             var paramIndex = i;
-            try {
-                paramType.getFields()
-                        .stream()
-                        .filter(IOpenField::isContextProperty)
-                        .forEach(field -> contextInjections.put(field.getContextProperty(),
-                                createFieldContextPropertyInjection(paramIndex, field, castFactory, attributes)));
-            } catch (Exception | LinkageError e) {
-                log.debug("Ignored error: ", e);
+            for (IOpenField field : contextFields(paramType)) {
+                try {
+                    contextInjections.put(field.getContextProperty(),
+                            createFieldContextPropertyInjection(paramIndex, field, castFactory, attributes));
+                } catch (Exception | LinkageError e) {
+                    log.debug("Ignored error: ", e);
+                }
             }
             if (methodSignature instanceof MethodSignature signature) {
                 var contextParameter = signature.getParameterDeclaration(i)
@@ -56,6 +56,20 @@ class ContextPropertiesInjector {
                 ? contextInjections.values()
                 .toArray(PROPERTY_INJECTIONS)
                 : null;
+    }
+
+    /**
+     * The fields of the type that put their values into the runtime context.
+     *
+     * <p>A type whose fields cannot be read has none.
+     */
+    private static List<IOpenField> contextFields(IOpenClass type) {
+        try {
+            return type.getFields().stream().filter(IOpenField::isContextProperty).toList();
+        } catch (Exception | LinkageError e) {
+            log.debug("Ignored error: ", e);
+            return List.of();
+        }
     }
 
     private static AbstractContextPropertyInjector createParameterContextPropertyInjection(int paramIndex,

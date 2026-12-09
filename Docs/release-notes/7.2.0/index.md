@@ -132,6 +132,8 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
 * Fixed a rule whose list cell repeats a value, such as "A, A", being run or collected twice for that value.
 * Fixed a NullPointerException in OpenL Rule Services for a condition such as `contains(codes, code) or contains(codes,
   linkedCode)` when the other column holds a formula.
+* Fixed the context fields of a rule argument being ignored when another field of the same argument maps to a context
+  property the project does not have.
 
 ### Server Locale and Charset
 
