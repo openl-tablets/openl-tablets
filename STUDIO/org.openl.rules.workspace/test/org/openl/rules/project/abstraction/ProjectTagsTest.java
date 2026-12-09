@@ -1,6 +1,7 @@
 package org.openl.rules.project.abstraction;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -9,6 +10,7 @@ import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.HashMap;
 import java.util.Map;
 
 import org.junit.jupiter.api.Test;
@@ -43,6 +45,21 @@ class ProjectTagsTest {
         assertEquals(Map.of(), new ProjectTags(project).getTags());
         var failure = assertThrows(ProjectException.class, tags::getContent);
         assertInstanceOf(FileNotFoundException.class, failure.getCause());
+    }
+
+    /** The tags saved are the tags of the project, until other tags are saved, and removing them all leaves none. */
+    @Test
+    void theSavedTagsAreTheTagsOfTheProject() throws Exception {
+        var tags = new RulesProjectTags(projectWithTags());
+        var saved = new HashMap<>(Map.of("Status", "Approved"));
+
+        tags.saveTags(saved);
+        saved.put("Domain", "Policy");
+        assertEquals(Map.of("Status", "Approved"), tags.getTags());
+
+        tags.saveTags(Map.of());
+        assertEquals(Map.of(), tags.getTags());
+        assertFalse(Files.exists(root.resolve("beta/proj-b/tags.properties")));
     }
 
     private AProject projectWithTags() throws IOException {
