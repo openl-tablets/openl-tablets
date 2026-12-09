@@ -1,6 +1,5 @@
 package org.openl.rules.repository.zip;
 
-import java.io.File;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.LinkOption;
@@ -55,13 +54,11 @@ public class ZippedLocalRepository extends AbstractArchiveRepository {
         if (uri == null) {
             return null;
         }
-        var rootFile = new File(uri);
-        if (!rootFile.exists()) {
-            rootFile.mkdirs();
-        }
-        var root = rootFile.toPath();
-        if (!Files.isDirectory(root)) {
-            throw new IllegalStateException("Failed to initialize the root directory: [%s].".formatted(root));
+        var root = Path.of(uri);
+        try {
+            Files.createDirectories(root);
+        } catch (IOException e) {
+            throw new IllegalStateException("Failed to initialize the root directory: [%s].".formatted(root), e);
         }
         return root;
     }
