@@ -151,11 +151,6 @@ export async function listRepoFolders(repositoryId: string, path = ''): Promise<
     return asArray(response)
 }
 
-/** Delete a project. The backend enforces the DELETE grant and project state; callers should refresh afterwards. */
-export async function deleteProject(projectId: string): Promise<void> {
-    await apiCall(`/projects/${encodeURIComponent(projectId)}`, { method: 'DELETE' }, { throwError: true })
-}
-
 /** Force-release a project's lock (requires administration rights). */
 export async function unlockProject(projectId: string): Promise<void> {
     await apiCall(`/projects/${encodeURIComponent(projectId)}/lock`, { method: 'DELETE' }, { throwError: true })

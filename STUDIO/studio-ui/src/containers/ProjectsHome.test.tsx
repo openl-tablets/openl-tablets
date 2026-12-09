@@ -119,7 +119,6 @@ vi.mock('../services/repositories', () => ({
     switchProjectBranch: vi.fn(),
     isProjectModifiedConflict: vi.fn(() => false),
     downloadProject: vi.fn(),
-    deleteProject: vi.fn(),
     setProjectStatus: vi.fn(),
 }))
 

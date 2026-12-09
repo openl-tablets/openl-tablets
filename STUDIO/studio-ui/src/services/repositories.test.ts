@@ -4,7 +4,6 @@ import {
     copyProject,
     createProject,
     createProjectBranch,
-    deleteProject,
     downloadProject,
     getDesignRepositoryBranches,
     getDesignRepositories,
@@ -251,11 +250,8 @@ describe('getProjects', () => {
         expect(isProjectModifiedConflict(new Error('plain'))).toBe(false)
     })
 
-    it('deletes and unlocks projects through dedicated endpoints', async () => {
+    it('unlocks projects through a dedicated endpoint', async () => {
         vi.mocked(apiCall).mockResolvedValue(undefined)
-
-        await deleteProject('abc=')
-        expect(apiCall).toHaveBeenCalledWith('/projects/abc%3D', { method: 'DELETE' }, { throwError: true })
 
         await unlockProject('abc')
         expect(apiCall).toHaveBeenCalledWith('/projects/abc/lock', { method: 'DELETE' }, { throwError: true })
