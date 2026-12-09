@@ -1,6 +1,7 @@
 package org.openl.rules.lang.xls;
 
-import java.util.Stack;
+import java.util.ArrayDeque;
+import java.util.Deque;
 
 import lombok.AccessLevel;
 import lombok.Getter;
@@ -59,7 +60,7 @@ class BracketMatcher {
         }
     }
 
-    private final Stack<BracketsStackObject> stack = new Stack<>();
+    private final Deque<BracketsStackObject> stack = new ArrayDeque<>();
 
     BracketsStackObject addToken(String image, Object id) {
 

@@ -41,18 +41,8 @@ public class OverloadedMethodsDictionary {
      */
     public void add(TableSyntaxNode table) {
 
-        var method = (IOpenMethod) table.getMember();
-        var key = buildKey(method);
-
-        if (contains(key)) {
-            Set<TableSyntaxNodeKey> value = internalMap.get(key);
-            value.add(buildKey(table));
-        } else {
-            var value = new HashSet<TableSyntaxNodeKey>();
-            value.add(buildKey(table));
-
-            internalMap.put(key, value);
-        }
+        var key = buildKey((IOpenMethod) table.getMember());
+        internalMap.computeIfAbsent(key, k -> new HashSet<>()).add(buildKey(table));
     }
 
     /**

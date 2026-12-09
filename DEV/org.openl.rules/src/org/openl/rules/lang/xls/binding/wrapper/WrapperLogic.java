@@ -20,7 +20,6 @@ import org.openl.rules.testmethod.TestSuiteMethod;
 import org.openl.rules.types.OpenMethodDispatcher;
 import org.openl.rules.types.impl.MatchingOpenMethodDispatcher;
 import org.openl.runtime.ASMProxyFactory;
-import org.openl.runtime.ASMProxyHandler;
 import org.openl.runtime.IOpenLMethodHandler;
 import org.openl.types.IDynamicObject;
 import org.openl.types.IMethodSignature;
@@ -64,11 +63,8 @@ public final class WrapperLogic {
 
     public static SimpleRuntimeEnv extractSimpleRulesRuntimeEnv(IRuntimeEnv env) {
         var env1 = env;
-        if (env instanceof TBasicContextHolderEnv tBasicContextHolderEnv) {
-            env1 = tBasicContextHolderEnv.getEnv();
-            while (env1 instanceof TBasicContextHolderEnv nestedEnv) {
-                env1 = nestedEnv.getEnv();
-            }
+        while (env1 instanceof TBasicContextHolderEnv nestedEnv) {
+            env1 = nestedEnv.getEnv();
         }
         return (SimpleRuntimeEnv) env1;
     }
@@ -222,16 +218,11 @@ public final class WrapperLogic {
     private static IOpenClass getTargetType(Object target) {
         if (target instanceof IDynamicObject dynamicObject) {
             return dynamicObject.getType();
-        } else if (ASMProxyFactory.isProxy(target)) {
-            ASMProxyHandler invocationHandler = ASMProxyFactory.getProxyHandler(target);
-            if (invocationHandler instanceof IOpenLMethodHandler<?,?> openLMethodHandler) {
-                var openlInstance = openLMethodHandler.getTarget();
-                if (openlInstance instanceof IDynamicObject dynamicObject) {
-                    return dynamicObject.getType();
-                }
-                throw new IllegalStateException("Cannot define OpenL class from target object.");
-            }
-            throw new IllegalStateException("Cannot define OpenL class from target object.");
+        }
+        if (ASMProxyFactory.isProxy(target)
+                && ASMProxyFactory.getProxyHandler(target) instanceof IOpenLMethodHandler<?, ?> openLMethodHandler
+                && openLMethodHandler.getTarget() instanceof IDynamicObject dynamicObject) {
+            return dynamicObject.getType();
         }
         throw new IllegalStateException("Cannot define OpenL class from target object.");
     }
