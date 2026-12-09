@@ -73,6 +73,19 @@ public class ProjectJacksonObjectMapperFactoryBean {
                                 inService(rulesDeploy))));
     }
 
+    private JsonTypeInfo.Id toJsonTypeInfoId(String jsonTypeInfoId) {
+        try {
+            return JsonTypeInfo.Id.valueOf(jsonTypeInfoId.trim());
+        } catch (IllegalArgumentException e) {
+            throw new ObjectMapperConfigurationParsingException(
+                    "Expected %s value for '%s' in the configuration%s.".formatted(
+                            Arrays.stream(JsonTypeInfo.Id.values()).map(Enum::name).collect(Collectors.joining("/")),
+                            JACKSON_JSON_TYPE_INFO_ID,
+                            inService(rulesDeploy)),
+                    e);
+        }
+    }
+
     /**
      * Names the service of the rules deploy for a configuration error. A global setting read without a rules deploy
      * belongs to no service, so the error names none.
@@ -216,10 +229,7 @@ public class ProjectJacksonObjectMapperFactoryBean {
         if (jsonTypeInfoId != null) {
             switch (jsonTypeInfoId) {
                 case JsonTypeInfo.Id id -> delegate.setJsonTypeInfoId(id);
-                case String string -> {
-                    JsonTypeInfo.Id jtiId = JsonTypeInfo.Id.valueOf(string.trim());
-                    delegate.setJsonTypeInfoId(jtiId);
-                }
+                case String string -> delegate.setJsonTypeInfoId(toJsonTypeInfoId(string));
                 case null, default -> throw new ObjectMapperConfigurationParsingException(
                         EXPECTED_STRING_VALUE.formatted(
                                 JACKSON_JSON_TYPE_INFO_ID,
@@ -366,7 +376,7 @@ public class ProjectJacksonObjectMapperFactoryBean {
                     .loadClass(propertyNamingStrategyClassName);
             if (!PropertyNamingStrategy.class.isAssignableFrom(propertyNamingStrategyClass)) {
                 throw new ObjectMapperConfigurationParsingException("Failed to load property name strategy class '%s'%s. The class must be an implementation of interface '%s'.".formatted(
-                        JACKSON_PROPERTY_NAMING_STRATEGY,
+                        propertyNamingStrategyClassName,
                         inService(rulesDeploy),
                         PropertyNamingStrategy.class.getTypeName()));
             }
@@ -374,7 +384,7 @@ public class ProjectJacksonObjectMapperFactoryBean {
         } catch (ClassNotFoundException e) {
             throw new ObjectMapperConfigurationParsingException(
                     "Failed to load property naming strategy class '%s'%s.".formatted(
-                            JACKSON_PROPERTY_NAMING_STRATEGY,
+                            propertyNamingStrategyClassName,
                             inService(rulesDeploy)),
                     e);
         }
@@ -386,7 +396,7 @@ public class ProjectJacksonObjectMapperFactoryBean {
             return (PropertyNamingStrategy) propertyNamingStrategyClass.getDeclaredConstructor().newInstance();
         } catch (ReflectiveOperationException e) {
             throw new ObjectMapperConfigurationParsingException("Failed to instantiate property name strategy class '%s'%s.".formatted(
-                    JACKSON_PROPERTY_NAMING_STRATEGY,
+                    propertyNamingStrategyClass.getName(),
                     inService(rulesDeploy)), e);
         }
     }
