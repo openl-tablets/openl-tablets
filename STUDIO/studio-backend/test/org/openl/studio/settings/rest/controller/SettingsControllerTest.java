@@ -1,10 +1,13 @@
 package org.openl.studio.settings.rest.controller;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.function.BooleanSupplier;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.Test;
 import org.springframework.mock.env.MockEnvironment;
 
@@ -21,7 +24,7 @@ class SettingsControllerTest {
     private static final BooleanSupplier MAIL_DISABLED = () -> false;
 
     private boolean isPersonalAccessTokenEnabled(String userMode) {
-        return supportedFeatures(userMode).getPersonalAccessToken();
+        return supportedFeatures(userMode).personalAccessToken();
     }
 
     private SupportedFeaturesModel supportedFeatures(String userMode) {
@@ -31,7 +34,7 @@ class SettingsControllerTest {
         }
         return new SettingsController(environment, MAIL_DISABLED, new TableFormatting(environment))
                 .getSettings()
-                .getSupportedFeatures();
+                .supportedFeatures();
     }
 
     @Test
@@ -39,10 +42,10 @@ class SettingsControllerTest {
         var environment = new MockEnvironment();
         var controller = new SettingsController(environment, MAIL_DISABLED, new TableFormatting(environment));
 
-        assertTrue(controller.getSettings().isFormatTablesOnSave(), "On by default");
+        assertTrue(controller.getSettings().formatTablesOnSave(), "On by default");
 
         environment.setProperty("table.format-on-save", "false");
-        assertFalse(controller.getSettings().isFormatTablesOnSave(), "Read on every request");
+        assertFalse(controller.getSettings().formatTablesOnSave(), "Read on every request");
     }
 
     @Test
@@ -70,10 +73,25 @@ class SettingsControllerTest {
     }
 
     @Test
+    void settingsKeepTheirNamesOnTheWire() throws JsonProcessingException {
+        var environment = new MockEnvironment();
+        environment.setProperty("user.mode", "multi");
+        environment.setProperty("webstudio.javascript.url", "https://example.com/extra.js");
+        var settings = new SettingsController(environment, MAIL_DISABLED, new TableFormatting(environment))
+                .getSettings();
+
+        assertEquals("""
+                {"userMode":"INTERNAL","supportedFeatures":{"groupsManagement":false,"userManagement":true,\
+                "emailVerification":false,"personalAccessToken":true,"auditLog":true},\
+                "scripts":["https://example.com/extra.js"],"formatTablesOnSave":true}""",
+                new ObjectMapper().writeValueAsString(settings));
+    }
+
+    @Test
     void auditLogKeptInEveryModeButSingle() {
-        assertTrue(supportedFeatures("multi").getAuditLog());
-        assertTrue(supportedFeatures("oauth2").getAuditLog());
-        assertFalse(supportedFeatures("single").getAuditLog());
-        assertFalse(supportedFeatures(null).getAuditLog());
+        assertTrue(supportedFeatures("multi").auditLog());
+        assertTrue(supportedFeatures("oauth2").auditLog());
+        assertFalse(supportedFeatures("single").auditLog());
+        assertFalse(supportedFeatures(null).auditLog());
     }
 }

@@ -1,65 +1,27 @@
 package org.openl.studio.settings.model;
 
-import java.util.Collections;
 import java.util.List;
-import java.util.Optional;
 
 import io.swagger.v3.oas.annotations.Parameter;
-import lombok.Getter;
-import lombok.Setter;
-import lombok.experimental.Accessors;
+import lombok.Builder;
 
-public final class SettingsModel {
+@Builder
+public record SettingsModel(
+        @Parameter(description = "User management mode")
+        UserManagementMode userMode,
 
-    @Getter
-    @Parameter(description = "User management mode")
-    private final UserManagementMode userMode;
+        @Parameter(required = true)
+        SupportedFeaturesModel supportedFeatures,
 
-    @Getter
-    @Parameter(required = true)
-    private final SupportedFeaturesModel supportedFeatures;
+        @Parameter(description = "List of JavaScript files to be loaded in the application")
+        List<String> scripts,
 
-    @Getter
-    @Parameter(description = "List of JavaScript files to be loaded in the application")
-    private final List<String> scripts;
+        @Parameter(description = """
+                Whether a table is formatted with the OpenL table style every time it is saved. While it is, a table \
+                edit sets no styling but the indent.""")
+        boolean formatTablesOnSave) {
 
-    @Getter
-    @Parameter(description = """
-            Whether a table is formatted with the OpenL table style every time it is saved. While it is, a table \
-            edit sets no styling but the indent.""")
-    private final boolean formatTablesOnSave;
-
-    private SettingsModel(Builder builder) {
-        this.userMode = builder.userMode;
-        this.supportedFeatures = builder.supportedFeatures;
-        this.formatTablesOnSave = builder.formatTablesOnSave;
-        this.scripts = Optional.ofNullable(builder.scripts).map(List::copyOf).orElseGet(Collections::emptyList);
-    }
-
-    public static Builder builder() {
-        return new Builder();
-    }
-
-    @Setter
-    @Accessors(fluent = true)
-    public static final class Builder {
-        private UserManagementMode userMode;
-        private SupportedFeaturesModel supportedFeatures;
-        private List<String> scripts;
-        private boolean formatTablesOnSave;
-
-        private Builder() {
-        }
-
-        public Builder scripts(List<String> scripts) {
-            this.scripts = Optional.ofNullable(scripts)
-                    .map(List::copyOf)
-                    .orElseGet(Collections::emptyList);
-            return this;
-        }
-
-        public SettingsModel build() {
-            return new SettingsModel(this);
-        }
+    public SettingsModel {
+        scripts = scripts == null ? List.of() : List.copyOf(scripts);
     }
 }
