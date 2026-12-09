@@ -166,6 +166,27 @@ class ParameterExportTest extends AbstractParameterExportTest {
         assertRowEquals(sheetToCheck.getRow(rowNum + 1), "#2", "1", "2");
     }
 
+    /**
+     * A value held in a map, given as a parameter or in a field, is written as any other value, not in the colour of
+     * the header that names its key.
+     */
+    @Test
+    void aValueHeldInAMapIsWrittenAsAValue() throws IOException {
+        var mapValues = new LinkedHashMap<String, Integer>();
+        mapValues.put("key1", 123);
+        var result = mockResults(params(5, mapValues, new ComplexObj(List.of(1), mapValues)));
+        export.write(sheet, result, true);
+        var sheetToCheck = saveAndReadSheet();
+        var rowNum = BaseExport.FIRST_ROW + 2;
+        assertRowEquals(sheetToCheck.getRow(rowNum),
+                "ID", "p1", "p2[\"key1\"]:Integer", "p3.paramList", "p3.mapValues[\"key1\"]:Integer");
+        var row = sheetToCheck.getRow(rowNum + 1);
+        assertRowEquals(row, "#1", "5", "123", "1", "123");
+        var valueStyle = row.getCell(BaseExport.FIRST_COLUMN + 1).getCellStyle().getIndex();
+        assertEquals(valueStyle, row.getCell(BaseExport.FIRST_COLUMN + 2).getCellStyle().getIndex());
+        assertEquals(valueStyle, row.getCell(BaseExport.FIRST_COLUMN + 4).getCellStyle().getIndex());
+    }
+
     @Test
     void complexObjectWithListAndMap() throws IOException {
         List<Object> paramList = Arrays.asList(12, 23.0);

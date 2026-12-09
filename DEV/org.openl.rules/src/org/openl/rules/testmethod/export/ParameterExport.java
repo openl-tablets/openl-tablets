@@ -159,7 +159,7 @@ class ParameterExport extends BaseParameterExport {
     /** @see #addFieldMapHeaderTasks */
     private int addFieldMapValueTasks(TreeSet<WriteTask> tasks, int rowNum, int colNum, Map<?, ?> map) {
         for (Object val : map.values()) {
-            tasks.add(new WriteTask(new Cursor(rowNum, colNum++), val == null ? null : val.toString(), styles.header));
+            tasks.add(new WriteTask(new Cursor(rowNum, colNum++), val, styles.parameterValue));
         }
         return colNum;
     }
@@ -278,7 +278,7 @@ class ParameterExport extends BaseParameterExport {
                                  List<Object> keys) {
         for (Object key : keys) {
             var val = map == null ? null : map.get(key);
-            tasks.add(new WriteTask(new Cursor(rowNum, colNum++), val == null ? null : val.toString(), styles.header));
+            tasks.add(new WriteTask(new Cursor(rowNum, colNum++), val, styles.parameterValue));
         }
         return colNum;
     }
