@@ -119,7 +119,7 @@ public final class MethodUtils {
                     if (log.isWarnEnabled()) {
                         log.warn("Invalid parameter name '{}' is used in @Name annotation for the method '{}.{}'.",
                                 name.value(),
-                                method.getClass().getTypeName(),
+                                method.getDeclaringClass().getTypeName(),
                                 MethodUtil.printMethod(method.getName(), method.getParameterTypes()));
                     }
                 }
