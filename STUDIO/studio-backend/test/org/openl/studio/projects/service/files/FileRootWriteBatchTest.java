@@ -85,6 +85,23 @@ class FileRootWriteBatchTest {
     }
 
     @Test
+    void repositoryMountKeepsWhyTheRepositoryRefusedTheBatch() throws Exception {
+        BranchRepository repository = mock(BranchRepository.class);
+        var refusal = new IOException("Commit author name is blank.");
+        when(repository.save(any(FileData.class), any(), any())).thenThrow(refusal);
+        var root = new RepoFileRoot(repository, mock(AclProjectsHelper.class),
+                mock(ProjectFileLookupService.class), mock(ProjectLockGuard.class), mock(DesignTimeRepository.class),
+                null);
+        var items = List.of(item("a.txt"));
+
+        var conflict = assertThrows(ConflictException.class,
+                () -> root.writeBatch("", items, ChangesetType.DIFF, "Upload files"));
+
+        assertEquals("openl.error.409.file.archive.upload.failed.message", conflict.getErrorCode());
+        assertSame(refusal, conflict.getCause());
+    }
+
+    @Test
     void projectMountCommitsBatchThroughProjectRepository() throws Exception {
         BranchRepository repository = mock(BranchRepository.class);
         RulesProject project = projectIn(repository);

@@ -35,4 +35,16 @@ public class RestRuntimeException extends RuntimeException {
         return DEF_ERROR_PREFIX + getHttpStatus().value() + "." + code;
     }
 
+    /**
+     * Records the failure this error answers for, so the server log tells why it happened.
+     *
+     * <p>The client is answered by the code of this error alone, whatever the failure is.
+     *
+     * @return this error, to be thrown
+     */
+    public RestRuntimeException causedBy(Throwable cause) {
+        initCause(cause);
+        return this;
+    }
+
 }

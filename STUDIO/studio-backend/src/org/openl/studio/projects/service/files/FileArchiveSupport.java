@@ -201,7 +201,7 @@ class FileArchiveSupport {
                 try (var in = ((AProjectResource) artefact).getContent()) {
                     in.transferTo(zos);
                 } catch (ProjectException e) {
-                    throw new ConflictException("file.read.failed.message");
+                    throw new ConflictException("file.read.failed.message").causedBy(e);
                 }
                 zos.closeEntry();
             }

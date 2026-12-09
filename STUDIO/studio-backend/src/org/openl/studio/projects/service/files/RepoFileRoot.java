@@ -63,7 +63,7 @@ public class RepoFileRoot implements FileRoot {
             throw e;
         } catch (RuntimeException e) {
             if (StringUtils.isNotBlank(version)) {
-                throw new NotFoundException("file.version.not.found.message");
+                throw new NotFoundException("file.version.not.found.message").causedBy(e);
             }
             throw e;
         }
@@ -95,7 +95,7 @@ public class RepoFileRoot implements FileRoot {
         try {
             return fileLookupService.lookup(repository, lookupPath, true);
         } catch (IOException e) {
-            throw new ConflictException("file.read.failed.message");
+            throw new ConflictException("file.read.failed.message").causedBy(e);
         }
     }
 
@@ -115,7 +115,8 @@ public class RepoFileRoot implements FileRoot {
             // already repository paths. The author is stamped by the AuthoringRepository wrapper.
             repository.save(folderData, items, changesetType);
         } catch (IOException e) {
-            throw new ConflictException("file.archive.upload.failed.message");
+            // The cause says why the repository refused the commit, for a caller that logs the conflict.
+            throw new ConflictException("file.archive.upload.failed.message").causedBy(e);
         }
         awaitIndex();
     }

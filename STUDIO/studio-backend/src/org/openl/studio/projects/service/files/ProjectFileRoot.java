@@ -86,7 +86,7 @@ public class ProjectFileRoot implements FileRoot {
         } catch (NotFoundException e) {
             throw e;
         } catch (RuntimeException e) {
-            throw new NotFoundException("file.version.not.found.message");
+            throw new NotFoundException("file.version.not.found.message").causedBy(e);
         }
     }
 
@@ -212,9 +212,7 @@ public class ProjectFileRoot implements FileRoot {
                 current().getRepository().save(folderData, repoItems, changesetType);
             } catch (IOException e) {
                 // The cause says why the repository refused the commit, for a caller that logs the conflict.
-                var conflict = new ConflictException("file.archive.upload.failed.message");
-                conflict.initCause(e);
-                throw conflict;
+                throw new ConflictException("file.archive.upload.failed.message").causedBy(e);
             }
             // The save bypasses the artefact tree, so drop its cached state.
             forgetFiles();
@@ -305,7 +303,7 @@ public class ProjectFileRoot implements FileRoot {
         try {
             return fileLookupService.lookup(project, project.getDesignRepository(), anchor, true);
         } catch (IOException e) {
-            throw new ConflictException("file.read.failed.message");
+            throw new ConflictException("file.read.failed.message").causedBy(e);
         }
     }
 

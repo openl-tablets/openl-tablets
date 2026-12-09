@@ -290,9 +290,7 @@ public class ProjectOpenApiGenerationService {
             return new OpenAPIScaffoldingConverter().extractProjectModel(file.toString());
         } catch (Exception e) {
             // The cause says why the file cannot be read, for a caller that logs the conflict.
-            var conflict = new ConflictException("projects.openapi.specification-unreadable.message", path);
-            conflict.initCause(e);
-            throw conflict;
+            throw new ConflictException("projects.openapi.specification-unreadable.message", path).causedBy(e);
         }
     }
 
@@ -351,9 +349,7 @@ public class ProjectOpenApiGenerationService {
             return RulesDeploy.read(content);
         } catch (Exception e) {
             // The cause says why the file cannot be read, for a caller that logs the conflict.
-            var conflict = new ConflictException("projects.openapi.rules-deploy-unreadable.message");
-            conflict.initCause(e);
-            throw conflict;
+            throw new ConflictException("projects.openapi.rules-deploy-unreadable.message").causedBy(e);
         }
     }
 
