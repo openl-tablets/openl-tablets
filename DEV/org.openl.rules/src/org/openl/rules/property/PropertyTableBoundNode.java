@@ -68,6 +68,7 @@ public class PropertyTableBoundNode extends ATableBoundNode implements IMemberBo
     private static TableProperties getTablePropertiesForExecutionMode(ITableProperties properties) {
         if (properties != null) {
             var clonedProperties = new TableProperties();
+            clonedProperties.useDefinitions(properties.getDefinitions());
             for (Entry<String, Object> pair : properties.getAllProperties().entrySet()) {
                 clonedProperties.setFieldValue(pair.getKey(), pair.getValue());
             }
