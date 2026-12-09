@@ -16,7 +16,7 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 public class IntRangeDomain implements IDomain<Integer> {
     private class RangeIterator extends AIntIterator {
-        private int current;
+        private long current;
         private final int step;
 
         RangeIterator(int step) {
@@ -31,14 +31,14 @@ public class IntRangeDomain implements IDomain<Integer> {
 
         @Override
         public int nextInt() {
-            var ret = current;
+            var ret = (int) current;
             current += step;
             return ret;
         }
 
         @Override
         public int size() {
-            return (max - min + 1) / step;
+            return max < min ? 0 : (int) (((long) max - min) / step + 1);
         }
 
         @Override
