@@ -230,6 +230,11 @@ class FileUtilsTest {
             com/**/storage                          | com/project/storage                               | true
             com/**/storage                          | com/storage                                       | true
             com/**/storage                          | com/storage/file.txt                              | false
+            com/**/storage                          | com/mystorage                                     | false
+            com/**/storage                          | com/project/mystorage                             | false
+            **/config/*.yml                         | myconfig/a.yml                                    | false
+            src/**/util/**/*.java                   | src/main/notutil/X.java                           | false
+            rules/**/calc/*.xlsx                    | rules/oldcalc/x.xlsx                              | false
             # Test mixed patterns
             src/**/*.java                           | src/main/java/com/example/MyClass.java            | true
             src/**/*.java                           | src/test/java/MyTest.java                         | true

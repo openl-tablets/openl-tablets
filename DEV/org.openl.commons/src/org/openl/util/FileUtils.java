@@ -529,12 +529,13 @@ public final class FileUtils {
      * <ul>
      * <li>{@code pathMatches("com/t?st.jsp", "com/test.jsp")} &rarr; {@code true}</li>
      * <li>{@code pathMatches("com/*.jsp", "com/index.jsp")} &rarr; {@code true}</li>
-     * <li>{@code pathMatches("com/** /storage", "com/index.jsp")} &rarr; {@code true}</li>
+     * <li>{@code pathMatches("com/** /storage", "com/storage")} &rarr; {@code true}</li>
      * <li>{@code pathMatches("com/** /storage", "com/project/internal/storage")} &rarr; {@code true}</li>
      * <li>{@code pathMatches("com/** /storage", "com/project/storage")} &rarr; {@code true}</li>
      * <li>{@code pathMatches("com/t?st.jsp", "com/tast.jsp")} &rarr; {@code true}</li>
      * <li>{@code pathMatches("com/t?st.jsp", "com/toast.jsp")} &rarr; {@code false}</li>
      * <li>{@code pathMatches("com/*.jsp", "com/project/index.jsp")} &rarr; {@code false}</li>
+     * <li>{@code pathMatches("com/** /storage", "com/mystorage")} &rarr; {@code false}</li>
      * </ul>
      */
     public static boolean pathMatches(String antPattern, String path) {
@@ -558,6 +559,7 @@ public final class FileUtils {
      * <ul>
      * <li>{@code ?} - matches exactly one character (except path separators) -&gt; {@code [^/]}</li>
      * <li>{@code *} - matches zero or more characters except path separators -&gt; {@code [^/]*}</li>
+     * <li>{@code **&#47;} - matches zero or more whole folders -&gt; {@code (?:.*&#47;)?}</li>
      * <li>{@code **} - matches zero or more characters including path separators -&gt; {@code .*}</li>
      * </ul>
      * </p>
@@ -581,10 +583,15 @@ public final class FileUtils {
                 case '?' -> regex.append("[^/]");
                 case '*' -> {
                     if (i + 1 < length && antPattern.charAt(i + 1) == '*') {
-                        // ** matches zero or more characters including path separators, and the '/' after it is
-                        // already included in the regexp
-                        regex.append(".*");
-                        consumed = i + 2 < length && antPattern.charAt(i + 2) == '/' ? 3 : 2;
+                        if (i + 2 < length && antPattern.charAt(i + 2) == '/') {
+                            // **/ matches zero or more whole folders
+                            regex.append("(?:.*/)?");
+                            consumed = 3;
+                        } else {
+                            // ** matches zero or more characters including path separators
+                            regex.append(".*");
+                            consumed = 2;
+                        }
                     } else {
                         // * matches zero or more characters except path separators
                         regex.append("[^/]*");
