@@ -1,6 +1,5 @@
 package org.openl.rules.dt.element;
 
-import java.lang.reflect.Array;
 import java.util.ArrayList;
 
 import org.jspecify.annotations.Nullable;
@@ -72,8 +71,8 @@ public class ArrayHolder {
             return array;
         }
         // A collection, such as a List, gets the values the way a parameter of that type is loaded without formulas.
-        var values = new ArrayList<>();
-        for (var i = 0; i < Array.getLength(array); i++) {
+        var values = new ArrayList<>(values1.length);
+        for (var i = 0; i < values1.length; i++) {
             values.add(ArrayElements.get(array, i));
         }
         return RuleRowHelper.makeAggregate(aggregateType, componentType, values);
