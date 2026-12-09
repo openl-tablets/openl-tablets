@@ -26,7 +26,7 @@ public class DelegatedDynamicObject extends DynamicObject {
 
     @Override
     public Object getFieldValue(String name) {
-        if (isMyField(name) || getFieldValues().containsKey(name)) {
+        if (isMyField(name) || containsField(name)) {
             return super.getFieldValue(name);
         }
         return parent.getFieldValue(name);
@@ -34,7 +34,7 @@ public class DelegatedDynamicObject extends DynamicObject {
 
     @Override
     public void setFieldValue(String name, Object value) {
-        if (isMyField(name) || getFieldValues().containsKey(name)) {
+        if (isMyField(name) || containsField(name)) {
             super.setFieldValue(name, value);
         } else {
             parent.setFieldValue(name, value);
