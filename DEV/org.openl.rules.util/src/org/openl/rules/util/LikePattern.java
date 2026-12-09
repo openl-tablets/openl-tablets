@@ -84,7 +84,7 @@ public final class LikePattern {
                 }
                 regex.append(ch);
             }
-            case '\\' -> regex.append('\\').append(ch);
+            case '\\', '^', '&' -> regex.append('\\').append(ch);
             case '{', '}', '(', ')', '.', '$', '|' -> {
                 if (!inSet) {
                     regex.append('\\');
