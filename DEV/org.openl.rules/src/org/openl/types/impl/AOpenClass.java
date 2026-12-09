@@ -353,7 +353,7 @@ public abstract class AOpenClass implements IOpenClass {
     public final Collection<IOpenMethod> getMethods() {
         if (allMethodsCacheInvalidated) {
             synchronized (this) {
-                if (allMethodNamesMapInvalidated) {
+                if (allMethodsCacheInvalidated) {
                     allMethodsCache = buildAllMethods();
                     allMethodsCacheInvalidated = false;
                 }

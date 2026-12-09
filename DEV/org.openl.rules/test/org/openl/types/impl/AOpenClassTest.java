@@ -3,11 +3,13 @@ package org.openl.types.impl;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.Collection;
 
 import org.junit.jupiter.api.Test;
 
+import org.openl.types.IOpenClass;
 import org.openl.types.IOpenMethod;
 import org.openl.types.java.JavaOpenClass;
 
@@ -29,6 +31,19 @@ class AOpenClassTest {
         assertNotNull(findMethod(methods, "foo"));
         assertNotNull(findMethod(methods, "bar"));
         assertNull(findMethod(methods, "getC"));
+    }
+
+    @Test
+    void getMethods_rebuildsTheList_whenTheNameMapIsAlreadyRebuilt() throws Exception {
+        var openClass = new DummyDynamicClass("test");
+        assertTrue(openClass.getMethods().isEmpty());
+        openClass.addMethod(JavaOpenClass.STRING.getMethod("length", IOpenClass.EMPTY));
+        // Another thread rebuilds the name map between the two flags invalidateInternalData() raises
+        var flag = AOpenClass.class.getDeclaredField("allMethodNamesMapInvalidated");
+        flag.setAccessible(true);
+        flag.setBoolean(openClass, false);
+
+        assertNotNull(findMethod(openClass.getMethods(), "length"));
     }
 
     private static IOpenMethod findMethod(Collection<IOpenMethod> methods, String name) {
