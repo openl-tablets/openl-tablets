@@ -142,29 +142,28 @@ public final class RepositoryInstatiator {
 
     public static void setParams(Object instance, UnaryOperator<String> props) {
         Class<?> clazz = instance.getClass();
-        try (var stream = Arrays.stream(clazz.getMethods())) {
-            stream.filter(method -> method.getParameterCount() == 1 && method.getName().startsWith("set"))
-                    .forEach(method -> {
-                        var fieldName = method.getName().substring(3);
-                        String propertyName = StringUtils.camelToKebab(fieldName);
-                        var propertyValue = props.apply(propertyName);
-                        var propertyExists = StringUtils.isNotBlank(propertyValue);
-                        if (propertyExists) {
-                            Class<?> type = method.getParameterTypes()[0];
-                            Object value = ObjectUtils.convert(propertyValue, type);
-                            try {
-                                method.invoke(instance, value);
-                            } catch (Exception e) {
-                                throw new IllegalStateException(
-                                        "Failed to invoke method '%s.%s(%s)' with value '%s'.".formatted(
-                                                clazz.getTypeName(),
-                                                method.getName(),
-                                                type.getSimpleName(),
-                                                value),
-                                        e);
-                            }
+        Arrays.stream(clazz.getMethods())
+                .filter(method -> method.getParameterCount() == 1 && method.getName().startsWith("set"))
+                .forEach(method -> {
+                    var fieldName = method.getName().substring(3);
+                    String propertyName = StringUtils.camelToKebab(fieldName);
+                    var propertyValue = props.apply(propertyName);
+                    var propertyExists = StringUtils.isNotBlank(propertyValue);
+                    if (propertyExists) {
+                        Class<?> type = method.getParameterTypes()[0];
+                        Object value = ObjectUtils.convert(propertyValue, type);
+                        try {
+                            method.invoke(instance, value);
+                        } catch (Exception e) {
+                            throw new IllegalStateException(
+                                    "Failed to invoke method '%s.%s(%s)' with value '%s'.".formatted(
+                                            clazz.getTypeName(),
+                                            method.getName(),
+                                            type.getSimpleName(),
+                                            value),
+                                    e);
                         }
-                    });
-        }
+                    }
+                });
     }
 }
