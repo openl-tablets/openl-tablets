@@ -2,17 +2,14 @@ import React, { type SetStateAction, useCallback, useMemo, useRef, useState } fr
 import { App, Alert, Checkbox, Input, Modal, Select, Space, Spin, Tooltip } from 'antd'
 import type { ModalProps } from 'antd'
 import {
-    DeleteColumnOutlined,
     DeleteRowOutlined,
     InsertRowAboveOutlined,
-    InsertRowBelowOutlined,
-    InsertRowLeftOutlined,
-    InsertRowRightOutlined,
     TableOutlined,
 } from '@ant-design/icons'
 import { useTranslation } from 'react-i18next'
 import { FieldRow } from 'components/FieldRow'
 import { IconAction } from 'components/IconAction'
+import { LineActions } from './LineActions'
 import { SuggestInput } from 'components/SuggestInput'
 import { useGlobalEvents } from 'hooks'
 import { errorMessage } from 'utils/errorMessage'
@@ -889,26 +886,12 @@ const CreateTableForm: React.FC<{ detail: CreateTableModalDetail, close: () => v
                 </td>
             ))}
             <td className={styles.rowActions}>
-                <Space.Compact>
-                    <IconAction
-                        icon={<InsertRowAboveOutlined />}
-                        onClick={() => insertRow(rowIndex)}
-                        size="small"
-                        title={insertRowAbove}
-                    />
-                    <IconAction
-                        icon={<InsertRowBelowOutlined />}
-                        onClick={() => insertRow(rowIndex + 1)}
-                        size="small"
-                        title={insertRowBelow}
-                    />
-                    <IconAction
-                        icon={<DeleteRowOutlined />}
-                        onClick={() => removeRow(rowIndex)}
-                        size="small"
-                        title={deleteRowLabel}
-                    />
-                </Space.Compact>
+                <LineActions
+                    index={rowIndex}
+                    onInsert={insertRow}
+                    onRemove={removeRow}
+                    titles={[insertRowAbove, insertRowBelow, deleteRowLabel]}
+                />
             </td>
         </tr>
     )
@@ -932,26 +915,17 @@ const CreateTableForm: React.FC<{ detail: CreateTableModalDetail, close: () => v
                             <th key={rowKeys[recordIndex]}>
                                 <div className={styles.columnHeader}>
                                     <span>{recordIndex + 1}</span>
-                                    <Space.Compact>
-                                        <IconAction
-                                            icon={<InsertRowLeftOutlined />}
-                                            onClick={() => insertRow(recordIndex)}
-                                            size="small"
-                                            title={t('project:create_table_modal.insert_record_before')}
-                                        />
-                                        <IconAction
-                                            icon={<InsertRowRightOutlined />}
-                                            onClick={() => insertRow(recordIndex + 1)}
-                                            size="small"
-                                            title={t('project:create_table_modal.insert_record_after')}
-                                        />
-                                        <IconAction
-                                            icon={<DeleteColumnOutlined />}
-                                            onClick={() => removeRow(recordIndex)}
-                                            size="small"
-                                            title={t('project:create_table_modal.delete_record')}
-                                        />
-                                    </Space.Compact>
+                                    <LineActions
+                                        column
+                                        index={recordIndex}
+                                        onInsert={insertRow}
+                                        onRemove={removeRow}
+                                        titles={[
+                                            t('project:create_table_modal.insert_record_before'),
+                                            t('project:create_table_modal.insert_record_after'),
+                                            t('project:create_table_modal.delete_record'),
+                                        ]}
+                                    />
                                 </div>
                             </th>
                         ))}
@@ -1251,26 +1225,13 @@ const CreateTableForm: React.FC<{ detail: CreateTableModalDetail, close: () => v
                                                         <div className={styles.columnHeader}>
                                                             <span>{column.label}</span>
                                                             {preset === 'freeForm' ? (
-                                                                <Space.Compact>
-                                                                    <IconAction
-                                                                        icon={<InsertRowLeftOutlined />}
-                                                                        onClick={() => insertColumn(columnIndex)}
-                                                                        size="small"
-                                                                        title={insertColumnLeft}
-                                                                    />
-                                                                    <IconAction
-                                                                        icon={<InsertRowRightOutlined />}
-                                                                        onClick={() => insertColumn(columnIndex + 1)}
-                                                                        size="small"
-                                                                        title={insertColumnRight}
-                                                                    />
-                                                                    <IconAction
-                                                                        icon={<DeleteColumnOutlined />}
-                                                                        onClick={() => removeColumn(columnIndex)}
-                                                                        size="small"
-                                                                        title={deleteColumnLabel}
-                                                                    />
-                                                                </Space.Compact>
+                                                                <LineActions
+                                                                    column
+                                                                    index={columnIndex}
+                                                                    onInsert={insertColumn}
+                                                                    onRemove={removeColumn}
+                                                                    titles={[insertColumnLeft, insertColumnRight, deleteColumnLabel]}
+                                                                />
                                                             ) : null}
                                                         </div>
                                                     </th>
