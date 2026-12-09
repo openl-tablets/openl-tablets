@@ -191,10 +191,13 @@ public class ProjectStatusMapperImpl implements ProjectStatusMapper {
         if (projectModel.isProjectCompilationCompleted()) {
             return true;
         }
-        var moduleInfo = projectModel.getModuleInfo();
-        return moduleInfo != null
-                && moduleInfo.getWebstudioConfiguration() != null
-                && moduleInfo.getWebstudioConfiguration().isCompileThisModuleOnly();
+        return compilesThisModuleOnly(projectModel.getModuleInfo());
+    }
+
+    /** Whether the module is compiled on its own, without the rest of its project. */
+    private static boolean compilesThisModuleOnly(@Nullable Module module) {
+        var configuration = module == null ? null : module.getWebstudioConfiguration();
+        return configuration != null && configuration.isCompileThisModuleOnly();
     }
 
     private CompilationDetails mapCompilationDetails(ProjectModel projectModel,
@@ -257,9 +260,7 @@ public class ProjectStatusMapperImpl implements ProjectStatusMapper {
     private static List<String> resolveCompiledModuleNames(ProjectModel projectModel) {
         var moduleInfo = projectModel.getModuleInfo();
         // Single-module compile path: the opened module is the whole cycle, so it is named once it is built.
-        if (moduleInfo != null
-                && moduleInfo.getWebstudioConfiguration() != null
-                && moduleInfo.getWebstudioConfiguration().isCompileThisModuleOnly()) {
+        if (moduleInfo != null && compilesThisModuleOnly(moduleInfo)) {
             return projectModel.isOpenedModuleCompiled() ? List.of(moduleInfo.getName()) : List.of();
         }
         return collectCompiledModuleNames(projectModel, moduleInfo);
