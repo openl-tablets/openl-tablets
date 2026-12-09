@@ -67,11 +67,12 @@ export const DeployModal: React.FC = () => {
     const { detail, close: handleClose, opened } = useGlobalEvents<DeployModalDetail>('openDeployModal')
     const { runWithCommitInfo, commitInfoModal } = useCommitInfoGuard()
     const [searchString, setSearchString] = useState('')
-    const [deploymentRepositories, setDeploymentRepositories] = useState<Repository[]>([])
+    // Not read yet while undefined.
+    const [deploymentRepositories, setDeploymentRepositories] = useState<Repository[]>()
     const [deploymentNames, setDeploymentNames] = useState<Array<{ id: string, name: string }>>([])
     const [isNewDeployment, setIsNewDeployment] = useState<boolean>(false)
     const [isDeploying, setIsDeploying] = useState<boolean>(false)
-    const selected = deploymentRepositories.find(repository => repository.id === selectedRepository)
+    const selected = deploymentRepositories?.find(repository => repository.id === selectedRepository)
     // A repository that keeps no comment, such as a Local one, is not asked for one.
     const keepsComments = supportsComments(selected)
     // A dependency that names Maven coordinates can be deployed from the Maven repository instead.
@@ -80,8 +81,9 @@ export const DeployModal: React.FC = () => {
     const conflicting = (detail?.dependencies ?? []).filter(dependency => (dependency.conflicts?.length ?? 0) > 0)
 
     const fetchDeploymentRepositories = async () => {
-        const response: Repository[] = await apiCall('/production-repos')
-        setDeploymentRepositories(response)
+        const response: unknown = await apiCall('/production-repos')
+        // A failed read was reported by apiCall; the dialog goes on without repositories instead of reading again.
+        setDeploymentRepositories(Array.isArray(response) ? response : [])
     }
 
     const fetchDeploymentNames = async () => {
@@ -112,7 +114,7 @@ export const DeployModal: React.FC = () => {
     }
 
     useEffect(() => {
-        if (opened && !deploymentRepositories.length) {
+        if (opened && !deploymentRepositories) {
             void fetchDeploymentRepositories()
         }
     }, [opened, deploymentRepositories])
@@ -329,7 +331,7 @@ export const DeployModal: React.FC = () => {
     }
 
     const deploymentRepositoriesOptions = useMemo(() => {
-        return deploymentRepositories.map(group => ({
+        return (deploymentRepositories ?? []).map(group => ({
             value: group.id,
             label: group.name,
         }))

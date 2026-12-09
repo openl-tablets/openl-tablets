@@ -214,6 +214,21 @@ describe('DeployModal', () => {
         })
     })
 
+    it.each([
+        ['no deployment repository', []],
+        ['a failed read', undefined],
+    ])('reads the deployment repositories once when there is %s', async (_, answer) => {
+        mockApiCall.mockReset().mockResolvedValue(answer)
+
+        renderDeployModal()
+        await openModal(defaultDetail)
+        expect(await screen.findByRole('dialog')).toBeInTheDocument()
+        await act(() => new Promise(resolve => setTimeout(resolve, 50)))
+
+        expect(screen.getByRole('dialog')).toBeInTheDocument()
+        expect(mockApiCall.mock.calls.filter(([url]) => url === '/production-repos')).toHaveLength(1)
+    })
+
     it('does not show deploy failed notification on validation error (errorFields)', async () => {
         renderDeployModal()
         await openModal(defaultDetail)
