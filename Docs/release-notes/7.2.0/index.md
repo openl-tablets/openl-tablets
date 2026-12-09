@@ -407,6 +407,8 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
   sheet or to the last data table.
 * Fixed every project of a design repository disappearing from OpenL Studio for 30 minutes after one failed read of the
   repository.
+* Fixed REST list requests with a very large page number and page size, such as `page=50000&size=50000`, failing with
+  error 500 instead of returning an empty page.
 
 ### OpenL Rule Services
 

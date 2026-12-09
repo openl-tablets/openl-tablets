@@ -61,7 +61,7 @@ public abstract class Pageable {
     /**
      * Returns the offset to be taken according to the underlying page and page size.
      *
-     * @return data offcet
+     * @return data offset
      */
     public abstract int getOffset();
 

@@ -34,11 +34,13 @@ public final class Page extends Pageable {
     /**
      * Returns the offset to be taken according to the underlying page and page size.
      *
-     * @return data offcet
+     * <p>An offset larger than {@link Integer#MAX_VALUE} is {@link Integer#MAX_VALUE}, past the end of any data.
+     *
+     * @return data offset
      */
     @Override
     public int getOffset() {
-        return pageNumber * getPageSize();
+        return (int) Math.min((long) pageNumber * getPageSize(), Integer.MAX_VALUE);
     }
 
     public static Page of(int page, int pageSize) {
