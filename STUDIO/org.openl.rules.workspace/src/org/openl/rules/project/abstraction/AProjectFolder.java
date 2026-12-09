@@ -347,6 +347,7 @@ public class AProjectFolder extends AProjectArtefact implements IProjectFolder {
                                            List<FileData> toList,
                                            List<FileItem> changes) throws IOException, ProjectException {
         var transformer = getResourceTransformer();
+        var toByName = byName(toList);
 
         for (FileData fromData : fromList) {
             var nameFrom = fromData.getName();
@@ -355,7 +356,7 @@ public class AProjectFolder extends AProjectArtefact implements IProjectFolder {
             // A file without an id was modified or added. A file with one is written unless the destination
             // holds the same revision of it.
             var fromUniqueId = fromData.getUniqueId();
-            var toData = fromUniqueId == null ? null : find(toList, nameTo);
+            var toData = fromUniqueId == null ? null : toByName.get(nameTo);
             if (fromUniqueId == null || toData == null || !fromUniqueId.equals(toData.getUniqueId())) {
                 var data = copyAndChangeName(fromData, nameTo);
                 changes.add(new FileItem(data, readContent(from, nameFrom, fromProjectVersion, transformer)));
@@ -383,12 +384,12 @@ public class AProjectFolder extends AProjectArtefact implements IProjectFolder {
                                   List<FileData> fromList,
                                   List<FileData> toList,
                                   List<FileItem> changes) {
+        var fromByName = byName(fromList);
         for (FileData toData : toList) {
             var nameTo = toData.getName();
             var nameFrom = from.getFolderPath() + nameTo.substring(getFolderPath().length());
 
-            FileData fromData = find(fromList, nameFrom);
-            if (fromData == null) {
+            if (!fromByName.containsKey(nameFrom)) {
                 // File was deleted
                 changes.add(new FileItem(toData, null));
             }
@@ -405,14 +406,13 @@ public class AProjectFolder extends AProjectArtefact implements IProjectFolder {
         return copy;
     }
 
-    private static FileData find(List<FileData> list, String name) {
-        for (FileData fileData : list) {
-            if (fileData.getName().equals(name)) {
-                return fileData;
-            }
+    /** The files by their names; of the files sharing a name, the first one. */
+    private static Map<String, FileData> byName(List<FileData> files) {
+        var byName = new HashMap<String, FileData>();
+        for (var file : files) {
+            byName.putIfAbsent(file.getName(), file);
         }
-
-        return null;
+        return byName;
     }
 
     private void findChanges(AProjectFolder from, List<FileItem> files) throws ProjectException {
