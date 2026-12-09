@@ -13,7 +13,7 @@ import {
  * The kinds of table that read their structure from the indent: the level of a step of a TBasic table, the tree of
  * conditions of a ColumnMatch table. Their indent is offered whatever the formatting.
  */
-export const INDENTED_KINDS: ReadonlySet<string> = new Set(['TBasic', 'ColumnMatch'])
+export const INDENTED_KINDS: ReadonlySet<string> = new Set(['TBasic', 'Column Match'])
 
 /**
  * What every cell of the part of the table this one stands in is written with.

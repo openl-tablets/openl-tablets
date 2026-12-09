@@ -1375,6 +1375,11 @@ describe('TableEditor', () => {
         expect(await offered()).toEqual(['indent'])
         cleanup()
 
+        // A Column Match table reads the tree of its conditions from the indent, by the kind the server names it.
+        draw({ kind: 'Column Match' })
+        expect(await offered()).toEqual(['indent'])
+        cleanup()
+
         // A Markdown file keeps no formatting: the look of its table is OpenL Studio's own. It keeps the indent of a
         // TBasic table, its structure, as non-breaking spaces.
         drawFormatting({ kind: 'TBasic', plainText: true })

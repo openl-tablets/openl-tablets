@@ -104,7 +104,10 @@ interface TableEditorProps {
     formulas?: boolean | undefined
     /** The roles of the cells of the table, which the Studio look draws it by; absent for a table read with none. */
     roles?: TableRoles | undefined
-    /** The kind of the table, `Rules`, `TBasic`, `ColumnMatch` and so on, which tells whether its indent is structure. */
+    /**
+     * The kind of the table, `Rules`, `TBasic`, `Column Match` and so on, which tells whether its indent is
+     * structure.
+     */
     kind?: string | undefined
     /**
      * Set on a table of a Markdown file, which keeps its values as text and no formatting: the look of a cell is not
