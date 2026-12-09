@@ -48,11 +48,11 @@ class RandomValuePropertySource extends PropertySource<Random> {
                 max = Integer.valueOf(values[1]);
             }
 
-            if (min < 0 || max < min) {
+            if (min < 0 || max <= min) {
                 throw new IllegalArgumentException("Illegal range '" + range + "'");
             }
 
-            return getSource().ints(min, max).findFirst().getAsInt();
+            return getSource().nextInt(min, max);
         }
 
         if (name.startsWith("random.long(")) {
@@ -66,11 +66,11 @@ class RandomValuePropertySource extends PropertySource<Random> {
                 max = Long.valueOf(values[1]);
             }
 
-            if (min < 0 || max < min) {
+            if (min < 0 || max <= min) {
                 throw new IllegalArgumentException("Illegal range '" + range + "'");
             }
 
-            return getSource().longs(min, max).findFirst().getAsLong();
+            return getSource().nextLong(min, max);
         }
         return null;
     }
