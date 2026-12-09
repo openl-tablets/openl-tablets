@@ -20,6 +20,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
+import java.util.regex.Pattern;
 import javax.xml.stream.XMLStreamException;
 
 import org.apache.commons.lang3.exception.ExceptionUtils;
@@ -87,6 +88,9 @@ public final class TestMojo extends TestsSkippingMojo {
      */
     @Parameter(defaultValue = "junit4")
     private ReportFormat[] reportsFormat;
+
+    private static final Pattern THREADS = Pattern.compile("\\d+");
+    private static final Pattern THREADS_PER_CORE = Pattern.compile("\\d[\\d.]*[cC]");
 
     private final ReportNames reportNames = new ReportNames();
 
@@ -545,29 +549,37 @@ public final class TestMojo extends TestsSkippingMojo {
     }
 
     private TestSuiteExecutor createTestSuiteExecutor() {
-        int threads;
-
-        switch (threadCount) {
-            case "none" -> {
-                return null;
-            }
-            case "auto" ->
-                // Can be changed in the future
-                threads = Runtime.getRuntime().availableProcessors() + 2;
-            default -> {
-                if (threadCount.matches("\\d+")) {
-                    threads = Integer.parseInt(threadCount);
-                } else if (threadCount.matches("\\d[\\d.]*[cC]")) {
-                    var multiplier = Float.parseFloat(threadCount.substring(0, threadCount.length() - 1));
-                    threads = (int) (multiplier * Runtime.getRuntime().availableProcessors());
-                } else {
-                    throw new IllegalArgumentException("Incorrect thread count '%s'".formatted(threadCount));
-                }
-            }
+        if ("none".equals(threadCount)) {
+            return null;
         }
+        var threads = threadsOf(threadCount, Runtime.getRuntime().availableProcessors());
         info("Run tests using ", threads, " threads.");
 
         return new TestSuiteExecutor(threads);
+    }
+
+    /**
+     * Returns the number of threads to run test cases with, as {@link #threadCount} sets it. A value giving less than
+     * one thread, such as {@code 0.5C} on one CPU core, gives one.
+     *
+     * @param threadCount a number, a number per CPU core such as {@code 1.5C}, or {@code auto}
+     * @param processors  the number of CPU cores
+     * @throws IllegalArgumentException when the thread count is none of the above
+     */
+    static int threadsOf(String threadCount, int processors) {
+        int threads;
+        if ("auto".equals(threadCount)) {
+            // Can be changed in the future
+            threads = processors + 2;
+        } else if (THREADS.matcher(threadCount).matches()) {
+            threads = Integer.parseInt(threadCount);
+        } else if (THREADS_PER_CORE.matcher(threadCount).matches()) {
+            var multiplier = Float.parseFloat(threadCount.substring(0, threadCount.length() - 1));
+            threads = (int) (multiplier * processors);
+        } else {
+            throw new IllegalArgumentException("Incorrect thread count '%s'".formatted(threadCount));
+        }
+        return Math.max(1, threads);
     }
 
     private record Summary(int runTests,
