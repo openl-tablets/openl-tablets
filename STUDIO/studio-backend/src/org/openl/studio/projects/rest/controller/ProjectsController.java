@@ -998,7 +998,7 @@ public class ProjectsController {
                                              @RequestParam(value = "failuresOnly", defaultValue = "false")
                                              @Parameter(description = "projects.tests.summary.param.failures-only.desc")
                                              boolean failuresOnly,
-                                             @RequestParam(value = "failures", defaultValue = "5")
+                                             @RequestParam(value = "failures", defaultValue = "" + TestExecutionSummaryQuery.DEFAULT_FAILURES)
                                              @Parameter(description = "projects.tests.summary.param.failures.desc")
                                              @Min(1)
                                              int failures,

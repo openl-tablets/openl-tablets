@@ -1,30 +1,28 @@
 package org.openl.studio.projects.model.tests;
 
-import io.swagger.v3.oas.annotations.media.Schema;
+/**
+ * What a summary of a test run is read with.
+ *
+ * @param failedOnly     whether only the failed test units are written
+ * @param failures       the most failed test units written; a count of -1 writes every one of them
+ * @param compoundResult whether every test unit also carries the whole value the tested rule returned
+ * @param lazyValues     whether a test input with inner structure is referred to instead of written, and no schema
+ *                       is written at all
+ * @param includeSchema  whether every value written out comes with the JSON schema describing it
+ */
+public record TestExecutionSummaryQuery(boolean failedOnly,
+                                        int failures,
+                                        boolean compoundResult,
+                                        boolean lazyValues,
+                                        boolean includeSchema) {
 
-public record TestExecutionSummaryQuery(
-        @Schema(description = "If true, only failed test units are included in the summary. Default is false.")
-        boolean failedOnly,
+    /** How many failed test units a summary writes unless it is asked for another count. */
+    public static final int DEFAULT_FAILURES = 5;
 
-        @Schema(description = """
-                The maximum number of failed test units to include in the summary. A count of -1 keeps every \
-                one of them.""")
-        int failures,
-
-        @Schema(description = """
-                If true, every test unit also carries the whole value the tested rule returned. Default is \
-                false.""")
-        boolean compoundResult,
-
-        @Schema(description = """
-                If true, a test input with inner structure is referred to instead of written, and no schema is \
-                written at all. Default is false.""")
-        boolean lazyValues,
-
-        @Schema(description = "If true, every value written out comes with the JSON schema describing it.")
-        boolean includeSchema
-) {
-    private static final TestExecutionSummaryQuery LAZY = new TestExecutionSummaryQuery(false, 5, false, true);
+    private static final TestExecutionSummaryQuery LAZY = new TestExecutionSummaryQuery(false,
+            DEFAULT_FAILURES,
+            false,
+            true);
 
     /**
      * What a summary is read with: every value written out comes with the schema describing it, and none comes
@@ -48,6 +46,6 @@ public record TestExecutionSummaryQuery(
      * @param includeSchema whether every value comes with the schema describing it
      */
     public static TestExecutionSummaryQuery inFull(boolean includeSchema) {
-        return new TestExecutionSummaryQuery(false, 5, true, false, includeSchema);
+        return new TestExecutionSummaryQuery(false, DEFAULT_FAILURES, true, false, includeSchema);
     }
 }

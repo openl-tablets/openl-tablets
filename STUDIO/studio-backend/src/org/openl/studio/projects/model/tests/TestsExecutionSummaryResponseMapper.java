@@ -80,7 +80,8 @@ public class TestsExecutionSummaryResponseMapper {
         return builder.build();
     }
 
-    public void calculateSummaryStats(List<TestUnitsResults> testUnitsResults, TestsExecutionSummary.Builder builder) {
+    private static void calculateSummaryStats(List<TestUnitsResults> testUnitsResults,
+                                              TestsExecutionSummary.Builder builder) {
         var executionTimeMs = 0D;
         var numberOfTests = 0;
         var numberOfFailures = 0;
@@ -125,7 +126,7 @@ public class TestsExecutionSummaryResponseMapper {
                 .transposed(TableLayouts.isTransposed(suite) ? Boolean.TRUE : null);
 
         testCase.getFilteredTestUnits(query.failedOnly(), query.failures()).stream()
-                .map(tetUnit -> mapToTestUnitResult(testCase, tetUnit, query))
+                .map(testUnit -> mapToTestUnitResult(testCase, testUnit, query))
                 .forEach(builder::testUnit);
         return builder.build();
     }
@@ -156,7 +157,7 @@ public class TestsExecutionSummaryResponseMapper {
                 .id(testUnit.getTest().getId())
                 .description(testUnit.getTest().getDescription())
                 .status(testUnit.getResultStatus())
-                .executionTimeMs(testUnit.getExecutionTime() / 1_000_000.0)
+                .executionTimeMs(testUnit.getExecutionTime() / NANOS_IN_MILLISECOND)
                 .result(wholeResultAsked ? wholeResult(actualResult, query) : null);
 
         // Map test assertions. Skip them for TR_EXCEPTION (unexpected exception thrown by the test)
@@ -269,7 +270,7 @@ public class TestsExecutionSummaryResponseMapper {
      * every one of them. A value given back to free memory is referred to whatever the summary is asked for.
      */
     private TestAssertionExecutionResult mapToTestAssertionResult(ComparedResult assertion,
-                                                                  String description,
+                                                                  @Nullable String description,
                                                                   @Nullable String field,
                                                                   TestExecutionSummaryQuery query) {
         // Read once: a value held softly can be given back to free memory between two reads.
