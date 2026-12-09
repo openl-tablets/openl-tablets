@@ -2,6 +2,8 @@ package org.openl.rules.ui;
 
 import java.util.concurrent.locks.ReentrantLock;
 
+import lombok.Locked;
+
 /**
  * Lets one write at a time into the workbooks a session holds.
  *
@@ -35,13 +37,9 @@ public class WorkbookWrites {
      * @return whatever the write answers
      * @throws E what the write throws
      */
+    @Locked("oneAtATime")
     public <T, E extends Throwable> T writing(Write<T, E> write) throws E {
-        oneAtATime.lock();
-        try {
-            return write.run();
-        } finally {
-            oneAtATime.unlock();
-        }
+        return write.run();
     }
 
     /**
