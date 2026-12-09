@@ -287,12 +287,8 @@ const CopyTableForm: React.FC<{ detail: CopyTableModalDetail, close: () => void 
                 close()
                 detail.onSuccess?.(table, moduleName)
             }
-        } catch (error) {
-            notification.error({
-                title: t('project:copy_table_modal.copy_failed'),
-                description: errorMessage(error),
-            })
         } finally {
+            // A failed copy is reported where the table is written.
             setCopying(false)
         }
     }
