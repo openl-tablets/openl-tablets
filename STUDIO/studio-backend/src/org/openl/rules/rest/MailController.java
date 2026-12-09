@@ -18,8 +18,10 @@ import org.openl.rules.webstudio.service.UserManagementService;
 import org.openl.rules.webstudio.service.UserSettingManagementService;
 import org.openl.studio.common.exception.BadRequestException;
 import org.openl.studio.common.exception.ForbiddenException;
+import org.openl.studio.common.exception.NotFoundException;
 import org.openl.studio.security.CurrentUserInfo;
 import org.openl.studio.security.OwnerOrAdminPrivilege;
+import org.openl.util.StringUtils;
 
 @RestController
 @RequiredArgsConstructor
@@ -60,6 +62,12 @@ public class MailController {
     public void sendVerification(HttpServletRequest request,
                                  @Parameter(description = "mail.send-verification.param.username") @PathVariable("username") String username) {
         var user = userManagementService.getUser(username);
+        if (user == null) {
+            throw new NotFoundException("users.message", username);
+        }
+        if (StringUtils.isBlank(user.getEmail())) {
+            throw new BadRequestException("mail.no.email");
+        }
         var emailWasSent = mailSender.sendVerificationMail(user, request);
         if (!emailWasSent) {
             throw new ForbiddenException("default.message");
