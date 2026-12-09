@@ -49,7 +49,7 @@ public final class SpreadsheetView extends ExecutableView {
 
     @Override
     protected int getBodyWidth() {
-        var colCount = CollectionUtils.isNotEmpty(rows) ? rows.size() : 0;
+        var colCount = CollectionUtils.isNotEmpty(columns) ? columns.size() : 0;
         return colCount + RESERVED_STEPS_WIDTH;
     }
 

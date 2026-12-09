@@ -42,4 +42,19 @@ class TableViewTest {
         var table = (TableView) request.table();
         assertEquals(List.of("state", "lob"), List.copyOf(table.properties.keySet()));
     }
+
+    @Test
+    void measuresASpreadsheetByItsColumnsAcrossAndItsStepsDown() {
+        var table = SpreadsheetView.builder()
+                .rows(List.of(SpreadsheetRowView.builder().name("A").build()))
+                .columns(List.of(SpreadsheetColumnView.builder().name("W").build(),
+                        SpreadsheetColumnView.builder().name("X").build(),
+                        SpreadsheetColumnView.builder().name("Y").build(),
+                        SpreadsheetColumnView.builder().name("Z").build()))
+                .build();
+
+        // The header, the titles of the columns and one step down; the column of the steps and four columns across.
+        assertEquals(3, table.getHeight());
+        assertEquals(5, table.getWidth());
+    }
 }
