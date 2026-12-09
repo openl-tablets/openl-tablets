@@ -119,9 +119,10 @@ public class UploadFormatting {
         }
         var formatter = new ExcelTableFormatter();
         Set<XlsWorkbookSourceCodeModule> saved = Collections.newSetFromMap(new IdentityHashMap<>());
+        var isUploaded = isReadFrom(workbooks::contains);
         for (var node : nodes) {
             var source = node.getXlsSheetSourceCodeModule().getWorkbookSource();
-            if (workbooks.contains(pathOf(source)) && format(formatter, new TableSyntaxNodeAdapter(node))) {
+            if (isUploaded.test(source) && format(formatter, new TableSyntaxNodeAdapter(node))) {
                 saved.add(source);
             }
         }
@@ -245,9 +246,10 @@ public class UploadFormatting {
         }
         var formatter = new ExcelTableFormatter();
         XlsWorkbookSourceCodeModule workbook = null;
+        var isTheWorkbook = isReadFrom(real(workbookPath)::equals);
         for (TableSyntaxNode node : meta.getXlsModuleNode().getXlsTableSyntaxNodes()) {
             var source = node.getXlsSheetSourceCodeModule().getWorkbookSource();
-            if (real(workbookPath).equals(pathOf(source)) && format(formatter, new TableSyntaxNodeAdapter(node))) {
+            if (isTheWorkbook.test(source) && format(formatter, new TableSyntaxNodeAdapter(node))) {
                 workbook = source;
             }
         }
@@ -274,6 +276,18 @@ public class UploadFormatting {
         } finally {
             grid.stopEditing();
         }
+    }
+
+    /**
+     * Whether a workbook is read from one of the wanted files. A workbook read from no file is not. Each workbook is
+     * resolved once, however many of its tables ask.
+     */
+    private static Predicate<XlsWorkbookSourceCodeModule> isReadFrom(Predicate<Path> wanted) {
+        Map<XlsWorkbookSourceCodeModule, Boolean> answers = new IdentityHashMap<>();
+        return source -> answers.computeIfAbsent(source, workbook -> {
+            var path = pathOf(workbook);
+            return path != null && wanted.test(path);
+        });
     }
 
     /** The file a workbook is read from, or {@code null} for a workbook read from no file. */
