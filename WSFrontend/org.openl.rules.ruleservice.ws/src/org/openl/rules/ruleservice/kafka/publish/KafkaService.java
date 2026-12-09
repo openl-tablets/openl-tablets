@@ -469,16 +469,16 @@ public final class KafkaService implements Runnable {
         }
     }
 
-    private void onDltSent(ConsumerRecord<String, RequestMessage> consumerRecord,
-                           ProducerRecord<String, byte[]> dltRecord,
-                           String recordDltTopic,
-                           @Nullable StoreLogData storeLogData,
-                           @Nullable Exception exception) {
+    void onDltSent(ConsumerRecord<String, RequestMessage> consumerRecord,
+                   ProducerRecord<String, byte[]> dltRecord,
+                   String recordDltTopic,
+                   @Nullable StoreLogData storeLogData,
+                   @Nullable Exception exception) {
         if (storeLogData != null) {
             storeLogData.setDltRecord(dltRecord);
             storeLogData.fault();
         }
-        if (exception != null && log.isErrorEnabled()) {
+        if (exception != null) {
             log.error("Failed to send a message to dead letter queue topic '{}'.{}Payload: {}",
                     recordDltTopic,
                     System.lineSeparator(),
