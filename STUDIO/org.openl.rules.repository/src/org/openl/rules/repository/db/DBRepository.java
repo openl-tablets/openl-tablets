@@ -165,8 +165,9 @@ abstract class DBRepository implements Repository, Closeable {
     }
 
     private FileData copy(String srcName, FileData destData) throws IOException {
+        int rows;
         try {
-            update(s -> s.copyFile, statement -> {
+            rows = update(s -> s.copyFile, statement -> {
                 statement.setString(1, destData.getName());
                 statement.setString(2, usernameOf(destData));
                 statement.setString(3, destData.getComment());
@@ -174,6 +175,9 @@ abstract class DBRepository implements Repository, Closeable {
             });
         } catch (SQLException e) {
             throw new IOException(e);
+        }
+        if (rows == 0) {
+            throw new FileNotFoundException("File '%s' is not found.".formatted(srcName));
         }
         invokeListener();
         return destData;

@@ -143,6 +143,22 @@ class DBRepositoryTest {
     }
 
     @Test
+    void copy_history_rejects_a_file_it_does_not_have() throws IOException {
+        var error = assertThrows(FileNotFoundException.class,
+                () -> repository.copyHistory("missing/rules.xlsx", fileData(COPY), null));
+
+        assertEquals("File 'missing/rules.xlsx' is not found.", error.getMessage());
+        assertNull(repository.check(COPY));
+    }
+
+    @Test
+    void copy_history_copies_the_last_version() throws IOException {
+        repository.copyHistory(FILE, fileData(COPY), null);
+
+        assertArrayEquals(CONTENT, contentOf(repository.read(COPY)));
+    }
+
+    @Test
     void list_takes_an_underscore_and_a_percent_literally() throws IOException {
         repository.save(fileData("a_b/x.txt"), new ByteArrayInputStream(CONTENT));
         repository.save(fileData("aXb/y.txt"), new ByteArrayInputStream(CONTENT));
