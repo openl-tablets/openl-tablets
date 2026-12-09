@@ -147,8 +147,7 @@ public class CollectRequestMessageInInterceptor extends AbstractPhaseInterceptor
             // use the appropriate input stream and restore it later
             InputStream bis = is instanceof DelegatingInputStream dis ? dis.getInputStream() : is;
 
-            // only copy up to the limit since that's all we need to log
-            // we can stream the rest
+            // copy the whole content to log it and to read it again
             bis.transferTo(bos);
             bos.flush();
             bis = new SequenceInputStream(bos.getInputStream(), bis);

@@ -91,9 +91,7 @@ public class CollectResponseMessageOutInterceptor extends AbstractPhaseIntercept
 
     private class LogWriter extends FilterWriter {
         StringWriter out2;
-        int count;
         final Message message;
-        final int lim;
 
         public LogWriter(Message message, Writer writer) {
             super(writer);
@@ -101,34 +99,30 @@ public class CollectResponseMessageOutInterceptor extends AbstractPhaseIntercept
             if (!(writer instanceof StringWriter)) {
                 out2 = new StringWriter();
             }
-            lim = Integer.MAX_VALUE;
         }
 
         @Override
         public void write(int c) throws IOException {
             super.write(c);
-            if (out2 != null && count < lim) {
+            if (out2 != null) {
                 out2.write(c);
             }
-            count++;
         }
 
         @Override
         public void write(char[] cbuf, int off, int len) throws IOException {
             super.write(cbuf, off, len);
-            if (out2 != null && count < lim) {
+            if (out2 != null) {
                 out2.write(cbuf, off, len);
             }
-            count += len;
         }
 
         @Override
         public void write(String str, int off, int len) throws IOException {
             super.write(str, off, len);
-            if (out2 != null && count < lim) {
+            if (out2 != null) {
                 out2.write(str, off, len);
             }
-            count += len;
         }
 
         @Override

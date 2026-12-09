@@ -55,14 +55,7 @@ public class StoreLogDataMapper {
             return;
         }
 
-        Class<?> targetClass = target.getClass();
-
-        var qualifyPublisherTypeOnClass = targetClass.getAnnotation(QualifyPublisherType.class);
-        if (qualifyPublisherTypeOnClass != null) {
-            matchPublisherType(qualifyPublisherTypeOnClass.value(), storeLogData.getPublisherType());
-        }
-
-        Class<?> clazz = targetClass;
+        Class<?> clazz = target.getClass();
         var customAnnotationElements = new ArrayList<Pair<Annotation, AnnotatedElement>>();
         var annotationElements = new ArrayList<Pair<Annotation, AnnotatedElement>>();
         while (clazz != Object.class) {
