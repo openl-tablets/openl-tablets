@@ -8,7 +8,6 @@ import {
     keptProject,
     keptProjectRead,
     keptTableDetails,
-    keptTableTests,
     keepTableMessages,
     keptTableWindow,
     readDesignRepositories,
@@ -20,7 +19,7 @@ import {
     readModuleTables,
     projectMigrationQuery,
     readTableDetails,
-    readTableTests,
+    tableTestsQuery,
     readTableWindow,
     readTagTypes,
 } from './keptReads'
@@ -316,7 +315,7 @@ describe('the reads kept for the next screen', () => {
 
         const window = await readTableWindow('p1', 't1', 'Rates')
         const details = await readTableDetails('p1', 't1', 'Rates')
-        const tests = await readTableTests('p1', 't1', 'Rates', true)
+        const tests = await queryClient.query(tableTestsQuery('p1', 't1', 'Rates', true))
         await readTableWindow('p1', 't1', 'Rates')
         await readTableDetails('p1', 't1', 'Rates', { fresh: true })
 
@@ -325,7 +324,7 @@ describe('the reads kept for the next screen', () => {
         expect(getTableDetails).toHaveBeenCalledTimes(2)
         expect(keptTableWindow('p1', 't1', 'Rates')).toBe(window)
         expect(keptTableDetails('p1', 't1', 'Rates')).toEqual(details)
-        expect(keptTableTests('p1', 't1', 'Rates', true)).toBe(tests)
-        expect(keptTableTests('p1', 't1', 'Rates', false)).toBeUndefined()
+        expect(queryClient.getQueryData(tableTestsQuery('p1', 't1', 'Rates', true).queryKey)).toBe(tests)
+        expect(queryClient.getQueryData(tableTestsQuery('p1', 't1', 'Rates', false).queryKey)).toBeUndefined()
     })
 })

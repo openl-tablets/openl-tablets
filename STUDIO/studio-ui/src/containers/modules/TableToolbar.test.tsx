@@ -371,6 +371,20 @@ describe('TableToolbar', () => {
         await waitFor(() => expect(getTableTests).toHaveBeenCalledTimes(2))
         expect(await screen.findByTestId('table-test-test-9')).toHaveTextContent('GreetingTest')
     })
+    it('shows the tests it read of a table when the reader comes back to it from a table of another kind', async () => {
+        const { rerender } = await draw({ table: table('Rules') })
+        rerender(toolbar({ table: table('Spreadsheet', { id: 'table-2' }) }))
+        await act(async () => {})
+        rerender(toolbar({ table: table('Rules') }))
+        await act(async () => {})
+
+        expect(getTableTests).toHaveBeenCalledTimes(2)
+
+        // The table itself turned into another kind: what covers it is asked again.
+        rerender(toolbar({ table: table('Spreadsheet') }))
+        await waitFor(() => expect(getTableTests).toHaveBeenCalledTimes(3))
+    })
+
     it('asks what a test exercises once, and again only while the answer was empty', async () => {
         vi.mocked(getTableTargets).mockResolvedValue([{ id: 'rules-1', name: 'BankRating' }])
         const { rerender } = await draw({ table: table('Test') })

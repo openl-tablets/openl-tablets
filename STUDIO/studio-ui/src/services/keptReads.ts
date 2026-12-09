@@ -11,7 +11,6 @@ import {
     TABLE_PAGE_ROWS,
     type ModuleInfo,
     type TableDetails,
-    type TableTest,
 } from './modules'
 import { getProjectMigration, type ProjectMigration } from './migration'
 import { invalidateProjectIndex } from './projectIndex'
@@ -265,25 +264,8 @@ export const keptTableDetails = (projectId: string, tableId: string, moduleName:
  * The tests that cover a table, as known before the project compiled through, or after: a test may be written in
  * another module, so they are known once the project compiled.
  */
-const tableTestsQuery = (projectId: string, tableId: string, moduleName: string, compiled: boolean) =>
+export const tableTestsQuery = (projectId: string, tableId: string, moduleName: string, compiled: boolean) =>
     keptQuery(['tests', projectId, tableId, moduleName, compiled], () => getTableTests(projectId, tableId, moduleName))
-
-/** The tests that cover a table, read for a screen of it. */
-export const readTableTests = (
-    projectId: string,
-    tableId: string,
-    moduleName: string,
-    compiled: boolean,
-    { fresh = false } = {}
-): Promise<TableTest[]> => keptRead(tableTestsQuery(projectId, tableId, moduleName, compiled), fresh)
-
-/** The tests that cover a table as the editor last read them, when that read is still trusted. */
-export const keptTableTests = (
-    projectId: string,
-    tableId: string,
-    moduleName: string,
-    compiled: boolean
-): TableTest[] | undefined => keptValue(tableTestsQuery(projectId, tableId, moduleName, compiled).queryKey)
 
 /** What a migration would do for a project. */
 export const projectMigrationQuery = (projectId: string) =>
