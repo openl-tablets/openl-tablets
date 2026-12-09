@@ -14,7 +14,6 @@ import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.context.MessageSource;
 import org.springframework.context.NoSuchMessageException;
 import org.springframework.core.annotation.AnnotationUtils;
-import org.springframework.core.convert.ConversionFailedException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.HttpStatusCode;
 import org.springframework.stereotype.Service;
@@ -46,14 +45,12 @@ public class ExceptionMappingService {
 
     public BaseError processException(Exception ex) {
         return switch (ex) {
-            case ConversionFailedException error when error.getCause() instanceof RestRuntimeException rex ->
-                    processRestRuntimeException(rex);
             case ValidationException error -> handleBindingResult(error.getBindingResult());
             case ConstraintViolationException error ->
                     handleConstraintViolations(error.getConstraintViolations());
             case MethodArgumentNotValidException error ->
                     handleBindingResult(error.getBindingResult());
-            case RestRuntimeException error -> processRestRuntimeException(error);
+            case RestRuntimeException error -> mapCommonException(error.getHttpStatus(), error);
             case TypeMismatchException error -> handleTypeMismatchException(error);
             case Exception error when isSecurityException(error) -> mapCommonException(HttpStatus.FORBIDDEN, error);
             default -> {
@@ -69,10 +66,6 @@ public class ExceptionMappingService {
         return ex instanceof java.nio.file.AccessDeniedException ||
                 ex instanceof org.springframework.security.access.AccessDeniedException ||
                 ex instanceof SecurityException;
-    }
-
-    private BaseError processRestRuntimeException(RestRuntimeException ex) {
-        return mapCommonException(ex.getHttpStatus(), ex);
     }
 
     private ValidationError handleTypeMismatchException(TypeMismatchException ex) {
