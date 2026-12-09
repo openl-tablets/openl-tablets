@@ -1,15 +1,10 @@
 package org.openl.rules.webstudio.web;
 
-import static org.openl.rules.project.abstraction.ProjectTags.TAGS_FILE_NAME;
-
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
-import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
-import java.util.Optional;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -20,14 +15,11 @@ import org.openl.rules.project.abstraction.ResourceTransformer;
 import org.openl.rules.project.model.ProjectDescriptor;
 import org.openl.rules.repository.api.FileItem;
 import org.openl.util.IOUtils;
-import org.openl.util.PropertiesUtils;
-import org.openl.util.StringUtils;
 
 @RequiredArgsConstructor
 @Slf4j
 public class CopyProjectTransformer implements ResourceTransformer {
     private final String newProjectName;
-    private final Map<String, String> tags;
 
     @Override
     public InputStream transform(AProjectResource resource) throws ProjectException {
@@ -60,32 +52,9 @@ public class CopyProjectTransformer implements ResourceTransformer {
         return ProjectDescriptor.FILE_NAME.equals(resource.getInternalPath());
     }
 
+    /** The files are written as they are: a copy keeps the tags of the project it copies. */
     @Override
     public List<FileItem> transformChangedFiles(String rootPath, List<FileItem> changes) {
-        Optional<FileItem> tagsFile = changes.stream().filter(fileItem -> fileItem.getData().getName().equals(TAGS_FILE_NAME)).findFirst();
-        if (!tags.isEmpty() || tagsFile.isPresent()) {
-            var changesWithTags = new ArrayList<>(changes);
-            tagsFile.ifPresent(file -> IOUtils.closeQuietly(file.getStream()));
-            tagsFile.ifPresent(changesWithTags::remove);
-            try (var byteArrayOutputStream = new ByteArrayOutputStream()) {
-                PropertiesUtils.store(byteArrayOutputStream, tags.entrySet());
-                var inputStream = new ByteArrayInputStream(byteArrayOutputStream.toByteArray());
-                var fullName = new StringBuilder();
-                if (StringUtils.isNotBlank(rootPath)) {
-                    fullName.append(rootPath);
-                    if (! rootPath.endsWith("/")) {
-                        fullName.append('/');
-                    }
-                }
-                fullName.append(TAGS_FILE_NAME);
-                var newTagFile = new FileItem(fullName.toString(), inputStream);
-                changesWithTags.add(newTagFile);
-                return changesWithTags;
-            } catch (IOException e) {
-                log.warn(e.getMessage(), e);
-                return changes;
-            }
-        }
         return changes;
     }
 }

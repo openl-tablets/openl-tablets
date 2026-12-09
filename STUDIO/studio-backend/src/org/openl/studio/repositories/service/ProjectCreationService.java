@@ -540,7 +540,7 @@ public class ProjectCreationService {
             var folderAcl = folderAcl(targetRepository, folderOf(targetRepository, path, newName));
             var user = workspace.getUser();
             var targetProject = new AProject(targetRepository, designData);
-            targetProject.setResourceTransformer(new CopyProjectTransformer(newName, Map.of()));
+            targetProject.setResourceTransformer(new CopyProjectTransformer(newName));
             targetProject.update(sourceCopy, user);
             targetProject.setResourceTransformer(null);
             var copied = new RulesProject(user, workspace.getLocalWorkspace().getRepository(targetRepositoryId),
