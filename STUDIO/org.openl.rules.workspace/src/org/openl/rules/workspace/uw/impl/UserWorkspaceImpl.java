@@ -20,7 +20,6 @@ import lombok.extern.slf4j.Slf4j;
 import org.jspecify.annotations.Nullable;
 
 import org.openl.rules.common.ProjectException;
-import org.openl.rules.common.ProjectVersion;
 import org.openl.rules.project.abstraction.AProject;
 import org.openl.rules.project.abstraction.AProjectResource;
 import org.openl.rules.project.abstraction.LockEngine;
@@ -152,7 +151,7 @@ public class UserWorkspaceImpl implements UserWorkspace {
     @Override
     public void setProjectBranch(RulesProject project, String branch) throws ProjectException {
         var repositoryId = project.getDesignRepository().getId();
-        var projectName = getDesignProjectName(project);
+        var projectName = project.getDesignProjectName();
         var designProject = designTimeRepository.getBranchedProject(repositoryId, projectName)
                 .flatMap(branchedProject -> branchedProject.entry(branch))
                 .map(BranchedProject.BranchEntry::project)
@@ -666,10 +665,6 @@ public class UserWorkspaceImpl implements UserWorkspace {
         return mapping == null ? null : mapping.getInternalPath();
     }
 
-    private static String getDesignProjectName(RulesProject project) {
-        return project.getDesignProjectName();
-    }
-
     /**
      * Resolves a workspace copy that has no design counterpart in this refresh.
      *
@@ -802,19 +797,7 @@ public class UserWorkspaceImpl implements UserWorkspace {
      * was switched to another path but projects in workspace point to revision in the previous repository.
      */
     private boolean isVersionExistInHistory(RulesProject project) {
-        if (project.isLastVersion()) {
-            return true;
-        }
-
-        var version = project.getVersion();
-        var found = false;
-        for (ProjectVersion v : project.getVersions()) {
-            if (version.equals(v)) {
-                found = true;
-                break;
-            }
-        }
-        return found;
+        return project.isLastVersion() || project.getVersions().stream().anyMatch(project.getVersion()::equals);
     }
 
     @Override
