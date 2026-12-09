@@ -6,6 +6,7 @@ import java.util.concurrent.atomic.AtomicInteger;
 
 import lombok.extern.slf4j.Slf4j;
 import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
 import org.springframework.context.event.EventListener;
 import org.springframework.stereotype.Component;
 
@@ -41,7 +42,7 @@ public class TraceParameterRegistry {
      * @param param the parameter to register
      * @return unique ID for later retrieval
      */
-    public synchronized int register(ParameterWithValueDeclaration param) {
+    public int register(ParameterWithValueDeclaration param) {
         var id = counter.incrementAndGet();
         parameters.put(id, param);
         return id;
@@ -53,7 +54,7 @@ public class TraceParameterRegistry {
      * @param id the parameter ID
      * @return the parameter, or null if not found
      */
-    public ParameterWithValueDeclaration get(int id) {
+    public @Nullable ParameterWithValueDeclaration get(int id) {
         return parameters.get(id);
     }
 
@@ -63,7 +64,7 @@ public class TraceParameterRegistry {
      * <p>The id counter is not reset: keeping it monotonic across traces means a stale id held by the client
      * from a previous run is not found (404) rather than silently resolving to a different trace's parameter.
      */
-    public synchronized void clear() {
+    public void clear() {
         parameters.clear();
     }
 
