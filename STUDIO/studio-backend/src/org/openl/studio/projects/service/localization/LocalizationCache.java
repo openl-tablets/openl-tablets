@@ -66,7 +66,7 @@ public final class LocalizationCache {
                         dependency.getKey().getProjectFolder(),
                         textsOf(dependency.getValue())))
                 .toList();
-        var messages = new ProjectMessages(projectFolder, files, shared);
+        var messages = new ProjectMessages(files, shared);
         last = messages;
         return messages;
     }

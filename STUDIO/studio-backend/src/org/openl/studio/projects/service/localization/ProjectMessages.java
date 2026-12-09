@@ -57,7 +57,6 @@ public final class ProjectMessages {
         }
     }
 
-    private final Path folder;
     private final List<MessageFile> files;
     private final List<Shared> shared;
     private final List<String> keys;
@@ -65,12 +64,10 @@ public final class ProjectMessages {
     private final AtomicReference<@Nullable List<OpenLMessage>> problems = new AtomicReference<>();
 
     /**
-     * @param folder the folder of the project
      * @param files  the localization files of the project
      * @param shared the messages of the projects it depends on, the nearest first
      */
-    ProjectMessages(Path folder, List<MessageFile> files, List<Shared> shared) {
-        this.folder = folder;
+    ProjectMessages(List<MessageFile> files, List<Shared> shared) {
         this.files = files.stream().sorted(ProjectMessages::byLanguage).toList();
         this.shared = List.copyOf(shared);
         var all = new LinkedHashSet<String>();
@@ -80,11 +77,6 @@ public final class ProjectMessages {
             all.addAll(fileTexts.keySet());
         });
         this.keys = List.copyOf(all);
-    }
-
-    /** The folder of the project. */
-    public Path folder() {
-        return folder;
     }
 
     /** The files of the languages, the default one first, then the others by their tags. */
