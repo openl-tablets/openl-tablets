@@ -1,5 +1,6 @@
 package org.openl.rules.maven;
 
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -13,6 +14,8 @@ import org.apache.maven.model.Plugin;
 import org.apache.maven.project.MavenProject;
 import org.codehaus.plexus.util.xml.Xpp3Dom;
 
+import org.openl.rules.project.model.ProjectDescriptor;
+
 /**
  * Pure analysis of a classic (pom-ful) OpenL project: decides whether deleting its {@code pom.xml} is safe.
  * <p>
@@ -22,7 +25,9 @@ import org.codehaus.plexus.util.xml.Xpp3Dom;
  * <p>
  * Anything else that affects the build is a <b>blocker</b>: a per-project {@code openl-maven-plugin}
  * {@code <configuration>}/{@code <executions>}, any other plugin, {@code <profiles>}, custom
- * {@code <resources>}/{@code <finalName>}/source dirs, or project-level {@code <properties>}.
+ * {@code <resources>}/{@code <finalName>}/source dirs, or project-level {@code <properties>}. A project whose
+ * {@code rules.xml} is not in its own folder, such as one kept in {@code src/main/openl}, is blocked too: a pom-less
+ * project is found by that file, so it would change its coordinates or vanish.
  *
  * @author Yury Molchan
  */
@@ -56,6 +61,9 @@ final class PomlessConverter {
         var hoist = new ArrayList<Dependency>();
 
         analyzeProjectSections(model, blockers);
+        if (!hasRulesXmlInBasedir(project)) {
+            blockers.add("rules.xml is not in the project folder");
+        }
 
         var threshold = analyzeBuild(model.getBuild(), blockers);
 
@@ -82,6 +90,11 @@ final class PomlessConverter {
 
         return new Plan(project.getArtifactId(), project.getGroupId(), pomPath(project), blockers.isEmpty(),
                 rulesXmlDeps, hoist, blockers, threshold);
+    }
+
+    private static boolean hasRulesXmlInBasedir(MavenProject project) {
+        var basedir = project.getBasedir();
+        return basedir != null && Files.isRegularFile(basedir.toPath().resolve(ProjectDescriptor.FILE_NAME));
     }
 
     /**

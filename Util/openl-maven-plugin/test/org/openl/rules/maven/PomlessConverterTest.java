@@ -6,6 +6,10 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.File;
+import java.io.IOException;
+import java.io.UncheckedIOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
 
 import org.apache.maven.model.Build;
 import org.apache.maven.model.Dependency;
@@ -17,14 +21,30 @@ import org.apache.maven.model.Profile;
 import org.apache.maven.project.MavenProject;
 import org.codehaus.plexus.util.xml.Xpp3Dom;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 
 class PomlessConverterTest {
+
+    @TempDir
+    static Path root;
 
     private static MavenProject project(Model model) {
         var p = new MavenProject(model);
         p.setOriginalModel(model);
-        p.setFile(new File("/tmp/" + model.getArtifactId() + "/pom.xml"));
+        p.setFile(pomWithRulesXml(model.getArtifactId()));
         return p;
+    }
+
+    /** Returns the {@code pom.xml} of a project folder that keeps its {@code rules.xml} next to the pom. */
+    private static File pomWithRulesXml(String artifactId) {
+        var folder = root.resolve(artifactId);
+        try {
+            Files.createDirectories(folder);
+            Files.writeString(folder.resolve("rules.xml"), "<project><name>" + artifactId + "</name></project>");
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
+        return folder.resolve("pom.xml").toFile();
     }
 
     private static Model openlModel(String artifactId) {
@@ -62,6 +82,23 @@ class PomlessConverterTest {
         assertTrue(plan.blockers().isEmpty());
         assertTrue(plan.hoistDeps().isEmpty());
         assertEquals("clean", plan.artifactId());
+    }
+
+    @Test
+    void rulesXmlInSourceFolderBlocks() throws IOException {
+        var model = openlModel("classic");
+        model.setBuild(buildWith(openlPlugin()));
+        var project = new MavenProject(model);
+        project.setOriginalModel(model);
+        var folder = root.resolve("classic-layout");
+        var sources = Files.createDirectories(folder.resolve("src/main/openl"));
+        Files.writeString(sources.resolve("rules.xml"), "<project><name>classic</name></project>");
+        project.setFile(folder.resolve("pom.xml").toFile());
+
+        var plan = PomlessConverter.analyze(project);
+
+        assertFalse(plan.deletable(), "a pom-less project is found by the rules.xml in its own folder only");
+        assertTrue(plan.blockers().stream().anyMatch(b -> b.contains("rules.xml")));
     }
 
     @Test
@@ -202,7 +239,7 @@ class PomlessConverterTest {
 
         var project = new MavenProject(effective);
         project.setOriginalModel(raw);
-        project.setFile(new File("/tmp/managed/pom.xml"));
+        project.setFile(pomWithRulesXml("managed"));
 
         var plan = PomlessConverter.analyze(project);
 
@@ -235,7 +272,7 @@ class PomlessConverterTest {
 
         var project = new MavenProject(effective);
         project.setOriginalModel(raw);
-        project.setFile(new File("/tmp/propful/pom.xml"));
+        project.setFile(pomWithRulesXml("propful"));
 
         var plan = PomlessConverter.analyze(project);
 

@@ -434,3 +434,5 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
   without a message.
 * Fixed the JUnit reports of `openl:test` showing arrays as `[I@1b6d…` instead of their elements and times over 1000
   seconds as `1,234.5`, which report readers cannot parse.
+* Fixed `openl:pomless` converting a project whose `rules.xml` is in `src/main/openl`, which changed its published
+  coordinates or failed; such a project is now reported as blocked.
