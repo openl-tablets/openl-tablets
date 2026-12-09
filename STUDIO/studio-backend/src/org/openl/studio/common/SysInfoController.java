@@ -1,12 +1,19 @@
 package org.openl.studio.common;
 
+import java.util.Arrays;
+import java.util.Collections;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
+import java.util.Set;
+import java.util.TreeSet;
+import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServletRequest;
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import org.jspecify.annotations.Nullable;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -21,6 +28,16 @@ import org.openl.info.SysInfo;
 @RequestMapping(produces = MediaType.APPLICATION_JSON_VALUE)
 @Tag(name = "Info")
 public class SysInfoController {
+
+    /**
+     * The text that stands for a value the HTTP information hides.
+     */
+    private static final String MASK = "***";
+
+    /**
+     * The request headers whose values are hidden: they carry the cookies and the credentials of the request.
+     */
+    private static final Set<String> SECRET_HEADERS = secretHeaders();
 
     @Operation(summary = "info.get-sys-info.summary", description = "info.get-sys-info.desc")
     @GetMapping("/public/info/sys.json")
@@ -77,12 +94,12 @@ public class SysInfoController {
         context.put("VirtualServerName", servletContext.getVirtualServerName());
         info.put("ServletContext", context);
 
-        // The requested session id is left out on purpose: this endpoint is public, and the id identifies the
-        // session it came from.
+        // The requested session id, the cookie values and the credentials are left out on purpose: this endpoint is
+        // public, so a script on the page could read through it the HttpOnly session cookie and the authorization.
         info.put("RequestedSessionIdValid", request.isRequestedSessionIdValid());
         info.put("RequestedSessionIdFromCookie", request.isRequestedSessionIdFromCookie());
         info.put("RequestedSessionIdFromURL", request.isRequestedSessionIdFromURL());
-        info.put("Cookies", request.getCookies());
+        info.put("Cookies", maskCookies(request.getCookies()));
 
         info.put("CharacterEncoding", request.getCharacterEncoding());
         info.put("ContentType", request.getContentType());
@@ -94,8 +111,32 @@ public class SysInfoController {
         info.put("UserPrincipal", request.getUserPrincipal());
         info.put("AuthType", request.getAuthType());
 
-        info.put("Headers", headers);
+        info.put("Headers", maskHeaders(headers));
 
         return info;
+    }
+
+    private static Cookie @Nullable [] maskCookies(Cookie @Nullable [] cookies) {
+        if (cookies == null) {
+            return null;
+        }
+        return Arrays.stream(cookies).map(cookie -> {
+            var masked = (Cookie) cookie.clone();
+            masked.setValue(MASK);
+            return masked;
+        }).toArray(Cookie[]::new);
+    }
+
+    private static HttpHeaders maskHeaders(HttpHeaders headers) {
+        var masked = new HttpHeaders();
+        headers.forEach((name, values) -> masked.put(name,
+                SECRET_HEADERS.contains(name) ? Collections.nCopies(values.size(), MASK) : values));
+        return masked;
+    }
+
+    private static Set<String> secretHeaders() {
+        var names = new TreeSet<>(String.CASE_INSENSITIVE_ORDER);
+        names.addAll(List.of(HttpHeaders.COOKIE, HttpHeaders.AUTHORIZATION, HttpHeaders.PROXY_AUTHORIZATION));
+        return Collections.unmodifiableSet(names);
     }
 }
