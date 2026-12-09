@@ -218,7 +218,7 @@ public class ProjectRevisionChangesService {
             return answer(repository, changes.from(), changes.to(), null, filesOf(changes, folder), List.of());
         }
         var earlier = commitNamed(repository, folder, base);
-        var common = commonOfRevisions(repository, folder, base, revision);
+        var common = commonOfRevisions(repository, folder, base, earlier, revision);
         // A base of another history: the files the revision changed since both parted, as a pull request lists them
         var changes = repository.listChanges(folder, common == null ? base : common.getVersion(), revision);
         var conflicts = common == null || !withConflicts
@@ -241,17 +241,20 @@ public class ProjectRevisionChangesService {
     /**
      * The revision two revisions parted at, when neither of them is in the history of the other one: two revisions
      * of one line of history are compared with each other only.
+     *
+     * @param earlier the commit the base names
      */
     private static @Nullable FileData commonOfRevisions(BranchRepository repository,
                                                         String folder,
                                                         String base,
+                                                        @Nullable FileData earlier,
                                                         String revision) throws IOException {
         var common = repository.findCommonRevision(folder, base, revision);
         if (common == null) {
             return null;
         }
         // A revision made on the other one parted from it at that one: both are on one line of history
-        var onOneLine = common.getVersion().equals(versionOf(repository, folder, base))
+        var onOneLine = earlier != null && common.getVersion().equals(earlier.getVersion())
                 || common.getVersion().equals(versionOf(repository, folder, revision));
         return onOneLine ? null : common;
     }
@@ -325,12 +328,12 @@ public class ProjectRevisionChangesService {
      * @param common    the revision both parted at, or nothing when one is in the history of the other
      * @param conflicts the files that may conflict in a merge of both sides
      */
-    private ProjectRevisionChanges answer(Repository repository,
-                                          @Nullable FileData from,
-                                          @Nullable FileData to,
-                                          @Nullable FileData common,
-                                          List<ProjectRevisionChanges.ChangedFile> files,
-                                          List<String> conflicts) {
+    private static ProjectRevisionChanges answer(Repository repository,
+                                                 @Nullable FileData from,
+                                                 @Nullable FileData to,
+                                                 @Nullable FileData common,
+                                                 List<ProjectRevisionChanges.ChangedFile> files,
+                                                 List<String> conflicts) {
         var history = new HistoryRepositoryMapper(repository);
         return new ProjectRevisionChanges(from == null ? null : history.revisionOf(from),
                 to == null ? null : history.revisionOf(to),
