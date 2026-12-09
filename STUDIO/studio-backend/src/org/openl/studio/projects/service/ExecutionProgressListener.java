@@ -19,7 +19,7 @@ public interface ExecutionProgressListener {
     /**
      * Called when an error occurs during execution.
      *
-     * @param message error message
+     * @param message why the execution failed, never blank: a failure without a message is named by its type
      * @param cause   the cause of the error
      */
     default void onError(String message, Throwable cause) {

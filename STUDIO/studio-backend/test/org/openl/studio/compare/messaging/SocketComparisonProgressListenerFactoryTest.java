@@ -49,22 +49,4 @@ class SocketComparisonProgressListenerFactoryTest {
         verify(notificationService).notifyComparisonError(USER, COMPARISON_ID, "Cannot read the file");
         verifyNoMoreInteractions(notificationService);
     }
-
-    @Test
-    void namesAFailureThatCameWithoutAMessage() {
-        var listener = factory.create(USER, COMPARISON_ID);
-
-        listener.onError("  ", new IllegalStateException());
-
-        verify(notificationService).notifyComparisonError(USER, COMPARISON_ID, "IllegalStateException");
-    }
-
-    @Test
-    void namesAFailureWithNeitherMessageNorCause() {
-        var listener = factory.create(USER, COMPARISON_ID);
-
-        listener.onError(null, null);
-
-        verify(notificationService).notifyComparisonError(USER, COMPARISON_ID, "ERROR");
-    }
 }

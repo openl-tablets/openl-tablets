@@ -1,7 +1,6 @@
 package org.openl.studio.compare.messaging;
 
 import lombok.RequiredArgsConstructor;
-import org.jspecify.annotations.Nullable;
 import org.springframework.stereotype.Component;
 
 import org.openl.studio.projects.messaging.ProjectSocketNotificationService;
@@ -33,19 +32,8 @@ public class SocketComparisonProgressListenerFactory {
 
             @Override
             public void onError(String message, Throwable cause) {
-                socketNotificationService.notifyComparisonError(userName, comparisonId, reasonOf(message, cause));
+                socketNotificationService.notifyComparisonError(userName, comparisonId, message);
             }
         };
-    }
-
-    /**
-     * What to tell the user went wrong. A failure without a message would leave the screen with
-     * nothing to show, so it is named by what it is instead.
-     */
-    private static String reasonOf(@Nullable String message, @Nullable Throwable cause) {
-        if (message != null && !message.isBlank()) {
-            return message;
-        }
-        return cause == null ? ExecutionStatus.ERROR.name() : cause.getClass().getSimpleName();
     }
 }
