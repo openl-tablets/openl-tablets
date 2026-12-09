@@ -1,6 +1,7 @@
 package org.openl.rules.testmethod.export;
 
 import java.lang.reflect.Array;
+import java.util.ArrayList;
 import java.util.Collection;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -30,12 +31,14 @@ class ParameterExport extends BaseParameterExport {
                 List<List<FieldDescriptor>> nonEmptyFields,
                 Boolean skipEmptyParameters) {
 
-        var hasPrimaryKey = primaryKeyColumns(test.getTestSuite().getTests());
-        var lowestRight = writeHeaderForFields(sheet, start, test, nonEmptyFields, hasPrimaryKey);
+        var cases = test.getTestSuite().getTests();
+        var hasPrimaryKey = primaryKeyColumns(cases);
+        var keys = mapKeys(cases);
+        var lastColumn = getLastColumn(cases[0], nonEmptyFields, hasPrimaryKey, keys);
+        var lowestRight = writeHeaderForFields(sheet, start, cases, nonEmptyFields, hasPrimaryKey, keys, lastColumn);
         var rowNum = lowestRight.rowNum() + 1;
 
-        return writeValuesForFields(sheet, new Cursor(rowNum, start.colNum()), test, nonEmptyFields,
-                hasPrimaryKey);
+        return writeValuesForFields(sheet, rowNum, cases, nonEmptyFields, hasPrimaryKey, keys, lastColumn);
     }
 
     private static boolean[] primaryKeyColumns(TestDescription[] cases) {
@@ -55,9 +58,11 @@ class ParameterExport extends BaseParameterExport {
 
     private Cursor writeHeaderForFields(SXSSFSheet sheet,
                                         Cursor start,
-                                        TestUnitsResults test,
+                                        TestDescription[] cases,
                                         List<List<FieldDescriptor>> nonEmptyFields,
-                                        boolean[] hasPrimaryKey) {
+                                        boolean[] hasPrimaryKey,
+                                        List<@Nullable List<Object>> mapKeys,
+                                        int lastColumn) {
         var tasks = new TreeSet<>(WriteTask.BY_POSITION);
 
         var rowNum = start.rowNum();
@@ -65,8 +70,7 @@ class ParameterExport extends BaseParameterExport {
 
         tasks.add(new WriteTask(new Cursor(rowNum, colNum++), "ID", styles.header));
 
-        var testSuite = test.getTestSuite();
-        var params = testSuite.getTest(0).getExecutionParams();
+        var params = cases[0].getExecutionParams();
         for (var i = 0; i < params.length; i++) {
             var param = params[i];
             var fields = nonEmptyFields.get(i);
@@ -74,10 +78,9 @@ class ParameterExport extends BaseParameterExport {
             if (hasPrimaryKey[i]) {
                 tasks.add(new WriteTask(new Cursor(rowNum, colNum++), param.getName() + "._PK_", styles.header));
             }
-            var keys = mapKeys(testSuite.getTests(), i);
+            var keys = mapKeys.get(i);
             if (keys != null) {
-                colNum = addMapHeaderTasks(tasks, rowNum, colNum, param.getName(), keys,
-                        testSuite.getTests(), i);
+                colNum = addMapHeaderTasks(tasks, rowNum, colNum, param.getName(), keys, cases, i);
             } else if (fields == null || fields.isEmpty()) {
                 tasks.add(new WriteTask(new Cursor(rowNum, colNum++), param.getName(), styles.header));
             } else {
@@ -87,7 +90,7 @@ class ParameterExport extends BaseParameterExport {
 
         }
 
-        return performWrite(sheet, start, tasks, getLastColumn(test, nonEmptyFields, hasPrimaryKey));
+        return performWrite(sheet, start, tasks, lastColumn);
     }
 
     /**
@@ -124,6 +127,16 @@ class ParameterExport extends BaseParameterExport {
      * other value without fields is, under the name of the parameter alone. Laid out as a map it would take no
      * column at all, and the parameter would go unmentioned.
      */
+    private static List<@Nullable List<Object>> mapKeys(TestDescription[] cases) {
+        var count = cases[0].getExecutionParams().length;
+        var keys = new ArrayList<@Nullable List<Object>>(count);
+        for (var i = 0; i < count; i++) {
+            keys.add(mapKeys(cases, i));
+        }
+        return keys;
+    }
+
+    /** @see #mapKeys(TestDescription[]) */
     private static @Nullable List<Object> mapKeys(TestDescription[] cases, int paramNum) {
         if (!ClassUtils.isAssignable(cases[0].getExecutionParams()[paramNum].getType().getInstanceClass(), Map.class)) {
             return null;
@@ -220,16 +233,14 @@ class ParameterExport extends BaseParameterExport {
     }
 
     private int writeValuesForFields(Sheet sheet,
-                                     Cursor start,
-                                     TestUnitsResults test,
+                                     int rowNum,
+                                     TestDescription[] cases,
                                      List<List<FieldDescriptor>> nonEmptyFields,
-                                     boolean[] hasPrimaryKey) {
-        var rowNum = start.rowNum();
+                                     boolean[] hasPrimaryKey,
+                                     List<@Nullable List<Object>> mapKeys,
+                                     int lastColNum) {
         var colNum = FIRST_COLUMN;
-        var lastColNum = getLastColumn(test, nonEmptyFields, hasPrimaryKey);
-
-        var descriptions = test.getTestSuite().getTests();
-        for (TestDescription description : descriptions) {
+        for (TestDescription description : cases) {
             var tasks = new TreeSet<>(WriteTask.BY_POSITION);
 
             // ID
@@ -249,7 +260,7 @@ class ParameterExport extends BaseParameterExport {
                     addPrimaryKeyTasks(tasks, rowNum, colNum++, parameter, nonEmptyFields.get(p), maxHeight);
                 }
 
-                var keys = mapKeys(descriptions, p);
+                var keys = mapKeys.get(p);
                 if (keys != null) {
                     // Under the columns the whole table was laid out with: a key this case does not carry
                     // leaves its column empty rather than moving the values beside it.
@@ -452,17 +463,17 @@ class ParameterExport extends BaseParameterExport {
                 && parameter.getType().getInstanceClass().isInterface();
     }
 
-    private int getLastColumn(TestUnitsResults test,
-                              List<List<FieldDescriptor>> nonEmptyFields,
-                              boolean[] hasPrimaryKey) {
+    private static int getLastColumn(TestDescription first,
+                                     List<List<FieldDescriptor>> nonEmptyFields,
+                                     boolean[] hasPrimaryKey,
+                                     List<@Nullable List<Object>> mapKeys) {
         var lastColumn = FIRST_COLUMN; // ID column
-        var testSuite = test.getTestSuite();
-        var params = testSuite.getTest(0).getExecutionParams();
+        var params = first.getExecutionParams();
         for (var i = 0; i < params.length; i++) {
             if (hasPrimaryKey[i]) {
                 lastColumn++; // _PK_ column
             }
-            var keys = mapKeys(testSuite.getTests(), i);
+            var keys = mapKeys.get(i);
             var fields = nonEmptyFields.get(i);
             if (keys != null) {
                 // A column per key of the map, as the header lays them out.

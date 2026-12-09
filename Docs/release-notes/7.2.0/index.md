@@ -40,6 +40,7 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
 * The confirmation of deleting a tag type is translated and names the tag type.
 * Opening or refreshing the projects of a local design repository reads each project folder once instead of twice when
   its revision is checked.
+* Test results of Test tables with a map parameter and many test cases are exported faster.
 
 ### OpenL Maven Plugin
 
