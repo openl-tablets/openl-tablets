@@ -23,7 +23,7 @@ public class ArtefactPathImpl {
         }
     }
 
-    protected void appendToSegments(String pathAsString) {
+    private void appendToSegments(String pathAsString) {
         var len = pathAsString.length();
         var pos = 0;
         var end = 0;

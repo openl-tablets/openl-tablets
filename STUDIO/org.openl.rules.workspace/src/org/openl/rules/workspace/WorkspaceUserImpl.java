@@ -46,7 +46,7 @@ public class WorkspaceUserImpl implements WorkspaceUser {
     /**
      * Generates system safe user id.
      */
-    protected String generateUserId(String s) {
+    private static String generateUserId(String s) {
         var sb = new StringBuilder(32);
 
         for (var i = 0; i < s.length(); i++) {
@@ -66,8 +66,8 @@ public class WorkspaceUserImpl implements WorkspaceUser {
     }
 
     /**
-     * Restores the user name a system-safe user id was generated from — the inverse of
-     * {@link #generateUserId(String)}. The id doubles as the user's workspace folder name, so this is
+     * Restores the user name a system-safe user id was generated from — the inverse of the id the
+     * constructor generates. The id doubles as the user's workspace folder name, so this is
      * how a folder observed on disk leads back to its user.
      *
      * <p>An input this class could not have generated — an unmatched or empty {@code (hex)} escape —
