@@ -8,7 +8,10 @@ import {
     getComparison,
     getComparisonTable,
     mergeConflictWorkbook,
+    startConflictComparison,
+    startConflictVersionsComparison,
     startFileComparison,
+    startLocalHistoryComparison,
     startProjectComparison,
 } from './compare'
 import { jsonResponse } from 'testing/responses'
@@ -18,7 +21,7 @@ vi.mock('./apiCall', async (importOriginal) => {
     return { ...original, default: vi.fn(), readTaskResult: vi.fn() }
 })
 
-const OPTIONS = { throwError: true, suppressErrorPages: true }
+const OPTIONS = { throwError: true, suppressErrorPages: true, skipWorkspaceEvent: true }
 
 describe('compare service', () => {
     beforeEach(() => {
@@ -116,6 +119,21 @@ describe('compare service', () => {
         await dropComparison('cmp-1')
 
         expect(apiCall).toHaveBeenCalledWith('/compare/cmp-1', { method: 'DELETE' }, OPTIONS)
+    })
+
+    it('announces no change of the workspace for a comparison started or released', async () => {
+        vi.mocked(apiCall).mockResolvedValue({ id: 'cmp-1' })
+        const file = new File(['x'], 'x.xlsx')
+
+        await startFileComparison(file, file)
+        await startLocalHistoryComparison('p1', 'Main', 'h1', 'h2')
+        await startProjectComparison('p1', { path: 'a.xlsx' }, { path: 'a.xlsx' })
+        await startConflictVersionsComparison('p1', 'a.xlsx')
+        await startConflictComparison('p1', 'a.xlsx', 'ours', 'theirs')
+        await dropComparison('cmp-1')
+
+        expect(vi.mocked(apiCall).mock.calls).toHaveLength(6)
+        vi.mocked(apiCall).mock.calls.forEach(([, , options]) => expect(options).toEqual(OPTIONS))
     })
 
     it('names the topic the comparison reports its progress on', () => {

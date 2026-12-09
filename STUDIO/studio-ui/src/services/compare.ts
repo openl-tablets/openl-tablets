@@ -13,7 +13,8 @@ import type {
 import type { RawTableCell, RawTableCellData, RawTableCellStyle } from 'types/tables'
 import { jsonRequest } from './requests'
 
-const API_OPTIONS = { throwError: true, suppressErrorPages: true }
+// No request here changes the workspace, not even one that starts or releases a comparison, so none announces a change
+const API_OPTIONS = { throwError: true, suppressErrorPages: true, skipWorkspaceEvent: true }
 
 /** The topic a comparison reports its progress on. */
 export const comparisonStatusTopic = (comparisonId: string): string =>
@@ -427,7 +428,7 @@ export const mergeConflictWorkbook = async (
             ],
         }),
         // The merge changes nothing in the workspace, so it tells no other screen to read it again.
-        { ...API_OPTIONS, responseType: 'blob', skipWorkspaceEvent: true }
+        { ...API_OPTIONS, responseType: 'blob' }
     ) as Blob
 
 /**
