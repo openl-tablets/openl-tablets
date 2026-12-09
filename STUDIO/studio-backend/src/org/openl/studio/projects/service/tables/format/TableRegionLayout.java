@@ -643,7 +643,7 @@ public final class TableRegionLayout {
             return new TableRegions(regions, groups, signature, own);
         }
 
-        /** The type most of the values of each role in each line have, ties going to the type met first. */
+        /** The type most of the values of each role in each line have, ties going to the type declared first. */
         private Map<LineKey, RawTableValueType> lineTypes() {
             var counts = new HashMap<LineKey, Map<RawTableValueType, Integer>>();
             for (var row = 0; row < cells.length; row++) {
