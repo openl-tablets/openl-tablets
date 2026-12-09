@@ -49,7 +49,7 @@ import org.openl.security.acl.repository.SimpleRepositoryAclService;
 import org.openl.studio.audit.model.AuditEvent;
 
 @ExtendWith(MockitoExtension.class)
-class BulkAclOverwriteServiceImplTest {
+class BulkAclOverwriteServiceTest {
 
     private static final PrincipalSid JDOE = new PrincipalSid("jdoe");
     private static final GrantedAuthoritySid TESTERS = new GrantedAuthoritySid("Testers");
@@ -159,8 +159,8 @@ class BulkAclOverwriteServiceImplTest {
         verifyNoInteractions(groupManagementService);
     }
 
-    private BulkAclOverwriteServiceImpl service(List<AuditEvent> events) {
-        return new BulkAclOverwriteServiceImpl(userManagementService,
+    private BulkAclOverwriteService service(List<AuditEvent> events) {
+        return new BulkAclOverwriteService(userManagementService,
                 groupManagementService,
                 aclServiceProvider,
                 lockRegistry,

@@ -189,7 +189,7 @@ user or the group.
 - **Every writer reads the role before it changes it**, in the transaction of the change: the ACL controllers of
   projects and repositories (`AclProjectsController`, `AclRepositoriesController`, the roots included), the roles of
   a group saved in its editor (`ManagementController.saveGroup`) and the bulk overwrite
-  (`BulkAclOverwriteServiceImpl`). A role set again as it was announces nothing.
+  (`BulkAclOverwriteService`). A role set again as it was announces nothing.
 - **The bulk overwrite compares two snapshots.** It reads the roles on every root, repository and project before it
   runs and again after it, inside its transaction, and announces each difference, so a role a removed subject loses
   is a `roleRevoked` too. A role inside a project, on a folder or a file, is not compared: the overwrite never sets

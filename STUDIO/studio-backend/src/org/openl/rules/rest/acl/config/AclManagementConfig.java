@@ -14,10 +14,8 @@ import org.openl.rules.rest.acl.resolver.AlcSidValueArgumentResolver;
 import org.openl.rules.rest.acl.service.AclProjectsHelper;
 import org.openl.rules.rest.acl.service.AclProjectsHelperImpl;
 import org.openl.rules.rest.acl.service.AclRepositoriesHelper;
-import org.openl.rules.rest.acl.service.AclRepositoriesHelperImpl;
 import org.openl.rules.rest.acl.service.AclRoleAuditor;
 import org.openl.rules.rest.acl.service.BulkAclOverwriteService;
-import org.openl.rules.rest.acl.service.BulkAclOverwriteServiceImpl;
 import org.openl.rules.webstudio.security.SecureDeploymentRepositoryService;
 import org.openl.rules.webstudio.security.SecureDesignTimeRepository;
 import org.openl.rules.webstudio.service.GroupManagementService;
@@ -34,7 +32,7 @@ public class AclManagementConfig {
 
     @Bean
     public AclRepositoriesHelper aclRepositoriesHelper(RepositoryAclServiceProvider aclServiceProvider) {
-        return new AclRepositoriesHelperImpl(aclServiceProvider);
+        return new AclRepositoriesHelper(aclServiceProvider);
     }
 
     @Bean
@@ -73,7 +71,7 @@ public class AclManagementConfig {
                                                            SecureDeploymentRepositoryService deploymentRepositoryService,
                                                            JdbcSidManagingAclService aclService,
                                                            AclRoleAuditor aclRoleAuditor) {
-        return new BulkAclOverwriteServiceImpl(
+        return new BulkAclOverwriteService(
                 userManagementService,
                 groupManagementService,
                 aclServiceProvider,
