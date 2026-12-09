@@ -31,7 +31,6 @@ import org.openl.types.IMethodSignature;
 import org.openl.types.IOpenClass;
 import org.openl.types.IOpenMethodHeader;
 import org.openl.types.IParameterDeclaration;
-import org.openl.types.NullParameterDeclaration;
 import org.openl.types.impl.CompositeMethod;
 import org.openl.types.impl.ParameterDeclaration;
 import org.openl.types.java.JavaOpenClass;
@@ -244,7 +243,7 @@ public class Action extends FunctionalRow implements IAction {
                 .map(IOpenSourceCodeModule::getCode)
                 .orElse(null);
 
-        isSingleReturnParam = params.length == 1 && !NullParameterDeclaration.isAnyNull(params[0]) && params[0]
+        isSingleReturnParam = params.length == 1 && params[0]
                 .getName()
                 .equals(code);
 

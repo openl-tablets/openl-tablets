@@ -19,7 +19,6 @@ import org.openl.rules.helpers.DateRange;
 import org.openl.rules.helpers.INumberRange;
 import org.openl.rules.helpers.StringRange;
 import org.openl.types.IOpenClass;
-import org.openl.types.NullParameterDeclaration;
 import org.openl.types.java.JavaOpenClass;
 import org.openl.util.OpenClassUtils;
 
@@ -80,7 +79,7 @@ final class ConditionValueCast implements IOpenCast {
     static @Nullable IOpenClass findType(@NonNull ICondition condition, @NonNull IOpenClass expressionType) {
         var params = condition.getParams();
         var expressionClass = expressionType.getInstanceClass();
-        if (params.length != 1 || NullParameterDeclaration.isAnyNull(params) || expressionClass == null
+        if (params.length != 1 || expressionClass == null
                 || expressionType.isArray()) {
             return null;
         }

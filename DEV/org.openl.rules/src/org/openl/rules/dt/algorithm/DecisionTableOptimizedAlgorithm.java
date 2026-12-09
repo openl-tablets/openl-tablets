@@ -45,7 +45,6 @@ import org.openl.rules.helpers.StringRange;
 import org.openl.types.IOpenClass;
 import org.openl.types.IOpenField;
 import org.openl.types.IParameterDeclaration;
-import org.openl.types.NullParameterDeclaration;
 import org.openl.types.java.JavaOpenClass;
 import org.openl.util.ClassUtils;
 import org.openl.vm.IRuntimeEnv;
@@ -283,9 +282,6 @@ public class DecisionTableOptimizedAlgorithm implements IDecisionTableAlgorithm 
                                                     IOpenClass conditionMethodType,
                                                     IBindingContext bindingContext) {
         var params = condition.getParams();
-        if (NullParameterDeclaration.isAnyNull(params)) {
-            return DefaultConditionEvaluator.INSTANCE; // parameters defined with error cannot build evaluator
-        }
         IConditionEvaluator evaluator = null;
         if (params.length == 1) {
             evaluator = makeOneParameterEvaluator(condition, params, conditionMethodType, bindingContext);
