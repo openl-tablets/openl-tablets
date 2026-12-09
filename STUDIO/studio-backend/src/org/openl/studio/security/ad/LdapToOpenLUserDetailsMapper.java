@@ -107,7 +107,7 @@ public class LdapToOpenLUserDetailsMapper implements UserDetailsContextMapper {
                 .map(ctx::getStringAttribute)
                 .filter(username::equalsIgnoreCase)
                 .findFirst()
-                .orElseGet(username::toLowerCase);
+                .orElseGet(() -> username.toLowerCase(Locale.ROOT));
     }
 
     @Override

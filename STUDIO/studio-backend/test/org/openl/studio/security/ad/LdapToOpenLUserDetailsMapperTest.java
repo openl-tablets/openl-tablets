@@ -1,5 +1,6 @@
 package org.openl.studio.security.ad;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.mock;
@@ -8,6 +9,7 @@ import static org.mockito.Mockito.when;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import javax.naming.Name;
 import javax.naming.NamingEnumeration;
 import javax.naming.NamingException;
@@ -38,9 +40,11 @@ class LdapToOpenLUserDetailsMapperTest {
     private final NamingEnumeration<SearchResult> groupsSearch = mock(NamingEnumeration.class);
     private final DirContextOperations userData = mock(DirContextOperations.class);
     private LdapToOpenLUserDetailsMapper mapper;
+    private Locale locale;
 
     @BeforeEach
     void setUp() throws NamingException {
+        locale = Locale.getDefault();
         var delegate = mock(UserDetailsContextMapper.class);
         when(delegate.mapUserFromContext(any(), anyString(), any()))
                 .thenReturn(new User("admin", "", List.of()));
@@ -63,6 +67,7 @@ class LdapToOpenLUserDetailsMapperTest {
     @AfterEach
     void tearDown() {
         AuthenticationHolder.clear();
+        Locale.setDefault(locale);
     }
 
     @Test
@@ -93,5 +98,14 @@ class LdapToOpenLUserDetailsMapperTest {
 
         verify(groupsSearch).close();
         verify(context).close();
+    }
+
+    @Test
+    void lowercasesTheUsernameRegardlessOfTheDefaultLocale() {
+        Locale.setDefault(Locale.forLanguageTag("tr"));
+
+        var user = mapper.mapUserFromContext(userData, "ADMIN", List.of());
+
+        assertEquals("admin", user.getUsername());
     }
 }
