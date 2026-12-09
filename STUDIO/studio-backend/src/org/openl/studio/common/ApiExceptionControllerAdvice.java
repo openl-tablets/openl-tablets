@@ -23,14 +23,12 @@ import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.ResponseStatus;
-import org.springframework.web.context.request.RequestAttributes;
 import org.springframework.web.context.request.ServletWebRequest;
 import org.springframework.web.context.request.WebRequest;
 import org.springframework.web.multipart.MaxUploadSizeExceededException;
 import org.springframework.web.multipart.MultipartException;
 import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExceptionHandler;
 import org.springframework.web.util.UrlPathHelper;
-import org.springframework.web.util.WebUtils;
 
 import org.openl.excel.parser.markdown.MarkdownWriteException;
 import org.openl.rules.lang.xls.WorkbookChangedOutsideException;
@@ -67,19 +65,15 @@ public class ApiExceptionControllerAdvice extends ResponseEntityExceptionHandler
     private final ApplicationEventPublisher eventPublisher;
 
     @ExceptionHandler(ValidationException.class)
-    public ResponseEntity<ValidationError> handleAllRestRuntimeExceptions(ValidationException e, WebRequest request) {
-        return buildErrorResponse(e,
-                (ValidationError) exceptionMappingService.processException(e),
-                HttpStatus.BAD_REQUEST,
-                request);
+    public ResponseEntity<ValidationError> handleValidationException(ValidationException e) {
+        return new ResponseEntity<>((ValidationError) exceptionMappingService.processException(e),
+                HttpStatus.BAD_REQUEST);
     }
 
     @ExceptionHandler(ConstraintViolationException.class)
-    public ResponseEntity<ValidationError> handleConstraintViolationException(ConstraintViolationException e, WebRequest request) {
-        return buildErrorResponse(e,
-                (ValidationError) exceptionMappingService.processException(e),
-                HttpStatus.BAD_REQUEST,
-                request);
+    public ResponseEntity<ValidationError> handleConstraintViolationException(ConstraintViolationException e) {
+        return new ResponseEntity<>((ValidationError) exceptionMappingService.processException(e),
+                HttpStatus.BAD_REQUEST);
     }
 
     @ExceptionHandler(RestRuntimeException.class)
@@ -89,7 +83,7 @@ public class ApiExceptionControllerAdvice extends ResponseEntityExceptionHandler
         if (httpStatus == HttpStatus.FORBIDDEN) {
             recordDenial(request, error);
         }
-        return buildErrorResponse(e, error, httpStatus, request);
+        return new ResponseEntity<>(error, httpStatus);
     }
 
     /**
@@ -295,16 +289,6 @@ public class ApiExceptionControllerAdvice extends ResponseEntityExceptionHandler
             }
         }
         return false;
-    }
-
-    private <T extends BaseError> ResponseEntity<T> buildErrorResponse(Exception e,
-                                                                       T body,
-                                                                       HttpStatusCode status,
-                                                                       WebRequest request) {
-        if (HttpStatus.INTERNAL_SERVER_ERROR == status) {
-            request.setAttribute(WebUtils.ERROR_EXCEPTION_ATTRIBUTE, e, RequestAttributes.SCOPE_REQUEST);
-        }
-        return new ResponseEntity<>(body, status);
     }
 
     @Override

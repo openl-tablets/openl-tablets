@@ -321,8 +321,7 @@ class ApiExceptionControllerAdviceTest {
             violations = new ConstraintViolationException(found);
         }
 
-        var response = advice().handleConstraintViolationException(violations,
-                new ServletWebRequest(new MockHttpServletRequest()));
+        var response = advice().handleConstraintViolationException(violations);
 
         var error = assertInstanceOf(ValidationError.class, response.getBody());
         assertEquals(HttpStatus.BAD_REQUEST, response.getStatusCode());
