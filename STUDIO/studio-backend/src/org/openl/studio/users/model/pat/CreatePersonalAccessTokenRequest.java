@@ -1,6 +1,7 @@
 package org.openl.studio.users.model.pat;
 
 import java.time.Instant;
+import jakarta.validation.constraints.Future;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 
@@ -16,5 +17,6 @@ public record CreatePersonalAccessTokenRequest(
         String name,
 
         @Schema(description = "pat.field.expires-at.desc")
+        @Future(message = "{openl.constraints.pat.expires-at.future.message}")
         Instant expiresAt) {
 }

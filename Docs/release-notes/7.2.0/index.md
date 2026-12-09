@@ -396,6 +396,8 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
   forever.
 * Fixed OpenL Studio logging the same authentication error with a stack trace on every request of a session after one
   sign-in failed because the user directory was unavailable.
+* Fixed creating a personal access token with an expiration date in the past failing with an internal server error; it
+  is now refused as a bad request.
 
 ### OpenL Rule Services
 
