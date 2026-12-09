@@ -232,21 +232,31 @@ export const ProjectsTree = ({
         }
     }, [filtered])
 
+    // Counts the reads of the index: only the latest one answers, and none once the tree is gone.
+    const indexReads = useRef(0)
     const load = useCallback(() => {
+        const read = ++indexReads.current
         setError(null)
         getProjectIndex()
-            .then(index => setSelfProjects(index.projects))
+            .then(index => {
+                if (read === indexReads.current) {
+                    setSelfProjects(index.projects)
+                }
+            })
             .catch((e: unknown) => {
-                setSelfProjects([])
-                setError(errorMessage(e))
+                if (read === indexReads.current) {
+                    setSelfProjects([])
+                    setError(errorMessage(e))
+                }
             })
     }, [])
 
     useEffect(() => {
         if (controlled) {
-            return
+            return undefined
         }
         load()
+        return () => { indexReads.current += 1 }
     }, [controlled, load, reloadToken])
 
     // The projects whose files are being read, the first time or again. Files already read are read again where they

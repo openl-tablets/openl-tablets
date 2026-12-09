@@ -312,6 +312,34 @@ describe('ProjectsTree', () => {
         expect(screen.queryByTestId('tree-project-p1')).not.toBeInTheDocument()
     })
 
+    it('shows the projects of the latest read when an earlier one answers last', async () => {
+        let answerFirst!: (index: Awaited<ReturnType<typeof getProjectIndex>>) => void
+        vi.mocked(getProjectIndex)
+            .mockReturnValueOnce(new Promise(resolve => { answerFirst = resolve }))
+            .mockResolvedValueOnce({ projects: [projects[0]!], statuses: [], projectIndexHealth: {} })
+        const { rerender } = await renderTree({ reloadToken: 1 })
+
+        rerender(
+            <ProjectsTree
+                filters={picks()}
+                onClearFilters={vi.fn()}
+                onOpenGroup={vi.fn()}
+                onOpenProject={vi.fn()}
+                reloadToken={2}
+                repositories={repositories}
+            />
+        )
+        await act(async () => { await new Promise(resolve => setTimeout(resolve, 0)) })
+        await act(async () => {
+            answerFirst({ projects: [projects[1]!], statuses: [], projectIndexHealth: {} })
+            await new Promise(resolve => setTimeout(resolve, 0))
+        })
+
+        expect(getProjectIndex).toHaveBeenCalledTimes(2)
+        expect(screen.getByText('Design')).toBeInTheDocument()
+        expect(screen.queryByText('Git Flat')).not.toBeInTheDocument()
+    })
+
     it('uses the projects the screen supplies, without reading the index a second time', async () => {
         await renderTree({ projects })
 
