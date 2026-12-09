@@ -387,9 +387,9 @@ public final class KafkaService implements Runnable {
         }
     }
 
-    private void setDltHeaders(ConsumerRecord<String, RequestMessage> consumerRecord,
-                               Exception e,
-                               ProducerRecord<?, ?> dltRecord) {
+    void setDltHeaders(ConsumerRecord<String, RequestMessage> consumerRecord,
+                       @Nullable Exception e,
+                       ProducerRecord<?, ?> dltRecord) {
         dltRecord.headers()
                 .add(KafkaHeaders.DLT_ORIGINAL_MESSAGE_KEY,
                         consumerRecord.key() == null ? null : consumerRecord.key().getBytes(StandardCharsets.UTF_8));
@@ -405,11 +405,6 @@ public final class KafkaService implements Runnable {
         setDltHeadersForException(dltRecord, consumerRecord.value().getException());
 
         setDltHeadersForException(dltRecord, e);
-
-        if (consumerRecord.key() != null) {
-            dltRecord.headers()
-                    .add(KafkaHeaders.DLT_ORIGINAL_MESSAGE_KEY, consumerRecord.key().getBytes(StandardCharsets.UTF_8));
-        }
     }
 
     private void setDltHeadersForException(ProducerRecord<?, ?> dltRecord, Exception exception) {
