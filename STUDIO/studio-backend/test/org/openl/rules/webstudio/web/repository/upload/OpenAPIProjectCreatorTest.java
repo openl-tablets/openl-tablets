@@ -152,6 +152,33 @@ class OpenAPIProjectCreatorTest {
     }
 
     @Test
+    void keepsTheReasonABrokenFileIsRefused() throws Exception {
+        var projectFile = new ProjectFile("openapi.json",
+                new ByteArrayInputStream("{\"openapi\": \"3.0.1\", \"paths\": ".getBytes(StandardCharsets.UTF_8)));
+        var projectCreator = new OpenAPIProjectCreator(tempRepo,
+                projectFile,
+                "broken",
+                "broken",
+                userWorkspaceMock,
+                DEFAULT_COMMENT,
+                MOCK_MODEL_PATH,
+                MOCK_ALGORITHM_PATH,
+                MOCK_MODEL_NAME,
+                MOCK_ALGORITHM_NAME,
+                Map.of());
+        try {
+            Throwable reason = assertThrows(ProjectException.class, projectCreator::createRulesProject);
+            while (reason.getCause() != null) {
+                reason = reason.getCause();
+            }
+
+            assertEquals("Error creating the project, uploaded file has invalid structure.", reason.getMessage());
+        } finally {
+            projectCreator.destroy();
+        }
+    }
+
+    @Test
     void rejectsFileWithoutExtension() {
         var projectFile = new ProjectFile("schema", new ByteArrayInputStream(new byte[0]));
         try {
