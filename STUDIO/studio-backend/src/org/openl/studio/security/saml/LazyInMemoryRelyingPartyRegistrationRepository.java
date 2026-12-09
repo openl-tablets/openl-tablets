@@ -11,6 +11,7 @@ import java.security.cert.X509Certificate;
 import java.security.spec.PKCS8EncodedKeySpec;
 import java.time.Duration;
 import java.util.Base64;
+import java.util.Collections;
 import java.util.Iterator;
 
 import lombok.extern.slf4j.Slf4j;
@@ -132,7 +133,7 @@ public class LazyInMemoryRelyingPartyRegistrationRepository implements RelyingPa
     }
 
     /**
-     * Returns an iterator over elements of type {@code T}.
+     * Returns an iterator over the relying party registrations, empty while the sign-in cannot be set up.
      * Initializes RelyingPartyRegistration if it has not been created yet.
      *
      * @return an Iterator.
@@ -142,6 +143,8 @@ public class LazyInMemoryRelyingPartyRegistrationRepository implements RelyingPa
         if (relyingPartyRegistrationRepository == null) {
             init();
         }
-        return relyingPartyRegistrationRepository != null ? relyingPartyRegistrationRepository.iterator() : null;
+        return relyingPartyRegistrationRepository != null
+                ? relyingPartyRegistrationRepository.iterator()
+                : Collections.emptyIterator();
     }
 }
