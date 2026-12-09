@@ -157,10 +157,22 @@ const TestsLaunch: React.FC<LaunchProps<TestsLaunchDetail>> = ({ detail, project
             width={380}
             footer={(
                 <>
-                    <Button data-testid="tests-start" loading={starting && !savingFile} onClick={start} type="primary">
+                    {/* One run at a time: the other button waits while one is started or saved. */}
+                    <Button
+                        data-testid="tests-start"
+                        disabled={starting && savingFile}
+                        loading={starting && !savingFile}
+                        onClick={start}
+                        type="primary"
+                    >
                         {t('tests.start')}
                     </Button>
-                    <Button data-testid="tests-into-file" loading={savingFile} onClick={startIntoFile}>
+                    <Button
+                        data-testid="tests-into-file"
+                        disabled={starting && !savingFile}
+                        loading={savingFile}
+                        onClick={startIntoFile}
+                    >
                         {t('tests.intoFile')}
                     </Button>
                 </>

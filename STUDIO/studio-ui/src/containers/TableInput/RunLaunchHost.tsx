@@ -218,12 +218,15 @@ const RunLaunch: React.FC<LaunchProps<TableLaunchDetail>> = ({ detail, project, 
                     label: t('run.start'),
                     primary: true,
                     loading: starting && savingFile === null,
+                    // One execution at a time: the other action waits while one is started or saved.
+                    disabled: starting && savingFile !== null,
                     run: value => start(value).catch(startError => setError(errorMessage(startError))),
                 },
                 {
                     key: 'run-into-file',
                     label: testTable && !runTable ? t('tests.intoFile') : t('run.intoFile'),
                     loading: savingFile !== null,
+                    disabled: starting && savingFile === null,
                     run: startIntoFile,
                 },
             ]}

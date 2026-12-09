@@ -265,4 +265,15 @@ describe('TestsLaunchHost', () => {
         expect(save).not.toHaveBeenCalled()
         expect(screen.queryByTestId('launch-error')).toBeNull()
     })
+
+    it('offers no second run while one is being saved', async () => {
+        reported.status = 'STARTED'
+        probe.mockRejectedValue(new ResultNotReadyError())
+        render(<TestsLaunchHost />)
+        await open({ tableId: 't1' })
+        await userEvent.click(await screen.findByTestId('tests-into-file'))
+        await waitFor(() => expect(probe).toHaveBeenCalled())
+
+        expect(screen.getByTestId('tests-start')).toBeDisabled()
+    })
 })

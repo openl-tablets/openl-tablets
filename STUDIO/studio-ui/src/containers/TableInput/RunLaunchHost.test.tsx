@@ -532,4 +532,16 @@ describe('RunLaunchHost', () => {
         expect(save).not.toHaveBeenCalled()
         expect(screen.queryByTestId('launch-error')).toBeNull()
     })
+
+    it('offers no second run while one is being saved', async () => {
+        progress.current = { status: 'STARTED', error: null, subscribed: true }
+        inputRead.mockResolvedValue(ruleTable)
+        workbookProbe.mockRejectedValue(new ResultNotReadyError())
+        render(<RunLaunchHost />)
+        await open()
+        await userEvent.click(await screen.findByTestId('run-into-file'))
+        await waitFor(() => expect(workbookProbe).toHaveBeenCalled())
+
+        expect(screen.getByTestId('run-start')).toBeDisabled()
+    })
 })
