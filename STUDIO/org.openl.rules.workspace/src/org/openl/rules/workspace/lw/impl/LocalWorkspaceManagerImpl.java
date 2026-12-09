@@ -42,7 +42,7 @@ public class LocalWorkspaceManagerImpl implements LocalWorkspaceManager, LocalWo
     private final boolean inPlace;
 
     // User name -> user workspace
-    private final Map<String, LocalWorkspaceImpl> localWorkspaces = new HashMap<>();
+    private final Map<String, LocalWorkspaceImpl> localWorkspaces = new ConcurrentHashMap<>();
 
     // User name -> metainfo registry. Registries are shared by all sessions of a user and are retained
     // for the JVM lifetime, so workspace instance churn cannot fork the local-changes state.

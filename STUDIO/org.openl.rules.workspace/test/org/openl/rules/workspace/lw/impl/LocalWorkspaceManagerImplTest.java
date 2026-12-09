@@ -1,5 +1,6 @@
 package org.openl.rules.workspace.lw.impl;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotSame;
 import static org.junit.jupiter.api.Assertions.assertSame;
@@ -8,6 +9,12 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import java.io.File;
 import java.io.IOException;
 import java.nio.file.Files;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.IdentityHashMap;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -15,6 +22,7 @@ import org.junit.jupiter.api.io.TempDir;
 
 import org.openl.rules.repository.api.UserInfo;
 import org.openl.rules.workspace.WorkspaceUserImpl;
+import org.openl.rules.workspace.lw.LocalWorkspace;
 
 class LocalWorkspaceManagerImplTest {
     @TempDir
@@ -82,5 +90,33 @@ class LocalWorkspaceManagerImplTest {
         manager.refreshMetainfoRegistry("user.1");
         assertFalse(Files.exists(userDir.resolve("stray")));
         assertSame(workspace.getMetainfoRegistry(), manager.getWorkspace("user.1").getMetainfoRegistry());
+    }
+
+    @Test
+    void createsOneWorkspacePerUserUnderConcurrentAccess() throws Exception {
+        var threads = 16;
+        var usersPerThread = 50;
+        var start = new CountDownLatch(1);
+        var workspaces = Collections.synchronizedMap(new IdentityHashMap<LocalWorkspace, String>());
+        try (var executor = Executors.newFixedThreadPool(threads)) {
+            var futures = new ArrayList<Future<?>>();
+            for (var t = 0; t < threads; t++) {
+                var thread = t;
+                futures.add(executor.submit(() -> {
+                    start.await();
+                    for (var u = 0; u < usersPerThread; u++) {
+                        var userId = "user" + (thread * usersPerThread + u);
+                        workspaces.put(manager.getWorkspace(userId), userId);
+                        workspaces.put(manager.getWorkspace(userId), userId);
+                    }
+                    return null;
+                }));
+            }
+            start.countDown();
+            for (var future : futures) {
+                future.get();
+            }
+        }
+        assertEquals(threads * usersPerThread, workspaces.size(), "One workspace instance per user.");
     }
 }
