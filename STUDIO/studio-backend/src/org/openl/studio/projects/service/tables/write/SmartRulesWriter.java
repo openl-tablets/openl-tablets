@@ -39,49 +39,46 @@ public class SmartRulesWriter extends ExecutableTableWriter<SmartRulesView> {
     }
 
     @Override
-    @SuppressWarnings({"unchecked", "rawtypes"})
     protected void updateBusinessBody(SmartRulesView tableView) {
         var tableBody = getGridTable(IXlsTableNames.VIEW_BUSINESS);
-        writeConditionHeaders(tableBody, tableView);
+        var width = writeConditionHeaders(tableBody, tableView);
         var row = 1;
-        var colMax = 0;
         for (var rule : tableView.rules) {
-            var col = 0;
-            for (var header : tableView.headers) {
-                var value = rule.get(header.title);
-                if (header.width == 2) {
-                    Map<String, Object> map = value instanceof Map mapped ? mapped : Map.of();
-                    createOrUpdateCell(tableBody,
-                            buildCellKey(col++, row),
-                            map.get(SmartRulesTableReader.RANGE_RULE_MIN));
-                    createOrUpdateCell(tableBody,
-                            buildCellKey(col++, row),
-                            map.get(SmartRulesTableReader.RANGE_RULE_MAX));
-                } else {
-                    createOrUpdateCell(tableBody, buildCellKey(col++, row), value);
-                }
-            }
-            colMax = Math.max(colMax, col);
-            row++;
+            writeRule(tableBody, row++, tableView.headers, rule);
         }
 
         if (isUpdateMode()) {
-            removeUnusedCells(tableBody, colMax, row);
+            // clean up removed columns
+            removeColumnsFrom(tableBody, width);
+
+            // clean up removed rows
+            removeRowsFrom(tableBody, row);
         }
     }
 
     /**
-     * Removes the columns and the rows of the table body beyond the written ones.
+     * Writes the values of a rule into a row of the body: one column for each header, two for a range, its minimum
+     * and its maximum.
      */
-    private void removeUnusedCells(IGridTable tableBody, int colMax, int row) {
-        // clean up removed columns
-        removeColumnsFrom(tableBody, colMax);
-
-        // clean up removed rows
-        removeRowsFrom(tableBody, row);
+    private void writeRule(IGridTable tableBody, int row, List<SmartRulesHeaderView> headers,
+                           Map<String, Object> rule) {
+        var col = 0;
+        for (var header : headers) {
+            var value = rule.get(header.title);
+            if (header.width == 2) {
+                var range = value instanceof Map<?, ?> map ? map : Map.of();
+                createOrUpdateCell(tableBody, buildCellKey(col++, row),
+                        range.get(SmartRulesTableReader.RANGE_RULE_MIN));
+                createOrUpdateCell(tableBody, buildCellKey(col++, row),
+                        range.get(SmartRulesTableReader.RANGE_RULE_MAX));
+            } else {
+                createOrUpdateCell(tableBody, buildCellKey(col++, row), value);
+            }
+        }
     }
 
-    private void writeConditionHeaders(IGridTable tableBody, SmartRulesView tableView) {
+    /** Writes the titles of the columns, a range title merged over its two columns, and answers their count. */
+    private int writeConditionHeaders(IGridTable tableBody, SmartRulesView tableView) {
         var col = 0;
         var mergeRegions = new ArrayList<IGridRegion>();
         for (var header : tableView.headers) {
@@ -97,6 +94,7 @@ public class SmartRulesWriter extends ExecutableTableWriter<SmartRulesView> {
             }
         }
         applyMergeRegions(tableBody, mergeRegions);
+        return col;
     }
 
     private void updateHeaderWidth(SmartRulesHeaderView header, List<LinkedHashMap<String, Object>> rules) {
@@ -119,23 +117,7 @@ public class SmartRulesWriter extends ExecutableTableWriter<SmartRulesView> {
                     .getConditionHeaders(LogicalTableHelper.logicalTable(tableBody.getRow(0)));
             var row = GridRegionUtils.height(tableBody.getRegion());
             for (var rule : tableAppend.getRules()) {
-                var col = 0;
-                for (var header : headers) {
-                    var value = rule.get(header.title);
-                    if (header.width == 2) {
-                        @SuppressWarnings("unchecked")
-                        Map<String, Object> map = value instanceof Map ? (Map<String, Object>) value : Map.of();
-                        createOrUpdateCell(tableBody,
-                                buildCellKey(col++, row),
-                                map.get(SmartRulesTableReader.RANGE_RULE_MIN));
-                        createOrUpdateCell(tableBody,
-                                buildCellKey(col++, row),
-                                map.get(SmartRulesTableReader.RANGE_RULE_MAX));
-                    } else {
-                        createOrUpdateCell(tableBody, buildCellKey(col++, row), value);
-                    }
-                }
-                row++;
+                writeRule(tableBody, row++, headers, rule);
             }
         });
     }

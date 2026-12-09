@@ -9,6 +9,11 @@ import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
+import org.openl.studio.projects.model.tables.ArgumentView;
+import org.openl.studio.projects.model.tables.SimpleRuleHeaderView;
+import org.openl.studio.projects.model.tables.SimpleRulesView;
+import org.openl.studio.projects.model.tables.SmartRulesHeaderView;
+import org.openl.studio.projects.model.tables.SmartRulesView;
 import org.openl.studio.projects.model.tables.SpreadsheetCellView;
 import org.openl.studio.projects.model.tables.SpreadsheetColumnView;
 import org.openl.studio.projects.model.tables.SpreadsheetRowView;
@@ -48,6 +53,48 @@ class TypedTableUpdateTest {
                 row("A", "e")), rawSource(project));
     }
 
+    @Test
+    void keepsTheTitlesOfSimpleRulesLeftWithNoRule() throws Exception {
+        var project = project("simple", new String[][]{
+                {"SimpleRules String Price(String make)", null},
+                {"make", "Price"},
+                {"Audi", "100"}});
+
+        new SimpleRulesWriter(TableTestProjects.onlyTable(project)).write(SimpleRulesView.builder()
+                .name("Price")
+                .returnType("String")
+                .args(List.of(argument("String", "make")))
+                .headers(List.of(SimpleRuleHeaderView.builder().title("make").build(),
+                        SimpleRuleHeaderView.builder().title("Price").build()))
+                .rules(List.of())
+                .build());
+
+        assertEquals(List.of(
+                row("SimpleRules String Price(String make)", null),
+                row("make", "Price")), rawSource(project));
+    }
+
+    @Test
+    void keepsTheTitlesOfSmartRulesLeftWithNoRule() throws Exception {
+        var project = project("smart", new String[][]{
+                {"SmartRules String Price(String make)", null},
+                {"make", "Price"},
+                {"Audi", "100"}});
+
+        new SmartRulesWriter(TableTestProjects.onlyTable(project)).write(SmartRulesView.builder()
+                .name("Price")
+                .returnType("String")
+                .args(List.of(argument("String", "make")))
+                .headers(List.of(SmartRulesHeaderView.builder().title("make").build(),
+                        SmartRulesHeaderView.builder().title("Price").build()))
+                .rules(List.of())
+                .build());
+
+        assertEquals(List.of(
+                row("SmartRules String Price(String make)", null),
+                row("make", "Price")), rawSource(project));
+    }
+
     private Path project(String name, String[][] grid) throws Exception {
         return TableTestProjects.writeProject(tempDir.resolve(name), name, "Rules", grid);
     }
@@ -60,4 +107,9 @@ class TypedTableUpdateTest {
     private static List<String> row(String... cells) {
         return Arrays.asList(cells);
     }
+
+    private static ArgumentView argument(String type, String name) {
+        return ArgumentView.builder().type(type).name(name).build();
+    }
 }
+

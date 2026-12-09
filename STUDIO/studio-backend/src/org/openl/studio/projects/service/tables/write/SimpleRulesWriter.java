@@ -14,6 +14,7 @@ import org.openl.rules.table.GridRegionUtils;
 import org.openl.rules.table.IGridTable;
 import org.openl.rules.table.IOpenLTable;
 import org.openl.rules.table.LogicalTableHelper;
+import org.openl.studio.projects.model.tables.ARuleHeaderView;
 import org.openl.studio.projects.model.tables.SimpleRulesAppend;
 import org.openl.studio.projects.model.tables.SimpleRulesView;
 import org.openl.studio.projects.service.tables.read.SimpleRulesTableReader;
@@ -55,19 +56,13 @@ public class SimpleRulesWriter extends ExecutableTableWriter<SimpleRulesView> {
             unmergeSplitValues(tableBody, tableView);
         }
         var row = 1;
-        var colMax = 0;
         for (var rule : tableView.rules) {
-            var col = 0;
-            for (var header : tableView.headers) {
-                createOrUpdateCell(tableBody, buildCellKey(col++, row), rule.get(header.title));
-            }
-            colMax = Math.max(colMax, col);
-            row++;
+            writeRule(tableBody, row++, tableView.headers, rule);
         }
 
         if (isUpdateMode()) {
             // clean up removed columns
-            removeColumnsFrom(tableBody, colMax);
+            removeColumnsFrom(tableBody, tableView.headers.size());
 
             // clean up removed rows
             removeRowsFrom(tableBody, row);
@@ -122,13 +117,18 @@ public class SimpleRulesWriter extends ExecutableTableWriter<SimpleRulesView> {
                     .getConditionHeaders(LogicalTableHelper.logicalTable(tableBody.getRow(0)));
             var row = GridRegionUtils.height(tableBody.getRegion());
             for (var rule : tableAppend.getRules()) {
-                var col = 0;
-                for (var header : headers) {
-                    createOrUpdateCell(tableBody, buildCellKey(col++, row), rule.get(header.title));
-                }
-                row++;
+                writeRule(tableBody, row++, headers, rule);
             }
         });
+    }
+
+    /** Writes the values of a rule into a row of the body, one column for each header. */
+    private void writeRule(IGridTable tableBody, int row, List<? extends ARuleHeaderView> headers,
+                           Map<String, Object> rule) {
+        var col = 0;
+        for (var header : headers) {
+            createOrUpdateCell(tableBody, buildCellKey(col++, row), rule.get(header.title));
+        }
     }
 
     @Override
