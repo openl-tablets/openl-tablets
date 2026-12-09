@@ -478,6 +478,7 @@ i18next.addResourceBundle('en', 'repository', {
                 + 'edited here. Change the parts in their files, picked in the projects tree.',
             details: 'Table Properties',
             details_none: 'This table declares no properties',
+            details_load_failed: 'Failed to load the table properties',
             details_edit: 'Edit the properties',
             details_add: 'Add a property',
             details_remove: 'Remove the property',

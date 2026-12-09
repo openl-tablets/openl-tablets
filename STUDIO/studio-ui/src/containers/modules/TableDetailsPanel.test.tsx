@@ -9,10 +9,15 @@ import { updateTableProperties } from '../../services/tables'
 import { TableDetailsPanel } from './TableDetailsPanel'
 import type { Written } from './TableEditor'
 import { forgetKeptReads } from '../../services/keptReads'
+import { notifyLoadFailure } from '../../services/apiCall'
 
 vi.mock('../../services/modules', () => ({ getTableDetails: vi.fn() }))
 vi.mock('../../services/projects', () => ({ getProjectProperties: vi.fn() }))
 vi.mock('../../services/tables', () => ({ updateTableProperties: vi.fn() }))
+vi.mock('../../services/apiCall', async importOriginal => ({
+    ...await importOriginal<typeof import('../../services/apiCall')>(),
+    notifyLoadFailure: vi.fn(),
+}))
 
 vi.mock('react-i18next', () => {
     const t = (key: string) => key
@@ -170,6 +175,15 @@ describe('TableDetailsPanel', () => {
         await draw()
 
         expect(screen.getByTestId('table-details-empty')).toBeInTheDocument()
+    })
+
+    it('tells a failed read of the details apart from a table without properties', async () => {
+        const failure = new Error('down')
+        vi.mocked(getTableDetails).mockRejectedValue(failure)
+        await draw()
+
+        expect(notifyLoadFailure).toHaveBeenCalledWith('browser.module.details_load_failed', failure)
+        expect(screen.queryByTestId('table-details-empty')).toBeNull()
     })
 
     it('takes the width it was dragged to, and keeps it for the next table', async () => {

@@ -13,6 +13,7 @@ import { keptTableDetails, readTableDetails } from '../../services/keptReads'
 import { getProjectProperties } from '../../services/projects'
 import { useReadAgain } from '../../hooks/useReadAgain'
 import { updateTableProperties } from '../../services/tables'
+import { notifyLoadFailure } from '../../services/apiCall'
 import { booleanText, storedSetting } from '../../utils/localStore'
 import { ResizeHandle, useDragSize } from '../../components/ResizeHandle'
 import { initialPropertyValue, PropertyValueInput } from '../tableModals/PropertyValueInput'
@@ -114,6 +115,8 @@ export const TableDetailsPanel = ({
     // Which table the details on screen were read for: another table shows nothing until its own are read.
     const detailsOf = useRef<string | null>(details === null ? null : tableId)
     const [loading, setLoading] = useState(false)
+    // The table whose details could not be read: the failure is told, never shown as a table without properties.
+    const [failedOf, setFailedOf] = useState<string | null>(null)
     const [editing, setEditing] = useState(false)
     const [saving, setSaving] = useState(false)
     // Only what the reader touched: a value they wrote, or nothing at all for a property they took away.
@@ -169,11 +172,14 @@ export const TableDetailsPanel = ({
                 if (!dropped) {
                     detailsOf.current = tableId
                     setDetails(read)
+                    setFailedOf(null)
                 }
             })
-            .catch(() => {
+            .catch((error: unknown) => {
                 if (!dropped) {
                     setDetails(null)
+                    setFailedOf(tableId)
+                    notifyLoadFailure(t('browser.module.details_load_failed'), error)
                 }
             })
             .finally(() => {
@@ -184,7 +190,8 @@ export const TableDetailsPanel = ({
         return () => {
             dropped = true
         }
-    }, [projectId, tableId, moduleName, open, listed, detailsReadAgain])
+    }, [projectId, tableId, moduleName, open, listed, detailsReadAgain, t])
+    const failed = failedOf !== null && failedOf === tableId
 
     // What is being written belongs to the table it was written on: another table is read afresh. The id a refused
     // save sent the screen to is the same table, renamed by its cells, so what the reader wrote stays there.
@@ -354,7 +361,7 @@ export const TableDetailsPanel = ({
             </div>
             <div className={styles.body} data-testid="table-details-body">
                 {loading && <Skeleton active title data-testid="table-details-loading" paragraph={{ rows: 4 }} />}
-                {!loading && (details === null || groups.length === 0) && !editing && (
+                {!loading && !failed && (details === null || groups.length === 0) && !editing && (
                     <Empty
                         data-testid="table-details-empty"
                         description={t('browser.module.details_none')}
