@@ -1,6 +1,8 @@
 package org.openl.binding.impl.method;
 
 import java.lang.reflect.Array;
+import java.util.Arrays;
+import java.util.stream.IntStream;
 
 import lombok.Getter;
 import org.apache.commons.lang3.ArrayUtils;
@@ -15,7 +17,7 @@ import org.openl.vm.IRuntimeEnv;
 public class MultiCallOpenMethod extends AOpenMethodDelegator {
 
     protected IMethodCaller methodCaller;
-    protected Integer[] multiCallParameterIndexes;
+    protected int[] multiCallParameterIndexes;
     @Getter
     protected IOpenClass type;
     protected Class<?> componentType;
@@ -38,29 +40,14 @@ public class MultiCallOpenMethod extends AOpenMethodDelegator {
         }
     }
 
-    private Integer[] initMultiCallParameterIndexes(boolean[] multiCallParameters) {
-        var c = 0;
-        for (boolean x : multiCallParameters) {
-            if (x) {
-                c++;
-            }
-        }
-        Integer[] res = new Integer[c];
-        var i = 0;
-        var j = 0;
-        for (boolean x : multiCallParameters) {
-            if (x) {
-                res[j++] = i;
-            }
-            i++;
-        }
-        return res;
+    private static int[] initMultiCallParameterIndexes(boolean[] multiCallParameters) {
+        return IntStream.range(0, multiCallParameters.length).filter(i -> multiCallParameters[i]).toArray();
     }
 
     @Override
     public Object invoke(Object target, Object[] params, IRuntimeEnv env) {
         var resultLength = 1;
-        for (Integer arrayArgArgument : multiCallParameterIndexes) {
+        for (var arrayArgArgument : multiCallParameterIndexes) {
             var v = params[arrayArgArgument];
             if (v == null) {
                 resultLength = 0;
@@ -69,8 +56,8 @@ public class MultiCallOpenMethod extends AOpenMethodDelegator {
             resultLength *= Array.getLength(v);
         }
 
-        var callParameters = (Object[]) Array.newInstance(Object.class, params.length);
-        System.arraycopy(params, 0, callParameters, 0, params.length);
+        // A copy of exactly Object[], as the elements put into it may not fit the array type of the arguments
+        var callParameters = Arrays.copyOf(params, params.length, Object[].class);
 
         Object result = null;
         if (componentType != null) {
