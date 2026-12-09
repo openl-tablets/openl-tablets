@@ -178,7 +178,7 @@ class ObjectMapperSupportModelResolver extends ModelResolver {
                         .introspect(TypeFactory.defaultInstance().constructType(beanDesc.getBeanClass().getSuperclass()));
                 var superJsonTypeInfo = superBeanDesc.getClassInfo().getAnnotation(JsonTypeInfo.class);
                 var jsonSubTypes = superBeanDesc.getClassInfo().getAnnotation(JsonSubTypes.class);
-                if (isListedSubtype(jsonSubTypes, type)
+                if (isListedSubtype(jsonSubTypes, type) && superJsonTypeInfo != null
                         && Objects.equals(superJsonTypeInfo.property(), typeInfo.property())) {
                     return;
                 }
