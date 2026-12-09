@@ -173,17 +173,7 @@ public final class RuleRowHelper {
         if (cs == null || cs.isEmpty()) {
             return false;
         }
-        final var sz = cs.length();
-        var dots = 0;
-        for (var i = 0; i < sz; i++) {
-            if (!Character.isDigit(cs.charAt(i))) {
-                return false;
-            }
-            if (cs.charAt(i) == '.' && ++dots > 1) {
-                return false;
-            }
-        }
-        return true;
+        return cs.chars().allMatch(Character::isDigit);
     }
 
     private static Object loadNativeValue(IOpenClass paramType,
