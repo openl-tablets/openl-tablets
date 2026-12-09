@@ -2,7 +2,6 @@ package org.openl.rules.maven.migration;
 
 import java.io.IOException;
 import java.nio.file.Path;
-import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -30,20 +29,15 @@ public final class GroovyJakartaMigrator extends AbstractMigrator {
 
     /**
      * Maps the legacy {@code javax.*} package roots used by Jakarta EE in groovy scripts to their Jakarta EE
-     * 10 equivalents. {@link LinkedHashMap} preserves a deterministic application order.
+     * 10 equivalents. No replacement holds another root, so the order of the rewrites does not matter.
      */
-    private static final Map<String, String> JAKARTA_NAMESPACE_REWRITES;
-
-    static {
-        var map = new LinkedHashMap<String, String>();
-        map.put("javax.ws.rs.", "jakarta.ws.rs.");
-        map.put("javax.xml.bind.", "jakarta.xml.bind.");
-        map.put("javax.persistence.", "jakarta.persistence.");
-        map.put("javax.validation.", "jakarta.validation.");
-        map.put("javax.servlet.", "jakarta.servlet.");
-        map.put("javax.inject.", "jakarta.inject.");
-        JAKARTA_NAMESPACE_REWRITES = Map.copyOf(map);
-    }
+    private static final Map<String, String> JAKARTA_NAMESPACE_REWRITES = Map.of(
+            "javax.ws.rs.", "jakarta.ws.rs.",
+            "javax.xml.bind.", "jakarta.xml.bind.",
+            "javax.persistence.", "jakarta.persistence.",
+            "javax.validation.", "jakarta.validation.",
+            "javax.servlet.", "jakarta.servlet.",
+            "javax.inject.", "jakarta.inject.");
 
     public GroovyJakartaMigrator() {
         super("groovy.jakarta",
