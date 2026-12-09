@@ -174,6 +174,43 @@ class DBRepositoryTest {
         assertEquals(1, rollbacks.get());
     }
 
+    /** A connection that breaks while the repository is created in the database is closed all the same. */
+    @Test
+    void a_connection_broken_while_the_repository_is_created_is_closed() {
+        var opened = new AtomicInteger();
+        var closed = new AtomicInteger();
+        var broken = new JdbcDBRepository() {
+            @Override
+            protected Connection createConnection() throws SQLException {
+                var connection = super.createConnection();
+                opened.incrementAndGet();
+                return (Connection) Proxy.newProxyInstance(getClass().getClassLoader(),
+                        new Class<?>[]{Connection.class},
+                        (proxy, method, args) -> {
+                            if ("close".equals(method.getName())) {
+                                closed.incrementAndGet();
+                            } else if ("setAutoCommit".equals(method.getName()) && Boolean.TRUE.equals(args[0])) {
+                                throw new SQLException("The connection is broken.");
+                            }
+                            try {
+                                return method.invoke(connection, args);
+                            } catch (InvocationTargetException e) {
+                                throw e.getCause();
+                            }
+                        });
+            }
+        };
+        broken.setId("broken");
+        broken.setName("H2");
+        broken.setUri("jdbc:h2:mem:broken" + System.nanoTime() + ";DB_CLOSE_DELAY=-1");
+
+        broken.initialize();
+        broken.close();
+
+        assertTrue(opened.get() > 0);
+        assertEquals(opened.get(), closed.get(), "Every connection opened is closed");
+    }
+
     /**
      * The connection, counting how many times a transaction on it is rolled back, and refusing an insert once the
      * allowed inserts are made.

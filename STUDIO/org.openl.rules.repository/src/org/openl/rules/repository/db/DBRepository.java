@@ -10,7 +10,6 @@ import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
-import java.sql.Statement;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
@@ -558,7 +557,6 @@ abstract class DBRepository implements Repository, Closeable {
         }
     }
 
-    @SuppressWarnings("squid:S2095") // Statement is closed by safeClose(...) method in finally block
     private void initializeDatabase() throws SQLException, IOException {
         if (initialized) {
             return;
@@ -581,34 +579,23 @@ abstract class DBRepository implements Repository, Closeable {
             }
             log.info("SQL error: {}", throwable.getMessage());
             log.info("Initializing the repository in the DB...");
-            Connection connection = null;
-            Statement statement = null;
-            Boolean autoCommit = null;
-            try {
-                connection = createConnection();
-                autoCommit = connection.getAutoCommit();
+            try (var connection = createConnection()) {
+                var autoCommit = connection.getAutoCommit();
                 connection.setAutoCommit(false);
-                statement = connection.createStatement();
+                runAndCommit(connection, this::runInitStatements);
+                connection.setAutoCommit(autoCommit);
+            }
+            initialized = true;
+            log.info("The repository is initialized.");
+        }
+    }
 
-                for (String query : settings().initStatements) {
-                    if (StringUtils.isNotBlank(query)) {
-                        statement.execute(query);
-                    }
+    private void runInitStatements(Connection connection) throws SQLException {
+        try (var statement = connection.createStatement()) {
+            for (String query : settings().initStatements) {
+                if (StringUtils.isNotBlank(query)) {
+                    statement.execute(query);
                 }
-                connection.commit();
-                initialized = true;
-                log.info("The repository is initialized.");
-            } catch (Exception e) {
-                if (connection != null) {
-                    connection.rollback();
-                }
-                throw e;
-            } finally {
-                if (autoCommit != null) {
-                    connection.setAutoCommit(autoCommit);
-                }
-                SqlDBUtils.safeClose(statement);
-                SqlDBUtils.safeClose(connection);
             }
         }
     }

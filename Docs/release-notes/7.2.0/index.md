@@ -410,6 +410,7 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
 * Fixed REST list requests with a very large page number and page size, such as `page=50000&size=50000`, failing with
   error 500 instead of returning an empty page.
 * Fixed the files of a project staying locked after archiving the project as a zip failed.
+* Fixed a database connection leaking when creating the tables of a database repository failed.
 
 ### OpenL Rule Services
 
