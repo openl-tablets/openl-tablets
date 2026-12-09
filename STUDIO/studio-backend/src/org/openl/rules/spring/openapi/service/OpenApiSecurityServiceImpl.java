@@ -5,8 +5,6 @@ import io.swagger.v3.oas.models.security.SecurityScheme;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
-import org.openl.rules.spring.openapi.model.SecuritySchemePair;
-
 /**
  * OpenAPI Security schema service
  *
@@ -15,19 +13,13 @@ import org.openl.rules.spring.openapi.model.SecuritySchemePair;
 @Service
 public class OpenApiSecurityServiceImpl {
 
-    private final SecuritySchemePair securitySchemePair;
+    private static final String BASIC_AUTH = "basicAuth";
 
+    /** Whether the users sign in with a name and a password, which the API then takes as basic authentication. */
+    private final boolean basicAuth;
 
     public OpenApiSecurityServiceImpl(@Value("${user.mode}") String userMode) {
-        switch (userMode) {
-            case "ad", "multi":
-                securitySchemePair = new SecuritySchemePair("basicAuth", new SecurityScheme().type(SecurityScheme.Type.HTTP).scheme("basic"));
-                break;
-            case "oauth2", "saml", "single":
-            default:
-                securitySchemePair = null;
-                break;
-        }
+        basicAuth = "ad".equals(userMode) || "multi".equals(userMode);
     }
 
     /**
@@ -36,9 +28,11 @@ public class OpenApiSecurityServiceImpl {
      * @param apiContext curren OpenAPI context
      */
     public void generateGlobalSecurity(OpenApiContext apiContext) {
-        if (securitySchemePair != null) {
-            apiContext.getOpenAPI().addSecurityItem(new SecurityRequirement().addList(securitySchemePair.key));
-            apiContext.getComponents().addSecuritySchemes(securitySchemePair.key, securitySchemePair.securityScheme);
+        if (basicAuth) {
+            apiContext.getOpenAPI().addSecurityItem(new SecurityRequirement().addList(BASIC_AUTH));
+            apiContext.getComponents()
+                    .addSecuritySchemes(BASIC_AUTH,
+                            new SecurityScheme().type(SecurityScheme.Type.HTTP).scheme("basic"));
         }
     }
 

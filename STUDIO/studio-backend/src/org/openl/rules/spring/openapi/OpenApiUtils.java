@@ -54,7 +54,7 @@ public final class OpenApiUtils {
             final var url = new StringBuilder(scheme).append("://").append(request.getServerName());
 
             if ("http".equals(scheme) && port != 80 || "https".equals(scheme) && port != 443) {
-                url.append(':').append(request.getServerPort());
+                url.append(':').append(port);
             }
             Optional.of(request.getContextPath()).filter(StringUtils::isNotBlank).ifPresent(url::append);
             Optional.of(request.getServletPath()).filter(StringUtils::isNotBlank).ifPresent(url::append);

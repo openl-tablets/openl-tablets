@@ -186,7 +186,7 @@ public class OpenApiParameterServiceImpl implements DisposableBean {
         if (firstParam.get$ref() != null) {
             return;
         }
-        if (firstParam.get$ref() == null && secondParam.get$ref() != null) {
+        if (secondParam.get$ref() != null) {
             firstParam.set$ref(secondParam.get$ref());
             return;
         }
