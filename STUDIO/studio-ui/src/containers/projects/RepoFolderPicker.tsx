@@ -47,7 +47,7 @@ export const RepoFolderPicker = ({ open, repositoryId, onSelect, onClose }: Repo
             setTreeData(folders.map(toNode))
         } catch (e) {
             setTreeData([])
-            notification.error({ message: errorMessage(e) })
+            notification.error({ title: errorMessage(e) })
         }
     }, [repositoryId, notification, toNode])
 
@@ -57,7 +57,7 @@ export const RepoFolderPicker = ({ open, repositoryId, onSelect, onClose }: Repo
             setTreeData(prev => attachChildren(prev ?? [], node.key, folders.map(toNode)))
         } catch (e) {
             setTreeData(prev => attachChildren(prev ?? [], node.key, []))
-            notification.error({ message: errorMessage(e) })
+            notification.error({ title: errorMessage(e) })
         }
     }, [repositoryId, notification, toNode])
 

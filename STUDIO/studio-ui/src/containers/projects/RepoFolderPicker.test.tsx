@@ -93,6 +93,15 @@ describe('RepoFolderPicker', () => {
         expect(await screen.findByTestId('pick-rules/sub')).toBeTruthy()
     })
 
+    it('reports a folder list it cannot read', async () => {
+        const { App } = await import('antd')
+        const { notification } = App.useApp()
+        vi.mocked(listRepoFolders).mockRejectedValue(new Error('offline'))
+        render(<RepoFolderPicker open onClose={vi.fn()} onSelect={vi.fn()} repositoryId="design" />)
+
+        await waitFor(() => expect(notification.error).toHaveBeenCalledWith({ title: 'offline' }))
+    })
+
     it('strips a leading slash from the confirmed path', async () => {
         vi.mocked(listRepoFolders).mockResolvedValue([folder('rules', '/rules')])
         const onSelect = vi.fn()
