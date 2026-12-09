@@ -2,11 +2,8 @@ package org.openl.rules.workspace.uw.impl;
 
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
-import java.nio.file.AtomicMoveNotSupportedException;
-import java.nio.file.FileAlreadyExistsException;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.StandardCopyOption;
 import java.util.Base64;
 import java.util.HashMap;
 import java.util.Locale;
@@ -17,6 +14,7 @@ import java.util.TreeMap;
 import lombok.extern.slf4j.Slf4j;
 import org.jspecify.annotations.NullMarked;
 
+import org.openl.util.FileReplacement;
 import org.openl.util.PropertiesUtils;
 
 /**
@@ -30,7 +28,6 @@ import org.openl.util.PropertiesUtils;
 public final class ProjectBranchPreferenceStore {
 
     static final String FILE_NAME = ".project-branches.properties";
-    private static final String TEMP_SUFFIX = ".tmp";
 
     private final Path file;
     private final Map<String, String> preferences = new HashMap<>();
@@ -73,21 +70,12 @@ public final class ProjectBranchPreferenceStore {
     }
 
     private void save() {
-        var temporary = file.resolveSibling(file.getFileName() + TEMP_SUFFIX);
         try {
             Files.createDirectories(file.getParent());
-            PropertiesUtils.store(temporary, new TreeMap<>(preferences).entrySet());
-            moveIntoPlace(temporary);
+            var entries = new TreeMap<>(preferences).entrySet();
+            FileReplacement.replace(file, out -> PropertiesUtils.store(out, entries));
         } catch (IOException e) {
             log.warn("Cannot save project branch preferences to '{}'.", file, e);
-        }
-    }
-
-    private void moveIntoPlace(Path temporary) throws IOException {
-        try {
-            Files.move(temporary, file, StandardCopyOption.ATOMIC_MOVE);
-        } catch (AtomicMoveNotSupportedException | FileAlreadyExistsException e) {
-            Files.move(temporary, file, StandardCopyOption.REPLACE_EXISTING);
         }
     }
 
