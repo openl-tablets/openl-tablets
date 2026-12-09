@@ -562,14 +562,14 @@ export const TableEditor: React.FC<TableEditorProps> = ({
     }
 
     /** Leaves the table as it was read, dropping whatever was written into it. */
-    const discard = () => {
+    const discard = useCallback(() => {
         // Nothing is left to lose from here on, even before the editor is drawn again.
         unsaved.current = false
         setOpen(null)
         setBuffer(NO_EDITS)
         setClosing(false)
         onEditingChange(false)
-    }
+    }, [onEditingChange])
 
     // Closing the editor with cells still unsaved loses the same work as leaving the page with them, so it is
     // the same question, asked the same way.
@@ -609,7 +609,7 @@ export const TableEditor: React.FC<TableEditorProps> = ({
         } finally {
             setSaving(false)
         }
-    }, [blocked, edited, moduleName, projectId, rows, tableId, version])
+    }, [blocked, discard, edited, moduleName, projectId, rows, tableId, version])
 
     useImperativeHandle(ref, () => ({ write }), [write])
 
