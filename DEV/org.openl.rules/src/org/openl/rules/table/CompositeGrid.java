@@ -286,19 +286,18 @@ public class CompositeGrid extends AGrid {
         for (var i = 0; i < mappedRegions.length; i++) {
             // find the region to which this coordinates belong to
             if (GridRegionUtils.contains(mappedRegions[i], col, row)) {
-                // according to the found region, get the appropriate table
-                // region.
-                var reg = gridTables[i].getRegion();
-
-                // transform grid coordinates to table grid one.
+                // transform grid coordinates to table grid one: the region of a transposed table is read on its
+                // sheet, where the rows and the columns are swapped
                 int transformedCol;
                 int transformedRow;
                 if (gridTables[i].isNormalOrientation()) {
+                    var reg = gridTables[i].getRegion();
                     transformedCol = reg.getLeft() + col - mappedRegions[i].getLeft();
                     transformedRow = reg.getTop() + row - mappedRegions[i].getTop();
                 } else {
-                    transformedCol = gridTables[i].transpose().getRegion().getLeft() + row - mappedRegions[i].getTop();
-                    transformedRow = gridTables[i].transpose().getRegion().getTop() + col - mappedRegions[i].getLeft();
+                    var reg = gridTables[i].transpose().getRegion();
+                    transformedCol = reg.getLeft() + row - mappedRegions[i].getTop();
+                    transformedRow = reg.getTop() + col - mappedRegions[i].getLeft();
                 }
 
                 // return the transformer, with coordinates to source cell.
