@@ -162,9 +162,6 @@ public class LastVersionProjectsServiceConfigurer implements ServiceConfigurer, 
                     .collect(Collectors.toSet());
             serviceDescriptionBuilder.setPublishers(publishers);
         }
-        if (rulesDeploy.getConfiguration() != null) {
-            serviceDescriptionBuilder.setConfiguration(rulesDeploy.getConfiguration());
-        }
         if (rulesDeploy.getInterceptingTemplateClassName() != null && !rulesDeploy
                 .getInterceptingTemplateClassName()
                 .trim()

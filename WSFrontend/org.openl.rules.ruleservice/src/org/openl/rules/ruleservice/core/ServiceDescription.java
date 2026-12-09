@@ -3,7 +3,6 @@ package org.openl.rules.ruleservice.core;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.HashSet;
-import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 import java.util.jar.Manifest;
@@ -37,8 +36,6 @@ public final class ServiceDescription {
     @Getter
     private final boolean provideRuntimeContext;
     @Getter
-    private final Map<String, Object> configuration;
-    @Getter
     private final Collection<Module> modules;
     @Getter
     private final DeploymentDescription deployment;
@@ -61,16 +58,7 @@ public final class ServiceDescription {
         this.provideRuntimeContext = builder.provideRuntimeContext;
         this.annotationTemplateClassName = builder.annotationTemplateClassName;
         this.rulesDeploy = builder.rulesDeploy;
-        if (builder.configuration == null) {
-            this.configuration = Map.of();
-        } else {
-            this.configuration = Collections.unmodifiableMap(builder.configuration);
-        }
-        if (builder.modules != null) {
-            this.modules = Collections.unmodifiableCollection(builder.modules);
-        } else {
-            this.modules = Set.of();
-        }
+        this.modules = Collections.unmodifiableCollection(builder.modules);
 
         this.publishers = builder.publishers.toArray(new String[]{});
         this.deployment = builder.deployment;
@@ -79,9 +67,6 @@ public final class ServiceDescription {
     }
 
     public String[] getPublishers() {
-        if (publishers == null) {
-            return new String[]{};
-        }
         return publishers;
     }
 
@@ -114,7 +99,6 @@ public final class ServiceDescription {
         private String serviceClassName;
         private String annotationTemplateClassName;
         private boolean provideRuntimeContext;
-        private Map<String, Object> configuration;
         private Collection<Module> modules;
         private DeploymentDescription deployment;
         private Set<String> publishers = new HashSet<>();

@@ -90,9 +90,6 @@ public final class OpenLService {
      * @return service publishers
      */
     public Collection<String> getPublishers() {
-        if (publishers == null) {
-            return List.of();
-        }
         return publishers;
     }
 
@@ -102,9 +99,6 @@ public final class OpenLService {
      * @return a collection of modules
      */
     public Collection<Module> getModules() {
-        if (modules == null) {
-            return List.of();
-        }
         return modules;
     }
 
