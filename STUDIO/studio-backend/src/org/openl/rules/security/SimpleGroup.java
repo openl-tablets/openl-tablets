@@ -2,6 +2,7 @@ package org.openl.rules.security;
 
 import java.io.Serial;
 import java.util.Collection;
+import java.util.List;
 
 import lombok.Getter;
 import lombok.Setter;
@@ -17,7 +18,9 @@ public class SimpleGroup implements Group {
     @Getter
     private Collection<GrantedAuthority> privileges;
 
+    /** Constructs a group that holds no privilege, to be named afterwards. */
     public SimpleGroup() {
+        this.privileges = List.of();
     }
 
     /**
