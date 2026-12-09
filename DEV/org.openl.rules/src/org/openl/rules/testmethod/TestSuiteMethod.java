@@ -7,7 +7,6 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
-import java.util.Objects;
 import java.util.Set;
 import java.util.TreeSet;
 import java.util.regex.Pattern;
@@ -122,19 +121,15 @@ public class TestSuiteMethod extends ExecutableRulesMethod {
         }
         var result = new TreeSet<Integer>();
 
-        var ranges = Objects.requireNonNullElse(StringUtils.split(ids.trim(), ','), StringUtils.EMPTY_STRING_ARRAY);
-        for (String range : ranges) {
-            var v = range.trim();
-            if (range.isEmpty() && indexes.containsKey(",")) {
-                result.add(indexes.get(","));
-            } else if (indexes.containsKey(v)) {
-                result.add(indexes.get(v));
+        for (var range : StringUtils.split(ids, ',')) {
+            var index = indexes.get(range);
+            if (index != null) {
+                result.add(index);
             } else {
-                addRangeIndices(result, v, StringUtils.split(v, '-'));
+                addRangeIndices(result, range, StringUtils.split(range, '-'));
             }
         }
-        Integer[] indices = new Integer[result.size()];
-        return ArrayUtils.toPrimitive(result.toArray(indices));
+        return result.stream().mapToInt(Integer::intValue).toArray();
     }
 
     /**
@@ -148,9 +143,7 @@ public class TestSuiteMethod extends ExecutableRulesMethod {
             // Dashes and nothing else: the case named by a dash alone was found above, so nothing is named.
             throw unknownCase(v);
         }
-        var edges = tokens.length > 2 || tokens[tokens.length - 1].trim().isEmpty()
-                ? DASH_SEPARATOR.split(v)
-                : tokens;
+        var edges = tokens.length > 2 ? DASH_SEPARATOR.split(v) : tokens;
         var startIndex = requireIndex(edges[0].trim());
         var endIndex = requireIndex(edges[edges.length - 1].trim());
 
