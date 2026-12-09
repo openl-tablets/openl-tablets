@@ -26,6 +26,8 @@ import {
     buildGraphModel,
     DATATYPE_KIND,
     DISPATCHER_KIND,
+    type Exploration,
+    exploredFrom,
     findCycles,
     type GraphCycle,
     type GraphNode,
@@ -52,8 +54,6 @@ const loadCytoscape = async () => {
 type Cytoscape = Awaited<ReturnType<typeof loadCytoscape>>
 
 const GRAPH_API_OPTIONS: ApiCallOptions = { throwError: true, suppressErrorPages: true }
-
-type Direction = 'DEPENDENCIES' | 'DEPENDENTS' | 'BOTH'
 
 // Upper bound on enumerated cycles, so a densely connected project cannot flood the UI.
 const CYCLE_SEARCH_LIMIT = 100
@@ -136,7 +136,7 @@ export const TableGraphModal: React.FC = () => {
     const [nodes, setNodes] = useState<GraphNode[]>([])
     const [cytoscape, setCytoscape] = useState<Cytoscape>()
     const [hiddenKinds, setHiddenKinds] = useState<Set<string>>(new Set())
-    const [explore, setExplore] = useState<{ id: string, direction: Direction, via?: string }>()
+    const [explore, setExplore] = useState<Exploration>()
     const [selectedId, setSelectedId] = useState<string>()
     const [searchName, setSearchName] = useState<string>()
     const [cycles, setCycles] = useState<GraphCycle[] | null>(null)
@@ -252,30 +252,7 @@ export const TableGraphModal: React.FC = () => {
 
     // Nodes that are currently shown, taking the kind filter and the "show only" exploration into account.
     const visibleIds = useMemo(() => {
-        const reachable = (start: string): Set<string> => {
-            const seen = new Set([start])
-            const queue = [start]
-            // Iterate with for-of (it keeps yielding items pushed during the walk) instead of Array.shift() (O(n)).
-            for (const current of queue) {
-                let next: string[] = []
-                if (explore?.direction !== 'DEPENDENTS') {
-                    next.push(...(model.dependencies.get(current) ?? []))
-                }
-                if (explore?.direction !== 'DEPENDENCIES') {
-                    next.push(...(model.dependents.get(current) ?? []))
-                }
-                // dispatcher path: from the dispatcher node follow only the chosen version, then expand it in full
-                if (explore?.via && current === explore.id) {
-                    next = next.filter(id => id === explore.via)
-                }
-                next.filter(id => !seen.has(id)).forEach(id => {
-                    seen.add(id)
-                    queue.push(id)
-                })
-            }
-            return seen
-        }
-        const scope = explore ? reachable(explore.id) : new Set(model.byId.keys())
+        const scope = explore ? exploredFrom(explore, model) : new Set(model.byId.keys())
         return new Set([...scope].filter(id => !hiddenKinds.has(model.byId.get(id)?.kind ?? '')))
     }, [model, hiddenKinds, explore])
 

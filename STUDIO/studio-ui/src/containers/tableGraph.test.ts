@@ -1,4 +1,13 @@
-import { areaId, bridgeHiddenNodes, buildGraphModel, DISPATCHER_KIND, entityLabel, findCycles, visibleNeighbours } from 'containers/tableGraph'
+import {
+    areaId,
+    bridgeHiddenNodes,
+    buildGraphModel,
+    DISPATCHER_KIND,
+    entityLabel,
+    exploredFrom,
+    findCycles,
+    visibleNeighbours,
+} from 'containers/tableGraph'
 
 const edge = (model: ReturnType<typeof buildGraphModel>, id: string) => model.elements.find(element => element.data.id === id)
 
@@ -356,5 +365,35 @@ describe('findCycles', () => {
         const deps = new Map<string, string[]>([['a', ['b', 'c']], ['b', ['a']], ['c', ['d']], ['d', ['a']]])
 
         expect(findCycles(deps).map(cycle => cycle.nodes.join('>')).sort()).toEqual(['a>b', 'a>c>d'])
+    })
+})
+
+describe('exploredFrom', () => {
+    // a -> b -> c, and d -> b
+    const model = buildGraphModel([
+        { id: 'a', name: 'A', dependencies: ['b'] },
+        { id: 'b', name: 'B', dependencies: ['c'] },
+        { id: 'c', name: 'C' },
+        { id: 'd', name: 'D', dependencies: ['b'] },
+    ])
+
+    it.each([
+        ['DEPENDENCIES', ['b', 'c']],
+        ['DEPENDENTS', ['a', 'b', 'd']],
+        ['BOTH', ['a', 'b', 'c', 'd']],
+    ] as const)('follows %s from the table explored', (direction, reached) => {
+        expect([...exploredFrom({ id: 'b', direction }, model)].sort()).toEqual(reached)
+    })
+
+    it('follows a dispatcher through the chosen version alone', () => {
+        const dispatched = buildGraphModel([
+            { id: 'd', name: 'rule', kind: DISPATCHER_KIND, dependencies: ['v1', 'v2'] },
+            { id: 'v1', name: 'rule', dependencies: ['x'] },
+            { id: 'v2', name: 'rule', dependencies: ['y'] },
+            { id: 'x', name: 'X' },
+            { id: 'y', name: 'Y' },
+        ])
+
+        expect([...exploredFrom({ id: 'd', direction: 'DEPENDENCIES', via: 'v1' }, dispatched)].sort()).toEqual(['d', 'v1', 'x'])
     })
 })
