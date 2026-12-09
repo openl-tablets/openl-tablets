@@ -17,6 +17,7 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.function.BiPredicate;
 import java.util.function.Function;
+import java.util.regex.MatchResult;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 import jakarta.ws.rs.BeanParam;
@@ -674,26 +675,12 @@ public class OpenApiProjectValidator {
         for (Parameter p : expectedOperation.getParameters()) {
             var expectedParameter = context.getExpectedOpenAPIResolver()
                     .resolve(p, Parameter::get$ref);
-            if (expectedParameter != null && Objects.equals(actualParameter.getIn(), expectedParameter.getIn())) {
+            if (expectedParameter != null && isSameParameter(context, actualParameter, expectedParameter)) {
                 var index = findParameterIndex(context.getMethod(),
                         actualParameter.getIn(),
                         actualParameter.getName());
-                boolean found;
-                if ("path".equalsIgnoreCase(actualParameter.getIn())) {
-                    var s = extractPathParameterName(context.getExpectedPath(), index);
-                    found = s != null && Objects.equals(s, expectedParameter.getName());
-                } else {
-                    found = Objects.equals(actualParameter.getName(), expectedParameter.getName());
-                }
-                if (found) {
-                    validateParameter(context,
-                            openMethod,
-                            methodName,
-                            actualParameter,
-                            expectedParameter,
-                            index);
-                    return true;
-                }
+                validateParameter(context, openMethod, methodName, actualParameter, expectedParameter, index);
+                return true;
             }
         }
         return false;
@@ -707,23 +694,42 @@ public class OpenApiProjectValidator {
         }
         for (Parameter p : actualOperation.getParameters()) {
             var actualParameter = context.getActualOpenAPIResolver().resolve(p, Parameter::get$ref);
-            if (Objects.equals(actualParameter.getIn(), expectedParameter.getIn())) {
-                boolean found;
-                if ("path".equalsIgnoreCase(actualParameter.getIn())) {
-                    var index = findParameterIndex(context.getMethod(),
-                            actualParameter.getIn(),
-                            actualParameter.getName());
-                    var s = extractPathParameterName(context.getExpectedPath(), index);
-                    found = s != null && Objects.equals(s, expectedParameter.getName());
-                } else {
-                    found = Objects.equals(actualParameter.getName(), expectedParameter.getName());
-                }
-                if (found) {
-                    return true;
-                }
+            if (isSameParameter(context, actualParameter, expectedParameter)) {
+                return true;
             }
         }
         return false;
+    }
+
+    /**
+     * Tells whether the expected parameter describes the actual one.
+     *
+     * <p>A path parameter is told by its place in the path, since the expected path may name it otherwise. Any other
+     * parameter is told by its name.
+     */
+    private boolean isSameParameter(Context context, Parameter actualParameter, Parameter expectedParameter) {
+        if (!Objects.equals(actualParameter.getIn(), expectedParameter.getIn())) {
+            return false;
+        }
+        if ("path".equalsIgnoreCase(actualParameter.getIn())) {
+            var actualNames = pathParameterNames(context.getActualPath());
+            var expectedNames = pathParameterNames(context.getExpectedPath());
+            var position = actualNames.indexOf(actualParameter.getName());
+            return position >= 0 && position < expectedNames.size()
+                    && expectedNames.get(position).equals(expectedParameter.getName());
+        }
+        return Objects.equals(actualParameter.getName(), expectedParameter.getName());
+    }
+
+    /**
+     * Returns the names of the parameters of the path, in the order the path gives them.
+     */
+    private static List<String> pathParameterNames(String path) {
+        return PATH_PARAMETER.matcher(path)
+                .results()
+                .map(MatchResult::group)
+                .map(parameter -> parameter.substring(1, parameter.length() - 1))
+                .toList();
     }
 
     private void validateResponses(Context context, Operation expectedOperation, Operation actualOperation) {
@@ -866,22 +872,6 @@ public class OpenApiProjectValidator {
                     context.setMediaType(null);
                 }
             }
-        }
-    }
-
-    private String extractPathParameterName(String path, int index) {
-        var s = path;
-        try {
-            var i = 0;
-            while (i < index) {
-                s = s.substring(s.indexOf('}') + 1);
-                i++;
-            }
-            s = s.substring(s.indexOf('{') + 1);
-            s = s.substring(0, s.indexOf('}'));
-            return s;
-        } catch (IndexOutOfBoundsException e) {
-            return null;
         }
     }
 

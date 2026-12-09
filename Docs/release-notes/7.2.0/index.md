@@ -425,6 +425,8 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
   `rules-deploy.xml` names a data binding class that does not exist; the message now names the missing class.
 * Fixed other OpenL Studio nodes not noticing an S3 batch save or delete that failed part-way, though some files had
   already changed.
+* Fixed false "Unexpected path parameter" and "Expected path parameter … is not found" errors of the OpenAPI check when
+  a path parameter is not the first parameter of the method.
 
 ### OpenL Rule Services
 
