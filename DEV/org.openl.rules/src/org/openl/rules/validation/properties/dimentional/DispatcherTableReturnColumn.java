@@ -34,6 +34,14 @@ public class DispatcherTableReturnColumn {
      */
     @Getter(AccessLevel.PACKAGE)
     private final IMethodSignature originalSignature;
+    /**
+     * The arguments every rule passes to its member of the group, such as {@code (arg_a,arg_b)}.
+     */
+    @Getter(value = AccessLevel.PRIVATE, lazy = true)
+    private final String arguments = IntStream.range(0, originalSignature.getNumberOfParameters())
+            .mapToObj(originalSignature::getParameterName)
+            .map(TableSyntaxNodeDispatcherBuilder::getDispatcherParameterNameForOriginalParameter)
+            .collect(Collectors.joining(",", "(", ")"));
 
     public String getParameterDeclaration() {
         return "%s %s".formatted(getReturnType().getDisplayName(0), getCodeExpression());
@@ -48,11 +56,8 @@ public class DispatcherTableReturnColumn {
     }
 
     public String getRuleValue(int ruleIndex) {
-        var parameters = IntStream.range(0, originalSignature.getNumberOfParameters())
-                .mapToObj(originalSignature::getParameterName)
-                .map(TableSyntaxNodeDispatcherBuilder::getDispatcherParameterNameForOriginalParameter)
-                .collect(Collectors.joining(",", "(", ")"));
-        return "=" + methodName + TableSyntaxNodeDispatcherBuilder.AUXILIARY_METHOD_DELIMETER + ruleIndex + parameters;
+        return "=" + methodName + TableSyntaxNodeDispatcherBuilder.AUXILIARY_METHOD_DELIMETER + ruleIndex
+                + getArguments();
     }
 
     public IOpenClass getReturnType() {

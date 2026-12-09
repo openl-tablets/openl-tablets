@@ -2,6 +2,7 @@ package org.openl.rules.types.impl;
 
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
 import java.util.stream.Collectors;
@@ -125,8 +126,9 @@ public class MatchingOpenMethodDispatcher extends OpenMethodDispatcher {
     public List<IOpenMethod> getCandidates() {
         var candidates = candidatesSorted;
         if (candidates == null) {
-            candidates = new ArrayList<>(super.getCandidates());
-            candidates.sort(Comparator.comparing(PropertiesHelper::getTableProperties, plan().order()));
+            var sorted = new ArrayList<>(super.getCandidates());
+            sorted.sort(Comparator.comparing(PropertiesHelper::getTableProperties, plan().order()));
+            candidates = Collections.unmodifiableList(sorted);
             candidatesSorted = candidates;
         }
         return candidates;

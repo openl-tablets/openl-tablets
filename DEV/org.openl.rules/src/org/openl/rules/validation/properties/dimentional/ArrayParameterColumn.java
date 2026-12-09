@@ -36,6 +36,6 @@ public class ArrayParameterColumn extends ADispatcherTableColumn {
     }
 
     private String getLocalParameterName() {
-        return (getProperty().getName() + ADispatcherTableColumn.LOCAL_PARAM_SUFFIX).intern();
+        return getProperty().getName() + ADispatcherTableColumn.LOCAL_PARAM_SUFFIX;
     }
 }
