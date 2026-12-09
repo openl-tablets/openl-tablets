@@ -29,11 +29,10 @@ import org.openl.studio.session.ClientSessionScope;
  * polling.
  *
  * <p>{@link #find(ProjectId, String)} additionally adopts compilations initiated
- * outside of {@link #acquire(ProjectId, ProjectModel)} — JSF flows
- * (Project Tree → {@code WebStudio.init} → {@code setModuleInfo}) drive
- * {@link ProjectModel#compileProject(boolean, boolean)} directly without going through
- * the REST {@code openProject} path. Such compilations register a {@code RegisteredCompilation}
- * on the model; if the WebStudio session's current project matches the requested
+ * outside of {@link #acquire(ProjectId, ProjectModel)}: opening a module
+ * ({@code WebStudio.init} → {@code setModuleInfo}) drives
+ * {@link ProjectModel#compileProject(boolean, boolean)} directly. Such compilations register a
+ * {@code RegisteredCompilation} on the model; if the WebStudio session's current project matches the requested
  * project/branch, the registry wraps that live cycle in a fresh {@link CompilationJob}
  * so the project status reports the real compile state instead of {@code IDLE}.
  *
@@ -124,11 +123,11 @@ public class CompilationJobRegistryImpl implements CompilationJobRegistry {
 
     /**
      * Wrap a compilation that was started outside of {@link #acquire(ProjectId, ProjectModel)}
-     * (typically via the JSF Project Tree flow, which calls {@code WebStudio.init} →
+     * (typically by opening a module, which calls {@code WebStudio.init} →
      * {@code setModuleInfo} → {@code compileProject} directly). Returns empty when the
      * WebStudio session has no current project, the current project does not match the
-     * requested project/branch, or no module is selected yet — opening a project from the
-     * tree without selecting a module sets {@code currentProject} but skips the
+     * requested project/branch, or no module is selected yet — opening a project
+     * without selecting a module sets {@code currentProject} but skips the
      * {@code setModuleInfo} / {@code compileProject} branch in {@code WebStudio.init},
      * meaning no compilation has actually started. Returns empty as well while a write is waiting to be
      * compiled: what the session holds then was worked out from the workbook as it stood before the write.

@@ -32,10 +32,7 @@ public interface ProtectedBranchBypassService {
      *   <li>Protected, eligible, {@code force=true} → no-op (allow).</li>
      *   <li>Protected, eligible, {@code force=false} → throw
      *       {@link org.openl.studio.common.exception.ProtectedBranchBypassRequiredException}.</li>
-     *   <li>Protected, not eligible → throw {@link org.openl.studio.common.exception.ForbiddenException}.
-     *       Note: this is a behavior change for the merge endpoints, which previously returned
-     *       409 with {@code project.merge.branch.protected.message}. For
-     *       {@code createProjectFromZip} the 403 status matches the prior contract.</li>
+     *   <li>Protected, not eligible → throw {@link org.openl.studio.common.exception.ForbiddenException}.</li>
      * </ul>
      *
      * @param repo            the branch repository hosting the target branch
@@ -53,9 +50,9 @@ public interface ProtectedBranchBypassService {
     void requireBypassOrThrow(BranchRepository repo, String branch, String repoId, boolean force);
 
     /**
-     * Convenience predicate for legacy JSF beans gating UI actions: returns
-     * {@code true} when the branch is protected AND the current user is NOT eligible to
-     * bypass. JSF screens lack the async confirm-then-retry flow, so eligible users get an
+     * Tells whether branch protection blocks the current user: returns {@code true} when the
+     * branch is protected AND the user is NOT eligible to bypass. It answers checks that ask
+     * for no confirmation, such as whether a project can be saved, so eligible users get an
      * implicit bypass (the global setting is the deliberate admin opt-in; the Manager role
      * is the per-user gate).
      *
