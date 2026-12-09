@@ -7,8 +7,12 @@ import static org.mockito.Mockito.when;
 import java.util.HashMap;
 import java.util.Map;
 
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.springframework.core.env.StandardEnvironment;
 
+import org.openl.rules.webstudio.web.Props;
 import org.openl.spring.env.DynamicPropertySource;
 
 /**
@@ -17,6 +21,16 @@ import org.openl.spring.env.DynamicPropertySource;
  * @author Yury Molchan
  */
 class MigratorRepositorySettingsTest {
+
+    @BeforeEach
+    void noStoredSettings() {
+        Props.setEnvironment(new StandardEnvironment());
+    }
+
+    @AfterEach
+    void forgetTheSettings() {
+        Props.setEnvironment(null);
+    }
 
     /** A dash stands for a removed setting, as a map of expectations cannot hold {@code null}. */
     private static final String REMOVED = "-";
@@ -63,6 +77,17 @@ class MigratorRepositorySettingsTest {
 
         assertEquals(Map.of("repository.design.factory", REMOVED,
                 "repository.design.$ref", "repo-file"), withDashForNull(props));
+    }
+
+    @Test
+    void setsTheLocalPathOfAProductionRepositoryNamedByTheGitClass() {
+        var props = new HashMap<String, String>();
+
+        Migrator.migratePropsTo524(settings(Map.of(
+                "repository.design.local-repository-path", "/repos/design",
+                "repository.production.factory", "org.openl.rules.repository.git.GitRepository")), props);
+
+        assertEquals("${openl.home}/production-repository", props.get("repository.production.local-repository-path"));
     }
 
     private static DynamicPropertySource settings(Map<String, String> stored) {

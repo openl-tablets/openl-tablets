@@ -579,7 +579,7 @@ public final class Migrator {
         return projectPathMap;
     }
 
-    private static void migratePropsTo524(DynamicPropertySource settings, HashMap<String, String> props) {
+    static void migratePropsTo524(DynamicPropertySource settings, HashMap<String, String> props) {
         if (Props.bool("project.history.unlimited")) {
             props.put("project.history.count", ""); // Define unlimited
         }
@@ -620,7 +620,7 @@ public final class Migrator {
         // migrate deployment repository path
         var productionFactory = settings.getProperty("repository.production.factory");
         if (settings.getProperty("repository.production.local-repository-path") == null && ("repo-git".equals(
-                productionFactory) || "org.openl.rules.repository.git.GitRepositoryrepo-git".equals(productionFactory))) {
+                productionFactory) || "org.openl.rules.repository.git.GitRepository".equals(productionFactory))) {
             props.put("repository.production.local-repository-path", "${openl.home}/production-repository");
         }
     }
