@@ -68,7 +68,7 @@ public class Lock {
      * @throws UncheckedIOException if the lock file cannot be written, for example when the disk is full
      */
     public boolean tryLock(String lockedBy) {
-        var info = getInfo();
+        var info = info();
         if (info.isLocked()) {
             // If lockedBy is empty, will return false. Cannot lock second time with empty user.
             return !info.getLockedBy().isEmpty() && info.getLockedBy().equals(lockedBy);
@@ -157,10 +157,6 @@ public class Lock {
     }
 
     public LockInfo info() {
-        return getInfo();
-    }
-
-    private LockInfo getInfo() {
         var lock = lockPath.resolve(READY_LOCK);
         if (!Files.isRegularFile(lock)) {
             return LockInfo.NO_LOCK;
