@@ -27,7 +27,7 @@ import org.openl.rules.table.GridRegionUtils;
 import org.openl.rules.table.ICell;
 import org.openl.rules.table.IGridRegion;
 import org.openl.rules.table.IGridTable;
-import org.openl.rules.table.properties.TableProperties;
+import org.openl.rules.table.properties.TablePropertiesOpenClass;
 import org.openl.types.java.JavaOpenClass;
 
 @Slf4j
@@ -178,7 +178,8 @@ public abstract class BaseMetaInfoReader<T extends IMemberBoundNode> implements 
     }
 
     private CellMetaInfo getPropertiesMetaInfo(int row, int col) {
-        var propertiesSection = getTableSyntaxNode().getTableProperties().getPropertiesSection();
+        var tableProperties = getTableSyntaxNode().getTableProperties();
+        var propertiesSection = tableProperties.getPropertiesSection();
 
         var firstCell = propertiesSection.getCell(0, 0);
         var r = row - firstCell.getAbsoluteRow();
@@ -187,7 +188,7 @@ public abstract class BaseMetaInfoReader<T extends IMemberBoundNode> implements 
         if (c == 1) {
             // Create meta info for property value
             var fieldName = propertiesSection.getCell(0, r).getStringValue();
-            var field = JavaOpenClass.getOpenClass(TableProperties.class).getField(fieldName);
+            var field = TablePropertiesOpenClass.of(tableProperties.getDefinitions()).getField(fieldName);
             if (field != null) {
                 var type = field.getType();
                 if (type.getAggregateInfo().isAggregate(type)) {
