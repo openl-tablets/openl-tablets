@@ -6,6 +6,7 @@ import { deriveDisplayNameMode } from 'utils/displayName'
 import { DeployRepositoriesTab, DesignRepositoriesTab, ProjectsTab } from '../components/accessManagement'
 import { NONE_ROLE_VALUE } from '../components/accessManagement/utils'
 import { apiCall } from '../services'
+import { LOCAL_LOAD_API_OPTIONS } from '../services/apiCall'
 import { Repository, RepositoryRole, RepositoryRootRole } from '../types/repositories'
 import { ProjectRole } from '../types/projects'
 import { WarningOutlined } from '@ant-design/icons'
@@ -304,10 +305,14 @@ export const EditUserGroupDetailsWithAccessRights: React.FC<EditUserGroupDetails
 
         const headers = aclHeaders()
         const url = (id: string) => `/acls/${resource}/${id}?${aclQuery(sid)}`
-        const put = ({ id, role }: RoleOf) => apiCall(url(id), { method: 'PUT', headers, body: JSON.stringify({ role }) })
+        const put = ({ id, role }: RoleOf) =>
+            apiCall(url(id), { method: 'PUT', headers, body: JSON.stringify({ role }) }, LOCAL_LOAD_API_OPTIONS)
 
         const failures = [
-            ...await runSequentialCollectErrors(deleted, ({ id }) => apiCall(url(id), { method: 'DELETE', headers })),
+            ...await runSequentialCollectErrors(
+                deleted,
+                ({ id }) => apiCall(url(id), { method: 'DELETE', headers }, LOCAL_LOAD_API_OPTIONS)
+            ),
             ...await runSequentialCollectErrors(added, put),
             ...await runSequentialCollectErrors(updated, put),
         ]
@@ -341,19 +346,16 @@ export const EditUserGroupDetailsWithAccessRights: React.FC<EditUserGroupDetails
             const nextRole = value && value !== NONE_ROLE_VALUE ? value : undefined
 
             if (!nextRole && currentRole) {
-                await apiCall(generateRootURL(type), {
-                    method: 'DELETE',
-                    headers
-                })
+                await apiCall(generateRootURL(type), { method: 'DELETE', headers }, LOCAL_LOAD_API_OPTIONS)
                 return
             }
 
             if (nextRole && nextRole !== currentRole) {
-                await apiCall(generateRootURL(type), {
-                    method: 'PUT',
-                    headers,
-                    body: JSON.stringify({ role: nextRole })
-                })
+                await apiCall(
+                    generateRootURL(type),
+                    { method: 'PUT', headers, body: JSON.stringify({ role: nextRole }) },
+                    LOCAL_LOAD_API_OPTIONS
+                )
             }
         }
 

@@ -10,6 +10,10 @@ vi.mock('services', async () => ({
     apiCall: vi.fn(),
 }))
 
+vi.mock('services/apiCall', async () => ({
+    LOCAL_LOAD_API_OPTIONS: { throwError: true, suppressErrorPages: true },
+}))
+
 vi.mock('react-i18next', async () => {
     const t = (key: string) => key
     const i18n = { language: 'en' }
@@ -103,9 +107,10 @@ vi.mock('containers/users/RenderGroupCell', async () => ({
     __esModule: true,
 }))
 
-vi.mock('utils/async', async () => ({
-    runSequentialCollectErrors: vi.fn().mockResolvedValue([]),
-}))
+vi.mock('utils/async', async importOriginal => {
+    const { runSequentialCollectErrors } = await importOriginal<typeof import('utils/async')>()
+    return { runSequentialCollectErrors: vi.fn(runSequentialCollectErrors) }
+})
 
 vi.mock('store', async () => ({
     useUserStore: () => ({
@@ -725,9 +730,40 @@ describe('EditUserGroupDetailsWithAccessRights', () => {
         await waitFor(() => {
             expect(mockApiCall).toHaveBeenCalledWith(
                 '/acls/repositories/roots/REVTSUdO?sid=jane%2Bqa%40corp.com&principal=true',
-                expect.objectContaining({ method: 'PUT' })
+                expect.objectContaining({ method: 'PUT' }),
+                expect.anything()
             )
         })
+    })
+
+    it('keeps the drawer open and says so when a role cannot be written', async () => {
+        const user = { username: 'testuser', email: 'test@test.com', userGroups: [] }
+        const onClose = vi.fn()
+        mockApiCall.mockImplementation((url: string, params?: RequestInit, opts?: { throwError?: boolean }) => {
+            if (url === '/repos') return Promise.resolve([mockDesignRepo])
+            if (url.startsWith('/acls/repositories/roots?')) {
+                return Promise.resolve([{ id: 'REVTSUdO', type: 'DESIGN', role: 'MANAGER' }])
+            }
+            if (url.startsWith('/users/')) return Promise.resolve(true)
+            if (params?.method === 'PUT') {
+                // A refused request rejects only when the caller asks for it; otherwise it is answered with nothing.
+                return opts?.throwError ? Promise.reject(new Error('Refused')) : Promise.resolve(undefined)
+            }
+            return Promise.resolve([])
+        })
+
+        renderComponent({ isOpenFromParent: true, user, sid: 'testuser', onClose })
+        const rootRole = await screen.findByDisplayValue('MANAGER')
+        await userEvent.clear(rootRole)
+        await userEvent.type(rootRole, 'VIEWER')
+        await userEvent.click(screen.getByText('common:btn.save'))
+
+        await waitFor(() => {
+            expect(notification.error).toHaveBeenCalledWith(
+                expect.objectContaining({ description: 'users:failed_to_save_root_repository_roles' })
+            )
+        })
+        expect(onClose).not.toHaveBeenCalled()
     })
 
     it('refreshes user profile when editing current user', async () => {
