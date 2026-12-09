@@ -10,7 +10,6 @@ import {
     listModules,
     TABLE_PAGE_ROWS,
     type ModuleInfo,
-    type TableDetails,
 } from './modules'
 import { getProjectMigration, type ProjectMigration } from './migration'
 import { invalidateProjectIndex } from './projectIndex'
@@ -245,20 +244,8 @@ export const keepTableMessages = (
 }
 
 /** The details of a table: its kind, its properties and where they come from. */
-const tableDetailsQuery = (projectId: string, tableId: string, moduleName: string) =>
+export const tableDetailsQuery = (projectId: string, tableId: string, moduleName: string) =>
     keptQuery(['details', projectId, tableId, moduleName], () => getTableDetails(projectId, tableId, moduleName))
-
-/** The details of a table, read for a screen of it. */
-export const readTableDetails = (
-    projectId: string,
-    tableId: string,
-    moduleName: string,
-    { fresh = false } = {}
-): Promise<TableDetails> => keptRead(tableDetailsQuery(projectId, tableId, moduleName), fresh)
-
-/** The details of a table as the editor last read them, when that read is still trusted. */
-export const keptTableDetails = (projectId: string, tableId: string, moduleName: string): TableDetails | undefined =>
-    keptValue(tableDetailsQuery(projectId, tableId, moduleName).queryKey)
 
 /**
  * The tests that cover a table, as known before the project compiled through, or after: a test may be written in
