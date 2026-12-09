@@ -173,7 +173,10 @@ public class ComparisonRegistry {
         }
     }
 
-    private static void close(Closeable comparison) {
+    /**
+     * Closes the workbooks a comparison holds open. A workbook that does not close is only logged.
+     */
+    static void close(Closeable comparison) {
         try {
             comparison.close();
         } catch (IOException e) {

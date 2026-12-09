@@ -20,7 +20,8 @@ import org.openl.studio.security.CurrentUserInfo;
  *
  * <p>A comparison is named as it starts and runs on its own, so the caller answers with the name and
  * the result is read by it afterwards. The files a comparison reads belong to it: they are put down
- * when it is released, and taken back at once when it could not be started at all.
+ * when it is released, and taken back at once when it could not be started at all. A comparison started but not
+ * registered runs to its end, and is then closed and its files deleted.
  */
 @Component
 @RequiredArgsConstructor
@@ -94,9 +95,14 @@ public class ComparisonLauncher {
         try {
             registry.register(comparisonId, files, comparison);
         } catch (RuntimeException e) {
-            // The comparison is reading the files by now, so it is stopped before they are deleted.
-            comparison.cancel(true);
-            fileStore.delete(files);
+            // The comparison is reading the files by now and cannot be stopped: nothing holds it, so the workbooks
+            // it ends with are closed here, and its files deleted once it stops reading them.
+            comparison.whenComplete((result, error) -> {
+                if (result != null) {
+                    ComparisonRegistry.close(result);
+                }
+                fileStore.delete(files);
+            });
             throw e;
         }
         return new ComparisonStartedView(comparisonId);

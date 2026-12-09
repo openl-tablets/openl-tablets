@@ -5,6 +5,8 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.doThrow;
+import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -107,6 +109,27 @@ class ComparisonLauncherTest {
         // Nothing owns the files until the comparison is registered, so they must not be left behind.
         verify(fileStore).delete(STORED);
         verify(registry, never()).register(any(), any(), any());
+    }
+
+    @Test
+    void closesAComparisonItCannotRegisterAndTakesTheFilesBackOnceItEnds() throws Exception {
+        var task = new CompletableFuture<WorkbookComparison>();
+        when(fileStore.store(any(), any())).thenReturn(STORED);
+        when(comparisonService.compare(any(), any(), any())).thenReturn(task);
+        doThrow(new IllegalStateException("The session is invalidated")).when(registry).register(any(), any(), any());
+
+        var launcher = launcher();
+        var first = upload("first.xlsx");
+        var second = upload("second.xlsx");
+
+        assertThrows(IllegalStateException.class, () -> launcher.start(first, second));
+
+        // The comparison still reads the files, so they stay until it ends.
+        verify(fileStore, never()).delete(any());
+        var comparison = mock(WorkbookComparison.class);
+        task.complete(comparison);
+        verify(comparison).close();
+        verify(fileStore).delete(STORED);
     }
 
     private ComparisonLauncher launcher() {
