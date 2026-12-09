@@ -24,22 +24,10 @@ public class DecisionTableAnalyzer {
     @Getter
     private final IDecisionTable decisionTable;
 
-    private final Map<IBaseDecisionRow, ConditionAnalyzer> conditionAnalyzers = new HashMap<>();
     private final Map<String, DecisionTableParamDescription> usedParamsFromSignature = new HashMap<>();
 
     public DecisionTableAnalyzer(IDecisionTable decisionTable) {
         this.decisionTable = decisionTable;
-
-        init(decisionTable);
-    }
-
-    private void init(IDecisionTable decisionTable) {
-        var n = decisionTable.getNumberOfConditions();
-
-        for (var i = 0; i < n; ++i) {
-            conditionAnalyzers.put(decisionTable.getConditionRows()[i],
-                    new ConditionAnalyzer(decisionTable.getConditionRows()[i]));
-        }
     }
 
     public boolean containsFormula(IBaseDecisionRow row) {
@@ -60,7 +48,12 @@ public class DecisionTableAnalyzer {
     // The domain comes from IType.getDomain(), whose values have a type known only at run time.
     @SuppressWarnings("java:S1452")
     public IDomain<?> getParameterDomain(String parameterName, IBaseDecisionRow condition) {
-        return conditionAnalyzers.get(condition).getParameterDomain(parameterName);
+        for (IParameterDeclaration param : condition.getParams()) {
+            if (param.getName().equals(parameterName)) {
+                return param.getType().getDomain();
+            }
+        }
+        return null;
     }
 
     // The domain comes from IType.getDomain(), whose values have a type known only at run time.

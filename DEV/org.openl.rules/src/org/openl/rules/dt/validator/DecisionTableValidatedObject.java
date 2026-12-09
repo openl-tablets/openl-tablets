@@ -36,7 +36,6 @@ import org.openl.types.java.JavaOpenClass;
 @Slf4j
 public class DecisionTableValidatedObject {
 
-
     @Getter
     private final IDecisionTable decisionTable;
     private final Map<String, IDomainAdaptor> domainMap;
@@ -46,10 +45,6 @@ public class DecisionTableValidatedObject {
     public DecisionTableValidatedObject(IDecisionTable decisionTable, Map<String, IDomainAdaptor> domainMap) {
         this.decisionTable = decisionTable;
         this.domainMap = domainMap == null ? Map.of() : domainMap;
-    }
-
-    private Map<String, IDomainAdaptor> getDomains() {
-        return domainMap;
     }
 
     public IntExp makeSignatureVar(String parameterName, IOpenClass paramType, Constrainer constrainer) {
@@ -124,9 +119,9 @@ public class DecisionTableValidatedObject {
 
         // at first search domains in those that were defined by user.
         String uniquePname = DecisionTableValidator.getUniqueConditionParamName(condition, name);
-        var domainAdaptor = getDomains().get(uniquePname);
+        var domainAdaptor = domainMap.get(uniquePname);
         if (domainAdaptor == null) {
-            domainAdaptor = getDomains().get(name);
+            domainAdaptor = domainMap.get(name);
         }
 
         if (domainAdaptor != null) {
@@ -166,7 +161,7 @@ public class DecisionTableValidatedObject {
 
     /** The domain of a parameter: the one defined for its name, or the one of its type. */
     private @Nullable IDomainAdaptor domainAdaptorOf(String name, IOpenClass type) {
-        var adaptor = getDomains().get(name);
+        var adaptor = domainMap.get(name);
         return adaptor == null && type.getDomain() != null ? DomainAdaptorFactory.getAdaptor(type.getDomain()) : adaptor;
     }
 
@@ -223,7 +218,7 @@ public class DecisionTableValidatedObject {
         }
 
         // at first search domains in those that were defined by user.
-        var domainAdapt = getDomains().get(name);
+        var domainAdapt = domainMap.get(name);
         if (domainAdapt != null) {
             result = domainAdapt.getValue(intValue);
         } else { // then search domains from its type.
