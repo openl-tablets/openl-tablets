@@ -14,6 +14,7 @@ import java.util.Objects;
 import java.util.Set;
 import java.util.function.Consumer;
 import java.util.function.Predicate;
+import java.util.function.Supplier;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
@@ -163,11 +164,7 @@ public class TraceDebugMapper {
      * spreadsheet results render properly and large values load lazily.
      */
     public WatchView toWatchView(List<WatchCapture> captures, boolean truncated, @Nullable ClassLoader classLoader, boolean includeSchema) {
-        var previous = Thread.currentThread().getContextClassLoader();
-        if (classLoader != null) {
-            Thread.currentThread().setContextClassLoader(classLoader);
-        }
-        try {
+        return withClassLoader(classLoader, () -> {
             // Group raw captures by series first, so a factor computed thousands of times in a loop only
             // serializes its first points: the client cannot render more, and the full response would be huge.
             // total still reports how many executions there were, so the outlier count stays visible.
@@ -192,9 +189,7 @@ public class TraceDebugMapper {
                         .build());
             });
             return WatchView.builder().series(series).truncated(truncated).build();
-        } finally {
-            Thread.currentThread().setContextClassLoader(previous);
-        }
+        });
     }
 
     private WatchPointView toWatchPoint(WatchCapture capture, Map<Object, Object> clones, boolean includeSchema) {
@@ -304,11 +299,7 @@ public class TraceDebugMapper {
 
     /** Freeze a frame's variables. Must be called while the session is suspended. */
     public DebugFrameVariables freezeVariables(DebugFrame frame, @Nullable ClassLoader classLoader, boolean includeSchema) {
-        var previous = Thread.currentThread().getContextClassLoader();
-        if (classLoader != null) {
-            Thread.currentThread().setContextClassLoader(classLoader);
-        }
-        try {
+        return withClassLoader(classLoader, () -> {
             var clones = new IdentityHashMap<>();
             return DebugFrameVariables.builder()
                     .parameters(freezeParameters(frame, clones, includeSchema))
@@ -321,9 +312,7 @@ public class TraceDebugMapper {
                     .ruleNames(DecisionTableMapper.ruleNamesFor(frame))
                     .errors(buildErrors(frame))
                     .build();
-        } finally {
-            Thread.currentThread().setContextClassLoader(previous);
-        }
+        });
     }
 
     private List<ParameterValue> freezeParameters(DebugFrame frame, Map<Object, Object> clones, boolean includeSchema) {
@@ -378,10 +367,7 @@ public class TraceDebugMapper {
 
     /** All cells of a spreadsheet with their status (executed, current, pending) and executed values. */
     private List<StepValueView> spreadsheetSteps(DebugFrame frame, Spreadsheet spreadsheet, Map<Object, Object> clones, boolean includeSchema) {
-        var executed = new HashMap<String, Object>();
-        for (DebugFrame.ExecutedStep step : frame.getExecutedSteps()) {
-            executed.put(step.ref(), step.value());
-        }
+        var executed = executedValues(frame);
         String currentRef = currentRef(frame);
         var steps = new ArrayList<StepValueView>();
         forEachCell(spreadsheet, TraceDebugMapper::isDisplayCell, cell -> {
@@ -481,7 +467,7 @@ public class TraceDebugMapper {
         }
         if (frame.getSource() instanceof IDecisionTable decisionTable) {
             return DecisionTableMapper.ruleOutline(decisionTable, DecisionTableMapper.allFiredRuleIndices(frame),
-                    DecisionTableMapper.firedRuleIndices(frame));
+                    DecisionTableMapper.runningRuleIndices(frame));
         }
         return frame.getExecutedSteps().stream()
                 .map(step -> StepValueView.builder().ref(step.ref()).label(step.label()).status(StepStatus.EXECUTED).build())
@@ -794,11 +780,7 @@ public class TraceDebugMapper {
      */
     public StepInputsView freezeStepInputs(DebugFrame frame, String stepRef,
                                            @Nullable ClassLoader classLoader, boolean includeSchema) {
-        var previous = Thread.currentThread().getContextClassLoader();
-        if (classLoader != null) {
-            Thread.currentThread().setContextClassLoader(classLoader);
-        }
-        try {
+        return withClassLoader(classLoader, () -> {
             if (!(frame.getSource() instanceof Spreadsheet spreadsheet)) {
                 return new StepInputsView(List.of(), null, null, null);
             }
@@ -806,10 +788,7 @@ public class TraceDebugMapper {
             if (cell == null) {
                 return new StepInputsView(List.of(), null, null, null);
             }
-            var executed = new HashMap<String, Object>();
-            for (DebugFrame.ExecutedStep step : frame.getExecutedSteps()) {
-                executed.put(step.ref(), step.value());
-            }
+            var executed = executedValues(frame);
             var clones = new IdentityHashMap<>();
             List<ParameterValue> inputs = cell.getMethod() instanceof CompositeMethod composite
                     ? formulaInputs(composite, frame, spreadsheet, executed, clones, includeSchema)
@@ -819,9 +798,7 @@ public class TraceDebugMapper {
             // and reads why it failed — not only the whole table's node, like the advanced view shows both.
             List<MessageDescription> errors = isErroringStep(frame, stepRef) ? buildErrors(frame) : null;
             return new StepInputsView(inputs, result, cellAddress(cell), errors);
-        } finally {
-            Thread.currentThread().setContextClassLoader(previous);
-        }
+        });
     }
 
     /** The values a step's formula consumed, frozen and written as parameter values. */
@@ -1064,5 +1041,28 @@ public class TraceDebugMapper {
             log.debug("Failed to serialize a frozen value", e);
             return null;
         }
+    }
+
+    /** Runs the body with the class loader as the context class loader of the thread, unless none is given. */
+    private static <T> T withClassLoader(@Nullable ClassLoader classLoader, Supplier<T> body) {
+        var thread = Thread.currentThread();
+        var previous = thread.getContextClassLoader();
+        if (classLoader != null) {
+            thread.setContextClassLoader(classLoader);
+        }
+        try {
+            return body.get();
+        } finally {
+            thread.setContextClassLoader(previous);
+        }
+    }
+
+    /** The values the executed steps of a frame returned, by the reference of each step. */
+    private static Map<String, Object> executedValues(DebugFrame frame) {
+        var executed = new HashMap<String, Object>();
+        for (DebugFrame.ExecutedStep step : frame.getExecutedSteps()) {
+            executed.put(step.ref(), step.value());
+        }
+        return executed;
     }
 }

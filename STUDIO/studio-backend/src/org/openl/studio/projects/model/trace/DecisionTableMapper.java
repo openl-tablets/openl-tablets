@@ -74,11 +74,11 @@ final class DecisionTableMapper {
      */
     static int[] allFiredRuleIndices(DebugFrame frame) {
         return IntStream.concat(frame.getFiredRules().stream().mapToInt(Integer::intValue),
-                Arrays.stream(firedRuleIndices(frame))).distinct().toArray();
+                Arrays.stream(runningRuleIndices(frame))).distinct().toArray();
     }
 
     /** The rules whose action is running in a frame. */
-    static int[] firedRuleIndices(DebugFrame frame) {
+    static int[] runningRuleIndices(DebugFrame frame) {
         return frame.getCurrentStep() instanceof ActionInvoker invoker ? invoker.getRules() : new int[0];
     }
 
