@@ -68,7 +68,8 @@ async function versionsOf(client: OpenLClient, request: FileComparisonRequest): 
         // The working copy is compared with the revision it was saved at, as the Save dialog compares it
         const { revision } = await client.getProject(request.projectId)
         if (!revision) {
-            throw new Error('The working copy has no saved revision to compare with: name the base.')
+            throw new ProtocolError(ProtocolErrorCode.InvalidParams,
+                'The working copy has no saved revision to compare with: name the base.')
         }
         return { base: revision, revision: undefined, common: undefined }
     }
@@ -141,7 +142,8 @@ export async function compareProjectFile(
     const first: Version = { revision: since, holds: firstHolds }
     const second: Version = { revision, holds: secondHolds }
     if (!first.holds && !second.holds) {
-        throw new Error(`Neither ${labelOf({ ...first, holds: true })} nor ${labelOf({ ...second, holds: true })} holds '${request.path}'.`)
+        throw new ProtocolError(ProtocolErrorCode.InvalidParams,
+            `Neither ${labelOf({ ...first, holds: true })} nor ${labelOf({ ...second, holds: true })} holds '${request.path}'.`)
     }
     const parted = common === undefined ? '' : ` (where it and revision ${base} parted)`
     // The first revision of a project has no revision before it, and every file of it was added

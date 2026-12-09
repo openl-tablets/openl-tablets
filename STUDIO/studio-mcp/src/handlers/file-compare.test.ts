@@ -4,6 +4,7 @@
  */
 
 import { describe, it, expect } from 'vitest'
+import { ProtocolErrorCode } from '@modelcontextprotocol/server'
 import { executeTool } from './index.js'
 import { bodyOf } from '../testing/mock-http.js'
 import { harness, textOf, useToolHarness } from '../testing/harness.js'
@@ -717,13 +718,26 @@ describe('openl_repository_project_revision_changes of a file', () => {
         expect(text).toMatch(/\n- row 3 added: L10 \| \(empty\)$/)
     })
 
-    it('refuses a file neither version holds', async () => {
+    it('refuses a file neither version holds as a mistake of the caller', async () => {
         answerChanges({ base: 'r1' })
         answerMeta('gone.txt', 'r1', false)
         answerMeta('gone.txt', undefined, false)
 
         await expect(executeTool('repository_project_revision_changes', { projectId: 'p1', path: 'gone.txt', base: 'r1' }, harness.client))
-            .rejects.toThrow("Neither revision r1 nor the working copy holds 'gone.txt'.")
+            .rejects.toMatchObject({
+                code: ProtocolErrorCode.InvalidParams,
+                message: expect.stringContaining("Neither revision r1 nor the working copy holds 'gone.txt'."),
+            })
+    })
+
+    it('refuses to compare the working copy of a project never saved without a base, as a mistake of the caller', async () => {
+        harness.mockHttp.onGet('/projects/p1').reply(200, { id: 'p1', name: 'P' })
+
+        await expect(executeTool('repository_project_revision_changes', { projectId: 'p1', path: 'notes.txt' }, harness.client))
+            .rejects.toMatchObject({
+                code: ProtocolErrorCode.InvalidParams,
+                message: expect.stringContaining('The working copy has no saved revision to compare with: name the base.'),
+            })
     })
 
     it('compares a base of another branch from the revision both were made from, as a pull request does', async () => {
