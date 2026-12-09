@@ -77,11 +77,8 @@ public class FileCriteriaQueryValidator implements Validator {
     }
 
     static void validateExtensions(Set<String> extensions, Errors errors) {
-        if (extensions == null) {
-            return;
-        }
         for (String ext : extensions) {
-            if (ext == null || ext.length() > MAX_EXTENSION_LENGTH || !ext.matches("^[a-zA-Z0-9]+$")) {
+            if (ext.length() > MAX_EXTENSION_LENGTH || !ext.matches("^[a-zA-Z0-9]+$")) {
                 errors.rejectValue(EXTENSIONS_FIELD, "file.extension.invalid.message", new Object[]{ext}, null);
                 return;
             }
