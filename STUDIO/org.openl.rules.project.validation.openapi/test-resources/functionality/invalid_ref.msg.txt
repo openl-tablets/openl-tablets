@@ -1,0 +1,4 @@
+ERROR: Invalid $ref '#/components/schemas/MissingParameter' is used in the OpenAPI file.
+ERROR: OpenAPI Reconciliation: Type 'int' of parameter 'a' in method 'mySpr' related to path '/mySpr/{a}/{b}' must be compatible with OpenAPI schema 'MissingParameter'.
+ERROR: Invalid $ref '#/components/schemas/MissingResponse' is used in the OpenAPI file.
+ERROR: OpenAPI Reconciliation: Return type of method 'mySpr' for path '/mySpr/{a}/{b}' must be compatible with OpenAPI schema 'MissingResponse'.

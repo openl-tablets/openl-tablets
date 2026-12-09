@@ -915,6 +915,8 @@ public class OpenApiProjectValidator {
                             methodName,
                             getMethodRelatedPathStringPart(methodName, context.getActualPath()),
                             buildOpenApiTypeMessagePart(expectedParameter.getSchema())));
+        } finally {
+            context.setTypeValidationInProgress(false);
         }
     }
 

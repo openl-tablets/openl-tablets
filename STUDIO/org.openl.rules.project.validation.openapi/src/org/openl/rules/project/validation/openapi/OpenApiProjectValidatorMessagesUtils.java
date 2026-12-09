@@ -124,7 +124,15 @@ final class OpenApiProjectValidatorMessagesUtils {
         return context.getType();
     }
 
+    /**
+     * Adds the error to the table of the type being validated. Before any type is reached, as for the schema of a
+     * parameter or of a response itself, the error goes to the method.
+     */
     public static void addTypeError(Context context, String summary) {
+        if (context.getType() == null) {
+            addMethodError(context, summary);
+            return;
+        }
         IOpenClass type = findOpenClass(context);
         if (type instanceof DatatypeOpenClass datatypeOpenClass) {
             if (datatypeOpenClass.getTableSyntaxNode() != null) {
