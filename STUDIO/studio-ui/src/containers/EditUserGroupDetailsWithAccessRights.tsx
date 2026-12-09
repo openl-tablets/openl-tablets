@@ -70,6 +70,10 @@ type RootRoleFormValue = Role | typeof NONE_ROLE_VALUE
 /** The role of a user or a group in a repository or a project. */
 type RoleOf = Pick<RepositoryRole | ProjectRole, 'id' | 'role'>
 
+/** The parameter that gives a group a root role, or none when the group is to have no such role. */
+const rootRoleParam = (name: 'designRole' | 'prodRole', value?: RootRoleFormValue) =>
+    (value && value !== NONE_ROLE_VALUE ? { [name]: value } : {})
+
 /** The headers of a request that changes a role. */
 const aclHeaders = () => new Headers({ 'Content-Type': 'application/json', Accept: 'application/json' })
 
@@ -428,7 +432,10 @@ export const EditUserGroupDetailsWithAccessRights: React.FC<EditUserGroupDetails
             // It is mandatory to await each function to ensure that BE updates are done in order
             await saveDesignRepositoriesRoles(values, sid)
             await saveDeployRepositoriesRoles(values, sid)
-            await saveRootRepositoriesRoles(values, sid)
+            if (isUser) {
+                // A group gets its root roles with the group itself, see saveGroup.
+                await saveRootRepositoriesRoles(values, sid)
+            }
             await saveProjectRoles(values, sid)
 
             // Reload users and groups if necessary
@@ -529,11 +536,15 @@ export const EditUserGroupDetailsWithAccessRights: React.FC<EditUserGroupDetails
     }
 
     const saveGroup = async (values: GroupFormValues) => {
+        // The server sets the roles of a group on all the design and all the deployment repositories with the group,
+        // and takes away the one a request does not name.
         const updatedGroup = {
             ...group,
             name: values.name,
             description: values.description || '',
-            admin: !!values.admin
+            admin: !!values.admin,
+            ...rootRoleParam('designRole', values.designRootRole),
+            ...rootRoleParam('prodRole', values.deployRootRole),
         } as GroupFormValues
 
         if (!isNewGroup) {

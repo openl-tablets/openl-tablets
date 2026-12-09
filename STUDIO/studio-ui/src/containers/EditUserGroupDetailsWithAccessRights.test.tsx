@@ -667,6 +667,32 @@ describe('EditUserGroupDetailsWithAccessRights', () => {
         expect(onClose).not.toHaveBeenCalled()
     })
 
+    it('keeps the root roles of a group saved unchanged', async () => {
+        const group = { id: 1, name: 'Admins', oldName: 'Admins', description: '' }
+        mockApiCall.mockImplementation((url: string) => {
+            if (url === '/repos') return Promise.resolve([mockDesignRepo])
+            if (url.startsWith('/acls/repositories/roots?')) {
+                return Promise.resolve([{ id: 'REVTSUdO', type: 'DESIGN', role: 'MANAGER' }])
+            }
+            if (url === '/admin/management/groups') return Promise.resolve(true)
+            return Promise.resolve([])
+        })
+
+        renderComponent({ isOpenFromParent: true, group, newUser: undefined, isPrincipal: false, sid: 'Admins' })
+        expect(await screen.findByDisplayValue('MANAGER')).toBeInTheDocument()
+
+        await userEvent.click(screen.getByText('common:btn.save'))
+
+        await waitFor(() => {
+            expect(mockApiCall).toHaveBeenCalledWith('/admin/management/groups', expect.objectContaining({ method: 'POST' }))
+        })
+        const [, params] = mockApiCall.mock.calls.find(([url]) => url === '/admin/management/groups')!
+        const body = new URLSearchParams(String(params?.body))
+        expect(body.get('designRole')).toBe('MANAGER')
+        expect(body.has('prodRole')).toBe(false)
+        expect(mockApiCall).not.toHaveBeenCalledWith(expect.stringContaining('/acls/repositories/roots/'), expect.anything())
+    })
+
     it('refreshes user profile when editing current user', async () => {
         // The user being edited matches the logged-in user ('admin' from store mock)
         const user = {
