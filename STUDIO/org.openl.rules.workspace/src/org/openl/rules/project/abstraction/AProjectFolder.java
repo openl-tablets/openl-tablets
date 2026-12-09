@@ -12,6 +12,7 @@ import java.util.stream.Stream;
 
 import lombok.Getter;
 import lombok.Setter;
+import lombok.Synchronized;
 import lombok.extern.slf4j.Slf4j;
 import org.jspecify.annotations.Nullable;
 
@@ -430,11 +431,10 @@ public class AProjectFolder extends AProjectArtefact implements IProjectFolder {
 
     private final Object lock = new Object();
 
+    @Synchronized("lock")
     protected Map<String, AProjectArtefact> getArtefactsInternal() {
-        synchronized (lock) {
-            if (artefacts == null) {
-                this.artefacts = createInternalArtefacts();
-            }
+        if (artefacts == null) {
+            artefacts = createInternalArtefacts();
         }
         return artefacts;
     }

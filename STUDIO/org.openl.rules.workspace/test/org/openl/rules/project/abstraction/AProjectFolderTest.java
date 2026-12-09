@@ -1,6 +1,7 @@
 package org.openl.rules.project.abstraction;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
@@ -8,7 +9,9 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.TreeSet;
+import java.util.concurrent.CompletableFuture;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -38,6 +41,26 @@ class AProjectFolderTest {
         save("Project/rules/Model/Driver.md");
         project = new AProject(repository, "Project");
         project.getArtefacts();
+    }
+
+    /** A folder read while another thread refreshes it answers with its files, never fails. */
+    @Test
+    void aFolderReadWhileItIsRefreshedAnswers() throws Exception {
+        var folder = new AProjectFolder(new HashMap<>(), project, repository, "Project") {
+            @Override
+            protected Map<String, AProjectArtefact> createInternalArtefacts() {
+                return new HashMap<>();
+            }
+        };
+        var refreshing = CompletableFuture.runAsync(() -> {
+            for (var i = 0; i < 5_000_000; i++) {
+                folder.refresh();
+            }
+        });
+        while (!refreshing.isDone()) {
+            assertFalse(folder.hasArtefact("absent"));
+        }
+        refreshing.get();
     }
 
     @Test
