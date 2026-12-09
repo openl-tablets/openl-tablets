@@ -1141,11 +1141,8 @@ public class WorkspaceProjectService extends AbstractProjectService<RulesProject
      */
     private void publishStateChanged(RulesProject project) {
         try {
-            var workspace = getUserWorkspace();
-            if (workspace == null) {
-                return;
-            }
-            eventPublisher.publishEvent(new ProjectStateChangedEvent(project, workspace.getUser().getUserName()));
+            var userName = getUserWorkspace().getUser().getUserName();
+            eventPublisher.publishEvent(new ProjectStateChangedEvent(project, userName));
         } catch (RuntimeException e) {
             log.warn("Failed to publish a state change of project '{}'.", project.getBusinessName(), e);
         }
@@ -1997,9 +1994,9 @@ public class WorkspaceProjectService extends AbstractProjectService<RulesProject
         return repository;
     }
 
-    private Optional<RulesProject> findWorkspaceProject(UserWorkspace workspace,
-                                                        String repositoryId,
-                                                        String projectName) {
+    private static Optional<RulesProject> findWorkspaceProject(UserWorkspace workspace,
+                                                               String repositoryId,
+                                                               String projectName) {
         return workspace.getProjectsByName(projectName, false)
                 .stream()
                 .filter(project -> repositoryId.equals(project.getDesignRepository().getId()))
@@ -2277,7 +2274,7 @@ public class WorkspaceProjectService extends AbstractProjectService<RulesProject
         var asked = moduleName == null ? moduleAlreadyOpen(projectDescriptor) : moduleName;
         var moduleSelector = projectDescriptor.getModules().stream();
         if (asked != null) {
-            moduleSelector = moduleSelector.filter(module -> module.getName() != null && module.getName().equals(asked));
+            moduleSelector = moduleSelector.filter(module -> asked.equals(module.getName()));
         }
         var module = moduleSelector.findFirst().orElse(null);
         return openProject(projectDescriptor, project, module);
@@ -2631,10 +2628,7 @@ public class WorkspaceProjectService extends AbstractProjectService<RulesProject
     }
 
     private List<DetailedMessageDescription> mapMessages(OpenLTableContext context) {
-        var messages = context.getMessages().values().stream()
-                .flatMap(Collection::stream)
-                .toList();
-        return detailedMessageDescriptionMapper.mapSorted(messages, context.module());
+        return detailedMessageDescriptionMapper.mapSorted(context.getMessages(), context.module());
     }
 
     /**
@@ -3690,7 +3684,7 @@ public class WorkspaceProjectService extends AbstractProjectService<RulesProject
             ProjectModel module
     ) {
 
-        public Map<Severity, List<OpenLMessage>> getMessages() {
+        public List<OpenLMessage> getMessages() {
             var tableUri = table.getUri();
             var messages = Stream.of(Severity.values())
                     .flatMap(severity -> module.getMessagesByTsn(tableUri, severity).stream())
@@ -3699,7 +3693,7 @@ public class WorkspaceProjectService extends AbstractProjectService<RulesProject
                 messages = new ArrayList<>(messages);
                 messages.add(new OpenLMessage("Tested rules have errors", Severity.WARN));
             }
-            return messages.stream().collect(Collectors.groupingBy(OpenLMessage::getSeverity));
+            return messages;
         }
 
     }
