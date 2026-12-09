@@ -384,6 +384,8 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
 * Fixed resolving merge conflicts, which failed with an error when the `rules.xml` of one branch could not be read.
 * Fixed resolving the conflicts of a merge that sends the current branch, which did not declare again a module that only
   the user's own `rules.xml` declared.
+* Fixed a file deletion that failed before it started, which could leave later saves of files and tables waiting
+  forever.
 
 ### OpenL Rule Services
 

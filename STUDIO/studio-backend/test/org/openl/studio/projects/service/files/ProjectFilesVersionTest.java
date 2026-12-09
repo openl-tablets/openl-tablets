@@ -17,6 +17,7 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.FileSystemException;
+import java.time.Duration;
 import java.util.List;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
@@ -54,6 +55,7 @@ import org.openl.util.HashingUtils;
 class ProjectFilesVersionTest {
 
     private Repository repository;
+    private RulesProject project;
     private ProjectFileRoot root;
     private ProjectFilesServiceImpl service;
     private AProjectResource file;
@@ -61,7 +63,7 @@ class ProjectFilesVersionTest {
     @BeforeEach
     void init() throws IOException {
         repository = mock(Repository.class);
-        var project = mock(RulesProject.class);
+        project = mock(RulesProject.class);
         when(project.getRepository()).thenReturn(repository);
         when(project.getFolderPath()).thenReturn("Project1");
         when(project.isOpened()).thenReturn(true);
@@ -165,6 +167,19 @@ class ProjectFilesVersionTest {
         assertThrows(PreconditionFailedException.class, () -> service.deleteResource(root, "data.txt", readBefore));
 
         verify(repository, never()).delete(any(FileData.class));
+    }
+
+    /** A deletion that fails before it reads the file leaves the writes based on a version that follow it free. */
+    @Test
+    void aDeletionFailingBeforeItReadsTheFileHoldsUpNoWriteBasedOnAVersion() throws Exception {
+        when(project.isInPlace()).thenThrow(new IllegalStateException("project is gone")).thenReturn(false);
+        var read = service.getVersion(file);
+        assertThrows(IllegalStateException.class, () -> service.deleteResource(root, "data.txt", read));
+
+        var later = Thread.ofVirtual().start(() -> service.updateResource(root, "data.txt", content("edited"), read));
+
+        assertTrue(later.join(Duration.ofSeconds(10)));
+        verify(repository).save(any(FileData.class), any(InputStream.class));
     }
 
     @Test

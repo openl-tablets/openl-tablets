@@ -187,12 +187,13 @@ public class ProjectFilesServiceImpl implements ProjectFilesService {
     public void deleteResource(@NotNull FileRoot root, @NotBlank String path, @Nullable String expectedVersion) {
         root.requireModifiable();
         validateExistingPath(path);
-        lockIfClosed(root);
-        lockIfVersioned(expectedVersion);
+        // Found before any lock is taken, so a failure to find it leaves none held.
         var writtenThrough = writtenThrough(root);
         var deletes = writtenThrough == null
                 ? null
                 : writtenThroughDeletes.get(deletesKey(writtenThrough.getProject()));
+        lockIfClosed(root);
+        lockIfVersioned(expectedVersion);
         if (deletes != null) {
             deletes.lock();
         }
