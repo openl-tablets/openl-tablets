@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next'
 import { useTraceStore } from 'store'
 import traceService from 'services/traceService'
 import type { BreakpointTableView } from 'types/trace'
+import { errorHandler } from 'utils/errorHandling'
 import CollapsibleSection from './CollapsibleSection'
 import { useStyles } from './BreakpointsPanel.styles'
 
@@ -32,8 +33,10 @@ const BreakpointsPanel: React.FC = () => {
         setTablesLoaded(true)
         try {
             setTables(await traceService.getBreakpointTables(projectId))
-        } catch {
-            // best-effort: leave the candidate list empty
+        } catch (error) {
+            // best-effort: the list stays empty, and the next opening of the picker reads it again
+            setTablesLoaded(false)
+            errorHandler.logError(error)
         }
     }, [projectId, tablesLoaded])
 

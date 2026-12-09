@@ -39,6 +39,20 @@ describe('BreakpointsPanel', () => {
         expect(useTraceStore.getState().breakpoints).toContain('DetermineHousePremium')
     })
 
+    it('reads the tables again after a failed read', async () => {
+        getBreakpointTables.mockRejectedValueOnce(new Error('down'))
+        render(<BreakpointsPanel />)
+        await userEvent.click(screen.getByRole('combobox'))
+        await waitFor(() => expect(getBreakpointTables).toHaveBeenCalledTimes(1))
+        // Closed, then opened again.
+        await userEvent.click(document.body)
+
+        // The next time the picker opens, the tables are asked for again.
+        await userEvent.click(screen.getByRole('combobox'))
+        await waitFor(() => expect(getBreakpointTables).toHaveBeenCalledTimes(2))
+        expect(await screen.findByText('DetermineHousePremium')).toBeInTheDocument()
+    })
+
     it('lists armed breakpoints and removes them', async () => {
         useTraceStore.setState({
             breakpoints: ['CoveragePremium'],
