@@ -108,6 +108,33 @@ class XlsSheetsMatcherTest {
         }
     }
 
+    /** Pictures that share a name, as Apache POI names every picture it adds, are told apart by their order. */
+    @Test
+    void hasChanges_comparesPicturesThatShareAName() throws IOException {
+        try (var workbook = new XSSFWorkbook()) {
+            var sheet = sheetWithPictures(workbook, 1, 5);
+            assertFalse(XlsSheetsMatcher.hasChanges(workbook, sheet, workbook, sheetWithPictures(workbook, 1, 5)));
+            assertTrue(XlsSheetsMatcher.hasChanges(workbook, sheet, workbook, sheetWithPictures(workbook, 1)));
+        }
+    }
+
+    /** A sheet with a picture at each row given, each named "Picture 1" by Apache POI. */
+    static Sheet sheetWithPictures(Workbook workbook, int... rows) {
+        var sheet = workbook.createSheet();
+        var png = new byte[] { (byte) 0x89, 'P', 'N', 'G', 13, 10, 26, 10 };
+        var picture = workbook.addPicture(png, Workbook.PICTURE_TYPE_PNG);
+        var drawing = sheet.createDrawingPatriarch();
+        for (int row : rows) {
+            var anchor = workbook.getCreationHelper().createClientAnchor();
+            anchor.setRow1(row);
+            anchor.setRow2(row + 1);
+            anchor.setCol1(1);
+            anchor.setCol2(2);
+            drawing.createPicture(anchor, picture);
+        }
+        return sheet;
+    }
+
     private static Sheet sheetWithFont(Workbook workbook, Consumer<Font> change) {
         var font = workbook.createFont();
         change.accept(font);

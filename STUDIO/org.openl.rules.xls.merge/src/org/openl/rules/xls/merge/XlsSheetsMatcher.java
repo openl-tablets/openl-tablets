@@ -1,13 +1,13 @@
 package org.openl.rules.xls.merge;
 
+import java.util.HashMap;
 import java.util.Iterator;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
-import java.util.Optional;
 import java.util.Set;
-import java.util.function.Function;
 import java.util.regex.Pattern;
-import java.util.stream.Collectors;
 
 import lombok.extern.slf4j.Slf4j;
 import org.apache.poi.hssf.usermodel.HSSFFont;
@@ -23,7 +23,6 @@ import org.apache.poi.ss.usermodel.DateUtil;
 import org.apache.poi.ss.usermodel.FillPatternType;
 import org.apache.poi.ss.usermodel.HorizontalAlignment;
 import org.apache.poi.ss.usermodel.Row;
-import org.apache.poi.ss.usermodel.Shape;
 import org.apache.poi.ss.usermodel.Sheet;
 import org.apache.poi.ss.usermodel.VerticalAlignment;
 import org.apache.poi.ss.usermodel.Workbook;
@@ -125,14 +124,10 @@ public final class XlsSheetsMatcher {
                     shapes2.size());
             return false;
         }
-        var shapesMap2 = cursor.getSheetShapes()
-                .stream()
-                .collect(Collectors.toMap(Shape::getShapeName, Function.identity()));
-        for (XSSFPicture picture1 : shapes1) {
-            var picture2 = Optional.ofNullable(shapesMap2.get(picture1.getShapeName()))
-                    .filter(XSSFPicture.class::isInstance)
-                    .map(XSSFPicture.class::cast)
-                    .orElse(null);
+        var pictures2 = picturesByName(shapes2);
+        for (var entry : picturesByName(shapes1).entrySet()) {
+            var picture1 = entry.getValue();
+            var picture2 = pictures2.get(entry.getKey());
             if (picture2 == null) {
                 log.debug("Base '{}' sheet has picture '{}', but another sheet hasn't",
                         baseCursor.sheet.getSheetName(),
@@ -144,6 +139,21 @@ public final class XlsSheetsMatcher {
             }
         }
         return true;
+    }
+
+    /**
+     * The pictures of a sheet by their names. Pictures that share a name, as Apache POI names every picture it adds,
+     * are told apart by their order.
+     */
+    static Map<String, XSSFPicture> picturesByName(List<XSSFPicture> pictures) {
+        var byName = new LinkedHashMap<String, XSSFPicture>();
+        var counts = new HashMap<String, Integer>();
+        for (var picture : pictures) {
+            var name = String.valueOf(picture.getShapeName());
+            var count = counts.merge(name, 1, Integer::sum);
+            byName.put(count == 1 ? name : name + '\n' + count, picture);
+        }
+        return byName;
     }
 
     private static boolean equalPictureData(Cursor baseCursor, XSSFPicture picture1, XSSFPicture picture2) {

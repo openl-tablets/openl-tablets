@@ -13,7 +13,6 @@ import java.util.Optional;
 import java.util.TreeSet;
 import java.util.function.Consumer;
 import java.util.function.Function;
-import java.util.stream.Collectors;
 
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
@@ -569,11 +568,12 @@ public final class XlsSheetCopier {
             return;
         }
 
-        Function<XSSFDrawing, Map<String, XSSFPicture>> pictureGroup = drawing -> drawing.getShapes()
-                .stream()
-                .filter(XSSFPicture.class::isInstance)
-                .map(XSSFPicture.class::cast)
-                .collect(Collectors.toMap(XSSFPicture::getShapeName, Function.identity()));
+        Function<XSSFDrawing, Map<String, XSSFPicture>> pictureGroup = drawing -> XlsSheetsMatcher
+                .picturesByName(drawing.getShapes()
+                        .stream()
+                        .filter(XSSFPicture.class::isInstance)
+                        .map(XSSFPicture.class::cast)
+                        .toList());
 
         var pictures1 = pictureGroup.apply(srcDrawing);
         if (destDrawing == null) {

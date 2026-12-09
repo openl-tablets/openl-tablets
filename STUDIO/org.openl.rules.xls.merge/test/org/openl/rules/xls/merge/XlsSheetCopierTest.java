@@ -76,6 +76,29 @@ class XlsSheetCopierTest {
         }
     }
 
+    /** A sheet copied keeps all of its pictures, those that share a name included. */
+    @Test
+    void copiesPicturesThatShareAName() throws IOException {
+        try (var src = new XSSFWorkbook(); var dest = savedWithPictures()) {
+            var sheet = XlsSheetsMatcherTest.sheetWithPictures(src, 1, 5);
+            var target = dest.getSheetAt(0);
+
+            XlsSheetCopier.copy(src, sheet, dest, target, null);
+
+            assertEquals(2, new Cursor(dest, target).getSheetPictures().size());
+            assertFalse(XlsSheetsMatcher.hasChanges(src, sheet, dest, target));
+        }
+    }
+
+    /** A workbook read from a file, as a merge reads it, with a sheet holding one picture. */
+    private static XSSFWorkbook savedWithPictures() throws IOException {
+        try (var workbook = new XSSFWorkbook(); var bytes = new ByteArrayOutputStream()) {
+            XlsSheetsMatcherTest.sheetWithPictures(workbook, 3);
+            workbook.write(bytes);
+            return new XSSFWorkbook(new ByteArrayInputStream(bytes.toByteArray()));
+        }
+    }
+
     @Test
     void testFunctional() throws IOException {
         var files = FUNC_TEST.toFile().listFiles();
