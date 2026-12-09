@@ -109,6 +109,16 @@ class NewBranchValidatorTest extends AbstractConstraintValidatorTest {
     void test_validate() {
         assertNull(validateAndGetResult("foo", validator));
         assertNull(validateAndGetResult("foo/bar", validator));
+        assertNull(validateAndGetResult("a", validator));
+        assertNull(validateAndGetResult("a/b", validator));
+    }
+
+    @Test
+    void test_validate_single_dot_or_slash() {
+        assertObjectError("Invalid branch name. Cannot start with '.' or '/'.",
+                validateAndGetResult(".", validator).getGlobalError());
+        assertObjectError("Invalid branch name. Cannot start with '.' or '/'.",
+                validateAndGetResult("/", validator).getGlobalError());
     }
 
     @Test

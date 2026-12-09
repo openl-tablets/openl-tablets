@@ -19,6 +19,7 @@ public class NewBranchNamePatternConstraintValidator implements ConstraintValida
         if (newBranchName.contains("{") || newBranchName.contains("}")) {
             ctx.buildConstraintViolationWithTemplate("Only the following placeholder options are available: {project-name}, {username}, {current-date}")
                     .addConstraintViolation();
+            return false;
         }
         if (!newBranchName.matches("[^\\\\:*?\"<>|{}~^\\s]*")) {
             ctx.buildConstraintViolationWithTemplate("Invalid branch name. Must not contain whitespaces or following characters: \\ : * ? \" < > | { } ~ ^")
@@ -30,7 +31,7 @@ public class NewBranchNamePatternConstraintValidator implements ConstraintValida
                     .addConstraintViolation();
             return false;
         }
-        if (!newBranchName.matches("^[^./].*[^./]")) {
+        if (!newBranchName.matches("[^./](.*[^./])?")) {
             ctx.buildConstraintViolationWithTemplate("Invalid branch name. Cannot start with '.' or '/'.")
                     .addConstraintViolation();
             return false;

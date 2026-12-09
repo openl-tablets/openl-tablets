@@ -100,7 +100,7 @@ public class NewBranchValidator implements Validator {
             errors.reject("branch.name.invalid.3.message");
             return false;
         }
-        if (!newBranchName.matches("^[^./].*[^./]")) {
+        if (!newBranchName.matches("[^./](.*[^./])?")) {
             errors.reject("branch.name.invalid.2.message");
             return false;
         }
