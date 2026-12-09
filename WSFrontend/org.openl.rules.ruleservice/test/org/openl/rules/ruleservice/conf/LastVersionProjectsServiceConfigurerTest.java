@@ -10,6 +10,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.test.context.TestPropertySource;
 import org.springframework.test.context.junit.jupiter.SpringJUnitConfig;
 
+import org.openl.rules.project.model.RulesDeploy;
 import org.openl.rules.ruleservice.core.ServiceDescription;
 import org.openl.rules.ruleservice.loader.RuleServiceLoader;
 
@@ -56,4 +57,13 @@ class LastVersionProjectsServiceConfigurerTest {
         assertEquals(0, servicesToBeDeployed.size());
     }
 
+    @Test
+    void groupsOfTheProjectAreTrimmed() {
+        var configurer = new LastVersionProjectsServiceConfigurer();
+        configurer.setSupportedGroups("group2");
+        var rulesDeploy = new RulesDeploy();
+        rulesDeploy.setGroups("group1, group2");
+
+        assertTrue(configurer.serviceGroupSupported(rulesDeploy));
+    }
 }

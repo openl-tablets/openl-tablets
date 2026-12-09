@@ -204,19 +204,15 @@ public class LastVersionProjectsServiceConfigurer implements ServiceConfigurer, 
         return Set.of();
     }
 
-    private boolean serviceGroupSupported(RulesDeploy rulesDeploy) {
+    boolean serviceGroupSupported(@Nullable RulesDeploy rulesDeploy) {
         Set<String> supportedGroupSet = getSupportedGroupsSet();
         if (!supportedGroupSet.isEmpty()) {
             if (rulesDeploy == null || rulesDeploy.getGroups() == null || rulesDeploy.getGroups().trim().isEmpty()) {
                 return false;
             }
-            var groups = rulesDeploy.getGroups().split(",", -1);
-            for (String group : groups) {
-                if (supportedGroupSet.contains(group)) {
-                    return true;
-                }
-            }
-            return false;
+            return Arrays.stream(rulesDeploy.getGroups().split(",", -1))
+                    .map(String::trim)
+                    .anyMatch(supportedGroupSet::contains);
         }
         return true;
     }
