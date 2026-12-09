@@ -143,6 +143,7 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
   property the project does not have.
 * Fixed the merging of global properties: a priority that was set no longer loses to the default value 0.
 * Fixed a service method declared `void` for a rule returning `Void` failing with an error after the rule had run.
+* Fixed rules not finding a constant that a Java class inherits from its superclass, such as `GregorianCalendar.YEAR`.
 
 ### Server Locale and Charset
 

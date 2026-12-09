@@ -486,11 +486,36 @@ public class JavaOpenClass extends AOpenClass {
         return openField;
     }
 
+    /**
+     * Finds a public static field by its name, ignoring the case.
+     *
+     * <p>A field the class does not declare is looked up in its superclass. A field of the same name the class declares,
+     * an instance field too, hides the one of the superclass, as in Java.
+     */
     @Override
     public IOpenField getStaticField(String fname, boolean strictMatch) {
         var staticFields = fieldMaps().staticFields();
         Optional<String> first = staticFields.keySet().stream().filter(f -> f.equalsIgnoreCase(fname)).findFirst();
-        return first.map(staticFields::get).orElse(null);
+        if (first.isPresent()) {
+            return staticFields.get(first.get());
+        }
+        if (declaresField(fname)) {
+            return null;
+        }
+        return superClasses().stream()
+                .filter(superClass -> !superClass.isInterface())
+                .findFirst()
+                .map(superClass -> superClass.getStaticField(fname, strictMatch))
+                .orElse(null);
+    }
+
+    private boolean declaresField(String fname) {
+        for (Field field : getInstanceClass().getDeclaredFields()) {
+            if (field.getName().equalsIgnoreCase(fname)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     @Override

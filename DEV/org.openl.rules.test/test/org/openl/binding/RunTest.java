@@ -8,6 +8,7 @@ import static org.junit.jupiter.params.provider.Arguments.arguments;
 import java.math.BigDecimal;
 import java.math.BigInteger;
 import java.util.Arrays;
+import java.util.Calendar;
 import java.util.List;
 import java.util.Objects;
 import java.util.stream.Stream;
@@ -703,6 +704,8 @@ class RunTest {
         assertToExpected("Double.class", Double.class);
         assertToExpected("String.valueOf(5)", String.valueOf(5));
         assertToExpected("Math.PI", Math.PI);
+        // A constant the class inherits from its superclass
+        assertToExpected("GregorianCalendar.YEAR", Calendar.YEAR);
         assertToExpected("\"c\".getClass()", "c".getClass());
         assertToExpected("\"c\".class", String.class); // getClass()
 
