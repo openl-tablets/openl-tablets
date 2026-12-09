@@ -1,7 +1,7 @@
 package org.openl.rules.excel.builder.export;
 
-import static org.openl.rules.excel.builder.export.DatatypeTableExporter.DATATYPE_NAME;
 import static org.openl.rules.excel.builder.export.DefaultValueCellWriter.writeValueToCell;
+import static org.openl.rules.excel.builder.template.ExcelTemplateUtils.DATATYPE_DEFINITION;
 
 import lombok.extern.slf4j.Slf4j;
 import org.apache.poi.ss.usermodel.Sheet;
@@ -29,7 +29,7 @@ public class VocabularyTableExporter extends AbstractOpenlTableExporter<Vocabula
         var headerSettings = new CellRangeSettings(style.getHeaderSizeSettings().getHeight(), 0);
         addMergedHeader(sheet, startPosition, style.getHeaderStyle(), headerSettings);
 
-        var headerText = style.getHeaderTemplate().getString().replaceAll(DATATYPE_NAME, model.getName());
+        var headerText = style.getHeaderTemplate().getString().replace(DATATYPE_DEFINITION, model.getName());
         var header = new XSSFRichTextString(headerText + " <" + model.type() + ">");
         header.applyFont(style.getHeaderFont());
         PoiExcelHelper.getOrCreateCell(startPosition.getColumn(), startPosition.getRow(), sheet).setCellValue(header);

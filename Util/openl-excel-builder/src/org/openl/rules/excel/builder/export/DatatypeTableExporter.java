@@ -10,6 +10,7 @@ import org.apache.poi.ss.usermodel.Sheet;
 import org.apache.poi.xssf.usermodel.XSSFRichTextString;
 
 import org.openl.rules.excel.builder.template.DataTypeTableStyleImpl;
+import org.openl.rules.excel.builder.template.ExcelTemplateUtils;
 import org.openl.rules.excel.builder.template.TableStyle;
 import org.openl.rules.model.scaffolding.DatatypeModel;
 import org.openl.rules.model.scaffolding.FieldModel;
@@ -22,7 +23,6 @@ public class DatatypeTableExporter extends AbstractOpenlTableExporter<DatatypeMo
 
     public static final String DATATYPES_SHEET = "Datatypes";
 
-    public static final String DATATYPE_NAME = "\\{datatype.name}";
 
     @Override
     protected Cursor exportTable(DatatypeModel model, Cursor startPosition, TableStyle defaultStyle, Sheet sheet) {
@@ -35,7 +35,7 @@ public class DatatypeTableExporter extends AbstractOpenlTableExporter<DatatypeMo
         var dateStyle = style.getDateStyle();
         var dateTimeStyle = style.getDateTimeStyle();
 
-        var dtHeaderText = headerTemplate.getString().replaceAll(DATATYPE_NAME, model.getName());
+        var dtHeaderText = headerTemplate.getString().replace(ExcelTemplateUtils.DATATYPE_DEFINITION, model.getName());
         if (StringUtils.isNotBlank(model.getParent())) {
             dtHeaderText += " extends " + model.getParent();
         }

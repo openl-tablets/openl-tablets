@@ -16,9 +16,9 @@ public class SpreadsheetResultTableExporter extends AbstractOpenlTableExporter<S
 
     public static final String SPR_RESULT_SHEET = "SpreadsheetResults";
 
-    public static final String SPREADSHEET_RESULT_NAME_TEMPLATE = "\\{spr.name}";
-    public static final String SPREADSHEET_RESULT_RETURN_TYPE = "\\{spr.return.type}";
-    public static final String SPREADSHEET_RESULT_SIGNATURE = "\\{spr.signature}";
+    private static final String SPREADSHEET_RESULT_NAME_TEMPLATE = "{spr.name}";
+    private static final String SPREADSHEET_RESULT_RETURN_TYPE = "{spr.return.type}";
+    private static final String SPREADSHEET_RESULT_SIGNATURE = "{spr.signature}";
 
     @Override
     protected Cursor exportTable(SpreadsheetModel model, Cursor startPosition, TableStyle defaultStyle, Sheet sheet) {
@@ -33,13 +33,13 @@ public class SpreadsheetResultTableExporter extends AbstractOpenlTableExporter<S
         var valueHeaderStyle = style.getHeaderRowStyle().getValueStyle();
         var valueHeaderText = style.getValueHeaderText();
 
-        var sprHeaderText = tableHeaderText.getString().replaceAll(SPREADSHEET_RESULT_RETURN_TYPE, model.getType());
-        sprHeaderText = sprHeaderText.replaceAll(SPREADSHEET_RESULT_NAME_TEMPLATE, model.getName());
+        var sprHeaderText = tableHeaderText.getString().replace(SPREADSHEET_RESULT_RETURN_TYPE, model.getType());
+        sprHeaderText = sprHeaderText.replace(SPREADSHEET_RESULT_NAME_TEMPLATE, model.getName());
         var parameters = model.getParameters()
                 .stream()
                 .map(x -> x.getType().getSimpleName() + " " + x.getFormattedName())
                 .collect(Collectors.joining(", "));
-        sprHeaderText = sprHeaderText.replaceAll(SPREADSHEET_RESULT_SIGNATURE, parameters);
+        sprHeaderText = sprHeaderText.replace(SPREADSHEET_RESULT_SIGNATURE, parameters);
 
         addMergedHeader(sheet, startPosition, headerStyle, headerSettings);
 

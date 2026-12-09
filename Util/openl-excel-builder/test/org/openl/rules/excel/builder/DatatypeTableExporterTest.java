@@ -8,6 +8,7 @@ import static org.openl.rules.excel.builder.SheetCells.cell;
 import static org.openl.rules.excel.builder.SheetCells.rowTexts;
 import static org.openl.rules.excel.builder.SheetCells.text;
 
+import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.FileInputStream;
@@ -155,6 +156,20 @@ class DatatypeTableExporterTest {
                 new FileInputStream("../openl-excel-builder/" + DATATYPE_TEST_PROJECT_NAME))) {
             var dtsSheet = wb.getSheet("Datatypes");
             assertNotNull(dtsSheet);
+        }
+    }
+
+    @Test
+    void writeANameWithADollarSign() throws IOException {
+        var dt = new DatatypeModel("Rate$1");
+        dt.setFields(List.of(new FieldModel("value", "Double")));
+        var projectModel = new ProjectModel(TEST_PROJECT, false, asSet(dt), List.of(), List.of(), List.of());
+
+        var bos = new ByteArrayOutputStream();
+        ExcelFileBuilder.generateDataTypes(projectModel, bos);
+
+        try (var wb = new XSSFWorkbook(new ByteArrayInputStream(bos.toByteArray()))) {
+            assertEquals("Datatype Rate$1", text(wb.getSheet("Datatypes"), TOP_MARGIN, 1));
         }
     }
 
