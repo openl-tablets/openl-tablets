@@ -1,7 +1,6 @@
 package org.openl.rules.method.table;
 
 import org.openl.binding.BindingDependencies;
-import org.openl.binding.IBoundMethodNode;
 import org.openl.rules.binding.RulesBindingDependencies;
 import org.openl.rules.method.ExecutableRulesMethod;
 import org.openl.types.IOpenMethod;
@@ -30,17 +29,14 @@ public class TableMethod extends ExecutableRulesMethod {
     }
 
     /**
-     * Constructs new instance of class.
+     * Constructs a method of the table. Its body is compiled later.
      *
      * @param header               method header
-     * @param methodBodyBoundNode  method body bound node - code block that will be invoked by OpenL engine at runtime
      * @param methodTableBoundNode table bound node (table itself)
      */
-    public TableMethod(IOpenMethodHeader header,
-                       IBoundMethodNode methodBodyBoundNode,
-                       MethodTableBoundNode methodTableBoundNode) {
+    public TableMethod(IOpenMethodHeader header, MethodTableBoundNode methodTableBoundNode) {
         super(header, methodTableBoundNode);
-        method = new CompositeMethod(header, methodBodyBoundNode);
+        method = new CompositeMethod(header, null);
 
         initProperties(getSyntaxNode().getTableProperties());
     }

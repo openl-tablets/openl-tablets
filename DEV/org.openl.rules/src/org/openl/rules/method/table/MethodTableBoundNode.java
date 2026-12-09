@@ -30,7 +30,7 @@ public class MethodTableBoundNode extends AMethodBasedNode {
 
     @Override
     protected ExecutableRulesMethod createMethodShell() {
-        return new TableMethod(getHeader(), null, this);
+        return new TableMethod(getHeader(), this);
     }
 
     @Override
