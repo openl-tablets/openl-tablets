@@ -1,6 +1,7 @@
 package org.openl.rules.spring.openapi.service;
 
 import java.lang.reflect.Field;
+import java.lang.reflect.Modifier;
 import java.lang.reflect.ParameterizedType;
 import java.lang.reflect.Type;
 import java.util.Arrays;
@@ -380,7 +381,8 @@ public class OpenApiRequestServiceImpl {
     /**
      * Expands @ModelAttribute parameter fields into form parameters.
      * <p>
-     * This method introspects the model attribute class and creates a form parameter for each field.
+     * This method introspects the model attribute class and creates a form parameter for each field it declares.
+     * Static fields, such as constants, and inherited fields are left out.
      * It supports:
      * <ul>
      *   <li>Simple types (String, Integer, etc.)</li>
@@ -409,10 +411,9 @@ public class OpenApiRequestServiceImpl {
             return;
         }
 
-        // Get all fields including inherited ones
+        // The fields the class declares; a constant or a synthetic field is no form field
         for (Field field : modelClass.getDeclaredFields()) {
-            // Skip synthetic fields
-            if (field.isSynthetic()) {
+            if (field.isSynthetic() || Modifier.isStatic(field.getModifiers())) {
                 continue;
             }
 

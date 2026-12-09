@@ -20,7 +20,7 @@ public record UploadRequest(
         String name,
 
         @Schema(description = "Description of the upload")
-        @Size(min = 10, max = 500)
+        @Size(min = 10, max = UploadRequest.MAX_DESCRIPTION)
         String description,
 
         @Schema(description = "Priority level", example = "5")
@@ -43,4 +43,7 @@ public record UploadRequest(
         @Schema(description = "Additional metadata as key-value pairs")
         List<MetadataEntry> metadata
 ) {
+
+    /** The longest description: a constant of the model, which is no form field. */
+    static final int MAX_DESCRIPTION = 500;
 }
