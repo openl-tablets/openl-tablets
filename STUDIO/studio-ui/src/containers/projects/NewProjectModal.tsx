@@ -175,11 +175,20 @@ export const NewProjectModal = ({
         }
     }, [open, mode])
 
+    // The sources are read once a dialog asks for them: a new list of projects handed meanwhile, as each refresh of the
+    // page brings, is only what is offered should the read fail.
+    const initialProjectsRef = useRef(initialProjects)
+    initialProjectsRef.current = initialProjects
     useEffect(() => {
-        if (open && mode === 'copy' && copyProjects === null) {
-            loadProjectSources({ includes: ['deleted'] }).then(setCopyProjects).catch(() => setCopyProjects(initialProjects))
+        if (!open || mode !== 'copy' || copyProjects !== null) {
+            return undefined
         }
-    }, [copyProjects, initialProjects, mode, open])
+        let cancelled = false
+        loadProjectSources({ includes: ['deleted'] })
+            .then(loaded => { if (!cancelled) setCopyProjects(loaded) })
+            .catch(() => { if (!cancelled) setCopyProjects(initialProjectsRef.current) })
+        return () => { cancelled = true }
+    }, [copyProjects, mode, open])
 
     // Name suggested by the current selection: the template name, the source name with a "(Copy)" suffix,
     // or the name derived from the uploaded archive. Empty when nothing is selected yet.

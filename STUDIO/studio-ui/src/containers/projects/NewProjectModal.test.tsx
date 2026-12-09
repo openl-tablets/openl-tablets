@@ -778,6 +778,18 @@ describe('NewProjectModal', () => {
         expect((await popups()).success).toHaveBeenCalledWith({ title: 'Project copied to "Copied"' })
     })
 
+    it('reads the copy sources once, whatever new lists of projects the dialog is handed meanwhile', async () => {
+        vi.mocked(getProjects).mockReturnValue(new Promise(() => undefined))
+        const { rerender } = renderWizard({ projects: [] })
+        await toConfig('copy')
+        await waitFor(() => expect(getProjects).toHaveBeenCalledTimes(1))
+
+        rerender(<NewProjectModal open onClose={vi.fn()} onCreated={vi.fn()} projects={[]} repositories={repositories} />)
+        rerender(<NewProjectModal open onClose={vi.fn()} onCreated={vi.fn()} projects={[]} repositories={repositories} />)
+
+        expect(getProjects).toHaveBeenCalledTimes(1)
+    })
+
     it('offers only projects with copy capability as copy sources', async () => {
         const projects = [
             { id: 'copyable', name: 'Copyable', repository: 'design', capabilities: { canCopy: true } },
