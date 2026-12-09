@@ -108,7 +108,7 @@ public class DeploymentServiceImpl implements DeploymentService {
 
     private Stream<Deployment> listDeployments(RepositoryConfiguration config) throws IOException {
         var repository = deploymentManager.getDeployRepository(config.getId());
-        var basePath = deploymentManager.repositoryFactoryProxy.getBasePath(config.getId());
+        var basePath = deploymentManager.getBasePath(config.getId());
 
         var latestDeployments = new HashMap<String, Deployment>();
         var versionsList = new HashMap<String, Integer>();

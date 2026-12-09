@@ -46,7 +46,6 @@ import org.openl.rules.webstudio.web.repository.DeploymentException;
 import org.openl.rules.webstudio.web.repository.DeploymentExtras;
 import org.openl.rules.webstudio.web.repository.DeploymentManager;
 import org.openl.rules.webstudio.web.repository.DeploymentRequest;
-import org.openl.rules.webstudio.web.repository.RepositoryFactoryProxy;
 import org.openl.rules.webstudio.web.repository.UnreadableProjectException;
 import org.openl.rules.webstudio.web.repository.cache.CachedProjectVersion;
 import org.openl.rules.webstudio.web.repository.cache.ProjectVersionCacheManager;
@@ -83,7 +82,6 @@ class DeploymentServiceImplTest {
     void setUp() {
         deploymentRepositoryService = mock(SecureDeploymentRepositoryService.class);
         deploymentManager = mock(DeploymentManager.class);
-        deploymentManager.repositoryFactoryProxy = mock(RepositoryFactoryProxy.class);
         projectVersionCacheManager = mock(ProjectVersionCacheManager.class);
         service = new DeploymentServiceImpl(deploymentRepositoryService,
                 deploymentManager,
@@ -104,7 +102,7 @@ class DeploymentServiceImplTest {
         valid = config("valid");
         var validRepository = deployRepository("valid");
         when(deploymentManager.getDeployRepository("valid")).thenReturn(validRepository);
-        when(deploymentManager.repositoryFactoryProxy.getBasePath("valid")).thenReturn("deploy/");
+        when(deploymentManager.getBasePath("valid")).thenReturn("deploy/");
     }
 
     private static RepositoryConfiguration config(String id) {

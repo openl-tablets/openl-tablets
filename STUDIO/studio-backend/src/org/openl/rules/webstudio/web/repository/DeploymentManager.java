@@ -56,7 +56,7 @@ public class DeploymentManager implements InitializingBean {
 
     private final Set<String> deployers = new HashSet<>();
     @Setter
-    public RepositoryFactoryProxy repositoryFactoryProxy;
+    private RepositoryFactoryProxy repositoryFactoryProxy;
 
     public void addRepository(String repositoryConfigName) {
         deployers.add(repositoryConfigName);
@@ -147,33 +147,24 @@ public class DeploymentManager implements InitializingBean {
                 .setBuiltBy(request.currentUser().getUserName())
                 .setBuildNumber(pd.projectVersion().getRevision())
                 .setImplementationTitle(projectName);
-        final FileData historyData;
-        AProject designProject = null;
-        if (designRepo.supports().folders()) {
-            designProject = designRepository.getProjectByPath(repositoryId, branch, projectPath, version);
-            historyData = designProject.getFileData();
-        } else {
-            historyData = designRepo.checkHistory(rulesPath + projectName, version);
-        }
-        manifestBuilder.setImplementationVersion(RepositoryUtils.buildProjectVersion(historyData));
         if (pd.branch() != null) {
             manifestBuilder.setBuildBranch(pd.branch());
         }
 
         if (designRepo.supports().folders()) {
-            var technicalName = projectName;
-            if (designProject != null) {
-                technicalName = designProject.getName();
-            }
+            var designProject = designRepository.getProjectByPath(repositoryId, branch, projectPath, version);
+            manifestBuilder.setImplementationVersion(RepositoryUtils.buildProjectVersion(designProject.getFileData()));
             archiveAndSave(designRepo,
                     rulesPath,
-                    technicalName,
+                    designProject.getName(),
                     version,
                     deployRepo,
                     dest,
                     manifestBuilder.build(),
                     request.extras().libraryEntries(projectName));
         } else {
+            var historyData = designRepo.checkHistory(rulesPath + projectName, version);
+            manifestBuilder.setImplementationVersion(RepositoryUtils.buildProjectVersion(historyData));
             var srcPrj = designRepo.readHistory(rulesPath + projectName, version);
             includeManifestIntoArchiveAndSave(deployRepo,
                     dest,
@@ -345,6 +336,11 @@ public class DeploymentManager implements InitializingBean {
 
     public Repository getDeployRepository(String repositoryConfigName) {
         return repositoryFactoryProxy.getRepositoryInstance(repositoryConfigName);
+    }
+
+    /** The folder of the deployment repository that holds its deployments. */
+    public String getBasePath(String repositoryConfigName) {
+        return repositoryFactoryProxy.getBasePath(repositoryConfigName);
     }
 
     @Override
