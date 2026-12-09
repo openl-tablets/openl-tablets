@@ -20,6 +20,9 @@ const { Text, Title } = Typography
 /** The colour the place in a comparison is marked with, the fastest one first. */
 const RANK_COLOR = ['success', 'processing', 'warning']
 
+/** The rows while nothing is measured yet: one list, so what is worked out of the rows is not worked out again. */
+const NO_ROWS: BenchmarkResult[] = []
+
 /** Where one of the compared measurements stands: its place, and how much slower it is than the fastest. */
 interface Ranking {
     rank: number
@@ -112,7 +115,7 @@ export const BenchmarkResults: React.FC<BenchmarkResultsProps> = ({ projectId, t
         }
     }, [projectId, progress.subscribed, finished, quietSpells, stopped, benchmarkFailed])
 
-    const rows = measurements ?? []
+    const rows = measurements ?? NO_ROWS
 
     /** The measurements that are compared, the fastest first, so that the comparison reads in its own order. */
     const comparedRows = useMemo(
