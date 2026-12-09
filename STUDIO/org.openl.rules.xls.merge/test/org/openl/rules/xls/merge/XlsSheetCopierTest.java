@@ -128,10 +128,8 @@ class XlsSheetCopierTest {
         var counter = 0;
         var success = true;
         for (File file : files) {
-            if (file.isDirectory()) {
-                continue;
-            }
-            if (!file.getPath().endsWith(".xlsx") && ".xls".equals(file.getPath())) {
+            var name = file.getName();
+            if (file.isDirectory() || !name.endsWith(".xlsx") && !name.endsWith(".xls")) {
                 continue;
             }
             var destCopyFile = TARGET.resolve(FUNC_TEST.relativize(Path.of(file.getPath())));
