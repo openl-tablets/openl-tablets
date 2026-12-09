@@ -1,7 +1,7 @@
 package org.openl.rules.workspace.dtr.impl;
 
 import java.util.LinkedHashMap;
-import java.util.Map;
+import java.util.SequencedMap;
 
 import org.jspecify.annotations.NullMarked;
 import org.jspecify.annotations.Nullable;
@@ -15,7 +15,7 @@ import org.jspecify.annotations.Nullable;
 final class BoundedCache<K, V> {
 
     private final int capacity;
-    private final Map<K, V> entries = new LinkedHashMap<>(16, 0.75f, true);
+    private final SequencedMap<K, V> entries = new LinkedHashMap<>(16, 0.75f, true);
 
     BoundedCache(int capacity) {
         if (capacity < 1) {
@@ -29,14 +29,11 @@ final class BoundedCache<K, V> {
     }
 
     synchronized void putIfAbsent(K key, V value) {
-        if (entries.containsKey(key)) {
-            return;
-        }
-        entries.put(key, value);
-        if (entries.size() > capacity) {
-            var iterator = entries.entrySet().iterator();
-            iterator.next();
-            iterator.remove();
+        if (!entries.containsKey(key)) {
+            entries.put(key, value);
+            if (entries.size() > capacity) {
+                entries.pollFirstEntry();
+            }
         }
     }
 

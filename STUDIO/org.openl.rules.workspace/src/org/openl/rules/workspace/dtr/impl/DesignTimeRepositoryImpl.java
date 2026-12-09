@@ -15,6 +15,7 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionStage;
+import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.Consumer;
 import java.util.function.Predicate;
@@ -84,7 +85,7 @@ public class DesignTimeRepositoryImpl implements DesignTimeRepository {
     /** The repositories whose every project the cache lists. */
     private Set<String> repositoriesListedWhole = Set.of();
 
-    private final List<DesignTimeRepositoryListener> listeners = new ArrayList<>();
+    private final List<DesignTimeRepositoryListener> listeners = new CopyOnWriteArrayList<>();
 
     private final PropertyResolver propertyResolver;
     private final BranchedProjectIndexService indexService;
@@ -659,16 +660,12 @@ public class DesignTimeRepositoryImpl implements DesignTimeRepository {
 
     @Override
     public void addListener(DesignTimeRepositoryListener listener) {
-        synchronized (listeners) {
-            listeners.add(listener);
-        }
+        listeners.add(listener);
     }
 
     @Override
     public void removeListener(DesignTimeRepositoryListener listener) {
-        synchronized (listeners) {
-            listeners.remove(listener);
-        }
+        listeners.remove(listener);
     }
 
     /**
@@ -753,11 +750,7 @@ public class DesignTimeRepositoryImpl implements DesignTimeRepository {
 
     /** Tells every listener. One that fails takes neither the others nor the notification behind them with it. */
     private void forEachListener(Consumer<DesignTimeRepositoryListener> notification) {
-        List<DesignTimeRepositoryListener> localListeners;
-        synchronized (listeners) {
-            localListeners = new ArrayList<>(listeners);
-        }
-        for (var listener : localListeners) {
+        for (var listener : listeners) {
             try {
                 notification.accept(listener);
             } catch (RuntimeException e) {

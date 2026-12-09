@@ -4,7 +4,6 @@ import java.io.File;
 import java.io.FileNotFoundException;
 import java.nio.file.Path;
 import java.text.MessageFormat;
-import java.util.HashMap;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
@@ -49,7 +48,7 @@ public class LocalWorkspaceManagerImpl implements LocalWorkspaceManager, LocalWo
     private final Map<String, MetainfoRegistry> metainfoRegistries = new ConcurrentHashMap<>();
 
     // Project type (rules/deployment) -> Lock Engine
-    private final Map<String, LockEngine> lockEngines = new HashMap<>();
+    private final Map<String, LockEngine> lockEngines = new ConcurrentHashMap<>();
     private final DesignTimeRepository designTimeRepository;
     /** The paths the workspaces neither show nor change, as the design repositories do. */
     private final IgnoredPaths ignoredPaths;
@@ -143,9 +142,7 @@ public class LocalWorkspaceManagerImpl implements LocalWorkspaceManager, LocalWo
         if (!enableLocks) {
             return new DummyLockEngine();
         }
-        synchronized (lockEngines) {
-            return lockEngines.computeIfAbsent(type, t -> LockEngineImpl.create(new File(workspaceHome), t));
-        }
+        return lockEngines.computeIfAbsent(type, t -> LockEngineImpl.create(new File(workspaceHome), t));
     }
 
     @Override
