@@ -423,6 +423,8 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
   component that does not exist; it now reports the invalid reference.
 * Fixed OpenAPI generation and the OpenAPI check showing "Failed to create an object mapper" or failing the project when
   `rules-deploy.xml` names a data binding class that does not exist; the message now names the missing class.
+* Fixed other OpenL Studio nodes not noticing an S3 batch save or delete that failed part-way, though some files had
+  already changed.
 
 ### OpenL Rule Services
 

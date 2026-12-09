@@ -12,6 +12,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.function.Consumer;
 import java.util.stream.Stream;
 
 import lombok.Getter;
@@ -304,9 +305,7 @@ public class S3Repository implements Repository, Closeable {
     @Override
     public List<FileData> save(List<FileItem> fileItems) throws IOException {
         try {
-            for (FileItem fileItem : fileItems) {
-                doSave(fileItem.getData(), fileItem.getStream());
-            }
+            changeEach(fileItems, fileItem -> doSave(fileItem.getData(), fileItem.getStream()));
         } catch (SdkClientException e) {
             throw new IOException(e);
         }
@@ -335,13 +334,11 @@ public class S3Repository implements Repository, Closeable {
         if (data.isEmpty()) {
             return false;
         }
-        for (FileData f : data) {
-            try {
-                s3.deleteObject(it -> it.bucket(bucketName).key(f.getName()));
-            } catch (SdkClientException e) {
-                log.error(e.getMessage(), e);
-                throw new IOException(e.getMessage(), e);
-            }
+        try {
+            changeEach(data, f -> s3.deleteObject(it -> it.bucket(bucketName).key(f.getName())));
+        } catch (SdkClientException e) {
+            log.error(e.getMessage(), e);
+            throw new IOException(e.getMessage(), e);
         }
         onModified();
         return true;
@@ -503,6 +500,35 @@ public class S3Repository implements Repository, Closeable {
     @Override
     public Features supports() {
         return new FeaturesBuilder(this).build();
+    }
+
+    /**
+     * Changes the objects of the items one by one.
+     *
+     * <p>When a change fails after an earlier one has changed the bucket, the modification marker is bumped still, so
+     * that the listeners learn of the change. The failure is thrown then.
+     */
+    private <T> void changeEach(List<T> items, Consumer<T> change) {
+        var changed = false;
+        try {
+            for (var item : items) {
+                change.accept(item);
+                changed = true;
+            }
+        } catch (RuntimeException e) {
+            if (changed) {
+                onModifiedAfter(e);
+            }
+            throw e;
+        }
+    }
+
+    private void onModifiedAfter(RuntimeException failure) {
+        try {
+            onModified();
+        } catch (RuntimeException e) {
+            failure.addSuppressed(e);
+        }
     }
 
     private void onModified() {

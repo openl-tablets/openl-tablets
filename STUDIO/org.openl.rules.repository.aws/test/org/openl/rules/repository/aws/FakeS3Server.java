@@ -4,6 +4,8 @@ import java.io.IOException;
 import java.net.InetSocketAddress;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
+import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CopyOnWriteArrayList;
 
 import com.sun.net.httpserver.Headers;
@@ -14,7 +16,8 @@ import com.sun.net.httpserver.HttpServer;
  * A bucket with versioning that answers just enough of the S3 protocol for {@link S3Repository} and records every
  * request it receives, so a test can check what is sent over the wire.
  *
- * <p>The bucket is always empty, whatever is written to it.
+ * <p>The bucket is always empty, whatever is written to it. A write or a delete of a path {@link #deny(String) denied}
+ * fails with Access Denied.
  *
  * @author Yury Molchan
  */
@@ -28,6 +31,7 @@ final class FakeS3Server implements AutoCloseable {
 
     private final HttpServer server;
     private final List<Request> requests = new CopyOnWriteArrayList<>();
+    private final Set<String> deniedPaths = ConcurrentHashMap.newKeySet();
 
     FakeS3Server() throws IOException {
         server = HttpServer.create(new InetSocketAddress(HOST, 0), 0);
@@ -41,6 +45,15 @@ final class FakeS3Server implements AutoCloseable {
 
     List<Request> requests() {
         return List.copyOf(requests);
+    }
+
+    /**
+     * Makes every later write or delete of the path fail.
+     *
+     * @param path the path, starting with the bucket name
+     */
+    void deny(String path) {
+        deniedPaths.add(path);
     }
 
     List<Request> requests(String method) {
@@ -63,11 +76,17 @@ final class FakeS3Server implements AutoCloseable {
         }
     }
 
-    private static void respond(HttpExchange exchange, Request request) throws IOException {
+    private void respond(HttpExchange exchange, Request request) throws IOException {
+        var change = request.method().equals("PUT") || request.method().equals("DELETE");
+        if (change && deniedPaths.contains(request.path())) {
+            send(exchange, 403, "<Error><Code>AccessDenied</Code><Message>Access Denied</Message></Error>");
+            return;
+        }
         switch (request.method()) {
             case "HEAD" -> send(exchange, 200, null);
             case "GET" -> respondToGet(exchange, request);
             case "PUT" -> respondToPut(exchange, request);
+            case "DELETE" -> send(exchange, 204, null);
             default -> send(exchange, 501, "<Error><Code>NotImplemented</Code></Error>");
         }
     }
