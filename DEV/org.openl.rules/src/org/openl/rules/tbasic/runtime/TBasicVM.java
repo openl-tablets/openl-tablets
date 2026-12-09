@@ -126,7 +126,8 @@ public class TBasicVM {
             }
         }
 
-        if (tbasicType.equals(JavaOpenClass.VOID) && !errorOccured) {
+        // the return type is that of the main Algorithm method, a FUNCTION keeps its result
+        if (currentContext.isMainMethodContext() && tbasicType.equals(JavaOpenClass.VOID) && !errorOccured) {
             returnResult = null;
         }
 

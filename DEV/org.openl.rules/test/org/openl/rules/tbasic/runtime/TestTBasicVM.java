@@ -1,13 +1,15 @@
 package org.openl.rules.tbasic.runtime;
 
-import java.util.ArrayList;
-import java.util.HashMap;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
+
+import java.util.List;
+import java.util.Map;
 
 import org.junit.jupiter.api.Test;
 
 import org.openl.rules.tbasic.runtime.operations.NopOperation;
 import org.openl.rules.tbasic.runtime.operations.RuntimeOperation;
-import org.openl.types.impl.DelegatedDynamicObject;
 import org.openl.types.java.JavaOpenClass;
 import org.openl.vm.SimpleVM;
 
@@ -15,24 +17,35 @@ class TestTBasicVM {
 
     @Test
     void test1() {
-        var operations = new ArrayList<RuntimeOperation>();
-        var labels = new HashMap<String, RuntimeOperation>();
+        var tvm = new TBasicVM(JavaOpenClass.STRING, List.of(new NopOperation()), Map.of());
 
-        operations.add(new NopOperation());
+        tvm.run(environment(tvm));
+    }
 
-        var tvm = new TBasicVM(JavaOpenClass.STRING, operations, labels);
+    @Test
+    void voidAlgorithmReturnsNull() {
+        var tvm = new TBasicVM(JavaOpenClass.VOID, List.of(returning(5)), Map.of());
 
-        DelegatedDynamicObject thisTarget = null;
-        Object[] params = {};
+        assertNull(tvm.run(environment(tvm)));
+    }
 
-        var simpleVm = new SimpleVM();
-        var simpleOpenLEnvironment = simpleVm.getRuntimeEnv();
+    @Test
+    void functionOfVoidAlgorithmReturnsItsValue() {
+        var tvm = new TBasicVM(JavaOpenClass.VOID, List.of(new NopOperation()), Map.of());
 
-        var environment = new TBasicContextHolderEnv(simpleOpenLEnvironment,
-                thisTarget,
-                params,
-                tvm);
+        assertEquals(5, tvm.run(List.of(returning(5)), Map.of(), environment(tvm)));
+    }
 
-        tvm.run(environment);
+    private static TBasicContextHolderEnv environment(TBasicVM tvm) {
+        return new TBasicContextHolderEnv(new SimpleVM().getRuntimeEnv(), null, new Object[0], tvm);
+    }
+
+    private static RuntimeOperation returning(Object value) {
+        return new RuntimeOperation() {
+            @Override
+            public Result execute(TBasicContextHolderEnv environment, Object param) {
+                return new Result(ReturnType.RETURN, value);
+            }
+        };
     }
 }
