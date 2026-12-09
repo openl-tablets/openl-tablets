@@ -9,6 +9,7 @@ import java.util.stream.Collectors;
 
 import com.fasterxml.jackson.core.JsonParseException;
 import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.core.io.JsonStringEncoder;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
@@ -195,9 +196,10 @@ public final class OpenLService {
         } catch (Exception ignore) {
             // JSON serialization failed; fall back to a manually built JSON string below
         }
-        // {"result":null,"error":{"message":"@","type":"$"}} with the escaped message as @ and the type as $
-        return "{\"result\":null,\"error\":{\"message\":\"" + message.replace("\\", "\\\\").replace("\"", "\\\"") +
-                "\",\"type\":\"" + type + "\"}}";
+        // {"result":null,"error":{"message":@,"type":"$"}} with the message as a JSON string as @ and the type as $
+        var jsonMessage = message == null ? "null"
+                : '"' + new String(JsonStringEncoder.getInstance().quoteAsString(message)) + '"';
+        return "{\"result\":null,\"error\":{\"message\":" + jsonMessage + ",\"type\":\"" + type + "\"}}";
     }
 
     /**
