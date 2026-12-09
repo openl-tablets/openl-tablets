@@ -289,10 +289,10 @@ public final class PackageMojo extends BaseOpenLMojo {
                     openLJarPackaging);
 
             if (mainArtifactExists || StringUtils.isNotBlank(classifier)) {
-                info("Attaching the supplemental artifact '", outputFile, ",");
+                info("Attaching the supplemental artifact '", outputFile, "'");
                 projectHelper.attachArtifact(project, type, classifier, outputFile);
             } else {
-                info("Registering the main artifact '", outputFile, ",");
+                info("Registering the main artifact '", outputFile, "'");
                 mainArtifactExists = true;
                 project.getArtifact().setFile(outputFile);
             }
@@ -466,12 +466,12 @@ public final class PackageMojo extends BaseOpenLMojo {
                 info("Project's '", RulesDeploy.FILE_NAME,
                         "' declares empty <publishers/>; skipping the deployment artifact.");
             } else {
-                atachDeploymentArtifact(openLDependencies, artifactType);
+                attachDeploymentArtifact(openLDependencies, artifactType);
             }
         }
     }
 
-    private void atachDeploymentArtifact(Set<Artifact> openLDependencies, String artifactType) throws IOException {
+    private void attachDeploymentArtifact(Set<Artifact> openLDependencies, String artifactType) throws IOException {
         var outputFile = getOutputFile(outputDirectory, finalName, DEPLOYMENT_CLASSIFIER, artifactType);
 
         var deploymentYamlBytes = YamlMapperFactory.getYamlMapper()
@@ -496,7 +496,7 @@ public final class PackageMojo extends BaseOpenLMojo {
             }
         }
 
-        info("Attaching the deployment artifact '", outputFile, ",");
+        info("Attaching the deployment artifact '", outputFile, "'");
         projectHelper.attachArtifact(project, artifactType, DEPLOYMENT_CLASSIFIER, outputFile);
     }
 
@@ -661,7 +661,7 @@ public final class PackageMojo extends BaseOpenLMojo {
                     arch.addFile(basePath.resolve(file), file);
                 }
             }
-            info("Attaching the tests artifact '", outputFile, ",");
+            info("Attaching the tests artifact '", outputFile, "'");
             projectHelper.attachArtifact(project, type, TESTS_CLASSIFIER, outputFile);
         }
     }
