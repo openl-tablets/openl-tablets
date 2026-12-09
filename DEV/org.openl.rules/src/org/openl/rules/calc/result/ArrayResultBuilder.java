@@ -19,7 +19,8 @@ public class ArrayResultBuilder implements IResultBuilder {
     public Object buildResult(SpreadsheetResultCalculator resultCalculator) {
         var size = cells.length;
         var aggregateInfo = type.getAggregateInfo();
-        var array = aggregateInfo.makeIndexedAggregate(aggregateInfo.getComponentType(type), size);
+        var componentType = aggregateInfo.getComponentType(type);
+        var array = aggregateInfo.makeIndexedAggregate(componentType, size);
 
         var index = aggregateInfo.getIndex(type);
         Object[][] result = null;
@@ -36,7 +37,7 @@ public class ArrayResultBuilder implements IResultBuilder {
             }
 
             if (value == null) {
-                value = type.nullObject();
+                value = componentType.nullObject();
             } else {
                 value = openCasts[i].convert(value);
             }
