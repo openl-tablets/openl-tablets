@@ -371,36 +371,28 @@ public class Table implements ITable {
                             .getUniqueIndex(foreignTable, foreignKeyIndex, bindingContext);
                 }
             } else {
-                ex = validateDefaultForeignKey(fkDescriptor, foreignTable, foreignKeyTable, bindingContext);
+                ex = validateDefaultForeignKey(foreignTable, foreignKeyTable, bindingContext);
             }
         }
         return ex;
     }
 
     /**
-     * Uses the first column of the foreign table as its key, and checks that the foreign table has no compilation
-     * errors.
+     * Builds the unique index of the key column of the foreign table, and checks that the foreign table has no
+     * compilation errors.
      *
      * @return the error found, or {@code null} if there is none
      */
-    private static SyntaxNodeException validateDefaultForeignKey(ColumnDescriptor descriptor,
-                                                                 ITable foreignTable,
+    private static SyntaxNodeException validateDefaultForeignKey(ITable foreignTable,
                                                                  IdentifierNode foreignKeyTable,
                                                                  IBindingContext bindingContext) {
         SyntaxNodeException ex = null;
         var foreignKeyTableName = foreignKeyTable.getIdentifier();
-        // we don't have defined PK lets use first key as PK
-        var foreignKeyIndex = 0;
         var foreignDataModel = foreignTable.getDataModel();
         var d1 = foreignDataModel.getDescriptors()[0];
-        var firstColDescriptor = foreignDataModel.getDescriptor(0);
         // A first column with no field holds no keys to index.
-        if (!d1.isPrimaryKey() && firstColDescriptor != null) {
-            if (firstColDescriptor.isPrimaryKey()) {
-                // first column is primary key for another level. So return column index for first
-                // descriptor
-                foreignKeyIndex = descriptor.getColumnIdx();
-            }
+        if (!d1.isPrimaryKey() && foreignDataModel.getDescriptor(0) != null) {
+            var foreignKeyIndex = foreignDataModel.getKeyColumnIndex();
             foreignTable.getColumnDescriptor(foreignKeyIndex)
                     .getUniqueIndex(foreignTable, foreignKeyIndex, bindingContext);
 
