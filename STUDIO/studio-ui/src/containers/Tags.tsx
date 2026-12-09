@@ -131,11 +131,13 @@ export const Tags: React.FC = () => {
         setIsLoading(false)
     }
 
+    // Enter and then leaving the field both create the tag type typed: the name is taken at once, so it is created once.
     const onCreateTagType = async () => {
-        if (newTagTypeName) {
-            await createTagType(newTagTypeName)
-            await fetchTagTypes()
+        const name = newTagTypeName
+        if (name) {
             setNewTagTypeName('')
+            await createTagType(name)
+            await fetchTagTypes()
         }
     }
 

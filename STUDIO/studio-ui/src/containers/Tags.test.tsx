@@ -198,6 +198,20 @@ describe('Tags', () => {
         })
     })
 
+    it('creates a tag type once when Enter is followed by leaving the field', async () => {
+        const created = new Promise(() => undefined)
+        render(<Tags />)
+        const name = await screen.findByPlaceholderText('tags:tag_input_placeholder')
+        mockApiCall.mockImplementation((url, params) => (params?.method === 'POST' ? created : Promise.resolve([])))
+
+        await userEvent.type(name, 'Region{Enter}')
+        await userEvent.tab()
+
+        const posts = mockApiCall.mock.calls.filter(([url, params]) => url === '/admin/tag-config/types' && params?.method === 'POST')
+        expect(posts).toHaveLength(1)
+        expect(posts[0]![1]?.body).toContain('"name":"Region"')
+    })
+
     it('handles fetchTagTypes failure gracefully', async () => {
         mockApiCall.mockReset()
         mockApiCall
