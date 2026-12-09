@@ -160,8 +160,7 @@ public class OpenApiResponseServiceImpl {
                     .get(exHandlerInfo.getControllerAdviceBeanType())
                     .resolveMethodByExceptionType(cl);
             if (exHandlerInfo.getMethod().equals(bestMatchingMethod)) {
-                var responseStatus = AnnotationUtils
-                        .findAnnotation(Class.forName(candidate.getBeanClassName()), ResponseStatus.class);
+                var responseStatus = AnnotationUtils.findAnnotation(cl, ResponseStatus.class);
                 if (responseStatus != null) {
                     statusCodes.add(String.valueOf(responseStatus.code().value()));
                 }
