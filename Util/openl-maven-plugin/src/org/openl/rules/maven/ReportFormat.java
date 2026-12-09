@@ -16,7 +16,6 @@ public enum ReportFormat {
         switch (this) {
             case xlsx -> new XlsxReportWriter(dir).write(suiteName, result);
             case junit4 -> new JUnitReportWriter(dir).write(suiteName, result);
-            default -> throw new IllegalArgumentException(this + " writer is not found.");
         }
     }
 }

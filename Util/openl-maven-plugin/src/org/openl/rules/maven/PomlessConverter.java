@@ -111,7 +111,7 @@ final class PomlessConverter {
         var type = dep.getType();
         var isJar = type == null || OpenLPackagings.JAR_DEPENDENCY_TYPE.equals(type);
         var scope = dep.getScope();
-        var isPackagedScope = scope == null || "compile".equals(scope) || "runtime".equals(scope);
+        var isPackagedScope = scope == null || BaseOpenLMojo.isRuntimeScope(scope);
         return isJar && isPackagedScope;
     }
 
