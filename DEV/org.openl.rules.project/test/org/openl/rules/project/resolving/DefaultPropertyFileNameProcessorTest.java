@@ -108,6 +108,15 @@ class DefaultPropertyFileNameProcessorTest {
     }
 
     @Test
+    void testPatternProperty_date_with_dots() throws Exception {
+        var properties = new DefaultPropertiesFileNameProcessor("%lob%-%effectiveDate:dd.MM.yyyy%")
+                .process("AUTO-20.06.2014");
+
+        assertArrayEquals(new String[]{"AUTO"}, properties.getLob());
+        assertEquals(new Date(114, 5, 20, 0, 0, 0), properties.getEffectiveDate());
+    }
+
+    @Test
     void testPatternProperty_date_separator() throws NoMatchFileNameException,
             InvalidFileNamePatternException,
             ParseException {

@@ -115,15 +115,7 @@ public class DefaultPropertiesFileNameProcessor implements PropertiesFileNamePro
     private String buildRegexpPattern(String fileNamePattern) throws InvalidFileNamePatternException {
         var matcher = PROPERTY_REFERENCE.matcher(fileNamePattern);
         var start = 0;
-        var regex = fileNamePattern.replace('*', '\uffff')
-                .replace('.', '\ufffe')
-                .replace('?', '\ufffd')
-                .replace('+', '\ufffc')
-                .replace('^', '\ufffb')
-                .replace("(", "\\(")
-                .replace(")", "\\)")
-                .replace("[", "\\[")
-                .replace("]", "\\]");
+        var regex = markSpecialCharacters(fileNamePattern);
 
         while (start < fileNamePattern.length()) {
             if (matcher.find(start)) {
@@ -138,7 +130,7 @@ public class DefaultPropertiesFileNameProcessor implements PropertiesFileNamePro
                 final var propertyGroup = multyPropertyNames.split(",");
                 var groupPattern = buildGroupPattern(fileNamePattern, propertyMatch, propertyGroup, format);
 
-                regex = regex.replace(propertyMatch, groupPattern);
+                regex = regex.replace(markSpecialCharacters(propertyMatch), groupPattern);
                 start = matcher.end();
             } else {
                 start = fileNamePattern.length();
@@ -164,6 +156,22 @@ public class DefaultPropertiesFileNameProcessor implements PropertiesFileNamePro
         }
 
         return regex + "(?:\\.[^.]*)??$";
+    }
+
+    /**
+     * Replaces the wildcards of a file name pattern with placeholders and escapes the brackets, so that the rest of
+     * the pattern can be turned into a regular expression.
+     */
+    private static String markSpecialCharacters(String text) {
+        return text.replace('*', '\uffff')
+                .replace('.', '\ufffe')
+                .replace('?', '\ufffd')
+                .replace('+', '\ufffc')
+                .replace('^', '\ufffb')
+                .replace("(", "\\(")
+                .replace(")", "\\)")
+                .replace("[", "\\[")
+                .replace("]", "\\]");
     }
 
     /**
