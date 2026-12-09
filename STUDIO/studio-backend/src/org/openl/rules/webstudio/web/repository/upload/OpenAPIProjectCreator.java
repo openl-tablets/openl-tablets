@@ -70,15 +70,12 @@ public class OpenAPIProjectCreator extends AProjectCreator {
         super(projectName, projectFolder, userWorkspace, tags);
         this.repository = repository;
         var normalizedOpenAPIPath = normalizeOpenAPIPath(projectFile.getName());
-        // Save a streamed upload to disk first, so the size check below sees the real size and the spec
-        // can be parsed from a file path later.
+        // Save a streamed upload to disk first: saving refuses a file over the upload limit, and the spec is
+        // parsed from a file path later.
         try {
             projectFile.getTempFile();
         } catch (IOException e) {
             throw new OpenAPIProjectException("Cannot read the OpenAPI file " + projectFile.getName() + ".", e);
-        }
-        if (!checkFileSize(projectFile)) {
-            throw new OpenAPIProjectException("Size of the file " + projectFile.getName() + " is more then 100MB.");
         }
         if (StringUtils.isBlank(modelsModuleName)) {
             throw new OpenAPIProjectException("Module name for Data Types is not provided.");
@@ -280,10 +277,6 @@ public class OpenAPIProjectCreator extends AProjectCreator {
     @Override
     public void destroy() {
         uploadedOpenAPIFile.destroy();
-    }
-
-    private boolean checkFileSize(ProjectFile file) {
-        return file.getSize() <= ProjectFile.MAX_UPLOAD_SIZE;
     }
 
 }

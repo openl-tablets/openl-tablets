@@ -72,9 +72,6 @@ public class ExcelFilesProjectCreator extends AProjectCreator {
 
     private void addFile(RulesProjectBuilder projectBuilder, ProjectFile file, boolean useDefaultLayout)
             throws ProjectException {
-        if (!checkFileSize(file)) {
-            throw new ProjectException("Size of the file " + file.getName() + " is more then 100MB.");
-        }
         var fileName = file.getName();
         try {
             projectBuilder.addFile(projectPath(fileName, useDefaultLayout),
@@ -97,10 +94,6 @@ public class ExcelFilesProjectCreator extends AProjectCreator {
                 // safe to ignore: best-effort cleanup of uploaded file streams
             }
         }
-    }
-
-    private boolean checkFileSize(ProjectFile file) {
-        return file.getSize() <= 1000 * 1024 * 1024;
     }
 
 }
