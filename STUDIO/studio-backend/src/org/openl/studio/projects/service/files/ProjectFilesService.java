@@ -220,7 +220,8 @@ public interface ProjectFilesService {
      * @param root           the file root
      * @param path           mount-relative target folder (e.g. "folder"); empty for the mount root
      * @param archive        the ZIP archive stream
-     * @param createParents  if {@code true}, the target folder and missing parents are created
+     * @param createParents  if {@code true}, the target folder and missing parents are created; if {@code false},
+     *                       a target folder the mount does not hold is refused and nothing is written
      * @param conflictPolicy how to handle an entry whose target file already exists
      * @return the mount-relative paths of the files written; an entry the policy skips is not among them
      */

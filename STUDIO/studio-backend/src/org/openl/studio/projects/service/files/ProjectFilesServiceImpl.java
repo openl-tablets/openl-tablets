@@ -386,7 +386,7 @@ public class ProjectFilesServiceImpl implements ProjectFilesService {
                                       @NotNull ConflictPolicy conflictPolicy) throws IOException {
         root.requireModifiable();
         requireValidBase(path);
-        return writeEntries(root, path, archiveSupport.readArchive(path, archive), conflictPolicy,
+        return writeEntries(root, path, archiveSupport.readArchive(path, archive), createParents, conflictPolicy,
                 uploadComment("Upload archive to ", path));
     }
 
@@ -406,7 +406,7 @@ public class ProjectFilesServiceImpl implements ProjectFilesService {
             String fullPath = FilePaths.join(path, name);
             entries.add(new FileEntry(fullPath, file.content()));
         }
-        return writeEntries(root, path, entries, conflictPolicy, uploadComment("Upload files to ", path));
+        return writeEntries(root, path, entries, true, conflictPolicy, uploadComment("Upload files to ", path));
     }
 
     /**
@@ -433,11 +433,14 @@ public class ProjectFilesServiceImpl implements ProjectFilesService {
      * <p>An entry at an ignored path or of a protected file is left out, as an uploaded project leaves it out. A
      * {@code REPLACE} keeps the protected files the base folder holds.
      *
+     * @param createBase whether a base folder the mount does not hold is created; without it such a base folder
+     *                   is refused
      * @return the mount-relative paths of the files written
      */
     private List<String> writeEntries(FileRoot root,
                                       String basePath,
                                       List<FileEntry> uploaded,
+                                      boolean createBase,
                                       ConflictPolicy conflictPolicy,
                                       String comment) {
         uploaded.forEach(entry -> validateResourcePath(entry.fullPath()));
@@ -449,7 +452,12 @@ public class ProjectFilesServiceImpl implements ProjectFilesService {
         // replace gives back as they are cannot undo a change committed in between.
         lockIfClosed(root);
         try {
-            return writeEntries(root, basePath, entries, conflictPolicy, comment, root.readFolder(null));
+            var current = root.readFolder(null);
+            if (!createBase && !basePath.isEmpty()) {
+                var folders = basePath.split("/");
+                requireReached(deepestFolder(current, folders, PATH_NOT_FOLDER), folders, folders.length);
+            }
+            return writeEntries(root, basePath, entries, conflictPolicy, comment, current);
         } finally {
             unlockIfClosed(root);
         }
@@ -657,6 +665,18 @@ public class ProjectFilesServiceImpl implements ProjectFilesService {
             depth++;
         }
         return new Reached(folder, depth);
+    }
+
+    /**
+     * Refuses a path whose outer folders the mount does not hold.
+     *
+     * @param required how many of the outer folders must exist
+     * @throws NotFoundException naming the first required folder that is missing
+     */
+    private static void requireReached(Reached reached, String[] folders, int required) {
+        if (reached.depth() < required) {
+            throw new NotFoundException("file.parent.not.found.message", folders[reached.depth()]);
+        }
     }
 
     /** Where a walk down a path stopped: the folder it reached, and how many folders of the path lead to it. */
@@ -941,8 +961,8 @@ public class ProjectFilesServiceImpl implements ProjectFilesService {
                                        boolean createMissing,
                                        String conflictMessageKey) throws ProjectException {
         var reached = deepestFolder(current, folders, conflictMessageKey);
-        if (!createMissing && reached.depth() < required) {
-            throw new NotFoundException("file.parent.not.found.message", folders[reached.depth()]);
+        if (!createMissing) {
+            requireReached(reached, folders, required);
         }
         requirePermission(reached.folder(), BasePermission.CREATE);
         var folder = root.writeFolder();

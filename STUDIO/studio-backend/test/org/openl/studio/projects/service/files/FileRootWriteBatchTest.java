@@ -46,6 +46,7 @@ import org.openl.rules.workspace.dtr.DesignTimeRepository;
 import org.openl.studio.common.exception.BadRequestException;
 import org.openl.studio.common.exception.ConflictException;
 import org.openl.studio.common.exception.ForbiddenException;
+import org.openl.studio.common.exception.NotFoundException;
 import org.openl.studio.common.validation.BeanValidationProvider;
 import org.openl.studio.projects.service.tables.TableFormatting;
 import org.openl.studio.projects.service.tables.UploadFormatting;
@@ -266,6 +267,30 @@ class FileRootWriteBatchTest {
         assertThrows(ForbiddenException.class, () -> service.uploadFiles(root, "data", files, ConflictPolicy.FAIL));
 
         verify(root, never()).writeBatch(any(), any(), any(), any());
+    }
+
+    @Test
+    void uploadArchiveIntoAMissingFolderWritesNothingWhenFoldersAreNotCreated() throws Exception {
+        var service = service(grantAllAcl());
+        FileRoot root = mountOf(treeWithDataFiles("kept.txt"));
+        var archive = new ByteArrayInputStream(zip("a.txt", "AAA"));
+
+        var missing = assertThrows(NotFoundException.class,
+                () -> service.uploadArchive(root, "data/missing", archive, false, ConflictPolicy.FAIL));
+
+        assertEquals("openl.error.404.file.parent.not.found.message", missing.getErrorCode());
+        verify(root, never()).writeBatch(any(), any(), any(), any());
+    }
+
+    @Test
+    void uploadArchiveIntoAnExistingFolderNeedsNoFolderCreated() throws Exception {
+        var service = service(grantAllAcl());
+        FileRoot root = mountOf(treeWithDataFiles("kept.txt"));
+
+        service.uploadArchive(root, "data", new ByteArrayInputStream(zip("sub/a.txt", "AAA")), false,
+                ConflictPolicy.FAIL);
+
+        verify(root).writeBatch(eq("data"), any(), eq(ChangesetType.DIFF), eq("Upload archive to data"));
     }
 
     @Test

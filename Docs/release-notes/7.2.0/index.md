@@ -377,6 +377,8 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
   permission check and added a new deployment.
 * Fixed uploading files or a ZIP archive into a project, which replaced files and added files to folders even where the
   access settings denied the user that right.
+* Fixed uploading a ZIP archive with `createFolders=false`, which created a missing target folder instead of refusing
+  the upload.
 
 ### OpenL Rule Services
 
