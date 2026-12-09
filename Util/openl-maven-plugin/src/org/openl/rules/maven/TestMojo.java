@@ -491,8 +491,8 @@ public final class TestMojo extends TestsSkippingMojo {
         for (ComparedResult comparisonResult : comparisonResults) {
             if (comparisonResult.getStatus() != TR_OK) {
                 var fieldName = comparisonResult.getFieldName();
-                var expectedValue = toString(comparisonResult.getExpectedValue());
-                var actualValue = toString(comparisonResult.getActualValue());
+                var expectedValue = valueText(comparisonResult.getExpectedValue());
+                var actualValue = valueText(comparisonResult.getActualValue());
                 if (fieldName == null || ThisField.THIS.equals(fieldName)) {
                     info("    Expected: <" + expectedValue + "> but was: <" + actualValue + ">");
                     summaryBuilder.append(EXPECTED_PREFIX)
@@ -537,7 +537,10 @@ public final class TestMojo extends TestsSkippingMojo {
         return time < 0.001 ? "< 0.001" : df.format(time);
     }
 
-    private String toString(Object value) {
+    /**
+     * Returns the text of a value a test case compares, listing the elements of an array.
+     */
+    static String valueText(Object value) {
         if (value != null && value.getClass().isArray()) {
             if (value instanceof Object[] objects) {
                 return Arrays.deepToString(objects);

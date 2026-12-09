@@ -35,12 +35,18 @@ import org.openl.types.impl.ThisField;
 @RequiredArgsConstructor(access = AccessLevel.PACKAGE)
 class JUnitReportWriter {
     // NumberFormat is not thread-safe
-    private final NumberFormat numberFormat = NumberFormat.getInstance(Locale.US);
+    private final NumberFormat numberFormat = timeFormat();
     private final File dir;
     private XMLStreamWriter xml;
 
     private static final String CDATA_START = "<![CDATA[";
     private static final String CDATA_END = "]]>";
+
+    private static NumberFormat timeFormat() {
+        var format = NumberFormat.getInstance(Locale.US);
+        format.setGroupingUsed(false);
+        return format;
+    }
 
     private void writeCData(String data) throws XMLStreamException {
         xml.writeCData(data.replace(CDATA_END, "]]" + CDATA_END + CDATA_START + ">"));
@@ -184,17 +190,17 @@ class JUnitReportWriter {
                 summaryBuilder.append('\n');
                 if (comparisonResult.getFieldName() == null || ThisField.THIS.equals(comparisonResult.getFieldName())) {
                     summaryBuilder.append("Expected: <")
-                            .append(comparisonResult.getExpectedValue())
+                            .append(TestMojo.valueText(comparisonResult.getExpectedValue()))
                             .append("> but was <")
-                            .append(comparisonResult.getActualValue())
+                            .append(TestMojo.valueText(comparisonResult.getActualValue()))
                             .append('>');
                 } else {
                     summaryBuilder.append("Field ")
                             .append(comparisonResult.getFieldName())
                             .append(" expected: <")
-                            .append(comparisonResult.getExpectedValue())
+                            .append(TestMojo.valueText(comparisonResult.getExpectedValue()))
                             .append("> but was <")
-                            .append(comparisonResult.getActualValue())
+                            .append(TestMojo.valueText(comparisonResult.getActualValue()))
                             .append('>');
                 }
             }

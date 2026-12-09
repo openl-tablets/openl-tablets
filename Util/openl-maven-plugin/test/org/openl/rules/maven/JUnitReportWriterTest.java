@@ -1,5 +1,6 @@
 package org.openl.rules.maven;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.RETURNS_DEEP_STUBS;
@@ -19,6 +20,7 @@ import org.junit.jupiter.api.io.TempDir;
 import org.openl.rules.testmethod.ITestUnit;
 import org.openl.rules.testmethod.TestStatus;
 import org.openl.rules.testmethod.TestUnitsResults;
+import org.openl.rules.testmethod.result.ComparedResult;
 
 class JUnitReportWriterTest {
 
@@ -54,6 +56,33 @@ class JUnitReportWriterTest {
 
         assertTrue(report.contains("<error type=\"java.lang.IllegalStateException\">"), report);
         assertTrue(report.contains("</testsuite>"), report);
+    }
+
+    @Test
+    void writesTheElementsOfArrays() throws Exception {
+        var unit = unit(TestStatus.TR_NEQ);
+        when(unit.getComparisonResults()).thenReturn(List.of(
+                new ComparedResult(null, new int[]{1, 2}, new int[]{1, 3}, TestStatus.TR_NEQ),
+                new ComparedResult("codes", new String[]{"A"}, null, TestStatus.TR_NEQ)));
+
+        var report = write(unit);
+
+        assertTrue(report.contains("Expected: <[1, 2]> but was <[1, 3]>"), report);
+        assertTrue(report.contains("Field codes expected: <[A]> but was <null>"), report);
+    }
+
+    @Test
+    void writesLongTimesWithoutGrouping() throws Exception {
+        var result = mock(TestUnitsResults.class, RETURNS_DEEP_STUBS);
+        when(result.getTestUnits()).thenReturn(List.of());
+        when(result.getExecutionTime()).thenReturn(1_234_567_000_000L);
+
+        new JUnitReportWriter(dir.toFile()).write("Suite", result);
+
+        var report = Files.readString(dir.resolve("TEST-Suite.xml"));
+        var matcher = Pattern.compile("<testsuite [^>]*time=\"([^\"]+)\"").matcher(report);
+        assertTrue(matcher.find(), report);
+        assertEquals("1234.567", matcher.group(1));
     }
 
     private static ITestUnit unit(TestStatus status) {
