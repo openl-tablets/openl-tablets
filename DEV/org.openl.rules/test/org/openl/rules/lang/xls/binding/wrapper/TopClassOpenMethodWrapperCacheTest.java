@@ -5,6 +5,8 @@ import static org.hamcrest.CoreMatchers.equalTo;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
 
 import java.lang.ref.Reference;
 import java.util.ArrayList;
@@ -13,11 +15,15 @@ import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicInteger;
 
 import org.junit.jupiter.api.Test;
 
+import org.openl.types.IOpenClass;
+import org.openl.types.IOpenMethod;
 import org.openl.types.impl.ADynamicClass;
 import org.openl.types.impl.AMethod;
+import org.openl.types.impl.MethodSignature;
 import org.openl.types.java.JavaOpenClassCache;
 import org.openl.vm.IRuntimeEnv;
 
@@ -122,6 +128,28 @@ class TopClassOpenMethodWrapperCacheTest {
             assertSame(methods[i], cache.get(classes[i]));
         }
         assertEquals(classes.length, cache.size());
+    }
+
+    @Test
+    void looksUpAMethodTheModuleLacksOnce() {
+        var lookups = new AtomicInteger();
+        var module = new SomeOpenClass("Claims") {
+            @Override
+            public IOpenMethod getMethod(String name, IOpenClass[] classes) {
+                lookups.incrementAndGet();
+                return null;
+            }
+        };
+        var delegate = mock(IOpenMethod.class);
+        when(delegate.getName()).thenReturn("price");
+        when(delegate.getSignature()).thenReturn(new MethodSignature());
+        var wrapper = mock(IRulesMethodWrapper.class);
+        when(wrapper.getDelegate()).thenReturn(delegate);
+        var cache = new TopClassOpenMethodWrapperCache(wrapper);
+
+        assertNull(cache.getTopOpenClassMethod(module));
+        assertNull(cache.getTopOpenClassMethod(module));
+        assertEquals(1, lookups.get());
     }
 
     /**

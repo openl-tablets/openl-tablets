@@ -26,7 +26,7 @@ class TopClassOpenMethodWrapperCache {
     private volatile Entry[] entries = EMPTY;
 
     @Synchronized("lock")
-    void put(IOpenClass openClass, IOpenMethod openMethod) {
+    void put(IOpenClass openClass, @Nullable IOpenMethod openMethod) {
         var kept = new ArrayList<Entry>(entries.length + 1);
         for (var entry : entries) {
             var type = entry.type().get();
@@ -34,14 +34,20 @@ class TopClassOpenMethodWrapperCache {
                 kept.add(entry);
             }
         }
-        kept.add(new Entry(new WeakReference<>(openClass), new WeakReference<>(openMethod)));
+        kept.add(new Entry(new WeakReference<>(openClass),
+                openMethod == null ? null : new WeakReference<>(openMethod)));
         entries = kept.toArray(EMPTY);
     }
 
     @Nullable IOpenMethod get(IOpenClass openClass) {
+        var entry = find(openClass);
+        return entry == null || entry.method() == null ? null : entry.method().get();
+    }
+
+    private @Nullable Entry find(IOpenClass openClass) {
         for (var entry : entries) {
             if (openClass.equals(entry.type().get())) {
-                return entry.method().get();
+                return entry;
             }
         }
         return null;
@@ -58,8 +64,16 @@ class TopClassOpenMethodWrapperCache {
         return size;
     }
 
-    public IOpenMethod getTopOpenClassMethod(IOpenClass topOpenClass) {
-        var openMethod = get(topOpenClass);
+    /**
+     * Gives the method that stands for the wrapped method in the given module, or {@code null} when the module has
+     * none. Either answer is looked up once while the module and its method are in use.
+     */
+    public @Nullable IOpenMethod getTopOpenClassMethod(IOpenClass topOpenClass) {
+        var entry = find(topOpenClass);
+        if (entry != null && entry.method() == null) {
+            return null;
+        }
+        var openMethod = entry == null ? null : entry.method().get();
         if (openMethod == null) {
             openMethod = topOpenClass.getMethod(methodWrapper.getDelegate().getName(),
                     methodWrapper.getDelegate().getSignature().getParameterTypes());
@@ -68,6 +82,9 @@ class TopClassOpenMethodWrapperCache {
         return openMethod;
     }
 
-    private record Entry(WeakReference<IOpenClass> type, WeakReference<IOpenMethod> method) {
+    /**
+     * A module and its method, which is {@code null} when the module has none.
+     */
+    private record Entry(WeakReference<IOpenClass> type, @Nullable WeakReference<IOpenMethod> method) {
     }
 }
