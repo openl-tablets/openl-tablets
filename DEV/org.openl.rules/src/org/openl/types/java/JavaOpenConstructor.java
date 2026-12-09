@@ -8,8 +8,6 @@ package org.openl.types.java;
 
 import java.lang.reflect.Constructor;
 
-import lombok.RequiredArgsConstructor;
-
 import org.openl.binding.MethodUtil;
 import org.openl.types.IMemberMetaInfo;
 import org.openl.types.IMethodSignature;
@@ -21,12 +19,16 @@ import org.openl.vm.IRuntimeEnv;
 /**
  * @author snshor
  */
-@RequiredArgsConstructor
 public class JavaOpenConstructor implements IOpenMethod, IMethodSignature {
 
     private final Constructor<?> constructor;
 
-    private IOpenClass[] parameterTypes;
+    private final IOpenClass[] parameterTypes;
+
+    public JavaOpenConstructor(Constructor<?> constructor) {
+        this.constructor = constructor;
+        this.parameterTypes = JavaOpenClass.getOpenClasses(constructor.getParameterTypes());
+    }
 
     @Override
     public IOpenClass getDeclaringClass() {
@@ -64,11 +66,7 @@ public class JavaOpenConstructor implements IOpenMethod, IMethodSignature {
     }
 
     @Override
-    public synchronized IOpenClass[] getParameterTypes() {
-        if (parameterTypes == null) {
-            parameterTypes = JavaOpenClass.getOpenClasses(constructor.getParameterTypes());
-        }
-
+    public IOpenClass[] getParameterTypes() {
         return parameterTypes;
     }
 
