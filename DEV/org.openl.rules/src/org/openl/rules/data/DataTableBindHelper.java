@@ -666,6 +666,10 @@ public final class DataTableBindHelper {
                             Tokenizer.tokenize(cellSourceModule, CODE_DELIMETERS));
                 } catch (OpenLCompilationException e) {
                     log.debug(ERROR_OCCURRED, e);
+                }
+                // A cell of separators only names no field.
+                if (fieldAccessorChainTokens == null || fieldAccessorChainTokens.length == 0) {
+                    fieldAccessorChainTokens = null;
                     var message = "Cannot parse field source '%s'".formatted(code);
                     BindHelper.processError(message, cellSourceModule, bindingContext);
                 }
