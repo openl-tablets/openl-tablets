@@ -103,7 +103,7 @@ abstract class String2NumberConverter<T extends Number> implements IString2DataC
         return convert(value, data);
     }
 
-    private static NumberFormatException notANumber(String data) {
+    static NumberFormatException notANumber(String data) {
         return new NumberFormatException("Cannot convert '%s' to a number.".formatted(data));
     }
 

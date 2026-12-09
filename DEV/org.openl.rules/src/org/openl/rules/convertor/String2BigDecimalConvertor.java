@@ -7,10 +7,11 @@ class String2BigDecimalConvertor extends String2NumberConverter<BigDecimal> {
 
     @Override
     BigDecimal convert(Number number, String data) {
-        if (number == null) {
-            return null;
+        // NaN and infinities are parsed as Double
+        if (!(number instanceof BigDecimal decimal)) {
+            throw notANumber(data);
         }
-        return ((BigDecimal) number).stripTrailingZeros();
+        return decimal.stripTrailingZeros();
     }
 
     @Override

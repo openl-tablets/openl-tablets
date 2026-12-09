@@ -1,10 +1,13 @@
 package org.openl.rules.convertor;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import java.math.BigDecimal;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 class String2BigDecimalConvertorTest {
 
@@ -34,5 +37,13 @@ class String2BigDecimalConvertorTest {
         var converter = new String2BigDecimalConvertor();
         var result = converter.parse("4", null);
         assertEquals(BigDecimal.valueOf(4), result);
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"NaN", "Infinity", "-Infinity"})
+    void rejectsNotANumber(String text) {
+        var converter = new String2BigDecimalConvertor();
+        var e = assertThrows(NumberFormatException.class, () -> converter.parse(text, null));
+        assertEquals("Cannot convert '%s' to a number.".formatted(text), e.getMessage());
     }
 }

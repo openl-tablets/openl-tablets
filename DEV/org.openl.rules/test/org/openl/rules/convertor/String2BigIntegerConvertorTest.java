@@ -6,6 +6,8 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import java.math.BigInteger;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 class String2BigIntegerConvertorTest {
 
@@ -27,5 +29,13 @@ class String2BigIntegerConvertorTest {
     void testConvertNonInteger() {
         var converter = new String2BigIntegerConvertor();
         assertThrows(NumberFormatException.class, () -> converter.parse("1.3", null));
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"NaN", "Infinity", "-Infinity"})
+    void rejectsNotANumber(String text) {
+        var converter = new String2BigIntegerConvertor();
+        var e = assertThrows(NumberFormatException.class, () -> converter.parse(text, null));
+        assertEquals("Cannot convert '%s' to a number.".formatted(text), e.getMessage());
     }
 }
