@@ -2,6 +2,7 @@ package org.openl.studio.projects.service.tables.read;
 
 import java.io.File;
 import java.io.IOException;
+import java.io.UncheckedIOException;
 import java.nio.file.Path;
 
 import org.jspecify.annotations.Nullable;
@@ -32,6 +33,9 @@ import org.openl.types.impl.MethodKey;
 @Component
 public class SummaryTableReader extends TableReader<SummaryTableView, SummaryTableView.Builder> {
 
+    /** The folder the path of a module is told from: the working folder of the server. */
+    private static final Path WORKING_FOLDER = workingFolder();
+
     public SummaryTableReader() {
         super(SummaryTableView::builder);
     }
@@ -52,21 +56,21 @@ public class SummaryTableReader extends TableReader<SummaryTableView, SummaryTab
         return builder.build();
     }
 
+    private static Path workingFolder() {
+        try {
+            return new File("").getCanonicalFile().toPath();
+        } catch (IOException e) {
+            throw new UncheckedIOException("Failed to resolve module location", e);
+        }
+    }
+
     @Override
     protected void initialize(SummaryTableView.Builder builder, IOpenLTable table) {
         super.initialize(builder, table);
 
         var url = table.getUriParser();
-        try {
-            var file = new File("").getCanonicalFile()
-                    .toPath()
-                    .relativize(Path.of(url.getWbPath()))
-                    .resolve(url.getWbName())
-                    .toString();
-            builder.file(file.replace("\\", "/"));
-        } catch (IOException e) {
-            throw new RuntimeException("Failed to resolve module location", e);
-        }
+        var file = WORKING_FOLDER.relativize(Path.of(url.getWbPath())).resolve(url.getWbName()).toString();
+        builder.file(file.replace("\\", "/"));
         builder.sheet(url.getWsName());
         builder.pos(url.getRange());
 
