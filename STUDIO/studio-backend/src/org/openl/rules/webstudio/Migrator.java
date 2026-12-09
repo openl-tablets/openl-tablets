@@ -593,8 +593,8 @@ public final class Migrator {
 
         // migrate design repository path
         var desRepo = settings.getProperty("repository.design.factory");
-        if (settings.getProperty(DESIGN_LOCAL_REPOSITORY_PATH) == null && (desRepo == null || "repo-git"
-                .equals(desRepo)) || "org.openl.rules.repository.git.GitRepository".equals(desRepo)) {
+        if (settings.getProperty(DESIGN_LOCAL_REPOSITORY_PATH) == null && (desRepo == null
+                || "repo-git".equals(desRepo) || "org.openl.rules.repository.git.GitRepository".equals(desRepo))) {
             props.put(DESIGN_LOCAL_REPOSITORY_PATH, "${openl.home}/design-repository");
         }
 

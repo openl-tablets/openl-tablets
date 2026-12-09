@@ -1,6 +1,7 @@
 package org.openl.rules.webstudio;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
@@ -88,6 +89,17 @@ class MigratorRepositorySettingsTest {
                 "repository.production.factory", "org.openl.rules.repository.git.GitRepository")), props);
 
         assertEquals("${openl.home}/production-repository", props.get("repository.production.local-repository-path"));
+    }
+
+    @Test
+    void keepsTheLocalPathOfADesignRepositoryNamedByTheGitClass() {
+        var props = new HashMap<String, String>();
+
+        Migrator.migratePropsTo524(settings(Map.of(
+                "repository.design.factory", "org.openl.rules.repository.git.GitRepository",
+                "repository.design.local-repository-path", "/repos/design")), props);
+
+        assertFalse(props.containsKey("repository.design.local-repository-path"));
     }
 
     private static DynamicPropertySource settings(Map<String, String> stored) {
