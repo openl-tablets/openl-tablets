@@ -1,4 +1,4 @@
-import React, { useContext, useEffect, useState } from 'react'
+import React, { useContext } from 'react'
 import { Menu } from 'antd'
 import type { MenuProps } from 'antd'
 import { useLocation, useNavigate } from 'react-router'
@@ -36,6 +36,22 @@ const MenuItems = {
     audit: '/administration/audit',
 }
 
+/**
+ * The item of the page at a path: the System page for the administration itself, the one item of the repositories for
+ * each of their tabs, and the item of the path for any other page.
+ */
+const keyOf = (pathname: string) => {
+    let end = pathname.length
+    while (pathname.endsWith('/', end)) {
+        end--
+    }
+    const path = pathname.slice(0, end)
+    if (path === '/administration') {
+        return MenuItems.system
+    }
+    return path.startsWith('/administration/repositories/') ? MenuItems.repositories : path
+}
+
 const MainMenu: React.FC = () => {
     const { t } = useTranslation()
     const { styles } = useStyles()
@@ -48,16 +64,6 @@ const MainMenu: React.FC = () => {
     } = useContext(SystemContext)
     const navigate = useNavigate()
     const location = useLocation()
-    const [selectedKeys, setSelectedKeys] = useState<string[]>([])
-
-    useEffect(() => {
-        // Special handling for repositories to highlight both design and deployment tabs
-        if (location.pathname.startsWith('/administration/repositories/')) {
-            setSelectedKeys(['/administration/repositories/design'])
-        } else {
-            setSelectedKeys([location.pathname])
-        }
-    }, [location.pathname])
 
     const item = (key: string, icon: React.ReactNode, label: string): MenuItem => ({
         key,
@@ -90,9 +96,8 @@ const MainMenu: React.FC = () => {
         <div className={styles.root} id="main-menu">
             <Menu
                 items={items}
-                selectedKeys={selectedKeys}
+                selectedKeys={[keyOf(location.pathname)]}
                 onClick={({ key }) => {
-                    setSelectedKeys([key])
                     void navigate(key)
                 }}
             />

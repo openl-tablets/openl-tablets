@@ -16,9 +16,9 @@ vi.mock('react-i18next', () => {
     return { useTranslation: () => ({ t, i18n }) }
 })
 
-const renderMenu = (admin: boolean) => render(
+const renderMenu = (admin: boolean, path = '/administration/user/profile') => render(
     <PermissionContext.Provider value={{ hasAdminPermission: () => admin }}>
-        <MemoryRouter initialEntries={['/administration/user/profile']}>
+        <MemoryRouter initialEntries={[path]}>
             <MainMenu />
         </MemoryRouter>
     </PermissionContext.Provider>
@@ -44,5 +44,17 @@ describe('MainMenu', () => {
         renderMenu(false)
 
         expect(await itemNames()).not.toContain('common:menu.maven')
+    })
+
+    it.each([
+        ['/administration', 'common:menu.system'],
+        ['/administration/', 'common:menu.system'],
+        ['/administration/repositories/deployment', 'common:menu.repositories'],
+        ['/administration/maven', 'common:menu.maven'],
+    ])('marks the item of the page at %s', async (path, name) => {
+        renderMenu(true, path)
+
+        expect(await screen.findByRole('menuitem', { name: new RegExp(name) })).toHaveClass('ant-menu-item-selected')
+        expect(document.querySelectorAll('.ant-menu-item-selected')).toHaveLength(1)
     })
 })
