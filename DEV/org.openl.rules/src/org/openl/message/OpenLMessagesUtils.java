@@ -2,9 +2,7 @@ package org.openl.message;
 
 import java.util.ArrayList;
 import java.util.Collection;
-import java.util.EnumMap;
 import java.util.List;
-import java.util.Map;
 
 import org.apache.commons.lang3.exception.ExceptionUtils;
 
@@ -59,28 +57,8 @@ public final class OpenLMessagesUtils {
         return messages;
     }
 
-    private static Map<Severity, Collection<OpenLMessage>> groupMessagesBySeverity(Collection<OpenLMessage> messages) {
-        var groupedMessagesMap = new EnumMap<Severity, Collection<OpenLMessage>>(Severity.class);
-
-        for (OpenLMessage message : messages) {
-            var severity = message.getSeverity();
-            var groupedMessages = groupedMessagesMap.computeIfAbsent(severity,
-                    k -> new ArrayList<>());
-            groupedMessages.add(message);
-        }
-
-        return groupedMessagesMap;
-    }
-
     public static Collection<OpenLMessage> filterMessagesBySeverity(Collection<OpenLMessage> messages,
                                                                     Severity severity) {
-        var groupedMessagesMap = groupMessagesBySeverity(messages);
-        Collection<OpenLMessage> groupedMessages = groupedMessagesMap.get(severity);
-
-        if (groupedMessages != null) {
-            return groupedMessages;
-        }
-
-        return List.of();
+        return messages.stream().filter(message -> message.getSeverity() == severity).toList();
     }
 }
