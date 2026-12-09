@@ -21,7 +21,6 @@ import java.util.function.Predicate;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
-import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import lombok.Synchronized;
@@ -39,7 +38,6 @@ import org.openl.rules.repository.api.BranchRepository;
 import org.openl.rules.repository.api.Features;
 import org.openl.rules.repository.api.FeaturesBuilder;
 import org.openl.rules.repository.api.FileData;
-import org.openl.rules.repository.api.Listener;
 import org.openl.rules.repository.api.Repository;
 import org.openl.rules.workspace.ProjectId;
 import org.openl.rules.workspace.ProjectIds;
@@ -123,7 +121,7 @@ public class DesignTimeRepositoryImpl implements DesignTimeRepository {
                 // workspace refreshes as soon as the default branch's projects are mapped across their branches.
                 indexService.register(branchRepository, rulesLocation, this::indexPublished);
             }
-            repository.setListener(new RepositoryListener(() -> repositoryChanged(repository)));
+            repository.setListener(() -> repositoryChanged(repository));
         }
         repositories.set(repositoryList.stream()
                 .filter(r -> Objects.nonNull(r.getName()))
@@ -770,15 +768,5 @@ public class DesignTimeRepositoryImpl implements DesignTimeRepository {
 
     private static boolean isBranchRepository(Repository repository) {
         return repository instanceof BranchRepository && repository.supports().branches();
-    }
-
-    @RequiredArgsConstructor(access = AccessLevel.PRIVATE)
-    private static final class RepositoryListener implements Listener {
-        private final Runnable callback;
-
-        @Override
-        public void onChange() {
-            callback.run();
-        }
     }
 }
