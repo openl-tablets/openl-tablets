@@ -34,19 +34,15 @@ import io.swagger.v3.oas.models.responses.ApiResponses;
 import io.swagger.v3.oas.models.tags.Tag;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.core.MethodParameter;
-import org.springframework.core.annotation.AnnotatedElementUtils;
 import org.springframework.core.annotation.AnnotationUtils;
 import org.springframework.stereotype.Component;
 import org.springframework.stereotype.Controller;
-import org.springframework.util.ClassUtils;
-import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RequestPart;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.method.HandlerMethod;
-import org.springframework.web.method.HandlerTypePredicate;
 import org.springframework.web.servlet.mvc.method.RequestMappingInfo;
 
 import org.openl.rules.spring.openapi.OpenApiUtils;
@@ -543,21 +539,7 @@ public class OpenApiSpringMvcReaderImpl {
             Collection<ControllerAdviceInfo> controllerAdvices,
             Class<?> beanType) {
         return controllerAdvices.stream()
-                .filter(controllerAdvice -> createHandlerTypePredicate(controllerAdvice).test(beanType))
+                .filter(controllerAdvice -> controllerAdvice.appliesTo(beanType))
                 .toList();
-    }
-
-    private static HandlerTypePredicate createHandlerTypePredicate(Object bean) {
-        var beanType = ClassUtils.getUserClass(bean);
-        var controllerAdvice = AnnotatedElementUtils.findMergedAnnotation(beanType, ControllerAdvice.class);
-        if (controllerAdvice == null) {
-            return HandlerTypePredicate.forAnyHandlerType();
-        }
-        return HandlerTypePredicate.builder()
-                .basePackage(controllerAdvice.basePackages())
-                .basePackageClass(controllerAdvice.basePackageClasses())
-                .assignableType(controllerAdvice.assignableTypes())
-                .annotation(controllerAdvice.annotations())
-                .build();
     }
 }
