@@ -2,8 +2,6 @@ package org.openl.util;
 
 import java.lang.reflect.Array;
 import java.util.Arrays;
-import java.util.Iterator;
-import java.util.NoSuchElementException;
 import java.util.Objects;
 
 import lombok.AccessLevel;
@@ -12,36 +10,6 @@ import org.jspecify.annotations.Nullable;
 
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class ArrayTool {
-
-    private static final class ArrayIterator<T> implements Iterator<T> {
-        private int index;
-        private final int size;
-        private final T[] array;
-
-        private ArrayIterator(T[] array) {
-            size = Array.getLength(array);
-            this.array = array;
-        }
-
-        @Override
-        public boolean hasNext() {
-            return index < size;
-        }
-
-        @Override
-        public T next() {
-            if (!hasNext()) {
-                throw new NoSuchElementException();
-            }
-            return array[index++];
-        }
-
-        @Override
-        public void remove() {
-            throw new UnsupportedOperationException("Should not be called");
-        }
-
-    }
 
     public static final Object[] ZERO_OBJECT = {};
 
@@ -68,9 +36,8 @@ public final class ArrayTool {
         if (container == null || testArray == null) {
             return false;
         }
-        var it = new ArrayIterator<>(testArray);
-        while (it.hasNext()) {
-            if (!contains(container, it.next())) {
+        for (T element : testArray) {
+            if (!contains(container, element)) {
                 return false;
             }
         }
