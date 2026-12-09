@@ -37,6 +37,11 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
 * Starting or closing a comparison no longer makes the open windows read their data again.
 * The confirmation of deleting a tag type is translated and names the tag type.
 
+### OpenL Maven Plugin
+
+* The OpenL Maven Plugin opens each dependency archive once per goal instead of up to three times, which speeds up
+  packaging of projects with many dependencies.
+
 ## Bug Fixes
 
 ### Rules Engine

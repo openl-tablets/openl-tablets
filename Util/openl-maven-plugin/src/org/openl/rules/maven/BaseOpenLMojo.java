@@ -7,6 +7,7 @@ import java.net.URL;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
+import java.util.Collections;
 import java.util.HashSet;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -24,6 +25,7 @@ import org.apache.maven.plugin.MojoFailureException;
 import org.apache.maven.plugin.descriptor.PluginDescriptor;
 import org.apache.maven.plugins.annotations.Parameter;
 import org.apache.maven.project.MavenProject;
+import org.jspecify.annotations.Nullable;
 
 import org.openl.CompiledOpenClass;
 import org.openl.exception.OpenLCompilationException;
@@ -97,6 +99,9 @@ abstract class BaseOpenLMojo extends AbstractMojo {
      */
     @Parameter(defaultValue = "${plugin}", readonly = true)
     protected PluginDescriptor plugin;
+
+    // The artifacts of the project do not change while a goal runs, a new instance of the goal runs each execution.
+    private @Nullable Map<Boolean, Set<Artifact>> splitArtifacts;
 
     String getSourceDirectory() {
         String path;
@@ -305,27 +310,34 @@ abstract class BaseOpenLMojo extends AbstractMojo {
     }
 
     protected Set<Artifact> getDependentOpenLProjects() {
-        var dependencies = new HashSet<Artifact>();
-        for (Artifact artifact : project.getArtifacts()) {
-            var file = artifact.getFile();
-            if (ZipUtils.contains(file, OPENL_FILES::contains)) {
-                dependencies.add(artifact);
-                debug("OpenL artifact : ", artifact);
-            }
-        }
-        return dependencies;
+        return splitArtifacts().get(true);
     }
 
     protected Set<Artifact> getDependentNonOpenLProjects() {
-        var dependencies = new HashSet<Artifact>();
-        for (Artifact artifact : project.getArtifacts()) {
-            var file = artifact.getFile();
-            if (!ZipUtils.contains(file, OPENL_FILES::contains)) {
-                dependencies.add(artifact);
-                debug("Non OpenL artifact : ", artifact);
+        return splitArtifacts().get(false);
+    }
+
+    /**
+     * Returns the artifacts of the project split into OpenL projects ({@code true}) and the others ({@code false}).
+     * Each archive is opened once for an execution of a goal.
+     */
+    private Map<Boolean, Set<Artifact>> splitArtifacts() {
+        if (splitArtifacts == null) {
+            var openL = new HashSet<Artifact>();
+            var nonOpenL = new HashSet<Artifact>();
+            for (Artifact artifact : project.getArtifacts()) {
+                if (ZipUtils.contains(artifact.getFile(), OPENL_FILES::contains)) {
+                    openL.add(artifact);
+                    debug("OpenL artifact : ", artifact);
+                } else {
+                    nonOpenL.add(artifact);
+                    debug("Non OpenL artifact : ", artifact);
+                }
             }
+            splitArtifacts = Map.of(true, Collections.unmodifiableSet(openL), false,
+                    Collections.unmodifiableSet(nonOpenL));
         }
-        return dependencies;
+        return splitArtifacts;
     }
 
     static boolean skipOpenLCoreDependency(List<String> dependencyTrail) {
