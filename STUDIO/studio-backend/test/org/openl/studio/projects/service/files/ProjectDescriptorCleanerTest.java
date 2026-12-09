@@ -160,6 +160,45 @@ class ProjectDescriptorCleanerTest {
     }
 
     @Test
+    void deletingOpenApiFile_ofProjectNamedOtherThanItsFolder_clearsOpenApiSection() throws Exception {
+        ProjectDescriptor descriptor = descriptor(module("Main", "rules/Main.xlsx"));
+        descriptor.setName("Bank Rules");
+        descriptor.setOpenapi(new OpenAPI("api/spec.json", OpenAPI.Mode.RECONCILIATION, null, null));
+        givenDescriptor(descriptor);
+
+        AProjectResource openApiFile = file("api/spec.json");
+        var fileData = new FileData();
+        fileData.setName("design/bank-rules/api/spec.json");
+        when(openApiFile.getFileData()).thenReturn(fileData);
+
+        cleaner.unregisterModules(root, openApiFile);
+
+        assertNull(writtenDescriptor().getOpenapi());
+    }
+
+    @Test
+    void deletingFolderOfOpenApiFile_clearsOpenApiSection() throws Exception {
+        ProjectDescriptor descriptor = descriptor(module("Main", "rules/Main.xlsx"));
+        descriptor.setOpenapi(new OpenAPI("api/spec.json", OpenAPI.Mode.RECONCILIATION, null, null));
+        givenDescriptor(descriptor);
+
+        cleaner.unregisterModules(root, folder("api"));
+
+        assertNull(writtenDescriptor().getOpenapi());
+    }
+
+    @Test
+    void deletingFileNamedLikeTheStartOfOpenApiFile_keepsDescriptorUntouched() throws Exception {
+        ProjectDescriptor descriptor = descriptor(module("Main", "rules/Main.xlsx"));
+        descriptor.setOpenapi(new OpenAPI("api/spec.json", OpenAPI.Mode.RECONCILIATION, null, null));
+        givenDescriptor(descriptor);
+
+        cleaner.unregisterModules(root, file("api/spec"));
+
+        verify(descriptorResource, never()).setContent(any());
+    }
+
+    @Test
     void withoutWritePermission_throwsForbiddenAndKeepsDescriptor() throws Exception {
         givenDescriptor(descriptor(module("Main", "rules/Main.xlsx")));
         when(aclProjectsHelper.hasPermission(descriptorResource, BasePermission.WRITE)).thenReturn(false);

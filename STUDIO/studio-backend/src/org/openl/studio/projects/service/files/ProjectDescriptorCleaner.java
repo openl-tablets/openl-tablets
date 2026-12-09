@@ -4,7 +4,6 @@ import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Objects;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -13,7 +12,6 @@ import org.springframework.stereotype.Component;
 
 import org.openl.rules.common.ProjectException;
 import org.openl.rules.project.abstraction.AProjectArtefact;
-import org.openl.rules.project.abstraction.AProjectFolder;
 import org.openl.rules.project.abstraction.AProjectResource;
 import org.openl.rules.project.model.Module;
 import org.openl.rules.project.model.ProjectDescriptor;
@@ -26,7 +24,7 @@ import org.openl.util.IOUtils;
  *
  * <p>When a rule module file (or a folder containing such files) is removed, the matching module
  * entries are removed from the descriptor. OpenAPI reconciliation settings referencing removed
- * modules or a removed OpenAPI file are cleared as well.
+ * modules or a removed OpenAPI file, or a removed folder holding it, are cleared as well.
  *
  * <p>The descriptor stays untouched when the project has no {@code rules.xml}, when the descriptor
  * itself is being deleted, or when no module entry matches the deleted files.
@@ -90,7 +88,7 @@ public class ProjectDescriptorCleaner {
             return matches;
         });
         var descriptorChanged = !removedModuleNames.isEmpty();
-        descriptorChanged |= cleanOpenApi(project, descriptor, artefact, removedModuleNames);
+        descriptorChanged |= cleanOpenApi(descriptor, deletedPath, removedModuleNames);
 
         if (descriptorChanged) {
             if (!aclProjectsHelper.hasPermission(descriptorResource, BasePermission.WRITE)) {
@@ -101,12 +99,11 @@ public class ProjectDescriptorCleaner {
     }
 
     /**
-     * Clears OpenAPI reconciliation settings referencing removed modules or a removed OpenAPI file.
-     * Returns whether the descriptor was changed.
+     * Clears OpenAPI reconciliation settings referencing removed modules or a removed OpenAPI file: the file itself,
+     * or a folder holding it. Returns whether the descriptor was changed.
      */
-    private static boolean cleanOpenApi(AProjectFolder project,
-                                        ProjectDescriptor descriptor,
-                                        AProjectArtefact artefact,
+    private static boolean cleanOpenApi(ProjectDescriptor descriptor,
+                                        String deletedPath,
                                         List<String> removedModuleNames) {
         var openApi = descriptor.getOpenapi();
         if (openApi == null) {
@@ -118,16 +115,11 @@ public class ProjectDescriptorCleaner {
         if (removedModuleNames.contains(openApi.getModelModuleName())) {
             openApi.setModelModuleName(null);
         }
-        var fileData = artefact.getFileData();
-        if (fileData != null && openApi.getPath() != null) {
-            var name = fileData.getName();
-            // rules.xml may omit the name (it then defaults to the folder name) - use the physical name
-            String rootName = Objects.requireNonNullElseGet(descriptor.getName(), project::getName);
-            var filePath = name.substring(name.lastIndexOf(rootName) + rootName.length() + 1);
-            if (filePath.equals(openApi.getPath())) {
-                descriptor.setOpenapi(null);
-                return true;
-            }
+        var specification = openApi.getPath();
+        if (specification != null
+                && (specification.equals(deletedPath) || specification.startsWith(deletedPath + "/"))) {
+            descriptor.setOpenapi(null);
+            return true;
         }
         return false;
     }
