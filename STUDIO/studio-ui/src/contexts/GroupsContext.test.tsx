@@ -183,4 +183,21 @@ describe('GroupsProvider', () => {
             expect(screen.getByTestId('count')).toHaveTextContent('1')
         }, { timeout: 3000 })
     })
+
+    it('keeps the groups of a reload when the first read answers after it', async () => {
+        let answerFirst: (groups: unknown) => void = () => undefined
+        mockApiCall.mockReturnValueOnce(new Promise(resolve => {
+            answerFirst = resolve
+        }))
+        mockApiCall.mockResolvedValueOnce({ NewGroup: mockGroupsResponse.Viewers })
+
+        renderWithProviders()
+        await userEvent.click(screen.getByText('reload'))
+        await waitFor(() => expect(screen.getByTestId('count')).toHaveTextContent('1'))
+
+        await act(async () => answerFirst(mockGroupsResponse))
+
+        expect(screen.getAllByTestId('group').map(group => group.textContent)).toEqual(['NewGroup'])
+        expect(screen.getByTestId('loading')).toHaveTextContent('false')
+    })
 })

@@ -1,4 +1,4 @@
-import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react'
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react'
 import { GroupItem, GroupList } from '../types/group'
 import { apiCall, type ApiCallOptions } from '../services'
 import { UserGroupType } from '../constants'
@@ -42,7 +42,11 @@ export const GroupsProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     const [loading, setLoading] = useState(true)
     const [error, setError] = useState<Error | null>(null)
 
+    // Each read is numbered, so an answer that comes after the one of a later read is dropped
+    const latestRead = useRef(0)
+
     const fetchGroups = useCallback(async () => {
+        const read = ++latestRead.current
         if (!isGroupsManagementEnabled || !hasAdminPermission()) {
             setGroups([])
             setError(null)
@@ -51,9 +55,11 @@ export const GroupsProvider: React.FC<{ children: React.ReactNode }> = ({ childr
         }
         setError(null)
         setLoading(true)
+        let mapped: GroupItem[] = []
+        let failure: Error | null = null
         try {
             const response: GroupList = await apiCall('/admin/management/groups', undefined, LOCAL_LOAD_OPTIONS)
-            const mapped = Object.entries(response).map(([name, group]) => ({
+            mapped = Object.entries(response).map(([name, group]) => ({
                 name,
                 oldName: name,
                 admin: group.privileges?.includes(UserGroupType.Admin),
@@ -61,11 +67,12 @@ export const GroupsProvider: React.FC<{ children: React.ReactNode }> = ({ childr
                 description: group.description,
                 numberOfMembers: group.numberOfMembers.total,
             }))
-            setGroups(mapped)
         } catch (err) {
-            setError(err instanceof Error ? err : new Error(String(err)))
-            setGroups([])
-        } finally {
+            failure = err instanceof Error ? err : new Error(String(err))
+        }
+        if (read === latestRead.current) {
+            setGroups(mapped)
+            setError(failure)
             setLoading(false)
         }
     }, [hasAdminPermission, isGroupsManagementEnabled])
