@@ -92,8 +92,8 @@ class XlsCellTest {
         assertEquals("hello everybody!", cell.getStringValue());
 
         var e = assertThrows(IllegalStateException.class, cell::getNativeDate);
-        // can`t get numeric values from string cell
-        assertEquals("Cannot get a NUMERIC value from a STRING cell", e.getMessage());
+        assertEquals("Cannot parse the value as a date : hello everybody!", e.getMessage());
+        assertInstanceOf(NumberFormatException.class, e.getCause());
         e = assertThrows(IllegalStateException.class, cell::getNativeNumber);
         // can`t get numeric values from string cell
         assertEquals("Cannot get a NUMERIC value from a STRING cell", e.getMessage());

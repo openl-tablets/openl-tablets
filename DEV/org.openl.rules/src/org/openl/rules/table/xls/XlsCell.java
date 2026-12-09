@@ -209,8 +209,8 @@ public class XlsCell implements ICell {
             double doubleValue;
             try {
                 doubleValue = Double.parseDouble(cell.getStringCellValue());
-            } catch (NumberFormatException npe) {
-                throw new IllegalStateException("Cannot parse the value as a date : " + cell.getNumericCellValue());
+            } catch (NumberFormatException e) {
+                throw new IllegalStateException("Cannot parse the value as a date : " + cell.getStringCellValue(), e);
             }
             var workbook = cell.getSheet().getWorkbook();
             var date1904 = false;
