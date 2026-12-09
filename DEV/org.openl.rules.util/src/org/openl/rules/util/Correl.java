@@ -40,7 +40,7 @@ public final class Correl {
             return null;
         }
         Double covariance = sampleCovariance(inputStats);
-        Double deviationX = covariance == null || covariance == 0.0 ? null : stdevS(inputStats.x);
+        Double deviationX = covariance == null ? null : stdevS(inputStats.x);
         Double deviationY = deviationX == null || deviationX == 0.0 ? null : stdevS(inputStats.y);
         return  deviationY == null || deviationY == 0.0 ? null : covariance / (deviationX * deviationY);
     }
@@ -80,7 +80,7 @@ public final class Correl {
             return null;
         }
         Float covariance = sampleCovariance(inputStats);
-        Float deviationX = covariance == null || covariance == 0.0f ? null : stdevS(inputStats.x);
+        Float deviationX = covariance == null ? null : stdevS(inputStats.x);
         Float deviationY = deviationX == null || deviationX == 0.0f ? null : stdevS(inputStats.y);
         return deviationY == null || deviationY == 0.0f ? null : covariance / (deviationX * deviationY);
     }
@@ -93,7 +93,7 @@ public final class Correl {
             return null;
         }
         BigDecimal covariance = sampleCovariance(inputStats);
-        BigDecimal deviationX = covariance == null || BigDecimal.ZERO.compareTo(covariance) == 0 ? null : stdevS(inputStats.x);
+        BigDecimal deviationX = covariance == null ? null : stdevS(inputStats.x);
         BigDecimal deviationY = deviationX == null || BigDecimal.ZERO.compareTo(deviationX) == 0 ? null : stdevS(inputStats.y);
         return deviationY == null || BigDecimal.ZERO.compareTo(deviationY) == 0 ? null : covariance.divide(deviationX.multiply(deviationY), DECIMAL128);
     }

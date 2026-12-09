@@ -1,5 +1,6 @@
 package org.openl.rules.util;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 
 import java.math.BigDecimal;
@@ -31,6 +32,20 @@ class CorrelTest {
         Assertions.assertEquals(0.4193139346887673, Correl.correl(new Byte[]{(byte) 3, (byte) 4, (byte) 8}, new Short[]{(short) 3, (short) 10, (short) 8}));
         Assertions.assertEquals(new BigDecimal("0.4193139346887673183088446531970227"), Correl.correl(new BigInteger[]{BigInteger.valueOf(3), BigInteger.valueOf(4), BigInteger.valueOf(8)}, new BigInteger[]{BigInteger.valueOf(3), BigInteger.valueOf(10), BigInteger.valueOf(8)}));
         Assertions.assertEquals(new BigDecimal("0.4193139346887673183088446531970227"), Correl.correl(new BigDecimal[]{BigDecimal.valueOf(3), BigDecimal.valueOf(4), BigDecimal.valueOf(8)}, new BigDecimal[]{BigDecimal.valueOf(3), BigDecimal.valueOf(10), BigDecimal.valueOf(8)}));
+    }
+
+    @Test
+    void uncorrelatedValuesGiveZero() {
+        assertEquals(0.0, Correl.correl(new Double[]{1.0, 2.0, 1.0}, new Double[]{1.0, 2.0, 3.0}));
+        assertEquals(0.0, Correl.correl(new Integer[]{1, 2, 1}, new Integer[]{1, 2, 3}));
+        assertEquals(0.0f, Correl.correl(new Float[]{1f, 2f, 1f}, new Float[]{1f, 2f, 3f}));
+        assertEquals(0, BigDecimal.ZERO.compareTo(Correl.correl(
+                new BigDecimal[]{BigDecimal.ONE, BigDecimal.TWO, BigDecimal.ONE},
+                new BigDecimal[]{BigDecimal.ONE, BigDecimal.TWO, BigDecimal.valueOf(3)})));
+        assertEquals(0.0, Correl.rsq(new Double[]{1.0, 2.0, 1.0}, new Double[]{1.0, 2.0, 3.0}));
+        // A variable without variance still has no correlation
+        assertNull(Correl.correl(new Double[]{1.0, 2.0, 3.0}, new Double[]{5.0, 5.0, 5.0}));
+        assertNull(Correl.correl(new Double[]{5.0, 5.0, 5.0}, new Double[]{1.0, 2.0, 3.0}));
     }
 
     @Test
