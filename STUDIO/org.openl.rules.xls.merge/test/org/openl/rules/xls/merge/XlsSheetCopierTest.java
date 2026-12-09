@@ -14,6 +14,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Iterator;
 
+import org.apache.poi.hssf.usermodel.HSSFWorkbook;
 import org.apache.poi.openxml4j.util.ZipSecureFile;
 import org.apache.poi.ss.usermodel.Sheet;
 import org.apache.poi.ss.usermodel.Workbook;
@@ -52,6 +53,26 @@ class XlsSheetCopierTest {
                 assertFalse(ct.isSetT(), "type of column " + column);
             }
             assertEquals("A1+1", copied.getCell(2).getCellFormula());
+        }
+    }
+
+    /** A copied cell keeps a font that differs from the default one by its strikeout only. */
+    @Test
+    void copiesStrikeout() throws IOException {
+        try (var src = new HSSFWorkbook(); var dest = new HSSFWorkbook()) {
+            var font = src.createFont();
+            font.setStrikeout(true);
+            var cell = src.createSheet("Fonts").createRow(0).createCell(0);
+            var style = src.createCellStyle();
+            style.cloneStyleFrom(cell.getCellStyle());
+            style.setFont(font);
+            cell.setCellValue("x");
+            cell.setCellStyle(style);
+
+            XlsSheetCopier.copy(src, src.getSheetAt(0), dest, dest.createSheet("Fonts"), null);
+
+            var copied = dest.getSheetAt(0).getRow(0).getCell(0);
+            assertTrue(dest.getFontAt(copied.getCellStyle().getFontIndex()).getStrikeout());
         }
     }
 

@@ -731,8 +731,7 @@ public final class XlsSheetsMatcher {
         var font = cursor.workbook.getFontAt(cursor.cellStyle.getFontIndex());
 
         if (differs(baseCursor, "FontName", baseFont.getFontName(), font.getFontName())
-                || differs(baseCursor, "FontHeightInPoints",
-                        baseFont.getFontHeightInPoints(), font.getFontHeightInPoints())) {
+                || differs(baseCursor, "FontHeight", baseFont.getFontHeight(), font.getFontHeight())) {
             return false;
         }
 
@@ -752,7 +751,9 @@ public final class XlsSheetsMatcher {
         return !differs(baseCursor, "FontColor", baseFont.getColor(), font.getColor())
                 && !differs(baseCursor, "font Bold", baseFont.getBold(), font.getBold())
                 && !differs(baseCursor, "font Underline", baseFont.getUnderline(), font.getUnderline())
-                && !differs(baseCursor, "font Italic", baseFont.getItalic(), font.getItalic());
+                && !differs(baseCursor, "font Italic", baseFont.getItalic(), font.getItalic())
+                && !differs(baseCursor, "font Strikeout", baseFont.getStrikeout(), font.getStrikeout())
+                && !differs(baseCursor, "font TypeOffset", baseFont.getTypeOffset(), font.getTypeOffset());
     }
 
     /**

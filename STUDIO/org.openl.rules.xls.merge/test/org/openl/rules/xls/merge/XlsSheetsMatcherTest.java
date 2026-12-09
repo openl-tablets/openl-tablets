@@ -6,8 +6,10 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import java.io.IOException;
 import java.nio.file.Path;
 import java.util.Iterator;
+import java.util.function.Consumer;
 
 import org.apache.poi.openxml4j.util.ZipSecureFile;
+import org.apache.poi.ss.usermodel.Font;
 import org.apache.poi.ss.usermodel.Sheet;
 import org.apache.poi.ss.usermodel.Workbook;
 import org.apache.poi.ss.usermodel.WorkbookFactory;
@@ -81,6 +83,40 @@ class XlsSheetsMatcherTest {
             cell.setCellStyle(bold);
             assertFalse(XlsSheetsMatcher.equalFormatting(null, cell));
         }
+    }
+
+    /** Strikeout, a half-point size and superscript are changes of the font of a cell. */
+    @Test
+    void hasChanges_comparesStrikeoutSizeAndTypeOffsetOfTheFont() throws IOException {
+        try (var workbook = new XSSFWorkbook()) {
+            var plain = sheetWithFont(workbook, font -> {
+            });
+            assertFalse(XlsSheetsMatcher.hasChanges(workbook, plain, workbook, sheetWithFont(workbook, font -> {
+            })));
+            assertTrue(XlsSheetsMatcher.hasChanges(workbook,
+                    plain,
+                    workbook,
+                    sheetWithFont(workbook, font -> font.setStrikeout(true))));
+            assertTrue(XlsSheetsMatcher.hasChanges(workbook,
+                    plain,
+                    workbook,
+                    sheetWithFont(workbook, font -> font.setFontHeight((short) (font.getFontHeight() + 10)))));
+            assertTrue(XlsSheetsMatcher.hasChanges(workbook,
+                    plain,
+                    workbook,
+                    sheetWithFont(workbook, font -> font.setTypeOffset(Font.SS_SUPER))));
+        }
+    }
+
+    private static Sheet sheetWithFont(Workbook workbook, Consumer<Font> change) {
+        var font = workbook.createFont();
+        change.accept(font);
+        var style = workbook.createCellStyle();
+        style.setFont(font);
+        var cell = workbook.createSheet().createRow(0).createCell(0);
+        cell.setCellValue("x");
+        cell.setCellStyle(style);
+        return cell.getSheet();
     }
 
     private boolean notMatchWorkbooksTest(Path pathToWorkbook1, Path pathToWorkbook2) throws IOException {
