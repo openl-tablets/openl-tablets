@@ -123,10 +123,13 @@ public class AzureBlobRepository implements Repository {
                 var options = new ListBlobsOptions();
                 options.setPrefix(VERSIONS_PREFIX + path);
                 final var items = blobContainerClient.listBlobs(options, null);
+                var subFolders = new HashSet<Path>();
                 for (BlobItem item : items) {
                     var filePath = fromNormalizedPath(VERSIONS_PREFIX).relativize(fromNormalizedPath(item.getName()));
                     var subFolder = parentFolder.relativize(filePath).getName(0);
-                    folders.add(createFileData(normalizePath(parentFolder.resolve(subFolder)), getCommit(item)));
+                    if (subFolders.add(subFolder)) {
+                        folders.add(createFileData(normalizePath(parentFolder.resolve(subFolder)), getCommit(item)));
+                    }
                 }
             }
 
@@ -142,9 +145,8 @@ public class AzureBlobRepository implements Repository {
             Path filePath = fromNormalizedPath(file.getPath());
             if (filePath.startsWith(parentFolder)) {
                 var subFolder = parentFolder.relativize(filePath).getName(0);
-                if (!subFolders.contains(subFolder)) {
+                if (subFolders.add(subFolder)) {
                     folders.add(createFileData(normalizePath(parentFolder.resolve(subFolder)), commit));
-                    subFolders.add(subFolder);
                 }
             }
         }

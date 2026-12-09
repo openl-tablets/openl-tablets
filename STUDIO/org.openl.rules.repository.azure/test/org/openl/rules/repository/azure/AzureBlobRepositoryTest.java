@@ -89,6 +89,18 @@ class AzureBlobRepositoryTest {
     }
 
     @Test
+    void listFoldersListsAFolderOfSeveralProjectsOnce() throws IOException {
+        addBlobsForProject("rules/group/project3", "version31", "rules/group/project3/file31");
+        addBlobsForProject("rules/group/project4", "version41", "rules/group/project4/file41");
+
+        var folders = repo.listFolders("rules/");
+        assertEquals(3, folders.size());
+        assertContains(folders, "rules/project1");
+        assertContains(folders, "rules/project2");
+        assertContains(folders, "rules/group");
+    }
+
+    @Test
     void listFiles() throws IOException {
         var files1 = repo.listFiles("rules/project1/", "version11");
         assertNotNull(files1);
