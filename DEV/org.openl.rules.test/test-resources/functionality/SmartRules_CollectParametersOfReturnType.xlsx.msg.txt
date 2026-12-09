@@ -1,0 +1,2 @@
+ERROR: Expected two parameters for return type 'Map'.
+ERROR: Expected exactly one parameter for return type 'List'.
