@@ -4,6 +4,7 @@ import { Alert, Breadcrumb, Button, Card, Empty, Flex, Skeleton, Tooltip, Typogr
 import { ArrowLeftOutlined, ArrowRightOutlined, LeftOutlined, RightOutlined } from '@ant-design/icons'
 import { getProject, type ProjectRevision } from 'services/repositories'
 import { errorHandler } from 'utils/errorHandling'
+import { errorMessage } from 'utils/errorMessage'
 import { formatDateTime, useDateFormats } from 'utils/dateFormat'
 import type { ProjectFileChange } from 'services/projectStatus'
 import { FileChangeIcon } from '../projects/FileChangeIcon'
@@ -57,8 +58,7 @@ export const useProjectName = (projectId: string): string | null => {
             .then(project => { if (!cancelled) setName(project.name) })
             .catch((error: unknown) => {
                 // The window names the revisions without the project then; the reason is kept for support.
-                const failure = error instanceof Error ? error : new Error(String(error))
-                errorHandler.logError(failure, { message: `Cannot read the name of project ${projectId}: ${failure.message}` })
+                errorHandler.logError(error, { message: `Cannot read the name of project ${projectId}: ${errorMessage(error)}` })
                 if (!cancelled) setName(null)
             })
         return () => { cancelled = true }

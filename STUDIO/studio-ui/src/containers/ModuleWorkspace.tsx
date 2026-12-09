@@ -860,7 +860,7 @@ export const ModuleWorkspace = () => {
                 })
                 .catch((error: unknown) => {
                     // The block keeps the messages it was read with
-                    errorHandler.logError(error instanceof Error ? error : new Error(String(error)))
+                    errorHandler.logError(error)
                 })
         }
         return () => {

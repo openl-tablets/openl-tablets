@@ -137,7 +137,7 @@ export const GuidesSearch: React.FC<GuidesSearchProps> = ({ contents, current, o
                     }
                 })
                 .catch((error: unknown) => {
-                    errorHandler.logError(error instanceof Error ? error : new Error(String(error)))
+                    errorHandler.logError(error)
                     if (wanted) {
                         setResults([])
                     }

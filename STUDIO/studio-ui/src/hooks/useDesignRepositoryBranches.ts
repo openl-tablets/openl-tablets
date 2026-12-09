@@ -42,7 +42,7 @@ export const useDesignRepositoryBranches = (repositoryId: string | null): Design
             .catch(error => {
                 // The listing is a convenience — the form still accepts a branch name typed by hand — but a
                 // repository that cannot be read is worth keeping for support rather than losing in silence.
-                errorHandler.logError(error instanceof Error ? error : new Error(String(error)))
+                errorHandler.logError(error)
                 if (current) {
                     setRead({ repositoryId, branches: [] })
                 }

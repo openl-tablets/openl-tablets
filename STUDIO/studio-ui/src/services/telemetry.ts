@@ -31,7 +31,7 @@ export const startTelemetry = (): Promise<void> => {
                 startOpenTelemetry(settings)
             }
         } catch (error) {
-            errorHandler.logError(error instanceof Error ? error : new Error(String(error)), {
+            errorHandler.logError(error, {
                 message: 'OpenTelemetry is not started',
             })
         }

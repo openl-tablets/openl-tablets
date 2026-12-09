@@ -320,7 +320,7 @@ export const ProjectsHome = () => {
                     publishTagTypes(types.map(type => type.name))
                 }
             })
-            .catch((e: unknown) => errorHandler.logError(e instanceof Error ? e : new Error(errorMessage(e)), {
+            .catch((e: unknown) => errorHandler.logError(e, {
                 message: 'Could not read the tag types; the names read before are kept',
             }))
     }, [publishTagTypes])

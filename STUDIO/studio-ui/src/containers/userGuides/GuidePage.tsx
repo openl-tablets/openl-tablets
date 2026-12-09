@@ -112,7 +112,7 @@ export const GuidePage: React.FC<GuidePageProps> = ({ file, title, hash, contain
                 }
             })
             .catch((error: unknown) => {
-                errorHandler.logError(error instanceof Error ? error : new Error(String(error)))
+                errorHandler.logError(error)
                 if (current) {
                     setFailed(true)
                 }

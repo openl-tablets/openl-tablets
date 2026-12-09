@@ -32,7 +32,7 @@ export const useCodeHighlighter = (asked = true): CodeHighlighter | undefined =>
                     setHighlighter(module)
                 }
             })
-            .catch((error: unknown) => errorHandler.logError(error instanceof Error ? error : new Error(String(error))))
+            .catch((error: unknown) => errorHandler.logError(error))
         return () => {
             current = false
         }
