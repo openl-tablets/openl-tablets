@@ -119,7 +119,9 @@ public final class ObjectToDataConvertorFactory {
 
     }
 
-    public static final IObjectToDataConvertor NO_Convertor = e -> new UnsupportedOperationException();
+    public static final IObjectToDataConvertor NO_Convertor = e -> {
+        throw new UnsupportedOperationException();
+    };
 
     /**
      * @return NO_Convertor if value is not convertable to expected type.

@@ -3,6 +3,8 @@ package org.openl.rules.convertor;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import java.math.BigDecimal;
 
@@ -66,5 +68,13 @@ class ObjectToDataConvertorFactoryTest {
         assertInstanceOf(StaticMethodConvertor.class, convertor);
 
         assertEquals("13.356", convertor.convert(13.356));
+    }
+
+    @Test
+    void failsToConvertBetweenUnrelatedTypes() {
+        var convertor = ObjectToDataConvertorFactory.getConvertor(Thread.class, Integer.class);
+        assertSame(ObjectToDataConvertorFactory.NO_Convertor, convertor);
+
+        assertThrows(UnsupportedOperationException.class, () -> convertor.convert(1));
     }
 }
