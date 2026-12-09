@@ -14,24 +14,20 @@ import lombok.Getter;
 import lombok.extern.slf4j.Slf4j;
 import org.jspecify.annotations.Nullable;
 
-import org.openl.domain.EnumDomain;
 import org.openl.domain.IDomain;
-import org.openl.domain.IntRangeDomain;
 import org.openl.exception.OpenLRuntimeException;
 import org.openl.ie.constrainer.Constrainer;
 import org.openl.ie.constrainer.IntBoolVar;
 import org.openl.ie.constrainer.IntExp;
 import org.openl.rules.dt.IBaseCondition;
 import org.openl.rules.dt.IDecisionTable;
+import org.openl.rules.dt.type.domains.DomainAdaptorFactory;
 import org.openl.rules.dt.type.domains.EnumDomainAdaptor;
 import org.openl.rules.dt.type.domains.IDomainAdaptor;
-import org.openl.rules.dt.type.domains.IntRangeDomainAdaptor;
-import org.openl.rules.dt.type.domains.JavaEnumDomainAdaptor;
 import org.openl.rules.helpers.IntRange;
 import org.openl.types.IOpenClass;
 import org.openl.types.IParameterDeclaration;
 import org.openl.types.impl.ParameterMethodCaller;
-import org.openl.types.java.JavaEnumDomain;
 import org.openl.types.java.JavaOpenClass;
 
 /**
@@ -43,35 +39,17 @@ public class DecisionTableValidatedObject {
 
     @Getter
     private final IDecisionTable decisionTable;
-    private Map<String, IDomainAdaptor> domainMap;
+    private final Map<String, IDomainAdaptor> domainMap;
     /** The list of numbers the input of each condition takes, empty when it takes any number. */
     private final Map<IBaseCondition, Optional<EnumDomainAdaptor>> listsOfNumbers = new HashMap<>();
 
     public DecisionTableValidatedObject(IDecisionTable decisionTable, Map<String, IDomainAdaptor> domainMap) {
         this.decisionTable = decisionTable;
-        this.domainMap = domainMap;
+        this.domainMap = domainMap == null ? Map.of() : domainMap;
     }
 
-    public synchronized Map<String, IDomainAdaptor> getDomains() {
-        if (domainMap == null) {
-            domainMap = makeDomains();
-        }
+    private Map<String, IDomainAdaptor> getDomains() {
         return domainMap;
-    }
-
-    private IDomainAdaptor makeDomainAdaptor(IDomain<?> domain) {
-        IDomainAdaptor result = null;
-        switch (domain) {
-            case EnumDomain<?> enumDomain1 -> result = new EnumDomainAdaptor(enumDomain1);
-            case IntRangeDomain irange -> result = new IntRangeDomainAdaptor(irange);
-            case JavaEnumDomain enumDomain -> result = new JavaEnumDomainAdaptor(enumDomain);
-            case null, default -> { /* other domains have no adaptor */ }
-        }
-        return result;
-    }
-
-    private Map<String, IDomainAdaptor> makeDomains() {
-        return new HashMap<>();
     }
 
     public IntExp makeSignatureVar(String parameterName, IOpenClass paramType, Constrainer constrainer) {
@@ -133,7 +111,7 @@ public class DecisionTableValidatedObject {
         return transformSingleLocalParameterValue(name, condition, value, dtan);
     }
 
-    public Object transformSingleLocalParameterValue(String name,
+    private Object transformSingleLocalParameterValue(String name,
                                                      IBaseCondition condition,
                                                      Object value,
                                                      DecisionTableAnalyzer dtan) {
@@ -156,7 +134,7 @@ public class DecisionTableValidatedObject {
         } else { // then search domains from its type.
             IDomain<?> domain = dtan.getParameterDomain(name, condition);
             if (domain != null) {
-                var domainAdapt = makeDomainAdaptor(domain);
+                var domainAdapt = DomainAdaptorFactory.getAdaptor(domain);
                 result = domainAdapt.getIndex(value);
             } else {
                 if (!(value instanceof Integer)) { // integer don`t need to be converted. so the original value
@@ -189,7 +167,7 @@ public class DecisionTableValidatedObject {
     /** The domain of a parameter: the one defined for its name, or the one of its type. */
     private @Nullable IDomainAdaptor domainAdaptorOf(String name, IOpenClass type) {
         var adaptor = getDomains().get(name);
-        return adaptor == null && type.getDomain() != null ? makeDomainAdaptor(type.getDomain()) : adaptor;
+        return adaptor == null && type.getDomain() != null ? DomainAdaptorFactory.getAdaptor(type.getDomain()) : adaptor;
     }
 
     /**
@@ -251,7 +229,7 @@ public class DecisionTableValidatedObject {
         } else { // then search domains from its type.
             var domain = dtAnalyzer.getSignatureParameterDomain(name);
             if (domain != null) {
-                var domainAdaptor = makeDomainAdaptor(domain);
+                var domainAdaptor = DomainAdaptorFactory.getAdaptor(domain);
                 result = domainAdaptor.getValue(intValue);
             } else {
                 result = intValue;
