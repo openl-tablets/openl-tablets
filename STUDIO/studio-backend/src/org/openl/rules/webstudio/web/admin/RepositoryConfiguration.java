@@ -44,9 +44,6 @@ public class RepositoryConfiguration implements ConfigPrefixSettingsHolder {
     private String name;
     private String repoType;
 
-    @JsonIgnore
-    private String oldName;
-
     @Getter
     @JsonIgnore
     private final String configName;
@@ -115,7 +112,6 @@ public class RepositoryConfiguration implements ConfigPrefixSettingsHolder {
 
         var defValue = properties.getProperty(defaultSettingsPrefix + REPOSITORY_NAME_SUFFIX);
         setName(valueFinder.apply("name", defValue));
-        oldName = name;
 
         repoType = ""; // To force "type is changed" event in the next step
         setType(type);
@@ -156,7 +152,6 @@ public class RepositoryConfiguration implements ConfigPrefixSettingsHolder {
                     + ". Was replaced with " + repoType + ".";
         }
         name = properties.getProperty(repositoryNameKey);
-        oldName = name;
         settings = createSettings(repositoryType, properties, nameWithPrefix, false);
     }
 
@@ -270,10 +265,6 @@ public class RepositoryConfiguration implements ConfigPrefixSettingsHolder {
     @JsonView({RepositorySettings.Views.Design.class, RepositorySettings.Views.Production.class})
     public String getId() {
         return getConfigName();
-    }
-
-    boolean isNameChangedIgnoreCase() {
-        return name != null && !name.equalsIgnoreCase(oldName) || name == null && oldName != null;
     }
 
     protected static class NameWithNumbersComparator implements Comparator<RepositoryConfiguration> {

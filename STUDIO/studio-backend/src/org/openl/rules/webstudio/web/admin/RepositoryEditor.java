@@ -21,7 +21,6 @@ import org.openl.util.StringUtils;
 
 public class RepositoryEditor {
 
-    private final RepositoryFactoryProxy repositoryFactoryProxy;
     private final String repoListConfig;
 
     @Getter
@@ -31,7 +30,6 @@ public class RepositoryEditor {
     private final PropertiesHolder properties;
 
     public RepositoryEditor(RepositoryFactoryProxy repositoryFactoryProxy, PropertiesHolder properties) {
-        this.repositoryFactoryProxy = repositoryFactoryProxy;
         this.repoListConfig = repositoryFactoryProxy.getRepoListConfig();
         this.properties = properties;
         reload();
@@ -131,9 +129,8 @@ public class RepositoryEditor {
         String[] configNames = new String[repositoryConfigurations.size()];
         for (var i = 0; i < repositoryConfigurations.size(); i++) {
             var config = repositoryConfigurations.get(i);
-            var newConfig = saveRepository(config);
-            repositoryConfigurations.set(i, newConfig);
-            configNames[i] = newConfig.getConfigName();
+            config.commit();
+            configNames[i] = config.getConfigName();
         }
         properties.setProperty(repoListConfig, String.join(",", configNames));
     }
@@ -152,18 +149,8 @@ public class RepositoryEditor {
         properties.revertProperties(repoListConfig);
     }
 
-    private RepositoryConfiguration saveRepository(RepositoryConfiguration config) {
-        config.commit();
-        if (config.isNameChangedIgnoreCase()) {
-            var newConfigName = config.getName();
-            properties.setProperty(RepositorySettingNames.PREFIX + config.getConfigName() + ".name", newConfigName);
-        }
-
-        return config;
-    }
-
     public RepositoryConfiguration initializeConfiguration(RepositoryType type) {
-        var repositoryMode = switch (repositoryFactoryProxy.getRepoListConfig()) {
+        var repositoryMode = switch (repoListConfig) {
             case AdministrationSettings.DESIGN_REPOSITORY_CONFIGS -> RepositoryMode.DESIGN;
             case AdministrationSettings.PRODUCTION_REPOSITORY_CONFIGS -> RepositoryMode.PRODUCTION;
             default -> throw new IllegalArgumentException("Unknown repository mode");
