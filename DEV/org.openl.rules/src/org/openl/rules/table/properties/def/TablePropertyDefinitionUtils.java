@@ -109,14 +109,6 @@ public final class TablePropertyDefinitionUtils {
         return GLOBAL_PROPERTIES_MAP_TO_BE_SET_BY_DEFAULT;
     }
 
-    private static String getDefaultValueForProperty(String propertyName) {
-        return Arrays.stream(DefaultPropertyDefinitions.getDefaultDefinitions())
-                .filter(e -> Objects.equals(e.getName(), propertyName))
-                .map(TablePropertyDefinition::getDefaultValue)
-                .findFirst()
-                .orElse(null);
-    }
-
     /**
      * Gets the display name of the property by the given name
      *
@@ -223,7 +215,7 @@ public final class TablePropertyDefinitionUtils {
                                              String key,
                                              Object v1,
                                              Object v2) {
-        Object defaultValue = getDefaultValueForProperty(key);
+        var defaultValue = PROPERTIES_MAP_TO_BE_SET_BY_DEFAULT.get(key);
         if (Objects.equals(defaultValue, v1)) {
             mergedGlobalProperties.put(key, v2);
         } else if (Objects.equals(defaultValue, v2)) {

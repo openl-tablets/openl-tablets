@@ -141,6 +141,7 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
   linkedCode)` when the other column holds a formula.
 * Fixed the context fields of a rule argument being ignored when another field of the same argument maps to a context
   property the project does not have.
+* Fixed the merging of global properties: a priority that was set no longer loses to the default value 0.
 
 ### Server Locale and Charset
 
