@@ -22,15 +22,16 @@ class NumberComparator implements TestResultComparator {
 
     static final TestResultComparator INSTANCE = new NumberComparator();
 
-    private BigDecimal delta;
+    private final @Nullable BigDecimal delta;
 
     /**
      * Use {@link #INSTANCE} instead.
      */
     private NumberComparator() {
+        this(null);
     }
 
-    NumberComparator(BigDecimal delta) {
+    NumberComparator(@Nullable BigDecimal delta) {
         this.delta = delta;
     }
 
