@@ -918,13 +918,14 @@ export const useTraceStore = create<DebugState>((set, get) => {
         },
 
         fetchLazyParameter: async (parameterId) => {
-            const { projectId, variables } = get()
+            const { projectId } = get()
             if (!projectId) throw new Error('No project ID')
             const result = await traceService.getParameterValue(projectId, parameterId)
-            if (variables) {
-                const patch = (p?: TraceParameterValue | null): TraceParameterValue | null =>
-                    (p?.parameterId === parameterId ? { ...p, value: result.value } : p) ?? null
-                set({
+            const patch = (p?: TraceParameterValue | null): TraceParameterValue | null =>
+                (p?.parameterId === parameterId ? { ...p, value: result.value } : p) ?? null
+            // The variables shown now, not those of when the value was asked for: the user may have stepped on.
+            set(({ variables }) => (variables
+                ? {
                     variables: {
                         ...variables,
                         parameters: variables.parameters.map(p =>
@@ -932,8 +933,8 @@ export const useTraceStore = create<DebugState>((set, get) => {
                         context: patch(variables.context),
                         result: patch(variables.result),
                     },
-                })
-            }
+                }
+                : {}))
             return result
         },
 

@@ -530,6 +530,28 @@ describe('traceStore actions', () => {
         expect(useTraceStore.getState().variables?.parameters[0]?.value).toBe(42)
     })
 
+    it('keeps the variables of the frame selected while a lazy value was loading', async () => {
+        const slowValue = deferred<any>()
+        getParameterValue.mockReturnValue(slowValue.promise)
+        const frameVariables = (value: unknown) => ({
+            parameters: [{ parameterId: 7, value } as any],
+            context: null,
+            result: null,
+            steps: [],
+            errors: [],
+        })
+        useTraceStore.setState({ variables: frameVariables('first frame') })
+
+        const loading = useTraceStore.getState().fetchLazyParameter(7)
+        // The user steps on: the next frame's variables arrive before the large value does.
+        const next = { ...frameVariables(null), parameters: [{ parameterId: 8, value: 'next frame' } as any] }
+        useTraceStore.setState({ variables: next })
+        slowValue.resolve({ parameterId: 7, value: 42 })
+        await loading
+
+        expect(useTraceStore.getState().variables?.parameters).toEqual(next.parameters)
+    })
+
     it('stores the launch route parameters', () => {
         useTraceStore.getState().setRouteParams({ projectId: 'pX', tableId: 'tX', fromModule: 'm', testRanges: '1', inputJson: '{}' })
 
