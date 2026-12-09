@@ -119,7 +119,7 @@ public class DateRangeDomain implements IDomain<Date> {
 
     @Override
     public boolean selectObject(Date obj) {
-        return obj.before(max.getTime()) && obj.after(min.getTime());
+        return !obj.before(min.getTime()) && !obj.after(max.getTime());
     }
 
     /**
