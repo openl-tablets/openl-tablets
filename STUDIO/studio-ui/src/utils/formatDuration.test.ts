@@ -15,4 +15,10 @@ describe('formatMs', () => {
         expect(formatMs(1000)).toBe('1.0 s')
         expect(formatMs(1234)).toBe('1.2 s')
     })
+
+    it('takes the unit of the duration as it is rounded', () => {
+        expect(formatMs(999.6)).toBe('1.0 s')
+        expect(formatMs(9.96)).toBe('10 ms')
+        expect(formatMs(9.94)).toBe('9.9 ms')
+    })
 })
