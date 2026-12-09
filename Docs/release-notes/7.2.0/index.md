@@ -142,6 +142,7 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
 * Fixed the context fields of a rule argument being ignored when another field of the same argument maps to a context
   property the project does not have.
 * Fixed the merging of global properties: a priority that was set no longer loses to the default value 0.
+* Fixed a service method declared `void` for a rule returning `Void` failing with an error after the rule had run.
 
 ### Server Locale and Charset
 

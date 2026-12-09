@@ -48,9 +48,10 @@ public class OpenLRulesMethodHandler implements IOpenLMethodHandler<Method, IOpe
             } else {
                 result = ((IOpenField) member).get(openlInstance, env);
             }
-            if (method.getReturnType() != void.class && member.getType() == JavaOpenClass.VOID || member
-                    .getType() == JavaOpenClass.CLS_VOID && method.getReturnType().isPrimitive()) {
-                result = Array.get(Array.newInstance(method.getReturnType(), 1), 0);
+            var returnType = method.getReturnType();
+            if (returnType != void.class && (member.getType() == JavaOpenClass.VOID
+                    || member.getType() == JavaOpenClass.CLS_VOID && returnType.isPrimitive())) {
+                result = Array.get(Array.newInstance(returnType, 1), 0);
             }
         } catch (Exception e) {
             exception = e;
