@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router'
 import { Button, Spin } from 'antd'
 import { SplashCard } from '../components/SplashCard'
@@ -20,10 +20,10 @@ export const EmailVerification = () => {
     const { cx, styles } = useStyles()
 
     // Opens the home page afresh, so the session reads the verified user again.
-    const reloadHome = () => {
+    const reloadHome = useCallback(() => {
         void navigate('/')
         window.location.reload()
-    }
+    }, [navigate])
     // Handle verification on mount
     useEffect(() => {
         const queryParams = new URLSearchParams(location.search)
@@ -37,25 +37,23 @@ export const EmailVerification = () => {
             .then(() => setStatus('success'))
             .catch(() => setStatus('error'))
             .finally(() => setLoading(false))
-    }, [location.search, navigate])
+    }, [location.search, reloadHome])
 
-    // Redirect after success with timer
+    // Count down after success, and open the home page once the countdown is over
     useEffect(() => {
-        if (status === 'success') {
-            setRedirectCountdown(10)
-            const timer = setInterval(() => {
-                setRedirectCountdown((prev) => {
-                    if (prev <= 1) {
-                        reloadHome()
-                        return 0
-                    }
-                    return prev - 1
-                })
-            }, 1000)
-            return () => clearInterval(timer)
+        if (status !== 'success') {
+            return undefined
         }
-        return () => {}
+        setRedirectCountdown(10)
+        const timer = setInterval(() => setRedirectCountdown(prev => Math.max(prev - 1, 0)), 1000)
+        return () => clearInterval(timer)
     }, [status])
+
+    useEffect(() => {
+        if (status === 'success' && redirectCountdown === 0) {
+            reloadHome()
+        }
+    }, [status, redirectCountdown, reloadHome])
 
     if (loading) {
         return (
