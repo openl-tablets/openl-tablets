@@ -1,5 +1,6 @@
 package org.openl.rules.xls.merge;
 
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.Iterator;
 import java.util.LinkedHashMap;
@@ -9,6 +10,8 @@ import java.util.Objects;
 import java.util.Set;
 import java.util.regex.Pattern;
 
+import lombok.AccessLevel;
+import lombok.NoArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.poi.hssf.usermodel.HSSFFont;
 import org.apache.poi.hssf.usermodel.HSSFWorkbook;
@@ -41,11 +44,8 @@ import org.openl.util.CollectionUtils;
  * @author Vladyslav Pikus
  */
 @Slf4j
+@NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class XlsSheetsMatcher {
-
-    private XlsSheetsMatcher() {
-        // Utility class
-    }
 
     private static final Pattern THREADED_COMMENT_MARKER = Pattern
             .compile("^tc=\\{[0-9a-fA-F]{8}-(?:[0-9a-fA-F]{4}-){3}[0-9a-fA-F]{12}}$");
@@ -59,7 +59,7 @@ public final class XlsSheetsMatcher {
      * @return {@code true} if any difference is detected between {@code baseSheet} and {@code sheet}, otherwise
      * {@code false}
      */
-    public static boolean hasChanges(Workbook baseWorkbook, Sheet baseSheet, Workbook workbook, Sheet sheet) {
+    static boolean hasChanges(Workbook baseWorkbook, Sheet baseSheet, Workbook workbook, Sheet sheet) {
         var baseCursor = new Cursor(baseWorkbook, baseSheet);
         var cursor = new Cursor(workbook, sheet);
 
@@ -182,25 +182,15 @@ public final class XlsSheetsMatcher {
         }
         var data1 = pictureData1.getData();
         var data2 = pictureData2.getData();
-        if (data1.length != data2.length) {
-            log.debug("Base '{}' sheet, picture '{}' data.length={}, but another data.length={}",
+        var mismatch = Arrays.mismatch(data1, data2);
+        if (mismatch >= 0) {
+            log.debug("Base '{}' sheet, picture '{}' data of {} bytes differs from data of {} bytes at byte {}",
                     baseCursor.sheet.getSheetName(),
                     picture1.getShapeName(),
                     data1.length,
-                    data2.length);
+                    data2.length,
+                    mismatch);
             return false;
-        }
-        for (var i = 0; i < data1.length; i++) {
-            if (data1[i] != data2[i]) {
-                log.debug("Base '{}' sheet, picture '{}' data[{}]={}, but another data.[{}]={}",
-                        baseCursor.sheet.getSheetName(),
-                        picture1.getShapeName(),
-                        i,
-                        data1[i],
-                        i,
-                        data2[i]);
-                return false;
-            }
         }
         return true;
     }
@@ -241,7 +231,7 @@ public final class XlsSheetsMatcher {
         return true;
     }
 
-    public static boolean isNullOrEmpty(Row row) {
+    static boolean isNullOrEmpty(Row row) {
         if (row == null) {
             return true;
         }
@@ -680,7 +670,7 @@ public final class XlsSheetsMatcher {
      * @return return original author or threaded comment stub
      * @see <a href="https://bz.apache.org/bugzilla/show_bug.cgi?id=65462">Apache POI Threaded Comment Issue</a>
      */
-    public static String getCommentAuthor(Comment comment) {
+    static String getCommentAuthor(Comment comment) {
         var match = THREADED_COMMENT_MARKER.matcher(comment.getAuthor());
         if (match.matches()) {
             return "Mock User";

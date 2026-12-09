@@ -9,6 +9,8 @@ import java.util.Set;
 import java.util.TreeSet;
 import java.util.stream.Collectors;
 
+import lombok.AccessLevel;
+import lombok.NoArgsConstructor;
 import org.apache.poi.openxml4j.exceptions.InvalidFormatException;
 import org.apache.poi.openxml4j.opc.PackagePartName;
 import org.apache.poi.openxml4j.opc.PackagingURIHelper;
@@ -37,10 +39,8 @@ import org.jspecify.annotations.Nullable;
  * there. Otherwise it would read another workbook, so the merge fails. Workbooks that link different workbooks under
  * one number merge as long as no copied formula reads that link. Only .xlsx workbooks are handled.
  */
+@NoArgsConstructor(access = AccessLevel.PRIVATE)
 final class XlsExternalLinks {
-
-    private XlsExternalLinks() {
-    }
 
     /**
      * Gives the workbook of a cell a formula is copied into the links to other workbooks the formula reads, and checks

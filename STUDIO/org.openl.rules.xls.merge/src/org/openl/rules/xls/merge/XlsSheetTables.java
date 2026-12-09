@@ -167,7 +167,7 @@ final class XlsSheetTables {
      */
     static String header(Sheet sheet, CellRangeAddress table) {
         var cell = SheetUtil.getCell(sheet, table.getFirstRow(), table.getFirstColumn());
-        return XlsSheetsMatcher.hasValue(cell) ? cell.toString().trim() : "";
+        return hasValue(cell) ? cell.toString().trim() : "";
     }
 
     private static boolean sameStart(CellRangeAddress a, CellRangeAddress b) {
