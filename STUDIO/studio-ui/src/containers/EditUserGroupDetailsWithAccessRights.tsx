@@ -136,37 +136,45 @@ export const EditUserGroupDetailsWithAccessRights: React.FC<EditUserGroupDetails
         return newUser || user?.username
     }, [user, newUser])
 
-    const fetchReposRoles = async () => {
-        const response: RepositoryRole[] = await apiCall(`/acls/repositories?${aclQuery(sid)}`)
-        setDesignRepos(response.filter(repo => repo.type === RepositoryType.DESIGN))
-        setDeployRepos(response.filter(repo => repo.type === RepositoryType.PROD))
-        setSelectedRepositories(response.map(repo => repo.id))
+    /**
+     * Reads the roles of the subject the drawer is open for.
+     *
+     * A failed read was reported by apiCall and gives no roles. An answer that comes once the drawer is closed or
+     * open for another subject is dropped: the roles of the form are what a save is weighed against.
+     */
+    const readRoles = async <T,>(url: string, isCurrent: () => boolean, apply: (roles: T[]) => void) => {
+        const response: unknown = await apiCall(url)
+        if (isCurrent()) {
+            apply(Array.isArray(response) ? response : [])
+        }
     }
 
-    const fetchProjectRoles = async () => {
-        const response: ProjectRole[] = await apiCall(`/acls/projects?${aclQuery(sid)}`)
-        setProjects(response)
-        setSelectedProjects(response.map(project => project.id))
-    }
+    const fetchReposRoles = (isCurrent: () => boolean) =>
+        readRoles<RepositoryRole>(`/acls/repositories?${aclQuery(sid)}`, isCurrent, roles => {
+            setDesignRepos(roles.filter(repo => repo.type === RepositoryType.DESIGN))
+            setDeployRepos(roles.filter(repo => repo.type === RepositoryType.PROD))
+            setSelectedRepositories(roles.map(repo => repo.id))
+        })
 
-    const fetchRootRepositoryRoles = async () => {
+    const fetchProjectRoles = (isCurrent: () => boolean) =>
+        readRoles<ProjectRole>(`/acls/projects?${aclQuery(sid)}`, isCurrent, roles => {
+            setProjects(roles)
+            setSelectedProjects(roles.map(project => project.id))
+        })
+
+    const fetchRootRepositoryRoles = async (isCurrent: () => boolean) => {
         try {
-            const response: RepositoryRootRole[] = await apiCall(`/acls/repositories/roots?${aclQuery(sid)}`)
-            if (response) {
-                const mappedRoles = response.reduce((acc, rootRole) => {
-                    acc[rootRole.type] = rootRole
-                    return acc
-                }, {} as Partial<Record<RepositoryType, RepositoryRootRole>>)
-                setRootRepositoryRoles(mappedRoles)
-            } else {
+            await readRoles<RepositoryRootRole>(`/acls/repositories/roots?${aclQuery(sid)}`, isCurrent, roles => {
+                setRootRepositoryRoles(Object.fromEntries(roles.map(rootRole => [rootRole.type, rootRole])))
+            })
+        } catch {
+            if (isCurrent()) {
+                notification.error({
+                    title: t('common:error'),
+                    description: t('users:failed_to_load_root_repository_roles')
+                })
                 setRootRepositoryRoles({})
             }
-        } catch {
-            notification.error({
-                title: t('common:error'),
-                description: t('users:failed_to_load_root_repository_roles')
-            })
-            setRootRepositoryRoles({})
         }
     }
 
@@ -214,10 +222,16 @@ export const EditUserGroupDetailsWithAccessRights: React.FC<EditUserGroupDetails
     }, [isOpenFromParent, isOpen, designRepositories, loadingDesignRepositories])
 
     useEffect(() => {
-        if ((isOpenFromParent || isOpen) && (((user || newUser) && sid) || group?.id)) {
-            void fetchReposRoles()
-            void fetchProjectRoles()
-            void fetchRootRepositoryRoles()
+        if (!(isOpenFromParent || isOpen) || !(((user || newUser) && sid) || group?.id)) {
+            return
+        }
+        let current = true
+        const isCurrent = () => current
+        void fetchReposRoles(isCurrent)
+        void fetchProjectRoles(isCurrent)
+        void fetchRootRepositoryRoles(isCurrent)
+        return () => {
+            current = false
         }
     }, [isOpenFromParent, isOpen, group, sid])
 

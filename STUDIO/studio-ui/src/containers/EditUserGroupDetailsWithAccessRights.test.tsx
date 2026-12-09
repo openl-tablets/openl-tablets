@@ -876,6 +876,55 @@ describe('EditUserGroupDetailsWithAccessRights', () => {
         })
     })
 
+    it('shows the roles of the user opened last when those of the previous one answer late', async () => {
+        let answerFirst: (value: unknown) => void = () => undefined
+        const firstAnswer = new Promise(resolve => { answerFirst = resolve })
+        mockApiCall.mockImplementation((url: string) => {
+            if (url === '/repos') return Promise.resolve([mockDesignRepo])
+            if (url === '/acls/repositories/roots?sid=first&principal=true') return firstAnswer
+            if (url === '/acls/repositories/roots?sid=second&principal=true') {
+                return Promise.resolve([{ id: 'REVTSUdO', type: 'DESIGN', role: 'VIEWER' }])
+            }
+            return Promise.resolve([])
+        })
+        const drawerOf = (username: string) => (
+            <SystemContext.Provider value={defaultSystemCtx}>
+                <EditUserGroupDetailsWithAccessRights
+                    isOpenFromParent
+                    isPrincipal
+                    onClose={vi.fn()}
+                    sid={username}
+                    user={{ username, userGroups: [] } as any}
+                />
+            </SystemContext.Provider>
+        )
+
+        const { rerender } = render(drawerOf('first'))
+        await waitFor(() => {
+            expect(mockApiCall).toHaveBeenCalledWith('/acls/repositories/roots?sid=first&principal=true')
+        })
+        rerender(drawerOf('second'))
+        expect(await screen.findByDisplayValue('VIEWER')).toBeInTheDocument()
+        await act(async () => {
+            answerFirst([{ id: 'REVTSUdO', type: 'DESIGN', role: 'MANAGER' }])
+            await firstAnswer
+        })
+
+        expect(screen.getByDisplayValue('VIEWER')).toBeInTheDocument()
+        expect(screen.queryByDisplayValue('MANAGER')).not.toBeInTheDocument()
+    })
+
+    it('opens a user whose role reads failed without roles', async () => {
+        mockApiCall.mockImplementation((url: string) => (url === '/repos' ? Promise.resolve([mockDesignRepo]) : Promise.resolve(undefined)))
+
+        renderComponent({ isOpenFromParent: true, user: { username: 'testuser', userGroups: [] }, sid: 'testuser' })
+
+        await waitFor(() => {
+            expect(mockApiCall).toHaveBeenCalledWith('/acls/projects?sid=testuser&principal=true')
+        })
+        expect(await screen.findAllByDisplayValue('__NONE__')).toHaveLength(2)
+    })
+
     it('preserves typed entity field value while ACL endpoints are still in flight', async () => {
         // Regression for the case where async ACL responses (/acls/repositories,
         // /acls/projects, /acls/repositories/roots) re-trigger the initialValues
