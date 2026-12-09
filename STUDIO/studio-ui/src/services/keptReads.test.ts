@@ -18,7 +18,7 @@ import {
     readProject,
     readProjectFiles,
     readModuleTables,
-    readProjectMigration,
+    projectMigrationQuery,
     readTableDetails,
     readTableTests,
     readTableWindow,
@@ -171,7 +171,7 @@ describe('the reads kept for the next screen', () => {
             await readProjectFiles(id)
             await readFileText(id, 'rules.xml')
             await readModules(id, 'main')
-            await readProjectMigration(id)
+            await queryClient.query(projectMigrationQuery(id))
         }
 
         expect(getProjectFiles).toHaveBeenCalledTimes(2)

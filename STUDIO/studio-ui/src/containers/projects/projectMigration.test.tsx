@@ -44,6 +44,40 @@ describe('useDescriptorMigration', () => {
         expect(result.current.migration.rulesXml.movableRootModules).toEqual(['Pricing.xlsx'])
     })
 
+    it('takes the migration the previous screen read, and reads it again when the project reloads', async () => {
+        vi.mocked(getProjectMigration).mockResolvedValue({
+            rulesXml: { movableRootModules: [], migratable: true, newModules: [] },
+            rulesDeploy: { migratable: false },
+        })
+        const overview = renderHook(() => useDescriptorMigration('p1', true, 0, vi.fn()), { wrapper })
+        await waitFor(() => expect(overview.result.current.migration.rulesXml.migratable).toBe(true))
+
+        const { result, rerender } = renderHook(({ token }) => useDescriptorMigration('p1', true, token, vi.fn()), {
+            wrapper,
+            initialProps: { token: 0 },
+        })
+        expect(result.current.migration.rulesXml.migratable).toBe(true)
+        expect(getProjectMigration).toHaveBeenCalledTimes(1)
+
+        vi.mocked(getProjectMigration).mockResolvedValue({
+            rulesXml: { movableRootModules: [], migratable: false, newModules: [] },
+            rulesDeploy: { migratable: false },
+        })
+        rerender({ token: 1 })
+
+        await waitFor(() => expect(result.current.migration.rulesXml.migratable).toBe(false))
+        expect(getProjectMigration).toHaveBeenCalledTimes(2)
+    })
+
+    it('offers no migration when the read fails', async () => {
+        vi.mocked(getProjectMigration).mockRejectedValue(new Error('down'))
+
+        const { result } = renderHook(() => useDescriptorMigration('p1', true, 0, vi.fn()), { wrapper })
+
+        await waitFor(() => expect(getProjectMigration).toHaveBeenCalledTimes(1))
+        expect(result.current.migration.rulesXml.migratable).toBe(false)
+    })
+
     it('updates the migrated scope locally on success and calls onMigrated, without waiting for a refetch', async () => {
         vi.mocked(getProjectMigration).mockResolvedValue({
             rulesXml: { movableRootModules: [], migratable: false, newModules: [] },

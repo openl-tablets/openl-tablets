@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
+import { useQuery } from '@tanstack/react-query'
 import { App, Button, Tooltip } from 'antd'
 import { ThunderboltOutlined } from '@ant-design/icons'
 import { errorMessage } from '../../utils/errorMessage'
@@ -8,8 +9,9 @@ import {
     type MigrationScope,
     type ProjectMigration,
 } from '../../services/migration'
-import { readProjectMigration } from '../../services/keptReads'
-import { useReadAgain } from '../../hooks/useReadAgain'
+import { projectMigrationQuery } from '../../services/keptReads'
+import { queryClient } from '../../services/queryClient'
+import { useRefetchOn } from '../../hooks/useRefetchOn'
 
 /**
  * Loads what a migrate would do for a project and runs a scoped migrate. Shared by the Overview
@@ -25,21 +27,12 @@ export const useDescriptorMigration = (
     onMigrated: () => void
 ) => {
     const { notification } = App.useApp()
-    const [migration, setMigration] = useState<ProjectMigration>(EMPTY_MIGRATION)
     const [migrating, setMigrating] = useState(false)
-    const migrationReadAgain = useReadAgain(projectId)
-
-    useEffect(() => {
-        if (!canWrite) {
-            setMigration(EMPTY_MIGRATION)
-            return
-        }
-        let cancelled = false
-        readProjectMigration(projectId, { fresh: migrationReadAgain() })
-            .then(info => { if (!cancelled) setMigration(info) })
-            .catch(() => { if (!cancelled) setMigration(EMPTY_MIGRATION) })
-        return () => { cancelled = true }
-    }, [projectId, canWrite, reloadToken, migrationReadAgain])
+    const query = projectMigrationQuery(projectId)
+    const { data, isError, refetch } = useQuery({ ...query, enabled: canWrite }, queryClient)
+    useRefetchOn(query.queryKey, refetch, reloadToken, canWrite)
+    // A failed read offers no migration, as a viewer who cannot write is offered none.
+    const migration = (canWrite && !isError ? data : undefined) ?? EMPTY_MIGRATION
 
     const run = async (scope: MigrationScope, failedTitle: string) => {
         setMigrating(true)
@@ -47,8 +40,8 @@ export const useDescriptorMigration = (
             await migrateProject(projectId, scope)
             // A completed migrate always converges the scope to "nothing left to migrate" — update it
             // locally so the button/gating refresh even if the caller never bumps reloadToken.
-            setMigration(current => ({
-                ...current,
+            queryClient.setQueryData<ProjectMigration>(query.queryKey, current => ({
+                ...current ?? EMPTY_MIGRATION,
                 [scope]: scope === 'rulesXml'
                     ? { movableRootModules: [], migratable: false, newModules: [] }
                     : { migratable: false },
