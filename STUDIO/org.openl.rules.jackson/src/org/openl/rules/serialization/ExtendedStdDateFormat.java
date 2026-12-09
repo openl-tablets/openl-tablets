@@ -32,7 +32,9 @@ public class ExtendedStdDateFormat extends StdDateFormat {
         this.dateFormat = new SimpleDateFormat(pattern);
     }
 
+    // The custom pattern keeps the default locale of the JVM until withLocale() names another one
     private ExtendedStdDateFormat(String pattern,
+                                  SimpleDateFormat dateFormat,
                                   TimeZone tz,
                                   Locale loc,
                                   Boolean lenient,
@@ -40,7 +42,7 @@ public class ExtendedStdDateFormat extends StdDateFormat {
 
         super(tz, loc, lenient, formatTzOffsetWithColon);
         this.pattern = pattern;
-        this.dateFormat = new SimpleDateFormat(pattern);
+        this.dateFormat = dateFormat;
     }
 
     /**
@@ -94,7 +96,12 @@ public class ExtendedStdDateFormat extends StdDateFormat {
     @SuppressWarnings({"java:S2975", "java:S1182"})
     @Override
     public StdDateFormat clone() {
-        return new ExtendedStdDateFormat(pattern, _timezone, _locale, _lenient, isColonIncludedInTimeZone());
+        return new ExtendedStdDateFormat(pattern,
+                dateFormat,
+                _timezone,
+                _locale,
+                _lenient,
+                isColonIncludedInTimeZone());
     }
 
     /**
@@ -110,11 +117,12 @@ public class ExtendedStdDateFormat extends StdDateFormat {
         if (tz == _timezone || tz.equals(_timezone)) {
             return this;
         }
-        return new ExtendedStdDateFormat(pattern, tz, _locale, _lenient, isColonIncludedInTimeZone());
+        return new ExtendedStdDateFormat(pattern, dateFormat, tz, _locale, _lenient, isColonIncludedInTimeZone());
     }
 
     /**
-     * Returns a copy bound to {@code locale}, keeping the configured pattern. Overridden for the same reason
+     * Returns a copy bound to {@code locale}, keeping the configured pattern. The names of the months and of the
+     * days in the pattern are read and written in that locale. Overridden for the same reason
      * as {@link #withTimeZone(TimeZone)} — Jackson calls it for {@code @JsonFormat(locale = ...)} fields.
      * <p>
      * Returns {@code this} unchanged when the locale already matches, mirroring {@link StdDateFormat}.
@@ -124,7 +132,8 @@ public class ExtendedStdDateFormat extends StdDateFormat {
         if (Objects.equals(locale, _locale)) {
             return this;
         }
-        return new ExtendedStdDateFormat(pattern, _timezone, locale, _lenient, isColonIncludedInTimeZone());
+        var localized = new SimpleDateFormat(pattern, locale == null ? Locale.getDefault() : locale);
+        return new ExtendedStdDateFormat(pattern, localized, _timezone, locale, _lenient, isColonIncludedInTimeZone());
     }
 
     /**
@@ -138,7 +147,7 @@ public class ExtendedStdDateFormat extends StdDateFormat {
         if (Objects.equals(lenient, _lenient)) {
             return this;
         }
-        return new ExtendedStdDateFormat(pattern, _timezone, _locale, lenient, isColonIncludedInTimeZone());
+        return new ExtendedStdDateFormat(pattern, dateFormat, _timezone, _locale, lenient, isColonIncludedInTimeZone());
     }
 
     /**
@@ -152,7 +161,7 @@ public class ExtendedStdDateFormat extends StdDateFormat {
         if (isColonIncludedInTimeZone() == withColonInTimeZone) {
             return this;
         }
-        return new ExtendedStdDateFormat(pattern, _timezone, _locale, _lenient, withColonInTimeZone);
+        return new ExtendedStdDateFormat(pattern, dateFormat, _timezone, _locale, _lenient, withColonInTimeZone);
     }
 
     private String getAllAllowedFormats() {

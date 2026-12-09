@@ -232,6 +232,29 @@ class ExtendedStdDateFormatTest {
         assertSame(colon, colon.withColonInTimeZone(colon.isColonIncludedInTimeZone()));
     }
 
+    /**
+     * {@code withLocale} names the months of the custom pattern in that locale, and a copy keeps it. A format
+     * without one keeps the default locale of the JVM.
+     */
+    @Test
+    void testWithLocaleNamesTheMonthsInThatLocale() throws ParseException {
+        Locale original = Locale.getDefault();
+        try {
+            Locale.setDefault(Locale.ENGLISH);
+            var base = new ExtendedStdDateFormat("dd MMM yyyy");
+            var french = base.withLocale(Locale.FRENCH);
+            Date date = createDate(2019, 1, 15, 0, 0, 0);
+
+            assertEquals("15 janv. 2019", french.format(date));
+            assertEquals("15 janv. 2019", french.clone().format(date));
+            assertEquals(date, french.parse("15 janv. 2019"));
+            assertEquals("15 Jan 2019", base.format(date));
+            assertEquals("15 Jan 2019", base.clone().format(date));
+        } finally {
+            Locale.setDefault(original);
+        }
+    }
+
     @Test
     void testParseException() {
         assertThrows(ParseException.class, () -> {
