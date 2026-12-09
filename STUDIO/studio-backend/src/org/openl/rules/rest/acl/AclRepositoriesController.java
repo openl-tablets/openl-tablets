@@ -183,34 +183,21 @@ public class AclRepositoriesController {
 
     private Stream<AclRepositoryModel> mapAclRepositoryModelForRoot(AclRepositoryType type, @NonNull Sid sid) {
         return aclServiceProvider.getAclService(type.getType()).listRootPermissions(sid).stream()
-                .map(permission -> AclRepositoryModel.rootRepositoryBuilder()
-                        .id(AclRepositoryId.builder().type(type).build())
-                        .type(type)
-                        .role(AclRole.getRole(permission.getMask()))
-                        .build());
+                .map(permission -> AclRepositoryModel.root(type, AclRole.getRole(permission.getMask())));
     }
 
     private Stream<AclRepositoryModel> mapAclRepositoryModelForSid(AclRepositoryType type, @NonNull String repoId) {
         return aclServiceProvider.getAclService(type.getType()).listPermissions(repoId, null).entrySet().stream()
                 .map(entry -> Pair.of(AclSubject.of(entry.getKey()), entry.getValue()))
                 .flatMap(entry -> entry.getValue().stream()
-                        .map(permission -> AclRepositoryModel.sidRepositoryBuilder()
-                                .sid(entry.getKey())
-                                .role(AclRole.getRole(permission.getMask()))
-                                .build()));
+                        .map(permission -> AclRepositoryModel.sid(entry.getKey(),
+                                AclRole.getRole(permission.getMask()))));
     }
 
     private Stream<AclRepositoryModel> mapAclRepositoryModel(AclRepositoryType type, @NonNull String repoId, @NonNull Sid sid) {
         return aclServiceProvider.getAclService(type.getType()).listPermissions(repoId, null, sid).stream()
-                .map(permission -> AclRepositoryModel.repositoryBuilder()
-                        .id(AclRepositoryId.builder()
-                                .type(type)
-                                .id(repoId)
-                                .build())
-                        .name(repoId)
-                        .type(type)
-                        .role(AclRole.getRole(permission.getMask()))
-                        .build());
+                .map(permission -> AclRepositoryModel.repository(type, repoId,
+                        AclRole.getRole(permission.getMask())));
     }
 
 }

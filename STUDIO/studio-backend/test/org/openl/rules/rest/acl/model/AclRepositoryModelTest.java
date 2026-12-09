@@ -12,15 +12,10 @@ class AclRepositoryModelTest {
 
     @Test
     void buildsTheRootOfRepositoriesWithoutName() {
-        var id = AclRepositoryId.builder().type(AclRepositoryType.DESIGN).build();
+        var model = AclRepositoryModel.root(AclRepositoryType.DESIGN, AclRole.VIEWER);
 
-        var model = AclRepositoryModel.rootRepositoryBuilder()
-                .id(id)
-                .type(AclRepositoryType.DESIGN)
-                .role(AclRole.VIEWER)
-                .build();
-
-        assertEquals(id, model.getId());
+        assertEquals(AclRepositoryType.DESIGN, model.getId().getType());
+        assertNull(model.getId().getId());
         assertEquals(AclRepositoryType.DESIGN, model.getType());
         assertEquals(AclRole.VIEWER, model.getRole());
         assertNull(model.getName());

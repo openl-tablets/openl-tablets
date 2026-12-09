@@ -1,6 +1,5 @@
 package org.openl.rules.rest.acl.model;
 
-import jakarta.annotation.Nonnull;
 import jakarta.validation.constraints.NotNull;
 
 import com.fasterxml.jackson.annotation.JsonView;
@@ -40,131 +39,34 @@ public final class AclRepositoryModel {
     @Parameter(description = "Role")
     private final AclRole role;
 
-    private AclRepositoryModel(RootRepositoryBuilder<?> builder) {
-        this.id = builder.id;
-        this.type = builder.type;
-        this.role = builder.role;
-        this.name = null;
-        this.sid = null;
-    }
-
-    private AclRepositoryModel(RepositoryBuilder builder) {
-        this.id = builder.id;
-        this.type = builder.type;
-        this.role = builder.role;
-        this.name = builder.name;
-        this.sid = null;
-    }
-
-    private AclRepositoryModel(SidRepositoryBuilder builder) {
-        this.id = null;
-        this.type = null;
-        this.role = builder.role;
-        this.name = null;
-        this.sid = builder.sid;
-    }
-
-    public static RootBuilder rootRepositoryBuilder() {
-        return new RootBuilder();
-    }
-
-    public static RepositoryBuilder repositoryBuilder() {
-        return new RepositoryBuilder();
-    }
-
-    public static SidRepositoryBuilder sidRepositoryBuilder() {
-        return new SidRepositoryBuilder();
-    }
-
-    private abstract static class ABuilder<T extends ABuilder<T>> {
-
-        protected AclRole role;
-
-        protected ABuilder() {
-        }
-
-        public T role(AclRole role) {
-            this.role = role;
-            return self();
-        }
-
-        @Nonnull
-        @SuppressWarnings("unchecked")
-        protected T self() {
-            return (T) this;
-        }
-
-        @Nonnull
-        public abstract AclRepositoryModel build();
-    }
-
-    public abstract static class RootRepositoryBuilder<T extends RootRepositoryBuilder<T>> extends ABuilder<T> {
-
-        protected AclRepositoryId id;
-        protected AclRepositoryType type;
-
-        protected RootRepositoryBuilder() {
-        }
-
-        public T id(AclRepositoryId id) {
-            this.id = id;
-            return self();
-        }
-
-        public T type(AclRepositoryType type) {
-            this.type = type;
-            return self();
-        }
-
-        @Nonnull
-        @Override
-        public AclRepositoryModel build() {
-            return new AclRepositoryModel(this);
-        }
+    private AclRepositoryModel(AclRepositoryId id, String name, AclRepositoryType type, AclSubject sid,
+                               AclRole role) {
+        this.id = id;
+        this.name = name;
+        this.type = type;
+        this.sid = sid;
+        this.role = role;
     }
 
     /**
-     * Builds the model of a root of repositories, which has no name.
+     * The role on a root of repositories, which has no name.
      */
-    public static final class RootBuilder extends RootRepositoryBuilder<RootBuilder> {
-
-        private RootBuilder() {
-        }
+    public static AclRepositoryModel root(AclRepositoryType type, AclRole role) {
+        return new AclRepositoryModel(AclRepositoryId.builder().type(type).build(), null, type, null, role);
     }
 
-    public static final class RepositoryBuilder extends RootRepositoryBuilder<RepositoryBuilder> {
-        private String name;
-
-        private RepositoryBuilder() {
-        }
-
-        public RepositoryBuilder name(String name) {
-            this.name = name;
-            return this;
-        }
-
-        @Nonnull
-        @Override
-        public AclRepositoryModel build() {
-            return new AclRepositoryModel(this);
-        }
+    /**
+     * The role on a repository, named by its id.
+     */
+    public static AclRepositoryModel repository(AclRepositoryType type, String repositoryId, AclRole role) {
+        var id = AclRepositoryId.builder().type(type).id(repositoryId).build();
+        return new AclRepositoryModel(id, repositoryId, type, null, role);
     }
 
-    public static final class SidRepositoryBuilder extends ABuilder<SidRepositoryBuilder> {
-        private AclSubject sid;
-
-        private SidRepositoryBuilder() {
-        }
-
-        public SidRepositoryBuilder sid(AclSubject sid) {
-            this.sid = sid;
-            return this;
-        }
-
-        @Nonnull
-        @Override
-        public AclRepositoryModel build() {
-            return new AclRepositoryModel(this);
-        }
+    /**
+     * The role a user or a group holds on a repository.
+     */
+    public static AclRepositoryModel sid(AclSubject sid, AclRole role) {
+        return new AclRepositoryModel(null, null, null, sid, role);
     }
 }
