@@ -10,7 +10,6 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.regex.Pattern;
-import java.util.stream.Collectors;
 
 import io.swagger.v3.oas.models.OpenAPI;
 import io.swagger.v3.oas.models.media.ArraySchema;
@@ -30,8 +29,8 @@ import org.openl.util.StringUtils;
 public final class OpenAPITypeUtils {
 
 
-    protected static final Map<String, TypeInfo> PRIMITIVE_CLASSES = initPrimitiveMap();
-    protected static final Map<String, TypeInfo> WRAPPER_CLASSES = initWrapperMap();
+    private static final Map<String, TypeInfo> PRIMITIVE_CLASSES = initPrimitiveMap();
+    private static final Map<String, TypeInfo> WRAPPER_CLASSES = initWrapperMap();
 
     public static final String SCHEMAS_LINK = "#/components/schemas/";
 
@@ -312,18 +311,17 @@ public final class OpenAPITypeUtils {
     }
 
     public static Map<String, List<String>> getChildrenMap(OpenAPI openAPI) {
-        var allSchemas = OpenLOpenAPIUtils.getSchemas(openAPI);
-        var groupedByParent = allSchemas.entrySet()
-                .stream()
-                .filter(entry -> isComposedSchema(entry.getValue()))
-                .filter(entry -> OpenAPITypeUtils.getParentName((ComposedSchema) entry.getValue(), openAPI) != null)
-                .collect(Collectors
-                        .groupingBy(entry -> OpenAPITypeUtils.getParentName((ComposedSchema) entry.getValue(), openAPI)));
-
-        return groupedByParent.entrySet()
-                .stream()
-                .collect(Collectors.toMap(mapEntry -> SCHEMAS_LINK + mapEntry.getKey(),
-                        entry -> entry.getValue().stream().map(x -> SCHEMAS_LINK + x.getKey()).toList()));
+        var childrenByParent = new HashMap<String, List<String>>();
+        OpenLOpenAPIUtils.getSchemas(openAPI).forEach((name, schema) -> {
+            if (schema instanceof ComposedSchema composed) {
+                var parentName = getParentName(composed, openAPI);
+                if (parentName != null) {
+                    childrenByParent.computeIfAbsent(SCHEMAS_LINK + parentName, k -> new ArrayList<>())
+                            .add(SCHEMAS_LINK + name);
+                }
+            }
+        });
+        return childrenByParent;
     }
 
     public static Map<String, Schema> getFieldsOfChild(ComposedSchema cs) {
@@ -352,21 +350,15 @@ public final class OpenAPITypeUtils {
                 getAllProperties(schema, openAPI).forEach(allProperties::putIfAbsent);
             }
         }
-        if (cs != null) {
-            Map<String, Schema> properties = cs.getProperties();
-            if (CollectionUtils.isNotEmpty(properties)) {
-                properties.forEach(allProperties::putIfAbsent);
-            }
+        Map<String, Schema> properties = cs.getProperties();
+        if (CollectionUtils.isNotEmpty(properties)) {
+            properties.forEach(allProperties::putIfAbsent);
         }
         return allProperties;
     }
 
     public static String removeArrayBrackets(String type) {
         return ARRAY_MATCHER.matcher(type).replaceAll("");
-    }
-
-    private static boolean isComposedSchema(Schema<?> schema) {
-        return schema instanceof ComposedSchema;
     }
 
 }
