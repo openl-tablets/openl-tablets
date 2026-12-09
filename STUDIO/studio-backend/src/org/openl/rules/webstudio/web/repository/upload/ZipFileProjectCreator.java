@@ -180,7 +180,7 @@ public class ZipFileProjectCreator extends AProjectCreator {
     /** Refuses a file the project cannot take, rather than leaving it out of a project reported as created. */
     private static void requireSizeWithinLimit(ZipEntry file) throws ProjectException {
         if (file.getSize() > MAX_FILE_SIZE) {
-            throw new ProjectException("Size of the file " + file.getName() + " is more then 100MB.");
+            throw new ProjectException("Size of the file " + file.getName() + " is more than 1000 MB.");
         }
     }
 
