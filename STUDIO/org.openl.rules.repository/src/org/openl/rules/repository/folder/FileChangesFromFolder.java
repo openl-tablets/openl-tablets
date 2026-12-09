@@ -7,7 +7,6 @@ import java.nio.file.Path;
 import java.util.Arrays;
 import java.util.Iterator;
 import java.util.List;
-import java.util.Optional;
 import java.util.function.Predicate;
 import java.util.stream.Stream;
 
@@ -32,10 +31,6 @@ public class FileChangesFromFolder implements Iterable<FileItem>, AutoCloseable 
 
     public FileChangesFromFolder(Path walkRoot, String folderTo) throws IOException {
         this(walkRoot, folderTo, ACCEPT_ALL);
-    }
-
-    public FileChangesFromFolder(Path walkRoot, String folderTo, Predicate<Path> filter) throws IOException {
-        this(walkRoot, folderTo, filter, FileAdaptor.EMPTY);
     }
 
     public FileChangesFromFolder(Path walkRoot,
@@ -67,15 +62,8 @@ public class FileChangesFromFolder implements Iterable<FileItem>, AutoCloseable 
             @Override
             public FileItem next() {
                 try {
-                    final var path = it.next();
-                    InputStream is = Files.newInputStream(path);
-                    Optional<FileAdaptor> fileAdaptor = fileAdaptors.stream()
-                            .filter(adaptor -> adaptor.accept(path))
-                            .findFirst();
-                    if (fileAdaptor.isPresent()) {
-                        is = fileAdaptor.get().apply(is);
-                    }
-                    return new FileItem(folderTo + nameOf(path), is);
+                    var path = it.next();
+                    return new FileItem(folderTo + nameOf(path), open(path));
                 } catch (RuntimeException e) {
                     throw e;
                 } catch (Exception e) {
@@ -83,6 +71,17 @@ public class FileChangesFromFolder implements Iterable<FileItem>, AutoCloseable 
                 }
             }
         };
+    }
+
+    /** Opens the file, as the first adaptor that accepts it changes it. */
+    private InputStream open(Path path) throws IOException {
+        var is = Files.newInputStream(path);
+        for (var adaptor : fileAdaptors) {
+            if (adaptor.accept(path)) {
+                return adaptor.apply(is);
+            }
+        }
+        return is;
     }
 
     /** The path of a file under the folder walked, starting with {@code /}, whatever the file system separates by. */

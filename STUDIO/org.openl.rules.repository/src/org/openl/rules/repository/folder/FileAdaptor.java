@@ -6,8 +6,6 @@ import java.nio.file.Path;
 
 public interface FileAdaptor {
 
-    FileAdaptor[] EMPTY = new FileAdaptor[0];
-
     boolean accept(Path path);
 
     InputStream apply(InputStream inputStream) throws IOException;
