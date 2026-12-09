@@ -258,7 +258,7 @@ public final class ExcelTemplateUtils {
         CellStyle dateFieldStyle = copyStyle(targetWorkbook, valueCellStyle);
         dateFieldStyle.setDataFormat(DATE_FORMAT);
         CellStyle dateTimeFieldStyle = copyStyle(targetWorkbook, valueCellStyle);
-        dateFieldStyle.setDataFormat(DATE_TIME_FORMAT);
+        dateTimeFieldStyle.setDataFormat(DATE_TIME_FORMAT);
 
         return new DataTableStyleImpl(headerText,
                 targetHeaderStyle,

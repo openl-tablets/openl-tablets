@@ -11,12 +11,15 @@ import static org.openl.rules.excel.builder.SheetCells.rowTexts;
 import static org.openl.rules.excel.builder.SheetCells.text;
 import static org.openl.rules.excel.builder.export.DataTableExporter.DATA_SHEET;
 
+import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.nio.file.Files;
+import java.time.OffsetDateTime;
+import java.time.ZoneOffset;
 import java.util.Arrays;
 import java.util.Date;
 import java.util.List;
@@ -109,6 +112,30 @@ class DataTableExporterTest {
             assertEquals("object", text(dtsSheet, myModelValueRow, 1));
             assertEquals(134.44d, cell(dtsSheet, myModelValueRow, 2).getNumericCellValue(), 1e-8);
             assertFalse(cell(dtsSheet, myModelValueRow, 3).getBooleanCellValue());
+        }
+    }
+
+    @Test
+    void writeDatesInTheirFormats() throws IOException {
+        var dt = new DatatypeModel("Event");
+        dt.setFields(List.of(new FieldModel("day", "Date", new Date()),
+                new FieldModel("moment", "Date", OffsetDateTime.now(ZoneOffset.UTC))));
+        var info = new PathInfo("/getEvent",
+                "/getEvent",
+                PathInfo.Operation.GET,
+                new TypeInfo("Event", "Event", TypeInfo.Type.DATATYPE),
+                "application/json",
+                "application/json");
+
+        var bos = new ByteArrayOutputStream();
+        ExcelFileBuilder.generateAlgorithmsModule(List.of(), List.of(new DataModel("getEvent", "Event", info, dt)),
+                bos, null);
+
+        try (var wb = new XSSFWorkbook(new ByteArrayInputStream(bos.toByteArray()))) {
+            var dtsSheet = wb.getSheet(DATA_SHEET);
+            var valueRow = TOP_MARGIN + 3;
+            assertEquals("m/d/yy", cell(dtsSheet, valueRow, 1).getCellStyle().getDataFormatString());
+            assertEquals("m/d/yy h:mm", cell(dtsSheet, valueRow, 2).getCellStyle().getDataFormatString());
         }
     }
 
