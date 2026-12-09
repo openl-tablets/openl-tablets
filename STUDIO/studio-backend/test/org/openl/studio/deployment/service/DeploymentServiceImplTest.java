@@ -56,6 +56,7 @@ import org.openl.studio.audit.model.AuditEvent;
 import org.openl.studio.audit.service.ProjectAuditor;
 import org.openl.studio.common.exception.BadRequestException;
 import org.openl.studio.common.exception.ConflictException;
+import org.openl.studio.common.exception.ForbiddenException;
 import org.openl.studio.deployment.model.DependencySource;
 import org.openl.studio.deployment.model.DeploymentId;
 import org.openl.studio.projects.validator.ProjectStateValidator;
@@ -223,6 +224,50 @@ class DeploymentServiceImplTest {
         assertEquals(1, request.getValue().projectDescriptors().size());
     }
 
+    /**
+     * A deployment whose name differs from an existing one by case only is a new folder of its own, so a user
+     * without the right to create a deployment cannot add it.
+     */
+    @Test
+    void a_name_differing_by_case_only_needs_the_right_to_create_a_deployment() throws Exception {
+        var deploying = deployingService(RepositoryType.DB, mock(UserManagementService.class), false);
+        holdDeployment("Pricing Rules");
+        var project = deployableProject();
+        var deploymentId = new DeploymentId("production", "pricing rules");
+
+        assertThrows(ForbiddenException.class,
+                () -> deploying.deploy(deploymentId, project, "R", DependencySource.REPOSITORY));
+        verify(deploymentManager, never()).deploy(any(DeploymentRequest.class));
+    }
+
+    @Test
+    void an_existing_deployment_is_redeployed_without_the_right_to_create_one() throws Exception {
+        holdDeployment("Pricing Rules");
+
+        deployingService(RepositoryType.DB, mock(UserManagementService.class), false)
+                .deploy(new DeploymentId("production", "Pricing Rules"),
+                        deployableProject(),
+                        "R",
+                        DependencySource.REPOSITORY);
+
+        verify(deploymentManager).deploy(any(DeploymentRequest.class));
+    }
+
+    /** Makes the repository {@code production} hold one deployment of the given name, with one project. */
+    private void holdDeployment(String name) throws IOException {
+        var production = config("production");
+        when(deploymentRepositoryService.getRepository("production")).thenReturn(Optional.of(production));
+        var repository = mock(Repository.class);
+        when(repository.getId()).thenReturn("production");
+        when(repository.supports()).thenReturn(new FeaturesBuilder(repository).setVersions(false).build());
+        var project = new FileData();
+        project.setName("deploy/" + name + "/project");
+        project.setVersion("1");
+        when(repository.list("deploy/")).thenReturn(List.of(project));
+        when(deploymentManager.getDeployRepository("production")).thenReturn(repository);
+        when(deploymentManager.getBasePath("production")).thenReturn("deploy/");
+    }
+
     /** EPBDS-16641: a project that cannot be read stops the deployment with a reason, and nothing is recorded. */
     @Test
     void an_unreadable_project_refuses_the_deployment() throws Exception {
@@ -299,12 +344,21 @@ class DeploymentServiceImplTest {
      * A service that lets {@code jdoe} deploy every project to {@code production}, a repository of the given type,
      * recording the audit events into {@link #events}.
      */
-    @SuppressWarnings("unchecked")
     private DeploymentServiceImpl deployingService(RepositoryType type, UserManagementService users) {
+        return deployingService(type, users, true);
+    }
+
+    /**
+     * A service that lets {@code jdoe} deploy every project to {@code production}, a repository of the given type,
+     * and create a deployment there when {@code canCreate} allows it.
+     */
+    @SuppressWarnings("unchecked")
+    private DeploymentServiceImpl deployingService(RepositoryType type, UserManagementService users,
+                                                   boolean canCreate) {
         var stateValidator = mock(ProjectStateValidator.class);
         when(stateValidator.canDeploy(any(RulesProject.class))).thenReturn(true);
         var aclProjectsHelper = mock(AclProjectsHelper.class);
-        when(aclProjectsHelper.hasCreateDeploymentPermission("production")).thenReturn(true);
+        when(aclProjectsHelper.hasCreateDeploymentPermission("production")).thenReturn(canCreate);
         when(aclProjectsHelper.hasPermission(any(DeploymentRequest.class), eq(BasePermission.WRITE))).thenReturn(true);
         var user = mock(WorkspaceUser.class);
         when(user.getUserName()).thenReturn("jdoe");

@@ -373,6 +373,8 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
   it to grow.
 * Fixed REST responses filtered with the `fields` parameter: a field asked for both whole and with a sub-selection, as
   in `owner,owner(contact(phone))`, lost the nested fields the sub-selection left out below its first level.
+* Fixed deploying under a name that differs from an existing deployment only in letter case: it skipped the Create
+  permission check and added a new deployment.
 
 ### OpenL Rule Services
 
