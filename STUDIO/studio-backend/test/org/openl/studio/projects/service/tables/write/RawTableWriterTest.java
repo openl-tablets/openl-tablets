@@ -1555,6 +1555,23 @@ class RawTableWriterTest {
     }
 
     @Test
+    void laysDownSeveralBlankColumnsInsideTheHeaderBankedOverTheLastColumn() throws IOException {
+        // The header is banked over the three columns. Two columns laid down before the last one go in one after
+        // another, the second beside the first, so the bank widens over both: neither ends the table blank.
+        var project = bankedHeaderProject("two-columns");
+
+        apply(project, List.of(
+                insertColumns(2, List.of(row(null, null, null), row(null, null, null))),
+                insertRows(3, List.of(row(null, null, "k", "m", null)))));
+
+        var source = reload(project);
+        assertEquals(5, source.get(1).size(), "both columns are laid down");
+        assertEquals("k", value(source, 3, 2));
+        assertEquals("m", value(source, 3, 3));
+        assertEquals("alpha", value(source, 1, 4), "the last column is pushed aside");
+    }
+
+    @Test
     void rejectsABlankLineNoMergeOfTheTableReachesOver() {
         // The header of this table is written into one cell and banked across nothing, so a column laid down
         // beside it is held by nothing at all: blank, it would end the table where it stands.

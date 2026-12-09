@@ -1098,18 +1098,19 @@ public class RawTableWriter extends TableWriter<RawTableView> {
      * own — a Data table's header, banked across every column, keeps a column laid down between two others
      * attached, and the rules written under it can then be given their values by another action of the same
      * sequence. A line nothing reaches over is on its own, and blank it would end the table where it stands.
+     *
+     * <p>The lines of a batch are laid down one after another, each next to the one before it, so a merge growing
+     * over the first line grows over every one after it, and a merge that does not stays clear of them all.
      */
     private static void requireBatchLines(IGridTable view, List<List<RawCellInput>> lines, int startIndex,
                                           boolean horizontal, int lineLength, String lengthMessageKey) {
         var earlierSpans = new ArrayList<IGridRegion>();
-        // The grid does not change while the request is being read, so its merges are gathered once.
-        var merges = mergesOf(view);
+        var reached = reachedByMerge(mergesOf(view), view.getRegion(), startIndex, horizontal);
         for (var lineIndex = 0; lineIndex < lines.size(); lineIndex++) {
             var cells = lines.get(lineIndex);
             requireLineLength(cells, lineLength, lengthMessageKey);
             var fixedIndex = startIndex + lineIndex;
-            if (!hasSomeContent(cells) && !isFullyCovered(cells, fixedIndex, horizontal, earlierSpans)
-                    && !reachedByMerge(merges, view.getRegion(), fixedIndex, horizontal)) {
+            if (!reached && !hasSomeContent(cells) && !isFullyCovered(cells, fixedIndex, horizontal, earlierSpans)) {
                 throw new BadRequestException("table.action.line.all-empty.message");
             }
             collectLineSpans(PlacedLine.along(cells, fixedIndex, horizontal), earlierSpans);
