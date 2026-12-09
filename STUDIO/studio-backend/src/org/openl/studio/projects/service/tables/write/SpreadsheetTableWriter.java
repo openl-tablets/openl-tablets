@@ -81,6 +81,11 @@ public class SpreadsheetTableWriter extends ExecutableTableWriter<SpreadsheetVie
                 createOrUpdateCell(tableBody, buildCellKey(col + FIRST_DATA_COL_IDX, row + firstStepRowIndex), cellValue.value);
             }
         }
+        if (isUpdateMode()) {
+            // clean up removed columns and steps
+            removeColumnsFrom(tableBody, tableView.columns.size() + FIRST_DATA_COL_IDX);
+            removeRowsFrom(tableBody, tableView.rows.size() + firstStepRowIndex);
+        }
     }
 
     /**
