@@ -598,8 +598,7 @@ public class XlsBinder implements IOpenBinder {
         if (XlsNodeTypes.XLS_SPREADSHEET == tableSyntaxNode.getNodeType() && (x1.endsWith("[") || x1.endsWith("]"))) {
             return false;
         }
-        while (!x1.isEmpty() && x1.charAt(x1.length() - 1) == ' ' || x1.charAt(x1.length() - 1) == '[' || x1
-                .charAt(x1.length() - 1) == ']') {
+        while (!x1.isEmpty() && " []".indexOf(x1.charAt(x1.length() - 1)) >= 0) {
             x1 = x1.substring(0, x1.length() - 1);
         }
         var z = x1.lastIndexOf(' ');
