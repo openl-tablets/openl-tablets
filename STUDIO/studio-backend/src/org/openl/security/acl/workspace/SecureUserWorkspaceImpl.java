@@ -8,6 +8,7 @@ import java.util.Optional;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.acls.domain.BasePermission;
+import org.springframework.security.acls.model.Permission;
 
 import org.openl.rules.common.ProjectException;
 import org.openl.rules.project.abstraction.AProject;
@@ -24,6 +25,8 @@ import org.openl.security.acl.repository.RepositoryAclService;
 @RequiredArgsConstructor
 @Slf4j
 public class SecureUserWorkspaceImpl implements UserWorkspace {
+
+    private static final List<Permission> READ = List.of(BasePermission.READ);
 
     private final UserWorkspace userWorkspace;
     private final RepositoryAclService designRepositoryAclService;
@@ -45,7 +48,7 @@ public class SecureUserWorkspaceImpl implements UserWorkspace {
      * it is kept as is.
      */
     private boolean hasReadAccess(RulesProject project) {
-        if (designRepositoryAclService.isGranted(project, List.of(BasePermission.READ))) {
+        if (designRepositoryAclService.isGranted(project, READ)) {
             return true;
         }
         if (project.isOpened() && !project.isLocalOnly()) {
@@ -92,7 +95,7 @@ public class SecureUserWorkspaceImpl implements UserWorkspace {
 
     @Override
     public String getActualName(AProject project) throws ProjectException, IOException {
-        if (designRepositoryAclService.isGranted(project, List.of(BasePermission.READ))) {
+        if (designRepositoryAclService.isGranted(project, READ)) {
             return userWorkspace.getActualName(project);
         }
         throw new ProjectException("There is no permission for reading the project.");
@@ -110,12 +113,8 @@ public class SecureUserWorkspaceImpl implements UserWorkspace {
 
     @Override
     public Optional<RulesProject> getProjectByPath(String repositoryId, String realPath) {
-        var rulesProjectOptional = userWorkspace.getProjectByPath(repositoryId, realPath);
-        if (rulesProjectOptional
-                .isPresent() && !designRepositoryAclService.isGranted(rulesProjectOptional.get(), List.of(BasePermission.READ))) {
-            return Optional.empty();
-        }
-        return rulesProjectOptional;
+        return userWorkspace.getProjectByPath(repositoryId, realPath)
+                .filter(project -> designRepositoryAclService.isGranted(project, READ));
     }
 
     @Override
@@ -139,7 +138,7 @@ public class SecureUserWorkspaceImpl implements UserWorkspace {
     }
 
     private RulesProject readable(RulesProject project) throws ProjectException {
-        if (project != null && !designRepositoryAclService.isGranted(project, List.of(BasePermission.READ))) {
+        if (project != null && !designRepositoryAclService.isGranted(project, READ)) {
             throw new ProjectException("There is no permission for reading the project.");
         }
         return project;
