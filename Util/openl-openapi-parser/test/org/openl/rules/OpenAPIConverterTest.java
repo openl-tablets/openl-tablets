@@ -145,6 +145,13 @@ class OpenAPIConverterTest {
         assertEquals("application/json", pathInfo.getConsumes());
         assertEquals("application/json", pathInfo.getProduces());
     }
+
+    @Test
+    void testUnresolvedResponseHeaderIsSkipped() throws IOException {
+        var projectModel = converter
+                .extractProjectModel("test.converter/project/reusable/header/missing_header.yaml");
+        assertEquals(1, projectModel.getSpreadsheetResultModels().size());
+    }
     @Test
     @Disabled("Since the Swagger update of EPBDS-14145 a oneOf request is spread into the fields of its alternatives")
     void testOneAndAnyOfRequest() throws IOException {

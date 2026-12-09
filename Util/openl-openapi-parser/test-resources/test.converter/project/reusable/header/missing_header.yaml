@@ -1,0 +1,36 @@
+openapi: 3.0.1
+info:
+  title: Missing header
+  version: 1.0.0
+paths:
+  /test:
+    post:
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RequestModel"
+      responses:
+        "200":
+          description: test response
+          headers:
+            X-Rate-Limit:
+              $ref: "#/components/headers/Missing"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ResponseModel"
+components:
+  schemas:
+    RequestModel:
+      type: object
+      properties:
+        count:
+          type: number
+        name:
+          type: string
+    ResponseModel:
+      type: object
+      properties:
+        height:
+          type: number

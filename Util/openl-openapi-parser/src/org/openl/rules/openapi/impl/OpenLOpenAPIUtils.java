@@ -320,6 +320,10 @@ public final class OpenLOpenAPIUtils {
                                      Set<String> visitedSchemas) {
         for (Map.Entry<String, Header> e : headers.entrySet()) {
             Header header = resolve(openAPIRefResolver, e.getValue(), Header::get$ref);
+            if (header == null) {
+                // A reference to a header the specification does not declare holds no schema.
+                continue;
+            }
             if (header.getSchema() != null) {
                 visitSchema(openAPIRefResolver,
                         header.getSchema(),
