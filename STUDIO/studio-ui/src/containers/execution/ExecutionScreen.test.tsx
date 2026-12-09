@@ -1,6 +1,6 @@
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { ExecutionScreen } from './ExecutionScreen'
+import { ExecutionErrors, ExecutionScreen } from './ExecutionScreen'
 
 vi.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key }) }))
 
@@ -20,5 +20,20 @@ describe('ExecutionScreen', () => {
         expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
         await userEvent.click(screen.getByTestId('execution-close'))
         expect(close).toHaveBeenCalledOnce()
+    })
+
+    it('lists every message, also two with the same summary', () => {
+        render(
+            <ExecutionErrors
+                errors={[
+                    { severity: 'ERROR', summary: 'Division by zero', detail: 'In Premium' },
+                    { severity: 'ERROR', summary: 'Division by zero', detail: 'In Discount' },
+                ]}
+            />
+        )
+
+        expect(screen.getAllByTestId('execution-error')).toHaveLength(2)
+        expect(screen.getByText('In Premium')).toBeInTheDocument()
+        expect(screen.getByText('In Discount')).toBeInTheDocument()
     })
 })

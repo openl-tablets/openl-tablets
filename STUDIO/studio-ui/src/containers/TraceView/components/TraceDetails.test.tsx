@@ -380,6 +380,21 @@ describe('TraceDetails', () => {
         expect(screen.queryByText('details.noResult')).toBeNull()
     })
 
+    it('lists every frame error, also two with the same summary at the same place', () => {
+        const error = { severity: 'ERROR' as const, summary: 'Division by zero', sourceLocation: 'C7' }
+        useTraceStore.setState({
+            status: 'suspended',
+            frames: [frame()],
+            selectedFrameIndex: 0,
+            variables: variables({ result: null, errors: [error, { ...error, detail: 'Second time' }] }),
+            variablesLoading: false,
+        })
+        render(<TraceDetails />)
+
+        expect(screen.getAllByText('Division by zero')).toHaveLength(2)
+        expect(screen.getByText('Second time')).toBeInTheDocument()
+    })
+
     it('says a clicked row was not reached and shows why the run stopped instead of its values', () => {
         // The run started for the click overflowed before the row's table: the stop frame is another call,
         // so its parameters, result and table would describe a row that was not clicked.

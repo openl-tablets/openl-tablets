@@ -14,9 +14,10 @@ export const nameOf = (value: TraceParameterValue): string => value.description 
 /** What went wrong during an execution, one message each. */
 export const ExecutionErrors: React.FC<{ errors?: MessageDescription[] | undefined }> = ({ errors }) => (
     <>
-        {(errors ?? []).map(error => (
+        {/* Two messages may tell the same summary, so a message is keyed by its place in the list. */}
+        {(errors ?? []).map((error, index) => (
             <Alert
-                key={`${error.summary}-${error.severity}`}
+                key={`${index}-${error.summary}`}
                 showIcon
                 data-testid="execution-error"
                 description={error.detail}

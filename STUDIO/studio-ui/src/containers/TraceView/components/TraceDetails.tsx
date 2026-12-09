@@ -36,9 +36,10 @@ const TraceErrors: React.FC<{ errors?: MessageDescription[] | undefined }> = ({ 
 
     return (
         <Card className={styles.errorsCard} size="small" title={t('details.errors')}>
-            {errors.map(error => (
+            {/* Two messages may tell the same summary at the same place: a message is keyed by its place. */}
+            {errors.map((error, index) => (
                 <Alert
-                    key={`${error.severity}-${error.summary}-${error.sourceLocation ?? ''}`}
+                    key={`${index}-${error.summary}`}
                     showIcon
                     style={{ marginBottom: 8 }}
                     title={error.summary}
