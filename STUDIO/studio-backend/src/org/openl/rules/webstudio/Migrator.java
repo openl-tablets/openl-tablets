@@ -657,7 +657,7 @@ public final class Migrator {
                 }
             });
         } catch (IOException e) {
-            log.error("Migration of locks failed.", e);
+            log.error("Migration of the settings of the non-flat projects failed.", e);
         }
     }
 
