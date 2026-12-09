@@ -61,6 +61,9 @@ function groupedByTable(messages: Types.DetailedMessageDescription[]): AnsweredM
     return groups.values().map(([first, ...rest]) => (rest.length > 0 ? { ...first, more: rest.length } : first)).toArray()
 }
 
+/** The status of a project with the path of the project in its repository, which the pending changes start with. */
+type ProjectStatus = Awaited<ReturnType<OpenLClient['getProjectStatus']>>
+
 /**
  * The status with its pending changes named by their paths in the project, which the file tools take, and, when they
  * are asked for, the tables each changed workbook holds otherwise than the saved revision: the pending changes name
@@ -69,17 +72,15 @@ function groupedByTable(messages: Types.DetailedMessageDescription[]): AnsweredM
  */
 async function withChangedTables(
     client: OpenLClient,
-    status: Types.ProjectStatusView,
+    status: ProjectStatus,
     asked: boolean | undefined,
     extra: ToolHandlerExtra | undefined
 ): Promise<Types.ProjectStatusView> {
-    const { pendingChanges, revision, branch, projectId } = status
+    const { pendingChanges, revision, branch, projectId, path: root } = status
     if (!pendingChanges?.files.length) {
         return status
     }
-    // A pending change names its file by the path of the project in its repository, every other tool by the path in it;
-    // a project that cannot be read leaves the paths as Studio answered them
-    const root = await client.getProject(projectId).then(({ path }) => path, () => undefined)
+    // A pending change names its file by the path of the project in its repository, every other tool by the path in it
     const inProject = pendingChanges.files.map((file) =>
         (root && file.path.startsWith(`${root}/`) ? { ...file, path: file.path.slice(root.length + 1) } : file))
     if (!asked || !revision) {
@@ -278,7 +279,7 @@ async function readProjectStatus(
     projectId: string,
     branch: string | undefined,
     options: { signal?: AbortSignal, timeoutMs: number }
-): Promise<Types.ProjectStatusView & { refreshed?: true }> {
+): Promise<ProjectStatus & { refreshed?: true }> {
     const deadline = Date.now() + options.timeoutMs
     let status = await client.getProjectStatus(projectId)
     if (branch && status.branch && branch !== status.branch) {

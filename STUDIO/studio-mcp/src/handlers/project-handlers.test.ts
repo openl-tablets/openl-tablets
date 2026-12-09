@@ -626,6 +626,8 @@ describe('project status', () => {
 
         const text = textOf(await executeTool('project_status', { projectId, changes: true }, harness.client))
 
+        // The project is read once, with its status and its path
+        expect(harness.mockHttp.history.get.filter((request) => request.url === projectPath)).toHaveLength(1)
         // Only the changed workbook is compared, by its path in the project, the saved revision against the working copy
         expect(harness.mockHttp.history.post.map(bodyOf)).toEqual([{
             first: { path: 'rules/Main.xlsx', branch: 'main', revision: 'r1' },

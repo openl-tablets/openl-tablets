@@ -608,15 +608,16 @@ export class OpenLClient {
 
     /**
    * Get post-compilation project status (compile state, diagnostics, pending changes):
-   * the `compileStatus` Studio returns with the project for `include=status`.
+   * the `compileStatus` Studio returns with the project for `include=status`, with the `path` of the project, which
+   * the pending changes name their files below.
    * Read-only — does not trigger compilation. Works for all repositories including "local".
    */
-    async getProjectStatus(projectId: string): Promise<Types.ProjectStatusView> {
-        const status = (await this.getProject(projectId, ['status'])).compileStatus
-        if (!status) {
+    async getProjectStatus(projectId: string): Promise<Types.ProjectStatusView & Pick<Types.ProjectViewModel, 'path'>> {
+        const { compileStatus, path } = await this.getProject(projectId, ['status'])
+        if (!compileStatus) {
             throw new Error(`OpenL Studio returned no status for project '${projectId}'.`)
         }
-        return status
+        return { ...compileStatus, path }
     }
 
     /**
