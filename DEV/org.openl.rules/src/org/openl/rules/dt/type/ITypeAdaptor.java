@@ -20,6 +20,12 @@ public interface ITypeAdaptor<T, C extends Comparable<C>> {
 
     }
 
+    /**
+     * Compares texts in the order of {@link String#compareTo}.
+     *
+     * <p>The text that comes right after a value is the value followed by the character of code 0: no text lies
+     * between the two, so {@code text > value} holds exactly when {@code text >= next}.
+     */
     ITypeAdaptor<String, String> STRING = new ITypeAdaptor<>() {
 
         @Override
@@ -29,32 +35,11 @@ public interface ITypeAdaptor<T, C extends Comparable<C>> {
 
         @Override
         public String increment(String value) {
-            return incrementString(value);
+            requireValue(value);
+            return value + Character.MIN_VALUE;
         }
 
     };
-
-    static String incrementString(String value) {
-        requireValue(value);
-        var d = 1;
-        var sb = new StringBuilder();
-        var i = value.length() - 1;
-        while (i >= 0) {
-            if (d > 0) {
-                if (value.charAt(i) != Character.MAX_VALUE) {
-                    sb.append((char) (value.charAt(i) + d));
-                    d = 0;
-                } else {
-                    sb.append(Character.MIN_VALUE);
-                }
-            } else {
-                sb.append(value.charAt(i));
-            }
-            i--;
-        }
-        sb.reverse();
-        return sb.toString();
-    }
 
     ITypeAdaptor<Byte, Byte> BYTE = new NumberTypeAdaptor<>() {
         @Override
@@ -143,27 +128,31 @@ public interface ITypeAdaptor<T, C extends Comparable<C>> {
         }
     };
 
+    /**
+     * Compares {@link BigDecimal} values. No value comes right after another one, so it cannot make an exclusive
+     * bound inclusive.
+     */
     ITypeAdaptor<BigDecimal, BigDecimal> BIGDECIMAL = new NumberTypeAdaptor<>() {
         @Override
         public BigDecimal increment(BigDecimal value) {
-            return value.add(value.ulp());
+            throw new UnsupportedOperationException("No BigDecimal comes right after another one");
         }
 
     };
 
-    ITypeAdaptor<Date, Integer> DATE = new ITypeAdaptor<>() {
-
-        static final long MS_IN_DAY = 1000 * 3600 * 24L;
+    /**
+     * Compares dates by the milliseconds they stand for, the time of day included.
+     */
+    ITypeAdaptor<Date, Long> DATE = new ITypeAdaptor<>() {
 
         @Override
-        public Integer convert(Date date) {
-
-            return date == null ? null : (int) (date.getTime() / MS_IN_DAY);
+        public Long convert(Date date) {
+            return date == null ? null : date.getTime();
         }
 
         @Override
-        public Integer increment(Integer value) {
-            return value + 1;
+        public Long increment(Long value) {
+            return LONG.increment(value);
         }
 
     };

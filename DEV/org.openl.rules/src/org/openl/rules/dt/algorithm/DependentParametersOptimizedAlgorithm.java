@@ -303,7 +303,11 @@ class DependentParametersOptimizedAlgorithm {
         }
 
         if (typeClass == BigDecimal.class) {
-            return new RelationRangeAdaptor<>(evaluatorFactory, ITypeAdaptor.BIGDECIMAL, conditionCasts);
+            // > and <= need the value next to the one of a column, which BigDecimal has not
+            var needsIncrement = evaluatorFactory.needsIncrement(Bound.LOWER)
+                    || evaluatorFactory.needsIncrement(Bound.UPPER);
+            return needsIncrement ? null
+                    : new RelationRangeAdaptor<>(evaluatorFactory, ITypeAdaptor.BIGDECIMAL, conditionCasts);
         }
 
         if (typeClass == Date.class) {
