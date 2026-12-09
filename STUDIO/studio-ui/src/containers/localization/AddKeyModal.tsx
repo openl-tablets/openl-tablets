@@ -1,3 +1,4 @@
+import { useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Form, Input, Modal } from 'antd'
 
@@ -20,29 +21,29 @@ interface AddKeyForm {
 export const AddKeyModal = ({ open, exists, initialKey, onAdd, onClose }: AddKeyModalProps) => {
     const { t } = useTranslation('localization')
     const [form] = Form.useForm<AddKeyForm>()
+    // The values outlive the form, which the dialog takes away. Each opening starts from the key it is opened with,
+    // not from what an earlier opening offered or was typed.
+    useEffect(() => {
+        if (open) {
+            form.resetFields()
+        }
+    }, [open, form])
     return (
         <Modal
             destroyOnHidden
             cancelText={t('common:btn.cancel')}
             okButtonProps={{ 'data-testid': 'localization-add-key-ok' }}
             okText={t('add_key')}
+            onCancel={onClose}
             onOk={() => form.submit()}
             open={open}
             title={t('add_key')}
-            onCancel={() => {
-                // The values outlive the form, which the dialog takes away: they are cleared for the next key.
-                form.resetFields()
-                onClose()
-            }}
         >
             <Form<AddKeyForm>
                 form={form}
                 initialValues={{ key: initialKey }}
                 layout="vertical"
-                onFinish={values => {
-                    onAdd(values.key.trim(), values.text ?? '')
-                    form.resetFields()
-                }}
+                onFinish={values => onAdd(values.key.trim(), values.text ?? '')}
             >
                 <Form.Item
                     label={t('key')}

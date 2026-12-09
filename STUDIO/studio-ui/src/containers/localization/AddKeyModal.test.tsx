@@ -48,7 +48,25 @@ describe('AddKeyModal', () => {
         await userEvent.type(screen.getByTestId('localization-add-key-name'), 'order.total')
         await userEvent.click(screen.getByTestId('localization-add-key-ok'))
         await waitFor(() => expect(added).toHaveBeenCalledWith('order.total', ''))
-        expect(screen.getByTestId('localization-add-key-name')).toHaveValue('')
+        rerender(<AddKeyModal exists={exists} onAdd={added} onClose={closed} open={false} />)
+        rerender(<AddKeyModal open exists={exists} onAdd={added} onClose={closed} />)
+        expect(await screen.findByTestId('localization-add-key-name')).toHaveValue('')
+    })
+
+    it('offers the key it is opened with, not one offered before', async () => {
+        const props = { exists, onAdd: vi.fn(), onClose: vi.fn() }
+        const { rerender } = render(<AddKeyModal open initialKey="missing.a" {...props} />)
+        expect(await screen.findByTestId('localization-add-key-name')).toHaveValue('missing.a')
+        await userEvent.click(screen.getByRole('button', { name: 'common:btn.cancel' }))
+
+        rerender(<AddKeyModal open={false} {...props} />)
+        rerender(<AddKeyModal open {...props} />)
+        expect(await screen.findByTestId('localization-add-key-name')).toHaveValue('')
+        await userEvent.click(screen.getByRole('button', { name: 'common:btn.cancel' }))
+
+        rerender(<AddKeyModal open={false} {...props} />)
+        rerender(<AddKeyModal open initialKey="missing.b" {...props} />)
+        expect(await screen.findByTestId('localization-add-key-name')).toHaveValue('missing.b')
     })
 
     it('adds no empty key, nor one the messages have already', async () => {
