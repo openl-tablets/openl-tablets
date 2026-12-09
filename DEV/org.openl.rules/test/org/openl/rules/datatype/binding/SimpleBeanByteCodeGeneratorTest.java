@@ -1,6 +1,7 @@
 package org.openl.rules.datatype.binding;
 
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -8,6 +9,10 @@ import static org.junit.jupiter.api.Assertions.fail;
 
 import java.math.BigDecimal;
 import java.math.BigInteger;
+import java.time.Instant;
+import java.time.LocalDateTime;
+import java.time.LocalTime;
+import java.time.Month;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.Map;
@@ -33,6 +38,32 @@ class SimpleBeanByteCodeGeneratorTest {
     void testDate() {
         var fields = getFields(new FieldDescription(Date.class.getName()));
         assertNotNull(getBeanClass("my.test.DateBean", fields));
+    }
+
+    @Test
+    void defaultDateTimesKeepTheirFractionsOfASecond() throws ReflectiveOperationException {
+        var date = new Date(1_600_000_000_123L);
+        var time = LocalTime.of(10, 15, 30, 123_456_789);
+        var dateTime = LocalDateTime.of(2020, Month.SEPTEMBER, 13, 12, 26, 40, 987_654_321);
+        var instant = Instant.ofEpochSecond(1_600_000_000L, 123_456_789);
+        var fields = new HashMap<String, FieldDescription>();
+        fields.put("date", withDefault(Date.class, date));
+        fields.put("time", withDefault(LocalTime.class, time));
+        fields.put("dateTime", withDefault(LocalDateTime.class, dateTime));
+        fields.put("instant", withDefault(Instant.class, instant));
+
+        var clazz = getBeanClass("my.test.DefaultDateTimesBean", fields);
+        var bean = clazz.getDeclaredConstructor().newInstance();
+
+        assertEquals(date, clazz.getMethod("getDate").invoke(bean));
+        assertEquals(time, clazz.getMethod("getTime").invoke(bean));
+        assertEquals(dateTime, clazz.getMethod("getDateTime").invoke(bean));
+        assertEquals(instant, clazz.getMethod("getInstant").invoke(bean));
+    }
+
+    private static FieldDescription withDefault(Class<?> type, Object value) {
+        return new FieldDescription(type.getName(), value, value.toString(), null, null, null, null, null, false,
+                false);
     }
 
     @Test

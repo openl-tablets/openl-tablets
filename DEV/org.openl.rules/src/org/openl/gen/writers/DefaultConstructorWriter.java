@@ -1,7 +1,6 @@
 package org.openl.gen.writers;
 
 import java.lang.reflect.Array;
-import java.text.SimpleDateFormat;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -16,7 +15,6 @@ import java.util.Date;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.SortedMap;
@@ -37,6 +35,7 @@ import org.openl.gen.TypeDescription;
 public class DefaultConstructorWriter extends DefaultBeanByteCodeWriter {
 
     private static final Method STR_CONSTR = Method.getMethod("void <init> (java.lang.String)");
+    private static final Method LONG_CONSTR = Method.getMethod("void <init> (long)");
     private static final Class<?>[] STR_CONSTR_PARAMS = {String.class};
     private static final Method DEF_CONSTR = Method.getMethod("void <init> ()");
     private static final Class<?>[] DEF_CONSTR_PARAMS = {};
@@ -46,11 +45,11 @@ public class DefaultConstructorWriter extends DefaultBeanByteCodeWriter {
     private static final Method ZONE_ID_OF = Method.getMethod("java.time.ZoneId of(java.lang.String)");
     private static final Method ZONED_DATETIME_OF = Method
             .getMethod("java.time.ZonedDateTime of(int, int, int, int, int, int, int, java.time.ZoneId)");
-    private static final Method INSTANT_OF = Method.getMethod("java.time.Instant ofEpochMilli(long)");
+    private static final Method INSTANT_OF = Method.getMethod("java.time.Instant ofEpochSecond(long, long)");
     private static final Method LOCAL_DATE_OF = Method.getMethod("java.time.LocalDate of(int, int, int)");
-    private static final Method LOCAL_TIME_OF = Method.getMethod("java.time.LocalTime of(int, int, int)");
+    private static final Method LOCAL_TIME_OF = Method.getMethod("java.time.LocalTime of(int, int, int, int)");
     private static final Method LOCAL_DATETIME_OF = Method
-            .getMethod("java.time.LocalDateTime of(int, int, int, int, int, int)");
+            .getMethod("java.time.LocalDateTime of(int, int, int, int, int, int, int)");
 
     static {
         boxed.put(Byte.class.getName(), byte.class);
@@ -216,13 +215,11 @@ public class DefaultConstructorWriter extends DefaultBeanByteCodeWriter {
     }
 
     private static void pushDate(GeneratorAdapter mg, Type type, Date value) {
-        // new Date("07/12/2017 12:00:00 AM")
+        // new Date(1499817600000L)
         mg.newInstance(type);
         mg.dup();
-        // SimpleDateFormat is thread-unsafe
-        SimpleDateFormat simpleDateFormat = new SimpleDateFormat("MM/dd/yyyy hh:mm:ss a", Locale.US);
-        mg.push(simpleDateFormat.format(value));
-        mg.invokeConstructor(type, STR_CONSTR);
+        mg.push(value.getTime());
+        mg.invokeConstructor(type, LONG_CONSTR);
     }
 
     private static void pushLocalDate(GeneratorAdapter mg, Type type, LocalDate value) {
@@ -246,7 +243,8 @@ public class DefaultConstructorWriter extends DefaultBeanByteCodeWriter {
     }
 
     private static void pushInstant(GeneratorAdapter mg, Type type, Instant value) {
-        mg.push(value.toEpochMilli());
+        mg.push(value.getEpochSecond());
+        mg.push((long) value.getNano());
         mg.invokeStatic(type, INSTANT_OF);
     }
 
@@ -257,6 +255,7 @@ public class DefaultConstructorWriter extends DefaultBeanByteCodeWriter {
         mg.push(value.getHour());
         mg.push(value.getMinute());
         mg.push(value.getSecond());
+        mg.push(value.getNano());
         mg.invokeStatic(type, LOCAL_DATETIME_OF);
     }
 
@@ -264,6 +263,7 @@ public class DefaultConstructorWriter extends DefaultBeanByteCodeWriter {
         mg.push(value.getHour());
         mg.push(value.getMinute());
         mg.push(value.getSecond());
+        mg.push(value.getNano());
         mg.invokeStatic(type, LOCAL_TIME_OF);
     }
 
