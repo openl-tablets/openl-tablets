@@ -26,6 +26,7 @@ import org.springframework.ldap.core.DirContextAdapter;
 import org.springframework.ldap.core.DirContextOperations;
 import org.springframework.ldap.core.DistinguishedName;
 import org.springframework.ldap.core.support.DefaultDirObjectFactory;
+import org.springframework.ldap.support.LdapUtils;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
@@ -147,34 +148,52 @@ public class LdapToOpenLUserDetailsMapper implements UserDetailsContextMapper {
             String searchRoot = rootDn != null ? rootDn : searchRootFromPrincipal(bindPrincipal);
 
             var context = bindAsUser(bindPrincipal, password);
+            try {
+                return searchAuthorities(context, userData, username, bindPrincipal, searchRoot);
+            } finally {
+                LdapUtils.closeContext(context);
+            }
+        } catch (NamingException e) {
+            log.error(e.getMessage(), e);
+            return null;
+        }
+    }
 
-            var searchControls = new SearchControls();
-            searchControls.setSearchScope(SearchControls.SUBTREE_SCOPE);
-            var searchBaseDn = new DistinguishedName(searchRoot);
+    // Null tells an account that is not found, which falls back to the default authorities.
+    @SuppressWarnings("java:S1168")
+    private Collection<GrantedAuthority> searchAuthorities(DirContext context,
+                                                           DirContextOperations userData,
+                                                           String username,
+                                                           String bindPrincipal,
+                                                           String searchRoot) throws NamingException {
+        var searchControls = new SearchControls();
+        searchControls.setSearchScope(SearchControls.SUBTREE_SCOPE);
+        var searchBaseDn = new DistinguishedName(searchRoot);
 
-            // This search must be done using DirContext with java.naming.ldap.attributes.binary attribute is set to
-            // "objectSid" because in current implementation of ActiveDirectoryLdapAuthenticationProvider the object
-            // "userData"
-            // contains objectSid attribute with String type and is broken.
-            NamingEnumeration<SearchResult> userSearch = context
-                    .search(searchBaseDn, searchFilter, new Object[]{bindPrincipal, username}, searchControls);
+        // This search must be done using DirContext with java.naming.ldap.attributes.binary attribute is set to
+        // "objectSid" because in current implementation of ActiveDirectoryLdapAuthenticationProvider the object
+        // "userData" contains objectSid attribute with String type and is broken.
+        var userSearch = context.search(searchBaseDn, searchFilter, new Object[]{bindPrincipal, username},
+                searchControls);
+        try {
             if (!userSearch.hasMoreElements()) {
                 log.warn("Cannot find account '{}'. Skip nested groups and primary group search.", username);
                 return null;
             }
+        } finally {
             userSearch.close();
+        }
 
-            // Find all groups
-            NamingEnumeration<SearchResult> groupsSearch = context.search(searchBaseDn,
-                    groupFilter,
-                    new Object[]{bindPrincipal, username, userData.getDn()},
-                    searchControls);
-
+        // Find all groups
+        var groupsSearch = context.search(searchBaseDn,
+                groupFilter,
+                new Object[]{bindPrincipal, username, userData.getDn()},
+                searchControls);
+        try {
             // Fill authorities using search result
             return collectAuthorities(groupsSearch, searchRoot, searchBaseDn);
-        } catch (NamingException e) {
-            log.error(e.getMessage(), e);
-            return null;
+        } finally {
+            groupsSearch.close();
         }
     }
 
@@ -195,13 +214,12 @@ public class LdapToOpenLUserDetailsMapper implements UserDetailsContextMapper {
                 authorities.add(new SimpleGrantedAuthority(dn.removeLast().getValue()));
             }
         } catch (PartialResultException e) {
-            groupsSearch.close();
             log.info("Ignoring PartialResultException with message: {}", e.getMessage(), e);
         }
         return authorities;
     }
 
-    private DirContext bindAsUser(String bindPrincipal, String password) throws NamingException {
+    DirContext bindAsUser(String bindPrincipal, String password) throws NamingException {
         var env = new Hashtable<String, String>();
         env.put(Context.SECURITY_AUTHENTICATION, "simple");
         env.put(Context.SECURITY_PRINCIPAL, bindPrincipal);
