@@ -1,5 +1,5 @@
 /**
- * Rules/tables tool handlers — list/get tables and update/append/create them.
+ * Rules/tables tool handlers — list/get tables and update/create them.
  * Owns the shape a table is read and written in (`table-grid.ts`) for these tools;
  * the post-edit tail they share lives in `table-edit.ts`.
  */

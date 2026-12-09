@@ -112,7 +112,6 @@ function traceStackParams(options?: Types.TraceStackOptions): Record<string, unk
     return { view: 'compact', includeTree: options?.includeTree, profileTop: options?.profileTop }
 }
 
-/** The path of a project in the Studio API, by its opaque id. */
 /** The repository a user-supplied id or name names: the exact id, the exact name, then either ignoring case. */
 function matchRepository<R extends { id: string, name: string }>(repositories: R[], idOrName: string): R | undefined {
     const needle = idOrName.toLowerCase()
@@ -122,6 +121,7 @@ function matchRepository<R extends { id: string, name: string }>(repositories: R
         ?? repositories.find(r => r.name.toLowerCase() === needle)
 }
 
+/** The path of a project in the Studio API, by its opaque id. */
 function projectPath(projectId: string): string {
     return `/projects/${encodeURIComponent(projectId)}`
 }

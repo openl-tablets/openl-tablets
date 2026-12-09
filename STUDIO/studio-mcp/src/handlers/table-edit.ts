@@ -1,6 +1,6 @@
 /**
- * The end of every table edit, shared by the full update/append tools
- * (`table-handlers.ts`) and the raw-source edit tool (`table-action-handlers.ts`).
+ * The end of every table write: an update or a creation (`table-handlers.ts`), a property change or a copy
+ * (`table-workflow-handlers.ts`), and an edit of the raw source (`table-action-handlers.ts`).
  *
  * Studio keeps the id of a table while it stays the same table: a move keeps it,
  * and only a rename, or a change of the table's `id` property, gives it a new one,
@@ -21,12 +21,10 @@ const NO_HORIZONTAL_INPUT = 'No input parameter found for horizontal condition'
 const ONE_INPUT_LOOKUP =
     'A SmartLookup or SimpleLookup takes a horizontal input: a lookup of one input, or of vertical inputs only, is a SmartRules or SimpleRules table.'
 /**
- * Read a table back after an edit, with the messages of its compilation.
+ * Read a table back after a write, with the messages of its compilation.
  *
- * The studio's table-edit endpoints (update / append / actions) compile the
- * written module at once only when automatic compilation is on. So after an
- * edit we read the table by id, which makes a subsequent openl_project_status
- * reflect the change. Best-effort:
+ * Studio compiles the written module when the table is read, while automatic compilation is on; with it off, a read
+ * compiles nothing, and the messages are those of the compilation before the write. Best-effort:
  * the edit has already been committed, so a failure here is swallowed (the
  * status simply refreshes on the next table read) and answered as undefined
  * so callers don't claim `recompileTriggered: true` falsely.
@@ -46,7 +44,7 @@ async function readTableBack(
 }
 
 /**
- * Shared post-edit tail for the table-editing tools (update/append/raw edits).
+ * Shared post-edit tail for the table-writing tools (update, creation, property change, copy and raw edits).
  *
  * Reads the table back to trigger the studio recompile (noting a failure with
  * the tool's own verb, e.g. "update"/"edit"), and answers the current `tableId` and its `version`, with the
@@ -59,7 +57,7 @@ async function readTableBack(
  *
  * @param args       the arguments of the edit: the table
  * @param reportedId the id Studio answered for the table, when the edit renamed it
- * @param editVerb   the verb of the edit for the recompile-miss note ("update", "append", "edit")
+ * @param editVerb   the verb of the write for the recompile-miss note ("update", "creation", "edit")
  */
 export async function finishTableEdit(
     client: OpenLClient,
@@ -77,8 +75,7 @@ export async function finishTableEdit(
         )
     }
 
-    // Reading the table back makes openl_project_status reflect the change, also
-    // when automatic compilation is off.
+    // Reading the table back makes openl_project_status reflect the change while automatic compilation is on
     const table = await readTableBack(client, projectId, currentId)
     const recompileTriggered = table !== undefined
     if (!recompileTriggered) {
