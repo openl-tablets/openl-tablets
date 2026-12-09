@@ -149,7 +149,7 @@
         <maven.api.version>3.8.8</maven.api.version>
         <maven.plugin.version>3.16.0</maven.plugin.version>
         <maven.scm.version>2.2.1</maven.scm.version>
-        <plexus-utils.version>4.2.0</plexus-utils.version>
+        <plexus-utils.version>4.3.0</plexus-utils.version>
 
         <!-- Maven Resolver: OpenL Studio downloads the Maven dependencies of rules.xml with it -->
         <maven-resolver.version>2.0.26</maven-resolver.version>
