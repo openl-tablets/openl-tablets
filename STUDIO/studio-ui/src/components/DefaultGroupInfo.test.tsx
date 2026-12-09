@@ -100,6 +100,19 @@ describe('DefaultGroupInfo', () => {
         expect(screen.getByText('Deleted')).toBeInTheDocument()
     })
 
+    it('keeps the tag neutral when the groups failed to load', () => {
+        mockUseDefaultGroup.mockReturnValue({ defaultGroupName: 'Viewers', loading: false, failed: false })
+        mockUseGroups.mockReturnValue({
+            groups: [],
+            loading: false,
+            error: new Error('down'),
+            reloadGroups: vi.fn(),
+        })
+        renderWithContext()
+        expect(screen.getByText('Viewers')).not.toHaveClass('ant-tag-orange')
+        expect(screen.getByText('Viewers')).not.toHaveClass('ant-tag-blue')
+    })
+
     it('renders info icon with tooltip', () => {
         mockUseDefaultGroup.mockReturnValue({ defaultGroupName: 'Viewers', loading: false, failed: false })
         renderWithContext()

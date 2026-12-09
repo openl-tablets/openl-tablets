@@ -6,9 +6,12 @@ import { SystemContext } from '../contexts'
 import { useDefaultGroup } from '../hooks/useDefaultGroup'
 import { useGroups } from '../containers/groups/useGroups'
 
-/** The colour of the tag: neutral while the groups load, orange for a missing group, red for administrators. */
-const tagColorOf = (groupsLoading: boolean, groupNotFound: boolean, isAdminGroup: boolean) => {
-    if (groupsLoading) {
+/**
+ * The colour of the tag: neutral while the groups load or when they failed to load, orange for a missing group, red
+ * for administrators.
+ */
+const tagColorOf = (groupsUnknown: boolean, groupNotFound: boolean, isAdminGroup: boolean) => {
+    if (groupsUnknown) {
         return 'default'
     }
     if (groupNotFound) {
@@ -22,14 +25,14 @@ const tagColorOf = (groupsLoading: boolean, groupNotFound: boolean, isAdminGroup
  * Renders nothing in Single-User mode or when the default group cannot be loaded.
  * Tag is red when the default group is an administrators group.
  * Tag is orange (warning) when the default group name is set but the group no longer exists in the list.
- * Tag is neutral (grey) while groups are still loading to avoid showing wrong color before groups are fetched.
+ * Tag is neutral (grey) while groups are still loading, or when they failed to load, to avoid showing a wrong color.
  */
 export const DefaultGroupInfo: React.FC = () => {
     const { t } = useTranslation()
     const { token } = theme.useToken()
     const { systemSettings, isGroupsManagementEnabled } = useContext(SystemContext)
     const { defaultGroupName, loading, failed } = useDefaultGroup(systemSettings)
-    const { groups, loading: groupsLoading } = useGroups()
+    const { groups, loading: groupsLoading, error: groupsError } = useGroups()
 
     if (!isGroupsManagementEnabled) {
         return null
@@ -41,9 +44,10 @@ export const DefaultGroupInfo: React.FC = () => {
 
     const hasGroup = Boolean(defaultGroupName?.trim())
     const defaultGroup = hasGroup ? groups.find((g) => g.name === defaultGroupName) : undefined
-    const groupNotFound = hasGroup && !groupsLoading && defaultGroup === undefined
+    const groupsUnknown = groupsLoading || groupsError !== null
+    const groupNotFound = hasGroup && !groupsUnknown && defaultGroup === undefined
     const isAdminGroup = defaultGroup?.admin === true
-    const tagColor = tagColorOf(hasGroup && groupsLoading, groupNotFound, isAdminGroup)
+    const tagColor = tagColorOf(hasGroup && groupsUnknown, groupNotFound, isAdminGroup)
     const tag = <Tag color={tagColor}>{defaultGroupName}</Tag>
     const groupTag = groupNotFound
         ? <Tooltip title={t('security:default_group_not_found')}>{tag}</Tooltip>
