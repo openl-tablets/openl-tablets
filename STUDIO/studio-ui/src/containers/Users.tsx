@@ -58,9 +58,15 @@ export const Users: React.FC = () => {
 
     const fetchUsers = async () => {
         setIsLoading(true)
-        const response: UserDetails[] = await apiCall('/users')
-        setUsers(response.map((user, index) => ({ ...user, key: index })))
-        setIsLoading(false)
+        try {
+            const response: unknown = await apiCall('/users')
+            // A failed read was reported by apiCall and keeps the users shown.
+            if (Array.isArray(response)) {
+                setUsers(response)
+            }
+        } finally {
+            setIsLoading(false)
+        }
     }
 
     useEffect(() => {

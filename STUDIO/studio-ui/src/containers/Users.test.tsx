@@ -136,6 +136,16 @@ describe('Users', () => {
         expect(screen.getByText('viewer')).toBeInTheDocument()
     })
 
+    it('stops loading when the users cannot be read', async () => {
+        mockApiCall.mockResolvedValue(undefined)
+
+        const { container } = renderUsers()
+
+        await waitFor(() => expect(mockApiCall).toHaveBeenCalledWith('/users'))
+        await act(() => new Promise(resolve => setTimeout(resolve, 50)))
+        expect(container.querySelector('[aria-busy="true"]')).toBeNull()
+    })
+
     it('renders column headers', async () => {
         await act(async () => {
             renderUsers()
