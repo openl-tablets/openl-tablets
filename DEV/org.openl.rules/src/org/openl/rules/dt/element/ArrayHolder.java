@@ -74,7 +74,7 @@ public class ArrayHolder {
         // A collection, such as a List, gets the values the way a parameter of that type is loaded without formulas.
         var values = new ArrayList<>();
         for (var i = 0; i < Array.getLength(array); i++) {
-            values.add(Array.get(array, i));
+            values.add(ArrayElements.get(array, i));
         }
         return RuleRowHelper.makeAggregate(aggregateType, componentType, values);
     }
