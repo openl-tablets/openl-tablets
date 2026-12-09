@@ -13,7 +13,6 @@ import java.util.Map;
 import java.util.Set;
 import java.util.stream.Collectors;
 
-import lombok.extern.slf4j.Slf4j;
 import org.apache.poi.xssf.streaming.SXSSFSheet;
 import org.apache.poi.xssf.streaming.SXSSFWorkbook;
 
@@ -35,7 +34,6 @@ import org.openl.util.CollectionUtils;
 /**
  * Build the xlsx datatype spreadsheet from the given data type list
  */
-@Slf4j
 public final class ExcelFileBuilder {
 
 
@@ -47,8 +45,9 @@ public final class ExcelFileBuilder {
      *
      * @param projectModel - model of the project.
      * @param outputStream - output stream with models.
+     * @throws IOException when the workbook cannot be written to the stream
      */
-    public static void generateDataTypes(ProjectModel projectModel, OutputStream outputStream) {
+    public static void generateDataTypes(ProjectModel projectModel, OutputStream outputStream) throws IOException {
         writeDataTypes(projectModel, outputStream);
     }
 
@@ -56,25 +55,24 @@ public final class ExcelFileBuilder {
      * Generate spreadsheets with environment.
      *
      * @param outputStream      - output stream with models.
+     * @throws IOException when the workbook cannot be written to the stream
      */
     public static void generateAlgorithmsModule(List<SpreadsheetModel> spreadsheetModels,
                                                 List<DataModel> dataModels,
                                                 OutputStream outputStream,
-                                                EnvironmentModel model) {
+                                                EnvironmentModel model) throws IOException {
         writeAlgorithmsModule(spreadsheetModels, dataModels, outputStream, model);
     }
 
     /**
      * Writing models to Excel file with styles from template.
      */
-    private static void writeDataTypes(ProjectModel projectModel, OutputStream outputStream) {
+    private static void writeDataTypes(ProjectModel projectModel, OutputStream outputStream) throws IOException {
         try (SXSSFWorkbook workbook = ExcelTemplateUtils.getTemplate()) {
             Map<String, TableStyle> stylesMap = ExcelTemplateUtils.extractTemplateInfo(workbook);
             writeDataTypes(projectModel, workbook, stylesMap.get(DATATYPES_SHEET));
             autoSizeSheets(workbook);
             workbook.write(outputStream);
-        } catch (IOException e) {
-            log.error("Error on generating DataTypes workbook occurred.", e);
         }
     }
 
@@ -136,7 +134,7 @@ public final class ExcelFileBuilder {
     private static void writeAlgorithmsModule(List<SpreadsheetModel> spreadsheetModels,
                                               List<DataModel> dataModels,
                                               OutputStream outputStream,
-                                              EnvironmentModel environmentModel) {
+                                              EnvironmentModel environmentModel) throws IOException {
         try (SXSSFWorkbook workbook = ExcelTemplateUtils.getTemplate()) {
             Map<String, TableStyle> stylesMap = ExcelTemplateUtils.extractTemplateInfo(workbook);
             var sprStyle = stylesMap.get(SPR_RESULT_SHEET);
@@ -147,8 +145,6 @@ public final class ExcelFileBuilder {
             writeDataTables(dataModels, workbook, dataTableStyle);
             autoSizeSheets(workbook);
             workbook.write(outputStream);
-        } catch (IOException e) {
-            log.error("Error on generating Spreadsheet workbook occurred.", e);
         }
     }
 
