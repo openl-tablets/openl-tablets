@@ -441,6 +441,43 @@ export const buildGraphModel = (nodes: GraphNode[], patterns?: DateFormats): Gra
     }
 }
 
+/** What a "show only" exploration follows from a table: what it uses, what uses it, or both. */
+export interface Exploration {
+    id: string
+    direction: 'DEPENDENCIES' | 'DEPENDENTS' | 'BOTH'
+    /** The one version a dispatcher is followed through; the others of its versions are left out. */
+    via?: string
+}
+
+/**
+ * The tables an exploration reaches from the table it starts at, that table included.
+ *
+ * <p>From a dispatcher explored through one of its versions only that version is followed, and it is then followed in
+ * full.
+ */
+export const exploredFrom = (explore: Exploration, model: Pick<GraphModel, 'dependencies' | 'dependents'>): Set<string> => {
+    const seen = new Set([explore.id])
+    const queue = [explore.id]
+    // Iterate with for-of (it keeps yielding items pushed during the walk) instead of Array.shift() (O(n)).
+    for (const current of queue) {
+        let next: string[] = []
+        if (explore.direction !== 'DEPENDENTS') {
+            next.push(...(model.dependencies.get(current) ?? []))
+        }
+        if (explore.direction !== 'DEPENDENCIES') {
+            next.push(...(model.dependents.get(current) ?? []))
+        }
+        if (explore.via && current === explore.id) {
+            next = next.filter(id => id === explore.via)
+        }
+        next.filter(id => !seen.has(id)).forEach(id => {
+            seen.add(id)
+            queue.push(id)
+        })
+    }
+    return seen
+}
+
 /**
  * Resolves a table's neighbours in a relation map (uses or used-by) to the visible tables only, bridging across the
  * tables that were filtered out by kind ({@code passThrough}). Tables hidden for any other reason — e.g. excluded by a
