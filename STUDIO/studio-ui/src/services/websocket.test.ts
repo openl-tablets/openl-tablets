@@ -185,6 +185,28 @@ describe('webSocketService', () => {
         expect(webSocketService.getConnectionStatus()).toBe(false)
     })
 
+    it('tells a dropped connection, and subscribes a new destination only once it is back', async () => {
+        const { webSocketService, latestConfig, latestClient } = await loadService()
+        latestConfig().onConnect()
+        webSocketService.subscribe('/topic/a', vi.fn(), 'a')
+        const stompSub = latestClient().subscribe.mock.results[0].value
+        latestClient().subscribe.mockClear()
+
+        // The server went away: stompjs calls onWebSocketClose alone, and refuses any frame until it reconnects
+        latestConfig().onWebSocketClose()
+        expect(webSocketService.getConnectionStatus()).toBe(false)
+        webSocketService.subscribe('/topic/b', vi.fn(), 'b')
+        webSocketService.unsubscribe('a')
+        webSocketService.send('/topic/out', 'hello')
+        expect(latestClient().subscribe).not.toHaveBeenCalled()
+        expect(stompSub.unsubscribe).not.toHaveBeenCalled()
+        expect(latestClient().publish).not.toHaveBeenCalled()
+
+        latestConfig().onConnect()
+        expect(latestClient().subscribe).toHaveBeenCalledTimes(1)
+        expect(latestClient().subscribe).toHaveBeenCalledWith('/topic/b', expect.any(Function), { id: 'b' })
+    })
+
     it('stops scheduling retries after max reconnect attempts', async () => {
         const { webSocketService, latestConfig } = await loadService()
         const connectSpy = vi.spyOn(webSocketService, 'connect')

@@ -47,6 +47,8 @@ class WebSocketService {
             heartbeatOutgoing: 10000,
             onConnect: this.onConnect.bind(this),
             onDisconnect: this.onDisconnect.bind(this),
+            // A connection lost without a DISCONNECT — the server restarted, the network dropped — ends here alone
+            onWebSocketClose: this.onDisconnect.bind(this),
             onStompError: this.onError.bind(this),
         }
 
@@ -88,8 +90,15 @@ class WebSocketService {
         }
     }
 
+    /**
+     * Forgets the connection: until the next connect, no frame is sent, and each subscription waits to be made again.
+     * The subscriptions of the closed session are gone with it, so none is stopped through it.
+     */
     private onDisconnect() {
         this.isConnected = false
+        this.subscriptions.forEach(subscription => {
+            delete subscription.stompSubscription
+        })
     }
 
     private onError() {
