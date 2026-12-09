@@ -169,15 +169,16 @@ public final class OpenApiGenerator {
                 .orElse(false);
     }
 
-    private ObjectMapper createObjectMapper(ClassLoader serviceClassLoader) {
+    private ObjectMapper createObjectMapper(ClassLoader serviceClassLoader) throws OpenApiGenerationException {
         var objectMapperFactoryBean = new ProjectJacksonObjectMapperFactoryBean();
         objectMapperFactoryBean.setRulesDeploy(rulesDeploy);
         objectMapperFactoryBean.setXlsModuleOpenClass((XlsModuleOpenClass) openClass);
         objectMapperFactoryBean.setClassLoader(serviceClassLoader);
         try {
             return objectMapperFactoryBean.createJacksonObjectMapper();
-        } catch (ClassNotFoundException e) { // Never happens
-            throw new IllegalStateException("Failed to create an object mapper", e);
+        } catch (ClassNotFoundException e) {
+            // A class the data binding settings name is missing
+            throw new OpenApiGenerationException("Class '%s' is not found.".formatted(e.getMessage()), e);
         }
     }
 

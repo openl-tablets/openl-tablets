@@ -24,7 +24,7 @@ class OpenApiGeneratorServiceClassTest {
 
     @Test
     void namesAServiceClassThatIsNoInterface() {
-        var e = assertThrows(OpenApiGenerationException.class, () -> generate("java.lang.String"));
+        var e = assertThrows(OpenApiGenerationException.class, () -> generate(serviceClass("java.lang.String")));
 
         assertEquals("Interface is expected for service class 'java.lang.String', but class is found.",
                 e.getMessage());
@@ -32,14 +32,32 @@ class OpenApiGeneratorServiceClassTest {
 
     @Test
     void namesAServiceClassThatIsNotFound() {
-        var e = assertThrows(OpenApiGenerationException.class, () -> generate("org.openl.Missing"));
+        var e = assertThrows(OpenApiGenerationException.class, () -> generate(serviceClass("org.openl.Missing")));
 
         assertEquals("An error is occurred during loading a service class 'org.openl.Missing'. org.openl.Missing",
                 e.getMessage());
     }
 
-    private void generate(String serviceClass) throws Exception {
-        writeProject(serviceClass);
+    @Test
+    void namesARootClassOfTheDataBindingThatIsNotFound() {
+        var e = assertThrows(OpenApiGenerationException.class, () -> generate("""
+                <configuration>
+                    <entry>
+                        <string>databinding.rootClassNames</string>
+                        <string>org.openl.Missing</string>
+                    </entry>
+                </configuration>
+                """));
+
+        assertEquals("Class 'org.openl.Missing' is not found.", e.getMessage());
+    }
+
+    private static String serviceClass(String serviceClass) {
+        return "<serviceClass>%s</serviceClass>".formatted(serviceClass);
+    }
+
+    private void generate(String settings) throws Exception {
+        writeProject(settings);
         var builder = new SimpleProjectEngineFactory.SimpleProjectEngineFactoryBuilder<>();
         builder.setExecutionMode(true);
         builder.setProject(project.toString());
@@ -49,13 +67,13 @@ class OpenApiGeneratorServiceClassTest {
                 .generate();
     }
 
-    private void writeProject(String serviceClass) throws IOException {
+    private void writeProject(String settings) throws IOException {
         Files.copy(RULES, project.resolve("Main.xlsx"));
         Files.writeString(project.resolve("rules-deploy.xml"), """
                 <rules-deploy>
                     <isProvideRuntimeContext>false</isProvideRuntimeContext>
-                    <serviceClass>%s</serviceClass>
+                    %s
                 </rules-deploy>
-                """.formatted(serviceClass));
+                """.formatted(settings));
     }
 }

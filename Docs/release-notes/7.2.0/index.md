@@ -420,6 +420,8 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
   instead of a "file not found" message.
 * Fixed the OpenAPI check failing the whole project with an error when a parameter of the OpenAPI file refers to a
   component that does not exist; it now reports the invalid reference.
+* Fixed OpenAPI generation and the OpenAPI check showing "Failed to create an object mapper" or failing the project when
+  `rules-deploy.xml` names a data binding class that does not exist; the message now names the missing class.
 
 ### OpenL Rule Services
 

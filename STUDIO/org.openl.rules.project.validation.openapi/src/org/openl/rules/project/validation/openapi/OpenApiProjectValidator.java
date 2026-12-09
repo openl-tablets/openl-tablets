@@ -201,7 +201,15 @@ public class OpenApiProjectValidator {
             return validatedCompiledOpenClass;
         }
 
-        var objectMapper = createObjectMapper(context);
+        ObjectMapper objectMapper;
+        try {
+            objectMapper = createObjectMapper(context);
+        } catch (ClassNotFoundException e) {
+            // A class the data binding settings name is missing
+            validatedCompiledOpenClass.addMessage(OpenLMessagesUtils.newErrorMessage(
+                    (OPEN_API_VALIDATION_MSG_PREFIX + "Class '%s' is not found.").formatted(e.getMessage())));
+            return validatedCompiledOpenClass;
+        }
         context.setObjectMapper(objectMapper);
 
         var oldClassLoader = Thread.currentThread().getContextClassLoader();
@@ -254,16 +262,12 @@ public class OpenApiProjectValidator {
         }
     }
 
-    private ObjectMapper createObjectMapper(Context context) {
+    private ObjectMapper createObjectMapper(Context context) throws ClassNotFoundException {
         var objectMapperFactoryBean = new ProjectJacksonObjectMapperFactoryBean();
         objectMapperFactoryBean.setRulesDeploy(context.getRulesDeploy());
         objectMapperFactoryBean.setXlsModuleOpenClass((XlsModuleOpenClass) context.getOpenClass());
         objectMapperFactoryBean.setClassLoader(context.getServiceClassLoader());
-        try {
-            return objectMapperFactoryBean.createJacksonObjectMapper();
-        } catch (ClassNotFoundException e) { // Never happens
-            throw new IllegalStateException("Failed to create an object mapper", e);
-        }
+        return objectMapperFactoryBean.createJacksonObjectMapper();
     }
 
     private Class<?> enhanceWithJAXRS(Context context,

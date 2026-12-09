@@ -1,0 +1,12 @@
+<rules-deploy>
+    <isProvideRuntimeContext>false</isProvideRuntimeContext>
+    <publishers>
+        <publisher>RESTFUL</publisher>
+    </publishers>
+    <configuration>
+        <entry>
+            <string>databinding.rootClassNames</string>
+            <string>org.openl.Missing</string>
+        </entry>
+    </configuration>
+</rules-deploy>
