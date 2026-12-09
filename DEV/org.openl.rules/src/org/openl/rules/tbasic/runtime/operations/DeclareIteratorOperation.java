@@ -1,11 +1,13 @@
 package org.openl.rules.tbasic.runtime.operations;
 
-import java.util.Arrays;
+import java.lang.reflect.Array;
 import java.util.Iterator;
+import java.util.stream.IntStream;
 
 import org.openl.rules.tbasic.runtime.Result;
 import org.openl.rules.tbasic.runtime.ReturnType;
 import org.openl.rules.tbasic.runtime.TBasicContextHolderEnv;
+import org.openl.util.ArrayElements;
 
 /**
  * Created by dl on 9/10/14.
@@ -30,7 +32,7 @@ public class DeclareIteratorOperation extends RuntimeOperation {
 
     private Iterator getIterator(Object param) {
         if (param.getClass().isArray()) {
-            return Arrays.asList((Object[]) param).iterator();
+            return IntStream.range(0, Array.getLength(param)).mapToObj(i -> ArrayElements.get(param, i)).iterator();
         }
 
         // Will never happen, as the type of the variable will be checked at
