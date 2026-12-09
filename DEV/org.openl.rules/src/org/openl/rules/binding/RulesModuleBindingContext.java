@@ -186,9 +186,7 @@ public class RulesModuleBindingContext extends ModuleBindingContext {
     }
 
     private @Nullable IMethodCaller findCaller(String namespace, final String methodName, IOpenClass[] parTypes) {
-        var select = CollectionUtils.findAll(
-                preBinderMethods.values().stream().map(IOpenMethod.class::cast).toList(),
-                e -> Objects.equals(methodName, e.getName()));
+        List<IOpenMethod> select = List.copyOf(preBinderMethods.findByMethodName(methodName));
         IMethodCaller method;
         try {
             method = MethodSearch.findMethod(methodName, parTypes, this, select, true);
