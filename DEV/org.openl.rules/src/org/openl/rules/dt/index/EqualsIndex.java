@@ -8,6 +8,7 @@ import java.util.Objects;
 import java.util.TreeMap;
 
 import lombok.Setter;
+import org.jspecify.annotations.Nullable;
 
 import org.openl.rules.dt.DecisionTableRuleNode;
 import org.openl.rules.dt.DecisionTableRuleNodeBuilder;
@@ -45,7 +46,7 @@ public class EqualsIndex extends ARuleIndex {
     }
 
     /** A new map keyed by values like the given one: sorted for floating-point numbers, hashed for the rest. */
-    static <V> Map<Object, V> newValueMap(Object value) {
+    public static <V> Map<Object, V> newValueMap(@Nullable Object value) {
         if (!NumberUtils.isObjectFloatPointNumber(value)) {
             return new HashMap<>();
         }

@@ -126,6 +126,9 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
   0.10000000000000002.
 * Fixed `roundStrict` returning -9223372036854775807 instead of the smallest Long value for a number at or below -2^63.
 * Fixed `median` returning Infinity when the sum of the two middle values overflows, as in `median(1.7e308, 1.7e308)`.
+* Fixed Rules tables failing to compile with "The element is null" when a condition takes a flag and a list (in or not
+  in the list); such a condition now selects the right rules, also when a "not in" rule comes before an "in" rule of the
+  same value.
 
 ### Server Locale and Charset
 

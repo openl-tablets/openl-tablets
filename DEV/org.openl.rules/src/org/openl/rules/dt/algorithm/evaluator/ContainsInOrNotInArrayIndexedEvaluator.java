@@ -1,30 +1,26 @@
 package org.openl.rules.dt.algorithm.evaluator;
 
 import java.lang.reflect.Array;
-import java.math.BigDecimal;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashMap;
-import java.util.HashSet;
-import java.util.List;
 import java.util.Map;
 import java.util.Set;
-import java.util.TreeMap;
-import java.util.TreeSet;
 
 import lombok.RequiredArgsConstructor;
+import org.jspecify.annotations.Nullable;
 
 import org.openl.domain.IDomain;
 import org.openl.domain.IIntIterator;
 import org.openl.domain.IIntSelector;
-import org.openl.domain.IntArrayIterator;
 import org.openl.rules.dt.DecisionTableRuleNode;
 import org.openl.rules.dt.DecisionTableRuleNodeBuilder;
 import org.openl.rules.dt.IBaseCondition;
+import org.openl.rules.dt.element.ConditionHelper;
 import org.openl.rules.dt.element.ICondition;
 import org.openl.rules.dt.index.ARuleIndex;
 import org.openl.rules.dt.index.EqualsIndex;
 import org.openl.rules.dt.type.BooleanTypeAdaptor;
-import org.openl.rules.helpers.NumberUtils;
 import org.openl.source.IOpenSourceCodeModule;
 import org.openl.vm.IRuntimeEnv;
 
@@ -57,167 +53,101 @@ public class ContainsInOrNotInArrayIndexedEvaluator implements IConditionEvaluat
         return true;
     }
 
+    /**
+     * Builds an index from the values of the lists of the rules.
+     *
+     * <p>A value of a list leads to the rules that select it: those whose list has it and whose flag says "in", those
+     * whose list lacks it and whose flag says "not in", and the rules with an empty list. Any other value leads to the
+     * rules whose flag says "not in" and the rules with an empty list.
+     */
     @Override
     public ARuleIndex makeIndex(ICondition condition, IIntIterator iterator) {
-
         if (iterator.size() < 1) {
             return null;
         }
-
-        Set<Object> allValues = null;
-
-        var copyRules = new DecisionTableRuleNodeBuilder();
-        var valueSets = new ArrayList<Set<?>>();
-
-        var globalComparatorBasedSet = false;
-        var globalSmartFloatComparatorIsUsed = false;
-
+        var rules = new ArrayList<Integer>();
+        Object sample = null;
         while (iterator.hasNext()) {
-
-            var i = iterator.nextInt();
-            copyRules.addRule(i);
-
-            if (condition.isEmpty(i)) {
-                valueSets.add(Set.of());
-                continue;
+            var ruleN = iterator.nextInt();
+            rules.add(ruleN);
+            if (sample == null) {
+                sample = firstValue(condition, ruleN);
             }
-
-            Set<Object> values = null;
-            var valuesArray = condition.getParamValue(1, i);
-
-            var length = Array.getLength(valuesArray);
-            var comparatorBasedSet = false;
-            var smartFloatComparatorIsUsed = false;
-
-            for (var j = 0; j < length; j++) {
-                Object value = Array.get(valuesArray, j);
-                requireComparable(comparatorBasedSet, value);
-                if (allValues == null) {
-                    comparatorBasedSet = NumberUtils.isObjectFloatPointNumber(value);
-                    smartFloatComparatorIsUsed = comparatorBasedSet && !(value instanceof BigDecimal);
-                    allValues = newValueSet(comparatorBasedSet, smartFloatComparatorIsUsed);
-                }
-                if (comparatorBasedSet) {
-                    values = newValueSet(comparatorBasedSet, smartFloatComparatorIsUsed);
-                }
-                allValues.add(value);
-                values.add(value);
-            }
-            globalComparatorBasedSet = globalComparatorBasedSet || comparatorBasedSet;
-            globalSmartFloatComparatorIsUsed = globalSmartFloatComparatorIsUsed || smartFloatComparatorIsUsed;
-            valueSets.add(values);
         }
 
-        var rules = copyRules.makeRulesAry();
-        iterator = new IntArrayIterator(rules);
-
-        Map<Object, DecisionTableRuleNodeBuilder> map = newIndexMap(globalComparatorBasedSet,
-                globalSmartFloatComparatorIsUsed);
+        var ruleValues = new HashMap<Integer, Set<Object>>();
+        Map<Object, DecisionTableRuleNodeBuilder> builders = EqualsIndex.newValueMap(sample);
+        for (var ruleN : rules) {
+            var values = values(condition, ruleN, sample);
+            if (values != null) {
+                ruleValues.put(ruleN, values);
+                values.forEach(value -> builders.computeIfAbsent(value, v -> new DecisionTableRuleNodeBuilder()));
+            }
+        }
 
         var emptyBuilder = new DecisionTableRuleNodeBuilder();
-
-        addRules(condition, iterator, valueSets, allValues, map, emptyBuilder);
-
-        var nodeMap = makeNodes(map, globalComparatorBasedSet, globalSmartFloatComparatorIsUsed);
-
-        return new EqualsIndex(emptyBuilder.makeNode(), nodeMap, null);
-    }
-
-    private static void requireComparable(boolean comparatorBasedSet, Object value) {
-        if (comparatorBasedSet && !(value instanceof Comparable<?>)) {
-            throw new IllegalArgumentException("Illegal state. Index based on comparable interface.");
-        }
-    }
-
-    private static Set<Object> newValueSet(boolean comparatorBasedSet, boolean smartFloatComparatorIsUsed) {
-        if (comparatorBasedSet) {
-            if (smartFloatComparatorIsUsed) {
-                return new TreeSet<>(FloatTypeComparator.getInstance());
+        for (var ruleN : rules) {
+            var values = ruleValues.get(ruleN);
+            if (values == null) {
+                emptyBuilder.addRule(ruleN);
+                builders.values().forEach(builder -> builder.addRule(ruleN));
+            } else if (isIn(condition, ruleN)) {
+                values.forEach(value -> builders.get(value).addRule(ruleN));
+            } else {
+                emptyBuilder.addRule(ruleN);
+                builders.forEach((value, builder) -> {
+                    if (!values.contains(value)) {
+                        builder.addRule(ruleN);
+                    }
+                });
             }
-            return new TreeSet<>();
         }
-        return new HashSet<>();
+
+        Map<Object, DecisionTableRuleNode> nodes = EqualsIndex.newValueMap(sample);
+        builders.forEach((value, builder) -> nodes.put(value, builder.makeNode()));
+        return new EqualsIndex(emptyBuilder.makeNode(), nodes, ConditionHelper.getConditionCastsWithNoCasts());
     }
 
-    private static <V> Map<Object, V> newIndexMap(boolean comparatorBasedSet, boolean smartFloatComparatorIsUsed) {
-        if (comparatorBasedSet) {
-            if (smartFloatComparatorIsUsed) {
-                return new TreeMap<>(FloatTypeComparator.getInstance());
+    private boolean isIn(ICondition condition, int ruleN) {
+        var isIn = condition.getParamValue(0, ruleN);
+        return isIn == null || adaptor.extractBooleanValue(isIn);
+    }
+
+    /** The list of a rule, or {@code null} when the rule selects any value. */
+    private static @Nullable Object list(ICondition condition, int ruleN) {
+        return condition.isEmpty(ruleN) ? null : condition.getParamValue(1, ruleN);
+    }
+
+    private static @Nullable Object firstValue(ICondition condition, int ruleN) {
+        var list = list(condition, ruleN);
+        if (list == null) {
+            return null;
+        }
+        var length = Array.getLength(list);
+        for (var i = 0; i < length; i++) {
+            var value = Array.get(list, i);
+            if (value != null) {
+                return value;
             }
-            return new TreeMap<>();
         }
-        return new HashMap<>();
+        return null;
     }
 
-    private void addRules(ICondition condition,
-                          IIntIterator iterator,
-                          List<Set<?>> valueSets,
-                          Set<Object> allValues,
-                          Map<Object, DecisionTableRuleNodeBuilder> map,
-                          DecisionTableRuleNodeBuilder emptyBuilder) {
-        while (iterator.hasNext()) {
-
-            var i = iterator.nextInt();
-
-            if (condition.isEmpty(i)) {
-
-                emptyBuilder.addRule(i);
-                for (DecisionTableRuleNodeBuilder dtrnb : map.values()) {
-                    dtrnb.addRule(i);
-                }
-                continue;
+    /** The values of the list of a rule, or {@code null} when the rule selects any value. */
+    private static @Nullable Set<Object> values(ICondition condition, int ruleN, @Nullable Object sample) {
+        var list = list(condition, ruleN);
+        if (list == null) {
+            return null;
+        }
+        Set<Object> values = Collections.newSetFromMap(EqualsIndex.newValueMap(sample));
+        var length = Array.getLength(list);
+        for (var i = 0; i < length; i++) {
+            var value = Array.get(list, i);
+            if (value != null) {
+                values.add(value);
             }
-
-            addRule(condition, i, valueSets, allValues, map, emptyBuilder);
         }
-    }
-
-    private void addRule(ICondition condition,
-                         int i,
-                         List<Set<?>> valueSets,
-                         Set<Object> allValues,
-                         Map<Object, DecisionTableRuleNodeBuilder> map,
-                         DecisionTableRuleNodeBuilder emptyBuilder) {
-        var isInObject = condition.getParamValue(0, i);
-        var isIn = isInObject == null || adaptor.extractBooleanValue(isInObject);
-
-        var values = valueSets.get(i);
-
-        if (isIn) {
-
-            for (Object value : values) {
-                addRuleForValue(map, value, emptyBuilder, i);
-            }
-        } else {
-
-            for (Object value : allValues) {
-
-                if (values.contains(value)) {
-                    continue;
-                }
-
-                addRuleForValue(map, value, emptyBuilder, i);
-            }
-
-            emptyBuilder.addRule(i); // !!!!!
-        }
-    }
-
-    private static void addRuleForValue(Map<Object, DecisionTableRuleNodeBuilder> map,
-                                        Object value,
-                                        DecisionTableRuleNodeBuilder emptyBuilder,
-                                        int i) {
-        map.computeIfAbsent(value, v -> new DecisionTableRuleNodeBuilder(emptyBuilder)).addRule(i);
-    }
-
-    private static Map<Object, DecisionTableRuleNode> makeNodes(Map<Object, DecisionTableRuleNodeBuilder> map,
-                                                                boolean comparatorBasedSet,
-                                                                boolean smartFloatComparatorIsUsed) {
-        Map<Object, DecisionTableRuleNode> nodeMap = newIndexMap(comparatorBasedSet, smartFloatComparatorIsUsed);
-        for (Map.Entry<Object, DecisionTableRuleNodeBuilder> element : map.entrySet()) {
-            nodeMap.put(element.getKey(), element.getValue().makeNode());
-        }
-        return nodeMap;
+        return values;
     }
 
     @Override
