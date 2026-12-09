@@ -935,8 +935,16 @@ public final class XlsSheetsMatcher {
             return false;
         }
         return cellStyle.getTopBorderColor() == 0 && cellStyle.getRightBorderColor() == 0
-                && cellStyle.getFillBackgroundColor() == 0
-                && cellStyle.getFillForegroundColor() == 0;
+                && isDefaultFillColor(cellStyle.getFillBackgroundColor())
+                && isDefaultFillColor(cellStyle.getFillForegroundColor());
+    }
+
+    /**
+     * Tells whether an .xls fill color is the default one: the default style of an .xls workbook paints with the
+     * automatic color.
+     */
+    private static boolean isDefaultFillColor(short color) {
+        return color == 0 || color == HSSFColor.HSSFColorPredefined.AUTOMATIC.getIndex();
     }
 
     private static boolean hasDefaultXSSFColors(XSSFCellStyle xssfCellStyle) {

@@ -8,6 +8,7 @@ import java.nio.file.Path;
 import java.util.Iterator;
 import java.util.function.Consumer;
 
+import org.apache.poi.hssf.usermodel.HSSFWorkbook;
 import org.apache.poi.openxml4j.util.ZipSecureFile;
 import org.apache.poi.ss.usermodel.Font;
 import org.apache.poi.ss.usermodel.Sheet;
@@ -105,6 +106,21 @@ class XlsSheetsMatcherTest {
                     plain,
                     workbook,
                     sheetWithFont(workbook, font -> font.setTypeOffset(Font.SS_SUPER))));
+        }
+    }
+
+    /** A blank .xls cell with the default style is empty, as a blank .xlsx one is. */
+    @Test
+    void hasChanges_takesABlankXlsCellWithTheDefaultStyleAsEmpty() throws IOException {
+        try (var workbook = new HSSFWorkbook()) {
+            var sheet = workbook.createSheet();
+            sheet.createRow(0).createCell(0).setCellValue("x");
+            var other = workbook.createSheet();
+            other.createRow(0).createCell(0).setCellValue("x");
+            other.createRow(4).createCell(1);
+
+            assertTrue(XlsSheetsMatcher.isUnstyled(other.getRow(4).getCell(1)));
+            assertFalse(XlsSheetsMatcher.hasChanges(workbook, sheet, workbook, other));
         }
     }
 
