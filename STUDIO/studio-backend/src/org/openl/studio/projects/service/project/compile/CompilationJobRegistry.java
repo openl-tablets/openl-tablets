@@ -1,8 +1,9 @@
 package org.openl.studio.projects.service.project.compile;
 
 import java.util.Optional;
-import jakarta.annotation.Nullable;
-import jakarta.validation.constraints.NotNull;
+
+import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
 
 import org.openl.rules.ui.ProjectModel;
 import org.openl.rules.workspace.ProjectId;
@@ -24,8 +25,8 @@ public interface CompilationJobRegistry {
      * @param model     project model whose compilation should be tracked
      * @return the current compilation job for the supplied project
      */
-    @NotNull
-    CompilationJob acquire(@NotNull ProjectId projectId, @NotNull ProjectModel model);
+    @NonNull
+    CompilationJob acquire(@NonNull ProjectId projectId, @NonNull ProjectModel model);
 
     /**
      * Look up the current compilation job for the given project and branch without
@@ -38,6 +39,6 @@ public interface CompilationJobRegistry {
      * @return job tracking the active compilation for this project/branch, or empty when no
      *         matching compilation has been registered
      */
-    @NotNull
-    Optional<CompilationJob> find(@NotNull ProjectId projectId, @Nullable String branch);
+    @NonNull
+    Optional<CompilationJob> find(@NonNull ProjectId projectId, @Nullable String branch);
 }

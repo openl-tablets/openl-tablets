@@ -2,12 +2,11 @@ package org.openl.studio.projects.service.project.compile;
 
 import java.util.Objects;
 import java.util.Optional;
-import jakarta.annotation.Nullable;
-import jakarta.validation.constraints.NotNull;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
 import org.springframework.context.event.EventListener;
 import org.springframework.stereotype.Component;
 
@@ -45,13 +44,7 @@ public class CompilationJobRegistryImpl implements CompilationJobRegistry {
 
     private final WebStudio webStudio;
 
-    private record Entry(
-            @NotNull
-            ProjectId projectId,
-            @Nullable
-            String branch,
-            @NotNull
-            CompilationJobImpl job) {
+    private record Entry(@NonNull ProjectId projectId, @Nullable String branch, @NonNull CompilationJobImpl job) {
 
         boolean canReuse(ProjectId projectId, ProjectModel model) {
             return this.projectId.equals(projectId)
@@ -70,8 +63,8 @@ public class CompilationJobRegistryImpl implements CompilationJobRegistry {
     }
 
     @Override
-    @NotNull
-    public synchronized CompilationJob acquire(@NotNull ProjectId projectId, @NotNull ProjectModel model) {
+    @NonNull
+    public synchronized CompilationJob acquire(@NonNull ProjectId projectId, @NonNull ProjectModel model) {
         var previous = entry;
         if (previous != null && previous.canReuse(projectId, model)) {
             return previous.job();
@@ -109,8 +102,8 @@ public class CompilationJobRegistryImpl implements CompilationJobRegistry {
     }
 
     @Override
-    @NotNull
-    public synchronized Optional<CompilationJob> find(@NotNull ProjectId projectId, @Nullable String branch) {
+    @NonNull
+    public synchronized Optional<CompilationJob> find(@NonNull ProjectId projectId, @Nullable String branch) {
         var current = entry;
         if (current != null
                 && current.projectId().equals(projectId)
