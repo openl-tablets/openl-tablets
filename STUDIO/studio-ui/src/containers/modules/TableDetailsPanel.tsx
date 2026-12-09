@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { Button, Descriptions, Empty, Select, Skeleton, Space, Tooltip } from 'antd'
 import {
@@ -8,10 +9,10 @@ import {
 } from '@ant-design/icons'
 import { useTheme } from 'antd-style'
 import type { ProjectProperty } from 'types/tables'
-import type { PropertyInheritance, TableDetails, TablePropertyDetail } from '../../services/modules'
-import { keptTableDetails, readTableDetails } from '../../services/keptReads'
+import type { PropertyInheritance, TablePropertyDetail } from '../../services/modules'
+import { tableDetailsQuery } from '../../services/keptReads'
+import { queryClient } from '../../services/queryClient'
 import { getProjectProperties } from '../../services/projects'
-import { useReadAgain } from '../../hooks/useReadAgain'
 import { updateTableProperties } from '../../services/tables'
 import { notifyLoadFailure } from '../../services/apiCall'
 import { booleanText, storedSetting } from '../../utils/localStore'
@@ -109,14 +110,19 @@ export const TableDetailsPanel = ({
     const theme = useTheme()
     const [open, setOpen] = useStoredSetting(openSetting)
     const { size: width, startResize } = useDragSize(WIDTH_STORAGE_KEY, 'left', WIDTH)
-    // The details of the table as they were read moments ago: shown in the first frame, not after it.
-    const [details, setDetails] = useState<TableDetails | null>(
-        () => (tableId === null ? null : keptTableDetails(projectId, tableId, moduleName) ?? null))
-    // Which table the details on screen were read for: another table shows nothing until its own are read.
-    const detailsOf = useRef<string | null>(details === null ? null : tableId)
-    const [loading, setLoading] = useState(false)
-    // The table whose details could not be read: the failure is told, never shown as a table without properties.
-    const [failedOf, setFailedOf] = useState<string | null>(null)
+    // The details of the table as they were read moments ago are shown in the first frame, not after it. While the
+    // module's own list does not name the table, they are not read: writing the properties rewrites the table, and
+    // what it now says is read once the list names it again — the write made the details stale — and what is shown
+    // stays until then. Another table shows nothing until its own are read.
+    const detailsRead = useQuery({
+        ...tableDetailsQuery(projectId, tableId ?? '', moduleName),
+        enabled: open && tableId !== null && listed,
+    }, queryClient)
+    // A failure is told, never shown as a table without properties.
+    const failed = tableId !== null && detailsRead.isError
+    const details = open && tableId !== null && !failed ? detailsRead.data ?? null : null
+    // Read again after a change, the details on screen no longer describe the table: they make way for the read.
+    const loading = detailsRead.isFetching && (detailsRead.isPending || detailsRead.isStale)
     const [editing, setEditing] = useState(false)
     const [saving, setSaving] = useState(false)
     // Only what the reader touched: a value they wrote, or nothing at all for a property they took away.
@@ -142,56 +148,12 @@ export const TableDetailsPanel = ({
         title: { fontSize: theme.fontSizeSM, lineHeight: theme.lineHeightSM },
     }), [theme])
 
-    const detailsReadAgain = useReadAgain(`${projectId} ${tableId}`)
-    // Laid out before the frame is painted, so details kept from moments ago show in the frame that selects the table.
-    useLayoutEffect(() => {
-        if (!open || tableId === null) {
-            setDetails(null)
-            return
+    const { error } = detailsRead
+    useEffect(() => {
+        if (error !== null) {
+            notifyLoadFailure(t('browser.module.details_load_failed'), error)
         }
-        if (!listed) {
-            if (detailsOf.current !== tableId) {
-                setDetails(null)
-            }
-            setLoading(false)
-            return
-        }
-        // Details read moments ago are shown at once, as they were read then; read again, they are asked for.
-        const fresh = detailsReadAgain()
-        const known = fresh ? undefined : keptTableDetails(projectId, tableId, moduleName)
-        if (known !== undefined) {
-            detailsOf.current = tableId
-            setDetails(known)
-            setLoading(false)
-            return
-        }
-        let dropped = false
-        setLoading(true)
-        readTableDetails(projectId, tableId, moduleName, { fresh })
-            .then(read => {
-                if (!dropped) {
-                    detailsOf.current = tableId
-                    setDetails(read)
-                    setFailedOf(null)
-                }
-            })
-            .catch((error: unknown) => {
-                if (!dropped) {
-                    setDetails(null)
-                    setFailedOf(tableId)
-                    notifyLoadFailure(t('browser.module.details_load_failed'), error)
-                }
-            })
-            .finally(() => {
-                if (!dropped) {
-                    setLoading(false)
-                }
-            })
-        return () => {
-            dropped = true
-        }
-    }, [projectId, tableId, moduleName, open, listed, detailsReadAgain, t])
-    const failed = failedOf !== null && failedOf === tableId
+    }, [error, t])
 
     // What is being written belongs to the table it was written on: another table is read afresh. The id a refused
     // save sent the screen to is the same table, renamed by its cells, so what the reader wrote stays there.

@@ -7,7 +7,6 @@ import {
     keptModuleTables,
     keptProject,
     keptProjectRead,
-    keptTableDetails,
     keepTableMessages,
     keptTableWindow,
     readDesignRepositories,
@@ -17,11 +16,11 @@ import {
     readProject,
     readProjectFiles,
     readModuleTables,
-    projectMigrationQuery,
-    readTableDetails,
-    tableTestsQuery,
     readTableWindow,
     readTagTypes,
+    projectMigrationQuery,
+    tableDetailsQuery,
+    tableTestsQuery,
 } from './keptReads'
 import { getMavenProjects } from './mavenDependencies'
 import { getProjectMigration } from './migration'
@@ -314,16 +313,16 @@ describe('the reads kept for the next screen', () => {
         vi.mocked(getTableTests).mockResolvedValue([])
 
         const window = await readTableWindow('p1', 't1', 'Rates')
-        const details = await readTableDetails('p1', 't1', 'Rates')
+        const details = await queryClient.query(tableDetailsQuery('p1', 't1', 'Rates'))
         const tests = await queryClient.query(tableTestsQuery('p1', 't1', 'Rates', true))
         await readTableWindow('p1', 't1', 'Rates')
-        await readTableDetails('p1', 't1', 'Rates', { fresh: true })
+        await queryClient.query({ ...tableDetailsQuery('p1', 't1', 'Rates'), staleTime: 0 })
 
         expect(getRawTable).toHaveBeenCalledTimes(1)
         expect(getRawTable).toHaveBeenCalledWith('p1', 't1', { module: 'Rates', maxRows: 250, metaInfo: true, runState: true })
         expect(getTableDetails).toHaveBeenCalledTimes(2)
         expect(keptTableWindow('p1', 't1', 'Rates')).toBe(window)
-        expect(keptTableDetails('p1', 't1', 'Rates')).toEqual(details)
+        expect(queryClient.getQueryData(tableDetailsQuery('p1', 't1', 'Rates').queryKey)).toBe(details)
         expect(queryClient.getQueryData(tableTestsQuery('p1', 't1', 'Rates', true).queryKey)).toBe(tests)
         expect(queryClient.getQueryData(tableTestsQuery('p1', 't1', 'Rates', false).queryKey)).toBeUndefined()
     })

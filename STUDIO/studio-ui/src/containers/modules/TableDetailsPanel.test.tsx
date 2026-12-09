@@ -9,7 +9,7 @@ import { updateTableProperties } from '../../services/tables'
 import { TableDetailsPanel } from './TableDetailsPanel'
 import type { Written } from './TableEditor'
 import { forgetWorkspaceReads } from '../../services/keptReads'
-import { notifyLoadFailure } from '../../services/apiCall'
+import { notifyLoadFailure, WORKSPACE_CHANGED_EVENT } from '../../services/apiCall'
 
 vi.mock('../../services/modules', () => ({ getTableDetails: vi.fn() }))
 vi.mock('../../services/projects', () => ({ getProjectProperties: vi.fn() }))
@@ -497,7 +497,9 @@ describe('TableDetailsPanel', () => {
         const view = await draw()
         expect(getTableDetails).toHaveBeenCalledTimes(1)
 
-        // The module is being compiled again: what is shown stays, and nothing is asked for yet.
+        // A write tells the workspace it changed, and the module is being compiled again: what is shown stays, and
+        // nothing is asked for yet.
+        window.dispatchEvent(new Event(WORKSPACE_CHANGED_EVENT))
         view.rerender(panel({ listed: false }))
         await settle()
         expect(getTableDetails).toHaveBeenCalledTimes(1)
