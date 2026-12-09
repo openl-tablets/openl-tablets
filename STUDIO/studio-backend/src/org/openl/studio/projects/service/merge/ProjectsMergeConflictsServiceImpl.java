@@ -840,10 +840,10 @@ public class ProjectsMergeConflictsServiceImpl implements ProjectsMergeConflicts
             }
         }
 
-        // If not found, try our commit
+        // If not found, try our commit. Both are read as the conflict recorded them: when the current branch is sent,
+        // the side of the editor named ours is their commit.
         if (module == null) {
-            var oursCommit = commitOf(mergeConflictInfo, ConflictBase.OURS);
-            try (var fileItem = repository.readHistory(rulesXmlFile, oursCommit)) {
+            try (var fileItem = repository.readHistory(rulesXmlFile, conflictDetails.yourCommit())) {
                 if (fileItem != null) {
                     module = getModule(fileItem, moduleInternalPath);
                 }

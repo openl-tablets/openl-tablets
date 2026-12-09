@@ -1325,6 +1325,44 @@ class ProjectsMergeConflictsServiceImplTest {
         verify(context.repository(), never()).save(any(FileData.class), any(), any());
     }
 
+    /**
+     * A module of a resolved workbook that only the user's own rules.xml declares is declared again when the user
+     * sends the current branch: their rules.xml is read first, then the user's.
+     */
+    @Test
+    void aModuleOnlyTheUsersDescriptorDeclaresIsDeclaredAgainWhenTheCurrentBranchIsSent() throws Exception {
+        var context = givenResolutionOfADeclaredModuleInto(mock(MergeChangesService.class), descriptor("Other.xlsx"));
+        var repository = context.repository();
+        when(repository.readHistory(anyString(), eq("ours")))
+                .thenAnswer(invocation -> new FileItem(invocation.<String>getArgument(0),
+                        new ByteArrayInputStream(new byte[0])));
+        when(repository.readHistory("rules/rules.xml", "theirs")).thenAnswer(invocation -> new FileItem(
+                "rules/rules.xml", new ByteArrayInputStream(descriptor("Other.xlsx").getBytes())));
+        when(repository.readHistory("rules/rules.xml", "ours")).thenAnswer(invocation -> new FileItem(
+                "rules/rules.xml", new ByteArrayInputStream(descriptor("DeletedOurs.xlsx").getBytes())));
+        var sent = context.conflict();
+        var export = MergeConflictInfo.builder()
+                .details(sent.details())
+                .project(sent.project())
+                .mergeBranchFrom(sent.mergeBranchFrom())
+                .mergeBranchTo(sent.mergeBranchTo())
+                .currentBranch(sent.mergeBranchFrom())
+                .build();
+        @SuppressWarnings("unchecked")
+        ArgumentCaptor<List<FileItem>> saved = ArgumentCaptor.forClass(List.class);
+
+        context.service().resolveConflicts(export,
+                List.of(new FileConflictResolution(FIRST_FILE, ConflictResolutionStrategy.THEIRS),
+                        new FileConflictResolution(SECOND_FILE, ConflictResolutionStrategy.THEIRS)),
+                Map.of(),
+                "Resolved");
+
+        verify(repository).save(any(FileData.class), saved.capture(), eq(ChangesetType.DIFF));
+        var descriptor = ProjectDescriptor.read(saved.getValue().getFirst().getStream());
+        assertEquals(List.of("Other.xlsx", "DeletedOurs.xlsx"),
+                descriptor.getModules().stream().map(Module::getRulesRootPath).toList());
+    }
+
     /** Their rules.xml that cannot be read declares no module: the module is looked for in the user's rules.xml. */
     @Test
     void aModuleIsLookedForInTheUsersDescriptorWhenTheirsCannotBeRead() throws Exception {
