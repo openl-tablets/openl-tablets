@@ -91,11 +91,12 @@ public final class OpenApiGenerator {
             RulesInstantiationStrategy instantiationStrategy) throws RulesInstantiationException, OpenApiGenerationException {
         final var serviceClassName = Optional.ofNullable(rulesDeploy)
                 .map(RulesDeploy::getServiceClass)
-                .map(StringUtils::trimToNull);
+                .map(StringUtils::trimToNull)
+                .orElse(null);
 
-        if (serviceClassName.isPresent()) {
+        if (serviceClassName != null) {
             try {
-                var serviceClass = compiledOpenClass.getClassLoader().loadClass(serviceClassName.get());
+                var serviceClass = compiledOpenClass.getClassLoader().loadClass(serviceClassName);
                 if (serviceClass.isInterface()) {
                     return serviceClass;
                 }
