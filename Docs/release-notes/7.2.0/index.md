@@ -36,6 +36,8 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
 * Opening a comparison of a revision reads the project history once instead of twice.
 * Starting or closing a comparison no longer makes the open windows read their data again.
 * The confirmation of deleting a tag type is translated and names the tag type.
+* Opening or refreshing the projects of a local design repository reads each project folder once instead of twice when
+  its revision is checked.
 
 ### OpenL Maven Plugin
 

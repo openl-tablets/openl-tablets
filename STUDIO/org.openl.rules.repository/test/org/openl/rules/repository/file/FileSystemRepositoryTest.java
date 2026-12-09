@@ -45,6 +45,27 @@ class FileSystemRepositoryTest {
     @TempDir
     Path tmpDir;
 
+    /** A local folder is found at its current version only, which its files make. */
+    @Test
+    void aLocalFolderIsFoundAtItsCurrentVersionOnly() throws IOException {
+        var repo = new LocalRepository();
+        repo.setRoot(tmpDir);
+        repo.initialize();
+        assertSave(repo, "project/rules.xml", "<project/>");
+        var current = repo.check("project").getVersion();
+
+        assertNotNull(current);
+        assertEquals(current, repo.checkHistory("project", current).getVersion());
+        assertNull(repo.checkHistory("project", "older"));
+        assertNotNull(repo.checkHistory("project", null));
+        assertNull(repo.checkHistory("absent", current));
+        try (var item = repo.readHistory("project/rules.xml", null)) {
+            assertEquals("<project/>", new String(item.getStream().readAllBytes(), StandardCharsets.UTF_8));
+        }
+        assertNull(repo.readHistory("project/rules.xml", "older"));
+        assertNull(repo.readHistory("absent.xml", null));
+    }
+
     /**
      * A file the file system refuses to change is reported by its name, and stays as it is. Its folder is made
      * read-only here: on Windows a file Excel holds open is refused the same way. A file of such a folder is still

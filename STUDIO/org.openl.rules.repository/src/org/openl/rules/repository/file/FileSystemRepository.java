@@ -52,6 +52,7 @@ import org.openl.rules.repository.common.ChangesMonitor;
 import org.openl.util.FileLockedException;
 import org.openl.util.FileReplacement;
 import org.openl.util.FileUtils;
+import org.openl.util.IOUtils;
 
 /**
  * A simple implementation of a file-system-based repository. This repository does not support versioning.
@@ -528,18 +529,23 @@ public class FileSystemRepository implements Repository, IgnoringRepository, Clo
 
     @Override
     public @Nullable FileData checkHistory(String name, String version) throws IOException {
-        if (version == null || Objects.equals(version, getVersion(name))) {
-            return check(name);
-        }
-        return null;
+        var data = check(name);
+        return data == null || isAt(data, version) ? data : null;
     }
 
     @Override
     public @Nullable FileItem readHistory(String name, String version) throws IOException {
-        if (version == null || Objects.equals(version, getVersion(name))) {
-            return read(name);
+        var item = read(name);
+        if (item == null || isAt(item.getData(), version)) {
+            return item;
         }
+        IOUtils.closeQuietly(item.getStream());
         return null;
+    }
+
+    /** Whether the file is at the version given, or any version is asked for. */
+    private static boolean isAt(FileData data, @Nullable String version) {
+        return version == null || version.equals(data.getVersion());
     }
 
     @Override
