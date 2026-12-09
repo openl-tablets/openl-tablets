@@ -186,9 +186,17 @@ const LocalizationScreen = () => {
     const branch = project?.branch ?? null
     const read = project !== null
     const modulesReadAgain = useReadAgain(projectId)
+    // A read of the branch left behind that answers late does not take the place of the modules of this one.
     useEffect(() => {
-        if (read) {
-            readModules(projectId, { fresh: modulesReadAgain() }).then(setModules).catch(() => setModules([]))
+        if (!read) {
+            return undefined
+        }
+        let current = true
+        readModules(projectId, { fresh: modulesReadAgain() })
+            .then(loaded => current && setModules(loaded))
+            .catch(() => current && setModules([]))
+        return () => {
+            current = false
         }
     }, [projectId, read, branch, modulesReadAgain])
     const reread = useCallback(() => setReadToken(token => token + 1), [])

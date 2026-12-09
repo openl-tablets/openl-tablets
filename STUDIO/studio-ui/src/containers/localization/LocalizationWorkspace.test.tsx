@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { App as AntApp } from 'antd'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
@@ -48,6 +48,23 @@ vi.mock('../../services/localization', async importOriginal => ({
     fetchMessages: vi.fn(),
 }))
 vi.mock('../../hooks/useLiveProjectChanges', () => ({ useLiveProjectChanges: vi.fn() }))
+
+// The header is drawn as it is; what the screen hands it is kept, so that a test can switch the branch through it.
+interface HeaderProps {
+    modules?: { name: string }[] | null
+    onBranchSwitched?: () => void
+}
+const header: { props: HeaderProps } = vi.hoisted(() => ({ props: {} }))
+vi.mock('../projects/ProjectScreenHeader', async importOriginal => {
+    const actual = await importOriginal<typeof import('../projects/ProjectScreenHeader')>()
+    return {
+        ...actual,
+        ProjectScreenHeader: (props: Parameters<typeof actual.ProjectScreenHeader>[0]) => {
+            header.props = props
+            return <actual.ProjectScreenHeader {...props} />
+        },
+    }
+})
 
 // The header, the compilation and the problems of the project have screens and tests of their own.
 vi.mock('../modules/ModuleActionBar', () => ({ ModuleActionBar: () => null }))
@@ -114,6 +131,24 @@ describe('LocalizationWorkspace', () => {
         // The project of the trail is the switcher of the module page, not a link of its own.
         expect(within(header).getByTestId('crumb-project')).toBeInTheDocument()
         expect(within(header).getByTestId('module-switcher')).toBeInTheDocument()
+    })
+
+    it('follows the modules of the branch switched to, whichever read answers last', async () => {
+        let answerFirst!: (modules: { name: string }[]) => void
+        vi.mocked(getProject).mockResolvedValue({ ...project(), branch: 'main' })
+        vi.mocked(listModules).mockReturnValueOnce(new Promise(resolve => {
+            answerFirst = resolve
+        }) as never)
+        renderScreen()
+        await waitFor(() => expect(listModules).toHaveBeenCalledTimes(1))
+
+        vi.mocked(getProject).mockResolvedValue({ ...project(), branch: 'dev' })
+        vi.mocked(listModules).mockResolvedValueOnce([{ name: 'Dev' }] as never)
+        act(() => header.props.onBranchSwitched!())
+        await waitFor(() => expect(header.props.modules).toEqual([{ name: 'Dev' }]))
+
+        await act(async () => answerFirst([{ name: 'Main' }]))
+        expect(header.props.modules).toEqual([{ name: 'Dev' }])
     })
 
     it('only shows the messages of a project the user may not write to, as the project tells it', async () => {
