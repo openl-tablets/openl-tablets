@@ -238,6 +238,7 @@ public class ProjectFilesServiceImpl implements ProjectFilesService {
             var source = findExistingArtefact(current, sourcePath);
             requirePermission(source, BasePermission.READ);
             requireNotPlacedIntoItself(source, sourcePath, destinationPath, "file.copy.into.itself.message");
+            requireFree(current, destinationPath, "file.copy.failed.message");
             lockForEditing(root, destinationPath);
             var targetFolder = resolveOrCreateFolders(root, current, destinationPath,
                     true, "file.copy.path.conflict.message");
@@ -263,6 +264,7 @@ public class ProjectFilesServiceImpl implements ProjectFilesService {
             requirePermission(source, BasePermission.READ);
             requirePermission(source, BasePermission.DELETE);
             requireNotPlacedIntoItself(source, sourcePath, destinationPath, "file.move.into.itself.message");
+            requireFree(current, destinationPath, "file.move.failed.message");
             keepDescriptor(root, sourcePath);
             lockForEditing(root, sourcePath, destinationPath);
             var targetFolder = resolveOrCreateFolders(root, current, destinationPath,
@@ -897,6 +899,16 @@ public class ProjectFilesServiceImpl implements ProjectFilesService {
         if (source.isFolder()
                 && (destinationPath.equals(sourcePath) || destinationPath.startsWith(sourcePath + "/"))) {
             throw new ConflictException(messageKey, sourcePath);
+        }
+    }
+
+    /**
+     * Refuses a copy or a move onto a path that holds a file or a folder already, before anything is written: a
+     * folder copied there would be merged into the one standing there, or copied only in part.
+     */
+    private static void requireFree(AProjectFolder current, String destinationPath, String messageKey) {
+        if (findArtefactByPath(current, destinationPath) != null) {
+            throw new ConflictException(messageKey);
         }
     }
 

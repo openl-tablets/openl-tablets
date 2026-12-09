@@ -31,6 +31,7 @@ import org.openl.rules.repository.api.UserInfo;
 import org.openl.rules.rest.acl.service.AclProjectsHelper;
 import org.openl.rules.workspace.WorkspaceUserImpl;
 import org.openl.rules.workspace.dtr.DesignTimeRepository;
+import org.openl.studio.common.exception.ConflictException;
 import org.openl.studio.common.exception.NotFoundException;
 import org.openl.studio.common.validation.BeanValidationProvider;
 import org.openl.studio.projects.model.files.FsNode;
@@ -107,6 +108,34 @@ class ProjectFilesWorkingCopyTest {
         assertThrows(NotFoundException.class, () -> service.getResource(root, "rules/Rating/rate.md", null));
         assertEquals(List.of("rate.md"), namesUnder("rules/Rating/Factors"));
         assertEquals(List.of("rate.md"), namesUnder("rules/Rating"));
+    }
+
+    /** A folder copied onto a path that holds something already is refused, and neither folder changes. */
+    @Test
+    void aFolderIsNotCopiedOntoAnExistingFolder() {
+        service.createResource(root, "rules/Source/one.md", content("one"), true);
+        service.createResource(root, "rules/Target/two.md", content("two"), true);
+
+        var refused = assertThrows(ConflictException.class,
+                () -> service.copyResource(root, "rules/Source", "rules/Target"));
+
+        assertEquals("openl.error.409.file.copy.failed.message", refused.getErrorCode());
+        assertEquals(List.of("two.md"), namesUnder("rules/Target"));
+        assertEquals(List.of("one.md"), namesUnder("rules/Source"));
+    }
+
+    /** A folder moved onto a path that holds something already is refused, and stays where it is. */
+    @Test
+    void aFolderIsNotMovedOntoAnExistingFolder() {
+        service.createResource(root, "rules/Source/one.md", content("one"), true);
+        service.createResource(root, "rules/Target/two.md", content("two"), true);
+
+        var refused = assertThrows(ConflictException.class,
+                () -> service.moveResource(root, "rules/Source", "rules/Target"));
+
+        assertEquals("openl.error.409.file.move.failed.message", refused.getErrorCode());
+        assertEquals(List.of("two.md"), namesUnder("rules/Target"));
+        assertEquals(List.of("one.md"), namesUnder("rules/Source"));
     }
 
     /** An extension is matched regardless of its case, whatever language the server runs in. */

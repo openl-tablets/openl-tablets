@@ -126,7 +126,8 @@ public interface ProjectFilesService {
     void deleteResource(@NotNull FileRoot root, @NotBlank String path, @Nullable String expectedVersion);
 
     /**
-     * Copy a file resource to a new location within the mount.
+     * Copy a file resource to a new location within the mount. A destination that holds a file or a folder
+     * already is refused, and nothing is copied.
      *
      * @param root            the file root
      * @param sourcePath      mount-relative path to the source file (e.g. "folder/rules.xlsx")
@@ -135,7 +136,8 @@ public interface ProjectFilesService {
     void copyResource(@NotNull FileRoot root, @NotBlank String sourcePath, @NotBlank String destinationPath);
 
     /**
-     * Move (or rename) a file resource to a new location within the mount.
+     * Move (or rename) a file resource to a new location within the mount. A destination that holds a file or a
+     * folder already is refused, and nothing is moved.
      *
      * @param root            the file root
      * @param sourcePath      mount-relative path to the source file (e.g. "folder/rules.xlsx")

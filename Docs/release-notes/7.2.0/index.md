@@ -379,6 +379,8 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
   access settings denied the user that right.
 * Fixed uploading a ZIP archive with `createFolders=false`, which created a missing target folder instead of refusing
   the upload.
+* Fixed copying or moving a folder onto an existing file or folder, which merged the two folders or left them partly
+  copied; it is now refused and nothing changes.
 
 ### OpenL Rule Services
 
