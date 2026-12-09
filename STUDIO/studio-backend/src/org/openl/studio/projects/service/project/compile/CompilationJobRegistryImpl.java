@@ -2,7 +2,6 @@ package org.openl.studio.projects.service.project.compile;
 
 import java.util.Objects;
 import java.util.Optional;
-import java.util.concurrent.atomic.AtomicReference;
 import jakarta.annotation.Nullable;
 import jakarta.validation.constraints.NotNull;
 
@@ -54,7 +53,7 @@ public class CompilationJobRegistryImpl implements CompilationJobRegistry {
             @NotNull
             CompilationJobImpl job) {
 
-        public boolean canReuse(ProjectId projectId, ProjectModel model) {
+        boolean canReuse(ProjectId projectId, ProjectModel model) {
             return this.projectId.equals(projectId)
                     && Objects.equals(this.branch, branchOf(model))
                     && this.job.project() == model
@@ -62,7 +61,7 @@ public class CompilationJobRegistryImpl implements CompilationJobRegistry {
         }
     }
 
-    private final AtomicReference<Entry> ref = new AtomicReference<>();
+    private @Nullable Entry entry;
 
     /** The branch the model's project is on, or null when the model holds no project. */
     private static @Nullable String branchOf(ProjectModel model) {
@@ -73,7 +72,7 @@ public class CompilationJobRegistryImpl implements CompilationJobRegistry {
     @Override
     @NotNull
     public synchronized CompilationJob acquire(@NotNull ProjectId projectId, @NotNull ProjectModel model) {
-        var previous = ref.get();
+        var previous = entry;
         if (previous != null && previous.canReuse(projectId, model)) {
             return previous.job();
         }
@@ -81,9 +80,9 @@ public class CompilationJobRegistryImpl implements CompilationJobRegistry {
             previous.job().future().cancel(false);
         }
         var branch = branchOf(model);
-        var entry = new Entry(projectId, branch, new CompilationJobImpl(model));
-        ref.set(entry);
-        return entry.job();
+        var created = new Entry(projectId, branch, new CompilationJobImpl(model));
+        entry = created;
+        return created.job();
     }
 
     /**
@@ -93,7 +92,8 @@ public class CompilationJobRegistryImpl implements CompilationJobRegistry {
      * fresh job.
      */
     private synchronized void clear() {
-        var previous = ref.getAndSet(null);
+        var previous = entry;
+        entry = null;
         if (previous != null && !previous.job().isFinished()) {
             previous.job().future().cancel(false);
         }
@@ -111,12 +111,12 @@ public class CompilationJobRegistryImpl implements CompilationJobRegistry {
     @Override
     @NotNull
     public synchronized Optional<CompilationJob> find(@NotNull ProjectId projectId, @Nullable String branch) {
-        var entry = ref.get();
-        if (entry != null
-                && entry.projectId().equals(projectId)
-                && Objects.equals(entry.branch(), branch)
-                && entry.job().tracksCurrentCompilation()) {
-            return Optional.of(entry.job());
+        var current = entry;
+        if (current != null
+                && current.projectId().equals(projectId)
+                && Objects.equals(current.branch(), branch)
+                && current.job().tracksCurrentCompilation()) {
+            return Optional.of(current.job());
         }
         return adoptFromSession(projectId, branch);
     }
@@ -150,8 +150,8 @@ public class CompilationJobRegistryImpl implements CompilationJobRegistry {
         if (model == null || model.getCurrentCompilation() == null) {
             return Optional.empty();
         }
-        var entry = new Entry(projectId, branch, new CompilationJobImpl(model));
-        ref.set(entry);
-        return Optional.of(entry.job());
+        var adopted = new Entry(projectId, branch, new CompilationJobImpl(model));
+        entry = adopted;
+        return Optional.of(adopted.job());
     }
 }
