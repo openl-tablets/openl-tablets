@@ -1,6 +1,7 @@
 package org.openl.studio.settings.rest.controller;
 
 import java.io.IOException;
+import jakarta.validation.Valid;
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -36,7 +37,7 @@ public class RepositorySettingsController {
 
     @Operation(description = "msg.repository-settings.batch-update.desc", summary = "msg.repository-settings.batch-update.summary")
     @PostMapping(value = "/batch", consumes = MediaType.APPLICATION_JSON_VALUE)
-    public void batchUpdate(@RequestBody RepositoriesBatchRequest request) throws IOException, RepositoryValidationException {
+    public void batchUpdate(@RequestBody @Valid RepositoriesBatchRequest request) throws IOException, RepositoryValidationException {
         processBatchRepository(request.getDesign(), designRepositorySettingsService);
         processBatchRepository(request.getProduction(), productionRepositorySettingsService);
         settingsService.commit();
