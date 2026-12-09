@@ -5,6 +5,7 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicReference;
 
+import org.jspecify.annotations.Nullable;
 import org.springframework.stereotype.Component;
 
 import org.openl.rules.workspace.ProjectId;
@@ -58,7 +59,7 @@ public class ProjectsMergeConflictsSessionHolder {
         }
     }
 
-    public MergeConflictInfo getConflictInfo(ProjectId projectId) {
+    public @Nullable MergeConflictInfo getConflictInfo(ProjectId projectId) {
         var e = ref.get();
         if (e != null && e.projectId().equals(projectId)) {
             return e.mergeConflictInfo();

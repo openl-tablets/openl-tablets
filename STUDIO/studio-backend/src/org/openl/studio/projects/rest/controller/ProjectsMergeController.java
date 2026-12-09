@@ -225,23 +225,7 @@ public class ProjectsMergeController {
             @RequestParam(name = "first", defaultValue = "theirs") ConflictBase first,
             @Parameter(description = "projects.merge.compare-conflict.param.second.desc")
             @RequestParam(name = "second", defaultValue = "ours") ConflictBase second) throws IOException {
-        var fileName = FileUtils.getName(filePath);
-        if (!FileTypeHelper.isExcelFile(fileName)) {
-            // A file of any other format is compared line by line, which the screen does itself.
-            throw new BadRequestException("compare.file.not-excel.message");
-        }
-        var conflictInfo = getMergeConflictInfo0(project);
-        var firstVersion = mergeConflictsService.getConflictFileItem(conflictInfo, filePath, first);
-        try {
-            var secondVersion = mergeConflictsService.getConflictFileItem(conflictInfo, filePath, second);
-            return comparisonLauncher.startContentOf(List.of(
-                    new ComparisonContent(fileName, firstVersion.getStream()),
-                    new ComparisonContent(fileName, secondVersion.getStream())));
-        } catch (Exception e) {
-            // The first version is open by now; a second one that cannot be read closes it.
-            IOUtils.closeQuietly(firstVersion.getStream());
-            throw e;
-        }
+        return compareVersions(project, filePath, List.of(first, second));
     }
 
     @Operation(summary = "projects.merge.compare-conflict-versions.summary",
@@ -254,14 +238,21 @@ public class ProjectsMergeController {
             @ProjectId @PathVariable("projectId") RulesProject project,
             @Parameter(description = "projects.merge.param.file.desc", required = true)
             @RequestParam("file") String filePath) throws IOException {
+        return compareVersions(project, filePath, List.of(ConflictBase.BASE, ConflictBase.OURS, ConflictBase.THEIRS));
+    }
+
+    /** Starts a comparison of the versions of a conflicted workbook, in the order of the sides given. */
+    private ComparisonStartedView compareVersions(RulesProject project, String filePath, List<ConflictBase> sides)
+            throws IOException {
         var fileName = FileUtils.getName(filePath);
         if (!FileTypeHelper.isExcelFile(fileName)) {
+            // A file of any other format is compared line by line, which the screen does itself.
             throw new BadRequestException("compare.file.not-excel.message");
         }
         var conflictInfo = getMergeConflictInfo0(project);
         var versions = new ArrayList<ComparisonContent>();
         try {
-            for (var side : List.of(ConflictBase.BASE, ConflictBase.OURS, ConflictBase.THEIRS)) {
+            for (var side : sides) {
                 versions.add(new ComparisonContent(fileName,
                         mergeConflictsService.getConflictFileItem(conflictInfo, filePath, side).getStream()));
             }
@@ -274,11 +265,12 @@ public class ProjectsMergeController {
     }
 
     private MergeConflictInfo getMergeConflictInfo0(RulesProject project) {
-        var projectId = project.getProjectId();
-        if (!conflictsSessionHolder.hasConflictInfo(projectId)) {
+        // read once: another request of the session may resolve the conflict meanwhile
+        var conflictInfo = conflictsSessionHolder.getConflictInfo(project.getProjectId());
+        if (conflictInfo == null) {
             throw new NotFoundException("project.merge.result.not.found.message");
         }
-        return conflictsSessionHolder.getConflictInfo(projectId);
+        return conflictInfo;
     }
 
     @Operation(summary = "projects.merge.merge.summary", description = "projects.merge.merge.desc")
