@@ -7,10 +7,7 @@ import java.lang.annotation.Target;
 import jakarta.validation.Constraint;
 import jakarta.validation.Payload;
 
-@Constraint(validatedBy = {
-        SidExistsValidator.class,
-        AclSubjectExistsValidator.class
-})
+@Constraint(validatedBy = SidExistsValidator.class)
 @Target({ElementType.METHOD, ElementType.FIELD, ElementType.PARAMETER, ElementType.TYPE})
 @Retention(RetentionPolicy.RUNTIME)
 public @interface SidExistsConstraint {

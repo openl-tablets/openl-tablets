@@ -3,19 +3,47 @@ package org.openl.rules.rest.acl.validation;
 import jakarta.validation.ConstraintValidator;
 import jakarta.validation.ConstraintValidatorContext;
 
+import lombok.RequiredArgsConstructor;
+import org.springframework.security.acls.domain.GrantedAuthoritySid;
+import org.springframework.security.acls.domain.PrincipalSid;
 import org.springframework.security.acls.model.Sid;
 
 import org.openl.rules.webstudio.service.GroupManagementService;
 import org.openl.rules.webstudio.service.UserManagementService;
 
-public class SidExistsValidator extends ASidExistsValidator implements ConstraintValidator<SidExistsConstraint, Sid> {
+@RequiredArgsConstructor
+public class SidExistsValidator implements ConstraintValidator<SidExistsConstraint, Sid> {
 
-    public SidExistsValidator(UserManagementService userService, GroupManagementService groupService) {
-        super(userService, groupService);
-    }
+    private final UserManagementService userService;
+    private final GroupManagementService groupService;
 
     @Override
     public boolean isValid(Sid sid, ConstraintValidatorContext ctx) {
-        return super.isValid(sid, ctx);
+        return switch (sid) {
+            case null -> true;
+            case PrincipalSid user -> validateUser(user, ctx);
+            case GrantedAuthoritySid group -> validateGroup(group, ctx);
+            default -> throw new IllegalStateException("Unsupported Sid type: " + sid.getClass());
+        };
+    }
+
+    private boolean validateUser(PrincipalSid sid, ConstraintValidatorContext ctx) {
+        if (!userService.existsByName(sid.getPrincipal())) {
+            ctx.disableDefaultConstraintViolation();
+            ctx.buildConstraintViolationWithTemplate("{openl.constraints.principal-sid.not.exists.message}")
+                .addConstraintViolation();
+            return false;
+        }
+        return true;
+    }
+
+    private boolean validateGroup(GrantedAuthoritySid sid, ConstraintValidatorContext ctx) {
+        if (!groupService.existsByName(sid.getGrantedAuthority())) {
+            ctx.disableDefaultConstraintViolation();
+            ctx.buildConstraintViolationWithTemplate("{openl.constraints.granted-authority-sid.not.exists.message}")
+                .addConstraintViolation();
+            return false;
+        }
+        return true;
     }
 }
