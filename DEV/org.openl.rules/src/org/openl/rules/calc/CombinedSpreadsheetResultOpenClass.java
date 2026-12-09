@@ -163,10 +163,16 @@ public class CombinedSpreadsheetResultOpenClass extends CustomSpreadsheetResultO
         var f = false;
         var c = 0L;
         if (name.length() > MAX_LENGTH_DISPLAY_NAME) {
-            name = name.substring(0, MAX_LENGTH_DISPLAY_NAME);
-            name = name.substring(0, name.lastIndexOf('&'));
-            f = true;
-            c = name.chars().filter(ch -> ch == '&').count() + 1;
+            // Cut after the last type that fits, or after the first type when even that one is too long.
+            var end = name.lastIndexOf('&', MAX_LENGTH_DISPLAY_NAME - 1);
+            if (end < 0) {
+                end = name.indexOf('&');
+            }
+            if (end > 0) {
+                name = name.substring(0, end);
+                f = true;
+                c = name.chars().filter(ch -> ch == '&').count() + 1;
+            }
         }
         if (f) {
             return name + "&...(" + (getCombinedTypes().size() - c) + ") more";
