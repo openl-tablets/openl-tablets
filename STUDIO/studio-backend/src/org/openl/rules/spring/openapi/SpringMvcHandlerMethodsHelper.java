@@ -2,9 +2,8 @@ package org.openl.rules.spring.openapi;
 
 import java.util.Collection;
 import java.util.Map;
-import java.util.concurrent.atomic.AtomicReference;
-import java.util.stream.Stream;
 
+import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.ApplicationContext;
 import org.springframework.web.bind.annotation.ControllerAdvice;
@@ -24,59 +23,39 @@ import org.openl.util.StreamUtils;
 public class SpringMvcHandlerMethodsHelper {
 
     private final ApplicationContext context;
-    private final AtomicReference<Map<RequestMappingInfo, HandlerMethod>> handlerMethods = new AtomicReference<>();
-    private final AtomicReference<Map<String, Object>> controllerAdvices = new AtomicReference<>();
 
     /**
-     * Find all Spring Methods Handlers
-     *
-     * @return found methods handlers
+     * All Spring method handlers that the API documentation does not hide, found on the first call.
      */
-    public Map<RequestMappingInfo, HandlerMethod> getHandlerMethods() {
-        var methods = handlerMethods.get();
-        if (methods == null) {
-            synchronized (this) {
-                methods = handlerMethods.get();
-                if (methods == null) {
-                    var requestMappingHandlers = context.getBeansOfType(RequestMappingHandlerMapping.class);
-                    methods = requestMappingHandlers.values()
-                            .stream()
-                            .map(AbstractHandlerMethodMapping::getHandlerMethods)
-                            .map(Map::entrySet)
-                            .flatMap(Collection::stream)
-                            .filter(e -> {
-                                var handler = e.getValue();
-                                return !OpenApiUtils.isHiddenApiMethod(handler.getMethod(), handler.getBeanType());
-                            })
-                            .collect(StreamUtils.toLinkedMap(Map.Entry::getKey, Map.Entry::getValue));
-                    handlerMethods.set(methods);
-                }
-            }
-        }
-        return methods;
+    @Getter(lazy = true)
+    private final Map<RequestMappingInfo, HandlerMethod> handlerMethods = findHandlerMethods();
+
+    /**
+     * All public Spring controller advice beans, found on the first call.
+     */
+    @Getter(lazy = true)
+    private final Map<String, Object> controllerAdvices = findControllerAdvices();
+
+    private Map<RequestMappingInfo, HandlerMethod> findHandlerMethods() {
+        return context.getBeansOfType(RequestMappingHandlerMapping.class)
+                .values()
+                .stream()
+                .map(AbstractHandlerMethodMapping::getHandlerMethods)
+                .map(Map::entrySet)
+                .flatMap(Collection::stream)
+                .filter(e -> {
+                    var handler = e.getValue();
+                    return !OpenApiUtils.isHiddenApiMethod(handler.getMethod(), handler.getBeanType());
+                })
+                .collect(StreamUtils.toLinkedMap(Map.Entry::getKey, Map.Entry::getValue));
     }
 
-    /**
-     * Find all public Spring Controller Advices
-     *
-     * @return found controller advice beans
-     */
-    public Map<String, Object> getControllerAdvices() {
-        var advices = controllerAdvices.get();
-        if (advices == null) {
-            synchronized (this) {
-                advices = controllerAdvices.get();
-                if (advices == null) {
-                    var controllerAdviceMap = context.getBeansWithAnnotation(ControllerAdvice.class);
-                    advices = Stream.of(controllerAdviceMap)
-                            .flatMap(mapEl -> mapEl.entrySet().stream())
-                            .filter(controller -> !OpenApiUtils.isHidden(controller.getValue().getClass()))
-                            .collect(StreamUtils.toLinkedMap(Map.Entry::getKey, Map.Entry::getValue));
-                    controllerAdvices.set(advices);
-                }
-            }
-        }
-        return advices;
+    private Map<String, Object> findControllerAdvices() {
+        return context.getBeansWithAnnotation(ControllerAdvice.class)
+                .entrySet()
+                .stream()
+                .filter(controller -> !OpenApiUtils.isHidden(controller.getValue().getClass()))
+                .collect(StreamUtils.toLinkedMap(Map.Entry::getKey, Map.Entry::getValue));
     }
 
 }
