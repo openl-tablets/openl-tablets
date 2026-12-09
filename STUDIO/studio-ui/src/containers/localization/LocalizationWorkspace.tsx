@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useQuery } from '@tanstack/react-query'
 import { useBlocker, useNavigate, useParams, useSearchParams } from 'react-router'
 import { useTranslation } from 'react-i18next'
 import { Alert, App, Modal } from 'antd'
@@ -36,8 +37,11 @@ import { LOCALIZATION_ITEM } from '../projects/moduleSwitcher'
 import { useElementSize } from '../../hooks/useElementSize'
 import { useMessageEdits, type MessageEdits } from './useMessageEdits'
 import { useMessageKey, useMessageKeys, useMessagePages } from './useMessagePages'
-import { readModules, readProject } from '../../services/keptReads'
-import { useReadAgain } from '../../hooks/useReadAgain'
+import { modulesQuery, readProject } from '../../services/keptReads'
+import { queryClient } from '../../services/queryClient'
+
+/** The modules of a project whose modules could not be read: none, the same list every time. */
+const NO_MODULES: ModuleInfo[] = []
 
 /** Whether a change of the project names the localization files, or does not say which files it touched. */
 const touchesMessages = (files: string[]): boolean =>
@@ -131,7 +135,6 @@ const LocalizationScreen = () => {
     const [statusReadAt, setStatusReadAt] = useState(0)
     const [linkProblem, setLinkProblem] = useState(false)
     const [failure, setFailure] = useState<string | null>(null)
-    const [modules, setModules] = useState<ModuleInfo[] | null>(null)
     const [saving, setSaving] = useState(false)
     const [adding, setAdding] = useState(false)
     const [addingLanguage, setAddingLanguage] = useState(false)
@@ -185,20 +188,9 @@ const LocalizationScreen = () => {
     const readable = project !== null && !closed
     const branch = project?.branch ?? null
     const read = project !== null
-    const modulesReadAgain = useReadAgain(projectId)
-    // A read of the branch left behind that answers late does not take the place of the modules of this one.
-    useEffect(() => {
-        if (!read) {
-            return undefined
-        }
-        let current = true
-        readModules(projectId, branch, { fresh: modulesReadAgain() })
-            .then(loaded => current && setModules(loaded))
-            .catch(() => current && setModules([]))
-        return () => {
-            current = false
-        }
-    }, [projectId, read, branch, modulesReadAgain])
+    // The modules are those of the branch the project stands on: a read of the branch left behind is none of them.
+    const modulesRead = useQuery({ ...modulesQuery(projectId, branch), enabled: read }, queryClient)
+    const modules = modulesRead.isError ? NO_MODULES : modulesRead.data ?? null
     const reread = useCallback(() => setReadToken(token => token + 1), [])
     useLiveProjectChanges(readable ? projectId : undefined, changed => {
         if (touchesMessages(changed)) {

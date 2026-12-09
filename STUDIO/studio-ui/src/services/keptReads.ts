@@ -175,8 +175,8 @@ export const readFileText = (projectId: string, path: string, { fresh = false } 
     keptRead(keptQuery(['file', projectId, path], () => getFileContent(projectId, path)), fresh)
 
 /** The modules of a project, on the branch it stands on. */
-export const readModules = (projectId: string, branch: string | null, { fresh = false } = {}): Promise<ModuleInfo[]> =>
-    keptRead(keptQuery(['modules', projectId, branch], () => listModules(projectId)), fresh)
+export const modulesQuery = (projectId: string, branch: string | null) =>
+    keptQuery<ModuleInfo[]>(['modules', projectId, branch], () => listModules(projectId))
 
 /** The tables of a module, of a branch, with or without the utility tables. */
 const moduleTablesQuery = (projectId: string, branch: string | null, moduleName: string, includeOther: boolean) =>
