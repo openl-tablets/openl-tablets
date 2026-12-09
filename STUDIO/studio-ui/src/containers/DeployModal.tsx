@@ -86,16 +86,23 @@ export const DeployModal: React.FC = () => {
         setDeploymentRepositories(Array.isArray(response) ? response : [])
     }
 
-    const fetchDeploymentNames = async () => {
+    /** Reads the deployments of the chosen repository; an answer that comes once another one is chosen is dropped. */
+    const fetchDeploymentNames = async (isCurrent: () => boolean) => {
         try {
             const response: Array<{ id: string, name: string }> = await apiCall(
                 `/deployments?repository=${encodeURIComponent(selectedRepository)}`,
                 undefined,
                 { throwError: true, suppressErrorPages: true }
             )
+            if (!isCurrent()) {
+                return
+            }
             setDeploymentNames(response)
             form.setFields([{ name: 'repository', errors: [] }])
         } catch (error) {
+            if (!isCurrent()) {
+                return
+            }
             if (error instanceof ForbiddenError) {
                 setDeploymentNames([])
                 form.setFields([{
@@ -120,8 +127,9 @@ export const DeployModal: React.FC = () => {
     }, [opened, deploymentRepositories])
 
     useEffect(() => {
+        let current = true
         if (selectedRepository) {
-            void fetchDeploymentNames()
+            void fetchDeploymentNames(() => current)
         } else {
             setDeploymentNames([])
         }
@@ -129,6 +137,9 @@ export const DeployModal: React.FC = () => {
         form.setFieldsValue({ deploymentName: undefined })
         setIsNewDeployment(false)
         setSearchString('')
+        return () => {
+            current = false
+        }
     }, [selectedRepository, form])
 
     useEffect(() => {

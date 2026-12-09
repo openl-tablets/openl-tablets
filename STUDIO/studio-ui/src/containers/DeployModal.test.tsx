@@ -229,6 +229,33 @@ describe('DeployModal', () => {
         expect(mockApiCall.mock.calls.filter(([url]) => url === '/production-repos')).toHaveLength(1)
     })
 
+    it('lists the deployments of the repository chosen last when those of the previous one answer late', async () => {
+        let answerFirst: (value: unknown) => void = () => undefined
+        const firstAnswer = new Promise(resolve => { answerFirst = resolve })
+        mockApiCall.mockReset().mockImplementation(url => {
+            if (url === '/production-repos') {
+                return Promise.resolve([{ id: 'repo-a', name: 'A' }, { id: 'repo-b', name: 'B' }])
+            }
+            if (url === '/deployments?repository=repo-a') return firstAnswer
+            return Promise.resolve([{ id: 'dep-b', name: 'DeployOfB' }])
+        })
+
+        renderDeployModal()
+        await openModal(defaultDetail)
+        const repository = await screen.findByLabelText('deploy:repository.label')
+        await screen.findByRole('option', { name: 'B' })
+        await userEvent.selectOptions(repository, 'repo-a')
+        await userEvent.selectOptions(repository, 'repo-b')
+        expect(await screen.findByRole('option', { name: 'DeployOfB' })).toBeInTheDocument()
+        await act(async () => {
+            answerFirst([{ id: 'dep-a', name: 'DeployOfA' }])
+            await firstAnswer
+        })
+
+        expect(screen.getByRole('option', { name: 'DeployOfB' })).toBeInTheDocument()
+        expect(screen.queryByRole('option', { name: 'DeployOfA' })).not.toBeInTheDocument()
+    })
+
     it('does not show deploy failed notification on validation error (errorFields)', async () => {
         renderDeployModal()
         await openModal(defaultDetail)
