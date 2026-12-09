@@ -1047,18 +1047,24 @@ public final class MethodSearch {
             this.func = func;
         }
 
+        /**
+         * Returns the closest type of the call parameters from the given index to the end. The types are computed
+         * once, from the last parameter back to the lowest index asked for.
+         *
+         * @return the closest type, or {@code null} when the parameters have none
+         */
         private IOpenClass getElementType(int index) {
-            if (lastCalculated > index) {
-                for (int i = lastCalculated - 1; i >= 0; i--) {
-                    this.lastVarArgElementType = i == callParams.length - 1 ? callParams[i]
-                            : func.apply(callParams[i],
-                            lastVarArgElementType);
-                    if (lastVarArgElementType == null) {
-                        lastCalculated = 0;
-                        return null;
-                    }
-                    varArgElementTypes[i] = this.lastVarArgElementType;
+            for (var i = lastCalculated - 1; i >= index; i--) {
+                lastVarArgElementType = i == callParams.length - 1
+                        ? callParams[i]
+                        : func.apply(callParams[i], lastVarArgElementType);
+                if (lastVarArgElementType == null) {
+                    // The parameters from this index on, and from any lower one, have no closest type
+                    lastCalculated = 0;
+                    return null;
                 }
+                varArgElementTypes[i] = lastVarArgElementType;
+                lastCalculated = i;
             }
             return varArgElementTypes[index];
         }
