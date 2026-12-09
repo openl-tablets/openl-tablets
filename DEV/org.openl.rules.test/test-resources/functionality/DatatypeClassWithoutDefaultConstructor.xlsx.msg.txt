@@ -1,0 +1,1 @@
+ERROR: Default constructor is not found in the 'org.openl.generated.nodefaultconstructor.Bean' class. Update the class so that it is compatible with the datatype.

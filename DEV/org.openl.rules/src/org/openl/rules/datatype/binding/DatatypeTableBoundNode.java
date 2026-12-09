@@ -385,45 +385,52 @@ public class DatatypeTableBoundNode implements IMemberBoundNode {
         return beanBuilder.byteCode();
     }
 
-    // The message breaks lines with \n so it reads the same on every platform.
-    @SuppressWarnings("java:S3457")
     private void validateDatatypeClass(Class<?> datatypeClass,
                                        Map<String, FieldDescription> fields,
                                        IBindingContext cxt) {
         var datatypeClassName = dataType.getJavaName();
         var superClass = dataType.getSuperClass();
         if (superClass != null && !datatypeClass.getSuperclass().getName().equals(superClass.getJavaName())) {
-            var errorMessage = "Invalid parent class in the '%s' class. Update the class so that it is compatible with the datatype.\n".formatted(
+            var errorMessage = "Invalid parent class in the '%s' class. Update the class so that it is compatible with the datatype.".formatted(
                     datatypeClassName);
             BindHelper.processError(errorMessage, tableSyntaxNode, cxt);
         }
 
-        try {
-            datatypeClass.getConstructor();
-        } catch (NoSuchMethodException e) {
-            var errorMessage = "Default constructor is not found in the '%s' class. \" + \" Update the class so that it is compatible with the datatype.".formatted(
-                    datatypeClassName);
-            BindHelper.processError(errorMessage, tableSyntaxNode, cxt);
-        }
-
-        Object instance = null;
-        try {
-            instance = datatypeClass.getDeclaredConstructor().newInstance();
-        } catch (IllegalAccessException | InstantiationException | NoSuchMethodException |
-                 InvocationTargetException e) {
-            log.debug(ERROR_OCCURRED, e);
-            String errorMessage = """
-                    Default constructor is not found in class '%s' or the class is not instantiatable. \
-                    Please, update the class to be compatible with the datatype.""".formatted(
-                    datatypeClassName);
-            BindHelper.processError(errorMessage, tableSyntaxNode, cxt);
-        }
+        var instance = newInstance(datatypeClass, datatypeClassName, cxt);
 
         for (Entry<String, FieldDescription> fieldEntry : fields.entrySet()) {
             validateField(datatypeClass, datatypeClassName, fieldEntry, instance, cxt);
         }
         if (parentDatatypeTableBoundNode != null) {
             validateParentClass(datatypeClass, datatypeClassName, cxt);
+        }
+    }
+
+    /**
+     * Creates an instance of the class by its public default constructor.
+     *
+     * <p>Reports one error when the class has no such constructor or cannot be instantiated.
+     *
+     * @return the instance, or {@code null} when it cannot be created
+     */
+    private @Nullable Object newInstance(Class<?> datatypeClass, String datatypeClassName, IBindingContext cxt) {
+        Constructor<?> constructor;
+        try {
+            constructor = datatypeClass.getConstructor();
+        } catch (NoSuchMethodException e) {
+            var errorMessage = "Default constructor is not found in the '%s' class. Update the class so that it is compatible with the datatype.".formatted(
+                    datatypeClassName);
+            BindHelper.processError(errorMessage, tableSyntaxNode, cxt);
+            return null;
+        }
+        try {
+            return constructor.newInstance();
+        } catch (IllegalAccessException | InstantiationException | InvocationTargetException e) {
+            log.debug(ERROR_OCCURRED, e);
+            var errorMessage = "The '%s' class cannot be instantiated. Update the class so that it is compatible with the datatype.".formatted(
+                    datatypeClassName);
+            BindHelper.processError(errorMessage, tableSyntaxNode, cxt);
+            return null;
         }
     }
 
