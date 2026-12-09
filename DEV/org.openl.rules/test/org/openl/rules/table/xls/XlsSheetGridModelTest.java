@@ -54,6 +54,9 @@ class XlsSheetGridModelTest {
         _testCell("A1", 0, 0);
         _testCell("AA1", 26, 0);
         _testCell("AB1", 27, 0);
+        _testCell("ZZ7", 701, 6);
+        _testCell("AAA1", 702, 0);
+        _testCell("XFD1048576", 16383, 1048575);
     }
 
     private void _testCell(String cell, int col, int row) {
