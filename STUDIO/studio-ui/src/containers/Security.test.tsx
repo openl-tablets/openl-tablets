@@ -18,6 +18,9 @@ vi.mock('react-i18next', async () => {
     }
 })
 
+// The form the screen holds, to read what it was given
+const formRef = vi.hoisted(() => ({ current: undefined as import('antd').FormInstance | undefined }))
+
 // Track the current mock value for Form.useWatch
 let mockUserMode: string | { value: string, readOnly: boolean } | undefined = undefined
 
@@ -28,7 +31,11 @@ vi.mock('antd', async () => {
         ...actual,
         Form: {
             ...actual.Form,
-            useForm: actual.Form.useForm,
+            useForm: () => {
+                const forms = actual.Form.useForm()
+                formRef.current = forms[0]
+                return forms
+            },
             useWatch: () => mockUserMode,
             Item: actual.Form.Item,
         },
@@ -335,6 +342,33 @@ describe('Security', () => {
                 method: 'POST',
             }))
         })
+    })
+
+    it('fills in the template of the user mode chosen last when that of the previous one answers late', async () => {
+        let answerSaml: (value: unknown) => void = () => undefined
+        const samlAnswer = new Promise(resolve => { answerSaml = resolve })
+        mockApiCall.mockImplementation((url, params) => {
+            if (url !== '/admin/settings/authentication/template') return Promise.resolve(defaultSettings)
+            return String(params?.body).includes(SecurityUserMode.SAML)
+                ? samlAnswer
+                : Promise.resolve({ ...defaultSettings, userMode: SecurityUserMode.OAUTH2 })
+        })
+        mockUserMode = SecurityUserMode.SAML
+        const { rerender } = render(<Security />)
+        await waitFor(() => expect(mockApiCall).toHaveBeenCalledWith(
+            '/admin/settings/authentication/template',
+            expect.objectContaining({ body: JSON.stringify({ userMode: SecurityUserMode.SAML }) })
+        ))
+
+        mockUserMode = SecurityUserMode.OAUTH2
+        rerender(<Security />)
+        await waitFor(() => expect(formRef.current!.getFieldValue('userMode')).toBe(SecurityUserMode.OAUTH2))
+        await act(async () => {
+            answerSaml({ ...defaultSettings, userMode: SecurityUserMode.SAML })
+            await samlAnswer
+        })
+
+        expect(formRef.current!.getFieldValue('userMode')).toBe(SecurityUserMode.OAUTH2)
     })
 
     it('shows confirm modal on form submit', async () => {

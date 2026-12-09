@@ -137,9 +137,12 @@ export const Security = () => {
             })
     }
 
-    const fetchSecuritySettingsTemplate = async () => {
+    /** Fills in the template of the chosen user mode; one that answers once another mode is chosen is dropped. */
+    const fetchSecuritySettingsTemplate = async (isCurrent: () => boolean) => {
         const response = await apiCall('/admin/settings/authentication/template', jsonRequest('POST', { userMode: mode }))
-        form.setFieldsValue(response)
+        if (isCurrent()) {
+            form.setFieldsValue(response)
+        }
     }
 
     const fetchUserGroups = async () => {
@@ -180,10 +183,14 @@ export const Security = () => {
     }, [])
 
     useEffect(() => {
+        let current = true
         if (typeof userMode !== 'object' && mode !== settingsMode) {
-            void fetchSecuritySettingsTemplate()
+            void fetchSecuritySettingsTemplate(() => current)
         } else if (typeof securitySettings?.userMode !== 'object' || !securitySettings.userMode.readOnly) {
             form.resetFields()
+        }
+        return () => {
+            current = false
         }
     }, [userMode])
 
