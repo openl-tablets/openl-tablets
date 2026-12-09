@@ -163,8 +163,7 @@ export const tagTypesQuery = keptQuery<TagType[]>(['tagTypes'], () => getTagType
 export const readTagTypes = ({ fresh = false } = {}): Promise<TagType[]> => keptRead(tagTypesQuery, fresh)
 
 /** The projects of the Maven repository the workspace depends on. */
-export const readMavenProjects = ({ fresh = false } = {}): Promise<MavenProjectSummary[]> =>
-    keptRead(keptQuery(['maven'], getMavenProjects), fresh)
+export const mavenProjectsQuery = keptQuery<MavenProjectSummary[]>(['maven'], () => getMavenProjects())
 
 /** Every file and folder of a project. */
 export const readProjectFiles = (projectId: string, { fresh = false } = {}): Promise<FsNode[]> =>

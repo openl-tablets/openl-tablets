@@ -1,4 +1,5 @@
 import { Fragment, useCallback, useEffect, useMemo, useRef, useState, type ComponentProps } from 'react'
+import { useQuery } from '@tanstack/react-query'
 import { errorMessage } from '../utils/errorMessage'
 import { errorHandler } from '../utils/errorHandling'
 import { creatableRepositories } from '../utils/repositoryFeatures'
@@ -21,7 +22,8 @@ import { ProjectStatus } from '../constants/project'
 import { LOCAL_LOAD_API_OPTIONS } from '../services/apiCall'
 import { mavenArtifactOf, mavenIdOf, projectCoordinatesOf, projectFileRoute, projectRoute } from '../services/projectId'
 import { mavenIdOfParams, mavenProjectOf } from '../services/mavenDependencies'
-import { keptDesignRepositories, readDesignRepositories, readMavenProjects, readTagTypes } from '../services/keptReads'
+import { keptDesignRepositories, mavenProjectsQuery, readDesignRepositories, readTagTypes } from '../services/keptReads'
+import { queryClient } from '../services/queryClient'
 import { DEFAULT_PAGE_SIZE } from '../constants/ui'
 import { HeaderActions } from '../components/HeaderActions'
 import { ListFooter } from '../components/ListFooter'
@@ -70,7 +72,7 @@ import {
     type ProjectCompileState,
     type ProjectStatusUpdate,
 } from '../services/projectStatus'
-import { useReadAgain } from '../hooks/useReadAgain'
+import { useRefetchOn } from '../hooks/useRefetchOn'
 import { preloadProjectScreensWhenIdle } from '../routes/projectScreens'
 import { useStyles } from './ProjectsHome.styles'
 
@@ -175,26 +177,17 @@ export const ProjectsHome = () => {
     const [allProjects, setAllProjects] = useState<Project[]>(kept?.index.projects ?? [])
     // The projects of the Maven repository the workspace depends on: the tree lists them under a repository of their
     // own, read-only. They are read again whenever the projects are, since opening a project may name new ones.
-    const [mavenProjects, setMavenProjects] = useState<Project[]>([])
-    const [mavenListRead, setMavenListRead] = useState(false)
     // A load that reads the same projects again needs no new list of them, and none is asked for before the projects
     // are read: the empty list the screen starts with would only be followed by a second read.
     const projectsSignature = useMemo(() => listSignature(allProjects), [allProjects])
     const [projectsRead, setProjectsRead] = useState(kept !== undefined)
-    const mavenReadAgain = useReadAgain('maven')
-    useEffect(() => {
-        if (!projectsRead) {
-            return undefined
-        }
-        let dropped = false
-        readMavenProjects({ fresh: mavenReadAgain() })
-            .then(read => !dropped && setMavenProjects(read.map(mavenProjectOf)))
-            .catch(() => !dropped && setMavenProjects([]))
-            .finally(() => !dropped && setMavenListRead(true))
-        return () => {
-            dropped = true
-        }
-    }, [projectsRead, projectsSignature, mavenReadAgain])
+    const mavenRead = useQuery({ ...mavenProjectsQuery, enabled: projectsRead }, queryClient)
+    useRefetchOn(mavenProjectsQuery.queryKey, mavenRead.refetch, projectsSignature, projectsRead)
+    const mavenProjects = useMemo(
+        () => (mavenRead.isError ? [] : (mavenRead.data ?? []).map(mavenProjectOf)),
+        [mavenRead.isError, mavenRead.data]
+    )
+    const mavenListRead = mavenRead.isSuccess || mavenRead.isError
     // A project of the Maven repository opened by its address, which the workspace does not depend on, is listed there
     // too while it is shown, so its files unfold in the tree as those of the others do.
     const [addressedMaven, setAddressedMaven] = useState<Project | null>(null)

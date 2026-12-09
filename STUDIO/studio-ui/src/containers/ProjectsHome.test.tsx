@@ -542,6 +542,25 @@ describe('ProjectsHome', () => {
         expect(notification.info).not.toHaveBeenCalled()
     })
 
+    it('reads the projects of the Maven repository again only when the projects read are others', async () => {
+        await renderHome()
+        await waitFor(() => expect(getMavenProjects).toHaveBeenCalledTimes(1))
+
+        // The same projects again: opening none of them could have named new dependencies.
+        await act(async () => {
+            liveHandlers.workspaceChange?.()
+            await new Promise(resolve => setTimeout(resolve, 0))
+        })
+        expect(getMavenProjects).toHaveBeenCalledTimes(1)
+
+        mockProjectSearch([...projects, { ...projects[1]!, id: 'p3', name: 'Gamma' }] as Project[])
+        await act(async () => {
+            liveHandlers.workspaceChange?.()
+            await new Promise(resolve => setTimeout(resolve, 0))
+        })
+        await waitFor(() => expect(getMavenProjects).toHaveBeenCalledTimes(2))
+    })
+
     it('reads the tag types again with the projects, so an order changed meanwhile reaches the list', async () => {
         await renderHome()
         expect(getTagTypes).toHaveBeenCalledTimes(1)
