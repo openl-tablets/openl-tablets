@@ -965,8 +965,8 @@ public class SpreadsheetStructureBuilder {
     }
 
     private static boolean isNotArray(IOpenClass type) {
-        return type.getAggregateInfo() == null || type.getAggregateInfo() != null && type.getAggregateInfo()
-                .getComponentType(type) == null;
+        var aggregateInfo = type.getAggregateInfo();
+        return aggregateInfo == null || aggregateInfo.getComponentType(type) == null;
     }
 
     /**
@@ -1369,7 +1369,6 @@ public class SpreadsheetStructureBuilder {
                 type,
                 returnSpreadsheetCells,
                 casts,
-                castsAsArray,
                 nonEmptySpreadsheetCells,
                 asArray);
     }
@@ -1413,7 +1412,6 @@ public class SpreadsheetStructureBuilder {
                                                IOpenClass type,
                                                List<SpreadsheetCell> returnSpreadsheetCells,
                                                List<IOpenCast> casts,
-                                               List<IOpenCast> castsAsArray,
                                                List<SpreadsheetCell> nonEmptySpreadsheetCells,
                                                boolean asArray) throws SyntaxNodeException {
         if (!returnSpreadsheetCells.isEmpty()) {
@@ -1448,7 +1446,7 @@ public class SpreadsheetStructureBuilder {
         }
         if (asArray) {
             return new ArrayResultBuilder(returnSpreadsheetCells.toArray(new SpreadsheetCell[0]),
-                    castsAsArray.toArray(new IOpenCast[]{}),
+                    casts.toArray(new IOpenCast[]{}),
                     type,
                     isCalculateAllCellsInSpreadsheet(spreadsheet));
         }
