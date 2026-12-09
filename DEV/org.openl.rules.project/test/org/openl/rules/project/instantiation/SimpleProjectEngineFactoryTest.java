@@ -5,13 +5,20 @@ import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.Set;
+
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 
 import org.openl.exception.OpenlNotCheckedException;
 import org.openl.rules.context.DefaultRulesRuntimeContext;
 import org.openl.rules.context.IRulesRuntimeContext;
 import org.openl.rules.context.RulesRuntimeContextFactory;
 import org.openl.rules.project.instantiation.SimpleProjectEngineFactory.SimpleProjectEngineFactoryBuilder;
+import org.openl.rules.project.model.ProjectDescriptor;
 import org.openl.rules.project.resolving.ProjectResolvingException;
 
 class SimpleProjectEngineFactoryTest {
@@ -82,6 +89,36 @@ class SimpleProjectEngineFactoryTest {
         assertNotNull(simpleProjectEngineFactory.getInterfaceClass());
         var sayHelloMethod = simpleProjectEngineFactory.getInterfaceClass().getMethod("sayHello");
         assertNotNull(sayHelloMethod);
+    }
+
+    @Test
+    void cyclicProjectDependencies(@TempDir Path workspace) throws Exception {
+        var root = writeProject(workspace, "root", "a");
+        var a = writeProject(workspace, "a", "b");
+        var b = writeProject(workspace, "b", "a");
+        var factory = new SimpleProjectEngineFactoryBuilder<>().setProject(root)
+                .setProjectDependencies(a, b)
+                .build();
+
+        var projects = factory.buildProjectDescriptors().stream().map(ProjectDescriptor::getName).toList();
+
+        assertEquals(Set.of("root", "a", "b"), Set.copyOf(projects));
+        assertEquals(3, projects.size());
+    }
+
+    private static String writeProject(Path workspace, String name, String dependency) throws IOException {
+        var folder = Files.createDirectory(workspace.resolve(name));
+        Files.writeString(folder.resolve("rules.xml"), """
+                <project>
+                    <name>%s</name>
+                    <dependencies>
+                        <dependency>
+                            <name>%s</name>
+                        </dependency>
+                    </dependencies>
+                </project>
+                """.formatted(name, dependency));
+        return folder.toString();
     }
 
     @Test

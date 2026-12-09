@@ -12,6 +12,7 @@ import java.util.Objects;
 import java.util.Set;
 
 import lombok.Getter;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -193,15 +194,21 @@ public class SimpleProjectEngineFactory<T> {
                     // not an OpenL project in the workspace.
                     continue;
                 }
-                for (ProjectDescriptor workspaceProject : projectsInWorkspace) {
-                    if (dependencyDescriptor.getName().equals(workspaceProject.getName())) {
-                        projectDescriptors.add(workspaceProject);
-                        addDependentProjects(projectDescriptors, workspaceProject, projectsInWorkspace);
-                        break;
-                    }
+                var workspaceProject = findProject(dependencyDescriptor.getName(), projectsInWorkspace);
+                if (workspaceProject != null && projectDescriptors.add(workspaceProject)) {
+                    addDependentProjects(projectDescriptors, workspaceProject, projectsInWorkspace);
                 }
             }
         }
+    }
+
+    private static @Nullable ProjectDescriptor findProject(String name, Collection<ProjectDescriptor> projects) {
+        for (var project : projects) {
+            if (name.equals(project.getName())) {
+                return project;
+            }
+        }
+        return null;
     }
 
     protected IDependencyManager buildDependencyManager() throws ProjectResolvingException {
