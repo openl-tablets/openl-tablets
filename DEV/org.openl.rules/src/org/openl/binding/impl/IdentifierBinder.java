@@ -2,6 +2,7 @@ package org.openl.binding.impl;
 
 import java.util.Collection;
 import java.util.Optional;
+import java.util.regex.Pattern;
 
 import org.openl.binding.IBindingContext;
 import org.openl.binding.IBoundNode;
@@ -24,6 +25,8 @@ import org.openl.types.java.JavaOpenClass;
  * @author Yury Molchan
  */
 public class IdentifierBinder extends ANodeBinder {
+
+    private static final Pattern WHITESPACE = Pattern.compile("\\s");
 
     protected FieldBoundNode bindAsOpenField(ISyntaxNode node, boolean strictMatch, IBindingContext bindingContext) {
         var fieldName = node.getText();
@@ -71,7 +74,7 @@ public class IdentifierBinder extends ANodeBinder {
         }
         var nonStrictMatchBoundNode = bindAsOpenField(node, false, bindingContext);
         if (nonStrictMatchBoundNode != null) {
-            if (!node.getText().equals(nonStrictMatchBoundNode.getFieldName().replaceAll("\\s", ""))) {
+            if (!node.getText().equals(withoutSpaces(nonStrictMatchBoundNode.getFieldName()))) {
                 bindingContext.addMessage(OpenLMessagesUtils.newWarnMessage(
                         "Case insensitive matching to '%s'.".formatted(nonStrictMatchBoundNode.getFieldName()),
                         node));
@@ -145,7 +148,7 @@ public class IdentifierBinder extends ANodeBinder {
                 strictMatch = false;
             }
             field = type.getField(fieldName, strictMatch);
-            if (field != null && !fieldName.equals(field.getName().replaceAll("\\s", ""))) {
+            if (field != null && !fieldName.equals(withoutSpaces(field.getName()))) {
                 bindingContext.addMessage(OpenLMessagesUtils
                         .newWarnMessage("Case insensitive matching to '%s'.".formatted(field.getName()), node));
             }
@@ -206,4 +209,7 @@ public class IdentifierBinder extends ANodeBinder {
         return !node.getType().contains(".nostrict");
     }
 
+    private static String withoutSpaces(String name) {
+        return WHITESPACE.matcher(name).replaceAll("");
+    }
 }
