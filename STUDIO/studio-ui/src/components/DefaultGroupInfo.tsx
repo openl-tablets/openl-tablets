@@ -28,14 +28,14 @@ export const DefaultGroupInfo: React.FC = () => {
     const { t } = useTranslation()
     const { token } = theme.useToken()
     const { systemSettings, isGroupsManagementEnabled } = useContext(SystemContext)
-    const { defaultGroupName, loading } = useDefaultGroup(systemSettings)
+    const { defaultGroupName, loading, failed } = useDefaultGroup(systemSettings)
     const { groups, loading: groupsLoading } = useGroups()
 
     if (!isGroupsManagementEnabled) {
         return null
     }
 
-    if (loading) {
+    if (loading || failed) {
         return null
     }
 

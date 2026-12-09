@@ -59,31 +59,37 @@ describe('DefaultGroupInfo', () => {
     })
 
     it('renders nothing when groups management is disabled', () => {
-        mockUseDefaultGroup.mockReturnValue({ defaultGroupName: 'Viewers', loading: false })
+        mockUseDefaultGroup.mockReturnValue({ defaultGroupName: 'Viewers', loading: false, failed: false })
         const { container } = renderWithContext({ isGroupsManagementEnabled: false })
         expect(container.innerHTML).toBe('')
     })
 
     it('renders nothing while loading', () => {
-        mockUseDefaultGroup.mockReturnValue({ defaultGroupName: undefined, loading: true })
+        mockUseDefaultGroup.mockReturnValue({ defaultGroupName: undefined, loading: true, failed: false })
+        const { container } = renderWithContext()
+        expect(container.innerHTML).toBe('')
+    })
+
+    it('renders nothing when the default group could not be read', () => {
+        mockUseDefaultGroup.mockReturnValue({ defaultGroupName: undefined, loading: false, failed: true })
         const { container } = renderWithContext()
         expect(container.innerHTML).toBe('')
     })
 
     it('renders "none" text when no default group is set', () => {
-        mockUseDefaultGroup.mockReturnValue({ defaultGroupName: undefined, loading: false })
+        mockUseDefaultGroup.mockReturnValue({ defaultGroupName: undefined, loading: false, failed: false })
         renderWithContext()
         expect(screen.getByText('security:default_group_none')).toBeInTheDocument()
     })
 
     it('renders group name tag when default group exists', () => {
-        mockUseDefaultGroup.mockReturnValue({ defaultGroupName: 'Viewers', loading: false })
+        mockUseDefaultGroup.mockReturnValue({ defaultGroupName: 'Viewers', loading: false, failed: false })
         renderWithContext()
         expect(screen.getByText('Viewers')).toBeInTheDocument()
     })
 
     it('renders warning tooltip when group is not found', () => {
-        mockUseDefaultGroup.mockReturnValue({ defaultGroupName: 'Deleted', loading: false })
+        mockUseDefaultGroup.mockReturnValue({ defaultGroupName: 'Deleted', loading: false, failed: false })
         mockUseGroups.mockReturnValue({
             groups: [],
             loading: false,
@@ -95,7 +101,7 @@ describe('DefaultGroupInfo', () => {
     })
 
     it('renders info icon with tooltip', () => {
-        mockUseDefaultGroup.mockReturnValue({ defaultGroupName: 'Viewers', loading: false })
+        mockUseDefaultGroup.mockReturnValue({ defaultGroupName: 'Viewers', loading: false, failed: false })
         renderWithContext()
         expect(screen.getByLabelText('security:default_group_info_aria')).toBeInTheDocument()
     })
