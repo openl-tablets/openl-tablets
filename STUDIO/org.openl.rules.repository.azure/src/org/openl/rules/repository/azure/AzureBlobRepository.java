@@ -532,9 +532,7 @@ public class AzureBlobRepository implements Repository {
             monitor = null;
         }
 
-        if (blobContainerClient != null) {
-            blobContainerClient = null;
-        }
+        blobContainerClient = null;
     }
 
     @Override
