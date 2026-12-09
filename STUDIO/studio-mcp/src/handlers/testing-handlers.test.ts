@@ -195,7 +195,8 @@ describe('test results', () => {
     })
 
     it.each([
-        [{ summary: true }, undefined],
+        // The counts need no page of test tables with their failed tests
+        [{ summary: true }, { failuresOnly: true, failures: 1, size: 1, lazyValues: true }],
         [{}, { failuresOnly: true, failures: 5, lazyValues: true }],
         [{ failuresOnly: false }, { failures: 5, lazyValues: true }],
     ])('openl_get_test_results asks Studio for the results %j select', async (args, params) => {

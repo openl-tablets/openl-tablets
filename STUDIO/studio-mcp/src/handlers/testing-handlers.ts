@@ -62,8 +62,9 @@ export function registerTestingHandlers(): void {
                 return textResult(testCaseMarkdown(unit))
             }
             if (summary) {
+                // The counts are of every test, whichever test tables a page lists: one table of one failure is read
                 const counts = await waitForResult(
-                    (request) => client.getTestResultsSummary(projectId, request),
+                    (request) => client.getTestResults(projectId, { failuresOnly: true, failures: 1, limit: 1, ...request }),
                     TEST_RESULTS_WAIT,
                     extra
                 )

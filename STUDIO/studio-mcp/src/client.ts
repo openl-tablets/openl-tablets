@@ -5,7 +5,6 @@
 import { buildUrl, HttpClient, type HttpResponse } from './http.js'
 import type * as Types from './types.js'
 import { authorizationHeaders, callerHeaders, logUnauthorized } from './auth.js'
-import { isResultNotReady } from './utils.js'
 import { trimChar } from './text.js'
 
 /** Milliseconds a request to OpenL Studio may take unless it names its own timeout. */
@@ -1559,35 +1558,6 @@ export class OpenLClient {
         // Studio keeps the run for this client: its session, or the credential of a request that has one, so the results
         // are read with the same client, not a stored token.
         await this.http.post(`${projectPath(projectId)}/tests/run`, undefined, { params })
-    }
-
-    /**
-   * Get test results summary (without testCases array)
-   *
-   * @param projectId - Project ID
-   * @param options - Summary options
-   * @returns Test results summary, or `notReady` while the execution is still running
-   * @throws Error if no tests were started for the project or the request fails
-   */
-    async getTestResultsSummary(
-        projectId: string,
-        options?: {
-            signal?: AbortSignal
-            timeoutMs?: number
-        }
-    ): Promise<Types.TestResultsSummary | Types.ResultNotReadyView> {
-        // The counts are of every test, whichever a list of them would hold
-        const summary = await this.getResult<Types.TestsExecutionSummary>(`${projectPath(projectId)}/tests/summary`, options)
-        if (isResultNotReady(summary)) {
-            return summary
-        }
-        return {
-            executionTimeMs: summary.executionTimeMs,
-            numberOfTests: summary.numberOfTests,
-            numberOfFailures: summary.numberOfFailures,
-            numberOfPassed: summary.numberOfTests - summary.numberOfFailures,
-            notRunTables: summary.notRunTables,
-        }
     }
 
     /**

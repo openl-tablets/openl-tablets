@@ -424,22 +424,6 @@ describe('OpenLClient', () => {
     })
 
     describe('tests', () => {
-        it('adds the number of passed tests to the summary of a run', async () => {
-            mockHttp.onGet('/projects/design-project1/tests/summary').reply(200, {
-                executionTimeMs: 42,
-                numberOfTests: 5,
-                numberOfFailures: 1,
-                testCases: [],
-            })
-
-            await expect(client.getTestResultsSummary('design-project1')).resolves.toEqual({
-                executionTimeMs: 42,
-                numberOfTests: 5,
-                numberOfFailures: 1,
-                numberOfPassed: 4,
-            })
-        })
-
         it("starts the tests without reading or opening the project, which the tools open on Studio's refusal", async () => {
             mockHttp.onPost('/projects/local-project1/tests/run').reply(202)
 

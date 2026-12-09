@@ -978,15 +978,6 @@ export interface TestsExecutionSummary {
     notRunTables?: string[]
 }
 
-/** Test results summary (without testCases array) */
-export interface TestResultsSummary {
-    executionTimeMs: number
-    numberOfTests: number
-    numberOfFailures: number
-    numberOfPassed: number
-    notRunTables?: string[]
-}
-
 /** How wide a search of tables reaches: the module named, the project, or the projects it depends on as well. */
 export const TABLE_SCOPES = ['module', 'project', 'all'] as const
 
