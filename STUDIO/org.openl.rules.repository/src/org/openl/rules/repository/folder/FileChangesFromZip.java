@@ -1,18 +1,17 @@
 package org.openl.rules.repository.folder;
 
 import java.io.IOException;
+import java.io.UncheckedIOException;
 import java.util.Iterator;
 import java.util.NoSuchElementException;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipInputStream;
 
 import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
 
 import org.openl.rules.repository.api.FileItem;
 
 @RequiredArgsConstructor
-@Slf4j
 public class FileChangesFromZip implements Iterable<FileItem> {
     private final ZipInputStream stream;
     private final String folderTo;
@@ -48,6 +47,9 @@ public class FileChangesFromZip implements Iterable<FileItem> {
              *
              * <p>The file already walked to is kept until it is answered with, so that asking twice does not
              * read past it.
+             *
+             * <p>A broken archive fails the walk instead of ending it: its files that were not reached are not
+             * missing from the project.
              */
             private void walkToTheNextFile() {
                 if (walked) {
@@ -59,8 +61,8 @@ public class FileChangesFromZip implements Iterable<FileItem> {
                         entry = stream.getNextEntry();
                     } while (entry != null && entry.isDirectory());
                 } catch (IOException e) {
-                    log.error(e.getMessage(), e);
                     entry = null;
+                    throw new UncheckedIOException(e);
                 }
             }
 

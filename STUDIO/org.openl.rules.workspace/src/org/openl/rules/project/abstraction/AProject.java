@@ -4,6 +4,7 @@ import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
+import java.io.UncheckedIOException;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -554,7 +555,7 @@ public class AProject extends AProjectFolder implements IProject {
                 return repositoryTo
                         .save(fileData, new FileChangesFromZip(stream, folderTo), ChangesetType.FULL);
             }
-        } catch (IOException e) {
+        } catch (IOException | UncheckedIOException e) {
             throw new ProjectException(e.getMessage(), e);
         }
     }

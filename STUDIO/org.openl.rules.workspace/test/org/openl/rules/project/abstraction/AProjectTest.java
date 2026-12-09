@@ -10,12 +10,16 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.Arrays;
 import java.util.List;
+import java.util.zip.ZipEntry;
+import java.util.zip.ZipOutputStream;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -60,6 +64,49 @@ class AProjectTest {
 
         assertEquals("<project><name>Copy</name></project>", Files.readString(targetRoot.resolve("Copy/rules.xml")));
         assertEquals("workbook", Files.readString(targetRoot.resolve("Copy/rules/Main.xlsx")));
+    }
+
+    /**
+     * A broken archive is not the whole project: unpacking it fails, and the files of the project are kept.
+     */
+    @Test
+    void aBrokenArchiveFailsTheUpdateAndKeepsTheFiles() throws Exception {
+        var archived = new FileData();
+        archived.setName("Archived");
+        var source = mock(Repository.class);
+        when(source.supports()).thenReturn(new FeaturesBuilder(source).build());
+        when(source.check("Archived")).thenReturn(archived);
+        when(source.read("Archived")).thenReturn(new FileItem(archived, new ByteArrayInputStream(brokenArchive())));
+        var target = workspace(targetRoot);
+        save(target, "Project/kept.txt", "kept");
+        var projectData = new FileData();
+        projectData.setName("Project");
+
+        assertThrows(ProjectException.class,
+                () -> new AProject(target, projectData).update(new AProject(source, "Archived"), null));
+
+        assertEquals("kept", Files.readString(targetRoot.resolve("Project/kept.txt")));
+    }
+
+    /** An archive of two files, cut in the name of the second one. */
+    private static byte[] brokenArchive() throws IOException {
+        var bytes = new ByteArrayOutputStream();
+        try (var zos = new ZipOutputStream(bytes)) {
+            zos.putNextEntry(new ZipEntry("first.txt"));
+            zos.write("first".getBytes(StandardCharsets.UTF_8));
+            zos.closeEntry();
+            zos.putNextEntry(new ZipEntry("second.txt"));
+            zos.closeEntry();
+        }
+        var archive = bytes.toByteArray();
+        var second = -1;
+        for (var i = 1; i < archive.length - 3 && second < 0; i++) {
+            if (archive[i] == 'P' && archive[i + 1] == 'K' && archive[i + 2] == 3 && archive[i + 3] == 4) {
+                second = i;
+            }
+        }
+        // The fixed part of a header takes 30 bytes, the name of the entry follows it.
+        return Arrays.copyOf(archive, second + 33);
     }
 
     /**
