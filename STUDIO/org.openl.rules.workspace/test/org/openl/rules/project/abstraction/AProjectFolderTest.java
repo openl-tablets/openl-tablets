@@ -2,9 +2,13 @@ package org.openl.rules.project.abstraction;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import java.io.ByteArrayInputStream;
+import java.io.FileNotFoundException;
 import java.io.IOException;
+import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
 import java.util.HashMap;
@@ -15,12 +19,15 @@ import java.util.concurrent.CompletableFuture;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.function.Executable;
 import org.junit.jupiter.api.io.TempDir;
 
 import org.openl.rules.common.ProjectException;
+import org.openl.rules.project.impl.local.LocalChanges;
 import org.openl.rules.project.impl.local.LocalRepository;
 import org.openl.rules.project.impl.local.MetainfoRegistry;
 import org.openl.rules.repository.api.FileData;
+import org.openl.rules.repository.api.FileItem;
 
 /**
  * The files of a project in one tree of folders, as a project read once and written to since keeps them: the files it
@@ -109,6 +116,34 @@ class AProjectFolderTest {
         folder.addFolder("Empty").addFolder("Nested");
 
         assertEquals(List.of(), folder.filesUnder());
+    }
+
+    /** A changed file deleted before the save reads it fails the save as a file not found. */
+    @Test
+    void aChangedFileDeletedBeforeTheSaveIsNotFound() {
+        var copy = new AProject(repository, "Copy");
+        var changes = new LocalChanges(List.of("/gone.txt"), List.of(), List.of());
+
+        assertNotFound(() -> copy.update(project, changes, null));
+        copy.setResourceTransformer(new ResourceTransformer() {
+            @Override
+            public InputStream transform(AProjectResource resource) throws ProjectException {
+                return resource.getContent();
+            }
+
+            @Override
+            public List<FileItem> transformChangedFiles(String rootPath, List<FileItem> changes) {
+                return changes;
+            }
+        });
+        assertNotFound(() -> copy.update(project, changes, null));
+    }
+
+    private static void assertNotFound(Executable save) {
+        var error = assertThrows(ProjectException.class, save);
+
+        var cause = assertInstanceOf(FileNotFoundException.class, error.getCause());
+        assertEquals("File 'Project/gone.txt' is not found.", cause.getMessage());
     }
 
     private static List<String> pathsOf(List<AProjectArtefact> files) {

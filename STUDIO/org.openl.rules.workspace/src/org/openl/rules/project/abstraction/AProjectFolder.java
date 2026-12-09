@@ -1,5 +1,6 @@
 package org.openl.rules.project.abstraction;
 
+import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.io.InputStream;
 import java.util.ArrayDeque;
@@ -373,11 +374,20 @@ public class AProjectFolder extends AProjectArtefact implements IProjectFolder {
         if (transformer != null) {
             FileData fileData = fromRepository.supports().versions() ? fromRepository
                     .checkHistory(nameFrom, fromProjectVersion) : fromRepository.check(nameFrom);
-            return transformer.transform(new AProjectResource(from.getProject(), fromRepository, fileData));
+            return transformer
+                    .transform(new AProjectResource(from.getProject(), fromRepository, found(fileData, nameFrom)));
         }
         FileItem read = fromRepository.supports().versions() ? fromRepository
                 .readHistory(nameFrom, fromProjectVersion) : fromRepository.read(nameFrom);
-        return read.getStream();
+        return found(read, nameFrom).getStream();
+    }
+
+    /** The file the repository answered: absent when it does not hold the file, such as one deleted meanwhile. */
+    private static <T> T found(@Nullable T file, String name) throws FileNotFoundException {
+        if (file == null) {
+            throw new FileNotFoundException("File '%s' is not found.".formatted(name));
+        }
+        return file;
     }
 
     private void findDeletedFiles(AProjectFolder from,

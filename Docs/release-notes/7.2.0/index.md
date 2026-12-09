@@ -412,6 +412,8 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
 * Fixed the files of a project staying locked after archiving the project as a zip failed.
 * Fixed a database connection leaking when creating the tables of a database repository failed.
 * Fixed copying a missing file in a database repository reporting success.
+* Fixed saving a project whose file another program deleted during the save failing with an unexplained internal error
+  instead of a "file not found" message.
 
 ### OpenL Rule Services
 
