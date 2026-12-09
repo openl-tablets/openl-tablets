@@ -27,4 +27,11 @@ class PointTest {
         assertEquals(point1.hashCode(), point3.hashCode());
     }
 
+    @Test
+    void wideColumnsKeepTheirIndex() {
+        assertEquals(127, Point.get(127, 5).getColumn());
+        assertEquals(200, Point.get(200, 5).getColumn());
+        assertEquals(255, Point.get(255, 5).getColumn());
+        assertEquals(5, Point.get(255, 5).getRow());
+    }
 }

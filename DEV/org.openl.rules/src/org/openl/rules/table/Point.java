@@ -77,7 +77,7 @@ public abstract class Point {
 
         @Override
         public int getColumn() {
-            return (compressed & 0xFF000000) >> 24;
+            return compressed >>> 24;
         }
 
         @Override
