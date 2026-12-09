@@ -17,7 +17,7 @@ public final class RequestMatchers {
         // Utility class, no instantiation
     }
 
-    public static RequestMatcher anyOf(String... patterns) {
+    private static RequestMatcher anyOf(String... patterns) {
         if (patterns == null || patterns.length == 0) {
             throw new IllegalArgumentException("Patterns must not be null or empty");
         }

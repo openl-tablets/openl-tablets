@@ -40,7 +40,7 @@ public class LazyClientRegistrationRepository implements ClientRegistrationRepos
                     .build();
             clientRegistrationRepository.set(new InMemoryClientRegistrationRepository(clientRegistration));
         } catch (Exception e) {
-            log.warn("", e);
+            log.warn("The OAuth2 sign-in cannot be set up: the authorization server cannot be read.", e);
         }
     }
 

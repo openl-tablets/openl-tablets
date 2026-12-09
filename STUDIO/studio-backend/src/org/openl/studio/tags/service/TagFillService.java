@@ -257,12 +257,12 @@ public class TagFillService {
         return new FileItem(ProjectTags.TAGS_FILE_NAME, new ByteArrayInputStream(content.toByteArray()));
     }
 
-    private TagFillItem item(TagCatalog catalog, Map<String, String> assigned, String typeName, String derived) {
+    private static TagFillItem item(TagCatalog catalog, Map<String, String> assigned, String typeName, String derived) {
         var current = valueOf(assigned, typeName);
         return new TagFillItem(typeName, current, derived, state(catalog, typeName, derived, current));
     }
 
-    private TagFillState state(TagCatalog catalog, String typeName, String derived, @Nullable String current) {
+    private static TagFillState state(TagCatalog catalog, String typeName, String derived, @Nullable String current) {
         if (current != null && derived.equalsIgnoreCase(current)) {
             return TagFillState.KEEP;
         }

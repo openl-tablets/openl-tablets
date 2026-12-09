@@ -93,19 +93,20 @@ public class UserInfoOpaqueTokenIntrospector implements OpaqueTokenIntrospector 
             var loadedUser = userService.loadUser(userRequest);
             var claims = Objects.requireNonNull(DEFAULT_CLAIM_TYPE_CONVERTER.convert(loadedUser.getAttributes()));
             var userInfo = Objects.requireNonNull(userInfoClaimsConverter.convert(claims));
-            userCacheValue = new UserCacheValue(loadedUser.getAttributes(), userInfo.getAuthorities());
+            userCacheValue = new UserCacheValue(loadedUser.getAttributes(),
+                    Collections.unmodifiableCollection(userInfo.getAuthorities()));
             userInfoCache.put(tokenHash, userCacheValue);
         }
 
         // The sign-in tells one client of the user from another. Only the introspection answers it: the user
         // info describes the user alone.
         Object signIn = authorized.getAttribute(LogoutTokenClaimNames.SID);
-        var attributes = userCacheValue.userAttributes;
+        var attributes = userCacheValue.userAttributes();
         if (signIn != null) {
             attributes = new HashMap<>(attributes);
             attributes.put(LogoutTokenClaimNames.SID, signIn);
         }
-        return new DefaultOAuth2User(userCacheValue.privileges,
+        return new DefaultOAuth2User(userCacheValue.privileges(),
                 attributes,
                 propertyResolver.getProperty("security.oauth2.attribute.username"));
     }
@@ -116,14 +117,10 @@ public class UserInfoOpaqueTokenIntrospector implements OpaqueTokenIntrospector 
         return new OAuth2AccessToken(TokenType.BEARER, token, issuedAt, expiresAt);
     }
 
-    private static class UserCacheValue {
+    private record UserCacheValue(Map<String, Object> userAttributes, Collection<GrantedAuthority> privileges) {
 
-        public final Map<String, Object> userAttributes;
-        public final Collection<GrantedAuthority> privileges;
-
-        public UserCacheValue(Map<String, Object> userAttributes, Collection<? extends GrantedAuthority> privileges) {
-            this.userAttributes = Collections.unmodifiableMap(userAttributes);
-            this.privileges = Collections.unmodifiableCollection(privileges);
+        private UserCacheValue {
+            userAttributes = Collections.unmodifiableMap(userAttributes);
         }
     }
 }

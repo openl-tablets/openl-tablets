@@ -237,9 +237,8 @@ public class LdapToOpenLUserDetailsMapper implements UserDetailsContextMapper {
         var atChar = bindPrincipal.lastIndexOf('@');
 
         if (atChar < 0) {
-            var message = "User principal '" + bindPrincipal + "' does not contain the domain, and no domain has been configured";
-            log.error(message);
-            throw new ConfigurationException(message);
+            throw new ConfigurationException("User principal '" + bindPrincipal
+                    + "' does not contain the domain, and no domain has been configured");
         }
 
         return rootDnFromDomain(bindPrincipal.substring(atChar + 1));

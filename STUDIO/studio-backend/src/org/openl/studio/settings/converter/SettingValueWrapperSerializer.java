@@ -50,7 +50,7 @@ public class SettingValueWrapperSerializer extends JsonSerializer<Object> implem
         }
     }
 
-    private boolean isNotEmpty(@Nullable Object value) {
+    private static boolean isNotEmpty(@Nullable Object value) {
         if (value instanceof String str) {
             return !str.isEmpty();
         }

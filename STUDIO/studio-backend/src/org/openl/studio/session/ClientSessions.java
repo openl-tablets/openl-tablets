@@ -374,7 +374,7 @@ public class ClientSessions implements Scope, InitializingBean, DisposableBean {
      * it is with its session cookie alone. A request that also belongs to a browser session of the same user is
      * that browser calling, and keeps to its session.
      */
-    public static @Nullable String credentialOf(HttpServletRequest request, @Nullable Authentication authentication) {
+    static @Nullable String credentialOf(HttpServletRequest request, @Nullable Authentication authentication) {
         if (request.getHeader(HttpHeaders.AUTHORIZATION) == null || authentication == null
                 || !authentication.isAuthenticated()) {
             return null;
