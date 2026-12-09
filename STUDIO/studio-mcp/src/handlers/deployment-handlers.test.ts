@@ -28,12 +28,13 @@ describe('deployment tools', () => {
         expect(harness.mockHttp.history.get.map((request) => request.url)).toEqual(['/production-repos', '/production-repos'])
     })
 
-    it('openl_list_deployments lists the deployments by the filters given', async () => {
-        harness.mockHttp.onGet('/deployments', { params: { repository: 'production', project: 'insurance-rules' } })
+    it('openl_list_deployments lists the deployments by the filters given, a repository by its id or name', async () => {
+        harness.mockHttp.onGet('/production-repos').reply(200, deployRepositories)
+        harness.mockHttp.onGet('/deployments', { params: { repository: 'production-deploy', project: 'insurance-rules' } })
             .reply(200, mockDeployments)
 
         const result = await executeTool('list_deployments', {
-            repository: 'production',
+            repository: 'production deployment',
             project: 'insurance-rules',
         }, harness.client)
 

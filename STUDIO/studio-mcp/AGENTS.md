@@ -217,7 +217,7 @@ and walk it level by level with `openl_expand_trace_tree`.
 
 ### Deployment (3)
 - `openl_list_deploy_repositories` - List deployment repositories
-- `openl_list_deployments` - List active deployments, each with the `id` a redeploy takes; the revisions of their projects come only with the `project` filter
+- `openl_list_deployments` - List active deployments, each with the `id` a redeploy takes, of every production repository or of the one `repository` names by its id or name, in any case; the revisions of their projects come only with the `project` filter
 - `openl_deploy_project` - Deploy to production: a new deployment by `deploymentName` and `repository` (the id or the name of the repository, in any case), or the project again to the deployment `deploymentId` names, as a newer version or a rollback. The deployment holds the libraries rules.xml names by Maven coordinates; `dependencySource: 'MAVEN'` takes a dependency project both a design repository and the Maven repository have from Maven
 
 ### Diagnostics (1)

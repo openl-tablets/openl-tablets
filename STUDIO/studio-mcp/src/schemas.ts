@@ -64,7 +64,7 @@ export const listRepositoriesSchema = z.strictObject({
 })
 
 export const listDeploymentsSchema = z.strictObject({
-    repository: z.string().optional().describe('A production repository id.'),
+    repository: z.string().optional().describe('A production repository id or name.'),
     project: z.string().optional().describe('The exact name of a deployed project; adds the revisions and authors of its deployments.'),
     ...paginationShape,
 })

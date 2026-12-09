@@ -50,7 +50,8 @@ export function registerDeploymentHandlers(): void {
             const { limit, offset } = args
 
             const deployments = await client.listDeployments({
-                repository: args.repository,
+                // Studio filters by the id, while agents name a repository by whichever they saw
+                repository: args.repository && await client.getProductionRepositoryId(args.repository),
                 project: args.project,
             })
             return textResult(formatListOf(deployments, limit, offset, {
