@@ -91,7 +91,7 @@ public final class DateTool {
     public static Date firstDateOfQuarter(int absQuarter) {
         Calendar c = Calendar.getInstance();
         c.set(Calendar.MILLISECOND, 0);
-        c.set(absQuarter / QUARTERS_IN_YEAR, absQuarter % QUARTERS_IN_YEAR * (QUARTERS_IN_YEAR - 1), 1, 0, 0, 0);
+        c.set(absQuarter / QUARTERS_IN_YEAR, absQuarter % QUARTERS_IN_YEAR * MONTHS_IN_QUARTER, 1, 0, 0, 0);
 
         return c.getTime();
     }
@@ -129,7 +129,7 @@ public final class DateTool {
     }
 
     public static Integer weekDiff(Date endDate, Date startDate) {
-        return castToInteger(DateInterval.between(startDate, endDate).toWeeks(DateInterval.Scale.FRAC));
+        return castToInteger(DateInterval.between(startDate, endDate).toWeeks(DateInterval.Scale.INT));
     }
 
     public static Integer quarter(Date d) {
@@ -140,7 +140,7 @@ public final class DateTool {
     }
 
     private static int getQuarter(Date d) {
-        return getMonth(d) / 3;
+        return getMonth(d) / MONTHS_IN_QUARTER;
     }
 
     public static Integer second(Date d) {
