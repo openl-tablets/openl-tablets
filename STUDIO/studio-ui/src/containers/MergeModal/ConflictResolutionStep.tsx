@@ -11,6 +11,7 @@ import {
 } from '@ant-design/icons'
 import { useTranslation } from 'react-i18next'
 import { apiCall, CONFIG } from '../../services'
+import { LOCAL_LOAD_API_OPTIONS } from '../../services/apiCall'
 import { formatDateTime, useDateFormats } from '../../utils/dateFormat'
 import { saveFile } from '../../utils/download'
 import { errorMessageOr } from '../../utils/errorMessage'
@@ -106,7 +107,7 @@ export const ConflictResolutionStep: React.FC<ConflictResolutionStepProps> = ({
             const details: ConflictDetails = await apiCall(
                 `/projects/${projectId}/merge/conflicts`,
                 { method: 'GET' },
-                { throwError: true }
+                LOCAL_LOAD_API_OPTIONS
             )
 
             setConflictDetails(details)
@@ -279,7 +280,7 @@ export const ConflictResolutionStep: React.FC<ConflictResolutionStepProps> = ({
                     method: 'POST',
                     body: formData,
                 },
-                { throwError: true }
+                LOCAL_LOAD_API_OPTIONS
             ) as ResolveConflictsResponse | undefined
 
             onResolveSuccess(response?.summary)

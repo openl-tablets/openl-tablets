@@ -238,13 +238,13 @@ describe('ConflictResolutionStep', () => {
     })
 
     describe('loading state', () => {
-        it('loads conflict details on mount', async () => {
+        it('loads conflict details on mount, reporting a failure in the step, not as an error page', async () => {
             await renderAndLoad()
 
             expect(mockApiCall).toHaveBeenCalledWith(
                 '/projects/proj-1/merge/conflicts',
                 { method: 'GET' },
-                { throwError: true }
+                { throwError: true, suppressErrorPages: true }
             )
         })
 
@@ -528,7 +528,7 @@ describe('ConflictResolutionStep', () => {
                 expect(mockApiCall).toHaveBeenCalledWith(
                     '/projects/proj-1/merge/conflicts/resolve',
                     expect.objectContaining({ method: 'POST' }),
-                    { throwError: true }
+                    { throwError: true, suppressErrorPages: true }
                 )
             })
             // onResolveSuccess fires AFTER `await apiCall(...)` resolves inside
@@ -574,7 +574,7 @@ describe('ConflictResolutionStep', () => {
                 expect(mockApiCall).toHaveBeenCalledWith(
                     '/projects/proj-1/merge/conflicts/resolve',
                     expect.anything(),
-                    { throwError: true }
+                    { throwError: true, suppressErrorPages: true }
                 )
             })
             const formData = resolvedForm()
@@ -598,7 +598,7 @@ describe('ConflictResolutionStep', () => {
                 expect(mockApiCall).toHaveBeenCalledWith(
                     '/projects/proj-1/merge/conflicts/resolve',
                     expect.anything(),
-                    { throwError: true }
+                    { throwError: true, suppressErrorPages: true }
                 )
             })
             const formData = resolvedForm()
@@ -617,7 +617,7 @@ describe('ConflictResolutionStep', () => {
                 expect(mockApiCall).toHaveBeenCalledWith(
                     '/projects/proj-1/merge/conflicts/resolve',
                     expect.anything(),
-                    { throwError: true }
+                    { throwError: true, suppressErrorPages: true }
                 )
             })
             const formData = resolvedForm()
@@ -635,6 +635,11 @@ describe('ConflictResolutionStep', () => {
             await waitFor(() => {
                 expect(screen.getByText('Resolve failed')).toBeInTheDocument()
             })
+            expect(mockApiCall).toHaveBeenLastCalledWith(
+                '/projects/proj-1/merge/conflicts/resolve',
+                expect.anything(),
+                { throwError: true, suppressErrorPages: true }
+            )
         })
 
         it('shows generic error when resolve fails without message', async () => {
@@ -777,7 +782,10 @@ describe('ConflictResolutionStep', () => {
             mockApiCall.mockResolvedValueOnce({})
             await userEvent.click(screen.getByText('merge:buttons.resolve'))
             await waitFor(() => expect(mockApiCall).toHaveBeenCalledWith(
-                '/projects/proj-1/merge/conflicts/resolve', expect.anything(), { throwError: true }))
+                '/projects/proj-1/merge/conflicts/resolve',
+                expect.anything(),
+                { throwError: true, suppressErrorPages: true }
+            ))
             const formData = resolvedForm()
             expect(formData.get('resolutions[0].strategy')).toBe('OURS')
             expect(formData.get('resolutions[0].file')).toBeNull()

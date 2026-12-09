@@ -4,6 +4,7 @@ import type { ModalProps } from 'antd'
 import { useTranslation } from 'react-i18next'
 import { ArrowRightOutlined } from '@ant-design/icons'
 import { apiCall } from '../../services'
+import { LOCAL_LOAD_API_OPTIONS } from '../../services/apiCall'
 import { errorMessage } from '../../utils/errorMessage'
 import { jsonRequest } from '../../services/requests'
 import { useStyles } from './FillTagsModal.styles'
@@ -92,7 +93,7 @@ export const FillTagsModal = ({ open, onClose, onFilled }: FillTagsModalProps) =
         setFilling(false)
         setResults(null)
         setError(null)
-        apiCall('/admin/tag-config/fill/preview', { method: 'GET' }, { throwError: true })
+        apiCall('/admin/tag-config/fill/preview', { method: 'GET' }, LOCAL_LOAD_API_OPTIONS)
             .then((result: unknown) => {
                 if (session.current !== current) {
                     return
@@ -117,7 +118,7 @@ export const FillTagsModal = ({ open, onClose, onFilled }: FillTagsModalProps) =
         setFilling(true)
         setError(null)
         try {
-            const filled = await apiCall('/admin/tag-config/fill', jsonRequest('POST', selected), { throwError: true }) as TagFillResult[] | undefined
+            const filled = await apiCall('/admin/tag-config/fill', jsonRequest('POST', selected), LOCAL_LOAD_API_OPTIONS) as TagFillResult[] | undefined
             // The projects are filled whether the window still shows them or not, so the catalog is read again.
             onFilled()
             if (session.current === current) {

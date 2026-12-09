@@ -169,6 +169,23 @@ describe('FillTagsModal', () => {
         expect(onFilled).toHaveBeenCalled()
     })
 
+    it('reports a failure in the window, not as an error page over it', async () => {
+        await renderModal()
+        expect(apiCall).toHaveBeenCalledWith(
+            '/admin/tag-config/fill/preview',
+            { method: 'GET' },
+            { throwError: true, suppressErrorPages: true }
+        )
+
+        await fillWith([{ projectName: 'Policy-rules', outcome: 'updated', tags: { Domain: 'Policy' } }])
+
+        expect(apiCall).toHaveBeenLastCalledWith(
+            '/admin/tag-config/fill',
+            expect.anything(),
+            { throwError: true, suppressErrorPages: true }
+        )
+    })
+
     it('shows what filling did to each project', async () => {
         await renderModal()
 

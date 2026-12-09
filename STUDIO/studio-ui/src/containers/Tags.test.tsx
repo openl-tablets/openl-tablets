@@ -151,7 +151,7 @@ describe('Tags', () => {
             expect(mockApiCall).toHaveBeenCalledWith(
                 '/admin/tag-config/fill/preview',
                 expect.objectContaining({ method: 'GET' }),
-                { throwError: true }
+                { throwError: true, suppressErrorPages: true }
             )
         })
         expect(mockApiCall).not.toHaveBeenCalledWith(
@@ -185,7 +185,7 @@ describe('Tags', () => {
             expect(mockApiCall).toHaveBeenCalledWith(
                 '/admin/tag-config/fill',
                 expect.objectContaining({ method: 'POST' }),
-                { throwError: true }
+                { throwError: true, suppressErrorPages: true }
             )
         })
         // The window now says what the project got, and only closes.
