@@ -37,10 +37,11 @@ export const RevisionPicker: React.FC<RevisionPickerProps> = ({ projectId, onCha
     const [branch, setBranch] = useState<string | undefined>(undefined)
     const [revision, setRevision] = useState<string | undefined>(undefined)
 
+    // The history is read once the project tells the branch it is on, not first on the default branch.
     const { options: revisionOptions, revisions, error: historyError } =
-        useProjectRevisions({ id: projectId }, true, undefined, branch)
-    // A long history takes a while to read: the field says so until it is read.
-    const loadingRevisions = revisions === null
+        useProjectRevisions({ id: projectId }, projectName !== null, undefined, branch)
+    // A long history takes a while to read: the field says so until it is read, or the project could not be.
+    const loadingRevisions = revisions === null && error === null
 
     // The branch the project is on is the one its revisions are offered from.
     useEffect(() => {

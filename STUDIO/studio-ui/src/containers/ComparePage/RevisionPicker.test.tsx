@@ -126,6 +126,14 @@ describe('RevisionPicker', () => {
         expect(screen.queryByTestId('compare-revision-file')).toBeNull()
     })
 
+    it('reads the history only once the branch the project is on is known', async () => {
+        await renderPicker()
+
+        const reads = vi.mocked(useProjectRevisions).mock.calls.filter(([, enabled]) => enabled)
+        expect(reads.length).toBeGreaterThan(0)
+        expect(reads.every(([, , , branch]) => branch === 'master')).toBe(true)
+    })
+
     it('reads the revisions of the branch that is picked', async () => {
         const onChange = await renderPicker()
 
@@ -185,9 +193,20 @@ describe('RevisionPicker', () => {
 
     it('says why the project could not be read', async () => {
         vi.mocked(getProject).mockRejectedValue(new Error('The project is not found'))
+        vi.mocked(useProjectRevisions).mockReturnValue({
+            revisions: null,
+            options: [],
+            error: null,
+            hasMore: false,
+            loadMore: vi.fn(),
+            loadingMore: false,
+        })
 
         render(<RevisionPicker onChange={vi.fn()} projectId="p1" />)
 
         expect(await screen.findByTestId('compare-picker-error')).toHaveTextContent('The project is not found')
+        // The history of a project that could not be read is not read either, nor said to be loading.
+        expect(useProjectRevisions).not.toHaveBeenCalledWith({ id: 'p1' }, true, undefined, undefined)
+        expect(screen.getByTestId('compare-revision')).not.toHaveAttribute('data-placeholder')
     })
 })
