@@ -171,10 +171,11 @@ public final class XlsHelper {
                 .equals(IXlsTableNames.SIMPLE_DECISION_LOOKUP) || header.equals(IXlsTableNames.SMART_DECISION_LOOKUP))
                 && headerTokens.length > 1 && headerTokens[1].getIdentifier().equals(IXlsTableNames.COLLECT)) {
             isCollect = true;
-            if (headerTokens.length > 2 && headerTokens[2].getIdentifier().equals(IXlsTableNames.COLLECT_AS)) {
+            if (headerTokens.length > 3 && headerTokens[2].getIdentifier().equals(IXlsTableNames.COLLECT_AS)) {
                 var i = 3;
                 collectParameters.add(headerTokens[i].getIdentifier());
-                if (headerTokens[i + 1].getIdentifier().equals(IXlsTableNames.COLLECT_AND)) {
+                if (headerTokens.length > i + 2 && headerTokens[i + 1].getIdentifier()
+                        .equals(IXlsTableNames.COLLECT_AND)) {
                     i += 2;
                     collectParameters.add(headerTokens[i].getIdentifier());
                 }
