@@ -1,6 +1,6 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react'
 import { GroupItem, GroupList } from '../types/group'
-import { apiCall } from '../services'
+import { apiCall, type ApiCallOptions } from '../services'
 import { UserGroupType } from '../constants'
 import { PermissionContext } from './PermissionContext'
 import { SystemContext } from './SystemContext'
@@ -19,11 +19,21 @@ const defaultValue: GroupsContextType = {
     reloadGroups: async () => {},
 }
 
+/**
+ * The options of `LOCAL_LOAD_API_OPTIONS`, spelled out rather than imported from the request layer, whose module reads
+ * the application store as it loads: the contexts reach nearly every screen, and a screen tested with the store mocked
+ * would not load.
+ */
+const LOCAL_LOAD_OPTIONS: ApiCallOptions = { throwError: true, suppressErrorPages: true }
+
 export const GroupsContext = createContext<GroupsContextType>(defaultValue)
 
 /**
  * Provides the list of groups. The API /admin/management/groups is available only for admins;
  * the request is skipped when the user has no admin permission.
+ *
+ * A failed read is reported by the screen that shows the groups, through `error`; every page of the administration
+ * is drawn inside the provider, so the failure takes no page that does not show them.
  */
 export const GroupsProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
     const { hasAdminPermission } = useContext(PermissionContext)
@@ -42,7 +52,7 @@ export const GroupsProvider: React.FC<{ children: React.ReactNode }> = ({ childr
         setError(null)
         setLoading(true)
         try {
-            const response: GroupList = await apiCall('/admin/management/groups')
+            const response: GroupList = await apiCall('/admin/management/groups', undefined, LOCAL_LOAD_OPTIONS)
             const mapped = Object.entries(response).map(([name, group]) => ({
                 name,
                 oldName: name,

@@ -5,6 +5,8 @@ import * as services from 'services'
 import { PermissionContext } from 'contexts/PermissionContext'
 import { SystemContext } from 'contexts/SystemContext'
 import { GroupsContext, GroupsProvider } from 'contexts/GroupsContext'
+import type { ApiCallOptions } from 'services'
+import { LOCAL_LOAD_API_OPTIONS } from 'services/apiCall'
 import type { MockedFunction } from 'vitest'
 
 vi.mock('services', () => ({
@@ -91,7 +93,7 @@ describe('GroupsProvider', () => {
         await waitFor(() => {
             expect(screen.getByTestId('count')).toHaveTextContent('2')
         })
-        expect(mockApiCall).toHaveBeenCalledWith('/admin/management/groups')
+        expect(mockApiCall).toHaveBeenCalledWith('/admin/management/groups', undefined, LOCAL_LOAD_API_OPTIONS)
 
         const groupEls = screen.getAllByTestId('group')
         expect(groupEls.map((el) => el.textContent)).toEqual(['Admins', 'Viewers'])
@@ -132,6 +134,26 @@ describe('GroupsProvider', () => {
             expect(screen.getByTestId('error')).toHaveTextContent('Network error')
         })
         expect(screen.getByTestId('count')).toHaveTextContent('0')
+    })
+
+    it('leaves the report of a failed read to the screen', async () => {
+        // A failed request as apiCall answers it: a toast and nothing resolved, unless the caller reports it
+        const toast = vi.fn()
+        mockApiCall.mockImplementation((_url: string, _params?: RequestInit, opts?: ApiCallOptions) => {
+            if (opts?.throwError) {
+                return Promise.reject(new Error('Server error'))
+            }
+            toast()
+            return Promise.resolve(undefined)
+        })
+
+        renderWithProviders()
+
+        await waitFor(() => {
+            expect(screen.getByTestId('error')).toHaveTextContent('Server error')
+        })
+        expect(toast).not.toHaveBeenCalled()
+        expect(mockApiCall).toHaveBeenCalledWith('/admin/management/groups', undefined, LOCAL_LOAD_API_OPTIONS)
     })
 
     it('reloads groups on reloadGroups call', async () => {
