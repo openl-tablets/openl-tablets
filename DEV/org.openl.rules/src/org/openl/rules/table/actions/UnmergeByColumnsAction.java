@@ -24,13 +24,21 @@ public class UnmergeByColumnsAction implements IUndoableGridTableAction {
             while (column < region.getRight()) {
                 var mergedRegion = grid.getRegionStartingAt(column, row);
                 if (mergedRegion != null && GridRegionUtils.width(mergedRegion) > 1) {
-                    grid.removeMergedRegion(mergedRegion);
-                    for (var i = mergedRegion.getLeft(); i <= mergedRegion.getRight(); i++) {
-                        grid.addMergedRegion(new GridRegion(mergedRegion.getTop(), i, mergedRegion.getBottom(), i));
-                    }
+                    unmerge(grid, mergedRegion);
                     column = mergedRegion.getRight();
                 }
                 column++;
+            }
+        }
+    }
+
+    /** Splits a merged region into merges of its columns. */
+    private static void unmerge(IWritableGrid grid, IGridRegion mergedRegion) {
+        grid.removeMergedRegion(mergedRegion);
+        // a column of a single row is a cell, not a merge
+        if (GridRegionUtils.height(mergedRegion) > 1) {
+            for (var i = mergedRegion.getLeft(); i <= mergedRegion.getRight(); i++) {
+                grid.addMergedRegion(new GridRegion(mergedRegion.getTop(), i, mergedRegion.getBottom(), i));
             }
         }
     }
