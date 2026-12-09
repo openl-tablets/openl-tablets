@@ -359,12 +359,13 @@ public class OpenApiSpringMvcReaderImpl {
      */
     private static void addDistinctParameters(Operation operation,
                                               Collection<io.swagger.v3.oas.models.parameters.Parameter> parameters) {
-        var present = new HashMap<String, io.swagger.v3.oas.models.parameters.Parameter>();
+        var present = new HashMap<OpenApiParameterServiceImpl.PKey, io.swagger.v3.oas.models.parameters.Parameter>();
         if (operation.getParameters() != null) {
-            operation.getParameters().forEach(parameter -> present.put(parameterKey(parameter), parameter));
+            operation.getParameters()
+                    .forEach(parameter -> present.put(OpenApiParameterServiceImpl.PKey.of(parameter), parameter));
         }
         for (var parameter : parameters) {
-            var existing = present.putIfAbsent(parameterKey(parameter), parameter);
+            var existing = present.putIfAbsent(OpenApiParameterServiceImpl.PKey.of(parameter), parameter);
             if (existing == null) {
                 operation.addParametersItem(parameter);
             } else {
@@ -391,15 +392,6 @@ public class OpenApiSpringMvcReaderImpl {
             // Clear the flag too, otherwise the serializer renders the absent default as an explicit "default": null.
             keptSchema.setDefaultSetFlag(false);
         }
-    }
-
-    private static String parameterKey(io.swagger.v3.oas.models.parameters.Parameter parameter) {
-        // A $ref parameter carries no name or location, so key ref-only parameters by their reference to keep distinct
-        // ones from colliding on "null:null".
-        if (parameter.get$ref() != null) {
-            return parameter.get$ref();
-        }
-        return parameter.getName() + ":" + parameter.getIn();
     }
 
     private void parseOperation(OpenApiContext apiContext,

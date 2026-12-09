@@ -30,6 +30,7 @@ import io.swagger.v3.oas.annotations.enums.ParameterIn;
 import io.swagger.v3.oas.models.Components;
 import io.swagger.v3.oas.models.media.Schema;
 import io.swagger.v3.oas.models.parameters.Parameter;
+import org.jspecify.annotations.Nullable;
 import org.springframework.beans.factory.DisposableBean;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.annotation.AnnotatedElementUtils;
@@ -420,9 +421,14 @@ public class OpenApiParameterServiceImpl implements DisposableBean {
         return possibleMediaTypes.stream().map(Object::toString).toArray(String[]::new);
     }
 
-    private record PKey(String name, String in) {
+    /**
+     * Identifies a parameter of an operation: a reference by itself, any other parameter by its name and location.
+     * <p>
+     * A reference carries no name or location, so distinct references would otherwise be taken for one parameter.
+     */
+    record PKey(@Nullable String name, @Nullable String in) {
         static PKey of(Parameter p) {
-            return new PKey(p.getName(), p.getIn());
+            return p.get$ref() != null ? new PKey(p.get$ref(), null) : new PKey(p.getName(), p.getIn());
         }
     }
 
