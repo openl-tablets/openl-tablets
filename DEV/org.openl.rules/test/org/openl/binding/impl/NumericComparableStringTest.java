@@ -122,6 +122,13 @@ class NumericComparableStringTest {
                 arguments("01A002", "A01", -1),
                 arguments("0.1", "0.01", 0),
 
+                // Arabic-Indic digits have the values of the ASCII ones
+                arguments("1", "١", 0),
+                arguments("A10", "A١٠", 0),
+                arguments("A1٠", "A١0", 0),
+                arguments("٠٢", "2", 0),
+                arguments("٢", "1", 1),
+
                 arguments("0", "0 - 24", -1));
     }
 

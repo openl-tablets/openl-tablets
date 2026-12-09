@@ -139,8 +139,10 @@ public class NumericStringComparator implements Comparator<CharSequence> {
                 // don't calculate hash for insignificant zero.
                 continue;
             }
-            leading = !Character.isDigit(c);
-            result = prime * result + c;
+            var digit = Character.isDigit(c);
+            leading = !digit;
+            // A digit hashes by its value, as the digits of any script with the same value compare equal.
+            result = prime * result + (digit ? Character.digit(c, 10) : c);
         }
         return result;
     }
