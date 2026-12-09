@@ -40,16 +40,6 @@ export const RepoFolderPicker = ({ open, repositoryId, onSelect, onClose }: Repo
 
     const toNode = useCallback((folder: FsNode) => folderNode(folder.path, folder.name), [folderNode])
 
-    const loadRoot = useCallback(async () => {
-        setTreeData(null)
-        try {
-            const folders = await listRepoFolders(repositoryId)
-            setTreeData(folders.map(toNode))
-        } catch (e) {
-            setTreeData([])
-            notification.error({ title: errorMessage(e) })
-        }
-    }, [repositoryId, notification, toNode])
 
     const loadChildren = useCallback(async (node: TreeDataNode) => {
         try {
@@ -61,11 +51,27 @@ export const RepoFolderPicker = ({ open, repositoryId, onSelect, onClose }: Repo
         }
     }, [repositoryId, notification, toNode])
 
+    // The root level of the repository shown; a read for one shown before is dropped.
     useEffect(() => {
-        if (open) {
-            void loadRoot()
+        if (!open) {
+            return undefined
         }
-    }, [open, loadRoot])
+        let cancelled = false
+        setTreeData(null)
+        listRepoFolders(repositoryId)
+            .then(folders => {
+                if (!cancelled) {
+                    setTreeData(folders.map(toNode))
+                }
+            })
+            .catch((e: unknown) => {
+                if (!cancelled) {
+                    setTreeData([])
+                    notification.error({ title: errorMessage(e) })
+                }
+            })
+        return () => { cancelled = true }
+    }, [open, repositoryId, notification, toNode])
 
     return (
         <FolderPickerDialog

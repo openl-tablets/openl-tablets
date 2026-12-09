@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from '@testing-library/react'
+import { act, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import type { TreeDataNode } from 'antd'
@@ -91,6 +91,24 @@ describe('RepoFolderPicker', () => {
 
         await waitFor(() => expect(listRepoFolders).toHaveBeenCalledWith('design', 'rules'))
         expect(await screen.findByTestId('pick-rules/sub')).toBeTruthy()
+    })
+
+    it('lists the folders of the repository it is moved to, whichever read answers last', async () => {
+        let answerFirst!: (folders: ReturnType<typeof folder>[]) => void
+        vi.mocked(listRepoFolders)
+            .mockReturnValueOnce(new Promise(resolve => { answerFirst = resolve }))
+            .mockResolvedValueOnce([folder('other', 'other')])
+        const { rerender } = render(<RepoFolderPicker open onClose={vi.fn()} onSelect={vi.fn()} repositoryId="design" />)
+
+        rerender(<RepoFolderPicker open onClose={vi.fn()} onSelect={vi.fn()} repositoryId="second" />)
+        expect(await screen.findByTestId('pick-other')).toBeTruthy()
+        await act(async () => {
+            answerFirst([folder('rules', 'rules')])
+            await new Promise(resolve => setTimeout(resolve, 0))
+        })
+
+        expect(screen.getByTestId('pick-other')).toBeTruthy()
+        expect(screen.queryByTestId('pick-rules')).toBeNull()
     })
 
     it('reports a folder list it cannot read', async () => {
