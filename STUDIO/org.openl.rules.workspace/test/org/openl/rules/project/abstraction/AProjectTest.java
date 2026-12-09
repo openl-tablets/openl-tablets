@@ -11,11 +11,13 @@ import static org.mockito.Mockito.when;
 
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
+import java.io.FilterInputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.zip.ZipEntry;
@@ -105,6 +107,56 @@ class AProjectTest {
                 () -> new AProject(target, copyData).update(new AProject(source, "Archived"), null));
 
         assertEquals("The archive of the project 'Archived' is not found.", error.getMessage());
+    }
+
+    /** A file of a folder project that fails to be read for its archive leaves no file of the project open. */
+    @Test
+    void aFileThatCannotBeArchivedLeavesNoFileOpen() throws Exception {
+        var source = workspace(sourceRoot);
+        save(source, "Source/first.txt", "first");
+        save(source, "Source/second.txt", "second");
+        var target = mock(Repository.class);
+        when(target.supports()).thenReturn(new FeaturesBuilder(target).build());
+        var archiveData = new FileData();
+        archiveData.setName("Archive");
+        var archive = new AProject(target, archiveData);
+        var opened = new ArrayList<CloseTracking>();
+        archive.setResourceTransformer(new ResourceTransformer() {
+            @Override
+            public InputStream transform(AProjectResource resource) throws ProjectException {
+                if (!opened.isEmpty()) {
+                    throw new ProjectException("The file cannot be read");
+                }
+                var content = new CloseTracking(resource.getContent());
+                opened.add(content);
+                return content;
+            }
+
+            @Override
+            public List<FileItem> transformChangedFiles(String rootPath, List<FileItem> changes) {
+                return changes;
+            }
+        });
+
+        assertThrows(ProjectException.class, () -> archive.update(new AProject(source, "Source"), null));
+
+        assertEquals(1, opened.size());
+        assertTrue(opened.getFirst().closed, "The file read before the failure is left open");
+    }
+
+    /** A stream that tells whether it was closed. */
+    private static final class CloseTracking extends FilterInputStream {
+        private boolean closed;
+
+        CloseTracking(InputStream in) {
+            super(in);
+        }
+
+        @Override
+        public void close() throws IOException {
+            closed = true;
+            super.close();
+        }
     }
 
     /** An archive of two files, cut in the name of the second one. */

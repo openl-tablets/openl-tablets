@@ -35,6 +35,7 @@ import org.openl.rules.workspace.ProjectIds;
 import org.openl.rules.workspace.dtr.FolderMapper;
 import org.openl.util.FileTool;
 import org.openl.util.FileUtils;
+import org.openl.util.IOUtils;
 
 @Slf4j
 public class AProject extends AProjectFolder implements IProject {
@@ -490,12 +491,12 @@ public class AProject extends AProjectFolder implements IProject {
         }
     }
 
+    /** Archives the files of the folder project into this one. The content of every file is closed whatever happens. */
     private void transformAndArchive(AProject projectFrom, CommonUser user) throws ProjectException {
-        // Archive the folder using zip
         var fileData = getFileData();
         var out = new ByteArrayOutputStream();
+        List<FileItem> changes = new ArrayList<>();
         try {
-            List<FileItem> changes = new ArrayList<>();
             for (AProjectArtefact artefact : projectFrom.getArtefacts()) {
                 writeArtefact(changes, artefact);
             }
@@ -521,6 +522,8 @@ public class AProject extends AProjectFolder implements IProject {
             setFileData(store(getRepository(), fileData, new ByteArrayInputStream(out.toByteArray())));
         } catch (IOException e) {
             throw new ProjectException(e.getMessage(), e);
+        } finally {
+            changes.forEach(change -> IOUtils.closeQuietly(change.getStream()));
         }
     }
 
