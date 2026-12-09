@@ -519,7 +519,7 @@ public class CastFactory implements ICastFactory {
             }
             if (!(x instanceof JavaOpenClass)) {
                 JavaOpenClass y = JavaOpenClass.getOpenClass(x.getInstanceClass());
-                if (superClasses.contains(x)) {
+                if (superClasses.contains(y)) {
                     return y;
                 }
             }

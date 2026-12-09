@@ -8,12 +8,16 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.Mockito.doReturn;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
 
 import java.lang.reflect.Array;
 import java.util.List;
 
 import org.junit.jupiter.api.Test;
 
+import org.openl.types.IOpenClass;
 import org.openl.types.NullOpenClass;
 import org.openl.types.java.JavaOpenClass;
 
@@ -24,6 +28,19 @@ class CastFactoryTest {
     public CastFactoryTest() {
         factory = new CastFactory();
         factory.setMethodFactory(NullOpenClass.the);
+    }
+
+    @Test
+    void findsTheJavaClassOfAWrappedSuperclass() {
+        // A type of its own over Long whose superclass is a type of its own over Number.
+        var number = mock(IOpenClass.class);
+        doReturn(Number.class).when(number).getInstanceClass();
+        var wrapped = mock(IOpenClass.class);
+        doReturn(Long.class).when(wrapped).getInstanceClass();
+        when(wrapped.superClasses()).thenReturn(List.of(number));
+
+        var integer = JavaOpenClass.getOpenClass(Integer.class);
+        assertEquals(JavaOpenClass.getOpenClass(Number.class), factory.findParentClass(integer, wrapped));
     }
 
     @Test
