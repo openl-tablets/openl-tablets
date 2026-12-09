@@ -423,19 +423,18 @@ public class XlsModuleOpenClass extends ModuleOpenClass {
     }
 
     private void addFieldsFromDependencies(List<IOpenField> fields) {
+        // Data tables of the same name from different files hide each other
+        var dataTablesByName = new HashMap<String, List<Integer>>();
+        for (var i = 0; i < fields.size(); i++) {
+            if (fields.get(i) instanceof DataOpenField field && XlsNodeTypes.XLS_DATA.equals(field.getNodeType())) {
+                dataTablesByName.computeIfAbsent(field.getName(), e -> new ArrayList<>()).add(i);
+            }
+        }
         var fieldsToHide = new HashSet<Integer>();
-        for (var i = 0; i < fields.size() - 1; i++) {
-            for (var j = i + 1; j < fields.size(); j++) {
-                var openField1 = fields.get(i);
-                var openField2 = fields.get(j);
-                if (Objects.equals(openField1.getName(), openField2.getName())
-                        && openField1 instanceof DataOpenField field && openField2 instanceof DataOpenField field1
-                        && XlsNodeTypes.XLS_DATA.equals(field.getNodeType())
-                        && XlsNodeTypes.XLS_DATA.equals(field1.getNodeType())
-                        && !Objects.equals(field.getUri(), field1.getUri())) {
-                    fieldsToHide.add(i);
-                    fieldsToHide.add(j);
-                }
+        for (var sameName : dataTablesByName.values()) {
+            var files = sameName.stream().map(i -> ((DataOpenField) fields.get(i)).getUri()).distinct().count();
+            if (files > 1) {
+                fieldsToHide.addAll(sameName);
             }
         }
         for (var i = 0; i < fields.size(); i++) {
