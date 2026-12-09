@@ -991,7 +991,7 @@ In Rules Editor, the search field of the top bar is named **Tables**. Typing in 
 
 #### Searching by Table Name
 
-To find a table in the module tree, start typing its name in the search field of the top bar. The tree shows only the tables with the typed text in their names. To get a full list of tables, delete the text in the field.
+To find a table in the module tree, start typing its name in the search field of the top bar. The tree shows only the tables with the typed text in their names, with every group holding them unfolded. To get a full list of tables, delete the text in the field; the tree then unfolds only the groups holding the open table again.
 
 ![](images/simple-search-field.png)
 

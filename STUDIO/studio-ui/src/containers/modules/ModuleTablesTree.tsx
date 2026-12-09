@@ -122,6 +122,10 @@ const pathTo = (nodes: TableNode[], tableId: string, trail: string[] = []): stri
     return null
 }
 
+/** The keys of every group of the tree, so each table a filter matched can be seen. */
+const groupKeys = (nodes: TableNode[]): string[] =>
+    nodes.flatMap(node => node.table === undefined ? [node.key, ...groupKeys(node.children)] : [])
+
 interface ModuleTablesTreeProps {
     /** The tables of the module, or null while they have not been read — a closed project, or a compile still running. */
     tables: ModuleTable[] | null
@@ -271,10 +275,16 @@ export const ModuleTablesTree = ({
 
     const nodes = useMemo(() => treeOf(shown, view, t, dateFormats), [shown, view, t, dateFormats])
 
-    // Only the branch holding the open table stands open; the user opens the rest themselves.
+    // A filter opens every group, so each table it matched is seen. Otherwise only the branch holding the open table
+    // stands open; the user opens the rest themselves.
+    const filtering = wanted !== ''
     useEffect(() => {
-        setExpanded(selectedTableId ? pathTo(nodes, selectedTableId) ?? [] : [])
-    }, [nodes, selectedTableId])
+        if (filtering) {
+            setExpanded(groupKeys(nodes))
+        } else {
+            setExpanded(selectedTableId ? pathTo(nodes, selectedTableId) ?? [] : [])
+        }
+    }, [filtering, nodes, selectedTableId])
 
     const viewOptions = useMemo(
         () => TABLE_VIEWS.map(name => ({ value: name, label: t(`browser.module.view_${name}`) })),

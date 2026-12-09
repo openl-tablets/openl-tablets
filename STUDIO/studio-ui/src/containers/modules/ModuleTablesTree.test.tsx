@@ -87,6 +87,25 @@ describe('ModuleTablesTree', () => {
         expect(screen.queryByText('Premium')).toBeNull()
     })
 
+    it('shows a table the filter matches on another sheet than the open table', () => {
+        const shown: ModuleTable[] = [
+            { id: 'one', name: 'Greeting', kind: 'Rules', tableType: 'SimpleRules', sheet: 'SheetA' },
+            { id: 'two', name: 'Premium', kind: 'Rules', tableType: 'SimpleRules', sheet: 'SheetB' },
+        ]
+        rail({ selectedTableId: 'two', tables: shown })
+        expect(screen.queryByText('Greeting')).toBeNull()
+
+        searchFor('greet')
+
+        expect(screen.getByText('Greeting')).toBeInTheDocument()
+
+        // Without a filter, only the branch of the open table stands open again.
+        searchFor('')
+
+        expect(screen.queryByText('Greeting')).toBeNull()
+        expect(screen.getByText('Premium')).toBeInTheDocument()
+    })
+
     it('clears the text it is filtered by once the screen asks it to', () => {
         const shown: ModuleTable[] = [
             { id: 'one', name: 'Greeting', kind: 'Rules', tableType: 'SimpleRules', sheet: 'Rules' },
