@@ -1,12 +1,16 @@
 package org.openl.rules.ruleservice.storelogdata.db;
 
+import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.inOrder;
+import static org.mockito.Mockito.lenient;
+import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+import java.util.concurrent.atomic.AtomicInteger;
 import jakarta.persistence.PersistenceException;
 
 import org.hibernate.Session;
@@ -40,8 +44,9 @@ class EntityManagerOperationsTest {
     @BeforeEach
     void setUp() {
         when(hibernateSessionFactoryBuilder.buildSessionFactory(any())).thenReturn(sessionFactory);
-        when(sessionFactory.openSession()).thenReturn(session);
-        when(session.beginTransaction()).thenReturn(transaction);
+        // Not used by the tests that open no session
+        lenient().when(sessionFactory.openSession()).thenReturn(session);
+        lenient().when(session.beginTransaction()).thenReturn(transaction);
     }
 
     @Test
@@ -91,5 +96,25 @@ class EntityManagerOperationsTest {
         verify(session).beginTransaction();
         verify(session).merge(entity);
         verify(session).close();
+    }
+
+    @Test
+    void sessionFactoryBuiltInVainIsClosed() {
+        var winner = mock(SessionFactory.class);
+        var entityClasses = new Class<?>[]{Object.class};
+        // Another thread builds and stores a session factory for the same classes while this one builds its own
+        var builds = new AtomicInteger();
+        when(hibernateSessionFactoryBuilder.buildSessionFactory(any())).thenAnswer(invocation -> {
+            if (builds.getAndIncrement() > 0) {
+                return winner;
+            }
+            entityManagerOperations.getSessionFactory(entityClasses);
+            return sessionFactory;
+        });
+
+        assertSame(winner, entityManagerOperations.getSessionFactory(entityClasses));
+
+        verify(sessionFactory).close();
+        verify(winner, never()).close();
     }
 }

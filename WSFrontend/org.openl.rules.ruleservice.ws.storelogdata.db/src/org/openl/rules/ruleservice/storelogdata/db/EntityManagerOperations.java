@@ -56,6 +56,10 @@ public class EntityManagerOperations implements RuleServicePublisherListener {
             var key = Set.of(Objects.requireNonNull(entityClasses, "entityClasses cannot be null"));
             var currentEntityManager = current.get(key);
             if (currentEntityManager != null) {
+                if (entityManagerFactory != null) {
+                    // Another thread has stored its session factory first
+                    entityManagerFactory.close();
+                }
                 return currentEntityManager;
             }
             if (entityManagerFactory == null) {
@@ -74,8 +78,7 @@ public class EntityManagerOperations implements RuleServicePublisherListener {
 
     @Override
     public void onUndeploy(String deployPath) {
-        var emToClose = entityManagers.get();
-        entityManagers.set(Map.of());
+        var emToClose = entityManagers.getAndSet(Map.of());
         for (SessionFactory sf : emToClose.values()) {
             try {
                 sf.close();
