@@ -60,6 +60,14 @@ describe('TagTable', () => {
         expect(updateTagType).toHaveBeenCalledWith(expect.objectContaining({ name: 'Domain', nullable: false }))
     })
 
+    it('asks in the language of the screen before it deletes a tag type', async () => {
+        renderTable()
+
+        await userEvent.click(within(screen.getByText('LOB').closest('tr')!).getByRole('img', { name: 'delete' }))
+
+        expect(await screen.findByText('tags:delete_type_confirmLOB')).toBeInTheDocument()
+    })
+
     it('offers a handle to drag each tag type by', () => {
         renderTable()
 

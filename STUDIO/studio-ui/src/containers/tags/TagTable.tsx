@@ -215,7 +215,10 @@ export const TagTable: FC<TagTableProps> = ({
             key: 'actions',
             width: '100px',
             render: (tagType: TagType) => (
-                <Popconfirm onConfirm={() => handleDelete(tagType)} title="Sure to delete?">
+                <Popconfirm
+                    onConfirm={() => handleDelete(tagType)}
+                    title={t('tags:delete_type_confirm', { name: tagType.name })}
+                >
                     <DeleteOutlined style={{ cursor: 'pointer', color: token.colorError }} />
                 </Popconfirm>
             ),
