@@ -20,8 +20,8 @@ import org.openl.studio.common.exception.GoneException;
 class AbstractExecutionResultRegistryTest {
 
     private static class TestRegistry extends AbstractExecutionResultRegistry<String> {
-        public void setTask(ProjectId projectId, String tableId, CompletableFuture<String> task) {
-            registerTask(projectId, tableId, task);
+        public void setTask(ProjectId projectId, CompletableFuture<String> task) {
+            registerTask(projectId, task);
         }
     }
 
@@ -41,23 +41,23 @@ class AbstractExecutionResultRegistryTest {
     @Test
     void registerTask_nullProjectId() {
         var task = CompletableFuture.completedFuture("ok");
-        assertThrows(NullPointerException.class, () -> registry.setTask(null, "t1", task));
+        assertThrows(NullPointerException.class, () -> registry.setTask(null, task));
     }
 
     @Test
     void registerTask_nullTask() {
-        assertThrows(NullPointerException.class, () -> registry.setTask(projectId, "t1", null));
+        assertThrows(NullPointerException.class, () -> registry.setTask(projectId, null));
     }
 
     @Test
     void registerTask_replacesAndCancelsPrevious() {
         var first = new CompletableFuture<String>();
-        registry.setTask(projectId, "t1", first);
+        registry.setTask(projectId, first);
 
         assertFalse(first.isDone());
 
         var second = CompletableFuture.completedFuture("result");
-        registry.setTask(projectId, "t2", second);
+        registry.setTask(projectId, second);
 
         assertTrue(first.isCancelled());
         assertTrue(registry.hasTask(projectId));
@@ -66,10 +66,10 @@ class AbstractExecutionResultRegistryTest {
     @Test
     void registerTask_doesNotCancelCompletedPrevious() {
         var first = CompletableFuture.completedFuture("done");
-        registry.setTask(projectId, "t1", first);
+        registry.setTask(projectId, first);
 
         var second = CompletableFuture.completedFuture("result");
-        registry.setTask(projectId, "t2", second);
+        registry.setTask(projectId, second);
 
         // first was already done, should not be cancelled
         assertFalse(first.isCancelled());
@@ -85,13 +85,13 @@ class AbstractExecutionResultRegistryTest {
 
     @Test
     void hasTask_matchingProject() {
-        registry.setTask(projectId, "t1", CompletableFuture.completedFuture("ok"));
+        registry.setTask(projectId, CompletableFuture.completedFuture("ok"));
         assertTrue(registry.hasTask(projectId));
     }
 
     @Test
     void hasTask_differentProject() {
-        registry.setTask(projectId, "t1", CompletableFuture.completedFuture("ok"));
+        registry.setTask(projectId, CompletableFuture.completedFuture("ok"));
         assertFalse(registry.hasTask(otherProjectId));
     }
 
@@ -104,19 +104,19 @@ class AbstractExecutionResultRegistryTest {
 
     @Test
     void isDone_completed() {
-        registry.setTask(projectId, "t1", CompletableFuture.completedFuture("ok"));
+        registry.setTask(projectId, CompletableFuture.completedFuture("ok"));
         assertTrue(registry.isDone(projectId));
     }
 
     @Test
     void isDone_notCompleted() {
-        registry.setTask(projectId, "t1", new CompletableFuture<>());
+        registry.setTask(projectId, new CompletableFuture<>());
         assertFalse(registry.isDone(projectId));
     }
 
     @Test
     void isDone_differentProject() {
-        registry.setTask(projectId, "t1", CompletableFuture.completedFuture("ok"));
+        registry.setTask(projectId, CompletableFuture.completedFuture("ok"));
         assertFalse(registry.isDone(otherProjectId));
     }
 
@@ -129,26 +129,26 @@ class AbstractExecutionResultRegistryTest {
 
     @Test
     void getResultIfDone_completed() {
-        registry.setTask(projectId, "t1", CompletableFuture.completedFuture("result"));
+        registry.setTask(projectId, CompletableFuture.completedFuture("result"));
         assertEquals("result", registry.getResultIfDone(projectId));
     }
 
     @Test
     void getResultIfDone_differentProject() {
-        registry.setTask(projectId, "t1", CompletableFuture.completedFuture("result"));
+        registry.setTask(projectId, CompletableFuture.completedFuture("result"));
         assertNull(registry.getResultIfDone(otherProjectId));
     }
 
     @Test
     void getResultIfDone_notCompleted() {
-        registry.setTask(projectId, "t1", new CompletableFuture<>());
+        registry.setTask(projectId, new CompletableFuture<>());
         assertNull(registry.getResultIfDone(projectId));
     }
 
     @Test
     void getResultIfDone_cancelled() {
         var task = new CompletableFuture<String>();
-        registry.setTask(projectId, "t1", task);
+        registry.setTask(projectId, task);
         task.cancel(true);
 
         assertNull(registry.getResultIfDone(projectId));
@@ -157,7 +157,7 @@ class AbstractExecutionResultRegistryTest {
     @Test
     void getResultIfDone_failed() {
         var task = CompletableFuture.<String>failedFuture(new RuntimeException("boom"));
-        registry.setTask(projectId, "t1", task);
+        registry.setTask(projectId, task);
 
         assertThrows(RuntimeException.class, () -> registry.getResultIfDone(projectId));
     }
@@ -173,7 +173,7 @@ class AbstractExecutionResultRegistryTest {
     @Test
     void cancelIfAny_runningTask() {
         var task = new CompletableFuture<String>();
-        registry.setTask(projectId, "t1", task);
+        registry.setTask(projectId, task);
 
         registry.cancelIfAny();
 
@@ -185,7 +185,7 @@ class AbstractExecutionResultRegistryTest {
     @Test
     void cancelIfAny_completedTask() {
         var task = CompletableFuture.completedFuture("done");
-        registry.setTask(projectId, "t1", task);
+        registry.setTask(projectId, task);
 
         registry.cancelIfAny();
 
@@ -197,7 +197,7 @@ class AbstractExecutionResultRegistryTest {
     @Test
     void cancel_stopsTheTaskOfTheProject() {
         var task = new CompletableFuture<String>();
-        registry.setTask(projectId, "t1", task);
+        registry.setTask(projectId, task);
 
         registry.cancel(projectId);
 
@@ -207,7 +207,7 @@ class AbstractExecutionResultRegistryTest {
     @Test
     void cancel_leavesTheTaskOfAnotherProjectGoing() {
         var task = new CompletableFuture<String>();
-        registry.setTask(projectId, "t1", task);
+        registry.setTask(projectId, task);
 
         registry.cancel(otherProjectId);
 
@@ -219,7 +219,7 @@ class AbstractExecutionResultRegistryTest {
     @Test
     void clearOfTheProject_forgetsAndStopsItsTask() {
         var task = new CompletableFuture<String>();
-        registry.setTask(projectId, "t1", task);
+        registry.setTask(projectId, task);
 
         registry.clear(projectId);
 
@@ -230,7 +230,7 @@ class AbstractExecutionResultRegistryTest {
     @Test
     void clearOfAnotherProject_leavesTheTaskGoing() {
         var task = new CompletableFuture<String>();
-        registry.setTask(projectId, "t1", task);
+        registry.setTask(projectId, task);
 
         registry.clear(otherProjectId);
 
@@ -247,7 +247,7 @@ class AbstractExecutionResultRegistryTest {
     @Test
     void clear_runningTask() {
         var task = new CompletableFuture<String>();
-        registry.setTask(projectId, "t1", task);
+        registry.setTask(projectId, task);
 
         registry.clear();
 
@@ -258,7 +258,7 @@ class AbstractExecutionResultRegistryTest {
     @Test
     void clear_completedTask() {
         var task = CompletableFuture.completedFuture("done");
-        registry.setTask(projectId, "t1", task);
+        registry.setTask(projectId, task);
 
         registry.clear();
 
@@ -271,7 +271,7 @@ class AbstractExecutionResultRegistryTest {
     @Test
     void workspaceReset_marksTheResultsOfTheProjectOutdated() {
         var task = new CompletableFuture<String>();
-        registry.setTask(projectId, "t1", task);
+        registry.setTask(projectId, task);
 
         registry.onWorkspaceReset(new WorkspaceResetEvent(this, null));
 
@@ -287,7 +287,7 @@ class AbstractExecutionResultRegistryTest {
     @Test
     void resetOfAnotherProject_keepsTheExecution() {
         var task = new CompletableFuture<String>();
-        registry.setTask(projectId, "t1", task);
+        registry.setTask(projectId, task);
 
         registry.onWorkspaceReset(new WorkspaceResetEvent(this, otherProjectId));
 
@@ -299,7 +299,7 @@ class AbstractExecutionResultRegistryTest {
     @Test
     void resetOfTheProject_dropsItsExecution() {
         var task = new CompletableFuture<String>();
-        registry.setTask(projectId, "t1", task);
+        registry.setTask(projectId, task);
 
         registry.onWorkspaceReset(new WorkspaceResetEvent(this, projectId));
 
@@ -316,10 +316,10 @@ class AbstractExecutionResultRegistryTest {
 
     @Test
     void registerTask_forgetsThatTheResultsWereOutdated() {
-        registry.setTask(projectId, "t1", CompletableFuture.completedFuture("done"));
+        registry.setTask(projectId, CompletableFuture.completedFuture("done"));
         registry.onWorkspaceReset(new WorkspaceResetEvent(this, null));
 
-        registry.setTask(projectId, "t1", new CompletableFuture<>());
+        registry.setTask(projectId, new CompletableFuture<>());
 
         assertFalse(registry.isOutdated(projectId));
     }

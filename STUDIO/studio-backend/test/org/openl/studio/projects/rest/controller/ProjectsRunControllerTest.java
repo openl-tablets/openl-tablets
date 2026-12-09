@@ -97,7 +97,7 @@ class ProjectsRunControllerTest {
      */
     @Test
     void getResult_whileTheRunIsStillGoingOn() throws Exception {
-        registry.setTask(projectId, TABLE_ID, new CompletableFuture<>());
+        registry.setTask(projectId, new CompletableFuture<>());
 
         var answer = controller.getResult(project, true, false, false, JSON);
 
@@ -107,7 +107,7 @@ class ProjectsRunControllerTest {
 
     @Test
     void getResult_workbookWhileTheRunIsStillGoingOn() throws Exception {
-        registry.setTask(projectId, TABLE_ID, new CompletableFuture<>());
+        registry.setTask(projectId, new CompletableFuture<>());
 
         var answer = controller.getResult(project, true, false, false, XLSX);
 
@@ -122,7 +122,7 @@ class ProjectsRunControllerTest {
 
     @Test
     void getResult_inAMediaTypeItDoesNotProduce() throws Exception {
-        registry.setTask(projectId, TABLE_ID, CompletableFuture.completedFuture(mock(TestUnitsResults.class)));
+        registry.setTask(projectId, CompletableFuture.completedFuture(mock(TestUnitsResults.class)));
 
         var answer = controller.getResult(project, true, false, false, MediaType.TEXT_PLAIN_VALUE);
 
@@ -271,7 +271,7 @@ class ProjectsRunControllerTest {
 
     private CompletableFuture<TestUnitsResults> givenARunInProgress() {
         var runInProgress = new CompletableFuture<TestUnitsResults>();
-        registry.setTask(projectId, TABLE_ID, runInProgress);
+        registry.setTask(projectId, runInProgress);
         return runInProgress;
     }
 

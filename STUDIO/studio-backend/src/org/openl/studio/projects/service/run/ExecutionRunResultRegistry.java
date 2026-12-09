@@ -1,6 +1,5 @@
 package org.openl.studio.projects.service.run;
 
-import java.util.Objects;
 import java.util.concurrent.CompletableFuture;
 
 import org.springframework.stereotype.Component;
@@ -26,13 +25,9 @@ public class ExecutionRunResultRegistry extends AbstractExecutionResultRegistry<
      * Register a new run task; cancels previous one if running.
      *
      * @param projectId the project identifier
-     * @param tableId   the table identifier
      * @param task      the run execution future
      */
-    public void setTask(ProjectId projectId,
-                        String tableId,
-                        CompletableFuture<TestUnitsResults> task) {
-        Objects.requireNonNull(tableId, "tableId");
-        registerTask(projectId, tableId, task);
+    public void setTask(ProjectId projectId, CompletableFuture<TestUnitsResults> task) {
+        registerTask(projectId, task);
     }
 }

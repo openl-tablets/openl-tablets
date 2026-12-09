@@ -27,6 +27,6 @@ public class ExecutionTestsResultRegistry extends AbstractExecutionResultRegistr
      * @param task      the test execution future
      */
     public void setTask(ProjectId projectId, CompletableFuture<TestRun> task) {
-        registerTask(projectId, null, task);
+        registerTask(projectId, task);
     }
 }

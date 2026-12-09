@@ -43,7 +43,7 @@ class ExecutionBenchmarkResultRegistryTest {
 
     @Test
     void collect_takesCompletedMeasurementsOnce() {
-        registry.setTask(projectId, "t1", CompletableFuture.completedFuture(List.of(measurement("m1"))));
+        registry.setTask(projectId, CompletableFuture.completedFuture(List.of(measurement("m1"))));
 
         assertIterableEquals(List.of("m1"), idsOf(registry.collect(projectId)));
         assertIterableEquals(List.of("m1"), idsOf(registry.collect(projectId)));
@@ -51,25 +51,25 @@ class ExecutionBenchmarkResultRegistryTest {
 
     @Test
     void collect_newestFirst() {
-        registry.setTask(projectId, "t1", CompletableFuture.completedFuture(List.of(measurement("m1"))));
+        registry.setTask(projectId, CompletableFuture.completedFuture(List.of(measurement("m1"))));
         registry.collect(projectId);
-        registry.setTask(projectId, "t2", CompletableFuture.completedFuture(List.of(measurement("m2"), measurement("m3"))));
+        registry.setTask(projectId, CompletableFuture.completedFuture(List.of(measurement("m2"), measurement("m3"))));
 
         assertIterableEquals(List.of("m2", "m3", "m1"), idsOf(registry.collect(projectId)));
     }
 
     @Test
     void collect_runningBenchmarkAddsNothing() {
-        registry.setTask(projectId, "t1", new CompletableFuture<>());
+        registry.setTask(projectId, new CompletableFuture<>());
 
         assertTrue(registry.collect(projectId).isEmpty());
     }
 
     @Test
     void collect_failedBenchmarkSaysWhy() {
-        registry.setTask(projectId, "t1", CompletableFuture.completedFuture(List.of(measurement("m1"))));
+        registry.setTask(projectId, CompletableFuture.completedFuture(List.of(measurement("m1"))));
         registry.collect(projectId);
-        registry.setTask(projectId, "t2", CompletableFuture.failedFuture(new IllegalStateException("boom")));
+        registry.setTask(projectId, CompletableFuture.failedFuture(new IllegalStateException("boom")));
 
         // A benchmark that could not be taken is not one that measured nothing: read, it says what went
         // wrong rather than answering with the rows of the benchmark before it.
@@ -83,9 +83,9 @@ class ExecutionBenchmarkResultRegistryTest {
     @Test
     void setTask_keepsWhatTheBenchmarkBeforeItMeasured() {
         // The window was closed before the measurement was read; the next benchmark must not take it away.
-        registry.setTask(projectId, "t1", CompletableFuture.completedFuture(List.of(measurement("m1"))));
+        registry.setTask(projectId, CompletableFuture.completedFuture(List.of(measurement("m1"))));
 
-        registry.setTask(projectId, "t2", CompletableFuture.completedFuture(List.of(measurement("m2"))));
+        registry.setTask(projectId, CompletableFuture.completedFuture(List.of(measurement("m2"))));
 
         assertIterableEquals(List.of("m2", "m1"), idsOf(registry.collect(projectId)));
     }
@@ -93,7 +93,7 @@ class ExecutionBenchmarkResultRegistryTest {
     @Test
     void collect_cancelledBenchmarkAddsNothing() {
         var task = new CompletableFuture<List<BenchmarkMeasurement>>();
-        registry.setTask(projectId, "t1", task);
+        registry.setTask(projectId, task);
         task.cancel(true);
 
         assertTrue(registry.collect(projectId).isEmpty());
@@ -101,17 +101,17 @@ class ExecutionBenchmarkResultRegistryTest {
 
     @Test
     void setTask_anotherProjectStartsANewList() {
-        registry.setTask(projectId, "t1", CompletableFuture.completedFuture(List.of(measurement("m1"))));
+        registry.setTask(projectId, CompletableFuture.completedFuture(List.of(measurement("m1"))));
         registry.collect(projectId);
 
-        registry.setTask(otherProjectId, "t2", CompletableFuture.completedFuture(List.of(measurement("m2"))));
+        registry.setTask(otherProjectId, CompletableFuture.completedFuture(List.of(measurement("m2"))));
 
         assertIterableEquals(List.of("m2"), idsOf(registry.collect(otherProjectId)));
     }
 
     @Test
     void collect_anotherProjectHasNoMeasurementsOfItsOwn() {
-        registry.setTask(projectId, "t1", CompletableFuture.completedFuture(List.of(measurement("m1"))));
+        registry.setTask(projectId, CompletableFuture.completedFuture(List.of(measurement("m1"))));
 
         assertTrue(registry.collect(otherProjectId).isEmpty());
         // The benchmark of the measured project is still there to be read.
@@ -120,8 +120,7 @@ class ExecutionBenchmarkResultRegistryTest {
 
     @Test
     void forget_forgetsNamedMeasurements() {
-        registry.setTask(projectId, "t1",
-                CompletableFuture.completedFuture(List.of(measurement("m1"), measurement("m2"))));
+        registry.setTask(projectId, CompletableFuture.completedFuture(List.of(measurement("m1"), measurement("m2"))));
         registry.collect(projectId);
 
         registry.forget(projectId, List.of("m1"));
@@ -131,8 +130,7 @@ class ExecutionBenchmarkResultRegistryTest {
 
     @Test
     void forget_withoutIdentifiersForgetsEveryMeasurementOfTheProject() {
-        registry.setTask(projectId, "t1",
-                CompletableFuture.completedFuture(List.of(measurement("m1"), measurement("m2"))));
+        registry.setTask(projectId, CompletableFuture.completedFuture(List.of(measurement("m1"), measurement("m2"))));
         registry.collect(projectId);
 
         registry.forget(projectId, List.of());
@@ -142,7 +140,7 @@ class ExecutionBenchmarkResultRegistryTest {
 
     @Test
     void forget_leavesTheMeasurementsOfAnotherProjectAlone() {
-        registry.setTask(projectId, "t1", CompletableFuture.completedFuture(List.of(measurement("m1"))));
+        registry.setTask(projectId, CompletableFuture.completedFuture(List.of(measurement("m1"))));
         registry.collect(projectId);
 
         registry.forget(otherProjectId, List.of());
@@ -152,10 +150,10 @@ class ExecutionBenchmarkResultRegistryTest {
 
     @Test
     void clear_forgetsEveryMeasurementAndCancelsTheBenchmark() {
-        registry.setTask(projectId, "t1", CompletableFuture.completedFuture(List.of(measurement("m1"))));
+        registry.setTask(projectId, CompletableFuture.completedFuture(List.of(measurement("m1"))));
         registry.collect(projectId);
         var running = new CompletableFuture<List<BenchmarkMeasurement>>();
-        registry.setTask(projectId, "t2", running);
+        registry.setTask(projectId, running);
 
         registry.clear();
 

@@ -3,7 +3,6 @@ package org.openl.studio.projects.service.benchmark;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
-import java.util.Objects;
 import java.util.concurrent.CompletableFuture;
 
 import org.jspecify.annotations.Nullable;
@@ -39,13 +38,9 @@ public class ExecutionBenchmarkResultRegistry extends AbstractExecutionResultReg
      * Register a new benchmark task; abandons the previous one if it is still running.
      *
      * @param projectId the project identifier
-     * @param tableId   the table identifier
      * @param task      the benchmark execution future
      */
-    public synchronized void setTask(ProjectId projectId,
-                                     String tableId,
-                                     CompletableFuture<List<BenchmarkMeasurement>> task) {
-        Objects.requireNonNull(tableId, "tableId");
+    public synchronized void setTask(ProjectId projectId, CompletableFuture<List<BenchmarkMeasurement>> task) {
         if (projectId.equals(measuredProject)) {
             // A benchmark that ended without being read keeps what it measured: the window compares every
             // measurement taken in the session, and this one is one of them.
@@ -55,7 +50,7 @@ public class ExecutionBenchmarkResultRegistry extends AbstractExecutionResultReg
             measuredProject = projectId;
         }
         pending = task;
-        registerTask(projectId, tableId, task);
+        registerTask(projectId, task);
     }
 
     /**

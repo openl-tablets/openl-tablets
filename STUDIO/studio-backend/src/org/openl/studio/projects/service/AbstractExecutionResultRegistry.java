@@ -33,9 +33,7 @@ import org.openl.util.RuntimeExceptionWrapper;
 @Slf4j
 public abstract class AbstractExecutionResultRegistry<T> {
 
-    private record Entry<T>(ProjectId projectId,
-                            String tableId,
-                            CompletableFuture<T> task) {
+    private record Entry<T>(ProjectId projectId, CompletableFuture<T> task) {
     }
 
     private final AtomicReference<Entry<T>> ref = new AtomicReference<>();
@@ -45,17 +43,14 @@ public abstract class AbstractExecutionResultRegistry<T> {
      * Register a new task; cancels previous one if still running.
      *
      * @param projectId the project identifier (must not be null)
-     * @param tableId   the table identifier (may be null)
      * @param task      the execution future (must not be null)
      */
-    protected synchronized void registerTask(ProjectId projectId,
-                                String tableId,
-                                CompletableFuture<T> task) {
+    protected synchronized void registerTask(ProjectId projectId, CompletableFuture<T> task) {
         Objects.requireNonNull(projectId, "projectId");
         Objects.requireNonNull(task, "task");
 
         outdated.set(null);
-        var previous = ref.getAndSet(new Entry<>(projectId, tableId, task));
+        var previous = ref.getAndSet(new Entry<>(projectId, task));
         if (previous != null && !previous.task.isDone()) {
             previous.task.cancel(true);
         }

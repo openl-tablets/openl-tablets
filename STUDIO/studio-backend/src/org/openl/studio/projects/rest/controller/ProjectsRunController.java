@@ -133,7 +133,7 @@ public class ProjectsRunController {
                 listener, projectModel, table, parseResult.params(), parseResult.runtimeContext(),
                 currentOpenedModule);
 
-        runResultRegistry.setTask(projectId, tableId, runTask);
+        runResultRegistry.setTask(projectId, runTask);
     }
 
     private static void refuseIfNotCompiled(ProjectModel projectModel, String uri, boolean currentOpenedModule) {

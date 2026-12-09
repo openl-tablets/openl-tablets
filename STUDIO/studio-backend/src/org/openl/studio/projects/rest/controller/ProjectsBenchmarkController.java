@@ -131,7 +131,7 @@ public class ProjectsBenchmarkController {
         var benchmarkTask = benchmarkExecutorService.benchmark(listener, projectModel, table, testRanges, params,
                 runtimeContext, currentOpenedModule);
 
-        benchmarkResultRegistry.setTask(projectId, tableId, benchmarkTask);
+        benchmarkResultRegistry.setTask(projectId, benchmarkTask);
     }
 
     @Operation(summary = "benchmark.list.summary", description = "benchmark.list.desc")
