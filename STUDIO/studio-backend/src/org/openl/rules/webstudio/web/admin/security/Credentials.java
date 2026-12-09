@@ -27,9 +27,11 @@ public class Credentials {
     @JsonCreator
     public static Credentials decode(String encoded) {
         var decoded = new String(java.util.Base64.getDecoder().decode(encoded), StandardCharsets.UTF_8);
-        var parts = decoded.split(":");
+        // A password may hold a colon: only the first one ends the username, as in HTTP Basic authentication.
+        var parts = decoded.split(":", 2);
         if (parts.length != 2) {
-            throw new IllegalArgumentException("Invalid credentials value: " + encoded);
+            // The value is the password in plain text once decoded, so it is not repeated.
+            throw new IllegalArgumentException("Invalid credentials value: a username and a password are expected.");
         }
         return new Credentials(parts[0], parts[1]);
     }
