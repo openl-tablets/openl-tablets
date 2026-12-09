@@ -55,8 +55,9 @@ public class ArrayFormatter implements IFormatter {
             String[] elementResults = new String[array.length];
 
             for (var i = 0; i < array.length; i++) {
-                var element = array[i];
-                elementResults[i] = elementFormat.format(element);
+                elementResults[i] = elementFormat.format(array[i]);
+            }
+            if (array.length > 0) {
                 result = String.join(",", elementResults);
             }
         }
