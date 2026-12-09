@@ -2,6 +2,7 @@ package org.openl.rules.tbasic.runtime;
 
 import java.lang.reflect.InvocationTargetException;
 
+import org.openl.exception.OpenLRuntimeException;
 import org.openl.rules.tbasic.runtime.operations.RuntimeOperation;
 import org.openl.types.IOpenClass;
 import org.openl.util.RuntimeExceptionWrapper;
@@ -47,8 +48,7 @@ final class AlgorithmErrorHelper {
         if (errorMethod != null) {
             var errorField = algorithmType.getField("ERROR");
             if (errorField != null) {
-                // extracting ERROR exception
-                var err = ((InvocationTargetException) error.getCause().getCause()).getTargetException();
+                var err = originalError(error);
                 errorField.set(environment.getTbasicTarget(), err, environment);
                 var errorMessageField = algorithmType.getField("Error Message");
                 errorMessageField.set(environment.getTbasicTarget(), err.getMessage(), environment);
@@ -58,6 +58,22 @@ final class AlgorithmErrorHelper {
 
         throw RuntimeExceptionWrapper.wrap(error);
 
+    }
+
+    /**
+     * Returns the error the failed operation raised, without the exceptions that only wrap it while it is passed to the
+     * Algorithm.
+     */
+    private static Throwable originalError(Throwable error) {
+        var err = error;
+        while (isWrapper(err) && err.getCause() != null) {
+            err = err.getCause();
+        }
+        return err;
+    }
+
+    private static boolean isWrapper(Throwable error) {
+        return error.getClass() == OpenLRuntimeException.class || error instanceof InvocationTargetException;
     }
 
 }
