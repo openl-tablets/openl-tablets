@@ -11,6 +11,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Map.Entry;
 import java.util.Objects;
+import java.util.Set;
 
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
@@ -22,8 +23,7 @@ import org.openl.types.IOpenField;
 
 public final class OpenLFuzzyUtils {
 
-    private static final List<String> TOKENS_STRONG_MATCH = Arrays
-            .asList("at", "on", "for", "to", "with", "of", "on", "by", "from");
+    private static final Set<String> TOKENS_STRONG_MATCH = Set.of("at", "on", "for", "to", "with", "of", "by", "from");
 
     private static final double ACCEPTABLE_SIMILARITY_VALUE = 0.86d;
     private static final int DEEP_LEVEL = 5;
@@ -34,14 +34,10 @@ public final class OpenLFuzzyUtils {
     private static final ThreadLocal<Map<IOpenClass, Map<String, Map<Token, IOpenField[][]>>>> openClassRecursivelyCacheForReadableFields = ThreadLocal
             .withInitial(HashMap::new);
 
-    private static final ThreadLocal<Map<IOpenClass, Map<Token, IOpenField[]>>> openClassCacheForWritableFields = ThreadLocal
-            .withInitial(HashMap::new);
-
     private OpenLFuzzyUtils() {
     }
 
     public static void clearCaches() {
-        openClassCacheForWritableFields.remove();
         openClassRecursivelyCacheForReadableFields.remove();
         openClassRecursivelyCacheForWritableFields.remove();
     }
