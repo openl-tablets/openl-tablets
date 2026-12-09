@@ -160,9 +160,11 @@ export const ComparisonTree: React.FC<ComparisonTreeProps> = ({
     // was open when it was first drawn.
     const branches = sheets.flatMap(sheet => [sheet.key, ...sheet.children.map(element => element.key)])
 
+    // Drawn open at once rather than slid open: the height a fold animates is painted by the page, frame by frame.
     return (
         <Tree
             expandedKeys={branches.filter(key => !closed.includes(key))}
+            motion={false}
             onExpand={open => setClosed(branches.filter(key => !open.includes(key)))}
             onSelect={keys => onSelect(keys.length > 0 ? String(keys[0]) : null)}
             treeData={sheets}

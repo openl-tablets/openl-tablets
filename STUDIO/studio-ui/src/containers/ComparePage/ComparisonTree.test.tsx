@@ -28,8 +28,8 @@ vi.mock('antd', () => {
     )
     return {
         Empty: Object.assign(({ description }: any) => <div>{description}</div>, { PRESENTED_IMAGE_SIMPLE: 'simple' }),
-        Tree: ({ treeData, onSelect, expandedKeys, onExpand }: any) => (
-            <ul data-expanded={JSON.stringify(expandedKeys)} data-testid="tree">
+        Tree: ({ treeData, onSelect, expandedKeys, onExpand, motion }: any) => (
+            <ul data-expanded={JSON.stringify(expandedKeys)} data-motion={String(motion)} data-testid="tree">
                 {treeData.map((node: any) => (
                     <Node
                         key={node.key}
@@ -132,6 +132,12 @@ describe('ComparisonTree', () => {
 
         expect(screen.getByTestId('tree').getAttribute('data-expanded')).not.toContain('"0"')
         expect(screen.queryByText('Data Customer customers')).toBeNull()
+    })
+
+    it('opens a sheet at once rather than sliding it open', () => {
+        render(<ComparisonTree comparison={COMPARISON} onSelect={vi.fn()} showEqualElements={false} />)
+
+        expect(screen.getByTestId('tree')).toHaveAttribute('data-motion', 'false')
     })
 
     it('marks an element with what became of it', () => {
