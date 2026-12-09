@@ -221,11 +221,9 @@ public class XlsSheetGridModel extends AGrid implements IWritableGrid {
         var styleFrom = cellFrom.getCellStyle();
         try {
             cellTo.setCellStyle(styleFrom);
-        } catch (IllegalArgumentException e) { // copy cell style to cell of
-            // another workbook
-            CellStyle styleTo = PoiExcelHelper.createCellStyle(sheet.getWorkbook());
-            styleTo.cloneStyleFrom(styleFrom);
-            cellTo.setCellStyle(styleTo);
+        } catch (IllegalArgumentException e) {
+            // the style of another workbook
+            cellTo.setCellStyle(PoiExcelHelper.copyStyle(styleFrom, sheet.getWorkbook()));
         }
         cellTo.removeCellComment();
     }
@@ -548,7 +546,6 @@ public class XlsSheetGridModel extends AGrid implements IWritableGrid {
 
         if (style instanceof XlsCellStyle cellStyle) {
             newPoiStyle = cellStyle.getXlsStyle();
-            newPoiStyle.cloneStyleFrom(newPoiStyle);
         } else {
             newPoiStyle = PoiExcelHelper.cloneStyleFrom(poiCell);
         }

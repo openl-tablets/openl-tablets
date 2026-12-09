@@ -264,13 +264,8 @@ public final class PoiExcelHelper {
     }
 
     public static <T extends CellStyle> T createCellStyle(Workbook workbook) {
-        if (workbook instanceof HSSFWorkbook fWorkbook) {
-            if (workbook.getNumCellStyles() == MAX_STYLES) {
-                HSSFOptimiser.optimiseCellStyles(fWorkbook);
-            }
-            @SuppressWarnings("unchecked")
-            var style = (T) workbook.createCellStyle();
-            return style;
+        if (workbook instanceof HSSFWorkbook fWorkbook && workbook.getNumCellStyles() == MAX_STYLES) {
+            HSSFOptimiser.optimiseCellStyles(fWorkbook);
         }
         @SuppressWarnings("unchecked")
         var style = (T) workbook.createCellStyle();
@@ -332,7 +327,7 @@ public final class PoiExcelHelper {
         return Short.toUnsignedInt(style.getIndex());
     }
 
-    public static Font getCellFont(@Nullable Cell cell) {
+    public static @Nullable Font getCellFont(@Nullable Cell cell) {
         if (cell != null) {
             var style = cell.getCellStyle();
             var fontIndex = style.getFontIndex();
@@ -713,7 +708,7 @@ public final class PoiExcelHelper {
         return (short) (value & 0xFF);
     }
 
-    public static short[] toRgb(short colorIndex, HSSFWorkbook workbook) {
+    public static short @Nullable [] toRgb(short colorIndex, HSSFWorkbook workbook) {
         var cc = workbook.getCustomPalette().getColor(colorIndex);
         return toRgb(cc);
     }
@@ -743,7 +738,7 @@ public final class PoiExcelHelper {
         return new short[]{(short) (rgb >> 16 & 0xFF), (short) (rgb >> 8 & 0xFF), (short) (rgb & 0xFF)};
     }
 
-    public static short[] getFontColor(Font font, Workbook workbook) {
+    public static short @Nullable [] getFontColor(Font font, Workbook workbook) {
         if (font instanceof XSSFFont fFont) {
             return toRgb(colourOf(fFont, workbook));
         }

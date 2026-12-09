@@ -264,7 +264,7 @@ public class TableBuilder {
             // Excel stores a date as a number, and it is read back as a date only while the cell holding it carries
             // a date format. A merged cell holds its value in the one it opens with.
             var cell = PoiExcelHelper.getOrCreateCell(cells.getLeft(), cells.getTop(), sheet);
-            var dateStyle = cellStyle == getDefaultCellStyle(workbook)
+            var dateStyle = cellStyle == defaultCellStyle
                     ? getDefaultDateCellStyle(workbook)
                     : getDateCellStyle(cell);
             setCellStyle(cell, dateStyle, null);
