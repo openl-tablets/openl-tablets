@@ -787,9 +787,9 @@ public class XlsBinder implements IOpenBinder {
                             .map(DatatypeTableBoundNode.class::cast)
                             .toList();
                 }
+                var parentClassName = getParentClassName(datatypeTableBoundNode, rulesModuleBindingContext);
                 var parentDatatypeTableBoundNode = datatypeTableBoundNodes.stream()
-                        .filter(d -> Objects.equals(d.getDataType().getJavaName(),
-                                getParentClassName(datatypeTableBoundNode, rulesModuleBindingContext)))
+                        .filter(d -> Objects.equals(d.getDataType().getJavaName(), parentClassName))
                         .findFirst()
                         .orElse(null);
                 datatypeTableBoundNode.setParentDatatypeTableBoundNode(parentDatatypeTableBoundNode);
