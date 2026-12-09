@@ -159,6 +159,24 @@ describe('TraceLaunchHost', () => {
         await waitFor(() => expect(launchRequest()).toMatchObject({ testRanges: '1' }))
     })
 
+    it('offers the first case of the module once the trace is kept to it', async () => {
+        inputRead.mockResolvedValue(testTable)
+        // The module holds only the cases 3 and 4 of the table.
+        casesRead.mockImplementation((_project: string, _table: string, options: { fromModule?: string }) =>
+            Promise.resolve(options.fromModule
+                ? { total: 2, content: [{ id: '3', parameters: [] }, { id: '4', parameters: [] }] }
+                : casesPage))
+        render(<TraceLaunchHost />)
+
+        await open({ kind: 'Test' })
+        await userEvent.click(await screen.findByTestId('pick-case-2'))
+        await userEvent.click(screen.getByTestId('launch-module-only'))
+        await screen.findByTestId('pick-case-3')
+        await userEvent.click(screen.getByTestId('trace-start'))
+
+        await waitFor(() => expect(launchRequest()).toMatchObject({ fromModule: 'Main', testRanges: '3' }))
+    })
+
     it('asks for a case when the table has none to pick', async () => {
         inputRead.mockResolvedValue(testTable)
         casesRead.mockResolvedValue({ total: 0, content: [] })

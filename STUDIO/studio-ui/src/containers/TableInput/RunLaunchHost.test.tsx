@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { getProject } from 'services/repositories'
 import {
@@ -240,6 +240,28 @@ describe('RunLaunchHost', () => {
         await userEvent.click(screen.getByTestId('run-start'))
 
         await waitFor(() => expect(tests).toHaveBeenCalledWith('real-p1', { tableId: 't1', testRanges: '1,3 - 5' }))
+    })
+
+    it('starts the cases of the module from their first page', async () => {
+        inputRead.mockResolvedValue(testTable)
+        // The project holds 60 cases of the table, the module 20: they fit on one page.
+        casesRead.mockImplementation((_project: string, _table: string, options: { fromModule?: string, page: number }) => {
+            const total = options.fromModule ? 20 : 60
+            return Promise.resolve({ total, content: [{ id: String(options.page * 25 + 1), parameters: [] }] })
+        })
+        render(<RunLaunchHost />)
+
+        await open({ kind: 'Test' })
+        await screen.findByTestId('test-cases')
+        await userEvent.click(within(await screen.findByTitle('2')).getByRole('button'))
+        await waitFor(() => expect(casesRead).toHaveBeenLastCalledWith('real-p1', 't1', { page: 1, size: 25 }))
+
+        await userEvent.click(screen.getByTestId('launch-module-only'))
+
+        await waitFor(() => expect(casesRead).toHaveBeenLastCalledWith(
+            'real-p1', 't1', { fromModule: 'Main', page: 0, size: 25 }
+        ))
+        expect(casesRead).not.toHaveBeenCalledWith('real-p1', 't1', { fromModule: 'Main', page: 1, size: 25 })
     })
 
     it('starts the run once however often it is asked for while the rest of the cases are read', async () => {

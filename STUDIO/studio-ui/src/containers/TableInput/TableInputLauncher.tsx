@@ -282,12 +282,22 @@ export const TableInputLauncher: React.FC<TableInputLauncherProps> = ({
         return null
     }
 
+    // The cases of another scope are paged anew. A single case picked in the old scope may not be in the new
+    // one, so the first case the new scope reads is offered in its place.
+    const changeScope = (within: boolean) => {
+        setModuleOnly(within)
+        setPage(1)
+        if (caseSelection === 'single') {
+            setCases([])
+        }
+    }
+
     const moduleOnlyOption = (
         <Checkbox
             checked={moduleOnly}
             data-testid="launch-module-only"
             disabled={detail.moduleOnlyLocked ?? false}
-            onChange={event => setModuleOnly(event.target.checked)}
+            onChange={event => changeScope(event.target.checked)}
         >
             {t('input.moduleOnly')}
         </Checkbox>
