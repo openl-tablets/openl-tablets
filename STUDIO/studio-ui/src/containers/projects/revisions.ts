@@ -35,7 +35,7 @@ export const authorName = (revision: ProjectRevision): string =>
  * placed after the author and the date would be the first thing lost.
  */
 export const revisionLabel = (revision: ProjectRevision): string => {
-    const author = revision.author?.displayName ?? revision.author?.email
+    const author = revision.author?.displayName || revision.author?.email
     const changedAt = formatDateTime(revision.createdAt) ?? revision.createdAt
     const changedBy = author ? `${author}: ${changedAt}` : changedAt
     return `${shortRevision(revision.revisionNo)} · ${changedBy}`

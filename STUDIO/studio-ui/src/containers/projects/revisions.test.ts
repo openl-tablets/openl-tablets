@@ -53,6 +53,12 @@ describe('revisionLabel', () => {
         expect(label).toMatch(/^00f578 · dillon@example\.com: /)
     })
 
+    it('falls back to the email when the display name of the author is blank', () => {
+        const label = revisionLabel(revision({ author: { displayName: '', email: 'dillon@example.com' } }))
+
+        expect(label).toMatch(/^00f578 · dillon@example\.com: /)
+    })
+
     it('drops the prefix when the revision has no author at all', () => {
         const { author, ...anonymous } = revision()
         const label = revisionLabel(anonymous)
