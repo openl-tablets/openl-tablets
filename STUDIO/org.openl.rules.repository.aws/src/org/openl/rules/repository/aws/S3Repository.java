@@ -63,7 +63,6 @@ public class S3Repository implements Repository, Closeable {
     private String accessKey;
     @Setter
     private String secretKey;
-    @Getter
     @Setter
     private String sseAlgorithm;
     @Setter

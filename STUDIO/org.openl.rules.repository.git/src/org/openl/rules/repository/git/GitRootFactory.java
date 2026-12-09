@@ -125,7 +125,7 @@ class GitRootFactory {
         }
     }
 
-    public static boolean isSame(URIish a, URIish b) {
+    static boolean isSame(URIish a, URIish b) {
         if (!Objects.equals(a.getRawPath(), b.getRawPath())
             && !Objects.equals(removeLastSlashes(a.getRawPath()), removeLastSlashes(b.getRawPath()))) {
             return false;
@@ -147,9 +147,6 @@ class GitRootFactory {
         while (i > 0 && s.charAt(i - 1) == '/') {
             i--;
         }
-        if (i != s.length() && s.charAt(i) == '/') {
-            return s.substring(0, i);
-        }
-        return s;
+        return s.substring(0, i);
     }
 }
