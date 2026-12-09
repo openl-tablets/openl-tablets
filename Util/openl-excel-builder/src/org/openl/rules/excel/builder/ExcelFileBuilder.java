@@ -11,6 +11,7 @@ import java.util.Collection;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.TreeSet;
 import java.util.stream.Collectors;
 
 import org.apache.poi.xssf.streaming.SXSSFSheet;
@@ -78,7 +79,7 @@ public final class ExcelFileBuilder {
 
     /** The vocabularies go first, and the data types that refer to them below. */
     private static void writeDataTypes(ProjectModel projectModel, SXSSFWorkbook workbook, TableStyle tableStyle) {
-        var dtSheet = workbook.createSheet(DATATYPES_SHEET);
+        var dtSheet = createSheet(workbook, DATATYPES_SHEET);
         var vocabularyTableExporter = new VocabularyTableExporter();
         vocabularyTableExporter.setTableStyle(tableStyle);
         vocabularyTableExporter.export(projectModel.getVocabularyModels(), dtSheet);
@@ -91,7 +92,7 @@ public final class ExcelFileBuilder {
     private static void writeSpreadsheets(List<SpreadsheetModel> spreadsheetModels,
                                           SXSSFWorkbook workbook,
                                           TableStyle tableStyle) {
-        var sprSheet = workbook.createSheet(SPR_RESULT_SHEET);
+        var sprSheet = createSheet(workbook, SPR_RESULT_SHEET);
         var sprTableExporter = new SpreadsheetResultTableExporter();
         var reservedWords = spreadsheetModels.stream()
                 .map(SpreadsheetModel::getSteps)
@@ -124,7 +125,7 @@ public final class ExcelFileBuilder {
     }
 
     private static void writeDataTables(List<DataModel> dataModels, SXSSFWorkbook workbook, TableStyle tableStyle) {
-        var dataTableSheet = workbook.createSheet(DATA_SHEET);
+        var dataTableSheet = createSheet(workbook, DATA_SHEET);
         var dtExporter = new DataTableExporter();
         dtExporter.setTableStyle(tableStyle);
         dtExporter.export(dataModels, dataTableSheet);
@@ -152,7 +153,7 @@ public final class ExcelFileBuilder {
         if (environmentModel == null) {
             return;
         }
-        var envSheet = workbook.createSheet(ENV_SHEET);
+        var envSheet = createSheet(workbook, ENV_SHEET);
         var environmentTableExporter = new EnvironmentTableExporter();
         environmentTableExporter.setTableStyle(style);
         environmentTableExporter.export(List.of(environmentModel), envSheet);
@@ -160,30 +161,39 @@ public final class ExcelFileBuilder {
     }
 
     /**
-     * Make sheets readable.
+     * Creates a sheet whose columns are measured as its rows are written, before they leave the memory.
+     */
+    private static SXSSFSheet createSheet(SXSSFWorkbook workbook, String name) {
+        var sheet = workbook.createSheet(name);
+        sheet.trackAllColumnsForAutoSizing();
+        return sheet;
+    }
+
+    /**
+     * Make sheets readable: every column fits the widest text of the whole sheet.
      *
      * @param workbook - target document.
      */
     private static void autoSizeSheets(SXSSFWorkbook workbook) {
         var numberOfSheets = workbook.getNumberOfSheets();
         for (var i = 0; i < numberOfSheets; i++) {
-            var sheet = workbook.getSheetAt(i);
-            sheet.trackAllColumnsForAutoSizing();
-            autoSizeColumns(sheet);
+            autoSizeColumns(workbook.getSheetAt(i));
         }
     }
 
     /**
-     * Normalize the width of the column.
+     * Sizes every column that holds a cell: the columns of the rows already written to the disk, and the ones of the
+     * rows still in the memory.
      */
     private static void autoSizeColumns(SXSSFSheet sheet) {
-        var row = sheet.getRow(sheet.getLastRowNum());
-        if (row == null) {
-            return;
+        var columns = new TreeSet<>(sheet.getTrackedColumnsForAutoSizing());
+        for (var row : sheet) {
+            for (var cell : row) {
+                columns.add(cell.getColumnIndex());
+            }
         }
-        short lastColumn = row.getLastCellNum();
-        for (var i = 1; i < lastColumn; i++) {
-            sheet.autoSizeColumn(i, true);
+        for (var column : columns) {
+            sheet.autoSizeColumn(column, true);
         }
     }
 

@@ -398,6 +398,8 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
   sign-in failed because the user directory was unavailable.
 * Fixed creating a personal access token with an expiration date in the past failing with an internal server error; it
   is now refused as a bad request.
+* Fixed the column widths of workbooks generated from an OpenAPI file, which were fitted only to the last 100 rows of a
+  sheet or to the last data table.
 
 ### OpenL Rule Services
 
