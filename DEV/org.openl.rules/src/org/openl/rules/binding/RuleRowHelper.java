@@ -155,14 +155,7 @@ public final class RuleRowHelper {
             return loadSingleParam(paramType, table, openlAdapter, src);
         }
 
-        // load value as native type
-        if (theValueCell.hasNativeType()) {
-            loadNativeValue(paramType, table, openlAdapter, theValueCell);
-        }
-
-        // don`t move it up, as this call will convert native values such as
-        // numbers and dates to strings, it
-        // has negative performance implication
+        // A native value, such as a number or a date, is read from the cell when the text is loaded.
         var src = theValueCell.getStringValue();
         // TODO review our using of intern()
         // @see http://java-performance.info/string-intern-in-java-6-7-8/
@@ -200,17 +193,7 @@ public final class RuleRowHelper {
         if (theValueCell.getNativeType() == IGrid.CELL_TYPE_NUMERIC || isCellNumericStringDate(theValueCell,
                 paramType)) {
             try {
-                Object res = loadNativeValue(theValueCell, paramType);
-
-                if (res != null) {
-                    var validationMessage = OpenClassUtils.isValidValue(res, paramType);
-                    if (validationMessage != null) {
-                        BindHelper.processError(validationMessage,
-                                new GridCellSourceCodeModule(table.getSource(), openlAdapter.getBindingContext()),
-                                openlAdapter.getBindingContext());
-                    }
-                    return res;
-                }
+                return loadNativeValue(theValueCell, paramType);
             } catch (Exception | LinkageError t) {
                 var message = t.getMessage();
                 if (message == null) {
