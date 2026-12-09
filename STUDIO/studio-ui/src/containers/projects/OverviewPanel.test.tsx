@@ -997,6 +997,38 @@ describe('OverviewPanel', () => {
         expect(screen.queryByText('stale')).toBeNull()
     })
 
+    it('keeps what a save wrote when a read from before it fails afterwards', async () => {
+        setRulesXml('<project><name>P</name></project>')
+        const project = { ...base, capabilities: { canWrite: true } }
+        const result = await renderPanel(project)
+
+        await user.click(screen.getByTestId('overview-edit'))
+        await user.type(screen.getByTestId('edit-description'), 'Rates')
+
+        // A reload starts while the edit is open, and its read of rules.xml hangs.
+        let failRead!: (error: Error) => void
+        vi.mocked(getFileContent).mockReturnValueOnce(new Promise<string>((_resolve, reject) => { failRead = reject }))
+        await act(async () => {
+            result.rerender(panel(project, { reloadToken: 1 }))
+            await Promise.resolve()
+            await Promise.resolve()
+        })
+
+        await user.click(screen.getByTestId('overview-save'))
+        await waitFor(() => expect(writeRootFile).toHaveBeenCalled())
+
+        // The read finally fails, after the save went through.
+        await act(async () => {
+            failRead(new Error('offline'))
+            await Promise.resolve()
+            await Promise.resolve()
+        })
+
+        // The save is the newer word on the file, so the descriptor shows what it wrote rather than an error.
+        expect(screen.getByText('Rates')).toBeInTheDocument()
+        expect(screen.queryByTestId('overview-descriptor-error')).toBeNull()
+    })
+
     it('marks a protected current branch with a shield', async () => {
         const { container } = await renderPanel({ ...base, branch: 'main', branchProtected: true })
         expect(container.querySelector('.anticon-safety')).toBeTruthy()

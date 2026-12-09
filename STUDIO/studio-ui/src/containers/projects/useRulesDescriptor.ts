@@ -160,11 +160,15 @@ export const useRulesDescriptor = (project: Project, reloadToken: number | undef
                 setRefreshing(false)
             })
             .catch(() => {
-                if (!cancelled) {
+                if (cancelled) {
+                    return
+                }
+                // A save made since the read started wrote the file, so what it wrote stands: the read is dropped.
+                if (saves.current === savesAtRead) {
                     setRules(EMPTY_RULES_DESCRIPTOR)
                     setState('error')
-                    setRefreshing(false)
                 }
+                setRefreshing(false)
             })
         return () => { cancelled = true }
     }, [project.id, reloadToken])
