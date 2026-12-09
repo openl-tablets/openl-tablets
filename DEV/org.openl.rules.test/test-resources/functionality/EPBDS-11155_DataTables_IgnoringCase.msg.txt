@@ -1,0 +1,1 @@
+ERROR: Field 'MYTYPES' is ambiguous:

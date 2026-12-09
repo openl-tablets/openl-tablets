@@ -412,10 +412,12 @@ public class XlsModuleOpenClass extends ModuleOpenClass {
     @Override
     public IOpenField getField(String fname, boolean strictMatch) throws AmbiguousFieldException {
         var field = super.getField(fname, strictMatch);
-        if (field == null && (strictMatch && hiddenFields.containsKey(fname) || !strictMatch && hiddenLowerCasedFields
-                .containsKey(fname))) {
-            throw new AmbiguousFieldException(fname,
-                    strictMatch ? hiddenFields.get(fname) : hiddenLowerCasedFields.get(fname.toLowerCase(Locale.ROOT)));
+        if (field == null) {
+            var hidden = strictMatch ? hiddenFields.get(fname)
+                    : hiddenLowerCasedFields.get(fname.toLowerCase(Locale.ROOT));
+            if (hidden != null) {
+                throw new AmbiguousFieldException(fname, hidden);
+            }
         }
         return field;
     }
