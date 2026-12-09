@@ -57,13 +57,6 @@ public class AclProjectsHelperImpl implements AclProjectsHelper {
     }
 
     @Override
-    public boolean hasPermission(Collection<ProjectDescriptor> projects, Permission permission) {
-        var aclService = aclServiceProvider.getDesignRepoAclService();
-        return CollectionUtils.isEmpty(projects) || projects.stream()
-                .anyMatch(pd -> aclService.isGranted(pd.repositoryId(), pd.path(), List.of(permission)));
-    }
-
-    @Override
     public boolean hasCreateProjectPermission(String repoId) {
         if (!allowProjectCreateDelete) {
             return false;
@@ -82,6 +75,13 @@ public class AclProjectsHelperImpl implements AclProjectsHelper {
     public boolean hasPermission(DeploymentRequest deploymentRequest, Permission permission) {
         var productionAclService = aclServiceProvider.getProdRepoAclService();
         var granted = productionAclService.isGranted(deploymentRequest.productionRepositoryId(), deploymentRequest.name(), List.of(permission));
-        return granted && hasPermission(deploymentRequest.projectDescriptors(), BasePermission.READ);
+        return granted && canReadAnyProject(deploymentRequest.projectDescriptors());
+    }
+
+    /** Whether the current user can read at least one of the projects, or there are none. */
+    private boolean canReadAnyProject(Collection<ProjectDescriptor> projects) {
+        var aclService = aclServiceProvider.getDesignRepoAclService();
+        return CollectionUtils.isEmpty(projects) || projects.stream()
+                .anyMatch(pd -> aclService.isGranted(pd.repositoryId(), pd.path(), List.of(BasePermission.READ)));
     }
 }
