@@ -240,6 +240,35 @@ class FileRootWriteBatchTest {
     }
 
     @Test
+    void uploadArchiveWritesNothingWhenOneFileMayNotBeWritten() throws Exception {
+        AclProjectsHelper acl = grantAllAcl();
+        var tree = treeWithDataFiles("kept.txt");
+        when(acl.hasPermission(same(findFile(tree, "kept.txt")), eq(BasePermission.WRITE))).thenReturn(false);
+        var service = service(acl);
+        FileRoot root = mountOf(tree);
+        var archive = new ByteArrayInputStream(zip("added.txt", "A", "kept.txt", "K"));
+
+        assertThrows(ForbiddenException.class,
+                () -> service.uploadArchive(root, "data", archive, true, ConflictPolicy.OVERWRITE));
+
+        verify(root, never()).writeBatch(any(), any(), any(), any());
+    }
+
+    @Test
+    void uploadFilesWritesNothingIntoAFolderThatMayNotBeGivenFiles() throws Exception {
+        AclProjectsHelper acl = grantAllAcl();
+        var tree = treeWithDataFiles("kept.txt");
+        when(acl.hasPermission(same(tree.getArtefact("data")), eq(BasePermission.CREATE))).thenReturn(false);
+        var service = service(acl);
+        FileRoot root = mountOf(tree);
+        var files = List.of(new ProjectFilesService.UploadedFile("added.txt", "A".getBytes(StandardCharsets.UTF_8)));
+
+        assertThrows(ForbiddenException.class, () -> service.uploadFiles(root, "data", files, ConflictPolicy.FAIL));
+
+        verify(root, never()).writeBatch(any(), any(), any(), any());
+    }
+
+    @Test
     void writeFilesCommitsEveryFileAsOneBatch() {
         var service = service(grantAllAcl());
         FileRoot root = mountOf(treeWithDataFiles("kept.txt"));

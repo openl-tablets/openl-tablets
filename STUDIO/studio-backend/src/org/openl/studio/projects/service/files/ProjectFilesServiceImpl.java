@@ -385,7 +385,7 @@ public class ProjectFilesServiceImpl implements ProjectFilesService {
                                       boolean createParents,
                                       @NotNull ConflictPolicy conflictPolicy) throws IOException {
         root.requireModifiable();
-        requireWritableBase(root, path);
+        requireValidBase(path);
         return writeEntries(root, path, archiveSupport.readArchive(path, archive), conflictPolicy,
                 uploadComment("Upload archive to ", path));
     }
@@ -396,7 +396,7 @@ public class ProjectFilesServiceImpl implements ProjectFilesService {
                                     @NotNull List<UploadedFile> files,
                                     @NotNull ConflictPolicy conflictPolicy) {
         root.requireModifiable();
-        requireWritableBase(root, path);
+        requireValidBase(path);
         var entries = new ArrayList<FileEntry>();
         for (UploadedFile file : files) {
             String name = FilePaths.stripLeadingSlashes(StringUtils.trimToEmpty(file.name()).replace('\\', '/'));
@@ -410,12 +410,12 @@ public class ProjectFilesServiceImpl implements ProjectFilesService {
     }
 
     /**
-     * Validates the target folder and verifies it may be created or written, unless it is the mount root.
+     * Validates the target folder, unless it is the mount root. The permissions are checked file by file once the
+     * mount is read.
      */
-    private void requireWritableBase(FileRoot root, String path) {
+    private static void requireValidBase(String path) {
         if (!path.isEmpty()) {
             validateResourcePath(path);
-            requirePermission(root.writeFolder(), BasePermission.CREATE);
         }
     }
 
@@ -426,7 +426,9 @@ public class ProjectFilesServiceImpl implements ProjectFilesService {
      * <p>For {@code FAIL}, {@code SKIP} and {@code OVERWRITE} the changeset only adds and
      * overwrites files, honoring the policy per entry; nothing is committed when every entry is
      * skipped. For {@code REPLACE} the base folder is made to contain exactly the uploaded
-     * entries, and the user must be allowed to delete every file the replace removes.
+     * entries, and the user must be allowed to delete every file the replace removes. The user must be allowed to
+     * write every file the upload replaces and to add files to every folder receiving a new one, as for
+     * {@link #writeFiles}.
      *
      * <p>An entry at an ignored path or of a protected file is left out, as an uploaded project leaves it out. A
      * {@code REPLACE} keeps the protected files the base folder holds.
@@ -468,6 +470,7 @@ public class ProjectFilesServiceImpl implements ProjectFilesService {
                 written.put(entry.fullPath(), entry.data());
             }
         }
+        requireWritable(current, written.keySet());
         var replace = conflictPolicy == ConflictPolicy.REPLACE;
         var kept = replace ? keptOnReplace(root, current, basePath, entries) : List.<AProjectArtefact>of();
         var items = new ArrayList<FileItem>();

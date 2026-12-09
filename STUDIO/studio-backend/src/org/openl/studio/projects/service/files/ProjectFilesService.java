@@ -214,6 +214,9 @@ public interface ProjectFilesService {
      * files absent from the archive are deleted, so the archive must not be empty and the user must
      * be allowed to delete the removed files.
      *
+     * <p>The user must be allowed to write every file the archive replaces and to add files to every
+     * folder receiving a new one.
+     *
      * @param root           the file root
      * @param path           mount-relative target folder (e.g. "folder"); empty for the mount root
      * @param archive        the ZIP archive stream
@@ -235,6 +238,9 @@ public interface ProjectFilesService {
      * <p>The {@code REPLACE} policy makes the folder contain exactly the uploaded files: existing
      * files absent from the upload are deleted, so the user must be allowed to delete the removed
      * files.
+     *
+     * <p>The user must be allowed to write every file the upload replaces and to add files to every
+     * folder receiving a new one.
      *
      * @param root           the file root
      * @param path           mount-relative target folder (e.g. "folder"); empty for the mount root

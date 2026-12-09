@@ -375,6 +375,8 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
   in `owner,owner(contact(phone))`, lost the nested fields the sub-selection left out below its first level.
 * Fixed deploying under a name that differs from an existing deployment only in letter case: it skipped the Create
   permission check and added a new deployment.
+* Fixed uploading files or a ZIP archive into a project, which replaced files and added files to folders even where the
+  access settings denied the user that right.
 
 ### OpenL Rule Services
 
