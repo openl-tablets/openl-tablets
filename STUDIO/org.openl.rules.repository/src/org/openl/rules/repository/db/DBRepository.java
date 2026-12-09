@@ -16,6 +16,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.Function;
 
@@ -78,28 +79,16 @@ abstract class DBRepository implements Repository, Closeable {
     @Override
     public List<FileData> save(List<FileItem> fileItems) throws IOException {
         var result = new ArrayList<FileData>();
-        Connection connection = null;
-        try {
-            connection = getConnection();
-            connection.setAutoCommit(false);
+        inTransaction(connection -> {
             for (FileItem fileItem : fileItems) {
                 var data = fileItem.getData();
-                PreparedStatement statement = null;
-                try {
-                    statement = createInsertFileStatement(connection, data, fileItem.getStream());
+                try (var statement = createInsertFileStatement(connection, data, fileItem.getStream())) {
                     statement.executeUpdate();
-                } finally {
-                    SqlDBUtils.safeClose(statement);
                 }
                 data.setVersion(null);
                 result.add(data);
             }
-            connection.commit();
-        } catch (SQLException e) {
-            throw new IOException(e);
-        } finally {
-            SqlDBUtils.safeClose(connection);
-        }
+        });
         invokeListener();
         return result;
     }
@@ -120,24 +109,52 @@ abstract class DBRepository implements Repository, Closeable {
         if (data.isEmpty()) {
             return false;
         }
-        var deleted = false;
-        try (var connection = getConnection()) {
-            connection.setAutoCommit(false);
+        var deleted = new AtomicBoolean();
+        inTransaction(connection -> {
             for (FileData f : data) {
                 var lastVersion = getLatestVersionFileData(connection, f.getName());
                 if (lastVersion != null) {
                     insertDeletion(connection, lastVersion);
-                    deleted = true;
+                    deleted.set(true);
                 }
             }
-            connection.commit();
+        });
+        if (deleted.get()) {
+            invokeListener();
+        }
+        return deleted.get();
+    }
+
+    /**
+     * Runs the work in one transaction on a connection of its own.
+     *
+     * <p>A failed work is rolled back, so none of its changes are kept.
+     */
+    private void inTransaction(Work work) throws IOException {
+        try (var connection = getConnection()) {
+            connection.setAutoCommit(false);
+            runAndCommit(connection, work);
         } catch (SQLException e) {
             throw new IOException(e);
         }
-        if (deleted) {
-            invokeListener();
+    }
+
+    private static void runAndCommit(Connection connection, Work work) throws SQLException, IOException {
+        try {
+            work.run(connection);
+            connection.commit();
+        } catch (SQLException | IOException | RuntimeException e) {
+            rollback(connection, e);
+            throw e;
         }
-        return deleted;
+    }
+
+    private static void rollback(Connection connection, Exception cause) {
+        try {
+            connection.rollback();
+        } catch (SQLException e) {
+            cause.addSuppressed(e);
+        }
     }
 
     private void insertDeletion(Connection connection, FileData lastVersion) throws IOException {
@@ -382,6 +399,11 @@ abstract class DBRepository implements Repository, Closeable {
             filesData.add(createFileData(rs));
         }
         return filesData;
+    }
+
+    @FunctionalInterface
+    private interface Work {
+        void run(Connection connection) throws SQLException, IOException;
     }
 
     @FunctionalInterface

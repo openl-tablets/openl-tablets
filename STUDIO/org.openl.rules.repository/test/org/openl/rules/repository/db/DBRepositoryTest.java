@@ -11,8 +11,13 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import java.io.ByteArrayInputStream;
 import java.io.FileNotFoundException;
 import java.io.IOException;
+import java.lang.reflect.InvocationTargetException;
+import java.lang.reflect.Proxy;
 import java.nio.charset.StandardCharsets;
+import java.sql.Connection;
+import java.sql.SQLException;
 import java.util.List;
+import java.util.concurrent.atomic.AtomicInteger;
 
 import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.AfterEach;
@@ -32,12 +37,19 @@ class DBRepositoryTest {
     private static final String COPY = "copy/rules.xlsx";
     private static final byte[] CONTENT = "content".getBytes(StandardCharsets.UTF_8);
 
+    private final AtomicInteger rollbacks = new AtomicInteger();
+    private final AtomicInteger insertsAllowed = new AtomicInteger(Integer.MAX_VALUE);
     private JdbcDBRepository repository;
     private String version;
 
     @BeforeEach
     void setUp() throws IOException {
-        repository = new JdbcDBRepository();
+        repository = new JdbcDBRepository() {
+            @Override
+            protected Connection createConnection() throws SQLException {
+                return watched(super.createConnection());
+            }
+        };
         repository.setId("design");
         repository.setName("H2");
         repository.setUri("jdbc:h2:mem:" + getClass().getSimpleName() + System.nanoTime() + ";DB_CLOSE_DELAY=-1");
@@ -139,6 +151,50 @@ class DBRepositoryTest {
 
         assertEquals(List.of("a_b/x.txt"), namesOf(repository.list("a_b/")));
         assertEquals(List.of("c%d/x.txt"), namesOf(repository.list("c%d/")));
+    }
+
+    @Test
+    void a_failed_batch_save_is_rolled_back() {
+        var saved = new FileItem(fileData("batch/saved.txt"), new ByteArrayInputStream(CONTENT));
+        var refused = new FileItem(fileData("batch/refused.txt"), new ByteArrayInputStream(CONTENT));
+        insertsAllowed.set(1);
+
+        assertThrows(IOException.class, () -> repository.save(List.of(saved, refused)));
+
+        assertEquals(1, rollbacks.get());
+    }
+
+    @Test
+    void a_failed_batch_delete_is_rolled_back() throws IOException {
+        repository.save(fileData(COPY), new ByteArrayInputStream(CONTENT));
+        insertsAllowed.set(1);
+
+        assertThrows(IOException.class, () -> repository.delete(List.of(fileData(FILE), fileData(COPY))));
+
+        assertEquals(1, rollbacks.get());
+    }
+
+    /**
+     * The connection, counting how many times a transaction on it is rolled back, and refusing an insert once the
+     * allowed inserts are made.
+     */
+    private Connection watched(Connection connection) {
+        return (Connection) Proxy.newProxyInstance(getClass().getClassLoader(),
+                new Class<?>[]{Connection.class},
+                (proxy, method, args) -> {
+                    if ("rollback".equals(method.getName()) && args == null) {
+                        rollbacks.incrementAndGet();
+                    } else if ("prepareStatement".equals(method.getName())
+                            && ((String) args[0]).startsWith("insert")
+                            && insertsAllowed.getAndDecrement() <= 0) {
+                        throw new SQLException("The insert is refused.");
+                    }
+                    try {
+                        return method.invoke(connection, args);
+                    } catch (InvocationTargetException e) {
+                        throw e.getCause();
+                    }
+                });
     }
 
     private static List<String> namesOf(List<FileData> files) {
