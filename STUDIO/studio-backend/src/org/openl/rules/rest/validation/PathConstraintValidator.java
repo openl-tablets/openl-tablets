@@ -115,7 +115,7 @@ public class PathConstraintValidator implements ConstraintValidator<PathConstrai
             // Cross-platform path check
             NameChecker.validatePath(value);
         } catch (IOException | IllegalArgumentException e) {
-            context.buildConstraintViolationWithTemplate(e.getMessage()).addConstraintViolation();
+            addViolation(context, e.getMessage());
             return false;
         }
         try {
@@ -126,5 +126,13 @@ public class PathConstraintValidator implements ConstraintValidator<PathConstrai
                     .addConstraintViolation();
         }
         return true;
+    }
+
+    /** Reports the message as written: it quotes the path, whose braces and backslashes are no message template. */
+    private static void addViolation(ConstraintValidatorContext context, String message) {
+        context.unwrap(HibernateConstraintValidatorContext.class)
+                .addMessageParameter("error", message)
+                .buildConstraintViolationWithTemplate("{error}")
+                .addConstraintViolation();
     }
 }

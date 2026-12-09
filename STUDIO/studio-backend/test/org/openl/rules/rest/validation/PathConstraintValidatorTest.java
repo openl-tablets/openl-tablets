@@ -61,6 +61,13 @@ class PathConstraintValidatorTest {
         assertTrue(messages.getFirst().startsWith("Scheme %s is not supported.".formatted(scheme)), messages::toString);
     }
 
+    @ParameterizedTest
+    @ValueSource(booleans = {false, true})
+    void quotesThePathAsWritten(boolean windows) {
+        assertEquals(List.of("'con.{openl.constraints.path.1.message}' is a reserved word."),
+                violations("con.{openl.constraints.path.1.message}", windows));
+    }
+
     /** What a validator of a server on Windows, or on another system, says about the location. */
     private static List<String> violations(String uri, boolean windows) {
         var defaults = Validation.byDefaultProvider().configure().getDefaultConstraintValidatorFactory();
