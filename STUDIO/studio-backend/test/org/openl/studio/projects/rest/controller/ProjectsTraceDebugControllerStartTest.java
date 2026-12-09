@@ -271,6 +271,15 @@ class ProjectsTraceDebugControllerStartTest {
         assertNothingStarted();
     }
 
+    @Test
+    void startTrace_tracesTheWholeProjectForABlankModule() {
+        givenTable(null, method);
+
+        assertTraceStarts(" ");
+
+        verify(projectModel, never()).getOpenedModuleMethod(any());
+    }
+
     private void startTrace(String fromModule) {
         startTrace(fromModule, null);
     }

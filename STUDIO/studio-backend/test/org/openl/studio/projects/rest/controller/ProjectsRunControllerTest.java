@@ -235,6 +235,16 @@ class ProjectsRunControllerTest {
         assertTrue(registry.hasTask(projectId));
     }
 
+    @Test
+    void startRun_runsTheWholeProjectForABlankModule() {
+        givenTable(null, method);
+        givenARunCanStart();
+
+        controller.startRun(project, TABLE_ID, " ", INPUT);
+
+        verify(runExecutorService).runMethod(any(), eq(projectModel), any(), any(), any(), eq(false));
+    }
+
     private void givenTable(String fromModule, IOpenMethod tableMethod) {
         var handle = mock(ProjectHandle.class);
         when(projectService.openProject(project, fromModule)).thenReturn(handle);

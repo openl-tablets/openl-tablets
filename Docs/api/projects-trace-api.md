@@ -111,7 +111,8 @@ via `PUT /breakpoints`) apply immediately.
 **Query parameters**:
 - `tableId` (string, required) — table to debug.
 - `testRanges` (string, optional) — test-case selection for a test table (e.g. `1-3,5`).
-- `fromModule` (string, optional) — module name to run against the currently opened module.
+- `fromModule` (string, optional) — module name to run against the currently opened module. A blank value runs
+  against the whole project, as when it is left out.
 - `stopAtEntry` (boolean, default `true`) — suspend at the entry of the first frame; when `false`, run to
   the first breakpoint.
 - `profiling` (boolean, default `false`) — retain the executed call tree (structure and timings, no

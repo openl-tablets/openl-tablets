@@ -53,6 +53,7 @@ import org.openl.studio.projects.service.WorkspaceProjectService;
 import org.openl.studio.projects.service.run.ExecutionRunResultRegistry;
 import org.openl.studio.projects.service.run.RunExecutorService;
 import org.openl.studio.projects.service.trace.TableInputParserService;
+import org.openl.util.StringUtils;
 
 /**
  * REST controller for executing regular (non-test) methods.
@@ -97,8 +98,10 @@ public class ProjectsRunController {
 
         var projectId = project.getProjectId();
         var user = projectService.getUserWorkspace().getUser();
-        var projectModel = projectService.openProject(project, fromModule).awaitCompiled();
-        var currentOpenedModule = fromModule != null;
+        // a blank `?fromModule=` means the whole project, not a module named "" (which would fail to resolve)
+        var moduleName = StringUtils.trimToNull(fromModule);
+        var projectModel = projectService.openProject(project, moduleName).awaitCompiled();
+        var currentOpenedModule = moduleName != null;
 
         var table = RunnableTables.require(projectModel, tableId);
 
