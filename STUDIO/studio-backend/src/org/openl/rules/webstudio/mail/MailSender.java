@@ -16,6 +16,7 @@ import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.RandomStringUtils;
+import org.springframework.web.util.HtmlUtils;
 
 import org.openl.rules.security.User;
 import org.openl.rules.webstudio.mail.config.MailSenderProperties;
@@ -39,7 +40,8 @@ public class MailSender {
     /**
      * Sends an e-mail for verification to the given user.
      *
-     * <p>A missing first name leaves the greeting without a name.
+     * <p>A missing first name leaves the greeting without a name. The name is shown as it is written: a character that
+     * means something in HTML, such as {@code <} or {@code &}, is escaped.
      *
      * @return true if the e-mail was sent, or false if it could not be sent
      */
@@ -62,7 +64,8 @@ public class MailSender {
                 var emailContent = template
                         .replace("${link}", verificationLink)
                         .replace("${from}", settings.getUser())
-                        .replace("${user}", Objects.requireNonNullElse(user.getFirstName(), ""))
+                        // The greeting is a part of the HTML body, so the name is shown as it is written.
+                        .replace("${user}", HtmlUtils.htmlEscape(Objects.requireNonNullElse(user.getFirstName(), "")))
                         .replace("${email}", user.getEmail());
 
                 // Parse eml template
