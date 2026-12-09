@@ -221,6 +221,32 @@ class PathCheckedRepositoryTest {
     }
 
     @Test
+    void searchesTheHistoryOfValidPathsOnly() throws IOException {
+        var delegate = mock(BranchRepository.class);
+        var repository = new PathCheckedRepository(delegate, IgnoredPaths.of("**/pom.xml"));
+        var unpaged = Pageable.unpaged();
+
+        assertThrows(InvalidPathException.class, () -> repository.listHistory("../outside", null, true, unpaged));
+        assertThrows(InvalidPathException.class, () -> repository.listHistory("/outside", null, true, unpaged));
+        verify(delegate, never()).listHistory(anyString(), any(), anyBoolean(), any());
+    }
+
+    @Test
+    void tellsWhetherABranchIsMergedForValidBranchesOnly() throws IOException {
+        var delegate = mock(BranchRepository.class);
+        when(delegate.isValidBranchName("feature")).thenReturn(true);
+        when(delegate.isValidBranchName("main")).thenReturn(true);
+        when(delegate.isMergedInto("feature", "main")).thenReturn(true);
+        var repository = new PathCheckedRepository(delegate, IgnoredPaths.of("**/pom.xml"));
+
+        assertTrue(repository.isMergedInto("feature", "main"));
+        var e = assertThrows(IllegalArgumentException.class, () -> repository.isMergedInto("../outside", "main"));
+        assertEquals("Invalid branch name", e.getMessage());
+        assertThrows(IllegalArgumentException.class, () -> repository.isMergedInto("main", "../outside"));
+        verify(delegate, never()).isMergedInto("../outside", "main");
+    }
+
+    @Test
     void aFullSaveOfAFolderWithoutIgnoredFilesDeletesTheFilesItIsNotGiven() throws IOException {
         var repository = repository();
         write("q/Old.xlsx", "old");

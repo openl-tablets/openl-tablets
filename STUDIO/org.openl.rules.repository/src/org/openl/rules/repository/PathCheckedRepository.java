@@ -267,6 +267,8 @@ public class PathCheckedRepository implements BranchRepository {
 
     @Override
     public boolean isMergedInto(String from, String to) throws IOException {
+        validateBranch(from);
+        validateBranch(to);
         return ((BranchRepository) delegate).isMergedInto(from, to);
     }
 
@@ -413,6 +415,7 @@ public class PathCheckedRepository implements BranchRepository {
 
     @Override
     public List<FileData> listHistory(String name, String globalFilter, boolean techRevs, Pageable pageable) throws IOException {
+        validatePath(name);
         return isIgnored(name)
                 ? List.of()
                 : ((SearchableRepository) delegate).listHistory(name, globalFilter, techRevs, pageable);
@@ -420,7 +423,7 @@ public class PathCheckedRepository implements BranchRepository {
 
     private void validateBranch(String branch) {
         if (!((BranchRepository) delegate).isValidBranchName(branch)) {
-            throw new IllegalArgumentException("Invalide branch name");
+            throw new IllegalArgumentException("Invalid branch name");
         }
     }
 
