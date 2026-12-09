@@ -116,8 +116,7 @@ public class UsersController {
     @OwnerOrAdminPrivilege
     public UserModel getUser(
             @Parameter(description = "users.field.username") @PathVariable("username") String username) {
-        checkUserExists(username);
-        return Optional.ofNullable(userManagementService.getUser(username)).map(this::mapUser).orElse(null);
+        return mapUser(getExistingUser(username));
     }
 
     @Operation(description = "users.add-user.desc", summary = "users.add-user.summary")
@@ -151,10 +150,9 @@ public class UsersController {
     public void editUser(HttpServletRequest request,
                          @RequestBody UserEditModel userModel,
                          @Parameter(description = "users.field.username") @PathVariable("username") String username) {
-        checkUserExists(username);
+        var dbUser = getExistingUser(username);
         validationProvider.validate(userModel);
         validateGroupsNotProvided(userModel.getGroups());
-        var dbUser = userManagementService.getUser(username);
         var emailChanged = !Objects.equals(dbUser.getEmail(), userModel.getEmail()) && !dbUser.getExternalFlags()
                 .isEmailExternal();
         userManagementService.updateUserData(username,
@@ -325,6 +323,14 @@ public class UsersController {
         }
 
         return userModel;
+    }
+
+    private User getExistingUser(String username) {
+        var user = userManagementService.getUser(username);
+        if (user == null) {
+            throw new NotFoundException("users.message", username);
+        }
+        return user;
     }
 
     private void checkUserExists(String username) {
