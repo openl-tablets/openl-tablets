@@ -64,12 +64,8 @@ public final class ExcelReaderFactory {
     }
 
     private ExcelReader create(String fileName, final InputStream is) {
+        // One of the arguments is null
         var useFile = fileName != null;
-
-        if (useFile && is != null) {
-            throw new IllegalArgumentException("Only one argument can be non-null.");
-        }
-
         try (var tempStream = FileMagic.prepareToCheckMagic(useFile ? new FileInputStream(fileName) : is)) {
             // Opening the file by name is preferred because using an InputStream has a higher memory footprint than
             // using a File

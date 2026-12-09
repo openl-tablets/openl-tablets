@@ -77,26 +77,13 @@ public abstract class ANodeBinder implements INodeBinder {
         }
 
         IBoundNode[] children = new IBoundNode[n];
-
-        var boundNodesCount = 0;
-
         for (var i = 0; i < n; i++) {
-
+            // A missing child stays null
             var childNode = parentNode.getChild(from + i);
-
-            if (childNode == null) {
-                boundNodesCount += 1;
-                continue;
+            if (childNode != null) {
+                children[i] = bindChildNode(childNode, bindingContext);
             }
-
-            children[i] = bindChildNode(childNode, bindingContext);
-            boundNodesCount += 1;
         }
-
-        if (boundNodesCount != n) {
-            return new IBoundNode[]{makeErrorNode("Cannot bind a node.", parentNode, bindingContext)};
-        }
-
         return children;
     }
 

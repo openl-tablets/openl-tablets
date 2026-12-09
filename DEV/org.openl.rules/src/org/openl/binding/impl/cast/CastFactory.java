@@ -350,9 +350,6 @@ public class CastFactory implements ICastFactory {
             return returnWithPrimitiveLogic(openClass2);
         }
         if (NullOpenClass.isAnyNull(openClass2)) {
-            if (NullOpenClass.isAnyNull(openClass1)) {
-                return NullOpenClass.the;
-            }
             return returnWithPrimitiveLogic(openClass1);
         }
 
@@ -764,7 +761,7 @@ public class CastFactory implements ICastFactory {
         }
 
         typeCast = findAliasCast(from, to);
-        if (typeCast == null && from instanceof DomainOpenClass && to instanceof DomainOpenClass && from != to) {
+        if (typeCast == null && from instanceof DomainOpenClass && to instanceof DomainOpenClass) {
             return findOneElementArrayCast(from, to);
         }
 
@@ -939,7 +936,7 @@ public class CastFactory implements ICastFactory {
      */
     private IOpenCast findBoxingCast(IOpenClass from, IOpenClass to) {
 
-        if (from == null || to == null || !isPrimitive(from) || isPrimitive(to)) {
+        if (!isPrimitive(from) || isPrimitive(to)) {
             return null;
         }
 
@@ -971,7 +968,7 @@ public class CastFactory implements ICastFactory {
      */
     private IOpenCast findUnBoxingCast(IOpenClass from, IOpenClass to) {
 
-        if (from == null || to == null || isPrimitive(from) || !isPrimitive(to)) {
+        if (isPrimitive(from) || !isPrimitive(to)) {
             return null;
         }
 
@@ -999,7 +996,7 @@ public class CastFactory implements ICastFactory {
      */
     private IOpenCast findAliasCast(IOpenClass from, IOpenClass to) {
         if (!from.isArray() && !to.isArray() && (from instanceof DomainOpenClass || to instanceof DomainOpenClass)) {
-            if (from instanceof DomainOpenClass fromDomainOpenClass && to instanceof DomainOpenClass toDomainOpenClass && from != to) {
+            if (from instanceof DomainOpenClass fromDomainOpenClass && to instanceof DomainOpenClass toDomainOpenClass) {
                 return findAliasToAliasCast(fromDomainOpenClass, toDomainOpenClass);
             }
             return findAliasTypeCast(from, to);

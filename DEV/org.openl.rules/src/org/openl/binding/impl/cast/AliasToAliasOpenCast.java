@@ -27,7 +27,7 @@ public class AliasToAliasOpenCast implements IOpenCast, INestedCastOpenCast {
 
     @Override
     public boolean hasNestedOpenCast() {
-        return openCast != null;
+        return true;
     }
 
     @Override

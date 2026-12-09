@@ -88,9 +88,6 @@ public class ModuleOpenClass extends ComponentOpenClass {
      * @return compiled module dependencies for current module.
      */
     public Set<CompiledDependency> getDependencies() {
-        if (usingModules == null) {
-            return Set.of();
-        }
         return Collections.unmodifiableSet(usingModules);
     }
 

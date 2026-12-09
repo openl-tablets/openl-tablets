@@ -123,7 +123,7 @@ public class OpenLCompileManager {
         FullClassnameSupport.transformIdentifierBindersWithBindingContextInfo(bindingContext, parsedCode);
 
         var boundCode = binder.bind(parsedCode, bindingContext);
-        var executionMode = bindingContext != null && bindingContext.isExecutionMode();
+        var executionMode = bindingContext.isExecutionMode();
         // What the parser warns about, such as an unknown keyword of an Environment table, is a message of the module
         allMessages.addAll(executionMode ? clearOpenLMessagesForExecutionMode(parsedCode.getMessages())
                 : parsedCode.getMessages());

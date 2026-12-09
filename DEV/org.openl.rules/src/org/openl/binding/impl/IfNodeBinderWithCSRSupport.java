@@ -8,16 +8,6 @@ import org.openl.types.IOpenClass;
 
 public class IfNodeBinderWithCSRSupport extends IfNodeBinder {
 
-    private static CustomSpreadsheetResultOpenClass mergeTwoCustomSpreadsheetResultTypes(
-            CustomSpreadsheetResultOpenClass type1,
-            CustomSpreadsheetResultOpenClass type2) {
-        if (!type1.getModule().equals(type2.getModule())) {
-            throw new IllegalStateException(
-                    "Unexpected state: custom spreadsheet result types are from different modules.");
-        }
-        return type1.getModule().buildOrGetCombinedSpreadsheetResult(type1, type2);
-    }
-
     @Override
     protected IBoundNode buildIfElseNode(ISyntaxNode node,
                                          IBindingContext bindingContext,
@@ -33,7 +23,7 @@ public class IfNodeBinderWithCSRSupport extends IfNodeBinder {
                     conditionNode,
                     thenNode,
                     elseNode,
-                    mergeTwoCustomSpreadsheetResultTypes(type1, type2));
+                    type1.getModule().buildOrGetCombinedSpreadsheetResult(type1, type2));
         }
         return super.buildIfElseNode(node, bindingContext, conditionNode, thenNode, type, elseNode, elseType);
     }
