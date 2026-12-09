@@ -171,4 +171,14 @@ class FileChangesToDeployTest {
             assertEquals("The project 'P16638' cannot be read from the design repository.", error.getMessage());
         }
     }
+
+    @Test
+    void aProjectMissingAtItsPathStopsTheDeployment() {
+        try (var changes = changes()) {
+            var iterator = changes.iterator();
+            var error = assertThrows(UnreadableProjectException.class, iterator::hasNext);
+
+            assertEquals("P16638", error.getProjectName());
+        }
+    }
 }

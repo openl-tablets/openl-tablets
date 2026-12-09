@@ -21,7 +21,10 @@ import java.util.jar.JarFile;
 import java.util.jar.Manifest;
 import java.util.zip.ZipInputStream;
 
+import org.jspecify.annotations.Nullable;
+
 import org.openl.rules.common.ProjectDescriptor;
+import org.openl.rules.project.abstraction.AProject;
 import org.openl.rules.repository.ProjectFiles;
 import org.openl.rules.repository.api.FileData;
 import org.openl.rules.repository.api.FileItem;
@@ -96,26 +99,22 @@ class FileChangesToDeploy implements Iterable<FileItem>, Closeable {
                 var projectName = pd.projectName();
                 var projectPath = pd.path();
                 var branch = pd.branch();
+                AProject designProject;
+                try {
+                    designProject = designRepo.getProjectByPath(repositoryId, branch, projectPath, version);
+                } catch (IOException e) {
+                    throw new UnreadableProjectException(projectName, e);
+                }
+                var projectVersion = resolveProjectVersion(repository, designProject, projectName, version);
                 var manifestBuilder = new DeploymentManifestBuilder()
                         .setBuiltBy(username)
                         .setBuildNumber(pd.projectVersion().getRevision())
                         .setImplementationTitle(projectName)
-                        .setImplementationVersion(resolveProjectVersion(repositoryId, projectName, branch, projectPath, version));
+                        .setImplementationVersion(projectVersion);
                 if (branch != null) {
                     manifestBuilder.setBuildBranch(branch);
                 }
-                var technicalName = projectName;
-                try {
-                    var designProject = designRepo.getProjectByPath(repositoryId,
-                            branch,
-                            projectPath,
-                            version);
-                    if (designProject != null) {
-                        technicalName = designProject.getName();
-                    }
-                } catch (IOException e) {
-                    throw new UnreadableProjectException(projectName, e);
-                }
+                var technicalName = designProject == null ? projectName : designProject.getName();
                 projectIterator = getProjectIterator(repository, technicalName, version, manifestBuilder);
                 return projectIterator.hasNext();
             } else if (!extrasStarted) {
@@ -149,15 +148,22 @@ class FileChangesToDeploy implements Iterable<FileItem>, Closeable {
             }
         }
 
-        private String resolveProjectVersion(String repositoryId, String projectName, String branch,  String projectPath, String version) {
+        /**
+         * The version the manifest of the project tells: who changed it last, and when.
+         *
+         * @param designProject the project found at its path, or {@code null} when none is there
+         * @return the version, or {@code null} when it cannot be read
+         */
+        private @Nullable String resolveProjectVersion(Repository repository,
+                                                       @Nullable AProject designProject,
+                                                       String projectName,
+                                                       String version) {
             try {
-                var repo = designRepo.getRepository(repositoryId);
                 FileData historyData;
-                if (repo.supports().folders()) {
-                    var designProject = designRepo.getProjectByPath(repositoryId, branch, projectPath, version);
-                    historyData = designProject.getFileData();
+                if (repository.supports().folders()) {
+                    historyData = designProject == null ? null : designProject.getFileData();
                 } else {
-                    historyData = repo.checkHistory(rulesPath + projectName, version);
+                    historyData = repository.checkHistory(rulesPath + projectName, version);
                 }
                 return RepositoryUtils.buildProjectVersion(historyData);
             } catch (IOException ignored) {
