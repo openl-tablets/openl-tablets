@@ -76,21 +76,17 @@ class BracketMatcher {
             return null;
         }
 
-        if (b.isClosed(c)) {
-            if (stack.isEmpty()) {
-                return new BracketsStackObject(b, id, ErrorType.UNEXPECTED);
-            }
-
-            var bso = stack.pop();
-            if (bso.bracket.isClosed(c)) {
-                return null;
-            }
-            bso.errorCode = ErrorType.MISMATCHED;
-            return bso;
+        // isBracket gives a bracket only for one of its two characters, so this one closes it
+        if (stack.isEmpty()) {
+            return new BracketsStackObject(b, id, ErrorType.UNEXPECTED);
         }
 
-        throw new IllegalStateException("Wrong bracket - cannot happen.");
-
+        var bso = stack.pop();
+        if (bso.bracket.isClosed(c)) {
+            return null;
+        }
+        bso.errorCode = ErrorType.MISMATCHED;
+        return bso;
     }
 
     BracketsStackObject checkAtTheEnd() {

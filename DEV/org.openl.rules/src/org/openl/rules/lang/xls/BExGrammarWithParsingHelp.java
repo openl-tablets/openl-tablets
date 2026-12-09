@@ -26,33 +26,25 @@ class BExGrammarWithParsingHelp extends BExGrammar {
 
     private static String addEscapes(String str) {
         var retval = new StringBuilder();
-        char ch;
         for (var i = 0; i < str.length(); i++) {
-            switch (str.charAt(i)) {
-                case 0:
-                    break;
-                case '\b':
-                    retval.append("\\b");
-                    break;
-                case '\t':
-                    retval.append("\\t");
-                    break;
-                case '\n':
-                    retval.append("\\n");
-                    break;
-                case '\f':
-                    retval.append("\\f");
-                    break;
-                case '\r':
-                    retval.append("\\r");
-                    break;
-                default:
-                    if ((ch = str.charAt(i)) < 0x20 || ch > 0x7e) {
+            var ch = str.charAt(i);
+            switch (ch) {
+                case 0 -> {
+                    // a NUL character is left out
+                }
+                case '\b' -> retval.append("\\b");
+                case '\t' -> retval.append("\\t");
+                case '\n' -> retval.append("\\n");
+                case '\f' -> retval.append("\\f");
+                case '\r' -> retval.append("\\r");
+                default -> {
+                    if (ch < 0x20 || ch > 0x7e) {
                         var s = "0000" + Integer.toString(ch, 16);
                         retval.append("\\u").append(s.substring(s.length() - 4));
                     } else {
                         retval.append(ch);
                     }
+                }
             }
         }
         return retval.toString();
@@ -62,24 +54,14 @@ class BExGrammarWithParsingHelp extends BExGrammar {
     public void parseTopNode(String type) {
         try {
             switch (type) {
-                case "method.body":
-                    parseTopNodeInternal();
-                    break;
-                case "method.header":
-                    parseMethodHeader();
-                    break;
-                case "module":
-                    parseModuleInternal();
-                    break;
-                case "param.declaration":
-                    parseParamDeclaration();
-                    break;
-                case "type":
-                    parseType();
-                    break;
-                default:
+                case "method.body" -> parseTopNodeInternal();
+                case "method.header" -> parseMethodHeader();
+                case "module" -> parseModuleInternal();
+                case "param.declaration" -> parseParamDeclaration();
+                case "type" -> parseType();
+                default -> {
                     // other node types have nothing to parse
-                    break;
+                }
             }
         } catch (ParseException pe) {
             var sne = reparseTokens();
@@ -136,27 +118,19 @@ class BExGrammarWithParsingHelp extends BExGrammar {
 
             var bso = bm.addToken(t.image, t);
             if (bso != null) {
-                String message;
-                switch (bso.getErrorCode()) {
-                    case UNEXPECTED:
-                        message = "Unexpected bracket '%s'".formatted(addEscapes(t.image));
-
-                        return new SyntaxNodeException(message, null, pos(t), module);
-                    case MISMATCHED:
+                return switch (bso.getErrorCode()) {
+                    case UNEXPECTED -> new SyntaxNodeException(
+                            "Unexpected bracket '%s'".formatted(addEscapes(t.image)), null, pos(t), module);
+                    case MISMATCHED -> {
                         var t2 = (Token) bso.getId();
-
-                        message = "Mismatched: opened with '%s' and closed with '%s'".formatted(
+                        var message = "Mismatched: opened with '%s' and closed with '%s'".formatted(
                                 addEscapes(t2.image.substring(0, 1)),
                                 addEscapes(t.image));
-                        return new SyntaxNodeException(message, null, pos(t2, t), module);
-                    case UNMATCHED:
-                        throw new IllegalStateException("UNMATCHED error type shouldn't appear here");
-                    default:
-                        throw new IllegalStateException("Unknown BracketMatchError = " + bso.getErrorCode());
-                }
-
+                        yield new SyntaxNodeException(message, null, pos(t2, t), module);
+                    }
+                    case UNMATCHED -> throw new IllegalStateException("UNMATCHED error type shouldn't appear here");
+                };
             }
-
         }
 
         var bso = bm.checkAtTheEnd();
