@@ -116,21 +116,19 @@ public final class DynamicInterfaceAnnotationEnhancerHelper {
         }
 
         private boolean isCompatible(Method method, String descriptor) {
-            var typesInTemplateMethod = Arrays.stream(method.getParameters())
-                    .filter(e -> !e.isAnnotationPresent(ExternalParam.class)) // Skip parameters with
-                    // @ExternalParam annotation
-                    .map(e -> Type.getType(e.getType()))
-                    .toArray(Type[]::new);
+            // The parameters with @ExternalParam annotation are not passed to the service method
+            var templateParameters = Arrays.stream(method.getParameters())
+                    .filter(e -> !e.isAnnotationPresent(ExternalParam.class))
+                    .toArray(Parameter[]::new);
             Type[] typesInCurrentMethod = Type.getArgumentTypes(descriptor);
-            if (typesInCurrentMethod.length != typesInTemplateMethod.length) {
+            if (typesInCurrentMethod.length != templateParameters.length) {
                 return false;
             }
             for (var i = 0; i < typesInCurrentMethod.length; i++) {
-                if (!typesInCurrentMethod[i].equals(typesInTemplateMethod[i])) {
-                    var parameter = method.getParameters()[i];
-                    if (!isCompatibleParameter(parameter, typesInCurrentMethod[i])) {
-                        return false;
-                    }
+                var parameter = templateParameters[i];
+                if (!typesInCurrentMethod[i].equals(Type.getType(parameter.getType()))
+                        && !isCompatibleParameter(parameter, typesInCurrentMethod[i])) {
+                    return false;
                 }
             }
             return true;
