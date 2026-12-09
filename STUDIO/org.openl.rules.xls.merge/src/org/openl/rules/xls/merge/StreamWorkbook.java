@@ -24,11 +24,25 @@ class StreamWorkbook implements Workbook {
     @Delegate(excludes = NotForwarded.class)
     private Workbook delegator;
 
+    /**
+     * Reads a workbook from a stream through a copy of it in a temporary file.
+     *
+     * @throws IOException when the stream cannot be copied or read as a workbook; no copy is left behind then
+     */
     public StreamWorkbook(InputStream is, boolean readOnly) throws IOException {
         // Save to temp file because using an InputStream has a higher memory footprint than using a File. See POI
         // javadocs.
-        this.tempFile = FileTool.toTempFile(is, "source.xls");
-        this.delegator = open(tempFile, readOnly);
+        var file = FileTool.toTempFile(is, "source.xls");
+        if (file == null) {
+            throw new IOException("Cannot copy the workbook into a temporary file");
+        }
+        try {
+            this.delegator = open(file, readOnly);
+        } catch (IOException | RuntimeException e) {
+            FileUtils.deleteQuietly(file);
+            throw e;
+        }
+        this.tempFile = file;
     }
 
     /**
