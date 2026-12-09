@@ -139,7 +139,7 @@ export const DeploymentWorkspace = () => {
         <div className={shared.workspacePage} data-testid="deployment-workspace">
             <div className={styles.header}>
                 <div className={styles.crumb}>
-                    <Link to="/deployments">{t('deployments.title')}</Link>
+                    <Link to={`/deployments?repo=${encodeURIComponent(deployment.repository)}`}>{t('deployments.title')}</Link>
                     <span aria-hidden>/</span>
                 </div>
                 <div className={styles.titleRow}>

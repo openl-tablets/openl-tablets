@@ -102,6 +102,13 @@ describe('DeploymentWorkspace', () => {
         expect(screen.getByText('jane')).toBeInTheDocument()
     })
 
+    it('leads back to the deployments of the repository the deployment is in', async () => {
+        vi.mocked(getDeployment).mockResolvedValue({ ...deployment, repository: 'prod eu' })
+        await renderPage()
+
+        expect(screen.getByRole('link', { name: 'deployments.title' })).toHaveAttribute('href', '/deployments?repo=prod%20eu')
+    })
+
     it('shows the design revision the deployed project was built from, not the one of the deployment', async () => {
         await renderPage()
 
