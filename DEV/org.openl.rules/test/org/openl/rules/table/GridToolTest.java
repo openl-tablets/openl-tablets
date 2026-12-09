@@ -169,4 +169,32 @@ class GridToolTest {
         // a block at the bottom leaves the rows above it only
         assertEquals(List.of(new GridRegion(10, 2, 13, 5)), GridTool.outsideRows(table, 4, 2));
     }
+
+    /**
+     * A table in B2:D7 whose header is merged over two rows, B2:D3, and whose properties stand in B4:D5.
+     */
+    @Test
+    void findsAndSetsThePropertyUnderAHeaderOfTwoRows() throws IOException {
+        try (var workbook = new XSSFWorkbook()) {
+            var sheet = workbook.createSheet("Rules");
+            sheet.createRow(1).createCell(1).setCellValue("Rules String hello()");
+            sheet.addMergedRegion(CellRangeAddress.valueOf("B2:D3"));
+            var lob = sheet.createRow(3);
+            lob.createCell(1).setCellValue("properties");
+            lob.createCell(2).setCellValue("lob");
+            lob.createCell(3).setCellValue("auto");
+            var state = sheet.createRow(4);
+            state.createCell(2).setCellValue("state");
+            state.createCell(3).setCellValue("CA");
+            sheet.addMergedRegion(CellRangeAddress.valueOf("B4:B5"));
+            sheet.createRow(6).createCell(1).setCellValue("RET1");
+            var grid = XlsSheetGridModel.of(sheet);
+            var table = new GridRegion(1, 1, 6, 3);
+
+            assertEquals(4, GridTool.getPropertyRowIndex(table, grid, "state"));
+            GridTool.insertProp(table, grid, "state", "NY", mock(MetaInfoWriter.class))
+                    .doAction(new GridTable(table, grid));
+            assertEquals("NY", grid.getCell(3, 4).getStringValue());
+        }
+    }
 }

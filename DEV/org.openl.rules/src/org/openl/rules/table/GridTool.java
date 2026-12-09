@@ -393,12 +393,13 @@ public final class GridTool {
         if (tableWithoutPropertySection(propsHeader)) {
             return -1;
         }
-        var propsCount = grid.getCell(leftCell, topCell + 1).getHeight();
-        var propNameCellOffset = grid.getCell(leftCell, topCell + 1).getWidth();
+        var propsTop = topCell + firstPropertyRow;
+        var propsCount = grid.getCell(leftCell, propsTop).getHeight();
+        var propNameCellOffset = grid.getCell(leftCell, propsTop).getWidth();
         for (var i = 0; i < propsCount; i++) {
-            var propNameFromTable = grid.getCell(leftCell + propNameCellOffset, topCell + 1 + i).getStringValue();
+            var propNameFromTable = grid.getCell(leftCell + propNameCellOffset, propsTop + i).getStringValue();
             if (propNameFromTable != null && propNameFromTable.equals(newPropName)) {
-                return topCell + 1 + i;
+                return propsTop + i;
             }
         }
         return -1;
@@ -411,8 +412,9 @@ public final class GridTool {
                                                                      MetaInfoWriter metaInfoWriter) {
         var leftCell = tableRegion.getLeft();
         var topCell = tableRegion.getTop();
-        var propNameCellOffset = grid.getCell(leftCell, topCell + 1).getWidth();
-        var propValueCellOffset = propNameCellOffset + grid.getCell(leftCell + propNameCellOffset, topCell + 1)
+        var propsTop = topCell + GridRegionUtils.height(grid.getCell(leftCell, topCell).getAbsoluteRegion());
+        var propNameCellOffset = grid.getCell(leftCell, propsTop).getWidth();
+        var propValueCellOffset = propNameCellOffset + grid.getCell(leftCell + propNameCellOffset, propsTop)
                 .getWidth();
 
         var propValueFromTable = grid.getCell(leftCell + propValueCellOffset, propertyRowIndex).getObjectValue();
