@@ -938,7 +938,15 @@ export function registerProjectMergeHandlers(): void {
         handler: async (args, client): Promise<ToolResponse> => {
             const files = conflictedFiles(await client.getMergeConflicts(args.projectId))
             const decided = args.resolutions.map((resolution) => ({ ...resolution, path: conflictedPath(files, resolution.path) }))
-            const named = new Set(decided.map((resolution) => resolution.path))
+            const named = Map.groupBy(decided, (resolution) => resolution.path)
+            // Studio would take one of two decisions about a file, which the user may have meant otherwise
+            const repeated = [...named].filter(([, same]) => same.length > 1).map(([path]) => path)
+            if (repeated.length > 0) {
+                throw new ProtocolError(
+                    ProtocolErrorCode.InvalidParams,
+                    `A conflicted file takes one resolution; named more than once: ${repeated.join(', ')}.`
+                )
+            }
             const missing = files.filter((file) => !named.has(file))
             if (missing.length > 0) {
                 throw new ProtocolError(

@@ -3,6 +3,7 @@
  */
 
 import { describe, expect, it } from 'vitest'
+import { ProtocolErrorCode } from '@modelcontextprotocol/server'
 import { executeTool } from './index.js'
 import { bodyOf } from '../testing/mock-http.js'
 import { dataOf, harness, textOf, useToolHarness } from '../testing/harness.js'
@@ -1290,6 +1291,25 @@ describe('project branch and merge handlers', () => {
             projectId: 'p1',
             resolutions: [{ path: 'rules.xml', strategy: 'OURS' }],
         }, harness.client)).rejects.toThrow('Every conflicted file needs a resolution; missing: Rating/rules/Main.xlsx.')
+        expect(harness.mockHttp.history.post).toHaveLength(0)
+    })
+
+    it('refuses two resolutions of one file, also by its path within the project and in the repository', async () => {
+        harness.mockHttp.onGet('/projects/p1/merge/conflicts').reply(200, {
+            conflictGroups: [{ projectName: 'Rating', files: ['Rating/rules/Main.xlsx', 'Rating/rules.xml'] }],
+        })
+
+        await expect(executeTool('resolve_merge_conflicts', {
+            projectId: 'p1',
+            resolutions: [
+                { path: 'rules.xml', strategy: 'OURS' },
+                { path: 'rules/Main.xlsx', strategy: 'OURS' },
+                { path: 'Rating/rules.xml', strategy: 'THEIRS' },
+            ],
+        }, harness.client)).rejects.toMatchObject({
+            code: ProtocolErrorCode.InvalidParams,
+            message: expect.stringContaining('A conflicted file takes one resolution; named more than once: Rating/rules.xml.'),
+        })
         expect(harness.mockHttp.history.post).toHaveLength(0)
     })
 
