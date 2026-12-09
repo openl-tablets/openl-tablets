@@ -125,11 +125,7 @@ public final class OpenLManager {
             retType = topNode.getType();
         }
         header.setTypeClass(retType);
-        if (topNode instanceof IBoundMethodNode node) {
-            compositeMethod.setBodyType(topNode.getType());
-            IBoundMethodNode boundMethodNode = bindMethod(node, header, bindingContext);
-            compositeMethod.setMethodBodyBoundNode(boundMethodNode);
-        }
+        setMethodBody(compositeMethod, topNode, header, bindingContext);
 
         return compositeMethod;
     }
@@ -151,11 +147,7 @@ public final class OpenLManager {
         var parsedCode = openl.getParser().parseAsMethodBody(source);
         IBoundNode topNode = getBoundNode(openl, methodBindingContext, parsedCode, true);
 
-        if (topNode instanceof IBoundMethodNode node) {
-            compositeMethod.setBodyType(topNode.getType());
-            IBoundMethodNode boundMethodNode = bindMethod(node, header, bindingContext);
-            compositeMethod.setMethodBodyBoundNode(boundMethodNode);
-        }
+        setMethodBody(compositeMethod, topNode, header, bindingContext);
     }
 
     public static CompiledOpenClass compileModuleWithErrors(OpenL openl,
@@ -224,10 +216,21 @@ public final class OpenLManager {
         return boundMethodNode;
     }
 
-    public static IBoundNode getBoundNode(OpenL openl,
-                                          IBindingContext bindingContext,
-                                          IParsedCode parsedCode,
-                                          boolean allowParsingErrors) {
+    /** Sets the bound body to the method, when the code was bound as a method body. */
+    private static void setMethodBody(CompositeMethod compositeMethod,
+                                      IBoundNode topNode,
+                                      IOpenMethodHeader header,
+                                      IBindingContext bindingContext) {
+        if (topNode instanceof IBoundMethodNode node) {
+            compositeMethod.setBodyType(topNode.getType());
+            compositeMethod.setMethodBodyBoundNode(bindMethod(node, header, bindingContext));
+        }
+    }
+
+    private static IBoundNode getBoundNode(OpenL openl,
+                                           IBindingContext bindingContext,
+                                           IParsedCode parsedCode,
+                                           boolean allowParsingErrors) {
         var parsingErrors = parsedCode.getErrors();
         if (parsingErrors.length > 0) {
             for (SyntaxNodeException parsingError : parsingErrors) {
