@@ -129,19 +129,15 @@ describe('webSocketService', () => {
         expect(listener).toHaveBeenCalledTimes(2)
     })
 
-    it('handles failed reconnect attempts without unhandled rejection', async () => {
-        const { webSocketService, latestConfig } = await loadService()
-        const connectSpy = vi.spyOn(webSocketService, 'connect')
-            .mockRejectedValue(new Error('reconnect failed'))
+    it('leaves the reconnect after a STOMP error to the client', async () => {
+        const { webSocketService, latestConfig, latestClient } = await loadService()
+        latestConfig().onConnect()
 
         latestConfig().onStompError(new Error('stomp error'))
-        // If the service failed to catch the rejection here, Jest would flag an
-        // unhandled promise rejection for the worker when timers advance.
-        await vi.advanceTimersByTimeAsync(5000)
+        await vi.advanceTimersByTimeAsync(60_000)
 
-        expect(connectSpy).toHaveBeenCalled()
-
-        connectSpy.mockRestore()
+        expect(webSocketService.getConnectionStatus()).toBe(false)
+        expect(latestClient().activate).not.toHaveBeenCalled()
     })
 
     it('builds wss URL when document is served over https', async () => {
@@ -205,26 +201,6 @@ describe('webSocketService', () => {
         latestConfig().onConnect()
         expect(latestClient().subscribe).toHaveBeenCalledTimes(1)
         expect(latestClient().subscribe).toHaveBeenCalledWith('/topic/b', expect.any(Function), { id: 'b' })
-    })
-
-    it('stops scheduling retries after max reconnect attempts', async () => {
-        const { webSocketService, latestConfig } = await loadService()
-        const connectSpy = vi.spyOn(webSocketService, 'connect')
-            .mockRejectedValue(new Error('still failing'))
-
-        // Service caps at 5 reconnect attempts; a 6th onStompError must not schedule one.
-        for (let i = 0; i < 5; i++) {
-            latestConfig().onStompError(new Error(`attempt ${i + 1}`))
-            await vi.advanceTimersByTimeAsync(5000 * (i + 1))
-        }
-        expect(connectSpy).toHaveBeenCalledTimes(5)
-
-        connectSpy.mockClear()
-        latestConfig().onStompError(new Error('one-too-many'))
-        await vi.advanceTimersByTimeAsync(60_000)
-        expect(connectSpy).not.toHaveBeenCalled()
-
-        connectSpy.mockRestore()
     })
 
     it('subscribes immediately when connected and forwards STOMP messages via callback', async () => {

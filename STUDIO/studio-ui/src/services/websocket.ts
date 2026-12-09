@@ -29,10 +29,7 @@ class WebSocketService {
     private readonly client: Client
     private readonly subscriptions: Map<string, WebSocketSubscription> = new Map()
     private isConnected = false
-    private reconnectAttempts = 0
     private readonly reconnectListeners = new Set<() => void>()
-    private readonly maxReconnectAttempts = 5
-    private readonly reconnectDelay = 5000
 
     constructor() {
         const url = new URL(document.baseURI)
@@ -42,14 +39,15 @@ class WebSocketService {
 
         const stompConfig: StompConfig = {
             brokerURL: wsUrl,
-            reconnectDelay: this.reconnectDelay,
+            // The client reconnects by itself, after every closed socket: a STOMP error closes it too
+            reconnectDelay: 5000,
             heartbeatIncoming: 10000,
             heartbeatOutgoing: 10000,
             onConnect: this.onConnect.bind(this),
             onDisconnect: this.onDisconnect.bind(this),
             // A connection lost without a DISCONNECT — the server restarted, the network dropped — ends here alone
             onWebSocketClose: this.onDisconnect.bind(this),
-            onStompError: this.onError.bind(this),
+            onStompError: this.onDisconnect.bind(this),
         }
 
         this.client = new Client(stompConfig)
@@ -66,7 +64,6 @@ class WebSocketService {
 
     private onConnect() {
         this.isConnected = true
-        this.reconnectAttempts = 0
 
         // Re-subscribe to all previous subscriptions
         this.subscriptions.forEach(subscription => this.listen(subscription))
@@ -99,20 +96,6 @@ class WebSocketService {
         this.subscriptions.forEach(subscription => {
             delete subscription.stompSubscription
         })
-    }
-
-    private onError() {
-        this.isConnected = false
-
-        if (this.reconnectAttempts < this.maxReconnectAttempts) {
-            this.reconnectAttempts++
-            setTimeout(() => {
-                this.connect().catch(() => {
-                    // Reconnect failures are expected during transient outages; the next
-                    // onStompError will schedule another attempt until the cap is reached.
-                })
-            }, this.reconnectDelay * this.reconnectAttempts)
-        }
     }
 
     public connect(timeoutMs = 8000): Promise<void> {
