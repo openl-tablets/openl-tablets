@@ -23,16 +23,12 @@ public abstract class UndoableEditTableAction implements IUndoableGridTableActio
     public static final boolean INSERT = true;
     public static final boolean REMOVE = false;
 
-    public static IGridTable getOriginalTable(IGridTable table) {
-        return GridTableUtils.getOriginalTable(table);
-    }
-
     public static boolean isDecoratorTable(IGridTable table) {
         return table instanceof AGridTableDecorator;
     }
 
     public static IGridRegion getOriginalRegion(IGridTable table) {
-        return getOriginalTable(table).getRegion();
+        return GridTableUtils.getOriginalTable(table).getRegion();
     }
 
     /**

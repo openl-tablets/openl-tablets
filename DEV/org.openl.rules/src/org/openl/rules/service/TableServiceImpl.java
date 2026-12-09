@@ -19,7 +19,7 @@ public class TableServiceImpl {
         this(null);
     }
 
-    public synchronized void removeTable(IGridTable table) throws TableServiceException {
+    public void removeTable(IGridTable table) throws TableServiceException {
         try {
             var tableRegion = table.getRegion();
             var left = tableRegion.getLeft();
@@ -45,7 +45,7 @@ public class TableServiceImpl {
      * @param table Table to move
      * @return Region in the sheet, where table has been moved
      */
-    public synchronized IGridRegion moveTable(IGridTable table) throws TableServiceException {
+    public IGridRegion moveTable(IGridTable table) throws TableServiceException {
         IGridRegion newRegion;
         try {
             var tableBuilder = new TableBuilder((XlsSheetGridModel) table.getGrid(), metaInfoWriter);
@@ -61,7 +61,7 @@ public class TableServiceImpl {
         return newRegion;
     }
 
-    public synchronized void moveTableTo(IGridTable table, IGridRegion destRegion) throws TableServiceException {
+    public void moveTableTo(IGridTable table, IGridRegion destRegion) throws TableServiceException {
         if (GridRegionUtils.height(destRegion) != table.getHeight() || GridRegionUtils.width(destRegion) != table.getWidth()) {
             throw new TableServiceException("Bad destination region size.");
         }

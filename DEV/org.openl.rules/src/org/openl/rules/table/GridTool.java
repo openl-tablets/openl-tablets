@@ -73,8 +73,6 @@ public final class GridTool {
 
                 if (!isColumns) {
                     for (var j = 1; j <= numberOfRowsOrColumns; j++) {
-                        grid.getCell(existingMergedRegion.getLeft(), existingMergedRegion.getBottom() + 1)
-                                .getStyle();
                         resizeActions.add(new SetBorderStyleAction(existingMergedRegion.getLeft(),
                                 existingMergedRegion.getBottom() + j,
                                 oldCellStyle,
@@ -82,10 +80,8 @@ public final class GridTool {
                     }
                 }
 
-                resizeActions.add(new UndoableResizeMergedRegionAction(existingMergedRegion,
-                        numberOfRowsOrColumns,
-                        INSERT,
-                        isColumns));
+                resizeActions.add(
+                        new UndoableResizeMergedRegionAction(existingMergedRegion, numberOfRowsOrColumns, isColumns));
             }
         }
         return resizeActions;
@@ -626,7 +622,7 @@ public final class GridTool {
                         topCell + firstPropertyRow,
                         leftCell);
             }
-            return new UndoableResizeMergedRegionAction(propHeaderRegion, 1, INSERT, ROWS);
+            return new UndoableResizeMergedRegionAction(propHeaderRegion, 1, ROWS);
         }
         return new UndoableCompositeAction(
                 resizeMergedRegions(grid, firstPropertyRow, 1, ROWS, tableRegion, metaInfoWriter));

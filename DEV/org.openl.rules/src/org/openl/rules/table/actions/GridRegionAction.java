@@ -22,31 +22,34 @@ public class GridRegionAction implements IUndoableGridTableAction {
 
     @Override
     public void doAction(IGridTable table) {
-        if (ActionType.EXPAND.equals(actionType)) {
-            resizeRegion(isInsert, isColumns, nRowsOrColumns, region);
-        } else if (ActionType.MOVE.equals(actionType)) {
-            moveRegion(isInsert, isColumns, nRowsOrColumns, region);
+        switch (actionType) {
+            case EXPAND -> resizeRegion();
+            case MOVE -> moveRegion();
         }
         table.resetUri();
     }
 
-    public void resizeRegion(boolean isInsert, boolean isColumns, int rowsOrColumns, IGridRegion r) {
-        int inc = isInsert ? rowsOrColumns : -rowsOrColumns;
+    private void resizeRegion() {
+        var r = (GridRegion) region;
         if (isColumns) {
-            ((GridRegion) r).setRight(r.getRight() + inc);
+            r.setRight(r.getRight() + increase());
         } else {
-            ((GridRegion) r).setBottom(r.getBottom() + inc);
+            r.setBottom(r.getBottom() + increase());
         }
     }
 
-    public void moveRegion(boolean isInsert, boolean isColumns, int rowsOrColumns, IGridRegion r) {
-        int inc = isInsert ? rowsOrColumns : -rowsOrColumns;
+    private void moveRegion() {
+        var r = (GridRegion) region;
         if (isColumns) {
-            ((GridRegion) r).setLeft(r.getLeft() + inc);
-            ((GridRegion) r).setRight(r.getRight() + inc);
+            r.setLeft(r.getLeft() + increase());
+            r.setRight(r.getRight() + increase());
         } else {
-            ((GridRegion) r).setTop(r.getTop() + inc);
-            ((GridRegion) r).setBottom(r.getBottom() + inc);
+            r.setTop(r.getTop() + increase());
+            r.setBottom(r.getBottom() + increase());
         }
+    }
+
+    private int increase() {
+        return isInsert ? nRowsOrColumns : -nRowsOrColumns;
     }
 }

@@ -3,7 +3,6 @@
  */
 package org.openl.rules.table.actions;
 
-import java.util.Arrays;
 import java.util.List;
 
 import lombok.RequiredArgsConstructor;
@@ -16,11 +15,7 @@ import org.openl.rules.table.IGridTable;
 @RequiredArgsConstructor
 public class UndoableCompositeAction implements IUndoableGridTableAction {
 
-    final List<IUndoableGridTableAction> actions;
-
-    public UndoableCompositeAction(IUndoableGridTableAction... gridActions) {
-        this.actions = Arrays.asList(gridActions);
-    }
+    private final List<IUndoableGridTableAction> actions;
 
     @Override
     public void doAction(IGridTable table) {

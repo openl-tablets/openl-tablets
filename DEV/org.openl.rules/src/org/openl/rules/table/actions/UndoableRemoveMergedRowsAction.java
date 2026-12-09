@@ -1,6 +1,7 @@
 package org.openl.rules.table.actions;
 
 import org.openl.rules.lang.xls.types.meta.MetaInfoWriter;
+import org.openl.rules.table.GridTableUtils;
 import org.openl.rules.table.IGridTable;
 
 /**
@@ -17,7 +18,7 @@ public class UndoableRemoveMergedRowsAction extends UndoableRemoveRowsAction {
 
     @Override
     protected int getNumberToRemove(IGridTable table) {
-        var cellHeight = getOriginalTable(table).getCell(col, startRow).getHeight();
+        var cellHeight = GridTableUtils.getOriginalTable(table).getCell(col, startRow).getHeight();
         var numberToRemove = nRows;
         if (cellHeight > 1) { // merged cell
             numberToRemove += cellHeight - 1;

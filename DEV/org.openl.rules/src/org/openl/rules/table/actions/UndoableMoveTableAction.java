@@ -6,6 +6,7 @@ import lombok.RequiredArgsConstructor;
 import org.openl.rules.lang.xls.types.meta.MetaInfoWriter;
 import org.openl.rules.service.TableServiceException;
 import org.openl.rules.service.TableServiceImpl;
+import org.openl.rules.table.GridTableUtils;
 import org.openl.rules.table.IGridRegion;
 import org.openl.rules.table.IGridTable;
 
@@ -26,7 +27,7 @@ public class UndoableMoveTableAction extends UndoableEditTableAction {
 
     @Override
     public void doAction(IGridTable table) {
-        IGridTable fullTable = getOriginalTable(table);
+        IGridTable fullTable = GridTableUtils.getOriginalTable(table);
         var tableService = new TableServiceImpl(metaInfoWriter);
         try {
             if (newRegion == null) {

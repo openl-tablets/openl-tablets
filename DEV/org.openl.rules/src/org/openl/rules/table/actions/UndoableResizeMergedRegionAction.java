@@ -1,5 +1,7 @@
 package org.openl.rules.table.actions;
 
+import org.jspecify.annotations.Nullable;
+
 import org.openl.rules.table.GridRegion;
 import org.openl.rules.table.GridRegionUtils;
 import org.openl.rules.table.IGridRegion;
@@ -7,40 +9,35 @@ import org.openl.rules.table.IGridTable;
 import org.openl.rules.table.IWritableGrid;
 
 /**
- * Action which resizes merged regions in some grid.
+ * Action which grows a merged region of a grid.
  *
  * @author PUdalau
  */
 public class UndoableResizeMergedRegionAction implements IUndoableGridTableAction {
 
     private final IGridRegion initialRegion;
-    private IGridRegion newRegion;
+    private final @Nullable IGridRegion newRegion;
 
-    public UndoableResizeMergedRegionAction(IGridRegion initialRegion,
-                                            int numberOfRowsOrColumns,
-                                            boolean isInsert,
-                                            boolean isColumns) {
+    /**
+     * @param initialRegion         the merged region to grow
+     * @param numberOfRowsOrColumns the number of rows or columns the region grows by
+     * @param isColumns             whether the region grows by columns rather than by rows
+     */
+    public UndoableResizeMergedRegionAction(IGridRegion initialRegion, int numberOfRowsOrColumns, boolean isColumns) {
         this.initialRegion = initialRegion;
-        int increase = isInsert ? numberOfRowsOrColumns : -numberOfRowsOrColumns;
-        try {
-            if (isColumns) {
-                newRegion = new GridRegion(initialRegion.getTop(),
-                        initialRegion.getLeft(),
-                        initialRegion.getBottom(),
-                        initialRegion.getRight() + increase);
-            } else {
-                newRegion = new GridRegion(initialRegion.getTop(),
-                        initialRegion.getLeft(),
-                        initialRegion.getBottom() + increase,
-                        initialRegion.getRight());
-            }
-        } catch (IllegalArgumentException e) {
-            // Wrong region created
-            newRegion = null;
+        IGridRegion grown;
+        if (isColumns) {
+            grown = new GridRegion(initialRegion.getTop(),
+                    initialRegion.getLeft(),
+                    initialRegion.getBottom(),
+                    initialRegion.getRight() + numberOfRowsOrColumns);
+        } else {
+            grown = new GridRegion(initialRegion.getTop(),
+                    initialRegion.getLeft(),
+                    initialRegion.getBottom() + numberOfRowsOrColumns,
+                    initialRegion.getRight());
         }
-        if (GridRegionUtils.width(newRegion) == 1 && GridRegionUtils.height(newRegion) == 1) {
-            newRegion = null;
-        }
+        newRegion = GridRegionUtils.width(grown) == 1 && GridRegionUtils.height(grown) == 1 ? null : grown;
     }
 
     @Override
