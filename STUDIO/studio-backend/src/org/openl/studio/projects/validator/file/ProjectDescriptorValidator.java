@@ -167,7 +167,7 @@ public class ProjectDescriptorValidator implements Validator {
             errors.rejectValue(NAME_FIELD, "file.descriptor.name.required.message", null, null);
         } else if (!NameChecker.checkName(name)) {
             errors.rejectValue(NAME_FIELD, "file.descriptor.name.invalid.message",
-                    new Object[]{name, NameChecker.getForbiddenCharacters()}, null);
+                    new Object[]{name, NameChecker.FORBIDDEN_CHARS_STRING}, null);
         } else if (NameChecker.isReservedName(name)) {
             errors.rejectValue(NAME_FIELD, "file.descriptor.name.reserved.message", new Object[]{name}, null);
         }
@@ -223,7 +223,7 @@ public class ProjectDescriptorValidator implements Validator {
         }
         if (!NameChecker.checkName(name)) {
             errors.rejectValue(field(index, NAME_FIELD), "file.descriptor.module.name.invalid.message",
-                    new Object[]{name, NameChecker.getForbiddenCharacters()}, null);
+                    new Object[]{name, NameChecker.FORBIDDEN_CHARS_STRING}, null);
         } else if (repeated(modules, index, other -> name.equals(other.getName()))
                 || !module.isModuleWithWildcard() && takenByPatterns.contains(name)) {
             errors.rejectValue(field(index, NAME_FIELD), "file.descriptor.module.name.duplicate.message",

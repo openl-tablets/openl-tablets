@@ -113,8 +113,4 @@ public final class NameChecker {
         return artefactName.chars().noneMatch(c -> c < 32);
     }
 
-    public static String getForbiddenCharacters() {
-        return FORBIDDEN_CHARS_STRING;
-    }
-
 }

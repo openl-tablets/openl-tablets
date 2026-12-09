@@ -212,13 +212,13 @@ public class ProjectOpenApiGenerationService {
             NameChecker.validatePath(target.path());
         } catch (IOException invalid) {
             throw new ConflictException("projects.openapi.module-path.invalid.message", target.path(),
-                    NameChecker.getForbiddenCharacters());
+                    NameChecker.FORBIDDEN_CHARS_STRING);
         }
         // The path may be one the repository holds and still name no workbook — `rules/.xlsx` is a folder
         // and an extension with nothing in between.
         if (!NameChecker.checkName(FileUtils.getBaseName(target.path()))) {
             throw new ConflictException("projects.openapi.module-path.invalid.message", target.path(),
-                    NameChecker.getForbiddenCharacters());
+                    NameChecker.FORBIDDEN_CHARS_STRING);
         }
     }
 
@@ -251,7 +251,7 @@ public class ProjectOpenApiGenerationService {
     private static void requireWritableNames(OpenApiGenerationRequest request) {
         if (!NameChecker.checkName(request.algorithmModuleName()) || !NameChecker.checkName(request.modelModuleName())) {
             throw new ConflictException("projects.openapi.module-name.invalid.message",
-                    NameChecker.getForbiddenCharacters());
+                    NameChecker.FORBIDDEN_CHARS_STRING);
         }
         if (request.algorithmModuleName().equalsIgnoreCase(request.modelModuleName())) {
             throw new ConflictException("projects.openapi.module-name.same.message");
