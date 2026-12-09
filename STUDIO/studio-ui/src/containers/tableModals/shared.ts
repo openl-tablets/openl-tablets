@@ -18,17 +18,31 @@ export const IDENTIFIER = /^[\p{L}\p{Nl}\p{Sc}\p{Pc}][\p{L}\p{Nl}\p{Sc}\p{Pc}\p{
 /** The property a copy declares to become a new version of the table it was copied from. */
 export const VERSION_PROPERTY = 'version'
 
+/** The pattern of a property as a whole-value JavaScript expression; nothing when JavaScript cannot compile it. */
+const wholeValuePattern = (pattern: string): RegExp | undefined => {
+    try {
+        return new RegExp(`^(?:${pattern})$`)
+    } catch {
+        return undefined
+    }
+}
+
 /**
  * Whether the value is one the property accepts.
  *
  * <p>The shape comes from the property's own definition, which carries the pattern the compiler validates it with,
  * so the dialog refuses exactly what the module would refuse. A property stating no pattern accepts any value.
+ *
+ * <p>A pattern is written in Java syntax. One JavaScript cannot compile, such as one with an inline flag `(?i)`,
+ * accepts any value: the server checks the value again when it writes the table.
  */
 export const isValidPropertyValue = (
     definition: ProjectProperty | undefined,
     value: string | number | boolean | null | undefined
-): boolean =>
-    !definition?.pattern || new RegExp(`^(?:${definition.pattern})$`).test(String(value ?? '').trim())
+): boolean => {
+    const pattern = definition?.pattern ? wholeValuePattern(definition.pattern) : undefined
+    return !pattern || pattern.test(String(value ?? '').trim())
+}
 
 /** The groups Table Properties lists properties under, in its order; a group it does not know follows them. */
 const PROPERTY_GROUPS = ['Info', 'Business Dimension', 'Version', 'Dev']

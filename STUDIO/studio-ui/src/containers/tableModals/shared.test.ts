@@ -110,5 +110,11 @@ describe('shared', () => {
             expect(isValidPropertyValue(property({ name: 'lob' }), 'anything')).toBe(true)
             expect(isValidPropertyValue(undefined, 'anything')).toBe(true)
         })
+
+        it('accepts any value when the pattern is not a JavaScript regex', () => {
+            // Java syntax: an inline flag and a possessive quantifier, which JavaScript cannot compile.
+            expect(isValidPropertyValue(property({ name: 'x', pattern: '(?i)[a-z]+' }), 'ABC')).toBe(true)
+            expect(isValidPropertyValue(property({ name: 'x', pattern: '[a-z]++' }), 'abc')).toBe(true)
+        })
     })
 })
