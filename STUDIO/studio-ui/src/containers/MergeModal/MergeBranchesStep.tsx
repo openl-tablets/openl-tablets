@@ -50,6 +50,8 @@ export const MergeBranchesStep: React.FC<MergeBranchesStepProps> = ({
     // created in its own branch reaches the main branch), so the whole repository is one click away.
     const [showEveryBranch, setShowEveryBranch] = useState(false)
     const widenedOnOpen = useRef(false)
+    /** The latest check asked for: the answer of an earlier one, for a branch chosen before, is dropped. */
+    const latestCheck = useRef(0)
     const [repositoryBranches, setRepositoryBranches] = useState<BranchInfo[] | null>(null)
     const [isLoadingBranches, setIsLoadingBranches] = useState(false)
     const [branchesError, setBranchesError] = useState<string | null>(null)
@@ -117,7 +119,9 @@ export const MergeBranchesStep: React.FC<MergeBranchesStepProps> = ({
     // buttons they enable would otherwise still merge into a branch the dialog stopped showing and marking.
     useEffect(() => {
         if (selectedBranch && !branchNames.includes(selectedBranch)) {
+            latestCheck.current++
             setSelectedBranch(undefined)
+            setIsChecking(false)
             setCheckResultReceive(null)
             setCheckResultSend(null)
             setReceiveError(null)
@@ -175,6 +179,7 @@ export const MergeBranchesStep: React.FC<MergeBranchesStepProps> = ({
     }, [projectId, t])
 
     const checkMergeStatus = useCallback(async (branch: string) => {
+        const check = ++latestCheck.current
         setIsChecking(true)
         setCheckResultReceive(null)
         setCheckResultSend(null)
@@ -188,6 +193,9 @@ export const MergeBranchesStep: React.FC<MergeBranchesStepProps> = ({
             runCheck('receive', branch),
             runCheck('send', branch),
         ])
+        if (check !== latestCheck.current) {
+            return
+        }
         setCheckResultReceive(receiveOutcome.result)
         setReceiveError(receiveOutcome.error)
         setCheckResultSend(sendOutcome.result)

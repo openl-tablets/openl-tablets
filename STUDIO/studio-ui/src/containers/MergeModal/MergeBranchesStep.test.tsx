@@ -257,6 +257,29 @@ describe('MergeBranchesStep', () => {
             })
         })
 
+        it('keeps the check of the branch selected last', async () => {
+            const late: ((result: CheckMergeResult) => void)[] = []
+            const pending = () => new Promise<CheckMergeResult>(resolve => late.push(resolve))
+            mockApiCall
+                .mockReturnValueOnce(pending())
+                .mockReturnValueOnce(pending())
+                .mockResolvedValueOnce(upToDateResult('release-1.0', 'main'))
+                .mockResolvedValueOnce(upToDateResult('main', 'release-1.0'))
+
+            render(<MergeBranchesStep {...defaultProps()} />)
+            await selectBranch('feature')
+            await selectBranch('release-1.0')
+            await waitFor(() => expect(mockApiCall).toHaveBeenCalledTimes(4))
+
+            await act(async () => {
+                late[0]!(mergeableResult('feature', 'main'))
+                late[1]!(mergeableResult('main', 'feature'))
+            })
+
+            expect(getButton(/merge:actions.receive/i)).toBeDisabled()
+            expect(getButton(/merge:actions.send/i)).toBeDisabled()
+        })
+
         it('does not call API when no branch selected', () => {
             render(<MergeBranchesStep {...defaultProps()} />)
             expect(mockApiCall).not.toHaveBeenCalled()
