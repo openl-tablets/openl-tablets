@@ -1,7 +1,7 @@
 import apiCall, { readTaskResult } from '../../services/apiCall'
 import type { ApiCallOptions } from '../../services/apiCall'
 import { isFinished, readStatus } from '../../services/executionStatus'
-import { forgetKeptReads } from '../../services/keptReads'
+import { forgetWorkspaceReads } from '../../services/keptReads'
 import { subscribeTopic } from '../../services/stompTopic'
 import { isStillRunning } from '../../services/taskResult'
 import { mergeStatusTopic } from '../execution/topics'
@@ -66,7 +66,7 @@ export const mergeBranches = async (
     } finally {
         signal.cancel()
         subscription.unsubscribe()
-        forgetKeptReads()
+        forgetWorkspaceReads()
     }
 }
 

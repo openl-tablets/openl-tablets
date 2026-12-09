@@ -148,18 +148,22 @@ flowchart LR
   and the repository one; the projects screen runs a silent revalidation — the workspace snapshot
   (`projectIndex`) is dropped and re-read behind the scenes, and the fresh answer swaps in without a
   skeleton.
-- The layout of the application watches the same pings whatever screen is open (`forgetWorkspaceReads`), and drops
-  the workspace snapshot with the reads kept for the next screen (`keptReads`): a project, its files, its `rules.xml`,
-  modules and migration, the tables of a module, the first window, the details and the tests of a table, the
-  repositories, the tag types and the projects of the Maven repository. Moving between the page of a project and its
-  editor takes these instead of asking the server again, and the projects screen trusts the snapshot it comes back to
-  rather than reading it again — unless the snapshot shows a compilation under way, whose end pings nobody: then it
+- The layout of the application watches the same pings whatever screen is open (`forgetWorkspaceReads`), and drops the
+  workspace snapshot with the reads kept for the next screen (`keptReads`): a project, its files, its `rules.xml`, the
+  modules of its branch and its migration, the tables of a module, the first window, the details and the tests of a
+  table, the repositories, the tag types and the projects of the Maven repository. They are kept in the one TanStack
+  Query client of the UI (`services/queryClient.ts`), which shares a request between the screens asking at once and
+  forgets a read five minutes after the last screen that showed it went away. Moving between the page of a project and
+  its editor takes these instead of asking the server again, and the projects screen trusts the snapshot it comes back
+  to rather than reading it again — unless the snapshot shows a compilation under way, whose end pings nobody: then it
   reads it again behind what it shows. A screen starts from what is kept (`peekProjectIndex`, `keptProject` and the
   like), so its first frame shows it rather than a skeleton, and the code of the page and of the editor is loaded ahead
   of their first use (`projectScreens`). Only the first read of a screen takes a kept one: a read again — after an
-  action, a branch switch or a ping — asks the server. A change made in this tab drops them too, a merge as it ends,
-  and so does the age the snapshot is trusted for. A read of a project that a change or a later read overtook on its
-  way answers the screen that made it but is not kept.
+  action, a branch switch or a ping — asks the server. A change made in this tab drops them too, a merge as it ends, and
+  so does the age the snapshot is trusted for; a read a screen still shows is only marked stale, and stays on screen
+  until the screen reads it again. A read that a change overtook on its way reads once more, so every screen sharing it
+  gets the workspace as it is after the change; a read of a project that a change or a later read overtook answers the
+  screen that made it but is not kept.
 - `subscribeProjectChanges` watches the open project's own ping, the user's workspace ping and the
   repository one; the project page re-reads itself (`useLiveProjectChanges`), and drops the snapshot so
   the tree beside it follows. The editor of a module reads the project and its modules again on the same pings, so an
@@ -205,7 +209,9 @@ reconnects. Behind them:
 - the workspace snapshot has a trust window (5 min); an older snapshot is re-read instead of served;
 - coming back to the tab (`useWindowFocus`) re-reads quietly what outlived the window — the projects
   list its snapshot, the open project page its detail read;
-- every successful mutating REST call still invalidates the snapshot locally (`openl:workspace-changed`);
+- every successful mutating REST call still invalidates the snapshot locally (`openl:workspace-changed`), except
+  those that change nothing a screen has read (`skipWorkspaceEvent`): a trace, a comparison, a merge check, and the
+  compilation the module screen asks for on opening a module — its Refresh does announce a change;
 - the socket keeps trying until it connects: a `connect` that times out stops only its caller, never the
   reconnect loop of the client, so a page whose first attempts fail, as while the server starts, connects later;
 - a screen that follows the compile status (`useLiveProjectStatus`) reads it again on every connect of the socket

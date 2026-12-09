@@ -33,6 +33,11 @@ Use almost the latest versions when possible.
       word: an assertion the linter calls needless may still be one `tsc` needs.
 - **antd-style** for CSS-in-JS (`createStyles`, `createGlobalStyle`) — no SCSS/CSS files
 - **@tanstack/react-virtual** draws the rows of a long table as they scroll into sight (`RawTableGrid`)
+- **@tanstack/react-query** keeps the reads one screen hands to the next — the reads of `services/keptReads.ts` and
+  the list of the projects of `services/projectIndex.ts` — in the one client of `services/queryClient.ts`. Its keys
+  are arrays naming every part a read depends on, such as the branch of the project. A change to the workspace
+  (`forgetWorkspaceReads`) drops the reads no screen shows and marks the others stale, and a read it overtook on its way
+  reads once more
 - **Vitest** + React Testing Library (`jsdom` environment)
 - **CodeMirror** through **`@uiw/react-codemirror`** for the code editor (`CodeEditor`), with the colour schemes of
   the **`@uiw/codemirror-theme-*`** packages

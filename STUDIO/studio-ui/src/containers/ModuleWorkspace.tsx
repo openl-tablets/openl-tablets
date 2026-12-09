@@ -379,7 +379,7 @@ export const ModuleWorkspace = () => {
         if (!projectId || closed || !read) {
             return
         }
-        readModules(projectId, { fresh: modulesReadAgain() }).then(setModules).catch(() => setModules([]))
+        readModules(projectId, branch, { fresh: modulesReadAgain() }).then(setModules).catch(() => setModules([]))
     }, [projectId, branch, closed, read, reloadToken, pinged, modulesReadAgain])
 
     // The tables are read once the module is compiled, so the read answers at once instead of waiting for the

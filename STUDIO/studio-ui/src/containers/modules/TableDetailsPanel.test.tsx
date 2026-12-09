@@ -8,7 +8,7 @@ import { DEFAULT_USER_SETTINGS, useSettingsStore } from '../../store/settingsSto
 import { updateTableProperties } from '../../services/tables'
 import { TableDetailsPanel } from './TableDetailsPanel'
 import type { Written } from './TableEditor'
-import { forgetKeptReads } from '../../services/keptReads'
+import { forgetWorkspaceReads } from '../../services/keptReads'
 import { notifyLoadFailure } from '../../services/apiCall'
 
 vi.mock('../../services/modules', () => ({ getTableDetails: vi.fn() }))
@@ -114,7 +114,7 @@ const edit = async (props: DrawProps = {}) => {
 describe('TableDetailsPanel', () => {
     beforeEach(() => {
         // What one test read must not answer the next one.
-        forgetKeptReads()
+        forgetWorkspaceReads()
         localStorage.clear()
         vi.mocked(getTableDetails).mockResolvedValue(DETAILS)
         vi.mocked(getProjectProperties).mockResolvedValue(DICTIONARY)

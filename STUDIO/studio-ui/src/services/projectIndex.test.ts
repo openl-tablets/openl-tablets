@@ -1,7 +1,10 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { WORKSPACE_CHANGED_EVENT } from './apiCall'
 import { getProjectIndex, invalidateProjectIndex, isProjectIndexStale, peekProjectIndex } from './projectIndex'
+import { queryClient } from './queryClient'
 import { getProjects } from './repositories'
+// The reads kept for the next screen listen for a change made in this tab, and drop the snapshot with them.
+import './keptReads'
 
 vi.mock('./repositories', () => ({ getProjects: vi.fn() }))
 
@@ -10,7 +13,7 @@ const page = (...names: string[]) => ({ content: names.map(name => ({ id: name, 
 describe('the projects snapshot', () => {
     beforeEach(() => {
         vi.clearAllMocks()
-        invalidateProjectIndex()
+        queryClient.clear()
         vi.mocked(getProjects).mockResolvedValue(page('Alpha') as never)
     })
 
@@ -56,7 +59,7 @@ describe('the projects snapshot', () => {
         const inflight = getProjectIndex()
         window.dispatchEvent(new Event(WORKSPACE_CHANGED_EVENT))
         window.dispatchEvent(new Event(WORKSPACE_CHANGED_EVENT))
-        expect(getProjectIndex()).toBe(inflight)
+        const joined = getProjectIndex()
         expect(getProjects).toHaveBeenCalledTimes(1)
 
         vi.mocked(getProjects).mockResolvedValue(page('Alpha', 'Beta') as never)
@@ -65,6 +68,7 @@ describe('the projects snapshot', () => {
         // The caller that asked during the read is answered with the workspace as it is after the changes,
         // not with what was on the wire before them.
         expect((await inflight).projects.map(project => project.name)).toEqual(['Alpha', 'Beta'])
+        expect(await joined).toBe(await inflight)
         expect(getProjects).toHaveBeenCalledTimes(2)
 
         // The re-read is the shared snapshot now, so a later reader costs nothing.

@@ -28,9 +28,18 @@ describe('modules service', () => {
         expect(mockApiCall).toHaveBeenCalledWith(
             '/projects/p1/modules/Bank%20Rating/compile', { method: 'POST' }, expect.anything())
 
-        await startModuleCompilation('p1', 'Bank Rating', true)
+        await startModuleCompilation('p1', 'Bank Rating', { reset: true, refresh: true })
         expect(mockApiCall).toHaveBeenLastCalledWith(
             '/projects/p1/modules/Bank%20Rating/compile?reset=true', { method: 'POST' }, expect.anything())
+    })
+
+    it('tells the screens of a change only when the reader refreshes the module, not when it is opened', async () => {
+        await startModuleCompilation('p1', 'Bank Rating')
+        expect(mockApiCall).toHaveBeenLastCalledWith(
+            expect.any(String), expect.anything(), expect.objectContaining({ skipWorkspaceEvent: true }))
+
+        await startModuleCompilation('p1', 'Bank Rating', { refresh: true })
+        expect(mockApiCall.mock.lastCall?.[2]).not.toHaveProperty('skipWorkspaceEvent')
     })
 
     it.each([

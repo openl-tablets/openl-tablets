@@ -46,14 +46,21 @@ export const listModules = async (projectId: string): Promise<ModuleInfo[]> =>
  *
  * Compiling a module takes as long as it takes — minutes, on a large project — so nothing is waited for here. How
  * far the compilation has come arrives on the project's status channel, which names each module as it finishes.
+ *
+ * A compilation asked for on opening a module changes nothing the screens have read, so they keep it. A refresh
+ * tells them the workspace changed, and they read what they show again.
+ *
+ * @param reset builds the module again from its workbook rather than keeping what is compiled
+ * @param refresh the reader asked for the module to be read again
  */
 export const startModuleCompilation = async (
     projectId: string,
     moduleName: string,
-    reset = false
+    { reset = false, refresh = false } = {}
 ): Promise<void> => {
     const query = reset ? '?reset=true' : ''
-    await apiCall(`${moduleUrl(projectId, moduleName)}/compile${query}`, { method: 'POST' }, LOCAL_LOAD_API_OPTIONS)
+    const options = refresh ? LOCAL_LOAD_API_OPTIONS : { ...LOCAL_LOAD_API_OPTIONS, skipWorkspaceEvent: true }
+    await apiCall(`${moduleUrl(projectId, moduleName)}/compile${query}`, { method: 'POST' }, options)
 }
 
 /**

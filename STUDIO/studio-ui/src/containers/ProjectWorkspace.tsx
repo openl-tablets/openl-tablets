@@ -10,7 +10,8 @@ import {
 } from '../services/repositories'
 import { isUnresolvedProjectLink } from '../services/projectLink'
 import { projectIdOfParams } from '../services/mavenDependencies'
-import { invalidateProjectIndex, PROJECT_INDEX_TTL_MS, projectSignature } from '../services/projectIndex'
+import { invalidateProjectIndex, projectSignature } from '../services/projectIndex'
+import { READ_TRUST_MS } from '../services/queryClient'
 import { useLiveProjectChanges, useLoadGeneration, useWindowFocus } from '../hooks'
 import { ProjectStatus } from '../constants/project'
 import { LOCAL_LOAD_API_OPTIONS } from '../services/apiCall'
@@ -259,7 +260,7 @@ export const ProjectWorkspace = () => {
     // The staleness policy behind the pings: coming back to a tab whose page outlived the trust
     // window (pings can be lost while a laptop sleeps) re-reads it quietly.
     useWindowFocus(() => {
-        if (project !== null && Date.now() - loadedAt.current > PROJECT_INDEX_TTL_MS) {
+        if (project !== null && Date.now() - loadedAt.current > READ_TRUST_MS) {
             void load({ silent: true })
         }
     })

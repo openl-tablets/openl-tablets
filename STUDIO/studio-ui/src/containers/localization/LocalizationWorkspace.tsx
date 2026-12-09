@@ -192,7 +192,7 @@ const LocalizationScreen = () => {
             return undefined
         }
         let current = true
-        readModules(projectId, { fresh: modulesReadAgain() })
+        readModules(projectId, branch, { fresh: modulesReadAgain() })
             .then(loaded => current && setModules(loaded))
             .catch(() => current && setModules([]))
         return () => {
