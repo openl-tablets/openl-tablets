@@ -29,11 +29,9 @@ import org.springframework.validation.beanvalidation.LocalValidatorFactoryBean;
 import org.springframework.validation.beanvalidation.MethodValidationPostProcessor;
 import org.springframework.web.method.support.HandlerMethodArgumentResolver;
 import org.springframework.web.multipart.support.StandardServletMultipartResolver;
-import org.springframework.web.servlet.ViewResolver;
 import org.springframework.web.servlet.config.annotation.EnableWebMvc;
 import org.springframework.web.servlet.config.annotation.InterceptorRegistry;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
-import org.springframework.web.servlet.view.InternalResourceViewResolver;
 
 import org.openl.rules.spring.openapi.conf.SpringMvcOpenApiConfiguration;
 import org.openl.studio.audit.service.SignInAuditor;
@@ -117,14 +115,6 @@ public class ApiConfig implements WebMvcConfigurer {
     @Bean
     public StandardServletMultipartResolver multipartResolver() {
         return new StandardServletMultipartResolver();
-    }
-
-    @Bean
-    public ViewResolver internalResourceViewResolver() {
-        var bean = new InternalResourceViewResolver();
-        bean.setPrefix("/pages/");
-        bean.setSuffix(".html");
-        return bean;
     }
 
     @Bean("openApiMessageSource")
