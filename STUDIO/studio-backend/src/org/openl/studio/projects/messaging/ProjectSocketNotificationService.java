@@ -326,7 +326,20 @@ public class ProjectSocketNotificationService {
         return values.stream().sorted().toList();
     }
 
-    private String encodePathSegment(String segment) {
-        return URLEncoder.encode(segment, StandardCharsets.UTF_8);
+    /**
+     * Encodes a value for one segment of a topic as {@code encodeURIComponent} of the UI does, so the topic a client
+     * subscribes to is the one the server sends to.
+     *
+     * <p>Letters, digits and {@code - _ . ! ~ * ' ( )} stay as they are; every other character is percent-encoded,
+     * a space as {@code %20}.
+     */
+    private static String encodePathSegment(String segment) {
+        return URLEncoder.encode(segment, StandardCharsets.UTF_8)
+                .replace("+", "%20")
+                .replace("%21", "!")
+                .replace("%27", "'")
+                .replace("%28", "(")
+                .replace("%29", ")")
+                .replace("%7E", "~");
     }
 }

@@ -5,8 +5,6 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
-import java.net.URLEncoder;
-import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -243,7 +241,30 @@ class ProjectSocketNotificationServiceTest {
                 Map.of("files", List.of(), "origins", List.of()));
     }
 
-    private String encodedTableId() {
-        return URLEncoder.encode(TABLE_ID, StandardCharsets.UTF_8);
+    @Test
+    void notifyProjectStatus_names_the_branch_as_the_client_encodes_it() {
+        var status = mock(ProjectStatusViewModel.class);
+
+        service.notifyProjectStatus(USER_NAME, projectId, "feature/it's (2024) v1!", status);
+
+        // The UI subscribes with encodeURIComponent, which leaves ! ' ( ) as they are and writes %20 for a space.
+        verify(messagingTemplate).convertAndSendToUser(USER_NAME,
+                "/topic/projects/%s/branches/feature%%2Fit's%%20(2024)%%20v1!/status".formatted(projectId.value()),
+                status);
+    }
+
+    @Test
+    void notifyProjectStatus_without_a_branch_omits_the_branch_segment() {
+        var status = mock(ProjectStatusViewModel.class);
+
+        service.notifyProjectStatus(USER_NAME, projectId, null, status);
+
+        verify(messagingTemplate).convertAndSendToUser(USER_NAME,
+                "/topic/projects/%s/status".formatted(projectId.value()), status);
+    }
+
+    private static String encodedTableId() {
+        // As encodeURIComponent of the UI writes it.
+        return "table%2Fwith%20special%2Bchars";
     }
 }
