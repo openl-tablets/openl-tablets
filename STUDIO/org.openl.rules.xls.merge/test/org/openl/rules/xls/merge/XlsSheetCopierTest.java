@@ -13,6 +13,7 @@ import java.io.OutputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Iterator;
+import java.util.List;
 
 import org.apache.poi.hssf.usermodel.HSSFWorkbook;
 import org.apache.poi.openxml4j.util.ZipSecureFile;
@@ -73,6 +74,27 @@ class XlsSheetCopierTest {
 
             var copied = dest.getSheetAt(0).getRow(0).getCell(0);
             assertTrue(dest.getFontAt(copied.getCellStyle().getFontIndex()).getStrikeout());
+        }
+    }
+
+    /** A copied row keeps the height a user set for it, and a row fitted to its content stays fitted. */
+    @Test
+    void copiesOnlyTheHeightsUsersSet() throws IOException {
+        try (var xlsx = new XSSFWorkbook(); var xls = new HSSFWorkbook()) {
+            for (Workbook src : List.of(xlsx, xls)) {
+                var sheet = src.createSheet("Rows");
+                sheet.createRow(0).createCell(0).setCellValue("fitted");
+                var custom = sheet.createRow(1);
+                custom.createCell(0).setCellValue("custom");
+                custom.setHeight((short) 600);
+                var dest = WorkbookFactory.create(src instanceof XSSFWorkbook).createSheet("Rows");
+
+                XlsSheetCopier.copy(src, sheet, dest.getWorkbook(), dest, null);
+
+                assertEquals(-1, XlsSheetMerger.customHeight(dest.getRow(0)), src.getClass().getSimpleName());
+                assertEquals(600, XlsSheetMerger.customHeight(dest.getRow(1)), src.getClass().getSimpleName());
+                dest.getWorkbook().close();
+            }
         }
     }
 

@@ -93,7 +93,7 @@ public final class XlsSheetCopier {
             } else if (src.row != null && (src.row.getZeroHeight() || XlsSheetMerger.customHeight(src.row) >= 0)) {
                 // an empty row keeps the height a user set for it, and whether it is hidden
                 var row = dest.sheet.createRow(rowNum);
-                row.setHeight(src.row.getHeight());
+                row.setHeight(XlsSheetMerger.customHeight(src.row));
                 row.setZeroHeight(src.row.getZeroHeight());
             }
             dest.row = src.row = null;
@@ -213,8 +213,9 @@ public final class XlsSheetCopier {
      * @param dest destination
      */
     private static void copyRow(Cursor src, Cursor dest) {
-        dest.row.setHeight(src.row.getHeight());
         dest.row.setZeroHeight(src.row.getZeroHeight());
+        // a row Excel fits to its content stays fitted: only a height a user set is kept
+        dest.row.setHeight(XlsSheetMerger.customHeight(src.row));
         for (var cell : src.row) {
             src.cell = cell;
             dest.cell = dest.row.createCell(cell.getColumnIndex());
