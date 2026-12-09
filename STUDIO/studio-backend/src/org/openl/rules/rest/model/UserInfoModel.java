@@ -6,10 +6,14 @@ import jakarta.validation.constraints.Size;
 import com.fasterxml.jackson.annotation.JsonView;
 import io.swagger.v3.oas.annotations.Parameter;
 import lombok.Getter;
+import lombok.Setter;
+import lombok.experimental.Accessors;
 
 import org.openl.studio.common.model.GenericView;
 
 @Getter
+@Setter
+@Accessors(chain = true)
 public class UserInfoModel {
 
     @Email(message = "{openl.constraints.user.email.format.message}")
@@ -32,26 +36,6 @@ public class UserInfoModel {
     @Parameter(description = "User last name", example = "Doe")
     @JsonView(GenericView.Full.class)
     private String lastName;
-
-    public UserInfoModel setEmail(String email) {
-        this.email = email;
-        return this;
-    }
-
-    public UserInfoModel setDisplayName(String displayName) {
-        this.displayName = displayName;
-        return this;
-    }
-
-    public UserInfoModel setFirstName(String firstName) {
-        this.firstName = firstName;
-        return this;
-    }
-
-    public UserInfoModel setLastName(String lastName) {
-        this.lastName = lastName;
-        return this;
-    }
 
     public static final class View {
         private View() {

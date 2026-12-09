@@ -3,6 +3,8 @@ package org.openl.rules.rest.model;
 import jakarta.validation.constraints.Pattern;
 
 import lombok.Getter;
+import lombok.Setter;
+import lombok.experimental.Accessors;
 
 import org.openl.rules.rest.validation.ChangePasswordConstraint;
 
@@ -14,6 +16,8 @@ import org.openl.rules.rest.validation.ChangePasswordConstraint;
  *
  * <p>An e-mail or a display name that the request sends must not be blank.
  */
+@Setter
+@Accessors(chain = true)
 public class UserProfileEditModel extends UserInfoModel {
 
     /** A value holding more than white space. */
@@ -22,11 +26,6 @@ public class UserProfileEditModel extends UserInfoModel {
     @ChangePasswordConstraint
     @Getter
     private ChangePasswordModel changePassword;
-
-    public UserProfileEditModel setChangePassword(ChangePasswordModel changePassword) {
-        this.changePassword = changePassword;
-        return this;
-    }
 
     @Override
     @Pattern(regexp = NOT_BLANK, message = "{jakarta.validation.constraints.NotBlank.message}")

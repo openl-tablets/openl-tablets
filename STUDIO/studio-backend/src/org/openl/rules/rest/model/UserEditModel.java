@@ -6,8 +6,12 @@ import jakarta.validation.constraints.Size;
 
 import io.swagger.v3.oas.annotations.Parameter;
 import lombok.Getter;
+import lombok.Setter;
+import lombok.experimental.Accessors;
 
 @Getter
+@Setter
+@Accessors(chain = true)
 public class UserEditModel extends UserInfoModel {
 
     @Size(max = 25, message = "{openl.constraints.size.max.message}")
@@ -27,15 +31,5 @@ public class UserEditModel extends UserInfoModel {
     @NotBlank
     public String getDisplayName() {
         return super.getDisplayName();
-    }
-
-    public UserEditModel setPassword(String password) {
-        this.password = password;
-        return this;
-    }
-
-    public UserEditModel setGroups(Set<String> groups) {
-        this.groups = groups;
-        return this;
     }
 }
