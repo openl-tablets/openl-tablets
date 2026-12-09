@@ -401,18 +401,12 @@ public final class Round {
     public static @Nullable Long roundStrict(@Nullable Double value) {
         if (value == null) {
             return null;
-        } else if (value == 0.0 || Double.isNaN(value)) {
-            return 0L;
-        }
-        if (Double.POSITIVE_INFINITY == value) {
-            return Long.MAX_VALUE;
-        } else if (Double.NEGATIVE_INFINITY == value) {
+        } else if (value <= Long.MIN_VALUE) {
+            // -Math.round(-value) gives Long.MIN_VALUE + 1 here: Math.round caps 2^63 at Long.MAX_VALUE
             return Long.MIN_VALUE;
-        } else if (value > 0) {
-            return Math.round(value);
         }
-        // Make rounding symmetrical: 0.5 ==> 1 and -0.5 ==> -1
-        return -roundStrict(-value);
+        // Make rounding symmetrical: 0.5 ==> 1 and -0.5 ==> -1. NaN gives 0, as Math.round does.
+        return value < 0 ? -Math.round(-value) : Math.round(value);
     }
 
     /**

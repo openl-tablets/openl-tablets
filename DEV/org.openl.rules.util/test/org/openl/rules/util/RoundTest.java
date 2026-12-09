@@ -192,6 +192,15 @@ class RoundTest {
         assertEquals(toLong(-1L), Round.roundStrict(-1.4999999999999996d));
     }
 
+    @Test
+    void roundStrictCapsAtTheLongRange() {
+        assertEquals(toLong(Long.MIN_VALUE), Round.roundStrict((double) Long.MIN_VALUE));
+        assertEquals(toLong(Long.MIN_VALUE), Round.roundStrict(-1e19));
+        assertEquals(toLong(Long.MAX_VALUE), Round.roundStrict(1e19));
+        assertEquals(toLong(-9223372036854774784L), Round.roundStrict(-9223372036854774784.0));
+        assertEquals(toLong(0L), Round.roundStrict(-0.0));
+    }
+
     private static Long toLong(long v) {
         return v;
     }
