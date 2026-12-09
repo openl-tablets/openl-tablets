@@ -423,39 +423,13 @@ async function flushSearch() {
     })
 }
 
-function projectsPage(content: Project[], total = content.length, withCounts = true): ProjectsPage {
-    const page: ProjectsPage = {
+function projectsPage(content: Project[], total = content.length): ProjectsPage {
+    return {
         content,
         numberOfElements: content.length,
         pageNumber: 0,
         pageSize: 20,
         total,
-    }
-    if (!withCounts) {
-        return page
-    }
-    return {
-        ...page,
-        statusCounts: {
-            local: content.filter(project => project.status === ProjectStatus.Local).length,
-            opened: content.filter(project => project.status === ProjectStatus.Opened).length,
-            viewingVersion: content.filter(project => project.status === ProjectStatus.ViewingVersion).length,
-            editing: content.filter(project => project.status === ProjectStatus.Editing).length,
-            closed: content.filter(project => project.status === ProjectStatus.Closed).length,
-            deleted: content.filter(project => project.status === ProjectStatus.Deleted).length,
-        },
-        repositoryCounts: [
-            { id: 'design', name: 'Design', count: content.filter(project => project.repository === 'design').length },
-            { id: 'ro', name: 'ReadOnly', count: content.filter(project => project.repository === 'ro').length },
-            { id: '__local__', name: 'Local', count: content.filter(project => project.status === ProjectStatus.Local).length },
-        ].filter(count => count.count > 0),
-        tagCounts: [
-            {
-                type: 'Category',
-                values: [{ id: 'Payroll', name: 'Payroll', count: content.filter(project => project.tags?.['Category'] === 'Payroll').length }]
-                    .filter(count => count.count > 0),
-            },
-        ].filter(facet => facet.values.length > 0),
     }
 }
 
@@ -465,7 +439,7 @@ function projectsPage(content: Project[], total = content.length, withCounts = t
  */
 function mockProjectSearch(source: Project[] = projects) {
     vi.mocked(getProjects).mockImplementation(async () =>
-        projectsPage([...source].sort((left, right) => left.name.localeCompare(right.name)), source.length, false))
+        projectsPage([...source].sort((left, right) => left.name.localeCompare(right.name))))
 }
 
 describe('ProjectsHome', () => {
@@ -648,7 +622,7 @@ describe('ProjectsHome', () => {
     it('reads a snapshot left by an earlier visit again behind it while it shows a compilation under way', async () => {
         // The snapshot was read while Alpha compiled: the end of that compilation pings nobody.
         vi.mocked(getProjects).mockResolvedValueOnce({
-            ...projectsPage(projects.slice(0, 1), 1, false),
+            ...projectsPage(projects.slice(0, 1), 1),
             statuses: [{ projectId: 'p1', compileState: 'compiling' }],
         })
         await getProjectIndex()
@@ -714,7 +688,7 @@ describe('ProjectsHome', () => {
             { ...projects[0]!, id: 'p3', name: 'Gamma' },
             projects[0]!,
             projects[1]!,
-        ], 3, false))
+        ], 3))
 
         await act(async () => {
             liveHandlers.workspaceChange?.()
@@ -1396,7 +1370,7 @@ describe('ProjectsHome', () => {
 
     it('notes in the summary line that a repository is still indexing, and names them on demand', async () => {
         vi.mocked(getProjects).mockResolvedValue({
-            ...projectsPage(projects, projects.length, false),
+            ...projectsPage(projects, projects.length),
             projectIndexHealth: {
                 design: { state: 'indexing', failedBranches: [] },
             },
@@ -1416,7 +1390,7 @@ describe('ProjectsHome', () => {
 
     it('still reports that filters matched nothing while a repository is indexing', async () => {
         vi.mocked(getProjects).mockResolvedValue({
-            ...projectsPage(projects, projects.length, false),
+            ...projectsPage(projects, projects.length),
             projectIndexHealth: {
                 design: { state: 'indexing', failedBranches: [] },
             },
@@ -1433,7 +1407,7 @@ describe('ProjectsHome', () => {
 
     it('shows no indexing note once every repository is ready', async () => {
         vi.mocked(getProjects).mockResolvedValue({
-            ...projectsPage(projects, projects.length, false),
+            ...projectsPage(projects, projects.length),
             projectIndexHealth: {
                 design: { state: 'ready', failedBranches: [] },
             },
@@ -1498,7 +1472,7 @@ describe('ProjectsHome row actions', () => {
         const held = new Promise<void>(resolve => { answer = resolve })
         vi.mocked(getProjects).mockImplementationOnce(async () => {
             await held
-            return projectsPage(single({ canOpen: true }), 1, false)
+            return projectsPage(single({ canOpen: true }), 1)
         })
 
         await userEvent.click(screen.getByTestId('project-action-open-p1'))
@@ -1590,7 +1564,7 @@ describe('ProjectsHome row actions', () => {
         const reloaded = Promise.withResolvers<void>()
         vi.mocked(getProjects).mockImplementationOnce(async () => {
             await reloaded.promise
-            return projectsPage(single({ canSave: true }), 1, false)
+            return projectsPage(single({ canSave: true }), 1)
         })
         await userEvent.click(screen.getByTestId('save-modal-saved'))
 

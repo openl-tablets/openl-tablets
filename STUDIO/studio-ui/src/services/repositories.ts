@@ -32,13 +32,9 @@ interface GetProjectsQuery {
     unpaged?: boolean
     /** Comma-separated response fields to keep, for a caller that needs only a few of them. */
     fields?: string
-    name?: string | undefined
-    author?: string | undefined
     branch?: string | undefined
     sort?: 'name' | 'status' | 'updated'
-    statuses?: Iterable<ProjectStatus | string>
     repositories?: Iterable<string>
-    tags?: Iterable<string>
     includes?: Iterable<ProjectInclude>
 }
 
@@ -53,15 +49,11 @@ export async function getProjects(
     setParam(params, 'page', query.page)
     setParam(params, 'size', query.size)
     setParam(params, 'unpaged', query.unpaged)
-    setParam(params, 'name', query.name?.trim())
-    setParam(params, 'author', query.author?.trim())
     setParam(params, 'branch', query.branch?.trim())
     setParam(params, 'sort', query.sort)
     setParam(params, 'fields', query.fields)
     appendRepeated(params, 'include', query.includes)
-    appendRepeated(params, 'status', query.statuses)
     appendRepeated(params, 'repository', query.repositories)
-    appendTags(params, query.tags)
 
     const queryString = params.toString()
     const request = queryString ? `/projects?${queryString}` : '/projects'
@@ -81,9 +73,6 @@ export async function getProjects(
         pageSize: response?.pageSize ?? query.size ?? 0,
         numberOfElements: response?.numberOfElements ?? response?.content?.length ?? 0,
         total: response?.total,
-        statusCounts: response?.statusCounts,
-        repositoryCounts: response?.repositoryCounts,
-        tagCounts: response?.tagCounts,
         statuses: response?.statuses,
         projectIndexHealth: response?.projectIndexHealth,
     }
@@ -95,24 +84,10 @@ function setParam(params: URLSearchParams, key: string, value: boolean | number 
     }
 }
 
-function appendRepeated(params: URLSearchParams, key: string, values: Iterable<ProjectStatus | string> | undefined): void {
+function appendRepeated(params: URLSearchParams, key: string, values: Iterable<string> | undefined): void {
     for (const value of values ?? []) {
         if (value) {
             params.append(key, String(value))
-        }
-    }
-}
-
-function appendTags(params: URLSearchParams, tags: Iterable<string> | undefined): void {
-    for (const tag of tags ?? []) {
-        const separator = tag.indexOf(':')
-        if (separator < 1) {
-            continue
-        }
-        const type = tag.slice(0, separator)
-        const value = tag.slice(separator + 1)
-        if (value) {
-            params.append(`tags.${type}`, value)
         }
     }
 }
@@ -244,7 +219,6 @@ interface CreateProjectOptions {
     openApi?: { modelsModuleName?: string, modelsPath?: string, algorithmsModuleName?: string, algorithmsPath?: string }
     comment?: string | undefined
     path?: string | undefined
-    overwrite?: boolean
     /** Status the created project should have in the workspace. Left unset, the backend keeps its default. */
     status?: 'OPENED' | 'CLOSED'
     /** Existing target branch or a new branch name to create from the repository base branch. */
@@ -254,7 +228,7 @@ interface CreateProjectOptions {
 /**
  * Create a project in a design repository. The backend picks the strategy from the request content:
  * a ZIP archive, Excel files, an OpenAPI file (all uploaded as {@link CreateProjectOptions.files}), or a
- * named template. Overwrite applies only to a single ZIP upload.
+ * named template.
  *
  * @returns the id of the new project
  */
@@ -283,9 +257,6 @@ export async function createProject(
     }
     if (options.path) {
         params.set('path', options.path)
-    }
-    if (options.overwrite) {
-        params.set('overwrite', 'true')
     }
     if (options.status) {
         params.set('status', options.status)
