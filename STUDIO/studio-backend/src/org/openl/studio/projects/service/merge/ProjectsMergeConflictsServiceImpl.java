@@ -713,21 +713,9 @@ public class ProjectsMergeConflictsServiceImpl implements ProjectsMergeConflicts
             var fileName = autoResolveEntry.getKey();
             var diffResult = autoResolveEntry.getValue();
 
-            FileItem yoursConflictedFile;
-            var oursCommit = commitOf(mergeConflictInfo, ConflictBase.OURS);
-
-            if (mergeConflictInfo.isMerging()) {
-                yoursConflictedFile = designRepository.readHistory(fileName, oursCommit);
-            } else {
-                var projectByPath = sources.workspace().getProjectByPath(sources.repositoryId(), fileName);
-                if (projectByPath.isPresent()) {
-                    var p = projectByPath.get();
-                    var artefactPath = fileName.substring(p.getRealPath().length() + 1);
-                    var localName = p.getFolderPath() + "/" + artefactPath;
-                    yoursConflictedFile = sources.localRepository().read(localName);
-                } else {
-                    throw new IllegalStateException("Cannot automatically resolve file conflict: " + fileName);
-                }
+            var yoursConflictedFile = readOursFile(sources, fileName);
+            if (yoursConflictedFile == null) {
+                throw new IllegalStateException("Cannot automatically resolve file conflict: " + fileName);
             }
 
             var theirsCommit = commitOf(mergeConflictInfo, ConflictBase.THEIRS);
