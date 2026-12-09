@@ -29,7 +29,7 @@ import org.openl.util.StringUtils;
  * Utility class for rule tables.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
-public abstract class OpenLTableUtils {
+public final class OpenLTableUtils {
 
     private static final BiMap<String, String> TABLE_TYPE_ITEMS;
 
@@ -175,7 +175,7 @@ public abstract class OpenLTableUtils {
      * @param table table to check
      * @return {@code true} if provided table is a rules table, {@code false} otherwise
      */
-    public static boolean isRulesTable(IOpenLTable table) {
+    private static boolean isRulesTable(IOpenLTable table) {
         return XlsNodeTypes.getEnumByValue(table.getType()) == XlsNodeTypes.XLS_DT;
     }
 
