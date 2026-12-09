@@ -91,7 +91,10 @@ public class TableEditorModel {
 
         if (value == null) {
             if (propExists) {
-                removeRows(1, propertyRow - fullTableRegion.getTop(), PROPERTY_NAME_COLUMN);
+                new UndoableRemoveMergedRowsAction(1,
+                        propertyRow - fullTableRegion.getTop(),
+                        PROPERTY_NAME_COLUMN,
+                        getMetaInfoWriter()).doAction(gridTable);
             }
             return;
         }
@@ -118,10 +121,6 @@ public class TableEditorModel {
         if (action != null) {
             action.doAction(gridTable);
         }
-    }
-
-    private void removeRows(int nRows, int startRow, int col) {
-        new UndoableRemoveMergedRowsAction(nRows, startRow, col, getMetaInfoWriter()).doAction(gridTable);
     }
 
     private MetaInfoWriter getMetaInfoWriter() {
