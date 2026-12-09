@@ -83,7 +83,7 @@ public class EqualsIndex extends ARuleIndex {
             var builder = map.computeIfAbsent(value,
                     e -> new DecisionTableRuleNodeBuilder(emptyBuilder));
 
-            builder.addRule(ruleN);
+            builder.addRuleOnce(ruleN);
         }
 
         public EqualsIndex build() {

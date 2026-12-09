@@ -22,6 +22,17 @@ public class DecisionTableRuleNodeBuilder {
         rules.add(rule);
     }
 
+    /**
+     * Adds a rule unless it is the rule added last.
+     *
+     * <p>A rule whose cell lists the same value twice is added once for that value, so it is selected once.
+     */
+    public void addRuleOnce(int rule) {
+        if (rules.isEmpty() || rules.getLast() != rule) {
+            rules.add(rule);
+        }
+    }
+
     public DecisionTableRuleNode makeNode() {
         return new DecisionTableRuleNode(makeRulesAry());
     }

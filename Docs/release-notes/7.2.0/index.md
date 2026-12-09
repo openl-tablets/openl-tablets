@@ -129,6 +129,7 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
 * Fixed Rules tables failing to compile with "The element is null" when a condition takes a flag and a list (in or not
   in the list); such a condition now selects the right rules, also when a "not in" rule comes before an "in" rule of the
   same value.
+* Fixed a rule whose list cell repeats a value, such as "A, A", being run or collected twice for that value.
 
 ### Server Locale and Charset
 
