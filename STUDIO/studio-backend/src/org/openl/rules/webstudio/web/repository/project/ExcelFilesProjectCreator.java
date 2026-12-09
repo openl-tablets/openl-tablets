@@ -13,7 +13,6 @@ import org.openl.rules.webstudio.web.repository.upload.AProjectCreator;
 import org.openl.rules.webstudio.web.repository.upload.RulesProjectBuilder;
 import org.openl.rules.workspace.filter.PathFilter;
 import org.openl.rules.workspace.uw.UserWorkspace;
-import org.openl.util.IOUtils;
 
 /** Creates a project from Excel files, arranging them in the standard layout when no descriptor is supplied. */
 public class ExcelFilesProjectCreator extends AProjectCreator {
@@ -87,12 +86,8 @@ public class ExcelFilesProjectCreator extends AProjectCreator {
 
     @Override
     public void destroy() {
-        for (ProjectFile file : files) {
-            try {
-                IOUtils.closeQuietly(file.getInput());
-            } catch (IOException ignored) {
-                // safe to ignore: best-effort cleanup of uploaded file streams
-            }
+        for (var file : files) {
+            file.destroy();
         }
     }
 
