@@ -58,12 +58,8 @@ public final class OpenLOpenAPIUtils {
     private OpenLOpenAPIUtils() {
     }
 
-    @SuppressWarnings("unchecked")
     public static <T> T resolve(OpenAPIRefResolver openAPIRefResolver, T obj, Function<T, String> getRefFuc) {
-        if (obj != null && getRefFuc.apply(obj) != null) {
-            return resolve(openAPIRefResolver, (T) resolveByRef(openAPIRefResolver, getRefFuc.apply(obj)), getRefFuc);
-        }
-        return obj;
+        return openAPIRefResolver.resolve(obj, getRefFuc);
     }
 
     public static Object resolveByRef(OpenAPIRefResolver openAPIRefResolver, String ref) {
@@ -193,14 +189,7 @@ public final class OpenLOpenAPIUtils {
     }
 
     private static void countRequestRef(Map<String, Map<String, Integer>> resultMap, String path, String ref) {
-        Map<String, Integer> requestRefs = resultMap.get(path);
-        if (requestRefs == null) {
-            requestRefs = new HashMap<>();
-            requestRefs.put(ref, 1);
-        } else {
-            requestRefs.merge(ref, 1, Integer::sum);
-        }
-        resultMap.put(path, requestRefs);
+        resultMap.computeIfAbsent(path, k -> new HashMap<>()).merge(ref, 1, Integer::sum);
     }
 
     public static Map<Pair<String, PathItem.HttpMethod>, Set<String>> getAllUsedRefResponses(Paths paths,
@@ -229,13 +218,8 @@ public final class OpenLOpenAPIUtils {
                 Schema<?> mediaTypeSchema = getUsedSchemaInResponse(openAPIRefResolver, operation);
                 if (mediaTypeSchema != null) {
                     var refs = OpenLOpenAPIUtils.visitSchema(openAPIRefResolver, mediaTypeSchema, false, false);
-                    final var pathWithOperation = Pair.of(path, httpMethod);
-                    if (allSchemaRefResponses.containsKey(pathWithOperation)) {
-                        Set<String> existingRefs = allSchemaRefResponses.get(pathWithOperation);
-                        existingRefs.addAll(refs);
-                    } else {
-                        allSchemaRefResponses.put(pathWithOperation, refs);
-                    }
+                    allSchemaRefResponses.computeIfAbsent(Pair.of(path, httpMethod), k -> new HashSet<>())
+                            .addAll(refs);
                 }
             }
         }
@@ -596,7 +580,7 @@ public final class OpenLOpenAPIUtils {
         var schemas = getSchemas(openAPI);
         if (CollectionUtils.isNotEmpty(schemas)) {
             for (Map.Entry<String, Schema> schema : schemas.entrySet()) {
-                var schemaRefs = new HashSet<>(visitSchema(openAPIRefResolver, schema.getValue(), false, true));
+                var schemaRefs = visitSchema(openAPIRefResolver, schema.getValue(), false, true);
                 if (CollectionUtils.isNotEmpty(schemaRefs)) {
                     refs.put(SCHEMAS_LINK + schema.getKey(), schemaRefs);
                 }
@@ -616,46 +600,40 @@ public final class OpenLOpenAPIUtils {
         return List.of();
     }
 
+    /**
+     * Collects the input parameters of an operation: the parameters of its path, its own parameters and the fields or
+     * the type of its request body.
+     */
     public static List<InputParameter> extractParameters(OpenAPIRefResolver openAPIRefResolver,
                                                          Set<String> refsToExpand,
                                                          PathItem pathItem,
                                                          Map.Entry<PathItem.HttpMethod, Operation> operationEntry) {
-        return visitPathItemForParametersOfRequest(openAPIRefResolver, pathItem, refsToExpand, operationEntry);
-    }
-
-    private static List<InputParameter> visitPathItemForParametersOfRequest(OpenAPIRefResolver openAPIRefResolver,
-                                                                            PathItem pathItem,
-                                                                            Set<String> refsToExpand,
-                                                                            Map.Entry<PathItem.HttpMethod, Operation> operationEntry) {
         var parameterModels = new ArrayList<InputParameter>();
         List<Parameter> pathParameters = pathItem.getParameters();
         var pathParametersArePresented = CollectionUtils.isNotEmpty(pathParameters);
         if (pathParametersArePresented) {
             parameterModels.addAll(collectInputParams(openAPIRefResolver, pathParameters, refsToExpand, true));
         }
-        if (operationEntry != null) {
-            var satisfyingOperation = operationEntry.getValue();
-            var method = operationEntry.getKey();
-            List<Parameter> parameters = satisfyingOperation.getParameters();
-            var allowPrimitiveTypes = method.equals(PathItem.HttpMethod.GET);
-            var operationsParametersArePresented = CollectionUtils.isNotEmpty(parameters);
-            if (operationsParametersArePresented) {
-                parameterModels
-                        .addAll(collectInputParams(openAPIRefResolver, parameters, refsToExpand, allowPrimitiveTypes));
-            }
-            RequestBody requestBody = resolve(openAPIRefResolver,
-                    satisfyingOperation.getRequestBody(),
-                    RequestBody::get$ref);
-            if (requestBody != null && CollectionUtils.isNotEmpty(requestBody.getContent())) {
-                MediaType mediaType = OpenLOpenAPIUtils.getMediaType(requestBody.getContent());
-                if (mediaType != null) {
-                    var resSchema = resolve(openAPIRefResolver, mediaType.getSchema(), Schema::get$ref);
-                    parameterModels.addAll(collectInputParams(openAPIRefResolver,
-                            refsToExpand,
-                            mediaType,
-                            resSchema,
-                            pathParametersArePresented || operationsParametersArePresented));
-                }
+        var satisfyingOperation = operationEntry.getValue();
+        List<Parameter> parameters = satisfyingOperation.getParameters();
+        var allowPrimitiveTypes = operationEntry.getKey() == PathItem.HttpMethod.GET;
+        var operationsParametersArePresented = CollectionUtils.isNotEmpty(parameters);
+        if (operationsParametersArePresented) {
+            parameterModels
+                    .addAll(collectInputParams(openAPIRefResolver, parameters, refsToExpand, allowPrimitiveTypes));
+        }
+        RequestBody requestBody = resolve(openAPIRefResolver,
+                satisfyingOperation.getRequestBody(),
+                RequestBody::get$ref);
+        if (requestBody != null && CollectionUtils.isNotEmpty(requestBody.getContent())) {
+            MediaType mediaType = OpenLOpenAPIUtils.getMediaType(requestBody.getContent());
+            if (mediaType != null) {
+                var resSchema = resolve(openAPIRefResolver, mediaType.getSchema(), Schema::get$ref);
+                parameterModels.addAll(collectInputParams(openAPIRefResolver,
+                        refsToExpand,
+                        mediaType,
+                        resSchema,
+                        pathParametersArePresented || operationsParametersArePresented));
             }
         }
         return parameterModels;
@@ -815,8 +793,7 @@ public final class OpenLOpenAPIUtils {
         if (OpenAPITypeUtils.isPrimitiveType(type)) {
             parameter += "Param";
         }
-        return new ArrayList<>(List
-                .of(new ParameterModel(typeInfo, StringUtils.uncapitalize(parameter), parameter)));
+        return List.of(new ParameterModel(typeInfo, StringUtils.uncapitalize(parameter), parameter));
     }
 
     public static ParameterModel extractParameter(Map.Entry<String, Schema> property,
