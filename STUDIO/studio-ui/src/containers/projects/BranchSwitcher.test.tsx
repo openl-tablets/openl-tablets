@@ -195,6 +195,18 @@ describe('BranchSwitcher', () => {
         expect(getProjectBranches).toHaveBeenLastCalledWith('p2')
     })
 
+    it('reads the branches again each time the dropdown is opened, so a branch made meanwhile is offered', async () => {
+        render(<BranchSwitcher {...props} />)
+        await userEvent.click(screen.getByTestId('branch-switcher-trigger'))
+        await screen.findByTestId('option-dev')
+        vi.mocked(getProjectBranches).mockResolvedValueOnce([{ name: 'main', base: true }, { name: 'dev' }, { name: 'feature' }])
+
+        await userEvent.click(screen.getByTestId('branch-switcher-trigger'))
+
+        expect(await screen.findByTestId('option-feature')).toBeInTheDocument()
+        expect(getProjectBranches).toHaveBeenCalledTimes(2)
+    })
+
     it('reports a branch-list failure and retries when reopened', async () => {
         vi.mocked(getProjectBranches)
             .mockRejectedValueOnce(new Error('offline'))

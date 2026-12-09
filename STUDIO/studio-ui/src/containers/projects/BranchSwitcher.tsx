@@ -55,8 +55,9 @@ interface BranchSwitcherProps {
  * The branch reads as plain text with a caret rather than as a form input, so it stays unobtrusive
  * wherever it is placed — the breadcrumb and the Overview tab render the very same control.
  *
- * The switch targets and their marks are fetched when the menu first opens. Simply showing the current
- * branch costs no request and does not carry every project membership in the projects response.
+ * The switch targets and their marks are fetched each time the menu opens, so a branch created or deleted
+ * meanwhile is offered or gone; the list read before stays shown while it is read again. Simply showing the
+ * current branch costs no request and does not carry every project membership in the projects response.
  *
  * A switch takes seconds on a slow environment, so the trigger says so for as long as it runs — through
  * the request and through the reload that follows it, since only then does the screen show the new branch.
@@ -94,7 +95,7 @@ export const BranchSwitcher = ({
     }, [projectId])
 
     const loadBranches = async () => {
-        if (branchInfo !== null || loading) {
+        if (loading) {
             return
         }
         const requestedProjectId = projectId
