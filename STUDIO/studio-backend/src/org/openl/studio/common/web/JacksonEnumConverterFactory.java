@@ -1,6 +1,5 @@
 package org.openl.studio.common.web;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.RequiredArgsConstructor;
 import org.springframework.core.convert.converter.Converter;
@@ -31,8 +30,8 @@ public class JacksonEnumConverterFactory implements ConverterFactory<String, Enu
                 return null;
             }
             try {
-                return objectMapper.readValue(objectMapper.writeValueAsString(source), targetType);
-            } catch (JsonProcessingException e) {
+                return objectMapper.convertValue(source, targetType);
+            } catch (IllegalArgumentException e) {
                 throw new IllegalArgumentException(
                         "Unknown " + targetType.getSimpleName() + " value: " + source, e);
             }
