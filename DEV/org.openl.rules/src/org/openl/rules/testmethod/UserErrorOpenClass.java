@@ -8,7 +8,6 @@ import java.util.Map;
 import java.util.Objects;
 
 import lombok.Getter;
-import lombok.RequiredArgsConstructor;
 import org.jspecify.annotations.Nullable;
 
 import org.openl.exception.OpenLRuntimeException;
@@ -48,7 +47,6 @@ public class UserErrorOpenClass extends ADynamicClass {
         return new UserErrorOpenClass();
     }
 
-    @RequiredArgsConstructor
     public static class Entry {
         final Object value;
 
