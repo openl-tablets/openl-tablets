@@ -174,13 +174,14 @@ class AuditLogControllerTest {
     @Test
     void exportsThePageAJsonAnswerWouldHold() throws IOException {
         var page = Offset.of(0, 1);
-        when(auditService.find(any(), eq(page))).thenReturn(AuditEventsPage.page(List.of(SIGN_IN), page, 5, false));
+        when(auditService.list(any(), eq(page))).thenReturn(List.of(SIGN_IN));
 
         controller.getEvents(null, null, null, null, null, null, null, null, null, null, page, "text/csv", response);
 
         var lines = response.getContentAsString().split("\r\n");
         assertEquals(2, lines.length, "The header and the one event of the page");
         verify(auditService, never()).forEach(any(), any());
+        verify(auditService, never()).find(any(), any());
     }
 
     @ParameterizedTest
@@ -193,6 +194,7 @@ class AuditLogControllerTest {
     void answersTheFormTheClientPrefers(String accept, boolean csv) throws IOException {
         var page = Offset.of(0, 1);
         when(auditService.find(any(), eq(page))).thenReturn(AuditEventsPage.page(List.of(SIGN_IN), page, 5, false));
+        when(auditService.list(any(), eq(page))).thenReturn(List.of(SIGN_IN));
 
         var answer = controller.getEvents(null, null, null, null, null, null, null, null, null, null, page, accept,
                 response);

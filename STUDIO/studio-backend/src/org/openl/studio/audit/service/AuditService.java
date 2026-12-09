@@ -280,12 +280,25 @@ public class AuditService {
      */
     @Transactional(readOnly = true)
     public AuditEventsPage find(AuditQuery query, Pageable page) {
-        var events = auditRecordDao.find(query, page.getOffset(), page.getPageSize())
+        var events = read(query, page);
+        var total = auditRecordDao.count(query, TOTAL_LIMIT + 1);
+        return AuditEventsPage.page(events, page, Math.min(total, TOTAL_LIMIT), total > TOTAL_LIMIT);
+    }
+
+    /**
+     * Reads the events of a page a query matches, newest first, without counting the matching events as
+     * {@link #find} does.
+     */
+    @Transactional(readOnly = true)
+    public List<AuditEventView> list(AuditQuery query, Pageable page) {
+        return read(query, page);
+    }
+
+    private List<AuditEventView> read(AuditQuery query, Pageable page) {
+        return auditRecordDao.find(query, page.getOffset(), page.getPageSize())
                 .stream()
                 .map(AuditService::toView)
                 .toList();
-        var total = auditRecordDao.count(query, TOTAL_LIMIT + 1);
-        return AuditEventsPage.page(events, page, Math.min(total, TOTAL_LIMIT), total > TOTAL_LIMIT);
     }
 
     /**

@@ -170,7 +170,7 @@ public class AuditLogController {
         if (page.isUnpaged()) {
             auditService.forEach(query, csv::write);
         } else {
-            auditService.find(query, page).getContent().forEach(csv::write);
+            auditService.list(query, page).forEach(csv::write);
         }
         csv.flush();
     }

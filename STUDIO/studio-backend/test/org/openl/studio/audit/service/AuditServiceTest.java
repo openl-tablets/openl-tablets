@@ -4,7 +4,11 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import java.io.ByteArrayOutputStream;
@@ -419,6 +423,17 @@ class AuditServiceTest {
         assertEquals(2, page.getPageSize());
         assertEquals(3, auditRecordDao.count(ALL, 3), "The count stops at its limit");
         assertEquals(5, auditRecordDao.count(ALL, 10));
+    }
+
+    @Test
+    void listsAPageWithoutCountingTheMatchingEvents() {
+        var dao = mock(AuditRecordDao.class);
+        when(dao.find(ALL, 20, 10)).thenReturn(List.of());
+        var service = new AuditService(dao, "multi", false);
+
+        assertEquals(List.of(), service.list(ALL, Offset.of(20, 10)));
+
+        verify(dao, never()).count(any(), anyInt());
     }
 
     @Test
