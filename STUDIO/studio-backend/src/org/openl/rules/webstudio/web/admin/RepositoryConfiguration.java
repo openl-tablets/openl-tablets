@@ -183,8 +183,6 @@ public class RepositoryConfiguration implements ConfigPrefixSettingsHolder {
                                               PropertiesHolder properties,
                                               String configPrefix,
                                               boolean createUniquePath) {
-        // Generate a unique path for a just created GIT configuration
-
         var repositoryMode = getRepoMode();
         return switch (repositoryType) {
             case AWS_S3 -> new AWSS3RepositorySettings(properties, configPrefix, repositoryMode);

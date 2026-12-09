@@ -13,7 +13,7 @@ import org.openl.spring.env.DefaultPropertySource;
 /**
  * Download the `application.properties` file with description of all properties.
  *
- * @author Yury Mmolchan
+ * @author Yury Molchan
  */
 @Slf4j
 @WebServlet("/application.properties")

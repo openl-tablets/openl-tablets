@@ -74,9 +74,9 @@ public class DeploymentManifestBuilder {
     }
 
     /**
-     * Set {@code Build-Branch} property
+     * Set {@code Implementation-Version} property
      *
-     * @param implementationVersion working branch
+     * @param implementationVersion version of the deployment
      * @return {@code this}
      */
     public DeploymentManifestBuilder setImplementationVersion(String implementationVersion) {

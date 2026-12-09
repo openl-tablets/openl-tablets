@@ -220,7 +220,7 @@ public final class SpringInitializer implements Runnable, ServletContextListener
         return ((@NonNull SpringInitializer) sc.getAttribute(THIS)).read;
     }
 
-    // Trigger refresh context in the separate thread
+    // Refreshes the context in the calling thread when the settings have changed since they were last read
     public static void refresh(ServletContext sc) {
         var springInitializer = (SpringInitializer) sc.getAttribute(THIS);
         springInitializer.run();
