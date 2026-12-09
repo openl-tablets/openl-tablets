@@ -528,6 +528,49 @@ describe('tableEdits', () => {
             ])
         })
 
+        it('sends a merge grown over a row laid down under it as tall as it is drawn', () => {
+            const steps = [
+                write(2, 0, ''),
+                merge(1, 0, 2, 1),
+                { kind: 'insertRow', at: 3 } as EditStep,
+                write(3, 1, 'Good Evening'),
+            ]
+
+            expect(after(...steps).rows[1]?.[0]?.rowspan).toBe(3)
+            expect(sent(...steps).filter(edit => edit.operation === 'merge')).toEqual([
+                { operation: 'merge', target: { type: 'cells', row: 1, column: 0, rowspan: 3, colspan: 1 } },
+            ])
+        })
+
+        it('sends a merge grown over a column laid down at it from where it is drawn', () => {
+            const steps = [
+                write(1, 1, ''),
+                merge(1, 0, 1, 2),
+                { kind: 'insertColumn', at: 0 } as EditStep,
+            ]
+
+            expect(after(...steps).rows[1]?.[0]).toMatchObject({ value: 0, colspan: 3 })
+            expect(sent(...steps).filter(edit => edit.operation === 'merge')).toEqual([
+                { operation: 'merge', target: { type: 'cells', row: 1, column: 0, rowspan: 1, colspan: 3 } },
+            ])
+        })
+
+        it('sends a merge whose first row was taken away from the row it is drawn from', () => {
+            const steps = [
+                write(2, 0, ''),
+                write(2, 1, ''),
+                merge(1, 0, 2, 2),
+                { kind: 'insertRow', at: 3 } as EditStep,
+                write(3, 0, '18'),
+                { kind: 'removeRow', at: 1, lines: 1 } as EditStep,
+            ]
+
+            expect(after(...steps).rows[1]?.[0]).toMatchObject({ rowspan: 2, colspan: 2 })
+            expect(sent(...steps).filter(edit => edit.operation === 'merge')).toEqual([
+                { operation: 'merge', target: { type: 'cells', row: 1, column: 0, rowspan: 2, colspan: 2 } },
+            ])
+        })
+
         it('moves a merge along with the rows laid down before it', () => {
             const steps = [
                 write(2, 0, ''),

@@ -282,17 +282,20 @@ const apply = (state: EditedTable, step: EditStep, added: number): number => {
         }
         case 'insertRow': {
             const above = state.rows[step.at - 1]
+            const made = madePlaces(state)
             const merges = afterInsert(mergesOf(state.rows), DOWN, step.at, step.at - 1)
             state.rows.splice(step.at, 0,
                 Array.from({ length: state.columnIds.length }, (_, column) => blankLike(above?.[column])))
             state.rowIds.splice(step.at, 0, `n${added}`)
             state.rows = laidOut(state.rows, merges)
+            state.merged = madeAgain(state, made, merge => afterInsert([merge], DOWN, step.at, step.at - 1))
             return added + 1
         }
         case 'removeRow':
             removeLines(state, DOWN, step.at, step.lines)
             return added
         case 'insertColumn': {
+            const made = madePlaces(state)
             const merges = afterInsert(mergesOf(state.rows), ACROSS, step.at, step.at)
             state.rows.forEach(row => {
                 // A cell the new column falls inside keeps its place, and the blank is laid down within the
@@ -302,6 +305,7 @@ const apply = (state: EditedTable, step: EditStep, added: number): number => {
             })
             state.columnIds.splice(step.at, 0, `n${added}`)
             state.rows = laidOut(state.rows, merges)
+            state.merged = madeAgain(state, made, merge => afterInsert([merge], ACROSS, step.at, step.at))
             return added + 1
         }
         case 'removeColumn':
@@ -384,12 +388,8 @@ const merge = (state: EditedTable, block: Merge): void => {
         .map(cell => cell.value)
         .find(held => held != null && String(held).trim() !== '')
     const first = state.rows[block.row]?.[block.column]
-    const rowId = state.rowIds[block.row]
-    const columnId = state.columnIds[block.column]
-    const lastRowId = state.rowIds[block.row + block.rows - 1]
-    const lastColumnId = state.columnIds[block.column + block.columns - 1]
-    if (first === undefined || rowId === undefined || columnId === undefined || lastRowId === undefined
-            || lastColumnId === undefined) {
+    const named = namedMerge(state, block)
+    if (first === undefined || named === undefined) {
         return
     }
     const { formula, ...kept } = first
@@ -401,7 +401,18 @@ const merge = (state: EditedTable, block: Merge): void => {
     // A merge the block takes in is gone, so taking the block apart later leaves none of it behind.
     standing.filter(inside => within(inside, block)).forEach(inside => forget(state, inside))
     state.rows = laidOut(state.rows, [...standing.filter(outside => !within(outside, block)), block])
-    state.merged.push({ rowId, columnId, lastRowId, lastColumnId })
+    state.merged.push(named)
+}
+
+/** A block of cells named by the lines of its corners, or undefined for one reaching past the table. */
+const namedMerge = (state: EditedTable, block: Merge): LinesMerged | undefined => {
+    const rowId = state.rowIds[block.row]
+    const columnId = state.columnIds[block.column]
+    const lastRowId = state.rowIds[block.row + block.rows - 1]
+    const lastColumnId = state.columnIds[block.column + block.columns - 1]
+    return rowId === undefined || columnId === undefined || lastRowId === undefined || lastColumnId === undefined
+        ? undefined
+        : { rowId, columnId, lastRowId, lastColumnId }
 }
 
 /** Notes a merge as gone: one the reader made is forgotten, and one the table was read with is to be taken apart. */
@@ -442,6 +453,7 @@ const unmerge = (state: EditedTable, at: CellAt): void => {
  * is not lost with the line that named it.
  */
 const removeLines = (state: EditedTable, axis: Axis, at: number, lines: number): void => {
+    const made = madePlaces(state)
     const standing = mergesOf(state.rows)
     carryOrigins(state.rows, standing, axis, at, lines)
     const merges = afterRemove(standing, axis, at, lines)
@@ -453,7 +465,23 @@ const removeLines = (state: EditedTable, axis: Axis, at: number, lines: number):
         state.columnIds.splice(at, lines)
     }
     state.rows = laidOut(state.rows, merges)
+    state.merged = madeAgain(state, made, merge => afterRemove([merge], axis, at, lines))
 }
+
+/** Where each merge the reader made stands now, or undefined for one a line of whose corners was taken away. */
+const madePlaces = (state: EditedTable): (Merge | undefined)[] => state.merged.map(made => placedMerge(state, made))
+
+/**
+ * The merges the reader made, named again once a line laid down or taken away has moved them as it moves the merges
+ * on screen: one grows over a line laid down in it or under it, and loses the lines taken away from it. So each is
+ * saved the way it is drawn.
+ *
+ * @param places where each stood before the line moved them
+ * @param moved  where a merge stands afterwards, nowhere when it holds a single cell no more
+ */
+const madeAgain = (state: EditedTable, places: (Merge | undefined)[], moved: (merge: Merge) => Merge[]):
+    LinesMerged[] => places.flatMap(place => (place === undefined ? [] : moved(place)))
+    .flatMap(merge => namedMerge(state, merge) ?? [])
 
 /**
  * The table as the steps leave it.
@@ -628,6 +656,17 @@ const placeOf = (ids: string[], id: string): number | undefined => {
     return at < 0 ? undefined : at
 }
 
+/** Where a merge the reader made stands now, or undefined when a line of its corners was taken away. */
+const placedMerge = (state: EditedTable, made: LinesMerged): Merge | undefined => {
+    const row = placeOf(state.rowIds, made.rowId)
+    const column = placeOf(state.columnIds, made.columnId)
+    const lastRow = placeOf(state.rowIds, made.lastRowId)
+    const lastColumn = placeOf(state.columnIds, made.lastColumnId)
+    return row === undefined || column === undefined || lastRow === undefined || lastColumn === undefined
+        ? undefined
+        : { row, column, rows: lastRow - row + 1, columns: lastColumn - column + 1 }
+}
+
 /** The merges of the table the reader took apart, addressed by their first cell as it stands now. */
 const unmergeEdits = (state: EditedTable): TableEdit[] => state.unmerged.flatMap(({ rowId, columnId }) => {
     const row = placeOf(state.rowIds, rowId)
@@ -645,13 +684,13 @@ const unmergeEdits = (state: EditedTable): TableEdit[] => state.unmerged.flatMap
  * the reader wrote.
  */
 const mergeEdits = (original: RawTableCell[][], state: EditedTable): TableEdit[] => state.merged.flatMap(merged => {
-    const row = placeOf(state.rowIds, merged.rowId)
-    const column = placeOf(state.columnIds, merged.columnId)
-    const lastRow = placeOf(state.rowIds, merged.lastRowId)
-    const lastColumn = placeOf(state.columnIds, merged.lastColumnId)
-    if (row === undefined || column === undefined || lastRow === undefined || lastColumn === undefined) {
+    const place = placedMerge(state, merged)
+    if (place === undefined) {
         return []
     }
+    const { row, column } = place
+    const lastRow = row + place.rows - 1
+    const lastColumn = column + place.columns - 1
     const clears: TableEdit[] = []
     for (let at: number = row; at <= lastRow; at++) {
         for (let along: number = column; along <= lastColumn; along++) {
@@ -667,8 +706,8 @@ const mergeEdits = (original: RawTableCell[][], state: EditedTable): TableEdit[]
         type: 'cells' as const,
         row,
         column,
-        rowspan: lastRow - row + 1,
-        colspan: lastColumn - column + 1,
+        rowspan: place.rows,
+        colspan: place.columns,
     } }]
 })
 
