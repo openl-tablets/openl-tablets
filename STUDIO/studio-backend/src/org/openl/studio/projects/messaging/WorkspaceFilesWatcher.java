@@ -66,9 +66,7 @@ public class WorkspaceFilesWatcher {
         // The manager created the folder while initializing — it comes in as a ready dependency.
         root = localWorkspaceManager.getWorkspaceHome();
         watchService = FileSystems.getDefault().newWatchService();
-        var watcherThread = new Thread(this::watch, "openl-workspace-files-watcher");
-        watcherThread.setDaemon(true);
-        watcherThread.start();
+        Thread.ofPlatform().daemon().name("openl-workspace-files-watcher").start(this::watch);
     }
 
     @PreDestroy

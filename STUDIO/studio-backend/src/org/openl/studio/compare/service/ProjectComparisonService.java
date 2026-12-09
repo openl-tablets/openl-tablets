@@ -69,7 +69,7 @@ public class ProjectComparisonService {
             throw new NotFoundException("file.not.found.message");
         }
         try {
-            return new ComparisonContent(artefact.getName(), ((AProjectResource) artefact).getContent());
+            return new ComparisonContent(artefact.getName(), artefact.getContent());
         } catch (ProjectException e) {
             // The repository listed the file and then could not open it; the caller is told which one.
             throw RuntimeExceptionWrapper.wrap("Cannot read '" + side.path() + "'", e);
@@ -120,19 +120,19 @@ public class ProjectComparisonService {
      * <p>The path is the one the project writes the file under. A working copy and a revision read from a repository
      * with mapped folders name the project by different folders, so the path a file carries is not cut by either.
      */
-    private static Map<String, AProjectArtefact> excelArtefacts(AProject project) {
-        var excelArtefacts = new HashMap<String, AProjectArtefact>();
+    private static Map<String, AProjectResource> excelArtefacts(AProject project) {
+        var excelArtefacts = new HashMap<String, AProjectResource>();
         collectExcelArtefacts(project.getArtefacts(), excelArtefacts);
         return excelArtefacts;
     }
 
     private static void collectExcelArtefacts(Collection<? extends AProjectArtefact> artefacts,
-                                              Map<String, AProjectArtefact> excelArtefacts) {
+                                              Map<String, AProjectResource> excelArtefacts) {
         for (AProjectArtefact artefact : artefacts) {
             if (artefact instanceof AProjectFolder folder) {
                 collectExcelArtefacts(folder.getArtefacts(), excelArtefacts);
-            } else if (FileTypeHelper.isExcelFile(artefact.getName())) {
-                excelArtefacts.put(artefact.getInternalPath(), artefact);
+            } else if (artefact instanceof AProjectResource resource && FileTypeHelper.isExcelFile(resource.getName())) {
+                excelArtefacts.put(resource.getInternalPath(), resource);
             }
         }
     }

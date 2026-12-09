@@ -1,6 +1,5 @@
 package org.openl.studio.projects.model.run;
 
-import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.stream.IntStream;
@@ -83,11 +82,10 @@ public class RunExecutionResultMapper {
                 .toList();
 
         // Map errors
-        var errors = new ArrayList<MessageDescription>();
-        firstUnit.getErrors().stream()
+        var errors = firstUnit.getErrors().stream()
                 .map(message -> new MessageDescription(message.getId(), message.getSummary(), message.getSeverity()))
                 .sorted(Comparator.comparing(MessageDescription::severity).thenComparing(MessageDescription::id))
-                .forEach(errors::add);
+                .toList();
 
         return baseResult(results)
                 .result(resultValue)

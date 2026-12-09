@@ -29,11 +29,8 @@ public class NotificationDebouncer {
     private static final long WINDOW_MS = 1000;
 
     private final ScheduledExecutorService scheduler =
-            Executors.newSingleThreadScheduledExecutor(runnable -> {
-                var thread = new Thread(runnable, "openl-ws-notification-debouncer");
-                thread.setDaemon(true);
-                return thread;
-            });
+            Executors.newSingleThreadScheduledExecutor(
+                    Thread.ofPlatform().daemon().name("openl-ws-notification-debouncer").factory());
 
     /** The open windows and what they have gathered; guarded by {@code lock}. */
     private final Map<String, Window> pending = new HashMap<>();
