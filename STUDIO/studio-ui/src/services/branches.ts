@@ -1,6 +1,5 @@
 import { notification } from './popups'
-import { errorMessage } from '../utils/errorMessage'
-import apiCall, { type ApiCallOptions } from './apiCall'
+import apiCall, { notifyLoadFailure, type ApiCallOptions } from './apiCall'
 import i18n from '../i18n'
 
 /**
@@ -16,6 +15,7 @@ const BRANCH_API_OPTIONS: ApiCallOptions = { throwError: true, suppressErrorPage
  * Shows a success notification when the branch is removed, or an error notification
  * carrying the backend message on failure. Returns whether the deletion succeeded, so
  * callers can react (e.g. close a dialog and refresh) without rendering feedback themselves.
+ * An expired session is left to the sign-in, with no notification.
  *
  * @param projectId the project id, as the server issued it
  * @param branch    branch to delete; may contain '/' separators
@@ -39,10 +39,7 @@ export async function deleteBranch(projectId: string, branch: string, force = fa
         })
         return true
     } catch (error) {
-        notification.error({
-            title: i18n.t('repository:notifications.branch_delete_failed'),
-            description: errorMessage(error),
-        })
+        notifyLoadFailure(i18n.t('repository:notifications.branch_delete_failed'), error)
         return false
     }
 }

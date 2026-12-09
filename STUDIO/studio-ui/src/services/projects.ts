@@ -1,7 +1,6 @@
 import { notification } from './popups'
-import { errorMessage } from 'utils/errorMessage'
 import { recentProjects } from 'utils/recentChoices'
-import apiCall, { asArray, type ApiCallOptions } from './apiCall'
+import apiCall, { asArray, notifyLoadFailure, type ApiCallOptions } from './apiCall'
 import i18n from '../i18n'
 import type { ProjectModule } from 'types/projects'
 import type { ProjectProperty } from 'types/tables'
@@ -42,6 +41,8 @@ export interface ProjectUploadEntry {
  * Send an upload request and report the outcome. Shows a success notification when the request
  * succeeds, or an error notification carrying the backend message on failure. Returns whether
  * the upload succeeded, so callers can react (e.g. close a dialog and reload) themselves.
+ *
+ * An expired session is left to the sign-in, with no notification.
  */
 async function uploadToProject(
     url: string,
@@ -54,10 +55,7 @@ async function uploadToProject(
         notification.success(success)
         return true
     } catch (error) {
-        notification.error({
-            title: failureTitle,
-            description: errorMessage(error),
-        })
+        notifyLoadFailure(failureTitle, error)
         return false
     }
 }
@@ -120,7 +118,8 @@ export async function updateProjectFromFiles(
  * Shows a success notification when the project is removed, or an error notification
  * carrying the backend message on failure. Returns whether the deletion succeeded, so
  * callers can react (e.g. close a dialog and refresh) without rendering feedback themselves.
- * A project removed leaves the recent projects of the switchers.
+ * A project removed leaves the recent projects of the switchers. An expired session is left to the sign-in, with no
+ * notification.
  *
  * @param projectId   URL-path-safe project identifier provided by the backend
  * @param projectName project name used in the notification text
@@ -138,10 +137,7 @@ export async function deleteProject(projectId: string, projectName: string, comm
         })
         return true
     } catch (error) {
-        notification.error({
-            title: i18n.t('repository:notifications.project_delete_failed'),
-            description: errorMessage(error),
-        })
+        notifyLoadFailure(i18n.t('repository:notifications.project_delete_failed'), error)
         return false
     }
 }

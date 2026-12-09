@@ -6,7 +6,7 @@ import {
     updateProjectFromFiles,
     updateProjectFromZip,
 } from 'services/projects'
-import apiCall from 'services/apiCall'
+import apiCall, { EmptyError } from 'services/apiCall'
 import { recentProjects } from 'utils/recentChoices'
 import { notification } from 'antd'
 import type { MockedFunction } from 'vitest'
@@ -89,6 +89,16 @@ describe('projects service', () => {
         expect(errorSpy).toHaveBeenCalledWith(
             expect.objectContaining({ description: 'Project is locked.' })
         )
+        expect(successSpy).not.toHaveBeenCalled()
+    })
+
+    it('leaves an expired session to the sign-in, without a toast of its own', async () => {
+        mockApiCall.mockRejectedValue(new EmptyError())
+
+        await expect(deleteProject('proj-id', 'My Project')).resolves.toBe(false)
+        await expect(updateProjectFromZip('proj-id', 'My Project', new Blob(['x']))).resolves.toBe(false)
+
+        expect(errorSpy).not.toHaveBeenCalled()
         expect(successSpy).not.toHaveBeenCalled()
     })
 

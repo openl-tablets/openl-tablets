@@ -1,5 +1,5 @@
 import { deleteBranch } from 'services/branches'
-import apiCall from 'services/apiCall'
+import apiCall, { EmptyError } from 'services/apiCall'
 import { notification } from 'antd'
 import type { MockedFunction } from 'vitest'
 
@@ -31,6 +31,15 @@ describe('branches service', () => {
     afterEach(() => {
         successSpy.mockRestore()
         errorSpy.mockRestore()
+    })
+
+    it('leaves an expired session to the sign-in, without a toast of its own', async () => {
+        mockApiCall.mockRejectedValueOnce(new EmptyError())
+
+        await expect(deleteBranch('proj-id', 'feature')).resolves.toBe(false)
+
+        expect(errorSpy).not.toHaveBeenCalled()
+        expect(successSpy).not.toHaveBeenCalled()
     })
 
     it('issues a DELETE to the project branch resource and reports success', async () => {

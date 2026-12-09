@@ -254,12 +254,13 @@ export const asArray = <T>(value: unknown): T[] => (Array.isArray(value) ? value
 export const LOCAL_LOAD_API_OPTIONS = { throwError: true, suppressErrorPages: true } satisfies ApiCallOptions
 
 /**
- * Reports a read that failed under {@link LOCAL_LOAD_API_OPTIONS}, which leave the reporting to the caller.
+ * Reports a request that failed under {@link LOCAL_LOAD_API_OPTIONS}, which leave the reporting to the caller: a read,
+ * or a write started from a dialog.
  *
  * <p>An expired session is not reported: the request layer answers it by asking for a new login, and its
  * error carries no message, so a toast would only cover that prompt with a blank one.
  *
- * @param title what could not be read, already translated
+ * @param title what could not be read or done, already translated
  */
 export const notifyLoadFailure = (title: string, error: unknown): void => {
     if (!(error instanceof EmptyError)) {
