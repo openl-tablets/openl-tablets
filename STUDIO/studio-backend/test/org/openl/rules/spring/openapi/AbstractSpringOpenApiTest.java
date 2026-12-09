@@ -50,6 +50,24 @@ public abstract class AbstractSpringOpenApiTest {
         assertKeysSorted(schema.path("components").path("schemas"), "components.schemas");
     }
 
+    @Test
+    protected void testServerIsTheAddressEachRequestWasSentTo() throws Exception {
+        assertEquals("http://localhost", serverOf("http", "localhost", 80));
+        assertEquals("https://studio.example.com:8443", serverOf("https", "studio.example.com", 8443));
+        assertEquals("http://localhost", serverOf("http", "localhost", 80));
+    }
+
+    private String serverOf(String scheme, String host, int port) throws Exception {
+        var result = mockMvc.perform(get("/openapi.json").with(request -> {
+            request.setScheme(scheme);
+            request.setServerName(host);
+            request.setServerPort(port);
+            return request;
+        })).andExpect(status().isOk()).andReturn();
+        return OBJECT_MAPPER.readTree(result.getResponse().getContentAsString()).path("servers").path(0).path("url")
+                .asText();
+    }
+
     private static void assertKeysSorted(JsonNode node, String path) {
         String previous = null;
         for (var entry : node.properties()) {

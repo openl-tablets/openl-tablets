@@ -30,6 +30,12 @@ public final class OpenApiUtils {
     private static final Set<Class<?>> TYPES_TO_IGNORE = Set
             .of(ServletRequest.class, ServletResponse.class, HttpSession.class);
 
+    /**
+     * Stands for the address of the API in a generated document, which each request fills in with the address it
+     * was sent to.
+     */
+    public static final String SERVER_URL = "urn:openl:server-url";
+
     private OpenApiUtils() {
 
     }

@@ -3,6 +3,7 @@ package org.openl.rules.spring.openapi.controller;
 import java.net.URI;
 import jakarta.servlet.http.HttpServletRequest;
 
+import com.fasterxml.jackson.core.io.JsonStringEncoder;
 import io.swagger.v3.oas.annotations.Hidden;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -12,6 +13,7 @@ import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ResponseBody;
 
+import org.openl.rules.spring.openapi.OpenApiUtils;
 import org.openl.rules.spring.openapi.service.OpenApiSpringMvcReaderImpl;
 
 /**
@@ -25,11 +27,17 @@ public class OpenApiController {
     /** Where the documentation is drawn, as an address within the application. */
     private static final String UI_PATH = "/api-docs";
 
+    /** How the address of the API stands in the generated document. */
+    private static final String SERVER_URL = '"' + OpenApiUtils.SERVER_URL + '"';
+
     private final OpenApiSpringMvcReaderImpl openApiSpringMvcReader;
     private volatile String openApi;
 
     /**
-     * Gets generated OpenAPI schema as JSON string
+     * Gets generated OpenAPI schema as JSON string.
+     *
+     * <p>The schema is generated once. Its server is the address the request was sent to, so a client calls the API
+     * at the host, port and scheme it reached it by.
      *
      * @return json string
      */
@@ -43,7 +51,11 @@ public class OpenApiController {
                 }
             }
         }
-        return openApi;
+        return openApi.replace(SERVER_URL, quoted(OpenApiUtils.getRequestBasePath()));
+    }
+
+    private static String quoted(String value) {
+        return '"' + new String(JsonStringEncoder.getInstance().quoteAsString(value)) + '"';
     }
 
     /**
