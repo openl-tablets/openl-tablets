@@ -20,7 +20,11 @@ export const Email: React.FC = () => {
     const [loading, setLoading] = useState(false)
 
     const fetchEmailSettings = async () => {
-        const response: EmailSettings = await apiCall('/admin/settings/mail')
+        const response: EmailSettings | undefined = await apiCall('/admin/settings/mail')
+        // A failed read was reported by apiCall, which then answers with nothing.
+        if (!response) {
+            return
+        }
         form.setFieldsValue(response)
         if (response.url || response.username) {
             form.setFieldValue('isActive', true)
@@ -30,23 +34,20 @@ export const Email: React.FC = () => {
     const onFinish = async (values: EmailSettings & { isActive: boolean }) => {
         setLoading(true)
         const { isActive, ...restValues } = values
-        if (!isActive) {
-            await apiCall('/admin/settings/mail', {
-                method: 'DELETE'
-            }).then(() => {
-                notification.success({
-                    title: t('email:email_server_configuration'),
-                    description: t('email:email_server_configuration_deleted'),
-                })
-            })
-        } else {
-            await apiCall('/admin/settings/mail', mergePatch(restValues)).then(() => {
-                notification.success({
-                    title: t('email:email_server_configuration'),
-                    description: t('email:email_server_configuration_saved'),
-                })
-            })
+        // A refused request was reported by apiCall, which then answers with nothing.
+        const applied = isActive
+            ? await apiCall('/admin/settings/mail', mergePatch(restValues))
+            : await apiCall('/admin/settings/mail', { method: 'DELETE' })
+        if (!applied) {
+            setLoading(false)
+            return
         }
+        notification.success({
+            title: t('email:email_server_configuration'),
+            description: isActive
+                ? t('email:email_server_configuration_saved')
+                : t('email:email_server_configuration_deleted'),
+        })
         setTimeout(() => {
             setLoading(false)
             window.location.reload()

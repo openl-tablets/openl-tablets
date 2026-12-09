@@ -162,6 +162,44 @@ describe('System', () => {
         expect(screen.queryByRole('textbox', { name: 'system:audit_retention' })).not.toBeInTheDocument()
     })
 
+    it.each([
+        ['deleted', true, 1],
+        ['refused', undefined, 0],
+    ])('announces the history deleted only once it is %s', async (_, answer, announced) => {
+        render(<System />)
+        await userEvent.click(await screen.findByRole('button', { name: 'system:clear_all_history' }))
+        mockApiCall.mockResolvedValueOnce(answer)
+
+        await act(async () => {
+            await vi.mocked(Modal.confirm).mock.calls[0]![0].onOk!()
+        })
+
+        expect(mockApiCall).toHaveBeenLastCalledWith('/admin/local-history', { method: 'DELETE' })
+        expect(notification.success).toHaveBeenCalledTimes(announced)
+    })
+
+    it.each([
+        ['restored', true, 1],
+        ['refused', undefined, 0],
+    ])('restarts once the defaults are %s', async (_, answer, restarts) => {
+        const reload = vi.fn()
+        vi.stubGlobal('location', { ...window.location, reload })
+        try {
+            render(<System />)
+            await userEvent.click(await screen.findByRole('button', { name: 'system:restore_defaults_and_restart' }))
+            mockApiCall.mockResolvedValueOnce(answer)
+
+            await act(async () => {
+                vi.mocked(Modal.confirm).mock.calls[0]![0].onOk!()
+            })
+
+            expect(mockApiCall).toHaveBeenLastCalledWith('/admin/settings/system', { method: 'DELETE' })
+            await waitFor(() => expect(reload).toHaveBeenCalledTimes(restarts))
+        } finally {
+            vi.unstubAllGlobals()
+        }
+    })
+
     it('reports a refused Apply as an error with the reason, not with the class that carries it', async () => {
         render(<System />)
         await userEvent.click(await screen.findByRole('button', { name: 'common:btn.apply' }))

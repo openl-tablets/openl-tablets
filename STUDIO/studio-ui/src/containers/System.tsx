@@ -65,13 +65,12 @@ export const System: React.FC = () => {
     }
 
     const deleteAllHistory = async () => {
-        // Delete all history from the server
-        await apiCall('/admin/local-history', { method: 'DELETE' })
-            .then(() => {
-                notification.success({
-                    title: t('system:delete_all_history_success'),
-                })
+        // A refused request was reported by apiCall, which then answers with nothing.
+        if (await apiCall('/admin/local-history', { method: 'DELETE' })) {
+            notification.success({
+                title: t('system:delete_all_history_success'),
             })
+        }
     }
 
     const showDeleteAllHistoryConfirm = () => {
@@ -100,10 +99,12 @@ export const System: React.FC = () => {
             title: t('system:confirm_restore_defaults'),
             content: t('system:confirm_restore_defaults_message'),
             onOk: () => {
-                // Logic to restore default settings
+                // A refused request was reported by apiCall, which then answers with nothing.
                 void apiCall('/admin/settings/system', { method: 'DELETE' })
-                    .then(() => {
-                        window.location.reload()
+                    .then(restored => {
+                        if (restored) {
+                            window.location.reload()
+                        }
                     })
             },
         })
