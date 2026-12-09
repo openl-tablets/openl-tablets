@@ -136,18 +136,19 @@ export const ConflictResolutionStep: React.FC<ConflictResolutionStepProps> = ({
         void loadConflictDetails()
     }, [loadConflictDetails])
 
-    // Flatten all files for table
-    const allFiles = useMemo(() => {
+    // The rows of every project, one table for each project folder: two projects may share a name
+    const fileGroups = useMemo(() => {
         const groups = conflictDetails?.conflictGroups || initialConflictGroups
-        return groups.flatMap(group =>
-            group.files.map(filePath => ({
+        return groups.map(group => ({
+            group,
+            files: group.files.map(filePath => ({
                 key: filePath,
                 filePath,
-                fileName: filePath.split('/').pop() || filePath,
-                projectName: group.projectName,
-            }))
-        )
+                fileName: basename(filePath),
+            })),
+        }))
     }, [conflictDetails, initialConflictGroups])
+    const allFiles = useMemo(() => fileGroups.flatMap(({ files }) => files), [fileGroups])
 
     // Check if all conflicts are resolved
     const allResolved = useMemo(() => {
@@ -526,23 +527,20 @@ export const ConflictResolutionStep: React.FC<ConflictResolutionStepProps> = ({
                 <Typography.Text strong className={styles.conflictsHeading}>
                     {t('merge:conflicts.description')}
                 </Typography.Text>
-                {(conflictDetails?.conflictGroups || initialConflictGroups).map(group => {
-                    const groupFiles = allFiles.filter(f => f.projectName === group.projectName)
-                    return (
-                        <div key={group.projectName} style={{ marginBottom: 16 }}>
-                            <Typography.Text strong style={{ display: 'block', marginBottom: 8 }}>
-                                <FolderOutlined style={{ marginRight: 8 }} />
-                                {group.projectName}
-                            </Typography.Text>
-                            <Table
-                                columns={columns}
-                                dataSource={groupFiles}
-                                pagination={false}
-                                size="small"
-                            />
-                        </div>
-                    )
-                })}
+                {fileGroups.map(({ group, files }) => (
+                    <div key={group.projectPath} style={{ marginBottom: 16 }}>
+                        <Typography.Text strong style={{ display: 'block', marginBottom: 8 }}>
+                            <FolderOutlined style={{ marginRight: 8 }} />
+                            {group.projectName || t('merge:scope.outside')}
+                        </Typography.Text>
+                        <Table
+                            columns={columns}
+                            dataSource={files}
+                            pagination={false}
+                            size="small"
+                        />
+                    </div>
+                ))}
             </div>
             {/* Actions - Fixed at bottom */}
             <Space className={styles.actions}>

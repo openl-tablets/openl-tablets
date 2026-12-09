@@ -344,6 +344,32 @@ describe('ConflictResolutionStep', () => {
             expect(screen.getByText('Helper.xlsx')).toBeInTheDocument()
             expect(screen.getByText('Settings.xml')).toBeInTheDocument()
         })
+
+        it('lists each project\'s files under its own folder when two projects share a name', async () => {
+            const sameName: ConflictGroup[] = [
+                { projectName: 'A', projectPath: 'a1', files: ['a1/x.xlsx'] },
+                { projectName: 'A', projectPath: 'a2', files: ['a2/y.xlsx'] },
+            ]
+            const props = defaultProps()
+            props.conflictGroups = sameName
+            await renderAndLoad(props, { ...conflictDetails, conflictGroups: sameName })
+
+            const tables = screen.getAllByRole('table')
+            expect(tables).toHaveLength(2)
+            expect(within(tables[0]!).getAllByRole('row')).toHaveLength(1)
+            expect(within(tables[0]!).getByText('x.xlsx')).toBeInTheDocument()
+            expect(within(tables[1]!).getAllByRole('row')).toHaveLength(1)
+            expect(within(tables[1]!).getByText('y.xlsx')).toBeInTheDocument()
+        })
+
+        it('names the files of no project', async () => {
+            const outside: ConflictGroup[] = [{ projectName: '', projectPath: '', files: ['README.md'] }]
+            const props = defaultProps()
+            props.conflictGroups = outside
+            await renderAndLoad(props, { ...conflictDetails, conflictGroups: outside })
+
+            expect(screen.getByText('merge:scope.outside')).toBeInTheDocument()
+        })
     })
 
     describe('resolution selection', () => {
