@@ -18,15 +18,14 @@ import org.springframework.web.method.support.ModelAndViewContainer;
  * or a {@link GrantedAuthoritySid} based on request parameters.
  */
 @ParametersAreNonnullByDefault
-public class AlcSidValueArgumentResolver implements HandlerMethodArgumentResolver {
+public class AclSidArgumentResolver implements HandlerMethodArgumentResolver {
 
     private static final String PARAM_SID = "sid";
     private static final String PARAM_PRINCIPAL = "principal";
 
     @Override
     public boolean supportsParameter(MethodParameter parameter) {
-        var type = parameter.getParameterType();
-        return type.isAssignableFrom(PrincipalSid.class) && type.isAssignableFrom(GrantedAuthoritySid.class);
+        return Sid.class.equals(parameter.getParameterType());
     }
 
     @Override

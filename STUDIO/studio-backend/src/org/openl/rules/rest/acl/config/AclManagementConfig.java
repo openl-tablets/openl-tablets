@@ -10,7 +10,7 @@ import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.support.TransactionTemplate;
 
 import org.openl.rules.rest.acl.resolver.AclRepositoryIdConverter;
-import org.openl.rules.rest.acl.resolver.AlcSidValueArgumentResolver;
+import org.openl.rules.rest.acl.resolver.AclSidArgumentResolver;
 import org.openl.rules.rest.acl.service.AclProjectsHelper;
 import org.openl.rules.rest.acl.service.AclProjectsHelperImpl;
 import org.openl.rules.rest.acl.service.AclRepositoriesHelper;
@@ -56,8 +56,8 @@ public class AclManagementConfig {
     }
 
     @Bean
-    public AlcSidValueArgumentResolver alcSidValueArgumentResolver() {
-        return new AlcSidValueArgumentResolver();
+    public AclSidArgumentResolver aclSidArgumentResolver() {
+        return new AclSidArgumentResolver();
     }
 
     @Bean
