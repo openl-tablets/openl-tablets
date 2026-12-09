@@ -134,8 +134,12 @@ export const TableEditToolbar: React.FC<TableEditToolbarProps> = ({
 }) => {
     const { t } = useTranslation('repository')
     const { styles, cx } = useStyles()
-    const token = useTheme()
-    const inks = useMemo(() => markInksOf(token, [token.colorBgContainer]), [token])
+    const { colorBgContainer, colorErrorText, colorWarningText, colorSuccessText, colorInfoText } = useTheme()
+    // Worked out again only when one of its colours changes: the theme hands out a new token on every render.
+    const inks = useMemo(
+        () => markInksOf({ colorErrorText, colorWarningText, colorSuccessText, colorInfoText }, [colorBgContainer]),
+        [colorBgContainer, colorErrorText, colorInfoText, colorSuccessText, colorWarningText]
+    )
     // Read here rather than handed down, so the table is not drawn again each time a cell is opened or closed.
     const onMark = useSyncExternalStore(markers.subscribe, markers.get)
 
