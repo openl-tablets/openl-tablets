@@ -399,8 +399,12 @@ public class TableCopyServiceImpl implements TableCopyService {
         var matcher = Pattern.compile("(^|\\s)(" + Pattern.quote(sourceName) + ")(?=\\s|\\(|$)").matcher(header);
         var start = -1;
         while (matcher.find()) {
-            // Keep the last occurrence: a name repeated in the signature must not be mistaken for the declared name.
+            // The name before the parameters is the declared one; a type of a parameter may bear the same name.
+            // Without parameters, keep the last occurrence: a type before the name may bear it too.
             start = matcher.start(2);
+            if (header.substring(matcher.end(2)).stripLeading().startsWith("(")) {
+                break;
+            }
         }
         if (start < 0) {
             throw new BadRequestException("table.copy.name-not-found.message");

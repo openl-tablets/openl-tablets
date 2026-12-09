@@ -481,6 +481,28 @@ class TableCopyServiceTest {
         assertEquals("openl.error.400.table.name.required.message", refused.getErrorCode());
     }
 
+    /** A parameter whose type is named like the rule keeps its type: the copy renames the rule itself. */
+    @Test
+    void aCopyRenamesTheRuleAndNotAParameterTypeOfItsName(@TempDir Path projectDir) throws Exception {
+        var header = "SmartRules Double Rate(String name, Rate rate)";
+        var model = TableTestProjects.projectModel(projectDir, "Rules", sheet -> {
+            TableTestProjects.row(sheet, 0, 0, "Datatype Rate");
+            TableTestProjects.row(sheet, 1, 0, "Double", "value");
+            TableTestProjects.row(sheet, 3, 0, header);
+            TableTestProjects.row(sheet, 4, 0, "Name", "Result");
+            TableTestProjects.row(sheet, 5, 0, "Ann", "1");
+        });
+        var source = TableTestProjects.tableHeaded(model, header);
+
+        service.copyInto(source, "Rate2", null, creator.sheetGridModel(model, "Copies"), model.getTableSyntaxNodes(),
+                null);
+
+        var copy = resolve(projectDir, "Rate2", "Copies").table();
+        assertEquals("SmartRules Double Rate2(String name, Rate rate)",
+                copy.getGridTable().getCell(0, 0).getStringValue());
+        assertNoErrors(projectDir);
+    }
+
     /** A rule, and under it the table of the given header with the rows its kind takes. */
     private static ProjectModel optionallyNamed(Path projectDir, String header) throws Exception {
         return TableTestProjects.projectModel(projectDir, "Rules", sheet -> {
