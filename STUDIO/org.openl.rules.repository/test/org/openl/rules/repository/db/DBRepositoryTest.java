@@ -12,6 +12,7 @@ import java.io.ByteArrayInputStream;
 import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
+import java.util.List;
 
 import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.AfterEach;
@@ -127,6 +128,21 @@ class DBRepositoryTest {
 
         assertEquals("The version '999999' of the file 'project/rules.xlsx' is not found.", error.getMessage());
         assertNull(repository.check(COPY));
+    }
+
+    @Test
+    void list_takes_an_underscore_and_a_percent_literally() throws IOException {
+        repository.save(fileData("a_b/x.txt"), new ByteArrayInputStream(CONTENT));
+        repository.save(fileData("aXb/y.txt"), new ByteArrayInputStream(CONTENT));
+        repository.save(fileData("c%d/x.txt"), new ByteArrayInputStream(CONTENT));
+        repository.save(fileData("cXYd/y.txt"), new ByteArrayInputStream(CONTENT));
+
+        assertEquals(List.of("a_b/x.txt"), namesOf(repository.list("a_b/")));
+        assertEquals(List.of("c%d/x.txt"), namesOf(repository.list("c%d/")));
+    }
+
+    private static List<String> namesOf(List<FileData> files) {
+        return files.stream().map(FileData::getName).toList();
     }
 
     private static byte[] contentOf(@Nullable FileItem item) throws IOException {

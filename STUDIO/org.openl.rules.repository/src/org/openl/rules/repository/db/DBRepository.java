@@ -443,7 +443,7 @@ abstract class DBRepository implements Repository, Closeable {
     }
 
     private String makePathPattern(String path) {
-        return path.replace("$", "$$").replace("%", "$%") + "%";
+        return path.replace("$", "$$").replace("%", "$%").replace("_", "$_") + "%";
     }
 
     private void invokeListener() {
