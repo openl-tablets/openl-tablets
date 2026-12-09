@@ -1,0 +1,38 @@
+package org.openl.excel.parser.sax;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+
+import java.io.ByteArrayInputStream;
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import javax.xml.parsers.ParserConfigurationException;
+import javax.xml.parsers.SAXParserFactory;
+
+import org.junit.jupiter.api.Test;
+import org.xml.sax.SAXException;
+
+class StyleHandlerTest {
+
+    private static MinimalStyleTable read(String xfs) throws ParserConfigurationException, SAXException,
+            IOException {
+        var styles = """
+                <styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">
+                <numFmts count="1"><numFmt numFmtId="164" formatCode="0.000"/></numFmts>
+                <cellXfs>%s</cellXfs>
+                </styleSheet>""".formatted(xfs);
+        var factory = SAXParserFactory.newInstance();
+        factory.setNamespaceAware(true);
+        var handler = new StyleHandler();
+        factory.newSAXParser()
+                .parse(new ByteArrayInputStream(styles.getBytes(StandardCharsets.UTF_8)), handler);
+        return handler.getStyleTable();
+    }
+
+    @Test
+    void aStyleIndexAfterTheLastStyleFallsBackToTheFirstStyle() throws Exception {
+        var table = read("<xf numFmtId=\"164\"/><xf numFmtId=\"0\"/>");
+
+        assertEquals(164, table.getFormat(2).getFormatIndex());
+        assertEquals(164, table.getFormat(-1).getFormatIndex());
+    }
+}

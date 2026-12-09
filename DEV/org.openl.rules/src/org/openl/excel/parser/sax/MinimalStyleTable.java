@@ -26,7 +26,7 @@ public class MinimalStyleTable {
             return null;
         }
 
-        if (styleIndex < 0 || styleIndex > numberFormatIdList.size()) {
+        if (styleIndex < 0 || styleIndex >= numberFormatIdList.size()) {
             styleIndex = 0;
         }
 
