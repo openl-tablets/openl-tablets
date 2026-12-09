@@ -15,7 +15,6 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
 import java.util.Comparator;
-import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -55,7 +54,6 @@ import org.openl.rules.testmethod.TestUnit;
 import org.openl.rules.testmethod.TestUnitsResults;
 import org.openl.rules.testmethod.result.ComparedResult;
 import org.openl.types.IOpenClass;
-import org.openl.types.NullOpenClass;
 import org.openl.types.impl.ThisField;
 
 /**
@@ -254,19 +252,7 @@ public final class TestMojo extends TestsSkippingMojo {
                     var compiledDependency = factory.getDependencyManager().loadDependency(dependency);
                     compiledOpenClass = compiledDependency.getCompiledOpenClass();
                 } catch (OpenLCompilationException e) {
-                    var messages = new LinkedHashSet<OpenLMessage>();
-                    for (OpenLMessage openLMessage : OpenLMessagesUtils.newErrorMessages(e)) {
-                        var message = "Failed to load module '%s': %s"
-                                .formatted(module.getName(), openLMessage.getSummary());
-                        messages.add(new OpenLMessage(message, Severity.ERROR));
-                    }
-                    var oldClassLoader = Thread.currentThread().getContextClassLoader();
-                    Thread.currentThread().setContextClassLoader(classLoader);
-                    try {
-                        compiledOpenClass = new CompiledOpenClass(NullOpenClass.the, messages);
-                    } finally {
-                        Thread.currentThread().setContextClassLoader(oldClassLoader);
-                    }
+                    compiledOpenClass = failedModule(module.getName(), e, classLoader);
                 }
                 var summary = executeTests(compiledOpenClass);
                 runTests += summary.runTests();

@@ -11,7 +11,6 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashSet;
-import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -37,9 +36,6 @@ import org.openl.dependency.CompiledDependency;
 import org.openl.dependency.DependencyType;
 import org.openl.dependency.ResolvedDependency;
 import org.openl.exception.OpenLCompilationException;
-import org.openl.message.OpenLMessage;
-import org.openl.message.OpenLMessagesUtils;
-import org.openl.message.Severity;
 import org.openl.rules.calc.CustomSpreadsheetResultOpenClass;
 import org.openl.rules.calc.SpreadsheetResultOpenClass;
 import org.openl.rules.lang.xls.binding.XlsModuleOpenClass;
@@ -52,7 +48,6 @@ import org.openl.syntax.impl.IdentifierNode;
 import org.openl.types.IOpenClass;
 import org.openl.types.IOpenField;
 import org.openl.types.IOpenMember;
-import org.openl.types.NullOpenClass;
 import org.openl.util.CollectionUtils;
 import org.openl.util.FileUtils;
 import org.openl.util.StringUtils;
@@ -146,19 +141,7 @@ public final class GenerateMojo extends BaseOpenLMojo {
                             .loadDependency(resolvedDependencies.iterator().next());
                     compiledOpenClass = compiledDependency.getCompiledOpenClass();
                 } catch (OpenLCompilationException e) {
-                    Collection<OpenLMessage> messages = new LinkedHashSet<>();
-                    for (OpenLMessage openLMessage : OpenLMessagesUtils.newErrorMessages(e)) {
-                        String message = "Failed to load module '%s': %s"
-                                .formatted(moduleName, openLMessage.getSummary());
-                        messages.add(new OpenLMessage(message, Severity.ERROR));
-                    }
-                    ClassLoader oldClassLoader = Thread.currentThread().getContextClassLoader();
-                    Thread.currentThread().setContextClassLoader(classLoader);
-                    try {
-                        compiledOpenClass = new CompiledOpenClass(NullOpenClass.the, messages);
-                    } finally {
-                        Thread.currentThread().setContextClassLoader(oldClassLoader);
-                    }
+                    compiledOpenClass = failedModule(moduleName, e, classLoader);
                 }
             } else {
                 compiledOpenClass = factory.getCompiledOpenClass();

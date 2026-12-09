@@ -8,6 +8,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
 import java.util.HashSet;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -24,9 +25,15 @@ import org.apache.maven.plugin.descriptor.PluginDescriptor;
 import org.apache.maven.plugins.annotations.Parameter;
 import org.apache.maven.project.MavenProject;
 
+import org.openl.CompiledOpenClass;
+import org.openl.exception.OpenLCompilationException;
+import org.openl.message.OpenLMessage;
+import org.openl.message.OpenLMessagesUtils;
+import org.openl.message.Severity;
 import org.openl.rules.project.instantiation.SimpleProjectEngineFactory;
 import org.openl.rules.project.model.ProjectDescriptor;
 import org.openl.rules.project.model.RulesDeploy;
+import org.openl.types.NullOpenClass;
 import org.openl.util.CollectionUtils;
 import org.openl.util.FileUtils;
 import org.openl.util.ZipUtils;
@@ -168,6 +175,25 @@ abstract class BaseOpenLMojo extends AbstractMojo {
         ZipUtils.extractAll(archive, projectFolder);
         if (!projectFolder.setLastModified(archive.lastModified())) {
             debug("Cannot set the time of '", projectFolder, "', the dependency is extracted again next time.");
+        }
+    }
+
+    /**
+     * Returns the compiled module that failed to load: a module without content, whose errors tell the module and the
+     * cause of the failure.
+     */
+    static CompiledOpenClass failedModule(String moduleName, OpenLCompilationException e, ClassLoader classLoader) {
+        var messages = new LinkedHashSet<OpenLMessage>();
+        for (var openLMessage : OpenLMessagesUtils.newErrorMessages(e)) {
+            var message = "Failed to load module '%s': %s".formatted(moduleName, openLMessage.getSummary());
+            messages.add(new OpenLMessage(message, Severity.ERROR));
+        }
+        var oldClassLoader = Thread.currentThread().getContextClassLoader();
+        Thread.currentThread().setContextClassLoader(classLoader);
+        try {
+            return new CompiledOpenClass(NullOpenClass.the, messages);
+        } finally {
+            Thread.currentThread().setContextClassLoader(oldClassLoader);
         }
     }
 
