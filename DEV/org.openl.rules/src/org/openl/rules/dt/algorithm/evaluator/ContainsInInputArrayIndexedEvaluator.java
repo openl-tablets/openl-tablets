@@ -28,8 +28,8 @@ public class ContainsInInputArrayIndexedEvaluator extends AEqualsIndexedEvaluato
     private final List<ConditionParameter> values;
 
     /**
-     * @param values the column parameters the index is built from; an empty list means the first parameter of the
-     *               condition the index belongs to
+     * @param values the column parameters the index is built from, of columns without formulas; an empty list means
+     *               the first parameter of the condition the index belongs to
      */
     public ContainsInInputArrayIndexedEvaluator(ConditionCasts conditionCasts, List<ConditionParameter> values) {
         super(conditionCasts);
@@ -38,8 +38,7 @@ public class ContainsInInputArrayIndexedEvaluator extends AEqualsIndexedEvaluato
 
     @Override
     public IRuleIndex makeIndex(ICondition condition, IIntIterator it) {
-        if (it.size() < 1 || values.stream().anyMatch(value -> value.condition().hasFormulas())) {
-            // a column with formulas has no value to index until the table is evaluated
+        if (it.size() < 1) {
             return null;
         }
 

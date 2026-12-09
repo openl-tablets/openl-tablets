@@ -130,6 +130,8 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
   in the list); such a condition now selects the right rules, also when a "not in" rule comes before an "in" rule of the
   same value.
 * Fixed a rule whose list cell repeats a value, such as "A, A", being run or collected twice for that value.
+* Fixed a NullPointerException in OpenL Rule Services for a condition such as `contains(codes, code) or contains(codes,
+  linkedCode)` when the other column holds a formula.
 
 ### Server Locale and Charset
 

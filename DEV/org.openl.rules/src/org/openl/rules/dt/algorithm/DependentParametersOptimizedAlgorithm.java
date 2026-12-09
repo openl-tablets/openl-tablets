@@ -195,6 +195,10 @@ class DependentParametersOptimizedAlgorithm {
             IBindingContext bindingContext) {
         var values = factory instanceof ContainsInInputArrayChainFactory chain ? chain.getValues()
                 : List.<ConditionParameter>of();
+        if (values.stream().anyMatch(value -> value.condition().hasFormulas())) {
+            // a column with formulas has no value to index until the table is evaluated
+            return null;
+        }
         var valueType = values.isEmpty() ? conditionParamType
                 : values.getFirst().condition().getParams()[values.getFirst().index()].getType();
         var evaluator = makeContainsInInputArrayEvaluator(expressionType, valueType, values, bindingContext);
