@@ -12,6 +12,8 @@ import java.util.Iterator;
 import java.util.Map;
 import java.util.Set;
 
+import lombok.Synchronized;
+
 import org.openl.exception.OpenLCompilationException;
 import org.openl.rules.OpenlToolAdaptor;
 import org.openl.rules.lang.xls.XlsNodeTypes;
@@ -29,64 +31,59 @@ public class DataBase implements IDataBase {
     private final Object lock = new Object();
 
     @Override
+    @Synchronized("lock")
     public ITable getTable(String name) {
-        synchronized (lock) {
-            return tables.get(name);
-        }
+        return tables.get(name);
     }
 
     @Override
+    @Synchronized("lock")
     public ITable registerTable(String tableName, TableSyntaxNode tsn) throws DuplicatedTableException {
-        synchronized (lock) {
-            var table = getTable(tableName);
+        var table = getTable(tableName);
 
-            if (table != null) {
-                var uri = table.getTableSyntaxNode().getTable().getSource().getUri();
-                var newUri = tsn.getTable().getSource().getUri();
-                if (!uri.equals(newUri)) {
-                    throw new DuplicatedTableException(tableName, tsn);
-                }
-                return table;
+        if (table != null) {
+            var uri = table.getTableSyntaxNode().getTable().getSource().getUri();
+            var newUri = tsn.getTable().getSource().getUri();
+            if (!uri.equals(newUri)) {
+                throw new DuplicatedTableException(tableName, tsn);
             }
-
-            table = makeNewTable(tableName, tsn);
-            tables.put(tableName, table);
-
             return table;
         }
+
+        table = makeNewTable(tableName, tsn);
+        tables.put(tableName, table);
+
+        return table;
     }
 
     @Override
+    @Synchronized("lock")
     public ITable registerNewTable(String tableName, TableSyntaxNode tsn) {
-        synchronized (lock) {
-            var table = makeNewTable(tableName, tsn);
-            tables.put(tableName, table);
+        var table = makeNewTable(tableName, tsn);
+        tables.put(tableName, table);
 
-            return table;
-        }
+        return table;
     }
 
     @Override
+    @Synchronized("lock")
     public Set<ITable> getTables() {
-        synchronized (lock) {
-            return new HashSet<>(this.tables.values());
-        }
+        return new HashSet<>(this.tables.values());
     }
 
     @Override
+    @Synchronized("lock")
     public void registerTable(ITable newTable) throws DuplicatedTableException {
-        synchronized (lock) {
-            var table = getTable(newTable.getName());
-            if (table != null) {
-                var uri = table.getUri();
-                var newUri = newTable.getUri();
-                if (!uri.equals(newUri)) {
-                    throw new DuplicatedTableException(newTable.getName(), newTable.getTableSyntaxNode());
-                }
+        var table = getTable(newTable.getName());
+        if (table != null) {
+            var uri = table.getUri();
+            var newUri = newTable.getUri();
+            if (!uri.equals(newUri)) {
+                throw new DuplicatedTableException(newTable.getName(), newTable.getTableSyntaxNode());
             }
-
-            tables.put(newTable.getName(), newTable);
         }
+
+        tables.put(newTable.getName(), newTable);
     }
 
     protected ITable makeNewTable(String tableName, TableSyntaxNode tsn) {
@@ -105,7 +102,8 @@ public class DataBase implements IDataBase {
     }
 
     @Override
-    public synchronized void clearOddDataForExecutionMode() {
+    @Synchronized("lock")
+    public void clearOddDataForExecutionMode() {
         Iterator<Map.Entry<String, ITable>> itr = tables.entrySet().iterator();
         while (itr.hasNext()) {
             Map.Entry<String, ITable> entry = itr.next();
