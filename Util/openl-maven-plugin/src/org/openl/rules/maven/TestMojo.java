@@ -203,18 +203,11 @@ public final class TestMojo extends TestsSkippingMojo {
         try {
             classLoader = new URLClassLoader(urls, SimpleProjectEngineFactory.class.getClassLoader());
 
-            var builder = new SimpleProjectEngineFactory.SimpleProjectEngineFactoryBuilder<>();
-            if (hasDependencies) {
-                builder.setWorkspace(workspaceFolder.getPath());
-            }
+            var builder = engineFactory(testSourcePath, hasDependencies, classLoader, false, externalParameters);
             if (mainSourcePath != null) {
                 builder.setProjectDependencies(mainSourcePath);
             }
-            SimpleProjectEngineFactory<?> factory = builder.setProject(testSourcePath)
-                    .setClassLoader(classLoader)
-                    .setExecutionMode(false)
-                    .setExternalParameters(externalParameters)
-                    .build();
+            SimpleProjectEngineFactory<?> factory = builder.build();
 
             var openLRules = factory.getCompiledOpenClass();
             return executeTests(openLRules);
@@ -244,18 +237,11 @@ public final class TestMojo extends TestsSkippingMojo {
 
         var urls = toURLs(classpath);
         var classLoader = new URLClassLoader(urls, SimpleProjectEngineFactory.class.getClassLoader());
-        var builder = new SimpleProjectEngineFactory.SimpleProjectEngineFactoryBuilder<>();
+        var builder = engineFactory(testSourcePath, hasDependencies, classLoader, false, externalParameters);
         if (mainSourcePath != null) {
             builder.setProjectDependencies(mainSourcePath);
         }
-        if (hasDependencies) {
-            builder.setWorkspace(workspaceFolder.getPath());
-        }
-        SimpleProjectEngineFactory<?> factory = builder.setProject(testSourcePath)
-                .setClassLoader(classLoader)
-                .setExecutionMode(false)
-                .setExternalParameters(externalParameters)
-                .build();
+        SimpleProjectEngineFactory<?> factory = builder.build();
 
         var queueToReset = new ArrayDeque<ResolvedDependency>();
         for (Module module : modules) {

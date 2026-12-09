@@ -131,16 +131,8 @@ public final class GenerateMojo extends BaseOpenLMojo {
         try {
             classLoader = composeClassLoader();
 
-            SimpleProjectEngineFactory.SimpleProjectEngineFactoryBuilder<?> builder = new SimpleProjectEngineFactory.SimpleProjectEngineFactoryBuilder<>();
-            if (hasDependencies) {
-                builder.setWorkspace(workspaceFolder.getPath());
-            }
-
-            SimpleProjectEngineFactory<?> factory = builder.setProject(sourcePath)
-                    .setClassLoader(classLoader)
-                    .setExecutionMode(true)
-                    .setExternalParameters(externalParameters)
-                    .build();
+            SimpleProjectEngineFactory<?> factory = engineFactory(sourcePath, hasDependencies, classLoader, true,
+                    externalParameters).build();
 
             CompiledOpenClass compiledOpenClass;
             // TODO Support project name

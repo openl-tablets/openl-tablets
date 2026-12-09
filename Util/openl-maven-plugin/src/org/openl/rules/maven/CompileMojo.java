@@ -58,15 +58,8 @@ public final class CompileMojo extends TestsSkippingMojo {
 
             var start = System.nanoTime();
 
-            var builder = new SimpleProjectEngineFactory.SimpleProjectEngineFactoryBuilder<>();
-            if (hasDependencies) {
-                builder.setWorkspace(workspaceFolder.getPath());
-            }
-            SimpleProjectEngineFactory<?> factory = builder.setProject(sourcePath)
-                    .setClassLoader(classLoader)
-                    .setExecutionMode(true)
-                    .setExternalParameters(externalParameters)
-                    .build();
+            SimpleProjectEngineFactory<?> factory = engineFactory(sourcePath, hasDependencies, classLoader, true,
+                    externalParameters).build();
             if (isTestsSkipped()) {
                 // Before the instantiation strategy is built: it takes the modules of the descriptor once.
                 leaveTestsOut(factory.getProjectDescriptor());
@@ -111,15 +104,7 @@ public final class CompileMojo extends TestsSkippingMojo {
      * the execution mode drops.
      */
     private void writeMarkdown(String sourcePath, boolean hasDependencies, ClassLoader classLoader) throws Exception {
-        var builder = new SimpleProjectEngineFactory.SimpleProjectEngineFactoryBuilder<>();
-        if (hasDependencies) {
-            builder.setWorkspace(workspaceFolder.getPath());
-        }
-        var factory = builder.setProject(sourcePath)
-                .setClassLoader(classLoader)
-                .setExecutionMode(false)
-                .setExternalParameters(externalParameters)
-                .build();
+        var factory = engineFactory(sourcePath, hasDependencies, classLoader, false, externalParameters).build();
         var written = MarkdownProjectWriter.write(factory, markdownDirectory.toPath(), leftOutOfCopy(sourcePath));
         info("Markdown     : ", markdownDirectory);
         for (var module : written.converted()) {

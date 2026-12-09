@@ -223,15 +223,7 @@ public final class MigrateMojo extends BaseOpenLMojo {
                                                   boolean hasDependencies,
                                                   ClassLoader classLoader,
                                                   boolean executionMode) {
-        var builder = new SimpleProjectEngineFactory.SimpleProjectEngineFactoryBuilder<>();
-        if (hasDependencies) {
-            builder.setWorkspace(workspaceFolder.getPath());
-        }
-        return builder.setProject(sourcePath)
-                .setClassLoader(classLoader)
-                .setExecutionMode(executionMode)
-                .setExternalParameters(externalParameters)
-                .build();
+        return engineFactory(sourcePath, hasDependencies, classLoader, executionMode, externalParameters).build();
     }
 
     /**

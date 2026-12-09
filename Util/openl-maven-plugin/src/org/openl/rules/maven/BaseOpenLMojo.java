@@ -8,6 +8,7 @@ import java.util.Arrays;
 import java.util.Collection;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.function.Predicate;
 
@@ -22,6 +23,7 @@ import org.apache.maven.plugin.descriptor.PluginDescriptor;
 import org.apache.maven.plugins.annotations.Parameter;
 import org.apache.maven.project.MavenProject;
 
+import org.openl.rules.project.instantiation.SimpleProjectEngineFactory;
 import org.openl.rules.project.model.ProjectDescriptor;
 import org.openl.rules.project.model.RulesDeploy;
 import org.openl.util.CollectionUtils;
@@ -177,6 +179,25 @@ abstract class BaseOpenLMojo extends AbstractMojo {
 
     String getHeader() {
         return getClass().getSimpleName();
+    }
+
+    /**
+     * Returns a builder of the engine of an OpenL project, which reads the OpenL projects it depends on from the
+     * workspace folder when it has any.
+     */
+    SimpleProjectEngineFactory.SimpleProjectEngineFactoryBuilder<Object> engineFactory(String sourcePath,
+                                                                                      boolean hasDependencies,
+                                                                                      ClassLoader classLoader,
+                                                                                      boolean executionMode,
+                                                                                      Map<String, Object> externalParameters) {
+        var builder = new SimpleProjectEngineFactory.SimpleProjectEngineFactoryBuilder<Object>();
+        if (hasDependencies) {
+            builder.setWorkspace(workspaceFolder.getPath());
+        }
+        return builder.setProject(sourcePath)
+                .setClassLoader(classLoader)
+                .setExecutionMode(executionMode)
+                .setExternalParameters(externalParameters);
     }
 
     URL[] toURLs(List<String> files) throws MalformedURLException {
