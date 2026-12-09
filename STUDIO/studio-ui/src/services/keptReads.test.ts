@@ -12,12 +12,12 @@ import {
     readDesignRepositories,
     readFileText,
     readMavenProjects,
-    readModules,
     readProject,
     readProjectFiles,
     readModuleTables,
     readTableWindow,
     readTagTypes,
+    modulesQuery,
     projectMigrationQuery,
     tableDetailsQuery,
     tableTestsQuery,
@@ -168,7 +168,7 @@ describe('the reads kept for the next screen', () => {
         for (const id of ['p1', 'p1', 'p2']) {
             await readProjectFiles(id)
             await readFileText(id, 'rules.xml')
-            await readModules(id, 'main')
+            await queryClient.query(modulesQuery(id, 'main'))
             await queryClient.query(projectMigrationQuery(id))
         }
 
@@ -183,12 +183,12 @@ describe('the reads kept for the next screen', () => {
         vi.mocked(listModules).mockResolvedValueOnce([{ name: 'Main' }] as never)
         vi.mocked(listModules).mockResolvedValueOnce([{ name: 'Feature' }] as never)
 
-        await readModules('p1', 'main')
-        const feature = await readModules('p1', 'feature')
+        await queryClient.query(modulesQuery('p1', 'main'))
+        const feature = await queryClient.query(modulesQuery('p1', 'feature'))
 
         expect(listModules).toHaveBeenCalledTimes(2)
         expect(feature).toEqual([{ name: 'Feature' }])
-        await expect(readModules('p1', 'main')).resolves.toEqual([{ name: 'Main' }])
+        await expect(queryClient.query(modulesQuery('p1', 'main'))).resolves.toEqual([{ name: 'Main' }])
     })
 
     it('drops every kept read on a change made in this tab', async () => {

@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { useQuery } from '@tanstack/react-query'
 import { useNavigate, useParams, useSearchParams } from 'react-router'
 import { useTranslation } from 'react-i18next'
 import { Alert, App, Button, Empty, Skeleton } from 'antd'
@@ -53,15 +54,20 @@ import {
     keptProject,
     keepTableMessages,
     keptTableWindow,
-    readModules,
+    modulesQuery,
     readModuleTables,
     readProject,
     readTableWindow,
 } from '../services/keptReads'
+import { queryClient } from '../services/queryClient'
 import { useLiveProjectChanges } from '../hooks/useLiveProjectChanges'
 import { useReadAgain } from '../hooks/useReadAgain'
+import { useRefetchOn } from '../hooks/useRefetchOn'
 import { errorHandler } from '../utils/errorHandling'
 import { useStyles } from './ModuleWorkspace.styles'
+
+/** The modules of a project whose modules could not be read: none, the same list every time. */
+const NO_MODULES: ModuleInfo[] = []
 
 /**
  * How many rows of a table have to be read for the cell named in A1 notation to be among them, counted from its first
@@ -167,7 +173,6 @@ export const ModuleWorkspace = () => {
     const [loadError, setLoadError] = useState<string | null>(null)
     // Whether the link leads to no project: shown in place of the module.
     const [linkProblem, setLinkProblem] = useState(false)
-    const [modules, setModules] = useState<ModuleInfo[] | null>(null)
     // The editor opens on the tables it read of this module last time, when that read is still trusted: the tree
     // stands at once rather than as a skeleton.
     const [loaded, setLoaded] = useState<{ at: string, other: boolean, round: number, tables: ModuleTable[] } | null>(
@@ -286,7 +291,6 @@ export const ModuleWorkspace = () => {
 
     const projectLoads = useLoadGeneration()
     const projectReadAgain = useReadAgain(projectId)
-    const modulesReadAgain = useReadAgain(projectId)
     const tableReadAgain = useReadAgain(`${projectId} ${selectedId}`)
 
     const load = useCallback(() => {
@@ -375,12 +379,11 @@ export const ModuleWorkspace = () => {
         setPinged(count => count + 1)
     }, [load])
     useLiveProjectChanges(project?.id, readAgainOnPing)
-    useEffect(() => {
-        if (!projectId || closed || !read) {
-            return
-        }
-        readModules(projectId, branch, { fresh: modulesReadAgain() }).then(setModules).catch(() => setModules([]))
-    }, [projectId, branch, closed, read, reloadToken, pinged, modulesReadAgain])
+    const modulesReadable = projectId !== '' && !closed && read
+    const modulesAsked = modulesQuery(projectId, branch)
+    const modulesRead = useQuery({ ...modulesAsked, enabled: modulesReadable }, queryClient)
+    useRefetchOn(modulesAsked.queryKey, modulesRead.refetch, `${reloadToken} ${pinged}`, modulesReadable)
+    const modules = modulesRead.isError ? NO_MODULES : modulesRead.data ?? null
 
     // The tables are read once the module is compiled, so the read answers at once instead of waiting for the
     // compilation to reach it. They are kept under the module they belong to: moving to another module, or to
