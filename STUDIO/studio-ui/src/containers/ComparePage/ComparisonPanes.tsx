@@ -522,7 +522,7 @@ export const ConflictPanes: React.FC<ConflictPanesProps> = ({
                             </>
                         )}
                     >
-                        {combined
+                        {combined && !loading && !error
                             ? <Combined combined={combined} order={versionOrder} />
                             : <NoTable error={error} loading={loading} />}
                     </Pane>

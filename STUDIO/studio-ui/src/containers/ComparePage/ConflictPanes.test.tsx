@@ -141,6 +141,25 @@ describe('ConflictPanes', () => {
         expect(combined).toHaveTextContent('Hello')
     })
 
+    it('drops the table drawn as one while the next one loads or fails to be read', () => {
+        const { unmount } = renderInTheme(
+            <ConflictPanes loading showEqualRows error={null} panes={VERSION_PANES} table={GREETING} view="combined" />)
+        expect(screen.queryByTestId('compare-combined')).toBeNull()
+        unmount()
+
+        renderInTheme(
+            <ConflictPanes
+                showEqualRows
+                error="Cannot read the table"
+                loading={false}
+                panes={VERSION_PANES}
+                table={GREETING}
+                view="combined"
+            />)
+        expect(screen.queryByTestId('compare-combined')).toBeNull()
+        expect(screen.getByText('Cannot read the table')).toBeInTheDocument()
+    })
+
     it('stands their version first when your changes go into their branch', () => {
         const { unmount } = renderInTheme(panes('sides', THEIRS_FIRST_PANES))
         const [first] = screen.getAllByTestId(/^compare-pane-(yours|theirs)$/)
