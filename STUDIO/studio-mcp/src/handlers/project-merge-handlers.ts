@@ -654,15 +654,22 @@ function textOverview(
     return { file, conflicts: conflict, blocks: all.slice(fromConflict > 0 ? Math.max(at - 1, 0) : 0) }
 }
 
-/** The cut of a conflicted text over the size limit of an answer: its leading blocks, continued at a conflict. */
+/**
+ * The cut of a conflicted text over the size limit of an answer: its leading parts, continued at a conflict. A part is a
+ * conflict with the merged lines before it, or the merged lines after the last conflict, so that an answer never holds
+ * the lines before a conflict without the conflict, which reading on from it would answer again.
+ */
 function textTruncation(overview: ReturnType<typeof textOverview>): Truncation {
     const { blocks } = overview
+    const ends = blocks.flatMap((block, index) =>
+        block.kind === 'conflict' || index === blocks.length - 1 ? [index + 1] : [])
+    const endOf = (count: number): number => (count > 0 ? ends[count - 1] : 0)
     return {
-        items: blocks.length,
-        unit: 'blocks',
-        cut: (count) => ({ ...overview, blocks: blocks.slice(0, count) }),
+        items: ends.length,
+        unit: 'parts',
+        cut: (count) => ({ ...overview, blocks: blocks.slice(0, endOf(count)) }),
         next: (count) => {
-            const next = blocks.slice(count).find((block) => block.kind === 'conflict')
+            const next = blocks.slice(endOf(count)).find((block) => block.kind === 'conflict')
             return next ? `continue with fromConflict=${String(next.conflict)}` : 'the rest holds no conflict'
         },
     }

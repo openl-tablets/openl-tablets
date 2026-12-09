@@ -1195,6 +1195,29 @@ describe('project branch and merge handlers', () => {
             expect(response.truncation_message).not.toContain('fromConflict=1')
         })
 
+        it('answers a conflict too large for an answer cut, never the merged lines before it alone', async () => {
+            harness.mockHttp.onGet('/projects/p1/merge/conflicts/text').reply(200, {
+                blocks: [
+                    { kind: 'conflict', ours: 'a\n', base: '', theirs: 'b\n' },
+                    { kind: 'merged', text: 'm\n' },
+                    { kind: 'conflict', ours: `${'o'.repeat(30_000)}\n`, base: '', theirs: 't\n' },
+                    { kind: 'merged', text: 'n\n' },
+                    { kind: 'conflict', ours: 'c\n', base: '', theirs: 'd\n' },
+                ],
+            })
+
+            const response = JSON.parse(textOf(await executeTool('read_merge_conflict', {
+                projectId: 'p1',
+                path: 'notes.txt',
+                fromConflict: 1,
+            }, harness.client)))
+
+            expect(response.truncated).toBe(true)
+            expect(response.data.blocks.map((block: any) => block.conflict)).toContain(1)
+            expect(response.truncation_message).not.toContain('fromConflict=1')
+            expect(response.truncation_message).toContain('fromConflict=2')
+        })
+
         it('refuses decisions that are not one per conflict before resolving anything', async () => {
             harness.mockHttp.onGet('/projects/p1/merge/conflicts').reply(200, {
                 conflictGroups: [{ projectName: 'Rating', files: ['rules.xml'] }],
