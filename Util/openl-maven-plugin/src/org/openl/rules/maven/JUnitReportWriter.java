@@ -166,7 +166,9 @@ class JUnitReportWriter {
                 var throwable = (Throwable) test.getActualResult();
                 start("error");
                 attr("type", throwable.getClass().getName());
-                attr("message", throwable.getMessage());
+                if (throwable.getMessage() != null) {
+                    attr("message", throwable.getMessage());
+                }
                 writeCData(ExceptionUtils.getStackTrace(throwable));
                 end();
             }

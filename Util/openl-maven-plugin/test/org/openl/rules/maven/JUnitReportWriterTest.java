@@ -16,6 +16,8 @@ import java.util.regex.Pattern;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
+import org.openl.rules.testmethod.ITestUnit;
+import org.openl.rules.testmethod.TestStatus;
 import org.openl.rules.testmethod.TestUnitsResults;
 
 class JUnitReportWriterTest {
@@ -41,5 +43,30 @@ class JUnitReportWriterTest {
         var timestamp = LocalDateTime.parse(matcher.group(1));
         assertFalse(timestamp.isBefore(before), timestamp + " is before " + before);
         assertFalse(timestamp.isAfter(after), timestamp + " is after " + after);
+    }
+
+    @Test
+    void writesAnErrorWithoutAMessage() throws Exception {
+        var unit = unit(TestStatus.TR_EXCEPTION);
+        when(unit.getActualResult()).thenReturn(new IllegalStateException());
+
+        var report = write(unit);
+
+        assertTrue(report.contains("<error type=\"java.lang.IllegalStateException\">"), report);
+        assertTrue(report.contains("</testsuite>"), report);
+    }
+
+    private static ITestUnit unit(TestStatus status) {
+        var unit = mock(ITestUnit.class, RETURNS_DEEP_STUBS);
+        when(unit.getResultStatus()).thenReturn(status);
+        when(unit.getTest().getId()).thenReturn("PremiumTest_1");
+        return unit;
+    }
+
+    private String write(ITestUnit unit) throws Exception {
+        var result = mock(TestUnitsResults.class, RETURNS_DEEP_STUBS);
+        when(result.getTestUnits()).thenReturn(List.of(unit));
+        new JUnitReportWriter(dir.toFile()).write("Suite", result);
+        return Files.readString(dir.resolve("TEST-Suite.xml"));
     }
 }
