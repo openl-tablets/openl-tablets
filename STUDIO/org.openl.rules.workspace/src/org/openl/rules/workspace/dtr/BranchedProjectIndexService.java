@@ -30,6 +30,7 @@ import java.util.stream.Collectors;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 import io.swagger.v3.oas.annotations.Parameter;
+import lombok.Synchronized;
 import lombok.extern.slf4j.Slf4j;
 import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
@@ -535,10 +536,9 @@ public final class BranchedProjectIndexService implements AutoCloseable {
         }
 
         /** Whether reading forks must stop: the pass is given up, or a change waits for the next build. */
+        @Synchronized("monitor")
         private boolean forksGiveWay() {
-            synchronized (monitor) {
-                return stopped || abandoned() || dirtyRepository || !dirtyBranches.isEmpty();
-            }
+            return stopped || abandoned() || dirtyRepository || !dirtyBranches.isEmpty();
         }
 
         /**

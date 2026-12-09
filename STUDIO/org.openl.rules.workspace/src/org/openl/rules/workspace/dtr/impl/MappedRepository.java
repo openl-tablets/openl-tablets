@@ -26,6 +26,7 @@ import java.util.stream.Collectors;
 
 import lombok.AccessLevel;
 import lombok.Getter;
+import lombok.Locked;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 import lombok.extern.slf4j.Slf4j;
@@ -447,15 +448,11 @@ public final class MappedRepository implements BranchRepository, Closeable, Fold
      * Lets a rebuild drop the mapping of the folder, which the delegate has written or failed to write. A rebuild
      * that scanned the repository before the write scans it again.
      */
+    @Locked.Write("indexLock")
     private void stopKeepingMapping(FileData folderData) {
-        indexLock.writeLock().lock();
-        try {
-            foldersBeingMapped.remove(folderData);
-            var cache = indexCache.get();
-            indexCache.set(new ProjectIndexCache(cache.index(), cache.lastUpdateTime()));
-        } finally {
-            indexLock.writeLock().unlock();
-        }
+        foldersBeingMapped.remove(folderData);
+        var cache = indexCache.get();
+        indexCache.set(new ProjectIndexCache(cache.index(), cache.lastUpdateTime()));
     }
 
     /** A call of the delegate, whose paths are translated with the given mapping. */
@@ -1126,14 +1123,10 @@ public final class MappedRepository implements BranchRepository, Closeable, Fold
      * Puts the index in use, unless the mapping has changed since the one given was in use. The folders being saved
      * keep their new mapping.
      */
+    @Locked.Write("indexLock")
     private boolean publish(@Nullable ProjectIndexCache scannedOver, ProjectIndex index) {
-        indexLock.writeLock().lock();
-        try {
-            foldersBeingMapped.forEach(folderData -> map(index, folderData));
-            return indexCache.compareAndSet(scannedOver, new ProjectIndexCache(index));
-        } finally {
-            indexLock.writeLock().unlock();
-        }
+        foldersBeingMapped.forEach(folderData -> map(index, folderData));
+        return indexCache.compareAndSet(scannedOver, new ProjectIndexCache(index));
     }
 
     private ProjectIndex updateConfigFile(FileData folderData) {

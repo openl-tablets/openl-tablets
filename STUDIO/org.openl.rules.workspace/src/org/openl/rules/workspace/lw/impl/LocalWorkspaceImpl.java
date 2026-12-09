@@ -16,6 +16,7 @@ import java.util.concurrent.locks.ReentrantLock;
 
 import lombok.AccessLevel;
 import lombok.Getter;
+import lombok.Locked;
 import org.jspecify.annotations.Nullable;
 
 import org.openl.rules.project.abstraction.AProject;
@@ -272,13 +273,9 @@ public class LocalWorkspaceImpl implements LocalWorkspace {
     }
 
     @Override
+    @Locked("refreshLock")
     public void refresh() {
-        refreshLock.lock();
-        try {
-            localProjects.set(loadProjects());
-        } finally {
-            refreshLock.unlock();
-        }
+        localProjects.set(loadProjects());
     }
 
     @Override
