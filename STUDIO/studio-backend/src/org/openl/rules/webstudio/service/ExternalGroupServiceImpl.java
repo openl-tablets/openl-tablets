@@ -8,7 +8,6 @@ import java.util.Map;
 import java.util.Set;
 import java.util.TreeSet;
 import java.util.concurrent.TimeUnit;
-import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 import lombok.RequiredArgsConstructor;
@@ -171,8 +170,8 @@ public class ExternalGroupServiceImpl implements ExternalGroupService {
     public List<Group> findAllForUser(String loginName) {
         return externalGroupDao.findAllForUser(loginName)
                 .stream()
-                .map(ext -> new SimpleGroup(ext.getGroupName(), Set.of()))
-                .collect(Collectors.toList());
+                .<Group>map(ext -> new SimpleGroup(ext.getGroupName(), Set.of()))
+                .toList();
     }
 
     @Override
@@ -180,8 +179,8 @@ public class ExternalGroupServiceImpl implements ExternalGroupService {
     public List<Group> findMatchedForUser(String loginName) {
         return externalGroupDao.findMatchedForUser(loginName)
                 .stream()
-                .map(PrivilegesEvaluator::wrap)
-                .collect(Collectors.toList());
+                .<Group>map(PrivilegesEvaluator::wrap)
+                .toList();
     }
 
     @Override
@@ -189,8 +188,8 @@ public class ExternalGroupServiceImpl implements ExternalGroupService {
     public List<Group> findNotMatchedForUser(String loginName) {
         return externalGroupDao.findNotMatchedForUser(loginName)
                 .stream()
-                .map(ext -> new SimpleGroup(ext.getGroupName(), Set.of()))
-                .collect(Collectors.toList());
+                .<Group>map(ext -> new SimpleGroup(ext.getGroupName(), Set.of()))
+                .toList();
     }
 
     @Override
@@ -204,8 +203,8 @@ public class ExternalGroupServiceImpl implements ExternalGroupService {
     public List<Group> findAllByName(String groupName, int limit) {
         return externalGroupDao.findAllByName(groupName, limit)
                 .stream()
-                .map(ext -> new SimpleGroup(ext, Set.of()))
-                .collect(Collectors.toList());
+                .<Group>map(ext -> new SimpleGroup(ext, Set.of()))
+                .toList();
     }
 
     @Override

@@ -279,7 +279,7 @@ public class UserManagementService {
                 .forEach(group -> announceMembership(AuditAction.GROUP_MEMBER_REMOVED, user, group));
     }
 
-    public Set<String> getCurrentAdminGroups(final Set<Group> groups) {
+    private Set<String> getCurrentAdminGroups(final Set<Group> groups) {
         var groupNames = new HashSet<String>();
 
         for (Group group : groups) {

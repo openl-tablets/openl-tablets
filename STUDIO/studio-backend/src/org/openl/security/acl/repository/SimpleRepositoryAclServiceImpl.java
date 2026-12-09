@@ -220,7 +220,7 @@ public class SimpleRepositoryAclServiceImpl implements SimpleRepositoryAclServic
         aclService.updateAcl(acl);
     }
 
-    protected Map<Sid, List<Permission>> joinSidsAndPermissions(List<Permission> permissions, List<Sid> sids) {
+    private Map<Sid, List<Permission>> joinSidsAndPermissions(List<Permission> permissions, List<Sid> sids) {
         var ret = new HashMap<Sid, List<Permission>>();
         for (Sid sid : sids) {
             ret.put(sid, permissions);

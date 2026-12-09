@@ -79,7 +79,7 @@ final class WebStudioDependencyLoader extends SimpleDependencyLoader {
     @Override
     protected CompiledDependency compileDependency() throws OpenLCompilationException {
         try {
-            var canUnload = ((WebStudioWorkspaceRelatedDependencyManager) getDependencyManager()).isCanUnload();
+            var canUnload = webStudioWorkspaceRelatedDependencyManager.isCanUnload();
             WorkbookLoaders.setCurrentFactory(canUnload ? UnloadableLazyWorkbookLoader::new : GreedyLazyWorkbookLoader::new);
             return super.compileDependency();
         } finally {

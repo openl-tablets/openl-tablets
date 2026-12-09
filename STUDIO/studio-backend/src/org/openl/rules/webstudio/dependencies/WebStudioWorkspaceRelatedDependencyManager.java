@@ -71,6 +71,7 @@ public class WebStudioWorkspaceRelatedDependencyManager extends AbstractDependen
     private volatile boolean paused;
     private final List<BiConsumer<IDependencyLoader, CompiledDependency>> onCompilationCompleteListeners = new CopyOnWriteArrayList<>();
     private final List<BiConsumer<IDependencyLoader, CompiledDependency>> onResetCompleteListeners = new CopyOnWriteArrayList<>();
+    private final Object listenersMutex = new Object();
     @Getter
     private final boolean canUnload;
     private final @Nullable MavenDependencyResolver mavenDependencyResolver;
@@ -411,14 +412,8 @@ public class WebStudioWorkspaceRelatedDependencyManager extends AbstractDependen
         var dependencyLoaders = new HashSet<IDependencyLoader>();
         for (ProjectDescriptor project : projects) {
             try {
-                Collection<Module> modulesOfProject = project.getModules();
-                if (!modulesOfProject.isEmpty()) {
-                    for (final Module m : modulesOfProject) {
-                        var moduleDependencyLoader = new WebStudioDependencyLoader(project,
-                                m,
-                                this);
-                        dependencyLoaders.add(moduleDependencyLoader);
-                    }
+                for (Module m : project.getModules()) {
+                    dependencyLoaders.add(new WebStudioDependencyLoader(project, m, this));
                 }
 
                 var projectDependencyLoader = new WebStudioDependencyLoader(project, null, this);
@@ -557,8 +552,6 @@ public class WebStudioWorkspaceRelatedDependencyManager extends AbstractDependen
             BiConsumer<IDependencyLoader, CompiledDependency> onResetCompleteListener) {
         onResetCompleteListeners.add(onResetCompleteListener);
     }
-
-    private final Object listenersMutex = new Object();
 
     public void fireOnCompilationCompleteListeners(IDependencyLoader dependencyLoader,
                                                    CompiledDependency compiledDependency) {

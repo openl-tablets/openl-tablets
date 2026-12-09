@@ -86,12 +86,12 @@ public final class ProjectCompilationStatus {
 
         private final Set<OpenLMessage> uniqueMessages = new HashSet<>();
 
-        public Builder addModulesCount(Integer count) {
+        public Builder addModulesCount(int count) {
             modulesCount += count;
             return this;
         }
 
-        public Builder addModulesCompiled(Integer count) {
+        public Builder addModulesCompiled(int count) {
             modulesCompiled += count;
             return this;
         }
