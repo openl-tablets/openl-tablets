@@ -138,6 +138,15 @@ describe('UserProfileCompletionModal', () => {
         expect(props.onSave).not.toHaveBeenCalled()
     })
 
+    it('shows the fields left empty, not a failed save', async () => {
+        renderModal()
+
+        await user.click(getSaveButton())
+
+        await waitFor(() => expect(getEmailInput()).toHaveAttribute('aria-invalid', 'true'))
+        expect(screen.queryByText('users:profile_completion.save_failed')).not.toBeInTheDocument()
+    })
+
     it('does not submit a whitespace-only display name', async () => {
         const { props } = renderModal()
 

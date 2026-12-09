@@ -74,8 +74,12 @@ export const UserProfileCompletionModal: React.FC<UserProfileCompletionModalProp
     ], [t])
 
     const handleSave = async () => {
+        // The form shows under each field what is wrong with it.
+        const values = await form.validateFields().catch(() => undefined)
+        if (!values) {
+            return
+        }
         try {
-            const values = await form.validateFields()
             setIsSaving(true)
             setError(null)
 
