@@ -10,8 +10,6 @@ import java.util.TreeMap;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.text.StrSubstitutor;
 
-import org.openl.util.IOUtils;
-
 @Slf4j
 final class Settings {
     private static final String QUERIES_PREFIX = "/openl-db-repository-";
@@ -62,16 +60,12 @@ final class Settings {
             return;
         }
         log.info("Load configuration from '{}'.", resource);
-        var is = resource.openStream();
-        try {
-            var properties = new Properties();
+        var properties = new Properties();
+        try (var is = resource.openStream()) {
             properties.load(is);
-            for (String key : properties.stringPropertyNames()) {
-                queries.put(key, properties.getProperty(key));
-            }
-            is.close();
-        } finally {
-            IOUtils.closeQuietly(is);
+        }
+        for (String key : properties.stringPropertyNames()) {
+            queries.put(key, properties.getProperty(key));
         }
     }
 

@@ -39,25 +39,19 @@ public class DatasourceDBRepository extends DBRepository {
         if (StringUtils.isBlank(uri)) {
             throw new IllegalStateException("Required 'uri' property is not defined.");
         }
-        InitialContext initialContext = createInitialContext();
-
-        RuntimeException exception = null;
+        var initialContext = createInitialContext();
         try {
-            this.dataSource = (DataSource) initialContext.lookup(uri);
+            dataSource = (DataSource) initialContext.lookup(uri);
         } catch (Exception e) {
-            exception = new IllegalStateException("Cannot determine JNDI [ %s ] name".formatted(uri), e);
-            throw exception;
-        } finally {
-            if (exception != null) {
-                try {
-                    initialContext.close();
-                } catch (Exception e) {
-                    exception.addSuppressed(new IllegalStateException("Cannot close JNDI context", e));
-                }
-            } else {
-                closeInitialContext(initialContext);
+            var exception = new IllegalStateException("Cannot determine JNDI [ %s ] name".formatted(uri), e);
+            try {
+                initialContext.close();
+            } catch (Exception closing) {
+                exception.addSuppressed(new IllegalStateException("Cannot close JNDI context", closing));
             }
+            throw exception;
         }
+        closeInitialContext(initialContext);
         if (dataSource == null) {
             throw new IllegalStateException("DataSource is not found in JNDI context by 'uri' : " + uri);
         }

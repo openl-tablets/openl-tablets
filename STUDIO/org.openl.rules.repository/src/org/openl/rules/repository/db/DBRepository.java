@@ -378,12 +378,7 @@ abstract class DBRepository implements Repository, Closeable {
             binder.bind(statement);
             rs = statement.executeQuery();
 
-            var result = reader.read(rs);
-
-            rs.close();
-            statement.close();
-
-            return result;
+            return reader.read(rs);
         } catch (SQLException e) {
             throw new IOException(e);
         } finally {
