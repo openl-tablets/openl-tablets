@@ -29,6 +29,15 @@ class StyleHandlerTest {
     }
 
     @Test
+    void aStyleWithoutANumberFormatHasTheGeneralFormat() throws Exception {
+        var table = read("<xf numFmtId=\"164\"/><xf fontId=\"0\"/>");
+
+        assertEquals("0.000", table.getFormat(0).getFormatString());
+        assertEquals(0, table.getFormat(1).getFormatIndex());
+        assertEquals("General", table.getFormat(1).getFormatString());
+    }
+
+    @Test
     void aStyleIndexAfterTheLastStyleFallsBackToTheFirstStyle() throws Exception {
         var table = read("<xf numFmtId=\"164\"/><xf numFmtId=\"0\"/>");
 

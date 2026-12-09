@@ -15,7 +15,9 @@ public class StyleHandler extends DefaultHandler {
         if ("cellXfs".equals(localName)) {
             startCellXfs = true;
         } else if (startCellXfs && "xf".equals(localName)) {
-            styleTable.addStyle(Integer.parseInt(attributes.getValue("numFmtId")));
+            // The number format of a style is optional: a style without one has the General format.
+            var numFmtId = attributes.getValue("numFmtId");
+            styleTable.addStyle(numFmtId == null ? 0 : Integer.parseInt(numFmtId));
         } else if ("numFmt".equals(localName)) {
             var numFmtId = Integer.parseInt(attributes.getValue("numFmtId"));
             var formatCode = attributes.getValue("formatCode");
