@@ -1,7 +1,7 @@
 package org.openl.studio.projects.validator;
 
 import java.io.IOException;
-import java.util.function.Predicate;
+import java.io.UncheckedIOException;
 import java.util.regex.PatternSyntaxException;
 import javax.annotation.ParametersAreNonnullByDefault;
 import jakarta.annotation.Nullable;
@@ -39,31 +39,30 @@ public class NewBranchValidator implements Validator {
 
     @Override
     public void validate(@Nullable Object target, Errors errors) {
-        Predicate<String> chain = newBranchName -> basicValidation(newBranchName, errors);
-        chain = chain.and(newBranchName -> validateWithCustomPattern(newBranchName, errors));
-        chain = chain.and(newBranchName -> validateWithRepository(newBranchName, errors));
-        chain.test((String) target);
+        var newBranchName = (String) target;
+        if (basicValidation(newBranchName, errors) && validateWithCustomPattern(newBranchName, errors)) {
+            validateWithRepository(newBranchName, errors);
+        }
     }
 
-    private boolean validateWithRepository(String newBranchName, Errors errors) {
+    private void validateWithRepository(String newBranchName, Errors errors) {
         if (!repository.isValidBranchName(newBranchName)) {
             errors.reject("branch.name.invalid.4.message");
-            return false;
+            return;
         }
         try {
             for (String branch : repository.listBranches()) {
                 if (branch.equalsIgnoreCase(newBranchName)) {
                     errors.reject("branch.name.exists.message", new Object[]{newBranchName}, null);
-                    return false;
+                    return;
                 } else if (newBranchName.startsWith(branch + "/")) {
                     errors.reject("branch.name.exists.1.message", new Object[]{newBranchName, branch}, null);
-                    return false;
+                    return;
                 }
             }
         } catch (IOException e) {
-            throw new RuntimeException(e);
+            throw new UncheckedIOException(e);
         }
-        return true;
     }
 
     private boolean validateWithCustomPattern(String newBranchName, Errors errors) {
