@@ -221,8 +221,8 @@ public abstract class Range<T> {
                 return 1;
             }
             var comparison = compare(getLeft(), range.getLeft());
-            if (comparison == 0 && type.left == otherType.left) {
-                return 0;
+            if (comparison != 0 || type.left == otherType.left) {
+                return comparison;
             }
             // Open left bound is greater than closed.
             return type.left == Bound.OPEN ? 1 : -1;
@@ -241,8 +241,8 @@ public abstract class Range<T> {
                 return -1;
             }
             var comparison = compare(getRight(), range.getRight());
-            if (comparison == 0 && type.right == otherType.right) {
-                return 0;
+            if (comparison != 0 || type.right == otherType.right) {
+                return comparison;
             }
             // Open right bound is less than closed.
             return type.right == Bound.OPEN ? -1 : 1;
