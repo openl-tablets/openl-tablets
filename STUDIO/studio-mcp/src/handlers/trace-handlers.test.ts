@@ -612,6 +612,20 @@ describe('trace tools', () => {
         expect(textOf(result)).toContain('83.372')
     })
 
+    it('openl_watch_trace_cells clears its watches when the run fails, so a later trace captures nothing', async () => {
+        harness.mockHttp.onPut(`${projectPath}/trace/breakpoints`).reply(204)
+        harness.mockHttp.onPut(`${projectPath}/trace/watches`).reply(204)
+        harness.mockHttp.onPost(`${projectPath}/trace`).reply(400, { message: 'Invalid input' })
+
+        await expect(executeTool('watch_trace_cells', {
+            projectId,
+            tableId: 'calc_42',
+            cells: ['$BankRating'],
+        }, harness.client)).rejects.toThrow()
+
+        expect(harness.mockHttp.history.put.map(bodyOf)).toEqual([{ uris: [] }, { cells: ['$BankRating'] }, { cells: [] }])
+    })
+
     it.each([
         [false, "The run computed no cell named '$BankRating': check the name"],
         [true, "No value of '$BankRating' was captured before the capture ended"],

@@ -724,14 +724,18 @@ export function registerTraceHandlers(): void {
             // the studio build and retain a large call tree this tool discards). The
             // server caps points per series, so the response is bounded.
             await client.setTraceWatches(args.projectId, args.cells)
-            const stack = await client.startTrace({ ...args, stopAtEntry: false })
-
-            const watch = await client.getTraceWatch(
-                args.projectId,
-                args.withSchema ? undefined : WATCH_FIELDS
-            ).catch((error: unknown) => rethrowTraceStateError(error, 'watch read'))
-            // A watch set stays set for the session: a later trace would capture the cells again, up to the capture limit
-            await client.setTraceWatches(args.projectId, []).catch(() => undefined)
+            const run = async (): Promise<{ stack: Types.DebugStackView, watch: Types.WatchView }> => {
+                const stack = await client.startTrace({ ...args, stopAtEntry: false })
+                const watch = await client.getTraceWatch(
+                    args.projectId,
+                    args.withSchema ? undefined : WATCH_FIELDS
+                ).catch((error: unknown) => rethrowTraceStateError(error, 'watch read'))
+                return { stack, watch }
+            }
+            // A watch set stays set for the session, also after a failed run: a later trace would capture the cells again,
+            // up to the capture limit
+            const { stack, watch } = await run()
+                .finally(() => client.setTraceWatches(args.projectId, []).catch(() => undefined))
 
             // Studio cuts each series to its first points and says so only by its total, and it stops capturing at a
             // limit for the whole run, after which the totals count what was captured: both are told
