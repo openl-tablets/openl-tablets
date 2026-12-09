@@ -71,7 +71,7 @@ public abstract class BaseHibernateDao<T> implements Dao<T> {
         var builder = getSession().getCriteriaBuilder();
         var criteria = builder.createQuery(type);
         var root = criteria.from(type);
-        criteria.select(root).where(builder.equal(root.get(attribute), value)).distinct(true);
+        criteria.select(root).where(builder.equal(root.get(attribute), value));
         var results = getSession().createQuery(criteria).getResultList();
         return results.isEmpty() ? null : results.getFirst();
     }

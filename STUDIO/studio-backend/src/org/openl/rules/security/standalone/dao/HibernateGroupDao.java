@@ -109,7 +109,7 @@ public class HibernateGroupDao extends BaseHibernateDao<Group> implements GroupD
         var builder = getSession().getCriteriaBuilder();
         var criteria = builder.createQuery(String.class);
         var root = criteria.from(Group.class);
-        criteria.select(root.get(NAME)).distinct(true);
+        criteria.select(root.get(NAME));
         return getSession().createQuery(criteria).getResultStream()
                 .collect(Collectors.toSet());
     }
