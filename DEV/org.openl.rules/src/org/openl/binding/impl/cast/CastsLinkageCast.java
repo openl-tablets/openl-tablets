@@ -4,6 +4,9 @@ import java.util.ArrayList;
 import java.util.Objects;
 
 import lombok.Getter;
+import org.jspecify.annotations.Nullable;
+
+import org.openl.vm.IRuntimeEnv;
 
 public final class CastsLinkageCast implements IOpenCast {
 
@@ -35,12 +38,18 @@ public final class CastsLinkageCast implements IOpenCast {
 
     @Override
     public Object convert(Object from) {
+        return convert(from, null);
+    }
+
+    /** Converts the value by each cast in turn, during the same execution. */
+    @Override
+    public Object convert(Object from, @Nullable IRuntimeEnv env) {
         if (from == null) {
             return null;
         }
         var ret = from;
         for (IOpenCast cast : casts) {
-            ret = cast.convert(ret);
+            ret = cast.convert(ret, env);
         }
 
         return ret;

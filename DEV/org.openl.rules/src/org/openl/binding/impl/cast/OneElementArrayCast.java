@@ -8,6 +8,7 @@ import org.jspecify.annotations.Nullable;
 
 import org.openl.types.IOpenClass;
 import org.openl.util.ArrayElements;
+import org.openl.vm.IRuntimeEnv;
 
 final class OneElementArrayCast implements IOpenCast, IOneElementArrayCast {
 
@@ -24,12 +25,17 @@ final class OneElementArrayCast implements IOpenCast, IOneElementArrayCast {
 
     @Override
     public @Nullable Object convert(Object from) {
+        return convert(from, null);
+    }
+
+    @Override
+    public @Nullable Object convert(Object from, @Nullable IRuntimeEnv env) {
         if (from == null) {
             return null;
         }
 
         Object array = Array.newInstance(toComponentType.getInstanceClass(), 1);
-        ArrayElements.set(array, 0, openCast.convert(from));
+        ArrayElements.set(array, 0, openCast.convert(from, env));
         return array;
     }
 

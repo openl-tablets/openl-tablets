@@ -3,6 +3,9 @@ package org.openl.binding.impl.cast;
 import java.util.Objects;
 
 import lombok.Getter;
+import org.jspecify.annotations.Nullable;
+
+import org.openl.vm.IRuntimeEnv;
 
 public class AliasToAliasOpenCast implements IOpenCast, INestedCastOpenCast {
 
@@ -38,5 +41,10 @@ public class AliasToAliasOpenCast implements IOpenCast, INestedCastOpenCast {
     @Override
     public Object convert(Object from) {
         return openCast.convert(from);
+    }
+
+    @Override
+    public Object convert(Object from, @Nullable IRuntimeEnv env) {
+        return openCast.convert(from, env);
     }
 }

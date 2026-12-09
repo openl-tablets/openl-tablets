@@ -83,6 +83,27 @@ class TypeToAliasCastTest {
     }
 
     @Test
+    void theCastsWrappingAnAliasCastLookTheValueUpOnceInAnExecution() {
+        var domain = new CountingDomain(new EnumDomain<>(new Object[]{"Val1"}));
+        var aliasType = new DomainOpenClass("TestDomain", JavaOpenClass.STRING, domain, null, null);
+        var aliasCast = new TypeToAliasCast(aliasType);
+        var env = new SimpleRuntimeEnv();
+        var casts = new IOpenCast[]{
+                new CastsLinkageCast(JavaIdentityCast.NO_CAST, aliasCast),
+                new AliasToAliasOpenCast(aliasCast),
+                new AliasToTypeCast(aliasCast),
+                new OneElementArrayCast(aliasType, aliasCast),
+                new ArrayOneElementCast(aliasType, aliasCast)};
+        var values = new Object[]{"Val1", "Val1", "Val1", "Val1", new String[]{"Val1"}};
+
+        for (var i = 0; i < casts.length; i++) {
+            casts[i].convert(values[i], env);
+            casts[i].convert(values[i], env);
+        }
+        assertEquals(1, domain.lookups);
+    }
+
+    @Test
     void withoutAnEnvironmentEveryValueIsLookedUp() {
         var domain = new CountingDomain(new EnumDomain<>(new Object[]{"Val1"}));
         var cast = new TypeToAliasCast(new DomainOpenClass("TestDomain", JavaOpenClass.STRING, domain, null, null));

@@ -127,7 +127,8 @@ execution has checked lives in its environment, `IRuntimeEnv.getCheckedAliasValu
 keeps behind a `SoftReference`. The check of the arguments a service passes in (`ValidationHandler`), of the
 arguments of a rule (`ExecutableRulesMethod`) and of the arguments a method caller converts (`CastingMethodCaller`),
 the elements of an array (`ArrayCast`) included, goes through it, by `CheckedAliasValues.check` or
-`IOpenCast.convert(from, env)`: the same text or number passed on from rule to rule is looked up once, a mutable value,
+`IOpenCast.convert(from, env)`. A cast that wraps other casts, such as a chain of casts (`CastsLinkageCast`) or the
+cast of a value to an array of one element, passes the environment on to them. The same text or number passed on from rule to rule is looked up once, a mutable value,
 such as a `java.util.Date`, every time (`Cloner.isImmutable` tells the two apart). Other casts, such as the cast of an
 expression, still look the value up.
 

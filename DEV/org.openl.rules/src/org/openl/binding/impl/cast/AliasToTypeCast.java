@@ -1,6 +1,9 @@
 package org.openl.binding.impl.cast;
 
 import lombok.Getter;
+import org.jspecify.annotations.Nullable;
+
+import org.openl.vm.IRuntimeEnv;
 
 final class AliasToTypeCast implements IOpenCast, INestedCastOpenCast {
     private static final AliasToTypeCast INSTANCE = new AliasToTypeCast();
@@ -36,10 +39,11 @@ final class AliasToTypeCast implements IOpenCast, INestedCastOpenCast {
 
     @Override
     public Object convert(Object from) {
-        if (typeCast != null) {
-            from = typeCast.convert(from);
-        }
+        return convert(from, null);
+    }
 
-        return from;
+    @Override
+    public Object convert(Object from, @Nullable IRuntimeEnv env) {
+        return typeCast != null ? typeCast.convert(from, env) : from;
     }
 }

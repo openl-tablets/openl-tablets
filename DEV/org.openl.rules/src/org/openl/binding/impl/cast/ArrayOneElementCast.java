@@ -8,6 +8,7 @@ import org.jspecify.annotations.Nullable;
 
 import org.openl.types.IOpenClass;
 import org.openl.util.ArrayElements;
+import org.openl.vm.IRuntimeEnv;
 
 final class ArrayOneElementCast implements IArrayOneElementCast, IOpenCast {
 
@@ -24,13 +25,18 @@ final class ArrayOneElementCast implements IArrayOneElementCast, IOpenCast {
 
     @Override
     public @Nullable Object convert(Object from) {
+        return convert(from, null);
+    }
+
+    @Override
+    public @Nullable Object convert(Object from, @Nullable IRuntimeEnv env) {
         if (from == null) {
             return null;
         }
 
         if (from.getClass().isArray()) {
             if (Array.getLength(from) == 1) {
-                return openCast.convert(ArrayElements.get(from, 0));
+                return openCast.convert(ArrayElements.get(from, 0), env);
             }
             throw new ClassCastException("""
                     Cannot convert '%s' to '%s'. \
