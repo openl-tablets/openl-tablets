@@ -229,30 +229,36 @@ public class DesignTimeRepositoryController {
     private FileData createFromArchive(Repository repository, String projectName, MultipartFile file,
                                        CreateUpdateProjectModel model) throws IOException {
         final Path archiveTmp = FileUtils.createPrivateTempFile(projectName, ".zip");
-        Lock lock = null;
         try {
-            lock = getLock(repository, model);
             IOUtils.copyAndClose(file.getInputStream(), Files.newOutputStream(archiveTmp));
+            var lock = getLock(repository, model);
+            // Only a lock taken here is released: the lock of another user stays where it is.
             if (!lock.tryLock(getUserName(), 15, TimeUnit.SECONDS)) {
                 throw new IllegalStateException("Cannot create a lock.");
             }
-            validationProvider.validate(model, createUpdateProjectModelValidator);
-            validationProvider.validate(archiveTmp, zipArchiveValidator);
-            var folderAcl = projectCreationService.folderAcl(repository,
-                    zipProjectSaveStrategy.folderOf(repository, model));
-            var data = zipProjectSaveStrategy.save(repository, model, archiveTmp);
-            var project = new AProject(repository, data);
-            projectCreationService.finishArchiveUpload(project, model.isOverwrite(), folderAcl);
-            projectCreationService.registerExtensibleTags(project);
-            projectCreationService.awaitProjectVisibility(repository);
-            projectCreationService.refreshWorkspaceAfterDesignChange();
-            return data;
-        } finally {
-            FileUtils.deleteQuietly(archiveTmp);
-            if (lock != null) {
+            try {
+                return saveArchive(repository, model, archiveTmp);
+            } finally {
                 lock.unlock();
             }
+        } finally {
+            FileUtils.deleteQuietly(archiveTmp);
         }
+    }
+
+    private FileData saveArchive(Repository repository, CreateUpdateProjectModel model, Path archiveTmp)
+            throws IOException {
+        validationProvider.validate(model, createUpdateProjectModelValidator);
+        validationProvider.validate(archiveTmp, zipArchiveValidator);
+        var folderAcl = projectCreationService.folderAcl(repository,
+                zipProjectSaveStrategy.folderOf(repository, model));
+        var data = zipProjectSaveStrategy.save(repository, model, archiveTmp);
+        var project = new AProject(repository, data);
+        projectCreationService.finishArchiveUpload(project, model.isOverwrite(), folderAcl);
+        projectCreationService.registerExtensibleTags(project);
+        projectCreationService.awaitProjectVisibility(repository);
+        projectCreationService.refreshWorkspaceAfterDesignChange();
+        return data;
     }
 
     // The method takes every field of the project creation form.

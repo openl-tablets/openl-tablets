@@ -14,6 +14,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import java.io.ByteArrayInputStream;
+import java.io.IOException;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
@@ -27,6 +28,7 @@ import org.springframework.security.authentication.TestingAuthenticationToken;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.multipart.MultipartFile;
 
+import org.openl.rules.lock.LockManager;
 import org.openl.rules.project.abstraction.AProject;
 import org.openl.rules.project.abstraction.ProjectStatus;
 import org.openl.rules.project.abstraction.RulesProject;
@@ -364,6 +366,29 @@ class DesignTimeRepositoryControllerTest {
         verify(projectCreationService).finishArchiveUpload(any(AProject.class), eq(false), any());
         verify(projectCreationService).registerExtensibleTags(any(AProject.class));
         verify(projectCreationService, never()).refreshWorkspaceAfterDesignChange();
+    }
+
+    /** A failed upload leaves alone the lock of the project that another user holds. */
+    @Test
+    void failedArchiveUploadKeepsTheLockOfAnotherUser() throws Exception {
+        var lock = new LockManager(Path.of("target", "locks", "api"))
+                .getLock(REPOSITORY_ID + "/[branches]/" + BRANCH + "/Project");
+        assertTrue(lock.tryLock("other"));
+        try {
+            var archive = mock(MultipartFile.class);
+            when(archive.getOriginalFilename()).thenReturn("Project.zip");
+            when(archive.getInputStream()).thenThrow(new IOException("Upload is broken"));
+            var archives = List.of(archive);
+
+            assertThrows(IOException.class,
+                    () -> controller.createProject(repository, "Project", null, "comment", archives, null,
+                            null, null, "Models", "rules/Models.xlsx", "Algorithms", "rules/Algorithms.xlsx",
+                            false, null, null, false));
+
+            assertEquals("other", lock.info().getLockedBy());
+        } finally {
+            lock.forceUnlock();
+        }
     }
 
     @Test
