@@ -87,6 +87,7 @@ import org.openl.studio.projects.service.trace.TraceHighlightService;
 import org.openl.studio.projects.service.trace.TraceParameterRegistry;
 import org.openl.studio.projects.service.trace.TraceTreeSnapshot;
 import org.openl.types.IOpenMethod;
+import org.openl.util.StringUtils;
 
 /**
  * REST controller for the interactive trace debugger.
@@ -154,6 +155,9 @@ public class ProjectsTraceDebugController {
         refuseIfNotCompiled(projectModel, table, method, currentOpenedModule);
         if (method == null) {
             throw new NotFoundException("table.message");
+        }
+        if (method instanceof TestSuiteMethod testSuiteMethod && StringUtils.isNotBlank(testRanges)) {
+            TestCaseRanges.requireKnownCases(testSuiteMethod, testRanges);
         }
 
         // The session id lets a client tell this session's status events from a stale session's — sessions

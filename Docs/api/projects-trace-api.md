@@ -156,6 +156,8 @@ missing trailing values remain unset. The body is parsed by `TableInputParserSer
 
 **Errors**:
 
+- `400 Bad Request` (`tests.run.range.unknown-case.message`) — `testRanges` names a case the test table does not
+  have. The message names the case.
 - `404 Not Found` (`table.message`) — the table or its method is not found.
 - `409 Conflict` (`trace.table.compile.errors.message`) — the table has compilation errors, or, for a test table,
   a table it tests has. The errors are read from the whole project, or from the module named by `fromModule`. The
@@ -919,6 +921,7 @@ message code of the table below; see [Errors](README.md#errors).
 
 | Scenario | Status | Message code |
 | --- | --- | --- |
+| Test case range names a case the test table does not have (start) | `400` | `tests.run.range.unknown-case.message` |
 | Table or method not found (start) | `404` | `table.message` |
 | Table, or a table it tests, does not compile (start) | `409` | `trace.table.compile.errors.message` |
 | No active session | `404` | `trace.execution.task.message` |

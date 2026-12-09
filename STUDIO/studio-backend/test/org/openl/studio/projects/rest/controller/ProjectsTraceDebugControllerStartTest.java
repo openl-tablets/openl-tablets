@@ -28,6 +28,7 @@ import org.openl.rules.ui.ProjectModel;
 import org.openl.rules.workspace.ProjectId;
 import org.openl.rules.workspace.ProjectIds;
 import org.openl.rules.workspace.uw.UserWorkspace;
+import org.openl.studio.common.exception.BadRequestException;
 import org.openl.studio.common.exception.ConflictException;
 import org.openl.studio.common.exception.NotFoundException;
 import org.openl.studio.projects.messaging.SocketDebugListenerFactory;
@@ -258,8 +259,24 @@ class ProjectsTraceDebugControllerStartTest {
         verify(projectModel, never()).getTableByUri(any());
     }
 
+    @Test
+    void startTrace_refusesACaseTheTestTableDoesNotHave() {
+        givenTestTable(null, methodWrittenAt(TARGET_URI));
+        var suite = (TestSuiteMethod) projectModel.getMethod(TABLE_URI);
+        when(suite.getIndices("999")).thenThrow(new IllegalArgumentException("Test case '999' is not found."));
+
+        var refused = assertThrows(BadRequestException.class, () -> startTrace(null, "999"));
+
+        assertEquals("openl.error.400.tests.run.range.unknown-case.message", refused.getErrorCode());
+        assertNothingStarted();
+    }
+
     private void startTrace(String fromModule) {
-        controller.startTrace(project, TABLE_ID, null, fromModule, true, false, false, true, true, 20,
+        startTrace(fromModule, null);
+    }
+
+    private void startTrace(String fromModule, String testRanges) {
+        controller.startTrace(project, TABLE_ID, testRanges, fromModule, true, false, false, true, true, 20,
                 StackViewMode.FULL, false, INPUT);
     }
 
