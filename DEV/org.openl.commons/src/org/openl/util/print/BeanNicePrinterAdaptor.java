@@ -40,7 +40,7 @@ public class BeanNicePrinterAdaptor extends NicePrinterAdaptor {
         for (PropertyDescriptor descriptor : propertyDescriptors) {
             try {
                 var propertyName = descriptor.getDisplayName();
-                if (!"class".endsWith(propertyName)) {// skip field "class"
+                if (!"class".equals(propertyName) && descriptor.getReadMethod() != null) {
                     var propertyValue = descriptor.getReadMethod().invoke(obj, EMPTY);
                     fieldMap.put(propertyName, propertyValue);
                 }

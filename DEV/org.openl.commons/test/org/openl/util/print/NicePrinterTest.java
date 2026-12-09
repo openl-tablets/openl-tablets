@@ -2,6 +2,7 @@ package org.openl.util.print;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.List;
 import java.util.Objects;
@@ -29,6 +30,13 @@ class NicePrinterTest {
         assertEquals(2, printed.split("name=value1", -1).length - 1, printed);
     }
 
+    @Test
+    void printsAPropertyWhoseNameEndsClass() {
+        var printed = printBean(new Ass("value1"));
+
+        assertTrue(printed.contains("ass=value1"), printed);
+    }
+
     private static String printBean(Object bean) {
         var printer = new NicePrinter();
         printer.print(bean, new BeanNicePrinterAdaptor());
@@ -49,5 +57,11 @@ class NicePrinterTest {
         public int hashCode() {
             return Objects.hashCode(name);
         }
+    }
+
+    @RequiredArgsConstructor
+    @Getter
+    public static final class Ass {
+        private final String ass;
     }
 }
