@@ -1,7 +1,5 @@
 package org.openl.rules.security.standalone.dao;
 
-import java.util.List;
-
 import org.springframework.transaction.annotation.Transactional;
 
 import org.openl.rules.security.standalone.persistence.UserSetting;
@@ -15,37 +13,21 @@ public class HibernateUserSettingDao extends BaseHibernateDao<UserSetting> imple
     @Override
     @Transactional
     public UserSetting getProperty(String login, String key) {
-        return findProperty(login, key);
+        return getSession().find(UserSetting.class, new UserSettingId(login, key));
     }
 
     @Override
     @Transactional
     public void setProperty(String login, String key, String value) {
-        var session = getSession();
-        var property = findProperty(login, key);
+        var property = getProperty(login, key);
         if (property == null) {
             property = new UserSetting();
             property.setId(new UserSettingId(login, key));
             property.setSettingValue(value);
-            session.persist(property);
+            getSession().persist(property);
         } else {
             property.setSettingValue(value);
-            if (!session.contains(property)) {
-                session.merge(property);
-            }
         }
-    }
-
-    private UserSetting findProperty(String login, String key) {
-        var builder = getSession().getCriteriaBuilder();
-        var criteria = builder.createQuery(UserSetting.class);
-        var u = criteria.from(UserSetting.class);
-        criteria.select(u)
-                .where(builder.and(builder.equal(u.get("id").get(LOGIN_NAME), login),
-                        builder.equal(u.get("id").get(SETTING_KEY), key)))
-                .distinct(true);
-        List<UserSetting> results = getSession().createQuery(criteria).getResultList();
-        return results.isEmpty() ? null : results.getFirst();
     }
 
     @Override
