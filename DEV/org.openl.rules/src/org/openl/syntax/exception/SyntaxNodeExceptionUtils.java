@@ -1,6 +1,9 @@
 package org.openl.syntax.exception;
 
+import java.util.regex.Pattern;
+
 import lombok.extern.slf4j.Slf4j;
+import org.jspecify.annotations.Nullable;
 
 import org.openl.source.IOpenSourceCodeModule;
 import org.openl.syntax.ISyntaxNode;
@@ -8,6 +11,11 @@ import org.openl.util.text.ILocation;
 
 @Slf4j
 public final class SyntaxNodeExceptionUtils {
+
+    /**
+     * The message the JVM gives a failed cast: {@code class A cannot be cast to class B (...)}.
+     */
+    private static final Pattern CLASS_CAST = Pattern.compile("(?:class )?(\\S+) cannot be cast to (?:class )?(\\S+)");
 
     private SyntaxNodeExceptionUtils() {
     }
@@ -56,15 +64,14 @@ public final class SyntaxNodeExceptionUtils {
         return message == null ? type.getSimpleName() : message;
     }
 
-    private static String classCastMessage(String msg) {
-        if (msg.startsWith("class ")) {
-            msg = msg.substring("class ".length());
+    private static @Nullable String classCastMessage(@Nullable String msg) {
+        if (msg == null) {
+            return null;
         }
-        if (msg.contains(" (")) {
-            msg = msg.substring(0, msg.indexOf(" ("));
+        var matcher = CLASS_CAST.matcher(msg);
+        if (!matcher.lookingAt()) {
+            return msg;
         }
-        var classFrom = msg.substring(0, msg.indexOf(' '));
-        var classTo = msg.substring(msg.lastIndexOf(' ') + 1);
-        return "Class '%s' cannot be cast to class '%s'.".formatted(classFrom, classTo);
+        return "Class '%s' cannot be cast to class '%s'.".formatted(matcher.group(1), matcher.group(2));
     }
 }
