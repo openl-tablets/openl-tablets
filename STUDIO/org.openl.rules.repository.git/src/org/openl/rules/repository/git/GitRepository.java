@@ -694,8 +694,8 @@ public class GitRepository implements BranchRepository, IgnoringRepository, Clos
 
             var shouldFastForward = gitRoot.remote() && !gitRoot.empty();
             if (shouldFastForward) {
-                try (var repository = Git.open(getLocalGitRoot()).getRepository()) {
-                    configureBuiltInLFS(repository);
+                try {
+                    configureBuiltInLFS(git().getRepository());
 
                     initLfsCredentials();
                     var fetchResult = fetchAll();
