@@ -41,7 +41,7 @@ import org.openl.types.IOpenMethod;
 public class MethodNodeBinder extends ANodeBinder {
 
 
-    protected IMethodCaller processFoundMethodCaller(IMethodCaller methodCaller) {
+    private static IMethodCaller processFoundMethodCaller(IMethodCaller methodCaller) {
         if (methodCaller instanceof MultiCallOpenMethod multiCall && isParallel(multiCall.getSourceMethod())) {
             return new MultiCallOpenMethodMT(multiCall);
         }
@@ -212,7 +212,7 @@ public class MethodNodeBinder extends ANodeBinder {
         return null;
     }
 
-    private boolean isParallel(IOpenMethod openMethod) {
+    private static boolean isParallel(IOpenMethod openMethod) {
         var parallel = false;
         if (openMethod instanceof ITablePropertiesMethod) {
             var tablePropertiesMethod = (ITablePropertiesMethod) openMethod.getMethod();
@@ -243,22 +243,16 @@ public class MethodNodeBinder extends ANodeBinder {
         var childrenAmount = methodArguments.length;
         var parametersAmount = Math.min(parameterTypes.length, childrenAmount);
         for (var index = 0; index < parametersAmount; index++) {
-            validateArgument(methodArguments[index], parameterTypes[index], bindingContext);
+            BindHelper.validateDomainValue(methodArguments[index], parameterTypes[index], bindingContext);
         }
         // In case if last parameter is var args, validate extra arguments against the component type
         if (childrenAmount > parametersAmount) {
             var lastParamType = parameterTypes[parametersAmount - 1];
             var varargType = lastParamType.isArray() ? lastParamType.getComponentClass() : lastParamType;
             for (var j = parametersAmount; j < childrenAmount; j++) {
-                validateArgument(methodArguments[j], varargType, bindingContext);
+                BindHelper.validateDomainValue(methodArguments[j], varargType, bindingContext);
             }
         }
-    }
-
-    private void validateArgument(IBoundNode methodArgumentNode,
-                                  IOpenClass parameterType,
-                                  IBindingContext bindingContext) {
-        BindHelper.validateDomainValue(methodArgumentNode, parameterType, bindingContext);
     }
 
     private FieldBoundNode bindAsFieldBoundNode(ISyntaxNode methodNode,
