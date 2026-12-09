@@ -143,8 +143,6 @@ public class ConstantsTableBoundNode implements IMemberBoundNode {
             objectValue = evaluateFormula(cxt, constantType, constantName, defaultValueSrc);
         } else if (String.class == constantType.getInstanceClass() || value == null) {
             objectValue = value;
-        } else if (constantType.getName().startsWith("[[")) {
-            BindHelper.processError("Multi-dimensional arrays are not supported.", defaultValueSrc, cxt);
         } else {
             try {
                 objectValue = RuleRowHelper.loadNativeValue(row.getColumn(2).getCell(0, 0), constantType);

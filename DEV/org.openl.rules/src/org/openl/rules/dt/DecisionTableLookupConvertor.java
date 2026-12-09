@@ -114,9 +114,7 @@ public class DecisionTableLookupConvertor {
                                                            int @NonNull [] hConditionRows,
                                                            @NonNull IGridTable lookupValuesTable,
                                                            @Nullable Integer lookupValuesTableHeight,
-                                                           int retTableWidth) throws OpenLCompilationException {
-        validateRetColumn(headerRow);
-
+                                                           int retTableWidth) {
         if (lookupValuesTableHeight == null) {
             lookupValuesTableHeight = lookupValuesTable.getHeight();
         }
@@ -227,21 +225,6 @@ public class DecisionTableLookupConvertor {
         }
         hcOffsets.addAll(retOffsets);
         return hcOffsets.stream().mapToInt(Integer::intValue).toArray();
-    }
-
-    private void validateRetColumn(ILogicalTable headerRow) throws OpenLCompilationException {
-        var ncol = headerRow.getSource().getWidth();
-        for (var columnIndex = 0; columnIndex < ncol; columnIndex++) {
-            var headerStr = headerRow.getSource().getCell(columnIndex, 0).getStringValue();
-            if (headerStr != null) {
-                headerStr = headerStr.toUpperCase(Locale.ROOT);
-                if (DecisionTableHelper.isValidRetHeader(headerStr) || DecisionTableHelper
-                        .isValidCRetHeader(headerStr)) {
-                    return;
-                }
-            }
-        }
-        throw new OpenLCompilationException("RET or CRET column is mandatory for Lookup table.");
     }
 
     /**
