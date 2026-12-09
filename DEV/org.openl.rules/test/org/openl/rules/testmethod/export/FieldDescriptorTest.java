@@ -31,6 +31,16 @@ class FieldDescriptorTest {
                 fields.getLast().getChildren().stream().map(field -> field.getField().getName()).toList());
     }
 
+    /** A field is described by a value that is the text "null", where another case holds no value. */
+    @Test
+    void describesFieldHoldingNullText() {
+        var fields = FieldDescriptor.nonEmptyFields(JavaOpenClass.getOpenClass(Cell.class),
+                List.of(cell(null), cell("null")),
+                true);
+
+        assertEquals(List.of("code"), fields.stream().map(field -> field.getField().getName()).toList());
+    }
+
     private static Cell cell(String code) {
         var cell = new Cell();
         cell.setCode(code);

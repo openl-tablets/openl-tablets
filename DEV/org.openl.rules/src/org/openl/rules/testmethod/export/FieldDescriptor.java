@@ -43,13 +43,7 @@ class FieldDescriptor {
      * @return fields from all test results(values) based on boolean flag.
      */
     static List<FieldDescriptor> nonEmptyFields(IOpenClass type, List<?> values, Boolean skipEmptyParameters) {
-        var coveredFields = new HashSet<String>();
-        return nonEmptyFieldsForFlatten(type,
-                ExportUtils.flatten(values),
-                skipEmptyParameters,
-                coveredFields,
-                "",
-                Set.of());
+        return nonEmptyFieldsForFlatten(type, ExportUtils.flatten(values), skipEmptyParameters, Set.of());
     }
 
     // Null marks a simple value that takes one column; an empty list is a type without fields to export.
@@ -57,8 +51,6 @@ class FieldDescriptor {
     private static List<FieldDescriptor> nonEmptyFieldsForFlatten(IOpenClass type,
                                                                   List<?> values,
                                                                   Boolean skipEmptyParameters,
-                                                                  Set<String> coveredFields,
-                                                                  String path,
                                                                   Set<IOpenClass> outerTypes) {
         type = OpenClassUtils.getRootComponentClass(type);
 
@@ -74,7 +66,7 @@ class FieldDescriptor {
             if (field.getType().equals(CLASS)) {
                 continue;
             }
-            var fieldDescriptor = describeField(field, values, skipEmptyParameters, coveredFields, path, typesAbove);
+            var fieldDescriptor = describeField(field, values, skipEmptyParameters, typesAbove);
             if (fieldDescriptor != null) {
                 result.add(fieldDescriptor);
             }
@@ -86,8 +78,7 @@ class FieldDescriptor {
     }
 
     /**
-     * Describes a field by its first value that is not covered yet. An empty value is skipped when empty parameters
-     * are skipped.
+     * Describes a field by its first value. An empty value is skipped when empty parameters are skipped.
      *
      * <p>A field holding no value whose type is the type of an object above it takes one column: its fields would
      * lead to the same type again, without end.
@@ -97,22 +88,17 @@ class FieldDescriptor {
     private static @Nullable FieldDescriptor describeField(IOpenField field,
                                                  List<?> values,
                                                  Boolean skipEmptyParameters,
-                                                 Set<String> coveredFields,
-                                                 String path,
                                                  Set<IOpenClass> typesAbove) {
-        var childFieldValues = ExportUtils.flatten(ExportUtils.fieldValues(values, field));
-        String newPath = path.isEmpty() ? field.getName() : path + "." + field.getName();
-
         for (Object value : values) {
             Object fieldValue = value == null ? null : field.get(value, null);
-            var uncovered = coveredFields.add(newPath + (fieldValue != null ? fieldValue.toString() : "null"));
-            if (uncovered && (!Boolean.TRUE.equals(skipEmptyParameters)
-                    || SKIP_EMPTY_PARAMETER_FILTER.test(field.getType(), fieldValue))) {
+            if (!Boolean.TRUE.equals(skipEmptyParameters)
+                    || SKIP_EMPTY_PARAMETER_FILTER.test(field.getType(), fieldValue)) {
                 var fieldType = fieldValue instanceof Collection<?> collection
                         ? CastToWiderType.defineCollectionWiderType(collection)
                         : field.getType();
+                var childFieldValues = ExportUtils.flatten(ExportUtils.fieldValues(values, field));
                 return new FieldDescriptor(field,
-                        childrenOf(fieldType, childFieldValues, skipEmptyParameters, coveredFields, newPath, typesAbove));
+                        childrenOf(fieldType, childFieldValues, skipEmptyParameters, typesAbove));
             }
         }
         return null;
@@ -126,8 +112,6 @@ class FieldDescriptor {
     private static @Nullable List<FieldDescriptor> childrenOf(IOpenClass fieldType,
                                                     List<?> childFieldValues,
                                                     Boolean skipEmptyParameters,
-                                                    Set<String> coveredFields,
-                                                    String path,
                                                     Set<IOpenClass> typesAbove) {
         var repeatsATypeAbove = typesAbove.contains(OpenClassUtils.getRootComponentClass(fieldType))
                 && childFieldValues.stream().allMatch(Objects::isNull);
@@ -135,8 +119,6 @@ class FieldDescriptor {
                 : nonEmptyFieldsForFlatten(fieldType,
                         childFieldValues,
                         skipEmptyParameters,
-                        coveredFields,
-                        path,
                         typesAbove);
     }
 

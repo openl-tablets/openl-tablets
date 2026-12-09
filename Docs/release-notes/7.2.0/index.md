@@ -435,6 +435,8 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
   a path parameter is not the first parameter of the method.
 * Fixed editing a date cell resetting its date format to m/d/yy and adding a new cell style to the workbook on every
   edit.
+* Fixed exported test results leaving out a field when "skip empty parameters" is on, one test case has no value in it
+  and another holds the text "null".
 
 ### OpenL Rule Services
 
