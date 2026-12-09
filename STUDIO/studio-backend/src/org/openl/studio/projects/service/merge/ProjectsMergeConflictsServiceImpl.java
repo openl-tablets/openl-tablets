@@ -916,27 +916,11 @@ public class ProjectsMergeConflictsServiceImpl implements ProjectsMergeConflicts
             var rulesXmlFile = projectPath + "/rules.xml";
 
             try (var fileItem = repository.read(rulesXmlFile)) {
-                if (fileItem != null) {
-                    ProjectDescriptor descriptor = ProjectDescriptor.read(fileItem.getStream());
-                    var modules = new LinkedHashMap<String, Module>();
-
-                    // Add existing modules
-                    modules.putAll(descriptor.getModules()
-                            .stream()
-                            .collect(Collectors.toMap(Module::getRulesRootPath, m -> m)));
-
-                    // Add new modules
-                    var added = false;
-                    for (Module module : entry.getValue()) {
-                        added |= modules.putIfAbsent(module.getRulesRootPath(), module) == null;
-                    }
-
-                    // A descriptor declaring every module already is left as it is: rewriting it changes nothing.
-                    if (added) {
-                        descriptor.setModules(new ArrayList<>(modules.values()));
-                        files.add(new FileItem(rulesXmlFile,
-                                new ByteArrayInputStream(descriptor.toBytes())));
-                    }
+                // A descriptor that cannot be read is left as it is: the resolution is committed already.
+                var descriptor = fileItem == null ? null : ProjectDescriptor.read(fileItem.getStream(), rulesXmlFile);
+                // A descriptor declaring every module already is left as it is: rewriting it changes nothing.
+                if (descriptor != null && appendModules(descriptor, entry.getValue())) {
+                    files.add(new FileItem(rulesXmlFile, new ByteArrayInputStream(descriptor.toBytes())));
                 }
             }
         }
@@ -955,6 +939,28 @@ public class ProjectsMergeConflictsServiceImpl implements ProjectsMergeConflicts
             }
         }
         return null;
+    }
+
+    /**
+     * Declares the modules a descriptor misses. The modules it declares keep their order, and the missing ones follow
+     * them.
+     *
+     * @return whether any module was missing
+     */
+    private static boolean appendModules(ProjectDescriptor descriptor, List<Module> modulesToAppend) {
+        var modules = new ArrayList<>(descriptor.getModules());
+        var paths = modules.stream().map(Module::getRulesRootPath).collect(Collectors.toSet());
+        var added = false;
+        for (Module module : modulesToAppend) {
+            if (paths.add(module.getRulesRootPath())) {
+                modules.add(module);
+                added = true;
+            }
+        }
+        if (added) {
+            descriptor.setModules(modules);
+        }
+        return added;
     }
 
     private @Nullable Module getModule(FileItem fileItem, String moduleInternalPath) throws IOException {

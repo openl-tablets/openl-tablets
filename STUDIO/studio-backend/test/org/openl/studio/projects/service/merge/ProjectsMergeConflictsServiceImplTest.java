@@ -47,6 +47,8 @@ import org.mockito.ArgumentMatcher;
 import org.openl.rules.project.abstraction.AProject;
 import org.openl.rules.project.abstraction.AProjectFolder;
 import org.openl.rules.project.abstraction.RulesProject;
+import org.openl.rules.project.model.Module;
+import org.openl.rules.project.model.ProjectDescriptor;
 import org.openl.rules.repository.api.BranchRepository;
 import org.openl.rules.repository.api.ChangesetType;
 import org.openl.rules.repository.api.ConflictResolveData;
@@ -1287,6 +1289,42 @@ class ProjectsMergeConflictsServiceImplTest {
                 new FileChange("rules/rules.xml", FileChange.Kind.MODIFIED)), outcome.changes());
     }
 
+    /** A module the resolution declares again is appended after the modules of the descriptor, in their order. */
+    @Test
+    void aModuleDeclaredAgainIsAppendedAfterTheModulesInTheirOrder() throws Exception {
+        var paths = List.of("Zeta.xlsx", "Alpha.xlsx", "Mid.xlsx", "Beta.xlsx", "Omega.xlsx", "Gamma.xlsx");
+        var modules = new StringBuilder();
+        for (var path : paths) {
+            modules.append("<module><name>%s</name><rules-root path=\"%s\"/></module>".formatted(path, path));
+        }
+        var context = givenResolutionOfADeclaredModuleInto(mock(MergeChangesService.class),
+                "<project><name>Rules</name><modules>%s</modules></project>".formatted(modules));
+        @SuppressWarnings("unchecked")
+        ArgumentCaptor<List<FileItem>> saved = ArgumentCaptor.forClass(List.class);
+
+        resolveBothWithTheirs(context);
+
+        verify(context.repository()).save(any(FileData.class), saved.capture(), eq(ChangesetType.DIFF));
+        var descriptor = ProjectDescriptor.read(saved.getValue().getFirst().getStream());
+        var expected = new ArrayList<>(paths);
+        expected.add("DeletedOurs.xlsx");
+        assertEquals(expected, descriptor.getModules().stream().map(Module::getRulesRootPath).toList());
+    }
+
+    /**
+     * A rules.xml of the branch that cannot be read is left as it is: the resolution is committed already, and a
+     * failure would report a merge that went through as failed.
+     */
+    @Test
+    void aDescriptorThatCannotBeReadIsLeftAsItIs() throws Exception {
+        var context = givenResolutionOfADeclaredModuleInto(mock(MergeChangesService.class), "<project><broken");
+
+        var response = resolveBothWithTheirs(context);
+
+        assertEquals(ConflictResolutionStatus.SUCCESS, response.status());
+        verify(context.repository(), never()).save(any(FileData.class), any(), any());
+    }
+
     /** Their version of every conflicted file reads empty. */
     private static void givenTheirVersions(BranchRepository repository) throws IOException {
         when(repository.readHistory(anyString(), eq("theirs")))
@@ -1300,13 +1338,21 @@ class ProjectsMergeConflictsServiceImplTest {
      */
     private TestContext givenResolutionOfADeclaredModule(MergeChangesService mergeChangesService,
                                                          String targetModule) throws IOException {
+        return givenResolutionOfADeclaredModuleInto(mergeChangesService, descriptor(targetModule));
+    }
+
+    /**
+     * A resolution of a workbook their rules.xml declares as a module, into a branch whose rules.xml reads as given.
+     */
+    private TestContext givenResolutionOfADeclaredModuleInto(MergeChangesService mergeChangesService,
+                                                             String targetDescriptor) throws IOException {
         var context = createContext(mergeChangesService);
         var repository = context.repository();
         givenTheirVersions(repository);
         when(repository.readHistory("rules/rules.xml", "theirs")).thenAnswer(invocation -> new FileItem(
                 "rules/rules.xml", new ByteArrayInputStream(descriptor("DeletedOurs.xlsx").getBytes())));
         when(repository.read("rules/rules.xml")).thenAnswer(invocation -> new FileItem("rules/rules.xml",
-                new ByteArrayInputStream(descriptor(targetModule).getBytes())));
+                new ByteArrayInputStream(targetDescriptor.getBytes())));
         var resolved = mock(RulesProject.class);
         when(resolved.getRealPath()).thenReturn("rules");
         when(context.workspace().getProjectByPath("design", FIRST_FILE)).thenReturn(Optional.of(resolved));
