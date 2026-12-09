@@ -143,7 +143,7 @@ public final class MappedRepository implements BranchRepository, Closeable, Fold
             mappedRepository.setIncludeExcelFilesInProjectDiscovery(includeExcelFilesInProjectDiscovery);
             // Before the first scan, which the scans after it are compared with
             mappedRepository.outsideChangesListener.set(outsideChangesListener);
-            mappedRepository.initialize();
+            mappedRepository.buildFirstMapping();
         } catch (Exception e) {
             // If exception is thrown, we must close repository in this method and rethrow exception.
             // If no exception, repository will be closed later.
@@ -466,14 +466,15 @@ public final class MappedRepository implements BranchRepository, Closeable, Fold
 
     @Override
     public Features supports() {
+        var features = delegate.supports();
         return new FeaturesBuilder(delegate)
-                .setVersions(delegate.supports().versions())
+                .setVersions(features.versions())
                 .setMappedFolders(true)
-                .setBranches(delegate.supports().branches())
-                .setFolders(delegate.supports().folders())
-                .setSupportsUniqueFileId(delegate.supports().uniqueFileId())
-                .setSearchable(delegate.supports().searchable())
-                .setComments(delegate.supports().comments())
+                .setBranches(features.branches())
+                .setFolders(features.folders())
+                .setSupportsUniqueFileId(features.uniqueFileId())
+                .setSearchable(features.searchable())
+                .setComments(features.comments())
                 .build();
     }
 
@@ -620,12 +621,9 @@ public final class MappedRepository implements BranchRepository, Closeable, Fold
         indexLock.writeLock().lock();
         try {
             var externalToInternal = currentMappingCopy();
-            List<ProjectInfo> projectsWithSameName = externalToInternal.getProjects()
+            if (externalToInternal.getProjects()
                     .stream()
-                    .filter(p -> p.getName().equals(project.getName()))
-                    .toList();
-            if (!projectsWithSameName.isEmpty()
-                    && projectsWithSameName.stream().anyMatch(p -> p.getPath().equals(project.getPath()))) {
+                    .anyMatch(p -> p.getName().equals(project.getName()) && p.getPath().equals(project.getPath()))) {
                 throw new IOException("Project \"" + project.getName() + "\" with path \"" + project
                         .getPath() + "\" is already imported.");
             }
@@ -850,10 +848,6 @@ public final class MappedRepository implements BranchRepository, Closeable, Fold
             log.warn("Mapping for internal folder '{}' is not found. Use it as is.", internalPath);
         }
         return internalPath;
-    }
-
-    public void initialize() {
-        buildFirstMapping();
     }
 
     @Override
