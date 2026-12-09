@@ -196,12 +196,13 @@ final class FieldBoundNodeUsageCreator implements NodeUsageCreator {
         return mi != null ? mi.getSourceUrl() : null;
     }
 
-    private static String concatenateSpreadsheetResultTables(Collection<CustomSpreadsheetResultOpenClass> types) {
+    static String concatenateSpreadsheetResultTables(Collection<CustomSpreadsheetResultOpenClass> types) {
         var sb = new StringBuilder();
         var stringLengthExceeded = false;
         var concatenated = 0;
-        for (CustomSpreadsheetResultOpenClass c : types.size() > 3 ? new ArrayList<>(types).subList(0, 3) : types) {
-            concatenated++;
+        for (CustomSpreadsheetResultOpenClass c : types.size() > MAX_DESCRIPTION_CLASS_NUMBER
+                ? new ArrayList<>(types).subList(0, MAX_DESCRIPTION_CLASS_NUMBER)
+                : types) {
             var sb1 = getTableNames(c);
             if (sb.length() + sb1.length() > MAX_DESCRIPTION_CLASS_LENGTH) {
                 stringLengthExceeded = true;
@@ -233,9 +234,6 @@ final class FieldBoundNodeUsageCreator implements NodeUsageCreator {
                 sb1.append(t.getName().substring(Spreadsheet.SPREADSHEETRESULT_TYPE_PREFIX.length()));
             }
         } else if (c != null) {
-            if (!sb1.isEmpty()) {
-                sb1.append(", ");
-            }
             sb1.append(c.getName().substring(Spreadsheet.SPREADSHEETRESULT_TYPE_PREFIX.length()));
         } else {
             throw new IllegalStateException();
