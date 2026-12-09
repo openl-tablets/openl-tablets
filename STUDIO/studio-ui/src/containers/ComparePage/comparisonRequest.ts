@@ -309,7 +309,7 @@ interface ComparisonRequest {
     versions: VersionsRequest | null
     /** A file that is not a workbook at two revisions, when the window was opened for one. */
     textVersions: TextVersionsRequest | null
-    /** The three versions of a file: a conflicted file, or a file compared through a common revision. */
+    /** The three versions of a conflicted file, when the window was opened for one. */
     threeVersions: ThreeVersions | null
     /** The project whose revision is picked to compare its working copy with, or null when there is nothing to pick. */
     pickedProject: string | null
