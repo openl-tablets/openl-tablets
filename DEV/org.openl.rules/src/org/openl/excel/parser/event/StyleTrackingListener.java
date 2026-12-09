@@ -15,6 +15,7 @@ import org.apache.poi.hssf.record.FontRecord;
 import org.apache.poi.hssf.record.FormatRecord;
 import org.apache.poi.hssf.record.Record;
 import org.apache.poi.hssf.usermodel.HSSFDataFormat;
+import org.jspecify.annotations.Nullable;
 
 @RequiredArgsConstructor(access = AccessLevel.PACKAGE)
 public class StyleTrackingListener implements HSSFListener {
@@ -41,36 +42,35 @@ public class StyleTrackingListener implements HSSFListener {
         delegate.processRecord(rec);
     }
 
-    public String getFormatString(int formatIndex) {
-        if (formatIndex < 0) {
-            return null;
-        }
-
-        String format;
-        if (formatIndex >= HSSFDataFormat.getNumberOfBuiltinBuiltinFormats() || customFormats
-                .get(formatIndex) != null) {
-            format = customFormats.get(formatIndex).getFormatString();
-        } else {
-            format = HSSFDataFormat.getBuiltinFormat((short) formatIndex);
-        }
-        return format;
+    public @Nullable String getFormatString(int formatIndex) {
+        return getFormatString(formatIndex, customFormats);
     }
 
     /**
-     * Returns the index of the format string, used by your cell, or -1 if none found
+     * Returns the format string of the given index. A custom format of the workbook overrides the built-in one.
      *
-     * @return the index of the format string
+     * @param formats the custom formats of the workbook by their index
+     * @return the format string, or {@code null} for a negative index or an index the workbook has no format for
      */
-    public int getFormatIndex(CellValueRecordInterface cell) {
-        var xfr = extendedFormats.get(cell.getXFIndex());
-        if (xfr == null) {
-            return -1;
+    public static @Nullable String getFormatString(int formatIndex, Map<Integer, FormatRecord> formats) {
+        if (formatIndex < 0) {
+            return null;
         }
-        return xfr.getFormatIndex();
+        var formatRecord = formats.get(formatIndex);
+        if (formatRecord != null) {
+            return formatRecord.getFormatString();
+        }
+        return formatIndex < HSSFDataFormat.getNumberOfBuiltinBuiltinFormats()
+                ? HSSFDataFormat.getBuiltinFormat((short) formatIndex)
+                : null;
+    }
+
+    /** Returns the index of the format of the given cell. */
+    public int getFormatIndex(CellValueRecordInterface cell) {
+        return extendedFormats.get(cell.getXFIndex()).getFormatIndex();
     }
 
     public short getIndent(CellValueRecordInterface cell) {
-        var xfr = extendedFormats.get(cell.getXFIndex());
-        return xfr == null ? 0 : xfr.getIndent();
+        return extendedFormats.get(cell.getXFIndex()).getIndent();
     }
 }

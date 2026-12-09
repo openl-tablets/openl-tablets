@@ -8,7 +8,6 @@ import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import org.apache.poi.hssf.record.ExtendedFormatRecord;
 import org.apache.poi.hssf.record.FormatRecord;
-import org.apache.poi.hssf.usermodel.HSSFDataFormat;
 import org.apache.poi.hssf.util.HSSFColor;
 import org.apache.poi.ss.usermodel.BorderStyle;
 import org.apache.poi.ss.usermodel.CellPropertyType;
@@ -19,6 +18,8 @@ import org.apache.poi.ss.usermodel.Font;
 import org.apache.poi.ss.usermodel.HorizontalAlignment;
 import org.apache.poi.ss.usermodel.VerticalAlignment;
 import org.apache.poi.ss.util.CellUtil;
+
+import org.openl.excel.parser.event.StyleTrackingListener;
 
 @RequiredArgsConstructor(access = AccessLevel.PACKAGE)
 class PoiCellStyle implements CellStyle {
@@ -39,19 +40,7 @@ class PoiCellStyle implements CellStyle {
 
     @Override
     public String getDataFormatString() {
-        var formatIndex = getDataFormat();
-        if (formatIndex < 0) {
-            return null;
-        }
-
-        // The formats are keyed by an Integer, so the index is widened before the lookup.
-        var formatRecord = formats.get((int) formatIndex);
-        if (formatRecord != null) {
-            return formatRecord.getFormatString();
-        }
-        return formatIndex < HSSFDataFormat.getNumberOfBuiltinBuiltinFormats()
-                ? HSSFDataFormat.getBuiltinFormat(formatIndex)
-                : null;
+        return StyleTrackingListener.getFormatString(getDataFormat(), formats);
     }
 
     @Override
