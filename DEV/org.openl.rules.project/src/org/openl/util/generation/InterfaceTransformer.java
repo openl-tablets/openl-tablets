@@ -248,10 +248,8 @@ public class InterfaceTransformer {
             for (Method m : annotation.annotationType().getDeclaredMethods()) {
                 try {
                     var attributeValue = m.invoke(annotation);
-                    Class<?> attributeType = attributeValue.getClass();
-                    if (attributeType.isArray()) {
+                    if (attributeValue instanceof Object[] array) {
                         var arrayVisitor = av.visitArray(m.getName());
-                        var array = (Object[]) attributeValue;
                         for (Object o : array) {
                             visitNonArrayAnnotationAttribute(arrayVisitor, null, o);
                         }
@@ -270,16 +268,13 @@ public class InterfaceTransformer {
     private static void visitNonArrayAnnotationAttribute(AnnotationVisitor av,
                                                          String attributeName,
                                                          Object attributeValue) {
-        Class<?> attributeType = attributeValue.getClass();
-        if (attributeValue instanceof Class<?> class1) {
-            av.visit(attributeName, Type.getType(class1));
-        } else if (attributeType.isEnum()) {
-            av.visitEnum(attributeName, Type.getDescriptor(attributeType), attributeValue.toString());
-        } else if (attributeValue instanceof Annotation annotation) {
-            var av1 = av.visitAnnotation(attributeName, Type.getDescriptor(annotation.annotationType()));
-            processAnnotation(annotation, av1);
-        } else {
-            av.visit(attributeName, attributeValue);
+        switch (attributeValue) {
+            case Class<?> type -> av.visit(attributeName, Type.getType(type));
+            case Enum<?> constant ->
+                    av.visitEnum(attributeName, Type.getDescriptor(constant.getDeclaringClass()), constant.name());
+            case Annotation annotation -> processAnnotation(annotation,
+                    av.visitAnnotation(attributeName, Type.getDescriptor(annotation.annotationType())));
+            case null, default -> av.visit(attributeName, attributeValue);
         }
     }
 

@@ -4,9 +4,9 @@ import static java.lang.annotation.ElementType.ANNOTATION_TYPE;
 import static java.lang.annotation.ElementType.FIELD;
 import static java.lang.annotation.ElementType.METHOD;
 import static java.lang.annotation.ElementType.PARAMETER;
-import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.lang.annotation.Annotation;
 import java.lang.annotation.Inherited;
@@ -18,6 +18,7 @@ import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 import java.util.Arrays;
 import java.util.HashSet;
+import java.util.Objects;
 import java.util.stream.Collectors;
 import jakarta.xml.bind.annotation.XmlAttribute;
 import jakarta.xml.bind.annotation.XmlTransient;
@@ -127,15 +128,11 @@ class InterfaceTransformerTest {
                 }
                 Object valueGenerated;
                 try {
-                    valueGenerated = annotationGenerated.annotationType().getMethod(key).invoke(annotation);
+                    valueGenerated = annotationGenerated.annotationType().getMethod(key).invoke(annotationGenerated);
                 } catch (Exception e) {
                     throw new IllegalStateException(e);
                 }
-                if (valueOriginal.getClass().isArray()) {
-                    assertArrayEquals((Object[]) valueOriginal, (Object[]) valueGenerated);
-                } else {
-                    assertEquals(valueOriginal, valueGenerated);
-                }
+                assertTrue(Objects.deepEquals(valueOriginal, valueGenerated), key);
             }
         }
     }
@@ -147,7 +144,7 @@ class InterfaceTransformerTest {
         @XmlTransient
         String CONST2 = "test";
 
-        @TestAnnotation("test")
+        @TestAnnotation(value = "test", ids = {1, 2}, style = Style.FORM)
         String testMethod1();
 
         @Deprecated
@@ -172,6 +169,16 @@ class InterfaceTransformerTest {
         }
     }
 
+    public enum Style {
+        SIMPLE,
+        FORM {
+            @Override
+            public String toString() {
+                return "form";
+            }
+        }
+    }
+
     @Target({PARAMETER, METHOD, FIELD, ANNOTATION_TYPE})
     @Retention(RetentionPolicy.RUNTIME)
     @Inherited
@@ -179,5 +186,9 @@ class InterfaceTransformerTest {
         ParameterIn in() default ParameterIn.DEFAULT;
 
         String value();
+
+        int[] ids() default {};
+
+        Style style() default Style.SIMPLE;
     }
 }
