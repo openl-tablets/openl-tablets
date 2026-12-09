@@ -9,7 +9,6 @@ import java.util.HexFormat;
 import java.util.LinkedHashMap;
 import java.util.Locale;
 import java.util.Map;
-import java.util.Objects;
 import java.util.stream.Collectors;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
@@ -23,7 +22,6 @@ import org.jspecify.annotations.Nullable;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnExpression;
 import org.springframework.http.HttpHeaders;
-import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.security.authentication.AccountStatusException;
 import org.springframework.security.authentication.AccountStatusUserDetailsChecker;
@@ -219,8 +217,7 @@ public class TransferHandler {
     /** Answers a refusal in the form every REST endpoint answers one. */
     private void refuse(HttpServletResponse response, RestRuntimeException refusal) throws IOException {
         log.debug("A transfer is refused: {}", refusal.getMessage());
-        response.setStatus(Objects.requireNonNullElse(refusal.getHttpStatus(), HttpStatus.INTERNAL_SERVER_ERROR)
-                .value());
+        response.setStatus(refusal.getHttpStatus().value());
         response.setContentType(MediaType.APPLICATION_JSON_VALUE);
         json.writeValue(response.getOutputStream(), errors.processException(refusal));
     }

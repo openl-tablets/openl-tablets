@@ -91,16 +91,11 @@ public class ApiExceptionControllerAdvice extends ResponseEntityExceptionHandler
     @ExceptionHandler(RestRuntimeException.class)
     public ResponseEntity<BaseError> handleAllRestRuntimeExceptions(RestRuntimeException e, WebRequest request) {
         var httpStatus = e.getHttpStatus();
-        if (httpStatus != null) {
-            var error = exceptionMappingService.processException(e);
-            if (httpStatus == HttpStatus.FORBIDDEN) {
-                recordDenial(request, error);
-            }
-            return buildErrorResponse(e, error, new HttpHeaders(), httpStatus, request);
+        var error = exceptionMappingService.processException(e);
+        if (httpStatus == HttpStatus.FORBIDDEN) {
+            recordDenial(request, error);
         }
-        var code = HttpStatus.INTERNAL_SERVER_ERROR;
-        log.error(e.getMessage(), e);
-        return buildErrorResponse(e, exceptionMappingService.processException(e), new HttpHeaders(), code, request);
+        return buildErrorResponse(e, error, new HttpHeaders(), httpStatus, request);
     }
 
     /**

@@ -77,9 +77,7 @@ public class ExceptionMappingService {
     }
 
     private BaseError processRestRuntimeException(RestRuntimeException ex) {
-        var httpStatus = Optional.ofNullable(ex.getHttpStatus())
-                .orElse(HttpStatus.INTERNAL_SERVER_ERROR);
-        return mapCommonException(httpStatus, ex);
+        return mapCommonException(ex.getHttpStatus(), ex);
     }
 
     private ValidationError handleTypeMismatchException(TypeMismatchException ex) {
@@ -201,14 +199,11 @@ public class ExceptionMappingService {
     }
 
     private String resolveLocalMessage(RestRuntimeException e) {
-        if (e.getErrorCode() != null) {
-            try {
-                return messageSource.getMessage(e.getErrorCode(), e.getArgs(), Locale.US);
-            } catch (NoSuchMessageException ignored) {
-                return e.getErrorCode();
-            }
+        try {
+            return messageSource.getMessage(e.getErrorCode(), e.getArgs(), Locale.US);
+        } catch (NoSuchMessageException ignored) {
+            return e.getErrorCode();
         }
-        return e.getMessage();
     }
 
     private BaseError mapCommonException(HttpStatus status, Exception e) {
