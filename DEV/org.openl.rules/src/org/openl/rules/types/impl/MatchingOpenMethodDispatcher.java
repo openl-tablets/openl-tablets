@@ -7,6 +7,7 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 import lombok.Setter;
+import org.jspecify.annotations.Nullable;
 
 import org.openl.exception.OpenLRuntimeException;
 import org.openl.rules.context.IRulesRuntimeContext;
@@ -27,8 +28,10 @@ import org.openl.types.IOpenMethod;
 @SuppressWarnings("java:S1135")
 // TODO: refactor invoke functionality. Use org.openl.rules.method.RulesMethodInvoker.
 public class MatchingOpenMethodDispatcher extends OpenMethodDispatcher {
-    private List<IOpenMethod> candidatesSorted = List.of();
-    private boolean sorted;
+    /** The candidates in the order of the plan, kept from the first request until a candidate is added. */
+    // A new list is built for every change, so the volatile reference alone publishes it safely.
+    @SuppressWarnings("java:S3077")
+    private volatile @Nullable List<IOpenMethod> candidatesSorted;
     /** What is known of the versions, kept from the first choice of a version until a version is added. */
     // The versions never change once they are built, so the volatile reference alone publishes them safely.
     @SuppressWarnings("java:S3077")
@@ -52,7 +55,7 @@ public class MatchingOpenMethodDispatcher extends OpenMethodDispatcher {
     @Override
     public void addMethod(IOpenMethod candidate) {
         super.addMethod(candidate);
-        sorted = false;
+        candidatesSorted = null;
         versions = null;
     }
 
@@ -120,13 +123,13 @@ public class MatchingOpenMethodDispatcher extends OpenMethodDispatcher {
 
     @Override
     public List<IOpenMethod> getCandidates() {
-        if (!sorted) {
-            var candidates = new ArrayList<>(super.getCandidates());
+        var candidates = candidatesSorted;
+        if (candidates == null) {
+            candidates = new ArrayList<>(super.getCandidates());
             candidates.sort(Comparator.comparing(PropertiesHelper::getTableProperties, plan().order()));
             candidatesSorted = candidates;
-            sorted = true;
         }
-        return candidatesSorted;
+        return candidates;
     }
 
 }
