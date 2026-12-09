@@ -487,6 +487,19 @@ describe('traceStore actions', () => {
         expect(getWatch).toHaveBeenCalledWith('p1')
     })
 
+    it('tells the user and keeps the watches as they were when the backend refuses the change', async () => {
+        setWatches.mockRejectedValue(new Error('Watch refused'))
+        const series = [{ name: 'A1', points: [] }] as any
+        useTraceStore.setState({ watches: ['A1'], watch: { series } as any })
+
+        await useTraceStore.getState().setWatchCells(['A1', 'B2'])
+
+        expect(notification.error).toHaveBeenCalledWith({ title: 'Watch refused' })
+        expect(useTraceStore.getState().watches).toEqual(['A1'])
+        expect(useTraceStore.getState().watch?.series).toBe(series)
+        expect(getWatch).not.toHaveBeenCalled()
+    })
+
     it('clears variables without fetching when selecting a frame on a non-suspended session', async () => {
         useTraceStore.setState({ status: 'running', variables: { parameters: [], steps: [], errors: [] } })
 

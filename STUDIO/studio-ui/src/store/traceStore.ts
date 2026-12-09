@@ -789,7 +789,7 @@ export const useTraceStore = create<DebugState>((set, get) => {
         },
 
         setWatchCells: async (cells) => {
-            const { projectId, watch } = get()
+            const { projectId, watch, watches } = get()
             // Drop any already-collected series for cells that are no longer watched, so removing a watch
             // clears its values instead of leaving stale rows on screen.
             const series = watch ? watch.series.filter(s => cells.includes(s.name)) : []
@@ -797,7 +797,13 @@ export const useTraceStore = create<DebugState>((set, get) => {
             if (!projectId) return
             // Applies to the running session immediately (like breakpoints), so a cell added mid-debug is
             // captured as stepping reaches it; on the next start it captures from the beginning of the run.
-            await traceService.setWatches(projectId, cells)
+            try {
+                await traceService.setWatches(projectId, cells)
+            } catch (error) {
+                notification.error({ title: errorMessageOr(error, 'Failed to update watches') })
+                set({ watches, watch })
+                return
+            }
             if (cells.length > 0) await get().fetchWatch()
         },
 
