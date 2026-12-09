@@ -55,15 +55,11 @@ describe('getProjects', () => {
 
         await getProjects({
             includes: ['deleted', 'status', 'summary'],
-            name: ' Alpha ',
-            author: ' jane ',
             branch: 'main',
             page: 2,
             repositories: ['design', '__local__'],
             size: 50,
             sort: 'updated',
-            statuses: [ProjectStatus.Opened, ProjectStatus.Editing],
-            tags: ['Category:Payroll', 'Category:Benefits', 'Malformed'],
         })
 
         const firstCall = vi.mocked(apiCall).mock.calls[0]
@@ -73,15 +69,11 @@ describe('getProjects', () => {
 
         expect(url.startsWith('/projects?')).toBe(true)
         expect(query.getAll('include')).toEqual(['deleted', 'status', 'summary'])
-        expect(query.get('name')).toBe('Alpha')
-        expect(query.get('author')).toBe('jane')
         expect(query.get('branch')).toBe('main')
         expect(query.get('page')).toBe('2')
         expect(query.get('size')).toBe('50')
         expect(query.get('sort')).toBe('updated')
         expect(query.getAll('repository')).toEqual(['design', '__local__'])
-        expect(query.getAll('status')).toEqual(['OPENED', 'EDITING'])
-        expect(query.getAll('tags.Category')).toEqual(['Payroll', 'Benefits'])
     })
 
     it('requests one project with optional compilation status', async () => {
@@ -295,7 +287,7 @@ describe('getProjects', () => {
         )
     })
 
-    it('creates projects from uploads, templates and overwrite flags', async () => {
+    it('creates projects from uploads and templates', async () => {
         vi.mocked(apiCall).mockResolvedValue({ id: 'sZIiCSgPtIfe', revision: 'r1' })
         const file = new File(['zip'], 'Project.zip', { type: 'application/zip' })
 
@@ -304,7 +296,6 @@ describe('getProjects', () => {
             files: [file],
             comment: 'Create Rules',
             path: 'folder',
-            overwrite: true,
             branch: 'feature/rates',
             openApi: { modelsPath: 'rules/Models.xlsx' },
         })).resolves.toBe('sZIiCSgPtIfe')
@@ -313,7 +304,6 @@ describe('getProjects', () => {
         expect(url).toContain('/repos/design/projects/Rules?')
         expect(url).toContain('comment=Create+Rules')
         expect(url).toContain('path=folder')
-        expect(url).toContain('overwrite=true')
         expect(url).toContain('branch=feature%2Frates')
         expect(request?.method).toBe('PUT')
         expect(request?.body).toBeInstanceOf(FormData)

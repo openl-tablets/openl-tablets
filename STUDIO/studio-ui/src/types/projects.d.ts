@@ -193,9 +193,6 @@ export interface ProjectsPage {
     pageSize: number
     numberOfElements: number
     total?: number
-    statusCounts?: ProjectStatusSummary
-    repositoryCounts?: FacetCount[]
-    tagCounts?: TagFacetSummary[]
     statuses?: ProjectStatusUpdate[]
     /** Cross-branch index health keyed by readable design-repository id. */
     projectIndexHealth?: Record<string, ProjectIndexHealth>
