@@ -10,6 +10,8 @@ import java.util.Collections;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.TreeMap;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.ConcurrentMap;
 import jakarta.xml.bind.annotation.adapters.XmlAdapter;
 
 import lombok.Getter;
@@ -66,22 +68,37 @@ public class DefaultRulesRuntimeContext implements IRulesRuntimeContext, IRulesR
         return out.toString(StandardCharsets.UTF_8);
     }
 
-    private transient Map<IOpenMethod, IOpenMethod> cache;
+    /**
+     * The methods the dispatchers chose for the current values. Threads of a parallel execution share the context, so
+     * the map takes concurrent writes. Changing a value drops it.
+     */
+    private transient volatile ConcurrentMap<IOpenMethod, IOpenMethod> cache;
 
     @Override
     public IOpenMethod getMethodForOpenMethodDispatcher(OpenMethodDispatcher openMethodDispatcher) {
-        if (cache == null) {
-            return null;
-        }
-        return cache.get(openMethodDispatcher);
+        var methods = cache;
+        return methods == null ? null : methods.get(openMethodDispatcher);
     }
 
     @Override
     public void putMethodForOpenMethodDispatcher(OpenMethodDispatcher openMethodDispatcher, IOpenMethod method) {
-        if (cache == null) {
-            cache = new HashMap<>();
+        if (method != null) {
+            cache().put(openMethodDispatcher, method);
         }
-        cache.put(openMethodDispatcher, method);
+    }
+
+    private ConcurrentMap<IOpenMethod, IOpenMethod> cache() {
+        var methods = cache;
+        if (methods == null) {
+            synchronized (this) {
+                methods = cache;
+                if (methods == null) {
+                    methods = new ConcurrentHashMap<>();
+                    cache = methods;
+                }
+            }
+        }
+        return methods;
     }
 
     private static void verbosePrint(final PrintStream out,
@@ -177,6 +194,7 @@ public class DefaultRulesRuntimeContext implements IRulesRuntimeContext, IRulesR
         var defaultRulesRuntimeContext = (DefaultRulesRuntimeContext) super.clone();
         // create a new instance of `Hashmap`. By default clone creates a shallow copy in defaultRulesRuntimeContext.
         defaultRulesRuntimeContext.internalMap = new HashMap<>(this.internalMap);
+        defaultRulesRuntimeContext.cache = null;
         return defaultRulesRuntimeContext;
     }
 

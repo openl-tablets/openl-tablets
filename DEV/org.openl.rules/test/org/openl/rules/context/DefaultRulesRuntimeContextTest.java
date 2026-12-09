@@ -5,10 +5,18 @@ import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertNotSame;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.mockito.Mockito.mock;
 
+import java.util.ArrayList;
 import java.util.Date;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
 
 import org.junit.jupiter.api.Test;
+
+import org.openl.rules.types.OpenMethodDispatcher;
+import org.openl.types.IOpenMethod;
 
 class DefaultRulesRuntimeContextTest {
 
@@ -56,4 +64,51 @@ class DefaultRulesRuntimeContextTest {
         assertNull(context.getValue("channel"));
     }
 
+    @Test
+    void aCloneKeepsTheMethodsItDispatchesToApart() throws Exception {
+        var dispatcher = mock(OpenMethodDispatcher.class);
+        var method = mock(IOpenMethod.class);
+        var original = new DefaultRulesRuntimeContext();
+        original.putMethodForOpenMethodDispatcher(dispatcher, method);
+
+        var cloned = (DefaultRulesRuntimeContext) original.clone();
+        var other = mock(OpenMethodDispatcher.class);
+        cloned.putMethodForOpenMethodDispatcher(other, method);
+
+        assertSame(method, original.getMethodForOpenMethodDispatcher(dispatcher));
+        assertNull(original.getMethodForOpenMethodDispatcher(other));
+        assertSame(method, cloned.getMethodForOpenMethodDispatcher(other));
+    }
+
+    @Test
+    void keepsTheMethodsThreadsDispatchToAtOnce() throws Exception {
+        var threads = 8;
+        var perThread = 500;
+        var context = new DefaultRulesRuntimeContext();
+        var method = mock(IOpenMethod.class);
+        var dispatchers = new ArrayList<OpenMethodDispatcher>();
+        for (var i = 0; i < threads * perThread; i++) {
+            dispatchers.add(mock(OpenMethodDispatcher.class));
+        }
+        var start = new CountDownLatch(1);
+        try (var executor = Executors.newFixedThreadPool(threads)) {
+            var futures = new ArrayList<Future<?>>();
+            for (var t = 0; t < threads; t++) {
+                var part = dispatchers.subList(t * perThread, (t + 1) * perThread);
+                futures.add(executor.submit(() -> {
+                    start.await();
+                    part.forEach(d -> context.putMethodForOpenMethodDispatcher(d, method));
+                    return null;
+                }));
+            }
+            start.countDown();
+            for (var future : futures) {
+                future.get();
+            }
+        }
+
+        for (var dispatcher : dispatchers) {
+            assertSame(method, context.getMethodForOpenMethodDispatcher(dispatcher));
+        }
+    }
 }
