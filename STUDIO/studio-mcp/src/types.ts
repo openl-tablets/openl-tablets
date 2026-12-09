@@ -974,6 +974,8 @@ export interface TestsExecutionSummary {
     numberOfElements: number
     /** The number of test tables of the run, over every page */
     total?: number
+    /** The test tables a run of all tests left out as they do not compile, counted in no number; absent when none */
+    notRunTables?: string[]
 }
 
 /** Test results summary (without testCases array) */
@@ -982,6 +984,7 @@ export interface TestResultsSummary {
     numberOfTests: number
     numberOfFailures: number
     numberOfPassed: number
+    notRunTables?: string[]
 }
 
 /** How wide a search of tables reaches: the module named, the project, or the projects it depends on as well. */

@@ -87,6 +87,24 @@ describe('openl_run_project_tests', () => {
         expect(textOf(result)).toBe('5 tests: 5 passed, 0 failed, in 1.50 s.')
     })
 
+    it.each([
+        ['run_project_tests', {}],
+        ['get_test_results', { summary: true }],
+    ])('%s names the test tables a run left out as they do not compile', async (tool, args) => {
+        harness.mockHttp.onPost(`${projectPath}/tests/run`).reply(202)
+        harness.mockHttp.onGet(summaryPath).reply(200, resultsPage({
+            executionTimeMs: 1_500,
+            numberOfTests: 3,
+            notRunTables: ['Test_broken', 'Test_stale'],
+            testCases: [testCase('Test_discount', 'Test_discount_1', 3, 0)],
+        }))
+
+        const result = await executeTool(tool, { projectId: 'design-project1', ...args }, harness.client)
+
+        expect(textOf(result)).toBe('3 tests: 3 passed, 0 failed, in 1.50 s. Not run, as they do not compile: ' +
+            'Test_broken, Test_stale; openl_project_status names the errors.')
+    })
+
     it('lists only the test tables that failed, which Studio lists first', async () => {
         harness.mockHttp.onPost(`${projectPath}/tests/run`).reply(202)
         harness.mockHttp.onGet(summaryPath).reply(200, resultsPage({

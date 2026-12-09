@@ -1586,6 +1586,7 @@ export class OpenLClient {
             numberOfTests: summary.numberOfTests,
             numberOfFailures: summary.numberOfFailures,
             numberOfPassed: summary.numberOfTests - summary.numberOfFailures,
+            notRunTables: summary.notRunTables,
         }
     }
 
