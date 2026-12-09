@@ -380,7 +380,7 @@ public class TraceDebugMapper {
                 var param = new ParameterWithValueDeclaration(ref, safeClone(executed.get(ref), clones, !frame.isCompleted()), cell.getType());
                 steps.add(builder.status(StepStatus.EXECUTED).value(buildParameterValue(param, true, includeSchema)).build());
             } else if (cell.isMethodCell()) {
-                steps.add(builder.status(stepStatus(ref, Set.of(), currentRef)).build());
+                steps.add(builder.status(ref.equals(currentRef) ? StepStatus.CURRENT : StepStatus.PENDING).build());
             } else {
                 // A plain value or constant cell never runs — its static content is its value, so the
                 // grid shows the whole table (descriptions included), like the legacy trace did.
@@ -425,7 +425,7 @@ public class TraceDebugMapper {
      * the executed sub-steps. Each carries {@code executed}, {@code current}, or {@code pending} so the
      * tree can render the whole stack in one pass without cloning any values.
      */
-    static List<StepValueView> outlineSteps(DebugFrame frame, boolean withExecutedChildren) {
+    private static List<StepValueView> outlineSteps(DebugFrame frame, boolean withExecutedChildren) {
         var steps = withStepDurations(frame, baseSteps(frame));
         // Once the run has finished, the executed sub-calls hang off the (lazy) completed tree instead, so a
         // still-published root frame need not re-serialize them deep — that was the other half of a huge stack.
@@ -508,7 +508,7 @@ public class TraceDebugMapper {
 
     /** Convert returned sub-calls to views, recursively — structure only, never values. */
     private static List<CallNodeView> toCallNodeViews(List<CallNode> nodes) {
-        return nodes.stream().limit(MAX_TREE_CHILDREN).map(TraceDebugMapper::toCallNodeView).toList();
+        return nodes.stream().limit(MAX_TREE_CHILDREN).map(node -> toCallNodeView(node, false)).toList();
     }
 
     /** The full child count when the list was capped, so the client can show how many executions were omitted. */
@@ -516,16 +516,12 @@ public class TraceDebugMapper {
         return nodes.size() > MAX_TREE_CHILDREN ? nodes.size() : null;
     }
 
-    private static CallNodeView toCallNodeView(CallNode node) {
-        return toCallNodeView(node, false);
-    }
-
     /**
      * Serialize a node one level deep: its own steps with timings and a child count per step, but not the
      * child sub-calls themselves. A step's children are fetched on demand ({@link #toChildrenView}), so a
      * huge run's executed tree is never serialized whole — only the branches the analyst opens.
      */
-    static CallNodeView toShallowCallNodeView(CallNode node) {
+    private static CallNodeView toShallowCallNodeView(CallNode node) {
         return toCallNodeView(node, true);
     }
 
