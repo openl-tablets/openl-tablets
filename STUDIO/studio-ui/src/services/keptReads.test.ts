@@ -11,12 +11,12 @@ import {
     keptTableWindow,
     readDesignRepositories,
     readFileText,
-    readMavenProjects,
     readProject,
     readProjectFiles,
     readModuleTables,
     readTableWindow,
     readTagTypes,
+    mavenProjectsQuery,
     modulesQuery,
     projectMigrationQuery,
     tableDetailsQuery,
@@ -206,12 +206,12 @@ describe('the reads kept for the next screen', () => {
     it('drops the list of the projects with the kept reads on a change the server tells of', async () => {
         vi.mocked(getMavenProjects).mockResolvedValue([])
         await readProject('p1', ['status'], OPTIONS)
-        await readMavenProjects()
-        await readMavenProjects()
+        await queryClient.query(mavenProjectsQuery)
+        await queryClient.query(mavenProjectsQuery)
 
         forgetWorkspaceReads()
         await readProject('p1', ['status'], OPTIONS)
-        await readMavenProjects()
+        await queryClient.query(mavenProjectsQuery)
 
         expect(invalidateProjectIndex).toHaveBeenCalledTimes(1)
         expect(getProject).toHaveBeenCalledTimes(2)
