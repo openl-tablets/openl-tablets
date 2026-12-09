@@ -7,6 +7,8 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 
+import org.jspecify.annotations.Nullable;
+
 import org.openl.binding.IBindingContext;
 import org.openl.binding.exception.AmbiguousFieldException;
 import org.openl.binding.exception.AmbiguousTypeException;
@@ -47,18 +49,8 @@ public class DependencyBindingContext extends BindingContextDelegator {
             if (resolvedDependency == null) {
                 return null;
             }
-            CompiledDependency compiledDependency;
-            try {
-                compiledDependency = dependencyManager.loadDependency(resolvedDependency);
-                if (!loadedDependencies.contains(dependencyName)) {
-                    loadedDependencies.add(dependencyName);
-                    addMessages(compiledDependency.getCompiledOpenClass().getMessages());
-                }
-            } catch (Exception e) {
-                if (!loadedDependencies.contains(dependencyName)) {
-                    addMessages(OpenLMessagesUtils.newErrorMessages(e));
-                    loadedDependencies.add(dependencyName);
-                }
+            var compiledDependency = loadDependency(dependencyName, resolvedDependency);
+            if (compiledDependency == null) {
                 return null;
             }
             var tName = typeName.substring(typeName.indexOf('.') + 1);
@@ -123,20 +115,36 @@ public class DependencyBindingContext extends BindingContextDelegator {
         if (resolvedDependency == null) {
             return null;
         }
+        var compiledDependency = loadDependency(name, resolvedDependency);
+        if (compiledDependency == null) {
+            return null;
+        }
+        try {
+            return buildDependencyVar(compiledDependency);
+        } catch (RuntimeException e) {
+            // The messages of the dependency are already reported, so a dependency that cannot be used is not a var
+            return null;
+        }
+    }
+
+    /**
+     * Loads a dependency. The messages of the dependency, or the error of its loading, are reported once per name.
+     *
+     * @return the compiled dependency, or {@code null} when it cannot be loaded
+     */
+    private @Nullable CompiledDependency loadDependency(String dependencyName, ResolvedDependency resolvedDependency) {
         try {
             var compiledDependency = dependencyManager.loadDependency(resolvedDependency);
-            if (!loadedDependencies.contains(name)) {
-                loadedDependencies.add(name);
+            if (loadedDependencies.add(dependencyName)) {
                 addMessages(compiledDependency.getCompiledOpenClass().getMessages());
             }
-            return buildDependencyVar(compiledDependency);
+            return compiledDependency;
         } catch (Exception e) {
-            if (!loadedDependencies.contains(name)) {
+            if (loadedDependencies.add(dependencyName)) {
                 addMessages(OpenLMessagesUtils.newErrorMessages(e));
-                loadedDependencies.add(name);
             }
+            return null;
         }
-        return null;
     }
 
     private ResolvedDependency resolveDependency(String dependencyName) {
