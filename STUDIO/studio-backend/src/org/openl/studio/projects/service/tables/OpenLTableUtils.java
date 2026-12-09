@@ -17,7 +17,6 @@ import org.openl.rules.table.IOpenLTable;
 import org.openl.rules.table.ITable;
 import org.openl.rules.table.properties.ITableProperties;
 import org.openl.rules.table.properties.def.PropertyDefinitions;
-import org.openl.rules.table.properties.def.TablePropertyDefinitionUtils;
 import org.openl.studio.projects.model.tables.LookupView;
 import org.openl.studio.projects.model.tables.SimpleRulesView;
 import org.openl.studio.projects.model.tables.SmartRulesView;
@@ -80,8 +79,7 @@ public final class OpenLTableUtils {
     public static Map<String, Object> dimensionsOf(@Nullable ITableProperties properties) {
         var dimensions = new LinkedHashMap<String, Object>();
         if (properties != null) {
-            for (var name : TablePropertyDefinitionUtils
-                    .getDimensionalTablePropertiesNames(properties.getDefinitions())) {
+            for (var name : properties.getDefinitions().dimensionalNames()) {
                 var value = properties.getPropertyValue(name);
                 if (value != null && !(value instanceof Object[] values && values.length == 0)) {
                     dimensions.put(name, value);

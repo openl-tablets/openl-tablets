@@ -38,6 +38,11 @@ public final class TablePropertyDefinitionUtils {
 
     private static final Map<String, Object> PROPERTIES_MAP_TO_BE_SET_BY_DEFAULT;
     private static final Map<String, Object> GLOBAL_PROPERTIES_MAP_TO_BE_SET_BY_DEFAULT;
+    private static final String[] DIMENSIONAL_TABLE_PROPERTIES_NAMES = Arrays
+            .stream(DefaultPropertyDefinitions.getDefaultDefinitions())
+            .filter(TablePropertyDefinition::isDimensional)
+            .map(TablePropertyDefinition::getName)
+            .toArray(String[]::new);
 
     static {
         var propertiesToBeSetByDefault = Arrays.stream(DefaultPropertyDefinitions.getDefaultDefinitions())
@@ -75,41 +80,13 @@ public final class TablePropertyDefinitionUtils {
         GLOBAL_PROPERTIES_MAP_TO_BE_SET_BY_DEFAULT = Collections.unmodifiableMap(defaultGlobalProperties);
     }
 
-    private static String[] dimensionalTablePropertiesNames;
-
     /**
      * Gets the array of properties names that are dimensional.
      *
      * @return names of properties that are dimensional.
      */
     public static String[] getDimensionalTablePropertiesNames() {
-        if (dimensionalTablePropertiesNames == null) {
-            dimensionalTablePropertiesNames = getDimensionalTableProperties().stream()
-                    .map(TablePropertyDefinition::getName)
-                    .toArray(String[]::new);
-        }
-        return dimensionalTablePropertiesNames;
-    }
-
-    /** The names of the properties of a project that tell the versions of a table apart, in their order. */
-    public static List<String> getDimensionalTablePropertiesNames(PropertyDefinitions definitions) {
-        return definitions.dimensionalNames();
-    }
-
-    private static List<TablePropertyDefinition> dimensionalTableProperties;
-
-    /**
-     * Gets the array of properties names that are dimensional.
-     *
-     * @return names of properties that are dimensional.
-     */
-    public static List<TablePropertyDefinition> getDimensionalTableProperties() {
-        if (dimensionalTableProperties == null) {
-            dimensionalTableProperties = Arrays.stream(DefaultPropertyDefinitions.getDefaultDefinitions())
-                    .filter(TablePropertyDefinition::isDimensional)
-                    .toList();
-        }
-        return dimensionalTableProperties;
+        return DIMENSIONAL_TABLE_PROPERTIES_NAMES;
     }
 
     /**
@@ -132,7 +109,7 @@ public final class TablePropertyDefinitionUtils {
         return GLOBAL_PROPERTIES_MAP_TO_BE_SET_BY_DEFAULT;
     }
 
-    public static String getDefaultValueForProperty(String propertyName) {
+    private static String getDefaultValueForProperty(String propertyName) {
         return Arrays.stream(DefaultPropertyDefinitions.getDefaultDefinitions())
                 .filter(e -> Objects.equals(e.getName(), propertyName))
                 .map(TablePropertyDefinition::getDefaultValue)

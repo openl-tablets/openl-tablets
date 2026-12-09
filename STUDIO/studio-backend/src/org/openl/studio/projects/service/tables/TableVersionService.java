@@ -149,7 +149,7 @@ public class TableVersionService {
      */
     public Map<String, Object> declaredDimensions(PropertyDefinitions definitions, Map<String, Object> declared) {
         var values = new HashMap<String, Object>();
-        for (var name : TablePropertyDefinitionUtils.getDimensionalTablePropertiesNames(definitions)) {
+        for (var name : definitions.dimensionalNames()) {
             var value = declared.get(name);
             if (value != null) {
                 values.put(name, TableProperties.preprocess(definitions, name, value));
