@@ -7,7 +7,7 @@ public final class RuleServiceStaticConfigurationUtil {
     private RuleServiceStaticConfigurationUtil() {
     }
 
-    public static final int MAX_THREADS_FOR_COMPILE = 3;
+    private static final int MAX_THREADS_FOR_COMPILE = 3;
 
     @Getter
     private static int maxThreadsForCompile = MAX_THREADS_FOR_COMPILE;

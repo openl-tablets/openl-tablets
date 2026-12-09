@@ -16,13 +16,9 @@ import org.openl.util.StringUtils;
 final class DeploymentNameMatcher {
 
     private static final Pattern WILDCARD_REDUNDANT_OCCUR = Pattern.compile("\\*{2,}");
-    public static final DeploymentNameMatcher DEFAULT = new DeploymentNameMatcher();
+    public static final DeploymentNameMatcher DEFAULT = new DeploymentNameMatcher(null);
 
     private final Pattern pattern;
-
-    public DeploymentNameMatcher() {
-        this(null);
-    }
 
     public DeploymentNameMatcher(String source) {
         if (source == null) {

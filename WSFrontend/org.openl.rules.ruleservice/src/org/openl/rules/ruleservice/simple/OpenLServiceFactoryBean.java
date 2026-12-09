@@ -51,7 +51,7 @@ public class OpenLServiceFactoryBean<T> implements FactoryBean<T> {
 
     @Override
     public boolean isSingleton() {
-        return Boolean.TRUE;
+        return true;
     }
 
     @Autowired

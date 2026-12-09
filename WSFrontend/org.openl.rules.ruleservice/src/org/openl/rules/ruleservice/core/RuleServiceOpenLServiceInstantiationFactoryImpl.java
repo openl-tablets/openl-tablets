@@ -22,7 +22,6 @@ import org.springframework.context.annotation.Lazy;
 import org.springframework.util.ClassUtils;
 
 import org.openl.classloader.OpenLClassLoader;
-import org.openl.dependency.IDependencyManager;
 import org.openl.rules.lang.xls.binding.XlsModuleOpenClass;
 import org.openl.rules.project.dependencies.ProjectExternalDependenciesHelper;
 import org.openl.rules.project.instantiation.RulesInstantiationException;
@@ -75,7 +74,7 @@ public class RuleServiceOpenLServiceInstantiationFactoryImpl implements RuleServ
                              RuleServiceDependencyManager dependencyManager,
                              OpenLService service) throws RuleServiceInstantiationException, RulesInstantiationException {
         Objects.requireNonNull(serviceDescription, "serviceDescription cannot be null");
-        Objects.requireNonNull((IDependencyManager) dependencyManager, "dependencyManager cannot be null");
+        Objects.requireNonNull(dependencyManager, "dependencyManager cannot be null");
         Collection<Module> modules = serviceDescription.getModules();
 
         var instantiationStrategy = new SimpleMultiModuleInstantiationStrategy(modules, dependencyManager, true);
