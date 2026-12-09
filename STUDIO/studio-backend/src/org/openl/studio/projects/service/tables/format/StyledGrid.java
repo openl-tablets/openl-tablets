@@ -86,7 +86,7 @@ public final class StyledGrid implements IGrid {
     private ICell styled(ICell cell, RawTableRegion region, int row, int column) {
         var style = TableStyle.of(region.role());
         var edges = Edges.of(style, region, row, groupRows, table.getBottom() - table.getTop());
-        var look = style.getLook();
+        var look = TableStyle.Emphasis.of(region).on(style.getLook());
         // The header text is written in its pieces in the cell holding it only.
         var runs = row == 0 && column == 0 ? piecesOf(cell.getStringValue()) : List.<TextRun>of();
         return new StyledCell(cell, new RoleStyle(look, groupColumns.contains(column) ? edges.grouped(style) : edges),
