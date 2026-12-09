@@ -22,6 +22,7 @@ import static org.openl.rules.util.Strings.removeEnd;
 import static org.openl.rules.util.Strings.removeStart;
 import static org.openl.rules.util.Strings.replace;
 import static org.openl.rules.util.Strings.startsWith;
+import static org.openl.rules.util.Strings.substr;
 import static org.openl.rules.util.Strings.substring;
 import static org.openl.rules.util.Strings.toDouble;
 import static org.openl.rules.util.Strings.toInteger;
@@ -207,6 +208,16 @@ class StringsTest {
         assertEquals("d", substring("asd", 2));
         assertEquals("", substring("asd", 3));
         assertEquals("", substring("asd", 4));
+    }
+
+    @Test
+    void testSubstr() {
+        assertNull(substr(null, 0, 1));
+        assertEquals("cd", substr("abcdef", 2, 2));
+        assertEquals("cdef", substr("abcdef", 2, 10));
+        assertEquals("", substr("abcdef", 7, 1));
+        assertEquals("cdef", substr("abcdef", 2, Integer.MAX_VALUE));
+        assertEquals("", substr("abcdef", Integer.MAX_VALUE, Integer.MAX_VALUE));
     }
 
     static Stream<Arguments> testSubstringWithEnd() {

@@ -250,8 +250,19 @@ public final class Strings {
         return str.endsWith(suffix);
     }
 
+    /**
+     * Gets a substring of the specified length that starts at the given zero-based position.
+     *
+     * <p>The substring ends at the end of the String when the length goes beyond it. An empty String is returned when
+     * the position is beyond the end of the String. A null String returns null.
+     *
+     * @param str    the String to get the substring from, may be null
+     * @param pos    the zero-based position to start from
+     * @param length the number of characters to take
+     * @return the substring, null if null String input
+     */
     public static String substr(String str, int pos, int length) {
-        return substring(str, pos, pos + length);
+        return substring(str, pos, Math.clamp((long) pos + length, Integer.MIN_VALUE, Integer.MAX_VALUE));
     }
 
     /**
