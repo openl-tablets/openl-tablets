@@ -604,7 +604,8 @@ class NodeUsagesMetaInfoTest extends BaseOpenlBuilderHelper {
 
         assertNodeUsage(usedNodes.getFirst(), "Cell type: SpreadsheetResultmySpr", 0, 1, NodeType.OTHER);
 
-        assertNodeUsage(usedNodes.get(1), "org.openl.rules.calc\n" + "SpreadsheetResultmySpr ()", 6, 16, NodeType.OTHER);
+        // = new SRmySpr   () covers the type name without the spaces before the brackets
+        assertNodeUsage(usedNodes.get(1), "org.openl.rules.calc\n" + "SpreadsheetResultmySpr ()", 6, 13, NodeType.OTHER);
 
     }
 

@@ -33,7 +33,7 @@ public final class ConstructorNodeCreator implements NodeUsageCreator {
         while (pend < sourceString.length() && sourceString.charAt(pend) != '(') {
             pend++;
         }
-        while (pend >= pstart && sourceString.charAt(pend) == ' ') {
+        while (pend > pstart && sourceString.charAt(pend - 1) == ' ') {
             pend--;
         }
         var s = sourceString.substring(pstart);

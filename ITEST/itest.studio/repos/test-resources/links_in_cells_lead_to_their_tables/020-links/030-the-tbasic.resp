@@ -395,7 +395,7 @@ Content-Type: application/json
             },
             {
               "start": 6,
-              "end": 20,
+              "end": 19,
               "description": "Datatype testDatatype3\ntestDatatype3 ()",
               "tableId": "${TEST_DATATYPE3}",
               "module": "Rules",
