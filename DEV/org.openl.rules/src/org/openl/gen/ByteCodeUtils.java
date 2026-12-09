@@ -32,37 +32,28 @@ public final class ByteCodeUtils {
      * @see org.objectweb.asm.Type
      */
     public static String toTypeDescriptor(String typeName) {
-        switch (typeName) {
-            case "byte":
-                return "B";
-            case "short":
-                return "S";
-            case "int":
-                return "I";
-            case "long":
-                return "J";
-            case "float":
-                return "F";
-            case "double":
-                return "D";
-            case "boolean":
-                return "Z";
-            case "char":
-                return "C";
-            case "void":
-                return "V";
-            default:
-                if (typeName.endsWith("[]")) {
-                    // Canonical name like int[][]
-                    var pos = typeName.indexOf('[');
-                    return "[".repeat((typeName.length() - pos) / 2) + toTypeDescriptor(typeName.substring(0, pos));
-                }
-                String internal = typeName;
-                if (typeName.charAt(0) != '[') {
-                    // base name like java.lang.Object
-                    internal = 'L' + internal + ';';
-                }
-                return internal.replace('.', '/');
+        return switch (typeName) {
+            case "byte" -> "B";
+            case "short" -> "S";
+            case "int" -> "I";
+            case "long" -> "J";
+            case "float" -> "F";
+            case "double" -> "D";
+            case "boolean" -> "Z";
+            case "char" -> "C";
+            case "void" -> "V";
+            default -> toReferenceTypeDescriptor(typeName);
+        };
+    }
+
+    private static String toReferenceTypeDescriptor(String typeName) {
+        if (typeName.endsWith("[]")) {
+            // Canonical name like int[][]
+            var pos = typeName.indexOf('[');
+            return "[".repeat((typeName.length() - pos) / 2) + toTypeDescriptor(typeName.substring(0, pos));
         }
+        // A base name like java.lang.Object, or a descriptor of an array like [Ljava.lang.Object;
+        var internal = typeName.charAt(0) == '[' ? typeName : 'L' + typeName + ';';
+        return internal.replace('.', '/');
     }
 }

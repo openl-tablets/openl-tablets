@@ -76,10 +76,8 @@ public class EqualsWriter extends DefaultBeanByteCodeWriter {
         } else if ("long".equals(type)) {
             mv.visitInsn(Opcodes.LCMP);
             mv.visitJumpInsn(Opcodes.IFNE, gotoIfNotEqual);
-        } else if ("int".equals(type) || "short".equals(type) || "byte".equals(type) || "char".equals(type)) {
-            // No conversions
-            mv.visitJumpInsn(Opcodes.IF_ICMPNE, gotoIfNotEqual);
-        } else if ("boolean".equals(type)) {
+        } else if ("int".equals(type) || "short".equals(type) || "byte".equals(type) || "char".equals(type)
+                || "boolean".equals(type)) {
             // No conversions
             mv.visitJumpInsn(Opcodes.IF_ICMPNE, gotoIfNotEqual);
         } else if (type.charAt(0) == '[' && type.length() == 2) { // Array of primitives
