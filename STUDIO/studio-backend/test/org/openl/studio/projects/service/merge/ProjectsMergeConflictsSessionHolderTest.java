@@ -1,6 +1,8 @@
 package org.openl.studio.projects.service.merge;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.mock;
 
@@ -44,6 +46,19 @@ class ProjectsMergeConflictsSessionHolderTest {
         assertTrue(holder.textFilesOf(stored).isEmpty());
         // Nor does any conflict while none is stored.
         assertTrue(new ProjectsMergeConflictsSessionHolder().textFilesOf(stored).isEmpty());
+    }
+
+    @Test
+    void removingTheConflictOfAnotherProjectKeepsTheStoredOne() {
+        var holder = new ProjectsMergeConflictsSessionHolder();
+        var conflict = conflict();
+        holder.store(PROJECT, conflict);
+
+        holder.remove(ProjectIds.of("design", "Other"));
+
+        assertSame(conflict, holder.getConflictInfo(PROJECT));
+        holder.remove(PROJECT);
+        assertFalse(holder.hasConflictInfo(PROJECT));
     }
 
     private static MergeConflictInfo conflict() {

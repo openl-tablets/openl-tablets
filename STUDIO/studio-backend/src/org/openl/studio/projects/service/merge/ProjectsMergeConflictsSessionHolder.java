@@ -67,10 +67,8 @@ public class ProjectsMergeConflictsSessionHolder {
         return null;
     }
 
+    /** Forgets the conflict of a project. A conflict of another project, even one stored meanwhile, is kept. */
     public void remove(ProjectId projectId) {
-        var e = ref.get();
-        if (e != null && e.projectId().equals(projectId)) {
-            ref.set(null);
-        }
+        ref.updateAndGet(e -> e != null && e.projectId().equals(projectId) ? null : e);
     }
 }
