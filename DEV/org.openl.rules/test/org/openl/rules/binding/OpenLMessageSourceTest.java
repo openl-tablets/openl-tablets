@@ -7,7 +7,13 @@ import java.net.URL;
 import java.net.URLClassLoader;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.Date;
 import java.util.Locale;
+import java.util.Map;
+import java.util.concurrent.Callable;
+import java.util.concurrent.ExecutionException;
+import java.util.concurrent.Executors;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -33,6 +39,35 @@ class OpenLMessageSourceTest {
             source.reload();
 
             assertEquals("Hi", source.getMessageBundle(Locale.ROOT).msg("greeting"));
+        }
+    }
+
+    @Test
+    void formatsTheSameTextFromManyThreadsAtOnce() throws InterruptedException, ExecutionException {
+        var bundle = new OpenLMessageSource.MessageBundle(Map.of("total", "{0,number,#,##0.00} on {1,date,full}"),
+            Locale.US);
+        var tasks = new ArrayList<Callable<Integer>>();
+        for (var t = 0; t < 16; t++) {
+            var base = t * 1_000;
+            tasks.add(() -> {
+                var wrong = 0;
+                for (var i = 0; i < 2_000; i++) {
+                    var number = base + i + 0.25;
+                    var date = new Date((base + i) * 86_400_000L);
+                    var expected = String.format(Locale.US, "%,.2f", number) + " on " + String.format(Locale.US,
+                        "%tA, %<tB %<te, %<tY",
+                        date);
+                    if (!expected.equals(bundle.msg("total", number, date))) {
+                        wrong++;
+                    }
+                }
+                return wrong;
+            });
+        }
+        try (var executor = Executors.newFixedThreadPool(16)) {
+            for (var result : executor.invokeAll(tasks)) {
+                assertEquals(0, result.get());
+            }
         }
     }
 }

@@ -154,7 +154,7 @@ public class OpenLMessageSource {
         private final Map<String, String> properties;
         private final Locale locale;
 
-        // Cache to hold already generated MessageFormats per message code.
+        // Parsed message texts. A format is not thread-safe, so each call formats with its own copy.
         private final Map<String, MessageFormat> cachedMessageFormats = new ConcurrentHashMap<>();
 
         /** Whether the bundle has a text for the code. */
@@ -173,7 +173,8 @@ public class OpenLMessageSource {
             if (CollectionUtils.isEmpty(args)) {
                 return msg;
             }
-            return cachedMessageFormats.computeIfAbsent(msg, x -> new MessageFormat(x, locale)).format(args);
+            var format = cachedMessageFormats.computeIfAbsent(msg, x -> new MessageFormat(x, locale));
+            return ((MessageFormat) format.clone()).format(args);
         }
     }
 
