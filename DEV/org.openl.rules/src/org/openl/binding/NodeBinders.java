@@ -133,12 +133,9 @@ public final class NodeBinders {
             // no parent node can be extracted, so exit
             return NotExistNodeBinder.the;
         }
-        node = node.substring(0, lastDot); // a parent node
-        nodeBinder = get(node); // try to get the parent binder
-        if (nodeBinder != null) {
-            // store the parent node to speed up the search
-            BINDERS.put(node, nodeBinder);
-        }
+        nodeBinder = get(node.substring(0, lastDot)); // try to get the parent binder
+        // store the binder of the parent node under this node to speed up the search
+        BINDERS.put(node, nodeBinder);
         return nodeBinder;
     }
 }
