@@ -33,7 +33,7 @@ public class TableModel {
             return null;
         }
         var region = table.getRegion();
-        if (numRows > -1 && region.getTop() + numRows < region.getBottom()) {
+        if (numRows > -1 && region.getTop() + numRows <= region.getBottom()) {
             region = new GridRegion(region);
             ((GridRegion) region).setBottom(region.getTop() + numRows - 1);
         }

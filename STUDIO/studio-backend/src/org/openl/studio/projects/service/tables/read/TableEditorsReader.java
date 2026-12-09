@@ -75,7 +75,7 @@ public class TableEditorsReader {
         // A table that declares what a part of it holds answers for the part, and then only for the cells that
         // are written some other way than the part they stand in.
         var taken = byArea(selector, openLTable.getGridTable(), declared, window);
-        var cells = collect(selector, tableModel, metaInfoReader, window, taken, editors);
+        var cells = collect(selector, tableModel, metaInfoReader, taken, editors);
         var view = declared.isEmpty() ? RawTableEditorsView.builder()
                 : DeclaredTableEditorsView.builder().areas(taken.stream()
                         .filter(part -> part.editor() != null)
@@ -135,13 +135,11 @@ public class TableEditorsReader {
      * table says the same thing about every cell of a column however many rules are written under it.
      */
     private static List<TableEditorsView.Cell> collect(CellEditorSelector selector, TableModel tableModel,
-            MetaInfoReader metaInfoReader, TableWindow window, List<Taken> taken,
-            Map<TableCellEditorView, Integer> editors) {
+            MetaInfoReader metaInfoReader, List<Taken> taken, Map<TableCellEditorView, Integer> editors) {
         var cells = new ArrayList<TableEditorsView.Cell>();
         var grid = tableModel.getGridTable();
-        var height = window.rows() == TableWindow.EVERY_ROW ? tableModel.getHeight()
-                : Math.min(tableModel.getHeight(), window.rows());
-        var width = tableModel.getHeight() > 0 ? tableModel.getCells()[0].length : 0;
+        var height = tableModel.getHeight();
+        var width = height > 0 ? tableModel.getCells()[0].length : 0;
         var covered = new CoveredCells(height, width);
         for (var row = 0; row < height; row++) {
             for (var column = 0; column < width; column++) {

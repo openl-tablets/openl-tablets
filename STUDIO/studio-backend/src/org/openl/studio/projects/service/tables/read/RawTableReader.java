@@ -176,11 +176,6 @@ public class RawTableReader extends TableReader<RawTableView, RawTableView.Build
 
         List<List<RawTableCell>> source = tableModel == null ? List.of()
                 : convertTableModelToMatrix(tableModel, metaInfoReader, read, styled);
-        // The grid model keeps one extra row rather than hiding a single row; trim to exactly the window so
-        // its size is predictable for paging.
-        if (window.rows() != TableWindow.EVERY_ROW && source.size() > window.rows()) {
-            source = source.subList(0, window.rows());
-        }
         builder.source(source);
         if (styled != null) {
             builder.styles(styled.styles.styles());
