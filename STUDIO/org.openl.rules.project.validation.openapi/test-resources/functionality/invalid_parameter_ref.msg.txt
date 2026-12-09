@@ -1,0 +1,2 @@
+ERROR: Invalid $ref '#/components/parameters/Missing' is used in the OpenAPI file.
+ERROR: OpenAPI Reconciliation: Unexpected path parameter 'a' is found in method 'mySpr' related to path '/mySpr/{a}/{b}'.

@@ -418,6 +418,8 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
 * Fixed copying a missing file in a database repository reporting success.
 * Fixed saving a project whose file another program deleted during the save failing with an unexplained internal error
   instead of a "file not found" message.
+* Fixed the OpenAPI check failing the whole project with an error when a parameter of the OpenAPI file refers to a
+  component that does not exist; it now reports the invalid reference.
 
 ### OpenL Rule Services
 

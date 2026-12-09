@@ -638,7 +638,10 @@ public class OpenApiProjectValidator {
             for (Parameter parameter : expectedOperation.getParameters()) {
                 var expectedParameter = context.getExpectedOpenAPIResolver()
                         .resolve(parameter, Parameter::get$ref);
-                if (!hasMatchingActualParameter(context, actualOperation, expectedParameter)) {
+                // An unresolvable $ref is already reported by the resolver
+                if (expectedParameter != null && !hasMatchingActualParameter(context,
+                        actualOperation,
+                        expectedParameter)) {
                     OpenApiProjectValidatorMessagesUtils.addMethodError(context,
                             (
                                     OPEN_API_VALIDATION_MSG_PREFIX + "Expected %s parameter '%s' is not found in method '%s'%s.").formatted(
@@ -667,7 +670,7 @@ public class OpenApiProjectValidator {
         for (Parameter p : expectedOperation.getParameters()) {
             var expectedParameter = context.getExpectedOpenAPIResolver()
                     .resolve(p, Parameter::get$ref);
-            if (Objects.equals(actualParameter.getIn(), expectedParameter.getIn())) {
+            if (expectedParameter != null && Objects.equals(actualParameter.getIn(), expectedParameter.getIn())) {
                 var index = findParameterIndex(context.getMethod(),
                         actualParameter.getIn(),
                         actualParameter.getName());
