@@ -53,10 +53,12 @@ public abstract class AbstractFilesController {
      * Refreshes state derived from the mount after a write. The default does nothing; a mount backed
      * by a working copy overrides it.
      *
+     * <p>It is called whether the write succeeded or failed.
+     *
      * @param root    the mount written to
      * @param path    the path the request wrote: a file, or a folder for an upload, a new folder or a delete
-     * @param written the mount-relative paths of the files written or deleted, or {@code null} when the request does
-     *                not tell them: it failed, or it wrote a folder
+     * @param written the mount-relative paths of the files the request writes or deletes, or {@code null} when they
+     *                are not known: an upload that failed, a folder whose files could not be listed, or a new folder
      */
     protected void postWrite(FileRoot root, String path, @Nullable List<String> written) {
         // no-op by default
@@ -207,13 +209,7 @@ public abstract class AbstractFilesController {
      */
     protected void handleUpdate(FileRoot root, String path, MultipartFile file, @Nullable String ifMatch)
             throws IOException {
-        try {
-            filesService.updateResource(root, stripLeadingSlash(path), file.getInputStream(),
-                    EntityVersions.expectedVersion(ifMatch));
-        } finally {
-            postWrite(root, path, List.of(stripLeadingSlash(path)));
-        }
-        postUpload(root, List.of(stripLeadingSlash(path)));
+        handleUpdateRaw(root, path, file.getInputStream(), ifMatch);
     }
 
     /**
