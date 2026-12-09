@@ -1,27 +1,25 @@
 // Error handling utilities for consistent error management across the application
 
-/** What is known of an error besides the error itself. */
-interface ErrorInfo {
-    message: string;
-    stack?: string | undefined;
-    componentStack?: string | undefined;
-    timestamp: Date;
-    url?: string | undefined;
-    userAgent?: string | undefined;
+/** What the caller knows of an error besides the error itself. */
+interface ErrorContext {
+    message?: string
+    componentStack?: string | undefined
+    url?: string | undefined
 }
 
 export const errorHandler = {
     /**
      * Writes an error to the console of the browser with the page and the browser it happened in, and with
-     * whatever else the caller knows of it.
+     * whatever else the caller knows of it. Anything thrown that is not an error is written as its text.
      *
      * Nothing is written in tests, where any output to the console fails the test.
      */
-    logError(error: Error, context?: Partial<ErrorInfo>): void {
+    logError(error: unknown, context?: ErrorContext): void {
         if (import.meta.env.MODE !== 'test') {
+            const known = error instanceof Error ? error : new Error(String(error))
             console.error('Error logged:', {
-                message: error.message,
-                stack: error.stack,
+                message: known.message,
+                stack: known.stack,
                 timestamp: new Date(),
                 url: window.location.href,
                 userAgent: navigator.userAgent,

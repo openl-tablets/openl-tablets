@@ -30,7 +30,7 @@ type Styles = ReturnType<typeof useStyles>['styles']
 
 const readLibraries = (side: LicenseSide): Promise<License[] | null> =>
     fetchLicenses(side).catch((error: unknown) => {
-        errorHandler.logError(error instanceof Error ? error : new Error(String(error)))
+        errorHandler.logError(error)
         return null
     })
 

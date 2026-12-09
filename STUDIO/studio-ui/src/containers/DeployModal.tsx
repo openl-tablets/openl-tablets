@@ -207,7 +207,7 @@ export const DeployModal: React.FC = () => {
      * for; on the repository field when it is not granted; in a toast otherwise.
      */
     const reportDeployFailure = (error: unknown) => {
-        errorHandler.logError(error instanceof Error ? error : new Error(String(error)))
+        errorHandler.logError(error)
         const refusals = fieldErrorsOf(error)
         if (refusals.length > 0) {
             const elsewhere = showRefusedFields(refusals)
@@ -292,7 +292,7 @@ export const DeployModal: React.FC = () => {
             if (isValidationError(error)) {
                 return
             }
-            errorHandler.logError(error instanceof Error ? error : new Error(String(error)))
+            errorHandler.logError(error)
         }
     }
 

@@ -37,7 +37,7 @@ export const MermaidDiagram: React.FC<MermaidDiagramProps> = ({ source }) => {
                 }
             })
             .catch((error: unknown) => {
-                errorHandler.logError(error instanceof Error ? error : new Error(String(error)))
+                errorHandler.logError(error)
                 if (current) {
                     setFailed(true)
                 }

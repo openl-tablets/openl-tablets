@@ -40,7 +40,7 @@ export const useResendVerification = (username: string | undefined) => {
             notification.success({ title: t('users:verification_email_sent') })
             setCooldown(COOLDOWN)
         } catch (error) {
-            errorHandler.logError(error instanceof Error ? error : new Error(String(error)))
+            errorHandler.logError(error)
             notification.error({ title: t('users:failed_to_send_verification_email') })
         } finally {
             setSending(false)

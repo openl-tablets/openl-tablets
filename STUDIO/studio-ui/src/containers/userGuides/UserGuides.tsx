@@ -51,7 +51,7 @@ const UserGuides: React.FC = () => {
                 }
             })
             .catch((error: unknown) => {
-                errorHandler.logError(error instanceof Error ? error : new Error(String(error)))
+                errorHandler.logError(error)
                 if (current) {
                     setFailed(true)
                 }

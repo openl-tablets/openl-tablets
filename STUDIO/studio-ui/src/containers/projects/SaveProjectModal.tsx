@@ -74,7 +74,7 @@ const usePendingSave = (open: boolean, projectId: string | undefined): PendingSa
                 }
             })
             .catch((error: unknown) => {
-                errorHandler.logError(error instanceof Error ? error : new Error(String(error)))
+                errorHandler.logError(error)
             })
         return () => {
             cancelled = true

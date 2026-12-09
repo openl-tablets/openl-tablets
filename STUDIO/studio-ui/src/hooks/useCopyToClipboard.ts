@@ -92,7 +92,7 @@ export const useCopyToClipboard = (): UseCopyToClipboardResult => {
             setCopied(true)
             timeoutRef.current = setTimeout(() => setCopied(false), 2000)
         } catch (error) {
-            errorHandler.logError(error instanceof Error ? error : new Error(String(error)))
+            errorHandler.logError(error)
             notification.error({ title: t('common:copy_failed') })
         } finally {
             setCopying(false)

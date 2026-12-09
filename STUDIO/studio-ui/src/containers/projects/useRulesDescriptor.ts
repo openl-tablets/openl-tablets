@@ -188,7 +188,7 @@ export const useRulesDescriptor = (project: Project, reloadToken: number | undef
                 }
             })
             .catch((error: unknown) => {
-                errorHandler.logError(error instanceof Error ? error : new Error(String(error)))
+                errorHandler.logError(error)
             })
         return () => { cancelled = true }
     }, [editing, name, repository, branch, local])
