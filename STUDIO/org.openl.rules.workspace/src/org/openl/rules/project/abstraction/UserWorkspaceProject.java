@@ -1,6 +1,5 @@
 package org.openl.rules.project.abstraction;
 
-import java.io.IOException;
 import java.util.Objects;
 
 import lombok.AccessLevel;
@@ -142,24 +141,6 @@ public abstract class UserWorkspaceProject extends AProject {
 
     public boolean isSupportsBranches() {
         return !isLocalOnly() && getDesignRepository().supports().branches();
-    }
-
-    public void setBranch(String newBranch) throws ProjectException {
-        if (isLocalOnly()) {
-            return;
-        }
-        var branchRepository = (BranchRepository) getDesignRepository();
-        var currentBranch = branchRepository.getBranch();
-        if (!newBranch.equals(currentBranch)) {
-            try {
-                setDesignRepository(branchRepository.forBranch(newBranch));
-            } catch (IOException e) {
-                throw new ProjectException(e.getMessage(), e);
-            }
-            setHistoryVersion(null);
-            refresh();
-            getFileData(); // Reinitialize file data
-        }
     }
 
     public @Nullable String getBranch() {

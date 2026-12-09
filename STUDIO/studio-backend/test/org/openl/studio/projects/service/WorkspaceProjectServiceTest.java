@@ -2250,7 +2250,8 @@ class WorkspaceProjectServiceTest {
     @Test
     void update_project_status_rejects_switching_branch_for_modified_project_without_force() throws Exception {
         var acl = mock(RepositoryAclService.class);
-        var service = newService(acl, mock(ProtectedBranchBypassService.class));
+        var userWorkspace = mock(UserWorkspace.class);
+        var service = newService(acl, mock(ProtectedBranchBypassService.class), userWorkspace);
         var project = mock(RulesProject.class);
         fillProject(project, repository(), "PricingProject", "PricingProject");
         when(project.isSupportsBranches()).thenReturn(true);
@@ -2262,7 +2263,7 @@ class WorkspaceProjectServiceTest {
         var exception = assertThrows(ConflictException.class, () -> service.updateProjectStatus(project, model));
 
         assertEquals("openl.error.409.project.close.modified.message", exception.getErrorCode());
-        verify(project, never()).setBranch("feature");
+        verify(userWorkspace, never()).setProjectBranch(any(), any());
     }
 
     @Test
