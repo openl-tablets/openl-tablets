@@ -1,4 +1,4 @@
-import { revisionLabel, shortRevision } from './revisions'
+import { appendRevisions, revisionLabel, shortRevision } from './revisions'
 import type { ProjectRevision } from '../../services/repositories'
 
 const revision = (overrides: Partial<ProjectRevision> = {}): ProjectRevision => ({
@@ -65,5 +65,15 @@ describe('revisionLabel', () => {
 
         expect(label).not.toContain(': ')
         expect(label).toMatch(/^00f578 · /)
+    })
+})
+
+describe('appendRevisions', () => {
+    it('lists the revisions of the next page after those listed, leaving out one listed already', () => {
+        const newer = revision({ revisionNo: 'aaaaaa' })
+        const older = revision({ revisionNo: 'bbbbbb' })
+        const oldest = revision({ revisionNo: 'cccccc' })
+
+        expect(appendRevisions([newer, older], [older, oldest])).toEqual([newer, older, oldest])
     })
 })

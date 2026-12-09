@@ -23,6 +23,17 @@ export const shortRevision = (revision: string): string => NUMBERED_REVISION.tes
     ? revision
     : revision.slice(0, SHORT_REVISION_LENGTH)
 
+/**
+ * The revisions of a page read next, after those already listed.
+ *
+ * Pages are read by their number, so a revision committed between two reads brings the last revision of a page
+ * back at the head of the next one. A revision already listed is left out rather than listed twice.
+ */
+export const appendRevisions = (listed: ProjectRevision[], next: ProjectRevision[]): ProjectRevision[] => {
+    const known = new Set(listed.map(revision => revision.revisionNo))
+    return [...listed, ...next.filter(revision => !known.has(revision.revisionNo))]
+}
+
 /** Who made a revision, as the history names them. */
 export const authorName = (revision: ProjectRevision): string =>
     revision.author?.displayName || revision.author?.email || '—'
@@ -137,7 +148,7 @@ export const useProjectRevisions = (
         readPage(lastPage.pageNumber + 1)
             .then(page => {
                 if (current === generation.current) {
-                    setRevisions(previous => [...(previous ?? []), ...page.content])
+                    setRevisions(previous => appendRevisions(previous ?? [], page.content))
                     setLastPage(page)
                 }
             })

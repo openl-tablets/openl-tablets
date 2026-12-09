@@ -477,6 +477,20 @@ describe('RevisionsPanel', () => {
         expect(screen.queryByTestId('revision-restore-0987654321')).toBeNull()
     })
 
+    it('lists a revision once when a commit made meanwhile brings it back on the next page', async () => {
+        const oldest: ProjectRevision = { ...REVS[1]!, revisionNo: '1111111111', shortRevisionNo: '1111111', fullComment: 'Initial' }
+        vi.mocked(getProjectRevisions).mockImplementation((_projectId, query) => Promise.resolve(query?.page === 1
+            ? { ...page([REVS[1]!, oldest], 4, 2), pageNumber: 1 }
+            : page([...REVS], 3, 2)))
+        await renderPanel()
+        await waitFor(() => expect(screen.getByText('First')).toBeTruthy())
+
+        await userEvent.click(screen.getByTestId('revisions-load-more'))
+
+        await waitFor(() => expect(screen.getByText('Initial')).toBeTruthy())
+        expect(screen.getAllByText('First')).toHaveLength(1)
+    })
+
     it('does not append a stale page after the search changes', async () => {
         const stalePage = deferred<ReturnType<typeof page>>()
         vi.mocked(getProjectRevisions).mockImplementation((_projectId, query) => {

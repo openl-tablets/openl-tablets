@@ -17,7 +17,7 @@ import {
 import { formatDateTime, useDateFormats } from '../../utils/dateFormat'
 import { useSharedStyles } from './sharedStyles'
 import { GitCommitMessage, type MessageLink } from './GitCommitMessage'
-import { authorName, shortRevision } from './revisions'
+import { appendRevisions, authorName, shortRevision } from './revisions'
 import { DiscardChangesModal } from '../DiscardChangesModal'
 import { RevisionChanges } from './RevisionChanges'
 import { openRevisionsCompareWindow } from './compare'
@@ -166,7 +166,7 @@ export const RevisionsPanel = ({
             if (generation !== fetchGeneration.current) {
                 return
             }
-            setItems(prev => [...prev, ...response.content])
+            setItems(prev => appendRevisions(prev, response.content))
             setPage(next)
             setPageInfo({ pageSize: response.pageSize, numberOfElements: response.numberOfElements, total: response.total })
         } catch (e) {
