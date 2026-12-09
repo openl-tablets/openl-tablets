@@ -1,13 +1,17 @@
 package org.openl.rules.runtime;
 
+import java.util.Arrays;
 import java.util.Collection;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 import java.util.regex.Pattern;
 
+import lombok.AccessLevel;
+import lombok.Getter;
 import org.jspecify.annotations.Nullable;
 
 import org.openl.binding.impl.component.ComponentOpenClass;
@@ -35,6 +39,11 @@ public class InterfaceClassGenerator {
 
     private final String[] includes;
     private final String[] excludes;
+    // compiled on the first member checked, so a wrong pattern fails where it did when compiled for every member
+    @Getter(value = AccessLevel.PRIVATE, lazy = true)
+    private final List<Pattern> includePatterns = compile(includes);
+    @Getter(value = AccessLevel.PRIVATE, lazy = true)
+    private final List<Pattern> excludePatterns = compile(excludes);
     private final @Nullable Collection<String> nameIncludes;
     private final @Nullable Collection<String> nameExcludes;
     private final boolean provideRuntimeContext;
@@ -208,23 +217,16 @@ public class InterfaceClassGenerator {
         // Then check module-level signature-based filter (regex on full method signature)
         var methodSignature = getMethodSignature(name, returnType, parameterTypes);
 
-        var isMember = true;
-        if (includes.length > 0) {
-            isMember = false;
-            for (String pattern : includes) {
-                if (Pattern.matches(pattern, methodSignature)) {
-                    isMember = true;
-                }
-            }
-        }
-        if (excludes.length > 0 && isMember) {
-            for (String pattern : excludes) {
-                if (Pattern.matches(pattern, methodSignature)) {
-                    isMember = false;
-                }
-            }
-        }
-        return isMember;
+        return (includes.length == 0 || matchesAny(getIncludePatterns(), methodSignature))
+                && (excludes.length == 0 || !matchesAny(getExcludePatterns(), methodSignature));
+    }
+
+    private static List<Pattern> compile(String[] patterns) {
+        return Arrays.stream(patterns).map(Pattern::compile).toList();
+    }
+
+    private static boolean matchesAny(List<Pattern> patterns, String signature) {
+        return patterns.stream().anyMatch(pattern -> pattern.matcher(signature).matches());
     }
 
     private static String getMethodSignature(String name, Class<?> returnType, IOpenClass[] parameterTypes) {
