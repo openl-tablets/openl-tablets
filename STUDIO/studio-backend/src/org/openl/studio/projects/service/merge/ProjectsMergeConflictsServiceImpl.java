@@ -951,9 +951,13 @@ public class ProjectsMergeConflictsServiceImpl implements ProjectsMergeConflicts
         return added;
     }
 
+    /** The module the descriptor declares at the path, or {@code null}; a descriptor that cannot be read has none. */
     private @Nullable Module getModule(FileItem fileItem, String moduleInternalPath) throws IOException {
         try (var stream = fileItem.getStream()) {
             ProjectDescriptor descriptor = ProjectDescriptor.read(stream);
+            if (descriptor == null) {
+                return null;
+            }
             for (Module module : descriptor.getModules()) {
                 if (module.getRulesRootPath().equals(moduleInternalPath)) {
                     return module;

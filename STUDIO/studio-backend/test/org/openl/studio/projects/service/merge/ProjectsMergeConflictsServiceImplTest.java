@@ -1325,6 +1325,27 @@ class ProjectsMergeConflictsServiceImplTest {
         verify(context.repository(), never()).save(any(FileData.class), any(), any());
     }
 
+    /** Their rules.xml that cannot be read declares no module: the module is looked for in the user's rules.xml. */
+    @Test
+    void aModuleIsLookedForInTheUsersDescriptorWhenTheirsCannotBeRead() throws Exception {
+        var context = givenResolutionOfADeclaredModuleInto(mock(MergeChangesService.class), descriptor("Other.xlsx"));
+        var repository = context.repository();
+        when(repository.readHistory("rules/rules.xml", "theirs")).thenAnswer(invocation -> new FileItem(
+                "rules/rules.xml", new ByteArrayInputStream("<project><broken".getBytes())));
+        when(repository.readHistory("rules/rules.xml", "ours")).thenAnswer(invocation -> new FileItem(
+                "rules/rules.xml", new ByteArrayInputStream(descriptor("DeletedOurs.xlsx").getBytes())));
+        @SuppressWarnings("unchecked")
+        ArgumentCaptor<List<FileItem>> saved = ArgumentCaptor.forClass(List.class);
+
+        var response = resolveBothWithTheirs(context);
+
+        assertEquals(ConflictResolutionStatus.SUCCESS, response.status());
+        verify(repository).save(any(FileData.class), saved.capture(), eq(ChangesetType.DIFF));
+        var descriptor = ProjectDescriptor.read(saved.getValue().getFirst().getStream());
+        assertEquals(List.of("Other.xlsx", "DeletedOurs.xlsx"),
+                descriptor.getModules().stream().map(Module::getRulesRootPath).toList());
+    }
+
     /** Their version of every conflicted file reads empty. */
     private static void givenTheirVersions(BranchRepository repository) throws IOException {
         when(repository.readHistory(anyString(), eq("theirs")))

@@ -381,6 +381,7 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
   the upload.
 * Fixed copying or moving a folder onto an existing file or folder, which merged the two folders or left them partly
   copied; it is now refused and nothing changes.
+* Fixed resolving merge conflicts, which failed with an error when the `rules.xml` of one branch could not be read.
 
 ### OpenL Rule Services
 
