@@ -373,12 +373,14 @@ public class ProjectCreationService {
     public FileData createFromFiles(Repository repository, String projectName, String path, List<ProjectFile> files,
                                     String comment, String modelsPath, String algorithmsPath, String modelsModuleName,
                                     String algorithmsModuleName, Map<String, String> tags) {
+        requireCreatePermission(repository.getId());
         return upload("files", repository, projectName, path, files, comment, modelsPath, algorithmsPath,
                 modelsModuleName, algorithmsModuleName, tags);
     }
 
     /**
-     * Creates a project from files, grants the creator a CONTRIBUTOR ACL and records the creation.
+     * Creates a project from files, grants the creator a CONTRIBUTOR ACL and records the creation. The caller has
+     * checked that the user may create a project in the repository.
      *
      * @param source what the files are, as the audit log names it: {@code template} or {@code files}
      */
@@ -388,7 +390,6 @@ public class ProjectCreationService {
                             List<ProjectFile> files, String comment, String modelsPath, String algorithmsPath,
                             String modelsModuleName, String algorithmsModuleName, Map<String, String> tags) {
         var repositoryId = repository.getId();
-        requireCreatePermission(repositoryId);
         var folder = StringUtils.trimToEmpty(path);
         var folderAcl = folderAcl(repository, folderOf(repository, folder, projectName));
         var acl = aclServiceProvider.getDesignRepoAclService();
