@@ -236,6 +236,37 @@ class XlsCellNumberWriterTest {
         }
     }
 
+    /** A cell that does not show a date gets the default date format. */
+    @Test
+    void formatsDateInCellWithoutDateFormat() throws IOException {
+        try (var workbook = new XSSFWorkbook()) {
+            var cell = workbook.createSheet().createRow(0).createCell(0);
+            cell.setCellValue("text");
+            XlsCellDateWriter.write(cell, new GregorianCalendar(2023, Calendar.MARCH, 15).getTime());
+
+            assertEquals("m/d/yy", cell.getCellStyle().getDataFormatString());
+        }
+    }
+
+    /** A date written into a cell that shows a date keeps its format and adds no style to the workbook. */
+    @Test
+    void keepsDateFormatOfCell() throws IOException {
+        try (var workbook = new XSSFWorkbook()) {
+            var cell = workbook.createSheet().createRow(0).createCell(0);
+            var style = workbook.createCellStyle();
+            style.setDataFormat(workbook.createDataFormat().getFormat("dd.mm.yyyy"));
+            cell.setCellStyle(style);
+            cell.setCellValue(new GregorianCalendar(2020, Calendar.JANUARY, 1).getTime());
+            var styles = workbook.getNumCellStyles();
+
+            XlsCellDateWriter.write(cell, new GregorianCalendar(2023, Calendar.MARCH, 15).getTime());
+            XlsCellDateWriter.write(cell, new GregorianCalendar(2024, Calendar.APRIL, 16).getTime());
+
+            assertEquals("dd.mm.yyyy", cell.getCellStyle().getDataFormatString());
+            assertEquals(styles, workbook.getNumCellStyles());
+        }
+    }
+
     @Test
     void savesFloatNaNAsText() throws IOException {
         var path = createRuleWorkbook();

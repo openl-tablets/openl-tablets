@@ -428,6 +428,8 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
   already changed.
 * Fixed false "Unexpected path parameter" and "Expected path parameter … is not found" errors of the OpenAPI check when
   a path parameter is not the first parameter of the method.
+* Fixed editing a date cell resetting its date format to m/d/yy and adding a new cell style to the workbook on every
+  edit.
 
 ### OpenL Rule Services
 
