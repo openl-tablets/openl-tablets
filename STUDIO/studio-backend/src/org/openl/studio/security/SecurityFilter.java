@@ -45,14 +45,22 @@ public class SecurityFilter implements Filter {
         } finally {
             readLock.unlock();
         }
+        logAuthenticationError(servletRequest);
+    }
+
+    /**
+     * Logs the failure of a sign-in that could not be checked, for example when the user directory is unavailable.
+     *
+     * <p>The failure is logged once: it is removed from the session, so that later requests of the session do not
+     * repeat it. The sign-in page learns of the failure from its own address, not from the session.
+     */
+    static void logAuthenticationError(ServletRequest servletRequest) {
         if (servletRequest instanceof HttpServletRequest request) {
             var session = request.getSession(false);
-            if (session != null) {
-                // Log authentication errors if a backend authentication repository is unavailable, for example
-                var ex = (Throwable) session.getAttribute(WebAttributes.AUTHENTICATION_EXCEPTION);
-                if (ex instanceof AuthenticationServiceException) {
-                    log.error("Authentication error.", ex);
-                }
+            if (session != null && session.getAttribute(
+                    WebAttributes.AUTHENTICATION_EXCEPTION) instanceof AuthenticationServiceException ex) {
+                log.error("Authentication error.", ex);
+                session.removeAttribute(WebAttributes.AUTHENTICATION_EXCEPTION);
             }
         }
     }

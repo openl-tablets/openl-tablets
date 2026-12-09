@@ -394,6 +394,8 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
   the user's own `rules.xml` declared.
 * Fixed a file deletion that failed before it started, which could leave later saves of files and tables waiting
   forever.
+* Fixed OpenL Studio logging the same authentication error with a stack trace on every request of a session after one
+  sign-in failed because the user directory was unavailable.
 
 ### OpenL Rule Services
 
