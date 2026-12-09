@@ -111,6 +111,16 @@ class FileUtilsTest {
     }
 
     @Test
+    void testCopyFileToANameStartingWithItsName(@TempDir Path tempDir) throws IOException {
+        var src = Files.writeString(tempDir.resolve("a.xlsx"), "content");
+        var dest = tempDir.resolve("a.xlsx.bak");
+
+        FileUtils.copy(src.toFile(), dest.toFile());
+
+        assertEquals("content", Files.readString(dest));
+    }
+
+    @Test
     void testGetBaseName() {
         assertNull(FileUtils.getBaseName(null));
 

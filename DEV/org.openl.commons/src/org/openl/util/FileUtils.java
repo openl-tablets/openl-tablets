@@ -190,10 +190,6 @@ public final class FileUtils {
             }
             doCopyDirectory(src, dest, skipped);
         } else {
-            if (destPath.startsWith(srcPath)) {
-                throw new IOException(
-                        "Destination '%s' has the same path of the source '%s'".formatted(dest, src));
-            }
             var destFile = dest;
             if (dest.isDirectory()) {
                 destFile = new File(dest, src.getName());
