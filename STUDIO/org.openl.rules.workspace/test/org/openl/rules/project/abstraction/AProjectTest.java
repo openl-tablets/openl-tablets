@@ -159,6 +159,64 @@ class AProjectTest {
         }
     }
 
+    /** The files of an archived project are listed and read from its archive. */
+    @Test
+    void theFilesOfAnArchivedProjectAreReadFromItsArchive() throws Exception {
+        var archived = new FileData();
+        archived.setName("Archived");
+        var source = mock(Repository.class);
+        when(source.supports()).thenReturn(new FeaturesBuilder(source).build());
+        when(source.check("Archived")).thenReturn(archived);
+        when(source.read("Archived")).thenAnswer(
+                invocation -> new FileItem(archived, new ByteArrayInputStream(archive("first.txt", "second.txt"))));
+        var project = new AProject(source, "Archived");
+
+        var files = project.getArtefacts().stream().map(AProjectArtefact::getName).sorted().toList();
+        var second = (AProjectResource) project.getArtefact("second.txt");
+
+        assertEquals(List.of("first.txt", "second.txt"), files);
+        try (var content = second.getContent()) {
+            assertEquals("second.txt", new String(content.readAllBytes(), StandardCharsets.UTF_8));
+        }
+    }
+
+    /** The files of an older revision of an archived project are listed and read from the archive of that revision. */
+    @Test
+    void theFilesOfAnOlderArchiveAreReadFromThatRevision() throws Exception {
+        var archived = new FileData();
+        archived.setName("Archived");
+        archived.setVersion("v1");
+        var source = mock(Repository.class);
+        var latest = new FileData();
+        latest.setName("Archived");
+        latest.setVersion("v2");
+        when(source.supports()).thenReturn(new FeaturesBuilder(source).setVersions(true).build());
+        when(source.check("Archived")).thenReturn(latest);
+        when(source.checkHistory("Archived", "v1")).thenReturn(archived);
+        when(source.readHistory("Archived", "v1")).thenAnswer(
+                invocation -> new FileItem(archived, new ByteArrayInputStream(archive("old.txt"))));
+        var project = new AProject(source, "Archived", "v1");
+
+        var old = (AProjectResource) project.getArtefact("old.txt");
+
+        try (var content = old.getContent()) {
+            assertEquals("old.txt", new String(content.readAllBytes(), StandardCharsets.UTF_8));
+        }
+    }
+
+    /** An archive of the files given, each holding its own name. */
+    private static byte[] archive(String... names) throws IOException {
+        var bytes = new ByteArrayOutputStream();
+        try (var zos = new ZipOutputStream(bytes)) {
+            for (var name : names) {
+                zos.putNextEntry(new ZipEntry(name));
+                zos.write(name.getBytes(StandardCharsets.UTF_8));
+                zos.closeEntry();
+            }
+        }
+        return bytes.toByteArray();
+    }
+
     /** An archive of two files, cut in the name of the second one. */
     private static byte[] brokenArchive() throws IOException {
         var bytes = new ByteArrayOutputStream();

@@ -374,11 +374,13 @@ public class AProject extends AProjectFolder implements IProject {
         final var folderPath = getFolderPath();
         final var repository = getRepository();
         FileItem fileItem = null;
+        String version = null;
         try {
             if (isHistoric()) {
                 var fileData = getFileData();
                 if (fileData != null) {
-                    fileItem = repository.readHistory(folderPath, getFileData().getVersion());
+                    version = fileData.getVersion();
+                    fileItem = repository.readHistory(folderPath, version);
                 }
             } else {
                 fileItem = repository.read(folderPath);
@@ -389,6 +391,7 @@ public class AProject extends AProjectFolder implements IProject {
         if (fileItem == null) {
             return internalArtefacts;
         }
+        var zipFolderRepository = new ZipFolderRepository(repository, folderPath, version);
         try (var stream = fileItem.getStream(); var zipInputStream = new ZipInputStream(stream)) {
             ZipEntry entry;
             while ((entry = zipInputStream.getNextEntry()) != null) {
@@ -398,8 +401,6 @@ public class AProject extends AProjectFolder implements IProject {
                 var fileData = new FileData();
                 final var artefactName = entry.getName();
                 fileData.setName(folderPath + "/" + artefactName);
-                String version = isHistoric() ? getFileData().getVersion() : null;
-                var zipFolderRepository = new ZipFolderRepository(repository, folderPath, version);
                 var resource = new AProjectResource(getProject(), zipFolderRepository, fileData);
                 internalArtefacts.put(artefactName, resource);
             }
