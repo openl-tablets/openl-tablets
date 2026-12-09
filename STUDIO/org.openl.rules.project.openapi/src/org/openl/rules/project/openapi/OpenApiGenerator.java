@@ -170,10 +170,7 @@ public final class OpenApiGenerator {
     }
 
     private ObjectMapper createObjectMapper(ClassLoader serviceClassLoader) {
-        var projectClassLoader = compiledOpenClass.getClassLoader();
-
         var objectMapperFactoryBean = new ProjectJacksonObjectMapperFactoryBean();
-        objectMapperFactoryBean.setClassLoader(projectClassLoader);
         objectMapperFactoryBean.setRulesDeploy(rulesDeploy);
         objectMapperFactoryBean.setXlsModuleOpenClass((XlsModuleOpenClass) openClass);
         objectMapperFactoryBean.setClassLoader(serviceClassLoader);

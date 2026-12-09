@@ -163,13 +163,11 @@ final class OpenApiProjectValidatorMessagesUtils {
     public static void addMethodWarning(Context context, String summary) {
 
         var compiledOpenClass = context.getValidatedCompiledOpenClass();
-        compiledOpenClass.getAllMessages()
+        if (compiledOpenClass.getAllMessages()
                 .stream()
-                .filter(x -> x.getSeverity().equals(Severity.WARN))
-                .filter(x -> Objects.equals(x.getSummary(), summary))
-                .findFirst()
-                .ifPresentOrElse(x -> {
-                }, () -> addWarn(summary, compiledOpenClass, context));
+                .noneMatch(x -> x.getSeverity() == Severity.WARN && Objects.equals(x.getSummary(), summary))) {
+            addWarn(summary, compiledOpenClass, context);
+        }
     }
 
     private static void addWarn(String summary, ValidatedCompiledOpenClass compiledOpenClass, Context context) {

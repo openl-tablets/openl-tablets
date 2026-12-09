@@ -17,6 +17,7 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.function.BiPredicate;
 import java.util.function.Function;
+import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 import jakarta.ws.rs.BeanParam;
 import jakarta.ws.rs.CookieParam;
@@ -101,7 +102,7 @@ import org.openl.validation.ValidatedCompiledOpenClass;
 @Slf4j
 public class OpenApiProjectValidator {
 
-    private static final String PATH_PARAMETER = "\\{[^}]*}";
+    private static final Pattern PATH_PARAMETER = Pattern.compile("\\{[^}]*}");
     private static final String SCHEMA = "schema";
     private static final String BIG_INTEGER = "BigInteger";
     private static final String BIG_DECIMAL = "BigDecimal";
@@ -254,10 +255,7 @@ public class OpenApiProjectValidator {
     }
 
     private ObjectMapper createObjectMapper(Context context) {
-        var projectClassLoader = context.getValidatedCompiledOpenClass().getClassLoader();
-
         var objectMapperFactoryBean = new ProjectJacksonObjectMapperFactoryBean();
-        objectMapperFactoryBean.setClassLoader(projectClassLoader);
         objectMapperFactoryBean.setRulesDeploy(context.getRulesDeploy());
         objectMapperFactoryBean.setXlsModuleOpenClass((XlsModuleOpenClass) context.getOpenClass());
         objectMapperFactoryBean.setClassLoader(context.getServiceClassLoader());
@@ -280,10 +278,10 @@ public class OpenApiProjectValidator {
 
     private Pair<String, PathItem> findPathItem(Paths paths, String path) {
         if (paths != null) {
-            path = path.replaceAll(PATH_PARAMETER, "{}");
+            path = PATH_PARAMETER.matcher(path).replaceAll("{}");
             for (Map.Entry<String, PathItem> entry : paths.entrySet()) {
                 var k = entry.getKey();
-                k = k.replaceAll(PATH_PARAMETER, "{}");
+                k = PATH_PARAMETER.matcher(k).replaceAll("{}");
                 if (Objects.equals(path, k)) {
                     return Pair.of(entry.getKey(), entry.getValue());
                 }
@@ -455,7 +453,7 @@ public class OpenApiProjectValidator {
         if (s == null) {
             s = "/";
         }
-        s = s.replaceAll(PATH_PARAMETER, "{}");
+        s = PATH_PARAMETER.matcher(s).replaceAll("{}");
         while (!Objects.equals(s, s.replace("//", "/"))) {
             s = s.replace("//", "/");
         }
@@ -1443,7 +1441,7 @@ public class OpenApiProjectValidator {
         return null;
     }
 
-    protected ProjectResource loadProjectResource(ProjectResourceLoader projectResourceLoader,
+    private ProjectResource loadProjectResource(ProjectResourceLoader projectResourceLoader,
                                                   String name, boolean includeDependencies) {
         var projectResources = projectResourceLoader.loadResource(name, includeDependencies);
         return Arrays.stream(projectResources)
@@ -1451,7 +1449,7 @@ public class OpenApiProjectValidator {
                 .orElse(null);
     }
 
-    protected RulesDeploy loadRulesDeploy(ProjectDescriptor projectDescriptor, CompiledOpenClass compiledOpenClass) {
+    private RulesDeploy loadRulesDeploy(ProjectDescriptor projectDescriptor, CompiledOpenClass compiledOpenClass) {
         var projectResourceLoader = new ProjectResourceLoader(projectDescriptor, compiledOpenClass);
         var projectResource = loadProjectResource(projectResourceLoader,
                 RulesDeploy.FILE_NAME, false);
@@ -1466,14 +1464,14 @@ public class OpenApiProjectValidator {
         return null;
     }
 
-    protected RulesDeploy getRulesDeploy(ProjectDescriptor projectDescriptor, CompiledOpenClass compiledOpenClass) {
+    private RulesDeploy getRulesDeploy(ProjectDescriptor projectDescriptor, CompiledOpenClass compiledOpenClass) {
         if (rulesDeploy == null) {
             rulesDeploy = loadRulesDeploy(projectDescriptor, compiledOpenClass);
         }
         return rulesDeploy;
     }
 
-    protected ClassLoader resolveServiceClassLoader(
+    private ClassLoader resolveServiceClassLoader(
             RulesInstantiationStrategy instantiationStrategy) throws RulesInstantiationException {
         if (classLoader == null) {
             var moduleGeneratedClassesClassLoader = ((XlsModuleOpenClass) instantiationStrategy.compile()
@@ -1486,7 +1484,7 @@ public class OpenApiProjectValidator {
         return classLoader;
     }
 
-    protected Class<?> resolveInterface(RulesDeploy rulesDeploy,
+    private Class<?> resolveInterface(RulesDeploy rulesDeploy,
                                         RulesInstantiationStrategy rulesInstantiationStrategy,
                                         ValidatedCompiledOpenClass validatedCompiledOpenClass,
                                         boolean provideRuntimeContext) throws RulesInstantiationException {
