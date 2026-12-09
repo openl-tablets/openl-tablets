@@ -97,126 +97,122 @@ export const Users: React.FC = () => {
     }
 
     const dateFormats = useDateFormats()
-    const columns = useMemo(() => {
-        const columns: ColumnsType<UserDetails> = [
-            {
-                title: t('users:users_table.username'),
-                key: 'username',
-                sorter: (a, b) => a.username.localeCompare(b.username),
-                render: ({ username, userGroups, unsafePassword }) => {
-                    const userNameComponent = Array.isArray(userGroups) && userGroups.some(({ type }) => type === UserGroupType.Admin)
-                        ? [<Typography.Text key="name" strong>{username}</Typography.Text>]
-                        : [username]
+    const allColumns: ColumnsType<UserDetails> = [
+        {
+            title: t('users:users_table.username'),
+            key: 'username',
+            sorter: (a, b) => a.username.localeCompare(b.username),
+            render: ({ username, userGroups, unsafePassword }) => {
+                const userNameComponent = Array.isArray(userGroups) && userGroups.some(({ type }) => type === UserGroupType.Admin)
+                    ? [<Typography.Text key="name" strong>{username}</Typography.Text>]
+                    : [username]
 
-                    if (unsafePassword) {
-                        userNameComponent.push(
-                            <Tooltip key="unsafe-password" title={t('users:unsafe_default_password')}>
-                                <ExclamationCircleOutlined style={{ color: token.colorError, marginInlineStart: token.marginXXS }} />
-                            </Tooltip>
-                        )
-                    }
+                if (unsafePassword) {
+                    userNameComponent.push(
+                        <Tooltip key="unsafe-password" title={t('users:unsafe_default_password')}>
+                            <ExclamationCircleOutlined style={{ color: token.colorError, marginInlineStart: token.marginXXS }} />
+                        </Tooltip>
+                    )
+                }
 
-                    return userNameComponent
-                },
+                return userNameComponent
             },
-            {
-                title: t('users:users_table.full_name'),
-                dataIndex: 'displayName',
-                key: 'displayName',
-                sorter: (a, b) => (a.displayName ?? '').localeCompare(b.displayName ?? ''),
-            },
-            {
-                title: t('users:users_table.email'),
-                dataIndex: 'email',
-                key: 'email',
-                sorter: (a, b) => (a.email ?? '').localeCompare(b.email ?? ''),
-                render: (email, record) => {
-                    if (record.externalFlags && !record.externalFlags.emailVerified && systemSettings?.supportedFeatures?.emailVerification) {
-                        return (
-                            <span>
-                                {email}{' '}
-                                <Tooltip title={t('users:email_not_verified')}>
-                                    <ExclamationCircleTwoTone twoToneColor={token.colorWarning} />
-                                </Tooltip>
-                            </span>
-                        )
-                    }
-                    return email
-                },
-            },
-            {
-                title: t('users:users_table.groups'),
-                dataIndex: 'userGroups',
-                key: 'userGroups',
-                render: (_, { userGroups, notMatchedExternalGroupsCount, username }) => (
-                    <RenderGroupCell
-                        groups={groups}
-                        notMatchedExternalGroupsCount={notMatchedExternalGroupsCount}
-                        onCloseEditDrawer={hideEditUserDrawer}
-                        reloadGroups={reloadGroups}
-                        reloadUsers={fetchUsers}
-                        userGroups={userGroups}
-                        username={username}
-                    />
-                ),
-            },
-            {
-                title: t('users:users_table.last_login'),
-                dataIndex: 'lastLoginTime',
-                key: 'lastLoginTime',
-                defaultSortOrder: 'descend',
-                sorter: (a, b) => (a.lastLoginTime ? dayjs(a.lastLoginTime).valueOf() : 0)
-                    - (b.lastLoginTime ? dayjs(b.lastLoginTime).valueOf() : 0),
-                render: (lastLoginTime: string | undefined, { online }) => {
-                    const lastLoginComponent = lastLoginTime
-                        ? <span>{formatDateTime(lastLoginTime, dateFormats)}</span>
-                        : <Typography.Text type="secondary">{t('users:users_table.never_logged_in')}</Typography.Text>
-
-                    if (online) {
-                        return <Badge dot color="green">{lastLoginComponent}</Badge>
-                    }
-
-                    return lastLoginComponent
-                },
-            },
-            {
-                title: t('users:users_table.actions'),
-                width: 150,
-                render: (_: string, record: UserDetails) => {
-                    const canDelete = !record.superUser && !record.currentUser
-                    let deleteTooltip = ''
-                    if (record.superUser) {
-                        deleteTooltip = t('users:cannot_delete_superuser')
-                    } else if (record.currentUser) {
-                        deleteTooltip = t('users:cannot_delete_yourself')
-                    }
+        },
+        {
+            title: t('users:users_table.full_name'),
+            dataIndex: 'displayName',
+            key: 'displayName',
+            sorter: (a, b) => (a.displayName ?? '').localeCompare(b.displayName ?? ''),
+        },
+        {
+            title: t('users:users_table.email'),
+            dataIndex: 'email',
+            key: 'email',
+            sorter: (a, b) => (a.email ?? '').localeCompare(b.email ?? ''),
+            render: (email, record) => {
+                if (record.externalFlags && !record.externalFlags.emailVerified && systemSettings?.supportedFeatures?.emailVerification) {
                     return (
-                        <>
+                        <span>
+                            {email}{' '}
+                            <Tooltip title={t('users:email_not_verified')}>
+                                <ExclamationCircleTwoTone twoToneColor={token.colorWarning} />
+                            </Tooltip>
+                        </span>
+                    )
+                }
+                return email
+            },
+        },
+        {
+            title: t('users:users_table.groups'),
+            dataIndex: 'userGroups',
+            key: 'userGroups',
+            render: (_, { userGroups, notMatchedExternalGroupsCount, username }) => (
+                <RenderGroupCell
+                    groups={groups}
+                    notMatchedExternalGroupsCount={notMatchedExternalGroupsCount}
+                    onCloseEditDrawer={hideEditUserDrawer}
+                    reloadGroups={reloadGroups}
+                    reloadUsers={fetchUsers}
+                    userGroups={userGroups}
+                    username={username}
+                />
+            ),
+        },
+        {
+            title: t('users:users_table.last_login'),
+            dataIndex: 'lastLoginTime',
+            key: 'lastLoginTime',
+            defaultSortOrder: 'descend',
+            sorter: (a, b) => (a.lastLoginTime ? dayjs(a.lastLoginTime).valueOf() : 0)
+                - (b.lastLoginTime ? dayjs(b.lastLoginTime).valueOf() : 0),
+            render: (lastLoginTime: string | undefined, { online }) => {
+                const lastLoginComponent = lastLoginTime
+                    ? <span>{formatDateTime(lastLoginTime, dateFormats)}</span>
+                    : <Typography.Text type="secondary">{t('users:users_table.never_logged_in')}</Typography.Text>
+
+                if (online) {
+                    return <Badge dot color="green">{lastLoginComponent}</Badge>
+                }
+
+                return lastLoginComponent
+            },
+        },
+        {
+            title: t('users:users_table.actions'),
+            width: 150,
+            render: (_: string, record: UserDetails) => {
+                const canDelete = !record.superUser && !record.currentUser
+                let deleteTooltip = ''
+                if (record.superUser) {
+                    deleteTooltip = t('users:cannot_delete_superuser')
+                } else if (record.currentUser) {
+                    deleteTooltip = t('users:cannot_delete_yourself')
+                }
+                return (
+                    <>
+                        <Button
+                            icon={<EditOutlined />}
+                            onClick={() => onEditUser(record)}
+                            type="text"
+                        />
+                        <Tooltip title={deleteTooltip}>
                             <Button
-                                icon={<EditOutlined />}
-                                onClick={() => onEditUser(record)}
+                                disabled={!canDelete}
+                                icon={<DeleteOutlined />}
+                                onClick={canDelete ? () => removeUser(record.username) : undefined}
                                 type="text"
                             />
-                            <Tooltip title={deleteTooltip}>
-                                <Button
-                                    disabled={!canDelete}
-                                    icon={<DeleteOutlined />}
-                                    onClick={canDelete ? () => removeUser(record.username) : undefined}
-                                    type="text"
-                                />
-                            </Tooltip>
-                        </>
-                    )
-                },
+                        </Tooltip>
+                    </>
+                )
             },
-        ]
+        },
+    ]
 
-        if (!isGroupsManagementEnabled) {
-            return columns.filter((column) => column.key !== 'userGroups')
-        }
-
-        return columns
-    }, [t, isExternalAuthSystem, onEditUser, removeUser, dateFormats])
+    const columns = isGroupsManagementEnabled
+        ? allColumns
+        : allColumns.filter((column) => column.key !== 'userGroups')
 
     return (
         <>

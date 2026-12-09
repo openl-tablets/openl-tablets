@@ -29,7 +29,9 @@ vi.mock('./header/SettingsMenu', () => ({ SettingsMenu: () => <div data-testid="
 vi.mock('./header/HeaderSearch', () => ({ HeaderSearch: () => <div data-testid="header-search" /> }))
 vi.mock('../components/Logo', () => ({ default: () => null }))
 vi.mock('../hooks', () => ({ useAppNavigate: () => appNavigateMock, useScript: () => {} }))
-vi.mock('store', () => ({ useNotificationStore: () => ({ notification: notificationRef.current }) }))
+vi.mock('store', () => ({
+    useNotificationStore: <T,>(select: (state: { notification: string }) => T) => select({ notification: notificationRef.current }),
+}))
 vi.mock('../services', () => ({ CONFIG: { CONTEXT: '/web' } }))
 
 vi.mock('antd', () => {

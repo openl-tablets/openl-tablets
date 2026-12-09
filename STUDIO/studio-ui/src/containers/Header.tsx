@@ -24,7 +24,7 @@ export const Header = () => {
     const { styles } = useStyles()
     const [isUserMenuOpen, setIsUserMenuOpen] = useState(false)
     const { systemSettings } = useContext(SystemContext)
-    const { notification } = useNotificationStore()
+    const notification = useNotificationStore(state => state.notification)
     const appNavigate = useAppNavigate()
     const { pathname } = useLocation()
     useScript(systemSettings?.scripts)
