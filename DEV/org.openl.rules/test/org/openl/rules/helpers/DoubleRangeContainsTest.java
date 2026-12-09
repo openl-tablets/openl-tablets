@@ -71,6 +71,16 @@ class DoubleRangeContainsTest {
     }
 
     @Test
+    void floatNaNIsInNoRange() {
+        assertFalse(new DoubleRange(">= 5").contains(Float.NaN));
+        assertFalse(new DoubleRange("> 5").contains(Float.NaN));
+        assertFalse(new DoubleRange("< 5").contains(Float.NaN));
+        assertTrue(new DoubleRange(">= 5").contains(Float.POSITIVE_INFINITY));
+        assertTrue(new DoubleRange(">= 5").contains(5.1f));
+        assertFalse(new DoubleRange(">= 5").contains((Float) null));
+    }
+
+    @Test
     void testContains_MoreThanRange() {
         var range = new DoubleRange("> 25.0"); // Represents (25.0..inf)
         assertFalse(range.contains(Double.NEGATIVE_INFINITY), "Should not contain negative infinity.");

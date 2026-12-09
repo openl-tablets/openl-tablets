@@ -117,12 +117,11 @@ public class DoubleRange extends Range<Double> implements INumberRange {
 
     @Override
     public boolean contains(Number n) {
-        if (n instanceof Float) {
-            // prevent precision loosing in decimal numeral system
-            return contains(Double.parseDouble(n.toString()));
+        if (n == null || Double.isNaN(n.doubleValue())) {
+            return false;
         }
-
-        return n != null && !Double.isNaN(n.doubleValue()) && contains(n.doubleValue());
+        // a Float is read from its decimal text to keep the digits it shows
+        return contains(n instanceof Float ? Double.parseDouble(n.toString()) : n.doubleValue());
     }
 
     @Override
