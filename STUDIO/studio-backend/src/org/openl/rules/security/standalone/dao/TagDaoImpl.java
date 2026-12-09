@@ -11,7 +11,7 @@ public class TagDaoImpl extends BaseHibernateDao<Tag> implements TagDao {
     @Override
     @Transactional
     public Tag getById(final Long id) {
-        return findBy(Tag.class, "id", id);
+        return getSession().get(Tag.class, id);
     }
 
     @Override

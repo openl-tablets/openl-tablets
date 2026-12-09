@@ -40,7 +40,7 @@ public class HibernateUserDao extends BaseHibernateDao<User> implements UserDao 
         var query = cb.createQuery(Long.class);
         var u = query.from(User.class);
 
-        query.select(cb.count(u)).where(cb.equal(u.get(LOGIN_NAME), name)).distinct(true);
+        query.select(cb.count(u)).where(cb.equal(u.get(LOGIN_NAME), name));
 
         return getSession().createQuery(query).getSingleResult() > 0;
     }
@@ -140,7 +140,6 @@ public class HibernateUserDao extends BaseHibernateDao<User> implements UserDao 
         var criteria = builder.createQuery(String.class);
         var root = criteria.from(User.class);
         criteria.select(root.get(LOGIN_NAME));
-        criteria.orderBy(builder.asc(builder.upper(root.get(LOGIN_NAME))));
         return getSession().createQuery(criteria).getResultStream()
                 .collect(Collectors.toSet());
     }

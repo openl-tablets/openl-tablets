@@ -10,7 +10,7 @@ import org.openl.rules.security.standalone.persistence.TagType;
 public class TagTypeDaoImpl extends BaseHibernateDao<TagType> implements TagTypeDao {
     @Override
     public TagType getById(Long id) {
-        return findBy(TagType.class, "id", id);
+        return getSession().get(TagType.class, id);
     }
 
     @Override

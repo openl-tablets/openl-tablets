@@ -48,12 +48,7 @@ public class HibernateGroupDao extends BaseHibernateDao<Group> implements GroupD
 
         criteria.select(builder.count(groupRoot))
                 .where(builder.equal(groupRoot.get(NAME), name));
-        try {
-            var count = getSession().createQuery(criteria).setMaxResults(1).getSingleResult();
-            return count > 0;
-        } catch (Exception e) {
-            return false;
-        }
+        return getSession().createQuery(criteria).getSingleResult() > 0;
     }
 
     @Override
