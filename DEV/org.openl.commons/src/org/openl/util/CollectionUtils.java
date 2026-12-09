@@ -6,6 +6,7 @@ import java.util.Collection;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.function.Predicate;
 import java.util.stream.Collectors;
 import java.util.stream.StreamSupport;
 
@@ -113,7 +114,7 @@ public final class CollectionUtils {
         }
         Objects.requireNonNull(predicate, "predicate cannot be null");
         for (final T item : col) {
-            if (predicate.evaluate(item)) {
+            if (predicate.test(item)) {
                 return item;
             }
         }
@@ -140,7 +141,7 @@ public final class CollectionUtils {
         Objects.requireNonNull(predicate, "predicate cannot be null");
 
         return StreamSupport.stream(col.spliterator(), false)
-                .filter(predicate::evaluate)
+                .filter(predicate)
                 .collect(Collectors.toCollection(ArrayList::new));
     }
 
@@ -171,26 +172,5 @@ public final class CollectionUtils {
             i++;
         }
         return result;
-    }
-
-    /**
-     * Defines a functor interface implemented by classes that perform a predicate test on an object.
-     * <p>
-     * A <code>Predicate</code> is the object equivalent of an <code>if</code> statement. It uses the input object to
-     * return a true or false value, and is often used in validation or filtering.
-     * <p>
-     *
-     * @param <T> the type that the predicate queries.
-     */
-    public interface Predicate<T> {
-
-        /**
-         * Use the specified parameter to perform a test that returns true or false.
-         *
-         * @param object the object to evaluate, should not be changed.
-         * @return true or false.
-         */
-        boolean evaluate(T object);
-
     }
 }
