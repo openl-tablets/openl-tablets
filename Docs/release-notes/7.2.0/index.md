@@ -405,6 +405,8 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
   is now refused as a bad request.
 * Fixed the column widths of workbooks generated from an OpenAPI file, which were fitted only to the last 100 rows of a
   sheet or to the last data table.
+* Fixed every project of a design repository disappearing from OpenL Studio for 30 minutes after one failed read of the
+  repository.
 
 ### OpenL Rule Services
 

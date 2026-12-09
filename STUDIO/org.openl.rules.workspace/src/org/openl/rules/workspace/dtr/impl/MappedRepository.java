@@ -71,7 +71,7 @@ public final class MappedRepository implements BranchRepository, Closeable, Fold
     @Setter
     private Repository delegate;
 
-    private final AtomicReference<ProjectIndexCache> indexCache = new AtomicReference<>();
+    final AtomicReference<ProjectIndexCache> indexCache = new AtomicReference<>();
     /*
      * The locks are taken in this order: rebuildLock, then the locks of the delegate, then indexLock. indexLock is
      * never held while the delegate is called: a save holds the lock of the delegate while it checks its files
@@ -1014,7 +1014,12 @@ public final class MappedRepository implements BranchRepository, Closeable, Fold
         return FileTypeHelper.isExcelFile(fileName);
     }
 
-    /** Rebuilds the mapping, or leaves an empty one when the repository cannot be read. */
+    /**
+     * Rebuilds the mapping.
+     *
+     * <p>When the repository cannot be read, the mapping in use is kept until the next rebuild. The first mapping is
+     * empty then.
+     */
     private void refreshMapping() {
         rebuildLock.lock();
         var scannedOver = indexCache.get();
@@ -1022,8 +1027,8 @@ public final class MappedRepository implements BranchRepository, Closeable, Fold
             rebuildIndex();
         } catch (IOException e) {
             log.error(e.getMessage(), e);
-            // A mapping changed during the scan is newer than the empty one
-            publish(scannedOver, new ProjectIndex());
+            // A mapping changed during the scan is newer than the one kept
+            publish(scannedOver, scannedOver == null ? new ProjectIndex() : scannedOver.getCopy());
         } finally {
             rebuildLock.unlock();
         }

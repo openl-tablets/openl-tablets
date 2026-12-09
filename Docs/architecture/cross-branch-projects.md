@@ -241,6 +241,8 @@ repository:
   makes a rebuild that is still scanning scan again.
 - Only the first mapping of a view is waited for. An expired mapping keeps being served while another thread
   rebuilds it, because the reader may hold the repository lock that the rebuild waits for.
+- A rebuild that cannot read the repository keeps the mapping in use until the next rebuild, so a read error does not
+  hide the projects. Only the first mapping is empty then.
 
 ## Index Contract
 

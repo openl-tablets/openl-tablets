@@ -836,6 +836,26 @@ class MappedRepositoryTest {
         }
     }
 
+    /**
+     * An expired mapping that cannot be rebuilt, since the repository cannot be read for a moment, stays in use: the
+     * projects are still listed until the next rebuild.
+     */
+    @Test
+    void anExpiredMappingIsKeptWhenTheRepositoryCannotBeRead() throws Exception {
+        var repository = branchRepository("main", "rules/project", "Project");
+        var mapped = MappedRepository.create(repository, "DESIGN/", false);
+        try {
+            when(repository.listFolders("")).thenThrow(new IOException("The repository cannot be read"));
+            var expired = mapped.indexCache.get();
+            mapped.indexCache.set(new ProjectIndexCache(expired.index(), 0));
+
+            assertEquals(List.of("Project"), businessNames(mapped.listFolders("DESIGN/")));
+            assertFalse(mapped.indexCache.get().isExpired(), "The kept mapping waits for the next rebuild");
+        } finally {
+            mapped.close();
+        }
+    }
+
     private static void await(CountDownLatch latch) throws InterruptedException {
         assertTrue(latch.await(5, TimeUnit.SECONDS), "The other thread did not get there in time");
     }
