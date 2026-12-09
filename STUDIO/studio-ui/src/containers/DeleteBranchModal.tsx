@@ -40,10 +40,9 @@ export interface DeleteBranchModalDetail {
  */
 export const DeleteBranchModal: React.FC = () => {
     const { t } = useTranslation()
-    const { detail, close: handleClose } = useGlobalEvents<DeleteBranchModalDetail>('openDeleteBranchModal')
+    const { detail, close: handleClose, opened } = useGlobalEvents<DeleteBranchModalDetail>('openDeleteBranchModal')
     const { runWithCommitInfo, commitInfoModal } = useCommitInfoGuard()
 
-    const [visible, setVisible] = useState(false)
     const [loading, setLoading] = useState(false)
     const [deleting, setDeleting] = useState(false)
     const [modified, setModified] = useState(false)
@@ -58,9 +57,7 @@ export const DeleteBranchModal: React.FC = () => {
     // the merge check is skipped; any preflight failure falls back to the cautious "not merged" state so
     // the user must confirm.
     useEffect(() => {
-        const hasDetails = !!(detail && Object.keys(detail).length > 0)
-        setVisible(hasDetails)
-        if (!hasDetails) {
+        if (!detail || !opened) {
             return
         }
         let cancelled = false
@@ -105,7 +102,7 @@ export const DeleteBranchModal: React.FC = () => {
         return () => {
             cancelled = true
         }
-    }, [detail])
+    }, [detail, opened])
 
     const handleDelete = useCallback(async () => {
         if (!detail) {
@@ -140,7 +137,7 @@ export const DeleteBranchModal: React.FC = () => {
             <Modal
                 destroyOnHidden
                 onCancel={handleClose}
-                open={visible}
+                open={opened}
                 footer={[
                     <Button key="cancel" disabled={deleting} onClick={handleClose}>
                         {t('common:btn.cancel')}

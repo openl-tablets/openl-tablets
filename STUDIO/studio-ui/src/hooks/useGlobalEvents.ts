@@ -5,7 +5,7 @@ import { useCallback, useEffect, useState } from 'react'
  * again.
  *
  * A dialog is closed by re-dispatching its own event with no detail, so the same event name is the whole
- * protocol: one side opens with a payload, the other clears it.
+ * protocol: one side opens with a payload, the other clears it. {@code opened} tells whether a payload is held.
  */
 export const useGlobalEvents = <T>(eventName: string) => {
     const [detail, setDetail] = useState<T>()
@@ -26,5 +26,5 @@ export const useGlobalEvents = <T>(eventName: string) => {
         globalThis.dispatchEvent(new CustomEvent(eventName, { detail: null }))
     }, [eventName])
 
-    return { detail, close }
+    return { detail, close, opened: !!(detail && Object.keys(detail).length > 0) }
 }
