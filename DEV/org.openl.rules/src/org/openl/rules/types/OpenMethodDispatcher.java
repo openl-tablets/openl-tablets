@@ -50,7 +50,8 @@ public abstract class OpenMethodDispatcher implements IOpenMethod {
      * List of method candidates.
      */
     private final List<IOpenMethod> candidates = new ArrayList<>();
-    private final Map<Integer, DimensionPropertiesMethodKey> candidatesToDimensionKey = new HashMap<>();
+    /** The index of the candidate of each set of dimension properties. */
+    private final Map<DimensionPropertiesMethodKey, Integer> dimensionKeyToCandidate = new HashMap<>();
 
     private XlsModuleOpenClass xlsModuleOpenClass;
     private final List<IMethodSignature> signatures = new ArrayList<>();
@@ -82,7 +83,7 @@ public abstract class OpenMethodDispatcher implements IOpenMethod {
         this.candidates.add(this.delegate);
         if (this.delegate instanceof ITablePropertiesMethod) {
             var idx = this.candidates.size() - 1;
-            this.candidatesToDimensionKey.put(idx, new DimensionPropertiesMethodKey(this.delegate));
+            this.dimensionKeyToCandidate.put(new DimensionPropertiesMethodKey(this.delegate), idx);
         }
     }
 
@@ -230,17 +231,6 @@ public abstract class OpenMethodDispatcher implements IOpenMethod {
         return existedMethod;
     }
 
-    private int searchTheSameMethod(DimensionPropertiesMethodKey newMethodPropertiesKey) {
-        for (Map.Entry<Integer, DimensionPropertiesMethodKey> it : candidatesToDimensionKey.entrySet()) {
-            var existedMethodPropertiesKey = it.getValue();
-            if (existedMethodPropertiesKey.hashCode() == newMethodPropertiesKey.hashCode() && newMethodPropertiesKey
-                    .equals(existedMethodPropertiesKey)) {
-                return it.getKey();
-            }
-        }
-        return -1;
-    }
-
     /**
      * Try to add method as overloaded version of decorated method.
      *
@@ -261,15 +251,14 @@ public abstract class OpenMethodDispatcher implements IOpenMethod {
             DimensionPropertiesMethodKey dimensionMethodKey = null;
             if (candidate instanceof ITablePropertiesMethod) {
                 dimensionMethodKey = new DimensionPropertiesMethodKey(candidate);
-                i = searchTheSameMethod(dimensionMethodKey);
+                i = dimensionKeyToCandidate.getOrDefault(dimensionMethodKey, -1);
             }
             if (i < 0) {
                 candidates.add(candidate);
                 signatures.add(method.getSignature());
                 types.add(method.getType());
                 if (dimensionMethodKey != null) {
-                    var idx = candidates.size() - 1;
-                    candidatesToDimensionKey.put(idx, dimensionMethodKey);
+                    dimensionKeyToCandidate.put(dimensionMethodKey, candidates.size() - 1);
                 }
                 type = getDeclaringClass().getRulesModuleBindingContext().findClosestClass(type, method.getType());
                 signature = mergeMethodSignature(signature, method.getSignature());
@@ -277,7 +266,9 @@ public abstract class OpenMethodDispatcher implements IOpenMethod {
                 var existedMethod = candidates.get(i);
                 candidate = useActiveOrNewerVersion(existedMethod, candidate);
                 candidates.set(i, candidate);
-                candidatesToDimensionKey.put(i, new DimensionPropertiesMethodKey(candidate));
+                // The key of the kept candidate is equal to the replaced one, and refers to the method kept.
+                dimensionKeyToCandidate.remove(dimensionMethodKey);
+                dimensionKeyToCandidate.put(new DimensionPropertiesMethodKey(candidate), i);
                 signatures.set(i, method.getSignature());
                 types.set(i, method.getType());
 

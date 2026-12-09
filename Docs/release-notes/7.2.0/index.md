@@ -20,6 +20,7 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
   array.
 * A two-dimensional decision table with a single vertical rule is indexed now, so it runs faster.
 * Decision tables run faster: reading a field of a rule row no longer copies all the fields of the row.
+* Rules with many versions overloaded by business dimension properties compile faster.
 
 ### OpenL Studio
 
