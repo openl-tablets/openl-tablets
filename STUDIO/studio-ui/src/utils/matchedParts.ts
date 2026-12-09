@@ -1,10 +1,10 @@
+import { escapeRegExp } from './escapeRegExp'
+
 /** A piece of a text, and whether it is what a search matched. */
 interface MatchedPart {
     text: string
     match: boolean
 }
-
-const escaped = (term: string): string => term.replaceAll(/[.*+?^${}()|[\]\\]/g, String.raw`\$&`)
 
 /**
  * The pattern that finds any of the given terms as they are written, whatever the case of their letters; the longest
@@ -12,7 +12,7 @@ const escaped = (term: string): string => term.replaceAll(/[.*+?^${}()|[\]\\]/g,
  */
 export const termsPattern = (terms: readonly string[]): RegExp | undefined => (terms.length === 0
     ? undefined
-    : new RegExp([...terms].map(escaped).sort((a, b) => b.length - a.length).join('|'), 'gi'))
+    : new RegExp([...terms].map(escapeRegExp).sort((a, b) => b.length - a.length).join('|'), 'gi'))
 
 /**
  * The text in the pieces between the matches of the pattern and the matches themselves, in order. The pieces join back
