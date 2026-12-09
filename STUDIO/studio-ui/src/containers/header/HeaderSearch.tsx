@@ -32,13 +32,13 @@ interface ActionControlProps {
     changedClass: string
 }
 
-/** The control a screen adds to the field: opened to choose where to look. */
 /** The usual choice of the control, the first one, when another is in force; nothing while the usual one is. */
 const usualOnceChanged = (action: SearchAction | undefined): string | undefined => {
     const usual = action?.choices[0]?.value
     return action?.choice !== undefined && action.choice !== usual ? usual : undefined
 }
 
+/** The control a screen adds to the field: opened to choose where to look. */
 const ActionControl = ({ action, changedClass }: ActionControlProps) => {
     const { choices, choice } = action
     const changed = usualOnceChanged(action) !== undefined
