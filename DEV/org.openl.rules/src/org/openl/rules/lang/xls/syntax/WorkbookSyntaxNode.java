@@ -27,7 +27,10 @@ public class WorkbookSyntaxNode extends NaryNode {
 
     private TableSyntaxNode[] tableSyntaxNodes;
 
-    /** The tables gathered from parts written on several sheets of the workbook. */
+    /**
+     * The tables of every sheet of the workbook, followed by the tables gathered from parts written on several
+     * sheets.
+     */
     public TableSyntaxNode[] getTableSyntaxNodes() {
         if (tableSyntaxNodes == null) {
             buildTableSyntaxNodes();

@@ -227,8 +227,8 @@ public class DecisionTableMetaInfoReader extends AMethodMetaInfoReader<DecisionT
             var simpleNodeUsage = new SimpleNodeUsage(start,
                     end,
                     text,
-                    headerMetaInfo.getUrl(),
-                    headerMetaInfo.getUrl() != null ? NodeType.OTHERUNDERLINED : NodeType.OTHER);
+                    headerMetaInfo.url(),
+                    headerMetaInfo.url() != null ? NodeType.OTHERUNDERLINED : NodeType.OTHER);
             simpleNodeUsages.add(simpleNodeUsage);
             start = end + 2;
             end = cellValue.length();
@@ -237,10 +237,10 @@ public class DecisionTableMetaInfoReader extends AMethodMetaInfoReader<DecisionT
     }
 
     private String buildConditionHint(HeaderMetaInfo headerMetaInfo) {
-        var parameterNames = headerMetaInfo.getParameterNames();
-        var header = headerMetaInfo.getHeader();
-        var statement = headerMetaInfo.getConditionStatement();
-        var columnTypes = headerMetaInfo.getColumnTypes();
+        var parameterNames = headerMetaInfo.parameterNames();
+        var header = headerMetaInfo.header();
+        var statement = headerMetaInfo.statement();
+        var columnTypes = headerMetaInfo.columnTypes();
 
         var sb = new StringBuilder();
         sb.append("Condition: ").append(header);
@@ -290,17 +290,17 @@ public class DecisionTableMetaInfoReader extends AMethodMetaInfoReader<DecisionT
     }
 
     private String buildActionHint(HeaderMetaInfo headerMetaInfo) {
-        var parameterNames = headerMetaInfo.getParameterNames();
-        var header = headerMetaInfo.getHeader();
-        var statement = headerMetaInfo.getConditionStatement();
-        var columnTypes = headerMetaInfo.getColumnTypes();
+        var parameterNames = headerMetaInfo.parameterNames();
+        var header = headerMetaInfo.header();
+        var statement = headerMetaInfo.statement();
+        var columnTypes = headerMetaInfo.columnTypes();
         var sb = new StringBuilder();
         sb.append("Action: ").append(header);
         if (!StringUtils.isEmpty(statement)) {
             sb.append('\n').append("Expression: ").append(statement.replace("\n", StringUtils.SPACE));
         }
-        if (!StringUtils.isEmpty(headerMetaInfo.getAdditionalDetails())) {
-            sb.append('\n').append(headerMetaInfo.getAdditionalDetails());
+        if (!StringUtils.isEmpty(headerMetaInfo.additionalDetails())) {
+            sb.append('\n').append(headerMetaInfo.additionalDetails());
         }
         appendParameters(sb, parameterNames, columnTypes);
         return sb.toString();
@@ -353,9 +353,9 @@ public class DecisionTableMetaInfoReader extends AMethodMetaInfoReader<DecisionT
                 var returnMetaInfo = entry.getValue();
                 var simpleNodeUsage = new SimpleNodeUsage(0,
                         stringValue.length(),
-                        returnMetaInfo.getDetails(),
-                        returnMetaInfo.getUri(),
-                        returnMetaInfo.getUri() != null ? NodeType.OTHERUNDERLINED : NodeType.OTHER);
+                        returnMetaInfo.details(),
+                        returnMetaInfo.uri(),
+                        returnMetaInfo.uri() != null ? NodeType.OTHERUNDERLINED : NodeType.OTHER);
                 var metaInfo = new CellMetaInfo(JavaOpenClass.STRING,
                         false,
                         List.of(simpleNodeUsage));
@@ -826,51 +826,29 @@ public class DecisionTableMetaInfoReader extends AMethodMetaInfoReader<DecisionT
         setPreparedMetaInfo(row, col, metaInfo);
     }
 
-    private static class ReturnMetaInfo {
-        @Getter
-        final String details;
-        @Getter
-        final String uri;
-
-        public ReturnMetaInfo(String details, String uri) {
-            this.details = details;
-            this.uri = uri;
-        }
-
+    private record ReturnMetaInfo(String details, String uri) {
     }
 
-    private static class HeaderMetaInfo {
-        @Getter
-        final String header;
-        @Getter
-        final String[] parameterNames;
-        final String statement;
-        @Getter
-        final IOpenClass[] columnTypes;
-        @Getter
-        final String additionalDetails;
-        @Getter
-        final String url;
-
-        public HeaderMetaInfo(String headerName,
-                              String[] parameterNames,
-                              String conditionStatement,
-                              IOpenClass[] columnTypes,
-                              String url,
-                              String additionalDetails) {
+    /**
+     * @param header            the header of the column
+     * @param parameterNames    the names of the parameters of the column, as many as the types
+     * @param statement         the expression of the column
+     * @param columnTypes       the types of the parameters of the column
+     * @param url               the address the header links to
+     * @param additionalDetails the text added to the hint of the column
+     */
+    // Never compared: kept only as a value of the meta info of a cell.
+    @SuppressWarnings("java:S6218")
+    private record HeaderMetaInfo(String header,
+                                  String[] parameterNames,
+                                  String statement,
+                                  IOpenClass[] columnTypes,
+                                  String url,
+                                  String additionalDetails) {
+        HeaderMetaInfo {
             if (parameterNames != null && columnTypes != null && parameterNames.length != columnTypes.length) {
                 throw new IllegalArgumentException();
             }
-            this.header = headerName;
-            this.parameterNames = parameterNames;
-            this.statement = conditionStatement;
-            this.columnTypes = columnTypes;
-            this.additionalDetails = additionalDetails;
-            this.url = url;
-        }
-
-        public String getConditionStatement() {
-            return statement;
         }
     }
 }

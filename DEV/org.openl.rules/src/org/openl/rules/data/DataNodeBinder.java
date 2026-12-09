@@ -221,8 +221,7 @@ public class DataNodeBinder extends AXlsTableBinder {
             ILogicalTable descriptorRows = DataTableBindHelper.getDescriptorRows(horizDataTableBody);
             ILogicalTable dataWithTitleRows = DataTableBindHelper.getHorizontalDataWithTitle(horizDataTableBody);
 
-            dataWithTitleRows = LogicalTableHelper
-                    .logicalTable(dataWithTitleRows.getSource(), descriptorRows, null);
+            dataWithTitleRows = LogicalTableHelper.logicalTable(dataWithTitleRows.getSource(), descriptorRows);
 
             var descriptors = DataTableBindHelper.makeDescriptors(bindingContext,
                     tableToProcess,

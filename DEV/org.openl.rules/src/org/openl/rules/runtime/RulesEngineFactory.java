@@ -5,7 +5,6 @@ import java.net.URL;
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.Map;
-import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.Supplier;
 
 import lombok.Getter;
@@ -60,8 +59,7 @@ public class RulesEngineFactory<T> {
     @Setter
     private @Nullable IDependencyManager dependencyManager;
     private final Supplier<IRuntimeEnv> runtimeEnvBuilder = () -> new SimpleRulesVM().getRuntimeEnv();
-    // Published atomically for the double-checked locking in getOpenL()
-    private final AtomicReference<OpenL> openl = new AtomicReference<>();
+    private @Nullable OpenL openl;
 
     public RulesEngineFactory(String sourceFile) {
         sourceCode = new URLSourceCodeModule(sourceFile);
@@ -187,18 +185,13 @@ public class RulesEngineFactory<T> {
     }
 
     private OpenL getOpenL() {
-        var instance = openl.get();
+        var instance = openl;
         if (instance == null) {
-            synchronized (this) {
-                instance = openl.get();
-                if (instance == null) {
-                    instance = new OpenL();
-                    instance.setParser(new Parser());
-                    instance.setBinder(new XlsBinder(new RulesCompileContext()));
-                    instance.setVm(new SimpleRulesVM());
-                    openl.set(instance);
-                }
-            }
+            instance = new OpenL();
+            instance.setParser(new Parser());
+            instance.setBinder(new XlsBinder(new RulesCompileContext()));
+            instance.setVm(new SimpleRulesVM());
+            openl = instance;
         }
         return instance;
     }

@@ -50,24 +50,18 @@ public final class LogicalTableHelper {
         return rows;
     }
 
-    public static ILogicalTable logicalTable(IGridTable table,
-                                             ILogicalTable columnOffsetsTable,
-                                             ILogicalTable rowOffsetsTable) {
-        int[] columnOffsets = null;
+    /**
+     * A logical table of the source table whose columns are the logical columns of another table.
+     *
+     * @param table              Original source grid table.
+     * @param columnOffsetsTable the table to take the columns from; a table without merged cells gives none, and the
+     *                           columns are then those of the source table
+     */
+    public static ILogicalTable logicalTable(IGridTable table, ILogicalTable columnOffsetsTable) {
         if (columnOffsetsTable instanceof LogicalTable logicalTable) {
-            columnOffsets = logicalTable.getColumnOffset();
+            return new LogicalTable(table, logicalTable.getColumnOffset(), null);
         }
-
-        int[] rowOffsets = null;
-        if (rowOffsetsTable instanceof LogicalTable logicalTable) {
-            rowOffsets = logicalTable.getRowOffset();
-        }
-
-        if (rowOffsets == null && columnOffsets == null) {
-            return LogicalTableHelper.logicalTable(table);
-        }
-
-        return new LogicalTable(table, columnOffsets, rowOffsets);
+        return LogicalTableHelper.logicalTable(table);
     }
 
     /**

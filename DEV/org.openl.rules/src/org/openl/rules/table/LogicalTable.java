@@ -7,7 +7,7 @@ import lombok.Getter;
  * Logical Table consists of logical columns and rows (created as a result of merged cells). Each merged region is taken
  * as one cell.<br>
  * Use {@link LogicalTableHelper#logicalTable(IGridTable)}
- * {@link LogicalTableHelper#logicalTable(IGridTable, ILogicalTable, ILogicalTable)} to correctly construct this object.
+ * {@link LogicalTableHelper#logicalTable(IGridTable, ILogicalTable)} to correctly construct this object.
  *
  * @author snshor
  */

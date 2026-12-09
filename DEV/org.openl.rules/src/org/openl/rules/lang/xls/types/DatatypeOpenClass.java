@@ -169,7 +169,6 @@ public class DatatypeOpenClass extends ADynamicClass implements BelongsToModuleO
 
     @Override
     public void addField(IOpenField field) throws DuplicatedFieldException {
-        fieldMaps.set(null);
         super.addField(field);
         invalidateInternalData();
     }
