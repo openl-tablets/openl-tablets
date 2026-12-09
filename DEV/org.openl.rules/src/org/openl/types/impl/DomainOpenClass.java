@@ -33,7 +33,6 @@ public class DomainOpenClass implements IOpenClass, BelongsToModuleOpenClass {
     @Getter
     private final IDomain<?> domain;
 
-    private IAggregateInfo aggregateInfo;
     @Delegate
     @Getter
     private final IOpenClass baseClass;
@@ -80,10 +79,7 @@ public class DomainOpenClass implements IOpenClass, BelongsToModuleOpenClass {
      */
     @Override
     public IAggregateInfo getAggregateInfo() {
-        if (aggregateInfo == null) {
-            aggregateInfo = DomainOpenClassAggregateInfo.DOMAIN_AGGREGATE;
-        }
-        return aggregateInfo;
+        return DomainOpenClassAggregateInfo.DOMAIN_AGGREGATE;
     }
 
     @Override

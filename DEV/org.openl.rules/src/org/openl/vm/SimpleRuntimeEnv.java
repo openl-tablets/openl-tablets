@@ -3,7 +3,6 @@ package org.openl.vm;
 import java.lang.ref.SoftReference;
 import java.util.ArrayDeque;
 import java.util.Deque;
-import java.util.LinkedList;
 import java.util.Queue;
 import java.util.concurrent.RecursiveAction;
 
@@ -67,7 +66,7 @@ public class SimpleRuntimeEnv implements IRuntimeEnv {
 
     public void pushAction(RecursiveAction action) {
         if (actionStack == null) {
-            actionStack = new LinkedList<>();
+            actionStack = new ArrayDeque<>();
         }
         actionStack.add(action);
     }

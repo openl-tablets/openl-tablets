@@ -48,17 +48,12 @@ public class CollectionElementField extends AOpenField {
             return getType().nullObject();
         }
 
-        Object res = null;
         var v = field.get(target, env);
-        if (collectionType.isArray()) {
-            res = getForArray(v);
-        }
-        if (collectionType.isList()) {
-            res = getForList(v);
-        }
-        if (collectionType.isMap()) {
-            res = getForMap(v);
-        }
+        var res = switch (collectionType) {
+            case ARRAY -> getForArray(v);
+            case LIST -> getForList(v);
+            case MAP -> getForMap(v);
+        };
         return res != null ? res : getType().nullObject();
     }
 
@@ -93,14 +88,10 @@ public class CollectionElementField extends AOpenField {
             return;
         }
         var v = field.get(target, env);
-        if (collectionType.isArray()) {
-            setForArray(target, value, env, v);
-        }
-        if (collectionType.isList()) {
-            setForList(target, value, env, v);
-        }
-        if (collectionType.isMap()) {
-            setForMap(target, value, env, v);
+        switch (collectionType) {
+            case ARRAY -> setForArray(target, value, env, v);
+            case LIST -> setForList(target, value, env, v);
+            case MAP -> setForMap(target, value, env, v);
         }
     }
 

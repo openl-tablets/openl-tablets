@@ -38,19 +38,7 @@ public class JavaEnumDomain implements IDomain<Object> {
 
     @Override
     public String toString() {
-        var sb = new StringBuilder();
-        var itr = iterator();
-        var f = false;
-        while (itr.hasNext()) {
-            var v = itr.next();
-            if (f) {
-                sb.append(", ");
-            } else {
-                f = true;
-            }
-            sb.append(v.toString());
-        }
-        return "[" + sb + "]";
+        return Arrays.toString(enumClass.getInstanceClass().getEnumConstants());
     }
 
     @Override
