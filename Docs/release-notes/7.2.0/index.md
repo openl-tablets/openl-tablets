@@ -147,6 +147,8 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
 * Fixed rules not finding a constant that a Java class inherits from its superclass, such as `GregorianCalendar.YEAR`.
 * Fixed the "Ambiguous expectation in the test case" error of a Test table pointing at a cell left of the test case
   instead of its expected error cell.
+* Fixed the error for an index out of range reading "There is no index Index 5 out of bounds for length 3 in the
+  sequence" instead of "There is no index 5 in the sequence".
 
 ### Server Locale and Charset
 

@@ -17,6 +17,13 @@ public final class SyntaxNodeExceptionUtils {
      */
     private static final Pattern CLASS_CAST = Pattern.compile("(?:class )?(\\S+) cannot be cast to (?:class )?(\\S+)");
 
+    /**
+     * The message the JVM gives an index out of the bounds of an array: {@code Index 5 out of bounds for length 3}, or
+     * the index alone in the older form.
+     */
+    private static final Pattern ARRAY_INDEX = Pattern
+            .compile("(?:Index |Array index out of range: )?(-?\\d+)(?: out of bounds for length \\d+)?");
+
     private SyntaxNodeExceptionUtils() {
     }
 
@@ -53,7 +60,7 @@ public final class SyntaxNodeExceptionUtils {
         var type = ex.getClass();
         var message = ex.getMessage();
         if (type == ArrayIndexOutOfBoundsException.class) {
-            message = "There is no index %s in the sequence".formatted(message);
+            message = arrayIndexMessage(message);
         } else if (type == NullPointerException.class) {
             message = "The element is null.";
         } else if (type == NoClassDefFoundError.class && ex.getCause() != null) {
@@ -62,6 +69,14 @@ public final class SyntaxNodeExceptionUtils {
             message = classCastMessage(message);
         }
         return message == null ? type.getSimpleName() : message;
+    }
+
+    private static @Nullable String arrayIndexMessage(@Nullable String msg) {
+        if (msg == null) {
+            return null;
+        }
+        var matcher = ARRAY_INDEX.matcher(msg);
+        return matcher.matches() ? "There is no index %s in the sequence".formatted(matcher.group(1)) : msg;
     }
 
     private static @Nullable String classCastMessage(@Nullable String msg) {
