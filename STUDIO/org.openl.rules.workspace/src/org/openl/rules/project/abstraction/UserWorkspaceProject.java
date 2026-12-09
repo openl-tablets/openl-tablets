@@ -152,8 +152,7 @@ public abstract class UserWorkspaceProject extends AProject {
     }
 
     public boolean isBranchProtected() {
-        return !isLocalOnly() && isSupportsBranches()
-                && ((BranchRepository) getDesignRepository()).isBranchProtected(getBranch());
+        return isSupportsBranches() && ((BranchRepository) getDesignRepository()).isBranchProtected(getBranch());
     }
 
     /**

@@ -853,7 +853,7 @@ public class RulesProject extends UserWorkspaceProject {
     // Is Opened for Editing by me? -- in LW + locked by me
     @Override
     public boolean isOpenedForEditing() {
-        return !isLocalOnly() && super.isOpenedForEditing() && !isRepositoryOnly();
+        return !isLocalOnly() && super.isOpenedForEditing();
     }
 
     @Override
