@@ -77,8 +77,7 @@ public final class OpenApiGenerator {
     private ClassLoader resolveServiceClassLoader(
             RulesInstantiationStrategy instantiationStrategy) throws RulesInstantiationException {
         if (classLoader == null) {
-            var moduleGeneratedClassesClassLoader = ((XlsModuleOpenClass) instantiationStrategy.compile()
-                    .getOpenClass()).getClassGenerationClassLoader();
+            var moduleGeneratedClassesClassLoader = ((XlsModuleOpenClass) openClass).getClassGenerationClassLoader();
             var openLClassLoader = new OpenLClassLoader(null);
             openLClassLoader.addClassLoader(moduleGeneratedClassesClassLoader);
             openLClassLoader.addClassLoader(instantiationStrategy.getClassLoader());
@@ -123,11 +122,11 @@ public final class OpenApiGenerator {
         if (!StringUtils.isEmpty(templateClassName)) {
             serviceClass = applyAnnotationTemplate(serviceClass,
                     templateClassName,
-                    instantiationStrategy,
+                    openClass,
                     resolveServiceClassLoader);
         }
         return RuleServiceInstantiationFactoryHelper.buildInterfaceForService(
-                instantiationStrategy.compile().getOpenClass(),
+                openClass,
                 serviceClass,
                 resolveServiceClassLoader,
                 instantiationStrategy.instantiate(true),
@@ -140,21 +139,19 @@ public final class OpenApiGenerator {
      */
     private static Class<?> applyAnnotationTemplate(Class<?> serviceClass,
                                                     String templateClassName,
-                                                    RulesInstantiationStrategy strategy,
+                                                    IOpenClass moduleOpenClass,
                                                     ClassLoader resolveServiceClassLoader)
-            throws RulesInstantiationException, OpenApiGenerationException {
+            throws OpenApiGenerationException {
         try {
             var templateClass = resolveServiceClassLoader.loadClass(templateClassName);
             if (templateClass.isInterface() || Modifier.isAbstract(templateClass.getModifiers())) {
                 return DynamicInterfaceAnnotationEnhancerHelper.decorate(serviceClass,
                         templateClass,
-                        strategy.compile().getOpenClass(),
+                        moduleOpenClass,
                         resolveServiceClassLoader);
             }
             throw new OpenApiGenerationException("Interface or abstract class is expected for annotation template class '%s', but class is found.".formatted(
                     templateClassName));
-        } catch (RulesInstantiationException e) {
-            throw e;
         } catch (Exception | NoClassDefFoundError e) {
             throw new OpenApiGenerationException(
                     "An error is occurred during loading or applying annotation template class '%s'.%s".formatted(

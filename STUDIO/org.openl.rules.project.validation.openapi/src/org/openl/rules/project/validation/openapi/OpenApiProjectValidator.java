@@ -182,7 +182,7 @@ public class OpenApiProjectValidator {
         context.setExpectedOpenAPIResolver(new OpenAPIResolver(context, expectedOpenAPI));
         context.setValidatedCompiledOpenClass(validatedCompiledOpenClass);
         context.setOpenClass(validatedCompiledOpenClass.getOpenClassWithErrors());
-        var serviceClassLoader = resolveServiceClassLoader(rulesInstantiationStrategy);
+        var serviceClassLoader = resolveServiceClassLoader(rulesInstantiationStrategy, context.getOpenClass());
         context.setServiceClassLoader(serviceClassLoader);
 
         var projectRulesDeploy = getRulesDeploy(projectDescriptor, compiledOpenClass);
@@ -1468,11 +1468,11 @@ public class OpenApiProjectValidator {
         return rulesDeploy;
     }
 
-    private ClassLoader resolveServiceClassLoader(
-            RulesInstantiationStrategy instantiationStrategy) throws RulesInstantiationException {
+    private ClassLoader resolveServiceClassLoader(RulesInstantiationStrategy instantiationStrategy,
+                                                  IOpenClass moduleOpenClass) throws RulesInstantiationException {
         if (classLoader == null) {
-            var moduleGeneratedClassesClassLoader = ((XlsModuleOpenClass) instantiationStrategy.compile()
-                    .getOpenClassWithErrors()).getClassGenerationClassLoader();
+            var moduleGeneratedClassesClassLoader = ((XlsModuleOpenClass) moduleOpenClass)
+                    .getClassGenerationClassLoader();
             var openLClassLoader = new OpenLClassLoader(null);
             openLClassLoader.addClassLoader(moduleGeneratedClassesClassLoader);
             openLClassLoader.addClassLoader(instantiationStrategy.getClassLoader());
@@ -1500,15 +1500,16 @@ public class OpenApiProjectValidator {
             }
         }
         Class<?> serviceClass = rulesInstantiationStrategy.getInstanceClass();
-        var resolveServiceClassLoader = resolveServiceClassLoader(rulesInstantiationStrategy);
+        var moduleOpenClass = validatedCompiledOpenClass.getOpenClassWithErrors();
+        var resolveServiceClassLoader = resolveServiceClassLoader(rulesInstantiationStrategy, moduleOpenClass);
         if (!org.apache.commons.lang3.StringUtils.isEmpty(annotationTemplateClassName)) {
             serviceClass = applyAnnotationTemplate(serviceClass,
                     annotationTemplateClassName,
-                    rulesInstantiationStrategy,
+                    moduleOpenClass,
                     resolveServiceClassLoader);
         }
         return RuleServiceInstantiationFactoryHelper.buildInterfaceForService(
-                rulesInstantiationStrategy.compile().getOpenClassWithErrors(),
+                moduleOpenClass,
                 serviceClass,
                 resolveServiceClassLoader,
                 rulesInstantiationStrategy.instantiate(true),
@@ -1539,7 +1540,7 @@ public class OpenApiProjectValidator {
 
     private static Class<?> applyAnnotationTemplate(Class<?> serviceClass,
                                                     String annotationTemplateClassName,
-                                                    RulesInstantiationStrategy rulesInstantiationStrategy,
+                                                    IOpenClass moduleOpenClass,
                                                     ClassLoader resolveServiceClassLoader)
             throws RulesInstantiationException {
         try {
@@ -1548,7 +1549,7 @@ public class OpenApiProjectValidator {
                     .isAbstract(annotationTemplateClass.getModifiers())) {
                 return DynamicInterfaceAnnotationEnhancerHelper.decorate(serviceClass,
                         annotationTemplateClass,
-                        rulesInstantiationStrategy.compile().getOpenClassWithErrors(),
+                        moduleOpenClass,
                         resolveServiceClassLoader);
             }
             throw new RulesInstantiationException("Interface or abstract class is expected for annotation template class '%s', but class is found.".formatted(
