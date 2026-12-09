@@ -88,6 +88,25 @@ class AProjectTest {
         assertEquals("kept", Files.readString(targetRoot.resolve("Project/kept.txt")));
     }
 
+    /** An archive the source no longer holds is not copied: the copy fails and names the project. */
+    @Test
+    void aMissingArchiveFailsTheCopy() throws Exception {
+        var archived = new FileData();
+        archived.setName("Archived");
+        var source = mock(Repository.class);
+        when(source.supports()).thenReturn(new FeaturesBuilder(source).build());
+        when(source.check("Archived")).thenReturn(archived);
+        var target = mock(Repository.class);
+        when(target.supports()).thenReturn(new FeaturesBuilder(target).build());
+        var copyData = new FileData();
+        copyData.setName("Copy");
+
+        var error = assertThrows(ProjectException.class,
+                () -> new AProject(target, copyData).update(new AProject(source, "Archived"), null));
+
+        assertEquals("The archive of the project 'Archived' is not found.", error.getMessage());
+    }
+
     /** An archive of two files, cut in the name of the second one. */
     private static byte[] brokenArchive() throws IOException {
         var bytes = new ByteArrayOutputStream();

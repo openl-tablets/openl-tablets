@@ -35,7 +35,6 @@ import org.openl.rules.workspace.ProjectIds;
 import org.openl.rules.workspace.dtr.FolderMapper;
 import org.openl.util.FileTool;
 import org.openl.util.FileUtils;
-import org.openl.util.IOUtils;
 
 @Slf4j
 public class AProject extends AProjectFolder implements IProject {
@@ -468,8 +467,6 @@ public class AProject extends AProjectFolder implements IProject {
                              Repository repositoryTo,
                              @Nullable CommonUser user) throws ProjectException {
         var fileData = getFileData();
-
-        InputStream stream = null;
         try {
             FileItem fileItem;
             if (projectFrom.isHistoric()) {
@@ -478,14 +475,18 @@ public class AProject extends AProjectFolder implements IProject {
             } else {
                 fileItem = projectFrom.getRepository().read(projectFrom.getFolderPath());
             }
-            fileData.setSize(fileItem.getData().getSize());
-            stream = fileItem.getStream();
-            fileData.setAuthor(user == null ? null : user.getUserInfo());
-            setFileData(store(repositoryTo, fileData, stream));
+            if (fileItem == null) {
+                throw new ProjectException("The archive of the project ''{0}'' is not found.",
+                        null,
+                        projectFrom.getFolderPath());
+            }
+            try (var stream = fileItem.getStream()) {
+                fileData.setSize(fileItem.getData().getSize());
+                fileData.setAuthor(user == null ? null : user.getUserInfo());
+                setFileData(store(repositoryTo, fileData, stream));
+            }
         } catch (IOException ex) {
             throw new ProjectException(ex.getMessage(), ex);
-        } finally {
-            IOUtils.closeQuietly(stream);
         }
     }
 
