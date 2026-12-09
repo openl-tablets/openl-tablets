@@ -53,6 +53,7 @@ class ArrayResultTypesTest {
                 arguments("addElement(new int[] {1, 2}, 1, 2.5)", new double[]{1, 2.5, 2}),
                 arguments("addElement(new int[] {1, 2}, 1, (Integer) null)", new Integer[]{1, null, 2}),
                 arguments("addElement(new Integer[] {1, null}, 1, 2.5)", new Double[]{1.0, 2.5, null}),
+                arguments("addElement(null, 0, \"a\")", new String[]{"a"}),
                 arguments("add(new int[] {1, 2}, 3)", new int[]{1, 2, 3}),
                 arguments("add(new int[] {1}, 2.5)", new double[]{1, 2.5}),
                 arguments("add(new int[] {1, 2}, (Integer) null)", new Integer[]{1, 2, null}),

@@ -184,14 +184,12 @@ public final class MethodSearch {
                                             Map<String, IOpenClass> genericTypes,
                                             String[] typeNames,
                                             int[] arrayDims) {
-            int i = 0;
-            for (Type type : javaOpenMethod.getJavaMethod().getGenericParameterTypes()) {
+            var types = javaOpenMethod.getJavaMethod().getGenericParameterTypes();
+            for (int i = 0; i < types.length; i++) {
+                var type = types[i];
                 typeNames[i] = JavaGenericsUtils.getGenericTypeName(type);
-                if (typeNames[i] != null) {
-                    IOpenClass t = callParam[i];
-                    if (NullOpenClass.isAnyNull(t)) {
-                        continue;
-                    }
+                IOpenClass t = callParam[i];
+                if (typeNames[i] != null && !NullOpenClass.isAnyNull(t)) {
                     arrayDims[i] = JavaGenericsUtils.getGenericTypeDim(type);
                     t = getGenericComponentType(i, t, arrayDims[i]);
                     if (t == null) {
@@ -206,7 +204,6 @@ public final class MethodSearch {
                         genericTypes.put(typeNames[i], t);
                     }
                 }
-                i++;
             }
             return true;
         }
