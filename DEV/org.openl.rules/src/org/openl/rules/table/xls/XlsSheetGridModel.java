@@ -98,7 +98,7 @@ public class XlsSheetGridModel extends AGrid implements IWritableGrid {
     }
 
     private void extractMergedRegions() {
-        mergedRegionsPool = new RegionsPool(null);
+        mergedRegionsPool = new RegionsPool();
         var nregions = getNumberOfMergedRegions();
         var sheet = getSheet();
         for (var i = 0; i < nregions; i++) {

@@ -19,7 +19,7 @@ import org.jspecify.annotations.Nullable;
 public class GridSplitter {
 
     private final List<IGridTable> tables = new ArrayList<>();
-    private final RegionsPool pool = new RegionsPool(null);
+    private final RegionsPool pool = new RegionsPool();
 
     private final IGrid grid;
 

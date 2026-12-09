@@ -2,7 +2,6 @@ package org.openl.rules.table;
 
 import java.util.Comparator;
 import java.util.HashMap;
-import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
 
@@ -40,22 +39,6 @@ public class RegionsPool {
     private final Map<Integer, Map<DisjointInterval, IGridRegion>> pool = new HashMap<>();
 
     /**
-     * Instantiates the pool.
-     *
-     * @param regions All regions to register.
-     */
-    public RegionsPool(List<IGridRegion> regions) {
-        if (regions != null) {
-            for (IGridRegion region : regions) {
-                add(region);
-            }
-        }
-    }
-
-    public RegionsPool() {
-    }
-
-    /**
      * @param region Region to register in the pool
      */
     public void add(IGridRegion region) {
@@ -65,7 +48,7 @@ public class RegionsPool {
         }
     }
 
-    public void remove(IGridRegion region) {
+    private void remove(IGridRegion region) {
         if (region != null) {
             for (var row = region.getTop(); row <= region.getBottom(); row++) {
                 Map<DisjointInterval, IGridRegion> regionsMap = pool.get(row);
