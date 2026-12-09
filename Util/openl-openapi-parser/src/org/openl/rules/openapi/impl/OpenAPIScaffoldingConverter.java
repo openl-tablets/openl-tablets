@@ -805,13 +805,13 @@ public class OpenAPIScaffoldingConverter implements OpenAPIModelConverter {
         var spreadsheetParserModels = new ArrayList<SpreadsheetParserModel>();
         var multipleOperations = methods.size() > 1;
 
-        final var filteredMap = pathItem.readOperationsMap()
+        var operations = pathItem.readOperationsMap()
                 .entrySet()
                 .stream()
                 .filter(m -> methods.contains(m.getKey()))
-                .collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue));
+                .toList();
 
-        for (Map.Entry<PathItem.HttpMethod, Operation> operationEntry : filteredMap.entrySet()) {
+        for (Map.Entry<PathItem.HttpMethod, Operation> operationEntry : operations) {
             var spreadsheetParserModel = new SpreadsheetParserModel();
             var spr = new SpreadsheetModel();
             spreadsheetParserModel.setModel(spr);
@@ -863,19 +863,25 @@ public class OpenAPIScaffoldingConverter implements OpenAPIModelConverter {
         return potentialName;
     }
 
+    /**
+     * Describes the path of an operation, with the media types of its request body and its response, a referenced
+     * one included.
+     */
     private PathInfo generatePathInfo(OpenAPIRefResolver openAPIRefResolver,
                                       String path,
                                       Map.Entry<PathItem.HttpMethod, Operation> operationEntry) {
         var pathInfo = new PathInfo();
-        final var operationInfo = getOperationInfo(openAPIRefResolver, operationEntry.getValue(),
-                operationEntry.getKey());
+        var operation = operationEntry.getValue();
         pathInfo.setOriginalPath(path);
-        pathInfo.setOperation(Optional.ofNullable(operationInfo.getMethod())
-                .map(String::toUpperCase)
-                .map(PathInfo.Operation::valueOf)
-                .orElseThrow(() -> new IllegalArgumentException("Invalid method operation")));
-        pathInfo.setConsumes(operationInfo.getConsumes());
-        pathInfo.setProduces(operationInfo.getProduces());
+        pathInfo.setOperation(PathInfo.Operation.valueOf(operationEntry.getKey().name()));
+        var requestBody = resolve(openAPIRefResolver, operation.getRequestBody(), RequestBody::get$ref);
+        if (requestBody != null && CollectionUtils.isNotEmpty(requestBody.getContent())) {
+            pathInfo.setConsumes(chooseMediaType(requestBody.getContent()));
+        }
+        var response = OpenLOpenAPIUtils.getResponse(openAPIRefResolver, operation.getResponses());
+        if (response != null && CollectionUtils.isNotEmpty(response.getContent())) {
+            pathInfo.setProduces(chooseMediaType(response.getContent()));
+        }
         return pathInfo;
     }
 
@@ -933,27 +939,6 @@ public class OpenAPIScaffoldingConverter implements OpenAPIModelConverter {
 
     private List<StepModel> makeSingleStep(TypeInfo stepType) {
         return List.of(new StepModel(OpenAPIScaffoldingConverter.RESULT, stepType.getSimpleName(), makeValue(stepType)));
-    }
-
-    /**
-     * Reads the media types of an operation from its request body and its response, a referenced one included.
-     */
-    private OperationInfo getOperationInfo(OpenAPIRefResolver openAPIRefResolver,
-                                           Operation operation,
-                                           PathItem.HttpMethod method) {
-        String consumes = null;
-        String produces = null;
-        if (operation != null) {
-            var requestBody = resolve(openAPIRefResolver, operation.getRequestBody(), RequestBody::get$ref);
-            if (requestBody != null && CollectionUtils.isNotEmpty(requestBody.getContent())) {
-                consumes = chooseMediaType(requestBody.getContent());
-            }
-            var response = OpenLOpenAPIUtils.getResponse(openAPIRefResolver, operation.getResponses());
-            if (response != null && CollectionUtils.isNotEmpty(response.getContent())) {
-                produces = chooseMediaType(response.getContent());
-            }
-        }
-        return new OperationInfo(method.name(), produces, consumes);
     }
 
     /**
