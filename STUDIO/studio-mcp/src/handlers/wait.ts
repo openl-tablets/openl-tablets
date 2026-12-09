@@ -30,13 +30,18 @@ interface ResultRequest {
     timeoutMs: number
 }
 
-/** Tells the client, when it asked for progress, that a wait started at `startedAt` goes on. Best-effort. */
+/**
+ * Tells the client, when it asked for progress, that a wait started at `startedAt` goes on. Best-effort.
+ *
+ * The progress is the time waited in seconds, not rounded: MCP requires it to grow with every notification, which
+ * whole seconds would not do between reads a fraction of a second apart.
+ */
 export function reportProgress(extra: ToolHandlerExtra | undefined, startedAt: number, message: string): void {
     const progressToken = extra?._meta?.progressToken
     if (progressToken !== undefined && extra?.sendNotification) {
         void extra.sendNotification({
             method: 'notifications/progress',
-            params: { progressToken, progress: Math.round((Date.now() - startedAt) / 1000), message },
+            params: { progressToken, progress: (Date.now() - startedAt) / 1000, message },
         }).catch(() => { /* progress reporting is best-effort */ })
     }
 }
