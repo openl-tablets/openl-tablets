@@ -4071,7 +4071,7 @@ class WorkspaceProjectServiceTest {
         when(moduleModel.getTableById("claims-id")).thenReturn(table);
         when(table.getUri()).thenReturn("Pricing/Claims.xlsx?sheet=Rules");
         when(moduleModel.holdsTable("Pricing/Claims.xlsx?sheet=Rules")).thenReturn(true);
-        when(moduleModel.getTestAndRunMethods("Pricing/Claims.xlsx?sheet=Rules", false))
+        when(moduleModel.getTestAndRunMethods("Pricing/Claims.xlsx?sheet=Rules"))
                 .thenReturn(IOpenMethod.EMPTY_ARRAY);
         doReturn(handle).when(service).openProject(project, "Claims");
 
@@ -4080,7 +4080,7 @@ class WorkspaceProjectServiceTest {
         // Opening the module is what compiles it, so the table is there to be read. Joining the project's
         // compilation is what used to hold the editor's first read until every other module was built.
         verify(handle, never()).awaitCompiled();
-        verify(moduleModel).getTestAndRunMethods("Pricing/Claims.xlsx?sheet=Rules", false);
+        verify(moduleModel).getTestAndRunMethods("Pricing/Claims.xlsx?sheet=Rules");
     }
 
     @Test
@@ -4248,7 +4248,7 @@ class WorkspaceProjectServiceTest {
         // Answering with a table from wherever else it lives would draw it on the wrong module's screen, and a
         // link naming the wrong module would look as if it worked.
         assertThrows(NotFoundException.class, () -> service.getTableTests(project, "shared-id", "Claims"));
-        verify(moduleModel, never()).getTestAndRunMethods(any(), anyBoolean());
+        verify(moduleModel, never()).getTestAndRunMethods(any());
     }
 
     @Test

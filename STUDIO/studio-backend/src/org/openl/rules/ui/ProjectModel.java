@@ -331,27 +331,22 @@ public class ProjectModel {
     }
 
     public synchronized @Nullable TableSyntaxNode getTableByUri(String uri) {
-        for (TableSyntaxNode tableSyntaxNode : getTableSyntaxNodes()) {
-            if (Objects.equals(uri, tableSyntaxNode.getUri())) {
-                return tableSyntaxNode;
-            }
-        }
-        for (TableSyntaxNode tableSyntaxNode : getAllTableSyntaxNodes()) {
-            if (Objects.equals(uri, tableSyntaxNode.getUri())) {
-                return tableSyntaxNode;
-            }
-        }
-        return null;
+        return findTable(tableSyntaxNode -> Objects.equals(uri, tableSyntaxNode.getUri()));
     }
 
     public synchronized @Nullable TableSyntaxNode getNodeById(String id) {
+        return findTable(tableSyntaxNode -> Objects.equals(id, tableSyntaxNode.getId()));
+    }
+
+    /** The first table the predicate accepts: of the opened module first, then of the whole project. */
+    private @Nullable TableSyntaxNode findTable(Predicate<TableSyntaxNode> predicate) {
         for (TableSyntaxNode tableSyntaxNode : getTableSyntaxNodes()) {
-            if (Objects.equals(id, tableSyntaxNode.getId())) {
+            if (predicate.test(tableSyntaxNode)) {
                 return tableSyntaxNode;
             }
         }
         for (TableSyntaxNode tableSyntaxNode : getAllTableSyntaxNodes()) {
-            if (Objects.equals(id, tableSyntaxNode.getId())) {
+            if (predicate.test(tableSyntaxNode)) {
                 return tableSyntaxNode;
             }
         }
@@ -411,7 +406,7 @@ public class ProjectModel {
         return getOpenClassMethod(tableUri, openClass);
     }
 
-    public synchronized @Nullable IOpenMethod getOpenClassMethod(String tableUri, IOpenClass openClass) {
+    private synchronized @Nullable IOpenMethod getOpenClassMethod(String tableUri, IOpenClass openClass) {
         for (IOpenMethod method : openClass.getMethods()) {
             IOpenMethod resolvedMethod;
 
@@ -509,28 +504,13 @@ public class ProjectModel {
 
     public synchronized @Nullable IOpenLTable getTable(String tableUri) {
         var tsn = getNode(tableUri);
-        if (tsn != null) {
-            return new TableSyntaxNodeAdapter(tsn);
-        }
-        tsn = getNode(tableUri);
-        if (tsn != null) {
-            return new TableSyntaxNodeAdapter(tsn);
-        }
-        return null;
-
+        return tsn == null ? null : new TableSyntaxNodeAdapter(tsn);
     }
 
     public synchronized @Nullable IOpenLTable getTableById(String id) {
         initProjectHistory();
         var tsn = getNodeById(id);
-        if (tsn != null) {
-            return new TableSyntaxNodeAdapter(tsn);
-        }
-        tsn = getNodeById(id);
-        if (tsn != null) {
-            return new TableSyntaxNodeAdapter(tsn);
-        }
-        return null;
+        return tsn == null ? null : new TableSyntaxNodeAdapter(tsn);
     }
 
     public @Nullable IGridTable getGridTable(String tableUri) {
@@ -560,16 +540,10 @@ public class ProjectModel {
      * @return all test methods, including tests with test cases, runs with filled runs, tests without cases(empty),
      * runs without any parameters and tests without cases and runs.
      */
-    public IOpenMethod[] getTestAndRunMethods(String tableUri, boolean currentOpenedModule) {
+    public IOpenMethod[] getTestAndRunMethods(String tableUri) {
         var method = getMethod(tableUri);
         if (method != null) {
-            Collection<IOpenMethod> methods;
-            if (currentOpenedModule) {
-                methods = openedModuleCompiledOpenClass.get().getOpenClassWithErrors().getMethods();
-            } else {
-                methods = compiledOpenClass.get().getOpenClassWithErrors().getMethods();
-            }
-            return methods.stream()
+            return compiledOpenClass.get().getOpenClassWithErrors().getMethods().stream()
                     .filter(tester -> tester instanceof TestSuiteMethod testSuiteMethod
                             && ProjectHelper.isTestForMethod(testSuiteMethod, method))
                     .toArray(IOpenMethod[]::new);
@@ -596,10 +570,6 @@ public class ProjectModel {
         }
 
         return getXlsModuleNode().getWorkbookSyntaxNodes();
-    }
-
-    public void resetSourceModified() {
-        isModified();
     }
 
     /**
@@ -933,8 +903,8 @@ public class ProjectModel {
                 .filter(tableSyntaxNode -> !XlsNodeTypes.XLS_TABLEPART.toString().equals(tableSyntaxNode.getType()))
                 .filter(tsn -> !isBuiltByCompiler(tsn))
                 .filter(selectors)
-                .map(TableSyntaxNodeAdapter::new)
-                .collect(Collectors.toList());
+                .<IOpenLTable>map(TableSyntaxNodeAdapter::new)
+                .toList();
     }
 
     /**
@@ -1181,7 +1151,7 @@ public class ProjectModel {
     private List<TableSyntaxNode> getAllExecutableTables(TableSyntaxNode[] nodes) {
         return Arrays.stream(nodes)
                 .filter(node -> node.getMember() instanceof IOpenMethod)
-                .collect(Collectors.toCollection(ArrayList::new));
+                .toList();
     }
 
     /**
@@ -1475,7 +1445,7 @@ public class ProjectModel {
         compiledFiles.set(null);
         projectFilesChanged = false;
 
-        clearModuleResources(); // prevent memory leak
+        removeListeners(); // prevent memory leak
 
         OpenClassUtil.release(compiledOpenClass.get());
         compiledOpenClass.set(null);
@@ -1616,7 +1586,7 @@ public class ProjectModel {
 
         compilationCancelled = false;
         isModified();
-        clearModuleResources(); // prevent memory leak
+        removeListeners(); // prevent memory leak
         xlsModuleSyntaxNode = null;
         // What was compiled belongs to the module being replaced, and the new one is not compiled until the
         // load below returns. Keeping it would report the module as ready from the moment it was asked for.
@@ -2315,10 +2285,6 @@ public class ProjectModel {
         // Discard queued notifications and interrupt any in-flight publish: once the model is
         // torn down, a pending status update is stale and safe to drop (see publishStatusChanged).
         statusNotifier.shutdownNow();
-    }
-
-    private void clearModuleResources() {
-        removeListeners();
     }
 
     /**

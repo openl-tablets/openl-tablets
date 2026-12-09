@@ -97,7 +97,6 @@ public class WebStudio implements DesignTimeRepositoryListener {
     private Module currentModule;
 
     private boolean forcedCompile = true;
-    private boolean needCompile = true;
     private boolean manualCompile;
     /**
      * The module whose workbook a write has changed, waiting to be built from it again.
@@ -578,7 +577,8 @@ public class WebStudio implements DesignTimeRepositoryListener {
             // studio, and what it resolved while the workspace was being refreshed would be kept otherwise.
             dropProjects();
         }
-        model.resetSourceModified();
+        // Remembers when the sources were changed last, so that only a change made from now on counts
+        model.isModified();
     }
 
     public synchronized void reset() {
@@ -646,8 +646,8 @@ public class WebStudio implements DesignTimeRepositoryListener {
             var anotherProjectOpened = anotherRepositoryOpened || !isProjectOpened(project);
             currentModule = module;
             currentProject = project;
-            validateReadPermission(repositoryId, module);
-            if (module != null && (needCompile && (isAutoCompile() || manualCompile) || verifying || forcedCompile || rewritten != null || anotherModuleOpened || anotherProjectOpened)) {
+            if (module != null
+                    && (verifying || forcedCompile || rewritten != null || anotherModuleOpened || anotherProjectOpened)) {
                 openModule(module, verifying, rewritten, anotherProjectOpened, anotherModuleOpened);
             }
         } catch (Exception e) {
@@ -675,25 +675,6 @@ public class WebStudio implements DesignTimeRepositoryListener {
                 && WebStudioWorkspaceDependencyManagerFactory.isSameProject(opened, project);
     }
 
-    private void validateReadPermission(String repositoryId, @Nullable Module module) {
-        if (currentProject != null) {
-            // Validate the permission to read the project. If the project has read permission, then all modules of
-            // the project has the read permission too.
-            var rulesProject = projectOf(currentRepositoryId, currentProject);
-            if (rulesProject != null && module != null) {
-                log.debug(
-                        "Check permission for repository id '{}', project path in the repository '{}', module path in the project '{}'.",
-                        repositoryId,
-                        rulesProject.getLocalFolderName(),
-                        module.getRulesRootPath());
-            } else if (rulesProject != null) {
-                log.debug("Check permission for repository id '{}', project path in the repository '{}'.",
-                        repositoryId,
-                        rulesProject.getLocalFolderName());
-            }
-        }
-    }
-
     private void openModule(Module module,
                             boolean verifying,
                             @Nullable Module rewritten,
@@ -708,7 +689,7 @@ public class WebStudio implements DesignTimeRepositoryListener {
         }
         if (forcedCompile) {
             reset(ReloadType.FORCED);
-        } else if (needCompile || verifying) {
+        } else if (verifying) {
             reset(ReloadType.SINGLE);
         } else if (rewritten != null || anotherProjectOpened) {
             // The project compiled as a whole uses the written module too, so it is compiled again with the module.
@@ -721,7 +702,6 @@ public class WebStudio implements DesignTimeRepositoryListener {
         // Listen to the workbooks of the module that was opened, so that a write to one of them is
         // kept as a revision of the project.
         model.initProjectHistory();
-        needCompile = false;
         forcedCompile = false;
         manualCompile = false;
         rewrittenModule.compareAndSet(rewritten, null);
@@ -772,14 +752,8 @@ public class WebStudio implements DesignTimeRepositoryListener {
     }
 
     public void destroy() {
-        if (model != null) {
-            model.destroy();
-        }
-
-        if (rulesUserSession != null) {
-            var userWorkspace = rulesUserSession.getUserWorkspace();
-            userWorkspace.getDesignTimeRepository().removeListener(this);
-        }
+        model.destroy();
+        rulesUserSession.getUserWorkspace().getDesignTimeRepository().removeListener(this);
     }
 
     public boolean isSupportsBranches() {
