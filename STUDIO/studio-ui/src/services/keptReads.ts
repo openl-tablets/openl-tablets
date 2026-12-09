@@ -286,8 +286,8 @@ export const keptTableTests = (
 ): TableTest[] | undefined => keptValue(tableTestsQuery(projectId, tableId, moduleName, compiled).queryKey)
 
 /** What a migration would do for a project. */
-export const readProjectMigration = (projectId: string, { fresh = false } = {}): Promise<ProjectMigration> =>
-    keptRead(keptQuery(['migration', projectId], () => getProjectMigration(projectId)), fresh)
+export const projectMigrationQuery = (projectId: string) =>
+    keptQuery<ProjectMigration>(['migration', projectId], () => getProjectMigration(projectId))
 
 /**
  * Drops the list of the projects and every kept read, so the next screen reads what it shows as it is now: a change

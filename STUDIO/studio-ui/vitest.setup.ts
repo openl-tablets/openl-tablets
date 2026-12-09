@@ -5,8 +5,14 @@
 import '@testing-library/jest-dom/vitest'
 import failOnConsole from 'vitest-fail-on-console'
 import { vi } from 'vitest'
+import { notifyManager } from '@tanstack/react-query'
 
 failOnConsole()
+
+// TanStack Query tells a screen of an answer a macrotask later (setTimeout(0)), so a test that settles a read with
+// `await act(async () => {})` would look before the answer is drawn. Told in a microtask, an answer of a query reaches
+// the screen within that act, as the answer of a plain promise does.
+notifyManager.setScheduler(queueMicrotask)
 
 // jsdom doesn't implement MessageChannel — React's scheduler uses it to commit async work.
 // Route through setTimeout(0) (owned by jsdom and drained before env teardown), so any pending

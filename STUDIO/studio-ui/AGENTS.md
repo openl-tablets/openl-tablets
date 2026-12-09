@@ -37,7 +37,11 @@ Use almost the latest versions when possible.
   the list of the projects of `services/projectIndex.ts` — in the one client of `services/queryClient.ts`. Its keys
   are arrays naming every part a read depends on, such as the branch of the project. A change to the workspace
   (`forgetWorkspaceReads`) drops the reads no screen shows and marks the others stale, and a read it overtook on its way
-  reads once more
+  reads once more. A screen shows a read through `useQuery(query, queryClient)` — the client handed in, so a test draws
+  the screen without a provider — from a query of `keptReads` (`projectMigrationQuery` and the like), and reads it again
+  after an action or a ping with `useRefetchOn` of `hooks/`. Reads chained one after another, or made on a click, call
+  the `read…` functions of `keptReads`, which go through the same client. The tests tell a screen of an answer in a
+  microtask (`notifyManager.setScheduler` in `vitest.setup.ts`), so `await act(async () => {})` draws it
 - **Vitest** + React Testing Library (`jsdom` environment)
 - **CodeMirror** through **`@uiw/react-codemirror`** for the code editor (`CodeEditor`), with the colour schemes of
   the **`@uiw/codemirror-theme-*`** packages
