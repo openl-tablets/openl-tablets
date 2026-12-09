@@ -3,13 +3,10 @@ import { errorMessage } from '../utils/errorMessage'
 import { errorHandler } from '../utils/errorHandling'
 import { creatableRepositories } from '../utils/repositoryFeatures'
 import {
-    NavigationType,
     Outlet,
     useMatch,
     useNavigate,
-    useNavigationType,
     useSearchParams,
-    type NavigateOptions,
 } from 'react-router'
 import { useTranslation } from 'react-i18next'
 import { App, Alert, Button, Empty, Skeleton, Spin } from 'antd'
@@ -31,11 +28,8 @@ import { ListFooter } from '../components/ListFooter'
 import { withPage } from '../utils/pageParams'
 import type { Repository, RepositoryInfo } from '../types/repositories'
 import type {
-    FacetCount,
     Project,
     ProjectIndexHealth,
-    ProjectStatusSummary,
-    TagFacetSummary,
 } from '../types/projects'
 import { ProjectsFilterRail } from './projects/ProjectsFilterRail'
 import { ProjectsRail } from './projects/ProjectsRail'
@@ -44,23 +38,14 @@ import { ProjectsTable } from './projects/ProjectsTable'
 import type { ProjectListHandlers } from './projects/ProjectRowActions'
 import type { RowBusyId } from './projects/projectActions'
 import {
-    countBranches,
-    countFacets,
     FILTER_PARAMS,
     listingQueryOf,
-    type FilterParam,
     type ListingQuery,
-    listingScope,
-    pickedIn,
     writePicked,
-    refineProjects,
-    searchProjects,
-    sortProjects,
-    type BranchFacetCount,
     PROJECT_SORTS,
-    type ProjectSort,
     type SortDirection,
 } from './projects/projectListing'
+import { SEARCH_DEBOUNCE_MS, useListedProjects, useListingAddress, useListingParams } from './projects/useProjectListing'
 import { getProjectIndex, invalidateProjectIndex, peekProjectIndex, isProjectIndexStale, projectSignature } from '../services/projectIndex'
 import { useLoadGeneration, useWindowFocus, useWorkspaceChanges } from '../hooks'
 import { useSearchScope } from '../hooks/useSearchScope'
@@ -74,7 +59,7 @@ import { OpenRevisionModal } from './projects/OpenRevisionModal'
 import { openDeleteBranchDialog, openMergeDialog } from './projects/branchDialogs'
 import { closeProjectDialog, openProjectDialog } from './projects/openProjectDialog'
 import { openCompareWindow } from './projects/compare'
-import { loadProjectFilters, saveProjectFilters } from './projects/filterStorage'
+import { saveProjectFilters } from './projects/filterStorage'
 import type { ProjectRail, ProjectRailState } from './projects/projectRail'
 import { SaveProjectModal } from './projects/SaveProjectModal'
 import { DiscardChangesModal } from './DiscardChangesModal'
@@ -88,16 +73,6 @@ import {
 import { useReadAgain } from '../hooks/useReadAgain'
 import { preloadProjectScreensWhenIdle } from '../routes/projectScreens'
 import { useStyles } from './ProjectsHome.styles'
-
-/** The facet counts of the rail, counted in the browser from the projects it already holds. */
-interface ProjectFacets {
-    statusCounts: ProjectStatusSummary
-    repositoryCounts: FacetCount[]
-    tagCounts: TagFacetSummary[]
-    branchCounts: BranchFacetCount[]
-}
-
-const SEARCH_DEBOUNCE_MS = 300
 
 /**
  * Compile states shown in the summary line under the list, ordered so what needs attention comes first. Clean
@@ -175,7 +150,7 @@ export const ProjectsHome = () => {
     const { styles, cx } = useStyles()
     const token = useTheme()
     const navigate = useNavigate()
-    const [urlParams, setUrlParams] = useSearchParams()
+    const [urlParams] = useSearchParams()
     // The project the address names, shown beside the rail in place of the list. The screen stays while the reader
     // steps from the list to a project and between projects, so the rail keeps its view, its tree and what it read.
     // A project downloaded from the Maven repository is shown here too, at the address its coordinates make.
@@ -188,50 +163,7 @@ export const ProjectsHome = () => {
     const shownRail = projectRail.address === shownProjectId ? projectRail : {}
     // Bumped whenever the page of the project shown read it again, so the tree beside it reads its files again too.
     const [reloadToken, setReloadToken] = useState(0)
-    // A plain visit to the list restores the filters of the last one: the first visit to the screen, and every way back
-    // from a project by a link that names no parameters, as the crumb of a project and the tab of the header do. A
-    // link with its own parameters describes what its sender wanted to show, and the list the reader emptied stays
-    // empty, so both are left alone. Nothing is fetched until the first visit is settled.
-    const [restoring, setRestoring] = useState(true)
-    const navigationType = useNavigationType()
-    const plainVisit = !projectShown && urlParams.size === 0
-        && (restoring || navigationType !== NavigationType.Replace)
-    // While a project is shown the address is the project's own: the list goes on with the parameters it was left
-    // with, and changing them leads back to the list. A plain visit shows them at once, while the address takes them.
-    const heldParams = useMemo(
-        () => (projectShown || plainVisit ? loadProjectFilters() : null),
-        [plainVisit, projectShown]
-    )
-    const params = heldParams ?? urlParams
-    const setParams = useCallback((
-        update: URLSearchParams | ((previous: URLSearchParams) => URLSearchParams),
-        options?: NavigateOptions
-    ) => {
-        if (heldParams === null) {
-            setUrlParams(update, options)
-            return
-        }
-        const next = typeof update === 'function' ? update(new URLSearchParams(heldParams)) : update
-        if (!projectShown) {
-            setUrlParams(next, options)
-            return
-        }
-        saveProjectFilters(next)
-        void navigate(next.size > 0 ? `/projects?${next.toString()}` : '/projects')
-    }, [heldParams, navigate, projectShown, setUrlParams])
-    useEffect(() => {
-        if (!projectShown && heldParams !== null && heldParams.size > 0) {
-            setUrlParams(heldParams, { replace: true })
-        } else {
-            setRestoring(false)
-        }
-    }, [heldParams, projectShown, setUrlParams])
-
-    // Persisted after the typing settles: the search box writes to the URL on every keystroke.
-    useEffect(() => {
-        const timeout = window.setTimeout(() => saveProjectFilters(params), SEARCH_DEBOUNCE_MS)
-        return () => window.clearTimeout(timeout)
-    }, [params])
+    const { params, setParams, restoring } = useListingAddress(projectShown)
     // What an earlier visit read, when it is still trusted: the screen paints it at once, so coming back from a
     // project shows the list and the tree it left rather than a skeleton, and the first load only checks it quietly.
     const [kept] = useState(() => {
@@ -352,82 +284,20 @@ export const ProjectsHome = () => {
         }
     }, [indexingRepositories.length])
 
-    // The search scope, shared by the facet counts and the list so the text search runs only once.
-    const searched = useMemo(() => searchProjects(allProjects, debouncedSearch), [allProjects, debouncedSearch])
-    // Without a picked branch the list keeps to the default view, and so do the counts of the rail. The branch
-    // counts cover every searched project instead, so a branch whose projects the default view leaves out can
-    // still be picked.
-    const scope = useMemo(() => listingScope(searched, branches), [branches, searched])
-    // What the rail counts: the scope, with the picked facets ignored — the way the API counted it.
-    const facets = useMemo<ProjectFacets>(
-        () => ({
-            ...countFacets(scope, repositoryName, locale, configuredTagTypes),
-            branchCounts: countBranches(searched, locale),
-        }),
-        [configuredTagTypes, locale, repositoryName, scope, searched]
-    )
-    // Each sort sorts the same filtered list again, in place. The sort is stable, so the projects a column ranks alike
-    // keep the order the sort before it gave them. The list is filtered anew, in the order of the names, only when the
-    // data or the filters change.
-    const refined = useMemo(() => sortProjects(refineProjects(scope, query), 'name', locale), [locale, query, scope])
-    const matched = useMemo(
-        () => [...sortProjects(refined, sort ?? 'name', locale, direction)],
-        [direction, locale, refined, sort]
-    )
+    const { facets, totalProjects, totalPages, currentPage, projects } = useListedProjects({
+        allProjects,
+        search: debouncedSearch,
+        query,
+        sort,
+        direction,
+        pageSize,
+        requestedPage,
+        locale,
+        repositoryName,
+        configuredTagTypes,
+    })
 
-    const totalProjects = matched.length
-    const totalPages = Math.max(1, Math.ceil(totalProjects / pageSize))
-    const currentPage = Math.min(requestedPage, totalPages)
-    const projects = useMemo(
-        () => matched.slice((currentPage - 1) * pageSize, currentPage * pageSize),
-        [currentPage, matched, pageSize]
-    )
-
-    const setParam = useCallback((key: string, value: string | null, resetPage = false) => {
-        setParams(prev => {
-            const next = new URLSearchParams(prev)
-            if (value === null || value === '') {
-                next.delete(key)
-            } else {
-                next.set(key, value)
-            }
-            if (resetPage) {
-                next.delete('page')
-            }
-            return next
-        }, { replace: true })
-    }, [setParams])
-
-    // A text column starts ascending and the date column newest-first; picking the same column again
-    // flips it. The sort only enters the URL on a click, so no arrow shows before one.
-    const sortBy = useCallback((column: ProjectSort) => {
-        setParams(prev => {
-            const next = new URLSearchParams(prev)
-            const active = prev.get('sort') === column
-            const descending = active ? prev.get('dir') !== 'desc' : column === 'updated'
-            if (descending) {
-                next.set('dir', 'desc')
-            } else {
-                next.delete('dir')
-            }
-            next.set('sort', column)
-            next.delete('page')
-            return next
-        }, { replace: true })
-    }, [setParams])
-
-    // A pick of the Filters view narrows the tree again.
-    const pickFilters = useCallback((param: FilterParam, values: string[], picked: boolean) => {
-        setGroupPicks({})
-        setParams(prev => {
-            const next = new URLSearchParams(prev)
-            const chosen = pickedIn(prev, param)
-            values.forEach(value => (picked ? chosen.add(value) : chosen.delete(value)))
-            writePicked(next, param, chosen)
-            next.delete('page')
-            return next
-        }, { replace: true })
-    }, [setParams])
+    const { setParam, sortBy, pickFilters, resetFilters, clearAll } = useListingParams(setParams, setGroupPicks)
 
     // The whole workspace is read once and kept in the browser: filtering, sorting and paging happen
     // here, so a facet click or a page step costs nothing and the server is not asked again. The facet
@@ -792,29 +662,9 @@ export const ProjectsHome = () => {
         })),
     }), [closeProject, load, openBranchDialog, runAction])
 
-    const deleteParams = useCallback((...keys: string[]) => {
-        setParams(prev => {
-            const next = new URLSearchParams(prev)
-            keys.forEach(key => next.delete(key))
-            return next
-        }, { replace: true })
-    }, [setParams])
-
-    // Clearing the picks brings both views of the rail back to the default view; the search keeps its text.
-    const resetFilters = useCallback(() => {
-        setGroupPicks({})
-        deleteParams(...FILTER_PARAMS, 'page')
-    }, [deleteParams])
-
     // The page of a project and its editor are where the reader goes from here: their code is loaded ahead, once the
     // list has drawn and read.
     useEffect(preloadProjectScreensWhenIdle, [])
-
-    // The no-match state clears the search too, not just the facets.
-    const clearAll = useCallback(() => {
-        setGroupPicks({})
-        deleteParams('q', ...FILTER_PARAMS, 'page')
-    }, [deleteParams])
 
     const content = () => {
         if (loading && projects.length === 0 && !error) {
