@@ -1,5 +1,5 @@
-import React, { useEffect, useMemo, useCallback } from 'react'
-import { apiCall } from '../../services'
+import React, { useEffect, useMemo } from 'react'
+import { getProjects } from '../../services/repositories'
 import { App, Button, Form, Select, Space } from 'antd'
 import { MinusCircleOutlined, PlusOutlined } from '@ant-design/icons'
 import { PROJECT_SEARCH, roleOptions } from './utils'
@@ -13,58 +13,57 @@ interface ProjectsTabProps {
     selectedProjects: string[]
 }
 
+/** The label of the group of the projects of a repository: its name, or else its id, capitalized. */
+const repositoryLabelOf = (repositoryId: string | undefined, designRepositories: Repository[]) => {
+    const designRepository = designRepositories.find(option => option.id === repositoryId)
+    if (designRepository) {
+        return designRepository.name
+    }
+    const id = (repositoryId || '').trim()
+    return id ? id.charAt(0).toUpperCase() + id.slice(1) : 'Unknown Repository'
+}
+
+/** The projects grouped by the repository they are stored in, each group in the order of its first project. */
+const groupByRepository = (projects: Project[], designRepositories: Repository[]): SelectOption[] => {
+    const groups = new Map<string, SelectOption>()
+    projects.forEach(project => {
+        let group = groups.get(project.repository)
+        if (!group) {
+            group = {
+                label: repositoryLabelOf(project.repository, designRepositories),
+                title: project.repository,
+                value: null,
+                options: [],
+            }
+            groups.set(project.repository, group)
+        }
+        group.options?.push({ label: project.name, value: project.id })
+    })
+    return [...groups.values()]
+}
+
 export const ProjectsTab: React.FC<ProjectsTabProps> = ({ designRepositories, selectedProjects }) => {
     const { notification } = App.useApp()
     const { t } = useTranslation()
-    const [projects, setProjects] = React.useState<SelectOption[]>([])
-
-    const fetchProjects = useCallback(async () => {
-        try {
-            // Request up to 500 projects to load all available projects at once
-            // Use throwError: true to handle errors manually
-            const response = await apiCall('/projects?size=500', undefined, { throwError: true })
-
-            // Handle paginated response structure - projects list is under 'content' attribute
-            const projectsList: Project[] = Array.isArray(response) ? response : (response?.content || [])
-
-            const projectsWithDesignRepositoriesOptions = projectsList.reduce((acc, project) => {
-                let indexOfOption = acc.findIndex(option => option.title === project.repository)
-                if (indexOfOption === -1) {
-                    const designRepository = designRepositories.find(option => option.id === project.repository)
-                    // If repository not found, use repository ID as label (e.g., "local" becomes "Local")
-                    const repositoryId = (project.repository || '').trim()
-                    const idLabel = repositoryId
-                        ? repositoryId.charAt(0).toUpperCase() + repositoryId.slice(1)
-                        : 'Unknown Repository'
-                    const repositoryLabel = designRepository ? designRepository.name : idLabel
-
-                    indexOfOption = acc.push({
-                        label: repositoryLabel,
-                        title: project.repository,
-                        value: null,
-                        options: []
-                    }) - 1
-                }
-                if (indexOfOption !== -1) {
-                    acc[indexOfOption]!.options?.push({ label: project.name, value: project.id })
-                }
-                return acc
-            }, [] as SelectOption[])
-
-            setProjects(projectsWithDesignRepositoriesOptions)
-        } catch (error) {
-            const errorMessage = error instanceof Error ? error.message : t('users:failed_to_load_projects')
-            notification.error({
-                title: t('common:error') || 'Error',
-                description: errorMessage
-            })
-        }
-    }, [designRepositories, notification, t])
+    const [projectList, setProjectList] = React.useState<Project[]>([])
 
     useEffect(() => {
-        // Fetch projects - they will be displayed even if repository is not found in designRepositories
-        void fetchProjects()
-    }, [fetchProjects])
+        // Every project, not a page of them: a role may be granted on any; the repositories only name the groups
+        getProjects({ unpaged: true, sort: 'name', fields: 'id,name,repository' })
+            .then(page => setProjectList(page.content))
+            .catch((error: unknown) => {
+                const errorMessage = error instanceof Error ? error.message : t('users:failed_to_load_projects')
+                notification.error({
+                    title: t('common:error') || 'Error',
+                    description: errorMessage
+                })
+            })
+    }, [notification, t])
+
+    const projects = useMemo(
+        () => groupByRepository(projectList, designRepositories),
+        [projectList, designRepositories]
+    )
 
     const projectsOptions = useMemo(() => {
         return projects.map(project => {
