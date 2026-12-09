@@ -44,6 +44,7 @@ import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.media.ArraySchema;
 import io.swagger.v3.oas.annotations.media.DiscriminatorMapping;
 import io.swagger.v3.oas.annotations.media.Schema.AccessMode;
+import io.swagger.v3.oas.models.Components;
 import io.swagger.v3.oas.models.media.ByteArraySchema;
 import io.swagger.v3.oas.models.media.Discriminator;
 import io.swagger.v3.oas.models.media.Schema;
@@ -194,7 +195,8 @@ class ObjectMapperSupportModelResolver extends ModelResolver {
     private static void addDiscriminatorProperty(ModelConverterContext context, Schema model, String typeInfoProp) {
         var modelToUpdate = model;
         if (StringUtils.isNotBlank(model.get$ref())) {
-            modelToUpdate = context.getDefinedModels().get(model.get$ref().substring(21));
+            var name = model.get$ref().substring(Components.COMPONENTS_SCHEMAS_REF.length());
+            modelToUpdate = context.getDefinedModels().get(name);
         }
         if (modelToUpdate.getProperties() == null || !modelToUpdate.getProperties().containsKey(typeInfoProp)) {
             var discriminatorSchema = new StringSchema().name(typeInfoProp);

@@ -180,7 +180,7 @@ public class KafkaRuleServicePublisher implements RuleServicePublisher {
             keySerializer = newConfigured(service, configs.getProperty("key.serializer"));
             valueSerializer = newConfigured(service, configs.getProperty("value.serializer"), service, objectMapper);
         } catch (Exception e) {
-            throw new KafkaServiceConfigurationException("Failed to constuct key/value deserializer for producer.", e);
+            throw new KafkaServiceConfigurationException("Failed to construct key/value serializer for producer.", e);
         }
         return new KafkaProducer<>(configs, keySerializer, valueSerializer);
     }
@@ -203,7 +203,7 @@ public class KafkaRuleServicePublisher implements RuleServicePublisher {
                     objectMapper,
                     method);
         } catch (Exception e) {
-            throw new KafkaServiceConfigurationException("Failed to constuct key/value deserializer for consumer.", e);
+            throw new KafkaServiceConfigurationException("Failed to construct key/value deserializer for consumer.", e);
         }
         return new KafkaConsumer<>(configs, keyDeserializer, valueDeserializer);
     }
@@ -428,25 +428,19 @@ public class KafkaRuleServicePublisher implements RuleServicePublisher {
     }
 
     private void validateConfiguration(OpenLService service, List<KafkaMethodConfig> kafkaMethodConfigs) {
-        var w = new HashMap<Pair<String, String>, Integer>();
-        var w1 = new HashMap<Pair<String, String>, List<String>>();
+        var methodsByTopicAndGroup = new HashMap<Pair<String, String>, List<String>>();
         for (KafkaMethodConfig kmc : kafkaMethodConfigs) {
             if (kmc.getInTopic() != null && kmc.getMethodName() != null) {
                 var p = Pair.of(kmc.getInTopic(), kmc.getConsumerConfigs().getProperty("group.id"));
-                var t = w.get(p);
-                w1.computeIfAbsent(p, e -> new ArrayList<>()).add(kmc.getMethodName());
-                if (t == null) {
-                    w.put(p, 1);
-                } else {
-                    if (t == 1 && log.isWarnEnabled()) {
-                        log.warn(
-                                "Service '{}' uses the input topic name '{}' and group id '{}' for different methods {}.",
-                                service.getDeployPath(),
-                                p.getLeft(),
-                                p.getRight(),
-                                w1.get(p).stream().collect(Collectors.joining(",", "[", "]")));
-                    }
-                    w.put(p, t + 1);
+                var methods = methodsByTopicAndGroup.computeIfAbsent(p, e -> new ArrayList<>());
+                methods.add(kmc.getMethodName());
+                // Warn once, when the second method shares the topic and the group
+                if (methods.size() == 2 && log.isWarnEnabled()) {
+                    log.warn("Service '{}' uses the input topic name '{}' and group id '{}' for different methods {}.",
+                            service.getDeployPath(),
+                            p.getLeft(),
+                            p.getRight(),
+                            methods.stream().collect(Collectors.joining(",", "[", "]")));
                 }
             }
         }
