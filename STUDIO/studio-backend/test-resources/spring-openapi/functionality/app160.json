@@ -19,6 +19,16 @@
               "schema": {
                 "type": "object",
                 "properties": {
+                  "branch": {
+                    "type": "string",
+                    "default": "main",
+                    "description": "Branch"
+                  },
+                  "descriptor": {
+                    "type": "string",
+                    "format": "binary",
+                    "description": "Project descriptor"
+                  },
                   "modelsModuleName": {
                     "type": "string",
                     "default": "Models",
@@ -43,6 +53,7 @@
                   }
                 },
                 "required": [
+                  "descriptor",
                   "template"
                 ]
               }

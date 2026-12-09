@@ -152,7 +152,8 @@ public class OpenApiRequestServiceImpl {
             if (StringUtils.isNotBlank(requestParam.name())) {
                 name = requestParam.name();
             }
-            required = requestParam.required();
+            // A binding default makes the parameter optional, whatever its required attribute says
+            required = requestParam.required() && ValueConstants.DEFAULT_NONE.equals(requestParam.defaultValue());
         } else {
             if (StringUtils.isNotBlank(requestPart.name())) {
                 name = requestPart.name();
@@ -164,7 +165,8 @@ public class OpenApiRequestServiceImpl {
             if (StringUtils.isNotBlank(apiParameter.name())) {
                 name = apiParameter.name();
             }
-            required = apiParameter.required();
+            // @Parameter only adds required: its attribute defaults to false, which must not drop the binding's one
+            required |= apiParameter.required();
         }
         if (name == null) {
             name = "arg" + paramInfo.getIndex();

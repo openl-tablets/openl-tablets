@@ -438,6 +438,8 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
   edit.
 * Fixed exported test results leaving out a field when "skip empty parameters" is on, one test case has no value in it
   and another holds the text "null".
+* Fixed the OpenL Studio API document listing uploaded files as optional: file uploads, workbook comparison and other
+  multipart requests now mark the file parts as required, and a form field with a default value is no longer required.
 
 ### OpenL Rule Services
 

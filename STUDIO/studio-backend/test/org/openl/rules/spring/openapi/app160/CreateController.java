@@ -6,6 +6,7 @@ import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RequestPart;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -14,7 +15,8 @@ import org.springframework.web.multipart.MultipartFile;
  * {@code status} parameter's {@code @Schema} allowable values differ from its Java enum constants (as a
  * converted wire code would), and the other parameters declare binding defaults. The generated form-data
  * schema must show the allowable values as sent and the declared defaults — not the enum constants, and
- * not a missing default.
+ * not a missing default. A part or a parameter stays required when its {@code @Parameter} only describes it, and a
+ * parameter with a binding default is optional even though its {@code required} attribute is left true.
  */
 @RestController
 public class CreateController {
@@ -28,6 +30,8 @@ public class CreateController {
     @PostMapping(value = "/projects", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public ResponseEntity<Void> create(
             @RequestParam("template") MultipartFile file,
+            @Parameter(description = "Project descriptor") @RequestPart("descriptor") MultipartFile descriptor,
+            @Parameter(description = "Branch") @RequestParam(value = "branch", defaultValue = "main") String branch,
             @Parameter(description = "Status after create", schema = @Schema(allowableValues = {"OPENED", "CLOSED"}))
             @RequestParam(value = "status", required = false) Status status,
             @Parameter(description = "Models module name")

@@ -7584,7 +7584,11 @@ Content-Type: application/json
                     "format": "binary",
                     "description": "***"
                   }
-                }
+                },
+                "required": [
+                  "file1",
+                  "file2"
+                ]
               }
             }
           }
@@ -11722,7 +11726,10 @@ Content-Type: application/json
                       "format": "binary"
                     }
                   }
-                }
+                },
+                "required": [
+                  "file"
+                ]
               }
             }
           }
@@ -11883,7 +11890,10 @@ Content-Type: application/json
                     "format": "binary",
                     "description": "***"
                   }
-                }
+                },
+                "required": [
+                  "file"
+                ]
               }
             }
           }
@@ -25879,7 +25889,10 @@ Content-Type: application/json
                       "format": "binary"
                     }
                   }
-                }
+                },
+                "required": [
+                  "file"
+                ]
               }
             }
           }
@@ -26040,7 +26053,10 @@ Content-Type: application/json
                     "format": "binary",
                     "description": "***"
                   }
-                }
+                },
+                "required": [
+                  "file"
+                ]
               }
             }
           }

@@ -28,6 +28,7 @@
             "multipart/form-data": {
               "schema": {
                 "required": [
+                  "configuration",
                   "file"
                 ],
                 "type": "object",
