@@ -375,6 +375,8 @@ export const valuesIn = (rows: RawTableCell[][], block: Merge): string[] => {
 /**
  * Merges a block of cells. The merges within it are taken in, and the one value the block holds moves to its first
  * cell, the way the workbook keeps it.
+ *
+ * <p>A merge taken in is gone for good: taking the block apart later splits it whole, as the screen shows it.
  */
 const merge = (state: EditedTable, block: Merge): void => {
     const value = state.rows.slice(block.row, block.row + block.rows)
@@ -395,8 +397,26 @@ const merge = (state: EditedTable, block: Merge): void => {
     if (row !== undefined) {
         row[block.column] = { ...kept, value: value ?? '' }
     }
-    state.rows = laidOut(state.rows, [...mergesOf(state.rows).filter(standing => !within(standing, block)), block])
+    const standing = mergesOf(state.rows)
+    // A merge the block takes in is gone, so taking the block apart later leaves none of it behind.
+    standing.filter(inside => within(inside, block)).forEach(inside => forget(state, inside))
+    state.rows = laidOut(state.rows, [...standing.filter(outside => !within(outside, block)), block])
     state.merged.push({ rowId, columnId, lastRowId, lastColumnId })
+}
+
+/** Notes a merge as gone: one the reader made is forgotten, and one the table was read with is to be taken apart. */
+const forget = (state: EditedTable, gone: Merge): void => {
+    const rowId = state.rowIds[gone.row]
+    const columnId = state.columnIds[gone.column]
+    if (rowId === undefined || columnId === undefined) {
+        return
+    }
+    const made = state.merged.findIndex(merged => merged.rowId === rowId && merged.columnId === columnId)
+    if (made >= 0) {
+        state.merged.splice(made, 1)
+    } else {
+        state.unmerged.push({ rowId, columnId })
+    }
 }
 
 /**
@@ -407,19 +427,12 @@ const merge = (state: EditedTable, block: Merge): void => {
 const unmerge = (state: EditedTable, at: CellAt): void => {
     const merges = mergesOf(state.rows)
     const taken = merges.find(standing => within({ row: at.row, column: at.column, rows: 1, columns: 1 }, standing))
-    const rowId = taken === undefined ? undefined : state.rowIds[taken.row]
-    const columnId = taken === undefined ? undefined : state.columnIds[taken.column]
-    if (taken === undefined || rowId === undefined || columnId === undefined) {
+    if (taken === undefined) {
         return
     }
     state.rows = laidOut(state.rows.map(cells => cells.map(cell => (cell.covered === true ? { value: '' } : cell))),
         merges.filter(standing => standing !== taken))
-    const made = state.merged.findIndex(merged => merged.rowId === rowId && merged.columnId === columnId)
-    if (made >= 0) {
-        state.merged.splice(made, 1)
-    } else {
-        state.unmerged.push({ rowId, columnId })
-    }
+    forget(state, taken)
 }
 
 /**

@@ -500,6 +500,34 @@ describe('tableEdits', () => {
                 .toEqual([{ operation: 'update', target: { type: 'cell', row: 2, column: 0, value: '' } }])
         })
 
+        it('sends no merge once one grown over an earlier one is taken apart', () => {
+            const steps = [
+                write(2, 0, ''),
+                merge(1, 0, 2, 1),
+                write(1, 1, ''),
+                write(2, 1, ''),
+                merge(1, 0, 2, 2),
+                { kind: 'unmerge', at: { row: 1, column: 0 } } as EditStep,
+            ]
+
+            expect(after(...steps).rows.flat().some(cell => cell.covered === true)).toBe(false)
+            expect(sent(...steps).filter(edit => edit.operation === 'merge')).toEqual([])
+        })
+
+        it('takes apart a merge read with the table once one grown over it is taken apart', () => {
+            const state = group(
+                write(1, 2, ''),
+                write(2, 2, ''),
+                merge(1, 1, 2, 2),
+                { kind: 'unmerge', at: { row: 1, column: 1 } }
+            )
+
+            expect(state.rows[2]?.[1]).toEqual({ value: '' })
+            expect(compile(grouped, state).filter(edit => edit.operation !== 'update')).toEqual([
+                { operation: 'unmerge', target: { type: 'cells', row: 1, column: 1 } },
+            ])
+        })
+
         it('moves a merge along with the rows laid down before it', () => {
             const steps = [
                 write(2, 0, ''),
