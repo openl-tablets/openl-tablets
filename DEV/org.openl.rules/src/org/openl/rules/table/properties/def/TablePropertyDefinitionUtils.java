@@ -52,16 +52,12 @@ public final class TablePropertyDefinitionUtils {
         var propertiesMapToBeSetByDefault = new HashMap<String, Object>();
 
         for (TablePropertyDefinition propertyWithDefaultValue : propertiesToBeSetByDefault) {
-            var defaultPropertyName = propertyWithDefaultValue.getName();
-            TablePropertyDefinition propertyDefinition = TablePropertyDefinitionUtils
-                    .getPropertyByName(defaultPropertyName);
-            Class<?> defaultPropertyValueType = propertyDefinition.getType().getInstanceClass();
-
-            IString2DataConvertor converter = String2DataConvertorFactory.getConvertor(defaultPropertyValueType);
+            IString2DataConvertor converter = String2DataConvertorFactory
+                    .getConvertor(propertyWithDefaultValue.getType().getInstanceClass());
             var defaultValue = converter.parse(propertyWithDefaultValue.getDefaultValue(),
                     propertyWithDefaultValue.getFormat());
 
-            propertiesMapToBeSetByDefault.put(defaultPropertyName, defaultValue);
+            propertiesMapToBeSetByDefault.put(propertyWithDefaultValue.getName(), defaultValue);
         }
 
         PROPERTIES_MAP_TO_BE_SET_BY_DEFAULT = Collections.unmodifiableMap(propertiesMapToBeSetByDefault);
