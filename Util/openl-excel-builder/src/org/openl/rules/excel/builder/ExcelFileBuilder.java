@@ -30,7 +30,6 @@ import org.openl.rules.model.scaffolding.SpreadsheetModel;
 import org.openl.rules.model.scaffolding.StepModel;
 import org.openl.rules.model.scaffolding.data.DataModel;
 import org.openl.rules.model.scaffolding.environment.EnvironmentModel;
-import org.openl.util.CollectionUtils;
 
 /**
  * Build the xlsx datatype spreadsheet from the given data type list
@@ -49,7 +48,12 @@ public final class ExcelFileBuilder {
      * @throws IOException when the workbook cannot be written to the stream
      */
     public static void generateDataTypes(ProjectModel projectModel, OutputStream outputStream) throws IOException {
-        writeDataTypes(projectModel, outputStream);
+        try (SXSSFWorkbook workbook = ExcelTemplateUtils.getTemplate()) {
+            Map<String, TableStyle> stylesMap = ExcelTemplateUtils.extractTemplateInfo(workbook);
+            writeDataTypes(projectModel, workbook, stylesMap.get(DATATYPES_SHEET));
+            autoSizeSheets(workbook);
+            workbook.write(outputStream);
+        }
     }
 
     /**
@@ -62,16 +66,11 @@ public final class ExcelFileBuilder {
                                                 List<DataModel> dataModels,
                                                 OutputStream outputStream,
                                                 EnvironmentModel model) throws IOException {
-        writeAlgorithmsModule(spreadsheetModels, dataModels, outputStream, model);
-    }
-
-    /**
-     * Writing models to Excel file with styles from template.
-     */
-    private static void writeDataTypes(ProjectModel projectModel, OutputStream outputStream) throws IOException {
         try (SXSSFWorkbook workbook = ExcelTemplateUtils.getTemplate()) {
             Map<String, TableStyle> stylesMap = ExcelTemplateUtils.extractTemplateInfo(workbook);
-            writeDataTypes(projectModel, workbook, stylesMap.get(DATATYPES_SHEET));
+            writeSpreadsheets(spreadsheetModels, workbook, stylesMap.get(SPR_RESULT_SHEET));
+            writeEnvironment(model, workbook, stylesMap.get(ENV_SHEET));
+            writeDataTables(dataModels, workbook, stylesMap.get(DATA_SHEET));
             autoSizeSheets(workbook);
             workbook.write(outputStream);
         }
@@ -117,11 +116,11 @@ public final class ExcelFileBuilder {
     }
 
     private static String makeName(String text, Set<String> reservedWords) {
-        if (CollectionUtils.isNotEmpty(reservedWords) && reservedWords.contains(text)) {
-            text += "1";
-            return makeName(text, reservedWords);
+        var name = text;
+        while (reservedWords.contains(name)) {
+            name += "1";
         }
-        return text;
+        return name;
     }
 
     private static void writeDataTables(List<DataModel> dataModels, SXSSFWorkbook workbook, TableStyle tableStyle) {
@@ -130,23 +129,6 @@ public final class ExcelFileBuilder {
         dtExporter.setTableStyle(tableStyle);
         dtExporter.export(dataModels, dataTableSheet);
         dataTableSheet.validateMergedRegions();
-    }
-
-    private static void writeAlgorithmsModule(List<SpreadsheetModel> spreadsheetModels,
-                                              List<DataModel> dataModels,
-                                              OutputStream outputStream,
-                                              EnvironmentModel environmentModel) throws IOException {
-        try (SXSSFWorkbook workbook = ExcelTemplateUtils.getTemplate()) {
-            Map<String, TableStyle> stylesMap = ExcelTemplateUtils.extractTemplateInfo(workbook);
-            var sprStyle = stylesMap.get(SPR_RESULT_SHEET);
-            var envStyle = stylesMap.get(ENV_SHEET);
-            var dataTableStyle = stylesMap.get(DATA_SHEET);
-            writeSpreadsheets(spreadsheetModels, workbook, sprStyle);
-            writeEnvironment(environmentModel, workbook, envStyle);
-            writeDataTables(dataModels, workbook, dataTableStyle);
-            autoSizeSheets(workbook);
-            workbook.write(outputStream);
-        }
     }
 
     private static void writeEnvironment(EnvironmentModel environmentModel, SXSSFWorkbook workbook, TableStyle style) {

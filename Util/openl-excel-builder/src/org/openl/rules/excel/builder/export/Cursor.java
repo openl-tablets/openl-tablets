@@ -1,16 +1,12 @@
 package org.openl.rules.excel.builder.export;
 
-import java.util.Objects;
+import lombok.Value;
 
-import lombok.Getter;
-import lombok.RequiredArgsConstructor;
-
-@Getter
-@RequiredArgsConstructor
+@Value
 public class Cursor {
 
-    private final int column;
-    private final int row;
+    int column;
+    int row;
 
     public Cursor moveLeft(int x) {
         return new Cursor(column - x, row);
@@ -30,15 +26,5 @@ public class Cursor {
 
     public Cursor setColumn(int x) {
         return new Cursor(x, row);
-    }
-
-    @Override
-    public boolean equals(Object o) {
-        return this == o || o instanceof Cursor cursor && column == cursor.column && row == cursor.row;
-    }
-
-    @Override
-    public int hashCode() {
-        return Objects.hash(column, row);
     }
 }

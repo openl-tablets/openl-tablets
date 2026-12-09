@@ -1,6 +1,8 @@
 package org.openl.rules.excel.builder.export;
 
 import static org.openl.rules.excel.builder.export.DefaultValueCellWriter.writeDefaultValueToCell;
+import static org.openl.rules.excel.builder.template.ExcelTemplateUtils.DATA_TABLE_NAME;
+import static org.openl.rules.excel.builder.template.ExcelTemplateUtils.DATA_TABLE_TYPE;
 
 import java.util.Arrays;
 import java.util.List;
@@ -23,8 +25,6 @@ import org.openl.util.CollectionUtils;
 public class DataTableExporter extends AbstractOpenlTableExporter<DataModel> {
 
     public static final String DATA_SHEET = "Data Table";
-    public static final String DATA_TYPE_NAME = "{returnType}";
-    public static final String DATA_TABLE_NAME = "{table.name}";
     public static final int ROWS_COUNT = 3;
     public static final String KEYWORD = "this";
 
@@ -47,7 +47,7 @@ public class DataTableExporter extends AbstractOpenlTableExporter<DataModel> {
         var dateTimeStyle = style.getDateTimeStyle();
 
         var type = model.getType();
-        var dataHeaderText = dataTableHeaderTemplate.getString().replace(DATA_TYPE_NAME, type);
+        var dataHeaderText = dataTableHeaderTemplate.getString().replace(DATA_TABLE_TYPE, type);
         dataHeaderText = dataHeaderText.replace(DATA_TABLE_NAME, model.getName());
 
         List<FieldModel> fields = model.getDatatypeModel().getFields();
