@@ -55,16 +55,10 @@ public class DefaultRepositoryFactoryProxy implements RepositoryFactoryProxy {
     private final String defaultBasePathConfig;
 
     public DefaultRepositoryFactoryProxy(PropertyResolver propertyResolver, RepositoryMode mode) {
-        switch (mode) {
-            case DESIGN:
-                repoListConfig = DESIGN_REPOSITORY_CONFIGS;
-                break;
-            case PRODUCTION:
-                repoListConfig = PRODUCTION_REPOSITORY_CONFIGS;
-                break;
-            default:
-                throw new IllegalArgumentException("Repository mode " + mode + " is not supported");
-        }
+        repoListConfig = switch (mode) {
+            case DESIGN -> DESIGN_REPOSITORY_CONFIGS;
+            case PRODUCTION -> PRODUCTION_REPOSITORY_CONFIGS;
+        };
         this.propertyResolver = propertyResolver;
         this.defaultBasePathConfig = REPOSITORY_DEFAULT_BASE_PATH_TEMPLATE.formatted(mode.name().toLowerCase(Locale.ROOT));
     }
