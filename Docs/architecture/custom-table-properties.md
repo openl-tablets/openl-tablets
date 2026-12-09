@@ -882,7 +882,7 @@ What each part of the design is made of.
 | The types `Boolean` and `Double`, and lists as `String[]` | Two answers are an `Enum` of two codes a project can name and extend. A fraction is a value to calculate with, no case to choose by. A list is how a table holds a dimension, which the setting tells, no type of its value |
 | Two files per property, the behavior apart from the texts and the values | Two folders to read for one name, two rules of merging, and a file of values with no property behind it to report. The `@` and the `~` prefixes already tell a setting and a text from a value |
 | Text files for the engine and the system properties too | Each is read by code written for it. A file would be a second place for what the code fixes, and nothing in it could be changed by a project |
-| The definitions inside `rules.xml` | A hundred countries in XML are hard to read, and `rules.xml` is rewritten by OpenL Studio |
+| The definitions inside `rules.xml` | 249 countries in XML are hard to read, and `rules.xml` is rewritten by OpenL Studio |
 | One YAML file | Nested, sensitive to indentation, and one file for everything: two changes of two lists conflict in a merge |
 | The values as Markdown tables | A table adds pipes and a header to what is a list of pairs; `.properties` is the format of `tags.properties` and of the `i18n` messages already |
 | Patching a list: adding and removing values | The list of a project would depend on the version of OpenL Tablets under it. A whole file tells every value there is |

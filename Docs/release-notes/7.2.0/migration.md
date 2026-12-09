@@ -3,9 +3,11 @@ title: "OpenL Tablets 7.2.0 Migration Notes"
 ---
 
 Upgrading to OpenL Tablets 7.2.0 requires no database changes and no Java version change. Fixes of the rules engine
-change how an existing project names its modules and how it runs, as listed for the rules authors. The table properties
-that rules read through `$properties` and `$dispatchingProperties` have an interface type now, which affects the Java
-code that uses that type, as listed for the developers.
+change how an existing project names its modules and how it runs, and the business properties a project now declares
+as text files give the built-in lists of values type names and read the folder `business-properties`, as listed for
+the rules authors. The table properties that rules read through `$properties` and `$dispatchingProperties` have an
+interface type now, the Java API of table properties and dispatching follows the text files, and the projects API of
+OpenL Studio filters by the exact name of a branch, as listed for the developers.
 
 ## Rules Authors
 
@@ -26,6 +28,23 @@ code that uses that type, as listed for the developers.
   spreadsheet for every element, or name the element, as in
   `results[(result) select first having result.$Code == result.$Wanted]`, to keep the empty value of an element
   without the step.
+* **The built-in lists of values are types named after their dimensions.** `Country`, `UsState`, `UsRegion`,
+  `CaRegion`, `CaProvince`, `Region`, `Currency`, `Lang` and `Origin` name `CountriesEnum`, `UsStatesEnum` and the
+  other built-in lists in every project, and the old names keep working. A Datatype or an imported class of the same
+  name still wins. When such a Datatype does not compile, as `Datatype Country <String[]>` does not, a table that uses
+  `Country` binds the built-in list without a message. Before, it stopped with `Type 'Country' is not found.` Fix the
+  Datatype, or give it another name.
+* **The folder `business-properties` beside `rules.xml` is read.** It declares the business properties of the project,
+  and every `.properties` file and `priority.conf` in it is compiled with the project. A file in a subfolder stops the
+  project with `A file in a subfolder is not allowed: move it up to the folder.`, and a file that is not in UTF-8 with
+  `The file is not a text in UTF-8: save it in UTF-8.` Before, the folder was not read. Rename a folder of that name
+  that holds files of another purpose.
+* **The built-in list of countries is the whole ISO 3166-1 alpha-2 list.** The `country` property and the context
+  attribute take 249 codes, such as `RS` for Serbia and `ME` for Montenegro, and no longer take `CS`, Serbia and
+  Montenegro, which ISO withdrew in 2006. A table or a call that names `CS` stops with an error: write `RS`, `ME` or
+  both instead, as Java code that uses `CountriesEnum.CS` must. A project that must keep `CS` lists its countries,
+  `CS` among them, in `business-properties/country.properties`. Some countries are shown under their current names:
+  Czechia, North Macedonia, Türkiye, and Bosnia and Herzegovina. The codes stay as they were.
 
 ## Developers
 
@@ -41,3 +60,46 @@ code that uses that type, as listed for the developers.
   name has meant `String` since those types were replaced. Java code that uses the class, such as a field of a bean,
   no longer compiles: use `String`. `org.openl.meta.ValueMetaInfo` is removed with it.
   `TableSyntaxNode.getHeaderLineValue()` returns the text of the header as a `String`.
+* **The Java API of table properties and dispatching follows the business properties.** The definitions of the
+  properties come from `org.openl.rules.table.properties.def.PropertyDefinitions`, built from text files, and a
+  dispatcher chooses a version through `org.openl.rules.types.impl.DispatchPlan`. Java code that uses the removed or
+  changed members no longer compiles:
+    * `DefaultPropertiesContextMatcher`, `DefaultPropertiesIntersectionFinder`, `DefaultTablePropertiesSorter`,
+      `IntersectionConstraint`, `MatchingConstraint` and `MatchingResult` of `org.openl.rules.types.impl` are removed:
+      use `DispatchPlan`.
+    * `TablePropertyDefinitionUtils` loses `getTypeByPropertyName`, `isPropertyExist`, `getSuitableTableTypes` and
+      `getDefaultDefinitionsForTable`: use `PropertyDefinitions.builtIn().byName(name)`.
+    * `TableProperties.END_OF_DAY_PROPERTIES` and `TableProperties.preprocess(String, Object)` give way to
+      `PropertyDefinitions.isPeriodEnd(name)` and `preprocess(PropertyDefinitions, String, Object)`.
+    * `ITableProperties` declares `getDefinitions()`, which an implementation of its own must add.
+    * `TablePropertyDefinition` loses the primary key and the security filter, `org.openl.rules.table.constraints`
+      loses `LessThanConstraint`, `MoreThanConstraint` and `DataEnumConstraint`, and
+      `org.openl.rules.context.properties.ContextPropertyDefinition` is removed.
+    * The `javaclass:` priority rule, a `Comparator<ITableProperties>`, is removed: `priority.conf` orders the versions
+      by `max`, `min` and `specific` rules of the properties.
+* **`DefaultRulesRuntimeContext.setValue` keeps a value of any name.** `setValue("segment", "RETAIL")` keeps the value,
+  `getValue("segment")` returns it, and the JSON of the context written by a project carries it:
+  `{"lob": "auto", "segment": "RETAIL"}`. Before, a name that was no attribute of the context was ignored. A text for
+  an attribute of a list, such as `setValue("usState", "CA")`, sets `UsStatesEnum.CA`, where it failed with
+  `ClassCastException`. A dispatcher reads the attributes by `getValue`, so an implementation of
+  `IRulesRuntimeContext` of its own returns from `getValue` what its getters return. Set only the attributes the
+  project declares, and remove a value with `setValue(name, null)`.
+* **`IDependencyManager` loses `isExecutionMode()`, `getExternalParameters()` and `reset(ResolvedDependency)`.** Keep
+  the execution mode passed to the constructor of the manager, and call `resetOthers(...)` or `resetAll()` instead of
+  `reset`.
+* **`org.openl.runtime.IRuntimeEnvBuilder` is removed.** The constructor of
+  `org.openl.rules.runtime.OpenLRulesMethodHandler` takes a `Supplier<IRuntimeEnv>` in its place, such as
+  `() -> new SimpleRulesVM().getRuntimeEnv()`. `RulesEngineFactory` builds its proxies as before.
+* **Helpers of `org.openl.commons` are removed.** Use the alternatives:
+    * `org.openl.util.StringUtils.split(String)`: `org.apache.commons.lang3.StringUtils.split(String)`;
+    * `CollectionUtils.isNotEmpty(T array)` for a primitive array, such as `int[]`: `!CollectionUtils.isEmpty(array)`;
+    * `CollectionUtils.map(Iterable, Mapper)` and the `CollectionUtils.Mapper` interface: `stream().map(...).toList()`;
+    * `StringTool.NEW_LINE`: `"\n"`.
+* **Exceptions and formatters lose their constructors without arguments.** `ExcelParseException`,
+  `CreateTableException`, `OpenLAlgorithmExecutionException`, `RuleServiceRuntimeException`,
+  `RuleServiceUndeployException`, `MethodInvocationException`, `KafkaServiceConfigurationException`,
+  `MethodNotFoundException` and `SerializationException` of OpenL Rule Services, `NumberFormatter` and
+  `FormulaFormatter` are created with their arguments, such as a message for an exception.
+* **The projects API filters by the exact name of a branch.** `GET /rest/projects?branch=release` lists the projects
+  that the branch `release` holds. Before, the filter took a part of the name in any case, so `branch=rel` also listed
+  the projects of `release-1.0`. Pass the whole name of the branch.
