@@ -9,7 +9,8 @@ import { createTable, getProjectTables, getProjectTypes } from 'services/tables'
 import type { CreateTableRequest, ProjectProperty, ProjectTable, ProjectType } from 'types/tables'
 import { property } from '../tableModals/propertyFixture'
 import { defaultModulePath } from '../tableModals/shared'
-import { CreateTableModal, type CreateTableModalDetail } from './CreateTableModal'
+import { CreateTableModal } from './CreateTableModal'
+import type { CreateTableModalDetail } from './tableDraft'
 import { SIMPLE_TYPES } from './tableSkeletons'
 
 vi.mock('services/projects', () => ({
