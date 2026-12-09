@@ -20,12 +20,13 @@ import java.nio.file.SimpleFileVisitor;
 import java.nio.file.attribute.BasicFileAttributes;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
-import java.util.Collection;
 import java.util.Collections;
 import java.util.Date;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.Set;
 import java.util.concurrent.locks.ReadWriteLock;
 import java.util.concurrent.locks.ReentrantReadWriteLock;
 import java.util.function.Consumer;
@@ -710,7 +711,7 @@ public class FileSystemRepository implements Repository, IgnoringRepository, Clo
         var folder = resolveInRoot(folderData.getName());
         refuseIgnored(folder);
         // Add new files and update existing ones
-        var savedFiles = new ArrayList<Path>();
+        var savedFiles = new HashSet<Path>();
         for (var change : files) {
             var file = resolveInRoot(change.getData().getName());
             if (!isIgnored(file)) {
@@ -740,7 +741,7 @@ public class FileSystemRepository implements Repository, IgnoringRepository, Clo
         }
     }
 
-    private void removeAbsentFiles(Path directory, Collection<Path> toSave) throws IOException {
+    private void removeAbsentFiles(Path directory, Set<Path> toSave) throws IOException {
         if (!Files.exists(directory)) {
             return;
         }
