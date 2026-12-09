@@ -65,7 +65,7 @@ public class ProjectHistoryService {
     private List<ProjectHistoryItem> readHistory(Path projectHistoryPath) {
         var dir = projectHistoryPath.toFile();
         var historyListFiles = dir.list();
-        if (historyListFiles == null || historyListFiles.length == 1) {
+        if (historyListFiles == null || historyListFiles.length <= 1) {
             return List.of();
         }
         Arrays.sort(historyListFiles, Comparator.reverseOrder());

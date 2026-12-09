@@ -137,6 +137,13 @@ class ProjectHistoryServiceTest {
     }
 
     @Test
+    void readsAnEmptyHistoryFolderAsNoHistory() throws Exception {
+        Files.createDirectories(historyFolder(workspace));
+
+        assertEquals(List.of(), service.getLocalHistory(project, "Bank Rating"));
+    }
+
+    @Test
     void rejectsUnknownModule() {
         var error = assertThrows(NotFoundException.class,
                 () -> service.getLocalHistory(project, "Unknown"));
