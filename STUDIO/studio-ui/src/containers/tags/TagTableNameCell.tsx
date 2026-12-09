@@ -9,7 +9,13 @@ interface TagTableNameCellProps {
 export const TagTableNameCell: FC<TagTableNameCellProps> = ({ name, onChange }) => {
     const inputRef = useRef<InputRef>(null)
     const [editing, setEditing] = useState(false)
-    const [value, setValue] = useState(() => name)
+    const [value, setValue] = useState(name)
+    // A tag type renamed elsewhere shows its new name.
+    const [givenName, setGivenName] = useState(name)
+    if (givenName !== name) {
+        setGivenName(name)
+        setValue(name)
+    }
 
     const toggleEdit = () => {
         setEditing(!editing)
@@ -21,7 +27,13 @@ export const TagTableNameCell: FC<TagTableNameCellProps> = ({ name, onChange }) 
         }
     }, [editing])
 
+    // A name left as it was, or left blank, is not sent.
     const handleChangeName = async (nextName: string) => {
+        toggleEdit()
+        if (nextName.trim() === '' || nextName === name) {
+            setValue(name)
+            return
+        }
         const result = await onChange(nextName)
         if (!result) {
             setValue(name)
@@ -35,16 +47,10 @@ export const TagTableNameCell: FC<TagTableNameCellProps> = ({ name, onChange }) 
     return editing ? (
         <Input
             ref={inputRef}
+            onBlur={() => void handleChangeName(value)}
             onChange={onChangeName}
+            onPressEnter={() => void handleChangeName(value)}
             value={value}
-            onBlur={() => {
-                toggleEdit()
-                void handleChangeName(value)
-            }}
-            onPressEnter={() => {
-                toggleEdit()
-                void handleChangeName(value)
-            }}
         />
     ) : (
         <button className="editable-cell-wrap" onClick={toggleEdit} type="button">

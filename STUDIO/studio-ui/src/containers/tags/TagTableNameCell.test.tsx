@@ -38,4 +38,27 @@ describe('TagTableNameCell', () => {
 
         await waitFor(() => expect(onChange).toHaveBeenCalledWith('Coverage'))
     })
+
+    it('sends nothing when the name is left as it was, or blank', async () => {
+        const onChange = vi.fn().mockResolvedValue(true)
+        render(<TagTableNameCell name="Rating" onChange={onChange} />)
+
+        await userEvent.click(screen.getByText('Rating'))
+        await userEvent.type(await screen.findByRole('textbox'), '{Enter}')
+        await userEvent.click(screen.getByText('Rating'))
+        const field = await screen.findByRole('textbox')
+        await userEvent.clear(field)
+        await userEvent.type(field, '  {Enter}')
+
+        expect(onChange).not.toHaveBeenCalled()
+        expect(screen.getByText('Rating')).toBeInTheDocument()
+    })
+
+    it('shows the name the tag type was given elsewhere', () => {
+        const { rerender } = render(<TagTableNameCell name="Rating" onChange={vi.fn()} />)
+
+        rerender(<TagTableNameCell name="Coverage" onChange={vi.fn()} />)
+
+        expect(screen.getByText('Coverage')).toBeInTheDocument()
+    })
 })

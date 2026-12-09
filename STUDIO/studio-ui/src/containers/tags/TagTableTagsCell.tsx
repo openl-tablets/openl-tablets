@@ -24,7 +24,8 @@ export const TagTableTagsCell: React.FC<TagListProps> = ({ tags, tagTypeId, crea
     const { t } = useTranslation()
     const [inputVisible, setInputVisible] = useState(false)
     const [inputValue, setInputValue] = useState('')
-    const [editInputIndex, setEditInputIndex] = useState(-1)
+    // The tag being renamed, by its id: the list may change while the field is open.
+    const [editedTagId, setEditedTagId] = useState<number | null>(null)
     const [editInputValue, setEditInputValue] = useState('')
     const inputRef = useRef<InputRef>(null)
     const editInputRef = useRef<InputRef>(null)
@@ -66,9 +67,13 @@ export const TagTableTagsCell: React.FC<TagListProps> = ({ tags, tagTypeId, crea
         setEditInputValue(e.target.value)
     }
 
+    // A value left as it was, or left blank, is not sent.
     const handleEditInputConfirm = () => {
-        updateTag({ id: tags[editInputIndex]!.id, name: editInputValue, tagTypeId })
-        setEditInputIndex(-1)
+        const edited = tags.find(tag => tag.id === editedTagId)
+        if (edited && editInputValue.trim() !== '' && editInputValue !== edited.name) {
+            updateTag({ id: edited.id, name: editInputValue, tagTypeId })
+        }
+        setEditedTagId(null)
         setEditInputValue('')
     }
 
@@ -87,8 +92,8 @@ export const TagTableTagsCell: React.FC<TagListProps> = ({ tags, tagTypeId, crea
 
     return (
         <Space wrap size={[4, 8]}>
-            {tags.map((tag, index) => {
-                if (editInputIndex === index) {
+            {tags.map(tag => {
+                if (editedTagId === tag.id) {
                     return (
                         <Input
                             key={tag.id}
@@ -112,7 +117,7 @@ export const TagTableTagsCell: React.FC<TagListProps> = ({ tags, tagTypeId, crea
                     >
                         <span
                             onDoubleClick={(e) => {
-                                setEditInputIndex(index)
+                                setEditedTagId(tag.id)
                                 setEditInputValue(tag.name)
                                 e.preventDefault()
                             }}
