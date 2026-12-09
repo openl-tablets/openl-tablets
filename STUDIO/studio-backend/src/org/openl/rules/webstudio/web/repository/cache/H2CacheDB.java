@@ -11,15 +11,21 @@ import org.h2.jdbcx.JdbcDataSource;
 
 import org.openl.util.FileUtils;
 
+/**
+ * A cache kept in an H2 database of its own, in the {@code cache} folder of the OpenL home.
+ *
+ * <p>Each cache reaches its database through connections of its own. Closing the cache closes them, as the application
+ * context does when it closes or is refreshed, so a refresh leaves no connection of the cache it replaces open.
+ */
 @RequiredArgsConstructor
-public class H2CacheDB {
+public class H2CacheDB implements AutoCloseable {
 
     private static final String DB_CONNECTION = "jdbc:h2:";
     private static final String CACHE_FOLDER = "/cache/";
 
-    private static final JdbcDataSource jdbcDataSource = new JdbcDataSource();
+    private final JdbcDataSource jdbcDataSource = new JdbcDataSource();
 
-    JdbcConnectionPool cp = JdbcConnectionPool.create(jdbcDataSource);
+    private final JdbcConnectionPool cp = JdbcConnectionPool.create(jdbcDataSource);
 
     private final String cacheName;
     private boolean initialized;
@@ -48,6 +54,12 @@ public class H2CacheDB {
 
     public void setOpenLHome(String openLHome) {
         jdbcDataSource.setURL(DB_CONNECTION + openLHome + CACHE_FOLDER + cacheName);
+    }
+
+    /** Closes the connections of the cache. A connection asked for afterwards is refused. */
+    @Override
+    public void close() {
+        cp.dispose();
     }
 
 }
