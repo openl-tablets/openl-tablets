@@ -3,6 +3,7 @@ package org.openl.studio.tags.service;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
+import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 import lombok.RequiredArgsConstructor;
@@ -64,7 +65,7 @@ public class TagTemplateService {
             var regexPattern = buildPatternAndFindTagTypes(template.getTemplate(), tagTypes);
 
             if (tagTypes.isEmpty()) {
-                log.warn("Template '{}' doesn't contain tag types.", template);
+                log.warn("Template '{}' doesn't contain tag types.", template.getTemplate());
                 continue;
             }
 
@@ -139,12 +140,11 @@ public class TagTemplateService {
         return regexPattern.toString();
     }
 
-    private String escapeNonTagPart(String nonTagRegex) {
-        // Escape all characters except * and ?
-        nonTagRegex = NONE_WILDCARD_PATTERN.matcher(nonTagRegex).replaceAll("\\\\Q$1\\\\E");
-
-        // Replace File wildcard * with regex .*
-        nonTagRegex = nonTagRegex.replace("*", ".*");
-        return nonTagRegex;
+    private static String escapeNonTagPart(String nonTagPart) {
+        // Quote all characters except the wildcards: * stands for any text, ? for any single symbol
+        return NONE_WILDCARD_PATTERN.matcher(nonTagPart)
+                .replaceAll(match -> Matcher.quoteReplacement(Pattern.quote(match.group())))
+                .replace("*", ".*")
+                .replace("?", ".");
     }
 }
