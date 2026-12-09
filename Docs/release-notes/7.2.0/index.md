@@ -440,3 +440,5 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
   seconds as `1,234.5`, which report readers cannot parse.
 * Fixed `openl:pomless` converting a project whose `rules.xml` is in `src/main/openl`, which changed its published
   coordinates or failed; such a project is now reported as blocked.
+* Fixed `openl:migrate` without an SCM connection rewriting every file and still succeeding; it now fails before
+  changing anything unless `dryRun` is set.

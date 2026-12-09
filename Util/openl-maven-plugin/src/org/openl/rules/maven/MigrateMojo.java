@@ -118,6 +118,8 @@ public final class MigrateMojo extends BaseOpenLMojo {
     /**
      * SCM connection URL used to create commits, e.g. {@code scm:git:https://github.com/org/repo.git}.
      * Defaults to the project's {@code <scm><developerConnection>} element.
+     * <p>
+     * Required unless {@link #dryRun} is on: without it the goal fails before any file is changed.
      */
     @Parameter(property = "openl.migrate.scmConnection", defaultValue = "${project.scm.developerConnection}")
     private String scmConnection;
@@ -141,6 +143,11 @@ public final class MigrateMojo extends BaseOpenLMojo {
         info("Migrators to run: ", joinIds(selected));
         if (dryRun) {
             info("Dry-run mode: SCM commits are skipped.");
+        } else if (StringUtils.isBlank(scmConnection)) {
+            // Checked before any migrator runs: a migrator rewrites its files first and commits them after.
+            throw new MojoFailureException("SCM commits are requested but 'scmConnection' (or "
+                    + "<project><scm><developerConnection>...) is not configured. "
+                    + "Re-run with -Dopenl.migrate.dryRun=true to skip commits.");
         }
 
         var urls = toURLs(classpath);
@@ -310,12 +317,6 @@ public final class MigrateMojo extends BaseOpenLMojo {
 
     private void commit(Path projectFolder, List<Path> changed, Migrator migrator)
             throws MojoFailureException, ScmException {
-        if (scmConnection == null || scmConnection.isBlank()) {
-            throw new MojoFailureException(
-                    "[" + migrator.getId() + "] SCM commit requested but 'scmConnection' (or "
-                            + "<project><scm><developerConnection>...) is not configured. "
-                            + "Re-run with -Dopenl.migrate.dryRun=true to skip commits.");
-        }
         var message = buildCommitMessage(migrator);
         var baseDir = projectFolder.toFile();
         var files = changed.stream()
