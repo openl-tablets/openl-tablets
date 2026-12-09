@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.function.BiFunction;
 import java.util.function.Consumer;
 
@@ -29,9 +30,7 @@ public class UserInfoClaimsConverter implements Converter<Map<String, Object>, S
     @Override
     public SimpleUser convert(Map<String, Object> claims) {
         final var grantedAuthorities = new ArrayList<GrantedAuthority>();
-        var claimGroups = claims.get(propertyResolver.getProperty("security.oauth2.attribute.groups"));
-        if (claimGroups != null && List.class.isAssignableFrom(claimGroups.getClass())) {
-            var groups = (List<?>) claims.get(propertyResolver.getProperty("security.oauth2.attribute.groups"));
+        if (claims.get(propertyResolver.getProperty("security.oauth2.attribute.groups")) instanceof List<?> groups) {
             for (Object name : groups) {
                 grantedAuthorities.add(new SimpleGrantedAuthority(name.toString()));
             }
@@ -57,15 +56,12 @@ public class UserInfoClaimsConverter implements Converter<Map<String, Object>, S
         var property = propertyResolver.getProperty(key);
         if (StringUtils.isNotBlank(property)) {
             var claim = claims.get(property);
-            if (claim != null) {
-                if (List.class.isAssignableFrom(claims.getClass())) {
-                    var stringClaims = (List<?>) claim;
-                    if (!stringClaims.isEmpty()) {
-                        attribute = stringClaims.getFirst().toString();
-                    }
-                } else {
-                    attribute = claim.toString();
+            if (claim instanceof List<?> list) {
+                if (!list.isEmpty()) {
+                    attribute = Objects.toString(list.getFirst(), null);
                 }
+            } else if (claim != null) {
+                attribute = claim.toString();
             }
         }
         return attribute;
