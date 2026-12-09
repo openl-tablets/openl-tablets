@@ -64,9 +64,8 @@ export const DeployModal: React.FC = () => {
     const { t } = useTranslation()
     const [form] = Form.useForm()
     const selectedRepository = Form.useWatch('repository', form)
-    const { detail, close } = useGlobalEvents<DeployModalDetail>('openDeployModal')
+    const { detail, close: handleClose, opened } = useGlobalEvents<DeployModalDetail>('openDeployModal')
     const { runWithCommitInfo, commitInfoModal } = useCommitInfoGuard()
-    const [visible, setVisible] = useState(false)
     const [searchString, setSearchString] = useState('')
     const [deploymentRepositories, setDeploymentRepositories] = useState<Repository[]>([])
     const [deploymentNames, setDeploymentNames] = useState<Array<{ id: string, name: string }>>([])
@@ -113,10 +112,10 @@ export const DeployModal: React.FC = () => {
     }
 
     useEffect(() => {
-        if (visible && !deploymentRepositories.length) {
+        if (opened && !deploymentRepositories.length) {
             void fetchDeploymentRepositories()
         }
-    }, [visible, deploymentRepositories])
+    }, [opened, deploymentRepositories])
 
     useEffect(() => {
         if (selectedRepository) {
@@ -131,9 +130,7 @@ export const DeployModal: React.FC = () => {
     }, [selectedRepository, form])
 
     useEffect(() => {
-        const hasDetails = !!(detail && Object.keys(detail).length > 0)
-        setVisible(hasDetails)
-        if (hasDetails) {
+        if (opened) {
             // Clear form when modal opens
             form.resetFields()
             // Reset states
@@ -141,12 +138,8 @@ export const DeployModal: React.FC = () => {
             setIsNewDeployment(false)
             setDeploymentNames([])
         }
-    }, [detail, form])
+    }, [detail, form, opened])
 
-    const handleClose = () => {
-        setVisible(false)
-        close()
-    }
 
     /** Sends the deployment the form describes, and tells whether it was sent. */
     const sendDeployment = async (
@@ -351,7 +344,7 @@ export const DeployModal: React.FC = () => {
         <>
             <Modal
                 onCancel={handleClose}
-                open={visible}
+                open={opened}
                 width={800}
                 footer={[
                     <Button key="cancel" disabled={isDeploying} onClick={handleClose}>

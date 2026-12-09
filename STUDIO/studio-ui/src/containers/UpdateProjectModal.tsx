@@ -49,14 +49,12 @@ export const toUploadEntries = (files: File[]): ProjectUploadEntry[] => {
 export const UpdateProjectModal: React.FC = () => {
     const { notification } = App.useApp()
     const { t } = useTranslation()
-    const { detail, close: handleClose } = useGlobalEvents<UpdateProjectModalDetail>('openUpdateProjectModal')
-    const [visible, setVisible] = useState(false)
+    const { detail, close: handleClose, opened } = useGlobalEvents<UpdateProjectModalDetail>('openUpdateProjectModal')
     const [uploading, setUploading] = useState(false)
     const [source, setSource] = useState<UploadSource>('zip')
     const [fileList, setFileList] = useState<UploadFile[]>([])
 
     useEffect(() => {
-        setVisible(!!(detail && Object.keys(detail).length > 0))
         setUploading(false)
         setSource('zip')
         setFileList([])
@@ -109,7 +107,7 @@ export const UpdateProjectModal: React.FC = () => {
             okText={t('project:update_project_modal.confirm_button')}
             onCancel={handleClose}
             onOk={handleUpdate}
-            open={visible}
+            open={opened}
             title={(
                 <Space>
                     <UploadOutlined />
