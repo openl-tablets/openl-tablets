@@ -12,6 +12,7 @@ import java.util.Map;
 import java.util.Map.Entry;
 import java.util.Objects;
 import java.util.Set;
+import java.util.regex.Pattern;
 
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
@@ -24,6 +25,11 @@ import org.openl.types.IOpenField;
 public final class OpenLFuzzyUtils {
 
     private static final Set<String> TOKENS_STRONG_MATCH = Set.of("at", "on", "for", "to", "with", "of", "by", "from");
+
+    /** The place before an upper-case letter, a digit or a separator, where a name is cut into words. */
+    private static final Pattern WORD_BOUNDARY = Pattern.compile("(?<=.)(?=[\\p{Lu}\\d\\s_.,;-])");
+    private static final Pattern UPPER_CASE = Pattern.compile("\\p{Lu}+");
+    private static final Pattern DIGITS = Pattern.compile("\\d+");
 
     private static final double ACCEPTABLE_SIMILARITY_VALUE = 0.86d;
     private static final int DEEP_LEVEL = 5;
@@ -199,12 +205,12 @@ public final class OpenLFuzzyUtils {
         return value;
     }
 
-    private static String[] concatTokens(String[] tokens, String pattern) {
+    private static String[] concatTokens(String[] tokens, Pattern pattern) {
         var t = new ArrayList<String>();
         var sbBuilder = new StringBuilder();
         var g = false;
         for (String s : tokens) {
-            if (s.length() == 1 && s.matches(pattern)) {
+            if (s.length() == 1 && pattern.matcher(s).matches()) {
                 g = true;
                 sbBuilder.append(s);
             } else {
@@ -246,10 +252,10 @@ public final class OpenLFuzzyUtils {
         if (source == null) {
             return StringUtils.EMPTY;
         }
-        var tokens = source.split("(?<=.)(?=[\\p{Lu}\\d\\s_.,;-])");
+        var tokens = WORD_BOUNDARY.split(source);
 
-        tokens = concatTokens(tokens, "\\p{Lu}+");
-        tokens = concatTokens(tokens, "\\d+");
+        tokens = concatTokens(tokens, UPPER_CASE);
+        tokens = concatTokens(tokens, DIGITS);
         tokens = cleanUpTokens(tokens);
 
         var sb = new StringBuilder();
