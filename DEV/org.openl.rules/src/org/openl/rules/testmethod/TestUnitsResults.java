@@ -162,7 +162,7 @@ public class TestUnitsResults implements INamedThing {
             for (var i = 0; i < test.getColumnsCount(); i++) {
                 var columnName = test.getColumnName(i);
                 if (columnName != null && columnName.startsWith(type)) {
-                    displayNames.add(test.getColumnDisplayName(columnName));
+                    displayNames.add(test.getColumnDisplayName(i));
                 }
             }
         }

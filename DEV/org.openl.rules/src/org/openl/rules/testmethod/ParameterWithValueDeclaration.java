@@ -1,6 +1,7 @@
 package org.openl.rules.testmethod;
 
 import lombok.Getter;
+import org.jspecify.annotations.Nullable;
 
 import org.openl.types.IOpenClass;
 import org.openl.types.IOpenField;
@@ -22,25 +23,23 @@ public class ParameterWithValueDeclaration extends ParameterDeclaration {
      * names instead of array of big Driver objects. Can be refactored later if such cases will be handled correctly.
      */
     @Getter
-    private IOpenField keyField;
+    private final @Nullable IOpenField keyField;
 
     public ParameterWithValueDeclaration(String paramName,
                                          Object value,
                                          IOpenClass parameterType,
-                                         IOpenField keyField) {
+                                         @Nullable IOpenField keyField) {
         super(parameterType, paramName);
         this.value = value;
         this.keyField = keyField;
     }
 
     public ParameterWithValueDeclaration(String paramName, Object value, IOpenClass parameterType) {
-        super(parameterType, paramName);
-        this.value = value;
+        this(paramName, value, parameterType, null);
     }
 
     public ParameterWithValueDeclaration(String paramName, Object value) {
-        super(getParamType(value), paramName);
-        this.value = value;
+        this(paramName, value, getParamType(value), null);
     }
 
     public static IOpenClass getParamType(Object value) {
