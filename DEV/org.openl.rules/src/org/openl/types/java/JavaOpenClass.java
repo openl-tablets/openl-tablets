@@ -17,6 +17,7 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -521,11 +522,12 @@ public class JavaOpenClass extends AOpenClass {
     @Override
     public Collection<IOpenField> getStaticFields() {
         var ret = new ArrayList<>(fieldMaps().staticFields().values());
+        var names = new HashSet<String>();
+        ret.forEach(field -> names.add(field.getName()));
         for (IOpenClass superClass : superClasses()) {
             if (!superClass.isInterface()) {
-                Collection<IOpenField> staticFields = superClass.getStaticFields();
-                for (IOpenField staticField : staticFields) {
-                    if (ret.stream().noneMatch(e -> e.getName().equals(staticField.getName()))) {
+                for (IOpenField staticField : superClass.getStaticFields()) {
+                    if (names.add(staticField.getName())) {
                         ret.add(staticField);
                     }
                 }
