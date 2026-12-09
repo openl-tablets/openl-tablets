@@ -91,7 +91,7 @@ public class AlgoritmNodesCompiler {
         labelManager.startOperationsSet(isLoopOperation);
 
         for (var step : conversionRule.getConvertionSteps()) {
-            labelManager.generateAllLabels(new String[]{step.getLabelInstruction()});
+            labelManager.generateLabel(step.getLabelInstruction());
         }
 
         // compile before statement

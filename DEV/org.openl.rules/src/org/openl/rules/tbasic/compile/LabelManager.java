@@ -4,6 +4,8 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Stack;
 
+import org.jspecify.annotations.Nullable;
+
 import org.openl.rules.tbasic.TBasicSpecificationKey;
 
 /**
@@ -28,16 +30,13 @@ public class LabelManager {
         }
     }
 
-    public void generateAllLabels(String[] labelInstructions) {
-        for (String labelInstruction : labelInstructions) {
-            if (labelInstruction != null) {
-                var labelType = getLabelType(labelInstruction);
-                generateLabel(labelType);
-            }
+    public void generateLabel(@Nullable String labelInstruction) {
+        if (labelInstruction != null) {
+            generateLabel(getLabelType(labelInstruction));
         }
     }
 
-    public String generateLabel(LabelType labelType) {
+    private String generateLabel(LabelType labelType) {
         var namePrefix = labelType.name();
         var label = namePrefix + "Label" + nextLabelNumber++;
 
