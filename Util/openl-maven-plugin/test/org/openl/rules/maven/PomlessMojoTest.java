@@ -9,7 +9,6 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -76,13 +75,11 @@ class PomlessMojoTest {
                 REPO, root,
                 REPO.resolve("rating"), rating,
                 REPO.resolve("rating/leaf"), leaf);
-        var collapsed = new HashSet<Path>();
 
         var anchor = PomlessMojo.collapseAnchorOf(
-                REPO.resolve("rating/leaf"), reactor, Set.of(), REPO, collapsed);
+                REPO.resolve("rating/leaf"), reactor, Set.of(), REPO);
 
         assertSame(rating, anchor, "rating is non-pass-through (per the empty passThroughDirs) — anchor stops there");
-        assertTrue(collapsed.isEmpty(), "nothing was collapsed");
     }
 
     @Test
@@ -94,11 +91,11 @@ class PomlessMojoTest {
                 REPO.resolve("leaf"), leaf);
 
         assertSame(root, PomlessMojo.collapseAnchorOf(
-                REPO.resolve("leaf"), reactor, Set.of(), REPO, new HashSet<>()));
+                REPO.resolve("leaf"), reactor, Set.of(), REPO));
     }
 
     @Test
-    void collapseWalksThroughPassThroughAggregatorsAndCollectsThem() {
+    void collapseWalksThroughPassThroughAggregators() {
         // cidp-openl-style: every intermediate is pass-through; collapse jumps straight to ${project}.
         var root = project("pom");
         var lookups = project("pom");
@@ -115,13 +112,11 @@ class PomlessMojoTest {
                 REPO.resolve("lookups"),
                 REPO.resolve("lookups/colombia"),
                 REPO.resolve("lookups/colombia/sbk"));
-        var collapsed = new HashSet<Path>();
 
         var anchor = PomlessMojo.collapseAnchorOf(
-                REPO.resolve("lookups/colombia/sbk/leaf"), reactor, passThroughs, REPO, collapsed);
+                REPO.resolve("lookups/colombia/sbk/leaf"), reactor, passThroughs, REPO);
 
         assertSame(root, anchor, "all intermediates are pass-through → anchor collapses to ${project}");
-        assertTrue(collapsed.containsAll(passThroughs), "every pass-through walked through must be deletion-flagged");
     }
 
     @Test
@@ -137,14 +132,11 @@ class PomlessMojoTest {
                 REPO.resolve("rating/sub"), sub,
                 REPO.resolve("rating/sub/leaf"), leaf);
         var passThroughs = Set.of(REPO.resolve("rating/sub"));
-        var collapsed = new HashSet<Path>();
 
         var anchor = PomlessMojo.collapseAnchorOf(
-                REPO.resolve("rating/sub/leaf"), reactor, passThroughs, REPO, collapsed);
+                REPO.resolve("rating/sub/leaf"), reactor, passThroughs, REPO);
 
         assertSame(rating, anchor, "rating is non-pass-through — anchor stops there, not at ${project}");
-        assertTrue(collapsed.contains(REPO.resolve("rating/sub")),
-                "the pass-through between rating and leaf collapses");
     }
 
     @Test
@@ -157,7 +149,7 @@ class PomlessMojoTest {
                 REPO.resolve("leaf"), leaf);
 
         assertSame(root, PomlessMojo.collapseAnchorOf(
-                REPO.resolve("leaf"), reactor, Set.of(REPO), REPO, new HashSet<>()));
+                REPO.resolve("leaf"), reactor, Set.of(REPO), REPO));
     }
 
     @Test
@@ -166,7 +158,7 @@ class PomlessMojoTest {
         var reactor = Map.of(REPO.resolve("leaf"), leaf);
 
         assertNull(PomlessMojo.collapseAnchorOf(
-                REPO.resolve("leaf"), reactor, Set.of(), ELSEWHERE, new HashSet<>()));
+                REPO.resolve("leaf"), reactor, Set.of(), ELSEWHERE));
     }
 
     // ---- isPassThrough --------------------------------------------------------------------------

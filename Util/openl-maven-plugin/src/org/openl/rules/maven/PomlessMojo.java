@@ -381,7 +381,7 @@ public final class PomlessMojo extends AbstractMojo {
         // First pass: assign each leaf to its collapse anchor — the fallback when a sub-anchor is declined.
         var leafToCollapseAnchor = new LinkedHashMap<PomlessConverter.Plan, MavenProject>();
         for (var plan : convertible) {
-            var anchor = collapseAnchorOf(planDir(plan), reactorByDir, passThroughDirs, anchorDir, new HashSet<>());
+            var anchor = collapseAnchorOf(planDir(plan), reactorByDir, passThroughDirs, anchorDir);
             if (anchor == null) {
                 getLog().warn("Skipping '" + plan.artifactId()
                         + "': found no ancestor pom to host the openl-maven-plugin anchor.");
@@ -410,7 +410,7 @@ public final class PomlessMojo extends AbstractMojo {
             if (!leafToCollapseAnchor.containsKey(plan)) {
                 continue; // skipped earlier (no ancestor pom)
             }
-            var anchor = collapseAnchorOf(planDir(plan), reactorByDir, passThroughDirs, anchorDir, new HashSet<>());
+            var anchor = collapseAnchorOf(planDir(plan), reactorByDir, passThroughDirs, anchorDir);
             if (anchor != null) {
                 convByAnchor.computeIfAbsent(anchor, a -> new ArrayList<>()).add(plan);
             }
@@ -677,8 +677,7 @@ public final class PomlessMojo extends AbstractMojo {
         if (plan.dependenciesThreshold() == null) {
             return;
         }
-        var anchor = collapseAnchorOf(planDir(plan), reactorByDir, passThroughDirs, invocationRootDir,
-                new HashSet<>());
+        var anchor = collapseAnchorOf(planDir(plan), reactorByDir, passThroughDirs, invocationRootDir);
         if (anchor == null || !anchors.contains(anchor)) {
             return; // a threshold only matters for an anchor we actually edit
         }
@@ -707,14 +706,12 @@ public final class PomlessMojo extends AbstractMojo {
     /**
      * Returns the first non-pass-through ancestor reactor project above {@code projectDir}, walking up through
      * pass-through aggregators. {@code invocationRootDir} ({@code ${project}}) is always a valid anchor — we
-     * cannot reach above it. Every pass-through walked past is added to {@code collapsedOut} for the caller to
-     * delete. Returns {@code null} when no ancestor reactor pom exists.
+     * cannot reach above it. Returns {@code null} when no ancestor reactor pom exists.
      */
     static MavenProject collapseAnchorOf(Path projectDir,
                                          Map<Path, MavenProject> reactorByDir,
                                          Set<Path> passThroughDirs,
-                                         Path invocationRootDir,
-                                         Set<Path> collapsedOut) {
+                                         Path invocationRootDir) {
         for (var dir = projectDir.getParent(); dir != null; dir = dir.getParent()) {
             var candidate = reactorByDir.get(dir);
             if (candidate == null || OpenLPackagings.isOpenL(candidate.getPackaging())) {
@@ -724,7 +721,6 @@ public final class PomlessMojo extends AbstractMojo {
             if (dir.equals(invocationRootDir) || !passThroughDirs.contains(dir)) {
                 return candidate;
             }
-            collapsedOut.add(dir);
         }
         return null;
     }
