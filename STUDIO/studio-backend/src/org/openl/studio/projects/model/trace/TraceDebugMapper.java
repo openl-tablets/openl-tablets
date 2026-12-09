@@ -839,15 +839,7 @@ public class TraceDebugMapper {
      * only formulas.
      */
     private static @Nullable SpreadsheetCell displayCell(Spreadsheet spreadsheet, String ref) {
-        int[] rowCol = CurrentLocation.parseCellRef(ref);
-        if (rowCol == null) {
-            return null;
-        }
-        var cells = spreadsheet.getCells();
-        var row = rowCol[0];
-        var col = rowCol[1];
-        SpreadsheetCell cell = row >= 0 && row < cells.length && col >= 0 && col < cells[row].length
-                ? cells[row][col] : null;
+        var cell = CurrentLocation.cellAt(spreadsheet, ref);
         return isDisplayCell(cell) ? cell : null;
     }
 

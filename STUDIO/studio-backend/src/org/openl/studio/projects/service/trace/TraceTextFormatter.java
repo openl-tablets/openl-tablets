@@ -30,7 +30,7 @@ final class TraceTextFormatter {
     }
 
     /** Short prefix naming the table kind, as the legacy trace printed it (for example {@code SpreadSheet}). */
-    static String prefix(FrameKind kind) {
+    private static String prefix(FrameKind kind) {
         return switch (kind) {
             case SPREADSHEET -> "SpreadSheet";
             case DECISION_TABLE -> "DT";

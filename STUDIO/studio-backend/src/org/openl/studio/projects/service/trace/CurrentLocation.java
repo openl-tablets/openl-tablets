@@ -4,6 +4,8 @@ import java.util.List;
 
 import org.jspecify.annotations.Nullable;
 
+import org.openl.rules.calc.Spreadsheet;
+import org.openl.rules.calc.element.SpreadsheetCell;
 import org.openl.studio.projects.model.trace.LocationKind;
 
 /**
@@ -60,6 +62,21 @@ public record CurrentLocation(LocationKind kind, int row, int column, @Nullable 
         } catch (NumberFormatException e) {
             return null;
         }
+    }
+
+    /**
+     * The cell of a spreadsheet a {@code RnCm} reference names, or {@code null} when the reference names no cell of
+     * its grid.
+     */
+    public static @Nullable SpreadsheetCell cellAt(Spreadsheet spreadsheet, String ref) {
+        int[] rowCol = parseCellRef(ref);
+        if (rowCol == null) {
+            return null;
+        }
+        var cells = spreadsheet.getCells();
+        var row = rowCol[0];
+        var col = rowCol[1];
+        return row >= 0 && row < cells.length && col >= 0 && col < cells[row].length ? cells[row][col] : null;
     }
 
     /**

@@ -273,7 +273,7 @@ public final class DebugFrame {
             return null;
         }
         if (detailedTitles && source instanceof Spreadsheet spreadsheet) {
-            SpreadsheetCell cell = cellAt(spreadsheet, step.ref());
+            SpreadsheetCell cell = CurrentLocation.cellAt(spreadsheet, step.ref());
             String value = cell == null ? null : TraceTitleFormatter.cellValue(cell.getType(), step.value());
             return value == null ? intern.apply(label) : label + " = " + value;
         }
@@ -287,7 +287,7 @@ public final class DebugFrame {
      */
     private @Nullable String interruptedStepLabel(String ref, UnaryOperator<String> intern, boolean detailedTitles) {
         if (source instanceof Spreadsheet spreadsheet) {
-            SpreadsheetCell cell = cellAt(spreadsheet, ref);
+            SpreadsheetCell cell = CurrentLocation.cellAt(spreadsheet, ref);
             if (cell != null) {
                 String cellName = SpreadsheetCellNames.of(spreadsheet, cell);
                 // An interrupted step carries no value; in the detailed (business) view mark it "= ERROR" like
@@ -307,21 +307,6 @@ public final class DebugFrame {
         }
         String value = TraceTitleFormatter.cellValue(cell.getType(), cell.getValue());
         return value == null ? intern.apply(name) : name + " = " + value;
-    }
-
-    /** The spreadsheet cell for a step's {@code RnCm} reference, or {@code null} when it is not a grid cell. */
-    private static @Nullable SpreadsheetCell cellAt(Spreadsheet spreadsheet, String ref) {
-        int[] rowCol = CurrentLocation.parseCellRef(ref);
-        if (rowCol == null) {
-            return null;
-        }
-        var cells = spreadsheet.getCells();
-        var row = rowCol[0];
-        var col = rowCol[1];
-        if (row >= 0 && row < cells.length && col >= 0 && col < cells[row].length) {
-            return cells[row][col];
-        }
-        return null;
     }
 
     /**
