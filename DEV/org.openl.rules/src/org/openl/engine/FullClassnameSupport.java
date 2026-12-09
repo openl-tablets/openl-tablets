@@ -166,7 +166,7 @@ final class FullClassnameSupport {
         }
     }
 
-    private static Integer calcLength(List<ISyntaxNode> identifierChain, IOpenClass type) {
+    private static int calcLength(List<ISyntaxNode> identifierChain, IOpenClass type) {
         var ret = 0;
         if (type != null) {
             ret++;

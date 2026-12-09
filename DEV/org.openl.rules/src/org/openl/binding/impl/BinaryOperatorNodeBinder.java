@@ -28,11 +28,8 @@ import org.openl.util.OpenClassUtils;
  * @author snshor
  */
 public class BinaryOperatorNodeBinder extends ANodeBinder {
-    private static final Map<String, String> INVERSE_METHOD;
-
-    static {
-        INVERSE_METHOD = Map.of("le", "ge", "lt", "gt", "ge", "le", "gt", "lt", "eq", "eq", "add", "add");
-    }
+    private static final Map<String, String> INVERSE_METHOD = Map
+            .of("le", "ge", "lt", "gt", "ge", "le", "gt", "lt", "eq", "eq", "add", "add");
 
     public static IBoundNode bindOperator(ISyntaxNode node,
                                           String operatorName,

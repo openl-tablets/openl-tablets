@@ -98,7 +98,7 @@ public class LocalFrameBuilder {
         return localVar;
     }
 
-    public int currentFrameSize() {
+    private int currentFrameSize() {
         var sum = 0;
         for (List<ILocalVar> element : localFrames) {
             sum += element.size();

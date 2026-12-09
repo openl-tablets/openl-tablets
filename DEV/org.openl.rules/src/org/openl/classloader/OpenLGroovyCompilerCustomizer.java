@@ -85,8 +85,8 @@ final class OpenLGroovyCompilerCustomizer extends CompilationCustomizer {
     }
 
     private Annotation isIfNotFoundThenIgnoreAnnotation(SourceUnit sourceUnit, AnnotationNode annotationNode) {
+        var annotationClassNode = annotationNode.getClassNode();
         for (Annotation annotation : ifMissedIgnoreAnnotations) {
-            var annotationClassNode = annotationNode.getClassNode();
             if (annotationClassNode.getPackageName() == null && Objects.equals(annotation.nameWithoutPackage,
                     annotationClassNode.getNameWithoutPackage())) {
                 // Import case

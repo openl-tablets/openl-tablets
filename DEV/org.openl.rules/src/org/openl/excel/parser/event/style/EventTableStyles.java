@@ -77,7 +77,7 @@ public class EventTableStyles implements TableStyles {
         return formulas.get(new CellAddress(row, column));
     }
 
-    public FontRecord getFont(int index) {
+    private FontRecord getFont(int index) {
         if (index > 4) {
             // Workaround for some strange behavior in HSSF format: there is no 4'th font.
             index -= 1;

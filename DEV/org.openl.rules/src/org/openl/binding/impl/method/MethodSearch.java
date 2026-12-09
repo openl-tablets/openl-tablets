@@ -829,8 +829,8 @@ public final class MethodSearch {
             int[] dims2 = match2.getSortedDims();
             int x = Math.max(dims1.length, dims2.length);
             for (int i = 0; i < x; i++) {
-                int p1 = i < dims1.length ? dims1[dims1.length - 1 - i] : 0;
-                int p2 = i < dims2.length ? dims2[dims2.length - 1 - i] : 0;
+                int p1 = getFromEnd(dims1, i, 0);
+                int p2 = getFromEnd(dims2, i, 0);
                 if (p1 != p2) {
                     return false;
                 }
@@ -839,8 +839,8 @@ public final class MethodSearch {
             int[] d2 = match2.getSortedDistances();
             x = Math.max(d1.length, d2.length);
             for (int i = 0; i < x; i++) {
-                int p1 = i < d1.length ? d1[d1.length - 1 - i] : CastFactory.NO_CAST_DISTANCE;
-                int p2 = i < d2.length ? d2[d2.length - 1 - i] : CastFactory.NO_CAST_DISTANCE;
+                int p1 = getFromEnd(d1, i, CastFactory.NO_CAST_DISTANCE);
+                int p2 = getFromEnd(d2, i, CastFactory.NO_CAST_DISTANCE);
                 if (p1 != p2) {
                     return false;
                 }

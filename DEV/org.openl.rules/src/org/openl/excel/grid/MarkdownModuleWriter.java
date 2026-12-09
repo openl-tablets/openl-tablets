@@ -515,7 +515,7 @@ public final class MarkdownModuleWriter {
     private static String nameOf(TableSyntaxNode table) {
         var header = StringUtils.trimToEmpty(headerOf(table));
         var words = header.split("\\s+");
-        var name = switch (table.getNodeType()) {
+        return switch (table.getNodeType()) {
             // Test rate rateCases (age): rateCases, the words after the name unread; Test rate: rateTest
             case XLS_TEST_METHOD, XLS_RUN_METHOD -> words.length > 2
                     ? words[2]
@@ -523,7 +523,6 @@ public final class MarkdownModuleWriter {
             case XLS_OTHER -> partNameOf(table);
             default -> TableSyntaxNodeUtils.str2name(header, table.getNodeType());
         };
-        return fileNameOf(name);
     }
 
     /** The name of the file of a table of the given name: what a name of OpenL Studio cannot hold written as _. */
