@@ -204,20 +204,18 @@ public final class GenerateMojo extends BaseOpenLMojo {
     }
 
     private void writeJavaBeans(Collection<IOpenClass> types) throws IOException {
-        if (CollectionUtils.isNotEmpty(types)) {
-            for (IOpenClass openClass : types) {
-                // Skip java code generation for types what is defined
-                // thru DomainOpenClass (skip java code generation for alias
-                // types, csr types).
-                //
-                if (openClass instanceof DatatypeOpenClass class1 && class1.getBytecode() != null) {
-                    Class<?> datatypeClass = openClass.getInstanceClass();
-                    String dataType = datatypeClass.getName();
-                    info("Java Bean for Datatype: " + dataType);
-                    Path filePath = Path.of(classesDirectory, dataType.replace('.', '/') + ".class");
-                    Files.createDirectories(filePath.getParent());
-                    Files.write(filePath, class1.getBytecode());
-                }
+        for (IOpenClass openClass : types) {
+            // Skip java code generation for types what is defined
+            // thru DomainOpenClass (skip java code generation for alias
+            // types, csr types).
+            //
+            if (openClass instanceof DatatypeOpenClass class1 && class1.getBytecode() != null) {
+                Class<?> datatypeClass = openClass.getInstanceClass();
+                String dataType = datatypeClass.getName();
+                info("Java Bean for Datatype: " + dataType);
+                Path filePath = Path.of(classesDirectory, dataType.replace('.', '/') + ".class");
+                Files.createDirectories(filePath.getParent());
+                Files.write(filePath, class1.getBytecode());
             }
         }
     }
@@ -244,21 +242,19 @@ public final class GenerateMojo extends BaseOpenLMojo {
     }
 
     private void writeCustomSpreadsheetResultBeans(XlsModuleOpenClass xlsModuleOpenClass) throws IOException {
-        if (xlsModuleOpenClass != null) {
-            Set<IOpenClass> writtenSpreadsheetResultOpenClasses = new HashSet<>();
-            for (IOpenClass openClass : xlsModuleOpenClass.getTypes()) {
-                // Skip java code generation for other types
-                if (openClass instanceof CustomSpreadsheetResultOpenClass customSpreadsheetResultOpenClass) {
-                    writeCustomSpreadsheetResultBeans(customSpreadsheetResultOpenClass,
-                            writtenSpreadsheetResultOpenClasses);
-                }
-            }
-            if (xlsModuleOpenClass.getSpreadsheetResultOpenClassWithResolvedFieldTypes() != null) {
-                writeCustomSpreadsheetResultBeans(
-                        xlsModuleOpenClass.getSpreadsheetResultOpenClassWithResolvedFieldTypes()
-                                .toCustomSpreadsheetResultOpenClass(),
+        Set<IOpenClass> writtenSpreadsheetResultOpenClasses = new HashSet<>();
+        for (IOpenClass openClass : xlsModuleOpenClass.getTypes()) {
+            // Skip java code generation for other types
+            if (openClass instanceof CustomSpreadsheetResultOpenClass customSpreadsheetResultOpenClass) {
+                writeCustomSpreadsheetResultBeans(customSpreadsheetResultOpenClass,
                         writtenSpreadsheetResultOpenClasses);
             }
+        }
+        if (xlsModuleOpenClass.getSpreadsheetResultOpenClassWithResolvedFieldTypes() != null) {
+            writeCustomSpreadsheetResultBeans(
+                    xlsModuleOpenClass.getSpreadsheetResultOpenClassWithResolvedFieldTypes()
+                            .toCustomSpreadsheetResultOpenClass(),
+                    writtenSpreadsheetResultOpenClasses);
         }
     }
 

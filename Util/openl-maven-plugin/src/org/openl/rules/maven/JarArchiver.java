@@ -34,8 +34,7 @@ final class JarArchiver extends SimpleFileVisitor<Path> {
     private final byte[] buffer = new byte[BUFFER_SIZE];
 
     /**
-     * Pack a file or all files in a source directory to a zipped output stream. This method does not close the output
-     * stream.
+     * Packs all files of a directory into a jar file, which is written anew.
      *
      * @param sourceDir a not empty directory for compressing.
      * @param file      a jar file.

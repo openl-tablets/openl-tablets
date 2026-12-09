@@ -312,7 +312,7 @@ public final class MigrateMojo extends BaseOpenLMojo {
     }
 
     private static String joinIds(List<Migrator> migrators) {
-        return migrators.stream().map(Migrator::getId).reduce((a, b) -> a + ", " + b).orElse("");
+        return migrators.stream().map(Migrator::getId).collect(Collectors.joining(", "));
     }
 
     private void commit(Path projectFolder, List<Path> changed, Migrator migrator)
