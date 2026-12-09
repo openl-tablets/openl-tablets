@@ -15,7 +15,7 @@ import { openCompareWindow } from './projects/compare'
 import { loadProjectFilters, saveProjectFilters } from './projects/filterStorage'
 import { hasSearchScope, searchFor, searchScope } from '../testing/search'
 import { getMavenProjects } from '../services/mavenDependencies'
-import { forgetKeptReads, readDesignRepositories } from '../services/keptReads'
+import { forgetWorkspaceReads, readDesignRepositories } from '../services/keptReads'
 import { WORKSPACE_CHANGED_EVENT } from '../services/apiCall'
 
 const { address, copyModalMock, navigateMock, treeMock, liveHandlers, shown } = vi.hoisted(() => ({
@@ -444,7 +444,7 @@ function mockProjectSearch(source: Project[] = projects) {
 describe('ProjectsHome', () => {
     beforeEach(() => {
         // What one test read must not answer the next one.
-        forgetKeptReads()
+        forgetWorkspaceReads()
         vi.clearAllMocks()
         shown.projectId = undefined
         shown.maven = undefined
@@ -554,26 +554,28 @@ describe('ProjectsHome', () => {
         expect(getTagTypes).toHaveBeenCalledTimes(2)
     })
 
-    it('keeps the tag types of the latest read when an earlier read answers last', async () => {
+    it('shows the tag types as they are after a change that overtook a read of them', async () => {
         let answerFirst: (types: never) => void = () => undefined
         vi.mocked(getTagTypes)
             .mockImplementationOnce(() => new Promise(resolve => { answerFirst = resolve }))
             .mockResolvedValueOnce([{ name: 'Zone' }, { name: 'Category' }] as never)
         vi.mocked(getProjects).mockResolvedValue(projectsPage([{ ...projects[0]!, tags: { Category: 'Payroll', Zone: 'North' } }]))
         await renderHome()
+        // The layout drops the reads on the ping, and the screen reads again: both wait for the read on its way.
         await act(async () => {
+            forgetWorkspaceReads()
             liveHandlers.workspaceChange?.()
             await new Promise(resolve => setTimeout(resolve, 0))
         })
         const order = () => screen.getAllByTestId(/^filter-group-tag:/).map(group => group.getAttribute('data-testid'))
 
-        // The later read put Zone first; the earlier read, answering last with none, is dropped.
-        expect(order()).toEqual(['filter-group-tag:Zone', 'filter-group-tag:Category'])
+        // The read that the change overtook reads once more, and its answer puts Zone first.
         await act(async () => {
             answerFirst([] as never)
             await new Promise(resolve => setTimeout(resolve, 0))
         })
         expect(order()).toEqual(['filter-group-tag:Zone', 'filter-group-tag:Category'])
+        expect(getTagTypes).toHaveBeenCalledTimes(2)
     })
 
     it('records a failed read of the tag types and keeps the names read before', async () => {

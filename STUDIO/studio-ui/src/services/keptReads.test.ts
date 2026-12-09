@@ -2,7 +2,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { WORKSPACE_CHANGED_EVENT } from './apiCall'
 import { getFileContent } from './files'
 import {
-    forgetKeptReads,
     forgetWorkspaceReads,
     keptDesignRepositories,
     keptModuleTables,
@@ -28,7 +27,8 @@ import {
 import { getMavenProjects } from './mavenDependencies'
 import { getProjectMigration } from './migration'
 import { getModuleTables, getRawTable, getTableDetails, getTableTests, listModules } from './modules'
-import { invalidateProjectIndex, PROJECT_INDEX_TTL_MS } from './projectIndex'
+import { invalidateProjectIndex } from './projectIndex'
+import { queryClient, READ_TRUST_MS } from './queryClient'
 import { getDesignRepositories, getProject, getProjectFiles, getTagTypes } from './repositories'
 
 vi.mock('./repositories', () => ({
@@ -48,7 +48,7 @@ vi.mock('./modules', () => ({
     listModules: vi.fn(),
     TABLE_PAGE_ROWS: 250,
 }))
-vi.mock('./projectIndex', () => ({ PROJECT_INDEX_TTL_MS: 300_000, invalidateProjectIndex: vi.fn() }))
+vi.mock('./projectIndex', () => ({ invalidateProjectIndex: vi.fn() }))
 
 const OPTIONS = { throwError: true }
 
@@ -56,7 +56,8 @@ const compiled = (compileState: string) => ({ id: 'p1', name: 'Rates', compileSt
 
 describe('the reads kept for the next screen', () => {
     beforeEach(() => {
-        forgetKeptReads()
+        vi.clearAllMocks()
+        queryClient.clear()
         vi.mocked(getProject).mockResolvedValue(compiled('ok') as never)
         vi.mocked(getTagTypes).mockResolvedValue([])
         vi.mocked(getDesignRepositories).mockResolvedValue([])
@@ -99,7 +100,7 @@ describe('the reads kept for the next screen', () => {
         await readProject('p1', ['status'], OPTIONS)
         await readTagTypes()
 
-        vi.setSystemTime(Date.now() + PROJECT_INDEX_TTL_MS + 1)
+        vi.setSystemTime(Date.now() + READ_TRUST_MS + 1)
         await readProject('p1', ['status'], OPTIONS)
         await readTagTypes()
 
@@ -107,13 +108,13 @@ describe('the reads kept for the next screen', () => {
         expect(getTagTypes).toHaveBeenCalledTimes(2)
     })
 
-    it('drops the reads it trusts no longer as soon as it keeps another, so a long visit holds only the recent ones', async () => {
-        vi.useFakeTimers({ toFake: ['Date'] })
+    it('forgets a read no screen asked for during its trust period, so a long visit holds only the recent ones', async () => {
+        vi.useFakeTimers()
         vi.mocked(getRawTable).mockResolvedValue({ id: 't' } as never)
         const start = Date.now()
         await readTableWindow('p1', 't1', 'Rates')
 
-        vi.setSystemTime(start + PROJECT_INDEX_TTL_MS + 1)
+        vi.advanceTimersByTime(READ_TRUST_MS + 1)
         await readTableWindow('p1', 't2', 'Rates')
 
         // Turned back, the clock would trust the first read again, had it been kept.
@@ -169,7 +170,7 @@ describe('the reads kept for the next screen', () => {
         for (const id of ['p1', 'p1', 'p2']) {
             await readProjectFiles(id)
             await readFileText(id, 'rules.xml')
-            await readModules(id)
+            await readModules(id, 'main')
             await readProjectMigration(id)
         }
 
@@ -178,6 +179,18 @@ describe('the reads kept for the next screen', () => {
         expect(getFileContent).toHaveBeenLastCalledWith('p2', 'rules.xml')
         expect(listModules).toHaveBeenCalledTimes(2)
         expect(getProjectMigration).toHaveBeenCalledTimes(2)
+    })
+
+    it('keeps the modules of a project by the branch it stands on', async () => {
+        vi.mocked(listModules).mockResolvedValueOnce([{ name: 'Main' }] as never)
+        vi.mocked(listModules).mockResolvedValueOnce([{ name: 'Feature' }] as never)
+
+        await readModules('p1', 'main')
+        const feature = await readModules('p1', 'feature')
+
+        expect(listModules).toHaveBeenCalledTimes(2)
+        expect(feature).toEqual([{ name: 'Feature' }])
+        await expect(readModules('p1', 'main')).resolves.toEqual([{ name: 'Main' }])
     })
 
     it('drops every kept read on a change made in this tab', async () => {
@@ -242,6 +255,23 @@ describe('the reads kept for the next screen', () => {
         // The read still answers the screen that made it.
         expect((await before).name).toBe('Before the change')
         expect(keptProject('p1', ['status'])).toBeUndefined()
+    })
+
+    it('reads once more when a change overtook a shared read, so every caller gets the workspace after it', async () => {
+        let answerFirst: (types: never) => void = () => undefined
+        vi.mocked(getTagTypes)
+            .mockImplementationOnce(() => new Promise(resolve => { answerFirst = resolve }))
+            .mockResolvedValueOnce([{ name: 'Zone' }] as never)
+        const before = readTagTypes()
+
+        forgetWorkspaceReads()
+        const after = readTagTypes({ fresh: true })
+        answerFirst([] as never)
+
+        await expect(before).resolves.toEqual([{ name: 'Zone' }])
+        await expect(after).resolves.toEqual([{ name: 'Zone' }])
+        await expect(readTagTypes()).resolves.toEqual([{ name: 'Zone' }])
+        expect(getTagTypes).toHaveBeenCalledTimes(2)
     })
 
     it('keeps the later of two project reads, whichever answers last', async () => {

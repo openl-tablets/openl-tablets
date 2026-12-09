@@ -14,8 +14,8 @@ import {
 import { ApiHttpError, ForbiddenError, NotFoundError } from '../services'
 import type { ProjectRailState } from './projects/projectRail'
 import { notification } from 'antd'
-import { forgetKeptReads, readProject } from '../services/keptReads'
-import { PROJECT_INDEX_TTL_MS } from '../services/projectIndex'
+import { forgetWorkspaceReads, readProject } from '../services/keptReads'
+import { READ_TRUST_MS } from '../services/queryClient'
 
 /** The parameters of the address: a project id, or the coordinates of a project downloaded from Maven. */
 interface RouteParams {
@@ -350,7 +350,7 @@ const primaryActionId = () => screen.getByTestId('project-actions')
 describe('ProjectWorkspace', () => {
     beforeEach(() => {
         // What one test read must not answer the next one.
-        forgetKeptReads()
+        forgetWorkspaceReads()
         vi.clearAllMocks()
         for (const key of Object.keys(routeParams) as Array<keyof RouteParams>) {
             delete routeParams[key]
@@ -425,12 +425,12 @@ describe('ProjectWorkspace', () => {
             await readProject('p1', ['status', 'descriptor'], { throwError: true })
             vi.mocked(getProject).mockClear()
             // The page opens on the read just short of the time it is trusted for.
-            now.mockReturnValue(1_000_000 + PROJECT_INDEX_TTL_MS - 1000)
+            now.mockReturnValue(1_000_000 + READ_TRUST_MS - 1000)
             await renderWorkspace()
             expect(getProject).not.toHaveBeenCalled()
 
             // The reader comes back to the tab a little later: the read has outlived its trust, the page has not.
-            now.mockReturnValue(1_000_000 + PROJECT_INDEX_TTL_MS + 1000)
+            now.mockReturnValue(1_000_000 + READ_TRUST_MS + 1000)
             await act(async () => {
                 liveHandlers.focus?.()
                 await new Promise(resolve => setTimeout(resolve, 0))

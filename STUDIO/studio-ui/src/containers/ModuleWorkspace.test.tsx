@@ -13,7 +13,7 @@ import { NOT_FORMATTING_ON_SAVE, renderInTheme, tokenFor } from '../testing/them
 import { moduleNotFound, projectNotFound, tableNotFound } from '../testing/errors'
 import { SystemContext } from '../contexts/SystemContext'
 import { App as AntApp, ConfigProvider } from 'antd'
-import { forgetKeptReads, keptTableWindow } from '../services/keptReads'
+import { forgetWorkspaceReads, keptTableWindow } from '../services/keptReads'
 
 const { navigateMock, routeParams, searchParams, setSearchParamsMock, workspace } = vi.hoisted(() => ({
     navigateMock: vi.fn(),
@@ -303,7 +303,7 @@ const UNUSED_CODE = {
 describe('ModuleWorkspace', () => {
     beforeEach(() => {
         // What one test read must not answer the next one.
-        forgetKeptReads()
+        forgetWorkspaceReads()
         localStorage.clear()
         // Counted per test: nothing here resets the mocks between them.
         vi.mocked(stopEditingTable).mockClear()
@@ -772,7 +772,7 @@ describe('ModuleWorkspace', () => {
 
             await userEvent.click(await screen.findByTestId('table-saved'))
             // The save is a write, which drops every read kept of the workspace before it.
-            forgetKeptReads()
+            forgetWorkspaceReads()
             await waitFor(() => expect(tablesReadCount()).toBeGreaterThan(readBefore))
             await act(async () => { await new Promise(resolve => setTimeout(resolve, 100)) })
             return view
@@ -1200,7 +1200,7 @@ describe('ModuleWorkspace', () => {
         unmount()
 
         // Another visit, when the server tells otherwise: the read the first one kept is gone with the change.
-        forgetKeptReads()
+        forgetWorkspaceReads()
         vi.mocked(getProject).mockResolvedValue({ ...project('OPENED'), readOnly: true } as never)
         render(<ModuleWorkspace />)
 

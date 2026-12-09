@@ -90,7 +90,7 @@ describe('useModuleCompilation', () => {
         const { getByTestId } = render(<Probe />)
 
         // Opening a module compiles what is not compiled yet; it does not throw away what is.
-        expect(startModuleCompilation).toHaveBeenCalledWith('p1', 'Claims', false)
+        expect(startModuleCompilation).toHaveBeenCalledWith('p1', 'Claims', { reset: false, refresh: false })
         push(compiling(3, 12, 'Pricing'))
 
         expect(getByTestId('state').textContent?.trim()).toEqual('waiting 3/12 - tests:0')
@@ -173,7 +173,7 @@ describe('useModuleCompilation', () => {
         rerender(<Probe initial={compiling(12, 12, 'Claims')} reloadToken={1} />)
 
         // A refresh builds the module again from the workbook rather than keeping what is compiled.
-        expect(startModuleCompilation).toHaveBeenCalledWith('p1', 'Claims', true)
+        expect(startModuleCompilation).toHaveBeenCalledWith('p1', 'Claims', { reset: true, refresh: true })
     })
 
     it('only follows the compilation of a screen that compiles nothing on open, until the reader refreshes it', () => {
@@ -183,7 +183,7 @@ describe('useModuleCompilation', () => {
 
         rerender(<Probe compileOnOpen={false} reloadToken={1} />)
 
-        expect(startModuleCompilation).toHaveBeenCalledWith('p1', 'Claims', true)
+        expect(startModuleCompilation).toHaveBeenCalledWith('p1', 'Claims', { reset: true, refresh: true })
     })
 
     it('reads the module again after a write rather than building it afresh', async () => {
@@ -195,19 +195,19 @@ describe('useModuleCompilation', () => {
         // A write already leaves the session without a compiled module. Asking for it to be built from the
         // workbook on top of that reads the whole workspace again, and every read of the module waits behind
         // that — a minute of it on a project of any size.
-        expect(startModuleCompilation).toHaveBeenCalledWith('p1', 'Claims', false)
+        expect(startModuleCompilation).toHaveBeenCalledWith('p1', 'Claims', { reset: false, refresh: true })
     })
 
     it('asks for a refresh once, however often the reader comes back to that module', async () => {
         captureUpdates()
         const compiled = compiling(12, 12, 'Claims')
         const { rerender } = render(<Probe initial={compiled} module="Claims" reloadToken={1} />)
-        expect(startModuleCompilation).toHaveBeenCalledWith('p1', 'Claims', true)
+        expect(startModuleCompilation).toHaveBeenCalledWith('p1', 'Claims', { reset: true, refresh: true })
 
         // Another module is read, and then the reader comes back to the one they refreshed. The refresh is
         // not asked for again: it would rebuild that module from its workbook on every round trip.
         rerender(<Probe initial={compiled} module="Pricing" reloadToken={0} />)
-        expect(startModuleCompilation).toHaveBeenCalledWith('p1', 'Pricing', false)
+        expect(startModuleCompilation).toHaveBeenCalledWith('p1', 'Pricing', { reset: false, refresh: false })
         rerender(<Probe initial={compiled} module="Claims" reloadToken={1} />)
 
         expect(startModuleCompilation).toHaveBeenCalledTimes(2)
@@ -279,7 +279,7 @@ describe('useModuleCompilation', () => {
             initial: null,
         }), { initialProps: { module: 'Claims' } })
         rerender({ module: 'Policy' })
-        await waitFor(() => expect(startModuleCompilation).toHaveBeenCalledWith('p1', 'Policy', false))
+        await waitFor(() => expect(startModuleCompilation).toHaveBeenCalledWith('p1', 'Policy', { reset: false, refresh: false }))
         await act(async () => refuse(moduleNotFound()))
 
         // The module now open is not the one the server could not find.

@@ -32,6 +32,7 @@
     "@opentelemetry/sdk-trace": "^3.1.2",
     "@opentelemetry/semantic-conventions": "^1.45.0",
     "@stomp/stompjs": "^7.5.0",
+    "@tanstack/react-query": "^5.108.7",
     "@tanstack/react-virtual": "^3.14.32",
     "@uiw/codemirror-theme-basic": "^4.25.14",
     "@uiw/codemirror-theme-dracula": "^4.25.14",

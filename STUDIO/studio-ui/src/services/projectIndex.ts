@@ -1,5 +1,5 @@
-import { WORKSPACE_CHANGED_EVENT } from './apiCall'
 import { getProjects } from './repositories'
+import { queryClient, READ_TRUST_MS } from './queryClient'
 import type { Project, ProjectIndexHealth } from '../types/projects'
 import type { ProjectStatusUpdate } from './projectStatus'
 
@@ -19,86 +19,60 @@ interface ProjectIndex {
     projectIndexHealth: Record<string, ProjectIndexHealth>
 }
 
-let pending: Promise<ProjectIndex> | undefined
-/** What the read behind {@link pending} answered, once it did. */
-let answered: ProjectIndex | undefined
-/** When the snapshot was asked for; the staleness policy counts from here. */
-let takenAt = 0
-/** A read is on the wire right now. */
-let inFlight = false
-/** A change landed while the read was on the wire, so the answer it brings back is already out of date. */
-let changedWhileReading = false
-
-/**
- * How long a read is trusted without any invalidation. Changes normally arrive as server pings
- * or local mutations; the age limit catches what those miss — a lost ping, a laptop waking up.
- * The project page applies the same window to its own detail read.
- */
-export const PROJECT_INDEX_TTL_MS = 5 * 60_000
-
-/**
- * Reads the projects, once. Every caller after the first shares the same answer, so opening the tree
- * after the list, or coming back to the list, costs nothing. A snapshot older than its trust window
- * is re-read instead of served.
- *
- * The read never blocks a screen: callers render what they have and fill in when it arrives.
- */
-export const getProjectIndex = (): Promise<ProjectIndex> => {
-    // A read already on the wire is never dropped for age: waiting for it beats racing it with a second one.
-    if (pending && !inFlight && isProjectIndexStale()) {
-        pending = undefined
-        answered = undefined
-    }
-    pending ??= read()
-    return pending
+/** A snapshot, with the number of the last change to the workspace it shows. */
+interface KeptIndex extends ProjectIndex {
+    shows: number
 }
 
+const PROJECT_INDEX_KEY = ['projectIndex']
+
+/** How many changes to the workspace were told of: a snapshot that shows fewer is out of date. */
+let changes = 0
+
 /**
- * Reads the workspace, and re-reads once more when a change landed while the read was on the wire — so the
- * answer every caller shares reflects that change, without a request per change piling up behind a slow read.
+ * Reads the workspace, and reads it once more when a change landed while the read was on the wire — so the answer
+ * every caller shares shows that change, without a request per change piling up behind a slow read.
+ *
+ * A follow-up that fails does not take a good snapshot down with it: the callers get what the first read brought, and
+ * it shows no change since, so the next read tries again.
  */
-const read = (): Promise<ProjectIndex> => {
-    takenAt = Date.now()
-    inFlight = true
-    changedWhileReading = false
-    return getProjects(
+const readIndex = async (): Promise<KeptIndex> => {
+    const shows = changes
+    const page = await getProjects(
         // Deleted projects come along so the status facet can show them without another read. The
         // compile states come along too: the server reads them from its compilation registry without
         // compiling anything, and only a project that is open has one.
         { unpaged: true, sort: 'name', includes: ['deleted', 'status'] },
         { throwError: true, suppressErrorPages: true }
-    ).then(page => ({
+    )
+    const index = {
         projects: page.content,
         statuses: page.statuses ?? [],
         projectIndexHealth: page.projectIndexHealth ?? {},
-    })).then(index => {
-        inFlight = false
-        if (!changedWhileReading) {
-            answered = index
-            return index
-        }
-        const refreshed = read()
-        pending = refreshed
-        // A follow-up that fails must not take a good snapshot down with it: the screens keep what this read
-        // brought, and the failed follow-up leaves nothing cached, so the next read tries again.
-        return refreshed.catch(() => index)
-    }, error => {
-        // A failed read must not be remembered as the answer: the next open tries again.
-        inFlight = false
-        pending = undefined
-        answered = undefined
-        throw error
-    })
+        shows,
+    }
+    return shows === changes ? index : readIndex().catch(() => index)
 }
+
+/**
+ * Reads the projects, once. Every caller after the first shares the same answer, so opening the tree
+ * after the list, or coming back to the list, costs nothing. A snapshot older than its trust window, or one a change
+ * overtook, is read again instead of served; a read already on the wire is never dropped for age, since waiting for it
+ * beats racing it with a second one.
+ *
+ * The read never blocks a screen: callers render what they have and fill in when it arrives. A failed read is not
+ * remembered as the answer: the next caller asks again.
+ */
+export const getProjectIndex = (): Promise<ProjectIndex> =>
+    queryClient.query({
+        queryKey: PROJECT_INDEX_KEY,
+        queryFn: readIndex,
+        staleTime: () => (isProjectIndexStale() ? 0 : READ_TRUST_MS),
+    })
 
 /** Drops the snapshot, so the next read sees the workspace as it is now. */
 export const invalidateProjectIndex = (): void => {
-    if (inFlight) {
-        changedWhileReading = true
-    } else {
-        pending = undefined
-        answered = undefined
-    }
+    changes++
 }
 
 /**
@@ -120,15 +94,14 @@ export const projectSignature = (project: Project | null): string =>
  * The snapshot as it stands, when one was read and is still trusted; nothing while it is being read. A screen the
  * reader comes back to starts from it, so it paints what it showed rather than a skeleton.
  */
-export const peekProjectIndex = (): ProjectIndex | undefined => (isProjectIndexStale() ? undefined : answered)
+export const peekProjectIndex = (): ProjectIndex | undefined =>
+    isProjectIndexStale() ? undefined : queryClient.getQueryData<KeptIndex>(PROJECT_INDEX_KEY)
 
 /**
- * True when there is no snapshot, or the one there is has outlived its trust window. A screen the
- * user comes back to checks this and re-reads quietly instead of trusting what a sleeping tab kept.
+ * True when there is no snapshot, or the one there is has outlived its trust window or a change. A screen the user
+ * comes back to checks this and re-reads quietly instead of trusting what a sleeping tab kept.
  */
-export const isProjectIndexStale = (): boolean => pending === undefined || Date.now() - takenAt > PROJECT_INDEX_TTL_MS
-
-// Whatever the user changed, wherever they changed it — a project deleted on its own page, a file saved,
-// a branch switched — the snapshot no longer describes the workspace. The screen that comes next reads
-// it again instead of showing what was true before the change.
-window.addEventListener(WORKSPACE_CHANGED_EVENT, invalidateProjectIndex)
+export const isProjectIndexStale = (): boolean => {
+    const state = queryClient.getQueryState<KeptIndex>(PROJECT_INDEX_KEY)
+    return state?.data === undefined || state.data.shows !== changes || Date.now() - state.dataUpdatedAt > READ_TRUST_MS
+}

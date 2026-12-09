@@ -143,7 +143,10 @@ export const useModuleCompilation = ({
         }
         asked.current.keys.add(key)
         setFailure(null)
-        startModuleCompilation(projectId, moduleName, rebuild && reloadToken > 0).catch((error: unknown) => {
+        startModuleCompilation(projectId, moduleName, {
+            reset: rebuild && reloadToken > 0,
+            refresh: reloadToken > 0,
+        }).catch((error: unknown) => {
             const refused = error instanceof Error ? error : new Error(String(error))
             errorHandler.logError(refused)
             setFailure({ of: `${checkout} ${moduleName}`, error: refused })

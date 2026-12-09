@@ -1,7 +1,7 @@
 import apiCall, { readTaskResult } from '../../services/apiCall'
 import { subscribeTopic } from '../../services/stompTopic'
 import { ResultNotReadyError } from '../../services/taskResult'
-import { forgetKeptReads } from '../../services/keptReads'
+import { forgetWorkspaceReads } from '../../services/keptReads'
 import { jsonResponse } from '../../testing/responses'
 import { mergeStatusTopic } from '../execution/topics'
 import { QUIET_SPELL_MS } from '../execution/useExecutionProgress'
@@ -18,7 +18,7 @@ vi.mock('../../services/stompTopic', () => ({
 }))
 
 vi.mock('../../services/keptReads', () => ({
-    forgetKeptReads: vi.fn(),
+    forgetWorkspaceReads: vi.fn(),
 }))
 
 const mockApiCall = vi.mocked(apiCall)
@@ -63,7 +63,7 @@ describe('mergeBranches', () => {
 
         await mergeBranches('proj-1', 'receive', 'feature', false)
 
-        expect(forgetKeptReads).toHaveBeenCalledTimes(1)
+        expect(forgetWorkspaceReads).toHaveBeenCalledTimes(1)
     })
 
     it('watches the merge before it starts, so its end cannot go unheard', async () => {

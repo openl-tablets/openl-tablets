@@ -4,7 +4,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import type { ModuleTable, RawTableView } from 'types/tables'
 import { getRawTable, searchTables } from '../../services/modules'
 import { ApiHttpError } from '../../services/apiCall'
-import { forgetKeptReads } from '../../services/keptReads'
+import { forgetWorkspaceReads } from '../../services/keptReads'
 import { AppThemeProvider } from '../../providers/AppThemeProvider'
 import { renderInTheme } from '../../testing/theme'
 import { ModuleSearchResults } from './ModuleSearchResults'
@@ -71,7 +71,7 @@ const show = (over: Partial<Parameters<typeof ModuleSearchResults>[0]> = {}) => 
 describe('ModuleSearchResults', () => {
     beforeEach(() => {
         // A table read by one test must not answer the next one.
-        forgetKeptReads()
+        forgetWorkspaceReads()
         vi.mocked(searchTables).mockResolvedValue(found)
         vi.mocked(getRawTable).mockResolvedValue(body)
     })
