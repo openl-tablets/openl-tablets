@@ -1543,7 +1543,7 @@ final class XlsTableMerger {
          */
         long[][] shownDigests() {
             var digests = cellDigests();
-            cursor.sheet.getMergedRegions()
+            cursor.getMergedRegions()
                     .stream()
                     .filter(region -> region.intersects(table))
                     .forEach(region -> showFirstCell(digests, region));
@@ -2518,7 +2518,8 @@ final class XlsTableMerger {
          */
         private boolean repeatsProperty() {
             var names = new HashSet<Long>();
-            for (var line = 1; line <= propertyLines(); line++) {
+            var count = propertyLines();
+            for (var line = 1; line <= count; line++) {
                 var name = propertyName(line);
                 if (name != 0 && !names.add(name)) {
                     return true;
