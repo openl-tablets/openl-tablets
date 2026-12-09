@@ -4,12 +4,15 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import java.nio.file.Path;
 import java.util.Arrays;
+import java.util.LinkedHashMap;
 import java.util.List;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
 import org.openl.studio.projects.model.tables.ArgumentView;
+import org.openl.studio.projects.model.tables.LookupHeaderView;
+import org.openl.studio.projects.model.tables.LookupView;
 import org.openl.studio.projects.model.tables.SimpleRuleHeaderView;
 import org.openl.studio.projects.model.tables.SimpleRulesView;
 import org.openl.studio.projects.model.tables.SmartRulesHeaderView;
@@ -95,6 +98,29 @@ class TypedTableUpdateTest {
                 row("make", "Price")), rawSource(project));
     }
 
+    @Test
+    void writesEmptyCellsForALookupGroupARowLeavesOut() throws Exception {
+        var project = project("lookup", new String[][]{{"SmartLookup String Price(String make, String year)"}});
+        var year = LookupHeaderView.builder()
+                .title("year")
+                .children(List.of(LookupHeaderView.builder().title("2020").build(),
+                        LookupHeaderView.builder().title("2021").build()))
+                .build();
+        var rule = new LinkedHashMap<String, Object>();
+        rule.put("make", "Audi");
+
+        new LookupWriter(TableTestProjects.onlyTable(project)).write(LookupView.builder()
+                .tableType(LookupView.SMART_TABLE_TYPE)
+                .name("Price")
+                .returnType("String")
+                .args(List.of(argument("String", "make"), argument("String", "year")))
+                .headers(List.of(LookupHeaderView.builder().title("make").build(), year))
+                .rows(List.of(rule))
+                .build());
+
+        assertEquals(row("Audi", null, null), rawSource(project).getLast());
+    }
+
     private Path project(String name, String[][] grid) throws Exception {
         return TableTestProjects.writeProject(tempDir.resolve(name), name, "Rules", grid);
     }
@@ -112,4 +138,3 @@ class TypedTableUpdateTest {
         return ArgumentView.builder().type(type).name(name).build();
     }
 }
-

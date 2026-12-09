@@ -81,14 +81,17 @@ public class LookupWriter extends ExecutableTableWriter<LookupView> {
         return rowNum;
     }
 
-    @SuppressWarnings("unchecked")
-    private Object[] extractValues(LookupHeaderView header, Map<String, Object> row) {
+    /**
+     * The values of a row under a header, one for each column the header takes. A group the row leaves out, or gives
+     * no values of its own to, leaves its columns empty.
+     */
+    private Object[] extractValues(LookupHeaderView header, Map<?, ?> row) {
         Object[] values = new Object[header.getWidth()];
         if (header.children.isEmpty()) {
             values[0] = row.get(header.title);
         } else {
             var index = 0;
-            var subRow = (Map<String, Object>) row.get(header.title);
+            var subRow = row.get(header.title) instanceof Map<?, ?> group ? group : Map.of();
             for (var child : header.children) {
                 var childValues = extractValues(child, subRow);
                 System.arraycopy(childValues, 0, values, index, childValues.length);
