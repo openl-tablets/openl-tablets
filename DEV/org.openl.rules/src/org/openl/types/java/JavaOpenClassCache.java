@@ -11,6 +11,7 @@ import java.util.concurrent.atomic.AtomicReference;
 import java.util.concurrent.locks.ReadWriteLock;
 import java.util.concurrent.locks.ReentrantReadWriteLock;
 
+import lombok.Locked;
 import org.apache.commons.collections4.map.AbstractReferenceMap;
 import org.apache.commons.collections4.map.ReferenceMap;
 
@@ -87,40 +88,25 @@ public final class JavaOpenClassCache {
             return openClass;
         }
         var lock = readWriteLock.readLock();
+        lock.lock();
         try {
-            lock.lock();
             return cache.get(c);
         } finally {
             lock.unlock();
         }
     }
 
+    @Locked.Write("readWriteLock")
     public void resetClassloader(ClassLoader cl) {
-        final var lock = readWriteLock.writeLock();
-
-        try {
-            lock.lock();
-
-            var toRemove = new ArrayList<Class<?>>();
-            for (Class<?> c : cache.keySet()) {
-                var classLoader = c.getClassLoader();
-                if (classLoader == cl) {
-                    toRemove.add(c);
-                }
-                if (cl instanceof OpenLClassLoader loader && loader.containsClassLoader(classLoader)) {
-                    toRemove.add(c);
-                }
+        var toRemove = new ArrayList<Class<?>>();
+        for (Class<?> c : cache.keySet()) {
+            var classLoader = c.getClassLoader();
+            if (classLoader == cl || cl instanceof OpenLClassLoader loader && loader.containsClassLoader(classLoader)) {
+                toRemove.add(c);
             }
-
-            for (Class<?> c : toRemove) {
-                if (getJavaClassCache().containsKey(c)) {
-                    continue;
-                }
-                cache.remove(c);
-            }
-        } finally {
-            lock.unlock();
         }
+        // The classes of the Java cache are never put here
+        toRemove.forEach(cache::remove);
     }
 
     JavaOpenClass put(Class<?> c, JavaOpenClass openClass) {
@@ -129,8 +115,8 @@ public final class JavaOpenClassCache {
             return javaOpenClass;
         }
         var lock = readWriteLock.writeLock();
+        lock.lock();
         try {
-            lock.lock();
             var existed = cache.get(c);
             if (existed != null) {
                 return existed;
