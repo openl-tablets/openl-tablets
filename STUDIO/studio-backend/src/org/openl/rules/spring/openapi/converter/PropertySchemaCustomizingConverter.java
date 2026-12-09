@@ -20,6 +20,7 @@ import io.swagger.v3.core.converter.ModelConverterContext;
 import io.swagger.v3.core.util.ObjectMapperFactory;
 import io.swagger.v3.core.util.RefUtils;
 import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.models.Components;
 import io.swagger.v3.oas.models.media.Discriminator;
 import io.swagger.v3.oas.models.media.Schema;
 import org.springframework.core.Ordered;
@@ -85,8 +86,8 @@ public class PropertySchemaCustomizingConverter implements ModelConverter {
         var definition = objectMapper.getSerializationConfig().introspect(javaType);
         BeanDescription deserializationBeanDesc = null;
         Schema definedSchema;
-        if (resolvedSchema.get$ref() != null ) {
-            definedSchema = context.getDefinedModels().get(resolvedSchema.get$ref().substring(21));
+        if (resolvedSchema.get$ref() != null) {
+            definedSchema = context.getDefinedModels().get(resolvedSchema.get$ref().substring(Components.COMPONENTS_SCHEMAS_REF.length()));
         } else {
             definedSchema = resolvedSchema;
         }
@@ -223,7 +224,7 @@ public class PropertySchemaCustomizingConverter implements ModelConverter {
         for (String name : subType.names()) {
             mapping.put(name, ref);
         }
-        if (subType.name() != null && !subType.name().isEmpty()) {
+        if (!subType.name().isEmpty()) {
             mapping.put(subType.name(), ref);
         }
     }
