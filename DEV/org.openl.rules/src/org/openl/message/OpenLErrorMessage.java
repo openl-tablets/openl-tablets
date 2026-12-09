@@ -33,15 +33,12 @@ public class OpenLErrorMessage extends OpenLMessage {
         printWriter.print(super.toString());
         printWriter.print("\r\n");
 
-        if (getError() != null) {
-            var url = getError().getSourceLocation();
-
-            if (StringUtils.isNotEmpty(url)) {
-                printWriter.print("    at " + url + "\r\n");
-            }
-            if (getError().getCause() != null && getError().getLocation() == null) {
-                getError().getCause().printStackTrace(printWriter);
-            }
+        var url = error.getSourceLocation();
+        if (StringUtils.isNotEmpty(url)) {
+            printWriter.print("    at " + url + "\r\n");
+        }
+        if (error.getCause() != null && error.getLocation() == null) {
+            error.getCause().printStackTrace(printWriter);
         }
 
         printWriter.close();
