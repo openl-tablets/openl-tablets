@@ -70,6 +70,27 @@ class AbstractDependencyManagerTest {
         }
     }
 
+    @Test
+    void addsDependencyLoadersBeforeTheFirstAreRead() {
+        var first = new ProjectDescriptor();
+        first.setName("First");
+        var added = new ProjectDescriptor();
+        added.setName("Added");
+        var dependencyManager = new SimpleDependencyManager(List.of(first),
+                Thread.currentThread().getContextClassLoader(),
+                false,
+                Map.of());
+        var loader = new SimpleDependencyLoader(added, null, false, dependencyManager);
+
+        dependencyManager.addDependencyLoaders(List.of(loader));
+
+        var projects = dependencyManager.getDependencyLoaders()
+                .stream()
+                .map(l -> l.getProject().getName())
+                .toList();
+        assertEquals(Set.of("First", "Added"), Set.copyOf(projects));
+    }
+
     @ParameterizedTest
     @CsvSource(delimiter = '|', value = {
             "Rates*      | true  | Rates Main  | true",

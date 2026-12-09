@@ -55,7 +55,6 @@ public abstract class AbstractDependencyManager implements IDependencyManager {
 
 
     private final AtomicReference<CopyOnWriteArraySet<IDependencyLoader>> dependencyLoaders = new AtomicReference<>();
-    private final Object dependencyLoadersFlag = new Object();
     private final LinkedHashSet<DependencyRelation> dependencyRelations = new LinkedHashSet<>();
     private final ThreadLocal<Deque<IDependencyLoader>> compilationStackThreadLocal = ThreadLocal
             .withInitial(ArrayDeque::new);
@@ -120,9 +119,8 @@ public abstract class AbstractDependencyManager implements IDependencyManager {
 
     protected void addDependencyLoaders(Collection<IDependencyLoader> dependencyLoadersToAdd) {
         if (dependencyLoadersToAdd != null) {
-            synchronized (dependencyLoadersFlag) {
-                dependencyLoaders.get().addAll(dependencyLoadersToAdd);
-            }
+            getDependencyLoaders(); // Init dependency loaders
+            dependencyLoaders.get().addAll(dependencyLoadersToAdd);
         }
     }
 
