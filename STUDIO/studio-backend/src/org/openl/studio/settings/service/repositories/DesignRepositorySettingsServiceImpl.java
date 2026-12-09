@@ -91,8 +91,8 @@ public class DesignRepositorySettingsServiceImpl extends ARepositorySettingsServ
 
     @Override
     public void delete(String id) {
-        if (repositoryEditor.getRepositoryConfigurations().size() <= 1) {
-            throw new ForbiddenException("At least one repository configuration should be present");
+        if (exists(id) && repositoryEditor.getRepositoryConfigurations().size() <= 1) {
+            throw new ForbiddenException("settings.repositories.last.message");
         }
         super.delete(id);
         releaseLocks(id);
