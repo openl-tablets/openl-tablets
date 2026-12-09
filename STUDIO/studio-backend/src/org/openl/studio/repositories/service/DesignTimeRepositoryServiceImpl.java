@@ -49,12 +49,10 @@ public class DesignTimeRepositoryServiceImpl implements DesignTimeRepositoryServ
 
     @Override
     public boolean canCreateInAnyRepository() {
-        // Reuses the same per-repository capability the repository list exposes, so a copy is offered
-        // exactly when at least one repository would accept a new project (permission and, for branch
-        // repositories, an unprotected branch).
+        // The permission behind the capability the repository list exposes, so a copy is offered exactly when at
+        // least one repository would accept a new project. Branch protection is checked by the copy itself.
         return designTimeRepository.getRepositories().stream()
-                .anyMatch(repo -> Boolean.TRUE.equals(
-                        repositoryAccessService.computeCapabilities(repo, AclRepositoryType.DESIGN).canCreateProject()));
+                .anyMatch(repo -> repositoryAccessService.canCreateProject(repo.getId()));
     }
 
     @Override

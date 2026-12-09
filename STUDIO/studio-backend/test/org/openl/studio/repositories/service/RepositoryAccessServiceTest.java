@@ -2,7 +2,9 @@ package org.openl.studio.repositories.service;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 import java.util.List;
@@ -45,6 +47,14 @@ class RepositoryAccessServiceTest {
 
         assertEquals(Boolean.TRUE, caps.canCreateProject());
         assertNull(caps.canManage());
+    }
+
+    @Test
+    void create_project_asks_no_administration_grant() {
+        when(aclProjectsHelper.hasCreateProjectPermission(REPO)).thenReturn(true);
+
+        assertTrue(service.canCreateProject(REPO));
+        verifyNoInteractions(aclService);
     }
 
     @Test

@@ -19,9 +19,7 @@ import org.openl.rules.repository.api.BranchRepository;
 import org.openl.rules.repository.api.FeaturesBuilder;
 import org.openl.rules.repository.api.Repository;
 import org.openl.rules.workspace.dtr.DesignTimeRepository;
-import org.openl.security.acl.repository.AclRepositoryType;
 import org.openl.security.acl.repository.RepositoryAclService;
-import org.openl.studio.repositories.model.RepositoryCapabilities;
 
 class DesignTimeRepositoryServiceImplTest {
 
@@ -34,17 +32,17 @@ class DesignTimeRepositoryServiceImplTest {
             repositoryAccessService,
             mock(PropertyResolver.class));
 
-    private Repository repositoryThatCanCreate(boolean canCreate) {
+    private Repository repositoryThatCanCreate(String id, boolean canCreate) {
         var repository = mock(Repository.class);
-        when(repositoryAccessService.computeCapabilities(repository, AclRepositoryType.DESIGN))
-                .thenReturn(new RepositoryCapabilities(canCreate ? Boolean.TRUE : null, null));
+        when(repository.getId()).thenReturn(id);
+        when(repositoryAccessService.canCreateProject(id)).thenReturn(canCreate);
         return repository;
     }
 
     @Test
     void canCreateInAnyRepository_true_when_at_least_one_repository_accepts_a_new_project() {
-        var noCreate = repositoryThatCanCreate(false);
-        var canCreate = repositoryThatCanCreate(true);
+        var noCreate = repositoryThatCanCreate("design1", false);
+        var canCreate = repositoryThatCanCreate("design2", true);
         when(designTimeRepository.getRepositories()).thenReturn(List.of(noCreate, canCreate));
 
         assertTrue(service.canCreateInAnyRepository());
@@ -52,8 +50,8 @@ class DesignTimeRepositoryServiceImplTest {
 
     @Test
     void canCreateInAnyRepository_false_when_no_repository_accepts_a_new_project() {
-        var first = repositoryThatCanCreate(false);
-        var second = repositoryThatCanCreate(false);
+        var first = repositoryThatCanCreate("design1", false);
+        var second = repositoryThatCanCreate("design2", false);
         when(designTimeRepository.getRepositories()).thenReturn(List.of(first, second));
 
         assertFalse(service.canCreateInAnyRepository());

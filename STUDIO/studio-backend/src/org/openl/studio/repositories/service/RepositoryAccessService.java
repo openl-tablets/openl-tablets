@@ -32,10 +32,15 @@ public class RepositoryAccessService {
     public RepositoryCapabilities computeCapabilities(String repositoryId, AclRepositoryType type) {
         var design = type == AclRepositoryType.DESIGN;
         return RepositoryCapabilities.builder()
-                .canCreateProject(flag(design && aclProjectsHelper.hasCreateProjectPermission(repositoryId)))
+                .canCreateProject(flag(design && canCreateProject(repositoryId)))
                 .canManage(flag(aclServiceProvider.getAclService(type.getType())
                         .isGranted(repositoryId, null, List.of(BasePermission.ADMINISTRATION))))
                 .build();
+    }
+
+    /** Tells whether the current user may create a project in a design repository. */
+    public boolean canCreateProject(String repositoryId) {
+        return aclProjectsHelper.hasCreateProjectPermission(repositoryId);
     }
 
     public RepositoryCapabilities computeCapabilities(Repository repository, AclRepositoryType type) {
