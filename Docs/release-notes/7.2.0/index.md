@@ -446,3 +446,5 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
   changing anything unless `dryRun` is set.
 * Fixed the OpenL Maven Plugin compiling and testing against the old rules of a dependent OpenL project when the build
   ran without `clean`.
+* Fixed the deployment BOM listing deployment archives that are never built: for a module whose
+  `src/main/openl/rules-deploy.xml` has empty publishers, or for an OpenL dependency in test or provided scope.

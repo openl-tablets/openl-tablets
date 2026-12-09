@@ -210,8 +210,8 @@ flat `target/openl-pom.xml` for install/deploy. The `.zip` lands in the same `ta
 `pom`, same GA — listing every OpenL project under the anchor (pom-less + classic `openl` modules):
 
 - `<dependencyManagement>` — each project's main entry, plus a `<classifier>deployment</classifier>` entry for each
-  that ships a `*-deployment.zip` (has an OpenL dep AND non-empty `<publishers>`). All versions managed; opt in
-  explicitly.
+  that ships a `*-deployment.zip` (has a `compile` or `runtime` OpenL dep AND non-empty `<publishers>` in the
+  `rules-deploy.xml` of its OpenL folder). All versions managed; opt in explicitly.
 - `<dependencies>` — deployable projects only (non-empty `<publishers/>`): deployment-classifier entry for OpenL-dep
   projects, main entry for leaves. Empty-publisher projects are omitted here but stay in `<dependencyManagement>`.
 

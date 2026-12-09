@@ -21,6 +21,10 @@ import org.apache.maven.plugins.annotations.Mojo;
 import org.apache.maven.plugins.annotations.Parameter;
 import org.apache.maven.project.MavenProject;
 import org.apache.maven.project.MavenProjectHelper;
+import org.codehaus.plexus.util.xml.Xpp3Dom;
+
+import org.openl.rules.project.model.ProjectDescriptor;
+import org.openl.util.StringUtils;
 
 
 /**
@@ -183,10 +187,38 @@ public class PrepareDeploymentBomMojo extends AbstractMojo {
      * {@code <publishers/>}. Empty publishers is the explicit signal that the project shouldn't
      * ship as a runnable artefact — neither as a {@code *-deployment.zip} (suppressed by
      * {@code PackageMojo}) nor in this BOM's bundle.
+     * <p>
+     * The file is read from the OpenL folder of the member, as the goals of the member read it.
      */
-    private static boolean isDeployable(MavenProject member) {
+    static boolean isDeployable(MavenProject member) {
         var basedir = member.getBasedir();
-        return basedir != null && !OpenLPackagings.hasEmptyPublishers(basedir.toPath());
+        return basedir != null && !OpenLPackagings.hasEmptyPublishers(openLFolder(member, basedir.toPath()));
+    }
+
+    /**
+     * Returns the OpenL folder of the member: its {@code sourceDirectory}, unless only its basedir holds
+     * {@code rules.xml}, as a pom-less project's does.
+     */
+    private static Path openLFolder(MavenProject member, Path basedir) {
+        var sourceDirectory = sourceDirectory(member, basedir);
+        return !Files.isRegularFile(sourceDirectory.resolve(ProjectDescriptor.FILE_NAME))
+                && Files.isRegularFile(basedir.resolve(ProjectDescriptor.FILE_NAME)) ? basedir : sourceDirectory;
+    }
+
+    /**
+     * Returns the {@code sourceDirectory} the member configures for this plugin, by default the {@code openl} folder
+     * next to its Java sources.
+     */
+    private static Path sourceDirectory(MavenProject member, Path basedir) {
+        var plugin = member.getPlugin(OpenLPackagings.PLUGIN_GROUP_ID + ":" + OpenLPackagings.PLUGIN_ARTIFACT_ID);
+        if (plugin != null && plugin.getConfiguration() instanceof Xpp3Dom configuration
+                && configuration.getChild("sourceDirectory") instanceof Xpp3Dom configured
+                && StringUtils.isNotBlank(configured.getValue())) {
+            return basedir.resolve(configured.getValue().trim());
+        }
+        var javaSources = member.getBuild() == null ? null : member.getBuild().getSourceDirectory();
+        var sources = javaSources == null ? basedir.resolve("src/main/java") : basedir.resolve(javaSources);
+        return sources.resolveSibling("openl");
     }
 
     /**
@@ -203,22 +235,31 @@ public class PrepareDeploymentBomMojo extends AbstractMojo {
      * Heuristic: a declared {@code <dependency>} of type {@code zip} (OpenL convention) OR a
      * {@code jar} dep that points to a reactor sibling whose packaging is {@code openl-jar}.
      * Doesn't catch external (non-reactor) {@code openl-jar} deps but those are vanishingly rare.
+     * <p>
+     * Only a dependency of the runtime ({@code compile} or {@code runtime} scope) counts, the ones
+     * {@code PackageMojo} resolves.
      */
-    private boolean hasDeclaredOpenLDep(MavenProject member) {
+    boolean hasDeclaredOpenLDep(MavenProject member) {
         var deps = member.getDependencies();
         if (deps == null || deps.isEmpty()) {
             return false;
         }
         for (var dep : deps) {
-            var type = dep.getType();
-            if (OpenLPackagings.ZIP_DEPENDENCY_TYPE.equals(type)) {
-                return true;
-            }
-            if (OpenLPackagings.JAR_DEPENDENCY_TYPE.equals(type) && isReactorOpenLJar(dep)) {
+            if (isRuntimeDependency(dep) && isOpenLDependency(dep)) {
                 return true;
             }
         }
         return false;
+    }
+
+    private static boolean isRuntimeDependency(Dependency dep) {
+        return dep.getScope() == null || BaseOpenLMojo.isRuntimeScope(dep.getScope());
+    }
+
+    private boolean isOpenLDependency(Dependency dep) {
+        var type = dep.getType();
+        return OpenLPackagings.ZIP_DEPENDENCY_TYPE.equals(type)
+                || (OpenLPackagings.JAR_DEPENDENCY_TYPE.equals(type) && isReactorOpenLJar(dep));
     }
 
     private boolean isReactorOpenLJar(Dependency dep) {
