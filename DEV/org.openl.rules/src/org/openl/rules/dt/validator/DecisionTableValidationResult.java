@@ -134,7 +134,7 @@ public class DecisionTableValidationResult {
         var cnt = 0;
 
         for (DecisionTableOverlapping ovl : getOverlappingBlocks()) {
-            if (++cnt < maxCounter) {
+            if (++cnt <= maxCounter) {
                 validationResultDetails.append(ovl.toString()).append("\r\n");
             }
         }
