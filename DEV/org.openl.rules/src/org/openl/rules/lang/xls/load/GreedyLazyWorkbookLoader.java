@@ -7,7 +7,10 @@ import org.openl.rules.lang.xls.SpreadsheetConstants;
 import org.openl.source.IOpenSourceCodeModule;
 
 /**
- * Lazily loads workbook only when it's needed but never unloads it
+ * Lazily loads workbook only when it's needed but never unloads it.
+ *
+ * <p>The file is read under this object's lock, so callers asking for the workbook first at the same time read it
+ * once and are all answered with the same workbook.
  */
 @RequiredArgsConstructor
 public class GreedyLazyWorkbookLoader implements WorkbookLoader {
@@ -18,7 +21,7 @@ public class GreedyLazyWorkbookLoader implements WorkbookLoader {
     private SpreadsheetConstants spreadsheetConstants;
 
     @Override
-    public Workbook getWorkbook() {
+    public synchronized Workbook getWorkbook() {
         if (workbook == null) {
             workbook = WorkbookLoadUtils.loadWorkbook(fileSource);
         }
@@ -50,7 +53,7 @@ public class GreedyLazyWorkbookLoader implements WorkbookLoader {
     }
 
     @Override
-    public SpreadsheetConstants getSpreadsheetConstants() {
+    public synchronized SpreadsheetConstants getSpreadsheetConstants() {
         if (spreadsheetConstants == null) {
             spreadsheetConstants = new SpreadsheetConstants(getWorkbook().getSpreadsheetVersion());
         }
