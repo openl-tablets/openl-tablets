@@ -84,11 +84,7 @@ interface NewProjectModalProps {
     /** All visible projects, offered as sources for the "copy project" mode. */
     projects?: Project[]
     onClose: () => void
-    /**
-     * A project was created. Carries the created project's repository, name and, on a branch-capable
-     * repository, the branch it was created on, so the caller can open its page.
-     */
-    /** Takes the id of the new project. */
+    /** A project was created. Takes the id of the new project, so the caller can open its page. */
     onCreated: (id: string) => void
 }
 
