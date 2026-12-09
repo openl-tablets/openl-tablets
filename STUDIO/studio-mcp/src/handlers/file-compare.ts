@@ -21,14 +21,8 @@ import { DEFAULT_PAGE_SIZE } from '../schemas.js'
 import type * as Types from '../types.js'
 import { isWorkbook } from '../utils.js'
 import type { ToolHandlerExtra } from './common.js'
-import { waitForResult, type WaitOptions } from './wait.js'
-
-/** How a comparison is waited for while Studio compares the two versions. */
-const COMPARISON_WAIT: WaitOptions = {
-    timeoutMs: 60_000,
-    progressMessage: 'Comparing the two versions',
-    timeoutMessage: 'The comparison of the two versions did not end in time.',
-}
+import { COMPARISON_WAIT, differingTables, withComparison } from './comparison.js'
+import { waitForResult } from './wait.js'
 
 /** What the comparison of a file is asked for. */
 interface FileComparisonRequest {
@@ -174,17 +168,16 @@ function sideOf(request: FileComparisonRequest, version: Version): Types.Compari
 }
 
 /** A table that differs, with the sheet it is on and whether another table of the sheet has its name. */
-interface ChangedTable {
+interface DifferingTable {
     sheet: string
     table: Types.ComparisonNodeView
     twin: boolean
 }
 
 /** The tables two workbooks differ in, by sheet, the tables only pushed by rows inserted above them left out. */
-function changedTablesOf(comparison: Types.ComparisonView): ChangedTable[] {
+function changedTablesOf(comparison: Types.ComparisonView): DifferingTable[] {
     const twins = twinsOf(comparison)
-    return comparison.sheets.flatMap((sheet) => (sheet.children ?? [])
-        .filter((table) => table.status !== 'equal')
+    return comparison.sheets.flatMap((sheet) => differingTables(sheet)
         .map((table) => ({ sheet: sheet.name ?? '', table, twin: twins.has(`${sheet.name ?? ''}\n${table.name ?? ''}`) })))
 }
 
@@ -199,9 +192,9 @@ async function compareWorkbook(
     head: string[],
     extra: ToolHandlerExtra | undefined
 ): Promise<string> {
-    const id = await client.compareProjectFiles(request.projectId, sideOf(request, first), sideOf(request, second))
-    try {
-        const comparison = await waitForResult((read) => client.getComparison(id, read), COMPARISON_WAIT, extra)
+    const start = (): Promise<string> =>
+        client.compareProjectFiles(request.projectId, sideOf(request, first), sideOf(request, second))
+    return withComparison(client, start, async (comparison, id) => {
         const tables = changedTablesOf(comparison)
         if (tables.length === 0) {
             // Studio writes a whole workbook anew on every save, so a file changed and changed back is still modified
@@ -213,9 +206,7 @@ async function compareWorkbook(
         const { sheet, table, twin } = tableNamed(tables, request)
         const view = await waitForResult((read) => client.getComparisonTable(id, table.id ?? '', read), COMPARISON_WAIT, extra)
         return tableChanges(sheet, view, twin, request, head)
-    } finally {
-        await client.deleteComparison(id).catch(() => undefined)
-    }
+    }, extra)
 }
 
 /** How many tables or sheets are added, removed, changed or moved, as `2 added, 5 changed`, in that order. */
@@ -239,18 +230,18 @@ function rangeOf(table: Pick<Types.ComparisonNodeView, 'firstRange' | 'secondRan
 }
 
 /** A table with the range it stands at, as `name [B2:C6]`, which tells apart tables of one name. */
-function rangedNameOf({ table }: ChangedTable): string {
+function rangedNameOf({ table }: DifferingTable): string {
     const range = rangeOf(table)
     return range ? `${table.name ?? ''} [${range}]` : table.name ?? ''
 }
 
 /** A table after its sheet, with its range, as `Rates / name [B2:C6]`, which tells apart tables of every sheet. */
-function sheetedNameOf(changed: ChangedTable): string {
+function sheetedNameOf(changed: DifferingTable): string {
     return `${changed.sheet} / ${rangedNameOf(changed)}`
 }
 
 /** A table of the summary, with its range when another table of the sheet has its name, as the versions of a rule. */
-function summaryNameOf(changed: ChangedTable): string {
+function summaryNameOf(changed: DifferingTable): string {
     return changed.twin ? rangedNameOf(changed) : changed.table.name ?? ''
 }
 
@@ -261,7 +252,7 @@ function summaryNameOf(changed: ChangedTable): string {
  */
 function workbookSummary(
     comparison: Types.ComparisonView,
-    tables: ChangedTable[],
+    tables: DifferingTable[],
     request: FileComparisonRequest,
     head: string[]
 ): string {
@@ -299,9 +290,9 @@ function shortNameOf(header: string): string {
  * tables have, as the versions of a rule, is refused with the names that tell them apart. A table is never taken by
  * its place in the comparison, which another table holds once the versions change between two calls.
  */
-function tableNamed(tables: ChangedTable[], { table: wanted = '', path }: FileComparisonRequest): ChangedTable {
+function tableNamed(tables: DifferingTable[], { table: wanted = '', path }: FileComparisonRequest): DifferingTable {
     const name = wanted.toLowerCase()
-    const named = (changed: ChangedTable): boolean => {
+    const named = (changed: DifferingTable): boolean => {
         const header = changed.table.name ?? ''
         return [sheetedNameOf(changed), rangedNameOf(changed), header, shortNameOf(header)]
             .some((candidate) => candidate.toLowerCase() === name)
