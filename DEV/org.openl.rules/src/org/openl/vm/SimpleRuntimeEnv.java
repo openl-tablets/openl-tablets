@@ -9,6 +9,7 @@ import java.util.concurrent.RecursiveAction;
 
 import lombok.Getter;
 import lombok.Setter;
+import org.jspecify.annotations.Nullable;
 
 import org.openl.IOpenRunner;
 import org.openl.rules.context.RulesRuntimeContextFactory;
@@ -107,8 +108,8 @@ public class SimpleRuntimeEnv implements IRuntimeEnv {
     }
 
     @Override
-    public Object getThis() {
-        return thisStack.peek();
+    public @Nullable Object getThis() {
+        return fromStack(thisStack.peek());
     }
 
     @Override
@@ -117,8 +118,13 @@ public class SimpleRuntimeEnv implements IRuntimeEnv {
     }
 
     @Override
-    public Object popThis() {
-        return thisStack.pop();
+    public @Nullable Object popThis() {
+        return fromStack(thisStack.pop());
+    }
+
+    // The stack cannot hold null, so a null target is kept as NULL_THIS
+    private static @Nullable Object fromStack(@Nullable Object thisObject) {
+        return thisObject == NULL_THIS ? null : thisObject;
     }
 
     @Override
@@ -127,8 +133,8 @@ public class SimpleRuntimeEnv implements IRuntimeEnv {
     }
 
     @Override
-    public void pushThis(Object thisObject) {
-        thisStack.push(thisObject == null ? NULL_THIS : thisObject); // To prevent NPE
+    public void pushThis(@Nullable Object thisObject) {
+        thisStack.push(thisObject == null ? NULL_THIS : thisObject);
     }
 
     @Override
