@@ -12,7 +12,7 @@ import org.openl.exception.OpenLRuntimeException;
 class MatchExpressionTest {
 
     @ParameterizedTest
-    @CsvSource({"LE, <=", "GT, >=", "EQ, ==", "CONTAINS, =="})
+    @CsvSource({"LE, <=", "GE, >=", "EQ, ==", "CONTAINS, =="})
     void testMatchExpression(String operationNameTest, String operationTest) {
         var contextAttributeTest = "contextAttributeTest";
         var matchExpressionStr = "%s(%s)".formatted(operationNameTest, contextAttributeTest);

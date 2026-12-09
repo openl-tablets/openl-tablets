@@ -12,7 +12,7 @@ import org.openl.util.StringUtils;
  *
  * <p>
  * It is written as {@code <operationName>(<contextAttribute>)}, for example {@code le(currentDate)}. The operation
- * name is one of {@code LT}, {@code LE}, {@code GT}, {@code GE}, {@code EQ} and {@code CONTAINS}, in any case.
+ * name is one of {@code LE}, {@code GE}, {@code EQ} and {@code CONTAINS}, in any case.
  */
 @Getter
 public class MatchingExpression {
@@ -36,12 +36,11 @@ public class MatchingExpression {
         this.contextAttribute = matchExpressionStr.substring(openBracketIndex + 1, closeBracketIndex);
         if (operationName.isEmpty() || contextAttribute.isEmpty()) {
             throw new OpenLRuntimeException(
-                    "Wrong matching expression format. Expected: <operationName>(<contextAttribute>) or MAX|MIN(LE|GE(<contextAttribute>))");
+                    "Wrong matching expression format. Expected: <operationName>(<contextAttribute>)");
         }
         this.operation = switch (operationName) {
-            case "LT" -> "<";
             case "LE" -> "<=";
-            case "GT", "GE" -> ">=";
+            case "GE" -> ">=";
             case "EQ", "CONTAINS" -> "==";
             default -> throw new OpenLRuntimeException(
                     "Unknown match expression operation '%s'.".formatted(operationName));
