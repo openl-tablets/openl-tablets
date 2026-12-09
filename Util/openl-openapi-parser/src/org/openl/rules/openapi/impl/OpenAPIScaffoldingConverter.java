@@ -36,7 +36,7 @@ import io.swagger.v3.oas.models.media.Content;
 import io.swagger.v3.oas.models.media.IntegerSchema;
 import io.swagger.v3.oas.models.media.NumberSchema;
 import io.swagger.v3.oas.models.media.Schema;
-import io.swagger.v3.oas.models.responses.ApiResponses;
+import io.swagger.v3.oas.models.parameters.RequestBody;
 import org.apache.commons.lang3.tuple.Pair;
 
 import org.openl.rules.calc.SpreadsheetResult;
@@ -815,7 +815,7 @@ public class OpenAPIScaffoldingConverter implements OpenAPIModelConverter {
             var spreadsheetParserModel = new SpreadsheetParserModel();
             var spr = new SpreadsheetModel();
             spreadsheetParserModel.setModel(spr);
-            var pathInfo = generatePathInfo(path, operationEntry);
+            var pathInfo = generatePathInfo(openAPIRefResolver, path, operationEntry);
             spr.setPathInfo(pathInfo);
             var responseSchema = OpenLOpenAPIUtils.getUsedSchemaInResponse(openAPIRefResolver,
                     operationEntry.getValue());
@@ -863,9 +863,12 @@ public class OpenAPIScaffoldingConverter implements OpenAPIModelConverter {
         return potentialName;
     }
 
-    private PathInfo generatePathInfo(String path, Map.Entry<PathItem.HttpMethod, Operation> operationEntry) {
+    private PathInfo generatePathInfo(OpenAPIRefResolver openAPIRefResolver,
+                                      String path,
+                                      Map.Entry<PathItem.HttpMethod, Operation> operationEntry) {
         var pathInfo = new PathInfo();
-        final var operationInfo = getOperationInfo(operationEntry.getValue(), operationEntry.getKey());
+        final var operationInfo = getOperationInfo(openAPIRefResolver, operationEntry.getValue(),
+                operationEntry.getKey());
         pathInfo.setOriginalPath(path);
         pathInfo.setOperation(Optional.ofNullable(operationInfo.getMethod())
                 .map(String::toUpperCase)
@@ -932,34 +935,22 @@ public class OpenAPIScaffoldingConverter implements OpenAPIModelConverter {
         return List.of(new StepModel(OpenAPIScaffoldingConverter.RESULT, stepType.getSimpleName(), makeValue(stepType)));
     }
 
-    private OperationInfo getOperationInfo(Operation operation, PathItem.HttpMethod method) {
+    /**
+     * Reads the media types of an operation from its request body and its response, a referenced one included.
+     */
+    private OperationInfo getOperationInfo(OpenAPIRefResolver openAPIRefResolver,
+                                           Operation operation,
+                                           PathItem.HttpMethod method) {
         String consumes = null;
         String produces = null;
         if (operation != null) {
-            var requestBody = operation.getRequestBody();
-            if (requestBody != null) {
-                var content = requestBody.getContent();
-                if (CollectionUtils.isNotEmpty(content)) {
-                    consumes = chooseMediaType(content);
-                }
+            var requestBody = resolve(openAPIRefResolver, operation.getRequestBody(), RequestBody::get$ref);
+            if (requestBody != null && CollectionUtils.isNotEmpty(requestBody.getContent())) {
+                consumes = chooseMediaType(requestBody.getContent());
             }
-
-            var responses = operation.getResponses();
-            var successResponse = responses.get("200");
-            var defaultResponse = responses.get(ApiResponses.DEFAULT);
-            Content c = null;
-            if (successResponse != null) {
-                c = successResponse.getContent();
-            } else if (defaultResponse != null) {
-                c = defaultResponse.getContent();
-            } else {
-                if (CollectionUtils.isNotEmpty(responses)) {
-                    var firstResponse = responses.values().iterator().next();
-                    c = firstResponse.getContent();
-                }
-            }
-            if (CollectionUtils.isNotEmpty(c)) {
-                produces = chooseMediaType(c);
+            var response = OpenLOpenAPIUtils.getResponse(openAPIRefResolver, operation.getResponses());
+            if (response != null && CollectionUtils.isNotEmpty(response.getContent())) {
+                produces = chooseMediaType(response.getContent());
             }
         }
         return new OperationInfo(method.name(), produces, consumes);

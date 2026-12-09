@@ -139,8 +139,12 @@ class OpenAPIConverterTest {
         assertTrue(optionalRequestModel.isPresent());
         var requestModel = optionalRequestModel.get();
         assertEquals(1, requestModel.getFields().size());
-    }
 
+        // The media types come from the referenced request body and response
+        var pathInfo = projectModel.getSpreadsheetResultModels().getFirst().getPathInfo();
+        assertEquals("application/json", pathInfo.getConsumes());
+        assertEquals("application/json", pathInfo.getProduces());
+    }
     @Test
     @Disabled("Since the Swagger update of EPBDS-14145 a oneOf request is spread into the fields of its alternatives")
     void testOneAndAnyOfRequest() throws IOException {
