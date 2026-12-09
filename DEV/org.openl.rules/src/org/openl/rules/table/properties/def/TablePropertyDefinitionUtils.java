@@ -253,8 +253,9 @@ public final class TablePropertyDefinitionUtils {
             mergedGlobalProperties.put(key, v1);
         } else if (v1 instanceof Comparable comparable && v2 instanceof Comparable && v1.getClass() == v2.getClass()) {
             mergedGlobalProperties.put(key, comparable.compareTo(v2) < 0 ? v1 : v2);
+        } else {
+            throw new IllegalStateException("Failed to merge global properties.");
         }
-        throw new IllegalStateException("Failed to merge global properties.");
     }
 
     public static ITableProperties buildGlobalTableProperties() {
