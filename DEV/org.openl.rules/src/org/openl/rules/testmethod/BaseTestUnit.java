@@ -81,7 +81,7 @@ public class BaseTestUnit implements ITestUnit {
      */
     private TestStatus compareResult(Object expectedError, Object expectedResult, Object actualResult) {
         if (actualError != null) {
-            return compareError(expectedError, expectedResult, actualResult);
+            return compareError(expectedError, expectedResult);
         }
         if (expectedError != null) {
             var results = new ComparedResult(null, expectedError, actualResult, TR_NEQ);
@@ -94,7 +94,7 @@ public class BaseTestUnit implements ITestUnit {
     /**
      * Compares the expected error with the error thrown by the tested method.
      */
-    private TestStatus compareError(Object expectedError, Object expectedResult, Object actualResult) {
+    private TestStatus compareError(Object expectedError, Object expectedResult) {
         String oldStyleMessage = switch (expectedError) {
             case null -> null;
             case UserErrorOpenClass.Entry e -> e.get().toString();
@@ -104,7 +104,7 @@ public class BaseTestUnit implements ITestUnit {
         if (!(rootCause instanceof OpenLUserRuntimeException || rootCause instanceof OutsideOfValidDomainException)) {
             var results = new ComparedResult(null,
                     expectedError == null ? expectedResult : expectedError,
-                    rootCause == null ? actualResult : rootCause.getMessage(),
+                    rootCause.getMessage(),
                     TR_EXCEPTION);
 
             addComparisonResult(results);
