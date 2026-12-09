@@ -73,14 +73,14 @@ public final class DimensionPropertiesMethodKey {
     @Override
     public int hashCode() {
         if (hashCode == 0) {
-            String[] dimensionalPropertyNames = TablePropertyDefinitionUtils.getDimensionalTablePropertiesNames();
-            var methodProperties = PropertiesHelper.getMethodProperties(method);
             var hash = new MethodKey(method).hashCode();
-            if (methodProperties != null) {
-                for (String dimensionalPropertyName : dimensionalPropertyNames) {
-                    var property = methodProperties.get(dimensionalPropertyName);
-                    hash = 31 * hash + (property instanceof Object[] os ? Arrays.deepHashCode(os)
-                            : Objects.hashCode(property));
+            var properties = PropertiesHelper.getTableProperties(method);
+            if (properties != null) {
+                // the order of the properties and those without a value do not matter, as in equals
+                for (var property : properties.getAllDimensionalProperties().entrySet()) {
+                    if (!isEmpty(property.getValue())) {
+                        hash += property.getKey().hashCode() ^ Arrays.deepHashCode(new Object[]{property.getValue()});
+                    }
                 }
             }
             hashCode = hash;
