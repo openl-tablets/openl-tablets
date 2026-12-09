@@ -1148,7 +1148,7 @@ public class ProjectFilesServiceImpl implements ProjectFilesService {
         return !isProtected(root, path) && !isIgnored(root, path);
     }
 
-    private AProjectArtefact findArtefactByPath(AProjectFolder rootFolder, String path) {
+    private static @Nullable AProjectArtefact findArtefactByPath(AProjectFolder rootFolder, String path) {
         var segments = path.split("/");
         AProjectArtefact current = rootFolder;
         for (String segment : segments) {
@@ -1219,28 +1219,14 @@ public class ProjectFilesServiceImpl implements ProjectFilesService {
         return out;
     }
 
-    private AProjectFolder resolveBaseFolder(AProjectFolder folder, FileCriteriaQuery query) {
+    private static AProjectFolder resolveBaseFolder(AProjectFolder folder, FileCriteriaQuery query) {
         if (StringUtils.isBlank(query.basePath())) {
             return folder;
         }
-        AProjectArtefact artefact = null;
-        try {
-            for (var segment : query.basePath().split("/")) {
-                artefact = folder.getArtefact(segment);
-                if (artefact == null || !artefact.isFolder()) {
-                    artefact = null;
-                    break;
-                }
-                folder = (AProjectFolder) artefact;
-            }
-        } catch (ProjectException e) {
-            log.debug("Failed to resolve base folder path '{}'", query.basePath(), e);
-            artefact = null;
+        if (findArtefactByPath(folder, query.basePath()) instanceof AProjectFolder base) {
+            return base;
         }
-        if (artefact == null || !artefact.isFolder()) {
-            throw new BadRequestException("file.base-path.not-folder.message", new Object[]{query.basePath()});
-        }
-        return (AProjectFolder) artefact;
+        throw new BadRequestException("file.base-path.not-folder.message", new Object[]{query.basePath()});
     }
 
     /**
