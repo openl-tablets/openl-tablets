@@ -8,6 +8,7 @@ import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 import org.junit.jupiter.api.Test;
 
@@ -140,5 +141,20 @@ class ProjectDescriptorNameAdaptorTest {
         assertTrue(adaptor.accept(Path.of("rules.xml")));
         assertTrue(adaptor.accept(Path.of("/rules.xml")));
         assertFalse(adaptor.accept(Path.of("nested/rules.xml")));
+    }
+
+    @Test
+    void closesTheStreamItIsGiven() throws IOException {
+        var closed = new AtomicBoolean();
+        var source = new ByteArrayInputStream(RULES_XML.getBytes(StandardCharsets.UTF_8)) {
+            @Override
+            public void close() {
+                closed.set(true);
+            }
+        };
+
+        new ProjectDescriptorNameAdaptor("Renamed").apply(source).close();
+
+        assertTrue(closed.get());
     }
 }

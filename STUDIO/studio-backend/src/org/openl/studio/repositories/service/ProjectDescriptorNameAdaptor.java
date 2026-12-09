@@ -47,7 +47,10 @@ public class ProjectDescriptorNameAdaptor implements FileAdaptor {
 
     @Override
     public InputStream apply(InputStream inputStream) throws IOException {
-        var originalBytes = inputStream.readAllBytes();
+        byte[] originalBytes;
+        try (inputStream) {
+            originalBytes = inputStream.readAllBytes();
+        }
         try {
             var projectDescriptor = ProjectDescriptor.read(new ByteArrayInputStream(originalBytes));
             if (projectName.equals(projectDescriptor.getName())) {
