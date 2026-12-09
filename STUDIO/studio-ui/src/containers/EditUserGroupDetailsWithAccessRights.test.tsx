@@ -693,6 +693,43 @@ describe('EditUserGroupDetailsWithAccessRights', () => {
         expect(mockApiCall).not.toHaveBeenCalledWith(expect.stringContaining('/acls/repositories/roots/'), expect.anything())
     })
 
+    it('reads the roles of a group whose name needs escaping in a URL', async () => {
+        const group = { id: 1, name: 'R&D', oldName: 'R&D', description: '' }
+
+        renderComponent({ isOpenFromParent: true, group, newUser: undefined, isPrincipal: false, sid: 'R&D' })
+
+        await waitFor(() => {
+            expect(mockApiCall).toHaveBeenCalledWith('/acls/repositories?sid=R%26D')
+            expect(mockApiCall).toHaveBeenCalledWith('/acls/projects?sid=R%26D')
+            expect(mockApiCall).toHaveBeenCalledWith('/acls/repositories/roots?sid=R%26D')
+        })
+    })
+
+    it('writes the roles of a user whose name needs escaping in a URL', async () => {
+        const user = { username: 'jane+qa@corp.com', email: 'jane@corp.com', userGroups: [] }
+        mockApiCall.mockImplementation((url: string) => {
+            if (url === '/repos') return Promise.resolve([mockDesignRepo])
+            if (url.startsWith('/acls/repositories/roots?')) {
+                return Promise.resolve([{ id: 'REVTSUdO', type: 'DESIGN', role: 'MANAGER' }])
+            }
+            if (url.startsWith('/users/')) return Promise.resolve(true)
+            return Promise.resolve([])
+        })
+
+        renderComponent({ isOpenFromParent: true, user, sid: 'jane+qa@corp.com' })
+        const rootRole = await screen.findByDisplayValue('MANAGER')
+        await userEvent.clear(rootRole)
+        await userEvent.type(rootRole, 'VIEWER')
+        await userEvent.click(screen.getByText('common:btn.save'))
+
+        await waitFor(() => {
+            expect(mockApiCall).toHaveBeenCalledWith(
+                '/acls/repositories/roots/REVTSUdO?sid=jane%2Bqa%40corp.com&principal=true',
+                expect.objectContaining({ method: 'PUT' })
+            )
+        })
+    })
+
     it('refreshes user profile when editing current user', async () => {
         // The user being edited matches the logged-in user ('admin' from store mock)
         const user = {

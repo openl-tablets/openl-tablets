@@ -123,26 +123,30 @@ export const EditUserGroupDetailsWithAccessRights: React.FC<EditUserGroupDetails
 
     const [userGroups, setUserGroups] = React.useState<string[]>([])
 
+    /** The query that names the user or the group whose roles are read or written. */
+    const aclQuery = (subject?: string) =>
+        `sid=${encodeURIComponent(subject ?? '')}${isPrincipal ? '&principal=true' : ''}`
+
     const isUser = useMemo(() => {
         return newUser || user?.username
     }, [user, newUser])
 
     const fetchReposRoles = async () => {
-        const response: RepositoryRole[] = await apiCall(`/acls/repositories?sid=${sid}${isPrincipal ? '&principal=true' : ''}`)
+        const response: RepositoryRole[] = await apiCall(`/acls/repositories?${aclQuery(sid)}`)
         setDesignRepos(response.filter(repo => repo.type === RepositoryType.DESIGN))
         setDeployRepos(response.filter(repo => repo.type === RepositoryType.PROD))
         setSelectedRepositories(response.map(repo => repo.id))
     }
 
     const fetchProjectRoles = async () => {
-        const response: ProjectRole[] = await apiCall(`/acls/projects?sid=${sid}${isPrincipal ? '&principal=true' : ''}`)
+        const response: ProjectRole[] = await apiCall(`/acls/projects?${aclQuery(sid)}`)
         setProjects(response)
         setSelectedProjects(response.map(project => project.id))
     }
 
     const fetchRootRepositoryRoles = async () => {
         try {
-            const response: RepositoryRootRole[] = await apiCall(`/acls/repositories/roots?sid=${sid}${isPrincipal ? '&principal=true' : ''}`)
+            const response: RepositoryRootRole[] = await apiCall(`/acls/repositories/roots?${aclQuery(sid)}`)
             if (response) {
                 const mappedRoles = response.reduce((acc, rootRole) => {
                     acc[rootRole.type] = rootRole
@@ -299,7 +303,7 @@ export const EditUserGroupDetailsWithAccessRights: React.FC<EditUserGroupDetails
         const updated = wanted.filter(role => saved.some(r => r.id === role.id && r.role !== role.role))
 
         const headers = aclHeaders()
-        const url = (id: string) => `/acls/${resource}/${id}?sid=${sid}${isPrincipal ? '&principal=true' : ''}`
+        const url = (id: string) => `/acls/${resource}/${id}?${aclQuery(sid)}`
         const put = ({ id, role }: RoleOf) => apiCall(url(id), { method: 'PUT', headers, body: JSON.stringify({ role }) })
 
         const failures = [
@@ -329,11 +333,7 @@ export const EditUserGroupDetailsWithAccessRights: React.FC<EditUserGroupDetails
 
         const generateRootURL = (type: RepositoryType) => {
             const rootId = rootRepositoryRoles[type]?.id || ROOT_REPOSITORY_ID_MAP[type]
-            let url = `/acls/repositories/roots/${rootId}?sid=${sid}`
-            if (isPrincipal) {
-                url += '&principal=true'
-            }
-            return url
+            return `/acls/repositories/roots/${rootId}?${aclQuery(sid)}`
         }
 
         const syncRootRole = async (type: RepositoryType, value?: RootRoleFormValue): Promise<void> => {
