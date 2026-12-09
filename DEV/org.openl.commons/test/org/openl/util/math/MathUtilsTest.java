@@ -37,6 +37,14 @@ class MathUtilsTest {
     }
 
     @Test
+    void medianOfLargeDoublesDoesNotOverflow() {
+        assertEquals(1.7e308, MathUtils.median(new double[]{1.7e308, 1.7e308}));
+        assertEquals(1.6e308, MathUtils.median(new Double[]{1e308, 1.5e308, 1.7e308, 1.79e308}));
+        assertEquals(-1.7e308, MathUtils.median(new double[]{-1.7e308, -1.7e308}));
+        assertEquals(Double.POSITIVE_INFINITY, MathUtils.median(new double[]{1.7e308, Double.POSITIVE_INFINITY}));
+    }
+
+    @Test
     void testMedianShort() {
         short[] values = {4, 4, 1, 7, 2};
         assertEquals(4.0, MathUtils.median(values), 0.1);

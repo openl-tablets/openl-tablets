@@ -293,7 +293,12 @@ public final class MathUtils {
 
     // The mean of the decimals the values show, rounded once, as the average of Double values is
     private static double decimalMean(double a, double b) {
-        return DecimalArithmetic.add(a, b) * 0.5;
+        var sum = DecimalArithmetic.add(a, b);
+        if (Double.isInfinite(sum) && Double.isFinite(a) && Double.isFinite(b)) {
+            // The sum overflows, the halves do not: they are exact at that magnitude, so the mean is rounded once
+            return a * 0.5 + b * 0.5;
+        }
+        return sum * 0.5;
     }
 
     // Float values compute in binary
