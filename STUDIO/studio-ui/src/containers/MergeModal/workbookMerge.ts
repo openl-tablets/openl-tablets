@@ -245,9 +245,9 @@ export interface RowWindow {
 
 /**
  * The rows around the cells both branches changed differently, the same in every version of the table and in the table
- * merged cell by cell: they hold the table at one size whenever such cells are known. None when the table has no such
- * cells, or a version or the merged table has another size, so the table is shown whole. A table is shown whole as
- * well when the window would leave out fewer than five rows.
+ * merged cell by cell: they hold the table at one size whenever such cells are known. None when the rows the server
+ * sends hold no such cells, or a version or the merged table has another size, so the table is shown whole. A table is
+ * shown whole as well when the window would leave out fewer than five rows.
  *
  * The window starts no lower than a row whose cells all begin in it, so no merged cell is cut at its top.
  */
@@ -263,7 +263,8 @@ export const conflictWindowOf = (table: ConflictTable): RowWindow | undefined =>
         ...sized.cells.flatMap((row, index) => row.some(cell => cell.cell && conflicting.has(cell.cell))
             ? [index]
             : []),
-        ...(table.merged?.conflicts ?? []).map(cell => cell.row),
+        // A conflicting cell past the rows the server sends is named above the table, not drawn in it.
+        ...(table.merged?.conflicts ?? []).map(cell => cell.row).filter(row => row < sized.cells.length),
     ]
     if (rows.length === 0) {
         return undefined

@@ -276,5 +276,36 @@ describe('workbookMerge', () => {
             expect(conflictWindowOf(tall(10))).toEqual({ from: 3, to: 7 })
             expect(conflictWindowOf(tall(9))).toBeUndefined()
         })
+
+        it('shows the whole table when its conflicts lie past the rows sent', () => {
+            const version = {
+                range: 'A1:A300',
+                cells: Array.from({ length: 10 }, (_, row) => [{ cell: `A${row + 1}`, value: row }]),
+                rows: 300,
+                changedCells: [],
+                formattingChanged: false,
+                conflictCells: ['A251'],
+            }
+            const long: ConflictTable = {
+                ...table('Rules/A1:A300'),
+                ours: version,
+                base: version,
+                merged: {
+                    range: 'A1:A300',
+                    cells: version.cells,
+                    rows: 300,
+                    changedCells: [],
+                    conflicts: [{ row: 250, column: 0, cell: 'A251', ourCell: 'A251', theirCell: 'A251', ours: {}, theirs: {} }],
+                },
+            }
+
+            expect(conflictWindowOf(long)).toBeUndefined()
+            // A conflict among the rows sent still gets its window, whatever lies past them.
+            const near = {
+                ...long,
+                merged: { ...long.merged!, conflicts: [{ ...long.merged!.conflicts[0]!, row: 1 }, ...long.merged!.conflicts] },
+            }
+            expect(conflictWindowOf(near)).toEqual({ from: 0, to: 3 })
+        })
     })
 })
