@@ -130,7 +130,7 @@ public class XlsModuleOpenClass extends ModuleOpenClass {
     @Getter
     private final ObjectToDataOpenCastConvertor objectToDataOpenCastConvertor = new ObjectToDataOpenCastConvertor();
 
-    public final Map<CustomSpreadsheetResultOpenClassesKey, CombinedSpreadsheetResultOpenClass> combinedSpreadsheetResultOpenClasses = new HashMap<>();
+    private final Map<CustomSpreadsheetResultOpenClassesKey, CombinedSpreadsheetResultOpenClass> combinedSpreadsheetResultOpenClasses = new HashMap<>();
     /** The combined types this thread keeps apart from the modules while it binds a table alone. */
     private static final ThreadLocal<Map<CustomSpreadsheetResultOpenClassesKey, CombinedSpreadsheetResultOpenClass>>
             COMBINED_APART = new ThreadLocal<>();

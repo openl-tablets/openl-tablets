@@ -104,7 +104,7 @@ public class XlsDefinitions {
         this.dtColumnsDefinitions.add(dtColumnsDefinition);
     }
 
-    public void addAllDtColumnsDefinitions(Collection<DTColumnsDefinition> dtColumnsDefinitions) {
+    private void addAllDtColumnsDefinitions(Collection<DTColumnsDefinition> dtColumnsDefinitions) {
         for (DTColumnsDefinition dtColumnsDefinition : dtColumnsDefinitions) {
             addDtColumnsDefinition(dtColumnsDefinition);
         }

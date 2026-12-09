@@ -14,7 +14,7 @@ public class DTColumnSpreadsheetResultOpenClass extends JavaOpenClass {
 
     public static final DTColumnSpreadsheetResultOpenClass INSTANCE = new DTColumnSpreadsheetResultOpenClass();
 
-    public DTColumnSpreadsheetResultOpenClass() {
+    private DTColumnSpreadsheetResultOpenClass() {
         super(SpreadsheetResult.class);
     }
 
