@@ -712,12 +712,9 @@ public class ProjectsController {
     public TableInputView getTableInput(@ProjectId @PathVariable("projectId") RulesProject project,
                                         @PathVariable("tableId") @Parameter(description = "project.table.id.desc") String tableId,
                                         @RequestParam(value = "fromModule", required = false) @Parameter(description = "projects.table.input.param.from-module.desc") String fromModule) {
-        var moduleName = StringUtils.trimToNull(fromModule);
-        var projectModel = projectService.openProject(project, moduleName).awaitCompiled();
-        var objectMapper = objectMapperService.createObjectMapper();
-        var table = RunnableTables.require(projectModel, tableId);
-        return tableInputService.describe(projectModel, table, moduleName != null,
-                objectMapper, getInputSchemaGenerator(objectMapper));
+        var input = tableInputOf(project, tableId, fromModule);
+        return tableInputService.describe(input.model(), input.table(), input.inModule(),
+                input.objectMapper(), getInputSchemaGenerator(input.objectMapper()));
     }
 
     @GetMapping("/{projectId}/tables/{tableId}/input/cases")
@@ -726,12 +723,9 @@ public class ProjectsController {
                                                          @PathVariable("tableId") @Parameter(description = "project.table.id.desc") String tableId,
                                                          @RequestParam(value = "fromModule", required = false) @Parameter(description = "projects.table.input.param.from-module.desc") String fromModule,
                                                          @PaginationDefault(size = TEST_CASE_PAGE_SIZE) Pageable page) {
-        var moduleName = StringUtils.trimToNull(fromModule);
-        var projectModel = projectService.openProject(project, moduleName).awaitCompiled();
-        var objectMapper = objectMapperService.createObjectMapper();
-        var table = RunnableTables.require(projectModel, tableId);
-        return tableInputService.listTestCases(projectModel, table, moduleName != null,
-                page, objectMapper, getInputSchemaGenerator(objectMapper));
+        var input = tableInputOf(project, tableId, fromModule);
+        return tableInputService.listTestCases(input.model(), input.table(), input.inModule(),
+                page, input.objectMapper(), getInputSchemaGenerator(input.objectMapper()));
     }
 
     @GetMapping("/{projectId}/tables/{tableId}/input/cases/{caseId}")
@@ -740,12 +734,25 @@ public class ProjectsController {
                                           @PathVariable("tableId") @Parameter(description = "project.table.id.desc") String tableId,
                                           @PathVariable("caseId") @Parameter(description = "projects.table.input-case.param.case-id.desc") String caseId,
                                           @RequestParam(value = "fromModule", required = false) @Parameter(description = "projects.table.input.param.from-module.desc") String fromModule) {
+        var input = tableInputOf(project, tableId, fromModule);
+        return tableInputService.describeTestCase(input.model(), input.table(), input.inModule(),
+                caseId, input.objectMapper(), getInputSchemaGenerator(input.objectMapper()));
+    }
+
+    /**
+     * The table whose input is read, in the project compiled whole, or in the module named. A blank module name
+     * means the whole project.
+     */
+    private TableInput tableInputOf(RulesProject project, String tableId, @Nullable String fromModule) {
         var moduleName = StringUtils.trimToNull(fromModule);
         var projectModel = projectService.openProject(project, moduleName).awaitCompiled();
         var objectMapper = objectMapperService.createObjectMapper();
         var table = RunnableTables.require(projectModel, tableId);
-        return tableInputService.describeTestCase(projectModel, table, moduleName != null,
-                caseId, objectMapper, getInputSchemaGenerator(objectMapper));
+        return new TableInput(projectModel, table, moduleName != null, objectMapper);
+    }
+
+    /** A table whose input is read, the compiled project or module it is read in, and how its values are written. */
+    private record TableInput(ProjectModel model, IOpenLTable table, boolean inModule, ObjectMapper objectMapper) {
     }
 
     @GetMapping("/{projectId}/tables/graph")
