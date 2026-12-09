@@ -83,11 +83,9 @@ public final class DynamicInterfaceAnnotationEnhancerHelper {
                                          final String descriptor,
                                          final String signature,
                                          final String[] exceptions) {
-            if (templateClass != null) {
-                var templateMethod = findTemplateMethod(name, descriptor);
-                if (templateMethod != null) {
-                    return visitTemplateMethod(access, name, descriptor, signature, exceptions, templateMethod);
-                }
+            var templateMethod = findTemplateMethod(name, descriptor);
+            if (templateMethod != null) {
+                return visitTemplateMethod(access, name, descriptor, signature, exceptions, templateMethod);
             }
             return super.visitMethod(access, name, descriptor, signature, exceptions);
         }

@@ -118,7 +118,7 @@ public class DeployClasspathJarsBean {
     }
 
     public boolean isDone() {
-        return deployThread != null && !deployThread.isAlive();
+        return !deployThread.isAlive();
     }
 
     @PreDestroy

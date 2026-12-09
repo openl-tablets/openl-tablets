@@ -22,6 +22,7 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.function.Function;
+import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 import jakarta.ws.rs.BeanParam;
 import jakarta.ws.rs.Consumes;
@@ -94,7 +95,7 @@ import org.openl.util.generation.InterfaceTransformer;
 public final class JAXRSOpenLServiceEnhancerHelper {
 
     private static final String VALUE = "value";
-    private static final String PATH_PARAMETER = "\\{[^}]*}";
+    private static final Pattern PATH_PARAMETER = Pattern.compile("\\{[^}]*}");
     private static final String PATH_SEPARATOR = "/";
     private static final String DESCRIPTION = "description";
     private static final String RESPONSE_CODE = "responseCode";
@@ -346,7 +347,7 @@ public final class JAXRSOpenLServiceEnhancerHelper {
             if (s == null) {
                 s = "/";
             }
-            s = s.replaceAll(PATH_PARAMETER, "{}");
+            s = PATH_PARAMETER.matcher(s).replaceAll("{}");
             while (!Objects.equals(s, s.replace("//", "/"))) {
                 s = s.replace("//", "/");
             }
@@ -481,16 +482,14 @@ public final class JAXRSOpenLServiceEnhancerHelper {
                         PathParam.class,
                         PathParam::value);
                 var pathParams = annotatePathParameters(mv, originalMethod, parameterNames, usedParamNames);
-                if (!originalMethod.isAnnotationPresent(Path.class)) {
-                    var path = PATH_SEPARATOR + originalMethod.getName() + pathParams;
-                    var c = 1;
-                    while (getUsedPaths().contains(normalizePath(path))) {
-                        path = PATH_SEPARATOR + originalMethod.getName() + c++ + pathParams;
-                    }
-                    getUsedPaths().add(normalizePath(path));
-                    path = addPathAnnotation(mv, originalMethod, path);
-                    pathItem = findPathItem(path);
+                var path = PATH_SEPARATOR + originalMethod.getName() + pathParams;
+                var c = 1;
+                while (getUsedPaths().contains(normalizePath(path))) {
+                    path = PATH_SEPARATOR + originalMethod.getName() + c++ + pathParams;
                 }
+                getUsedPaths().add(normalizePath(path));
+                path = addPathAnnotation(mv, originalMethod, path);
+                pathItem = findPathItem(path);
             } else {
                 usedParamNames = getUsedValuesInParamAnnotations(originalMethod,
                         QueryParam.class,
@@ -567,7 +566,7 @@ public final class JAXRSOpenLServiceEnhancerHelper {
                                               boolean hasResponse,
                                               Class<?> returnType) {
             try {
-                String path = null;
+                String path;
                 var c = 0;
                 if (!originalMethod.isAnnotationPresent(Path.class)) {
                     path = PATH_SEPARATOR + originalMethod.getName();
@@ -576,8 +575,7 @@ public final class JAXRSOpenLServiceEnhancerHelper {
                         path = PATH_SEPARATOR + originalMethod.getName() + c;
                     }
                     getUsedPaths().add(normalizePath(path));
-                }
-                if (originalMethod.isAnnotationPresent(Path.class)) {
+                } else {
                     path = originalMethod.getAnnotation(Path.class).value();
                 }
                 var pathItem = findPathItem(path);
@@ -810,10 +808,10 @@ public final class JAXRSOpenLServiceEnhancerHelper {
 
         private PathItem findPathItem(String path) {
             if (this.openApi != null && this.openApi.getPaths() != null) {
-                path = path.replaceAll(PATH_PARAMETER, "{}");
+                path = PATH_PARAMETER.matcher(path).replaceAll("{}");
                 for (Map.Entry<String, PathItem> entry : this.openApi.getPaths().entrySet()) {
                     var k = entry.getKey();
-                    k = k.replaceAll(PATH_PARAMETER, "{}");
+                    k = PATH_PARAMETER.matcher(k).replaceAll("{}");
                     if (Objects.equals(path, k)) {
                         return entry.getValue();
                     }
