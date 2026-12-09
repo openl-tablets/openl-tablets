@@ -350,7 +350,6 @@ const cellValueSchema = z.union([scalarCellValueSchema, z.array(scalarCellValueS
     error: 'Cell value must be a string, number, boolean, null, or a one-dimensional array of those scalar values.',
 })
 
-/** The Excel formula of a cell of an edit, which names it instead of a value. */
 /** A cell of an edit names either its value or its Excel formula, as Studio refuses both. */
 const VALUE_OR_FORMULA = "A cell takes either 'value' or 'formula', not both."
 const valueOrFormula = (cell: { value?: unknown, formula?: string }): boolean =>
@@ -716,10 +715,6 @@ export const createProjectTableSchema = z.strictObject({
 // Trace Debug API Schemas (BETA) — interactive debugger
 // =============================================================================
 
-/**
- * Shaping the answer of a profiling run, which completes in a start, a step or a resume: the constant-size `profile`,
- * and the root of the call tree only when asked.
- */
 /** The input of a traced run, of a start and of a watch alike. */
 const traceInputParams = {
     testRanges: z.string().optional().describe("Test-case ranges of a test table, such as '1-3,5'; a replay does not remember them."),
@@ -727,6 +722,10 @@ const traceInputParams = {
     module: z.string().optional().describe('The module whose context to run in; usually omit.'),
 }
 
+/**
+ * Shaping the answer of a profiling run, which completes in a start, a step or a resume: the constant-size `profile`,
+ * and the root of the call tree only when asked.
+ */
 const traceProfileParams = {
     includeTree: z.boolean().optional().describe('Add the call-tree root line of a profiling run, whose uri and instance openl_expand_trace_tree takes.'),
     profileTop: z.number().int().min(1).max(500).optional().describe("How many slowest tables 'profile' lists, 20 by default."),
@@ -1081,7 +1080,3 @@ const copyMovePairSchema = {
 
 /** A copy or a move of a file within a project. */
 export const fileTransferSchema = z.strictObject(copyMovePairSchema)
-
-// =============================================================================
-// Redeploy Schema
-// =============================================================================
