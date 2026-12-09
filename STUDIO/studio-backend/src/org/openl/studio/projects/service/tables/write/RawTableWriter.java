@@ -26,7 +26,6 @@ import org.openl.rules.table.IGridRegion;
 import org.openl.rules.table.IGridTable;
 import org.openl.rules.table.IOpenLTable;
 import org.openl.rules.table.IWritableGrid;
-import org.openl.rules.table.actions.IUndoableGridTableAction;
 import org.openl.rules.table.actions.RemoveMergedRegionsAction;
 import org.openl.rules.table.actions.UndoableInsertColumnsAction;
 import org.openl.rules.table.actions.UndoableInsertRowsAction;
@@ -394,8 +393,8 @@ public class RawTableWriter extends TableWriter<RawTableView> {
         // under them move once for the whole block. A single multi-row grid insert would instead lay the block under
         // its own first rows. Do not write or merge them until the complete block exists: a later insertion inside an
         // inline merge would otherwise expand the merge and hide an existing row.
-        run(developerView, UndoableInsertRowsAction.oneAfterAnother(rows.size(), position - 1, getMetaInfoWriter(),
-                getOtherTables()));
+        UndoableInsertRowsAction.oneAfterAnother(rows.size(), position - 1, getMetaInfoWriter(), getOtherTables())
+                .doAction(developerView);
         linesInserted(true, position, rows.size());
         writeLines(developerView, rows, position, true, width, GridRegionUtils.height(developerView.getRegion()));
     }
@@ -473,7 +472,7 @@ public class RawTableWriter extends TableWriter<RawTableView> {
         requirePosition(position, 0, GridRegionUtils.height(developerView.getRegion()) - 1);
         requireLineLength(cells, GridRegionUtils.width(developerView.getRegion()), ROW_WIDTH_MESSAGE);
         prepareUpdate(developerView, List.of(PlacedLine.along(cells, position, true)));
-        writeRow(developerView, position, cells);
+        writeLine(developerView, cells, position, true);
     }
 
     private void updateColumn(int position, List<RawCellInput> cells) {
@@ -481,7 +480,7 @@ public class RawTableWriter extends TableWriter<RawTableView> {
         requirePosition(position, 0, GridRegionUtils.width(developerView.getRegion()) - 1);
         requireLineLength(cells, GridRegionUtils.height(developerView.getRegion()), COLUMN_HEIGHT_MESSAGE);
         prepareUpdate(developerView, List.of(PlacedLine.along(cells, position, false)));
-        writeColumn(developerView, position, cells);
+        writeLine(developerView, cells, position, false);
     }
 
     private void updateCell(int row, int column, @Nullable Object value, @Nullable List<RawTextMark> marks,
@@ -832,11 +831,6 @@ public class RawTableWriter extends TableWriter<RawTableView> {
         }
     }
 
-    /** Applies an action, the way every other edit of this writer is applied. */
-    private void run(IGridTable developerView, IUndoableGridTableAction action) {
-        action.doAction(developerView);
-    }
-
     private static HorizontalAlignment alignment(RawTableHorizontalAlign align) {
         return switch (align) {
             case LEFT -> HorizontalAlignment.LEFT;
@@ -852,7 +846,7 @@ public class RawTableWriter extends TableWriter<RawTableView> {
      */
     private void removeMergedRegionsIn(IGridTable developerView, IGridRegion region) {
         var removal = new RemoveMergedRegionsAction(region);
-        run(developerView, removal);
+        removal.doAction(developerView);
         mergesRemoved(removal.getRemovedRegions());
     }
 
@@ -863,16 +857,8 @@ public class RawTableWriter extends TableWriter<RawTableView> {
     private void insertBlankColumns(IGridTable developerView, int beforeColumn) {
         // the properties keep their names and values where they are
         var properties = propertyRows().keptAt(beforeColumn);
-        run(developerView, new UndoableInsertColumnsAction(1, beforeColumn, properties.from(), properties.count(),
-                getMetaInfoWriter(), getOtherTables()));
-    }
-
-    private void writeRow(IGridTable developerView, int row, List<RawCellInput> cells) {
-        writeLine(developerView, cells, row, true);
-    }
-
-    private void writeColumn(IGridTable developerView, int column, List<RawCellInput> cells) {
-        writeLine(developerView, cells, column, false);
+        new UndoableInsertColumnsAction(1, beforeColumn, properties.from(), properties.count(), getMetaInfoWriter(),
+                getOtherTables()).doAction(developerView);
     }
 
     /**
