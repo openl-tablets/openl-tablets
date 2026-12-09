@@ -417,9 +417,6 @@ public class AzureBlobRepository implements Repository {
                 // Delete all versions.
                 deleteAllByPrefix(VERSIONS_PREFIX + path);
                 deleteAllByPrefix(CONTENT_PREFIX + path);
-                synchronized (this) {
-                    commitsCache.entrySet().removeIf(e -> e.getKey().name.equals(path));
-                }
             } else {
                 // Undelete
                 final var history = listHistory(path);
