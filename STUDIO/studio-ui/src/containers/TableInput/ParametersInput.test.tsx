@@ -52,6 +52,21 @@ describe('ParametersInput', () => {
         expect(parsed(other)).toEqual({ params: { policy: {} } })
     })
 
+    it('shares the input typed as JSON with the next panel of the table', async () => {
+        const run = vi.fn()
+        const { unmount } = render(
+            <ParametersInput onChange={run} parameters={parameters} runtimeContext={runtimeContext} sharedAs="p1 table1" />)
+        await userEvent.click(screen.getByText('input.json'))
+        const text = await screen.findByTestId<HTMLTextAreaElement>('json-editor')
+        await userEvent.clear(text)
+        await userEvent.type(text, '{{"params":{{"age":5},"runtimeContext":{{"lob":"Auto"}}')
+        unmount()
+
+        const trace = vi.fn()
+        render(<ParametersInput onChange={trace} parameters={parameters} runtimeContext={runtimeContext} sharedAs="p1 table1" />)
+        expect(parsed(trace)).toEqual({ params: { age: 5 }, runtimeContext: { lob: 'Auto' } })
+    })
+
     it('starts every panel afresh when it is not told which table it belongs to', async () => {
         const first = vi.fn()
         const { unmount } = render(<ParametersInput onChange={first} parameters={parameters} />)

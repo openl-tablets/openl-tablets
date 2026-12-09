@@ -172,11 +172,28 @@ export const ParametersInput: React.FC<ParametersInputProps> = ({ parameters, ru
         }
     }, [t])
 
+    /**
+     * The form value a text gives, read the way the run reads it: nothing for a text that does not parse, and
+     * `null` for one that gives more values than the table takes.
+     */
+    const formValueOf = useCallback((json: string): Record<string, unknown> | null | undefined => {
+        const { parsed, error: parseError } = parseText(json)
+        if (parseError) {
+            return undefined
+        }
+        const input = readInput(parsed, parameters)
+        if (!input) {
+            return null
+        }
+        return runtimeContext ? { ...input.params, [CONTEXT_FIELD]: asRecord(input.context) } : input.params
+    }, [parseText, parameters, runtimeContext])
+
+    // While JSON is the input shown, the text is what the next panel gets, as long as it reads into the form.
     useEffect(() => {
         if (sharedAs !== undefined) {
-            rememberInput(sharedAs, described, value)
+            rememberInput(sharedAs, described, (mode === 'json' ? formValueOf(text) : undefined) ?? value)
         }
-    }, [sharedAs, described, value])
+    }, [sharedAs, described, mode, text, value, formValueOf])
 
     useEffect(() => {
         if (mode === 'form') {
@@ -193,16 +210,15 @@ export const ParametersInput: React.FC<ParametersInputProps> = ({ parameters, ru
         } else {
             // The text is read back into the form when it parses. A text that does not parse, or that gives more
             // values than the table takes, is kept as it is, so nothing typed is lost.
-            const { parsed, error: parseError } = parseText(text)
-            if (parseError) {
+            const read = formValueOf(text)
+            if (read === undefined) {
                 return
             }
-            const input = readInput(parsed, parameters)
-            if (!input) {
+            if (read === null) {
                 setError(t('input.tooManyValues', { count: parameters.length }))
                 return
             }
-            setValue(runtimeContext ? { ...input.params, [CONTEXT_FIELD]: asRecord(input.context) } : input.params)
+            setValue(read)
         }
         setMode(next)
     }
