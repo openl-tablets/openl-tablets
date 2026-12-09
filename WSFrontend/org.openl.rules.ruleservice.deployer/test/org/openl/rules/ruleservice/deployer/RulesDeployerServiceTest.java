@@ -1,5 +1,6 @@
 package org.openl.rules.ruleservice.deployer;
 
+import static java.nio.charset.StandardCharsets.UTF_8;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
@@ -22,6 +23,8 @@ import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
@@ -35,6 +38,7 @@ import java.util.zip.ZipOutputStream;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 import org.mockito.ArgumentCaptor;
 
 import org.openl.rules.repository.api.ChangesetType;
@@ -278,6 +282,28 @@ class RulesDeployerServiceTest {
         var emptyArchive = new ByteArrayInputStream(baos.toByteArray());
         e = assertThrows(Exception.class, () -> deployer.deploy("customName-deployment", emptyArchive, true));
         assertEquals("Cannot create a project from the given file. Zip file is empty.", e.getMessage());
+    }
+
+    @Test
+    void testDescriptorsDoNotResolveExternalEntities(@TempDir Path tempDir) throws Exception {
+        init(false);
+        var secret = Files.writeString(tempDir.resolve("secret.txt"), "leaked");
+        var doctype = "<!DOCTYPE %s [<!ENTITY x SYSTEM \"" + secret.toUri() + "\">]>";
+        var archive = new ByteArrayOutputStream();
+        try (var zip = new ZipOutputStream(archive)) {
+            zip.putNextEntry(new ZipEntry("rules.xml"));
+            zip.write((doctype.formatted("project") + "<project><name>&x;</name></project>").getBytes(UTF_8));
+            zip.putNextEntry(new ZipEntry("rules-deploy.xml"));
+            zip.write((doctype.formatted("rules-deploy") + "<rules-deploy><version>&x;</version></rules-deploy>")
+                    .getBytes(UTF_8));
+            zip.putNextEntry(new ZipEntry("Rules.xlsx"));
+            zip.write(new byte[]{1});
+        }
+
+        deployer.deploy("customName", new ByteArrayInputStream(archive.toByteArray()), true);
+
+        verify(mockedDeployRepo, times(1)).save(fileDataCaptor.capture(), any(InputStream.class));
+        assertEquals("deploy/customName/customName", fileDataCaptor.getValue().getName());
     }
 
     private void assertEPBDS_10894() throws IOException {
