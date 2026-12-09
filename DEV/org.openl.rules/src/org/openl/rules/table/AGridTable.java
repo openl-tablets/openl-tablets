@@ -52,6 +52,7 @@ public abstract class AGridTable implements IGridTable {
     @Override
     public void resetUri() {
         uri = null;
+        urlParser.set(null);
     }
 
     @Override
