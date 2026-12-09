@@ -73,7 +73,7 @@ public class CompiledOpenClass {
     }
 
     public Collection<IOpenClass> getTypes() {
-        return openClass != null ? openClass.getTypes() : null;
+        return openClass.getTypes();
     }
 
 }

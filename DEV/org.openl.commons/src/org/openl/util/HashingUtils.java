@@ -33,7 +33,7 @@ public final class HashingUtils {
         return getDigest("SHA-256");
     }
 
-    public static byte[] sha256(String data) {
+    private static byte[] sha256(String data) {
         return getSha256Digest().digest(getBytesUtf8(data));
     }
 

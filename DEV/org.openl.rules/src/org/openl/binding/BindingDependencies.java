@@ -63,13 +63,9 @@ public class BindingDependencies {
         return methods;
     }
 
-    String setToString(Set<?> set) {
-        return set.toString();
-    }
-
     @Override
     public String toString() {
-        return "Fields:\n" + setToString(fields.keySet()) + "\nMethods:\n" + setToString(methods.keySet());
+        return "Fields:\n" + fields.keySet() + "\nMethods:\n" + methods.keySet();
     }
 
     public void visit(IBoundNode node) {

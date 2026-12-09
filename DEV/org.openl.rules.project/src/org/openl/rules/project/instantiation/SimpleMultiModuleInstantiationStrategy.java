@@ -269,7 +269,7 @@ public class SimpleMultiModuleInstantiationStrategy implements RulesInstantiatio
         }
         if (params.get(OpenLCompileManager.EXTERNAL_DEPENDENCIES_KEY) != null) {
             @SuppressWarnings("unchecked")
-            List<IDependency> externalDependencies = (List<IDependency>) params
+            var externalDependencies = (Collection<? extends IDependency>) params
                     .get(OpenLCompileManager.EXTERNAL_DEPENDENCIES_KEY);
             dependencies.addAll(externalDependencies);
         }
