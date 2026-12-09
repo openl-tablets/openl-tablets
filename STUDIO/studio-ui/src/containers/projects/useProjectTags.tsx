@@ -1,9 +1,11 @@
 import { useContext, useEffect, useMemo, useState } from 'react'
+import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { Alert, Button, Tooltip, Typography } from 'antd'
 import { CheckOutlined, CloseOutlined, EditOutlined } from '@ant-design/icons'
 import { errorMessage } from '../../utils/errorMessage'
-import { readTagTypes } from '../../services/keptReads'
+import { tagTypesQuery } from '../../services/keptReads'
+import { queryClient } from '../../services/queryClient'
 import type { TagType } from '../../services/repositories'
 import { deleteFile, rootFileExists, writeRootFile } from '../../services/files'
 import { serializeTagsProperties, TAGS_FILE_NAME, type TagEntry } from '../../services/tagsProperties'
@@ -11,7 +13,7 @@ import { SuggestInput } from '../../components/SuggestInput'
 import { EditableList } from './EditableList'
 import { nameKey, sameName } from '../tags/tagNames'
 import { inTagTypeOrder, PublishTagTypes, TagTypeOrder } from '../tags/tagOrder'
-import { useReadAgain } from '../../hooks/useReadAgain'
+import { useRefetchOn } from '../../hooks/useRefetchOn'
 import { useStyles } from './useProjectTags.styles'
 
 /** The styles of the tags section, read once by the section and handed down to each tag it draws. */
@@ -87,11 +89,11 @@ export const useProjectTags = ({ projectId, tags, canEdit, onSaved }: ProjectTag
     const { styles, cx } = ui
     const [editing, setEditing] = useState(false)
     const [entries, setEntries] = useState<TagEntry[]>([])
-    // Null until the configured tag types are read, and when they cannot be: nothing is checked then.
-    const [tagTypes, setTagTypes] = useState<TagType[] | null>(null)
     const [saving, setSaving] = useState(false)
     const [error, setError] = useState<string | null>(null)
 
+    // Null until the configured tag types are read, and when they cannot be: nothing is checked then.
+    const { data: tagTypes = null, dataUpdatedAt, refetch } = useQuery(tagTypesQuery, queryClient)
     const types = tagTypes ?? []
     // On the projects screen the tags follow the order the whole screen shares, so a refresh of the list reaches them
     // too; elsewhere they follow the read of this section.
@@ -113,19 +115,13 @@ export const useProjectTags = ({ projectId, tags, canEdit, onSaved }: ProjectTag
     // when nothing was, and the tags are still shown and edited.
     // What is read is handed to the projects screen too, so its rail and tree follow the same order.
     const publish = useContext(PublishTagTypes)
-    const typesReadAgain = useReadAgain(projectId)
+    useRefetchOn(tagTypesQuery.queryKey, refetch, editing)
+    // Every read is handed on, even one that found the same names: it is the latest the projects screen knows of.
     useEffect(() => {
-        let cancelled = false
-        readTagTypes({ fresh: typesReadAgain() })
-            .then(read => {
-                if (!cancelled) {
-                    setTagTypes(read)
-                    publish(read.map(type => type.name))
-                }
-            })
-            .catch(() => undefined)
-        return () => { cancelled = true }
-    }, [editing, publish, typesReadAgain])
+        if (tagTypes !== null) {
+            publish(tagTypes.map(type => type.name))
+        }
+    }, [tagTypes, dataUpdatedAt, publish])
 
     const startEditing = () => {
         setError(null)
