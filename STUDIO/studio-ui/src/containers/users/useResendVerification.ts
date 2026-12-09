@@ -36,7 +36,7 @@ export const useResendVerification = (username: string | undefined) => {
         }
         setSending(true)
         try {
-            await apiCall(`/mail/send/${username}`, { method: 'POST' }, { throwError: true })
+            await apiCall(`/mail/send/${encodeURIComponent(username)}`, { method: 'POST' }, { throwError: true })
             notification.success({ title: t('users:verification_email_sent') })
             setCooldown(COOLDOWN)
         } catch (error) {

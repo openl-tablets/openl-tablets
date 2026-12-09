@@ -73,7 +73,7 @@ describe('UserDetailsTab', () => {
             },
         } as UserProfile
 
-        const renderProfile = () => render(
+        const renderProfile = (user: UserProfile = profile) => render(
             <AntApp>
                 <SystemContext.Provider
                     value={{
@@ -87,17 +87,17 @@ describe('UserDetailsTab', () => {
                 >
                     <Form
                         initialValues={{
-                            username: profile.username,
-                            email: profile.email,
-                            firstName: profile.firstName,
-                            lastName: profile.lastName,
-                            displayName: profile.displayName,
+                            username: user.username,
+                            email: user.email,
+                            firstName: user.firstName,
+                            lastName: user.lastName,
+                            displayName: user.displayName,
                             displayNameSelect: DisplayUserName.FirstLast,
                         }}
                     >
                         <UserDetailsTab
                             displayPasswordField={false}
-                            userProfile={profile}
+                            userProfile={user}
                         />
                     </Form>
                 </SystemContext.Provider>
@@ -115,6 +115,17 @@ describe('UserDetailsTab', () => {
             expect(apiCall).toHaveBeenCalledExactlyOnceWith('/mail/send/jdoe', { method: 'POST' }, { throwError: true })
             // The email just sent is not sent again until the pause is over.
             await waitFor(() => expect(resend).toBeDisabled())
+        })
+
+        it('resends the email of a user whose name needs escaping in a URL', async () => {
+            apiCall.mockResolvedValue(undefined)
+            renderProfile({ ...profile, username: 'j#doe' })
+
+            const resend = await screen.findByRole('button', { name: 'users:resend_verification_email' })
+            await waitFor(() => expect(resend).toBeEnabled())
+            await userEvent.click(resend)
+
+            expect(apiCall).toHaveBeenCalledExactlyOnceWith('/mail/send/j%23doe', { method: 'POST' }, { throwError: true })
         })
 
         it('keeps the email of the user, not changes to other fields, for the resend', async () => {

@@ -551,7 +551,7 @@ export const EditUserGroupDetailsWithAccessRights: React.FC<EditUserGroupDetails
             }
         }
 
-        const url = isNewUser ? '/users' : `/users/${userData.username}`
+        const url = isNewUser ? '/users' : `/users/${encodeURIComponent(userData.username)}`
 
         const response = await apiCall(url, jsonRequest('PUT', updatedUser))
 

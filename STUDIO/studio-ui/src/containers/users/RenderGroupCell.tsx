@@ -54,7 +54,7 @@ export const RenderGroupCell: FC<RenderGroupCellProps> = ({
     const [notMatchedExternalGroups, setNotMatchedExternalGroups] = React.useState<string[] | null>(null)
 
     const fetchExternalUserGroupsNotMatched = async () => {
-        const response: string[] = await apiCall(`/users/${username}/groups/external?matched=false`)
+        const response: string[] = await apiCall(`/users/${encodeURIComponent(username)}/groups/external?matched=false`)
         setNotMatchedExternalGroups(response)
     }
 

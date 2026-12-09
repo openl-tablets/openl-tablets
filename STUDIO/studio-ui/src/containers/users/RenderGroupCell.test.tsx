@@ -54,4 +54,24 @@ describe('RenderGroupCell', () => {
         expect(apiCall).toHaveBeenCalledTimes(2)
         expect(apiCall).toHaveBeenCalledWith('/users/jdoe/groups/external?matched=false')
     })
+
+    it('reads the unmatched groups of a user whose name needs escaping in a URL', async () => {
+        vi.mocked(apiCall).mockResolvedValue(['external-a'])
+        render(
+            <RenderGroupCell
+                groups={[]}
+                notMatchedExternalGroupsCount={1}
+                onCloseEditDrawer={vi.fn()}
+                reloadGroups={vi.fn()}
+                reloadUsers={vi.fn()}
+                userGroups={[]}
+                username="jane doe#1"
+            />
+        )
+
+        await userEvent.click(screen.getByText('+1'))
+
+        expect(await screen.findByText('external-a')).toBeInTheDocument()
+        expect(apiCall).toHaveBeenCalledWith('/users/jane%20doe%231/groups/external?matched=false')
+    })
 })

@@ -73,7 +73,7 @@ export const Users: React.FC = () => {
             title: t('users:confirm_deletion'),
             content: t('users:confirm_delete_user'),
             onOk: () => {
-                void apiCall(`/users/${username}`, {
+                void apiCall(`/users/${encodeURIComponent(username)}`, {
                     method: 'DELETE',
                 })
                     .then(fetchUsers)

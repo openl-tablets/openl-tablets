@@ -748,6 +748,16 @@ describe('EditUserGroupDetailsWithAccessRights', () => {
         })
     })
 
+    it('saves a user whose name needs escaping in a URL', async () => {
+        renderComponent({ isOpenFromParent: true, user: { username: 'qa/1#x', userGroups: [] }, sid: 'qa/1#x' })
+
+        await userEvent.click(await screen.findByText('common:btn.save'))
+
+        await waitFor(() => {
+            expect(mockApiCall).toHaveBeenCalledWith('/users/qa%2F1%23x', expect.objectContaining({ method: 'PUT' }))
+        })
+    })
+
     it('keeps the drawer open and says so when a role cannot be written', async () => {
         const user = { username: 'testuser', email: 'test@test.com', userGroups: [] }
         const onClose = vi.fn()

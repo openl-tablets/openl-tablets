@@ -446,6 +446,18 @@ describe('Users', () => {
         })
     })
 
+    it('deletes a user whose name needs escaping in a URL', async () => {
+        mockApiCall.mockResolvedValue([{ ...mockUsers[1], username: 'qa/1#x' }])
+        renderUsers()
+        await userEvent.click(await screen.findByRole('button', { name: /delete/i }))
+        const onOk = vi.mocked(Modal.confirm).mock.calls[0]![0].onOk
+        await act(async () => {
+            await onOk!()
+        })
+
+        expect(mockApiCall).toHaveBeenCalledWith('/users/qa%2F1%23x', expect.objectContaining({ method: 'DELETE' }))
+    })
+
     it('renders admin username as bold', async () => {
         await act(async () => {
             renderUsers()
