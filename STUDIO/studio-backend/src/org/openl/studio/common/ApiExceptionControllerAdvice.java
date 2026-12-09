@@ -68,23 +68,17 @@ public class ApiExceptionControllerAdvice extends ResponseEntityExceptionHandler
 
     @ExceptionHandler(ValidationException.class)
     public ResponseEntity<ValidationError> handleAllRestRuntimeExceptions(ValidationException e, WebRequest request) {
-        var code = Optional.ofNullable(AnnotationUtils.findAnnotation(e.getClass(), ResponseStatus.class))
-                .map(ResponseStatus::code)
-                .orElse(HttpStatus.BAD_REQUEST);
         return buildErrorResponse(e,
                 (ValidationError) exceptionMappingService.processException(e),
-                new HttpHeaders(),
-                code,
+                HttpStatus.BAD_REQUEST,
                 request);
     }
 
     @ExceptionHandler(ConstraintViolationException.class)
     public ResponseEntity<ValidationError> handleConstraintViolationException(ConstraintViolationException e, WebRequest request) {
-        var code = HttpStatus.BAD_REQUEST;
         return buildErrorResponse(e,
                 (ValidationError) exceptionMappingService.processException(e),
-                new HttpHeaders(),
-                code,
+                HttpStatus.BAD_REQUEST,
                 request);
     }
 
@@ -95,7 +89,7 @@ public class ApiExceptionControllerAdvice extends ResponseEntityExceptionHandler
         if (httpStatus == HttpStatus.FORBIDDEN) {
             recordDenial(request, error);
         }
-        return buildErrorResponse(e, error, new HttpHeaders(), httpStatus, request);
+        return buildErrorResponse(e, error, httpStatus, request);
     }
 
     /**
@@ -305,13 +299,12 @@ public class ApiExceptionControllerAdvice extends ResponseEntityExceptionHandler
 
     private <T extends BaseError> ResponseEntity<T> buildErrorResponse(Exception e,
                                                                        T body,
-                                                                       HttpHeaders headers,
                                                                        HttpStatusCode status,
                                                                        WebRequest request) {
         if (HttpStatus.INTERNAL_SERVER_ERROR == status) {
             request.setAttribute(WebUtils.ERROR_EXCEPTION_ATTRIBUTE, e, RequestAttributes.SCOPE_REQUEST);
         }
-        return new ResponseEntity<>(body, headers, status);
+        return new ResponseEntity<>(body, status);
     }
 
     @Override
@@ -320,8 +313,8 @@ public class ApiExceptionControllerAdvice extends ResponseEntityExceptionHandler
                                                                   HttpHeaders headers,
                                                                   HttpStatusCode status,
                                                                   WebRequest request) {
-        if (ex.getCause() instanceof ConversionFailedException) {
-            return (ResponseEntity<Object>) handleConversionFailedException((ConversionFailedException) ex.getCause(), request);
+        if (ex.getCause() instanceof ConversionFailedException cause) {
+            return (ResponseEntity<Object>) handleConversionFailedException(cause, request);
         }
         var handledEx = super.handleTypeMismatch(ex, headers, status, request);
         if (handledEx == null) {

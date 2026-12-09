@@ -48,16 +48,11 @@ public class ExceptionMappingService {
         return switch (ex) {
             case ConversionFailedException error when error.getCause() instanceof RestRuntimeException rex ->
                     processRestRuntimeException(rex);
-            case ValidationException error -> {
-                var code = Optional.ofNullable(AnnotationUtils.findAnnotation(error.getClass(), ResponseStatus.class))
-                        .map(ResponseStatus::code)
-                        .orElse(HttpStatus.BAD_REQUEST);
-                yield handleBindingResult(code, error.getBindingResult());
-            }
+            case ValidationException error -> handleBindingResult(error.getBindingResult());
             case ConstraintViolationException error ->
                     handleConstraintViolations(error.getConstraintViolations());
             case MethodArgumentNotValidException error ->
-                    handleBindingResult(HttpStatus.BAD_REQUEST, error.getBindingResult());
+                    handleBindingResult(error.getBindingResult());
             case RestRuntimeException error -> processRestRuntimeException(error);
             case TypeMismatchException error -> handleTypeMismatchException(error);
             case Exception error when isSecurityException(error) -> mapCommonException(HttpStatus.FORBIDDEN, error);
@@ -98,13 +93,13 @@ public class ExceptionMappingService {
         return ex.getPropertyName();
     }
 
-    private ValidationError handleBindingResult(HttpStatusCode status, BindingResult bindingResult) {
+    private ValidationError handleBindingResult(BindingResult bindingResult) {
         var builder = new ValidationError.Builder();
         if (bindingResult.getGlobalErrorCount() == 1 && !bindingResult.hasFieldErrors()) {
             builder.code(buildErrorCode(bindingResult.getGlobalError().getCode()))
                     .message(resolveLocalMessage(bindingResult.getGlobalError()));
         } else {
-            builder.message(HttpStatus.resolve(status.value()).getReasonPhrase());
+            builder.message(HttpStatus.BAD_REQUEST.getReasonPhrase());
             if (bindingResult.hasFieldErrors()) {
                 bindingResult.getFieldErrors()
                         .stream()
