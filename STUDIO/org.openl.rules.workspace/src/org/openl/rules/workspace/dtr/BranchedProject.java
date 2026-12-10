@@ -66,7 +66,7 @@ public record BranchedProject(String name,
      * <p>The base branch is the ref as the repository spells it, so a branch whose name differs only in casing is
      * another branch.
      */
-    public boolean inBaseBranch() {
+    boolean inBaseBranch() {
         return entries.containsKey(baseBranch);
     }
 

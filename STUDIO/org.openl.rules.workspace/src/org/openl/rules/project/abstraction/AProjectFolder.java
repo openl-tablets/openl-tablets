@@ -79,7 +79,7 @@ public class AProjectFolder extends AProjectArtefact implements IProjectFolder {
         return artefact;
     }
 
-    public void deleteArtefact(String name) throws ProjectException {
+    void deleteArtefact(String name) throws ProjectException {
         getProject().tryLockOrThrow();
 
         getArtefact(name).delete();

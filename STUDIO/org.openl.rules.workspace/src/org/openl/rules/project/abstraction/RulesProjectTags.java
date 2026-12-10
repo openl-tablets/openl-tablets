@@ -10,7 +10,7 @@ import java.util.Map;
 import org.openl.rules.common.ProjectException;
 import org.openl.util.PropertiesUtils;
 
-public class RulesProjectTags extends ProjectTags {
+class RulesProjectTags extends ProjectTags {
 
     public RulesProjectTags(AProject project) {
         super(project);

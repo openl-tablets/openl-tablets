@@ -12,7 +12,7 @@ import org.openl.rules.project.abstraction.IProjectFolder;
 import org.openl.rules.repository.api.FileData;
 import org.openl.util.FileUtils;
 
-public class LocalProjectFolder extends ALocalProjectArtefact implements IProjectFolder {
+class LocalProjectFolder extends ALocalProjectArtefact implements IProjectFolder {
 
     @Getter
     private final FileData data;

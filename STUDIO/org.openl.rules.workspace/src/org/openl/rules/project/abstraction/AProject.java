@@ -589,7 +589,7 @@ public class AProject extends AProjectFolder implements IProject {
      * Override folder structure. For example FileSystemRepository by default contains projects as folders. But
      * sometimes it can contain projects as zips (See an example in FileSystemDataSource).
      */
-    public void overrideFolderStructure(Boolean folderStructure) {
+    void overrideFolderStructure(Boolean folderStructure) {
         this.folderStructure = folderStructure;
     }
 
