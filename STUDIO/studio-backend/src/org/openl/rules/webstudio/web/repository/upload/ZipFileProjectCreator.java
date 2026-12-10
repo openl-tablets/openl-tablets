@@ -57,18 +57,20 @@ public class ZipFileProjectCreator extends AProjectCreator {
         this.comment = comment;
 
         uploadedFile = FileTool.toTempFile(uploadedFileStream, uploadedFileName);
-        charset = zipCharsetDetector.detectCharset(new ZipFromFile(uploadedFile));
-        if (charset == null) {
-            throw new IOException("Cannot detect a charset for the zip file");
+        if (uploadedFile == null) {
+            throw new IOException("Cannot store the uploaded zip file.");
         }
-
-        if (isEmptyZip(uploadedFile)) {
-            throw new IOException("Cannot create a project from the given file. Zip file is empty.");
-        }
-
+        // The caller has no creator to destroy when this constructor fails, so a refused archive is deleted here.
         try {
+            charset = zipCharsetDetector.detectCharset(new ZipFromFile(uploadedFile));
+            if (charset == null) {
+                throw new IOException("Cannot detect a charset for the zip file");
+            }
+            if (isEmptyZip(uploadedFile)) {
+                throw new IOException("Cannot create a project from the given file. Zip file is empty.");
+            }
             this.zipFile = new ZipFile(uploadedFile, charset);
-        } catch (IOException e) {
+        } catch (IOException | RuntimeException e) {
             destroy();
             throw e;
         }

@@ -1,6 +1,7 @@
 package org.openl.rules.webstudio.web.repository.upload;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.mockConstruction;
@@ -10,7 +11,10 @@ import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.Map;
+import java.util.UUID;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipOutputStream;
 
@@ -51,6 +55,29 @@ class ZipFileProjectCreatorTest {
             assertEquals("Size of the file rules/Main.xlsx is more than 1000 MB.", refused.getMessage());
         } finally {
             creator.destroy();
+        }
+    }
+
+    @Test
+    void deletesTheUploadOfAnEmptyArchive() throws Exception {
+        var empty = new ByteArrayOutputStream();
+        new ZipOutputStream(empty).close();
+        var upload = "empty-" + UUID.randomUUID();
+
+        var refused = assertThrows(IOException.class, () -> new ZipFileProjectCreator(mock(Repository.class),
+                upload,
+                new ByteArrayInputStream(empty.toByteArray()),
+                "Project",
+                "",
+                mock(UserWorkspace.class),
+                "Create Project",
+                path -> true,
+                new ZipCharsetDetector(new String[]{"UTF-8"}, path -> true),
+                Map.of()));
+
+        assertEquals("Cannot create a project from the given file. Zip file is empty.", refused.getMessage());
+        try (var left = Files.list(Path.of(System.getProperty("java.io.tmpdir")))) {
+            assertFalse(left.anyMatch(file -> file.getFileName().toString().startsWith(upload)));
         }
     }
 
