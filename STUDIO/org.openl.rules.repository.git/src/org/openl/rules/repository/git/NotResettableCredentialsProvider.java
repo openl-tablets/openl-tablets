@@ -23,8 +23,8 @@ public class NotResettableCredentialsProvider extends UsernamePasswordCredential
 
     //When authentication attempt was unsuccessful the next authentication attempt does not occur immediately,
     //but after the time specified in the properties.
-    private AtomicLong nextAttempt = new AtomicLong(0);
-    private AtomicInteger failedAttempts = new AtomicInteger(0);
+    private final AtomicLong nextAttempt = new AtomicLong(0);
+    private final AtomicInteger failedAttempts = new AtomicInteger(0);
 
     private final Set<GitActionType> currentActions = new HashSet<>();
     private final Set<GitActionType> failedActions = new HashSet<>();
@@ -43,10 +43,12 @@ public class NotResettableCredentialsProvider extends UsernamePasswordCredential
         // This method is called when authentication attempt was unsuccessful and need to provide correct credentials.
         // Our application works in non-interactive mode so we just throw exception.
         log.info("Reset the credentials provider for the URI: {}", uri);
+        boolean initializing;
         synchronized (this) {
             failedActions.addAll(currentActions);
+            initializing = currentActions.contains(GitActionType.INIT);
         }
-        if (currentActions.contains(GitActionType.INIT)) {
+        if (initializing) {
             throw new InvalidCredentialsException(INCORRECT_CRED_MESSAGE.formatted(repositoryName));
         }
         if (maxAuthorizationAttempts != null && failedAttempts.incrementAndGet() >= maxAuthorizationAttempts) {
@@ -97,14 +99,12 @@ public class NotResettableCredentialsProvider extends UsernamePasswordCredential
         }
     }
 
-    void successAuthentication(GitActionType actionType) {
-        synchronized (this) {
-            currentActions.remove(actionType);
-            failedActions.remove(actionType);
-        }
+    synchronized void successAuthentication(GitActionType actionType) {
+        currentActions.remove(actionType);
+        failedActions.remove(actionType);
         if (failedActions.isEmpty()) {
-            nextAttempt = new AtomicLong(0);
-            failedAttempts = new AtomicInteger(0);
+            nextAttempt.set(0);
+            failedAttempts.set(0);
         }
     }
 
