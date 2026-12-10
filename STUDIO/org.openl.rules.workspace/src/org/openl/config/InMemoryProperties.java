@@ -35,9 +35,8 @@ public class InMemoryProperties extends ReadOnlyPropertiesHolder {
             return;
         }
 
-        var oldValue = propertyResolver.getProperty(key);
-        if (!value.equals(oldValue)) {
-            reverts.remove(key);
+        // A reverted setting loses the value stored before, so the value set after the revert is kept even when equal
+        if (reverts.remove(key) || !value.equals(propertyResolver.getProperty(key))) {
             changes.put(key, value);
         }
     }

@@ -72,6 +72,17 @@ class InMemoryPropertiesTest {
     }
 
     @Test
+    void keepsTheValueSetAfterARevert() {
+        properties.revertProperties("user.mode", "repository.design.uri");
+
+        properties.setProperty("user.mode", "single");
+        properties.setProperty("repository.design.uri", "https://git.example.com/rules.git");
+
+        assertEquals(Map.of("user.mode", "single", "repository.design.uri", "https://git.example.com/rules.git"),
+                properties.getConfig());
+    }
+
+    @Test
     void needsAnEnvironmentOfPropertySources() {
         var resolver = mock(PropertyResolver.class);
 
