@@ -475,6 +475,8 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
   written in UTF-8, such as one saved by a text editor in another encoding.
 * Fixed projects created from an OpenAPI file treating text results as data types after another OpenAPI file with a
   schema named after a simple type, such as String, had been imported.
+* Fixed the design revision of a deployed project not being found when it was committed while OpenL Studio indexed the
+  design repository.
 
 ### OpenL Rule Services
 

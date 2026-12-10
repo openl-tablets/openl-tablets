@@ -10,7 +10,9 @@ import java.util.stream.Collectors;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipInputStream;
 
+import lombok.AccessLevel;
 import lombok.Setter;
+import lombok.Synchronized;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.codec.digest.DigestUtils;
 import org.springframework.beans.factory.InitializingBean;
@@ -36,6 +38,13 @@ public class ProjectVersionCacheManager implements InitializingBean {
      * every lookup would hash the deployed project only to find nothing.
      */
     private boolean enabled = true;
+
+    /** Guards the changes counted and the calculated state of the index, which they decide together. */
+    private final Object stateLock = new Object();
+
+    /** How many times the design repository changed. Guarded by {@link #stateLock}. */
+    @Setter(AccessLevel.NONE)
+    private long designChanges;
 
     /**
      * Finds the design repository revision a deployed project was built from.
@@ -189,15 +198,41 @@ public class ProjectVersionCacheManager implements InitializingBean {
         }
     }
 
+    /**
+     * How many times the design repository changed so far. An index built after this was read is complete only while
+     * it stays the same.
+     */
+    @Synchronized("stateLock")
+    long designChanges() {
+        return designChanges;
+    }
+
+    /**
+     * Marks the index of the design repository complete, unless the repository changed since it was read: a revision
+     * committed meanwhile may be missing from it, and the index is built again.
+     *
+     * @param changesSeen what {@link #designChanges()} answered before the index was read
+     */
+    @Synchronized("stateLock")
+    void markCalculated(long changesSeen) throws IOException {
+        if (designChanges == changesSeen) {
+            projectVersionCacheDB.setCacheCalculatedState(true);
+        }
+    }
+
+    @Synchronized("stateLock")
+    private void onDesignChange() {
+        designChanges++;
+        try {
+            projectVersionCacheDB.setCacheCalculatedState(false);
+        } catch (IOException e) {
+            log.error("Error during project caching", e);
+        }
+    }
+
     @Override
     public void afterPropertiesSet() {
-        designRepository.addListener(() -> {
-            try {
-                projectVersionCacheDB.setCacheCalculatedState(false);
-            } catch (IOException e) {
-                log.error("Error during project caching", e);
-            }
-        });
+        designRepository.addListener(this::onDesignChange);
     }
 
 }

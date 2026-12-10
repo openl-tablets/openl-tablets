@@ -61,8 +61,10 @@ public class ProjectVersionCacheMonitor implements Runnable, InitializingBean {
         try {
             SecurityContextHolder.getContext().setAuthentication(relevantSystemWideGrantedAuthority);
             try {
+                // Read first: a change made while the index is built leaves it to be built again
+                var changesSeen = projectVersionCacheManager.designChanges();
                 if (!projectVersionCacheManager.isCacheCalculated()) {
-                    recalculateDesignRepositoryCache();
+                    recalculateDesignRepositoryCache(changesSeen);
                 }
             } catch (Exception e) {
                 if (e instanceof InterruptedException) {
@@ -75,7 +77,7 @@ public class ProjectVersionCacheMonitor implements Runnable, InitializingBean {
         }
     }
 
-    private void recalculateDesignRepositoryCache() throws IOException, InterruptedException {
+    private void recalculateDesignRepositoryCache(long changesSeen) throws IOException, InterruptedException {
         Collection<? extends AProject> projects = designRepository.getProjects();
         for (AProject project : projects) {
             if (project.isDeleted()) {
@@ -84,7 +86,7 @@ public class ProjectVersionCacheMonitor implements Runnable, InitializingBean {
             cacheDesignProject(project);
             Thread.yield();
         }
-        projectVersionCacheDB.setCacheCalculatedState(true);
+        projectVersionCacheManager.markCalculated(changesSeen);
     }
 
     private void cacheDesignProject(AProject project) throws IOException, InterruptedException {

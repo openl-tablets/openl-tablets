@@ -1,6 +1,7 @@
 package org.openl.rules.webstudio.web.repository.cache;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -26,6 +27,7 @@ import org.junit.jupiter.api.AutoClose;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import org.mockito.ArgumentCaptor;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 
 import org.openl.rules.project.abstraction.AProject;
@@ -38,6 +40,7 @@ import org.openl.rules.repository.api.UserInfo;
 import org.openl.rules.repository.git.GitRepositoryFactory;
 import org.openl.rules.workspace.dtr.BranchedProject;
 import org.openl.rules.workspace.dtr.DesignTimeRepository;
+import org.openl.rules.workspace.dtr.DesignTimeRepositoryListener;
 import org.openl.util.IOUtils;
 
 class ProjectVersionCacheMonitorTest {
@@ -209,7 +212,31 @@ class ProjectVersionCacheMonitorTest {
         verify(branchRepository).listHistory("mapped/Pricing");
         verify(designRepository).getProjectByPath("design", "feature/rates", "mapped/Pricing", "revision-1");
         verify(monitor).cacheProjectVersion(eq(historicProject), eq(ProjectVersionH2CacheDB.RepoType.DESIGN), any());
-        verify(cacheDB).setCacheCalculatedState(true);
+        verify(cacheManager).markCalculated(0);
+    }
+
+    @Test
+    void keepsTheIndexIncompleteWhenTheDesignRepositoryChangesWhileItIsBuilt() throws IOException {
+        var designRepository = mock(DesignTimeRepository.class);
+        var listener = ArgumentCaptor.forClass(DesignTimeRepositoryListener.class);
+        projectVersionCacheManager.setDesignRepository(designRepository);
+        projectVersionCacheManager.afterPropertiesSet();
+        verify(designRepository).addListener(listener.capture());
+        // A commit lands while the monitor reads the projects
+        when(designRepository.getProjects()).thenAnswer(invocation -> {
+            listener.getValue().onRepositoryModified();
+            return List.of();
+        });
+        projectVersionCacheMonitor.setDesignRepository(designRepository);
+        projectVersionCacheMonitor.setEnabled(true);
+
+        projectVersionCacheMonitor.run();
+        assertFalse(projectVersionCacheManager.isCacheCalculated(), "a revision of the change may be missing");
+
+        when(designRepository.getProjects()).thenReturn(List.of());
+        projectVersionCacheMonitor.run();
+        assertTrue(projectVersionCacheManager.isCacheCalculated(), "built again with no change meanwhile");
+        projectVersionCacheDB.closeDb();
     }
 
     private Repository createRepository(File local) {
