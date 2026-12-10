@@ -715,3 +715,5 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
   message with a control character; the JUnit report shows the character as its code, such as `&#0;`.
 * Fixed `openl:pomless` and the installed pom of a pom-less project garbling the non-ASCII characters of a pom that
   declares an encoding other than UTF-8.
+* Fixed packaging of a project with `META-INF/MANIFEST.MF` among its resources failing with a duplicate entry error;
+  that manifest now becomes the manifest of the classes jar.
