@@ -89,7 +89,8 @@ public class CustomSpreadsheetResultOpenClass extends ADynamicClass implements M
     private String[] columnNames;
     private String[] rowNamesForResultModel;
     private String[] columnNamesForResultModel;
-    private Map<String, Point> fieldsCoordinates;
+    /** The places of the fields among the rows and the columns; worked out again on first use after a change. */
+    private final AtomicReference<@Nullable Map<String, Point>> fieldsCoordinates = new AtomicReference<>();
     @Getter
     private final XlsModuleOpenClass module;
     private final AtomicReference<Class<?>> beanClass = new AtomicReference<>();
@@ -178,8 +179,8 @@ public class CustomSpreadsheetResultOpenClass extends ADynamicClass implements M
         this.simpleRefByRow = columnsForResultModelCount == 1;
         this.simpleRefByColumn = rowsForResultModelCount == 1;
 
-        this.fieldsCoordinates = SpreadsheetResult
-                .buildFieldsCoordinates2(this.columnNames, this.rowNames, this.columnNamesForResultModel, this.rowNamesForResultModel);
+        this.fieldsCoordinates.set(SpreadsheetResult
+                .buildFieldsCoordinates2(this.columnNames, this.rowNames, this.columnNamesForResultModel, this.rowNamesForResultModel));
         this.module = module;
         this.spreadsheet = spreadsheet;
         this.descriptions = descriptions;
@@ -390,16 +391,24 @@ public class CustomSpreadsheetResultOpenClass extends ADynamicClass implements M
         columnNamesForResultModel = nColumnNamesForResultModel.toArray(StringUtils.EMPTY_STRING_ARRAY);
         rowNames = nRowNames.toArray(StringUtils.EMPTY_STRING_ARRAY);
         columnNames = nColumnNames.toArray(StringUtils.EMPTY_STRING_ARRAY);
-        fieldsCoordinates = Collections.unmodifiableMap(SpreadsheetResult
-                .buildFieldsCoordinates(columnNames, rowNames, simpleRefByColumn, simpleRefByRow));
+        // A type built of many tables changes once for each: its places are worked out when they are read
+        fieldsCoordinates.set(null);
+    }
+
+    private Map<String, Point> fieldsCoordinates() {
+        var coordinates = fieldsCoordinates.get();
+        if (coordinates == null) {
+            coordinates = Collections.unmodifiableMap(SpreadsheetResult
+                    .buildFieldsCoordinates(columnNames, rowNames, simpleRefByColumn, simpleRefByRow));
+            fieldsCoordinates.set(coordinates);
+        }
+        return coordinates;
     }
 
     /** The descriptions of the cells for the rows and the columns in the given order. */
     private String[][] reorderDescriptions(List<String> nRowNames, List<String> nColumnNames) {
-        var rows = Arrays.asList(rowNames);
-        var columns = Arrays.asList(columnNames);
-        var rowIndexes = nRowNames.stream().mapToInt(rows::indexOf).toArray();
-        var columnIndexes = nColumnNames.stream().mapToInt(columns::indexOf).toArray();
+        var rowIndexes = positionsIn(nRowNames, rowNames);
+        var columnIndexes = positionsIn(nColumnNames, columnNames);
         var nDescriptions = new String[nRowNames.size()][nColumnNames.size()];
         for (var i = 0; i < nRowNames.size(); i++) {
             var i0 = rowIndexes[i];
@@ -449,22 +458,34 @@ public class CustomSpreadsheetResultOpenClass extends ADynamicClass implements M
                                          String[] rowNames,
                                          String[] columnNames,
                                          String[][] descriptions) {
-        String[][] newDescriptions = new String[nRowNames.size()][nColumnNames.size()];
-        var rowNames1 = Arrays.stream(rowNames).toList();
-        var colNames1 = Arrays.stream(columnNames).toList();
-        for (var i = 0; i < nRowNames.size(); i++) {
-            for (var j = 0; j < nColumnNames.size(); j++) {
-                if (i < this.descriptions.length && j < this.descriptions[i].length) {
-                    newDescriptions[i][j] = this.descriptions[i][j];
-                }
-                var i0 = rowNames1.indexOf(nRowNames.get(i));
-                var j0 = colNames1.indexOf(nColumnNames.get(j));
-                if (i0 >= 0 && j0 >= 0) {
-                    newDescriptions[i][j] = chooseBestDescription(newDescriptions[i][j], descriptions[i0][j0]);
+        var columns = nColumnNames.size();
+        var newDescriptions = new String[nRowNames.size()][];
+        var rowIndexes = positionsIn(nRowNames, rowNames);
+        var columnIndexes = positionsIn(nColumnNames, columnNames);
+        for (var i = 0; i < newDescriptions.length; i++) {
+            newDescriptions[i] = i < this.descriptions.length
+                    ? Arrays.copyOf(this.descriptions[i], columns)
+                    : new String[columns];
+            var i0 = rowIndexes[i];
+            if (i0 >= 0) {
+                for (var j = 0; j < columns; j++) {
+                    var j0 = columnIndexes[j];
+                    if (j0 >= 0) {
+                        newDescriptions[i][j] = chooseBestDescription(newDescriptions[i][j], descriptions[i0][j0]);
+                    }
                 }
             }
         }
         return newDescriptions;
+    }
+
+    /** The place of each name among the given names, the first one when a name repeats, or -1 when it is not there. */
+    private static int[] positionsIn(List<String> names, String[] among) {
+        var first = HashMap.<String, Integer>newHashMap(among.length);
+        for (var k = 0; k < among.length; k++) {
+            first.putIfAbsent(among[k], k);
+        }
+        return names.stream().mapToInt(name -> first.getOrDefault(name, -1)).toArray();
     }
 
     public String[] getRowNames() {
@@ -525,7 +546,7 @@ public class CustomSpreadsheetResultOpenClass extends ADynamicClass implements M
         rowNamesForResultModel = StringUtils.EMPTY_STRING_ARRAY;
         columnNamesForResultModel = StringUtils.EMPTY_STRING_ARRAY;
         descriptions = EMPTY_DESCRIPTIONS_ARRAY;
-        fieldsCoordinates = Map.of();
+        fieldsCoordinates.set(Map.of());
         simpleRefByRow = true;
         simpleRefByColumn = true;
         fieldMap().clear();
@@ -623,7 +644,7 @@ public class CustomSpreadsheetResultOpenClass extends ADynamicClass implements M
                 columnNames,
                 rowNamesForResultModel,
                 columnNamesForResultModel,
-                fieldsCoordinates);
+                fieldsCoordinates());
         spr.setCustomSpreadsheetResultOpenClass(this);
         return spr;
     }
@@ -848,7 +869,7 @@ public class CustomSpreadsheetResultOpenClass extends ADynamicClass implements M
 
     private List<Pair<Point, IOpenField>> getListOfFields() {
         return getFields().stream()
-                .map(e -> Pair.of(fieldsCoordinates.get(e.getName()), e))
+                .map(e -> Pair.of(fieldsCoordinates().get(e.getName()), e))
                 .sorted(COMP)
                 .toList();
     }
