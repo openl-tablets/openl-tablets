@@ -58,19 +58,18 @@ public class DataOpenField extends AOpenField {
         return true;
     }
 
+    /**
+     * Returns the value set to the field of the module instance, or the data of the table when none is set.
+     *
+     * <p>The module instance is shared by the calls running at once, so reading the field leaves it as it is.
+     */
     @Override
     public Object get(Object target, IRuntimeEnv env) {
         if (target == null) {
             return getType().nullObject();
         }
-        var dynamicObject = ((IDynamicObject) target).getFieldValue(getName());
-
-        if (dynamicObject == null) {
-            dynamicObject = this.data;
-            ((IDynamicObject) target).setFieldValue(getName(), dynamicObject);
-        }
-
-        return dynamicObject;
+        var value = ((IDynamicObject) target).getFieldValue(getName());
+        return value == null ? data : value;
     }
 
     @Override

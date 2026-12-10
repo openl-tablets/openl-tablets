@@ -533,6 +533,7 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
   service failed to deploy because an interceptor could not be created.
 * Fixed the start-up log with OPENL_INFO=all writing the password of a JNDI data source and opening a database
   connection it never closed.
+* Fixed rare failures of rules reading Data or Properties tables when many requests run at once.
 
 ### OpenL Maven Plugin
 

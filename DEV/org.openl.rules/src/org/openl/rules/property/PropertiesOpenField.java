@@ -24,16 +24,15 @@ public class PropertiesOpenField extends AOpenField {
         return declaringClass;
     }
 
+    /**
+     * Returns the value set to the field of the module instance, or the properties of the table when none is set.
+     *
+     * <p>The module instance is shared by the calls running at once, so reading the field leaves it as it is.
+     */
     @Override
     public Object get(Object target, IRuntimeEnv env) {
-        var data = ((IDynamicObject) target).getFieldValue(getName());
-
-        if (data == null) {
-            data = propertiesInstance;
-            ((IDynamicObject) target).setFieldValue(getName(), data);
-        }
-
-        return data;
+        var value = ((IDynamicObject) target).getFieldValue(getName());
+        return value == null ? propertiesInstance : value;
     }
 
     @Override
