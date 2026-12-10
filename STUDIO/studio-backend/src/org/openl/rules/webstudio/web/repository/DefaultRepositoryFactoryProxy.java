@@ -123,15 +123,13 @@ public class DefaultRepositoryFactoryProxy implements RepositoryFactoryProxy {
     }
 
     @Override
-    public void destroy() {
-        synchronized (this) {
-            for (Repository repository : factories.values()) {
-                // Close repo connection after validation
-                IOUtils.closeQuietly(repository);
-            }
-            factories.clear();
-            refusals.clear();
+    public synchronized void destroy() {
+        for (Repository repository : factories.values()) {
+            // Close repo connection after validation
+            IOUtils.closeQuietly(repository);
         }
+        factories.clear();
+        refusals.clear();
     }
 
     @Override

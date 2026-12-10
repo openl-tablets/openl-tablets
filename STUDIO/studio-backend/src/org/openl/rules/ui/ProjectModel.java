@@ -40,6 +40,7 @@ import java.util.stream.Stream;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
+import lombok.Synchronized;
 import lombok.extern.slf4j.Slf4j;
 import org.jspecify.annotations.Nullable;
 import org.springframework.context.ApplicationEventPublisher;
@@ -1207,19 +1208,15 @@ public class ProjectModel {
     }
 
     public synchronized void reset(ReloadType reloadType, Module moduleToOpen) throws ProjectResolvingException {
+        if (reloadType == ReloadType.FORCED) {
+            moduleToOpen = studio.getCurrentModule();
+        }
         switch (reloadType) {
-            case FORCED:
-                moduleToOpen = studio.getCurrentModule();
-                // falls through
-            case RELOAD:
-                releaseDependencyManager();
-                break;
-            case SINGLE:
-                dropCompiled(moduleToOpen);
-                break;
-            default:
+            case FORCED, RELOAD -> releaseDependencyManager();
+            case SINGLE -> dropCompiled(moduleToOpen);
+            default -> {
                 // nothing compiled is dropped for the other reload types
-                break;
+            }
         }
         setModuleInfo(moduleToOpen, reloadType);
     }
@@ -1340,15 +1337,14 @@ public class ProjectModel {
      *
      * @return the project as compiled, or {@code null} when nothing is
      */
+    @Synchronized("executions")
     private @Nullable CompiledOpenClass admit(Thread thread) {
-        synchronized (executions) {
-            var interrupted = awaitExecutions(() -> releases == 0);
-            executions.add(thread);
-            if (interrupted) {
-                thread.interrupt();
-            }
-            return compiledOpenClass.get();
+        var interrupted = awaitExecutions(() -> releases == 0);
+        executions.add(thread);
+        if (interrupted) {
+            thread.interrupt();
         }
+        return compiledOpenClass.get();
     }
 
     /**

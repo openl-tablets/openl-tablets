@@ -640,36 +640,22 @@ public class ProjectsMergeConflictsServiceImpl implements ProjectsMergeConflicts
         var conflictDetails = mergeConflictInfo.details();
         var designRepository = sources.designRepository();
         var filePath = resolution.filePath();
-        FileItem file;
-        InputStream stream;
-
-        switch (resolution.strategy()) {
-            case BASE:
+        var stream = switch (resolution.strategy()) {
+            case BASE -> {
                 // Histories with no commit in common hold no base version of the file
                 var baseCommit = conflictDetails.baseCommit();
-                file = baseCommit == null ? null : designRepository.readHistory(filePath, baseCommit);
-                stream = file == null ? null : file.getStream();
-                resolvedFiles.add(new FileItem(filePath, stream));
-                break;
+                yield streamOf(baseCommit == null ? null : designRepository.readHistory(filePath, baseCommit));
+            }
+            case OURS -> streamOf(readOursFile(sources, filePath));
+            case THEIRS -> streamOf(
+                    designRepository.readHistory(filePath, commitOf(mergeConflictInfo, ConflictBase.THEIRS)));
+            case CUSTOM -> customFiles.get(filePath).getInputStream();
+        };
+        resolvedFiles.add(new FileItem(filePath, stream));
+    }
 
-            case OURS:
-                file = readOursFile(sources, filePath);
-                stream = file == null ? null : file.getStream();
-                resolvedFiles.add(new FileItem(filePath, stream));
-                break;
-
-            case THEIRS:
-                var theirsCommit = commitOf(mergeConflictInfo, ConflictBase.THEIRS);
-                file = designRepository.readHistory(filePath, theirsCommit);
-                stream = file == null ? null : file.getStream();
-                resolvedFiles.add(new FileItem(filePath, stream));
-                break;
-
-            case CUSTOM:
-                var uploadedFile = customFiles.get(filePath);
-                resolvedFiles.add(new FileItem(filePath, uploadedFile.getInputStream()));
-                break;
-        }
+    private static @Nullable InputStream streamOf(@Nullable FileItem file) {
+        return file == null ? null : file.getStream();
     }
 
     /**
