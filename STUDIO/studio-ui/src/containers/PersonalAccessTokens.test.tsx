@@ -1,7 +1,7 @@
 import React from 'react'
-import { render, screen, waitFor } from '@testing-library/react'
+import { act, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { notification } from 'antd'
+import { Modal, notification } from 'antd'
 import { PersonalAccessTokens } from './PersonalAccessTokens'
 import { SystemContext } from '../contexts'
 import * as services from '../services'
@@ -88,7 +88,28 @@ vi.mock('antd', async () => {
         Select: () => <select />,
         Space: ({ children }: { children?: React.ReactNode }) => <div>{children}</div>,
         Flex: ({ children }: { children?: React.ReactNode }) => <div>{children}</div>,
-        Table: () => <table data-testid="pat-table" />,
+        Table: ({ columns, dataSource }: {
+            columns: Array<{
+                key: string
+                dataIndex?: string
+                render?: (value: unknown, row: object) => React.ReactNode
+            }>
+            dataSource: Array<Record<string, unknown>>
+        }) => (
+            <table data-testid="pat-table">
+                <tbody>
+                    {dataSource.map(row => (
+                        <tr key={String(row['publicId'])}>
+                            {columns.map(column => {
+                                const value = column.dataIndex ? row[column.dataIndex] : undefined
+                                const shown = column.render ? column.render(value, row) : String(value)
+                                return <td key={column.key}>{shown}</td>
+                            })}
+                        </tr>
+                    ))}
+                </tbody>
+            </table>
+        ),
         Tag: ({ children }: { children?: React.ReactNode }) => <span>{children}</span>,
         Tooltip: ({ open, title, children }: {
             open?: boolean
@@ -187,5 +208,50 @@ describe('PersonalAccessTokens', () => {
         // The "copied" tooltip driven by the shared hook state is shown
         await waitFor(() => expect(screen.getByText('pat:token_copied')).toBeInTheDocument())
         expect(notification.error).not.toHaveBeenCalled()
+    })
+
+    describe('a token deleted', () => {
+        const tokens = [
+            { publicId: 'id-1', name: 'ci-token', createdAt: '2026-07-06T00:00:00Z', expiresAt: null },
+            {
+                publicId: 'id-2',
+                name: 'old-token',
+                createdAt: '2025-01-01T00:00:00Z',
+                expiresAt: '2025-02-01T00:00:00Z',
+            },
+        ]
+
+        /** Asks to delete the first token, and answers the question with Delete. */
+        const deleteFirst = async () => {
+            renderPat()
+            expect(await screen.findByText('ci-token')).toBeInTheDocument()
+            await userEvent.click(screen.getAllByRole('button', { name: 'pat:delete' })[0]!)
+            const { onOk } = vi.mocked(Modal.confirm).mock.calls[0]![0]
+            await act(async () => {
+                await onOk!()
+            })
+        }
+
+        it('is deleted and the tokens are read again', async () => {
+            mockApiCall.mockResolvedValueOnce(tokens).mockResolvedValueOnce(true).mockResolvedValueOnce(tokens.slice(1))
+
+            await deleteFirst()
+
+            expect(mockApiCall).toHaveBeenCalledWith('/users/personal-access-tokens/id-1', { method: 'DELETE' },
+                { throwError: true, suppressErrorPages: true })
+            await waitFor(() => expect(screen.queryByText('ci-token')).not.toBeInTheDocument())
+            // The token past its date is marked so.
+            expect(screen.getByText('pat:expired')).toBeInTheDocument()
+            expect(notification.error).not.toHaveBeenCalled()
+        })
+
+        it('tells why it was refused, and keeps the list', async () => {
+            mockApiCall.mockResolvedValueOnce(tokens).mockRejectedValueOnce(new ApiHttpError(409, 'Token is in use'))
+
+            await deleteFirst()
+
+            expect(notification.error).toHaveBeenCalledWith({ title: 'Token is in use' })
+            expect(screen.getByText('ci-token')).toBeInTheDocument()
+        })
     })
 })
