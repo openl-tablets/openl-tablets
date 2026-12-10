@@ -83,8 +83,9 @@ public class JWTValidator implements AuthorizationChecker {
         if (pathInfo.startsWith("/admin/")) {
             return true;
         }
-        // Access to openapi.json and openapi.yam should pass without authorization.
-        if (pathInfo.endsWith("openapi.json") || pathInfo.endsWith("openapi.yaml")) {
+        // The OpenAPI schema of a service is open: the last segment of its path is the file name, not a part of
+        // another value, such as a path parameter of a rule
+        if (pathInfo.endsWith("/openapi.json") || pathInfo.endsWith("/openapi.yaml")) {
             return true;
         }
 
