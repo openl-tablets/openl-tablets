@@ -14,6 +14,7 @@ import org.apache.poi.ss.usermodel.Font;
 import org.apache.poi.ss.usermodel.Sheet;
 import org.apache.poi.ss.usermodel.Workbook;
 import org.apache.poi.ss.usermodel.WorkbookFactory;
+import org.apache.poi.ss.util.CellRangeAddress;
 import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
@@ -59,6 +60,29 @@ class XlsSheetsMatcherTest {
         }
 
         return !failed;
+    }
+
+    /** A row of blank cells of the default style has no content, unless a merged region covers one of them. */
+    @Test
+    void aRowHasContentWhenAMergedRegionCoversABlankCell() throws IOException {
+        try (var workbook = new XSSFWorkbook()) {
+            var sheet = workbook.createSheet();
+            sheet.createRow(0).createCell(0).setBlank();
+            sheet.createRow(1).createCell(1).setBlank();
+            sheet.createRow(2).createCell(0).setCellValue("x");
+            sheet.addMergedRegion(new CellRangeAddress(1, 1, 1, 2));
+            var cursor = new Cursor(workbook, sheet);
+
+            assertTrue(rowHasNoContent(cursor, 0));
+            assertFalse(rowHasNoContent(cursor, 1));
+            assertFalse(rowHasNoContent(cursor, 2));
+            assertTrue(rowHasNoContent(cursor, 3));
+        }
+    }
+
+    private static boolean rowHasNoContent(Cursor cursor, int row) {
+        cursor.row = cursor.sheet.getRow(row);
+        return XlsSheetsMatcher.hasNoRowContent(cursor);
     }
 
     @Test

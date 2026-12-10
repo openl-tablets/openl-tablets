@@ -58,6 +58,7 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
 * Running, tracing and benchmarking rules no longer take more memory with every call until the project is compiled
   again.
 * Checking a project of many rules against its OpenAPI file is faster.
+* Comparing and merging Excel sheets with many merged cells is faster.
 
 ### OpenL Rule Services
 

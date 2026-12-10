@@ -88,7 +88,7 @@ public final class XlsSheetCopier {
                 break;
             }
             src.row = src.sheet.getRow(rowNum);
-            if (!XlsSheetsMatcher.isNullOrEmpty(src.row)) {
+            if (!XlsSheetsMatcher.hasNoRowContent(src)) {
                 dest.row = dest.sheet.createRow(rowNum);
                 copyRow(src, dest);
             } else if (src.row != null && (src.row.getZeroHeight() || XlsSheetMerger.customHeight(src.row) >= 0)) {

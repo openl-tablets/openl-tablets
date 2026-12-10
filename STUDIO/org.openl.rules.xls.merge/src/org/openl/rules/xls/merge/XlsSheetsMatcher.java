@@ -2,7 +2,6 @@ package org.openl.rules.xls.merge;
 
 import java.util.Arrays;
 import java.util.HashMap;
-import java.util.Iterator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -29,7 +28,6 @@ import org.apache.poi.ss.usermodel.Row;
 import org.apache.poi.ss.usermodel.Sheet;
 import org.apache.poi.ss.usermodel.VerticalAlignment;
 import org.apache.poi.ss.usermodel.Workbook;
-import org.apache.poi.ss.util.CellRangeAddress;
 import org.apache.poi.xssf.usermodel.XSSFCellStyle;
 import org.apache.poi.xssf.usermodel.XSSFColor;
 import org.apache.poi.xssf.usermodel.XSSFFont;
@@ -202,9 +200,9 @@ public final class XlsSheetsMatcher {
      * @return {@code true} if no changes is detected, otherwise {@code false}
      */
     private static boolean equalContentInRow(Cursor baseCursor, Cursor cursor) {
-        if (isNullOrEmpty(baseCursor.row)) {
+        if (hasNoRowContent(baseCursor)) {
             // if row has no cell, we assume that it's equal to null
-            if (isNullOrEmpty(cursor.row)) {
+            if (hasNoRowContent(cursor)) {
                 return true;
             }
             log.debug("Base '{}' sheet {} row is null. But the same row in another sheet is not.",
@@ -212,7 +210,7 @@ public final class XlsSheetsMatcher {
                     cursor.row.getRowNum());
             return false;
         }
-        if (isNullOrEmpty(cursor.row)) {
+        if (hasNoRowContent(cursor)) {
             log.debug("Base '{}' sheet {} row isn't null. But the same row in another sheet is null.",
                     baseCursor.sheet.getSheetName(),
                     baseCursor.row.getRowNum());
@@ -231,13 +229,17 @@ public final class XlsSheetsMatcher {
         return true;
     }
 
-    static boolean isNullOrEmpty(Row row) {
-        if (row == null) {
+    /**
+     * Tells whether the current row of the cursor has no cell with content, as {@link #hasNoContent(Cursor)} tells it
+     * for a cell, with the merged regions the cursor has read once.
+     */
+    static boolean hasNoRowContent(Cursor cursor) {
+        if (cursor.row == null) {
             return true;
         }
-        Iterator<Cell> cells = row.cellIterator();
-        while (cells.hasNext()) {
-            if (!isNullOrEmpty(cells.next())) {
+        for (var cell : cursor.row) {
+            if (!isBlankWithDefaultStyle(cell)
+                    || cursor.getMergedRegion(cell.getRowIndex(), cell.getColumnIndex()) != null) {
                 return false;
             }
         }
@@ -842,28 +844,9 @@ public final class XlsSheetsMatcher {
     }
 
     /**
-     * Try to determine, if cell is empty that means that it has not customization
-     *
-     * @return empty or not
-     */
-    private static boolean isNullOrEmpty(Cell cell) {
-        if (cell == null) {
-            return true;
-        }
-        if (!isBlankWithDefaultStyle(cell)) {
-            return false;
-        }
-        for (CellRangeAddress range : cell.getSheet().getMergedRegions()) {
-            if (range.isInRange(cell)) {
-                return false;
-            }
-        }
-        return true;
-    }
-
-    /**
-     * Tells whether the current cell of the cursor is empty for the sheet comparison, as {@link #isNullOrEmpty(Cell)}
-     * tells it, with the merged regions the cursor has read once. The font of a blank cell is not looked at.
+     * Tells whether the current cell of the cursor is empty for the sheet comparison: no cell, or a blank one with the
+     * default style and no comment that no merged region covers. The merged regions are those the cursor has read
+     * once. The font of a blank cell is not looked at.
      */
     private static boolean hasNoContent(Cursor cursor) {
         return cursor.cell == null || isBlankWithDefaultStyle(cursor.cell) && cursor.getCellMergedRegion() == null;
