@@ -61,6 +61,17 @@ describe('authentication of the calls to OpenL Studio', () => {
 
         expect(errors.mock.calls.map(([line]) => String(line))).toContain('[Auth] 401 Unauthorized: Unauthorized (No Auth)')
     })
+
+    it.each(['openl_pat_a.b', ' openl_pat_a.b '])('logs credentials %j without a scheme as such, never the secret', async (authorization) => {
+        const client = new OpenLClient({ baseUrl: 'http://studio:8080', authorization })
+        new MockHttp(client).onGet('/repos').reply(401, {})
+
+        await expect(client.listRepositories()).rejects.toMatchObject({ kind: 'status' })
+
+        const logged = errors.mock.calls.map((call) => call.join(' ')).join('\n')
+        expect(logged).toContain('[Auth] 401 Unauthorized: Unauthorized (No scheme)')
+        expect(logged).not.toContain('openl_pat_a.b')
+    })
 })
 
 describe('the caller a call to OpenL Studio names', () => {

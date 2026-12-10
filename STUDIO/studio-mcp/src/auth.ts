@@ -56,12 +56,23 @@ function clientName({ name, version }: McpClientInfo): string {
         .slice(0, CLIENT_NAME_LENGTH)
 }
 
-/** Explains a 401 answer in the log: the message of OpenL Studio and the scheme of the credentials, not the secret. */
+/**
+ * Explains a 401 answer in the log: the message of OpenL Studio and the scheme of the credentials, not the secret.
+ * Credentials without a scheme, a bare token, are logged as such, never as their first word.
+ */
 export function logUnauthorized(error: HttpError, authorization: string | undefined): void {
     if (error.response?.status !== 401) {
         return
     }
     const { message } = extractApiErrorInfo(error.response.data, 401)
-    const scheme = authorization?.split(' ', 1)[0] || 'No Auth'
-    console.error(`[Auth] 401 Unauthorized: ${message || 'Unauthorized'} (${scheme})`)
+    console.error(`[Auth] 401 Unauthorized: ${message || 'Unauthorized'} (${schemeOf(authorization)})`)
+}
+
+/** The scheme of an `Authorization` header: its first word when another one follows it. */
+function schemeOf(authorization: string | undefined): string {
+    if (!authorization) {
+        return 'No Auth'
+    }
+    const [scheme, credentials] = authorization.trim().split(/\s+/, 2)
+    return credentials ? scheme : 'No scheme'
 }

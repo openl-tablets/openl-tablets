@@ -548,6 +548,8 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
   refusal instead of its reason.
 * Fixed the built-in MCP server answering no call for seconds while it compared a workbook holding a table header of
   thousands of characters.
+* Fixed the built-in MCP server writing to its log a token sent in the Authorization header without a scheme when OpenL
+  Studio refused it.
 
 ### OpenL Rule Services
 
