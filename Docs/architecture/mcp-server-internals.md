@@ -191,14 +191,10 @@ Tool names are bare inside the registry (`get_table`); the `openl_` prefix is ad
 
 - **Concurrent table runs** — `openl_run_table` refuses a second run only within one client. Over 2026-07-28 every
   request has a client of its own, so two runs with one token share the single run slot Studio keeps for it.
-- **Legacy sessions** have no idle timeout and no limit. A request is matched to its session by `Mcp-Session-Id`
-  alone, not by the user its credential names.
+- **Legacy sessions** have no limit, and an idle one is closed only when another session opens. A request is matched
+  to its session by `Mcp-Session-Id` alone, not by the user its credential names.
 - **`tools/list`** carries no `ttlMs` or `cacheScope`.
 - **`Host`** is not validated.
 - **A text write** travels in the MCP request, whose whole body — JSON escaping included — is limited to 5 MB, so
   a text well under that size may already need an upload link; a binary file always goes by one.
 - **The REST timeout** of 30 seconds cannot be changed.
-- **`openl_open_project` with a branch** ignores a failed branch switch and opens the project again, and ignores
-  `revision` for a project that is already open.
-- **`openl_deploy_project`** finds the deployment repository by its exact name, case included.
-- **`openl_watch_trace_cells`** drops the status of the run, so a failed run returns part of the series with no error.
