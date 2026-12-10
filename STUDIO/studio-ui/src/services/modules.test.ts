@@ -2,11 +2,18 @@ import apiCall, { NotFoundError } from 'services/apiCall'
 import { moduleNotFound, projectNotFound, tableNotFound } from '../testing/errors'
 import {
     cancelModuleCompilation,
+    getMessageStacktrace,
     getModuleTables,
     getRawTable,
+    getTableDetails,
+    getTableEditors,
+    getTableTargets,
+    getTableTests,
     isModuleNotFound,
     isTableNotFound,
+    listModules,
     startModuleCompilation,
+    stopEditingTable,
 } from 'services/modules'
 import type { MockedFunction } from 'vitest'
 
@@ -132,6 +139,84 @@ describe('modules service', () => {
         expect((await getRawTable('p1', 'table-1')).version).toBe('v1')
         mockApiCall.mockResolvedValue(tableResponse({ id: 'table-1', name: 'Rates', source: [] }, 'W/"v1"'))
         expect((await getRawTable('p1', 'table-1')).version).toBeUndefined()
+    })
+
+    describe('editing a table', () => {
+        const LOCAL = { throwError: true, suppressErrorPages: true }
+
+        it('asks how the cells are written for the module and the rows given, or for the whole table', async () => {
+            await getTableEditors('p1', 'T 1', { module: 'Main', startRow: 250, maxRows: 250 })
+            await getTableEditors('p1', 'T 1')
+
+            expect(mockApiCall).toHaveBeenNthCalledWith(1,
+                '/projects/p1/tables/T%201/editors?module=Main&startRow=250&maxRows=250', undefined, LOCAL)
+            expect(mockApiCall).toHaveBeenNthCalledWith(2, '/projects/p1/tables/T%201/editors', undefined, LOCAL)
+        })
+
+        it('gives the table back only once taking it up was answered, and says nothing of a failure', async () => {
+            let answerTake: (value: unknown) => void = () => undefined
+            mockApiCall.mockImplementationOnce(() => new Promise(resolve => {
+                answerTake = resolve
+            }))
+            mockApiCall.mockRejectedValueOnce(new Error('gone'))
+
+            const taken = getTableEditors('p1', 'T1')
+            stopEditingTable('p1', 'T1')
+            await Promise.resolve()
+            expect(mockApiCall).toHaveBeenCalledOnce()
+
+            answerTake({})
+            await taken
+            await vi.waitFor(() => expect(mockApiCall).toHaveBeenCalledTimes(2))
+            expect(mockApiCall).toHaveBeenLastCalledWith('/projects/p1/tables/T1/editors',
+                { method: 'DELETE', keepalive: true },
+                { throwError: true, suppressErrorPages: true, skipWorkspaceEvent: true })
+        })
+
+        it('takes up the next table even when the request before it failed', async () => {
+            mockApiCall.mockRejectedValueOnce(new Error('refused'))
+
+            await expect(getTableEditors('p1', 'T1')).rejects.toThrow('refused')
+            await getTableEditors('p1', 'T2')
+
+            expect(mockApiCall).toHaveBeenCalledTimes(2)
+        })
+    })
+
+    it('reads the lists of a table through the module given, an absent list as none', async () => {
+        await expect(listModules('p1')).resolves.toEqual([])
+        await expect(getTableTests('p1', 'T 1', 'Main Module')).resolves.toEqual([])
+        await expect(getTableTargets('p1', 'T 1')).resolves.toEqual([])
+
+        expect(mockApiCall.mock.calls.map(([url]) => url)).toEqual([
+            '/projects/p1/modules',
+            '/projects/p1/tables/T%201/tests?module=Main%20Module',
+            '/projects/p1/tables/T%201/targets',
+        ])
+    })
+
+    it('reads a table with nothing to say about itself as named nothing and not editable', async () => {
+        await expect(getTableDetails('p1', 'T1', 'Main')).resolves.toEqual({
+            name: '',
+            kind: '',
+            groups: [],
+            canEditProperties: false,
+            available: [],
+        })
+        expect(mockApiCall).toHaveBeenCalledWith('/projects/p1/tables/T1/details?module=Main', undefined,
+            { throwError: true, suppressErrorPages: true })
+    })
+
+    it('reads the stack trace of a message through the module given', async () => {
+        mockApiCall.mockResolvedValue('at Rules.calc')
+
+        await expect(getMessageStacktrace('p1', 7, 'Main')).resolves.toBe('at Rules.calc')
+        await getMessageStacktrace('p1', 7)
+
+        expect(mockApiCall.mock.calls.map(([url]) => url)).toEqual([
+            '/projects/p1/messages/7/stacktrace?module=Main',
+            '/projects/p1/messages/7/stacktrace',
+        ])
     })
 })
 
