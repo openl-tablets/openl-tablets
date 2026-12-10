@@ -10,6 +10,7 @@ import java.util.concurrent.ScheduledFuture;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.locks.Lock;
 import java.util.concurrent.locks.ReadWriteLock;
+import java.util.concurrent.locks.ReentrantLock;
 import java.util.concurrent.locks.ReentrantReadWriteLock;
 import jakarta.servlet.MultipartConfigElement;
 import jakarta.servlet.ServletContext;
@@ -18,6 +19,7 @@ import jakarta.servlet.ServletContextListener;
 import jakarta.servlet.annotation.WebListener;
 import jakarta.servlet.http.HttpSession;
 
+import lombok.Locked;
 import lombok.extern.slf4j.Slf4j;
 import org.eclipse.jgit.api.Git;
 import org.jspecify.annotations.NonNull;
@@ -53,6 +55,8 @@ public final class SpringInitializer implements Runnable, ServletContextListener
     private final ReadWriteLock rwl = new ReentrantReadWriteLock();
     private final Lock read = rwl.readLock();
     private final Lock write = rwl.writeLock();
+    /** Held while the settings are checked for a change, and while OpenL Studio reloads on one. */
+    private final Lock checking = new ReentrantLock();
     private final Map<String, HttpSession> cache = new ConcurrentHashMap<>();
 
     private XmlWebApplicationContext applicationContext;
@@ -205,14 +209,29 @@ public final class SpringInitializer implements Runnable, ServletContextListener
         }
     }
 
+    /**
+     * Reloads OpenL Studio when its settings have changed since they were last read.
+     *
+     * <p>Every request asks, and so does a timer. Unchanged settings are told without waiting for the others. Changed
+     * ones are reloaded one at a time: requests that found the changed settings at the same moment would each reload
+     * OpenL Studio, and each reload signs every user out. A request that asks while OpenL Studio reloads waits for
+     * it, and is served by the reloaded configuration.
+     */
     @Override
     public void run() {
         try {
-            if (DynamicPropertySource.get().reloadIfModified()) {
-                refreshContext();
+            if (DynamicPropertySource.get().isModified()) {
+                reloadIfModified();
             }
         } catch (Exception e) {
             log.error(e.getMessage(), e);
+        }
+    }
+
+    @Locked("checking")
+    private void reloadIfModified() {
+        if (DynamicPropertySource.get().reloadIfModified()) {
+            refreshContext();
         }
     }
 

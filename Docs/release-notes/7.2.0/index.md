@@ -486,6 +486,8 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
 * Fixed the downloaded Maven dependencies never being removed when a folder of the local Maven repository could not be
   read.
 * Fixed the projects list sometimes not showing a change of the repository made within a second of a change of the user.
+* Fixed OpenL Studio reloading twice after its settings changed, which signed the users out and recorded the restart in
+  the audit log a second time.
 
 ### OpenL Rule Services
 

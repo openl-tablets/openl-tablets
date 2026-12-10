@@ -60,9 +60,13 @@ public class DynamicPropertySource extends EnumerablePropertySource<Object> {
         return settings.get().containsKey(name);
     }
 
+    /** Tells whether the settings file has changed since it was last read, without reading it. */
+    public boolean isModified() {
+        return getFile().lastModified() != timestamp;
+    }
+
     public boolean reloadIfModified() {
-        var l = getFile().lastModified();
-        var modified = l != timestamp;
+        var modified = isModified();
         if (modified) {
             loadProperties();
         }
