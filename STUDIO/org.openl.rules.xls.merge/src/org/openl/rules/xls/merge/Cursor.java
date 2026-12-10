@@ -3,6 +3,7 @@ package org.openl.rules.xls.merge;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashMap;
+import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -74,6 +75,12 @@ class Cursor {
      */
     private final Map<Integer, List<CellRangeAddress>> mergedRegionsByRow = new HashMap<>();
 
+    /**
+     * The styles of {@code workbook} that cells copied into it took, by the workbook copied from and the index of the
+     * style there. A style of {@code workbook} is never changed, so a style is looked for once.
+     */
+    private final Map<Workbook, Map<Short, CellStyle>> styleCopies = new IdentityHashMap<>();
+
     public Cursor(Workbook workbook, Sheet sheet) {
         this.workbook = workbook;
         this.sheet = sheet;
@@ -116,6 +123,13 @@ class Cursor {
             mergedRegions = sheet.getMergedRegions();
         }
         return mergedRegions;
+    }
+
+    /**
+     * The styles of {@code workbook} that cells copied from another workbook took, by the index of the style there.
+     */
+    Map<Short, CellStyle> styleCopies(Workbook from) {
+        return styleCopies.computeIfAbsent(from, key -> new HashMap<>());
     }
 
     /**

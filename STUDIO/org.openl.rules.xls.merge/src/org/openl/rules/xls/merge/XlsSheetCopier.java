@@ -17,6 +17,7 @@ import java.util.function.Function;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 import org.apache.poi.ss.usermodel.Cell;
+import org.apache.poi.ss.usermodel.CellStyle;
 import org.apache.poi.ss.usermodel.CellType;
 import org.apache.poi.ss.usermodel.ClientAnchor;
 import org.apache.poi.ss.usermodel.Drawing;
@@ -445,13 +446,21 @@ public final class XlsSheetCopier {
             // nothing to copy
             return;
         }
+        dest.cellStyle = dest.styleCopies(src.workbook)
+                .computeIfAbsent(src.cellStyle.getIndex(), index -> findOrCreateStyle(src, dest));
+        dest.cell.setCellStyle(dest.cellStyle);
+    }
+
+    /**
+     * The first style of the destination workbook that looks as the source style does, or a copy of the source style
+     * added to it.
+     */
+    private static CellStyle findOrCreateStyle(Cursor src, Cursor dest) {
         var numCellStyles = dest.workbook.getNumCellStyles();
         for (var i = 0; i < numCellStyles; i++) {
             dest.cellStyle = dest.workbook.getCellStyleAt(i);
             if (XlsSheetsMatcher.equalStylesInCell(src, dest)) {
-                // reuse cell styles
-                dest.cell.setCellStyle(dest.cellStyle);
-                return;
+                return dest.cellStyle;
             }
         }
         dest.cellStyle = dest.workbook.createCellStyle();
@@ -468,8 +477,7 @@ public final class XlsSheetCopier {
                 coreCtxf.setXfId(0);
             }
         }
-
-        dest.cell.setCellStyle(dest.cellStyle);
+        return dest.cellStyle;
     }
 
     /**

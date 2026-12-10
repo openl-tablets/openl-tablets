@@ -12,12 +12,10 @@ import java.io.IOException;
 import java.io.OutputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.Iterator;
 import java.util.List;
 
 import org.apache.poi.hssf.usermodel.HSSFWorkbook;
 import org.apache.poi.openxml4j.util.ZipSecureFile;
-import org.apache.poi.ss.usermodel.Sheet;
 import org.apache.poi.ss.usermodel.Workbook;
 import org.apache.poi.ss.usermodel.WorkbookFactory;
 import org.apache.poi.xssf.usermodel.XSSFWorkbook;
@@ -74,6 +72,39 @@ class XlsSheetCopierTest {
 
             var copied = dest.getSheetAt(0).getRow(0).getCell(0);
             assertTrue(dest.getFontAt(copied.getCellStyle().getFontIndex()).getStrikeout());
+        }
+    }
+
+    /** Cells of one style copied into another workbook share one style there, found or added once. */
+    @Test
+    void copiesCellsOfOneStyleWithOneStyle() throws IOException {
+        try (var xlsx = new XSSFWorkbook(); var xls = new HSSFWorkbook()) {
+            for (Workbook src : List.of(xlsx, xls)) {
+                var bold = src.createFont();
+                bold.setBold(true);
+                var style = src.createCellStyle();
+                style.setFont(bold);
+                var sheet = src.createSheet("Styles");
+                for (var i = 0; i < 3; i++) {
+                    var cell = sheet.createRow(i).createCell(0);
+                    cell.setCellValue(i);
+                    cell.setCellStyle(style);
+                }
+                try (var dest = WorkbookFactory.create(src instanceof XSSFWorkbook)) {
+                    var styles = dest.getNumCellStyles();
+                    var target = dest.createSheet("Styles");
+
+                    XlsSheetCopier.copy(src, sheet, dest, target, null);
+
+                    var name = src.getClass().getSimpleName();
+                    assertEquals(styles + 1, dest.getNumCellStyles(), name);
+                    var copied = target.getRow(0).getCell(0).getCellStyle();
+                    assertTrue(dest.getFontAt(copied.getFontIndex()).getBold(), name);
+                    for (var i = 1; i < 3; i++) {
+                        assertEquals(copied.getIndex(), target.getRow(i).getCell(0).getCellStyle().getIndex(), name);
+                    }
+                }
+            }
         }
     }
 
@@ -138,21 +169,16 @@ class XlsSheetCopierTest {
             } else {
                 Files.createDirectories(destCopyFile.getParent());
             }
+            // the sheets are copied into the same workbook with no sheets, as a merge copies a sheet of a revision
+            // into another revision, which has the same styles and theme
             try (Workbook srcWorkbook = WorkbookFactory.create(file, null, true);
-                 Workbook destWorkbook = WorkbookFactory.create(srcWorkbook instanceof XSSFWorkbook)) {
-                if (srcWorkbook instanceof XSSFWorkbook workbook) {
-                    var srcStylesTable = workbook.getStylesSource();
-                    var baos = new ByteArrayOutputStream();
-                    srcStylesTable.writeTo(baos);
-                    var destStylesTable = ((XSSFWorkbook) destWorkbook).getStylesSource();
-                    destStylesTable.readFrom(new ByteArrayInputStream(baos.toByteArray()));
-                    destStylesTable.setTheme(srcStylesTable.getTheme());
+                 var in = Files.newInputStream(file.toPath());
+                 Workbook destWorkbook = WorkbookFactory.create(in)) {
+                while (destWorkbook.getNumberOfSheets() > 0) {
+                    destWorkbook.removeSheetAt(0);
                 }
-                Iterator<Sheet> sheetIt = srcWorkbook.sheetIterator();
-                while (sheetIt.hasNext()) {
-                    var srcSheet = sheetIt.next();
+                for (var srcSheet : srcWorkbook) {
                     var destSheet = destWorkbook.createSheet(srcSheet.getSheetName());
-                    destWorkbook.setSheetOrder(destSheet.getSheetName(), srcWorkbook.getSheetIndex(srcSheet));
                     XlsSheetCopier.copy(srcWorkbook, srcSheet, destWorkbook, destSheet, null);
                 }
                 try (OutputStream out = Files.newOutputStream(destCopyFile)) {
