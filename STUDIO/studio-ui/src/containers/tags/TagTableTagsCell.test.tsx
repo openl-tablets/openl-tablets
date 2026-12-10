@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react'
+import { fireEvent, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 
@@ -43,5 +43,31 @@ describe('TagTableTagsCell', () => {
 
         expect(props.updateTag).not.toHaveBeenCalled()
         expect(screen.getByText('A')).toBeInTheDocument()
+    })
+
+    it('adds the value typed on Enter or on leaving the field, and nothing left blank', async () => {
+        const props = actions()
+        render(<TagTableTagsCell {...props} tags={[]} tagTypeId={7} />)
+
+        await userEvent.click(screen.getByText('tags:add_tag'))
+        await userEvent.type(screen.getByRole('textbox'), 'Auto{Enter}')
+        await userEvent.click(screen.getByText('tags:add_tag'))
+        await userEvent.type(screen.getByRole('textbox'), 'Home')
+        await userEvent.tab()
+        await userEvent.click(screen.getByText('tags:add_tag'))
+        await userEvent.type(screen.getByRole('textbox'), '{Enter}')
+
+        expect(props.createTag.mock.calls).toEqual([['Auto', 7], ['Home', 7]])
+        expect(screen.queryByRole('textbox')).not.toBeInTheDocument()
+    })
+
+    it('deletes the tag whose close control is pressed', async () => {
+        const props = actions()
+        render(<TagTableTagsCell {...props} tags={[tag(1, 'A'), tag(2, 'B')]} tagTypeId={7} />)
+
+        // The close control is named by the locale of Ant Design.
+        await userEvent.click(within(screen.getByText('B').parentElement!).getByRole('button'))
+
+        expect(props.deleteTag).toHaveBeenCalledExactlyOnceWith(tag(2, 'B'))
     })
 })
