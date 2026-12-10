@@ -9,11 +9,9 @@ import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
-import java.util.Map.Entry;
 import java.util.Set;
 
 import lombok.extern.slf4j.Slf4j;
-import org.apache.commons.lang3.tuple.Pair;
 import org.apache.kafka.common.header.Headers;
 import org.jspecify.annotations.Nullable;
 
@@ -50,69 +48,89 @@ public class StoreLogDataMapper {
             ServiceName.class,
             KafkaMessageHeader.class);
 
+    /** The annotated fields and methods of each entity class, read once per class. */
+    private static final ClassValue<List<Mapping>> MAPPINGS = new ClassValue<>() {
+        @Override
+        protected List<Mapping> computeValue(Class<?> type) {
+            return findMappings(type);
+        }
+    };
+
+    /**
+     * An annotated field or method of an entity class, with what its annotations tell and how a value is written.
+     */
+    private record Mapping(Annotation annotation,
+                           AnnotatedElement element,
+                           Class<? extends Converter<?, ?>> converterClass,
+                           @Nullable QualifyPublisherType qualifyPublisherType,
+                           Writer writer) {
+    }
+
+    /** Writes a value into an entity. */
+    @FunctionalInterface
+    private interface Writer {
+        // A setter of the entity may throw anything, which the caller logs.
+        @SuppressWarnings("java:S112")
+        void write(Object target, @Nullable Object value) throws Exception;
+    }
+
     public void map(StoreLogData storeLogData, Object target) {
         if (target == null) {
             return;
         }
-
-        Class<?> clazz = target.getClass();
-        var customAnnotationElements = new ArrayList<Pair<Annotation, AnnotatedElement>>();
-        var annotationElements = new ArrayList<Pair<Annotation, AnnotatedElement>>();
-        while (clazz != Object.class) {
-            for (final Method method : clazz.getDeclaredMethods()) {
-                processAnnotatedElement(customAnnotationElements, annotationElements, method);
+        for (var mapping : MAPPINGS.get(target.getClass())) {
+            if (mapping.annotation() instanceof Value) {
+                injectCustomValue(storeLogData, target, mapping);
+            } else {
+                injectMappedValue(storeLogData, target, mapping);
             }
-            for (final Field field : clazz.getDeclaredFields()) {
-                processAnnotatedElement(customAnnotationElements, annotationElements, field);
-            }
-            clazz = clazz.getSuperclass();
-        }
-
-        for (Entry<Annotation, AnnotatedElement> entry : annotationElements) {
-            injectMappedValue(storeLogData, target, entry.getKey(), entry.getValue());
-        }
-
-        for (Entry<Annotation, AnnotatedElement> entry : customAnnotationElements) {
-            injectCustomValue(storeLogData, target, entry.getKey(), entry.getValue());
         }
     }
 
-    private void injectMappedValue(StoreLogData storeLogData,
-                                   Object target,
-                                   Annotation annotation,
-                                   AnnotatedElement annotatedElement) {
+    /**
+     * Returns the annotated fields and methods of the class and its super classes: the mapped ones first, then the
+     * custom ones.
+     */
+    private static List<Mapping> findMappings(Class<?> type) {
+        var customMappings = new ArrayList<Mapping>();
+        var mappings = new ArrayList<Mapping>();
+        for (Class<?> clazz = type; clazz != Object.class; clazz = clazz.getSuperclass()) {
+            for (final Method method : clazz.getDeclaredMethods()) {
+                processAnnotatedElement(type, customMappings, mappings, method);
+            }
+            for (final Field field : clazz.getDeclaredFields()) {
+                processAnnotatedElement(type, customMappings, mappings, field);
+            }
+        }
+        mappings.addAll(customMappings);
+        return List.copyOf(mappings);
+    }
+
+    private void injectMappedValue(StoreLogData storeLogData, Object target, Mapping mapping) {
+        var annotation = mapping.annotation();
         if (annotation instanceof IncomingTime) {
-            injectValue(storeLogData, target, annotation, annotatedElement, storeLogData.getIncomingMessageTime());
+            injectValue(storeLogData, target, mapping, storeLogData.getIncomingMessageTime());
         } else if (annotation instanceof OutcomingTime) {
-            injectValue(storeLogData, target, annotation, annotatedElement, storeLogData.getOutcomingMessageTime());
+            injectValue(storeLogData, target, mapping, storeLogData.getOutcomingMessageTime());
         } else if (annotation instanceof MethodName && storeLogData.getServiceMethod() != null) {
-            injectValue(storeLogData,
-                    target,
-                    annotation,
-                    annotatedElement,
-                    storeLogData.getServiceMethod().getName());
+            injectValue(storeLogData, target, mapping, storeLogData.getServiceMethod().getName());
         } else if (annotation instanceof ServiceName) {
-            injectValue(storeLogData, target, annotation, annotatedElement, storeLogData.getServiceName());
+            injectValue(storeLogData, target, mapping, storeLogData.getServiceName());
         } else if (annotation instanceof Publisher) {
-            injectValue(storeLogData,
-                    target,
-                    annotation,
-                    annotatedElement,
-                    storeLogData.getPublisherType().toString());
+            injectValue(storeLogData, target, mapping, storeLogData.getPublisherType().toString());
         } else if (annotation instanceof Url) {
             if (storeLogData.getRequestMessage() != null && storeLogData.getRequestMessage().getAddress() != null) {
                 injectValue(storeLogData,
                         target,
-                        annotation,
-                        annotatedElement,
+                        mapping,
                         storeLogData.getRequestMessage().getAddress().toString());
             }
         } else if (annotation instanceof Request) {
-            injectValue(storeLogData, target, annotation, annotatedElement, getRequest(storeLogData));
+            injectValue(storeLogData, target, mapping, getRequest(storeLogData));
         } else if (annotation instanceof Response) {
-            injectValue(storeLogData, target, annotation, annotatedElement, getResponse(storeLogData));
+            injectValue(storeLogData, target, mapping, getResponse(storeLogData));
         } else if (annotation instanceof KafkaMessageHeader kafkaMessageHeader) {
-            injectKafkaMessageHeader(storeLogData, target, kafkaMessageHeader, annotatedElement);
+            injectKafkaMessageHeader(storeLogData, target, kafkaMessageHeader, mapping);
         }
     }
 
@@ -165,13 +183,13 @@ public class StoreLogDataMapper {
     private void injectKafkaMessageHeader(StoreLogData storeLogData,
                                           Object target,
                                           KafkaMessageHeader kafkaMessageHeader,
-                                          AnnotatedElement annotatedElement) {
+                                          Mapping mapping) {
         if (KafkaMessageHeader.Type.CONSUMER_RECORD.equals(kafkaMessageHeader.type())) {
             if (storeLogData.getConsumerRecord() != null) {
                 injectHeaderValue(storeLogData,
                         target,
                         kafkaMessageHeader,
-                        annotatedElement,
+                        mapping,
                         storeLogData.getConsumerRecord().headers());
             }
         } else {
@@ -179,13 +197,13 @@ public class StoreLogDataMapper {
                 injectHeaderValue(storeLogData,
                         target,
                         kafkaMessageHeader,
-                        annotatedElement,
+                        mapping,
                         storeLogData.getProducerRecord().headers());
             } else if (storeLogData.getDltRecord() != null) {
                 injectHeaderValue(storeLogData,
                         target,
                         kafkaMessageHeader,
-                        annotatedElement,
+                        mapping,
                         storeLogData.getDltRecord().headers());
             }
         }
@@ -194,61 +212,43 @@ public class StoreLogDataMapper {
     private void injectHeaderValue(StoreLogData storeLogData,
                                    Object target,
                                    KafkaMessageHeader kafkaMessageHeader,
-                                   AnnotatedElement annotatedElement,
+                                   Mapping mapping,
                                    Headers headers) {
         var header = headers.lastHeader(kafkaMessageHeader.value());
         if (header != null) {
-            injectValue(storeLogData, target, kafkaMessageHeader, annotatedElement, header.value());
+            injectValue(storeLogData, target, mapping, header.value());
         }
     }
 
-    private void injectCustomValue(StoreLogData storeLogData,
-                                   Object target,
-                                   Annotation annotation,
-                                   AnnotatedElement annotatedElement) {
-        if (annotation instanceof Value valueAnnotation) {
-            if (StoreLogDataConverter.class.isAssignableFrom(valueAnnotation.converter())) {
-                injectValue(storeLogData, target, annotation, annotatedElement, storeLogData);
-            } else {
-                var key = valueAnnotation.value();
-                injectValue(storeLogData,
-                        target,
-                        annotation,
-                        annotatedElement,
-                        storeLogData.getCustomValues().get(key));
-            }
+    private void injectCustomValue(StoreLogData storeLogData, Object target, Mapping mapping) {
+        var valueAnnotation = (Value) mapping.annotation();
+        if (StoreLogDataConverter.class.isAssignableFrom(valueAnnotation.converter())) {
+            injectValue(storeLogData, target, mapping, storeLogData);
+        } else {
+            injectValue(storeLogData, target, mapping, storeLogData.getCustomValues().get(valueAnnotation.value()));
         }
     }
 
-    private void processAnnotatedElement(List<Pair<Annotation, AnnotatedElement>> customAnnotationElements,
-                                         List<Pair<Annotation, AnnotatedElement>> annotationElements,
-                                         final AnnotatedElement annotatedElement) {
+    private static void processAnnotatedElement(Class<?> type,
+                                                List<Mapping> customMappings,
+                                                List<Mapping> mappings,
+                                                final AnnotatedElement annotatedElement) {
         for (Class<? extends Annotation> annotationClass : CUSTOM_ANNOTATIONS) {
             var annotation = annotatedElement.getAnnotation(annotationClass);
             if (annotation != null) {
-                customAnnotationElements.add(Pair.of(annotation, annotatedElement));
+                customMappings.add(toMapping(type, annotation, annotatedElement));
             }
         }
         for (Class<? extends Annotation> annotationClass : MAPPING_ANNOTATIONS) {
             var annotation = annotatedElement.getAnnotation(annotationClass);
             if (annotation != null) {
-                annotationElements.add(Pair.of(annotation, annotatedElement));
+                mappings.add(toMapping(type, annotation, annotatedElement));
             }
         }
     }
 
     @SuppressWarnings("unchecked")
-    private void injectValue(StoreLogData storeLogData,
-                             Object target,
-                             Annotation annotation,
-                             AnnotatedElement annotatedElement,
-                             Object value) {
-        var qualifyPublisherType = annotatedElement.getAnnotation(QualifyPublisherType.class);
-        if (qualifyPublisherType != null && !matchPublisherType(qualifyPublisherType.value(),
-                storeLogData.getPublisherType())) {
-            return;
-        }
-
+    private static Mapping toMapping(Class<?> type, Annotation annotation, AnnotatedElement annotatedElement) {
         Class<? extends Converter<?, ?>> converterClass;
         try {
             var converterMethod = annotation.annotationType().getMethod("converter");
@@ -258,17 +258,84 @@ public class StoreLogDataMapper {
                     "Invalid annotation is used! Property 'converter' is not found in '%s'.".formatted(
                             annotation.getClass().getTypeName()));
         }
+        var qualifyPublisherType = annotatedElement.getAnnotation(QualifyPublisherType.class);
+        var writer = annotatedElement instanceof Method method ? methodWriter(method)
+                : fieldWriter(type, ((Field) annotatedElement).getName());
+        return new Mapping(annotation, annotatedElement, converterClass, qualifyPublisherType, writer);
+    }
 
+    /**
+     * Writes through the setter of an annotated getter, which a {@code null} does not call for a primitive, or else
+     * through the annotated method itself.
+     */
+    private static Writer methodWriter(Method method) {
+        if (method.getParameterCount() == 0 && method.getName().startsWith("get")) {
+            try {
+                var setter = method.getDeclaringClass()
+                        .getMethod("set" + method.getName().substring(3), method.getReturnType());
+                var primitive = setter.getParameterTypes()[0].isPrimitive();
+                return (target, value) -> {
+                    if (value != null || !primitive) {
+                        setter.invoke(target, value);
+                    }
+                };
+            } catch (NoSuchMethodException ignored) {
+                // no corresponding setter; the method itself is invoked
+            }
+        }
+        return method::invoke;
+    }
+
+    /**
+     * Writes an annotated field as {@link ClassUtils#set(Object, String, Object)} does: into the public field of the
+     * name, or through its setter. The setter is looked up for each value only when several setters of the name take
+     * one argument, since the type of the value then picks the setter.
+     */
+    private static Writer fieldWriter(Class<?> type, String fieldName) {
+        try {
+            var publicField = type.getField(fieldName);
+            return publicField::set;
+        } catch (NoSuchFieldException ignored) {
+            // no public field; written through the setter
+        }
+        var setterName = ClassUtils.setter(fieldName);
+        var setters = Arrays.stream(type.getMethods())
+                .filter(method -> method.getName().equals(setterName) && method.getParameterCount() == 1)
+                .toList();
+        if (setters.size() != 1) {
+            return (target, value) -> ClassUtils.set(target, fieldName, value);
+        }
+        var setter = setters.getFirst();
+        return (target, value) -> {
+            try {
+                setter.invoke(target, value);
+            } catch (InvocationTargetException e) {
+                if (e.getTargetException() instanceof Exception exception) {
+                    throw exception;
+                }
+                throw e;
+            }
+        };
+    }
+
+    private void injectValue(StoreLogData storeLogData, Object target, Mapping mapping, Object value) {
+        var qualifyPublisherType = mapping.qualifyPublisherType();
+        if (qualifyPublisherType != null && !matchPublisherType(qualifyPublisherType.value(),
+                storeLogData.getPublisherType())) {
+            return;
+        }
+
+        var converterClass = mapping.converterClass();
         Object convertedValue = value;
         if (!(NoConverter.class == converterClass || NoStringConverter.class == converterClass || NoDateConverter.class == converterClass)) {
-            convertedValue = convertValue(storeLogData, converterClass, annotatedElement, value);
+            convertedValue = convertValue(storeLogData, converterClass, mapping.element(), value);
         }
         try {
-            setValueWithAnnotatedElement(target, annotatedElement, convertedValue);
+            mapping.writer().write(target, convertedValue);
         } catch (Exception e) {
             if (log.isErrorEnabled()) {
                 log.error("Failed on set a value! Please, check that the element '{}' is annotated correctly.",
-                        getAnnotatedElementRef(annotatedElement),
+                        getAnnotatedElementRef(mapping.element()),
                         e);
             }
         }
@@ -324,31 +391,6 @@ public class StoreLogDataMapper {
             return MethodUtil.printQualifiedMethodName(method);
         } else if (annotatedElement instanceof Field field) {
             return field.getDeclaringClass().getTypeName() + "." + field.getName();
-        }
-        throw new IllegalStateException("Wrong type of annotated element! Only methods and fields are supported.");
-    }
-
-    private void setValueWithAnnotatedElement(Object target,
-                                              AnnotatedElement annotatedElement,
-                                              Object value) throws Exception {
-        if (annotatedElement instanceof Method method) {
-            if (method.getParameterCount() == 0 && method.getName().startsWith("get")) {
-                try {
-                    var m = method.getDeclaringClass()
-                            .getMethod("set" + method.getName().substring(3), method.getReturnType());
-                    if (value != null || !m.getParameters()[0].getType().isPrimitive()) {
-                        m.invoke(target, value);
-                    }
-                    return;
-                } catch (NoSuchMethodException ignored) {
-                    // no corresponding setter; fall back to direct method invocation below
-                }
-            }
-            method.invoke(target, value);
-            return;
-        } else if (annotatedElement instanceof Field field) {
-            ClassUtils.set(target, field.getName(), value);
-            return;
         }
         throw new IllegalStateException("Wrong type of annotated element! Only methods and fields are supported.");
     }

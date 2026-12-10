@@ -137,6 +137,73 @@ class StoreLogDataMapperTest {
         assertEquals(customString3, testEntity.getStringValue3());
     }
 
+    @Test
+    void writesPublicFieldsOverloadedSettersAndPrimitives() {
+        var storeLogData = new StoreLogData();
+        storeLogData.setPublisherType(PublisherType.RESTFUL);
+        storeLogData.setServiceName("service");
+        storeLogData.getCustomValues().put("number", 5);
+        storeLogData.getCustomValues().put("text", "five");
+
+        var mapper = new StoreLogDataMapper();
+        var entity = new WritableEntity();
+        mapper.map(storeLogData, entity);
+        // the second record of a class takes the same way
+        var next = new WritableEntity();
+        storeLogData.getCustomValues().put("text", 6);
+        mapper.map(storeLogData, next);
+
+        assertEquals("service", entity.serviceName);
+        assertEquals(5, entity.getCount());
+        assertEquals(-1, entity.getAbsent());
+        assertEquals("text:five", entity.overloaded);
+        assertEquals("number:6", next.overloaded);
+        // a failing setter leaves its value out, the other values are written
+        assertNull(entity.failing);
+        assertEquals("service", next.serviceName);
+    }
+
+    public static class WritableEntity {
+        @ServiceName
+        public String serviceName;
+        @Value("text")
+        private Object overloaded;
+        @Value("text")
+        private String failing;
+        private int count;
+        private int absent = -1;
+
+        @Value("number")
+        public int getCount() {
+            return count;
+        }
+
+        public void setCount(int count) {
+            this.count = count;
+        }
+
+        @Value("missing")
+        public int getAbsent() {
+            return absent;
+        }
+
+        public void setAbsent(int absent) {
+            this.absent = absent;
+        }
+
+        public void setOverloaded(String value) {
+            overloaded = "text:" + value;
+        }
+
+        public void setOverloaded(Integer value) {
+            overloaded = "number:" + value;
+        }
+
+        public void setFailing(String value) {
+            throw new IllegalStateException("Refused " + value);
+        }
+    }
+
     public static class SomeValueConvertor implements Converter<StoreLogData, String> {
         @Override
         public String apply(StoreLogData value) {

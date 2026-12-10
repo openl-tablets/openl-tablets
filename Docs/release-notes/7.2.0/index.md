@@ -78,6 +78,7 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
   memory.
 * Removing a deployment whose services were published to Java only and never called no longer compiles them first.
 * Responses that hold spreadsheet results are built faster and with less garbage.
+* Storing the request logs to a database takes less processor time.
 
 ### OpenL Maven Plugin
 
