@@ -95,7 +95,7 @@ public abstract class AbstractDependencyManager implements IDependencyManager {
         return buildResolvedDependency(module.getProject().getName(), module.getName());
     }
 
-    public record DependencyRelation(IDependencyLoader dependency, IDependencyLoader dependOnThisDependency) {
+    private record DependencyRelation(IDependencyLoader dependency, IDependencyLoader dependOnThisDependency) {
 
         @Override
         public String toString() {
@@ -205,7 +205,7 @@ public abstract class AbstractDependencyManager implements IDependencyManager {
                 .orElse(null);
     }
 
-    public Collection<IDependencyLoader> findAllProjectDependencyLoaders(ProjectDescriptor project) {
+    private Collection<IDependencyLoader> findAllProjectDependencyLoaders(ProjectDescriptor project) {
         var dependencyLoadersForProject = new HashSet<IDependencyLoader>();
         var queue = new ArrayDeque<ProjectDescriptor>();
         queue.add(project);
@@ -345,7 +345,7 @@ public abstract class AbstractDependencyManager implements IDependencyManager {
         return ret;
     }
 
-    protected IDependencyLoader findDependencyLoaderByDependency(
+    private IDependencyLoader findDependencyLoaderByDependency(
             ResolvedDependency dependency) throws OpenLCompilationException {
         var dependencyLoader = findDependencyLoader(dependency);
         if (dependencyLoader == null) {
@@ -773,7 +773,7 @@ public abstract class AbstractDependencyManager implements IDependencyManager {
         dependencyRelations.clear();
     }
 
-    protected synchronized void addDependencyRelation(DependencyRelation dependencyRelation) {
+    private synchronized void addDependencyRelation(DependencyRelation dependencyRelation) {
         dependencyRelations.add(dependencyRelation);
     }
 
