@@ -24,7 +24,7 @@ import org.openl.util.CollectionUtils;
 public final class DatatypeLayout {
 
     /** No column of a body keeps that value. */
-    public static final int ABSENT = -1;
+    private static final int ABSENT = -1;
 
     private static final int TYPE_COLUMN = 0;
     private static final int NAME_COLUMN = 1;

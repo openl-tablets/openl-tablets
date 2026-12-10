@@ -89,7 +89,7 @@ public class SecureRepository implements Repository, RepositoryDelegate {
         return simpleRepositoryAclService.isGranted(getId(), aclPath(fileData), List.of(BasePermission.READ));
     }
 
-    protected void checkSavePermissions(String name) throws IOException {
+    private void checkSavePermissions(String name) throws IOException {
         if (repository.check(name) != null) {
             if (!simpleRepositoryAclService.isGranted(getId(), aclPath(name), List.of(BasePermission.WRITE))) {
                 throw new AccessDeniedException(
@@ -100,7 +100,7 @@ public class SecureRepository implements Repository, RepositoryDelegate {
         }
     }
 
-    protected void checkCreatePermissions(String name) throws IOException {
+    private void checkCreatePermissions(String name) throws IOException {
         if (!simpleRepositoryAclService.isGranted(getId(), aclPath(name), List.of(BasePermission.CREATE))) {
             throw new AccessDeniedException(
                     "There is no permission for creating '%s' in '%s' repository.".formatted(name, getName()));
@@ -114,7 +114,7 @@ public class SecureRepository implements Repository, RepositoryDelegate {
         return simpleRepositoryAclService.isGranted(getId(), aclPath(name), List.of(BasePermission.READ));
     }
 
-    protected void checkReadPermission(String name) throws IOException {
+    private void checkReadPermission(String name) throws IOException {
         if (!canRead(name)) {
             throw new AccessDeniedException(
                     "There is no permission for reading '%s' from '%s' repository.".formatted(name, getName()));

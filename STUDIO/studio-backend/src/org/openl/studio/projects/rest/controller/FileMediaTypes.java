@@ -18,7 +18,7 @@ import org.openl.util.FileUtils;
  *
  * @author Yury Molchan
  */
-public final class FileMediaTypes {
+final class FileMediaTypes {
 
     private static final MediaType TEXT_MARKDOWN = MediaType.parseMediaType("text/markdown");
     private static final MediaType APPLICATION_YAML = MediaType.parseMediaType("application/yaml");

@@ -77,7 +77,7 @@ public class OpenApiResponseServiceImpl {
      * @param apiContext           current OpenApi context
      * @param controllerAdviceInfo controller advice to scan
      */
-    public void generateResponses(OpenApiContext apiContext, ControllerAdviceInfo controllerAdviceInfo) {
+    void generateResponses(OpenApiContext apiContext, ControllerAdviceInfo controllerAdviceInfo) {
         var beanType = controllerAdviceInfo.getControllerAdvice().getClass();
 
         var classApiResponses = new ApiResponses();
@@ -195,7 +195,7 @@ public class OpenApiResponseServiceImpl {
      * @param methodInfo Spring method handler
      * @return resulted API responses or empty
      */
-    public ApiResponses generateResponses(OpenApiContext apiContext, MethodInfo methodInfo) {
+    ApiResponses generateResponses(OpenApiContext apiContext, MethodInfo methodInfo) {
         var responses = new ApiResponses();
 
         // gather ApiResponses annotation from class level

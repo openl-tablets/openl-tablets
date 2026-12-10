@@ -27,7 +27,7 @@ public class OpenApiSecurityServiceImpl {
      *
      * @param apiContext curren OpenAPI context
      */
-    public void generateGlobalSecurity(OpenApiContext apiContext) {
+    void generateGlobalSecurity(OpenApiContext apiContext) {
         if (basicAuth) {
             apiContext.getOpenAPI().addSecurityItem(new SecurityRequirement().addList(BASIC_AUTH));
             apiContext.getComponents()

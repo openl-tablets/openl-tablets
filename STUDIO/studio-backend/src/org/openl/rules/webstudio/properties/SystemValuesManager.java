@@ -20,7 +20,7 @@ public final class SystemValuesManager {
     }
 
     public static final String CURRENT_USER_DESCRIPTOR = "currentUser";
-    public static final String CURRENT_DATE_DESCRIPTOR = "currentDate";
+    private static final String CURRENT_DATE_DESCRIPTOR = "currentDate";
 
     private SystemValuesManager() {
         for (TablePropertyDefinition propDef : TablePropertyDefinitionUtils.getSystemProperties()) {

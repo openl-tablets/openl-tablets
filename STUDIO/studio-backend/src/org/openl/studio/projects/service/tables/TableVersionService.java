@@ -58,7 +58,7 @@ public class TableVersionService {
             TablePropertyDefinitionUtils.getPropertyByName(VERSION_PROPERTY).getConstraints())));
 
     /** The version the table stands for: the one it declares, or the initial one while it declares none. */
-    public String currentVersion(IOpenLTable table) {
+    String currentVersion(IOpenLTable table) {
         return currentVersion(table.getProperties());
     }
 
@@ -128,7 +128,7 @@ public class TableVersionService {
      * <p>Only what the table declares itself is compared: what it inherits from its module or category, the other
      * inherits alike, so it never tells two tables of one module apart.
      */
-    public boolean sameGroup(@Nullable ITableProperties properties, Map<String, Object> dimensions) {
+    boolean sameGroup(@Nullable ITableProperties properties, Map<String, Object> dimensions) {
         return DimensionPropertiesMethodKey.compareMethodDimensionProperties(dimensionsOf(properties), dimensions);
     }
 
@@ -147,7 +147,7 @@ public class TableVersionService {
      * <p>The dimensions are those of the project, so two tables that differ by a business property the project
      * declares are told apart.
      */
-    public Map<String, Object> declaredDimensions(PropertyDefinitions definitions, Map<String, Object> declared) {
+    Map<String, Object> declaredDimensions(PropertyDefinitions definitions, Map<String, Object> declared) {
         var values = new HashMap<String, Object>();
         for (var name : definitions.dimensionalNames()) {
             var value = declared.get(name);

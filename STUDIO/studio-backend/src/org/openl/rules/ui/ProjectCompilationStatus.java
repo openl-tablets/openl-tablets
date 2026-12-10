@@ -86,17 +86,17 @@ public final class ProjectCompilationStatus {
 
         private final Set<OpenLMessage> uniqueMessages = new HashSet<>();
 
-        public Builder addModulesCount(int count) {
+        Builder addModulesCount(int count) {
             modulesCount += count;
             return this;
         }
 
-        public Builder addModulesCompiled(int count) {
+        Builder addModulesCompiled(int count) {
             modulesCompiled += count;
             return this;
         }
 
-        public Builder addMessage(OpenLMessage message) {
+        private Builder addMessage(OpenLMessage message) {
             if (uniqueMessages.add(message)) {
                 messages.computeIfAbsent(message.getSeverity(), e -> new ArrayList<>()).add(message);
             }

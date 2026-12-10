@@ -22,11 +22,11 @@ public enum GraphDirection {
      */
     BOTH;
 
-    public boolean includesDependencies() {
+    boolean includesDependencies() {
         return this != DEPENDENTS;
     }
 
-    public boolean includesDependents() {
+    boolean includesDependents() {
         return this != DEPENDENCIES;
     }
 }

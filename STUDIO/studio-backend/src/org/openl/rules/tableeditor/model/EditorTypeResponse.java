@@ -13,17 +13,17 @@ import java.util.Objects;
 public record EditorTypeResponse(String editor, Object params) {
 
     public static final String CE_TEXT = "text";
-    public static final String CE_NUMERIC = "numeric";
+    static final String CE_NUMERIC = "numeric";
     public static final String CE_MULTILINE = "multiline";
-    public static final String CE_COMBO = "combo";
-    public static final String CE_DATE = "date";
-    public static final String CE_MULTISELECT = "multiselect";
+    static final String CE_COMBO = "combo";
+    static final String CE_DATE = "date";
+    static final String CE_MULTISELECT = "multiselect";
     public static final String CE_FORMULA = "formula";
-    public static final String CE_BOOLEAN = "boolean";
-    public static final String CE_ARRAY = "array";
-    public static final String CE_RANGE = "range";
-    public static final String CE_INTEGER = "integer";
-    public static final String CE_DOUBLE = "double";
+    static final String CE_BOOLEAN = "boolean";
+    static final String CE_ARRAY = "array";
+    static final String CE_RANGE = "range";
+    static final String CE_INTEGER = "integer";
+    static final String CE_DOUBLE = "double";
 
     public static final String DEFAULT_SEPARATOR = ",";
 

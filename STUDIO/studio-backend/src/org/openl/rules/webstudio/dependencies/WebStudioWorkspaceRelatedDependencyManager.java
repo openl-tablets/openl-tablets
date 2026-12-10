@@ -553,13 +553,13 @@ public class WebStudioWorkspaceRelatedDependencyManager extends AbstractDependen
         onResetCompleteListeners.add(onResetCompleteListener);
     }
 
-    public void fireOnCompilationCompleteListeners(IDependencyLoader dependencyLoader,
-                                                   CompiledDependency compiledDependency) {
+    void fireOnCompilationCompleteListeners(IDependencyLoader dependencyLoader,
+                                            CompiledDependency compiledDependency) {
         fire(onCompilationCompleteListeners, "compilation", dependencyLoader, compiledDependency);
     }
 
-    public void fireOnResetCompleteListeners(IDependencyLoader dependencyLoader,
-                                             CompiledDependency compiledDependency) {
+    void fireOnResetCompleteListeners(IDependencyLoader dependencyLoader,
+                                      CompiledDependency compiledDependency) {
         fire(onResetCompleteListeners, "reset", dependencyLoader, compiledDependency);
     }
 

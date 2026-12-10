@@ -17,7 +17,7 @@ public class ProjectVersionH2CacheDB extends H2CacheDB {
 
     private static final String EQUALS_PARAM_AND = "=? AND ";
 
-    public enum RepoType {
+    enum RepoType {
         DESIGN,
         DEPLOY
     }
@@ -65,10 +65,10 @@ public class ProjectVersionH2CacheDB extends H2CacheDB {
         super(CACHE_NAME);
     }
 
-    public void insertProject(String projectName,
-                              ProjectVersion version,
-                              String hash,
-                              RepoType repoType) throws IOException {
+    void insertProject(String projectName,
+                       ProjectVersion version,
+                       String hash,
+                       RepoType repoType) throws IOException {
         execute(this::ensureCacheExist, INSERT_QUERY, statement -> {
             statement.setString(1, projectName);
             statement.setString(2, version.getVersionName());
@@ -202,7 +202,7 @@ public class ProjectVersionH2CacheDB extends H2CacheDB {
         });
     }
 
-    public void closeDb() throws IOException {
+    void closeDb() throws IOException {
         try (var connection = getDBConnection(); var statement = connection.createStatement()) {
             statement.execute("SHUTDOWN");
         } catch (Exception e) {

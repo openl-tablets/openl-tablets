@@ -17,7 +17,7 @@ import org.openl.util.StringUtils;
  *
  * @author Vladyslav Pikus
  */
-public class TestTableWriter extends AbstractDataTableWriter<TestView> {
+class TestTableWriter extends AbstractDataTableWriter<TestView> {
 
     public TestTableWriter(IOpenLTable table) {
         super(table);

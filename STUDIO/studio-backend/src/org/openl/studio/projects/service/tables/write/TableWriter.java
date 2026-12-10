@@ -685,7 +685,7 @@ public abstract class TableWriter<T extends TableView> {
      *
      * @param region the region of the sheet
      */
-    protected void regionWritten(IGridRegion region) {
+    private void regionWritten(IGridRegion region) {
         for (var row = region.getTop(); row <= region.getBottom(); row++) {
             for (var column = region.getLeft(); column <= region.getRight(); column++) {
                 cellWritten(column, row);
@@ -783,7 +783,7 @@ public abstract class TableWriter<T extends TableView> {
      * @param count how many rows; 0 for a table without properties
      * @param width how many columns, counted from the first column of the table
      */
-    protected record PropertyRows(int from, int count, int width) {
+    record PropertyRows(int from, int count, int width) {
         static final PropertyRows NONE = new PropertyRows(0, 0, 0);
 
         /**
@@ -879,7 +879,7 @@ public abstract class TableWriter<T extends TableView> {
      * write it — a table of a kind that carries no properties, and a table being laid down for the first time,
      * which is a creation and noted as one.
      */
-    protected void recordEdit() {
+    private void recordEdit() {
         if (table != null && isUpdateMode()) {
             recordEdit(table, stampedOnEdit);
         }
@@ -894,7 +894,7 @@ public abstract class TableWriter<T extends TableView> {
      * @param table      the table edited, opened for writing
      * @param properties what is noted about the edit, in the order it is written; empty when nothing is
      */
-    public static void recordEdit(IOpenLTable table, Map<String, Object> properties) {
+    private static void recordEdit(IOpenLTable table, Map<String, Object> properties) {
         if (properties.isEmpty() || !table.isCanContainProperties()) {
             return;
         }

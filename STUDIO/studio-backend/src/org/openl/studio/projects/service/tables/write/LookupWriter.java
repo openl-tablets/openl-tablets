@@ -23,7 +23,7 @@ import org.openl.studio.projects.service.tables.read.LookupTableReader;
  *
  * @author Vladyslav Pikus
  */
-public class LookupWriter extends ExecutableTableWriter<LookupView> {
+class LookupWriter extends ExecutableTableWriter<LookupView> {
 
     public LookupWriter(IOpenLTable table) {
         super(table);

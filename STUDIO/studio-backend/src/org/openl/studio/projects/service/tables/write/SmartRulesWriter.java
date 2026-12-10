@@ -23,7 +23,7 @@ import org.openl.studio.projects.service.tables.read.SmartRulesTableReader;
  *
  * @author Vladyslav Pikus
  */
-public class SmartRulesWriter extends ExecutableTableWriter<SmartRulesView> {
+class SmartRulesWriter extends ExecutableTableWriter<SmartRulesView> {
 
     public SmartRulesWriter(IOpenLTable table) {
         super(table);

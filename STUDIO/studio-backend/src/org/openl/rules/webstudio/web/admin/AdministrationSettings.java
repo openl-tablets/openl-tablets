@@ -25,7 +25,7 @@ import org.openl.studio.settings.model.constraint.PeriodConstraint;
 public final class AdministrationSettings implements SettingsHolder {
 
     public static final String USER_WORKSPACE_HOME = "user.workspace.home";
-    public static final String PROJECT_HISTORY_COUNT = "project.history.count";
+    static final String PROJECT_HISTORY_COUNT = "project.history.count";
     public static final String PROJECT_DETECT_BY_EXCEL_FILES = "project.detect-by-excel-files";
     public static final String UPDATE_SYSTEM_PROPERTIES = "update.system.properties";
     public static final String FORMAT_TABLES_ON_SAVE = "table.format-on-save";

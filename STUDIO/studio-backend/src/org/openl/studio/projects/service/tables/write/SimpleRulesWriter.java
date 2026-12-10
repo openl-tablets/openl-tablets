@@ -25,7 +25,7 @@ import org.openl.util.CollectionUtils;
  *
  * @author Vladyslav Pikus
  */
-public class SimpleRulesWriter extends ExecutableTableWriter<SimpleRulesView> {
+class SimpleRulesWriter extends ExecutableTableWriter<SimpleRulesView> {
 
     public SimpleRulesWriter(IOpenLTable table) {
         super(table);

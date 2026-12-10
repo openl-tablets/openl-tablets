@@ -5,7 +5,7 @@ package org.openl.rules.webstudio.properties;
  *
  * @author DLiauchuk
  */
-public interface ISystemValue {
+interface ISystemValue {
 
     Object getValue();
 

@@ -484,7 +484,7 @@ public class ProjectCreationService {
     }
 
     /** The workspace view of a design project that has no local copy yet. A seam for tests. */
-    protected RulesProject newWorkspaceProject(UserWorkspace workspace, String repositoryId, AProject designProject) {
+    RulesProject newWorkspaceProject(UserWorkspace workspace, String repositoryId, AProject designProject) {
         return new RulesProject(workspace.getUser(),
                 workspace.getLocalWorkspace().getRepository(repositoryId),
                 null,

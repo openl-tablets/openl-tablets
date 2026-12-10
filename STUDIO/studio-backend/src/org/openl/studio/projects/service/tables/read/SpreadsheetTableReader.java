@@ -65,7 +65,7 @@ public class SpreadsheetTableReader extends ExecutableTableReader<SpreadsheetVie
         builder.cells(cells);
     }
 
-    public static Pair<String, String> splitStepDeclaration(String stepName) {
+    static Pair<String, String> splitStepDeclaration(String stepName) {
         if (stepName == null) {
             return Pair.of(null, null);
         }

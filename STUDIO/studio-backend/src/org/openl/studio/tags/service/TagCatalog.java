@@ -62,7 +62,7 @@ public final class TagCatalog {
      *
      * @return the configured value, or empty when the type or the value is not configured
      */
-    public Optional<String> configuredValue(String typeName, String value) {
+    Optional<String> configuredValue(String typeName, String value) {
         return Optional.ofNullable(typesByName.get(typeName))
                 .map(entry -> entry.valuesByName().get(value));
     }

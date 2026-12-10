@@ -22,7 +22,7 @@ import org.openl.util.StringUtils;
 @Schema(allOf = RepositorySettings.class)
 public class GitRepositorySettings extends RepositorySettings {
 
-    public static final String URI_SUFFIX = ".uri";
+    static final String URI_SUFFIX = ".uri";
     private static final String LOGIN_SUFFIX = ".login";
     private static final String PASSWORD_SUFFIX = ".password";
     private static final String BRANCH_SUFFIX = ".branch";

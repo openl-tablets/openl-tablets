@@ -57,7 +57,7 @@ public abstract class AbstractProjectService<T extends AProject> {
 
     protected static final Comparator<AProject> PROJECT_BUSINESS_NAME_ORDER =
             Comparator.comparing(AProject::getBusinessName, String.CASE_INSENSITIVE_ORDER);
-    protected static final Predicate<AProject> ALL_PROJECTS = project -> true;
+    private static final Predicate<AProject> ALL_PROJECTS = project -> true;
     private static final ProjectCapabilities EMPTY_CAPABILITIES = ProjectCapabilities.builder()
             .project(Capabilities.builder().build())
             .build();
@@ -290,7 +290,7 @@ public abstract class AbstractProjectService<T extends AProject> {
         return ALL_PROJECTS;
     }
 
-    public boolean projectHasTags(RulesProject project, Map<String, Set<String>> tags) {
+    private boolean projectHasTags(RulesProject project, Map<String, Set<String>> tags) {
         var projectTags = tagsOf(project);
         return tags.entrySet().stream().allMatch(tagValues -> {
             var value = projectTags.get(tagValues.getKey());

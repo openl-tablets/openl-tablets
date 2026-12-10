@@ -106,7 +106,7 @@ public final class ProjectMessages {
     }
 
     /** The folder of a project the project depends on, by its name. */
-    public Optional<Path> folderOf(String project) {
+    Optional<Path> folderOf(String project) {
         return shared.stream()
                 .filter(dependency -> dependency.project().equals(project))
                 .map(Shared::folder)
@@ -128,7 +128,7 @@ public final class ProjectMessages {
     }
 
     /** The text the nearest project the project depends on gives a key in a language. */
-    public Optional<Shown.Inherited> sharedTextOf(String tag, String key) {
+    Optional<Shown.Inherited> sharedTextOf(String tag, String key) {
         for (var dependency : shared) {
             var text = dependency.texts().getOrDefault(tag, Map.of()).get(key);
             if (text != null) {
@@ -144,7 +144,7 @@ public final class ProjectMessages {
      *
      * <p>A key written without a text stops the search: the rule gets the key itself.
      */
-    public Shown shownIn(String tag, String key) {
+    Shown shownIn(String tag, String key) {
         var own = texts.getOrDefault(tag, Map.of());
         if (own.get(key) instanceof String text) {
             return new Shown.Own(text);
@@ -169,7 +169,7 @@ public final class ProjectMessages {
      * Whether a language shows the default text of the project for a key, having no text of its own, of a parent
      * language or of a project it depends on: a translation is wanted.
      */
-    public boolean showsDefaultText(String tag, String key) {
+    boolean showsDefaultText(String tag, String key) {
         return !tag.isEmpty()
                 && shownIn(tag, key) instanceof Shown.Inherited inherited
                 && inherited.from().isEmpty()

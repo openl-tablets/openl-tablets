@@ -265,7 +265,7 @@ public class RepositoryConfiguration implements ConfigPrefixSettingsHolder {
         return getConfigName();
     }
 
-    protected static class NameWithNumbersComparator implements Comparator<RepositoryConfiguration> {
+    static class NameWithNumbersComparator implements Comparator<RepositoryConfiguration> {
         private static final Pattern pattern = Pattern.compile("(\\D*+)(\\d*+)");
 
         @Override

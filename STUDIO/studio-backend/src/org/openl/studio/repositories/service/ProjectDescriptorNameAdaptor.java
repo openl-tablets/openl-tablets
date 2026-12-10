@@ -24,7 +24,7 @@ import org.openl.rules.repository.folder.FileAdaptor;
  * from what it describes.
  * A file that cannot be read is left as it is.
  */
-public class ProjectDescriptorNameAdaptor implements FileAdaptor {
+class ProjectDescriptorNameAdaptor implements FileAdaptor {
 
     /** The {@code name} of the project: the first one, which stands before the {@code name} of any module. */
     private static final Pattern NAME = Pattern.compile("<name>([^<]*)</name>");

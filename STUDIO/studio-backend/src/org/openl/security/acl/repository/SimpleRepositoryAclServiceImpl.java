@@ -63,7 +63,7 @@ public class SimpleRepositoryAclServiceImpl implements SimpleRepositoryAclServic
      * <p>Both answers are dropped together: a write that gives an identity its first ACL, and one that
      * changes the ACL it already has, each leave the other answer wrong.
      */
-    protected void evictCache(ObjectIdentity objectIdentity) {
+    private void evictCache(ObjectIdentity objectIdentity) {
         springCacheBasedAclCache.evictFromCache(objectIdentity);
         missingAclCache.evict(objectIdentity);
     }
@@ -428,7 +428,7 @@ public class SimpleRepositoryAclServiceImpl implements SimpleRepositoryAclServic
         }
     }
 
-    protected boolean tryCreateAcl(ObjectIdentity oi, List<Permission> permissions) {
+    private boolean tryCreateAcl(ObjectIdentity oi, List<Permission> permissions) {
         evictCache(oi);
         try {
             aclService.readAclById(oi);

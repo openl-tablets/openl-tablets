@@ -15,7 +15,7 @@ public class MailVerificationServerSettings implements SettingsHolder {
 
     public static final String MAIL_URL = "mail.url";
     public static final String MAIL_USERNAME = "mail.username";
-    public static final String MAIL_PASSWORD = "mail.password";
+    private static final String MAIL_PASSWORD = "mail.password";
 
     @Parameter(description = "Mail server url", example = "smtps://mail.example.com:1587")
     @SettingPropertyName(MAIL_URL)

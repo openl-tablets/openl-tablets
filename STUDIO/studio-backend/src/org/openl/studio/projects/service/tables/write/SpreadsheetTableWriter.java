@@ -20,7 +20,7 @@ import org.openl.studio.projects.model.tables.SpreadsheetView;
  *
  * @author Vladyslav Pikus
  */
-public class SpreadsheetTableWriter extends ExecutableTableWriter<SpreadsheetView> {
+class SpreadsheetTableWriter extends ExecutableTableWriter<SpreadsheetView> {
 
     private static final int ROW_HEADER_COL_IDX = 0;
     private static final int FIRST_DATA_COL_IDX = 1;

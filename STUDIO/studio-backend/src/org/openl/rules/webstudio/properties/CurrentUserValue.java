@@ -7,7 +7,7 @@ import org.openl.studio.security.CurrentUserInfo;
  *
  * @author DLiauchuk
  */
-public class CurrentUserValue implements ISystemValue {
+class CurrentUserValue implements ISystemValue {
 
     @Override
     public Object getValue() {

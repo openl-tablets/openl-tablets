@@ -78,7 +78,7 @@ public final class ProjectIndex {
      *
      * @return {@code false} when the index did not publish the repository in time or the wait was interrupted
      */
-    public static boolean awaitRepository(DesignTimeRepository designTimeRepository, Repository repository) {
+    static boolean awaitRepository(DesignTimeRepository designTimeRepository, Repository repository) {
         var published = designTimeRepository.refreshRepository(repository.getId());
         return await(published, "repository '%s'".formatted(repository.getId()));
     }

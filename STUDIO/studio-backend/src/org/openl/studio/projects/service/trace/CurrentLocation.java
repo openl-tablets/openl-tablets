@@ -60,7 +60,7 @@ public record CurrentLocation(LocationKind kind, int row, int column, @Nullable 
      * The row and column of a {@code RnCm} cell reference — the inverse of {@link #cellRef} — or {@code null}
      * when the string is not a cell reference, so a caller can index the grid directly without scanning it.
      */
-    public static int @Nullable [] parseCellRef(String ref) {
+    static int @Nullable [] parseCellRef(String ref) {
         int c = ref.indexOf('C');
         if (ref.isEmpty() || ref.charAt(0) != 'R' || c < 0) {
             return null;
@@ -95,7 +95,7 @@ public record CurrentLocation(LocationKind kind, int row, int column, @Nullable 
      *
      * @param ruleNames the names of the rules that fired (one for a single match, several for a collect)
      */
-    public static CurrentLocation dtRule(List<String> ruleNames) {
+    static CurrentLocation dtRule(List<String> ruleNames) {
         var refs = new ArrayList<String>(ruleNames.size() + 1);
         refs.add(RULE_FIRED_REF);
         refs.addAll(ruleNames);

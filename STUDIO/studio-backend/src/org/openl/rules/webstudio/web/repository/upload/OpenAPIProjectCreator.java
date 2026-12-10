@@ -42,7 +42,7 @@ import org.openl.util.formatters.FileNameFormatter;
  * annotation template files. Stores the OpenAPI file under its standard name in the project root. The generated
  * descriptor uses the default reconciliation behavior and does not enable continued generation.
  */
-public class OpenAPIProjectCreator extends AProjectCreator {
+class OpenAPIProjectCreator extends AProjectCreator {
 
     private final ProjectFile uploadedOpenAPIFile;
     private final String comment;

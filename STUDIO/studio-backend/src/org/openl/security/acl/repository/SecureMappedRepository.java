@@ -6,7 +6,7 @@ import org.openl.rules.repository.api.Repository;
 import org.openl.rules.workspace.dtr.FolderMapper;
 import org.openl.rules.workspace.dtr.impl.MappedRepository;
 
-public class SecureMappedRepository extends SecureBranchRepository implements FolderMapper {
+class SecureMappedRepository extends SecureBranchRepository implements FolderMapper {
     private final MappedRepository mappedRepository;
 
     public SecureMappedRepository(MappedRepository repository, SimpleRepositoryAclService simpleRepositoryAclService) {

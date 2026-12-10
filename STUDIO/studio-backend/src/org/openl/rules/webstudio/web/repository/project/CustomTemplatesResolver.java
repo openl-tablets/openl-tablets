@@ -19,7 +19,7 @@ import org.springframework.core.io.support.ResourcePatternResolver;
  */
 @Slf4j
 public class CustomTemplatesResolver extends TemplatesResolver {
-    public static final String PROJECT_TEMPLATES_FOLDER = "project-templates";
+    static final String PROJECT_TEMPLATES_FOLDER = "project-templates";
 
     /** The template folder itself, where the walk over its files starts. */
     private static final String ROOT_FOLDER = "";

@@ -226,7 +226,7 @@ public class MavenDependencyResolver implements DisposableBean {
      * @param pom         the {@code pom.xml} of the project, or {@code null} when it has none
      * @return the libraries found, and what went wrong; nothing while no repository is set
      */
-    public Libraries librariesNamed(List<String> coordinates, @Nullable ProjectPom pom) {
+    Libraries librariesNamed(List<String> coordinates, @Nullable ProjectPom pom) {
         return libraries(coordinates, pom, true);
     }
 
@@ -395,7 +395,7 @@ public class MavenDependencyResolver implements DisposableBean {
     }
 
     /** The size of the files kept in the local repository, in bytes. */
-    public long localRepositorySize() {
+    long localRepositorySize() {
         return local.size();
     }
 

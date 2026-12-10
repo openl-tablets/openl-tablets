@@ -64,7 +64,7 @@ public abstract class AbstractDataTableReader<T extends AbstractDataView, R exte
      *
      * @return row index where data starts
      */
-    protected int determineDataStartRow(ITable<?> tableBody) {
+    private int determineDataStartRow(ITable<?> tableBody) {
         if (tableBody.getHeight() < 2) {
             return 2; // Not enough rows, assume data starts at row 2
         }
@@ -165,7 +165,7 @@ public abstract class AbstractDataTableReader<T extends AbstractDataView, R exte
      * Read table body structure (headers and rows) and set them to builder
      * This is the common logic used by both DataTableReader and TestTableReader
      */
-    protected final void readAndSetTableBody(R builder, ITable<?> tableBody, CellValueReader cellValueReader) {
+    private void readAndSetTableBody(R builder, ITable<?> tableBody, CellValueReader cellValueReader) {
         var headers = readHeaders(tableBody);
         var dataStartRow = determineDataStartRow(tableBody);
         var rows = readRows(tableBody, dataStartRow, cellValueReader);

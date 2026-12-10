@@ -11,11 +11,11 @@ import org.openl.rules.security.Privileges;
 import org.openl.rules.security.SimpleGroup;
 import org.openl.rules.security.standalone.persistence.Group;
 
-public final class PrivilegesEvaluator {
+final class PrivilegesEvaluator {
     private PrivilegesEvaluator() {
     }
 
-    public static Collection<GrantedAuthority> createPrivileges(Set<Group> groups) {
+    static Collection<GrantedAuthority> createPrivileges(Set<Group> groups) {
         if (groups == null || groups.isEmpty()) {
             return List.of();
         }

@@ -18,7 +18,7 @@ import org.openl.util.StringUtils;
  *
  * @author Vladyslav Pikus
  */
-public class SimpleSpreadsheetTableWriter extends ExecutableTableWriter<SimpleSpreadsheetView> {
+class SimpleSpreadsheetTableWriter extends ExecutableTableWriter<SimpleSpreadsheetView> {
 
     private static final char TYPE_DELIM = ':';
 

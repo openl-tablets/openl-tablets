@@ -7,7 +7,7 @@ import java.util.Calendar;
  *
  * @author DLiauchuk
  */
-public class CurrentDateValue implements ISystemValue {
+class CurrentDateValue implements ISystemValue {
 
     @Override
     public Object getValue() {

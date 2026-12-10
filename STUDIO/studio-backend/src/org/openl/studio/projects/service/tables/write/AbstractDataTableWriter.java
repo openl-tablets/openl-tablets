@@ -110,7 +110,7 @@ public abstract class AbstractDataTableWriter<T extends AbstractDataView> extend
     /**
      * Write all data rows to business body starting at row 1
      */
-    protected int writeDataRowsToBusinessBody(IGridTable tableBody, int fromRow, Collection<DataRowView> rows) {
+    private int writeDataRowsToBusinessBody(IGridTable tableBody, int fromRow, Collection<DataRowView> rows) {
         var row = fromRow;
         for (var dataRow : rows) {
             writeDataRowToBusinessBody(tableBody, row, dataRow);
@@ -122,7 +122,7 @@ public abstract class AbstractDataTableWriter<T extends AbstractDataView> extend
     /**
      * Write a single data row to business body
      */
-    protected void writeDataRowToBusinessBody(IGridTable tableBody, int row, DataRowView dataRow) {
+    private void writeDataRowToBusinessBody(IGridTable tableBody, int row, DataRowView dataRow) {
         var col = 0;
         for (var value : dataRow.values) {
             createOrUpdateCell(tableBody, buildCellKey(col, row), value);

@@ -96,9 +96,9 @@ public final class RepositoryUtils {
      * @param out      target output stream
      * @param manifest manifest file to include
      */
-    public static void includeManifestAndRepackArchive(InputStream in,
-                                                       OutputStream out,
-                                                       Manifest manifest) throws IOException {
+    static void includeManifestAndRepackArchive(InputStream in,
+                                                OutputStream out,
+                                                Manifest manifest) throws IOException {
         try (var zipIn = new ZipInputStream(in);
              var zipOut = new DeploymentOutputStream(out, manifest)) {
             byte[] buffer = new byte[64 * 1024];
@@ -157,7 +157,7 @@ public final class RepositoryUtils {
     }
 
     /** As {@link #buildProjectVersion(FileData, ZoneId)}, in the zone this machine stands in. */
-    public static String buildProjectVersion(FileData fileData) {
+    static String buildProjectVersion(FileData fileData) {
         return buildProjectVersion(fileData, ZoneId.systemDefault());
     }
 

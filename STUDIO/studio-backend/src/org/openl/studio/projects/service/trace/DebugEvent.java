@@ -3,7 +3,7 @@ package org.openl.studio.projects.service.trace;
 /**
  * A point during execution at which the engine may suspend.
  */
-public enum DebugEvent {
+enum DebugEvent {
 
     /** A table frame was just entered. */
     ENTER,

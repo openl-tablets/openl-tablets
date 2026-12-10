@@ -18,7 +18,7 @@ import org.springframework.security.core.Authentication;
  * <p>
  * For example needed to easily access user password while filling UserDetails and user authorities in AD.
  */
-public final class AuthenticationHolder {
+final class AuthenticationHolder {
     private AuthenticationHolder() {
     }
 

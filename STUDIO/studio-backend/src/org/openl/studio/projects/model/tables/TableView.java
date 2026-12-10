@@ -25,8 +25,8 @@ import org.openl.util.CollectionUtils;
  */
 public abstract class TableView {
 
-    protected static final int BASE_HEADER_HEIGHT = 1;
-    protected static final int PROPERTIES_PART_WIDTH = 3;
+    private static final int BASE_HEADER_HEIGHT = 1;
+    private static final int PROPERTIES_PART_WIDTH = 3;
 
 
     @Schema(description = "Unique identifier of the table")

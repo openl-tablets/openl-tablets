@@ -79,10 +79,10 @@ public class MergeChangesService {
      * @param source     the branch to merge in
      * @param target     the branch the merge changes
      */
-    public @Nullable MergeScopeView scopeOf(RulesProject project,
-                                            BranchRepository repository,
-                                            String source,
-                                            String target) {
+    @Nullable MergeScopeView scopeOf(RulesProject project,
+                                     BranchRepository repository,
+                                     String source,
+                                     String target) {
         try {
             return scope(project, repository, source, target);
         } catch (IOException | RuntimeException e) {
@@ -131,7 +131,7 @@ public class MergeChangesService {
      * nothing when they cannot be read. The merge goes on all the same: the failure is only logged, and the merge then
      * tells nothing of what it changed.
      */
-    public @Nullable List<AProject> projectsBefore(String repositoryId, String targetBranch) {
+    @Nullable List<AProject> projectsBefore(String repositoryId, String targetBranch) {
         try {
             return designTimeRepository.getBranchProjects(repositoryId, targetBranch);
         } catch (RuntimeException e) {

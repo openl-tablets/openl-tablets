@@ -112,10 +112,10 @@ public class OpenApiParameterServiceImpl implements DisposableBean {
      * @param paramInfos the list of query, cookie, path and header method parameters
      * @return collection of parsed parameters
      */
-    public Collection<Parameter> generateParameters(OpenApiContext apiContext,
-                                                    MethodInfo methodInfo,
-                                                    List<ParameterInfo> paramInfos,
-                                                    Set<io.swagger.v3.oas.annotations.Parameter> ignore) {
+    Collection<Parameter> generateParameters(OpenApiContext apiContext,
+                                             MethodInfo methodInfo,
+                                             List<ParameterInfo> paramInfos,
+                                             Set<io.swagger.v3.oas.annotations.Parameter> ignore) {
         var parameters = new LinkedHashMap<PKey, Parameter>();
 
         // process Parameters from Open API Operation annotation
@@ -343,7 +343,7 @@ public class OpenApiParameterServiceImpl implements DisposableBean {
      * @param paramInfo method parameter
      * @param schema    schema to apply validation annotations
      */
-    public void applyValidationAnnotations(ParameterInfo paramInfo, Schema<?> schema) {
+    void applyValidationAnnotations(ParameterInfo paramInfo, Schema<?> schema) {
         if (schema == null) {
             return;
         }

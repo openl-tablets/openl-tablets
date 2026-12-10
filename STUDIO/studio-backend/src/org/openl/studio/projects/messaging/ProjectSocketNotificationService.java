@@ -51,7 +51,7 @@ public class ProjectSocketNotificationService {
      * @param user user to notify
      * @param status new test execution status
      */
-    public void notifyProjectTestsExecutionStatus(CommonUser user, ProjectId projectId, TestExecutionStatus status) {
+    void notifyProjectTestsExecutionStatus(CommonUser user, ProjectId projectId, TestExecutionStatus status) {
         messagingTemplate.convertAndSendToUser(user.getUserName(),
                 TOPIC_PROJECTS_TESTS.formatted(projectId.value()) + STATUS,
                 status.name());
@@ -60,7 +60,7 @@ public class ProjectSocketNotificationService {
     /**
      * Notifies user about test execution status change for a specific table.
      */
-    public void notifyProjectTestsExecutionStatus(CommonUser user, ProjectId projectId, String tableId, TestExecutionStatus status) {
+    void notifyProjectTestsExecutionStatus(CommonUser user, ProjectId projectId, String tableId, TestExecutionStatus status) {
         messagingTemplate.convertAndSendToUser(user.getUserName(),
                 TOPIC_PROJECTS_TABLES_TESTS.formatted(projectId.value(), encodePathSegment(tableId)) + STATUS,
                 status.name());
@@ -72,7 +72,7 @@ public class ProjectSocketNotificationService {
      * @param user user to notify
      * @param testCaseExecutionResult executed test case result
      */
-    public void notifyProjectTestsExecutionResults(CommonUser user, ProjectId projectId, TestCaseExecutionResult testCaseExecutionResult) {
+    void notifyProjectTestsExecutionResults(CommonUser user, ProjectId projectId, TestCaseExecutionResult testCaseExecutionResult) {
         messagingTemplate.convertAndSendToUser(user.getUserName(),
                 TOPIC_PROJECTS_TESTS.formatted(projectId.value()) + RESULTS,
                 testCaseExecutionResult);
@@ -81,7 +81,7 @@ public class ProjectSocketNotificationService {
     /**
      * Notifies user about executed test case result for a specific table.
      */
-    public void notifyProjectTestsExecutionResults(CommonUser user, ProjectId projectId, String tableId, TestCaseExecutionResult testCaseExecutionResult) {
+    void notifyProjectTestsExecutionResults(CommonUser user, ProjectId projectId, String tableId, TestCaseExecutionResult testCaseExecutionResult) {
         messagingTemplate.convertAndSendToUser(user.getUserName(),
                 TOPIC_PROJECTS_TABLES_TESTS.formatted(projectId.value(), encodePathSegment(tableId)) + RESULTS,
                 testCaseExecutionResult);
@@ -96,8 +96,8 @@ public class ProjectSocketNotificationService {
      * @param user      user to notify
      * @param status    new debug session status
      */
-    public void notifyTraceDebugStatus(CommonUser user, ProjectId projectId, String tableId, String status,
-                                       String sessionId) {
+    void notifyTraceDebugStatus(CommonUser user, ProjectId projectId, String tableId, String status,
+                                String sessionId) {
         messagingTemplate.convertAndSendToUser(user.getUserName(),
                 TOPIC_PROJECTS_TABLES_TRACE.formatted(projectId.value(), encodePathSegment(tableId)) + STATUS,
                 new TraceDebugStatusMessage(status, sessionId));
@@ -109,7 +109,7 @@ public class ProjectSocketNotificationService {
      * @param user      user to notify
      * @param status    new run execution status
      */
-    public void notifyRunExecutionStatus(CommonUser user, ProjectId projectId, String tableId, ExecutionStatus status) {
+    void notifyRunExecutionStatus(CommonUser user, ProjectId projectId, String tableId, ExecutionStatus status) {
         notifyExecutionStatus(user, TOPIC_PROJECTS_TABLES_RUN, projectId, tableId, status);
     }
 
@@ -119,7 +119,7 @@ public class ProjectSocketNotificationService {
      * @param user      user to notify
      * @param status    new benchmark execution status
      */
-    public void notifyBenchmarkExecutionStatus(CommonUser user, ProjectId projectId, String tableId, ExecutionStatus status) {
+    void notifyBenchmarkExecutionStatus(CommonUser user, ProjectId projectId, String tableId, ExecutionStatus status) {
         notifyExecutionStatus(user, TOPIC_PROJECTS_TABLES_BENCHMARKS, projectId, tableId, status);
     }
 
@@ -128,7 +128,7 @@ public class ProjectSocketNotificationService {
      *
      * @param user         user to notify
      */
-    public void notifyBenchmarkExecutionError(CommonUser user, ProjectId projectId, String tableId, String errorMessage) {
+    void notifyBenchmarkExecutionError(CommonUser user, ProjectId projectId, String tableId, String errorMessage) {
         notifyExecutionError(user, TOPIC_PROJECTS_TABLES_BENCHMARKS, projectId, tableId, errorMessage);
     }
 
@@ -137,7 +137,7 @@ public class ProjectSocketNotificationService {
      *
      * @param user         user to notify
      */
-    public void notifyRunExecutionError(CommonUser user, ProjectId projectId, String tableId, String errorMessage) {
+    void notifyRunExecutionError(CommonUser user, ProjectId projectId, String tableId, String errorMessage) {
         notifyExecutionError(user, TOPIC_PROJECTS_TABLES_RUN, projectId, tableId, errorMessage);
     }
 

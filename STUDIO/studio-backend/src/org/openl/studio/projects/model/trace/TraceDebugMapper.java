@@ -100,7 +100,7 @@ public class TraceDebugMapper {
     private static final int MAX_BRANCH_NODES = 10_000;
 
     /** Default number of hotspots in the profile overview when the caller does not ask for a specific size. */
-    public static final int DEFAULT_PROFILE_TOP = 20;
+    static final int DEFAULT_PROFILE_TOP = 20;
 
     /** Map the live stack (root to current frame) to a stack view with default full rendering. */
     public static DebugStackView toStackView(DebugStatus status, List<DebugFrame> frames, @Nullable Throwable error) {

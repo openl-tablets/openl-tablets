@@ -49,7 +49,7 @@ public class ProjectDescriptorCleaner {
      * @param artefact the file or folder being deleted
      * @throws ForbiddenException when the caller has no permission to modify the descriptor
      */
-    public void unregisterModules(FileRoot root, AProjectArtefact artefact) throws ProjectException, IOException {
+    void unregisterModules(FileRoot root, AProjectArtefact artefact) throws ProjectException, IOException {
         var project = root.readFolder(null);
         AProjectArtefact descriptorArtefact;
         try {

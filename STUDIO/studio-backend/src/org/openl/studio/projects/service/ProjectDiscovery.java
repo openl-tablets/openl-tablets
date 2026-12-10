@@ -45,7 +45,7 @@ public final class ProjectDiscovery {
     }
 
     /** Whether the path in the project folder names an Excel workbook right in the folder. */
-    public static boolean isRootWorkbook(String path) {
+    static boolean isRootWorkbook(String path) {
         return path.indexOf('/') < 0 && FileTypeHelper.isExcelFile(path);
     }
 }

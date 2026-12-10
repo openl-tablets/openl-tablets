@@ -15,7 +15,7 @@ import org.openl.rules.workspace.uw.UserWorkspace;
  *
  * @author DLiauchuk
  */
-public class ZipRulesProjectBuilder extends RulesProjectBuilder {
+class ZipRulesProjectBuilder extends RulesProjectBuilder {
     private final PathFilter filter;
     @Getter(AccessLevel.PACKAGE)
     private final RootFolderExtractor folderExtractor;

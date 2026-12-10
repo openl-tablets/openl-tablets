@@ -31,11 +31,11 @@ public enum GraphLayer {
     @JsonProperty("all")
     ALL;
 
-    public boolean includesExecutable() {
+    boolean includesExecutable() {
         return this != DATATYPE;
     }
 
-    public boolean includesDatatypes() {
+    boolean includesDatatypes() {
         return this != EXECUTABLE;
     }
 }

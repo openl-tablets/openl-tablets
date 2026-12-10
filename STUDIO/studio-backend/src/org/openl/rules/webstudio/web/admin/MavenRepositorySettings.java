@@ -24,11 +24,11 @@ import org.openl.util.StringUtils;
 @Setter
 public class MavenRepositorySettings implements SettingsHolder {
 
-    public static final String MAVEN_REPOSITORY_URL = "maven.repository.url";
-    public static final String MAVEN_REPOSITORY_USERNAME = "maven.repository.username";
-    public static final String MAVEN_REPOSITORY_PASSWORD = "maven.repository.password";
-    public static final String MAVEN_CLEANUP_PERIOD = "maven.repository.cleanup.period";
-    public static final String MAVEN_CLEANUP_THRESHOLD = "maven.repository.cleanup.threshold";
+    private static final String MAVEN_REPOSITORY_URL = "maven.repository.url";
+    private static final String MAVEN_REPOSITORY_USERNAME = "maven.repository.username";
+    private static final String MAVEN_REPOSITORY_PASSWORD = "maven.repository.password";
+    private static final String MAVEN_CLEANUP_PERIOD = "maven.repository.cleanup.period";
+    private static final String MAVEN_CLEANUP_THRESHOLD = "maven.repository.cleanup.threshold";
 
     @Parameter(description = "URL of the Maven repository. Empty to download nothing.",
             example = "https://repo.maven.apache.org/maven2")

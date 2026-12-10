@@ -16,7 +16,7 @@ import org.openl.util.IOUtils;
 public class ProjectFile {
 
     /** The largest upload accepted, applied while a streamed upload is saved to disk. */
-    public static final long MAX_UPLOAD_SIZE = 1000L * 1024 * 1024;
+    private static final long MAX_UPLOAD_SIZE = 1000L * 1024 * 1024;
 
     @Getter
     private final String name;

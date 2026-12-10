@@ -16,7 +16,7 @@ import org.openl.rules.webstudio.util.NameChecker;
 import org.openl.rules.workspace.RepositorySettingNames;
 import org.openl.util.StringUtils;
 
-public final class RepositoryValidators {
+final class RepositoryValidators {
 
     private RepositoryValidators() {
     }

@@ -98,7 +98,7 @@ public class RulesProjectBuilder {
         return true;
     }
 
-    public boolean addFolder(String folderName) throws ProjectException {
+    boolean addFolder(String folderName) throws ProjectException {
         folderName = folderName.substring(0, folderName.length() - 1);
 
         checkPath(project, folderName);

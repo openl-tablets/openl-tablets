@@ -35,7 +35,7 @@ public class RepositoryEditor {
         reload();
     }
 
-    public static String getNewConfigName(List<RepositoryConfiguration> configurations, RepositoryMode repoMode) {
+    private static String getNewConfigName(List<RepositoryConfiguration> configurations, RepositoryMode repoMode) {
         var max = new AtomicInteger(0);
         var configName = repoMode.getId();
         knownConfigNames(configurations, configName).forEach(rc -> {

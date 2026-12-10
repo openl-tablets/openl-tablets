@@ -44,7 +44,7 @@ import org.springframework.web.context.request.ServletRequestAttributes;
 public class ChangeOriginResolver {
 
     /** The header a client puts its own id in. */
-    public static final String ORIGIN_HEADER = "X-OpenL-Client-Id";
+    static final String ORIGIN_HEADER = "X-OpenL-Client-Id";
 
     /** Where a client that named none keeps the id given to its session, or to its one request. */
     private static final String GIVEN_ORIGIN = ChangeOriginResolver.class.getName() + ".origin";
@@ -98,7 +98,7 @@ public class ChangeOriginResolver {
      * only about clients of their own: a name is never carried to somebody who could not have set
      * it. A user who was not writing is named nothing and re-reads, as they must.
      */
-    public Map<String, Set<String>> recentWritersByUser() {
+    Map<String, Set<String>> recentWritersByUser() {
         sweepExpired();
         var current = current();
         var currentUser = currentUserName();

@@ -65,7 +65,7 @@ public class TagAssignmentValidator {
      * @param value the value the tag type does not have yet
      * @return {@code true} when filling or registering tags would create the value
      */
-    public static boolean isCreatable(TagType type, String value) {
+    static boolean isCreatable(TagType type, String value) {
         return type.isExtensible() && NameChecker.checkName(value);
     }
 

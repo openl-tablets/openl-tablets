@@ -75,7 +75,7 @@ public class TransferLinks {
      * The link of an upload of the given id, taken away so that no other request finds it, as long as it works. A link
      * of a download is left as it is.
      */
-    public @Nullable TransferLink takeUpload(String id) {
+    @Nullable TransferLink takeUpload(String id) {
         var key = HashingUtils.sha256Hex(id);
         var link = byKey(key);
         return link != null && link.operation().once() && links.remove(key, link) ? link : null;

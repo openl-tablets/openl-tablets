@@ -929,7 +929,7 @@ public class WorkspaceProjectService extends AbstractProjectService<RulesProject
                 .collect(Collectors.toSet());
     }
 
-    protected ProjectDependencyViewModel.Builder mapProjectDependency(RulesProject src) {
+    private ProjectDependencyViewModel.Builder mapProjectDependency(RulesProject src) {
         var repository = src.getRepository();
         var builder = ProjectDependencyViewModel.builder().name(src.getBusinessName())
                 .id(src.getProjectId())

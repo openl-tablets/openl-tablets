@@ -51,7 +51,7 @@ import org.openl.studio.audit.model.AuditTargetType;
 public class AuditService {
 
     /** The logger every event is copied to when {@code audit.outputs.console} is on. */
-    public static final String LOGGER_NAME = "OpenL.audit";
+    private static final String LOGGER_NAME = "OpenL.audit";
 
     private static final Logger AUDIT_LOGGER = LoggerFactory.getLogger(LOGGER_NAME);
     private static final ObjectMapper JSON = JsonMapper.builder().build();

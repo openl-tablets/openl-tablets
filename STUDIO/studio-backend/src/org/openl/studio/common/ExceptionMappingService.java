@@ -39,7 +39,7 @@ public class ExceptionMappingService {
     @Qualifier("validationMessageSource")
     private final MessageSource messageSource;
 
-    public String buildDefaultErrorCode(HttpStatusCode status) {
+    String buildDefaultErrorCode(HttpStatusCode status) {
         return buildErrorCode(status.value() + ".default.message");
     }
 

@@ -38,7 +38,7 @@ public class ProjectsChangedBroadcaster {
     /** The clients to name, by user, on the ping being gathered, or {@code null} when none is. */
     private @Nullable Map<String, Set<String>> gathered;
 
-    public void broadcastChanged() {
+    void broadcastChanged() {
         // Read when the change is reported, not when the window drains: by then the clients that
         // were writing may have fallen out of the recent window.
         gather(changeOrigin.recentWritersByUser());

@@ -194,11 +194,11 @@ public class MarkdownTableFiles {
      * @param sheetName  the sheet the table goes to: the folder of its file
      * @throws BadRequestException when the sheet names a path
      */
-    public static String firstFileOf(String folder,
-                                     @Nullable String moduleName,
-                                     @Nullable String sheetName,
-                                     String tableName,
-                                     @Nullable TableKind kind) {
+    static String firstFileOf(String folder,
+                              @Nullable String moduleName,
+                              @Nullable String sheetName,
+                              String tableName,
+                              @Nullable TableKind kind) {
         var moduleTable = kind == null ? null : MODULE_TABLES.get(kind);
         if (moduleTable != null) {
             return folder + "/" + moduleTable + EXTENSION;

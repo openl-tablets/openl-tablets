@@ -17,7 +17,7 @@ import org.openl.util.StringUtils;
  *
  * @author Vladyslav Pikus
  */
-public class DataTableWriter extends AbstractDataTableWriter<DataView> {
+class DataTableWriter extends AbstractDataTableWriter<DataView> {
 
     public DataTableWriter(IOpenLTable table) {
         super(table);

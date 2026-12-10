@@ -39,7 +39,7 @@ public class FieldProjectionSupport {
      * <p>A per-request filter is registered under it. When no projection is requested, serialization
      * is unchanged.
      */
-    public static final String FILTER_ID = "openl.field-projection";
+    static final String FILTER_ID = "openl.field-projection";
 
     /** Name of the query parameter clients send to opt into projection. */
     public static final String PARAMETER_NAME = "fields";
@@ -126,7 +126,7 @@ public class FieldProjectionSupport {
      * <p>For collections, arrays and {@link PageResponse} wrappers the element type is returned --
      * only the elements are reduced, while pagination metadata in the wrapper is preserved.
      */
-    public @Nullable Class<?> resolveTargetType(@Nullable Object body) {
+    @Nullable Class<?> resolveTargetType(@Nullable Object body) {
         return switch (body) {
             case null -> null;
             case PageResponse<?> page -> firstElementType(page.getContent());

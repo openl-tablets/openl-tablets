@@ -65,7 +65,7 @@ public record ProjectCriteriaQuery(
         FieldNode selection
 ) {
 
-    public static final String LOCAL_REPOSITORY_ID = "__local__";
+    static final String LOCAL_REPOSITORY_ID = "__local__";
 
     public ProjectCriteriaQuery {
         repositoryIds = normalizeRepositories(repositoryId, repositoryIds);
@@ -80,11 +80,11 @@ public record ProjectCriteriaQuery(
         return !repositoryIds.isEmpty();
     }
 
-    public boolean localRepositorySelected() {
+    boolean localRepositorySelected() {
         return repositoryIds.contains(LOCAL_REPOSITORY_ID);
     }
 
-    public List<String> designRepositoryIds() {
+    List<String> designRepositoryIds() {
         return repositoryIds.stream()
                 .filter(repository -> !LOCAL_REPOSITORY_ID.equals(repository))
                 .toList();
@@ -94,7 +94,7 @@ public record ProjectCriteriaQuery(
         return !statuses.isEmpty();
     }
 
-    public boolean includeSummary() {
+    boolean includeSummary() {
         return includes.contains(ProjectInclude.SUMMARY);
     }
 
@@ -102,15 +102,15 @@ public record ProjectCriteriaQuery(
         return includes.contains(ProjectInclude.STATUS);
     }
 
-    public boolean includeDeleted() {
+    boolean includeDeleted() {
         return includes.contains(ProjectInclude.DELETED);
     }
 
-    public boolean includeDescriptor() {
+    boolean includeDescriptor() {
         return includes.contains(ProjectInclude.DESCRIPTOR);
     }
 
-    public ProjectCriteriaQuery withoutFacetFilters() {
+    ProjectCriteriaQuery withoutFacetFilters() {
         return ProjectCriteriaQuery.builder()
                 .dependsOn(dependsOn)
                 .name(name)

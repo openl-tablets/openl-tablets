@@ -9,7 +9,7 @@ import org.openl.rules.project.model.ProjectDescriptor;
 import org.openl.util.FileTypeHelper;
 
 /** Provides file locations and a descriptor for the standard project layout. */
-public final class DefaultProjectLayout {
+final class DefaultProjectLayout {
 
     private static final String RULES_FOLDER = "rules/";
     private static final String TESTS_FOLDER = "tests/";
