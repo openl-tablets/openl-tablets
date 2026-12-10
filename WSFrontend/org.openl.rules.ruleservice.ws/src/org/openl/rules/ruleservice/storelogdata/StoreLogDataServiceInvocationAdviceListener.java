@@ -39,6 +39,10 @@ public class StoreLogDataServiceInvocationAdviceListener implements ServiceInvoc
                         Predicate<PrepareStoreLogData> predicate) {
 
         var annotations = interfaceMethod.getAnnotationsByType(PrepareStoreLogData.class);
+        if (annotations.length == 0) {
+            // Nothing to collect: a call outside a logged request leaves no record on its thread
+            return;
+        }
         var destroyFunctions = new ArrayList<Runnable>();
         try {
             StoreLogData storeLogData = StoreLogDataHolder.get();
