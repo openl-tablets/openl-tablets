@@ -208,7 +208,7 @@ export const TableGraphModal: React.FC = () => {
         const hasDetails = !!detail?.projectId
         setVisible(hasDetails)
         if (!hasDetails) {
-            return
+            return undefined
         }
         projectIdRef.current = detail.projectId
         moduleRef.current = detail.module
@@ -217,10 +217,20 @@ export const TableGraphModal: React.FC = () => {
         pendingSelectRef.current = tableIdFromHash()
         setSizes(new Map())
         loadGraph(detail.module ? 'module' : 'project')
-        // Without the names, a dimension is shown by its technical name.
-        getProjectProperties(detail.projectId)
-            .then(properties => setPropertyNames(new Map(properties.map(property => [property.name, property.displayName]))))
-            .catch(() => setPropertyNames(new Map()))
+        // Without the names, a dimension is shown by its technical name. The names of a project opened before, which
+        // answer after it was left, are not those of the project shown.
+        let current = true
+        void getProjectProperties(detail.projectId)
+            .then(properties => properties.map(({ name, displayName }): [string, string] => [name, displayName]))
+            .catch((): [string, string][] => [])
+            .then(names => {
+                if (current) {
+                    setPropertyNames(new Map(names))
+                }
+            })
+        return () => {
+            current = false
+        }
     }, [detail, loadGraph])
 
     // A version is labelled by the dates it is told by, in the formats of the reader.

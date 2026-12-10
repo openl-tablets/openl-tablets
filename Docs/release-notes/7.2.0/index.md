@@ -578,6 +578,8 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
   the page with an error page instead of telling it over the picker.
 * Fixed a failed save of the localization texts, which lost the texts not saved, a failed OpenAPI write or table
   generation, and a failed migration of a project replacing the page with an error page instead of telling it there.
+* Fixed the table graph naming the business dimensions of a table as another project names them when it was opened for
+  that project just before.
 
 ### OpenL Rule Services
 

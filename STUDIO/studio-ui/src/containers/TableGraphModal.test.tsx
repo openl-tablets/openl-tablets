@@ -402,6 +402,30 @@ describe('TableGraphModal', () => {
         expect(screen.getByText(`effectiveDate: ${formatLocalDateTime('2020-01-01T00:00:00.000')}`)).toBeInTheDocument()
     })
 
+    it('names the dimensions as the project shown names them when a project opened before answers late', async () => {
+        const node = { id: 'a', name: 'A', file: 'rules/Main.xlsx', pos: 'B2:C4', dimensions: { state: ['AR'] } }
+        mockApiCall.mockResolvedValue([node] as never)
+        let answerFirst: (properties: never) => void = () => {}
+        vi.mocked(getProjectProperties)
+            .mockReturnValueOnce(new Promise(resolve => {
+                answerFirst = resolve
+            }))
+            .mockResolvedValueOnce([{ name: 'state', displayName: 'US States' }] as never)
+
+        render(<MemoryRouter><TableGraphModal /></MemoryRouter>)
+        await dispatchOpen({ projectId: 'proj-1' })
+        await dispatchOpen(null)
+        await dispatchOpen({ projectId: 'proj-2' })
+        await act(async () => {
+            answerFirst([{ name: 'state', displayName: 'Old States' }] as never)
+        })
+
+        await userEvent.selectOptions(await screen.findByTestId('table-graph-search'), 'A [state=AR]')
+
+        expect(await screen.findByText('rules/Main.xlsx')).toBeInTheDocument()
+        expect(screen.getByText('US States: AR')).toBeInTheDocument()
+    })
+
     it('shows the data model of the selected datatype and follows a field to its datatype', async () => {
         mockApiCall.mockResolvedValueOnce([
             {
