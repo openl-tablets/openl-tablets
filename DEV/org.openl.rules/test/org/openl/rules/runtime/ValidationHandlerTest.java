@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -120,6 +121,25 @@ class ValidationHandlerTest {
         var bean = beanFromAnotherClassLoader();
 
         assertDoesNotThrow(() -> validate(signature, null, bean));
+    }
+
+    /**
+     * A field of a type with no vocabulary, an array of numbers included, is not read.
+     */
+    @Test
+    void readsOnlyTheFieldsThatMayHoldAVocabulary() {
+        var text = mock(IOpenField.class);
+        when(text.getType()).thenReturn(JavaOpenClass.STRING);
+        var numbers = mock(IOpenField.class);
+        when(numbers.getType()).thenReturn(JavaOpenClass.getOpenClass(double[].class));
+        var datatype = mock(DatatypeOpenClass.class);
+        doReturn(Bean.class).when(datatype).getInstanceClass();
+        when(datatype.getFields()).thenReturn(List.of(text, numbers));
+
+        assertDoesNotThrow(() -> validate(signatureOf(datatype), null, new Bean("bad")));
+
+        verify(text, never()).get(any(), any());
+        verify(numbers, never()).get(any(), any());
     }
 
     @Test

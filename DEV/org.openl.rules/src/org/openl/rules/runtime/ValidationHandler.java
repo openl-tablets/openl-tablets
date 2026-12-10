@@ -54,7 +54,7 @@ public final class ValidationHandler {
                                    @Nullable IOpenClass module,
                                    @Nullable Object obj,
                                    IOpenClass type) {
-        if (obj != null) {
+        if (obj != null && mayHoldVocabulary(type)) {
             if (type.isArray()) {
                 doValidateArray(env, module, obj, type);
             } else if (type instanceof DomainOpenClass aliasType) {
@@ -89,11 +89,23 @@ public final class ValidationHandler {
                 ? null
                 : JavaOpenClass.getOpenClass(obj.getClass());
         for (IOpenField openField : actualType.getFields()) {
-            var reader = beanClass == null ? openField : beanField(beanClass, openField.getName());
+            var reader = readerOf(beanClass, openField);
             if (reader != null) {
                 doValidate(env, module, reader.get(obj, env), openField.getType());
             }
         }
+    }
+
+    /**
+     * Whether a value of the type may have a vocabulary to check: a value of a vocabulary or of a datatype, or an
+     * array of them. A value of any other type, an array of numbers included, is not looked into.
+     */
+    private static boolean mayHoldVocabulary(IOpenClass type) {
+        var elementType = type;
+        while (elementType.isArray()) {
+            elementType = elementType.getComponentClass();
+        }
+        return elementType instanceof DomainOpenClass || elementType instanceof DatatypeOpenClass;
     }
 
     /** A value of the datatype or of its subclass, loaded by this or by another class loader. */
@@ -122,6 +134,17 @@ public final class ValidationHandler {
             }
         }
         return declaredType;
+    }
+
+    /**
+     * The field that reads the value of a datatype field: the field itself, or the property of a bean from another
+     * class loader. A field whose value has no vocabulary to check has none.
+     */
+    private static @Nullable IOpenField readerOf(@Nullable IOpenClass beanClass, IOpenField field) {
+        if (!mayHoldVocabulary(field.getType())) {
+            return null;
+        }
+        return beanClass == null ? field : beanField(beanClass, field.getName());
     }
 
     /** Finds a bean property by a datatype field name, ignoring the case of the name. */
