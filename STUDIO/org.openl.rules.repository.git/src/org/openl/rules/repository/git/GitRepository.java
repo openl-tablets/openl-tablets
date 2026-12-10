@@ -17,6 +17,7 @@ import java.net.URISyntaxException;
 import java.net.UnknownHostException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
+import java.nio.file.LinkOption;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.time.Instant;
@@ -409,7 +410,7 @@ public class GitRepository implements BranchRepository, IgnoringRepository, Clos
 
             var fileName = data.getName();
             var file = workTreeFile(fileName);
-            if (!file.exists()) {
+            if (!isInWorkTree(file)) {
                 return false;
             }
 
@@ -3240,7 +3241,7 @@ public class GitRepository implements BranchRepository, IgnoringRepository, Clos
             git().add().addFilepattern(change.getData().getName()).call();
             changedFiles.add(change.getData().getName());
         } else {
-            if (file.exists()) {
+            if (isInWorkTree(file)) {
                 git().rm().addFilepattern(change.getData().getName()).call();
                 changedFiles.add(change.getData().getName());
             }
@@ -4051,6 +4052,11 @@ public class GitRepository implements BranchRepository, IgnoringRepository, Clos
             return diff;
         }
         return diff.substring(0, from) + path + diff.substring(to);
+    }
+
+    /** Whether the working tree holds the file: a symbolic link counts, even one that leads to nothing. */
+    private static boolean isInWorkTree(File file) {
+        return Files.exists(file.toPath(), LinkOption.NOFOLLOW_LINKS);
     }
 
     private void createParent(File file) throws FileNotFoundException {

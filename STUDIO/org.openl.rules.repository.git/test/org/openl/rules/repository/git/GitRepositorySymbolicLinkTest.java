@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assumptions.assumeTrue;
 
 import static org.openl.rules.repository.git.TestGitUtils.createFileData;
@@ -28,7 +29,8 @@ import org.openl.rules.repository.api.FileItem;
 
 /**
  * A symbolic link committed to the remote repository never lets a save write outside the local working tree, and a
- * full save of a folder removes the links it leaves out as any other file.
+ * full save of a folder removes the links it leaves out as any other file. A link that leads to nothing is deleted as
+ * any other file.
  *
  * @author Yury Molchan
  */
@@ -53,6 +55,7 @@ class GitRepositorySymbolicLinkTest {
             Files.writeString(project.resolve("rules.xml"), "<project/>");
             Files.createSymbolicLink(project.resolve("folder"), outside);
             Files.createSymbolicLink(project.resolve("file.txt"), outside.resolve("target.txt"));
+            Files.createSymbolicLink(project.resolve("dangling.txt"), outside.resolve("absent.txt"));
             git.add().addFilepattern(".").call();
             git.commit().setMessage("Initial commit").setCommitter("User 1", "user1@email.to").call();
         }
@@ -105,8 +108,28 @@ class GitRepositorySymbolicLinkTest {
 
         assertNull(repo.check("rules/project1/folder"));
         assertNull(repo.check("rules/project1/file.txt"));
+        assertNull(repo.check("rules/project1/dangling.txt"));
         assertEquals("untouched", Files.readString(outside.resolve("target.txt")));
         assertEquals("kept", Files.readString(outside.resolve("kept.txt")));
+    }
+
+    @Test
+    void aLinkToNothingIsDeleted() throws IOException {
+        var data = createFileData("rules/project1/dangling.txt", "");
+
+        assertTrue(repo.delete(data));
+
+        assertNull(repo.check("rules/project1/dangling.txt"));
+    }
+
+    @Test
+    void aFolderSaveDeletesALinkToNothing() throws IOException {
+        var folder = createFileData("rules/project1", "");
+        var deleted = createFileData("rules/project1/dangling.txt", "");
+
+        repo.save(folder, List.of(new FileItem(deleted, null)), ChangesetType.DIFF);
+
+        assertNull(repo.check("rules/project1/dangling.txt"));
     }
 
     private static ByteArrayInputStream content(String text) {
