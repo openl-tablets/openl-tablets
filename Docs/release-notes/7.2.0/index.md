@@ -593,6 +593,9 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
   meanwhile replacing the Tags page with a Not Found page instead of a message over the refreshed catalog.
 * Fixed a failed read of the branch and comment rules of a repository replacing the page with an error page when the New
   Project, Save, Copy or Delete dialog opened, instead of leaving the dialog without the suggested values.
+* Fixed the project dialogs marking a branch as protected, or not, unlike the server when a protected-branch pattern
+  used a character set holding a backslash or a leading bracket, a negated set before a slash, or a closing brace
+  outside a choice.
 
 ### OpenL Rule Services
 

@@ -26,12 +26,15 @@ const translateClass = (glob: string, start: number): [string, number] => {
     }
     const inner = glob.slice(start + 1, end)
     const negated = inner.startsWith('!')
-    const members = negated ? inner.slice(1) : inner
+    // A backslash in a set stands for itself, as the server reads it, rather than escaping what follows; so does
+    // the ']' that opens it.
+    const members = (negated ? inner.slice(1) : inner).replaceAll('\\', String.raw`\\`).replaceAll(']', String.raw`\]`)
     // Only '!' negates a glob set; a leading '^' is a literal member, so escape it rather than let the
     // regex read it as negation.
     const escaped = members.startsWith('^') ? String.raw`\^${members.slice(1)}` : members
     const body = negated ? `^${escaped}` : escaped
-    return [`[${body}]`, end - start + 1]
+    // A set never matches the path separator, negated or not, as a set of the server does not.
+    return [`(?!/)[${body}]`, end - start + 1]
 }
 
 /**
@@ -59,7 +62,7 @@ const translateToken = (glob: string, index: number): [string, number] => {
 /**
  * Converts one branch glob pattern to a regular expression, matching the way the server does: `*` stops at a
  * path separator, `**` crosses it, `?` is a single non-separator character, `{a,b}` is a choice, and `[...]`
- * is a character set. The whole name must match.
+ * is a character set, which never holds the path separator. The whole name must match.
  */
 const globToRegExp = (glob: string): RegExp => {
     let source = ''
@@ -72,7 +75,8 @@ const globToRegExp = (glob: string): RegExp => {
             inChoice = true
             index += 1
         } else if (char === '}') {
-            source += ')'
+            // Outside a choice the brace stands for itself.
+            source += inChoice ? ')' : escapeRegExp(char)
             inChoice = false
             index += 1
         } else if (char === ',' && inChoice) {

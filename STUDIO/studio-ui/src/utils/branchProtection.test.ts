@@ -51,6 +51,23 @@ describe('isProtectedBranch', () => {
         expect(isProtectedBranch('branch-c', ['branch-[^ab]'])).toBe(false)
     })
 
+    it('never matches the path separator with a set, negated or not', () => {
+        expect(isProtectedBranch('release/1', ['release[!a]1'])).toBe(false)
+        expect(isProtectedBranch('release-1', ['release[!a]1'])).toBe(true)
+        expect(isProtectedBranch('release/1', ['release[-/]1'])).toBe(false)
+    })
+
+    it('reads a backslash in a set, and a bracket opening it, as members', () => {
+        expect(isProtectedBranch('v\\1', ['v[\\d]1'])).toBe(true)
+        expect(isProtectedBranch('v51', ['v[\\d]1'])).toBe(false)
+        expect(isProtectedBranch('v]1', ['v[]a]1'])).toBe(true)
+        expect(isProtectedBranch('va1', ['v[]a]1'])).toBe(true)
+    })
+
+    it('reads a closing brace outside a choice as itself', () => {
+        expect(isProtectedBranch('release}', ['release}'])).toBe(true)
+    })
+
     it('marks nothing for a pattern that cannot be compiled, without throwing', () => {
         // A reversed range is not a valid character class; it must fall back to no match.
         expect(isProtectedBranch('main', ['[z-a]'])).toBe(false)
