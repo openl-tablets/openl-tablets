@@ -1,6 +1,7 @@
 package org.openl.rules.ruleservice.kafka.publish;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
@@ -9,7 +10,9 @@ import static org.mockito.Mockito.verify;
 
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
+import java.time.ZonedDateTime;
 import java.util.List;
+import java.util.concurrent.CountDownLatch;
 import java.util.stream.StreamSupport;
 
 import org.apache.kafka.clients.consumer.ConsumerRecord;
@@ -18,6 +21,7 @@ import org.apache.kafka.clients.producer.KafkaProducer;
 import org.apache.kafka.clients.producer.ProducerRecord;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.mockito.ArgumentCaptor;
 import org.slf4j.LoggerFactory;
 import org.slf4j.event.EventConstants;
 import org.slf4j.simple.SimpleLogger;
@@ -33,11 +37,13 @@ class KafkaServiceTest {
 
     private StoreLogDataManager storeLogDataManager;
     private KafkaService kafkaService;
+    private KafkaProducer<String, byte[]> dltProducer;
 
     @BeforeEach
     @SuppressWarnings("unchecked")
     void setUp() throws Exception {
         storeLogDataManager = mock(StoreLogDataManager.class);
+        dltProducer = mock(KafkaProducer.class);
         kafkaService = new KafkaService(mock(OpenLService.class),
                 null,
                 "in",
@@ -45,7 +51,7 @@ class KafkaServiceTest {
                 "dlt",
                 mock(KafkaConsumer.class),
                 mock(KafkaProducer.class),
-                mock(KafkaProducer.class),
+                dltProducer,
                 mock(ObjectSerializer.class),
                 storeLogDataManager,
                 true,
@@ -90,6 +96,22 @@ class KafkaServiceTest {
                 .map(h -> new String(h.value(), StandardCharsets.UTF_8))
                 .toList();
         assertEquals(List.of(IllegalStateException.class.getName()), names);
+    }
+
+    @Test
+    @SuppressWarnings("unchecked")
+    void messageWithoutAValueGoesToTheDeadLetterTopic() {
+        // Kafka passes no value to the deserializer for a record without a value, such as a tombstone
+        var consumerRecord = new ConsumerRecord<String, RequestMessage>("in", 0, 0L, "key", null);
+
+        kafkaService.processRecord(consumerRecord, ZonedDateTime.now(), new CountDownLatch(1));
+
+        var sent = ArgumentCaptor.forClass(ProducerRecord.class);
+        verify(dltProducer).send(sent.capture(), any());
+        var dltRecord = (ProducerRecord<String, byte[]>) sent.getValue();
+        assertNull(dltRecord.value());
+        var message = dltRecord.headers().lastHeader(KafkaHeaders.DLT_EXCEPTION_MESSAGE).value();
+        assertEquals("The message has no value.", new String(message, StandardCharsets.UTF_8));
     }
 
     @Test

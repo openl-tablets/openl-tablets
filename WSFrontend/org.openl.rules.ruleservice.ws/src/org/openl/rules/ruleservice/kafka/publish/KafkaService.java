@@ -221,7 +221,7 @@ public final class KafkaService implements Runnable {
         }
     }
 
-    private void processRecord(ConsumerRecord<String, RequestMessage> consumerRecord,
+    void processRecord(ConsumerRecord<String, RequestMessage> consumerRecord,
                                ZonedDateTime incomingTime,
                                CountDownLatch countDownLatch) {
         StoreLogData storeLogData = isStoreLogDataEnabled() ? StoreLogDataHolder.get() : null;
@@ -240,6 +240,10 @@ public final class KafkaService implements Runnable {
                 storeLogData.setConsumerRecord(consumerRecord);
             }
             var requestMessage = consumerRecord.value();
+            if (requestMessage == null) {
+                // Kafka reads no value, such as that of a tombstone, without the deserializer
+                throw new IllegalArgumentException("The message has no value.");
+            }
             if (storeLogData != null) {
                 storeLogData.setServiceMethod(requestMessage.getMethod());
                 storeLogData.setParameters(requestMessage.getParameters());
@@ -410,7 +414,7 @@ public final class KafkaService implements Runnable {
         dltRecord.headers()
                 .add(KafkaHeaders.DLT_ORIGINAL_TOPIC, consumerRecord.topic().getBytes(StandardCharsets.UTF_8));
 
-        var readFailure = consumerRecord.value().getException();
+        var readFailure = consumerRecord.value() == null ? null : consumerRecord.value().getException();
         setDltHeadersForException(dltRecord, readFailure);
         // A message that could not be read fails the processing with the same exception
         if (e != readFailure) {
@@ -451,13 +455,13 @@ public final class KafkaService implements Runnable {
             if (header == null) {
                 dltRecord = new ProducerRecord<>(recordDltTopic,
                         consumerRecord.key(),
-                        consumerRecord.value().getRawData());
+                        rawData(consumerRecord));
             } else {
                 Integer partition = Integer.parseInt(new String(header.value(), StandardCharsets.UTF_8));
                 dltRecord = new ProducerRecord<>(recordDltTopic,
                         partition,
                         consumerRecord.key(),
-                        consumerRecord.value().getRawData());
+                        rawData(consumerRecord));
             }
             forwardHeadersToDlt(consumerRecord, dltRecord);
             setDltHeaders(consumerRecord, e, dltRecord);
@@ -475,9 +479,17 @@ public final class KafkaService implements Runnable {
                 log.error("Failed to send a message to dead letter queue topic '{}'.{}Payload: {}",
                         recordDltTopic,
                         System.lineSeparator(),
-                        consumerRecord.value().asText(), e1);
+                        payload(consumerRecord), e1);
             }
         }
+    }
+
+    private static byte @Nullable [] rawData(ConsumerRecord<String, RequestMessage> consumerRecord) {
+        return consumerRecord.value() == null ? null : consumerRecord.value().getRawData();
+    }
+
+    private static @Nullable String payload(ConsumerRecord<String, RequestMessage> consumerRecord) {
+        return consumerRecord.value() == null ? null : consumerRecord.value().asText();
     }
 
     void onDltSent(ConsumerRecord<String, RequestMessage> consumerRecord,
@@ -493,7 +505,7 @@ public final class KafkaService implements Runnable {
             log.error("Failed to send a message to dead letter queue topic '{}'.{}Payload: {}",
                     recordDltTopic,
                     System.lineSeparator(),
-                    consumerRecord.value().asText(), exception);
+                    payload(consumerRecord), exception);
         } else if (storeLogData != null) {
             try {
                 getStoreLogDataManager().store(storeLogData);

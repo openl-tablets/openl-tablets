@@ -687,6 +687,8 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
 * Fixed a Kafka message that could not be read sent to the dead-letter topic with each exception header twice.
 * Fixed a Kafka service without `in.topic.name` or `method.name` in `kafka-deploy.yaml` failing with an unclear error
   instead of naming the missing setting.
+* Fixed a Kafka message without a value, such as a tombstone, failing with a NullPointerException and never reaching the
+  dead-letter topic.
 
 ### OpenL Maven Plugin
 
