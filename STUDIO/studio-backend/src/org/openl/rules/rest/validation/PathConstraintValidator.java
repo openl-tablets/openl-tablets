@@ -118,14 +118,22 @@ public class PathConstraintValidator implements ConstraintValidator<PathConstrai
             addViolation(context, e.getMessage());
             return false;
         }
+        return allowLeadingSlash || isValidInRepository(value, context);
+    }
+
+    /**
+     * Checks a path inside a repository against the names Git refuses, such as a {@code .git} folder. A path that
+     * may start with a slash names a location of the server instead, which Git does not restrict.
+     */
+    private static boolean isValidInRepository(String value, ConstraintValidatorContext context) {
         try {
-            // Git specifics and non-cross-platform check if we missed something before
-            SystemReader.getInstance().checkPath(value);
+            var folder = value.endsWith("/") ? value.substring(0, value.length() - 1) : value;
+            SystemReader.getInstance().checkPath(folder);
+            return true;
         } catch (CorruptObjectException e) {
-            context.buildConstraintViolationWithTemplate(StringUtils.capitalize(e.getMessage()))
-                    .addConstraintViolation();
+            addViolation(context, StringUtils.capitalize(e.getMessage()));
+            return false;
         }
-        return true;
     }
 
     /** Reports the message as written: it quotes the path, whose braces and backslashes are no message template. */

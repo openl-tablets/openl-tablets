@@ -22,6 +22,27 @@ class PathConstraintValidatorTest {
     private record GitLocation(@PathConstraint(allowLeadingSlash = true, allowedSchemes = {"http", "https"}) String uri) {
     }
 
+    private record RepositoryFolder(@PathConstraint(allowTrailingSlash = true) String path) {
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {".git", "rules/.git/design", "rules/.GIT/", "DESIGN/.git/"})
+    void refusesAFolderGitReservesInsideARepository(String path) {
+        assertEquals(1, violations(new RepositoryFolder(path), false).size());
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"DESIGN/rules/", "DESIGN/rules", "rules/.github"})
+    void acceptsAFolderInsideARepository(String path) {
+        assertEquals(List.of(), violations(new RepositoryFolder(path), false));
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"/srv/repositories/design/.git", "openl/design/.git"})
+    void acceptsTheGitFolderOfALocalRepository(String uri) {
+        assertEquals(List.of(), violations(uri, false));
+    }
+
     @ParameterizedTest
     @ValueSource(strings = {"https://github.com/openl-tablets/openl-tablets.git",
             "/openl/repositories/design",
@@ -70,6 +91,11 @@ class PathConstraintValidatorTest {
 
     /** What a validator of a server on Windows, or on another system, says about the location. */
     private static List<String> violations(String uri, boolean windows) {
+        return violations(new GitLocation(uri), windows);
+    }
+
+    /** What a validator of a server on Windows, or on another system, says about the paths of the bean. */
+    private static List<String> violations(Object bean, boolean windows) {
         var defaults = Validation.byDefaultProvider().configure().getDefaultConstraintValidatorFactory();
         try (var factory = Validation.byDefaultProvider()
                 .configure()
@@ -87,7 +113,7 @@ class PathConstraintValidatorTest {
                     }
                 })
                 .buildValidatorFactory()) {
-            return factory.getValidator().validate(new GitLocation(uri)).stream()
+            return factory.getValidator().validate(bean).stream()
                     .map(ConstraintViolation::getMessage)
                     .toList();
         }
