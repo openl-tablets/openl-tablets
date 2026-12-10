@@ -167,6 +167,7 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
   instead of its expected error cell.
 * Fixed the error for an index out of range reading "There is no index Index 5 out of bounds for length 3 in the
   sequence" instead of "There is no index 5 in the sequence".
+* Fixed a rare hang or failure of concurrent rule calls after the garbage collector cleared cached Java types.
 
 ### Server Locale and Charset
 

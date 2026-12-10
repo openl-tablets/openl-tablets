@@ -1,5 +1,6 @@
 package org.openl.types.java;
 
+import java.io.Serial;
 import java.math.BigDecimal;
 import java.math.BigInteger;
 import java.util.ArrayList;
@@ -12,7 +13,6 @@ import java.util.concurrent.locks.ReadWriteLock;
 import java.util.concurrent.locks.ReentrantReadWriteLock;
 
 import lombok.Locked;
-import org.apache.commons.collections4.map.AbstractReferenceMap;
 import org.apache.commons.collections4.map.ReferenceMap;
 
 import org.openl.classloader.OpenLClassLoader;
@@ -31,8 +31,7 @@ public final class JavaOpenClassCache {
     // Acknowledged debt (DEV/AGENTS.md): replacing the cache needs a review of how long OpenL types stay in memory.
     @SuppressWarnings("java:S1135")
     // TODO use better cache implementation instead
-    private final Map<Class<?>, JavaOpenClass> cache = new ReferenceMap<>(AbstractReferenceMap.ReferenceStrength.SOFT,
-            AbstractReferenceMap.ReferenceStrength.SOFT);
+    private final Map<Class<?>, JavaOpenClass> cache = new SoftCache<>();
 
     public static JavaOpenClassCache getInstance() {
         return JavaOpenClassCacheHolder.INSTANCE;
@@ -125,6 +124,25 @@ public final class JavaOpenClassCache {
             return openClass;
         } finally {
             lock.unlock();
+        }
+    }
+
+    /**
+     * A map of soft keys and values that a read leaves unchanged, so that reads under a shared lock are safe.
+     *
+     * <p>The entries whose key or value the garbage collector has cleared are dropped by the next write.
+     */
+    static class SoftCache<K, V> extends ReferenceMap<K, V> {
+        @Serial
+        private static final long serialVersionUID = 1L;
+
+        SoftCache() {
+            super(ReferenceStrength.SOFT, ReferenceStrength.SOFT);
+        }
+
+        @Override
+        protected void purgeBeforeRead() {
+            // a read must not change the map: the cleared entries are dropped by the next write
         }
     }
 
