@@ -66,6 +66,12 @@ project of `GET /rest/projects`, where it counts the messages without listing th
 `branch`, `revision` and `lastModifiedBy`, which the project tells as `id`, `branch`, `revision`, `modifiedBy` and
 `modifiedAt`. A status the WebSocket channels push stands alone and names them.
 
+A project names the repository it is stored in by its id, `repository`. `GET /rest/projects/{projectId}` describes the
+repository in `repositoryInfo`: its `name`, `type` and `features`. `GET /rest/projects` describes each repository of
+its projects once, in the `repositories` map of the page keyed by that id, and its projects carry no `repositoryInfo`.
+A local project is stored in none of them, even when it names the id of one. A `fields` selection that leaves out
+`repositoryInfo` leaves out `repositories` too.
+
 ### Pages of Results
 
 A list endpoint takes `size` (the page size, `50` by default) and either `page` (the zero-based page number) or `offset`

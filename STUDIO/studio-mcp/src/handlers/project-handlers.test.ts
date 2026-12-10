@@ -142,10 +142,11 @@ describe('project lists and details', () => {
             + 'projects of other branches may be missing, and a branch that failed lists its projects as last indexed.')
     })
 
-    it('openl_list_projects adds nothing after the table while the project index of the repository listed is ready', async () => {
+    it('openl_list_projects adds nothing after the table while the project index of the repository listed is ready, nor the repositories the page describes', async () => {
         harness.mockHttp.onGet('/repos').reply(200, mockRepositories)
         harness.mockHttp.onGet('/projects', { params: { repository: 'design', offset: 0, size: 50 } }).reply(200, {
             ...pageOf([projectView('CLOSED', { id: 'p1' })]),
+            repositories: { design: { name: 'Design', type: 'repo-git' } },
             projectIndexHealth: { design: { state: 'ready', failedBranches: [] }, rating: { state: 'indexing', failedBranches: [] } },
         })
 

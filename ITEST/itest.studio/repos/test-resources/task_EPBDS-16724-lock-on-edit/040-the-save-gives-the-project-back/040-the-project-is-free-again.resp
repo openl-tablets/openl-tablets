@@ -12,7 +12,6 @@ Content-Type: application/json
   "comment": "***",
   "overwritesNewerRevision": true,
   "repositoryInfo": {
-    "id": "design",
     "name": "H2",
     "type": "repo-jdbc",
     "features": {

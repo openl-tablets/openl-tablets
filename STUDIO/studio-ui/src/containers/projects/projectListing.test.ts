@@ -82,8 +82,8 @@ describe('refineProjects', () => {
 })
 
 describe('the default view', () => {
-    const branched = { id: 'design', name: 'Design', features: { branches: true, searchable: true, mappedFolders: false } }
-    const flat = { id: 'flat', name: 'Flat', features: { branches: false, searchable: false, mappedFolders: false } }
+    const branched = { name: 'Design', features: { branches: true, searchable: true, mappedFolders: false } }
+    const flat = { name: 'Flat', features: { branches: false, searchable: false, mappedFolders: false } }
     const mainline = project({ id: 'm', branch: 'main', inDefaultBranch: true, repositoryInfo: branched })
     const switched = project({ id: 's', branch: 'feature/rates', inDefaultBranch: true, repositoryInfo: branched })
     const branchOnly = project({ id: 'b', branch: 'feature/rates', repositoryInfo: branched })

@@ -22,6 +22,7 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
+import java.util.TreeMap;
 import java.util.function.Consumer;
 import java.util.function.Function;
 import java.util.function.Predicate;
@@ -410,6 +411,8 @@ public class WorkspaceProjectService extends AbstractProjectService<RulesProject
                 normalizedIncludes.contains(ProjectInclude.DESCRIPTOR),
                 true,
                 selection);
+        // One project shown carries its repository: a page tells each repository once, apart from its projects
+        builder.repositoryInfo(mapRepositoryInfo(project));
         if (selection.selects("usedBy")) {
             addUsedBy(project, builder);
         }
@@ -877,7 +880,6 @@ public class WorkspaceProjectService extends AbstractProjectService<RulesProject
         }
         builder.overwritesNewerRevision(src.isReadingOtherVersion());
         builder.readOnly(src.isReadOnly());
-        builder.repositoryInfo(mapRepositoryInfo(src));
         // The projects a dependency compiles with, by name: the opened ones, whatever their repository and branch
         Set<String> opened = dependencies.isEmpty() || !isMavenEnabled()
                 ? null
@@ -944,6 +946,21 @@ public class WorkspaceProjectService extends AbstractProjectService<RulesProject
         builder.status(src.getStatus()).branch(src.getBranch());
         builder.branchProtected(src.isBranchProtected()).branchDefault(src.isBranchDefault());
         return builder;
+    }
+
+    /**
+     * The repositories the projects of a page are stored in, each read once, unless the fields kept leave out
+     * {@code repositoryInfo}. A local project has none.
+     */
+    @Override
+    protected Map<String, ProjectRepositoryModel> repositoriesOf(List<RulesProject> projects,
+                                                                 ProjectCriteriaQuery query) {
+        var repositories = new TreeMap<String, ProjectRepositoryModel>();
+        if (query.selection().selects("repositoryInfo")) {
+            projects.forEach(project -> repositories.computeIfAbsent(project.getRepository().getId(),
+                    id -> mapRepositoryInfo(project)));
+        }
+        return repositories;
     }
 
     // The cheaper cached lookup waits for the workspace cache invalidation to be fixed.
@@ -1775,16 +1792,12 @@ public class WorkspaceProjectService extends AbstractProjectService<RulesProject
      *
      * <p>A project that exists only in the local workspace has no design repository, and nothing is
      * reported for it.
-     *
-     * <p>The configured type is read once per repository per request: a page of projects repeats the same
-     * few repositories.
      */
     private @Nullable ProjectRepositoryModel mapRepositoryInfo(RulesProject project) {
         if (project.isReadOnly()) {
             // Downloaded from the Maven repository: the repository of its own it is opened in
             var repository = project.getRepository();
-            return new ProjectRepositoryModel(repository.getId(),
-                    repository.getName(),
+            return new ProjectRepositoryModel(repository.getName(),
                     DownloadedProjectRepository.TYPE,
                     new RepositoryFeatures(repository.supports()));
         }
@@ -1792,11 +1805,8 @@ public class WorkspaceProjectService extends AbstractProjectService<RulesProject
             return null;
         }
         var repository = project.getDesignRepository();
-        var repositoryId = repository.getId();
-        return new ProjectRepositoryModel(repositoryId,
-                repository.getName(),
-                listingContext.repositoryType(repositoryId,
-                        id -> RepositoryConfiguration.getType(id, environment)),
+        return new ProjectRepositoryModel(repository.getName(),
+                RepositoryConfiguration.getType(repository.getId(), environment),
                 new RepositoryFeatures(repository.supports()));
     }
 

@@ -15,7 +15,6 @@ Content-Type: application/json
   "revision": "***",
   "comment": "Project EPBDS-16724 is created.",
   "repositoryInfo": {
-    "id": "design",
     "name": "H2",
     "type": "repo-jdbc",
     "features": {

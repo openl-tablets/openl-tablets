@@ -441,6 +441,31 @@ class WorkspaceProjectServiceTest {
         verify(statusMapper, never()).map(project);
     }
 
+    /** A page tells each repository of its projects once, by its id, and none of its projects carries its own. */
+    @Test
+    void list_tells_each_repository_once_apart_from_its_projects() throws Exception {
+        var acl = mock(RepositoryAclService.class);
+        var repository = repository();
+        var first = projectWithSimpleExcelModule();
+        var second = project(repository, "Second", "Second");
+        var local = project(repository, "Local", "Local");
+        when(local.isLocalOnly()).thenReturn(true);
+        when(acl.isGranted(any(RulesProject.class), eq(List.of(BasePermission.READ)))).thenReturn(true);
+        var service = newService(acl, mock(ProtectedBranchBypassService.class), workspaceFor(first, second, local));
+        var leftOut = new FieldProjectionSupport().parseSelection("id,name,repository");
+
+        var listed = service.getProjects(ProjectCriteriaQuery.builder().build(), Pageable.unpaged());
+        var withoutRepositories = service.getProjects(ProjectCriteriaQuery.builder().selection(leftOut).build(),
+                Pageable.unpaged());
+
+        assertEquals(Set.of("design"), listed.getRepositories().keySet());
+        var design = listed.getRepositories().get("design");
+        assertEquals("Design", design.name());
+        assertNotNull(design.features());
+        assertTrue(listed.getContent().stream().allMatch(project -> project.repositoryInfo == null));
+        assertTrue(withoutRepositories.getRepositories().isEmpty());
+    }
+
     @Test
     void get_project_reports_the_repository_it_is_stored_in() throws Exception {
         var project = projectWithSimpleExcelModule();
@@ -449,10 +474,9 @@ class WorkspaceProjectServiceTest {
 
         var result = service.getProject(project);
 
-        // The legacy field keeps carrying the id alone.
+        // The project names the repository by its id, which the repository it carries leaves out.
         assertEquals("design", result.repository);
         assertNotNull(result.repositoryInfo);
-        assertEquals("design", result.repositoryInfo.id());
         assertEquals("Design", result.repositoryInfo.name());
         assertNotNull(result.repositoryInfo.features());
         assertTrue(result.repositoryInfo.features().comments());
@@ -481,7 +505,6 @@ class WorkspaceProjectServiceTest {
         var result = service.getProject(project);
 
         assertNotNull(result.repositoryInfo);
-        assertEquals("design", result.repositoryInfo.id());
         assertEquals("Design", result.repositoryInfo.name());
         assertEquals("maven", result.repositoryInfo.type());
         assertNotNull(result.repositoryInfo.features());

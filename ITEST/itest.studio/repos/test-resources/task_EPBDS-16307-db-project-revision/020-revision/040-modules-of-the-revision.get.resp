@@ -29,7 +29,6 @@ Content-Type: application/json
     "sourcesDefault": true
   },
   "repositoryInfo": {
-    "id": "design1",
     "name": "H2 History",
     "type": "repo-jdbc",
     "features": {

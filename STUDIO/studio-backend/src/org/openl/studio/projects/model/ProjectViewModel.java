@@ -120,7 +120,10 @@ public final class ProjectViewModel extends AProjectViewModel {
     @JsonInclude(JsonInclude.Include.NON_DEFAULT)
     public final boolean readOnly;
 
-    @Parameter(description = "The repository the project is stored in. Travels with the project, so it is readable without access to the repository as a whole")
+    @Parameter(description = """
+            The repository the project is stored in. Travels with the project, so it is readable without access to \
+            the repository as a whole. Present on the single-project response only: a page of projects tells each \
+            repository once, in its repositories""")
     @JsonView(GenericView.Full.class)
     @JsonInclude(JsonInclude.Include.NON_NULL)
     public final ProjectRepositoryModel repositoryInfo;

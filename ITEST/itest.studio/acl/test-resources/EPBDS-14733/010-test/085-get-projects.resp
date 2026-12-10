@@ -12,17 +12,6 @@ Content-Type: application/json
       "modifiedAt": "*",
       "revision": "*",
       "comment": "Project EPBDS_14670_Project is created.",
-      "repositoryInfo": {
-        "id": "design",
-        "name": "Design",
-        "type": "repo-jdbc",
-        "features": {
-          "branches": false,
-          "searchable": false,
-          "mappedFolders": false,
-          "comments": true
-        }
-      },
       "capabilities": {
         "canWrite": true,
         "canClose": true,
@@ -36,5 +25,17 @@ Content-Type: application/json
   "pageNumber": 0,
   "pageSize": 50,
   "numberOfElements": 1,
-  "total": 1
+  "total": 1,
+  "repositories": {
+    "design": {
+      "name": "Design",
+      "type": "repo-jdbc",
+      "features": {
+        "branches": false,
+        "searchable": false,
+        "mappedFolders": false,
+        "comments": true
+      }
+    }
+  }
 }

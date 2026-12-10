@@ -379,7 +379,7 @@ const projects = [
         id: 'p1',
         name: 'Alpha',
         repository: 'design',
-        repositoryInfo: { id: 'design', name: 'Design', type: 'repo-git', features: { branches: true, searchable: true, mappedFolders: false } },
+        repositoryInfo: { name: 'Design', type: 'repo-git', features: { branches: true, searchable: true, mappedFolders: false } },
         status: ProjectStatus.Closed,
         branch: 'main',
         inDefaultBranch: true,
@@ -394,7 +394,7 @@ const projects = [
         id: 'p2',
         name: 'Beta',
         repository: 'ro',
-        repositoryInfo: { id: 'ro', name: 'ReadOnly', type: 'repo-jdbc', features: { branches: false, searchable: false, mappedFolders: false } },
+        repositoryInfo: { name: 'ReadOnly', type: 'repo-jdbc', features: { branches: false, searchable: false, mappedFolders: false } },
         status: ProjectStatus.Closed,
         branch: 'main',
         modifiedBy: 'john',
@@ -422,13 +422,16 @@ async function flushSearch() {
     })
 }
 
+/** A page as the server answers it: each repository told once, apart from the projects stored in it. */
 function projectsPage(content: Project[], total = content.length): ProjectsPage {
     return {
-        content,
+        content: content.map(({ repositoryInfo: _repositoryInfo, ...project }) => project),
         numberOfElements: content.length,
         pageNumber: 0,
         pageSize: 20,
         total,
+        repositories: Object.fromEntries(content.flatMap(({ repository, repositoryInfo }) =>
+            (repositoryInfo ? [[repository, repositoryInfo]] : []))),
     }
 }
 

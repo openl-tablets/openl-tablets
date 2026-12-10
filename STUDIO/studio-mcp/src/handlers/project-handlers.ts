@@ -384,7 +384,8 @@ export function registerProjectHandlers(): void {
             // The client may name the repository; Studio takes its id.
             const repositoryId = repository ? await client.getRepositoryIdByName(repository) : undefined
             const projectsPage = await client.listProjectsPage({ ...filters, include: studioIncludes(filters.include), repository: repositoryId })
-            const { projectIndexHealth, ...summary } = projectsPage.metadata ?? {}
+            // The table names the repository of each project by its id: the repositories the page describes are left out
+            const { projectIndexHealth, repositories, ...summary } = projectsPage.metadata ?? {}
             // Each project carries its opaque id as projectId, the name the other tools take it by; the capabilities of a
             // project are told by openl_get_project
             const columns: Array<Column<Types.ProjectViewModel>> = [

@@ -46,6 +46,22 @@ describe('the projects snapshot', () => {
         expect(index.statuses).toEqual([{ projectId: 'p1', compileState: 'compiling' }])
     })
 
+    it('puts on each project the repository the page tells once, and none on a local project', async () => {
+        const design = { name: 'Design', type: 'repo-git' }
+        vi.mocked(getProjects).mockResolvedValue({
+            content: [
+                { id: 'p1', name: 'Alpha', repository: 'design', status: 'CLOSED' },
+                { id: 'p2', name: 'Beta', repository: 'design', status: 'LOCAL' },
+                { id: 'p3', name: 'Gamma', repository: 'local', status: 'LOCAL' },
+            ],
+            repositories: { design },
+        } as never)
+
+        const index = await getProjectIndex()
+
+        expect(index.projects.map(project => project.repositoryInfo)).toEqual([design, undefined, undefined])
+    })
+
     it('is read again after anything on the server changed, wherever the change was made', async () => {
         await getProjectIndex()
         vi.mocked(getProjects).mockResolvedValue(page('Alpha', 'Beta') as never)

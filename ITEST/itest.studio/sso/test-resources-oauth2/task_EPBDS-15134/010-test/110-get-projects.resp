@@ -12,17 +12,6 @@ Content-Type: application/json
       "modifiedAt": "*",
       "revision": "*",
       "comment": "Project EPBDS-12973 is created.",
-      "repositoryInfo": {
-        "id": "design",
-        "name": "H2",
-        "type": "repo-jdbc",
-        "features": {
-          "branches": false,
-          "searchable": false,
-          "mappedFolders": false,
-          "comments": true
-        }
-      },
       "capabilities": {
         "canOpen": true,
         "canCompare": true,
@@ -39,17 +28,6 @@ Content-Type: application/json
       "modifiedAt": "*",
       "revision": "*",
       "comment": "Project Some_Project is created.",
-      "repositoryInfo": {
-        "id": "design",
-        "name": "H2",
-        "type": "repo-jdbc",
-        "features": {
-          "branches": false,
-          "searchable": false,
-          "mappedFolders": false,
-          "comments": true
-        }
-      },
       "capabilities": {
         "canOpen": true,
         "canCompare": true,
@@ -61,5 +39,17 @@ Content-Type: application/json
   "pageNumber": 0,
   "pageSize": 50,
   "numberOfElements": 2,
-  "total": 2
+  "total": 2,
+  "repositories": {
+    "design": {
+      "name": "H2",
+      "type": "repo-jdbc",
+      "features": {
+        "branches": false,
+        "searchable": false,
+        "mappedFolders": false,
+        "comments": true
+      }
+    }
+  }
 }
