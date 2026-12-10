@@ -63,11 +63,13 @@ public class Algorithm extends AlgorithmFunction {
     @Override
     @SuppressWarnings("unchecked")
     protected Object innerInvoke(Object target, Object[] params, IRuntimeEnv env) {
-        if (invoker == null) {
-            // create new instance of invoker.
-            invoker = new AlgorithmInvoker(this);
+        // An invoker keeps no state, so concurrent first calls may each create one
+        var current = invoker;
+        if (current == null) {
+            current = new AlgorithmInvoker(this);
+            invoker = current;
         }
-        return invoker.invoke(target, params, env);
+        return current.invoke(target, params, env);
     }
 
     @Override

@@ -2,6 +2,7 @@ package org.openl.types.impl;
 
 
 import lombok.extern.slf4j.Slf4j;
+import org.jspecify.annotations.Nullable;
 
 import org.openl.binding.IBoundMethodNode;
 import org.openl.binding.IBoundNode;
@@ -19,29 +20,26 @@ import org.openl.vm.IRuntimeEnv;
 @Slf4j
 public class CompositeMethodInvoker implements Invokable {
 
-    private IBoundMethodNode methodBodyBoundNode;
+    // Final, so that a thread which gets the invoker through a data race sees what it runs.
+    private final @Nullable IBoundMethodNode methodBodyBoundNode;
 
-    private IBoundNode expressionNode;
+    private final @Nullable IBoundNode expressionNode;
 
     public CompositeMethodInvoker(IBoundMethodNode methodBodyBoundNode, CompositeMethod method) {
-        this.methodBodyBoundNode = methodBodyBoundNode;
-
-        optimizeMethodCall(methodBodyBoundNode, method);
+        this.expressionNode = singleExpression(methodBodyBoundNode, method);
+        this.methodBodyBoundNode = expressionNode == null ? methodBodyBoundNode : null;
     }
 
-    private void optimizeMethodCall(IBoundMethodNode methodBodyBoundNode, CompositeMethod method) {
-
+    /** The only expression of a body that declares no local variable, or {@code null} for any other body. */
+    private static @Nullable IBoundNode singleExpression(IBoundMethodNode methodBodyBoundNode, CompositeMethod method) {
         if (methodBodyBoundNode instanceof BlockNode mbb) {
             var children = mbb.getChildren();
             if (children != null && children.length == 1 && mbb.getLocalFrameSize() == method.getSignature()
                     .getNumberOfParameters()) {
-                expressionNode = children[0];
+                return children[0];
             }
         }
-        if (expressionNode != null) {
-            this.methodBodyBoundNode = null;
-        }
-
+        return null;
     }
 
     public void removeDebugInformation() {

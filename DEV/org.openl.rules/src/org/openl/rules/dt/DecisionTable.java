@@ -247,11 +247,13 @@ public class DecisionTable extends ExecutableRulesMethod implements IDecisionTab
 
     @Override
     protected Object innerInvoke(Object target, Object[] params, IRuntimeEnv env) {
-        if (invoker == null) {
-            invoker = new DecisionTableInvoker(this);
-
+        // An invoker keeps no state, so concurrent first calls may each create one
+        var current = invoker;
+        if (current == null) {
+            current = new DecisionTableInvoker(this);
+            invoker = current;
         }
-        return invoker.invoke(target, params, env);
+        return current.invoke(target, params, env);
     }
 
     /**

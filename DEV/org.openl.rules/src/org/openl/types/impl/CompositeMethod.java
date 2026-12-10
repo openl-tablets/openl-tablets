@@ -47,21 +47,26 @@ public class CompositeMethod extends ExecutableMethod {
 
     @Override
     public Object invoke(Object target, Object[] params, IRuntimeEnv env) {
-        initInvoker();
-        return invoker.invoke(target, params, env);
+        return initInvoker().invoke(target, params, env);
     }
 
-    private void initInvoker() {
-        if (invoker == null) {
-            // create new instance of invoker.
-            invoker = new CompositeMethodInvoker(methodBodyBoundNode, this);
+    /**
+     * The invoker of the method, created at the first call.
+     *
+     * <p>Concurrent first calls may each create one: an invoker keeps no state, so any of them does.
+     */
+    private Invokable initInvoker() {
+        var current = invoker;
+        if (current == null) {
+            current = new CompositeMethodInvoker(methodBodyBoundNode, this);
+            invoker = current;
         }
+        return current;
     }
 
     public void removeDebugInformation() {
         if (methodBodyBoundNode != null) {
-            initInvoker();
-            ((CompositeMethodInvoker) invoker).removeDebugInformation();
+            ((CompositeMethodInvoker) initInvoker()).removeDebugInformation();
             invokable = methodBodyBoundNode != null;
             methodBodyBoundNode = null;
         }

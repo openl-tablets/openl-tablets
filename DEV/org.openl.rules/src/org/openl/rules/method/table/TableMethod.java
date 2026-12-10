@@ -50,11 +50,13 @@ public class TableMethod extends ExecutableRulesMethod {
 
     @Override
     protected Object innerInvoke(Object target, Object[] params, IRuntimeEnv env) {
-        if (invoker == null) {
-            // create new instance of invoker.
-            invoker = new MethodTableInvoker(this);
+        // An invoker keeps no state, so concurrent first calls may each create one
+        var current = invoker;
+        if (current == null) {
+            current = new MethodTableInvoker(this);
+            invoker = current;
         }
-        return invoker.invoke(target, params, env);
+        return current.invoke(target, params, env);
     }
 
     @Override
