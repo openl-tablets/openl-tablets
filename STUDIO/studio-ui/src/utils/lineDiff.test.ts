@@ -49,4 +49,31 @@ describe('diffLines', () => {
 
         expect(() => diffLines(oldText, newText)).toThrow(DiffInputTooLargeError)
     })
+
+    it('numbers the lines after a change by the text each stands in', () => {
+        const result = diffLines('a\nb\nc\nd', 'a\nx\ny\nc\nd')
+
+        expect(result).toEqual([
+            { kind: 'context', oldNumber: 1, newNumber: 1, text: 'a' },
+            { kind: 'remove', oldNumber: 2, newNumber: null, text: 'b' },
+            { kind: 'add', oldNumber: null, newNumber: 2, text: 'x' },
+            { kind: 'add', oldNumber: null, newNumber: 3, text: 'y' },
+            { kind: 'context', oldNumber: 3, newNumber: 4, text: 'c' },
+            { kind: 'context', oldNumber: 4, newNumber: 5, text: 'd' },
+        ])
+    })
+
+    it('compares two long versions that differ in a few lines', () => {
+        const sideLength = Math.floor(Math.sqrt(MAX_DIFF_MATRIX_CELLS)) + 100
+        const lines = Array.from({ length: sideLength }, (_, index) => `line-${index}`)
+        const changed = lines.with(sideLength / 2, 'changed')
+
+        const result = diffLines(lines.join('\n'), changed.join('\n'))
+
+        expect(result).toHaveLength(sideLength + 1)
+        expect(result.filter(line => line.kind !== 'context')).toEqual([
+            { kind: 'remove', oldNumber: sideLength / 2 + 1, newNumber: null, text: `line-${sideLength / 2}` },
+            { kind: 'add', oldNumber: null, newNumber: sideLength / 2 + 1, text: 'changed' },
+        ])
+    })
 })

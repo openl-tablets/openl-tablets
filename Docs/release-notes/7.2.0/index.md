@@ -71,6 +71,7 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
 * Finding the changes and the conflicts of large Excel files in a merge is faster.
 * The built-in MCP server compares two versions of a long text file line by line when few lines changed, and faster; it
   answered such a file as too long to compare.
+* Comparing two long versions of a text file that differ in a few lines is faster and no longer refused as too large.
 
 ### OpenL Rule Services
 

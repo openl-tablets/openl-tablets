@@ -35,40 +35,59 @@ const lcsTable = (a: string[], b: string[]): number[][] => {
  *
  * Unchanged lines are emitted as `context`, lines only in the old text as `remove`, and lines only in
  * the new text as `add`. The result preserves reading order.
+ *
+ * The lines both texts start and end with are unchanged, so only the lines between them are compared with each
+ * other: two long versions of a file that differ in a few lines are compared at once. Too many lines to show, or
+ * too many lines between the unchanged ones to compare, are refused with {@link DiffInputTooLargeError}.
  */
 export function diffLines(oldText: string, newText: string): DiffLine[] {
     const a = oldText.length === 0 ? [] : oldText.split('\n')
     const b = newText.length === 0 ? [] : newText.split('\n')
     const n = a.length
     const m = b.length
-    if (n + m > MAX_DIFF_LINES || n * m > MAX_DIFF_MATRIX_CELLS) {
+    if (n + m > MAX_DIFF_LINES) {
+        throw new DiffInputTooLargeError()
+    }
+    let start = 0
+    while (start < n && start < m && a[start] === b[start]) {
+        start++
+    }
+    let end = 0
+    while (end < n - start && end < m - start && a[n - 1 - end] === b[m - 1 - end]) {
+        end++
+    }
+    if ((n - start - end) * (m - start - end) > MAX_DIFF_MATRIX_CELLS) {
         throw new DiffInputTooLargeError()
     }
 
-    const lcs = lcsTable(a, b)
+    const context = (i: number, j: number): DiffLine =>
+        ({ kind: 'context', oldNumber: i + 1, newNumber: j + 1, text: a[i]! })
+    const remove = (i: number): DiffLine => ({ kind: 'remove', oldNumber: i + 1, newNumber: null, text: a[i]! })
+    const add = (j: number): DiffLine => ({ kind: 'add', oldNumber: null, newNumber: j + 1, text: b[j]! })
     const result: DiffLine[] = []
-    let i = 0
-    let j = 0
-    while (i < n && j < m) {
+    for (let line = 0; line < start; line++) {
+        result.push(context(line, line))
+    }
+    const lcs = lcsTable(a.slice(start, n - end), b.slice(start, m - end))
+    let i = start
+    let j = start
+    while (i < n - end && j < m - end) {
         if (a[i] === b[j]) {
-            result.push({ kind: 'context', oldNumber: i + 1, newNumber: j + 1, text: a[i]! })
-            i++
-            j++
-        } else if (lcs[i + 1]![j]! >= lcs[i]![j + 1]!) {
-            result.push({ kind: 'remove', oldNumber: i + 1, newNumber: null, text: a[i]! })
-            i++
+            result.push(context(i++, j++))
+        } else if (lcs[i - start + 1]![j - start]! >= lcs[i - start]![j - start + 1]!) {
+            result.push(remove(i++))
         } else {
-            result.push({ kind: 'add', oldNumber: null, newNumber: j + 1, text: b[j]! })
-            j++
+            result.push(add(j++))
         }
     }
-    while (i < n) {
-        result.push({ kind: 'remove', oldNumber: i + 1, newNumber: null, text: a[i]! })
-        i++
+    while (i < n - end) {
+        result.push(remove(i++))
     }
-    while (j < m) {
-        result.push({ kind: 'add', oldNumber: null, newNumber: j + 1, text: b[j]! })
-        j++
+    while (j < m - end) {
+        result.push(add(j++))
+    }
+    while (i < n) {
+        result.push(context(i++, j++))
     }
     return result
 }
