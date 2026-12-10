@@ -33,6 +33,7 @@ import org.openl.dependency.CompiledDependency;
 import org.openl.rules.lang.xls.syntax.TableSyntaxNode;
 import org.openl.rules.project.instantiation.AbstractDependencyManager;
 import org.openl.rules.project.instantiation.IDependencyLoader;
+import org.openl.rules.project.model.Module;
 import org.openl.rules.project.model.ProjectDescriptor;
 import org.openl.rules.project.resolving.ProjectResolver;
 import org.openl.rules.webstudio.dependencies.WebStudioWorkspaceRelatedDependencyManager;
@@ -52,6 +53,7 @@ class ProjectModelDependencyModulesTest {
     private ProjectDescriptor rates;
     private ProjectDescriptor policies;
     private ProjectDescriptor quotes;
+    private WebStudio studio;
     private ProjectModel model;
 
     @BeforeEach
@@ -59,7 +61,7 @@ class ProjectModelDependencyModulesTest {
         rates = ProjectResolver.getInstance().resolve(writeRates());
         policies = ProjectResolver.getInstance().resolve(writeUsingRates("Policies", "Policy", false));
         quotes = ProjectResolver.getInstance().resolve(writeUsingRates("Quotes", "Quote", true));
-        var studio = mock(WebStudio.class);
+        studio = mock(WebStudio.class);
         when(studio.getProjectResolver()).thenReturn(ProjectResolver.getInstance());
         when(studio.getAllProjects()).thenReturn(List.of(rates, policies, quotes));
         model = new ProjectModel(studio);
@@ -78,9 +80,8 @@ class ProjectModelDependencyModulesTest {
      */
     @Test
     void stopsCompilingTheProjectOpenedBeforeWhenAnotherProjectIsOpened() throws Exception {
-        model.setModuleInfo(module(rates, "Rate01"));
+        var replaced = openHoldingTheProjectCompilation(module(rates, "Rate01"));
         var manager = model.getWebStudioWorkspaceDependencyManager();
-        var replaced = model.getCurrentCompilation();
 
         model.setModuleInfo(module(policies, "Policy"));
         awaitCompiled(model);
@@ -216,7 +217,7 @@ class ProjectModelDependencyModulesTest {
     /** Opening the first project again compiles it whole on the manager its compilation was stopped on. */
     @Test
     void compilesTheStoppedProjectWhenItIsOpenedAgain() throws Exception {
-        model.setModuleInfo(module(rates, "Rate01"));
+        openHoldingTheProjectCompilation(module(rates, "Rate01"));
         model.setModuleInfo(module(policies, "Policy"));
         awaitCompiled(model);
 
@@ -232,8 +233,7 @@ class ProjectModelDependencyModulesTest {
     /** Opening another module of a project that is still compiling ends with the project compiled. */
     @Test
     void compilesTheProjectWhenAnotherOfItsModulesIsOpenedWhileItCompiles() throws Exception {
-        model.setModuleInfo(module(rates, "Rate01"));
-        var replaced = model.getCurrentCompilation();
+        var replaced = openHoldingTheProjectCompilation(module(rates, "Rate01"));
 
         model.setModuleInfo(module(rates, "Rate02"));
         awaitCompiled(model);
@@ -241,6 +241,30 @@ class ProjectModelDependencyModulesTest {
         assertTrue(replaced.future().isDone(), "the compilation replaced ends");
         assertTrue(model.isProjectCompilationCompleted(), "the project is compiled");
         assertNotNull(loaderOf(rates).getRefToCompiledDependency(), "the project is compiled as a whole");
+    }
+
+    /**
+     * Opens the module and holds the compilation of its project in the background, after a module it compiles, until
+     * another module is opened. The project is still compiling then, however long the test takes to get there.
+     */
+    private RegisteredCompilation openHoldingTheProjectCompilation(Module module) throws Exception {
+        var testThread = Thread.currentThread();
+        var opened = new CompletableFuture<RegisteredCompilation>();
+        // The compilation reports its progress after each module it compiles in the background.
+        when(studio.getEventPublisher()).thenAnswer(invocation -> {
+            if (Thread.currentThread() != testThread) {
+                // Opening another module stops the compilation, which ends it without a result. Any compilation
+                // after it is not held.
+                opened.join().future().handle((result, failure) -> null).join();
+            }
+            return null;
+        });
+        try {
+            model.setModuleInfo(module);
+        } finally {
+            opened.complete(model.getCurrentCompilation());
+        }
+        return opened.join();
     }
 
     private IDependencyLoader loaderOf(ProjectDescriptor project) {
