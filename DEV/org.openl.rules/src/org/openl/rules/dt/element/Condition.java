@@ -123,10 +123,6 @@ public class Condition extends FunctionalRow implements ICondition {
 
     @Override
     public DecisionValue calculateCondition(int ruleN, Object target, Object[] dtParams, IRuntimeEnv env) {
-        if (target instanceof IDynamicObject object) {
-            target = new RuleExecutionObject(ruleExecutionType, object, ruleN, poolOf(env));
-        }
-
         if (isEmpty(ruleN)) {
             return DecisionValue.NxA_VALUE;
         }
@@ -148,6 +144,9 @@ public class Condition extends FunctionalRow implements ICondition {
     }
 
     private DecisionValue makeDecision(int ruleN, Object target, Object[] dtParams, IRuntimeEnv env) {
+        if (target instanceof IDynamicObject object) {
+            target = new RuleExecutionObject(ruleExecutionType, object, ruleN, poolOf(env));
+        }
         var params = mergeParams(target, dtParams, env, ruleN);
         var result = getMethod().invoke(target, params, env);
         if (comparisonCast != null) {
