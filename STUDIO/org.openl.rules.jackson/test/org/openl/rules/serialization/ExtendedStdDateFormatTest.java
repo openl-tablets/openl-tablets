@@ -255,6 +255,26 @@ class ExtendedStdDateFormatTest {
         }
     }
 
+    /**
+     * {@code withLocale} names the months in the locale asked for also when it is the locale Jackson starts with and
+     * the JVM has another one.
+     */
+    @Test
+    void testWithLocaleUsNamesTheMonthsInEnglishOnAnotherDefaultLocale() throws ParseException {
+        Locale original = Locale.getDefault();
+        try {
+            Locale.setDefault(Locale.FRENCH);
+            var english = new ExtendedStdDateFormat("dd MMM yyyy").withLocale(Locale.US);
+            Date date = createDate(2019, 1, 15, 0, 0, 0);
+
+            assertEquals("15 Jan 2019", english.format(date));
+            assertEquals(date, english.parse("15 Jan 2019"));
+            assertSame(english, english.withLocale(Locale.US));
+        } finally {
+            Locale.setDefault(original);
+        }
+    }
+
     @Test
     void testParseException() {
         assertThrows(ParseException.class, () -> {

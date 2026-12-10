@@ -25,16 +25,20 @@ public class ExtendedStdDateFormat extends StdDateFormat {
 
     private final String pattern;
     private final SimpleDateFormat dateFormat;
+    // The locale of the custom pattern, which may differ from the locale of StdDateFormat
+    private final Locale patternLocale;
 
     public ExtendedStdDateFormat(String pattern) {
         this.pattern = pattern;
         this._timezone = TimeZone.getDefault();
-        this.dateFormat = new SimpleDateFormat(pattern);
+        this.patternLocale = Locale.getDefault(Locale.Category.FORMAT);
+        this.dateFormat = new SimpleDateFormat(pattern, patternLocale);
     }
 
     // The custom pattern keeps the default locale of the JVM until withLocale() names another one
     private ExtendedStdDateFormat(String pattern,
                                   SimpleDateFormat dateFormat,
+                                  Locale patternLocale,
                                   TimeZone tz,
                                   Locale loc,
                                   Boolean lenient,
@@ -43,6 +47,7 @@ public class ExtendedStdDateFormat extends StdDateFormat {
         super(tz, loc, lenient, formatTzOffsetWithColon);
         this.pattern = pattern;
         this.dateFormat = dateFormat;
+        this.patternLocale = patternLocale;
     }
 
     /**
@@ -98,6 +103,7 @@ public class ExtendedStdDateFormat extends StdDateFormat {
     public StdDateFormat clone() {
         return new ExtendedStdDateFormat(pattern,
                 dateFormat,
+                patternLocale,
                 _timezone,
                 _locale,
                 _lenient,
@@ -117,7 +123,13 @@ public class ExtendedStdDateFormat extends StdDateFormat {
         if (tz == _timezone || tz.equals(_timezone)) {
             return this;
         }
-        return new ExtendedStdDateFormat(pattern, dateFormat, tz, _locale, _lenient, isColonIncludedInTimeZone());
+        return new ExtendedStdDateFormat(pattern,
+                dateFormat,
+                patternLocale,
+                tz,
+                _locale,
+                _lenient,
+                isColonIncludedInTimeZone());
     }
 
     /**
@@ -129,11 +141,18 @@ public class ExtendedStdDateFormat extends StdDateFormat {
      */
     @Override
     public ExtendedStdDateFormat withLocale(Locale locale) {
-        if (Objects.equals(locale, _locale)) {
+        var localeOfPattern = locale == null ? Locale.getDefault() : locale;
+        if (Objects.equals(locale, _locale) && localeOfPattern.equals(patternLocale)) {
             return this;
         }
-        var localized = new SimpleDateFormat(pattern, locale == null ? Locale.getDefault() : locale);
-        return new ExtendedStdDateFormat(pattern, localized, _timezone, locale, _lenient, isColonIncludedInTimeZone());
+        var localized = new SimpleDateFormat(pattern, localeOfPattern);
+        return new ExtendedStdDateFormat(pattern,
+                localized,
+                localeOfPattern,
+                _timezone,
+                locale,
+                _lenient,
+                isColonIncludedInTimeZone());
     }
 
     /**
@@ -147,7 +166,13 @@ public class ExtendedStdDateFormat extends StdDateFormat {
         if (Objects.equals(lenient, _lenient)) {
             return this;
         }
-        return new ExtendedStdDateFormat(pattern, dateFormat, _timezone, _locale, lenient, isColonIncludedInTimeZone());
+        return new ExtendedStdDateFormat(pattern,
+                dateFormat,
+                patternLocale,
+                _timezone,
+                _locale,
+                lenient,
+                isColonIncludedInTimeZone());
     }
 
     /**
@@ -161,7 +186,13 @@ public class ExtendedStdDateFormat extends StdDateFormat {
         if (isColonIncludedInTimeZone() == withColonInTimeZone) {
             return this;
         }
-        return new ExtendedStdDateFormat(pattern, dateFormat, _timezone, _locale, _lenient, withColonInTimeZone);
+        return new ExtendedStdDateFormat(pattern,
+                dateFormat,
+                patternLocale,
+                _timezone,
+                _locale,
+                _lenient,
+                withColonInTimeZone);
     }
 
     private String getAllAllowedFormats() {

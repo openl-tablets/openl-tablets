@@ -548,6 +548,8 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
 * Fixed the start-up log with OPENL_INFO=all writing the password of a JNDI data source and opening a database
   connection it never closed.
 * Fixed rare failures of rules reading Data or Properties tables when many requests run at once.
+* Fixed a date field whose JSON format names the en_US locale writing and reading the names of months and days in the
+  default language of the server when that language is another one.
 
 ### OpenL Maven Plugin
 
