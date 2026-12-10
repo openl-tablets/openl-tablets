@@ -1,5 +1,6 @@
 package org.openl.rules.calc;
 
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.Mockito.mock;
 
@@ -46,5 +47,28 @@ class CombinedSpreadsheetResultOpenClassTest {
         var name = first + " & SpreadsheetResultB";
 
         assertEquals(first + " &...(1) more", combined(name, 2).getDisplayName(INamedThing.SHORT));
+    }
+
+    /** A type of a spreadsheet with the given steps in one column. */
+    private static CustomSpreadsheetResultOpenClass spreadsheet(XlsModuleOpenClass module, String... steps) {
+        var columns = new String[]{"Value"};
+        return new CustomSpreadsheetResultOpenClass("SpreadsheetResultA", steps, columns, steps, columns,
+                new String[steps.length][1], module, true);
+    }
+
+    @Test
+    void followsTheChangesOfItsTypesUntilDetached() {
+        var module = mock(XlsModuleOpenClass.class);
+        var type = spreadsheet(module, "Total");
+        var combined = new CombinedSpreadsheetResultOpenClass(module);
+        combined.updateWithType(type);
+
+        type.updateWithType(spreadsheet(module, "Tax"));
+        assertArrayEquals(new String[]{"Total", "Tax"}, combined.getRowNames());
+
+        combined.detach();
+        type.updateWithType(spreadsheet(module, "Fee"));
+        assertArrayEquals(new String[]{"Total", "Tax", "Fee"}, type.getRowNames());
+        assertArrayEquals(new String[]{"Total", "Tax"}, combined.getRowNames());
     }
 }

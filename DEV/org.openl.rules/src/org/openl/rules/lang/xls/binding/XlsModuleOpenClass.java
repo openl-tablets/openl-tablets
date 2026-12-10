@@ -218,12 +218,17 @@ public class XlsModuleOpenClass extends ModuleOpenClass {
      * Keeps the {@code SpreadsheetResult} types this thread combines, and no module combined before, apart from the
      * modules until the returned task runs: a table bound alone against a compiled module leaves the module as it was.
      *
+     * <p>When they are no longer kept apart, they stop following the changes of the types they combine, which
+     * therefore do not keep them alive.
+     *
      * @return the task that ends keeping them apart
      */
     public static Runnable keepCombinedTypesApart() {
         var previous = COMBINED_APART.get();
-        COMBINED_APART.set(new HashMap<>());
+        var apart = new HashMap<CustomSpreadsheetResultOpenClassesKey, CombinedSpreadsheetResultOpenClass>();
+        COMBINED_APART.set(apart);
         return () -> {
+            apart.values().forEach(CombinedSpreadsheetResultOpenClass::detach);
             if (previous == null) {
                 COMBINED_APART.remove();
             } else {

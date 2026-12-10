@@ -25,6 +25,9 @@ public class CombinedSpreadsheetResultOpenClass extends CustomSpreadsheetResultO
 
     private final Set<CustomSpreadsheetResultOpenClass> combinedOpenClasses = new HashSet<>();
 
+    /** Takes the changes of the combined types; one instance, so that {@link #detach()} can remove it. */
+    private final Consumer<CustomSpreadsheetResultOpenClass> onUpdate = this::notifyChanges;
+
     public CombinedSpreadsheetResultOpenClass(XlsModuleOpenClass module) {
         super("CombinedSpreadsheetResult", module, false);
     }
@@ -39,11 +42,11 @@ public class CombinedSpreadsheetResultOpenClass extends CustomSpreadsheetResultO
         if (customSpreadsheetResultOpenClass instanceof CombinedSpreadsheetResultOpenClass combinedSpreadsheetResultOpenClass) {
             for (CustomSpreadsheetResultOpenClass o : combinedSpreadsheetResultOpenClass.combinedOpenClasses) {
                 combinedOpenClasses.add(o);
-                o.addEventOnUpdateWithType(this::notifyChanges);
+                o.addEventOnUpdateWithType(onUpdate);
             }
         } else {
             combinedOpenClasses.add(customSpreadsheetResultOpenClass);
-            customSpreadsheetResultOpenClass.addEventOnUpdateWithType(this::notifyChanges);
+            customSpreadsheetResultOpenClass.addEventOnUpdateWithType(onUpdate);
         }
     }
 
@@ -59,6 +62,14 @@ public class CombinedSpreadsheetResultOpenClass extends CustomSpreadsheetResultO
     @Override
     public void addEventOnUpdateWithType(Consumer<CustomSpreadsheetResultOpenClass> c) {
         throw new IllegalStateException("Update is based on CustomSpreadsheetOpenClass");
+    }
+
+    /**
+     * Stops following the changes of the types it combines, so that they no longer keep this type alive. The type
+     * keeps the fields it has taken so far.
+     */
+    public void detach() {
+        combinedOpenClasses.forEach(o -> o.removeEventOnUpdateWithType(onUpdate));
     }
 
     public void notifyChanges(CustomSpreadsheetResultOpenClass customSpreadsheetResultOpenClass) {

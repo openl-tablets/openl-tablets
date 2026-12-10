@@ -20,6 +20,7 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 import java.util.TreeMap;
+import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.BiFunction;
 import java.util.function.Consumer;
@@ -534,10 +535,17 @@ public class CustomSpreadsheetResultOpenClass extends ADynamicClass implements M
         }
     }
 
-    private final Collection<Consumer<CustomSpreadsheetResultOpenClass>> eventsOnUpdateWithType = new ArrayList<>();
+    /** The listeners of the types combining this one; a table bound alone in Studio adds and removes them at once. */
+    private final Collection<Consumer<CustomSpreadsheetResultOpenClass>> eventsOnUpdateWithType =
+            new CopyOnWriteArrayList<>();
 
     public void addEventOnUpdateWithType(Consumer<CustomSpreadsheetResultOpenClass> c) {
         eventsOnUpdateWithType.add(c);
+    }
+
+    /** Stops telling the given listener about the changes of this type. */
+    public void removeEventOnUpdateWithType(Consumer<CustomSpreadsheetResultOpenClass> c) {
+        eventsOnUpdateWithType.remove(c);
     }
 
     @Override
