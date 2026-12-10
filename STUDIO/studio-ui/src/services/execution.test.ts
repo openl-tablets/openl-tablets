@@ -1,13 +1,16 @@
 import apiCall, { ApiHttpError, readTaskResult } from 'services/apiCall'
 import { ALL_FAILURES, FAILURES_PER_TEST_OPTIONS } from 'constants/tests'
 import {
+    deleteBenchmarks,
     getBenchmarks,
+    getTestCaseLines,
     getRunResult,
     getRunResultWorkbook,
     getTestsSummary,
     readRunResult,
     readTestsSummaryWorkbook,
     runTests,
+    startBenchmark,
     startRun,
     stopExecution,
     XLSX_MEDIA_TYPE,
@@ -130,6 +133,40 @@ describe('execution service', () => {
 
         expect(read.mock.calls[0]?.[0]).toBe('/projects/p1/run/result?spreadsheet=false')
         expect(read.mock.calls[1]?.[0]).toBe('/projects/p1/run/result?spreadsheet=true')
+    })
+
+    it('reads a level of a value of a case by the lines opened on the way to it', async () => {
+        read.mockResolvedValueOnce(jsonResponse({ lines: [] }))
+
+        await getTestCaseLines('p1', 'Test 1', 'case/2', { of: 'result' }, ['policy', 'drivers[0]'], 50)
+
+        expect(read.mock.calls[0]?.[0]).toBe('/projects/p1/tests/summary/Test%201/cases/case%2F2/lines'
+            + '?of=result&index=0&offset=50&path=policy&path=drivers%5B0%5D')
+    })
+
+    it('measures a test table, or the input collected, as no change to the project', async () => {
+        await startBenchmark('p1', 't1', { testRanges: '1-3', fromModule: 'Main' })
+        await startBenchmark('p1', 't1', { inputJson: '{"age":7}' })
+
+        const [url, init, options] = call.mock.calls[0] as [string, RequestInit, object]
+        expect(url).toBe('/projects/p1/benchmarks?tableId=t1&fromModule=Main&testRanges=1-3')
+        expect(init).toEqual({ method: 'POST' })
+        expect(options).toMatchObject({ skipWorkspaceEvent: true, suppressErrorPages: true })
+        expect(call.mock.calls[1]?.[1]).toEqual({
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: '{"age":7}',
+        })
+    })
+
+    it('forgets the measurements named, or all of them', async () => {
+        await deleteBenchmarks('p1', ['m1', 'm 2'])
+        await deleteBenchmarks('p1')
+
+        expect(call.mock.calls.map(([url, init]) => [url, (init as RequestInit).method])).toEqual([
+            ['/projects/p1/benchmarks?id=m1&id=m+2', 'DELETE'],
+            ['/projects/p1/benchmarks', 'DELETE'],
+        ])
     })
 
     it('reads the measurements as a list, even when the session has none', async () => {
