@@ -3,6 +3,7 @@ package org.openl.rules.repository.aws;
 import java.io.Closeable;
 import java.io.IOException;
 import java.io.InputStream;
+import java.io.OutputStream;
 
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.Delegate;
@@ -20,12 +21,10 @@ class DrainableInputStream extends InputStream {
     private final InputStream delegate;
 
     @Override
-    @SuppressWarnings("StatementWithEmptyBody")
     public void close() {
         try {
-            while (delegate.read() > -1) {
-                // make sure that stream was fully read
-            }
+            // Read in blocks: a byte at a time goes through every layer of the response stream for each byte
+            delegate.transferTo(OutputStream.nullOutputStream());
         } catch (IOException ignored) {
             // safe to ignore: stream will be closed in finally block regardless
         } finally {
