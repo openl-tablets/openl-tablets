@@ -1,5 +1,8 @@
 package org.openl.rules.convertor;
 
+import lombok.AccessLevel;
+import lombok.Getter;
+
 import org.openl.binding.ICastFactory;
 import org.openl.binding.impl.cast.CastFactory;
 import org.openl.binding.impl.cast.IOpenCast;
@@ -9,14 +12,9 @@ import org.openl.util.ClassUtils;
 
 public class ObjectToDataOpenCastConvertor {
 
-    private ICastFactory castFactory;
-
-    private ICastFactory getCastFactory() {
-        if (castFactory == null) {
-            castFactory = CastFactory.create();
-        }
-        return castFactory;
-    }
+    /** Created at the first conversion and shared by the concurrent calls of the rules. */
+    @Getter(value = AccessLevel.PRIVATE, lazy = true)
+    private final ICastFactory castFactory = CastFactory.create();
 
     public IOpenCast getConvertor(Class<?> fromClass, Class<?> toClass) {
         return getCastFactory().getCast(JavaOpenClass.getOpenClass(fromClass), JavaOpenClass.getOpenClass(toClass));

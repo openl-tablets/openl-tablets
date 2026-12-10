@@ -174,6 +174,8 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
 * Fixed a rare hang or failure of concurrent rule calls after the garbage collector cleared cached Java types.
 * Fixed a rare hang or failure when several projects that refer to the steps of SpreadsheetResult compiled at the same
   time.
+* Fixed rare failures of the first calls of a module that ran at the same time and converted a value to a datatype, or
+  called a rule that was not called before.
 
 ### Server Locale and Charset
 
