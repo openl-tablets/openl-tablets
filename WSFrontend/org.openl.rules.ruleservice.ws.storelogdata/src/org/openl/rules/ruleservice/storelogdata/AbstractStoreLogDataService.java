@@ -31,7 +31,8 @@ public abstract class AbstractStoreLogDataService implements StoreLogDataService
             executorService.execute(() -> {
                 try {
                     save(storeLogData, false);
-                } catch (StoreLogDataException e) {
+                } catch (StoreLogDataException | RuntimeException e) {
+                    // Nothing waits for the result: a failure left to the thread would reach no log
                     log.error("Failed on data store operation.", e);
                 }
             });

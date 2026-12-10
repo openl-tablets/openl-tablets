@@ -680,6 +680,8 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
 * Fixed an undeployed service staying in memory because its OpenAPI schema had been generated.
 * Fixed OpenL Rule Services stopped in a servlet container leaving the threads that served Kafka records running.
 * Fixed OpenL Rule Services stopped in a servlet container leaving the thread that stores the data of calls running.
+* Fixed an unexpected failure of storing a request log in the background printed to the standard error stream instead of
+  the log.
 
 ### OpenL Maven Plugin
 
