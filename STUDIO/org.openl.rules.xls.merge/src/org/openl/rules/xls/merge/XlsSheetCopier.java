@@ -13,6 +13,8 @@ import java.util.Optional;
 import java.util.TreeSet;
 import java.util.function.Consumer;
 import java.util.function.Function;
+import java.util.stream.Collectors;
+import java.util.stream.IntStream;
 
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
@@ -176,15 +178,16 @@ public final class XlsSheetCopier {
      *
      * @param regions the merged regions the destination sheet gets
      * @param dest    destination sheet
+     * @throws IllegalStateException when two of the regions overlap, or a region crosses an array formula of the
+     *                               destination sheet
      */
     static void replaceMergedRegions(List<CellRangeAddress> regions, Sheet dest) {
-        // for some reason removing of merge regions doesn't work with normal loop
-        for (var i = dest.getNumMergedRegions() - 1; i >= 0; i--) {
-            dest.removeMergedRegion(i);
-        }
+        dest.removeMergedRegions(IntStream.range(0, dest.getNumMergedRegions()).boxed().collect(Collectors.toSet()));
+        // checked once for all the regions: checking each one as it is added compares it with all added before
         for (CellRangeAddress mergedRegion : regions) {
-            dest.addMergedRegion(mergedRegion);
+            dest.addMergedRegionUnsafe(mergedRegion);
         }
+        dest.validateMergedRegions();
     }
 
     /**

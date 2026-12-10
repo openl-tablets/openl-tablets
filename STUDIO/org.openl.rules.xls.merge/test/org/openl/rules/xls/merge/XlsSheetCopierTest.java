@@ -3,6 +3,7 @@ package org.openl.rules.xls.merge;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.ByteArrayInputStream;
@@ -18,6 +19,7 @@ import org.apache.poi.hssf.usermodel.HSSFWorkbook;
 import org.apache.poi.openxml4j.util.ZipSecureFile;
 import org.apache.poi.ss.usermodel.Workbook;
 import org.apache.poi.ss.usermodel.WorkbookFactory;
+import org.apache.poi.ss.util.CellRangeAddress;
 import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
@@ -104,6 +106,28 @@ class XlsSheetCopierTest {
                         assertEquals(copied.getIndex(), target.getRow(i).getCell(0).getCellStyle().getIndex(), name);
                     }
                 }
+            }
+        }
+    }
+
+    /** The merged regions of a sheet are replaced whole, and regions that overlap are refused. */
+    @Test
+    void replacesMergedRegions() throws IOException {
+        try (var xlsx = new XSSFWorkbook(); var xls = new HSSFWorkbook()) {
+            for (Workbook workbook : List.of(xlsx, xls)) {
+                var sheet = workbook.createSheet("Merges");
+                sheet.addMergedRegion(CellRangeAddress.valueOf("A1:B1"));
+                sheet.addMergedRegion(CellRangeAddress.valueOf("A3:A4"));
+                var regions = List.of(CellRangeAddress.valueOf("C1:D2"), CellRangeAddress.valueOf("A5:B5"));
+
+                XlsSheetCopier.replaceMergedRegions(regions, sheet);
+
+                var name = workbook.getClass().getSimpleName();
+                assertEquals(regions, sheet.getMergedRegions(), name);
+                var overlapping = List.of(CellRangeAddress.valueOf("A1:B2"), CellRangeAddress.valueOf("B2:C3"));
+                assertThrows(IllegalStateException.class,
+                        () -> XlsSheetCopier.replaceMergedRegions(overlapping, sheet),
+                        name);
             }
         }
     }
