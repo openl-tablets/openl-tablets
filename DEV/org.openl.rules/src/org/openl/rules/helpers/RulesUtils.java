@@ -1316,8 +1316,8 @@ public final class RulesUtils {
      * Returns a copy of the array without the element at the given position. The elements after it move one position
      * to the left.
      * <p>
-     * The copy has the type of the array, a primitive array such as {@code int[]} included. A missing array gives an
-     * empty result.
+     * The copy has the type of the array, a primitive array such as {@code int[]} included. A missing array gives no
+     * array.
      *
      * <pre>
      * remove(null, 0)            = null
