@@ -43,6 +43,11 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
 * Test results of Test tables with a map parameter and many test cases are exported faster.
 * Saving the groups of a user takes one database query instead of one per group.
 
+### OpenL Rule Services
+
+* A Kafka service called with differently spaced method parameter headers no longer keeps an entry for each spelling in
+  memory.
+
 ### OpenL Maven Plugin
 
 * The OpenL Maven Plugin opens each dependency archive once per goal instead of up to three times, which speeds up

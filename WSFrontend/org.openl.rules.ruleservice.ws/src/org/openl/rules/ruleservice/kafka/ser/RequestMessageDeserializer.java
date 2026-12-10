@@ -4,15 +4,15 @@ import java.io.IOException;
 import java.lang.reflect.Method;
 import java.nio.charset.Charset;
 import java.nio.charset.StandardCharsets;
-import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Objects;
-import java.util.concurrent.locks.ReadWriteLock;
-import java.util.concurrent.locks.ReentrantReadWriteLock;
+import java.util.concurrent.ConcurrentHashMap;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.apache.kafka.common.header.Headers;
 import org.apache.kafka.common.serialization.Deserializer;
+import org.jspecify.annotations.Nullable;
 
 import org.openl.rules.ruleservice.core.OpenLService;
 import org.openl.rules.ruleservice.core.RuleServiceInstantiationException;
@@ -27,9 +27,12 @@ public class RequestMessageDeserializer implements Deserializer<RequestMessage> 
 
     private final ObjectMapper objectMapper;
     private final OpenLService service;
-    private final Map<String, Map<String, Entry>> methodMap;
+    /**
+     * The methods already found by the headers of a message. The parameters are kept without the spaces around them,
+     * so the spelling of the header does not add methods.
+     */
+    private final Map<MethodKey, Entry> methodMap;
     private final Entry methodParametersWrapperClassInfo;
-    private final ReadWriteLock readWriteLock = new ReentrantReadWriteLock();
     private Charset encoding = StandardCharsets.UTF_8;
 
     public RequestMessageDeserializer(OpenLService service, ObjectMapper objectMapper, Method method)
@@ -40,7 +43,7 @@ public class RequestMessageDeserializer implements Deserializer<RequestMessage> 
             methodParametersWrapperClassInfo = generateWrapperClass(method);
             methodMap = null;
         } else {
-            methodMap = new HashMap<>();
+            methodMap = new ConcurrentHashMap<>();
             methodParametersWrapperClassInfo = null;
         }
     }
@@ -93,11 +96,13 @@ public class RequestMessageDeserializer implements Deserializer<RequestMessage> 
         try {
             final var methodName = getStringFromHeaders(headers, KafkaHeaders.METHOD_NAME);
             final var methodParameters = getStringFromHeaders(headers, KafkaHeaders.METHOD_PARAMETERS);
-            var entry = getCachedMethodParametersWrapperClassInfo(methodName, methodParameters);
+            var key = new MethodKey(methodName,
+                    methodParameters == null ? null : List.of(KafkaHelpers.getMethodParameters(methodParameters)));
+            var entry = methodMap.get(key);
             if (entry == null) {
                 m = KafkaHelpers.findMethodInService(service, methodName, methodParameters);
                 entry = generateWrapperClass(m);
-                putCachedMethodParametersWrapperClassInfo(methodName, methodParameters, entry);
+                methodMap.put(key, entry);
             } else {
                 m = entry.method;
             }
@@ -134,30 +139,7 @@ public class RequestMessageDeserializer implements Deserializer<RequestMessage> 
         };
     }
 
-    private void putCachedMethodParametersWrapperClassInfo(String methodName, String methodParameters, Entry entry) {
-        var writeLock = readWriteLock.writeLock();
-        writeLock.lock();
-        try {
-            var t = methodMap.computeIfAbsent(methodName, e -> new HashMap<>());
-            t.put(methodParameters, entry);
-        } finally {
-            writeLock.unlock();
-        }
-
-    }
-
-    private Entry getCachedMethodParametersWrapperClassInfo(String methodName, String methodParameters) {
-        var readLock = readWriteLock.readLock();
-        readLock.lock();
-        try {
-            Map<String, Entry> t = methodMap.get(methodName);
-            if (t != null) {
-                return t.get(methodParameters);
-            }
-        } finally {
-            readLock.unlock();
-        }
-        return null;
+    private record MethodKey(@Nullable String name, @Nullable List<String> parameters) {
     }
 
     private static final class Entry {
