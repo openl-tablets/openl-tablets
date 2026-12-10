@@ -24,6 +24,8 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
 * Rules taking large datatypes or arrays of numbers start faster on every call.
 * A rule called through the Java interface of a project starts faster on every call.
 * Rules read and write the fields of Java classes several times faster.
+* Decision tables run faster: a call no longer collects the fired rules into a list of objects, and a condition creates
+  no extra object for a cell without a formula.
 
 ### OpenL Studio
 

@@ -2,10 +2,10 @@ package org.openl.rules.dt;
 
 import java.lang.reflect.Array;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collection;
 import java.util.HashMap;
 import java.util.HashSet;
-import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -15,7 +15,6 @@ import java.util.TreeMap;
 import java.util.TreeSet;
 
 import lombok.AccessLevel;
-import lombok.AllArgsConstructor;
 import lombok.RequiredArgsConstructor;
 
 import org.openl.domain.IIntIterator;
@@ -31,7 +30,10 @@ import org.openl.vm.IRuntimeEnv;
  */
 @RequiredArgsConstructor(access = AccessLevel.PACKAGE)
 public class ActionInvoker implements Invokable {
-    private final List<Integer> firedRules = new ArrayList<>();
+    private static final int[] NO_RULES = {};
+    /** The rules taken from the iterator so far, in their order; the first {@link #fired} are used. */
+    private int[] firedRules = NO_RULES;
+    private int fired;
     private final IIntIterator rulesIntIterator;
     private final IBaseAction[] actions;
     private final boolean returnEmptyResult;
@@ -205,14 +207,8 @@ public class ActionInvoker implements Invokable {
      */
     private Object executeAction(IBaseAction action, Object target, Object[] params, IRuntimeEnv env) {
         Object actionResult = null;
-        var itr = new SmartIterator(firedRules.iterator(), rulesIntIterator);
-        var newFiredRules = new ArrayList<Integer>();
-        while (itr.hasNext()) {
-            var g = itr.itr1.hasNext();
-            var rule = itr.next();
-            if (!g) {
-                newFiredRules.add(rule);
-            }
+        for (var i = 0; i < fired || rulesIntIterator.hasNext(); i++) {
+            var rule = i < fired ? firedRules[i] : fire(rulesIntIterator.nextInt());
             if (action.isReturnAction()) {
                 actionResult = action.executeAction(rule, target, params, env);
                 if (isValidResult(actionResult)) {
@@ -225,8 +221,16 @@ public class ActionInvoker implements Invokable {
                 action.executeAction(rule, target, params, env);
             }
         }
-        firedRules.addAll(newFiredRules);
         return actionResult;
+    }
+
+    /** Keeps a rule taken from the iterator, so that the next actions run for it too. */
+    private int fire(int rule) {
+        if (fired == firedRules.length) {
+            firedRules = Arrays.copyOf(firedRules, Math.max(4, fired * 2));
+        }
+        firedRules[fired++] = rule;
+        return rule;
     }
 
     private void executeActionAndWriteValues(Object target,
@@ -258,22 +262,8 @@ public class ActionInvoker implements Invokable {
 
     public int[] getRules() {
         while (rulesIntIterator.hasNext()) {
-            firedRules.add(rulesIntIterator.nextInt());
+            fire(rulesIntIterator.nextInt());
         }
-        return firedRules.stream().mapToInt(e -> e).toArray();
-    }
-
-    @AllArgsConstructor
-    private static class SmartIterator {
-        Iterator<Integer> itr1;
-        IIntIterator itr2;
-
-        public boolean hasNext() {
-            return itr1.hasNext() || itr2.hasNext();
-        }
-
-        public Integer next() {
-            return itr1.hasNext() ? itr1.next() : itr2.next();
-        }
+        return Arrays.copyOf(firedRules, fired);
     }
 }
