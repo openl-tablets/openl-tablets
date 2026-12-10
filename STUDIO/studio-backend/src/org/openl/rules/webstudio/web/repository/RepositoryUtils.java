@@ -78,12 +78,7 @@ public final class RepositoryUtils {
                 }
                 zipOutputStream.putNextEntry(new ZipEntry(internalPath));
 
-                var fileMappingData = file.getAdditionalData(FileMappingData.class);
-                var name = file.getName();
-                if (fileMappingData != null) {
-                    name = fileMappingData.getInternalPath();
-                }
-                var fileItem = folderRepository.readHistory(name, file.getVersion());
+                var fileItem = folderRepository.readHistory(FileMappingData.internalPathOf(file), file.getVersion());
                 try (var content = fileItem.getStream()) {
                     content.transferTo(zipOutputStream);
                 }

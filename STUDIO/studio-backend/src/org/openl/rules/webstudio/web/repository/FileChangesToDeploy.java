@@ -306,12 +306,7 @@ class FileChangesToDeploy implements Iterable<FileItem>, Closeable {
             var fileTo = deploymentPath + srcFileName.substring(rulesPath.length());
             FileItem fileItem;
             try {
-                var fileMappingData = file.getAdditionalData(FileMappingData.class);
-                var name = file.getName();
-                if (fileMappingData != null) {
-                    name = fileMappingData.getInternalPath();
-                }
-                fileItem = baseRepo.readHistory(name, file.getVersion());
+                fileItem = baseRepo.readHistory(FileMappingData.internalPathOf(file), file.getVersion());
                 IOUtils.closeQuietly(openedStream);
                 openedStream = fileItem.getStream();
                 return new FileItem(fileTo, openedStream);

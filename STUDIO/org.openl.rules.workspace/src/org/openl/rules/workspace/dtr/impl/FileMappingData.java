@@ -6,6 +6,7 @@ import lombok.Getter;
 import lombok.Setter;
 
 import org.openl.rules.repository.api.AdditionalData;
+import org.openl.rules.repository.api.FileData;
 import org.openl.util.StringUtils;
 
 public class FileMappingData implements AdditionalData<FileMappingData> {
@@ -46,6 +47,19 @@ public class FileMappingData implements AdditionalData<FileMappingData> {
             normalized += "/";
         }
         return normalized + StringUtils.trimToEmpty(projectName);
+    }
+
+    /**
+     * The path of a file inside its repository.
+     *
+     * <p>A file of a non-flat repository carries the path its mapping gives. Any other file is found by its name.
+     *
+     * @param data the file
+     * @return the internal path of the file, or its name when the file has no mapping
+     */
+    public static String internalPathOf(FileData data) {
+        var mapping = data.getAdditionalData(FileMappingData.class);
+        return mapping != null ? mapping.getInternalPath() : data.getName();
     }
 
     @Override

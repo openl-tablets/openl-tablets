@@ -4,19 +4,10 @@ import org.apache.commons.lang3.StringUtils;
 
 import org.openl.rules.project.abstraction.AProjectArtefact;
 import org.openl.rules.project.impl.local.LocalRepository;
-import org.openl.rules.repository.api.FileData;
 import org.openl.rules.workspace.dtr.impl.FileMappingData;
 
 public final class ProjectArtifactUtils {
     private ProjectArtifactUtils() {
-    }
-
-    private static String getRepoPath(FileData fileData) {
-        var fileMappingData = fileData.getAdditionalData(FileMappingData.class);
-        if (fileMappingData != null) {
-            return fileMappingData.getInternalPath();
-        }
-        return fileData.getName();
     }
 
     private static String failSafePath(String s) {
@@ -34,10 +25,10 @@ public final class ProjectArtifactUtils {
             if (projectState.getFileData() == null) {
                 return failSafePath(projectArtefact.getArtefactPath().getStringValue());
             }
-            String repoPath = getRepoPath(projectState.getFileData());
+            String repoPath = FileMappingData.internalPathOf(projectState.getFileData());
             return StringUtils.isBlank(
                     projectArtefact.getInternalPath()) ? repoPath : repoPath + "/" + projectArtefact.getInternalPath();
         }
-        return getRepoPath(projectArtefact.getFileData());
+        return FileMappingData.internalPathOf(projectArtefact.getFileData());
     }
 }
