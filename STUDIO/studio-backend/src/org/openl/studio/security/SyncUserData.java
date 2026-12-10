@@ -15,6 +15,9 @@ import org.openl.rules.webstudio.service.UserManagementService;
 
 /**
  * Updates user details in the DB.
+ *
+ * <p>Several sign-ins of a new user can run at once, as the parallel calls of a client with a new token do. Each
+ * finds no user, and only the first one stores it; the others update the user it stored.
  */
 @RequiredArgsConstructor
 @Slf4j
@@ -34,11 +37,20 @@ public class SyncUserData implements Consumer<SimpleUser> {
         var displayName = user.getDisplayName();
 
         // Update User details
-        userManagementService.syncUserData(username,
+        Runnable store = () -> userManagementService.syncUserData(username,
                 fit(username, "first name", firstName, User.NAME_LENGTH),
                 fit(username, "last name", lastName, User.NAME_LENGTH),
                 fitEmail(username, email),
                 fit(username, "display name", displayName, User.DISPLAY_NAME_LENGTH));
+        try {
+            store.run();
+        } catch (RuntimeException e) {
+            // Another sign-in of a new user may have stored the user meanwhile: the details then update that user.
+            if (!userManagementService.existsByName(username)) {
+                throw e;
+            }
+            store.run();
+        }
 
         // Initialize admin privileges
         adminUsersInitializer.initIfSuperuser(username);

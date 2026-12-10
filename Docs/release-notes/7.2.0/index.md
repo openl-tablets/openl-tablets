@@ -450,6 +450,8 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
   the default group did not exist yet.
 * Fixed a sign-in through SAML or OAuth2 keeping the session id the browser had before, so an id planted before the
   sign-in opened the session of the user.
+* Fixed a first sign-in through Active Directory, SAML or OAuth2 failing when another sign-in of the same new user, such
+  as a parallel API call with a new token, stored the user at the same moment.
 
 ### OpenL Rule Services
 
