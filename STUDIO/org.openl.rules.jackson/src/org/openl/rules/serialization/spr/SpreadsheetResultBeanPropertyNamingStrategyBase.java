@@ -24,8 +24,8 @@ abstract class SpreadsheetResultBeanPropertyNamingStrategyBase extends PropertyN
 
     private static String withFirstChar(String input, IntUnaryOperator changeCase) {
         input = JavaKeywordUtils.toJavaIdentifier(input);
-        if (input == null) {
-            return null;
+        if (input == null || input.isEmpty()) {
+            return input;
         }
         var c = input.charAt(0);
         var changed = (char) changeCase.applyAsInt(c);

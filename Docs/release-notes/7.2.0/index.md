@@ -553,6 +553,8 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
 * Fixed rare failures of rules reading Data or Properties tables when many requests run at once.
 * Fixed a date field whose JSON format names the en_US locale writing and reading the names of months and days in the
   default language of the server when that language is another one.
+* Fixed a spreadsheet result failing to be written with the lower or upper camel case naming strategy when a step or a
+  column is named by symbols only, such as `%`.
 
 ### OpenL Maven Plugin
 

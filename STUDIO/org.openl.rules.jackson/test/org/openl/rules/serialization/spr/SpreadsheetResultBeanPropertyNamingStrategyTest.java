@@ -3,6 +3,8 @@ package org.openl.rules.serialization.spr;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 
+import java.util.List;
+
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.Test;
 
@@ -33,6 +35,16 @@ class SpreadsheetResultBeanPropertyNamingStrategyTest {
         assertEquals("", snake.transform(""));
         assertNull(lower.transform(null));
         assertEquals("", lower.transform(""));
+    }
+
+    /** A name without a letter or a digit, such as {@code %}, has no first character to change the case of. */
+    @Test
+    void camelCaseStrategiesKeepANameWithoutCharactersOfAnIdentifierEmpty() {
+        for (var strategy : List.of(new LowerCamelCaseStrategy(), new UpperCamelCaseStrategy())) {
+            assertEquals("", strategy.transform(""));
+            assertEquals("", strategy.transform("%"));
+            assertEquals("Total", strategy.transform("%", "Total"));
+        }
     }
 
     @Test
