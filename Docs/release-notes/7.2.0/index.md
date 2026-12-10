@@ -565,6 +565,8 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
   holds a path, and a refused verification replacing the page with an error page.
 * Fixed deleting a user that another administrator had deleted meanwhile replacing the Users page with the Not Found
   page; the error is told over the list, which is read again.
+* Fixed a failed read or CSV export of the audit log replacing the Audit Log page with an error page; the failure is
+  told over the page, which keeps its filters.
 
 ### OpenL Rule Services
 

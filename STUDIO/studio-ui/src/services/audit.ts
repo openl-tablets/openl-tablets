@@ -1,4 +1,4 @@
-import apiCall from './apiCall'
+import apiCall, { LOCAL_LOAD_API_OPTIONS } from './apiCall'
 
 /**
  * The actions of the audit log by the category they belong to, as the REST API names them. The categories and the
@@ -128,17 +128,17 @@ export const auditQueryParams = (query: AuditQuery): URLSearchParams => {
     return params
 }
 
-/** Reads a page of the events the query matches, the newest first. */
+/** Reads a page of the events the query matches, the newest first. A failure is the caller's to report. */
 export async function getAuditEvents(query: AuditQuery, page: number, size: number): Promise<AuditEventsPage> {
     const params = auditQueryParams(query)
     params.set('page', String(page))
     params.set('size', String(size))
-    return apiCall(`/admin/audit?${params}`, AS_JSON, { throwError: true })
+    return apiCall(`/admin/audit?${params}`, AS_JSON, LOCAL_LOAD_API_OPTIONS)
 }
 
-/** Reads every event the query matches as a CSV file. */
+/** Reads every event the query matches as a CSV file. A failure is the caller's to report. */
 export async function exportAuditEvents(query: AuditQuery): Promise<Blob> {
     const params = auditQueryParams(query)
     params.set('unpaged', 'true')
-    return apiCall(`/admin/audit?${params}`, AS_CSV, { throwError: true, responseType: 'blob' })
+    return apiCall(`/admin/audit?${params}`, AS_CSV, { ...LOCAL_LOAD_API_OPTIONS, responseType: 'blob' })
 }
