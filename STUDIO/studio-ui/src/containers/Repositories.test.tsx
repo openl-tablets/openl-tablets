@@ -1,5 +1,5 @@
 import React from 'react'
-import { render, screen, waitFor } from '@testing-library/react'
+import { act, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter, Route, Routes } from 'react-router'
 import { Repositories } from 'containers/Repositories'
@@ -159,6 +159,24 @@ describe('Repositories', () => {
 
         expect(screen.getByRole('button', { name: /repository:add_design_repository/ })).toBeEnabled()
         expect(notifyLoadFailure).toHaveBeenCalledWith('repository:list_load_failed', failure)
+    })
+
+    it('keeps offering to add a repository when the form could not add one', async () => {
+        await renderRepositories()
+
+        // The mocked form adds nothing and so does not tell that it edits a new repository.
+        await userEvent.click(screen.getByRole('button', { name: /repository:add_design_repository/ }))
+
+        expect(screen.getByRole('button', { name: /repository:add_design_repository/ })).toBeEnabled()
+    })
+
+    it('offers to add no other repository while the form edits a new one', async () => {
+        await renderRepositories()
+
+        const { onEditingStateChange } = mockConfigurationProps.mock.lastCall![0]
+        act(() => onEditingStateChange(true))
+
+        expect(screen.getByRole('button', { name: /repository:add_design_repository/ })).toBeDisabled()
     })
 
     it('adds deployment repositories while only the list of the design repositories is set outside', async () => {

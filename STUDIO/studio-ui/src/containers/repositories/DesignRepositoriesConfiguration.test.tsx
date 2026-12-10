@@ -175,6 +175,58 @@ describe('DesignRepositoriesConfiguration, adding a repository', () => {
     })
 })
 
+describe('DesignRepositoriesConfiguration, a failed template read', () => {
+    beforeEach(() => {
+        vi.clearAllMocks()
+    })
+
+    it('adds no repository and keeps the selected one when the template of a new one fails to be read', async () => {
+        // apiCall has told the failure over the form and answers with nothing.
+        mockApiCall.mockImplementation(async (url: string) => url.endsWith('/template') ? undefined : [existingGit])
+        const onEditingStateChange = vi.fn()
+        const ref = createRef<FormRefProps>()
+        render(
+            <MemoryRouter>
+                <App>
+                    <DesignRepositoriesConfiguration
+                        ref={ref}
+                        onEditingStateChange={onEditingStateChange}
+                        repositoryDataType={RepositoryDataType.DESIGN}
+                    />
+                </App>
+            </MemoryRouter>
+        )
+        await screen.findByDisplayValue(existingGit.name)
+
+        await act(() => ref.current!.addRepository())
+
+        expect(mockApiCall).toHaveBeenCalledWith('/admin/settings/repos/design/template', expect.anything(),
+            { suppressErrorPages: true })
+        expect(ref.current!.isEditingNewRepository()).toBe(false)
+        expect(onEditingStateChange).not.toHaveBeenCalledWith(true)
+        expect(screen.getByDisplayValue(existingGit.name)).toBeInTheDocument()
+    })
+
+    it('keeps the settings shown when the template of the type chosen fails to be read', async () => {
+        mockApiCall.mockImplementation(async (url: string) => url.endsWith('/template') ? undefined : [existingGit])
+        const ref = createRef<FormRefProps>()
+        render(
+            <MemoryRouter>
+                <App>
+                    <DesignRepositoriesConfiguration ref={ref} repositoryDataType={RepositoryDataType.DESIGN} />
+                </App>
+            </MemoryRouter>
+        )
+        await screen.findByDisplayValue(existingGit.name)
+        await act(() => nextFrames(3))
+
+        await chooseOption('repository:type', 'AWS S3')
+
+        await waitFor(() => expect(templateRequests()).toEqual([RepositoryType.AWS_S3]))
+        expect(ref.current!.getForm().getFieldValue('name')).toBe(existingGit.name)
+    })
+})
+
 describe('DesignRepositoriesConfiguration, a repository whose type the environment sets', () => {
     beforeEach(() => {
         vi.clearAllMocks()

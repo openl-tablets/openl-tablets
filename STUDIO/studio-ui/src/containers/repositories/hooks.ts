@@ -35,10 +35,11 @@ export const useRepositoryConfiguration = (repositoryDataType: RepositoryDataTyp
         setConfiguration(response)
     }
 
+    // A failed read is told by apiCall over the form, which keeps what it shows, and answers with nothing.
     const fetchRepositoryConfigurationTemplate = async (repositoryType: string) => {
         return await apiCall(`/admin/settings/repos/${repositoryDataType}/template`, jsonRequest('POST', {
             type: repositoryType
-        }))
+        }), { suppressErrorPages: true })
     }
 
     const updateRepositoryConfiguration = async (values: unknown) => {

@@ -605,6 +605,8 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
   Users page with an error page.
 * Fixed a failed read of the settings template of the user mode chosen on the Security page replacing the page with an
   error page instead of a message over the form.
+* Fixed a failed read of the settings template of a repository, when adding a repository or changing its type, replacing
+  the Repositories page with an error page and leaving the add button disabled with no repository added.
 
 ### OpenL Rule Services
 

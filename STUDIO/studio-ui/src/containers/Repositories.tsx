@@ -76,11 +76,10 @@ export const Repositories = () => {
         }
     }
 
+    // The form tells through onEditingStateChange whether it edits the new repository: it does not when the
+    // repository could not be added.
     const handleAddRepository = async () => {
-        if (currentFormRef.current) {
-            await currentFormRef.current.addRepository()
-            setIsEditingNewRepository(true)
-        }
+        await currentFormRef.current?.addRepository()
     }
 
     const isListReadOnly = readOnlyLists?.[currentRepositoryDataType] ?? false

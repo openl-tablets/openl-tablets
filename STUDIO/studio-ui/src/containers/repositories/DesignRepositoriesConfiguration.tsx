@@ -55,7 +55,11 @@ export const DesignRepositoriesConfiguration = forwardRef<FormRefProps, DesignRe
     const rafIdsRef = useRef<number[]>([])
 
     const fetchDefaultConfiguration = async (type: string) => {
-        const { id, name, ...defaultConfig } = await fetchRepositoryConfigurationTemplate(type)
+        const repositoryTemplate = await fetchRepositoryConfigurationTemplate(type)
+        if (!repositoryTemplate) {
+            return
+        }
+        const { id, name, ...defaultConfig } = repositoryTemplate
         setDefaultConfiguration(defaultConfig)
         form.setFieldsValue(defaultConfig)
     }
@@ -192,6 +196,10 @@ export const DesignRepositoriesConfiguration = forwardRef<FormRefProps, DesignRe
             setIsLoading(true)
             try {
                 const initialConfig = await fetchRepositoryConfigurationTemplate(RepositoryType.GIT)
+                if (!initialConfig) {
+                    // The failure was told over the form: no repository is added and none is being edited.
+                    return
+                }
                 // If there are no repositories, set the configuration to an array with the new repository
                 if (!configuration || !Array.isArray(configuration) || configuration.length === 0) {
                     setConfiguration([initialConfig])
