@@ -167,6 +167,19 @@ public final class ServiceInvocationAdvice extends AbstractOpenLMethodHandler<Me
 
         this.serviceContext = serviceSpringContext;
 
+        var created = false;
+        try {
+            createInterceptors();
+            created = true;
+        } finally {
+            if (!created) {
+                // No service gets the context, so nothing else would destroy its beans
+                serviceSpringContext.close();
+            }
+        }
+    }
+
+    private void createInterceptors() {
         var oldClassLoader = Thread.currentThread().getContextClassLoader();
         try {
             Thread.currentThread().setContextClassLoader(this.serviceClassLoader);

@@ -498,6 +498,8 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
   `openapi.json` or `openapi.yaml`.
 * Fixed store log records of the services being lost to the database when another service was undeployed while they were
   saved.
+* Fixed the beans of the Spring configuration of a project, with their threads and connections, staying alive after its
+  service failed to deploy because an interceptor could not be created.
 
 ### OpenL Maven Plugin
 
