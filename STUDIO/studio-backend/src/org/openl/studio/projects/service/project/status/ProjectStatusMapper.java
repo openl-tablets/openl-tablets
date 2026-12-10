@@ -12,14 +12,19 @@ import org.openl.studio.projects.model.project.status.ProjectStatusViewModel;
 /**
  * Maps a {@link RulesProject} to a {@link ProjectStatusViewModel}.
  *
+ * <p>A status a project response embeds leaves out the project id, the branch, the revision and the last modifier:
+ * the project tells them. A status pushed on its own names them.
+ *
  * @author Vladyslav Pikus
  */
 public interface ProjectStatusMapper {
 
     /**
-     * Build a status view for the given project. The compilation job is looked up via the
+     * Build a status view for a project response to embed. The compilation job is looked up via the
      * client-scoped registry, so this overload must be called from a thread that has the
      * web session bound (typically a REST request thread).
+     *
+     * <p>It leaves out the project id, the branch, the revision and the last modifier, which the project tells.
      *
      * @param project workspace project to inspect
      * @return populated status view
@@ -32,6 +37,8 @@ public interface ProjectStatusMapper {
      * the list does not display. Skipping it avoids resolving every message to its table and module,
      * the dominant cost when a large project raises thousands of messages.
      *
+     * <p>It leaves out the project id, the branch, the revision and the last modifier, which the project tells.
+     *
      * @param project workspace project to inspect
      * @return status view without the detailed compilation message list
      */
@@ -42,6 +49,8 @@ public interface ProjectStatusMapper {
      * directly, without consulting the client-scoped compilation registry. Use this
      * overload when the model is already known (e.g. from a Spring event handler running
      * outside a request context).
+     *
+     * <p>The status is pushed on its own, so it names the project, its branch and revision, and the last modifier.
      *
      * @param project workspace project to inspect
      * @param model   project model to read compilation info from; {@code null} means no
@@ -58,7 +67,8 @@ public interface ProjectStatusMapper {
      * which a compilation does not touch anyway.
      *
      * <p>This is the flavour raised from a thread that holds the model while it compiles, so the reader sees
-     * the progress as it happens rather than all at once at the end.
+     * the progress as it happens rather than all at once at the end. Like {@link #map(RulesProject, ProjectModel)},
+     * it names the project, its branch and revision, and the last modifier.
      *
      * @param project workspace project to inspect
      * @param model   project model to read compilation info from

@@ -11,9 +11,9 @@ import {
 import { searchTables } from '../../services/modules'
 import type {
     ProjectCompileState,
+    ProjectCompileStatus,
     ProjectStatusDetailedMessage,
     ProjectStatusMessageSource,
-    ProjectStatusUpdate,
 } from '../../services/projectStatus'
 
 vi.mock('../../services/modules', () => ({
@@ -234,9 +234,7 @@ const compiled = (
     compileState: ProjectCompileState,
     compiledModules: string[],
     items: ProjectStatusDetailedMessage[]
-): ProjectStatusUpdate => ({
-    projectId: 'p1',
-    branch: 'main',
+): ProjectCompileStatus => ({
     compileState,
     compilation: {
         messages: { items, total: items.length, errors: items.length, warnings: 0 },

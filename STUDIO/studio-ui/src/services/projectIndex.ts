@@ -47,7 +47,10 @@ const readIndex = async (): Promise<KeptIndex> => {
     )
     const index = {
         projects: page.content,
-        statuses: page.statuses ?? [],
+        // Each project carries its own status, which names no project: the project's id keys it
+        statuses: page.content.flatMap(project => (project.compileStatus
+            ? [{ ...project.compileStatus, projectId: project.id }]
+            : [])),
         projectIndexHealth: page.projectIndexHealth ?? {},
         shows,
     }

@@ -841,7 +841,14 @@ public class WorkspaceProjectService extends AbstractProjectService<RulesProject
                                                           ProjectCriteriaQuery query,
                                                           Map<AProject, ProjectStatus> statuses) {
         // Only the pom.xml of an opened project gives coordinates: a closed one would be read for every row
-        return mapWorkspaceProjectResponse(src, statuses, query.includeDescriptor(), false, query.selection());
+        var builder = mapWorkspaceProjectResponse(src, statuses, query.includeDescriptor(), false,
+                query.selection());
+        if (query.includeStatus() && query.selection().selects("compileStatus")) {
+            // A row shows the compile state and the message counts only: the summary skips resolving every
+            // message to its table, the dominant cost on large projects.
+            builder.compileStatus(projectStatusMapper.mapSummary(src));
+        }
+        return builder;
     }
 
     /**
@@ -968,16 +975,6 @@ public class WorkspaceProjectService extends AbstractProjectService<RulesProject
         // The tags.properties file is the source of truth: whatever it names is what the project carries,
         // whether or not an administrator configured the type. The catalog only offers suggestions.
         return projectTagsCache.getTags(project);
-    }
-
-    @Override
-    protected List<ProjectStatusViewModel> projectStatuses(List<? extends AProject> pageProjects) {
-        // The list renders only the compile state and message counts, so build a summary that skips the
-        // per-message table/module resolution — the dominant cost on large projects.
-        return pageProjects.stream()
-                .map(RulesProject.class::cast)
-                .map(projectStatusMapper::mapSummary)
-                .toList();
     }
 
     @Override

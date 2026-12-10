@@ -1,6 +1,6 @@
 import { ProjectStatus } from '../constants/project'
 import { Role } from '../constants'
-import type { ProjectStatusUpdate } from '../services/projectStatus'
+import type { ProjectCompileStatus } from '../services/projectStatus'
 import type { RepositoryInfo } from './repositories'
 
 /** The repository a project reports about itself. */
@@ -73,7 +73,7 @@ export interface Project {
      */
     descriptor?: ProjectDescriptorInfo
     /** Current compilation status. Only populated when requested. */
-    compileStatus?: ProjectStatusUpdate
+    compileStatus?: ProjectCompileStatus
 }
 
 /**
@@ -193,7 +193,6 @@ export interface ProjectsPage {
     pageSize: number
     numberOfElements: number
     total?: number
-    statuses?: ProjectStatusUpdate[]
     /** Cross-branch index health keyed by readable design-repository id. */
     projectIndexHealth?: Record<string, ProjectIndexHealth>
 }

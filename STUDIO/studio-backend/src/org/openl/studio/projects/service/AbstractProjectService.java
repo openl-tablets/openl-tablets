@@ -42,7 +42,6 @@ import org.openl.studio.projects.model.ProjectStatusSummary;
 import org.openl.studio.projects.model.ProjectViewModel;
 import org.openl.studio.projects.model.ProjectsPageResponse;
 import org.openl.studio.projects.model.TagFacetSummary;
-import org.openl.studio.projects.model.project.status.ProjectStatusViewModel;
 import org.openl.util.StringUtils;
 
 /**
@@ -114,8 +113,6 @@ public abstract class AbstractProjectService<T extends AProject> {
                 .map(ProjectViewModel.Builder::build)
                 .toList();
 
-        var projectStatuses = query.includeStatus() ? projectStatuses(pageProjects) : null;
-
         return ProjectsPageResponse.of(
                 content,
                 page,
@@ -123,7 +120,6 @@ public abstract class AbstractProjectService<T extends AProject> {
                 statusCounts,
                 repositoryCounts,
                 tagCounts,
-                projectStatuses,
                 projectIndexHealth());
     }
 
@@ -157,13 +153,6 @@ public abstract class AbstractProjectService<T extends AProject> {
     @SuppressWarnings("java:S1172")
     protected Optional<ProjectStatus> statusOf(AProject project) {
         return Optional.empty();
-    }
-
-    /** Current compilation status for projects in the returned page, if this service exposes it. */
-    // A hook: the workspace project service overrides it and reports the statuses of the page projects.
-    @SuppressWarnings("java:S1172")
-    protected List<ProjectStatusViewModel> projectStatuses(List<? extends AProject> pageProjects) {
-        return List.of();
     }
 
     /**

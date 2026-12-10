@@ -20,7 +20,7 @@ import {
     updateFileContent,
 } from '../../services/files'
 import { isMessageFilePath } from '../../services/localization'
-import type { ProjectStatusUpdate } from '../../services/projectStatus'
+import type { ProjectCompileStatus } from '../../services/projectStatus'
 import { searchTables } from '../../services/modules'
 import { openImageWindow } from '../../utils/openImageWindow'
 import { useSharedStyles } from './sharedStyles'
@@ -93,7 +93,7 @@ interface FilePreviewPaneProps {
      * The compilation status of the project: its messages tell where a Markdown file of a module folder breaks the
      * format, once the module of the file is compiled. Absent while the project is not compiled.
      */
-    compileStatus?: ProjectStatusUpdate | null | undefined
+    compileStatus?: ProjectCompileStatus | null | undefined
 }
 
 /**

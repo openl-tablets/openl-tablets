@@ -5,7 +5,7 @@ import { useTheme } from 'antd-style'
 import { ProjectStatus } from '../../constants/project'
 import { COMPILE_RELEVANT_STATUSES } from '../../constants/projectStatusMeta'
 import { useLiveProjectStatus } from '../../hooks/useLiveProjectStatus'
-import { type ProjectCompileState, type ProjectStatusUpdate } from '../../services/projectStatus'
+import { type ProjectCompileState, type ProjectCompileStatus } from '../../services/projectStatus'
 import { compileColorsOf } from './projectsTheme'
 import { useSharedStyles } from './sharedStyles'
 import { useStyles } from './CompileIndicator.styles'
@@ -20,7 +20,7 @@ interface CompileDotProps {
 }
 
 export const getCompileTooltip = (
-    status: ProjectStatusUpdate | null | undefined,
+    status: ProjectCompileStatus | null | undefined,
     fallbackState: ProjectCompileState,
     t: TFunction<'repository'>
 ): string => {
@@ -69,14 +69,14 @@ export const CompileDot = ({ state, showLabel, testId, tooltip, label: told }: C
 
 interface RowCompileDotProps {
     status: ProjectStatus
-    compileStatus?: ProjectStatusUpdate | undefined
+    compileStatus?: ProjectCompileStatus | undefined
 }
 
 interface LiveCompileDotProps {
     projectId: string
     branch: string | null
     status: ProjectStatus
-    compileStatus?: ProjectStatusUpdate | undefined
+    compileStatus?: ProjectCompileStatus | undefined
     /** When the read carrying {@code compileStatus} started; an older push gives way to it. */
     statusReadAt?: number | undefined
 }

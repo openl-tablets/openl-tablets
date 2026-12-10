@@ -50,7 +50,7 @@ vi.mock('./projectIndex', () => ({ invalidateProjectIndex: vi.fn() }))
 
 const OPTIONS = { throwError: true }
 
-const compiled = (compileState: string) => ({ id: 'p1', name: 'Rates', compileStatus: { projectId: 'p1', compileState } })
+const compiled = (compileState: string) => ({ id: 'p1', name: 'Rates', compileStatus: { compileState } })
 
 describe('the reads kept for the next screen', () => {
     beforeEach(() => {

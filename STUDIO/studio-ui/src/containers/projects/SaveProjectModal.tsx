@@ -65,11 +65,11 @@ const usePendingSave = (open: boolean, projectId: string | undefined): PendingSa
         getProject(projectId, { includes: ['status'] }, LOCAL_LOAD_API_OPTIONS)
             .then(loaded => {
                 if (!cancelled) {
-                    const status = loaded.compileStatus
+                    const files = loaded.compileStatus?.pendingChanges?.files ?? []
                     setPending({
-                        files: normalizeProjectFileChanges(status?.pendingChanges?.files ?? [], loaded.path, loaded.name),
-                        revision: status?.revision ?? undefined,
-                        branch: status?.branch ?? undefined,
+                        files: normalizeProjectFileChanges(files, loaded.path, loaded.name),
+                        revision: loaded.revision || undefined,
+                        branch: loaded.branch || undefined,
                     })
                 }
             })

@@ -18,13 +18,15 @@ const projectPath = `/projects/${encodeURIComponent(projectId)}`
 /** The path of the project the lifecycle tests address by "design-project1". */
 const lifecyclePath = '/projects/design-project1'
 
-/** Studio answers the status as the `compileStatus` of the project it returns for `include=status`. */
-const withStatus = (status: object): object => ({ compileStatus: status })
+/**
+ * Studio answers the status as the `compileStatus` of the project it returns for `include=status`: the project names
+ * its id, branch and revision, which the status leaves out.
+ */
+const withStatus = (status: object, project: object = { branch: 'main' }): object =>
+    ({ id: projectId, ...project, compileStatus: status })
 
 /** A compilation that ended, with the given diagnostics. */
 const compiled = (compileState: string, items: object[] = [], tests = 0): object => ({
-    projectId,
-    branch: 'main',
     compileState,
     compilation: {
         messages: { items, total: items.length, errors: 0, warnings: 0 },
@@ -111,13 +113,12 @@ describe('project lists and details', () => {
         harness.mockHttp.onGet('/projects', {
             params: { include: ['summary', 'status'], offset: 0, size: 50 },
         }).reply(200, {
-            ...pageOf([projectView('OPENED', { id: 'p1' }), projectView('CLOSED', { id: 'p2' })], { total: 2 }),
+            ...pageOf([
+                projectView('OPENED', { id: 'p1', compileStatus: { compileState: 'warnings' } }),
+                projectView('CLOSED', { id: 'p2', compileStatus: { compileState: 'idle' } }),
+            ], { total: 2 }),
             repositoryCounts: [{ repository: 'design', count: 3 }],
             statusCounts: { OPENED: 2, CLOSED: 1 },
-            statuses: [
-                { projectId: 'p1', branch: 'main', revision: 'r1', compileState: 'warnings' },
-                { projectId: 'p2', branch: 'main', revision: 'r2', compileState: 'idle' },
-            ],
             tagCounts: [{ tag: 'release', count: 1 }],
             projectIndexHealth: {
                 design: { state: 'ready', failedBranches: [] },
@@ -130,11 +131,10 @@ describe('project lists and details', () => {
             include: ['summary', 'status'],
         }, harness.client))
 
-        // The compile states Studio answers beside the projects fill their column, and are not repeated after it
+        // The compile state each project carries fills its column
         expect(text).toContain('| status | compileState |')
         expect(text).toContain('| p1 | project1 | design |  | OPENED | warnings |')
         expect(text).toContain('| p2 | project1 | design |  | CLOSED | idle |')
-        expect(text).not.toContain('r1')
         expect(text).toContain('Summary: {"repositoryCounts":[{"repository":"design","count":3}],'
             + '"statusCounts":{"OPENED":2,"CLOSED":1},"tagCounts":[{"tag":"release","count":1}]}')
         // A branch that failed keeps the projects Studio last indexed of it
@@ -209,14 +209,8 @@ describe('project lists and details', () => {
         expect(project.capabilities).toEqual(['canOpen', 'canDeploy'])
     })
 
-    it('answers the compile status of a project without what the project names already', async () => {
-        const compileStatus = {
-            projectId: 'design:project1:hash123',
-            branch: 'main',
-            revision: 'r1',
-            compileState: 'ok',
-            lastModifiedBy: { author: 'admin', date: '2024-01-01T00:00:00Z' },
-        }
+    it('answers the compile status Studio tells inside the project', async () => {
+        const compileStatus = { compileState: 'ok' }
         harness.mockHttp.onGet(lifecyclePath).reply(200, projectView('OPENED', {
             branch: 'main',
             revision: 'r1',
@@ -389,7 +383,7 @@ describe('project status', () => {
     it('starts lazy compilation on idle by default and returns the resulting status', async () => {
         harness.mockHttp
             .onGet(projectPath)
-            .replyOnce(200, withStatus({ projectId, branch: 'main', compileState: 'idle' }))
+            .replyOnce(200, withStatus({ compileState: 'idle' }))
             .onGet(projectPath)
             .replyOnce(200, withStatus(compiled('ok', [], 34)))
         harness.mockHttp.onGet(`${projectPath}/tables`, { params: { offset: 0, size: 1 } }).reply(200, pageOf([], { pageSize: 1, total: 0 }))
@@ -405,8 +399,6 @@ describe('project status', () => {
 
     it('tells the warnings of the localization files of a project that stays idle, each in its file', async () => {
         const idle = withStatus({
-            projectId,
-            branch: 'main',
             compileState: 'idle',
             compilation: {
                 messages: {
@@ -508,9 +500,9 @@ describe('project status', () => {
     it('reports an idle project as compiling when its compilation outlasts timeoutMs', async () => {
         harness.mockHttp
             .onGet(projectPath)
-            .replyOnce(200, withStatus({ projectId, branch: 'main', compileState: 'idle' }))
+            .replyOnce(200, withStatus({ compileState: 'idle' }))
             .onGet(projectPath)
-            .reply(200, withStatus({ projectId, branch: 'main', compileState: 'compiling' }))
+            .reply(200, withStatus({ compileState: 'compiling' }))
         harness.mockHttp.onGet(`${projectPath}/tables`).timeout()
 
         const text = textOf(await executeTool('project_status', {
@@ -525,7 +517,7 @@ describe('project status', () => {
     it('switches an opened project to the requested branch before reading its state', async () => {
         let openedBranch = 'main'
         harness.mockHttp.onGet(projectPath).reply((config) => [200, config.params?.include
-            ? withStatus({ ...compiled('ok'), branch: openedBranch })
+            ? withStatus(compiled('ok'), { branch: openedBranch })
             : { id: projectId, repository: 'design', status: 'OPENED', branch: openedBranch }])
         harness.mockHttp.onPatch(projectPath).reply((config) => {
             openedBranch = bodyOf(config).branch
@@ -540,7 +532,7 @@ describe('project status', () => {
     })
 
     it('reads the status of the branch the project is opened on without switching it', async () => {
-        harness.mockHttp.onGet(projectPath).reply(200, withStatus({ ...compiled('ok'), branch: 'develop' }))
+        harness.mockHttp.onGet(projectPath).reply(200, withStatus(compiled('ok'), { branch: 'develop' }))
 
         const result = await executeTool('project_status', { projectId, branch: 'develop' }, harness.client)
 
@@ -561,8 +553,6 @@ describe('project status', () => {
 
     it('drops the messages of a successful compilation and keeps its counts', async () => {
         const fixture: ProjectStatusView = {
-            projectId,
-            branch: 'main',
             compileState: 'ok',
             compilation: {
                 messages: { items: [{ id: 1, summary: 'INFO_ITEM', severity: 'INFO' }], total: 1, errors: 0, warnings: 0 },
@@ -580,8 +570,6 @@ describe('project status', () => {
 
     it('keeps the messages of a successful compilation of the severity asked for', async () => {
         harness.mockHttp.onGet(projectPath).reply(200, withStatus({
-            projectId,
-            branch: 'main',
             compileState: 'ok',
             compilation: {
                 messages: { items: [{ id: 1, summary: 'INFO_ITEM', severity: 'INFO' }], total: 1, errors: 0, warnings: 0 },
@@ -596,9 +584,6 @@ describe('project status', () => {
 
     it('names the tables of each changed workbook on request, comparing them one by one with the saved revision', async () => {
         const fixture: ProjectStatusView = {
-            projectId,
-            branch: 'main',
-            revision: 'r1',
             compileState: 'ok',
             compilation: { messages: { items: [], total: 0, errors: 0, warnings: 0 }, modules: { total: 1, compiled: 1 }, tests: { total: 0 } },
             pendingChanges: { total: 3, files: [
@@ -607,7 +592,7 @@ describe('project status', () => {
                 { path: 'Rating/rules/New.xlsx', type: 'added' },
             ] },
         }
-        harness.mockHttp.onGet(projectPath).reply(200, { path: 'Rating', ...withStatus(fixture) })
+        harness.mockHttp.onGet(projectPath).reply(200, withStatus(fixture, { branch: 'main', revision: 'r1', path: 'Rating' }))
         harness.mockHttp.onPost(`${projectPath}/compare`).reply(202, { id: 'c1' })
         harness.mockHttp.onGet('/compare/c1').reply(200, { id: 'c1', identical: false, sheets: [
             { name: 'Rates', status: 'changed', children: [
@@ -640,7 +625,6 @@ describe('project status', () => {
 
     it('names a message about a localization file by the file, its places from 1 and the key', async () => {
         const fixture: ProjectStatusView = {
-            projectId,
             compileState: 'warnings',
             compilation: {
                 messages: {
@@ -681,7 +665,6 @@ describe('project status', () => {
     it('names the place of a message by its table, without the project the status is of', async () => {
         const table = { type: 'table', id: 't1', name: 'Rates', module: 'Main', cell: 'B2', start: 0, end: 4 }
         const fixture: ProjectStatusView = {
-            projectId,
             compileState: 'errors',
             compilation: {
                 messages: {

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { useLiveProjectStatus } from '../../hooks/useLiveProjectStatus'
 import { isModuleNotFound, startModuleCompilation } from '../../services/modules'
-import type { ProjectCompileState, ProjectStatusUpdate } from '../../services/projectStatus'
+import type { ProjectCompileState, ProjectCompileStatus } from '../../services/projectStatus'
 import { errorHandler } from '../../utils/errorHandling'
 
 /** How far the project has come, and whether the module the editor is opening is among what is done. */
@@ -31,7 +31,7 @@ export interface ModuleCompilation {
      */
     changedOnDisk: boolean
     /** The status behind all of the above, so the screen can phrase what it says about it. */
-    status: ProjectStatusUpdate | null
+    status: ProjectCompileStatus | null
 }
 
 /** The module whose compilation is followed, and how it is asked for. */
@@ -39,7 +39,7 @@ interface ModuleCompilationRequest {
     projectId: string
     branch: string | null
     moduleName: string
-    initial: ProjectStatusUpdate | null
+    initial: ProjectCompileStatus | null
     initialReadAt?: number | undefined
     reloadToken?: number | undefined
     enabled?: boolean | undefined
@@ -52,7 +52,7 @@ interface ModuleCompilationRequest {
     compileOnOpen?: boolean | undefined
 }
 
-const modulesOf = (status: ProjectStatusUpdate | null) => status?.compilation?.modules
+const modulesOf = (status: ProjectCompileStatus | null) => status?.compilation?.modules
 
 /**
  * Follows a module's compilation and says when its tables can be read.

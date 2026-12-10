@@ -4,7 +4,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { CompileProblemsPanel } from './CompileProblemsPanel'
 import { ProjectStatus } from '../../constants/project'
 import type { Project } from '../../types/projects'
-import type { ProjectStatusDetailedMessage, ProjectStatusUpdate } from '../../services/projectStatus'
+import type { ProjectCompileStatus, ProjectStatusDetailedMessage } from '../../services/projectStatus'
 
 vi.mock('../../services/projectStatus', async importOriginal => ({
     ...(await importOriginal<typeof import('../../services/projectStatus')>()),
@@ -40,10 +40,8 @@ const base: Project = {
 
 const status = (
     items: ProjectStatusDetailedMessage[],
-    compileState?: ProjectStatusUpdate['compileState']
-): ProjectStatusUpdate => ({
-    projectId: 'p1',
-    branch: 'main',
+    compileState?: ProjectCompileStatus['compileState']
+): ProjectCompileStatus => ({
     compileState: compileState ?? (items.some(item => item.severity === 'ERROR') ? 'errors' : 'warnings'),
     compilation: {
         messages: {
@@ -338,9 +336,7 @@ describe('CompileProblemsPanel', () => {
 
     it('stands on the counts a running compilation reports, before it can say which messages they are', () => {
         // What a compilation tells about itself while it runs: how many problems, not which.
-        const compiling: ProjectStatusUpdate = {
-            projectId: 'p1',
-            branch: 'main',
+        const compiling: ProjectCompileStatus = {
             compileState: 'compiling',
             compilation: { messages: { total: 3, errors: 2, warnings: 1 } },
         }
@@ -378,9 +374,7 @@ describe('CompileProblemsPanel', () => {
 
     it('stands for a project whose compilation told information messages alone', () => {
         // What the total counts beside the errors and the warnings is told as information messages
-        const compiling: ProjectStatusUpdate = {
-            projectId: 'p1',
-            branch: 'main',
+        const compiling: ProjectCompileStatus = {
             compileState: 'compiling',
             compilation: { messages: { total: 2, errors: 0, warnings: 0 } },
         }

@@ -111,8 +111,6 @@ describe('RowCompileDot', () => {
             <RowCompileDot
                 status={ProjectStatus.Editing}
                 compileStatus={{
-                    projectId: 'p1',
-                    branch: 'main',
                     compileState: 'errors',
                     compilation: {
                         messages: {

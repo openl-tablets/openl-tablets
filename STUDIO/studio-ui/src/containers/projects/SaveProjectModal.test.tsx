@@ -222,10 +222,8 @@ describe('SaveProjectModal', () => {
     it('lists the files the save commits, by their paths in the project', async () => {
         vi.mocked(getProject).mockResolvedValue({
             ...project as object,
+            revision: 'r7',
             compileStatus: {
-                projectId: 'p1',
-                branch: 'main',
-                revision: 'r7',
                 compileState: 'IDLE',
                 pendingChanges: {
                     total: 2,

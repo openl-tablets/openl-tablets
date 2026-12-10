@@ -468,8 +468,6 @@ describe('ProjectWorkspace', () => {
         vi.mocked(getProject).mockResolvedValue(project({
             status: 'OPENED',
             compileStatus: {
-                projectId: 'p1',
-                branch: 'main',
                 compileState: 'errors',
                 compilation: {
                     messages: {
@@ -979,7 +977,6 @@ describe('ProjectWorkspace', () => {
         vi.mocked(getProject).mockResolvedValue(project({
             status: 'EDITING',
             compileStatus: {
-                projectId: 'p1',
                 compileState: 'ok',
                 pendingChanges: { total: 1, files: [{ path: 'rules/Main.xlsx', type: 'modified' }] },
             },

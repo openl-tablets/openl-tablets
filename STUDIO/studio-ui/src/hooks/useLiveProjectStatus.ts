@@ -1,12 +1,12 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { LOCAL_LOAD_API_OPTIONS } from '../services/apiCall'
-import { isPushFresherThanRead, subscribeProjectStatus, type ProjectStatusUpdate } from '../services/projectStatus'
+import { isPushFresherThanRead, subscribeProjectStatus, type ProjectCompileStatus } from '../services/projectStatus'
 import { getProject } from '../services/repositories'
 import webSocketService from '../services/websocket'
 
 /** A status the channel pushed, with the moment it arrived and the channel it came from. */
 interface PushedStatus {
-    update: ProjectStatusUpdate
+    update: ProjectCompileStatus
     at: number
     projectId: string
     branch: string | null
@@ -14,8 +14,8 @@ interface PushedStatus {
 
 /** The status shown last, kept beside the value it was computed from so a repeated render is free. */
 interface ShownStatus {
-    from: ProjectStatusUpdate | null
-    status: ProjectStatusUpdate | null
+    from: ProjectCompileStatus | null
+    status: ProjectCompileStatus | null
 }
 
 /**
@@ -26,7 +26,7 @@ export const STATUS_QUIET_SPELL_MS = 5000
 /** The read of the status alone: the project answers with its compile status and no other field. */
 const STATUS_ONLY = { includes: ['status'], fields: 'compileStatus' } satisfies Parameters<typeof getProject>[1]
 
-const sameStatus = (one: ProjectStatusUpdate | null, other: ProjectStatusUpdate | null): boolean =>
+const sameStatus = (one: ProjectCompileStatus | null, other: ProjectCompileStatus | null): boolean =>
     one === other || JSON.stringify(one) === JSON.stringify(other)
 
 /**
@@ -56,10 +56,10 @@ export function useLiveProjectStatus(
     projectId: string,
     branch: string | null,
     enabled: boolean,
-    initial: ProjectStatusUpdate | null,
+    initial: ProjectCompileStatus | null,
     initialReadAt = 0,
     waiting = false
-): ProjectStatusUpdate | null {
+): ProjectCompileStatus | null {
     const [pushed, setPushed] = useState<PushedStatus | null>(null)
     // Counts the reads that ended, so a read that failed or told no status starts the next quiet spell too
     const [readsEnded, setReadsEnded] = useState(0)

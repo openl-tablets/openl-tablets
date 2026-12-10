@@ -21,8 +21,9 @@ itself instead of waiting for the user to reload.
   to every connected user separately rather than broadcast, so it can be named: the body is
   `{"origins": [...]}` and holds only the reader's own clients — see below.
 - **`/user/topic/workspace/projects/status`** — the one compile-status stream of the whole
-  workspace: every `ProjectStatusViewModel` a compile cycle produces, each naming its own project
-  and branch. The projects list holds this single subscription and routes the updates itself —
+  workspace: every `ProjectStatusViewModel` a compile cycle produces, each naming its own project,
+  branch, revision and last change, which the `compileStatus` a REST read embeds in the project leaves
+  to the project. The projects list holds this single subscription and routes the updates itself —
   instead of one subscription per visible row. The per-project
   `/user/topic/projects/{id}[/branches/{branch}]/status` destinations stay for the single-project
   screens (the title dot, the problems panel, the legacy panels).

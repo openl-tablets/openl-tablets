@@ -560,18 +560,7 @@ export class OpenLClient {
             offset: filters?.offset,
             size: filters?.limit,
         }
-        const page = await this.http.get<Types.PageResponse<Types.ProjectViewModel> & { statuses?: Types.ProjectStatusView[] }>(
-            '/projects', { params })
-        // Studio answers the compile states of the page beside its projects: each project takes its own
-        const { statuses, ...projects } = page.data
-        const compileStatuses = new Map(statuses?.map((status) => [status.projectId, status]))
-        return toCollectionPage({
-            ...projects,
-            content: projects.content.map((project) => {
-                const compileStatus = compileStatuses.get(project.id)
-                return compileStatus ? { ...project, compileStatus } : project
-            }),
-        })
+        return toCollectionPage((await this.http.get<Types.PageResponse<Types.ProjectViewModel>>('/projects', { params })).data)
     }
 
     /**
@@ -625,16 +614,17 @@ export class OpenLClient {
 
     /**
    * Get post-compilation project status (compile state, diagnostics, pending changes):
-   * the `compileStatus` Studio returns with the project for `include=status`, with the `path` of the project, which
-   * the pending changes name their files below.
+   * the `compileStatus` Studio returns with the project for `include=status`, with what the project tells of itself:
+   * its id, branch, revision and last change, and its `path`, which the pending changes name their files below.
    * Read-only — does not trigger compilation. Works for all repositories including "local".
    */
-    async getProjectStatus(projectId: string): Promise<Types.ProjectStatusView & Pick<Types.ProjectViewModel, 'path'>> {
-        const { compileStatus, path } = await this.getProject(projectId, ['status'])
+    async getProjectStatus(projectId: string): Promise<Types.ProjectStatusView & { projectId: string }
+        & Pick<Types.ProjectViewModel, 'branch' | 'revision' | 'modifiedBy' | 'modifiedAt' | 'path'>> {
+        const { compileStatus, id, branch, revision, modifiedBy, modifiedAt, path } = await this.getProject(projectId, ['status'])
         if (!compileStatus) {
             throw new Error(`OpenL Studio returned no status for project '${projectId}'.`)
         }
-        return { ...compileStatus, path }
+        return { ...compileStatus, projectId: id, branch, revision, modifiedBy, modifiedAt, path }
     }
 
     /**

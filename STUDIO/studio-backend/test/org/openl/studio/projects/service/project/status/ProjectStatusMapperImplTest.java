@@ -27,6 +27,8 @@ import org.openl.rules.project.instantiation.IDependencyLoader;
 import org.openl.rules.project.model.Module;
 import org.openl.rules.project.model.ProjectDescriptor;
 import org.openl.rules.project.model.WebstudioConfiguration;
+import org.openl.rules.repository.api.FileData;
+import org.openl.rules.repository.api.UserInfo;
 import org.openl.rules.ui.ProjectCompilationStatus;
 import org.openl.rules.ui.ProjectModel;
 import org.openl.rules.webstudio.dependencies.WebStudioWorkspaceRelatedDependencyManager;
@@ -121,6 +123,31 @@ class ProjectStatusMapperImplTest {
         assertEquals(CompileState.ERRORS, status.compileState());
         // The point of the summary: never resolve each message to its table and module.
         verify(detailedMessageDescriptionMapper, never()).mapSorted(any(), any());
+    }
+
+    /** A status pushed on its own names its project; one a project embeds leaves out what the project tells. */
+    @Test
+    void onlyAStatusStandingAloneNamesItsProject() {
+        when(project.isSupportsBranches()).thenReturn(true);
+        when(project.getBranch()).thenReturn("main");
+        var fileData = new FileData();
+        fileData.setVersion("abc123");
+        fileData.setAuthor(new UserInfo("jane"));
+        when(project.getFileData()).thenReturn(fileData);
+
+        for (var standalone : List.of(mapper.map(project, model), mapper.mapProgress(project, model))) {
+            assertEquals(ProjectIds.of("design", "Rating"), standalone.projectId());
+            assertEquals("main", standalone.branch());
+            assertEquals("abc123", standalone.revision());
+            assertEquals("jane", standalone.lastModifiedBy().author());
+        }
+        for (var embedded : List.of(mapper.map(project), mapper.mapSummary(project))) {
+            assertNull(embedded.projectId());
+            assertNull(embedded.branch());
+            assertNull(embedded.revision());
+            assertNull(embedded.lastModifiedBy());
+            assertEquals(CompileState.IDLE, embedded.compileState());
+        }
     }
 
     @Test

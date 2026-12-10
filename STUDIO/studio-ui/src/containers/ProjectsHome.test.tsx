@@ -641,10 +641,8 @@ describe('ProjectsHome', () => {
 
     it('reads a snapshot left by an earlier visit again behind it while it shows a compilation under way', async () => {
         // The snapshot was read while Alpha compiled: the end of that compilation pings nobody.
-        vi.mocked(getProjects).mockResolvedValueOnce({
-            ...projectsPage(projects.slice(0, 1), 1),
-            statuses: [{ projectId: 'p1', compileState: 'compiling' }],
-        })
+        vi.mocked(getProjects).mockResolvedValueOnce(
+            projectsPage([{ ...projects[0]!, compileStatus: { compileState: 'compiling' } }], 1))
         await getProjectIndex()
         await readDesignRepositories()
         vi.mocked(getProjects).mockClear()

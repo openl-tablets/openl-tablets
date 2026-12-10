@@ -75,7 +75,7 @@ async function withChangedTables(
     status: ProjectStatus,
     asked: boolean | undefined,
     extra: ToolHandlerExtra | undefined
-): Promise<Types.ProjectStatusView> {
+): Promise<ProjectStatus> {
     const { pendingChanges, revision, branch, projectId, path: root } = status
     if (!pendingChanges?.files.length) {
         return status
@@ -221,8 +221,8 @@ function changeLine({ path, type, tables }: Types.FileChange): string {
  * the files changed since the last save, then the messages answered, a line each, cut by whole lines to the size of an
  * answer, and the note of the state. JSON spent most of a status on keys, a message on six of them.
  */
-function statusText(status: Types.ProjectStatusView, messages: AnsweredMessage[], note: string | undefined): string {
-    const { projectId, compileState, compilation, branch, revision, lastModifiedBy, pendingChanges } = status
+function statusText(status: ProjectStatus, messages: AnsweredMessage[], note: string | undefined): string {
+    const { projectId, compileState, compilation, branch, revision, modifiedBy, modifiedAt, pendingChanges } = status
     // Zero errors of a compilation that has not ended would read as a project that compiles
     const counted = compileState === 'compiling' ? undefined : compilation
     const counts = [
@@ -234,7 +234,7 @@ function statusText(status: Types.ProjectStatusView, messages: AnsweredMessage[]
     const version = [
         branch && `Branch: ${branch}.`,
         revision && `Revision: ${revision}.`,
-        lastModifiedBy && `Last change: ${lastModifiedBy.author}, ${lastModifiedBy.date}.`,
+        (modifiedBy || modifiedAt) && `Last change: ${[modifiedBy, modifiedAt].filter(Boolean).join(', ')}.`,
     ].filter(Boolean).join(' ')
     return fitLines({
         head: [
@@ -308,37 +308,18 @@ async function readProjectStatus(
     return client.getProjectStatus(projectId)
 }
 
-/** A project as the project tools answer it, with its capabilities by name and a compile status that may be partial. */
-type AnsweredProject = Omit<Types.ProjectViewModel, 'compileStatus' | 'capabilities'> & {
-    compileStatus?: Partial<Types.ProjectStatusView>
-    capabilities?: string[]
-}
+/** A project as the project tools answer it, with its capabilities by name. */
+type AnsweredProject = Omit<Types.ProjectViewModel, 'capabilities'> & { capabilities?: string[] }
 
 /**
- * A project as the project tools answer it: its capabilities as a list of names, and its compile status without the
- * id, the branch, the revision and the last change the project names already, which an agent would otherwise read
- * twice; a value that differs stays. Without its `details` it leaves out where it lives, its tags, its last comment and
- * its default-branch flags, and names the projects using it by their ids and names.
+ * A project as the project tools answer it: its capabilities as a list of names. Without its `details` it leaves out
+ * where it lives, its tags, its last comment and its default-branch flags, and names the projects using it by their ids
+ * and names.
  */
 function answeredProject({ capabilities, ...whole }: Types.ProjectViewModel, details: boolean): AnsweredProject {
     const { path: _path, tags: _tags, comment: _comment, branchDefault: _default, inDefaultBranch: _inDefault, usedBy, ...brief } = whole
     const project = details ? whole : { ...brief, ...(usedBy ? { usedBy: usedBy.map(({ id, name }) => ({ id, name })) } : {}) }
-    const answered = { ...project, ...(capabilities ? { capabilities: namesOfSet(capabilities) } : {}) }
-    if (!project.compileStatus) {
-        return answered
-    }
-    const { projectId, branch, revision, lastModifiedBy, ...status } = project.compileStatus
-    const sameChange = lastModifiedBy?.author === project.modifiedBy && lastModifiedBy?.date === project.modifiedAt
-    return {
-        ...answered,
-        compileStatus: {
-            ...(projectId === project.id ? {} : { projectId }),
-            ...(branch === project.branch ? {} : { branch }),
-            ...(revision === project.revision ? {} : { revision }),
-            ...(sameChange ? {} : { lastModifiedBy }),
-            ...status,
-        },
-    }
+    return { ...project, ...(capabilities ? { capabilities: namesOfSet(capabilities) } : {}) }
 }
 
 /** The includes of a project tool that Studio takes, if any: `details`, the details of a project, is the tool's own. */

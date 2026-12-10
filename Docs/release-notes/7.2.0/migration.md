@@ -97,3 +97,8 @@ OpenL Studio filters by the exact name of a branch, as listed for the developers
 * **The projects API filters by the exact name of a branch.** `GET /rest/projects?branch=release` lists the projects
   that the branch `release` holds. Before, the filter took a part of the name in any case, so `branch=rel` also listed
   the projects of `release-1.0`. Pass the whole name of the branch.
+* **The projects API answers the compile status inside each project.** `GET /rest/projects?include=status` no longer
+  returns the `statuses` list beside `content`: each project of `content` carries its own `compileStatus`, as
+  `GET /rest/projects/{projectId}?include=status` does. A `compileStatus` in a project leaves out `projectId`,
+  `branch`, `revision` and `lastModifiedBy`: read the `id`, `branch`, `revision`, `modifiedBy` and `modifiedAt` of the
+  project. The status that the WebSocket channels push keeps them.

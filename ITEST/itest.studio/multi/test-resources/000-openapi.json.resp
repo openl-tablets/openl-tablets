@@ -36083,13 +36083,6 @@ Content-Type: application/json
           "statusCounts": {
             "$ref": "#/components/schemas/ProjectStatusSummary_Full"
           },
-          "statuses": {
-            "type": "array",
-            "description": "***",
-            "items": {
-              "$ref": "#/components/schemas/ProjectStatusViewModel_Full"
-            }
-          },
           "tagCounts": {
             "type": "array",
             "description": "***",
