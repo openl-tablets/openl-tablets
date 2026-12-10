@@ -6,9 +6,6 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
-import java.util.concurrent.ExecutionException;
-import java.util.concurrent.TimeUnit;
-import java.util.concurrent.TimeoutException;
 import java.util.function.Supplier;
 import jakarta.annotation.PostConstruct;
 
@@ -55,6 +52,7 @@ import org.openl.studio.common.exception.ConflictException;
 import org.openl.studio.common.exception.ForbiddenException;
 import org.openl.studio.common.exception.NotFoundException;
 import org.openl.studio.projects.service.ProjectFolders;
+import org.openl.studio.projects.service.ProjectIndex;
 import org.openl.studio.repositories.model.ProjectTemplateGroup;
 import org.openl.studio.tags.service.TagAssignmentValidator;
 import org.openl.util.FileUtils;
@@ -73,7 +71,6 @@ public class ProjectCreationService {
 
     private static final String CUSTOM_TYPE = "custom";
     private static final String PREDEFINED_TYPE = "predefined";
-    private static final long PROJECT_INDEX_TIMEOUT_SECONDS = 30;
 
     /**
      * What becomes of the access list found in the folder a project is written to.
@@ -260,20 +257,8 @@ public class ProjectCreationService {
     }
 
     private void awaitProjectVisibility(Supplier<DesignTimeRepository> designTimeRepository, Repository repository) {
-        if (!(repository instanceof BranchRepository branchRepository) || !repository.supports().branches()) {
-            return;
-        }
-        try {
-            designTimeRepository.get()
-                    .refreshBranch(repository.getId(), branchRepository.getBranch())
-                    .toCompletableFuture()
-                    .get(PROJECT_INDEX_TIMEOUT_SECONDS, TimeUnit.SECONDS);
-        } catch (InterruptedException e) {
-            Thread.currentThread().interrupt();
-            throw new ConflictException("project.indexing.incomplete.message");
-        } catch (ExecutionException | TimeoutException e) {
-            log.warn("Project index did not publish branch '{}' in repository '{}'.",
-                    branchRepository.getBranch(), repository.getId(), e);
+        if (repository instanceof BranchRepository branchRepository && repository.supports().branches()
+                && !ProjectIndex.awaitBranch(designTimeRepository.get(), repository, branchRepository.getBranch())) {
             throw new ConflictException("project.indexing.incomplete.message");
         }
     }
