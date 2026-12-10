@@ -281,21 +281,28 @@ public class OpenApiProjectValidator {
                 context.isProvideRuntimeContext());
     }
 
-    private Pair<String, PathItem> findPathItem(Paths paths, String path) {
+    /**
+     * The path items by their paths with the names of the path parameters left out. Of the paths that differ in those
+     * names only, the first one is listed.
+     */
+    private static Map<String, Pair<String, PathItem>> byPathPattern(@Nullable Paths paths) {
+        var pathItems = new HashMap<String, Pair<String, PathItem>>();
         if (paths != null) {
-            path = PATH_PARAMETER.matcher(path).replaceAll("{}");
-            for (Map.Entry<String, PathItem> entry : paths.entrySet()) {
-                var k = entry.getKey();
-                k = PATH_PARAMETER.matcher(k).replaceAll("{}");
-                if (Objects.equals(path, k)) {
-                    return Pair.of(entry.getKey(), entry.getValue());
-                }
-            }
+            paths.forEach((path, pathItem) -> pathItems.putIfAbsent(PATH_PARAMETER.matcher(path).replaceAll("{}"),
+                    Pair.of(path, pathItem)));
         }
-        return null;
+        return pathItems;
+    }
+
+    private static @Nullable Pair<String, PathItem> findPathItem(Map<String, Pair<String, PathItem>> pathItems,
+                                                                 String path) {
+        return pathItems.get(PATH_PARAMETER.matcher(path).replaceAll("{}"));
     }
 
     private void validateOpenAPI(Context context) {
+        context.setExpectedPathItems(byPathPattern(context.getExpectedOpenAPI().getPaths()));
+        context.setActualPathItems(byPathPattern(context.getActualOpenAPI().getPaths()));
+        context.setMethodsByPath(methodsByPath(context.getServiceClass()));
         if (context.getActualOpenAPI().getPaths() != null) {
             for (Map.Entry<String, PathItem> entry : context.getActualOpenAPI().getPaths().entrySet()) {
                 validateActualPath(context, entry);
@@ -312,8 +319,7 @@ public class OpenApiProjectValidator {
         try {
             context.setActualPath(entry.getKey());
             context.setActualPathItem(entry.getValue());
-            var expectedPath = findPathItem(context.getExpectedOpenAPI().getPaths(),
-                    entry.getKey());
+            var expectedPath = findPathItem(context.getExpectedPathItems(), entry.getKey());
             if (expectedPath != null && expectedPath.getRight() != null) {
                 context.setExpectedPath(expectedPath.getKey());
                 context.setExpectedPathItem(expectedPath.getValue());
@@ -338,8 +344,7 @@ public class OpenApiProjectValidator {
             context.setExpectedPath(entry.getKey());
             context.setExpectedPathItem(expectedPathItem);
             if (context.getActualOpenAPI().getPaths() != null) {
-                var actualPath = findPathItem(context.getActualOpenAPI().getPaths(),
-                        entry.getKey());
+                var actualPath = findPathItem(context.getActualPathItems(), entry.getKey());
                 if (actualPath == null) {
                     OpenApiProjectValidatorMessagesUtils.addMethodError(context,
                             (
@@ -382,9 +387,7 @@ public class OpenApiProjectValidator {
     private void getAndValidateOperation(Context context,
                                          Function<PathItem, Operation> func,
                                          Class<? extends Annotation> operationAnnotation) {
-        var method = findMethodByPathAndMethod(context.getServiceClass(),
-                context.getActualPath(),
-                operationAnnotation);
+        var method = findMethodByPathAndMethod(context, context.getActualPath(), operationAnnotation);
         var expectedPathItem = context.getExpectedPathItem();
         var expectedPath = context.getExpectedPath();
         if (method == null) {
@@ -453,7 +456,7 @@ public class OpenApiProjectValidator {
         }
     }
 
-    private String normalizePath(String path) {
+    private static String normalizePath(String path) {
         var s = path;
         if (s == null) {
             s = "/";
@@ -471,19 +474,27 @@ public class OpenApiProjectValidator {
         return s;
     }
 
-    private Method findMethodByPathAndMethod(Class<?> serviceClass, String path, Class<?> operationAnnotation) {
-        path = normalizePath(path);
+    /** The methods of the service class published at a path, by the normalized path. */
+    private static Map<String, List<Method>> methodsByPath(Class<?> serviceClass) {
         var classPathAnnotation = serviceClass.getAnnotation(Path.class);
+        var classPath = classPathAnnotation != null ? classPathAnnotation.value() : "";
+        var methods = new HashMap<String, List<Method>>();
         for (Method method : serviceClass.getMethods()) {
             var pathAnnotation = method.getAnnotation(Path.class);
             if (pathAnnotation != null) {
-                var methodPath = (classPathAnnotation != null ? classPathAnnotation.value() : "") + pathAnnotation
-                        .value();
-                methodPath = normalizePath(methodPath);
-                if (Objects.equals(methodPath, path)
-                        && (operationAnnotation == null || hasDeclaredAnnotation(method, operationAnnotation))) {
-                    return method;
-                }
+                methods.computeIfAbsent(normalizePath(classPath + pathAnnotation.value()), path -> new ArrayList<>())
+                        .add(method);
+            }
+        }
+        return methods;
+    }
+
+    private static @Nullable Method findMethodByPathAndMethod(Context context,
+                                                              String path,
+                                                              Class<?> operationAnnotation) {
+        for (var method : context.getMethodsByPath().getOrDefault(normalizePath(path), List.of())) {
+            if (hasDeclaredAnnotation(method, operationAnnotation)) {
+                return method;
             }
         }
         return null;

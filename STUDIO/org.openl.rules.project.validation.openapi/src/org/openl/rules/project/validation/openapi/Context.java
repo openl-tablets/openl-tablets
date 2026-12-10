@@ -1,6 +1,7 @@
 package org.openl.rules.project.validation.openapi;
 
 import java.lang.reflect.Method;
+import java.util.List;
 import java.util.Map;
 import java.util.function.BiPredicate;
 
@@ -12,6 +13,7 @@ import io.swagger.v3.oas.models.media.MediaType;
 import io.swagger.v3.oas.models.media.Schema;
 import lombok.Getter;
 import lombok.Setter;
+import org.apache.commons.lang3.tuple.Pair;
 
 import org.openl.rules.project.model.RulesDeploy;
 import org.openl.types.IOpenClass;
@@ -30,6 +32,12 @@ class Context {
     private Class<?> serviceClass;
     private ClassLoader serviceClassLoader;
     private Map<Method, Method> methodMap;
+    /** The path items of the expected OpenAPI by their paths with the names of the path parameters left out. */
+    private Map<String, Pair<String, PathItem>> expectedPathItems;
+    /** The path items of the actual OpenAPI by their paths with the names of the path parameters left out. */
+    private Map<String, Pair<String, PathItem>> actualPathItems;
+    /** The methods of the service class by their normalized paths. */
+    private Map<String, List<Method>> methodsByPath;
     private boolean provideRuntimeContext;
 
     private String actualPath;
