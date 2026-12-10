@@ -356,6 +356,24 @@ describe('openl_write_project_file', () => {
         expect(harness.mockHttp.history.patch).toHaveLength(0)
     })
 
+    it('tells why OpenL Studio refused to commit a written file', async () => {
+        harness.mockHttp.onPost('/projects/p1/files/docs/x.md').reply(201)
+        harness.mockHttp.onGet('/projects/p1').reply(200, { id: 'p1', name: 'P', status: 'EDITING', repository: 'design' })
+        harness.mockHttp.onPatch('/projects/p1').reply(409, { code: 'openl.error.409.locked', message: 'The project is locked by ann.' })
+
+        const result = await executeTool('write_project_file', {
+            projectId: 'p1',
+            path: 'docs/x.md',
+            content: 'hello',
+            message: 'add docs/x.md',
+        }, harness.client)
+
+        expect(dataOf(result)).toMatchObject({
+            committed: false,
+            note: 'Not committed (The project is locked by ann.): commit with openl_save_project.',
+        })
+    })
+
     it('reports a write to a closed project as committed, which Studio commits itself', async () => {
         harness.mockHttp.onPost('/projects/p1/files/docs/x.md').reply(201)
         harness.mockHttp.onGet('/projects/p1').reply(200, { id: 'p1', name: 'P', status: 'CLOSED', repository: 'design' })

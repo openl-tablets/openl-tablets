@@ -9,10 +9,10 @@ import * as schemas from '../schemas.js'
 import type * as Types from '../types.js'
 import { formatListOf, type Column } from '../markdown-list.js'
 import { formatCount } from '../text.js'
-import { isEditedInPlace, sanitizeError } from '../utils.js'
+import { isEditedInPlace } from '../utils.js'
 import { isConflictError, isNotFoundError } from '../http.js'
 import { downloadLink, INLINE_TEXT_BYTES, inlineText, uploadLink } from '../transfer-links.js'
-import { registerTool, formatResult, textResult, type ToolResponse } from './common.js'
+import { failureText, registerTool, formatResult, textResult, type ToolResponse } from './common.js'
 
 /**
  * Where a search starts. Studio takes `from` only for an ANCESTORS search and walks a SUBTREE search from the root of
@@ -420,7 +420,7 @@ async function commitWrite(client: OpenLClient, projectId: string, message: stri
     } catch (error) {
         // e.g. a 'local' repository (no Git): the file is already written to the working copy, so the write reports it
         // could not be committed instead of failing
-        return { committed: false, failure: sanitizeError(error) }
+        return { committed: false, failure: failureText(error) }
     }
 }
 

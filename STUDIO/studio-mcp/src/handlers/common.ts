@@ -583,6 +583,16 @@ function httpErrorMessage(error: HttpError, apiErrorInfo: ExtractedErrorInfo): s
     return error.code ? `${error.code}: ${sanitized}` : sanitized
 }
 
+/**
+ * What a failure the call goes on after tells the agent: the message OpenL Studio refused a request with, as a failed
+ * tool tells it, or the sanitized message of any other error.
+ */
+export function failureText(error: unknown): string {
+    return isHttpError(error)
+        ? httpErrorMessage(error, extractApiErrorInfo(error.response?.data, error.response?.status))
+        : sanitizeError(error)
+}
+
 /** The one-line summary a failed REST call is logged with: the tool, the status or the system error, the message. */
 function httpErrorSummary(toolName: string, error: HttpError, message: string): string {
     const status = error.response?.status

@@ -544,6 +544,8 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
   `..` or nothing is refused now.
 * Fixed the built-in MCP server answering an unknown repository, a path leaving the project or a project of the local
   repository it cannot open or close as an internal error of the call, logged as such in OpenL Studio.
+* Fixed a file write of the built-in MCP server whose commit OpenL Studio refused telling only the status code of the
+  refusal instead of its reason.
 
 ### OpenL Rule Services
 
