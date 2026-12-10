@@ -72,6 +72,27 @@ class KafkaServiceTest {
     }
 
     @Test
+    void deadLetterRecordOfAnUnreadMessageNamesItsFailureOnce() throws Exception {
+        var dltRecord = new ProducerRecord<String, byte[]>("dlt", "key", new byte[0]);
+        var consumerRecord = consumerRecord("key");
+        // The processing of a message that could not be read fails with the failure of the reading
+        Exception failure = null;
+        try {
+            consumerRecord.value().getParameters();
+        } catch (Exception e) {
+            failure = e;
+        }
+
+        kafkaService.setDltHeaders(consumerRecord, failure, dltRecord);
+
+        var names = StreamSupport
+                .stream(dltRecord.headers().headers(KafkaHeaders.DLT_EXCEPTION_FQCN).spliterator(), false)
+                .map(h -> new String(h.value(), StandardCharsets.UTF_8))
+                .toList();
+        assertEquals(List.of(IllegalStateException.class.getName()), names);
+    }
+
+    @Test
     void failedDeadLetterSendIsNotStoredWhenErrorsAreNotLogged() throws Exception {
         // The level field of slf4j-simple, the logging of the unit tests: it has no API to change the level
         var level = SimpleLogger.class.getDeclaredField("currentLogLevel");

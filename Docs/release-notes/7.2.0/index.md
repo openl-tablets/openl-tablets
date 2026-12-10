@@ -684,6 +684,7 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
   the log.
 * Fixed the request log storing a response written as text with the log headings, the address and the content type
   around its body.
+* Fixed a Kafka message that could not be read sent to the dead-letter topic with each exception header twice.
 
 ### OpenL Maven Plugin
 

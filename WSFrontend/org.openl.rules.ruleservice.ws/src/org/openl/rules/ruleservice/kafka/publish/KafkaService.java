@@ -410,9 +410,12 @@ public final class KafkaService implements Runnable {
         dltRecord.headers()
                 .add(KafkaHeaders.DLT_ORIGINAL_TOPIC, consumerRecord.topic().getBytes(StandardCharsets.UTF_8));
 
-        setDltHeadersForException(dltRecord, consumerRecord.value().getException());
-
-        setDltHeadersForException(dltRecord, e);
+        var readFailure = consumerRecord.value().getException();
+        setDltHeadersForException(dltRecord, readFailure);
+        // A message that could not be read fails the processing with the same exception
+        if (e != readFailure) {
+            setDltHeadersForException(dltRecord, e);
+        }
     }
 
     private void setDltHeadersForException(ProducerRecord<?, ?> dltRecord, Exception exception) {
