@@ -1,16 +1,21 @@
 package org.openl.rules.webstudio.web.repository.project;
 
 import java.util.Collections;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 
 /**
+ * Finds the project templates by category.
+ *
+ * <p>One resolver serves every request of the application. The templates of a category are read once, the first time
+ * they are asked for, even when several requests ask for them at the same time.
+ *
  * @author nsamatov.
  */
 public abstract class TemplatesResolver {
     protected List<String> categories;
-    protected final Map<String, List<String>> templateNamesCache = new HashMap<>();
+    protected final Map<String, List<String>> templateNamesCache = new ConcurrentHashMap<>();
 
     public List<String> getCategories() {
         if (categories == null) {
@@ -21,16 +26,8 @@ public abstract class TemplatesResolver {
     }
 
     public List<String> getTemplates(String category) {
-        List<String> names = templateNamesCache.get(category);
-        if (names != null) {
-            return names;
-        }
-
-        var templateNames = resolveTemplates(category);
-        names = Collections.unmodifiableList(templateNames);
-
-        templateNamesCache.put(category, names);
-        return names;
+        return templateNamesCache.computeIfAbsent(category,
+                key -> Collections.unmodifiableList(resolveTemplates(key)));
     }
 
     public abstract ProjectFile[] getProjectFiles(String category, String templateName);
