@@ -2,6 +2,7 @@ package org.openl.rules.ruleservice.storelogdata.db;
 
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.inOrder;
 import static org.mockito.Mockito.lenient;
@@ -10,6 +11,10 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.TimeoutException;
 import java.util.concurrent.atomic.AtomicInteger;
 import jakarta.persistence.PersistenceException;
 
@@ -116,5 +121,28 @@ class EntityManagerOperationsTest {
 
         verify(sessionFactory).close();
         verify(winner, never()).close();
+    }
+
+    @Test
+    void undeploymentClosesTheSessionFactoriesOnlyAfterTheEntitiesBeingSaved() throws Exception {
+        var merging = new CountDownLatch(1);
+        var merged = new CountDownLatch(1);
+        when(session.merge(any())).thenAnswer(invocation -> {
+            merging.countDown();
+            assertTrue(merged.await(10, TimeUnit.SECONDS));
+            return invocation.getArgument(0);
+        });
+        var saving = CompletableFuture.runAsync(() -> entityManagerOperations.save(new Class<?>[]{Object.class}, "entity"));
+        assertTrue(merging.await(10, TimeUnit.SECONDS));
+
+        var undeploying = CompletableFuture.runAsync(() -> entityManagerOperations.onUndeploy("service"));
+        assertThrows(TimeoutException.class, () -> undeploying.get(300, TimeUnit.MILLISECONDS));
+        verify(sessionFactory, never()).close();
+
+        merged.countDown();
+        saving.get(10, TimeUnit.SECONDS);
+        undeploying.get(10, TimeUnit.SECONDS);
+        verify(transaction).commit();
+        verify(sessionFactory).close();
     }
 }

@@ -496,6 +496,8 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
   service being deployed at the same time, when it was compiled on its first call.
 * Fixed a rule called without a token when JWT authentication was on and the last path parameter of the call ended in
   `openapi.json` or `openapi.yaml`.
+* Fixed store log records of the services being lost to the database when another service was undeployed while they were
+  saved.
 
 ### OpenL Maven Plugin
 

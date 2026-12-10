@@ -6,7 +6,10 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 import java.util.concurrent.atomic.AtomicReference;
+import java.util.concurrent.locks.ReadWriteLock;
+import java.util.concurrent.locks.ReentrantReadWriteLock;
 
+import lombok.Locked;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.hibernate.SessionFactory;
@@ -28,6 +31,14 @@ public class EntityManagerOperations implements RuleServicePublisherListener {
     private final AtomicReference<Map<Set<Class<?>>, SessionFactory>> entityManagers = new AtomicReference<>(
             Collections.unmodifiableMap(new HashMap<>()));
 
+    /** Keeps the session factories open while the entities are saved: an undeployment closes them all. */
+    private final ReadWriteLock lock = new ReentrantReadWriteLock();
+
+    /**
+     * Saves the entity in a transaction of its own. An undeployment that closes the session factories meanwhile waits
+     * until the entity is saved.
+     */
+    @Locked.Read("lock")
     public void save(Class<?>[] entityClasses, Object entity) {
         if (entity == null) {
             return;
@@ -76,7 +87,12 @@ public class EntityManagerOperations implements RuleServicePublisherListener {
         // Only onUndeploy is used for clear used classes to prevent memory leak.
     }
 
+    /**
+     * Closes all session factories, so none keeps the entity classes of an undeployed service. Waits until the entities
+     * being saved are saved.
+     */
     @Override
+    @Locked.Write("lock")
     public void onUndeploy(String deployPath) {
         var emToClose = entityManagers.getAndSet(Map.of());
         for (SessionFactory sf : emToClose.values()) {
