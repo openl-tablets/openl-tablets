@@ -41,6 +41,24 @@ describe('traceService retry behavior', () => {
         expect(mockApiCall).toHaveBeenCalledTimes(2)
     })
 
+    it('gives up on a network failure after three attempts, waiting longer before each', async () => {
+        const offline = new TypeError('Failed to fetch')
+        mockApiCall.mockRejectedValue(offline)
+
+        const promise = traceService.getBreakpoints('project-1')
+        const failed = expect(promise).rejects.toBe(offline)
+        await vi.advanceTimersByTimeAsync(499)
+        expect(mockApiCall).toHaveBeenCalledTimes(1)
+        await vi.advanceTimersByTimeAsync(1)
+        expect(mockApiCall).toHaveBeenCalledTimes(2)
+        await vi.advanceTimersByTimeAsync(999)
+        expect(mockApiCall).toHaveBeenCalledTimes(2)
+        await vi.advanceTimersByTimeAsync(1)
+
+        await failed
+        expect(mockApiCall).toHaveBeenCalledTimes(3)
+    })
+
     it('does not retry non-transient ApiHttpError (400)', async () => {
         mockApiCall.mockRejectedValueOnce(new ApiHttpError(400, 'Bad request'))
 
@@ -54,6 +72,18 @@ describe('traceService endpoints', () => {
     const mockApiCall = apiCall as MockedFunction<typeof apiCall>
 
     beforeEach(() => vi.clearAllMocks())
+
+    it('reads the trace exported as text, and an answer of anything else as no text', async () => {
+        mockApiCall.mockResolvedValueOnce('TRACE:\n  Rates = 1').mockResolvedValueOnce(true)
+
+        await expect(traceService.exportTrace('p 1', true)).resolves.toBe('TRACE:\n  Rates = 1')
+        await expect(traceService.exportTrace('p 1', false, false)).resolves.toBe('')
+
+        expect(mockApiCall.mock.calls.map(([url]) => url)).toEqual([
+            '/projects/p%201/trace/export?release=true&smartNumbers=true',
+            '/projects/p%201/trace/export?release=false&smartNumbers=false',
+        ])
+    })
 
     it('issues a step command with the step type', async () => {
         mockApiCall.mockResolvedValue({ status: 'suspended', frames: [] } as any)
