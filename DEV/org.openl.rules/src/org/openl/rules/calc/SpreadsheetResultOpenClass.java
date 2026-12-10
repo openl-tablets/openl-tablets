@@ -8,9 +8,11 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 import java.util.Stack;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicReference;
 
 import lombok.Getter;
+import org.jspecify.annotations.Nullable;
 
 import org.openl.binding.exception.AmbiguousFieldException;
 import org.openl.binding.impl.method.AOpenMethodDelegator;
@@ -40,6 +42,9 @@ public final class SpreadsheetResultOpenClass extends JavaOpenClass {
             new AtomicReference<>();
     private final Map<String, IOpenField> strictBlankCache = new HashMap<>();
     private final Map<String, IOpenField> noStrictBlankCache = new HashMap<>();
+    /** The fields of the type without a module, which all modules share, so concurrent compilations use them. */
+    private final Map<String, IOpenField> sharedStrictFields = new ConcurrentHashMap<>();
+    private final Map<String, IOpenField> sharedNoStrictFields = new ConcurrentHashMap<>();
 
     public SpreadsheetResultOpenClass(Class<?> type) {
         super(SpreadsheetResult.class);
@@ -62,6 +67,11 @@ public final class SpreadsheetResultOpenClass extends JavaOpenClass {
 
     @Override
     public IOpenField getField(String fieldName, boolean strictMatch) {
+        if (module == null) {
+            return strictMatch ? sharedStrictFields.computeIfAbsent(fieldName, name -> resolveSharedField(name, true))
+                    : sharedNoStrictFields.computeIfAbsent(fieldName.toLowerCase(Locale.ROOT),
+                            name -> resolveSharedField(fieldName, false));
+        }
         IOpenField openField = null;
         if (strictMatch && strictMatchCache.containsKey(fieldName)) {
             openField = strictMatchCache.get(fieldName);
@@ -72,7 +82,7 @@ public final class SpreadsheetResultOpenClass extends JavaOpenClass {
         if (openField != null && openField != resolvingInProgress) {
             return openField;
         }
-        if (module != null && module.getRulesModuleBindingContext() == null) {
+        if (module.getRulesModuleBindingContext() == null) {
             return null;
         }
         if (openField == resolvingInProgress) {
@@ -98,6 +108,19 @@ public final class SpreadsheetResultOpenClass extends JavaOpenClass {
             }
         }
         return f;
+    }
+
+    /**
+     * Resolves a field of the type without a module: a cell field is of the {@code Object} type.
+     *
+     * @return the field, or {@code null} if there is none
+     */
+    private @Nullable IOpenField resolveSharedField(String fieldName, boolean strictMatch) {
+        var openField = super.getField(fieldName, strictMatch);
+        if (openField == null && fieldName.startsWith("$")) {
+            return new SpreadsheetResultField(this, fieldName, JavaOpenClass.OBJECT);
+        }
+        return openField;
     }
 
     /**
@@ -131,14 +154,9 @@ public final class SpreadsheetResultOpenClass extends JavaOpenClass {
      * Finds the cell field of the given name in the spreadsheets of the module and compiles it. The cell fields found
      * in several spreadsheets are merged into one field.
      *
-     * <p>Without a module, a cell field of the {@code Object} type is created.
-     *
      * @return the found cell field, or {@code null} if no spreadsheet of the module has it
      */
     private IOpenField findCellField(String fieldName, boolean strictMatch, boolean g) {
-        if (module == null) {
-            return new SpreadsheetResultField(this, fieldName, JavaOpenClass.OBJECT);
-        }
         CustomSpreadsheetResultField mergedField = null;
         for (IOpenClass openClass : module.getTypes()) {
             if (openClass instanceof CustomSpreadsheetResultOpenClass spreadsheetType && spreadsheetType
