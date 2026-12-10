@@ -3,11 +3,11 @@ package org.openl.rules.ruleservice.core;
 import java.lang.reflect.Method;
 import java.lang.reflect.Modifier;
 import java.util.Collection;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.stream.Stream;
 
 import lombok.Getter;
@@ -53,7 +53,12 @@ public class RuleServiceOpenLServiceInstantiationFactoryImpl implements RuleServ
     @Setter
     private Map<String, Object> externalParameters;
 
-    private final Map<DeploymentDescription, RuleServiceDependencyManager> dependencyManagerMap = new HashMap<>();
+    /**
+     * The dependency manager of each deployment. A service published only to Java is compiled on its first call, so
+     * the services of a deployment may ask for it from several threads at once.
+     */
+    private final Map<DeploymentDescription, RuleServiceDependencyManager> dependencyManagerMap =
+            new ConcurrentHashMap<>();
 
     @Getter
     @Setter
@@ -323,23 +328,19 @@ public class RuleServiceOpenLServiceInstantiationFactoryImpl implements RuleServ
 
     @Override
     public void clean(ServiceDescription serviceDescription) {
-        dependencyManagerMap.remove(serviceDescription.getDeployment()).resetAll();
+        var dependencyManager = dependencyManagerMap.remove(serviceDescription.getDeployment());
+        // None when no service of the deployment has been compiled
+        if (dependencyManager != null) {
+            dependencyManager.resetAll();
+        }
     }
 
     private RuleServiceDependencyManager getDependencyManager(ServiceDescription serviceDescription) {
-        RuleServiceDependencyManager dependencyManager;
-        var deployment = serviceDescription.getDeployment();
-        if (dependencyManagerMap.containsKey(deployment)) {
-            dependencyManager = dependencyManagerMap.get(deployment);
-        } else {
-            var rootClassLoader = Thread.currentThread().getContextClassLoader();
-            dependencyManager = new RuleServiceDependencyManager(deployment,
-                    ruleServiceLoader,
-                    rootClassLoader,
-                    externalParameters);
-            dependencyManagerMap.put(deployment, dependencyManager);
-        }
-        return dependencyManager;
+        return dependencyManagerMap.computeIfAbsent(serviceDescription.getDeployment(),
+                deployment -> new RuleServiceDependencyManager(deployment,
+                        ruleServiceLoader,
+                        Thread.currentThread().getContextClassLoader(),
+                        externalParameters));
     }
 
 }
