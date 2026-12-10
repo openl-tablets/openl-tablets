@@ -1,4 +1,4 @@
 package org.openl.rules.project.validation.openapi;
 
-public class DifferentTypesException extends Exception {
+class DifferentTypesException extends Exception {
 }
