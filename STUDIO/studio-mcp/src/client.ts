@@ -2,6 +2,7 @@
  * OpenL Studio API Client: the REST calls the tools of the server make, on the HTTP client of `http.ts`.
  */
 
+import { ProtocolError, ProtocolErrorCode } from '@modelcontextprotocol/server'
 import { buildUrl, HttpClient, type HttpResponse } from './http.js'
 import type * as Types from './types.js'
 import { authorizationHeaders, callerHeaders, logUnauthorized } from './auth.js'
@@ -121,19 +122,32 @@ function matchRepository<R extends { id: string, name: string }>(repositories: R
         ?? repositories.find(r => r.name.toLowerCase() === needle)
 }
 
+/**
+ * A name or an id as one segment of a path of the Studio API, percent-encoded. A value that names no item is refused
+ * before a request is sent: an empty one, and `.` and `..`, which the address resolves to another path, such as the
+ * project itself for the table `..` of a deletion.
+ */
+function segment(value: string): string {
+    if (value === '' || value === '.' || value === '..') {
+        throw new ProtocolError(ProtocolErrorCode.InvalidParams,
+            `Invalid name or id '${value}': it names no project, table or other item of OpenL Studio.`)
+    }
+    return encodeURIComponent(value)
+}
+
 /** The path of a project in the Studio API, by its opaque id. */
 function projectPath(projectId: string): string {
-    return `/projects/${encodeURIComponent(projectId)}`
+    return `/projects/${segment(projectId)}`
 }
 
 /** The path of a repository in the Studio API. */
 function repositoryPath(repositoryId: string): string {
-    return `/repos/${encodeURIComponent(repositoryId)}`
+    return `/repos/${segment(repositoryId)}`
 }
 
 /** The path of a table of a project in the Studio API. */
 function tablePath(projectId: string, tableId: string): string {
-    return `${projectPath(projectId)}/tables/${encodeURIComponent(tableId)}`
+    return `${projectPath(projectId)}/tables/${segment(tableId)}`
 }
 
 /** Encode a slash-delimited trailing path while preserving its separators. */
@@ -478,7 +492,7 @@ export class OpenLClient {
 
         // A form goes as multipart with its boundary, whatever the JSON default of the client.
         return (await this.http.put<Types.CreateProjectResult>(
-            `${repositoryPath(repositoryId)}/projects/${encodeURIComponent(projectName)}`,
+            `${repositoryPath(repositoryId)}/projects/${segment(projectName)}`,
             form
         )).data
     }
@@ -494,7 +508,7 @@ export class OpenLClient {
         options?: { comment?: string, branch?: string }
     ): Promise<Types.CreateProjectResult> {
         return (await this.http.post<Types.CreateProjectResult>(
-            `${repositoryPath(targetRepositoryId)}/projects/${encodeURIComponent(targetProjectName)}/from-project`,
+            `${repositoryPath(targetRepositoryId)}/projects/${segment(targetProjectName)}/from-project`,
             {
                 sourceProject,
                 ...(options?.comment ? { comment: options.comment } : {}),
@@ -655,7 +669,7 @@ export class OpenLClient {
    * the project whichever module is named, and answers at once: the compilation goes on in the background.
    */
     async recompileProject(projectId: string, moduleName: string): Promise<void> {
-        await this.http.post(`${projectPath(projectId)}/modules/${encodeURIComponent(moduleName)}/compile`, undefined, {
+        await this.http.post(`${projectPath(projectId)}/modules/${segment(moduleName)}/compile`, undefined, {
             params: { reset: true },
         })
     }
@@ -1275,7 +1289,7 @@ export class OpenLClient {
     /** Return worksheet names in one project module. */
     async listModuleSheets(projectId: string, moduleName: string): Promise<string[]> {
         return (await this.http.get<string[]>(
-            `${projectPath(projectId)}/modules/${encodeURIComponent(moduleName)}/sheets`
+            `${projectPath(projectId)}/modules/${segment(moduleName)}/sheets`
         )).data
     }
 
@@ -1464,7 +1478,7 @@ export class OpenLClient {
         deploymentId: string,
         request: Types.RedeployProjectRequest
     ): Promise<void> {
-        await this.http.post(`/deployments/${encodeURIComponent(deploymentId)}`, request)
+        await this.http.post(`/deployments/${segment(deploymentId)}`, request)
     }
 
     /** Get one named module's local edit history from an opened project. */
@@ -1516,7 +1530,7 @@ export class OpenLClient {
         id: string,
         request: { signal?: AbortSignal, timeoutMs?: number }
     ): Promise<Types.ComparisonView | Types.ResultNotReadyView> {
-        return this.getResult<Types.ComparisonView>(`/compare/${encodeURIComponent(id)}`, request)
+        return this.getResult<Types.ComparisonView>(`/compare/${segment(id)}`, request)
     }
 
     /** One table of a comparison, both of its versions lined up, or `notReady` while Studio compares them. */
@@ -1526,12 +1540,12 @@ export class OpenLClient {
         request: { signal?: AbortSignal, timeoutMs?: number }
     ): Promise<Types.ComparisonTableView | Types.ResultNotReadyView> {
         return this.getResult<Types.ComparisonTableView>(
-            `/compare/${encodeURIComponent(id)}/tables/${encodeURIComponent(tableId)}`, request)
+            `/compare/${segment(id)}/tables/${segment(tableId)}`, request)
     }
 
     /** Drop a comparison Studio keeps. */
     async deleteComparison(id: string): Promise<void> {
-        await this.http.delete(`/compare/${encodeURIComponent(id)}`)
+        await this.http.delete(`/compare/${segment(id)}`)
     }
 
     // =============================================================================
@@ -1604,7 +1618,7 @@ export class OpenLClient {
         caseId: string,
         options?: { signal?: AbortSignal, timeoutMs?: number }
     ): Promise<Types.TestUnitExecutionResult | Types.ResultNotReadyView> {
-        const path = `${projectPath(projectId)}/tests/summary/${encodeURIComponent(tableId)}/cases/${encodeURIComponent(caseId)}`
+        const path = `${projectPath(projectId)}/tests/summary/${segment(tableId)}/cases/${segment(caseId)}`
         return this.getResult(path, options)
     }
 

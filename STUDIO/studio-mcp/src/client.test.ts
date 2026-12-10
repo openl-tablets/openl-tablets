@@ -4,6 +4,7 @@
  */
 
 import { describe, it, expect, beforeEach } from 'vitest'
+import { ProtocolErrorCode } from '@modelcontextprotocol/server'
 import { bodyOf, MockHttp, queryOf } from './testing/mock-http.js'
 import { OpenLClient, normalizeOpenLBaseUrl } from './client.js'
 import { buildUrl } from './http.js'
@@ -509,6 +510,21 @@ describe('OpenLClient', () => {
             await expect(client.transferProjectFile('move', 'p1', { sourcePath: 'a.xlsx', destinationPath: 'sub/../../x.xlsx' }))
                 .rejects.toThrow(refused)
             await expect(client.searchProjectFiles('p1', { from: '../secrets' })).rejects.toThrow(refused)
+            expectNoRequest()
+        })
+
+        // The address resolves '..': the deletion of the table '..' was the deletion of the project
+        it.each([
+            ['a table', (): Promise<unknown> => client.deleteTable('p1', '..', 'v1')],
+            ['a project', (): Promise<unknown> => client.getProject('.')],
+            ['a repository', (): Promise<unknown> => client.listBranches('..')],
+            ['a module', (): Promise<unknown> => client.recompileProject('p1', '')],
+            ['a comparison', (): Promise<unknown> => client.deleteComparison('..')],
+        ])("refuses an id of %s that names no item, '.', '..' or empty, before issuing a request", async (_, call) => {
+            await expect(call()).rejects.toMatchObject({
+                code: ProtocolErrorCode.InvalidParams,
+                message: expect.stringMatching(/names no project, table or other item/),
+            })
             expectNoRequest()
         })
 

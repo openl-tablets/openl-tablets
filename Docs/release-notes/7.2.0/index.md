@@ -538,6 +538,8 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
   users, and to listen to the session messages of another user whose session id was known.
 * Fixed the value choices of a cell formatted as a fraction in Excel, which showed a number between -1 and 1, such as
   0.5, by its denominator only.
+* Fixed the built-in MCP server deleting the whole project when a table deletion named the table `..`; an id of `.`,
+  `..` or nothing is refused now.
 
 ### OpenL Rule Services
 
