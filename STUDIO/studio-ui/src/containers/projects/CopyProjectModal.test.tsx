@@ -2,6 +2,7 @@ import type { ComponentProps } from 'react'
 import { act, render, screen, waitFor } from '@testing-library/react'
 import { fireEvent } from '@testing-library/dom'
 import userEvent from '@testing-library/user-event'
+import { notification } from 'antd'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { CopyProjectModal } from './CopyProjectModal'
 import type { Project } from '../../types/projects'
@@ -66,7 +67,9 @@ vi.mock('react-i18next', () => {
 })
 
 vi.mock('antd', async () => {
-    const Modal = ({ open, children, onOk, okText, okButtonProps }: Record<string, unknown>) =>
+    const Modal = (
+        { open, children, onOk, okText, okButtonProps, onCancel, cancelButtonProps }: Record<string, unknown>
+    ) =>
         open
             ? (
                 <div>
@@ -77,6 +80,12 @@ vi.mock('antd', async () => {
                     >
                         {okText as never}
                     </button>
+                    {cancelButtonProps !== undefined && (
+                        <button
+                            data-testid={(cancelButtonProps as Record<string, string>)['data-testid']}
+                            onClick={onCancel as never}
+                        />
+                    )}
                 </div>
             )
             : null
@@ -115,7 +124,7 @@ vi.mock('antd', async () => {
     const Space = ({ children }: Record<string, unknown>) => <div>{children as never}</div>
     Space.Compact = ({ children }: Record<string, unknown>) => <div>{children as never}</div>
     const Tooltip = ({ children }: Record<string, unknown>) => children as never
-    const notification = { success: vi.fn(), error: vi.fn() }
+    const notification = { success: vi.fn(), error: vi.fn(), info: vi.fn() }
     const Typography = {
         Text: ({ children, type, ...rest }: Record<string, unknown>) => {
             void type
@@ -260,6 +269,44 @@ describe('CopyProjectModal', () => {
         expect(switchProjectBranch).toHaveBeenCalledWith('p1', 'Alpha/jdoe')
         expect(copyProject).not.toHaveBeenCalled()
         expect(props.onCopied).toHaveBeenCalled()
+    })
+
+    describe('a project with changes not saved', () => {
+        const createBranch = async () => {
+            vi.mocked(isProjectModifiedConflict).mockReturnValue(true)
+            vi.mocked(switchProjectBranch).mockRejectedValueOnce(new Error('modified'))
+            const props = await renderModal()
+            await waitFor(() => expect(screen.getByTestId<HTMLInputElement>('copy-project-branch').value)
+                .not.toBe(''))
+            await userEvent.click(screen.getByTestId('copy-project-submit'))
+            await screen.findByTestId('copy-project-discard-confirm')
+            return props
+        }
+
+        it('is moved onto the branch created once the changes are let go', async () => {
+            const props = await createBranch()
+
+            await userEvent.click(screen.getByTestId('copy-project-discard-confirm'))
+
+            await waitFor(() => expect(switchProjectBranch)
+                .toHaveBeenLastCalledWith('p1', 'Alpha/jdoe', { discardChanges: true }))
+            expect(createProjectBranch).toHaveBeenCalledOnce()
+            expect(props.onCopied).toHaveBeenCalledOnce()
+            expect(props.onClose).toHaveBeenCalledOnce()
+        })
+
+        it('stays on its branch when the changes are kept, and the dialog says the branch was created', async () => {
+            const props = await createBranch()
+
+            await userEvent.click(screen.getByTestId('copy-project-discard-cancel'))
+
+            expect(switchProjectBranch).toHaveBeenCalledOnce()
+            expect(notification.info).toHaveBeenCalledWith({
+                title: 'browser.copy_dialog.branch_created_not_switched:Alpha/jdoe',
+            })
+            expect(props.onCopied).toHaveBeenCalledOnce()
+            expect(props.onClose).toHaveBeenCalledOnce()
+        })
     })
 
     it('copies into a new project with the suggested comment when asked', async () => {
