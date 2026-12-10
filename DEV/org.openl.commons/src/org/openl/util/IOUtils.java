@@ -36,7 +36,9 @@ public final class IOUtils {
 
     /**
      * Copy bytes from <code>InputStream</code> to an <code>OutputStream</code> and close them after.
-     * <p/>
+     * <p>
+     * Both streams are closed, also when the copy fails. A failure to close the output is reported, as the output may
+     * write the last bytes only then. A failure to close the input is ignored.
      *
      * @param input  the <code>InputStream</code> to read from
      * @param output the <code>OutputStream</code> to write to
@@ -44,11 +46,10 @@ public final class IOUtils {
      * @throws IOException          if an I/O error occurs
      */
     public static void copyAndClose(InputStream input, OutputStream output) throws IOException {
-        try {
+        try (output) {
             input.transferTo(output);
         } finally {
             closeQuietly(input);
-            closeQuietly(output);
         }
     }
 
