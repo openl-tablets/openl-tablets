@@ -188,6 +188,8 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
 * Fixed the error of a text that is not a Boolean value reading "Cannon convert" instead of "Cannot convert".
 * Fixed a Test table of a rule in a module that is not found, such as ``Test `Unknown`.calc``, reporting "The element is
   null." instead of the table that is not found.
+* Fixed the memory of a project not freed after it is recompiled in OpenL Studio or redeployed to OpenL Rule Services
+  when its tables convert cell values to its own Java classes or Datatypes.
 
 ### Server Locale and Charset
 

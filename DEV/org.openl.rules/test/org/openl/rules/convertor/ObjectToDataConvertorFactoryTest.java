@@ -3,6 +3,7 @@ package org.openl.rules.convertor;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNotSame;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
@@ -12,6 +13,7 @@ import org.junit.jupiter.api.Test;
 
 import org.openl.rules.convertor.ObjectToDataConvertorFactory.MatchedConstructorConvertor;
 import org.openl.rules.convertor.ObjectToDataConvertorFactory.StaticMethodConvertor;
+import org.openl.rules.helpers.IntRange;
 
 class ObjectToDataConvertorFactoryTest {
 
@@ -76,5 +78,26 @@ class ObjectToDataConvertorFactoryTest {
         assertSame(ObjectToDataConvertorFactory.NO_Convertor, convertor);
 
         assertThrows(UnsupportedOperationException.class, () -> convertor.convert(1));
+    }
+
+    @Test
+    void testUnregisterClassLoader() {
+        var convertor = ObjectToDataConvertorFactory.getConvertor(Amount.class, double.class);
+        var common = ObjectToDataConvertorFactory.getConvertor(IntRange.class, Integer.class);
+        assertSame(convertor, ObjectToDataConvertorFactory.getConvertor(Amount.class, double.class));
+
+        ObjectToDataConvertorFactory.unregisterClassLoader(Amount.class.getClassLoader());
+
+        // the convertor of a class of the class loader is found again, the common ones stay
+        var found = ObjectToDataConvertorFactory.getConvertor(Amount.class, double.class);
+        assertNotSame(convertor, found);
+        assertEquals(2.5, ((Amount) found.convert(2.5)).value(), 0);
+        assertSame(common, ObjectToDataConvertorFactory.getConvertor(IntRange.class, Integer.class));
+    }
+
+    public record Amount(double value) {
+        public static Amount valueOf(double value) {
+            return new Amount(value);
+        }
     }
 }

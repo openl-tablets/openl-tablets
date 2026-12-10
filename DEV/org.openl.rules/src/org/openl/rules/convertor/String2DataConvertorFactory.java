@@ -150,7 +150,7 @@ public final class String2DataConvertorFactory {
                 .removeIf(clazz -> !convertors.containsKey(clazz) && isLoadedBy(clazz.getClassLoader(), classLoader));
     }
 
-    private static boolean isLoadedBy(ClassLoader cl, ClassLoader classLoader) {
+    static boolean isLoadedBy(ClassLoader cl, ClassLoader classLoader) {
         return cl == classLoader || classLoader instanceof OpenLClassLoader loader && loader.containsClassLoader(cl);
     }
 }
