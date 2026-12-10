@@ -182,6 +182,7 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
   time.
 * Fixed rare failures of the first calls of a module that ran at the same time and converted a value to a datatype, or
   called a rule that was not called before.
+* Fixed the error of a text that is not a Boolean value reading "Cannon convert" instead of "Cannot convert".
 
 ### Server Locale and Charset
 

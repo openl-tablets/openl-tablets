@@ -16,7 +16,7 @@ class String2BooleanConvertor implements IString2DataConvertor<Boolean> {
         Boolean boolValue = BooleanUtils.toBooleanObject(data);
 
         if (boolValue == null) {
-            throw new IllegalArgumentException("Cannon convert '%s' to boolean type".formatted(data));
+            throw new IllegalArgumentException("Cannot convert '%s' to boolean type".formatted(data));
         }
 
         return boolValue;

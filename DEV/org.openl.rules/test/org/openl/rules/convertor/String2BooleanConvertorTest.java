@@ -31,7 +31,8 @@ class String2BooleanConvertorTest {
     @Test
     void testParseWrongValue() {
         var converter = new String2BooleanConvertor();
-        assertThrows(IllegalArgumentException.class, () -> converter.parse("1", null));
+        var error = assertThrows(IllegalArgumentException.class, () -> converter.parse("1", null));
+        assertEquals("Cannot convert '1' to boolean type", error.getMessage());
     }
 
     @Test
