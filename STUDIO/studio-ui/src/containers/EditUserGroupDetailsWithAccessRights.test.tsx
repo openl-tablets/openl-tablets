@@ -121,6 +121,9 @@ vi.mock('store', async () => ({
 
 const mockApiCall = services.apiCall as MockedFunction<typeof services.apiCall>
 
+/** The arguments of a read the drawer makes, which leaves a failure to a message over it. */
+const drawerRead = (url: unknown) => [url, undefined, { suppressErrorPages: true }] as const
+
 import { EditUserGroupDetailsWithAccessRights } from 'containers/EditUserGroupDetailsWithAccessRights'
 
 const defaultSystemCtx = {
@@ -286,10 +289,13 @@ describe('EditUserGroupDetailsWithAccessRights', () => {
         })
 
         await waitFor(() => {
-            expect(mockApiCall).toHaveBeenCalledWith(expect.stringContaining('/acls/repositories?sid=testuser'))
-            expect(mockApiCall).toHaveBeenCalledWith(expect.stringContaining('/acls/projects?sid=testuser'))
-            expect(mockApiCall).toHaveBeenCalledWith(expect.stringContaining('/acls/repositories/roots?sid=testuser'))
-            expect(mockApiCall).toHaveBeenCalledWith('/repos')
+            expect(mockApiCall)
+                .toHaveBeenCalledWith(...drawerRead(expect.stringContaining('/acls/repositories?sid=testuser')))
+            expect(mockApiCall)
+                .toHaveBeenCalledWith(...drawerRead(expect.stringContaining('/acls/projects?sid=testuser')))
+            expect(mockApiCall)
+                .toHaveBeenCalledWith(...drawerRead(expect.stringContaining('/acls/repositories/roots?sid=testuser')))
+            expect(mockApiCall).toHaveBeenCalledWith(...drawerRead('/repos'))
         })
     })
 
@@ -299,7 +305,7 @@ describe('EditUserGroupDetailsWithAccessRights', () => {
         })
 
         await waitFor(() => {
-            expect(mockApiCall).toHaveBeenCalledWith('/repos')
+            expect(mockApiCall).toHaveBeenCalledWith(...drawerRead('/repos'))
         })
     })
 
@@ -647,7 +653,8 @@ describe('EditUserGroupDetailsWithAccessRights', () => {
 
         // Wait for all fetches to complete
         await waitFor(() => {
-            expect(mockApiCall).toHaveBeenCalledWith(expect.stringContaining('/acls/repositories?sid=testuser'))
+            expect(mockApiCall)
+                .toHaveBeenCalledWith(...drawerRead(expect.stringContaining('/acls/repositories?sid=testuser')))
         })
 
         // Click save to trigger the full save flow
@@ -723,9 +730,9 @@ describe('EditUserGroupDetailsWithAccessRights', () => {
         renderComponent({ isOpenFromParent: true, group, newUser: undefined, isPrincipal: false, sid: 'R&D' })
 
         await waitFor(() => {
-            expect(mockApiCall).toHaveBeenCalledWith('/acls/repositories?sid=R%26D')
-            expect(mockApiCall).toHaveBeenCalledWith('/acls/projects?sid=R%26D')
-            expect(mockApiCall).toHaveBeenCalledWith('/acls/repositories/roots?sid=R%26D')
+            expect(mockApiCall).toHaveBeenCalledWith(...drawerRead('/acls/repositories?sid=R%26D'))
+            expect(mockApiCall).toHaveBeenCalledWith(...drawerRead('/acls/projects?sid=R%26D'))
+            expect(mockApiCall).toHaveBeenCalledWith(...drawerRead('/acls/repositories/roots?sid=R%26D'))
         })
     })
 
@@ -885,7 +892,8 @@ describe('EditUserGroupDetailsWithAccessRights', () => {
         })
 
         await waitFor(() => {
-            expect(mockApiCall).toHaveBeenCalledWith(expect.stringContaining('/acls/repositories/roots?sid=testuser'))
+            expect(mockApiCall)
+                .toHaveBeenCalledWith(...drawerRead(expect.stringContaining('/acls/repositories/roots?sid=testuser')))
         })
 
         // Save triggers root role sync
@@ -922,7 +930,7 @@ describe('EditUserGroupDetailsWithAccessRights', () => {
 
         const { rerender } = render(drawerOf('first'))
         await waitFor(() => {
-            expect(mockApiCall).toHaveBeenCalledWith('/acls/repositories/roots?sid=first&principal=true')
+            expect(mockApiCall).toHaveBeenCalledWith(...drawerRead('/acls/repositories/roots?sid=first&principal=true'))
         })
         rerender(drawerOf('second'))
         expect(await screen.findByDisplayValue('VIEWER')).toBeInTheDocument()
@@ -941,7 +949,7 @@ describe('EditUserGroupDetailsWithAccessRights', () => {
         renderComponent({ isOpenFromParent: true, user: { username: 'testuser', userGroups: [] }, sid: 'testuser' })
 
         await waitFor(() => {
-            expect(mockApiCall).toHaveBeenCalledWith('/acls/projects?sid=testuser&principal=true')
+            expect(mockApiCall).toHaveBeenCalledWith(...drawerRead('/acls/projects?sid=testuser&principal=true'))
         })
         expect(await screen.findAllByDisplayValue('__NONE__')).toHaveLength(2)
     })

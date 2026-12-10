@@ -598,6 +598,8 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
   outside a choice.
 * Fixed saving a user or a group that another administrator had deleted or renamed meanwhile replacing the Users or
   Groups page with a Not Found page instead of a message over the open form.
+* Fixed a failed read of the deployment repositories in the Deploy dialog, or of the repositories and roles in the user
+  and group form, replacing the page under the dialog with an error page instead of a message over it.
 
 ### OpenL Rule Services
 

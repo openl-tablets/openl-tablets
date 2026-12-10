@@ -81,8 +81,9 @@ export const DeployModal: React.FC = () => {
     const conflicting = (detail?.dependencies ?? []).filter(dependency => (dependency.conflicts?.length ?? 0) > 0)
 
     const fetchDeploymentRepositories = async () => {
-        const response: unknown = await apiCall('/production-repos')
-        // A failed read was reported by apiCall; the dialog goes on without repositories instead of reading again.
+        const response: unknown = await apiCall('/production-repos', undefined, { suppressErrorPages: true })
+        // A failed read was reported by apiCall over the dialog, which goes on without repositories instead of reading
+        // again; no error page takes the place of the screen under it.
         setDeploymentRepositories(Array.isArray(response) ? response : [])
     }
 

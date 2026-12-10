@@ -153,6 +153,9 @@ vi.mock('components/form', async () => {
 
 const mockApiCall = services.apiCall as MockedFunction<typeof services.apiCall>
 
+/** The read of the deployment repositories, which leaves a failure to a message over the dialog. */
+const REPOSITORIES_READ = ['/production-repos', undefined, { suppressErrorPages: true }] as const
+
 const openModal = async (detail: Record<string, unknown>) => {
     await act(async () => {
         window.dispatchEvent(new CustomEvent('openDeployModal', { detail }))
@@ -210,7 +213,7 @@ describe('DeployModal', () => {
         await openModal(defaultDetail)
 
         await waitFor(() => {
-            expect(mockApiCall).toHaveBeenCalledWith('/production-repos')
+            expect(mockApiCall).toHaveBeenCalledWith(...REPOSITORIES_READ)
         })
     })
 
@@ -292,7 +295,7 @@ describe('DeployModal', () => {
         renderDeployModal()
         await openModal(defaultDetail)
 
-        await waitFor(() => expect(mockApiCall).toHaveBeenCalledWith('/production-repos'))
+        await waitFor(() => expect(mockApiCall).toHaveBeenCalledWith(...REPOSITORIES_READ))
         expect(screen.getByLabelText('deploy:comment.label')).toBeInTheDocument()
         await userEvent.selectOptions(screen.getByLabelText('deploy:repository.label'), 'local')
         await screen.findByRole('option', { name: 'Deploy1' })
@@ -314,7 +317,7 @@ describe('DeployModal', () => {
         renderDeployModal()
         await openModal({ ...defaultDetail, dependencies: [{ mavenArtifact: 'com.example:domain:1.0.0' }] })
 
-        await waitFor(() => expect(mockApiCall).toHaveBeenCalledWith('/production-repos'))
+        await waitFor(() => expect(mockApiCall).toHaveBeenCalledWith(...REPOSITORIES_READ))
         expect(screen.getByRole('radio', { name: 'deploy:dependency_source.repository' })).toBeChecked()
         await userEvent.click(screen.getByRole('radio', { name: 'deploy:dependency_source.maven' }))
         await userEvent.selectOptions(screen.getByLabelText('deploy:repository.label'), 'repo-1')
@@ -346,7 +349,7 @@ describe('DeployModal', () => {
         renderDeployModal()
         await openModal({ ...defaultDetail, dependencies: [{ name: 'Common' }] })
 
-        await waitFor(() => expect(mockApiCall).toHaveBeenCalledWith('/production-repos'))
+        await waitFor(() => expect(mockApiCall).toHaveBeenCalledWith(...REPOSITORIES_READ))
         expect(screen.queryByRole('radio')).not.toBeInTheDocument()
         expect(screen.queryByTestId('deploy-version-conflict')).not.toBeInTheDocument()
     })
@@ -364,7 +367,7 @@ describe('DeployModal', () => {
             .mockResolvedValueOnce(undefined)
         renderDeployModal()
         await openModal(defaultDetail)
-        await waitFor(() => expect(mockApiCall).toHaveBeenCalledWith('/production-repos'))
+        await waitFor(() => expect(mockApiCall).toHaveBeenCalledWith(...REPOSITORIES_READ))
         await userEvent.selectOptions(screen.getByLabelText('deploy:repository.label'), 'repo-1')
         await screen.findByRole('option', { name: 'Deploy1' })
         await userEvent.selectOptions(screen.getByLabelText('deploy:deployment_name.label'), 'dep-1')
@@ -387,7 +390,7 @@ describe('DeployModal', () => {
         renderDeployModal()
         await openModal(defaultDetail)
 
-        await waitFor(() => expect(mockApiCall).toHaveBeenCalledWith('/production-repos'))
+        await waitFor(() => expect(mockApiCall).toHaveBeenCalledWith(...REPOSITORIES_READ))
         await userEvent.selectOptions(screen.getByLabelText('deploy:repository.label'), 'repo-1')
         await waitFor(() => expect(mockApiCall).toHaveBeenCalledWith(
             '/deployments?repository=repo-1',
@@ -425,7 +428,7 @@ describe('DeployModal', () => {
 
         renderDeployModal()
         await openModal(defaultDetail)
-        await waitFor(() => expect(mockApiCall).toHaveBeenCalledWith('/production-repos'))
+        await waitFor(() => expect(mockApiCall).toHaveBeenCalledWith(...REPOSITORIES_READ))
         await userEvent.selectOptions(screen.getByLabelText('deploy:repository.label'), 'repo-1')
 
         await waitFor(() => expect(mockApiCall).toHaveBeenCalledWith(
@@ -457,7 +460,7 @@ describe('DeployModal', () => {
 
         renderDeployModal()
         await openModal(defaultDetail)
-        await waitFor(() => expect(mockApiCall).toHaveBeenCalledWith('/production-repos'))
+        await waitFor(() => expect(mockApiCall).toHaveBeenCalledWith(...REPOSITORIES_READ))
         await userEvent.selectOptions(screen.getByLabelText('deploy:repository.label'), 'repo-1')
         await waitFor(() => expect(mockApiCall).toHaveBeenCalledWith(
             '/deployments?repository=repo-1',

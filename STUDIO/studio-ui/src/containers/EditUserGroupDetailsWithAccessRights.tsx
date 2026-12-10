@@ -78,6 +78,12 @@ const NO_REPOSITORIES: Repository[] = []
 const rootRoleParam = (name: 'designRole' | 'prodRole', value?: RootRoleFormValue) =>
     (value && value !== NONE_ROLE_VALUE ? { [name]: value } : {})
 
+/**
+ * Options of a read the drawer makes. A failed read is told over the drawer, which goes on without what it asked for;
+ * no error page takes the place of the list under it.
+ */
+const READ_OVER_THE_DRAWER = { suppressErrorPages: true }
+
 /** The headers of a request that changes a role. */
 const aclHeaders = () => new Headers({ 'Content-Type': 'application/json', Accept: 'application/json' })
 
@@ -143,7 +149,7 @@ export const EditUserGroupDetailsWithAccessRights: React.FC<EditUserGroupDetails
      * open for another subject is dropped: the roles of the form are what a save is weighed against.
      */
     const readRoles = async <T,>(url: string, isCurrent: () => boolean, apply: (roles: T[]) => void) => {
-        const response: unknown = await apiCall(url)
+        const response: unknown = await apiCall(url, undefined, READ_OVER_THE_DRAWER)
         if (isCurrent()) {
             apply(Array.isArray(response) ? response : [])
         }
@@ -180,7 +186,8 @@ export const EditUserGroupDetailsWithAccessRights: React.FC<EditUserGroupDetails
 
     const fetchDesignRepositories = async () => {
         setLoadingDesignRepositories(true)
-        const response: unknown = await apiCall('/repos').finally(() => setLoadingDesignRepositories(false))
+        const response: unknown = await apiCall('/repos', undefined, READ_OVER_THE_DRAWER)
+            .finally(() => setLoadingDesignRepositories(false))
         // A failed read was reported by apiCall; the drawer goes on without repositories instead of reading again.
         setDesignRepositories(Array.isArray(response) ? response : [])
     }
