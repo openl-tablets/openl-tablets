@@ -471,6 +471,8 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
   changed files outside the local copy of the repository.
 * Fixed a rare hang or failure of tracing when several users traced rules at the same time.
 * Fixed a rare wrong read of a setting by a request served while an administrator saved the settings.
+* Fixed OpenL Studio losing all its saved settings when the settings file in the OpenL home folder held a character not
+  written in UTF-8, such as one saved by a text editor in another encoding.
 
 ### OpenL Rule Services
 

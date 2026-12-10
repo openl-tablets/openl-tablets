@@ -10,6 +10,7 @@ import java.io.CharConversionException;
 import java.io.IOException;
 import java.io.StringReader;
 import java.io.StringWriter;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
@@ -17,6 +18,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 
 class PropertiesUtilsTest {
 
@@ -150,6 +152,19 @@ class PropertiesUtilsTest {
             PropertiesUtils.load(file, (k, v) -> result.add(k + "=" + v));
         }
         assertEquals(List.of("Привет! Это проверка=Пройдено!", "#=#", "hello!=passed ! \r  # not a comment"), result);
+    }
+
+    @Test
+    void loadPathReplacesBytesThatAreNotUtf8(@TempDir Path folder) throws IOException {
+        var file = folder.resolve("latin1.properties");
+        Files.write(file, "a=1\nb=caf\u00e9\nc=3\n".getBytes(StandardCharsets.ISO_8859_1));
+        var result = new LinkedHashMap<String, String>();
+
+        PropertiesUtils.load(file, result::put);
+
+        assertEquals(List.of("a", "b", "c"), List.copyOf(result.keySet()));
+        assertEquals("caf\uFFFD", result.get("b"));
+        assertEquals("3", result.get("c"));
     }
 
     @Test

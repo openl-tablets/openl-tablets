@@ -1,5 +1,6 @@
 package org.openl.util;
 
+import java.io.BufferedReader;
 import java.io.CharConversionException;
 import java.io.IOException;
 import java.io.InputStream;
@@ -191,13 +192,15 @@ public final class PropertiesUtils {
     }
 
     /**
-     * Loads properties from the {@link Path} in UTF-8.
+     * Loads properties from the {@link Path} in UTF-8. A byte that is not UTF-8 is replaced rather than refused, as
+     * {@link #load(InputStream, BiConsumer)} does.
      *
      * @see #load(Reader, BiConsumer)
      */
     public static void load(Path path, BiConsumer<? super String, ? super String> result) throws IOException {
         Objects.requireNonNull(path);
-        try (var reader = Files.newBufferedReader(path)) {
+        try (var reader = new BufferedReader(new InputStreamReader(Files.newInputStream(path),
+                StandardCharsets.UTF_8))) {
             load(reader, result);
         }
     }
