@@ -27,6 +27,7 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
 * Decision tables run faster: a call no longer collects the fired rules into a list of objects, and a condition creates
   no extra object for a cell without a formula.
 * Reading dates written in cells and default values takes less time.
+* Reading LocalDate, LocalDateTime, LocalTime, ZonedDateTime and Instant values from cells takes less time.
 
 ### OpenL Studio
 

@@ -1,7 +1,6 @@
 package org.openl.rules.convertor;
 
 import java.text.ParseException;
-import java.text.ParsePosition;
 import java.text.SimpleDateFormat;
 import java.time.LocalDate;
 import java.time.ZoneId;
@@ -13,8 +12,6 @@ import java.time.temporal.TemporalQueries;
 import java.util.Calendar;
 import java.util.Date;
 import java.util.List;
-
-import org.jspecify.annotations.Nullable;
 
 class String2DateConvertor implements IString2DataConvertor<Date> {
 
@@ -65,8 +62,8 @@ class String2DateConvertor implements IString2DataConvertor<Date> {
         }
 
         // Special case for the two digit year in US format.
-        if (parseWhole(data, TWO_DIGIT_YEAR) instanceof TemporalAccessor parsed
-                && parsed.query(TemporalQueries.localDate()) instanceof LocalDate date) {
+        if (String2TemporalConvertor.parseWhole(data, TWO_DIGIT_YEAR, TemporalQueries.localDate())
+                instanceof LocalDate date) {
             var localDateTime = date.atTime(0, 0);
             return Date.from(localDateTime.toInstant(ZoneId.systemDefault().getRules().getOffset(localDateTime)));
         }
@@ -82,7 +79,7 @@ class String2DateConvertor implements IString2DataConvertor<Date> {
 
     private static Date parsePattern(String data, DateTimeFormatter parser) {
         try {
-            var result = parseWhole(data, parser);
+            var result = String2TemporalConvertor.parseWhole(data, parser, TemporalAccessor.class::cast);
             if (result == null) {
                 return null;
             }
@@ -111,14 +108,4 @@ class String2DateConvertor implements IString2DataConvertor<Date> {
         }
     }
 
-    /**
-     * Reads the whole text in the form, without the cost of an exception for a text in another form.
-     *
-     * @return the date and the time read, or {@code null} when the text is not in the form
-     */
-    private static @Nullable TemporalAccessor parseWhole(String data, DateTimeFormatter parser) {
-        var position = new ParsePosition(0);
-        var result = (TemporalAccessor) parser.toFormat().parseObject(data, position);
-        return result != null && position.getIndex() == data.length() ? result : null;
-    }
 }

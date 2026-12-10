@@ -1,11 +1,11 @@
 package org.openl.rules.convertor;
 
+import java.text.ParsePosition;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.time.ZonedDateTime;
 import java.time.format.DateTimeFormatter;
-import java.time.format.DateTimeParseException;
 import java.time.format.ResolverStyle;
 import java.time.temporal.TemporalQuery;
 import java.util.List;
@@ -58,12 +58,23 @@ final class String2TemporalConvertor<T> implements IString2DataConvertor<T> {
             return null;
         }
         for (DateTimeFormatter dtFormat : supportedFormats) {
-            try {
-                return dtFormat.parse(data, query);
-            } catch (DateTimeParseException e) {
-                // Loop on
+            var value = parseWhole(data, dtFormat, query);
+            if (value != null) {
+                return value;
             }
         }
         throw new IllegalArgumentException("Cannot convert '%s' to %s type".formatted(data, typeName));
+    }
+
+    /**
+     * Reads the whole text in the form, without the cost of an exception for a text in another form.
+     *
+     * @return the value read, or {@code null} when the text is not in the form or does not make a value of the type
+     */
+    @SuppressWarnings("unchecked")
+    static <V> @Nullable V parseWhole(String data, DateTimeFormatter format, TemporalQuery<V> query) {
+        var position = new ParsePosition(0);
+        var value = (V) format.toFormat(query).parseObject(data, position);
+        return position.getIndex() == data.length() ? value : null;
     }
 }

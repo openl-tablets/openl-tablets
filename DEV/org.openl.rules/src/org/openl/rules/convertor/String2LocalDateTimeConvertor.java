@@ -2,7 +2,6 @@ package org.openl.rules.convertor;
 
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
-import java.time.format.DateTimeParseException;
 import java.time.format.ResolverStyle;
 import java.util.List;
 import java.util.Locale;
@@ -34,10 +33,9 @@ public class String2LocalDateTimeConvertor implements IString2DataConvertor<Loca
             return null;
         }
         for (DateTimeFormatter dtFormat : supportedFormats) {
-            try {
-                return LocalDateTime.parse(data, dtFormat);
-            } catch (DateTimeParseException e) {
-                // Loop on
+            var value = String2TemporalConvertor.parseWhole(data, dtFormat, LocalDateTime::from);
+            if (value != null) {
+                return value;
             }
         }
         try {
