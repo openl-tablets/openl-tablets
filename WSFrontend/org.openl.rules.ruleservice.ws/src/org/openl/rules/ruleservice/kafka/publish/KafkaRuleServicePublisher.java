@@ -2,7 +2,6 @@ package org.openl.rules.ruleservice.kafka.publish;
 
 import java.io.FileNotFoundException;
 import java.io.IOException;
-import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -15,20 +14,19 @@ import java.util.Objects;
 import java.util.Properties;
 import java.util.stream.Collectors;
 
-import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.dataformat.yaml.YAMLFactory;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import lombok.Setter;
 import lombok.extern.slf4j.Slf4j;
-import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.lang3.tuple.Pair;
 import org.apache.commons.lang3.tuple.Triple;
 import org.apache.kafka.clients.consumer.KafkaConsumer;
 import org.apache.kafka.clients.producer.KafkaProducer;
 import org.apache.kafka.common.serialization.Deserializer;
 import org.apache.kafka.common.serialization.Serializer;
+import org.jspecify.annotations.Nullable;
 import org.springframework.beans.factory.ObjectFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
@@ -50,6 +48,7 @@ import org.openl.rules.ruleservice.kafka.conf.KafkaServiceConfig;
 import org.openl.rules.ruleservice.publish.RuleServicePublisher;
 import org.openl.rules.ruleservice.storelogdata.ObjectSerializer;
 import org.openl.rules.ruleservice.storelogdata.StoreLogDataManager;
+import org.openl.util.StringUtils;
 
 @Slf4j
 @RequiredArgsConstructor
@@ -88,34 +87,37 @@ public class KafkaRuleServicePublisher implements RuleServicePublisher {
         return immutableKafkaDeploy;
     }
 
-    private boolean requiredFieldIsMissed(Object value) {
-        if (value instanceof String v) {
-            return StringUtils.isEmpty(v.trim());
-        }
-        return value == null;
+    private static boolean requiredFieldIsMissed(@Nullable String value) {
+        return value == null || value.isBlank();
     }
 
-    private void validate(Object config) throws IllegalAccessException, KafkaServiceConfigurationException {
+    /**
+     * Refuses a configuration of a service or of a method that lacks the input topic, or the method name for a
+     * method.
+     */
+    static void validate(KafkaServiceConfig config) throws KafkaServiceConfigurationException {
         var missedRequiredFields = new ArrayList<String>();
-        for (Field field : config.getClass().getFields()) {
-            var jsonPropertyAnnotation = field.getAnnotation(JsonProperty.class);
-            if (jsonPropertyAnnotation != null && jsonPropertyAnnotation.required() && requiredFieldIsMissed(
-                    field.get(config))) {
-                missedRequiredFields.add(jsonPropertyAnnotation.value());
-            }
+        if (config instanceof KafkaMethodConfig kafkaMethodConfig
+                && requiredFieldIsMissed(kafkaMethodConfig.getMethodName())) {
+            missedRequiredFields.add("method.name");
         }
-        if (!missedRequiredFields.isEmpty()) {
-            var missedRequiredFieldsString = missedRequiredFields.stream()
-                    .collect(Collectors.joining(",", "[", "]"));
-            if (config instanceof KafkaMethodConfig kafkaMethodConfig) {
-                throw new KafkaServiceConfigurationException(
-                        "Missed mandatory configs %s in method '%s' configuration.".formatted(
-                                missedRequiredFieldsString,
-                                kafkaMethodConfig.getMethodName()));
-            }
-            throw new KafkaServiceConfigurationException("Missed mandatory config %s in the service configuration."
-                    .formatted(missedRequiredFieldsString));
+        if (requiredFieldIsMissed(config.getInTopic())) {
+            missedRequiredFields.add("in.topic.name");
         }
+        if (missedRequiredFields.isEmpty()) {
+            return;
+        }
+        var missedRequiredFieldsString = missedRequiredFields.stream().collect(Collectors.joining(",", "[", "]"));
+        if (config instanceof KafkaMethodConfig kafkaMethodConfig) {
+            var methodName = kafkaMethodConfig.getMethodName();
+            throw new KafkaServiceConfigurationException(requiredFieldIsMissed(methodName)
+                    ? "Missed mandatory configs %s in a method configuration.".formatted(missedRequiredFieldsString)
+                    : "Missed mandatory configs %s in method '%s' configuration.".formatted(
+                            missedRequiredFieldsString,
+                            methodName));
+        }
+        throw new KafkaServiceConfigurationException(
+                "Missed mandatory config %s in the service configuration.".formatted(missedRequiredFieldsString));
     }
 
     private KafkaServiceConfig makeMergedKafkaConfig(Environment environment, KafkaServiceConfig kafkaConfig) throws IOException {
@@ -258,7 +260,7 @@ public class KafkaRuleServicePublisher implements RuleServicePublisher {
             }
             kafkaProducers.add(dltProducer);
         }
-        var requestIdHeaderKey = org.openl.util.StringUtils.trimToNull(env.getProperty("log.request-id.header"));
+        var requestIdHeaderKey = StringUtils.trimToNull(env.getProperty("log.request-id.header"));
         final KafkaService kafkaService = new KafkaService(service,
                 requestIdHeaderKey,
                 mergedKafkaConfig.getInTopic(),
@@ -306,8 +308,8 @@ public class KafkaRuleServicePublisher implements RuleServicePublisher {
             var methodsMap = new HashMap<KafkaMethodConfig, Method>();
             var serviceEnv = service.getServiceContext().getEnvironment();
             for (KafkaMethodConfig kmc : kafkaMethodConfigs) {
+                validate(kmc);
                 var kafkaMethodConfig = makeMergedKafkaConfig(serviceEnv, kmc);
-                validate(kafkaMethodConfig);
                 kafkaMethodConfigsMap.put(kmc, kafkaMethodConfig);
                 final Method method = KafkaHelpers.findMethodInService(service,
                         kmc.getMethodName(),
