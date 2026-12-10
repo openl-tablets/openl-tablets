@@ -1,7 +1,6 @@
 package org.openl.rules.openapi.impl;
 
 import static org.openl.rules.openapi.impl.OpenAPITypeUtils.DEFAULT_RUNTIME_CONTEXT;
-import static org.openl.rules.openapi.impl.OpenAPITypeUtils.RUNTIME_CONTEXT_TYPE;
 import static org.openl.rules.openapi.impl.OpenAPITypeUtils.SCHEMAS_LINK;
 
 import java.util.ArrayList;
@@ -723,7 +722,7 @@ public final class OpenLOpenAPIUtils {
                 String name = OpenAPITypeUtils.getSimpleName(ref);
                 TypeInfo typeInfo;
                 if (DEFAULT_RUNTIME_CONTEXT.equals(name)) {
-                    typeInfo = RUNTIME_CONTEXT_TYPE;
+                    typeInfo = OpenAPITypeUtils.runtimeContextType();
                 } else {
                     typeInfo = new TypeInfo(name, name, TypeInfo.Type.DATATYPE);
                 }

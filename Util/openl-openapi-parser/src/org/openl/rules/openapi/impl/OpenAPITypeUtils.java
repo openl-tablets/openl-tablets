@@ -29,17 +29,13 @@ import org.openl.util.StringUtils;
 public final class OpenAPITypeUtils {
 
 
-    private static final Map<String, TypeInfo> PRIMITIVE_CLASSES = initPrimitiveMap();
-    private static final Map<String, TypeInfo> WRAPPER_CLASSES = initWrapperMap();
+    private static final Map<String, Class<?>> PRIMITIVE_CLASSES = initPrimitiveMap();
+    private static final Map<String, Class<?>> WRAPPER_CLASSES = initWrapperMap();
 
     public static final String SCHEMAS_LINK = "#/components/schemas/";
 
     public static final String DEFAULT_RUNTIME_CONTEXT = "DefaultRulesRuntimeContext";
     public static final String LINK_TO_DEFAULT_RUNTIME_CONTEXT = SCHEMAS_LINK + DEFAULT_RUNTIME_CONTEXT;
-    public static final TypeInfo RUNTIME_CONTEXT_TYPE = new TypeInfo(IRulesRuntimeContext.class,
-            TypeInfo.Type.RUNTIMECONTEXT);
-    public static final TypeInfo SPREADSHEET_RESULT_TYPE = new TypeInfo(SpreadsheetResult.class,
-            TypeInfo.Type.SPREADSHEET);
 
     public static final String OBJECT = "Object";
     public static final String DATE = "Date";
@@ -61,38 +57,53 @@ public final class OpenAPITypeUtils {
     private OpenAPITypeUtils() {
     }
 
-    private static Map<String, TypeInfo> initPrimitiveMap() {
+    private static Map<String, Class<?>> initPrimitiveMap() {
         return Map.of(float.class.getSimpleName(),
-                new TypeInfo(float.class),
+                float.class,
                 double.class.getSimpleName(),
-                new TypeInfo(double.class),
+                double.class,
                 long.class.getSimpleName(),
-                new TypeInfo(long.class),
+                long.class,
                 int.class.getSimpleName(),
-                new TypeInfo(int.class),
+                int.class,
                 boolean.class.getSimpleName(),
-                new TypeInfo(boolean.class));
+                boolean.class);
     }
 
-    private static Map<String, TypeInfo> initWrapperMap() {
+    private static Map<String, Class<?>> initWrapperMap() {
         return Map.of(Date.class.getSimpleName(),
-                new TypeInfo(Date.class),
+                Date.class,
                 String.class.getSimpleName(),
-                new TypeInfo(String.class),
+                String.class,
                 float.class.getSimpleName(),
-                new TypeInfo(Float.class),
+                Float.class,
                 double.class.getSimpleName(),
-                new TypeInfo(Double.class),
+                Double.class,
                 long.class.getSimpleName(),
-                new TypeInfo(Long.class),
+                Long.class,
                 int.class.getSimpleName(),
-                new TypeInfo(Integer.class),
+                Integer.class,
                 boolean.class.getSimpleName(),
-                new TypeInfo(Boolean.class),
+                Boolean.class,
                 Object.class.getSimpleName(),
-                new TypeInfo(Object.class),
+                Object.class,
                 "bigInt",
-                new TypeInfo(BigInteger.class));
+                BigInteger.class);
+    }
+
+    /**
+     * The type of the runtime context. Each call gives a new object: a conversion changes the types it reads.
+     */
+    static TypeInfo runtimeContextType() {
+        return new TypeInfo(IRulesRuntimeContext.class, TypeInfo.Type.RUNTIMECONTEXT);
+    }
+
+    private static TypeInfo primitiveType(String name) {
+        return new TypeInfo(PRIMITIVE_CLASSES.get(name));
+    }
+
+    private static TypeInfo wrapperType(String name) {
+        return new TypeInfo(WRAPPER_CLASSES.get(name));
     }
 
     public static TypeInfo extractType(OpenAPIRefResolver openAPIRefResolver,
@@ -108,10 +119,10 @@ public final class OpenAPITypeUtils {
         if (isRefToComplexType) {
             String simpleName = getSimpleName(schema.get$ref());
             if (DEFAULT_RUNTIME_CONTEXT.equals(simpleName)) {
-                return RUNTIME_CONTEXT_TYPE;
+                return runtimeContextType();
             }
             if (SPREADSHEET_RESULT.equals(simpleName)) {
-                return SPREADSHEET_RESULT_TYPE;
+                return new TypeInfo(SpreadsheetResult.class, TypeInfo.Type.SPREADSHEET);
             }
             return new TypeInfo(simpleName, simpleName, true, 0);
         }
@@ -126,7 +137,7 @@ public final class OpenAPITypeUtils {
         }
         var result = extractValueType(openAPIRefResolver, schema, allowPrimitiveTypes);
         if (result == null) {
-            result = WRAPPER_CLASSES.get(OBJECT);
+            result = wrapperType(OBJECT);
         }
         return result;
     }
@@ -142,13 +153,13 @@ public final class OpenAPITypeUtils {
         var schemaType = schema.getType();
         var format = schema.getFormat();
         if ("string".equals(schemaType)) {
-            return WRAPPER_CLASSES.get("date".equals(format) || "date-time".equals(format) ? DATE : STRING);
+            return wrapperType("date".equals(format) || "date-time".equals(format) ? DATE : STRING);
         } else if ("number".equals(schemaType)) {
             return extractNumberType(format, allowPrimitiveTypes);
         } else if ("integer".equals(schemaType)) {
             return extractIntegerType(format, allowPrimitiveTypes);
         } else if (BOOLEAN_PRIMITIVE.equals(schemaType)) {
-            return allowPrimitiveTypes ? PRIMITIVE_CLASSES.get(schemaType) : WRAPPER_CLASSES.get(schemaType);
+            return allowPrimitiveTypes ? primitiveType(schemaType) : wrapperType(schemaType);
         } else if (schema instanceof ArraySchema arraySchema) {
             TypeInfo type = extractType(openAPIRefResolver, arraySchema.getItems(), false);
             var name = type.getSimpleName() + "[]";
@@ -161,20 +172,20 @@ public final class OpenAPITypeUtils {
 
     private static TypeInfo extractNumberType(@Nullable String format, boolean allowPrimitiveTypes) {
         if (FLOAT_PRIMITIVE.equals(format) || DOUBLE_PRIMITIVE.equals(format)) {
-            return allowPrimitiveTypes ? PRIMITIVE_CLASSES.get(format) : WRAPPER_CLASSES.get(format);
+            return allowPrimitiveTypes ? primitiveType(format) : wrapperType(format);
         }
-        return WRAPPER_CLASSES.get(DOUBLE_PRIMITIVE);
+        return wrapperType(DOUBLE_PRIMITIVE);
     }
 
     private static TypeInfo extractIntegerType(@Nullable String format, boolean allowPrimitiveTypes) {
         if ("int64".equals(format)) {
-            return allowPrimitiveTypes ? PRIMITIVE_CLASSES.get(LONG_PRIMITIVE)
-                    : WRAPPER_CLASSES.get(LONG_PRIMITIVE);
+            return allowPrimitiveTypes ? primitiveType(LONG_PRIMITIVE)
+                    : wrapperType(LONG_PRIMITIVE);
         } else if ("int32".equals(format)) {
-            return allowPrimitiveTypes ? PRIMITIVE_CLASSES.get(INTEGER_PRIMITIVE)
-                    : WRAPPER_CLASSES.get(INTEGER_PRIMITIVE);
+            return allowPrimitiveTypes ? primitiveType(INTEGER_PRIMITIVE)
+                    : wrapperType(INTEGER_PRIMITIVE);
         }
-        return WRAPPER_CLASSES.get(INTEGER_PRIMITIVE);
+        return wrapperType(INTEGER_PRIMITIVE);
     }
 
     /** What an array is by its elements: an array of spreadsheet results, of a vocabulary, or nothing special. */

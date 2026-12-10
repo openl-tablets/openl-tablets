@@ -1,0 +1,40 @@
+{
+  "openapi": "3.0.1",
+  "info": {"title": "Schema named String", "version": "1.0.0"},
+  "paths": {
+    "/greeting": {
+      "post": {
+        "requestBody": {
+          "content": {"text/plain": {"schema": {"type": "string"}}}
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {"application/json": {"schema": {"$ref": "#/components/schemas/String"}}}
+          }
+        }
+      }
+    },
+    "/greet": {
+      "post": {
+        "requestBody": {
+          "content": {"text/plain": {"schema": {"type": "string"}}}
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {"text/plain": {"schema": {"type": "string"}}}
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "String": {
+        "type": "object",
+        "properties": {"text": {"type": "string"}, "count": {"type": "integer", "format": "int32"}}
+      }
+    }
+  }
+}
