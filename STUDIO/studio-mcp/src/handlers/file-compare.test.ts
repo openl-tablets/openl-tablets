@@ -501,6 +501,41 @@ describe('openl_repository_project_revision_changes of a file', () => {
         expect(harness.mockHttp.history.post).toHaveLength(0)
     })
 
+    it('names a table by its name in OpenL, a header of a whole cell of text read in one pass', async () => {
+        answerChanges({ base: 'r1' })
+        answerMeta('rules/Names.xlsx', 'r1')
+        answerMeta('rules/Names.xlsx', undefined)
+        harness.mockHttp.onPost('/projects/p1/compare').reply(202, { id: 'c1' })
+        // As long a text as a cell of Excel holds, which the regular expressions this replaced took seconds over
+        const long = `x${' '.repeat(16_000)}y${'<'.repeat(16_000)}`
+        const headers = [
+            'Datatype Gender <String>',
+            'Datatype Gender extends Person',
+            'Rules Double gender (Integer age)',
+            'SimpleLookup Double gender(Integer age, String state)',
+            long,
+        ]
+        harness.mockHttp.onGet('/compare/c1').reply(200, { id: 'c1', identical: false, sheets: [{
+            name: 'Names',
+            status: 'changed',
+            children: headers.map((name, index) => ({ id: `0-${index}`, name, status: 'changed' })),
+        }]})
+        harness.mockHttp.onDelete('/compare/c1').reply(204)
+
+        const started = performance.now()
+        const refusal = executeTool('repository_project_revision_changes', {
+            projectId: 'p1',
+            path: 'rules/Names.xlsx',
+            base: 'r1',
+            table: 'gender',
+        }, harness.client)
+
+        await expect(refusal).rejects.toThrow("'gender' names 4 tables that differ in 'rules/Names.xlsx': "
+            + "'Names / Datatype Gender <String>', 'Names / Datatype Gender extends Person', "
+            + "'Names / Rules Double gender (Integer age)', 'Names / SimpleLookup Double gender(Integer age, String state)'.")
+        expect(performance.now() - started).toBeLessThan(1000)
+    })
+
     it('names a field of a datatype by its name and a record of a data table by its first value', async () => {
         answerChanges({ base: 'r1' })
         answerMeta('rules/Pets.xlsx', 'r1')

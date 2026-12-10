@@ -546,6 +546,8 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
   repository it cannot open or close as an internal error of the call, logged as such in OpenL Studio.
 * Fixed a file write of the built-in MCP server whose commit OpenL Studio refused telling only the status code of the
   refusal instead of its reason.
+* Fixed the built-in MCP server answering no call for seconds while it compared a workbook holding a table header of
+  thousands of characters.
 
 ### OpenL Rule Services
 

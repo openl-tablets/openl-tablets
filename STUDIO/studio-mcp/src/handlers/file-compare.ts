@@ -280,10 +280,44 @@ function workbookSummary(
  * The name a table is called by in OpenL: the word before the parameters of its header, else the last word of the
  * header without the type a datatype extends (`Datatype Driver extends Person`) or an alias datatype names
  * (`Datatype Gender <String>`).
+ *
+ * A header is the text of a cell of a workbook, up to 32,767 characters, so it is read in one pass: a regular
+ * expression that backtracks took seconds over such a text, while the server answered no other call.
  */
 function shortNameOf(header: string): string {
-    const declared = header.replace(/\s+extends\s.*$/, '').replace(/\s*<[^>]*>\s*$/, '')
-    return /(\S+)\s*\(/.exec(declared)?.[1] ?? declared.trim().split(/\s+/).at(-1) ?? ''
+    const declared = withoutAliasedType(withoutExtendedType(header))
+    return wordBeforeParameters(declared) ?? declared.trim().split(/\s+/).at(-1) ?? ''
+}
+
+/** A header without the type a datatype extends: what follows the first `extends` between whitespace. */
+function withoutExtendedType(header: string): string {
+    const extended = header.search(/\sextends\s/)
+    return extended < 0 ? header : header.slice(0, extended).trimEnd()
+}
+
+/** A header without the type an alias datatype names: a `<…>` at its end, after the last `>` before it. */
+function withoutAliasedType(header: string): string {
+    const declared = header.trimEnd()
+    if (!declared.endsWith('>')) {
+        return header
+    }
+    const open = declared.indexOf('<', declared.lastIndexOf('>', declared.length - 2) + 1)
+    return open < 0 ? header : declared.slice(0, open).trimEnd()
+}
+
+/**
+ * The word before the parameters of a header: the first word followed by an opening parenthesis, after whitespace or
+ * in the word itself, `calc` of `Rules Double calc (Integer age)`.
+ */
+function wordBeforeParameters(header: string): string | undefined {
+    const words = header.match(/\S+/g) ?? []
+    for (const [index, word] of words.entries()) {
+        const open = words[index + 1]?.startsWith('(') ? word.length : word.lastIndexOf('(')
+        if (open > 0) {
+            return word.slice(0, open)
+        }
+    }
+    return undefined
 }
 
 /**
@@ -601,9 +635,11 @@ function titleLinesOf(source: Types.RawTableCell[][], header: string, top: numbe
     return isTransposedRules(source, header) ? 0 : TITLE_ROWS.get(kind) ?? 0
 }
 
-/** How many arguments the header of a table declares between its parentheses. */
+/** How many arguments the header of a table declares between its first parentheses. */
 function argumentsOf(header: string): number {
-    const list = /\(([^)]*)\)/.exec(header)?.[1] ?? ''
+    const open = header.indexOf('(')
+    const close = open < 0 ? -1 : header.indexOf(')', open)
+    const list = close < 0 ? '' : header.slice(open + 1, close)
     return list.split(',').filter((argument) => argument.trim()).length
 }
 
