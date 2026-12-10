@@ -9,7 +9,6 @@ import org.openl.studio.common.utils.DateTimes;
 import org.openl.studio.projects.model.files.FileNode;
 import org.openl.studio.projects.model.files.FolderNode;
 import org.openl.studio.projects.model.files.FsNode;
-import org.openl.util.FileUtils;
 
 /**
  * Maps project artefacts to FsNode DTOs.
@@ -23,25 +22,18 @@ class FileNodeMapperImpl implements FileNodeMapper {
     @Override
     public FsNode map(AProjectArtefact artefact, FileRoot root) {
         var path = artefact.getInternalPath();
-        var name = artefact.getName();
-        String basePath = getParentPath(path);
         var hidden = root.isProject() && projectFiles.isHidden(path);
 
         if (artefact.isFolder()) {
             return FolderNode.builder()
                     .path(path)
-                    .name(name)
-                    .basePath(basePath)
                     .hidden(hidden)
                     .build();
         }
 
         var builder = FileNode.builder()
                 .path(path)
-                .name(name)
-                .basePath(basePath)
-                .hidden(hidden)
-                .extension(FileUtils.getExtension(name));
+                .hidden(hidden);
 
         var fileData = artefact.getFileData();
         if (fileData != null) {
@@ -50,12 +42,5 @@ class FileNodeMapperImpl implements FileNodeMapper {
         }
 
         return builder.build();
-    }
-
-    private static String getParentPath(String path) {
-        if (path == null || path.isEmpty()) {
-            return null;
-        }
-        return FilePaths.parent(path);
     }
 }

@@ -85,10 +85,10 @@ describe('guidance tools', () => {
 
     it('openl_get_project_agent_context aggregates the AGENTS.md files root-first', async () => {
         harness.mockHttp.onPost(/\/projects\/.*\/file-search/).reply(200, [
-            { path: 'foo/P1/AGENTS.md', name: 'AGENTS.md', type: 'file', basePath: 'foo/P1', content: 'project guidance' },
-            { path: 'foo/AGENTS.md', name: 'AGENTS.md', type: 'file', basePath: 'foo', content: 'root guidance' },
+            { path: 'foo/P1/AGENTS.md', type: 'file', content: 'project guidance' },
+            { path: 'foo/AGENTS.md', type: 'file', content: 'root guidance' },
         ])
-        harness.mockHttp.onGet(/\/projects\/design-P1\/files\/AGENTS\.md$/).reply(200, { path: 'AGENTS.md', name: 'AGENTS.md', type: 'file' })
+        harness.mockHttp.onGet(/\/projects\/design-P1\/files\/AGENTS\.md$/).reply(200, { path: 'AGENTS.md', type: 'file' })
 
         const result = await executeTool('get_project_agent_context', {
             projectId: 'design-P1',
@@ -106,7 +106,7 @@ describe('guidance tools', () => {
 
     it('openl_get_project_agent_context names the skill that creates the file a project lacks under guidance above it', async () => {
         harness.mockHttp.onPost(/\/projects\/.*\/file-search/).reply(200, [
-            { path: 'foo/AGENTS.md', name: 'AGENTS.md', type: 'file', basePath: 'foo', content: 'root guidance' },
+            { path: 'foo/AGENTS.md', type: 'file', content: 'root guidance' },
         ])
 
         const result = await executeTool('get_project_agent_context', { projectId: 'design-P1', branch: 'dev' }, harness.client)
@@ -125,7 +125,6 @@ describe('guidance tools', () => {
                 path: 'foo/P1/AGENTS.md',
                 name: 'AGENTS.md',
                 type: 'file',
-                basePath: 'foo/P1',
                 content: `Datatypes are documented in ${GUIDE_IDS.basicConcepts}; also see spec/rules.xml.`,
             },
         ])

@@ -4,10 +4,7 @@ Content-Type: application/json
 [
   {
     "path": "DESIGN/rules/EPBDS-16012-db/AGENTS.md",
-    "name": "AGENTS.md",
     "type": "file",
-    "basePath": "DESIGN/rules/EPBDS-16012-db",
-    "extension": "md",
     "size": 12,
     "lastModified": "*",
     "content": "project-root"

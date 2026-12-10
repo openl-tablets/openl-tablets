@@ -964,8 +964,8 @@ describe('ProjectWorkspace', () => {
     it('reads the files of the project to show a folder of it', async () => {
         searchParamsMock.set('file', 'rules')
         vi.mocked(getProjectFiles).mockResolvedValue([
-            { path: 'rules', name: 'rules', basePath: '', type: 'folder' },
-            { path: 'rules/Main.xlsx', name: 'Main.xlsx', basePath: 'rules', type: 'file' },
+            { path: 'rules', type: 'folder' },
+            { path: 'rules/Main.xlsx', type: 'file' },
         ] as never)
         await renderWorkspace()
 

@@ -41,6 +41,7 @@ import org.openl.studio.projects.model.PropertyDefinitionView;
 import org.openl.studio.projects.model.PropertyValueView;
 import org.openl.studio.projects.model.files.FileNode;
 import org.openl.studio.projects.service.files.FileCriteriaQuery;
+import org.openl.studio.projects.service.files.FilePaths;
 import org.openl.studio.projects.service.files.FileRoot;
 import org.openl.studio.projects.service.files.FileViewMode;
 import org.openl.studio.projects.service.files.ProjectFileRootFactory;
@@ -241,8 +242,9 @@ public class ProjectMetadataService {
         return projectFilesService.getResources(root, files, true, FileViewMode.FLAT, null)
                 .stream()
                 .filter(FileNode.class::isInstance)
-                .sorted(Comparator.comparing(file -> !folder.equals(file.getBasePath())))
-                .map(file -> FileUtils.getName(file.getBasePath()))
+                .map(file -> FilePaths.parent(file.getPath()))
+                .sorted(Comparator.comparing(parent -> !folder.equals(parent)))
+                .map(FileUtils::getName)
                 .distinct()
                 .toList();
     }

@@ -4,7 +4,6 @@ HTTP/1.1 200 OK
   "content": [
     {
       "revisionNo": "@",
-      "shortRevisionNo": "@",
       "createdAt": "#-#-#T#:#:#-#:#",
       "author": {
         "email": "admin@example.com",
@@ -15,7 +14,6 @@ HTTP/1.1 200 OK
     },
     {
       "revisionNo": "@",
-      "shortRevisionNo": "@",
       "createdAt": "#-#-#T#:#:#-#:#",
       "fullComment": "Build the rules",
       "author": {
@@ -27,7 +25,6 @@ HTTP/1.1 200 OK
     },
     {
       "revisionNo": "@",
-      "shortRevisionNo": "@",
       "createdAt": "#-#-#T#:#:#-#:#",
       "fullComment": "Create the project",
       "author": {

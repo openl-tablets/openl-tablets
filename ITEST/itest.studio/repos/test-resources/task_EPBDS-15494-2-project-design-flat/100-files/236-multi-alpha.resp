@@ -4,9 +4,6 @@ Content-Type: application/json
 {
   "type": "file",
   "path": "rules/multi-upload/alpha.txt",
-  "name": "alpha.txt",
-  "basePath": "rules/multi-upload",
-  "extension": "txt",
   "size": "*",
   "lastModified": "*"
 }

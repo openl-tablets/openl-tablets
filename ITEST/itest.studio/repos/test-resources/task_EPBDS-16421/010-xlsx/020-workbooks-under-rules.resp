@@ -3,19 +3,15 @@ Content-Type: application/json
 
 [
   {
-    "path": "rules",
-    "name": "rules"
+    "path": "rules"
   },
   {
-    "path": "rules/A.xlsx",
-    "name": "A.xlsx"
+    "path": "rules/A.xlsx"
   },
   {
-    "path": "rules/B.xlsx",
-    "name": "B.xlsx"
+    "path": "rules/B.xlsx"
   },
   {
-    "path": "rules.xml",
-    "name": "rules.xml"
+    "path": "rules.xml"
   }
 ]

@@ -2,5 +2,5 @@ HTTP/1.1 200
 Content-Type: application/json
 
 [
-  {"path": "docs/notes.txt", "name": "notes.txt"}
+  {"path": "docs/notes.txt"}
 ]

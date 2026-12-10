@@ -17,7 +17,7 @@ import lombok.extern.jackson.Jacksonized;
 @Getter
 @SuperBuilder
 @Jacksonized
-@JsonPropertyOrder({"path", "name", "type", "basePath", "hidden", "children"})
+@JsonPropertyOrder({"path", "type", "hidden", "children"})
 @Schema(description = "A folder resource in the mount")
 public class FolderNode extends FsNode {
 
@@ -36,8 +36,6 @@ public class FolderNode extends FsNode {
     public FolderNode withChildren(List<FsNode> children) {
         return FolderNode.builder()
                 .path(getPath())
-                .name(getName())
-                .basePath(getBasePath())
                 .hidden(isHidden())
                 .children(children)
                 .build();

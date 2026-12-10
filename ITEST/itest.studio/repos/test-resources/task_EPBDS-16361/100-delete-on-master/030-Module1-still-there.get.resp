@@ -4,24 +4,18 @@ Content-Type: application/json
 [
   {
     "path": "rules",
-    "name": "rules",
     "type": "folder"
   },
   {
     "path": "rules/Module1.xlsx",
-    "name": "Module1.xlsx",
     "type": "file",
-    "basePath": "rules",
-    "extension": "xlsx",
     "size": "*",
     "lastModified": "*"
   },
   {
     "path": "rules.xml",
     "hidden": true,
-    "name": "rules.xml",
     "type": "file",
-    "extension": "xml",
     "size": "*",
     "lastModified": "*"
   }

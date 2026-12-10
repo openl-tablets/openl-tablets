@@ -32669,16 +32669,8 @@ Content-Type: application/json
         "type": "object",
         "description": "***",
         "properties": {
-          "basePath": {
-            "type": "string",
-            "description": "***"
-          },
           "hidden": {
             "type": "boolean",
-            "description": "***"
-          },
-          "name": {
-            "type": "string",
             "description": "***"
           },
           "path": {
@@ -35240,10 +35232,6 @@ Content-Type: application/json
             "description": "***"
           },
           "revisionNo": {
-            "type": "string",
-            "description": "***"
-          },
-          "shortRevisionNo": {
             "type": "string",
             "description": "***"
           },

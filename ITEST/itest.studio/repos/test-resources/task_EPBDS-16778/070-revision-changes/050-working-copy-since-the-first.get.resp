@@ -4,7 +4,6 @@ Content-Type: application/json
 {
   "base": {
     "revisionNo": "***",
-    "shortRevisionNo": "***",
     "createdAt": "***",
     "fullComment": "Add the project",
     "author": {

@@ -4,9 +4,6 @@ ETag: *
 {
   "type": "file",
   "path": "docs/notes.txt",
-  "name": "notes.txt",
-  "basePath": "docs",
-  "extension": "txt",
   "size": "*",
   "lastModified": "*"
 }

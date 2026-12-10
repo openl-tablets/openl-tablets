@@ -4,8 +4,6 @@ Content-Type: application/json
 [
   {
     "path": "imported/sub",
-    "name": "sub",
-    "type": "folder",
-    "basePath": "imported"
+    "type": "folder"
   }
 ]

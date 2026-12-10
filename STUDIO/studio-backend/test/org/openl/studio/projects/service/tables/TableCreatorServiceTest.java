@@ -817,8 +817,7 @@ class TableCreatorServiceTest {
         mockBrokenDescriptor();
         var files = FileCriteriaQuery.builder().basePath("rules").build();
         when(projectFilesService.getResources(root, files, true, FileViewMode.FLAT, null))
-                .thenReturn(List.of(FileNode.builder().path("rules/Main.xlsx").name("Main.xlsx").basePath("rules")
-                        .extension("xlsx").build()));
+                .thenReturn(List.of(FileNode.builder().path("rules/Main.xlsx").build()));
         // A sheet of its own name is a folder in the module folder: one named after the module is the folder itself
         var request = new CreateNewTableRequest("Greeting", "Rates", "rules", rawTable(mergedHeader()), null);
         var descriptor = simpleDescriptor();

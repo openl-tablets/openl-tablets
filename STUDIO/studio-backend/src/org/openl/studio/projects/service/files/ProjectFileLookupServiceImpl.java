@@ -228,12 +228,8 @@ public class ProjectFileLookupServiceImpl implements ProjectFileLookupService {
     }
 
     private static FsNode toNode(Candidate candidate, String content) {
-        String name = FilePaths.name(candidate.path());
         return FileNode.builder()
                 .path(candidate.path())
-                .name(name)
-                .basePath(FilePaths.parent(candidate.path()))
-                .extension(FileUtils.getExtension(name))
                 .size(candidate.size())
                 .lastModified(candidate.lastModified())
                 .content(content)

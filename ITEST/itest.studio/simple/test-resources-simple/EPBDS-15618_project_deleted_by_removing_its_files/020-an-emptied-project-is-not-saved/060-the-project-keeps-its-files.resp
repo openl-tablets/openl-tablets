@@ -2,7 +2,7 @@ HTTP/1.1 200
 Content-Type: application/json
 
 [
-  {"path": "rules", "name": "rules"},
-  {"path": "rules/Main.xlsx", "name": "Main.xlsx"},
-  {"path": "rules.xml", "name": "rules.xml"}
+  {"path": "rules"},
+  {"path": "rules/Main.xlsx"},
+  {"path": "rules.xml"}
 ]

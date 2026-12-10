@@ -25,9 +25,6 @@ import org.openl.studio.repositories.model.ProjectRevision;
 @RequiredArgsConstructor
 public class HistoryRepositoryMapper {
 
-    /** How many characters of a revision identify it on screen. */
-    private static final int SHORT_REVISION_LENGTH = 6;
-
     private final Repository repository;
 
     /**
@@ -75,9 +72,6 @@ public class HistoryRepositoryMapper {
 
         return ProjectRevision.builder()
                 .revisionNo(revision)
-                .shortRevisionNo(revision.length() > SHORT_REVISION_LENGTH
-                        ? revision.substring(0, SHORT_REVISION_LENGTH)
-                        : null)
                 .createdAt(modifiedAt == null ? null : DateTimes.atSystemZone(modifiedAt))
                 .fullComment(originalComment)
                 .author(userInfo)

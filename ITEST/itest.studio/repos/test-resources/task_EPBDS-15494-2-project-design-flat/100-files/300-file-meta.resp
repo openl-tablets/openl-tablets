@@ -4,9 +4,6 @@ Content-Type: application/json
 {
   "type": "file",
   "path": "rules/Model.xlsx",
-  "name": "Model.xlsx",
-  "basePath": "rules",
-  "extension": "xlsx",
   "size": "*",
   "lastModified": "*"
 }

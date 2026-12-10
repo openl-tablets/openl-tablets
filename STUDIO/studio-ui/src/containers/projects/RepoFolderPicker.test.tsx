@@ -52,13 +52,13 @@ vi.mock('antd', () => {
     }
 })
 
-const folder = (name: string, path: string) => ({ name, path, type: 'folder' as const, basePath: '' })
+const folder = (path: string) => ({ path, type: 'folder' as const })
 
 describe('RepoFolderPicker', () => {
     beforeEach(() => vi.clearAllMocks())
 
     it('lists the repository root folders when the dialog opens', async () => {
-        vi.mocked(listRepoFolders).mockResolvedValue([folder('rules', 'rules'), folder('team', 'team')])
+        vi.mocked(listRepoFolders).mockResolvedValue([folder('rules'), folder('team')])
         render(<RepoFolderPicker open onClose={vi.fn()} onSelect={vi.fn()} repositoryId="design" />)
 
         await waitFor(() => expect(listRepoFolders).toHaveBeenCalledWith('design'))
@@ -67,7 +67,7 @@ describe('RepoFolderPicker', () => {
     })
 
     it('reports the selected folder path only after confirming, then closes', async () => {
-        vi.mocked(listRepoFolders).mockResolvedValue([folder('rules', 'rules')])
+        vi.mocked(listRepoFolders).mockResolvedValue([folder('rules')])
         const onSelect = vi.fn()
         const onClose = vi.fn()
         render(<RepoFolderPicker open onClose={onClose} onSelect={onSelect} repositoryId="design" />)
@@ -83,8 +83,8 @@ describe('RepoFolderPicker', () => {
 
     it('loads a folder\'s children lazily on expand', async () => {
         vi.mocked(listRepoFolders)
-            .mockResolvedValueOnce([folder('rules', 'rules')])
-            .mockResolvedValueOnce([folder('sub', 'rules/sub')])
+            .mockResolvedValueOnce([folder('rules')])
+            .mockResolvedValueOnce([folder('rules/sub')])
         render(<RepoFolderPicker open onClose={vi.fn()} onSelect={vi.fn()} repositoryId="design" />)
 
         await userEvent.click(await screen.findByTestId('expand-rules'))
@@ -97,13 +97,13 @@ describe('RepoFolderPicker', () => {
         let answerFirst!: (folders: ReturnType<typeof folder>[]) => void
         vi.mocked(listRepoFolders)
             .mockReturnValueOnce(new Promise(resolve => { answerFirst = resolve }))
-            .mockResolvedValueOnce([folder('other', 'other')])
+            .mockResolvedValueOnce([folder('other')])
         const { rerender } = render(<RepoFolderPicker open onClose={vi.fn()} onSelect={vi.fn()} repositoryId="design" />)
 
         rerender(<RepoFolderPicker open onClose={vi.fn()} onSelect={vi.fn()} repositoryId="second" />)
         expect(await screen.findByTestId('pick-other')).toBeTruthy()
         await act(async () => {
-            answerFirst([folder('rules', 'rules')])
+            answerFirst([folder('rules')])
             await new Promise(resolve => setTimeout(resolve, 0))
         })
 
@@ -121,7 +121,7 @@ describe('RepoFolderPicker', () => {
     })
 
     it('strips a leading slash from the confirmed path', async () => {
-        vi.mocked(listRepoFolders).mockResolvedValue([folder('rules', '/rules')])
+        vi.mocked(listRepoFolders).mockResolvedValue([folder('/rules')])
         const onSelect = vi.fn()
         render(<RepoFolderPicker open onClose={vi.fn()} onSelect={onSelect} repositoryId="design" />)
 

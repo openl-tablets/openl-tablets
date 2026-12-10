@@ -3,11 +3,9 @@ Content-Type: application/json
 
 [
   {
-    "path": "Original.xlsx",
-    "name": "Original.xlsx"
+    "path": "Original.xlsx"
   },
   {
-    "path": "rules.xml",
-    "name": "rules.xml"
+    "path": "rules.xml"
   }
 ]

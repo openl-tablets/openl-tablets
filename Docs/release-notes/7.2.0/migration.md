@@ -113,3 +113,9 @@ OpenL Studio filters by the exact name of a branch, as listed for the developers
   `project` when they belong to the project asked about. A table or a message of a project it depends on names that
   project as before, and one OpenL Studio cannot open, which named none, now names its `project` without a
   `projectId`. Read the project of the request where both are absent.
+* **The files and history APIs leave out the values other fields tell.** A file or a folder of the project and
+  repository files APIs, such as `GET /rest/projects/{projectId}/files` and `GET /rest/repos/{repo-name}/files`, leaves
+  out `name`, the last segment of its `path`, and `basePath`, the folder of its `path`, and a file leaves out
+  `extension`, the end of its name after the last dot. A revision of `GET /rest/projects/{projectId}/history`, of the
+  history of a file and of `history/changes` leaves out `shortRevisionNo`, the first six characters of `revisionNo`.
+  Read them from `path` and `revisionNo`.
