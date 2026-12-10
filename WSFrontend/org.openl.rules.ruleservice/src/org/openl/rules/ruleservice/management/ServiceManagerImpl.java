@@ -21,6 +21,7 @@ import lombok.Getter;
 import lombok.Setter;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.exception.ExceptionUtils;
+import org.jspecify.annotations.Nullable;
 import org.springframework.beans.factory.BeanInitializationException;
 import org.springframework.beans.factory.InitializingBean;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -207,13 +208,23 @@ public class ServiceManagerImpl implements ServiceManager, DataSourceListener, S
             this.serviceDescriptionInProcess = null;
             startDates.remove(serviceName);
             services.remove(serviceName);
-            try {
-                var classloader = service.getClassLoader();
-                OpenClassUtil.releaseClassLoader(classloader);
-            } catch (RuleServiceInstantiationException ignored) {
-                // Best effort classloader cleanup
-            }
+            releaseClassLoader(service);
             cleanDeploymentResources(serviceDescription);
+        }
+    }
+
+    /**
+     * Releases the class loader of a compiled service. A service that has never been compiled, such as one published to
+     * Java only and never called, has none and is not compiled for it.
+     */
+    private static void releaseClassLoader(@Nullable OpenLService service) {
+        if (service == null || service.getCompiledOpenClass() == null) {
+            return;
+        }
+        try {
+            OpenClassUtil.releaseClassLoader(service.getClassLoader());
+        } catch (RuleServiceInstantiationException ignored) {
+            // Best effort classloader cleanup
         }
     }
 

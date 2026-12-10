@@ -47,6 +47,7 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
 
 * A Kafka service called with differently spaced method parameter headers no longer keeps an entry for each spelling in
   memory.
+* Removing a deployment whose services were published to Java only and never called no longer compiles them first.
 
 ### OpenL Maven Plugin
 
