@@ -227,6 +227,24 @@ class ProjectStatusPublishingTest {
         assertFalse(model.isProjectCompilationCompleted(), "a stopped compilation has not compiled the project");
     }
 
+    @Test
+    void theNotifierHoldsNoThreadWhileItHasNothingToDeliver() throws Exception {
+        var notifier = ProjectModel.statusNotifier(Duration.ofMillis(50));
+        try {
+            var first = CompletableFuture.supplyAsync(Thread::currentThread, notifier).get(10, TimeUnit.SECONDS);
+
+            first.join(Duration.ofSeconds(10));
+
+            assertFalse(first.isAlive());
+            // The next update is delivered all the same, on a thread of its own.
+            var next = CompletableFuture.supplyAsync(Thread::currentThread, notifier).get(10, TimeUnit.SECONDS);
+            assertEquals("project-status-notifier", next.getName());
+            assertTrue(next.isDaemon());
+        } finally {
+            notifier.shutdownNow();
+        }
+    }
+
     /** The same module, as a descriptor resolved afresh describes it: another object naming the same thing. */
     private static Module namedAgain(Module module) {
         var again = new Module();

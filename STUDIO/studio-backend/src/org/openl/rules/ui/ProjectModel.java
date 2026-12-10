@@ -5,6 +5,7 @@ import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.time.Duration;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
@@ -25,8 +26,10 @@ import java.util.concurrent.CancellationException;
 import java.util.concurrent.CompletionException;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
+import java.util.concurrent.LinkedBlockingQueue;
 import java.util.concurrent.RejectedExecutionException;
+import java.util.concurrent.ThreadPoolExecutor;
+import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.BooleanSupplier;
@@ -181,6 +184,9 @@ public class ProjectModel {
     /** The node the last compilation of each project answers for it with. See {@link #replaceProjectNode}. */
     private final Map<String, XlsModuleSyntaxNode> projectSyntaxNodes = new ConcurrentHashMap<>();
 
+    /** How long the notifier waits for the next update before its thread ends. */
+    private static final Duration NOTIFIER_KEEP_ALIVE = Duration.ofMinutes(1);
+
     /**
      * Delivers {@link ProjectStatusChangedEvent}s outside the compilation threads.
      * Per-module completion listeners run while the compilation monitor is held, so the
@@ -188,11 +194,7 @@ public class ProjectModel {
      * keeps the updates ordered and guarantees no compilation lock is held while the
      * model monitor is acquired to read the current status.
      */
-    private final ExecutorService statusNotifier = Executors.newSingleThreadExecutor(runnable -> {
-        var thread = new Thread(runnable, "project-status-notifier");
-        thread.setDaemon(true);
-        return thread;
-    });
+    private final ExecutorService statusNotifier = statusNotifier(NOTIFIER_KEEP_ALIVE);
 
     /**
      * Set while a status update is on its way to the notifier.
@@ -2285,6 +2287,20 @@ public class ProjectModel {
         // Discard queued notifications and interrupt any in-flight publish: once the model is
         // torn down, a pending status update is stale and safe to drop (see publishStatusChanged).
         statusNotifier.shutdownNow();
+    }
+
+    /**
+     * The worker that delivers the status updates of a model, one after another.
+     *
+     * <p>Its thread ends once it has had nothing to deliver for the given time, and the next update starts another
+     * one. A model lives as long as its session does, so an idle session holds no thread.
+     */
+    static ThreadPoolExecutor statusNotifier(Duration keepAlive) {
+        var notifier = new ThreadPoolExecutor(1, 1, keepAlive.toMillis(), TimeUnit.MILLISECONDS,
+                new LinkedBlockingQueue<>(),
+                Thread.ofPlatform().daemon().name("project-status-notifier").factory());
+        notifier.allowCoreThreadTimeOut(true);
+        return notifier;
     }
 
     /**
