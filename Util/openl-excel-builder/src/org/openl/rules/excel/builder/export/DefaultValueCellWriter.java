@@ -20,7 +20,7 @@ import org.openl.util.StringUtils;
 
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 @Slf4j
-public class DefaultValueCellWriter {
+class DefaultValueCellWriter {
 
     public static void writeDefaultValueToCell(Model model,
                                                FieldModel field,

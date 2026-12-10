@@ -32,7 +32,7 @@ public abstract class AbstractOpenlTableExporter<T extends Model> {
         return sheet;
     }
 
-    protected void exportTables(Collection<T> models, Sheet sheet) {
+    private void exportTables(Collection<T> models, Sheet sheet) {
         var startPosition = getStartPosition(sheet);
         for (T table : models) {
             var endPosition = exportTable(table, startPosition, getTableStyle(), sheet);
@@ -40,12 +40,12 @@ public abstract class AbstractOpenlTableExporter<T extends Model> {
         }
     }
 
-    public void addMergedHeader(Sheet sheet, Cursor cursor, CellStyle style, CellRangeSettings cellRangeSettings) {
+    void addMergedHeader(Sheet sheet, Cursor cursor, CellStyle style, CellRangeSettings cellRangeSettings) {
         var mergedRegion = new CellRangeAddress(cursor.getRow(),
-                cursor.getRow() + cellRangeSettings.getHeight(),
+                cursor.getRow() + cellRangeSettings.height(),
                 cursor.getColumn(),
-                cursor.getColumn() + cellRangeSettings.getWidth());
-        if (cellRangeSettings.getHeight() > 0 || cellRangeSettings.getWidth() > 0) {
+                cursor.getColumn() + cellRangeSettings.width());
+        if (cellRangeSettings.height() > 0 || cellRangeSettings.width() > 0) {
             sheet.addMergedRegionUnsafe(mergedRegion);
         }
         for (var i = mergedRegion.getFirstRow(); i <= mergedRegion.getLastRow(); i++) {

@@ -25,7 +25,7 @@ import org.openl.util.CollectionUtils;
 public class DataTableExporter extends AbstractOpenlTableExporter<DataModel> {
 
     public static final String DATA_SHEET = "Data Table";
-    public static final int ROWS_COUNT = 3;
+    private static final int ROWS_COUNT = 3;
     public static final String KEYWORD = "this";
 
 
@@ -52,7 +52,7 @@ public class DataTableExporter extends AbstractOpenlTableExporter<DataModel> {
 
         List<FieldModel> fields = model.getDatatypeModel().getFields();
         int width = CollectionUtils.isEmpty(fields) ? 0 : fields.size() - 1;
-        addMergedHeader(sheet, startPosition, headerStyle, new CellRangeSettings(headerSettings.getHeight(), width));
+        addMergedHeader(sheet, startPosition, headerStyle, new CellRangeSettings(headerSettings.height(), width));
 
         Cell topLeftCell = PoiExcelHelper.getOrCreateCell(startPosition.getColumn(), startPosition.getRow(), sheet);
         var dtHeader = new XSSFRichTextString(dataHeaderText);
@@ -61,7 +61,7 @@ public class DataTableExporter extends AbstractOpenlTableExporter<DataModel> {
         dtHeader.applyFont(typeStart, typeEnd, typeFont);
         dtHeader.applyFont(typeEnd + 1, dataHeaderText.length() - 1, tableNameFont);
         topLeftCell.setCellValue(dtHeader);
-        startPosition = startPosition.moveDown(headerSettings.getHeight());
+        startPosition = startPosition.moveDown(headerSettings.height());
 
         var endPosition = startPosition;
 

@@ -46,7 +46,7 @@ public class DatatypeTableExporter extends AbstractOpenlTableExporter<DatatypeMo
         var dtHeader = new XSSFRichTextString(dtHeaderText);
         dtHeader.applyFont(style.getHeaderFont());
         topLeftCell.setCellValue(dtHeader);
-        startPosition = startPosition.moveDown(headerSettings.getHeight());
+        startPosition = startPosition.moveDown(headerSettings.height());
 
         var endPosition = startPosition;
 

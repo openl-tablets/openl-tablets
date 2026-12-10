@@ -26,7 +26,7 @@ public class VocabularyTableExporter extends AbstractOpenlTableExporter<Vocabula
     protected Cursor exportTable(VocabularyModel model, Cursor startPosition, TableStyle defaultStyle, Sheet sheet) {
         log.debug("Writing vocabulary with name {}", model.getName());
         var style = (DataTypeTableStyleImpl) defaultStyle;
-        var headerSettings = new CellRangeSettings(style.getHeaderSizeSettings().getHeight(), 0);
+        var headerSettings = new CellRangeSettings(style.getHeaderSizeSettings().height(), 0);
         addMergedHeader(sheet, startPosition, style.getHeaderStyle(), headerSettings);
 
         var headerText = style.getHeaderTemplate().getString().replace(DATATYPE_DEFINITION, model.getName());
@@ -34,7 +34,7 @@ public class VocabularyTableExporter extends AbstractOpenlTableExporter<Vocabula
         header.applyFont(style.getHeaderFont());
         PoiExcelHelper.getOrCreateCell(startPosition.getColumn(), startPosition.getRow(), sheet).setCellValue(header);
 
-        var position = startPosition.moveDown(headerSettings.getHeight());
+        var position = startPosition.moveDown(headerSettings.height());
         var values = model.values();
         for (var i = 0; i < values.size(); i++) {
             position = position.moveDown(1);

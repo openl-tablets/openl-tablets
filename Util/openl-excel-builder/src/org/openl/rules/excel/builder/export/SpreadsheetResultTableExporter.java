@@ -46,7 +46,7 @@ public class SpreadsheetResultTableExporter extends AbstractOpenlTableExporter<S
         Cell topLeftCell = PoiExcelHelper.getOrCreateCell(startPosition.getColumn(), startPosition.getRow(), sheet);
         topLeftCell.setCellValue(sprHeaderText);
 
-        startPosition = startPosition.moveDown(headerSettings.getHeight() + 1);
+        startPosition = startPosition.moveDown(headerSettings.height() + 1);
 
         Cell stepHeaderCell = PoiExcelHelper.getOrCreateCell(startPosition.getColumn(), startPosition.getRow(), sheet);
         stepHeaderCell.setCellValue(stepHeaderText);

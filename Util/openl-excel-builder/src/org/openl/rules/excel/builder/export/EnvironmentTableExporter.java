@@ -24,7 +24,7 @@ public class EnvironmentTableExporter extends AbstractOpenlTableExporter<Environ
         addMergedHeader(sheet, startPosition, style.getHeaderStyle(), headerSizeSettings);
         Cell topLeftCell = PoiExcelHelper.getOrCreateCell(startPosition.getColumn(), startPosition.getRow(), sheet);
         topLeftCell.setCellValue(headerText);
-        startPosition = startPosition.moveDown(headerSizeSettings.getHeight());
+        startPosition = startPosition.moveDown(headerSizeSettings.height());
         var endPosition = startPosition;
         Iterator<String> dpdIterator = model.getDependencies().iterator();
         Iterator<String> importIterator = model.getImports().iterator();
