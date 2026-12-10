@@ -64,7 +64,16 @@ public class GetUserPrivileges implements BiFunction<String, Collection<? extend
             return group;
         }
         // Create if absent
-        groupManagementService.addGroup(defaultGroup, "A default group for authenticated users");
+        try {
+            groupManagementService.addGroup(defaultGroup, "A default group for authenticated users");
+        } catch (RuntimeException e) {
+            // Another sign-in may have created the group meanwhile: its group serves this one too.
+            var created = groupManagementService.getGroupByName(defaultGroup);
+            if (created == null) {
+                throw e;
+            }
+            return created;
+        }
         return groupManagementService.getGroupByName(defaultGroup);
 
     }

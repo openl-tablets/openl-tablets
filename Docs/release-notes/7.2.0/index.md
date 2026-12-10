@@ -446,6 +446,8 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
   uploading its archive with `overwrite=true`.
 * Fixed an uploaded ZIP archive that declares more than 2 GB being able to exhaust the memory of OpenL Studio with a
   workbook that unpacks to more than its recorded size.
+* Fixed a sign-in through Active Directory, SAML or OAuth2 failing when another user signed in at the same moment and
+  the default group did not exist yet.
 
 ### OpenL Rule Services
 
