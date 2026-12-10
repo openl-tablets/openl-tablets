@@ -634,6 +634,8 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
   table or file of the project itself.
 * Fixed the trace showing an error and stopping its spinner for a run started while the trace was still opening, when
   the opening failed.
+* Fixed the Deployments page sometimes showing the list of a repository as it was before a deployment, when the list
+  read before it answered after the list read after it.
 
 ### OpenL Rule Services
 

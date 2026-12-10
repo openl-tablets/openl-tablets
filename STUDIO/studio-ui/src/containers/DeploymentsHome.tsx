@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router'
 import { useTranslation } from 'react-i18next'
 import { Alert, Button, Empty, Skeleton, Typography } from 'antd'
@@ -75,14 +75,24 @@ export const DeploymentsHome = () => {
             })
     }, [])
 
+    // The latest read of each repository: a read a later one overtook, such as one made before a deployment the
+    // later one was made after, answers late and is dropped rather than shown over it.
+    const latestReads = useRef(new Map<string, number>())
     const loadDeployments = useCallback((repoId: string) => {
+        const read = (latestReads.current.get(repoId) ?? 0) + 1
+        latestReads.current.set(repoId, read)
+        const latest = () => latestReads.current.get(repoId) === read
         setDeploymentsByRepo(prev => ({ ...prev, [repoId]: 'loading' }))
         getDeployments(repoId)
             .then(deployments => {
-                setDeploymentsByRepo(prev => ({ ...prev, [repoId]: deployments }))
+                if (latest()) {
+                    setDeploymentsByRepo(prev => ({ ...prev, [repoId]: deployments }))
+                }
             })
             .catch(() => {
-                setDeploymentsByRepo(prev => ({ ...prev, [repoId]: 'error' }))
+                if (latest()) {
+                    setDeploymentsByRepo(prev => ({ ...prev, [repoId]: 'error' }))
+                }
             })
     }, [])
 

@@ -2,7 +2,7 @@ import { act, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { DeploymentsHome } from './DeploymentsHome'
-import { getDeployments, getProductionRepositories } from '../services/deployments'
+import { getDeployments, getProductionRepositories, type Deployment } from '../services/deployments'
 import { searchFor } from '../testing/search'
 
 const navigate = vi.fn()
@@ -212,5 +212,24 @@ describe('DeploymentsHome', () => {
         })
 
         expect(vi.mocked(getDeployments).mock.calls.length).toBeGreaterThan(calls)
+    })
+
+    it('shows the deployments read last when an earlier read answers after it', async () => {
+        await renderPage()
+        let answerEarlier: (read: Deployment[]) => void = () => {}
+        vi.mocked(getDeployments)
+            .mockImplementationOnce(() => new Promise(resolve => {
+                answerEarlier = resolve
+            }))
+            .mockResolvedValueOnce([...deployments, { id: 'd9', name: 'Deployed' }])
+
+        await act(async () => {
+            window.dispatchEvent(new Event('projectDeployed'))
+            window.dispatchEvent(new Event('projectDeployed'))
+        })
+        expect(await screen.findByTestId('deployment-row-d9')).toBeInTheDocument()
+        await act(async () => answerEarlier(deployments))
+
+        expect(screen.getByTestId('deployment-row-d9')).toBeInTheDocument()
     })
 })
