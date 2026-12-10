@@ -185,17 +185,16 @@ public class CollectResponseMessageOutInterceptor extends AbstractPhaseIntercept
             var ct = (String) message.get(Message.CONTENT_TYPE);
             if (CollectRequestMessageInInterceptor.isBinaryContent(ct)) {
                 buffer.getMessage().append("--- Binary Content ---").append('\n');
-                handleMessage(buffer);
-                return;
-            }
+            } else {
+                try {
+                    var encoding = (String) message.get(Message.ENCODING);
+                    // Just transform the XML message when the cos has content
 
-            try {
-                var encoding = (String) message.get(Message.ENCODING);
-                // Just transform the XML message when the cos has content
-
-                cos.writeCacheTo(buffer.getPayload(), Objects.requireNonNullElseGet(encoding, StandardCharsets.UTF_8::name));
-            } catch (Exception e) {
-                log.debug("Error occurred: ", e);
+                    cos.writeCacheTo(buffer.getPayload(),
+                            Objects.requireNonNullElseGet(encoding, StandardCharsets.UTF_8::name));
+                } catch (Exception e) {
+                    log.debug("Error occurred: ", e);
+                }
             }
             Fault fault = null;
             try {

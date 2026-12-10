@@ -585,6 +585,8 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
   default language of the server when that language is another one.
 * Fixed a spreadsheet result failing to be written with the lower or upper camel case naming strategy when a step or a
   column is named by symbols only, such as `%`.
+* Fixed an empty response of a service method that returns an image or `application/octet-stream` content when requests
+  are logged to a storage synchronously.
 
 ### OpenL Maven Plugin
 
