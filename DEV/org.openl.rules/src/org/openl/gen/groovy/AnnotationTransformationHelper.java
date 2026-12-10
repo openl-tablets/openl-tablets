@@ -80,8 +80,9 @@ public final class AnnotationTransformationHelper {
 
     private static String convertValue(final Object value, final Set<String> imports) {
         String readableValue = value.toString();
-        if (value instanceof String) {
-            readableValue = "'" + value + "'";
+        if (value instanceof String text) {
+            // a Groovy text in single quotes: only a backslash and a quote are escaped
+            readableValue = "'" + text.replace("\\", "\\\\").replace("'", "\\'") + "'";
         } else if (value instanceof Enum) {
             String className = value.getClass().getName();
             if (imports.contains(className)) {

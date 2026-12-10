@@ -516,6 +516,8 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
 * Fixed the memory of a compiled project growing with each edit of a table that combines spreadsheet results.
 * Fixed the error of generating an OpenAPI file for a project whose annotation template class is neither an interface
   nor an abstract class repeating the class name in a second, misleading message.
+* Fixed the service interface generated from an OpenAPI file failing to compile when a path or a parameter name has a
+  quote or a backslash.
 
 ### OpenL Rule Services
 

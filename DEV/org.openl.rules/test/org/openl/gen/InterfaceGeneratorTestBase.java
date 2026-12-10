@@ -212,6 +212,24 @@ abstract class InterfaceGeneratorTestBase {
         assertEquals("", paramAnno2.field());
     }
 
+    @Test
+    void testGenerateWithAnnotationTextOfQuotesAndBackslashes() throws Exception {
+        final String expectedName = "org.openl.generated.test.ServiceWithQuotedAnnotationText";
+        final var text = "it's \\d+ ${x} \"y\"";
+        final Class<?> interfaceClass = define(expectedName, InterfaceByteCodeBuilder
+                .create(expectedName)
+                .addAbstractMethod(MethodDescriptionBuilder.create("doSomething", Object.class)
+                        .addAnnotation(AnnotationDescriptionBuilder.create(MyAnnotation3.class)
+                                .withProperty("value", text)
+                                .withProperty("field", "'")
+                                .build())
+                        .build()));
+
+        MyAnnotation3 annotation = interfaceClass.getMethod("doSomething").getAnnotation(MyAnnotation3.class);
+        assertEquals(text, annotation.value());
+        assertEquals("'", annotation.field());
+    }
+
     private static void assertInterfaceDescription(String expectedName, Class<?> interfaceClass) {
         assertNotNull(interfaceClass);
         assertTrue(interfaceClass.isInterface());
