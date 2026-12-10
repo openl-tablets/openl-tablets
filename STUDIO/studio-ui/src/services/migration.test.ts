@@ -2,7 +2,8 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import apiCall from './apiCall'
 import { getProjectMigration, migrateProject } from './migration'
 
-vi.mock('./apiCall', () => ({
+vi.mock('./apiCall', async importOriginal => ({
+    ...await importOriginal<typeof import('./apiCall')>(),
     default: vi.fn(),
 }))
 
@@ -21,7 +22,8 @@ describe('migration service', () => {
             rulesXml: { movableRootModules: ['Pricing.xlsx'], migratable: true, newModules: [] },
             rulesDeploy: { migratable: false },
         })
-        expect(apiCall).toHaveBeenCalledWith('/projects/06YZYX2FFV2RT/migration', undefined, { throwError: true })
+        expect(apiCall).toHaveBeenCalledWith('/projects/06YZYX2FFV2RT/migration', undefined,
+            { throwError: true, suppressErrorPages: true })
     })
 
     it('defaults the omitted movableRootModules and flags', async () => {
@@ -54,7 +56,7 @@ describe('migration service', () => {
         expect(apiCall).toHaveBeenCalledWith(
             '/projects/06YZYX2FFV2RT/migrate?scope=rulesDeploy',
             { method: 'POST' },
-            { throwError: true }
+            { throwError: true, suppressErrorPages: true }
         )
     })
 })

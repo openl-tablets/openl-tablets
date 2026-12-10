@@ -80,7 +80,7 @@ describe('localization', () => {
             method: 'POST',
             body: JSON.stringify({ actions }),
             headers: { 'Content-Type': 'application/json' },
-        }, { throwError: true })
+        }, { throwError: true, suppressErrorPages: true })
     })
 
     it('checks the files with the places counted as asked', async () => {

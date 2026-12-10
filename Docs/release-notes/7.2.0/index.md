@@ -576,6 +576,8 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
   page with an error page instead of telling it there.
 * Fixed a refused or failed listing of the folders of a repository in the folder picker of a project dialog replacing
   the page with an error page instead of telling it over the picker.
+* Fixed a failed save of the localization texts, which lost the texts not saved, a failed OpenAPI write or table
+  generation, and a failed migration of a project replacing the page with an error page instead of telling it there.
 
 ### OpenL Rule Services
 

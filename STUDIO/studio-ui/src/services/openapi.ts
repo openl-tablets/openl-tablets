@@ -1,4 +1,4 @@
-import apiCall from './apiCall'
+import apiCall, { LOCAL_LOAD_API_OPTIONS } from './apiCall'
 import { jsonRequest } from './requests'
 
 /** Where a project's specification was written, and whether the file was added or written over. */
@@ -39,6 +39,7 @@ interface OpenApiGeneration {
 /** Where the generation writes its two modules, once the reader has settled it. */
 export type OpenApiTargets = Pick<OpenApiGeneration, 'algorithmModulePath' | 'modelModulePath'>
 
+// The Overview of a project tells a failure of each of these itself, rather than give way to an error page.
 const openApiUrl = (projectId: string, what: string) => `/projects/${projectId}/openapi/${what}`
 
 /**
@@ -47,7 +48,7 @@ const openApiUrl = (projectId: string, what: string) => `/projects/${projectId}/
  * <p>The whole project is compiled first, so this answers in as long as the compilation takes.
  */
 export async function writeOpenApiSchema(projectId: string): Promise<OpenApiSchema> {
-    return await apiCall(openApiUrl(projectId, 'schema'), { method: 'POST' }, { throwError: true }) as OpenApiSchema
+    return await apiCall(openApiUrl(projectId, 'schema'), { method: 'POST' }, LOCAL_LOAD_API_OPTIONS) as OpenApiSchema
 }
 
 /**
@@ -71,7 +72,7 @@ export async function getOpenApiGenerationPlan(
     return await apiCall(
         `${openApiUrl(projectId, 'generation')}${query}`,
         undefined,
-        { throwError: true }
+        LOCAL_LOAD_API_OPTIONS
     ) as OpenApiGenerationPlan
 }
 
@@ -80,6 +81,6 @@ export async function generateOpenApiTables(projectId: string, asked: OpenApiGen
     await apiCall(
         openApiUrl(projectId, 'generation'),
         jsonRequest('POST', asked),
-        { throwError: true }
+        LOCAL_LOAD_API_OPTIONS
     )
 }

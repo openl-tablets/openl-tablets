@@ -1,4 +1,4 @@
-import apiCall from './apiCall'
+import apiCall, { LOCAL_LOAD_API_OPTIONS } from './apiCall'
 
 /** Which project descriptor a migrate targets. Matches the backend MigrationScope wire codes. */
 export type MigrationScope = 'rulesXml' | 'rulesDeploy'
@@ -38,7 +38,7 @@ export const EMPTY_MIGRATION: ProjectMigration = {
 export async function getProjectMigration(projectId: string): Promise<ProjectMigration> {
     // The API omits movableRootModules when it is empty (a project with a rules.xml), so default it here to
     // keep every caller array-safe.
-    const data = await apiCall(`/projects/${projectId}/migration`, undefined, { throwError: true }) as {
+    const data = await apiCall(`/projects/${projectId}/migration`, undefined, LOCAL_LOAD_API_OPTIONS) as {
         rulesXml?: Partial<RulesXmlMigration>
         rulesDeploy?: Partial<RulesDeployMigration>
     }
@@ -62,6 +62,6 @@ export async function migrateProject(projectId: string, scope: MigrationScope): 
     await apiCall(
         `/projects/${projectId}/migrate?scope=${scope}`,
         { method: 'POST' },
-        { throwError: true }
+        LOCAL_LOAD_API_OPTIONS
     )
 }

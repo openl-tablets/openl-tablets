@@ -91,7 +91,7 @@ export async function applyMessageActions(projectId: string, actions: Localizati
     await apiCall(
         `/projects/${projectId}/localization/actions`,
         jsonRequest('POST', { actions }),
-        { throwError: true }
+        LOCAL_LOAD_API_OPTIONS
     )
 }
 
