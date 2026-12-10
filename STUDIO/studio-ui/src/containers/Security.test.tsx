@@ -340,7 +340,7 @@ describe('Security', () => {
         await waitFor(() => {
             expect(mockApiCall).toHaveBeenCalledWith('/admin/settings/authentication/template', expect.objectContaining({
                 method: 'POST',
-            }))
+            }), { suppressErrorPages: true })
         })
     })
 
@@ -357,7 +357,8 @@ describe('Security', () => {
         const { rerender } = render(<Security />)
         await waitFor(() => expect(mockApiCall).toHaveBeenCalledWith(
             '/admin/settings/authentication/template',
-            expect.objectContaining({ body: JSON.stringify({ userMode: SecurityUserMode.SAML }) })
+            expect.objectContaining({ body: JSON.stringify({ userMode: SecurityUserMode.SAML }) }),
+            { suppressErrorPages: true }
         ))
 
         mockUserMode = SecurityUserMode.OAUTH2

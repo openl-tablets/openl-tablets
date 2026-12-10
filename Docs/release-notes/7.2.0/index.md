@@ -603,6 +603,8 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
 * Fixed a failed search of external groups in the group form breaking the form, the matches of an earlier search text
   replacing those of the text typed last, and a failed read of the unmatched external groups of a user replacing the
   Users page with an error page.
+* Fixed a failed read of the settings template of the user mode chosen on the Security page replacing the page with an
+  error page instead of a message over the form.
 
 ### OpenL Rule Services
 

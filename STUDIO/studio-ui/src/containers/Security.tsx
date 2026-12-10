@@ -143,7 +143,9 @@ export const Security = () => {
 
     /** Fills in the template of the chosen user mode; one that answers once another mode is chosen is dropped. */
     const fetchSecuritySettingsTemplate = async (isCurrent: () => boolean) => {
-        const response = await apiCall('/admin/settings/authentication/template', jsonRequest('POST', { userMode: mode }))
+        // A failed read is told by apiCall over the form, which keeps what it shows, not by an error page in its place.
+        const request = jsonRequest('POST', { userMode: mode })
+        const response = await apiCall('/admin/settings/authentication/template', request, { suppressErrorPages: true })
         if (isCurrent()) {
             form.setFieldsValue(response)
         }
