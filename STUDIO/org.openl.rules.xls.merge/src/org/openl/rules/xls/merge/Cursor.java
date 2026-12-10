@@ -20,12 +20,16 @@ import org.apache.poi.ss.util.CellRangeAddress;
 import org.apache.poi.xssf.usermodel.XSSFDrawing;
 import org.apache.poi.xssf.usermodel.XSSFPicture;
 import org.apache.poi.xssf.usermodel.XSSFShape;
+import org.jspecify.annotations.Nullable;
 
 /**
  * Internal cursor, that points to current iteration state
  */
 @RequiredArgsConstructor
 class Cursor {
+
+    /** A merged region over this many rows or more is looked through for every row, not listed for each of them. */
+    private static final int TALL_MERGED_REGION_ROWS = 1024;
 
     /**
      * Excel workbook
@@ -71,10 +75,13 @@ class Cursor {
     private List<CellRangeAddress> mergedRegions;
 
     /**
-     * The merged regions of {@code sheet} that cover a row, by the rows asked about: a region over a whole column is
-     * listed for those rows only.
+     * The merged regions of {@code sheet} of a few rows, by each row they cover; built on the first look for a merged
+     * region.
      */
-    private final Map<Integer, List<CellRangeAddress>> mergedRegionsByRow = new HashMap<>();
+    private @Nullable Map<Integer, List<CellRangeAddress>> mergedRegionsByRow;
+
+    /** The merged regions of {@code sheet} over many rows, such as a whole column, looked through for every row. */
+    private List<CellRangeAddress> tallMergedRegions = List.of();
 
     /**
      * The styles of {@code workbook} that cells copied into it took, by the workbook copied from and the index of the
@@ -109,10 +116,31 @@ class Cursor {
      * @return merged region or {@code null}
      */
     public CellRangeAddress getMergedRegion(int row, int column) {
-        var ofRow = mergedRegionsByRow.computeIfAbsent(row, key -> getMergedRegions().stream()
-                .filter(range -> range.getFirstRow() <= row && row <= range.getLastRow())
-                .toList());
-        for (var range : ofRow) {
+        if (mergedRegionsByRow == null) {
+            indexMergedRegions();
+        }
+        var range = findMergedRegion(mergedRegionsByRow.getOrDefault(row, List.of()), row, column);
+        return range == null ? findMergedRegion(tallMergedRegions, row, column) : range;
+    }
+
+    private void indexMergedRegions() {
+        var byRow = new HashMap<Integer, List<CellRangeAddress>>();
+        var tall = new ArrayList<CellRangeAddress>();
+        for (var range : getMergedRegions()) {
+            if (range.getLastRow() - range.getFirstRow() < TALL_MERGED_REGION_ROWS) {
+                for (var rowIndex = range.getFirstRow(); rowIndex <= range.getLastRow(); rowIndex++) {
+                    byRow.computeIfAbsent(rowIndex, key -> new ArrayList<>()).add(range);
+                }
+            } else {
+                tall.add(range);
+            }
+        }
+        mergedRegionsByRow = byRow;
+        tallMergedRegions = tall;
+    }
+
+    private static @Nullable CellRangeAddress findMergedRegion(List<CellRangeAddress> ranges, int row, int column) {
+        for (var range : ranges) {
             if (range.isInRange(row, column)) {
                 return range;
             }
