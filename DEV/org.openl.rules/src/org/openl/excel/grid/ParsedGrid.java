@@ -1,6 +1,7 @@
 package org.openl.excel.grid;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicBoolean;
@@ -39,6 +40,8 @@ public class ParsedGrid extends AGrid {
 
     private final String workbookPath;
     private final Object[][] cells;
+    /** The number of columns of the sheet as it is read, the empty cells ending its rows included. */
+    private final int width;
     @Getter
     private final String uri;
     private final XlsSheetSourceCodeModule sheetSource;
@@ -71,7 +74,8 @@ public class ParsedGrid extends AGrid {
                Object[][] cells,
                boolean use1904Windowing) {
         this.workbookPath = workbookPath;
-        this.cells = cells;
+        this.width = Arrays.stream(cells).mapToInt(row -> row.length).max().orElse(0);
+        this.cells = withoutEmptyEnds(cells);
         this.sheetSource = sheetSource;
         this.uri = sheetSource.getUri();
         this.sheetDescriptor = sheet;
@@ -79,6 +83,30 @@ public class ParsedGrid extends AGrid {
         this.markdown = FileTypeHelper.isMarkdownFile(sheetSource.getWorkbookSource().getUri());
 
         findRegions();
+    }
+
+    /**
+     * Shortens each row to its last cell that holds anything. A sheet is read as a rectangle as wide as its widest
+     * row, so a narrow table under a wide one would keep and scan the blank cells beside it.
+     */
+    private static Object[][] withoutEmptyEnds(Object[][] cells) {
+        for (var i = 0; i < cells.length; i++) {
+            var row = cells[i];
+            var length = row.length;
+            while (length > 0 && row[length - 1] == null) {
+                length--;
+            }
+            if (length < row.length) {
+                cells[i] = Arrays.copyOf(row, length);
+            }
+        }
+        return cells;
+    }
+
+    /** The content of a cell, or {@code null} for a cell beyond the end of its row. */
+    private @Nullable Object cellAt(int internalRow, int internalCol) {
+        var row = cells[internalRow];
+        return internalCol < row.length ? row[internalCol] : null;
     }
 
     @Override
@@ -166,13 +194,13 @@ public class ParsedGrid extends AGrid {
     }
 
     private CellRowCol findTopLeft(int internalRow, int internalCol) {
-        while (cells[internalRow][internalCol] == MergedCell.MERGE_WITH_LEFT) {
+        while (cellAt(internalRow, internalCol) == MergedCell.MERGE_WITH_LEFT) {
             if (internalCol == 0) {
                 break;
             }
             internalCol--;
         }
-        while (cells[internalRow][internalCol] == MergedCell.MERGE_WITH_UP) {
+        while (cellAt(internalRow, internalCol) == MergedCell.MERGE_WITH_UP) {
             if (internalRow == 0) {
                 break;
             }
@@ -184,10 +212,10 @@ public class ParsedGrid extends AGrid {
     private CellRowCol findBottomRight(int internalRow, int internalCol) {
         var endRow = internalRow;
         var endCol = internalCol;
-        while (endRow < cells.length - 1 && cells[endRow + 1][endCol] == MergedCell.MERGE_WITH_UP) {
+        while (endRow < cells.length - 1 && cellAt(endRow + 1, endCol) == MergedCell.MERGE_WITH_UP) {
             endRow++;
         }
-        while (endCol < cells[endRow].length - 1 && cells[endRow][endCol + 1] == MergedCell.MERGE_WITH_LEFT) {
+        while (cellAt(endRow, endCol + 1) == MergedCell.MERGE_WITH_LEFT) {
             endCol++;
         }
 
@@ -207,7 +235,7 @@ public class ParsedGrid extends AGrid {
         var value = cells[internalRow][internalCol];
         if (value instanceof MergedCell) {
             var topLeft = findTopLeft(internalRow, internalCol);
-            value = cells[topLeft.row][topLeft.col];
+            value = cellAt(topLeft.row, topLeft.col);
         }
         if (value instanceof ExtendedValue extendedValue) {
             value = extendedValue.getValue();
@@ -220,11 +248,11 @@ public class ParsedGrid extends AGrid {
         var internalRow = row - getFirstRowNum();
         var internalCol = column - getFirstColNum();
 
-        if (internalRow < 0 || internalCol < 0 || cells.length <= internalRow || cells[internalRow].length <= internalCol) {
+        if (internalRow < 0 || internalCol < 0 || cells.length <= internalRow || width <= internalCol) {
             return null;
         }
 
-        var value = cells[internalRow][internalCol];
+        var value = cellAt(internalRow, internalCol);
         short indent = value instanceof AlignedValue av ? av.getIndent() : 0;
         return new IndentedStyle(indent, this, row, column);
     }

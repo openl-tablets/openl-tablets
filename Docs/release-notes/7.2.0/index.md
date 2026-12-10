@@ -34,6 +34,7 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
 * A workbook of many sheets and texts is read faster when a project is compiled.
 * A project of many Spreadsheet tables compiles faster.
 * A project with many versions of one rule compiles faster.
+* A sheet with a wide table and many narrow ones takes much less memory once compiled.
 
 ### OpenL Studio
 
