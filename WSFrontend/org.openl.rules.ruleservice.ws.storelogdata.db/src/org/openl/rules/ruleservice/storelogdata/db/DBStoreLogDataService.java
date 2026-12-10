@@ -4,6 +4,7 @@ import java.lang.annotation.Annotation;
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collection;
 import java.util.HashSet;
 import java.util.List;
@@ -101,25 +102,32 @@ public class DBStoreLogDataService extends AbstractStoreLogDataService {
                                                StoreLogDataToDB storeLogDataToDBAnnotation,
                                                @Nullable Method serviceMethod) throws StoreLogDataException {
         var entities = new ArrayList<>();
-        if (storeLogDataToDBAnnotation.value().length == 0) {
-            if (!storeLogData.isIgnorable(DefaultEntity.class)) {
-                entities.add(new DefaultEntity());
-            }
-        } else {
-            for (Class<?> entityClass : storeLogDataToDBAnnotation.value()) {
-                if (!storeLogData.isIgnorable(entityClass)) {
-                    entities.add(newEntity(entityClass, serviceMethod));
-                }
+        for (Class<?> entityClass : entityClassesOf(storeLogDataToDBAnnotation)) {
+            if (!storeLogData.isIgnorable(entityClass)) {
+                entities.add(newEntity(entityClass, serviceMethod));
             }
         }
         return entities;
     }
 
+    /**
+     * The records the annotation names. An annotation that names none, or names the default one, stores a
+     * {@link DefaultEntity}.
+     */
+    private static List<Class<?>> entityClassesOf(StoreLogDataToDB storeLogDataToDBAnnotation) {
+        var entityClasses = storeLogDataToDBAnnotation.value();
+        if (entityClasses.length == 0) {
+            return List.of(DefaultEntity.class);
+        }
+        return Arrays.stream(entityClasses)
+                .<Class<?>>map(entityClass -> entityClass == StoreLogDataToDB.DEFAULT.class
+                        ? DefaultEntity.class
+                        : entityClass)
+                .toList();
+    }
+
     private static Object newEntity(Class<?> entityClass,
                                     @Nullable Method serviceMethod) throws StoreLogDataException {
-        if (StoreLogDataToDB.DEFAULT.class == entityClass) {
-            return new DefaultEntity();
-        }
         try {
             return entityClass.getDeclaredConstructor().newInstance();
         } catch (InstantiationException | IllegalAccessException | NoSuchMethodException |

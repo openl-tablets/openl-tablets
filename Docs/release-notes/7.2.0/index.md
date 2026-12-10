@@ -589,6 +589,8 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
   column is named by symbols only, such as `%`.
 * Fixed an empty response of a service method that returns an image or `application/octet-stream` content when requests
   are logged to a storage synchronously.
+* Fixed the default record of a call being stored to the database although a store-log advice ignores it with
+  `StoreLogDataHolder.get().ignore(DefaultEntity.class)`.
 
 ### OpenL Maven Plugin
 

@@ -75,6 +75,16 @@ class DBStoreLogDataServiceTest {
     }
 
     @Test
+    void skipsTheDefaultRecordWhenTheCallIgnoresIt() throws Exception {
+        var data = data(Service.class, "plain");
+        data.ignore(DefaultEntity.class);
+
+        service.save(data, true);
+
+        verify(operations, never()).save(any(), any());
+    }
+
+    @Test
     void storesNothingForAServiceNotStoredToTheDatabase() throws Exception {
         service.save(data(NotStoredService.class, "call"), true);
 
