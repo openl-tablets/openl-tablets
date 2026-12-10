@@ -34,6 +34,10 @@ public class OpenLClassLoader extends GroovyClassLoader {
 
     private final Set<ClassLoader> bundleClassLoaders = new LinkedHashSet<>();
 
+    /** Stands for the byte code of a class that is defined already, which the loader does not need any more. */
+    private static final byte[] DEFINED = {};
+
+    /** The byte code of the generated classes by their names; the byte code of a defined class is let go. */
     private final Map<String, byte[]> generatedClasses = new ConcurrentHashMap<>();
 
     private final Set<GroovyClassLoader> groovyClassLoaders = new HashSet<>();
@@ -142,6 +146,8 @@ public class OpenLClassLoader extends GroovyClassLoader {
      * therefore run together under the class loading lock for the name.
      *
      * <p>When the byte code cannot be defined, the original {@code notFound} failure is reported.
+     *
+     * <p>Once the class is defined, the loader lets its byte code go.
      */
     private Class<?> defineGeneratedClass(String name, byte[] byteCode, ClassNotFoundException notFound)
             throws ClassNotFoundException {
@@ -156,6 +162,8 @@ public class OpenLClassLoader extends GroovyClassLoader {
                 if (getDefinedPackage(packageName) == null) {
                     definePackage(packageName, null, null, null, null, null, null, null);
                 }
+                // the loader finds the class from now on, so the byte code is kept by its generators only
+                generatedClasses.put(name, DEFINED);
                 return clazz;
             } catch (Exception e1) {
                 throw notFound;
