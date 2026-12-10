@@ -9,7 +9,8 @@ import { useUserStore } from 'store'
  * Tells the screens what the system is set up to do and whether the user administers it.
  *
  * The settings are read again whenever the profile of the user is: what a user may see of them follows the profile.
- * A read again that fails keeps the settings read before.
+ * A read again that fails keeps the settings read before, and a read for an earlier profile that answers late is
+ * dropped.
  */
 export const SecurityProvider: FC<PropsWithChildren> = ({ children }) => {
     const { userProfile } = useUserStore()
@@ -17,14 +18,19 @@ export const SecurityProvider: FC<PropsWithChildren> = ({ children }) => {
     const [openlInfo, setOpenlInfo] = useState<OpenlInfo>()
 
     useEffect(() => {
-        // A failed read resolves nothing, and leaves what an earlier read found
+        // A failed read resolves nothing, and leaves what an earlier read found. A read made for the profile before
+        // answers what that profile may see, so it is dropped once the profile has changed.
+        let current = true
         const keep = <T,>(set: (value: T) => void) => (value: T | undefined) => {
-            if (value !== undefined) {
+            if (current && value !== undefined) {
                 set(value)
             }
         }
         void apiCall('/public/info/openl.json').then(keep(setOpenlInfo))
         void apiCall('/settings').then(keep(setSystemSettings))
+        return () => {
+            current = false
+        }
     }, [userProfile])
 
     const system = useMemo(() => {

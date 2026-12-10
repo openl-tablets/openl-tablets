@@ -84,4 +84,22 @@ describe('SecurityProvider', () => {
         expect(textOf('external')).toBe('true')
         expect(textOf('users')).toBe('true')
     })
+
+    it('keeps the settings read for the profile of now when a read for the profile before answers late', async () => {
+        const late: Array<() => void> = []
+        vi.mocked(apiCall).mockImplementation(url => new Promise(resolve => {
+            const early = url === '/settings' ? { supportedFeatures: { auditLog: false } } : { 'openl.version': '6.0.0' }
+            late.push(() => resolve(early))
+        }))
+        const { rerender } = render(<SecurityProvider><Shown /></SecurityProvider>)
+
+        answer({ 'openl.version': '7.0.0' }, { supportedFeatures: { auditLog: true } })
+        user.profile = { administrator: true }
+        rerender(<SecurityProvider><Shown /></SecurityProvider>)
+        expect(await screen.findByText('7.0.0')).toBeInTheDocument()
+        await act(async () => late.forEach(resolve => resolve()))
+
+        expect(textOf('version')).toBe('7.0.0')
+        expect(textOf('audit')).toBe('true')
+    })
 })
