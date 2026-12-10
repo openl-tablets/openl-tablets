@@ -618,6 +618,8 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
 * Fixed closing the trace window of one project stopping the trace of another project open in another window.
 * Fixed a project path or a repository base path holding a `.git` folder being accepted, while Git cannot store such a
   path.
+* Fixed creating a branch such as `foo` when a branch `foo/bar` exists failing in Git instead of being refused with an
+  explanation.
 
 ### OpenL Rule Services
 

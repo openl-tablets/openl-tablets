@@ -58,6 +58,9 @@ public class NewBranchValidator implements Validator {
                 } else if (newBranchName.startsWith(branch + "/")) {
                     errors.reject("branch.name.exists.1.message", new Object[]{newBranchName, branch}, null);
                     return;
+                } else if (branch.startsWith(newBranchName + "/")) {
+                    errors.reject("branch.name.exists.2.message", new Object[]{newBranchName, branch}, null);
+                    return;
                 }
             }
         } catch (IOException e) {

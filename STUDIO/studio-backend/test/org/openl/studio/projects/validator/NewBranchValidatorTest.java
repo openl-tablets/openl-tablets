@@ -106,6 +106,19 @@ class NewBranchValidatorTest extends AbstractConstraintValidatorTest {
     }
 
     @Test
+    void aBranchIsRefusedWhereAnotherOneKeepsAFolderOfItsName() throws IOException {
+        when(branchRepository.listBranches()).thenReturn(List.of("main", "foo/bar"));
+
+        var result = validateAndGetResult("foo", validator);
+        assertEquals(1, result.getGlobalErrorCount());
+        assertObjectError("""
+                Cannot create the branch 'foo' because the branch 'foo/bar' already exists.
+                Explanation: a branch 'foo/bar' can be considered as a file located in the folder 'foo'.
+                So you cannot create a branch 'foo': the folder with such name already exists.""", result.getGlobalError());
+        assertNull(validateAndGetResult("fo", validator));
+    }
+
+    @Test
     void test_validate() {
         assertNull(validateAndGetResult("foo", validator));
         assertNull(validateAndGetResult("foo/bar", validator));
