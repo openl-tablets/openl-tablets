@@ -36,6 +36,8 @@ public final class BeanOpenField extends ADefaultOpenField {
     private final @Nullable Method writeMethod;
     @Getter
     private final String contextProperty;
+    private final @Nullable MethodInvoker reader;
+    private final @Nullable MethodInvoker writer;
 
     public static void collectFields(Map<String, IOpenField> map, Class<?> c) {
         try {
@@ -104,6 +106,8 @@ public final class BeanOpenField extends ADefaultOpenField {
         this.descriptor = descriptor;
         this.readMethod = descriptor.getReadMethod();
         this.writeMethod = descriptor.getWriteMethod();
+        this.reader = readMethod == null ? null : new MethodInvoker(readMethod);
+        this.writer = writeMethod == null ? null : new MethodInvoker(writeMethod);
         ContextProperty contextPropertyAnnotation = null;
         if (this.readMethod != null) {
             contextPropertyAnnotation = this.readMethod.getAnnotation(ContextProperty.class);
@@ -118,7 +122,7 @@ public final class BeanOpenField extends ADefaultOpenField {
                 // assuming it is a non static read method.
                 return getType().nullObject();
             }
-            return readMethod.invoke(target, ArrayTool.ZERO_OBJECT);
+            return reader.invoke(target, ArrayTool.ZERO_OBJECT);
         } catch (Exception ex) {
             throw RuntimeExceptionWrapper.wrap("", ex);
         }
@@ -164,7 +168,7 @@ public final class BeanOpenField extends ADefaultOpenField {
     public void set(Object target, Object value, IRuntimeEnv env) {
         if (target != null) {
             try {
-                writeMethod.invoke(target, value);
+                writer.invoke(target, new Object[]{value});
             } catch (Exception ex) {
                 throw RuntimeExceptionWrapper.wrap("", ex);
             }

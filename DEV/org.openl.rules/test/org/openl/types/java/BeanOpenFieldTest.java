@@ -1,6 +1,8 @@
 package org.openl.types.java;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.HashMap;
@@ -32,6 +34,47 @@ class BeanOpenFieldTest {
         assertEquals(2, fieldsMap.size());
         assertTrue(fieldsMap.containsKey("FieldName"));
         assertTrue(fieldsMap.containsKey("Flag"));
+    }
+
+    /** The field reads and writes the property through its getter and setter, however often it is called. */
+    @Test
+    void readsAndWritesThePropertyOnEveryCall() {
+        var fieldsMap = new HashMap<String, IOpenField>();
+        BeanOpenField.collectFields(fieldsMap, PublicBean.class);
+        var name = fieldsMap.get("name");
+        var count = fieldsMap.get("count");
+        var bean = new PublicBean();
+
+        for (var i = 0; i < 3 * MethodInvoker.HOT_CALLS; i++) {
+            name.set(bean, "n" + i, null);
+            count.set(bean, i, null);
+            assertEquals("n" + i, name.get(bean, null));
+            assertEquals(i, count.get(bean, null));
+        }
+        assertNull(name.get(null, null));
+        assertEquals(0, count.get(null, null));
+        assertThrows(RuntimeException.class, () -> count.set(bean, null, null));
+    }
+
+    public static class PublicBean {
+        private String name;
+        private int count;
+
+        public String getName() {
+            return name;
+        }
+
+        public void setName(String name) {
+            this.name = name;
+        }
+
+        public int getCount() {
+            return count;
+        }
+
+        public void setCount(int count) {
+            this.count = count;
+        }
     }
 
     static class BeanJavaSpecification {
