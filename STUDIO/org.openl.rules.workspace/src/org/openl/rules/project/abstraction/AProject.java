@@ -74,15 +74,13 @@ public class AProject extends AProjectFolder implements IProject {
         return super.getHistoryVersion();
     }
 
-    private void resolveHistoryVersion() {
-        synchronized (this) {
-            if (historyVersionResolved) {
-                return;
-            }
-            var fileData = super.getFileData();
-            super.setHistoryVersion(fileData == null ? null : fileData.getVersion());
-            historyVersionResolved = true;
+    private synchronized void resolveHistoryVersion() {
+        if (historyVersionResolved) {
+            return;
         }
+        var fileData = super.getFileData();
+        super.setHistoryVersion(fileData == null ? null : fileData.getVersion());
+        historyVersionResolved = true;
     }
 
     @Override

@@ -706,14 +706,10 @@ public final class MappedRepository implements BranchRepository, Closeable, Fold
     }
 
     /** Builds the first mapping, unless another thread has built it meanwhile. */
+    @Locked("rebuildLock")
     private void buildFirstMapping() {
-        rebuildLock.lock();
-        try {
-            if (indexCache.get() == null) {
-                refreshMapping();
-            }
-        } finally {
-            rebuildLock.unlock();
+        if (indexCache.get() == null) {
+            refreshMapping();
         }
     }
 
@@ -1046,32 +1042,28 @@ public final class MappedRepository implements BranchRepository, Closeable, Fold
      * deleted through it, during the scan or before it started, is not told. Nothing is told by the first scan, and a
      * scan that fails changes nothing the next one is compared with.
      */
+    @Locked("rebuildLock")
     private void rebuildIndex() throws IOException {
-        rebuildLock.lock();
-        try {
-            var listener = outsideChangesListener.get();
-            ProjectIndexCache scannedOver;
-            ProjectIndex index;
-            long scan;
-            Map<String, String> scanned = Map.of();
-            do {
-                scannedOver = indexCache.get();
-                scan = scansStarted.incrementAndGet();
-                index = readExternalToInternalMap(delegate);
-                if (listener != null) {
-                    // Before the mapping in use adds the folders being saved, which the scan may not have found
-                    scanned = projectsByFolder(index);
-                }
-            } while (!publish(scannedOver, index));
+        var listener = outsideChangesListener.get();
+        ProjectIndexCache scannedOver;
+        ProjectIndex index;
+        long scan;
+        Map<String, String> scanned = Map.of();
+        do {
+            scannedOver = indexCache.get();
+            scan = scansStarted.incrementAndGet();
+            index = readExternalToInternalMap(delegate);
             if (listener != null) {
-                var changes = changesSince(scanned, scan);
-                // Told while the lock is held, so the changes of two scans are told in their order
-                if (!changes.isEmpty()) {
-                    listener.accept(changes);
-                }
+                // Before the mapping in use adds the folders being saved, which the scan may not have found
+                scanned = projectsByFolder(index);
             }
-        } finally {
-            rebuildLock.unlock();
+        } while (!publish(scannedOver, index));
+        if (listener != null) {
+            var changes = changesSince(scanned, scan);
+            // Told while the lock is held, so the changes of two scans are told in their order
+            if (!changes.isEmpty()) {
+                listener.accept(changes);
+            }
         }
     }
 
