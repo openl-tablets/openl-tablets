@@ -209,7 +209,8 @@ reconnects. Behind them:
 
 - the workspace snapshot has a trust window (5 min); an older snapshot is re-read instead of served;
 - coming back to the tab (`useWindowFocus`) re-reads quietly what outlived the window — the projects
-  list its snapshot, the open project page its detail read;
+  list its snapshot, the open project page its detail read — once per return, though the tab both shows the page
+  and focuses the window;
 - every successful mutating REST call still invalidates the snapshot locally (`openl:workspace-changed`), except
   those that change nothing a screen has read (`skipWorkspaceEvent`): a trace, a comparison, a merge check, and the
   compilation the module screen asks for on opening a module — its Refresh does announce a change;

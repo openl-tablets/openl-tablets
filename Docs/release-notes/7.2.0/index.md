@@ -72,6 +72,7 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
 * The built-in MCP server compares two versions of a long text file line by line when few lines changed, and faster; it
   answered such a file as too long to compare.
 * Comparing two long versions of a text file that differ in a few lines is faster and no longer refused as too large.
+* Coming back to the tab of OpenL Studio after a while reads the shown projects or project once rather than twice.
 
 ### OpenL Rule Services
 
