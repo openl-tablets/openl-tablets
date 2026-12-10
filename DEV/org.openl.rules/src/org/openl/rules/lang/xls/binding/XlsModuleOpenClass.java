@@ -789,16 +789,27 @@ public class XlsModuleOpenClass extends ModuleOpenClass {
         return copy;
     }
 
+    /**
+     * Refuses a custom spreadsheet result type whose name is taken by one whose bean class is already made. Such a
+     * type is registered under its name and its short name only, so only these two are looked at.
+     */
     private void validateType(IOpenClass type) {
         if (type instanceof CustomSpreadsheetResultOpenClass) {
-            for (IOpenClass t : getTypes()) {
-                if (t instanceof CustomSpreadsheetResultOpenClass csrType
-                        && Objects.equals(csrType.getName(), type.getName()) && csrType.isBeanClassInitialized()) {
+            var name = type.getName();
+            for (var key : List.of(name, shortNameOf(name))) {
+                if (findType(key) instanceof CustomSpreadsheetResultOpenClass csrType
+                        && name.equals(csrType.getName()) && csrType.isBeanClassInitialized()) {
                     throw new IllegalStateException("This module does not support adding '%s' custom spreadsheet result types. Bean class has already been initialized for existing custom spreadsheet result type.".formatted(
-                            csrType.getName()));
+                            name));
                 }
             }
         }
+    }
+
+    /** The short name of a custom spreadsheet result type, with the short prefix of its name. */
+    private static String shortNameOf(String name) {
+        return Spreadsheet.SPREADSHEETRESULT_SHORT_TYPE_PREFIX + name
+                .substring(Spreadsheet.SPREADSHEETRESULT_TYPE_PREFIX.length());
     }
 
     @Override
@@ -809,11 +820,7 @@ public class XlsModuleOpenClass extends ModuleOpenClass {
         } else {
             addType(type.getName(), type, true);
             if (type instanceof CustomSpreadsheetResultOpenClass) {
-                addType(
-                        Spreadsheet.SPREADSHEETRESULT_SHORT_TYPE_PREFIX + type.getName()
-                                .substring(Spreadsheet.SPREADSHEETRESULT_TYPE_PREFIX.length()),
-                        type,
-                        false);
+                addType(shortNameOf(type.getName()), type, false);
             } else {
                 addType(type.getJavaName(), type, false);
             }
