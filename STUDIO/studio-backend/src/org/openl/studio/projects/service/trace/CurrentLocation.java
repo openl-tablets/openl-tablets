@@ -32,6 +32,14 @@ public record CurrentLocation(LocationKind kind, int row, int column, @Nullable 
         breakpointRefs = List.copyOf(breakpointRefs);
     }
 
+    /** The key of the step at this location: its cell ref, else its step label, else the code of its kind. */
+    public String stepRef() {
+        if (ref != null) {
+            return ref;
+        }
+        return label != null ? label : kind.getCode();
+    }
+
     /** A spreadsheet cell location. */
     public static CurrentLocation cell(int row, int column) {
         return cell(row, column, null);

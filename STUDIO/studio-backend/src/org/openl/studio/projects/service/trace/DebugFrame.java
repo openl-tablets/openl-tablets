@@ -211,7 +211,7 @@ public final class DebugFrame {
         if (error == null || loc == null) {
             return;
         }
-        String ref = failingRef(loc);
+        String ref = loc.stepRef();
         if (!covered.add(ref)) {
             return;
         }
@@ -224,14 +224,6 @@ public final class DebugFrame {
             label = detailedTitles ? base + " = ERROR" : intern.apply(base);
         }
         steps.add(new CallNode.Step(intern.apply(ref), label, 0, List.copyOf(childrenOf(ref))));
-    }
-
-    /** The cell of the failing location: its cell ref, else its step label, else the location kind's code. */
-    private static String failingRef(CurrentLocation location) {
-        if (location.ref() != null) {
-            return location.ref();
-        }
-        return location.label() != null ? location.label() : location.kind().getCode();
     }
 
     /**

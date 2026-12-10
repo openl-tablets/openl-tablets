@@ -171,7 +171,7 @@ final class DebugHookImpl implements DebugHook {
         // suspension can show the results of already-executed steps.
         top.setCurrentStep(executor);
         top.setLocation(location);
-        String ref = stepRef(location);
+        String ref = location.stepRef();
         handleEvent(DebugEvent.LOCATION, top.getDepth(), top.getUri(), location, top.getName(),
                 top.getInvocationIndex());
         // Time the step around its own execution, excluding parked time, so an inefficient step that makes no
@@ -199,7 +199,7 @@ final class DebugHookImpl implements DebugHook {
         }
         if (profiling && enclosing != null) {
             // Executed inside another step's formula: leave a reference there, like the legacy nested leaf.
-            top.recordExecutedChild(stepRef(enclosing), CallNode.referenceTo(StringPool.intern(top.getUri()),
+            top.recordExecutedChild(enclosing.stepRef(), CallNode.referenceTo(StringPool.intern(top.getUri()),
                     StringPool.intern(ref), StringPool.intern(location.label())));
         }
         // This whole step — its own time plus any nested steps — is nested time for the step it ran inside.
@@ -222,18 +222,11 @@ final class DebugHookImpl implements DebugHook {
         // A formula re-read a step that already executed: leave a reference to it, like the legacy
         // ref-to-node, but only under another step — a top-level re-read adds nothing to the tree.
         var location = top.getLocation();
-        if (profiling && location != null && !stepRef(location).equals(original.ref())) {
-            top.recordExecutedChild(stepRef(location), CallNode.referenceTo(StringPool.intern(top.getUri()),
+        if (profiling && location != null && !location.stepRef().equals(original.ref())) {
+            top.recordExecutedChild(location.stepRef(), CallNode.referenceTo(StringPool.intern(top.getUri()),
                     StringPool.intern(original.ref()), StringPool.intern(original.label())));
         }
         return true;
-    }
-
-    private static String stepRef(CurrentLocation location) {
-        if (location.ref() != null) {
-            return location.ref();
-        }
-        return location.label() != null ? location.label() : location.kind().getCode();
     }
 
     /** Record a watched cell's value if this step is watched (by its name or ref), unless the cap is hit. */
@@ -280,7 +273,7 @@ final class DebugHookImpl implements DebugHook {
         // The caller and the cell it is on are captured now, before the new frame is pushed, so the
         // returning frame can be attached to the exact step that made the call.
         var parent = stack.peek();
-        String callerRef = parent == null || parent.getLocation() == null ? null : stepRef(parent.getLocation());
+        String callerRef = parent == null || parent.getLocation() == null ? null : parent.getLocation().stepRef();
         var enterNanos = System.nanoTime();
         var parkedAtEnter = parkedNanos;
         var nestedAtEnter = nestedStepNanos;

@@ -8,6 +8,8 @@ import java.util.stream.IntStream;
 
 import org.junit.jupiter.api.Test;
 
+import org.openl.studio.projects.model.trace.LocationKind;
+
 class CurrentLocationTest {
 
     @Test
@@ -44,5 +46,12 @@ class CurrentLocationTest {
     @Test
     void breakpointRefsAreEmptyForAnOperation() {
         assertEquals(List.of(), CurrentLocation.operation("ADD").breakpointRefs());
+    }
+
+    @Test
+    void theStepRefIsTheCellRefThenTheLabelThenTheKind() {
+        assertEquals("R2C3", CurrentLocation.cell(2, 3, "Total").stepRef());
+        assertEquals("Total", new CurrentLocation(LocationKind.OPERATION, -1, -1, null, "Total", List.of()).stepRef());
+        assertEquals("dtrule", CurrentLocation.dtRule(List.of()).stepRef());
     }
 }
