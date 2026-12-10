@@ -11,6 +11,9 @@ import {
     getProjectTables,
     getProjectTypes,
     getTableCopyInfo,
+    getTableInput,
+    getTableInputCase,
+    getTableInputCases,
     updateTableProperties,
 } from './tables'
 
@@ -298,5 +301,65 @@ describe('the version of the table a write is based on', () => {
 
         expect(headersOf(0)).toEqual({ 'Content-Type': 'application/json' })
         expect(headersOf(1)).toEqual({})
+    })
+})
+
+describe('a write of a table', () => {
+    beforeEach(() => {
+        vi.clearAllMocks()
+    })
+
+    it('answers the id the write gave the table, or the id it had when the write kept it', async () => {
+        mockApiCall.mockResolvedValueOnce({ id: 'renamed-id' }).mockResolvedValueOnce(null)
+
+        await expect(updateTableProperties('p1', 'table-id', [])).resolves.toBe('renamed-id')
+        await expect(applyTableActions('p1', 'table-id', [])).resolves.toBe('table-id')
+
+        expect(notification.success).toHaveBeenCalledTimes(2)
+    })
+
+    it('reports a refused write and answers that nothing was written', async () => {
+        const refused = new Error('Table is locked')
+        mockApiCall.mockRejectedValue(refused)
+
+        await expect(updateTableProperties('p1', 'table-id', [])).resolves.toBeNull()
+        await expect(applyTableActions('p1', 'table-id', [])).resolves.toBeNull()
+        await expect(deleteTable('p1', 'table-id', 'Rates')).resolves.toBe(false)
+
+        expect(vi.mocked(notifyLoadFailure).mock.calls).toEqual([
+            ['project:table_properties.save_failed', refused],
+            ['project:table_edit.save_failed', refused],
+            ['project:delete_table.delete_failed', refused],
+        ])
+        expect(notification.success).not.toHaveBeenCalled()
+    })
+})
+
+describe('the input of a table', () => {
+    beforeEach(() => {
+        vi.clearAllMocks()
+        mockApiCall.mockResolvedValue(null)
+    })
+
+    it('is read through the module it is run from', async () => {
+        await getTableInput('p1', 'T 1', { fromModule: 'Main Module' })
+        await getTableInput('p1', 'T 1')
+        await getTableInputCase('p1', 'T 1', 'case 2', { fromModule: 'Main' })
+
+        expect(mockApiCall.mock.calls.map(([url]) => url)).toEqual([
+            '/projects/p1/tables/T%201/input?fromModule=Main%20Module',
+            '/projects/p1/tables/T%201/input',
+            '/projects/p1/tables/T%201/input/cases/case%202?fromModule=Main',
+        ])
+    })
+
+    it('reads a page of cases, the first one by default, and an empty answer as no cases', async () => {
+        await expect(getTableInputCases('p1', 'T1')).resolves.toEqual({ content: [], total: 0 })
+        await getTableInputCases('p1', 'T1', { fromModule: 'Main', page: 2, size: 10 })
+
+        expect(mockApiCall.mock.calls.map(([url]) => url)).toEqual([
+            '/projects/p1/tables/T1/input/cases?page=0&size=25',
+            '/projects/p1/tables/T1/input/cases?fromModule=Main&page=2&size=10',
+        ])
     })
 })
