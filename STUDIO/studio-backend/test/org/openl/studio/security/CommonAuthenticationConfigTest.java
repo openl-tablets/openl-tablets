@@ -1,14 +1,20 @@
 package org.openl.studio.security;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
+
+import java.util.List;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.mock.web.MockHttpServletRequest;
 import org.springframework.mock.web.MockHttpServletResponse;
+import org.springframework.security.authentication.TestingAuthenticationToken;
+import org.springframework.security.core.session.SessionRegistryImpl;
 
 /**
- * Pins where a visitor is sent after signing in.
+ * Pins where a visitor is sent after signing in, and what becomes of the session a single sign-on signs in to.
  *
  * <p>The API is served by a servlet mapped at {@code /rest/*}, so a call to it arrives with {@code /rest} as
  * the servlet path and the rest as the path info — which is what the matcher reads. The WebSocket handshake is
@@ -32,6 +38,25 @@ class CommonAuthenticationConfigTest {
         // instead of a screen.
         assertNull(savedRequestFor("/rest", "/projects"), "an API call must not be remembered");
         assertNull(savedRequestFor("/ws", null), "a WebSocket handshake must not be remembered");
+    }
+
+    @Test
+    void aSingleSignOnGivesTheSessionANewIdAndRecordsIt() {
+        var registry = new SessionRegistryImpl();
+        var request = new MockHttpServletRequest("GET", "/login/oauth2/code/webstudio");
+        var session = request.getSession();
+        session.setAttribute("kept", "value");
+        var planted = session.getId();
+        var user = new TestingAuthenticationToken("jdoe", null, List.of());
+
+        config.sessionAuthenticationStrategy(registry).onAuthentication(user, request, new MockHttpServletResponse());
+
+        var signedIn = request.getSession(false);
+        assertNotNull(signedIn);
+        assertNotEquals(planted, signedIn.getId(), "the id given before the sign-in must open nothing after it");
+        assertEquals("value", signedIn.getAttribute("kept"), "the session must keep what it held");
+        assertEquals(1, registry.getAllSessions("jdoe", false).size());
+        assertEquals(signedIn.getId(), registry.getAllSessions("jdoe", false).getFirst().getSessionId());
     }
 
     private Object savedRequestFor(String servletPath, String pathInfo) {

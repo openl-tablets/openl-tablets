@@ -25,6 +25,8 @@ import org.springframework.security.web.authentication.AuthenticationSuccessHand
 import org.springframework.security.web.authentication.HttpStatusEntryPoint;
 import org.springframework.security.web.authentication.SavedRequestAwareAuthenticationSuccessHandler;
 import org.springframework.security.web.authentication.logout.LogoutSuccessEventPublishingLogoutHandler;
+import org.springframework.security.web.authentication.session.ChangeSessionIdAuthenticationStrategy;
+import org.springframework.security.web.authentication.session.CompositeSessionAuthenticationStrategy;
 import org.springframework.security.web.authentication.session.RegisterSessionAuthenticationStrategy;
 import org.springframework.security.web.authentication.session.SessionAuthenticationStrategy;
 import org.springframework.security.web.context.HttpSessionSecurityContextRepository;
@@ -111,9 +113,17 @@ public class CommonAuthenticationConfig {
         return cache;
     }
 
+    /**
+     * Prepares the browser session of a single sign-on for the signed-in user, as the login form does.
+     *
+     * <p>The session gets a new id, so an id a visitor was given before signing in, or that someone else planted in
+     * the browser, opens nothing once the user has signed in. The session keeps what it held. Then the session is
+     * recorded as one of the user's sessions.
+     */
     @Bean
     public SessionAuthenticationStrategy sessionAuthenticationStrategy(SessionRegistry sessionRegistry) {
-        return new RegisterSessionAuthenticationStrategy(sessionRegistry);
+        return new CompositeSessionAuthenticationStrategy(List.of(new ChangeSessionIdAuthenticationStrategy(),
+                new RegisterSessionAuthenticationStrategy(sessionRegistry)));
     }
 
     @Bean
