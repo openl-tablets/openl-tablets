@@ -217,8 +217,7 @@ public class PrepareDeploymentBomMojo extends AbstractMojo {
             return basedir.resolve(configured.getValue().trim());
         }
         var javaSources = member.getBuild() == null ? null : member.getBuild().getSourceDirectory();
-        var sources = javaSources == null ? basedir.resolve("src/main/java") : basedir.resolve(javaSources);
-        return sources.resolveSibling("openl");
+        return basedir.resolve(javaSources == null ? "src/main/java" : javaSources).resolveSibling("openl");
     }
 
     /**
