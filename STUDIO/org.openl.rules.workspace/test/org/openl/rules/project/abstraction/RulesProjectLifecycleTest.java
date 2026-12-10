@@ -101,6 +101,18 @@ class RulesProjectLifecycleTest {
     }
 
     @Test
+    void theLocalFolderIsKnownWhileTheProjectIsOpened() throws Exception {
+        var project = createProject();
+        assertNull(project.getLocalFolder(), "A project that is not opened has no folder of its own.");
+
+        project.open();
+        assertEquals(userDir.resolve(PROJECT), project.getLocalFolder());
+
+        project.close();
+        assertNull(project.getLocalFolder(), "The folder of a closed project is deleted.");
+    }
+
+    @Test
     void editingIsTrackedWithoutTouchingTheRecord() throws Exception {
         var project = createProject();
         project.open();

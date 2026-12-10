@@ -100,16 +100,7 @@ public class ProjectDescriptorValidator implements Validator {
                                                         @Nullable ProjectDescriptor stored,
                                                         Collection<String> writtenWith) {
         var written = writtenWith.stream().map(FileNameFormatter::normalizePath).collect(Collectors.toSet());
-        return new ProjectDescriptorValidator(localProjectFolder(project), stored, written);
-    }
-
-    private static @Nullable Path localProjectFolder(RulesProject project) {
-        var localFolderName = project.getLocalFolderName();
-        if (localFolderName == null) {
-            return null;
-        }
-        var folder = project.getLocalRepository().getRoot().resolve(localFolderName);
-        return Files.isDirectory(folder) ? folder : null;
+        return new ProjectDescriptorValidator(project.getLocalFolder(), stored, written);
     }
 
     @Override

@@ -4,7 +4,6 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
-import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.LinkedHashMap;
@@ -278,7 +277,7 @@ public class ProjectOpenApiGenerationService {
      * repository behind the reader's back.
      */
     private ProjectModel readSpecification(RulesProject project, String path) {
-        var folder = localFolder(project);
+        var folder = project.getLocalFolder();
         if (folder == null) {
             throw new ConflictException("projects.openapi.not-checked-out.message");
         }
@@ -292,15 +291,6 @@ public class ProjectOpenApiGenerationService {
             // The cause says why the file cannot be read, for a caller that logs the conflict.
             throw new ConflictException("projects.openapi.specification-unreadable.message", path).causedBy(e);
         }
-    }
-
-    private static @Nullable Path localFolder(RulesProject project) {
-        var name = project.getLocalFolderName();
-        if (name == null) {
-            return null;
-        }
-        var folder = project.getLocalRepository().getRoot().resolve(name).normalize();
-        return Files.isDirectory(folder) ? folder : null;
     }
 
     /** A generated file, made in full before anything is written. */

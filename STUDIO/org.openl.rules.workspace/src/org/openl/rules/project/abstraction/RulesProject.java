@@ -913,6 +913,19 @@ public class RulesProject extends UserWorkspaceProject {
         return id;
     }
 
+    /**
+     * The folder the project is opened in.
+     *
+     * @return the folder, or {@code null} when the project is not opened or its folder does not exist
+     */
+    public @Nullable Path getLocalFolder() {
+        if (localFolderName == null) {
+            return null;
+        }
+        var folder = localRepository.getRoot().resolve(localFolderName).normalize();
+        return Files.isDirectory(folder) ? folder : null;
+    }
+
     @Override
     public String getRealPath() {
         if (isLocalOnly()) {

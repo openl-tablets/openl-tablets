@@ -92,7 +92,7 @@ class ProjectDescriptorWriteValidationTest {
         when(localRepository.getRoot()).thenReturn(workspace);
         when(project.getLocalRepository()).thenReturn(localRepository);
         when(project.getLocalFolderName()).thenReturn("Project1");
-        Files.createDirectory(workspace.resolve("Project1"));
+        when(project.getLocalFolder()).thenReturn(Files.createDirectory(workspace.resolve("Project1")));
 
         AclProjectsHelper acl = mock(AclProjectsHelper.class);
         when(acl.hasPermission(any(AProject.class), any())).thenReturn(true);

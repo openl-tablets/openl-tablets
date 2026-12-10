@@ -32,7 +32,6 @@ import org.springframework.mock.env.MockEnvironment;
 import org.springframework.validation.BeanPropertyBindingResult;
 
 import org.openl.rules.project.abstraction.RulesProject;
-import org.openl.rules.project.impl.local.LocalRepository;
 import org.openl.rules.project.model.Module;
 import org.openl.rules.project.model.ProjectDescriptor;
 import org.openl.rules.project.model.RulesDeploy;
@@ -338,10 +337,7 @@ class ProjectOpenApiGenerationServiceTest {
     private static RulesProject checkedOut(RulesProject project, Path workspace) throws IOException {
         var folder = Files.createDirectories(workspace.resolve("Rating"));
         Files.copy(Path.of("test-resources/openapi-import/no-descriptor/openapi.json"), folder.resolve("openapi.json"));
-        var repository = mock(LocalRepository.class);
-        when(repository.getRoot()).thenReturn(workspace);
-        when(project.getLocalRepository()).thenReturn(repository);
-        when(project.getLocalFolderName()).thenReturn("Rating");
+        when(project.getLocalFolder()).thenReturn(folder);
         return project;
     }
 
