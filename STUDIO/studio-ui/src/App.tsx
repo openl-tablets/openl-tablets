@@ -43,9 +43,14 @@ const goToSignIn = (loginPage: string) => {
 }
 
 function App() {
-    const { showLogin } = useAppStore()
-    const { fetchUserProfile, isLoggedIn, userProfile } = useUserStore()
-    const { initializeWebSocket, cleanupWebSocket } = useNotificationStore()
+    // Each part is read on its own: the root drawn on a whole store would be drawn again, and every screen with it, on
+    // each change of the loading overlay or of the notification.
+    const showLogin = useAppStore(state => state.showLogin)
+    const fetchUserProfile = useUserStore(state => state.fetchUserProfile)
+    const isLoggedIn = useUserStore(state => state.isLoggedIn)
+    const userProfile = useUserStore(state => state.userProfile)
+    const initializeWebSocket = useNotificationStore(state => state.initializeWebSocket)
+    const cleanupWebSocket = useNotificationStore(state => state.cleanupWebSocket)
 
     const loginPage = `${CONFIG.CONTEXT}/login`
     const leavesForSignIn = showLogin && location.pathname !== loginPage
@@ -55,7 +60,7 @@ function App() {
         setupGlobalErrorHandling()
 
         void fetchUserProfile()
-    }, [])
+    }, [fetchUserProfile])
 
     useEffect(() => {
         const navigateFromResults = (event: Event) => {

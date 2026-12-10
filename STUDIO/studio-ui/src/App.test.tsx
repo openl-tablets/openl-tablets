@@ -25,18 +25,21 @@ const appState = vi.hoisted(() => ({
     cleanupWebSocket: vi.fn(),
 }))
 
-vi.mock('store', () => ({
-    useAppStore: () => ({ showLogin: appState.showLogin }),
-    useUserStore: () => ({
-        fetchUserProfile: appState.fetchUserProfile,
-        isLoggedIn: appState.isLoggedIn,
-        userProfile: appState.userProfile,
-    }),
-    useNotificationStore: () => ({
-        initializeWebSocket: appState.initializeWebSocket,
-        cleanupWebSocket: appState.cleanupWebSocket,
-    }),
-}))
+vi.mock('store', () => {
+    const storeOf = <T,>(state: () => T) => <U,>(select: (current: T) => U): U => select(state())
+    return {
+        useAppStore: storeOf(() => ({ showLogin: appState.showLogin })),
+        useUserStore: storeOf(() => ({
+            fetchUserProfile: appState.fetchUserProfile,
+            isLoggedIn: appState.isLoggedIn,
+            userProfile: appState.userProfile,
+        })),
+        useNotificationStore: storeOf(() => ({
+            initializeWebSocket: appState.initializeWebSocket,
+            cleanupWebSocket: appState.cleanupWebSocket,
+        })),
+    }
+})
 
 vi.mock('antd', () => ({
     App: ({ children }: { children: React.ReactNode }) => <>{children}</>,

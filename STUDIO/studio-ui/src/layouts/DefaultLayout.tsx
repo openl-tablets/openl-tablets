@@ -25,7 +25,11 @@ import ServerError from 'pages/500'
 const { Content: AntContent } = Layout
 
 export const DefaultLayout = () => {
-    const { showForbidden, showNotFound, showServerError, setShowForbidden, setShowNotFound, setShowServerError } = useAppStore()
+    // Each flag is read on its own: a layout drawn on the whole store would be drawn again, with the header and every
+    // dialog host, whenever the loading overlay is shown or hidden.
+    const showForbidden = useAppStore(state => state.showForbidden)
+    const showNotFound = useAppStore(state => state.showNotFound)
+    const showServerError = useAppStore(state => state.showServerError)
     const location = useLocation()
     const { token } = theme.useToken()
     const layoutStyle: React.CSSProperties = { backgroundColor: token.colorBgContainer }
@@ -35,6 +39,7 @@ export const DefaultLayout = () => {
 
     React.useEffect(() => {
         if (showForbidden || showNotFound || showServerError) {
+            const { setShowForbidden, setShowNotFound, setShowServerError } = useAppStore.getState()
             setShowForbidden(false)
             setShowNotFound(false)
             setShowServerError(false)
