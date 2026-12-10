@@ -5,7 +5,6 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
 import java.util.Objects;
-import java.util.Set;
 
 import lombok.Getter;
 import org.apache.commons.lang3.ArrayUtils;
@@ -16,6 +15,7 @@ import org.openl.OpenL;
 import org.openl.binding.IBindingContext;
 import org.openl.binding.impl.cast.IOpenCast;
 import org.openl.domain.EnumDomain;
+import org.openl.rules.binding.RuleRowHelper;
 import org.openl.rules.convertor.IObjectToDataConvertor;
 import org.openl.rules.convertor.ObjectToDataConvertorFactory;
 import org.openl.rules.helpers.ArraySplitter;
@@ -285,13 +285,7 @@ public class ForeignKeyColumnDescriptor extends ColumnDescriptor {
             }
 
             var componentType = fieldType.getAggregateInfo().getComponentType(fieldType);
-            var ary = fieldType.getAggregateInfo().makeIndexedAggregate(componentType, values.size());
-
-            for (var i = 0; i < values.size(); i++) {
-                Array.set(ary, i, values.get(i));
-            }
-
-            result = ary;
+            result = RuleRowHelper.makeAggregate(fieldType, componentType, values);
         }
 
         return result;
@@ -460,32 +454,13 @@ public class ForeignKeyColumnDescriptor extends ColumnDescriptor {
         }
     }
 
-    @SuppressWarnings("unchecked")
+    /** The values, each cast when a cast is given, collected into an array or a collection of the field type. */
     private static Object makeAggregate(IOpenClass fieldType,
                                         IOpenClass componentType,
                                         List<Object> values,
-                                        IOpenCast cast) {
-        var size = values.size();
-        var v = fieldType.getAggregateInfo().makeIndexedAggregate(componentType, size);
-
-        // Populate result array with values.
-        //
-        var isList = ClassUtils.isAssignable(fieldType.getInstanceClass(), List.class);
-        var isSet = ClassUtils.isAssignable(fieldType.getInstanceClass(), Set.class);
-        for (var i = 0; i < size; i++) {
-            var value = values.get(i);
-            if (cast != null) {
-                value = cast.convert(value);
-            }
-            if (isList) {
-                ((List<Object>) v).set(i, value);
-            } else if (isSet) {
-                ((Set<Object>) v).add(value);
-            } else {
-                Array.set(v, i, value);
-            }
-        }
-        return v;
+                                        @Nullable IOpenCast cast) {
+        var converted = cast == null ? values : values.stream().map(cast::convert).toList();
+        return RuleRowHelper.makeAggregate(fieldType, componentType, converted);
     }
 
     private IOpenClass getComponentType(IOpenClass fieldType) {
@@ -531,6 +506,7 @@ public class ForeignKeyColumnDescriptor extends ColumnDescriptor {
     /**
      * Adds the values referenced by a row of the cell to the array or the collection of the field.
      */
+    @SuppressWarnings("unchecked")
     private void addValuesByForeignKey(Object target,
                                        ILogicalTable logicalTable,
                                        IBindingContext cxt,
@@ -548,37 +524,33 @@ public class ForeignKeyColumnDescriptor extends ColumnDescriptor {
             // a line without keys defines no element
             return;
         }
-        var componentType = getComponentType(fieldType);
         var currentValue = getField().get(target, env);
-        var isList = ClassUtils.isAssignable(fieldType.getInstanceClass(), List.class);
-        var isSet = ClassUtils.isAssignable(fieldType.getInstanceClass(), Set.class);
-        var isArray = !isList && !isSet;
-        var shift = 0;
         Object v;
-        if (currentValue == null) {
-            int size = isArray ? values.size() : 0;
-            v = fieldType.getAggregateInfo().makeIndexedAggregate(componentType, size);
+        if (!ClassUtils.isAssignable(fieldType.getInstanceClass(), Collection.class)) {
+            v = withValues(currentValue, values, getComponentType(fieldType), fieldType);
+        } else if (currentValue == null) {
+            v = RuleRowHelper.makeAggregate(fieldType, getComponentType(fieldType), values);
         } else {
-            if (isArray) {
-                shift = Array.getLength(currentValue);
-                var size = values.size() + shift;
-                v = fieldType.getAggregateInfo().makeIndexedAggregate(componentType, size);
-                System.arraycopy(currentValue, 0, v, 0, shift);
-            } else {
-                v = currentValue;
-            }
-        }
-        for (var j = 0; j < values.size(); j++) {
-            var value = values.get(j);
-            if (isList) {
-                ((List<Object>) v).add(value);
-            } else if (isSet) {
-                ((Set<Object>) v).add(value);
-            } else {
-                Array.set(v, j + shift, value);
-            }
+            ((Collection<Object>) currentValue).addAll(values);
+            v = currentValue;
         }
         getField().set(target, v, env);
+    }
+
+    /** A new array of the elements of the given one, if any, followed by the values. */
+    private static Object withValues(@Nullable Object array,
+                                     List<Object> values,
+                                     IOpenClass componentType,
+                                     IOpenClass fieldType) {
+        var shift = array == null ? 0 : Array.getLength(array);
+        var v = fieldType.getAggregateInfo().makeIndexedAggregate(componentType, shift + values.size());
+        if (array != null) {
+            System.arraycopy(array, 0, v, 0, shift);
+        }
+        for (var j = 0; j < values.size(); j++) {
+            Array.set(v, j + shift, values.get(j));
+        }
+        return v;
     }
 
     private int getForeignKeyIndex(ITable foreignTable) {
