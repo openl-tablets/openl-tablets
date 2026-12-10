@@ -15,8 +15,6 @@ import javax.xml.stream.XMLStreamConstants;
 import javax.xml.stream.XMLStreamException;
 import javax.xml.stream.XMLStreamReader;
 
-import lombok.AccessLevel;
-import lombok.RequiredArgsConstructor;
 import org.apache.poi.ooxml.POIXMLTypeLoader;
 import org.apache.poi.openxml4j.exceptions.InvalidFormatException;
 import org.apache.poi.openxml4j.exceptions.OpenXML4JException;
@@ -28,6 +26,7 @@ import org.apache.poi.ss.util.CellAddress;
 import org.apache.poi.util.XMLHelper;
 import org.apache.poi.xssf.eventusermodel.XSSFReader;
 import org.apache.poi.xssf.model.CommentsTable;
+import org.apache.poi.xssf.model.SharedStrings;
 import org.apache.poi.xssf.model.StylesTable;
 import org.apache.poi.xssf.model.ThemesTable;
 import org.apache.poi.xssf.usermodel.XSSFRelation;
@@ -69,6 +68,10 @@ public class SAXReader implements ExcelReader {
     private boolean use1904Windowing;
     private List<SAXSheetDescriptor> sheets;
     private MinimalStyleTable styleTable;
+    /** The shared strings of the workbook, read once for all its sheets. */
+    private @Nullable SharedStrings sharedStrings;
+    /** The workbook, opened once for all the reads of this reader and closed with it. */
+    private @Nullable OPCPackage pkg;
 
     public SAXReader(String fileName) {
         this.fileName = fileName;
@@ -86,14 +89,13 @@ public class SAXReader implements ExcelReader {
     @Override
     public List<SheetDescriptor> getSheets() {
         if (sheets == null) {
-            try (ReadOnlyOPCPackage pkg = ReadOnlyOPCPackage.open(fileName)) {
-
+            try {
                 XMLReader parser = XMLHelper.newXMLReader();
                 var handler = new WorkbookHandler();
                 parser.setContentHandler(handler);
 
                 // process the first sheet
-                var r = new XSSFReader(pkg.pck);
+                var r = new XSSFReader(pkg());
                 try (var workbookData = r.getWorkbookData()) {
                     parser.parse(new InputSource(workbookData));
                 }
@@ -112,13 +114,16 @@ public class SAXReader implements ExcelReader {
     @Override
     public Object[][] getCells(SheetDescriptor sheet) {
         var saxSheet = (SAXSheetDescriptor) sheet;
-        try (ReadOnlyOPCPackage pkg = ReadOnlyOPCPackage.open(fileName)) {
-            var r = new XSSFReader(pkg.pck);
+        try {
+            var r = new XSSFReader(pkg());
 
-            initializeNeededData(r, pkg.pck);
+            initializeNeededData(r);
 
             XMLReader parser = XMLHelper.newXMLReader();
-            var handler = new SheetHandler(r.getSharedStringsTable(),
+            if (sharedStrings == null) {
+                sharedStrings = r.getSharedStringsTable();
+            }
+            var handler = new SheetHandler(sharedStrings,
                     use1904Windowing,
                     styleTable,
                     parserDateUtil);
@@ -151,11 +156,11 @@ public class SAXReader implements ExcelReader {
     @Override
     public TableStyles getTableStyles(SheetDescriptor sheet, IGridRegion tableRegion) {
         var saxSheet = (SAXSheetDescriptor) sheet;
-        try (ReadOnlyOPCPackage pkg = ReadOnlyOPCPackage.open(fileName)) {
+        try {
 
-            var r = new XSSFReader(pkg.pck);
+            var r = new XSSFReader(pkg());
 
-            initializeNeededData(r, pkg.pck);
+            initializeNeededData(r);
 
             XMLReader parser = XMLHelper.newXMLReader();
             var styleIndexHandler = new StyleIndexHandler(tableRegion, saxSheet.getIndex());
@@ -169,7 +174,7 @@ public class SAXReader implements ExcelReader {
             return new SAXTableStyles(tableRegion,
                     styleIndexHandler.getCellIndexes(),
                     stylesTable,
-                    getSheetComments(pkg.pck, saxSheet),
+                    getSheetComments(pkg(), saxSheet),
                     styleIndexHandler.getFormulas(),
                     readTextRuns(r, stylesTable, styleIndexHandler.getSharedStrings()));
         } catch (IOException | OpenXML4JException | SAXException | ParserConfigurationException e) {
@@ -246,7 +251,13 @@ public class SAXReader implements ExcelReader {
 
     @Override
     public void close() {
+        if (pkg != null) {
+            // Closing a package saves it, which a package open to read refuses: it is reverted instead
+            pkg.revert();
+            pkg = null;
+        }
         styleTable = null;
+        sharedStrings = null;
         sheets = null;
         use1904Windowing = false;
 
@@ -255,19 +266,19 @@ public class SAXReader implements ExcelReader {
         parserDateUtil.reset();
     }
 
-    private void initializeNeededData(XSSFReader r, OPCPackage pkg) {
+    private void initializeNeededData(XSSFReader r) throws InvalidFormatException {
         // Ensure that needed settings were read from workbook and styles files
         if (sheets == null) {
             getSheets();
         }
 
         if (styleTable == null) {
-            parseStyles(r, pkg);
+            parseStyles(r, pkg());
         }
     }
 
-    private void parseStyles(XSSFReader r, OPCPackage pkg) {
-        var parts = pkg.getPartsByContentType(XSSFRelation.STYLES.getContentType());
+    private void parseStyles(XSSFReader r, OPCPackage opc) {
+        var parts = opc.getPartsByContentType(XSSFRelation.STYLES.getContentType());
         if (parts.isEmpty()) {
             return;
         }
@@ -283,23 +294,23 @@ public class SAXReader implements ExcelReader {
         }
     }
 
-    private CommentsTable getSheetComments(OPCPackage pkg, SAXSheetDescriptor sheet) {
+    private CommentsTable getSheetComments(OPCPackage opc, SAXSheetDescriptor sheet) {
         try {
             // Get workbook part
-            var workbookRel = pkg.getRelationshipsByType(PackageRelationshipTypes.CORE_DOCUMENT)
+            var workbookRel = opc.getRelationshipsByType(PackageRelationshipTypes.CORE_DOCUMENT)
                     .getRelationship(0);
-            var workbookPart = pkg.getPart(workbookRel);
+            var workbookPart = opc.getPart(workbookRel);
 
             // Find sheet part by relation id
             var sheetRel = workbookPart.getRelationship(sheet.getRelationId());
-            var sheetPart = pkg.getPart(PackagingURIHelper.createPartName(sheetRel.getTargetURI()));
+            var sheetPart = opc.getPart(PackagingURIHelper.createPartName(sheetRel.getTargetURI()));
 
             var commentRelList = sheetPart
                     .getRelationshipsByType(XSSFRelation.SHEET_COMMENTS.getRelation());
             if (!commentRelList.isEmpty()) {
                 // Comments have only one relationship
                 var commentRel = commentRelList.getRelationship(0);
-                var commentPart = pkg.getPart(PackagingURIHelper.createPartName(commentRel.getTargetURI()));
+                var commentPart = opc.getPart(PackagingURIHelper.createPartName(commentRel.getTargetURI()));
 
                 return new CommentsTable(commentPart);
             }
@@ -310,22 +321,10 @@ public class SAXReader implements ExcelReader {
         }
     }
 
-    @RequiredArgsConstructor(access = AccessLevel.PRIVATE)
-    private static final class ReadOnlyOPCPackage implements AutoCloseable {
-        final OPCPackage pck;
-
-        static ReadOnlyOPCPackage open(String fileName) throws InvalidFormatException {
-            OPCPackage pck = OPCPackage.open(fileName, PackageAccess.READ);
-            return new ReadOnlyOPCPackage(pck);
+    private OPCPackage pkg() throws InvalidFormatException {
+        if (pkg == null) {
+            pkg = OPCPackage.open(fileName, PackageAccess.READ);
         }
-
-        @Override
-        public void close() {
-            // OPCPackage implementation makes SAVE on close() method. It is unacceptable for the READ only package.
-            // Instead, it is required to call revert() for the READ only package.
-            // On the other side it is easy to use try-with-resource to close a stream.
-            // So to achieve it we wrap OPCPackage to call revert() on close().
-            pck.revert();
-        }
+        return pkg;
     }
 }
