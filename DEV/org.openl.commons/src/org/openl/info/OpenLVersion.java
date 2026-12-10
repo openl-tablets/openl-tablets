@@ -13,7 +13,7 @@ import java.util.Map;
 import java.util.Random;
 
 import lombok.Getter;
-import org.slf4j.LoggerFactory;
+import lombok.extern.slf4j.Slf4j;
 
 import org.openl.util.PropertiesUtils;
 
@@ -22,6 +22,7 @@ import org.openl.util.PropertiesUtils;
  *
  * @author Yury Molchan
  */
+@Slf4j
 public final class OpenLVersion {
 
     private OpenLVersion() {
@@ -46,7 +47,7 @@ public final class OpenLVersion {
         try {
             PropertiesUtils.load(OpenLVersion.class.getResource("openl.version.properties"), props::put);
         } catch (Exception t) {
-            LoggerFactory.getLogger(OpenLVersion.class).warn("openl.version.properties is not found.", t);
+            log.warn("openl.version.properties is not found.", t);
         }
         SITE_URL = props.getOrDefault("openl.url", "??");
         VERSION = props.getOrDefault("openl.version", "???");
@@ -78,7 +79,7 @@ public final class OpenLVersion {
         try {
             resources = OpenLVersion.class.getClassLoader().getResources("build-info.properties");
         } catch (IOException e) {
-            LoggerFactory.getLogger(OpenLVersion.class).warn("Failed to load 'buildInfo.properties' file.", e);
+            log.warn("Failed to load 'buildInfo.properties' file.", e);
         }
         if (resources != null) {
             while (resources.hasMoreElements()) {
@@ -86,7 +87,7 @@ public final class OpenLVersion {
                 try {
                     PropertiesUtils.load(resource, props::put);
                 } catch (IOException t) {
-                    LoggerFactory.getLogger(OpenLVersion.class).warn("Failed to load '{}' file.", resource, t);
+                    log.warn("Failed to load '{}' file.", resource, t);
                 }
             }
         }

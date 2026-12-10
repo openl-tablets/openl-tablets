@@ -17,13 +17,14 @@ import java.util.Collection;
 import java.util.List;
 
 import lombok.Getter;
-import org.slf4j.LoggerFactory;
+import lombok.extern.slf4j.Slf4j;
 
 /**
  * A set of methods to work with a file system.
  *
  * @author Yury Molchan
  */
+@Slf4j
 public final class FileUtils {
 
     private FileUtils() {
@@ -240,7 +241,7 @@ public final class FileUtils {
 
         // Try to preserve file date
         if (!destDir.setLastModified(srcDir.lastModified())) {
-            LoggerFactory.getLogger(FileUtils.class).warn("Failed to set modified time to file '{}'.", destDir);
+            log.warn("Failed to set modified time to file '{}'.", destDir);
         }
     }
 
@@ -282,7 +283,7 @@ public final class FileUtils {
         }
         // Try to preserve file date
         if (!destFile.setLastModified(srcFile.lastModified())) {
-            LoggerFactory.getLogger(FileUtils.class).warn("Failed to set modified time to file '{}'.", destFile);
+            log.warn("Failed to set modified time to file '{}'.", destFile);
         }
     }
 
