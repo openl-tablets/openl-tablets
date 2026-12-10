@@ -132,19 +132,8 @@ public class CollectResponseMessageOutInterceptor extends AbstractPhaseIntercept
             if (w2 == null) {
                 w2 = (StringWriter) out;
             }
-            var ct = (String) message.get(Message.CONTENT_TYPE);
-            try {
-                var builder = buffer.getPayload();
-                // Just transform the XML message when the cos has content
-                builder.append(w2.getBuffer());
-            } catch (Exception e) {
-                log.debug(IGNORED_ERROR, e);
-            }
-            var id = (String) message.getExchange().get(CollectRequestMessageInInterceptor.ID_KEY);
-            var loggingMessage = new LoggingMessage(null, id);
-            loggingMessage.getContentType().append(ct);
-            loggingMessage.getPayload().append(buffer);
-            handleMessage(loggingMessage);
+            buffer.getPayload().append(w2.getBuffer());
+            handleMessage(buffer);
             message.setContent(Writer.class, out);
             super.close();
         }

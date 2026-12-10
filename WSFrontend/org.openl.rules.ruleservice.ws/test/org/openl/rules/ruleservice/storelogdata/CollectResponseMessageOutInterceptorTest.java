@@ -117,7 +117,9 @@ class CollectResponseMessageOutInterceptorTest {
         }
 
         assertEquals(BODY, target.toString());
-        assertTrue(payload(manager).contains(BODY), payload(manager));
+        // the stored response is the body itself, as for a response written as bytes
+        assertEquals(BODY, payload(manager));
+        assertEquals("application/json", manager.stored.getFirst().getContentType().toString());
         assertSame(target, message.getContent(Writer.class));
     }
 

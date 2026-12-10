@@ -682,6 +682,8 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
 * Fixed OpenL Rule Services stopped in a servlet container leaving the thread that stores the data of calls running.
 * Fixed an unexpected failure of storing a request log in the background printed to the standard error stream instead of
   the log.
+* Fixed the request log storing a response written as text with the log headings, the address and the content type
+  around its body.
 
 ### OpenL Maven Plugin
 
