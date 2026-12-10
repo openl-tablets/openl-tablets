@@ -580,6 +580,8 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
   generation, and a failed migration of a project replacing the page with an error page instead of telling it there.
 * Fixed the table graph naming the business dimensions of a table as another project names them when it was opened for
   that project just before.
+* Fixed a failed read of the project templates in the New Project dialog replacing the Projects page with an error page
+  instead of offering no template.
 
 ### OpenL Rule Services
 

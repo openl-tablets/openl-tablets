@@ -276,9 +276,12 @@ export interface ProjectTemplateGroup {
     templates: string[]
 }
 
-/** List the available project templates (bundled + custom), grouped by category. */
+/**
+ * List the available project templates (bundled + custom), grouped by category. A failed read is the New Project
+ * dialog's to handle, which offers no template then.
+ */
 export async function getProjectTemplates(): Promise<ProjectTemplateGroup[]> {
-    const response = await apiCall('/repos/project-templates', undefined, { throwError: true })
+    const response = await apiCall('/repos/project-templates', undefined, LOCAL_LOAD_API_OPTIONS)
     return asArray(response)
 }
 

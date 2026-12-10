@@ -331,7 +331,8 @@ describe('getProjects', () => {
         vi.mocked(apiCall).mockResolvedValue([])
 
         await getProjectTemplates()
-        expect(apiCall).toHaveBeenCalledWith('/repos/project-templates', undefined, { throwError: true })
+        expect(apiCall).toHaveBeenCalledWith('/repos/project-templates', undefined,
+            { throwError: true, suppressErrorPages: true })
     })
 
     it('downloads project archives', async () => {
