@@ -6,6 +6,11 @@ import static org.junit.jupiter.api.Assertions.assertNotSame;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
+import java.util.concurrent.TimeUnit;
+
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 
@@ -66,5 +71,35 @@ class StringPoolTest {
         assertTrue(StringPool.STRING_POOL.containsKey("intern2"), "String pool has not strong referenced string");
         assertFalse(StringPool.STRING_POOL.containsKey("intern3"), "String pool has garbage collected string");
         str.isEmpty(); // Strong Reference for IBM's JDK
+    }
+
+    @Test
+    void testManyThreadsShareOneInstance() throws Exception {
+        var threads = 8;
+        var values = 20_000;
+        var results = new String[threads][values];
+        var start = new CountDownLatch(1);
+        try (var executor = Executors.newFixedThreadPool(threads)) {
+            var futures = new Future<?>[threads];
+            for (var t = 0; t < threads; t++) {
+                var row = results[t];
+                futures[t] = executor.submit(() -> {
+                    start.await();
+                    for (var i = 0; i < values; i++) {
+                        row[i] = StringPool.intern("value" + i);
+                    }
+                    return null;
+                });
+            }
+            start.countDown();
+            for (var future : futures) {
+                future.get(1, TimeUnit.MINUTES);
+            }
+        }
+        for (var i = 0; i < values; i++) {
+            for (var t = 1; t < threads; t++) {
+                assertSame(results[0][i], results[t][i], "Threads got different instances of one string");
+            }
+        }
     }
 }

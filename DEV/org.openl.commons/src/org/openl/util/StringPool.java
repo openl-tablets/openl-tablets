@@ -3,11 +3,13 @@ package org.openl.util;
 import java.lang.ref.WeakReference;
 import java.util.WeakHashMap;
 
+import lombok.Synchronized;
+
 /**
  * A cache pool for strings. This util is a replacement for Java's String.intern() but it does not use Perm Gen. All
  * strings in this pool are weak referenced, so they can be garbage collected.
  * <p>
- * Note that this implementation is synchronized.
+ * The pool may be used from many threads at once.
  *
  * @author Yury Mmolchan
  */
@@ -26,34 +28,17 @@ public final class StringPool {
      *
      * @see String#intern()
      */
+    @Synchronized("STRING_POOL")
     public static String intern(String value) {
         if (value == null) {
             return null;
         }
-        WeakReference<String> ref = STRING_POOL.get(value);
-        // Return from the pool if the value exists.
-        if (ref != null) {
-            var cached = ref.get();
-            if (cached != null) {
-                return cached;
-            }
-        }
-
-        synchronized (STRING_POOL) {
-            ref = STRING_POOL.put(value, new WeakReference<>(value));
-            // Return the placed value if it is absent in the pool.
-            if (ref == null) {
-                return value;
-            }
-            var cached = ref.get();
-            if (cached == null) {
-                return value;
-            }
-
-            // Another thread has placed the value the first, so we have to
-            // restore this value in the pool.
-            STRING_POOL.put(cached, ref);
+        var ref = STRING_POOL.get(value);
+        var cached = ref == null ? null : ref.get();
+        if (cached != null) {
             return cached;
         }
+        STRING_POOL.put(value, new WeakReference<>(value));
+        return value;
     }
 }
