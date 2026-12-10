@@ -12,6 +12,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.introspect.BeanPropertyDefinition;
 import com.github.victools.jsonschema.generator.CustomDefinition;
 import com.github.victools.jsonschema.generator.CustomDefinitionProviderV2;
+import com.github.victools.jsonschema.generator.MemberScope;
 import com.github.victools.jsonschema.generator.SchemaGenerationContext;
 import com.github.victools.jsonschema.generator.SchemaKeyword;
 import lombok.RequiredArgsConstructor;
@@ -98,7 +99,9 @@ public class JacksonBeanSchemaProvider implements CustomDefinitionProviderV2 {
             if (getter != null) {
                 // The getter is described the way a getter is: with the annotations the bean generator wrote on it,
                 // such as the values a vocabulary cell allows.
-                var getterSchema = context.createStandardDefinitionReference(typeContext.createMethodScope(getter, members), null);
+                var getterScope = typeContext.createMethodScope(getter,
+                        new MemberScope.DeclarationDetails(getter.getDeclaringType(), members));
+                var getterSchema = context.createStandardDefinitionReference(getterScope, null);
                 propertiesNode.set(propertyName, getterSchema);
             } else if (propertyType != null) {
                 // Recursively generate schema for property type using victools
