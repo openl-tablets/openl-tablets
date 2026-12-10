@@ -66,7 +66,7 @@ public class PrepareDeploymentBomMojo extends AbstractMojo {
     public static final String GOAL_NAME = "prepare-bom";
 
     /** Maven classifier attached to the BOM artifact. Forms part of the consumer-facing coordinates. */
-    public static final String DEPLOYMENT_BOM_CLASSIFIER = "deployment-bom";
+    private static final String DEPLOYMENT_BOM_CLASSIFIER = "deployment-bom";
 
     /** File name written under {@code target/}. */
     static final String GENERATED_FILE_NAME_SUFFIX = "-deployment-bom.pom";

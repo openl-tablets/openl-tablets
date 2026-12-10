@@ -31,7 +31,7 @@ public final class OpenLPackagings {
     public static final String OPENL_PACKAGING = "openl";
 
     /** Maven {@code <packaging>} value for an OpenL project that bundles compiled Java alongside rules. */
-    public static final String OPENL_JAR_PACKAGING = "openl-jar";
+    static final String OPENL_JAR_PACKAGING = "openl-jar";
 
     /** Maven {@code <dependency><type>} value for {@link #OPENL_PACKAGING} artefacts. */
     public static final String ZIP_DEPENDENCY_TYPE = "zip";
@@ -58,7 +58,7 @@ public final class OpenLPackagings {
     public static final String FLATTEN_MIN_VERSION = "1.6.0";
 
     /** File name of the materialised install/deploy pom for a pom-less OpenL project (lives in {@code target/}). */
-    public static final String INSTALL_POM_FILE_NAME = "openl-pom.xml";
+    static final String INSTALL_POM_FILE_NAME = "openl-pom.xml";
 
     /**
      * Writes a pom-less project's install/deploy pom into {@code targetDir}: the raw model stripped of
@@ -122,7 +122,7 @@ public final class OpenLPackagings {
      * Maps OpenL packaging to its Maven dependency type: {@code openl} → {@code zip}, {@code openl-jar} →
      * {@code jar}. Returns {@link #ZIP_DEPENDENCY_TYPE} for any other packaging.
      */
-    public static String dependencyType(String packaging) {
+    static String dependencyType(String packaging) {
         return OPENL_JAR_PACKAGING.equals(packaging) ? JAR_DEPENDENCY_TYPE : ZIP_DEPENDENCY_TYPE;
     }
 
@@ -158,7 +158,7 @@ public final class OpenLPackagings {
      * the signal to suppress the auto-attached {@code *-deployment.zip}. Returns {@code false} when the file
      * is missing or declares any publisher.
      */
-    public static boolean hasEmptyPublishers(Path basedir) {
+    static boolean hasEmptyPublishers(Path basedir) {
         var rulesDeploy = RulesDeploy.read(basedir);
         return rulesDeploy != null
                 && rulesDeploy.getPublishers() != null

@@ -55,7 +55,7 @@ public final class PackageMojo extends BaseOpenLMojo {
 
     private static final String DEPLOYMENT_YAML = "deployment.yaml";
     /** Classifier of the auto-attached deployment artifact; consumed by {@code PrepareDeploymentBomMojo}. */
-    public static final String DEPLOYMENT_CLASSIFIER = "deployment";
+    static final String DEPLOYMENT_CLASSIFIER = "deployment";
     /** Classifier of the auto-attached archive with the tests; skipped by {@code DeployMojo}. */
     static final String TESTS_CLASSIFIER = "tests";
     /** Folder of the project that holds the test modules, packaged into the {@code tests} artifact. */
