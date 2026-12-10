@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
@@ -19,8 +20,11 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.zip.ZipEntry;
+import java.util.zip.ZipInputStream;
 import java.util.zip.ZipOutputStream;
 
 import org.junit.jupiter.api.Test;
@@ -142,6 +146,37 @@ class AProjectTest {
 
         assertEquals(1, opened.size());
         assertTrue(opened.getFirst().closed, "The file read before the failure is left open");
+    }
+
+    /** A folder project copied into a repository of archives is stored as one archive of its files, of its size. */
+    @Test
+    void aFolderProjectIsArchivedWithItsSize() throws Exception {
+        var source = workspace(sourceRoot);
+        save(source, "Source/first.txt", "first");
+        save(source, "Source/nested/second.txt", "second");
+        var target = mock(Repository.class);
+        when(target.supports()).thenReturn(new FeaturesBuilder(target).build());
+        var stored = new ByteArrayOutputStream();
+        var storedSize = new long[1];
+        when(target.save(any(FileData.class), any(InputStream.class))).thenAnswer(invocation -> {
+            FileData data = invocation.getArgument(0);
+            storedSize[0] = data.getSize();
+            invocation.<InputStream>getArgument(1).transferTo(stored);
+            return data;
+        });
+        var archiveData = new FileData();
+        archiveData.setName("Archive");
+
+        new AProject(target, archiveData).update(new AProject(source, "Source"), null);
+
+        assertEquals(stored.size(), storedSize[0]);
+        var entries = new HashMap<String, String>();
+        try (var zip = new ZipInputStream(new ByteArrayInputStream(stored.toByteArray()))) {
+            for (var entry = zip.getNextEntry(); entry != null; entry = zip.getNextEntry()) {
+                entries.put(entry.getName(), new String(zip.readAllBytes(), StandardCharsets.UTF_8));
+            }
+        }
+        assertEquals(Map.of("first.txt", "first", "nested/second.txt", "second"), entries);
     }
 
     /** A stream that tells whether it was closed. */

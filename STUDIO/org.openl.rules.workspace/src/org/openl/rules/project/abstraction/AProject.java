@@ -1,10 +1,9 @@
 package org.openl.rules.project.abstraction;
 
-import java.io.ByteArrayInputStream;
-import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.UncheckedIOException;
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -492,11 +491,14 @@ public class AProject extends AProjectFolder implements IProject {
         }
     }
 
-    /** Archives the files of the folder project into this one. The content of every file is closed whatever happens. */
+    /**
+     * Archives the files of the folder project into this one. The archive is written to a temporary file, not kept in
+     * memory. The content of every file is closed whatever happens.
+     */
     private void transformAndArchive(AProject projectFrom, CommonUser user) throws ProjectException {
         var fileData = getFileData();
-        var out = new ByteArrayOutputStream();
         List<FileItem> changes = new ArrayList<>();
+        Path archive = null;
         try {
             for (AProjectArtefact artefact : projectFrom.getArtefacts()) {
                 writeArtefact(changes, artefact);
@@ -506,7 +508,8 @@ public class AProject extends AProjectFolder implements IProject {
                 changes = getResourceTransformer().transformChangedFiles(null, changes);
             }
 
-            try (var zipOutputStream = new ZipOutputStream(out)) {
+            archive = FileUtils.createPrivateTempFile("openl-project", ".zip");
+            try (var zipOutputStream = new ZipOutputStream(Files.newOutputStream(archive))) {
                 for (FileItem file : changes) {
                     zipOutputStream.putNextEntry(new ZipEntry(file.getData().getName()));
 
@@ -519,12 +522,15 @@ public class AProject extends AProjectFolder implements IProject {
             }
 
             fileData.setAuthor(user == null ? null : user.getUserInfo());
-            fileData.setSize(out.size());
-            setFileData(store(getRepository(), fileData, new ByteArrayInputStream(out.toByteArray())));
+            fileData.setSize(Files.size(archive));
+            try (var content = Files.newInputStream(archive)) {
+                setFileData(store(getRepository(), fileData, content));
+            }
         } catch (IOException e) {
             throw new ProjectException(e.getMessage(), e);
         } finally {
             changes.forEach(change -> IOUtils.closeQuietly(change.getStream()));
+            FileUtils.deleteQuietly(archive);
         }
     }
 

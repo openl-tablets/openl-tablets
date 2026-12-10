@@ -44,6 +44,7 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
 * Saving the groups of a user takes one database query instead of one per group.
 * Reading projects and deployments from an AWS S3 repository takes less processor time.
 * Reading an earlier version of a file from an AWS S3 repository sends one request less.
+* Copying or deploying a large project into a repository that keeps projects as archives takes less memory.
 
 ### OpenL Rule Services
 
