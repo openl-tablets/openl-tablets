@@ -151,4 +151,32 @@ describe('LocalChangesView', () => {
         expect(await screen.findByText('browser.local_history.empty')).toBeInTheDocument()
         expect(screen.queryByTestId('compare-local-history')).toBeNull()
     })
+
+    it('says the history could not be read in place of the list', async () => {
+        vi.mocked(getLocalHistory).mockRejectedValue(new Error('Module is gone'))
+
+        render(<LocalChangesView moduleName="Pricing" onRestored={vi.fn()} projectId="p1" />)
+
+        expect(await screen.findByRole('alert')).toHaveTextContent('browser.local_history.load_failed')
+        expect(screen.queryByText('browser.local_history.empty')).toBeNull()
+        expect(screen.queryByTestId('compare-local-history')).toBeNull()
+    })
+
+    it('tells why a version was not restored, and leaves the module as it is', async () => {
+        vi.mocked(restoreLocalHistory).mockRejectedValue(new Error('Module is locked'))
+        const onRestored = vi.fn()
+        render(<LocalChangesView moduleName="Pricing" onRestored={onRestored} projectId="p1" />)
+        await screen.findByText(yesterday)
+
+        await userEvent.click(screen.getAllByRole('link', { name: 'browser.local_history.restore' })[0]!)
+        await userEvent.click(screen.getByText('confirm restore'))
+
+        await waitFor(() => expect(notification.error).toHaveBeenCalledWith({
+            title: 'browser.local_history.restore_failed',
+            description: 'Module is locked',
+        }))
+        expect(screen.queryByRole('dialog')).toBeNull()
+        expect(onRestored).not.toHaveBeenCalled()
+        expect(getLocalHistory).toHaveBeenCalledOnce()
+    })
 })
