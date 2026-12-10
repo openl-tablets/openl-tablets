@@ -536,6 +536,8 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
   another site after the sign-in.
 * Fixed a signed-in user being able to show any text as the notification of an administrator on the screens of all
   users, and to listen to the session messages of another user whose session id was known.
+* Fixed the value choices of a cell formatted as a fraction in Excel, which showed a number between -1 and 1, such as
+  0.5, by its denominator only.
 
 ### OpenL Rule Services
 

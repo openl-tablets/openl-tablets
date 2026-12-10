@@ -38,17 +38,7 @@ class XlsNumberFormatter implements IFormatter {
             return null;
         }
 
-        var doubleValue = number.doubleValue();
-        var formattedDate = dataFormatter.formatRawCellContents(doubleValue, formatIndex, format);
-
-        if (format.startsWith("# ?/") || format.startsWith("# ??/") || format.startsWith("# ???/")) {
-            if (doubleValue < 1 && doubleValue > 0) {
-                formattedDate = formattedDate.substring(2);
-            } else if (doubleValue < 0 && doubleValue > -1) {
-                formattedDate = "-" + formattedDate.substring(3);
-            }
-        }
-        return formattedDate;
+        return dataFormatter.formatRawCellContents(number.doubleValue(), formatIndex, format);
     }
 
     @Override
