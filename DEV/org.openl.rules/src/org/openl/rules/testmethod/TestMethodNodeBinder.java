@@ -138,6 +138,11 @@ public class TestMethodNodeBinder extends DataNodeBinder {
             String moduleName = methodName.substring(1, d - 1);
             methodName = methodName.substring(d + 1);
             IOpenField moduleField = bindingContext.findVar(ISyntaxConstants.THIS_NAMESPACE, moduleName, true);
+            if (moduleField == null) {
+                throw SyntaxNodeExceptionUtils.createError(
+                        MessageUtils.getTableNotFoundErrorMessage(parsedHeader[TESTED_METHOD_INDEX].getOriginalText()),
+                        parsedHeader[TESTED_METHOD_INDEX]);
+            }
             moduleToSearch = moduleField.getType();
         }
         // A name in back quotes, such as a keyword of BEX like `and`, names the table without them

@@ -184,6 +184,8 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
 * Fixed rare failures of the first calls of a module that ran at the same time and converted a value to a datatype, or
   called a rule that was not called before.
 * Fixed the error of a text that is not a Boolean value reading "Cannon convert" instead of "Cannot convert".
+* Fixed a Test table of a rule in a module that is not found, such as ``Test `Unknown`.calc``, reporting "The element is
+  null." instead of the table that is not found.
 
 ### Server Locale and Charset
 
