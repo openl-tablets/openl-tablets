@@ -53,12 +53,20 @@ import org.openl.rules.serialization.ProjectJacksonObjectMapperFactoryBean;
 @Slf4j
 public final class KafkaService implements Runnable {
 
-    private static final ThreadPoolExecutor executor = new ThreadPoolExecutor(
+    /**
+     * Calls the services for the records of every topic. Its threads end when no record has come for a while, so they
+     * do not keep the application in memory after it is stopped.
+     */
+    static final ThreadPoolExecutor executor = new ThreadPoolExecutor(
             Runtime.getRuntime().availableProcessors(),
             Runtime.getRuntime().availableProcessors() * 2,
             60L,
             TimeUnit.SECONDS,
             new LinkedBlockingQueue<>());
+
+    static {
+        executor.allowCoreThreadTimeOut(true);
+    }
 
 
     private volatile boolean flag = true;

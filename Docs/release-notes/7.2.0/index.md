@@ -607,6 +607,7 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
 * Fixed the default record of a call being stored to the database although a store-log advice ignores it with
   `StoreLogDataHolder.get().ignore(DefaultEntity.class)`.
 * Fixed an undeployed service staying in memory because its OpenAPI schema had been generated.
+* Fixed OpenL Rule Services stopped in a servlet container leaving the threads that served Kafka records running.
 
 ### OpenL Maven Plugin
 

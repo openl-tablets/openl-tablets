@@ -1,6 +1,7 @@
 package org.openl.rules.ruleservice.kafka.publish;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
@@ -87,5 +88,11 @@ class KafkaServiceTest {
         } finally {
             level.setInt(logger, previous);
         }
+    }
+
+    @Test
+    void recordThreadsEndWhenIdle() {
+        // Kept once no service runs, they would keep the application in memory after it is stopped
+        assertTrue(KafkaService.executor.allowsCoreThreadTimeOut());
     }
 }
