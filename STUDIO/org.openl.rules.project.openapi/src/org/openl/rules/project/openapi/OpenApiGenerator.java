@@ -152,6 +152,8 @@ public final class OpenApiGenerator {
             }
             throw new OpenApiGenerationException("Interface or abstract class is expected for annotation template class '%s', but class is found.".formatted(
                     templateClassName));
+        } catch (OpenApiGenerationException e) {
+            throw e;
         } catch (Exception | NoClassDefFoundError e) {
             throw new OpenApiGenerationException(
                     "An error is occurred during loading or applying annotation template class '%s'.%s".formatted(

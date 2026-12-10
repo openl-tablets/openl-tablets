@@ -504,6 +504,8 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
 * Fixed OpenL Studio reloading twice after its settings changed, which signed the users out and recorded the restart in
   the audit log a second time.
 * Fixed the memory of a compiled project growing with each edit of a table that combines spreadsheet results.
+* Fixed the error of generating an OpenAPI file for a project whose annotation template class is neither an interface
+  nor an abstract class repeating the class name in a second, misleading message.
 
 ### OpenL Rule Services
 

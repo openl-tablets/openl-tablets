@@ -39,6 +39,15 @@ class OpenApiGeneratorServiceClassTest {
     }
 
     @Test
+    void namesAnAnnotationTemplateClassThatIsNeitherInterfaceNorAbstract() {
+        var e = assertThrows(OpenApiGenerationException.class,
+                () -> generate("<annotationTemplateClassName>java.lang.String</annotationTemplateClassName>"));
+
+        assertEquals("Interface or abstract class is expected for annotation template class 'java.lang.String', but"
+                + " class is found.", e.getMessage());
+    }
+
+    @Test
     void namesARootClassOfTheDataBindingThatIsNotFound() {
         var e = assertThrows(OpenApiGenerationException.class, () -> generate("""
                 <configuration>
