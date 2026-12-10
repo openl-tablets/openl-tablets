@@ -1,6 +1,7 @@
 package org.openl.rules.maven;
 
 import java.util.HashSet;
+import java.util.Locale;
 import java.util.Set;
 import java.util.regex.Pattern;
 
@@ -15,7 +16,8 @@ import org.openl.rules.testmethod.TestSuiteMethod;
  * of compilation, so it is not used. A name written by the author is kept as it is, {@code $} included.
  *
  * <p>Two tables of a module that would get the same name are told apart by a number from 2 on:
- * {@code SayHelloTest-2}. A report never overwrites another one of the same run.
+ * {@code SayHelloTest-2}, as are two names that differ in case only. A report never overwrites another one of the same
+ * run.
  *
  * @author Yury Molchan
  */
@@ -40,7 +42,8 @@ class ReportNames {
         var name = isUnnamed(test) ? test.getTestedMethod().getName() + "Test" : test.getName();
         var suite = "OpenL." + test.getModuleName() + "." + name;
         var unique = suite;
-        for (var i = 2; !taken.add(unique); i++) {
+        // Names that differ in case only are one file on Windows and macOS
+        for (var i = 2; !taken.add(unique.toLowerCase(Locale.ROOT)); i++) {
             unique = suite + "-" + i;
         }
         return unique;

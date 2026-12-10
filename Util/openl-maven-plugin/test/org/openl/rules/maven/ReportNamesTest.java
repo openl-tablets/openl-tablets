@@ -74,4 +74,14 @@ class ReportNamesTest {
         assertEquals("OpenL.Other.SayHelloTest", names.of(unnamed("Other", "SayHello$Test$0", "SayHello")));
         assertEquals("OpenL.Other.SayHelloTest-2", names.of(named("Other", "SayHelloTest")));
     }
+
+    @Test
+    void neverGivesTwoTestsNamesThatDifferInCaseOnly() {
+        // Windows and macOS keep one file for both, so the report of the second test would replace the first one
+        var names = new ReportNames();
+
+        assertEquals("OpenL.Main.PremiumTest", names.of(named("Main", "PremiumTest")));
+        assertEquals("OpenL.Main.premiumTest-2", names.of(named("Main", "premiumTest")));
+        assertEquals("OpenL.main.PremiumTest-3", names.of(named("main", "PremiumTest")));
+    }
 }

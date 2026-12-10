@@ -719,3 +719,5 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
   declares an encoding other than UTF-8.
 * Fixed packaging of a project with `META-INF/MANIFEST.MF` among its resources failing with a duplicate entry error;
   that manifest now becomes the manifest of the classes jar.
+* Fixed the report of a Test table replacing the report of another one whose name differs in case only, on Windows and
+  macOS.

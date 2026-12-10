@@ -80,7 +80,9 @@ The `test` goal writes one report of each format in `reportsFormat` (`junit4`, `
 under that name. A Test table without one, such as `Test SayHello`, is reported under the name of the table it tests
 followed by `Test`: `SayHelloTest`, then `SayHelloTest-2` and so on when the module has several. Any table whose name
 a table of the same module reported before it already took gets such a number, even a table named by its author:
-a Test table named `SayHelloTest` next to `Test SayHello` can be reported as `SayHelloTest-2`.
+a Test table named `SayHelloTest` next to `Test SayHello` can be reported as `SayHelloTest-2`. Names that differ in
+case only count as taken too, as Windows and macOS keep one file for both: `sayHelloTest` after `SayHelloTest` is
+reported as `sayHelloTest-2`.
 
 ## Skipping tests
 
