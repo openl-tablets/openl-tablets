@@ -3,16 +3,20 @@ package org.openl.rules.webstudio.dependencies;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assumptions.assumeFalse;
+import static org.junit.jupiter.api.Assumptions.assumeTrue;
 
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.attribute.FileTime;
+import java.nio.file.attribute.PosixFilePermissions;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
 import java.time.ZoneOffset;
 import java.util.List;
+import java.util.Set;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -183,6 +187,23 @@ class LocalMavenRepositoryTest {
     }
 
     /** A version OpenL Studio downloaded at the given time: a jar of the given size, and the mark of its use. */
+    @Test
+    void aFolderThatCannotBeReadLeavesTheOtherVersionsCleaned() throws IOException {
+        assumeTrue(root.getFileSystem().supportedFileAttributeViews().contains("posix"));
+        var stale = version("com/example/stale/1.0.0", 200, NOW.minus(Duration.ofDays(31)));
+        var locked = Files.createDirectories(root.resolve("org/locked"));
+        Files.setPosixFilePermissions(locked, Set.of());
+        try {
+            // A run as root reads the folder anyway
+            assumeFalse(Files.isReadable(locked));
+
+            assertEquals(new LocalMavenRepository.Removal(1, 200), repository.clean(MONTH, 0, List.of()));
+            assertFalse(Files.exists(stale));
+        } finally {
+            Files.setPosixFilePermissions(locked, PosixFilePermissions.fromString("rwx------"));
+        }
+    }
+
     private Path version(String path, int bytes, Instant downloaded) throws IOException {
         var folder = foreignVersion(path);
         var jar = folder.resolve(jarName(path));

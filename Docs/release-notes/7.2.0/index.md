@@ -481,6 +481,8 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
   design repository.
 * Fixed a user not being able to sign in when the identity provider reported one of the user's groups twice.
 * Fixed the pages no longer refreshing on the changes of a workspace when a folder of the workspaces could not be read.
+* Fixed the downloaded Maven dependencies never being removed when a folder of the local Maven repository could not be
+  read.
 
 ### OpenL Rule Services
 

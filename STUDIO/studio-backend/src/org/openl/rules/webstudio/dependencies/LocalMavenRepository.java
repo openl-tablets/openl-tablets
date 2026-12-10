@@ -2,9 +2,12 @@ package org.openl.rules.webstudio.dependencies;
 
 import java.io.IOException;
 import java.io.UncheckedIOException;
+import java.nio.file.FileVisitResult;
 import java.nio.file.Files;
 import java.nio.file.NoSuchFileException;
 import java.nio.file.Path;
+import java.nio.file.SimpleFileVisitor;
+import java.nio.file.attribute.BasicFileAttributes;
 import java.nio.file.attribute.FileTime;
 import java.time.Clock;
 import java.time.Duration;
@@ -160,19 +163,36 @@ final class LocalMavenRepository {
         }
     }
 
-    /** Every version OpenL Studio has downloaded or used: a folder holding the marker. */
+    /**
+     * Every version OpenL Studio has downloaded or used: a folder holding the marker.
+     *
+     * <p>A folder that cannot be read is left out, with the versions inside it: the others are found all the same.
+     */
     private List<Version> versions() {
         if (!Files.isDirectory(root)) {
             return List.of();
         }
-        try (var files = Files.walk(root)) {
-            return files.filter(file -> LAST_USED.equals(String.valueOf(file.getFileName())))
-                    .map(marker -> new Version(marker.getParent(), modified(marker)))
-                    .toList();
-        } catch (IOException | UncheckedIOException e) {
+        var versions = new ArrayList<Version>();
+        try {
+            Files.walkFileTree(root, new SimpleFileVisitor<>() {
+                @Override
+                public FileVisitResult visitFile(Path file, BasicFileAttributes attributes) {
+                    if (LAST_USED.equals(String.valueOf(file.getFileName()))) {
+                        versions.add(new Version(file.getParent(), modified(file)));
+                    }
+                    return FileVisitResult.CONTINUE;
+                }
+
+                @Override
+                public FileVisitResult visitFileFailed(Path file, IOException e) {
+                    log.debug("Cannot read '{}' of the local Maven repository.", file, e);
+                    return FileVisitResult.CONTINUE;
+                }
+            });
+        } catch (IOException e) {
             log.warn("Cannot read the local Maven repository '{}'.", root, e);
-            return List.of();
         }
+        return versions;
     }
 
     private static Instant modified(Path file) {
