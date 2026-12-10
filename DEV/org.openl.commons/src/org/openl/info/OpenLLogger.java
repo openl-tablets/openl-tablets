@@ -8,6 +8,7 @@ import java.lang.reflect.Array;
 import java.net.URI;
 import java.net.URL;
 import java.util.Collection;
+import java.util.Locale;
 import java.util.Map;
 import javax.naming.NamingException;
 
@@ -106,31 +107,47 @@ abstract class OpenLLogger {
         }
     }
 
+    /**
+     * Logs the settings of a bean: its properties that can be both read and written.
+     *
+     * <p>A property that cannot be written is no setting, and its getter may do more than read, such as
+     * {@code getConnection()} of a data source opening a connection. The value of a secret, such as a password, is
+     * masked without being read.
+     */
     private void logBeanProperties(Object value) {
         BeanInfo bi;
         try {
-            bi = Introspector.getBeanInfo(value.getClass());
+            bi = Introspector.getBeanInfo(value.getClass(), Object.class);
         } catch (Exception e) {
             return;
         }
-        var pds = bi.getPropertyDescriptors();
-        for (PropertyDescriptor pd : pds) {
-            var propName = pd.getName();
-            if ("class".equals(propName)) {
-                continue;
+        for (PropertyDescriptor pd : bi.getPropertyDescriptors()) {
+            if (pd.getWriteMethod() != null) {
+                logBeanProperty(value, pd);
             }
+        }
+    }
+
+    private void logBeanProperty(Object value, PropertyDescriptor pd) {
+        var propName = pd.getName();
+        var readMethod = pd.getReadMethod();
+        if (isSecret(propName)) {
+            log("    {} = ********", propName);
+        } else if (readMethod == null) {
+            log("    {} = <no access>", propName);
+        } else {
             try {
-                var readMethod = pd.getReadMethod();
-                if (readMethod != null) {
-                    var propValue = readMethod.invoke(value);
-                    logSimpleObject("    {} = {}", propName, propValue);
-                } else {
-                    log("    {} = <no access>", propName);
-                }
+                logSimpleObject("    {} = {}", propName, readMethod.invoke(value));
             } catch (Exception ex) {
                 log("    {} = <exception>", propName);
             }
         }
+    }
+
+    private static boolean isSecret(String propName) {
+        var name = propName.toLowerCase(Locale.ROOT);
+        return name.contains("password") || name.contains("secret") || name.contains("credential")
+                || name.contains("token");
     }
 
     private boolean isSimpleType(Object o) {

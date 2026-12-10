@@ -515,6 +515,8 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
   saved.
 * Fixed the beans of the Spring configuration of a project, with their threads and connections, staying alive after its
   service failed to deploy because an interceptor could not be created.
+* Fixed the start-up log with OPENL_INFO=all writing the password of a JNDI data source and opening a database
+  connection it never closed.
 
 ### OpenL Maven Plugin
 
