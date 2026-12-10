@@ -489,6 +489,8 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
 * Fixed the OpenAPI generation failing for a service whose annotation template puts the Swagger `@Parameter` annotation
   on a method or a parameter.
 * Fixed requests failing when they ran while their service was removed from the deployment repository.
+* Fixed an uploaded archive writing outside its deployment folder when its project name, deployment name or service
+  version held a path such as `../`; such an archive is now refused.
 
 ### OpenL Maven Plugin
 

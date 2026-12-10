@@ -306,6 +306,49 @@ class RulesDeployerServiceTest {
         assertEquals("deploy/customName/customName", fileDataCaptor.getValue().getName());
     }
 
+    @Test
+    void namesThatLeaveTheDeploymentFolderAreRefused() throws Exception {
+        init(false);
+        for (var descriptor : List.of("<project><name>../escaped</name></project>",
+                "<project><name>a/b</name></project>",
+                "<project><name>..</name></project>")) {
+            var archive = archive("rules.xml", descriptor);
+            var e = assertThrows(IllegalArgumentException.class, () -> deployer.deploy("customName", archive, true));
+            assertTrue(e.getMessage().startsWith("Invalid deployment or project name"), e.getMessage());
+        }
+        var versioned = archive("rules-deploy.xml", "<rules-deploy><version>1/../../escaped</version></rules-deploy>");
+        assertThrows(IllegalArgumentException.class, () -> deployer.deploy("customName", versioned, true));
+        verify(mockedDeployRepo, never()).save(any(FileData.class), any(InputStream.class));
+    }
+
+    @Test
+    void deploymentNameThatLeavesTheDeploymentFolderIsRefused() throws Exception {
+        initWithFolders(false);
+        var archive = new ByteArrayOutputStream();
+        try (var zip = new ZipOutputStream(archive)) {
+            zip.putNextEntry(new ZipEntry("deployment.yaml"));
+            zip.write("name: ../escaped".getBytes(UTF_8));
+            zip.putNextEntry(new ZipEntry("project1/Rules.xlsx"));
+            zip.write(new byte[]{1});
+        }
+        var in = new ByteArrayInputStream(archive.toByteArray());
+
+        assertThrows(IllegalArgumentException.class, () -> deployer.deploy("customName", in, true));
+        verify(mockedDeployRepo, never()).save(any(FileData.class), any(), any());
+    }
+
+    /** An archive of a project of one rules file and the given descriptor. */
+    private static InputStream archive(String descriptorName, String descriptor) throws IOException {
+        var archive = new ByteArrayOutputStream();
+        try (var zip = new ZipOutputStream(archive)) {
+            zip.putNextEntry(new ZipEntry(descriptorName));
+            zip.write(descriptor.getBytes(UTF_8));
+            zip.putNextEntry(new ZipEntry("Rules.xlsx"));
+            zip.write(new byte[]{1});
+        }
+        return new ByteArrayInputStream(archive.toByteArray());
+    }
+
     private void assertEPBDS_10894() throws IOException {
         List<FileItem> actualFileItems = catchDeployFileItems();
         final var baseDeploymentPath = DEPLOY_PATH + "EPBDS-10894_yaml_project/";

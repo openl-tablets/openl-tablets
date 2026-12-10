@@ -313,6 +313,7 @@ public class RulesDeployerService implements Closeable {
                                     String deploymentName) throws IOException {
 
         if (deployRepo.supports().folders()) {
+            checkFolderName(deploymentName);
             if (!ignoreIfExists && isRulesDeployed(deploymentName)) {
                 log.info("Module '{}' is skipped for deploy because it has been already deployed.", deploymentName);
                 return;
@@ -436,6 +437,8 @@ public class RulesDeployerService implements Closeable {
         if (apiVersion.isPresent()) {
             deploymentName += API_VERSION_SEPARATOR + apiVersion.get();
         }
+        checkFolderName(deploymentName);
+        checkFolderName(projectName);
 
         if (!ignoreIfExists && isRulesDeployed(deploymentName)) {
             log.info("Module '{}' is skipped for deploy because it has been already deployed.", deploymentName);
@@ -446,6 +449,18 @@ public class RulesDeployerService implements Closeable {
         dest.setName(name + '/' + projectName);
         dest.setAuthor(new UserInfo(DEFAULT_AUTHOR_NAME));
         return Optional.of(dest);
+    }
+
+    /**
+     * Refuses a name of a deployment or of a project that is not the name of a single folder, so the archive cannot
+     * place its content elsewhere in the repository.
+     *
+     * @throws IllegalArgumentException when the name is empty, is {@code .} or {@code ..}, or has a path separator
+     */
+    private static void checkFolderName(String name) {
+        if (name.isEmpty() || ".".equals(name) || "..".equals(name) || name.contains("/") || name.contains("\\")) {
+            throw new IllegalArgumentException("Invalid deployment or project name '%s'.".formatted(name));
+        }
     }
 
     private boolean isRulesDeployed(String deploymentName) throws IOException {
