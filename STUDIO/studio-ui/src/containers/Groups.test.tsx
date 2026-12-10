@@ -1,6 +1,8 @@
-import { act, render, screen, waitFor } from '@testing-library/react'
+import { act, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import { Modal } from 'antd'
 import { GroupsContext } from 'contexts/GroupsContext'
+import { apiCall } from 'services'
 import { searchFor, searchScope } from '../testing/search'
 
 vi.mock('services', async () => ({
@@ -146,5 +148,30 @@ describe('Groups', () => {
         searchFor('')
         expect(screen.getByText('Viewers')).toBeInTheDocument()
         expect(screen.getByText('Administrators')).toBeInTheDocument()
+    })
+
+    it('deletes a group once asked, and reads the groups again', async () => {
+        const reloadGroups = vi.fn()
+        vi.mocked(apiCall).mockResolvedValue(true)
+        renderGroups({ groups: { reloadGroups } })
+
+        const row = screen.getByText('Viewers').closest('tr')!
+        await userEvent.click(within(row).getByRole('button', { name: 'delete' }))
+        expect(apiCall).not.toHaveBeenCalled()
+        await act(async () => {
+            vi.mocked(Modal.confirm).mock.calls[0]![0].onOk!()
+        })
+
+        expect(apiCall).toHaveBeenCalledWith('/admin/management/groups/2', { method: 'DELETE' })
+        await waitFor(() => expect(reloadGroups).toHaveBeenCalledOnce())
+    })
+
+    it('opens the drawer of the group picked to edit', async () => {
+        renderGroups()
+
+        const row = screen.getByText('Viewers').closest('tr')!
+        await userEvent.click(within(row).getByRole('button', { name: 'edit' }))
+
+        expect(screen.getByTestId('edit-drawer')).toHaveAttribute('data-open', 'true')
     })
 })
