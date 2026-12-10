@@ -418,6 +418,20 @@ public class ProjectJacksonObjectMapperFactoryBean {
                                        String rootName,
                                        String kind,
                                        JsonInclude.Include include) {
+        var key = new MixInKey(originalMixInClass.getName(), rootName, kind, include);
+        return GeneratedMixIns.get(getClassLoader(),
+                key,
+                () -> generateMixInClass(originalMixInClass, rootName, kind, include));
+    }
+
+    /** What a mix-in class with a root name and an inclusion is generated from, by names. */
+    private record MixInKey(String mixIn, String rootName, String kind, JsonInclude.Include include) {
+    }
+
+    private Class<?> generateMixInClass(Class<?> originalMixInClass,
+                                        String rootName,
+                                        String kind,
+                                        JsonInclude.Include include) {
         var className = originalMixInClass.getName() + "$EnhancedMixInClassFor" + kind + "$" + incrementer
                 .getAndIncrement();
         var classWriter = new ClassWriter(0);

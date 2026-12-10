@@ -116,17 +116,48 @@ public class JacksonObjectMapperFactoryBean {
                 parentTypeClass = x;
             }
         }
-        String className = classFor.getName() + "$EnhancedMixInClassWithSubTypes$" + incrementer.getAndIncrement();
-        ClassWriter classWriter = new ClassWriter(0);
         var resolvedTypingPropertyName = DefaultTypingMode.DISABLED.equals(getDefaultTypingMode())
                 ? null
                 : resolveTypingPropertyName();
+        var key = new SubtypeMixInKey(classFor.getName(),
+                originalClass.getName(),
+                parentTypeClass == null ? null : parentTypeClass.getName(),
+                subTypeClasses.stream().map(Class::getName).sorted().toList(),
+                getJsonTypeInfoId(),
+                resolvedTypingPropertyName);
+        var mixInClass = originalClass;
+        var parentClass = parentTypeClass;
+        return GeneratedMixIns.get(classLoader, key, () -> generateMixInClassWithSubTypes(classFor,
+                mixInClass,
+                parentClass,
+                subTypeClasses,
+                resolvedTypingPropertyName,
+                classLoader));
+    }
+
+    /** What a mix-in class with the subtypes of a type is generated from, by names. */
+    private record SubtypeMixInKey(String type,
+                                   String mixIn,
+                                   String parentType,
+                                   List<String> subTypes,
+                                   JsonTypeInfo.Id jsonTypeInfoId,
+                                   String typingPropertyName) {
+    }
+
+    private Class<?> generateMixInClassWithSubTypes(Class<?> classFor,
+                                                    Class<?> originalClass,
+                                                    Class<?> parentTypeClass,
+                                                    List<Class<?>> subTypeClasses,
+                                                    String typingPropertyName,
+                                                    ClassLoader classLoader) {
+        String className = classFor.getName() + "$EnhancedMixInClassWithSubTypes$" + incrementer.getAndIncrement();
+        ClassWriter classWriter = new ClassWriter(0);
         ClassVisitor classVisitor = new SubtypeMixInClassWriter(classWriter,
                 originalClass,
                 parentTypeClass,
                 subTypeClasses.toArray(new Class<?>[0]),
                 getJsonTypeInfoId(),
-                resolvedTypingPropertyName);
+                typingPropertyName);
         InterfaceTransformer transformer = new InterfaceTransformer(originalClass, className);
         transformer.accept(classVisitor);
         classWriter.visitEnd();

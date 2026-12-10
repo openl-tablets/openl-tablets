@@ -55,6 +55,8 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
 * The versions of the projects of a repository with a long history are indexed faster, and the design revisions of the
   deployed projects are found faster.
 * Merging Excel files whose sheets have many cells and many styles is much faster.
+* Running, tracing and benchmarking rules no longer take more memory with every call until the project is compiled
+  again.
 
 ### OpenL Rule Services
 

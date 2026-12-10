@@ -3,16 +3,23 @@ package org.openl.rules.serialization.jackson;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNotSame;
+import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.IOException;
 import java.util.Date;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Locale;
+import java.util.Set;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.exc.InvalidTypeIdException;
 import org.junit.jupiter.api.Test;
 
+import org.openl.classloader.OpenLClassLoader;
 import org.openl.rules.calc.SpreadsheetResult;
 import org.openl.rules.context.DefaultRulesRuntimeContext;
 import org.openl.rules.context.IRulesRuntimeContext;
@@ -152,6 +159,37 @@ class JacksonObjectMapperFactoryBeanTest {
         assertNotNull(w.arrayOfAnimals);
         assertEquals(1, w.arrayOfAnimals.length);
         assertInstanceOf(Dog.class, w.arrayOfAnimals[0]);
+    }
+
+    /** The object mappers of a class loader share the mix-in classes generated for its types. */
+    @Test
+    void reusesTheMixInClassesOfAClassLoader() throws Exception {
+        try (var classLoader = new OpenLClassLoader(getClass().getClassLoader())) {
+            var first = animalsMapper(classLoader, "@class");
+            var second = animalsMapper(classLoader, "@class");
+            var other = animalsMapper(classLoader, "@type");
+
+            for (var type : List.of(Animal.class, Dog.class, Cat.class)) {
+                assertNotNull(first.findMixInClassFor(type));
+                assertSame(first.findMixInClassFor(type), second.findMixInClassFor(type));
+                assertNotSame(first.findMixInClassFor(type), other.findMixInClassFor(type));
+            }
+            var wrapper = new Wrapper();
+            wrapper.animal = new Cat();
+            assertInstanceOf(Cat.class,
+                    second.readValue(second.writeValueAsString(wrapper), Wrapper.class).animal);
+            assertTrue(other.writeValueAsString(wrapper).contains("\"@type\""));
+        }
+    }
+
+    private static ObjectMapper animalsMapper(ClassLoader classLoader, String typingPropertyName)
+            throws ClassNotFoundException {
+        var bean = new JacksonObjectMapperFactoryBean();
+        bean.setClassLoader(classLoader);
+        bean.setTypingPropertyName(typingPropertyName);
+        bean.setPolymorphicTypeValidation(true);
+        bean.setOverrideClasses(Set.of(Animal.class, Dog.class, Cat.class));
+        return bean.createJacksonObjectMapper();
     }
 
     @Test
