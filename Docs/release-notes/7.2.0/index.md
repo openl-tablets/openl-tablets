@@ -611,6 +611,8 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
   the list.
 * Fixed taking the lock of a project failing with "Cannot create a lock … Invalid argument" on macOS when
   another user released a lock in the same repository at that moment.
+* Fixed the file of a table being named with a space in place of a plus sign when the name of its workbook holds a plus
+  sign.
 
 ### OpenL Rule Services
 

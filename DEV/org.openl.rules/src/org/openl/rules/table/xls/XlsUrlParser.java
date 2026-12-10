@@ -37,7 +37,8 @@ public class XlsUrlParser {
         if (file.length() < url.length()) {
             parseQuery(url.substring(file.length() + 1), map);
         }
-        file = StringTool.decodeURL(file);
+        // The address of a file is a URI, where a plus sign stands for itself, not for a space
+        file = StringTool.decodeURL(file.replace("+", "%2B"));
         wsName = map.get("sheet");
         var rangeRef = map.get("range");
         var cellRef = map.get("cell");
