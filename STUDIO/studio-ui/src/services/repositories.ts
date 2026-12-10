@@ -146,7 +146,8 @@ export async function listRepoFolders(repositoryId: string, path = ''): Promise<
     const response = await apiCall(
         `/repos/${encodeURIComponent(repositoryId)}/files/${folderPath}?foldersOnly=true&recursive=false`,
         undefined,
-        { throwError: true }
+        // The folder picker tells a failed read itself, over the dialog it is shown in.
+        LOCAL_LOAD_API_OPTIONS
     )
     return asArray(response)
 }

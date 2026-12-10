@@ -16,6 +16,7 @@ import {
     getProjects,
     getTagTypes,
     isProjectModifiedConflict,
+    listRepoFolders,
     openProjectRevision,
     saveProject,
     setProjectStatus,
@@ -37,6 +38,25 @@ vi.mock('../utils/download', () => ({
 }))
 
 import { triggerDownload } from '../utils/download'
+
+describe('listRepoFolders', () => {
+    beforeEach(() => {
+        vi.clearAllMocks()
+    })
+
+    it('lists the folders of a folder, leaving a failed read to the picker that asked', async () => {
+        const folders = [{ name: 'b c', path: 'a/b c', type: 'folder' }]
+        vi.mocked(apiCall).mockResolvedValue(folders)
+
+        await expect(listRepoFolders('design 1', '/a/b c/')).resolves.toEqual(folders)
+
+        expect(apiCall).toHaveBeenCalledWith(
+            '/repos/design%201/files/a/b%20c/?foldersOnly=true&recursive=false',
+            undefined,
+            { throwError: true, suppressErrorPages: true }
+        )
+    })
+})
 
 describe('getProjects', () => {
     beforeEach(() => {

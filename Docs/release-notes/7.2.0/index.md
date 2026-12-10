@@ -574,6 +574,8 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
   dialog.
 * Fixed a failed read of the history of a project, in its History panel or a dialog listing its revisions, replacing the
   page with an error page instead of telling it there.
+* Fixed a refused or failed listing of the folders of a repository in the folder picker of a project dialog replacing
+  the page with an error page instead of telling it over the picker.
 
 ### OpenL Rule Services
 
