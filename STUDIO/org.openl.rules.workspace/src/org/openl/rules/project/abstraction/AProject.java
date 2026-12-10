@@ -469,13 +469,7 @@ public class AProject extends AProjectFolder implements IProject {
                              @Nullable CommonUser user) throws ProjectException {
         var fileData = getFileData();
         try {
-            FileItem fileItem;
-            if (projectFrom.isHistoric()) {
-                fileItem = projectFrom.getRepository()
-                        .readHistory(projectFrom.getFolderPath(), projectFrom.getFileData().getVersion());
-            } else {
-                fileItem = projectFrom.getRepository().read(projectFrom.getFolderPath());
-            }
+            var fileItem = readArchive(projectFrom);
             if (fileItem == null) {
                 throw new ProjectException("The archive of the project ''{0}'' is not found.",
                         null,
@@ -534,6 +528,14 @@ public class AProject extends AProjectFolder implements IProject {
         }
     }
 
+    /** Reads the archive of a project, of its version when the project is historic, or {@code null} when absent. */
+    private static @Nullable FileItem readArchive(AProject project) throws IOException {
+        var repository = project.getRepository();
+        return project.isHistoric()
+                ? repository.readHistory(project.getFolderPath(), project.getFileData().getVersion())
+                : repository.read(project.getFolderPath());
+    }
+
     /** Stores the archive of the project into the repository, naming the repository when it fails. */
     private static FileData store(Repository repository,
                                   FileData fileData,
@@ -550,13 +552,7 @@ public class AProject extends AProjectFolder implements IProject {
                             String folderTo,
                             CommonUser user) throws ProjectException {
         try {
-            FileItem fileItem;
-            if (projectFrom.isHistoric()) {
-                fileItem = projectFrom.getRepository()
-                        .readHistory(projectFrom.getFolderPath(), projectFrom.getFileData().getVersion());
-            } else {
-                fileItem = projectFrom.getRepository().read(projectFrom.getFolderPath());
-            }
+            var fileItem = readArchive(projectFrom);
             if (fileItem == null) {
                 return getFileData();
             }
