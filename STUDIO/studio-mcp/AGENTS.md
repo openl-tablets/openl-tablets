@@ -38,7 +38,7 @@ tool waits until the compilation ends, and it goes on with the files as they are
 version of the table it names, which the agent reads again. The agent never has to ask for it. A new tool reading
 tables, running rules or editing them declares `compiled`.
 
-## Tools (66 Total)
+## Tools (64 Total)
 
 All tools are prefixed with `openl_` and share the server's version.
 
