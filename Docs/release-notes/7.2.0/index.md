@@ -553,6 +553,8 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
 * Fixed the built-in MCP server refusing a conflicted file named by its path within the project, which several projects
   of the merge hold, as no conflicted file instead of listing the files it names.
 * Fixed a closed or recompiled project staying in memory because its OpenAPI schema had been checked.
+* Fixed the merge dialog of a project showing the unresolved conflicts of another project when it was closed and opened
+  again for another project before the conflicts were read.
 
 ### OpenL Rule Services
 

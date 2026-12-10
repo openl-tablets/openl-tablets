@@ -20,6 +20,24 @@ import {
 import { openConflictCompareWindow } from '../projects/compare'
 
 /**
+ * The conflict groups a merge of the project left unresolved, or none. A failed read finds none: the dialog stays on
+ * the choice of the branches.
+ */
+const readExistingConflicts = async (projectId: string): Promise<ConflictGroup[]> => {
+    try {
+        // 404 means no conflicts, which is expected, so no error page is shown
+        const conflictDetails: ConflictDetails = await apiCall(
+            `/projects/${projectId}/merge/conflicts`,
+            { method: 'GET' },
+            { throwError: true, suppressErrorPages: true }
+        )
+        return conflictDetails?.conflictGroups ?? []
+    } catch {
+        return []
+    }
+}
+
+/**
  * MergeModal component
  * @example to call this modal, dispatch a custom event 'openMergeModal' with details:
  * window.dispatchEvent(new CustomEvent('openMergeModal', {detail: {...}}))
@@ -47,53 +65,38 @@ export const MergeModal: React.FC = () => {
     // What the merge changed, shown once it is committed; resolved tells a merge completed by resolving conflicts.
     const [summary, setSummary] = useState<{ value: MergeSummary, resolved: boolean } | null>(null)
 
-    // Check for existing conflicts when modal opens
-    // 404 means no conflicts - this is expected, so we suppress error pages
-    const checkExistingConflicts = useCallback(async (projectId: string) => {
-        try {
-            const conflictDetails: ConflictDetails = await apiCall(
-                `/projects/${projectId}/merge/conflicts`,
-                { method: 'GET' },
-                { throwError: true, suppressErrorPages: true }
-            )
-            // If there are existing conflicts, go directly to conflict resolution
-            if (conflictDetails?.conflictGroups && conflictDetails.conflictGroups.length > 0) {
-                setConflictGroups(conflictDetails.conflictGroups)
-                setCurrentStep('conflicts')
-                return true
-            }
-        } catch (err) {
-            // 404 (NotFoundError) means no conflicts - this is expected
-            if (err instanceof NotFoundError) {
-                return false
-            }
-            // Other errors - stay on branches step
-        }
-        return false
-    }, [])
-
     // Open modal when detail is received
     useEffect(() => {
         const hasDetails = !!(detail && Object.keys(detail).length > 0)
         setVisible(hasDetails)
         // A summary is let go with the dialog: it may list thousands of files.
         setSummary(null)
-        if (hasDetails) {
-            // Reset state when modal opens
-            setCurrentStep('branches')
-            setConflictGroups([])
-            setBranches(detail.branches)
-            // Check for existing unresolved conflicts
-            void checkExistingConflicts(detail.projectId).then((hasConflicts) => {
-                if (!hasConflicts && detail.initialStep !== 'conflicts') {
-                    // No conflicts found — stay on branches step (already set)
-                } else if (!hasConflicts && detail.initialStep === 'conflicts') {
-                    // Was opened for conflict resolution but conflicts not found — close
-                    setVisible(false)
-                }
-            })
+        if (!hasDetails) {
+            return undefined
         }
-    }, [detail, checkExistingConflicts])
+        // Reset state when modal opens
+        setCurrentStep('branches')
+        setConflictGroups([])
+        setBranches(detail.branches)
+        // The conflicts a merge left unresolved open the dialog on them. A read answering after the dialog was
+        // closed or opened for another project is of no use.
+        let current = true
+        void readExistingConflicts(detail.projectId).then(groups => {
+            if (!current) {
+                return
+            }
+            if (groups.length > 0) {
+                setConflictGroups(groups)
+                setCurrentStep('conflicts')
+            } else if (detail.initialStep === 'conflicts') {
+                // Was opened for conflict resolution but conflicts not found — close
+                setVisible(false)
+            }
+        })
+        return () => {
+            current = false
+        }
+    }, [detail])
 
     /**
      * Ends a merge that is committed: the dialog sums up what it changed. When the server tells nothing, as for the

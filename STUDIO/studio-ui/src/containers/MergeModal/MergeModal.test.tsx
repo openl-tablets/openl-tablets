@@ -306,6 +306,26 @@ describe('MergeModal', () => {
         expect(screen.queryByTestId('conflict-resolution-step')).not.toBeInTheDocument()
     })
 
+    it('ignores the conflicts of a project the dialog was opened for before', async () => {
+        let answerFirst: (value: unknown) => void = () => {}
+        mockApiCall.mockReturnValueOnce(new Promise(resolve => {
+            answerFirst = resolve
+        }))
+        render(<MergeModal />)
+        await dispatchOpenModal(createDetail())
+        await dispatchOpenModal(null)
+        mockApiCall.mockRejectedValueOnce(new MockNotFoundError())
+        await dispatchOpenModal(createDetail({ projectId: 'proj-2', projectName: 'Other' }))
+        await waitFor(() => expect(screen.getByTestId('merge-branches-step')).toBeInTheDocument())
+
+        await act(async () => {
+            answerFirst({ conflictGroups: [{ projectName: 'MyProject', projectPath: 'p', files: ['f'] }] })
+        })
+
+        expect(screen.getByTestId('merge-branches-step')).toBeInTheDocument()
+        expect(screen.queryByTestId('conflict-resolution-step')).not.toBeInTheDocument()
+    })
+
     it('stays on branches step when conflict check returns empty groups', async () => {
         mockApiCall.mockResolvedValue({ conflictGroups: [] })
 
