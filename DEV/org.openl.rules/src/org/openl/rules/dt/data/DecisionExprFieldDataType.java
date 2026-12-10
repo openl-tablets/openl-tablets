@@ -17,6 +17,10 @@ public class DecisionExprFieldDataType extends ComponentOpenClass {
     @Getter
     private boolean exprParameterFieldIsUsed;
 
+    /** An expression of the table reads the expression of a condition or an action, such as {@code $Expr.C1}. */
+    @Getter
+    private boolean exprFieldIsUsed;
+
     DecisionExprFieldDataType(DecisionTableDataType decisionTableDataType, OpenL openl) {
         super(DecisionExprFieldDataType.class.getSimpleName(), openl);
         this.decisionTableDataType = decisionTableDataType;
@@ -36,6 +40,7 @@ public class DecisionExprFieldDataType extends ComponentOpenClass {
         } else if (openField == null && name != null && !name.startsWith(SpreadsheetStructureBuilder.DOLLAR_SIGN)) {
             openField = decisionTableDataType.getField(SpreadsheetStructureBuilder.DOLLAR_SIGN + name, strictMatch);
             if (openField instanceof DecisionRowField field) {
+                exprFieldIsUsed = true;
                 return new ExprConditionOrActionField(field);
             }
         }

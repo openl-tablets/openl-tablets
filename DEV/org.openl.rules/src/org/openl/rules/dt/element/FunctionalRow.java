@@ -832,6 +832,11 @@ public abstract class FunctionalRow implements IDecisionRow {
     }
 
     @Override
+    public void clearExpr() {
+        expr = null;
+    }
+
+    @Override
     public String toString() {
         return name + " : " + codeTable;
     }

@@ -6,6 +6,7 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.StringTokenizer;
 import java.util.regex.Pattern;
+import java.util.stream.Stream;
 
 import org.openl.OpenL;
 import org.openl.binding.IBindingContext;
@@ -181,14 +182,16 @@ public class DecisionTableAlgorithmBuilder {
     private void clearMemoryAfterDTCompilationCompleted(DecisionTableDataType ruleExecutionType) {
         var exprOpenField = ruleExecutionType.getField(DecisionTableDataType.EXPR_FIELD_NAME);
         if (exprOpenField != null
-                && exprOpenField.getType() instanceof DecisionExprFieldDataType decisionExprFieldDataType
-                && !decisionExprFieldDataType.isExprParameterFieldIsUsed()) {
-            // $Expr.* field is not used in expressions, so we can clear all related data to save memory
-            for (IBaseCondition condition : table.getConditionRows()) {
-                ((IDecisionRow) condition).clearExprs();
+                && exprOpenField.getType() instanceof DecisionExprFieldDataType decisionExprFieldDataType) {
+            // What no expression of the table reads through $Expr is let go of to save memory
+            var rows = Stream.concat(Arrays.stream(table.getConditionRows()), Arrays.stream(table.getActionRows()))
+                    .map(IDecisionRow.class::cast)
+                    .toList();
+            if (!decisionExprFieldDataType.isExprParameterFieldIsUsed()) {
+                rows.forEach(IDecisionRow::clearExprs);
             }
-            for (IBaseAction action : table.getActionRows()) {
-                ((IDecisionRow) action).clearExprs();
+            if (!decisionExprFieldDataType.isExprFieldIsUsed()) {
+                rows.forEach(IDecisionRow::clearExpr);
             }
         }
     }

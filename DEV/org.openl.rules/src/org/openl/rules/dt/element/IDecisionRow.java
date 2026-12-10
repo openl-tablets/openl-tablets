@@ -25,6 +25,9 @@ public interface IDecisionRow extends IBaseDecisionRow {
 
     void clearExprs();
 
+    /** Lets go of the expression of the row, which no expression of the table reads. */
+    void clearExpr();
+
     boolean isCondition();
 
     ILogicalTable getInfoTable();
