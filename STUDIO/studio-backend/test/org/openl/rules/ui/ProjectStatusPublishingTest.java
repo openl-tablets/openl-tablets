@@ -206,25 +206,15 @@ class ProjectStatusPublishingTest {
         assertNotNull(model.get().getXlsModuleNode(), "its tables are still there to read");
         assertFalse(model.get().isProjectCompilationCompleted(),
                 "a stopped compilation has not compiled the project through");
-    }
 
-    @Test
-    void a_compilation_told_to_stop_leaves_the_module_it_had_compiled_readable() throws Exception {
-        var model = new ProjectModel(studioPublishing(new CopyOnWriteArrayList<>()), null);
-        var modules = ProjectResolver.getInstance().resolve(PROJECT).getModules();
-        // Opening a module compiles that module; the rest of the project follows it.
-        model.setModuleInfo(modules.getFirst());
-        assertTrue(model.isOpenedModuleCompiledSuccessfully(), "the module the reader opened is compiled");
-
-        model.cancelCompilation();
         // Whatever the stopped compilation still had on its way lands after the stop and must change nothing.
-        model.compileProject(true, false);
+        model.get().compileProject(true, false);
 
-        assertTrue(model.isOpenedModuleCompiledSuccessfully(),
-                "what was compiled stays readable after the reader stops the compilation");
-        assertNotNull(model.getXlsModuleNode(), "the tables of the open module are still there to read");
-        // And the project is not passed off as compiled through, which would send every reader to an empty class.
-        assertFalse(model.isProjectCompilationCompleted(), "a stopped compilation has not compiled the project");
+        assertTrue(model.get().isOpenedModuleCompiledSuccessfully(),
+                "what was compiled stays readable after a late compilation request");
+        assertNotNull(model.get().getXlsModuleNode(), "the tables of the open module are still there to read");
+        // The project is not passed off as compiled through, which would send every reader to an empty class.
+        assertFalse(model.get().isProjectCompilationCompleted(), "a late request does not compile the project");
     }
 
     @Test
