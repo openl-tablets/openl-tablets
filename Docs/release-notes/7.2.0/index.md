@@ -563,6 +563,8 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
   sign-in.
 * Fixed the e-mail verification page sending its request to another address of OpenL Studio when the token in its link
   holds a path, and a refused verification replacing the page with an error page.
+* Fixed deleting a user that another administrator had deleted meanwhile replacing the Users page with the Not Found
+  page; the error is told over the list, which is read again.
 
 ### OpenL Rule Services
 

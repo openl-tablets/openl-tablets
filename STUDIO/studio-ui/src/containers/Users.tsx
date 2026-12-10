@@ -79,9 +79,11 @@ export const Users: React.FC = () => {
             title: t('users:confirm_deletion'),
             content: t('users:confirm_delete_user'),
             onOk: () => {
+                // A refusal, such as for a user another administrator has deleted meanwhile, is told over the list,
+                // which is read again either way, rather than by an error page in its place.
                 void apiCall(`/users/${encodeURIComponent(username)}`, {
                     method: 'DELETE',
-                })
+                }, { suppressErrorPages: true })
                     .then(fetchUsers)
             },
             onCancel: () => {},

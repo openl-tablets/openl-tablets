@@ -452,7 +452,8 @@ describe('Users', () => {
         })
 
         await waitFor(() => {
-            expect(mockApiCall).toHaveBeenCalledWith('/users/viewer', expect.objectContaining({ method: 'DELETE' }))
+            expect(mockApiCall).toHaveBeenCalledWith('/users/viewer', expect.objectContaining({ method: 'DELETE' }),
+                { suppressErrorPages: true })
         })
     })
 
@@ -465,7 +466,8 @@ describe('Users', () => {
             await onOk!()
         })
 
-        expect(mockApiCall).toHaveBeenCalledWith('/users/qa%2F1%23x', expect.objectContaining({ method: 'DELETE' }))
+        expect(mockApiCall).toHaveBeenCalledWith('/users/qa%2F1%23x', expect.objectContaining({ method: 'DELETE' }),
+            { suppressErrorPages: true })
     })
 
     it('renders admin username as bold', async () => {
