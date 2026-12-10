@@ -477,6 +477,7 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
   schema named after a simple type, such as String, had been imported.
 * Fixed the design revision of a deployed project not being found when it was committed while OpenL Studio indexed the
   design repository.
+* Fixed a user not being able to sign in when the identity provider reported one of the user's groups twice.
 
 ### OpenL Rule Services
 

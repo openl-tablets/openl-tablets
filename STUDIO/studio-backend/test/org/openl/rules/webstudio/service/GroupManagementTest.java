@@ -339,6 +339,19 @@ class GroupManagementTest {
     }
 
     @Test
+    void savesAGroupReportedTwiceOnce() {
+        initOneUser();
+        // A SAML assertion may carry the attribute of the groups in two statements, so a group comes twice
+        externalGroupService.mergeAllForUser("jdoe", Stream.of("Analysts", "foo", "Analysts")
+                .map(SimpleGrantedAuthority::new)
+                .toList());
+
+        assertCollectionEquals(List.of("Analysts", "foo"),
+                externalGroupService.findAllForUser("jdoe"),
+                Group::getAuthority);
+    }
+
+    @Test
     void testExists() {
         groupService.addGroup("foo", "Foo");
         assertTrue(groupService.existsByName("foo"));

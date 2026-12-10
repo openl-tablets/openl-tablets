@@ -76,17 +76,18 @@ public class ExternalGroupServiceImpl implements ExternalGroupService {
             // transaction must be started after lock is acquired
             return txTemplate.execute(status -> {
                 var before = externalGroupDao.findGroupNamesForUser(loginName);
-                var after = externalGroups.stream().map(GrantedAuthority::getAuthority).toList();
+                // A group may be reported twice, as by a SAML assertion that repeats the attribute: it is saved once
+                var after = externalGroups.stream().map(GrantedAuthority::getAuthority).distinct().toList();
                 var change = new GroupChange(AuditChanges.added(before, after), AuditChanges.removed(before, after));
                 // The groups are written again only when the identity provider reports others.
                 if (change.isEmpty()) {
                     return null;
                 }
                 externalGroupDao.deleteAllForUser(loginName);
-                Iterable<ExternalGroup> rows = () -> externalGroups.stream().map(group -> {
+                Iterable<ExternalGroup> rows = () -> after.stream().map(group -> {
                     var row = new ExternalGroup();
                     row.setLoginName(loginName);
-                    row.setGroupName(group.getAuthority());
+                    row.setGroupName(group);
                     return row;
                 }).iterator();
                 externalGroupDao.save(rows);
