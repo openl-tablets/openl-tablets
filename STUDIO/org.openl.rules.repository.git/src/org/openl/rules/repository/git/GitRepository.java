@@ -904,13 +904,13 @@ public class GitRepository implements BranchRepository, IgnoringRepository, Clos
             String error;
             final var message = cause.getMessage();
             if (message != null) {
-                error = "Unknown host (%s) for URL %s.".formatted(message, uri);
+                error = "Unknown host (%s) for URL %s.".formatted(message, shownUri());
             } else {
-                error = "Unknown host for URL %s.".formatted(uri);
+                error = "Unknown host for URL %s.".formatted(shownUri());
             }
             throw new IllegalArgumentException(error);
         } else if (cause instanceof NoRemoteRepositoryException) {
-            throw new IllegalArgumentException("Remote repository \"%s\" does not exist.".formatted(uri));
+            throw new IllegalArgumentException("Remote repository \"%s\" does not exist.".formatted(shownUri()));
         }
 
         if (e instanceof TransportException) {
@@ -925,6 +925,18 @@ public class GitRepository implements BranchRepository, IgnoringRepository, Clos
 
         // Other cases
         throw new IllegalStateException("Failed to initialize a repository: " + e.getMessage(), e);
+    }
+
+    /**
+     * The address of the remote repository as a message shows it: without the user name and the password it may
+     * carry, since either may be a token.
+     */
+    private String shownUri() {
+        try {
+            return new URIish(uri).setUser(null).setPass(null).toString();
+        } catch (URISyntaxException e) {
+            return uri;
+        }
     }
 
     @Override

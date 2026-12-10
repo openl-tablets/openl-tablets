@@ -530,6 +530,8 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
   nor an abstract class repeating the class name in a second, misleading message.
 * Fixed the service interface generated from an OpenAPI file failing to compile when a path or a parameter name has a
   quote or a backslash.
+* Fixed the user name and password written in the URL of a Git repository showing in the error and the log when the host
+  is unknown or the remote repository does not exist.
 
 ### OpenL Rule Services
 
