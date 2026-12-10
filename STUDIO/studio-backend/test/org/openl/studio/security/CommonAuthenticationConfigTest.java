@@ -59,6 +59,18 @@ class CommonAuthenticationConfigTest {
         assertEquals(signedIn.getId(), registry.getAllSessions("jdoe", false).getFirst().getSessionId());
     }
 
+    @Test
+    void aSingleSignOnIsNotSentWhereARequestParameterNames() throws Exception {
+        var request = new MockHttpServletRequest("GET", "/login/oauth2/code/webstudio");
+        request.setParameter("from", "https://elsewhere.example/");
+        var response = new MockHttpServletResponse();
+
+        config.authenticationSuccessHandler()
+                .onAuthenticationSuccess(request, response, new TestingAuthenticationToken("jdoe", null, List.of()));
+
+        assertEquals("/", response.getRedirectedUrl(), "a parameter must not lead the user to another site");
+    }
+
     private Object savedRequestFor(String servletPath, String pathInfo) {
         var cache = config.httpSessionRequestCache();
         var request = new MockHttpServletRequest("GET", servletPath + (pathInfo == null ? "" : pathInfo));

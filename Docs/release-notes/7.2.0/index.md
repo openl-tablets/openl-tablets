@@ -532,6 +532,8 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
   quote or a backslash.
 * Fixed the user name and password written in the URL of a Git repository showing in the error and the log when the host
   is unknown or the remote repository does not exist.
+* Fixed a sign-in through SAML or OAuth2 following the `from` parameter of the request, which could send the user to
+  another site after the sign-in.
 
 ### OpenL Rule Services
 

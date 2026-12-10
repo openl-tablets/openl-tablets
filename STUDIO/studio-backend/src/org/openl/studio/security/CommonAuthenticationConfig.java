@@ -126,11 +126,16 @@ public class CommonAuthenticationConfig {
                 new RegisterSessionAuthenticationStrategy(sessionRegistry)));
     }
 
+    /**
+     * Sends a user who signed in through a single sign-on to the screen they asked for, else to the start screen.
+     *
+     * <p>No parameter of the request names where to go, so a link cannot send the user to another site after the
+     * sign-in.
+     */
     @Bean
     public AuthenticationSuccessHandler authenticationSuccessHandler() {
         var successHandler = new SavedRequestAwareAuthenticationSuccessHandler();
         successHandler.setDefaultTargetUrl("/");
-        successHandler.setTargetUrlParameter("from");
         return successHandler;
     }
 
