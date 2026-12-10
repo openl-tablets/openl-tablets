@@ -370,12 +370,14 @@ export async function saveProject(projectId: string, comment?: string): Promise<
  * Read the settings of the repository the project is stored in — the branch and comment rules the project
  * forms suggest values from and validate against. Asked per project, so it also works for a user granted
  * access to the project alone rather than to the whole repository.
+ *
+ * <p>The rules only help: a failed read leaves the form without them, never the page to an error page.
  */
 export async function getRepositoryConfig(projectId: string): Promise<RepositoryConfig> {
     const response = await apiCall(
         `/projects/${encodeURIComponent(projectId)}/repository-config`,
         undefined,
-        THROW_API_OPTIONS
+        LOCAL_LOAD_API_OPTIONS
     )
     return response as RepositoryConfig
 }
@@ -388,7 +390,7 @@ export async function getDesignRepositoryConfig(repositoryId: string): Promise<R
     const response = await apiCall(
         `/repos/${encodeURIComponent(repositoryId)}/config`,
         undefined,
-        THROW_API_OPTIONS
+        LOCAL_LOAD_API_OPTIONS
     )
     return response as RepositoryConfig
 }

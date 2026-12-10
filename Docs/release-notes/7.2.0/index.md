@@ -591,6 +591,8 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
   instead of the message and the way back the Deployments screen offers.
 * Fixed renaming or deleting a tag or a tag type, or adding a tag to one, that another administrator had deleted
   meanwhile replacing the Tags page with a Not Found page instead of a message over the refreshed catalog.
+* Fixed a failed read of the branch and comment rules of a repository replacing the page with an error page when the New
+  Project, Save, Copy or Delete dialog opened, instead of leaving the dialog without the suggested values.
 
 ### OpenL Rule Services
 

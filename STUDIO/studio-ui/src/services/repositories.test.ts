@@ -6,6 +6,7 @@ import {
     createProjectBranch,
     downloadProject,
     getDesignRepositoryBranches,
+    getDesignRepositoryConfig,
     getDesignRepositories,
     getProject,
     getProjectBranches,
@@ -14,6 +15,7 @@ import {
     getRevisionChanges,
     getProjectTemplates,
     getProjects,
+    getRepositoryConfig,
     getTagTypes,
     isProjectModifiedConflict,
     listRepoFolders,
@@ -55,6 +57,23 @@ describe('listRepoFolders', () => {
             undefined,
             { throwError: true, suppressErrorPages: true }
         )
+    })
+})
+
+describe('the rules of a repository', () => {
+    beforeEach(() => {
+        vi.clearAllMocks()
+        vi.mocked(apiCall).mockResolvedValue({})
+    })
+
+    it('are read for a project or a repository, a failed read left to the form that asked', async () => {
+        await getRepositoryConfig('p 1')
+        await getDesignRepositoryConfig('design 1')
+
+        expect(vi.mocked(apiCall).mock.calls).toEqual([
+            ['/projects/p%201/repository-config', undefined, { throwError: true, suppressErrorPages: true }],
+            ['/repos/design%201/config', undefined, { throwError: true, suppressErrorPages: true }],
+        ])
     })
 })
 
