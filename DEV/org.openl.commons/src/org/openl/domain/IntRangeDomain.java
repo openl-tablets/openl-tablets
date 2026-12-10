@@ -57,7 +57,7 @@ public class IntRangeDomain implements IDomain<Integer> {
     @Getter
     protected final int max;
 
-    public boolean containsNumber(Number n) {
+    private boolean containsNumber(Number n) {
         return min <= n.doubleValue() && n.doubleValue() <= max;
     }
 

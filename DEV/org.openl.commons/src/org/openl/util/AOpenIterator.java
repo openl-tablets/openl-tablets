@@ -33,7 +33,7 @@ public abstract class AOpenIterator<T> implements IOpenIterator<T> {
 
     }
 
-    public static final EmptyIterator<?> EMPTY_ITERATOR = new EmptyIterator<>();
+    private static final EmptyIterator<?> EMPTY_ITERATOR = new EmptyIterator<>();
 
     @SuppressWarnings("unchecked")
     public static <T> IOpenIterator<T> empty() {

@@ -62,7 +62,7 @@ public class NicePrinterAdaptor {
 
     private static final Comparator<Map.Entry<Object, Object>> mapComparator = new MapEntryComparator<>();
 
-    public static boolean isPrimitiveClass(Class<?> c) {
+    private static boolean isPrimitiveClass(Class<?> c) {
         for (Class<?> primitiveClass : primitiveClasses) {
             if (primitiveClass == c) {
                 return true;
@@ -71,7 +71,7 @@ public class NicePrinterAdaptor {
         return false;
     }
 
-    public static String shortTypeName(String classname) {
+    private static String shortTypeName(String classname) {
         var idx = classname.lastIndexOf('.');
         return idx < 0 ? classname : classname.substring(idx + 1);
     }
@@ -101,7 +101,7 @@ public class NicePrinterAdaptor {
         return isPrimitiveClass(obj.getClass());
     }
 
-    public void printArray(Object ary, NicePrinter printer) {
+    void printArray(Object ary, NicePrinter printer) {
         var len = Array.getLength(ary);
         if (len == 0) {
             printer.getBuffer().append("[]");
@@ -122,7 +122,7 @@ public class NicePrinterAdaptor {
         printer.decIdent();
     }
 
-    public void printCollection(Collection<?> c, NicePrinter printer) {
+    void printCollection(Collection<?> c, NicePrinter printer) {
         Object[] ary = new Object[c.size()];
         Iterator<?> it = c.iterator();
         for (var i = 0; it.hasNext(); i++) {
@@ -164,7 +164,7 @@ public class NicePrinterAdaptor {
         printer.decIdent();
     }
 
-    public void printNull(NicePrinter printer) {
+    void printNull(NicePrinter printer) {
         printer.getBuffer().append("null");
     }
 
@@ -174,7 +174,7 @@ public class NicePrinterAdaptor {
         printer.getBuffer().append(obj);
     }
 
-    public void printPrimitive(Object obj, NicePrinter printer) {
+    void printPrimitive(Object obj, NicePrinter printer) {
         if (obj.getClass() == Double.class) {
             printer.getBuffer().append(printDouble(((Double) obj)));
         } else if (obj.getClass() == Locale.class) {

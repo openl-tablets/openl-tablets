@@ -42,11 +42,11 @@ public class NicePrinter {
         this(new StringBuilder(100));
     }
 
-    public void decIdent() {
+    void decIdent() {
         --ident;
     }
 
-    public void incIdent() {
+    void incIdent() {
         ++ident;
     }
 
@@ -81,7 +81,7 @@ public class NicePrinter {
         }
     }
 
-    public void startNewLine() {
+    void startNewLine() {
         buffer.append('\n');
         buffer.repeat(' ', Math.max(ident, 0) * DEF_IDENT_STEP);
     }

@@ -36,7 +36,7 @@ public final class ZipArchiver implements Closeable {
         this.zos = new ZipArchiveOutputStream(os);
     }
 
-    public void addEntry(Path file, String path) throws IOException {
+    void addEntry(Path file, String path) throws IOException {
         if (Files.isDirectory(file)) {
             addFolder(path);
         } else if (Files.isRegularFile(file)) {

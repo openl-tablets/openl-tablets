@@ -272,7 +272,7 @@ public final class ClassUtils {
         return false;
     }
 
-    public static Class<?> commonType(Class<?> a, Class<?> b) {
+    static Class<?> commonType(Class<?> a, Class<?> b) {
         if (a == null || b == null) {
             return a == null ? b : a;
         }

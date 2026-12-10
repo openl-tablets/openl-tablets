@@ -13,9 +13,9 @@ public final class DateTool {
         // Utility class
     }
 
-    public static final int MONTHS_IN_YEAR = 12;
-    public static final int QUARTERS_IN_YEAR = 4;
-    public static final int MONTHS_IN_QUARTER = 3;
+    private static final int MONTHS_IN_YEAR = 12;
+    private static final int QUARTERS_IN_YEAR = 4;
+    private static final int MONTHS_IN_QUARTER = 3;
 
     public static Integer absMonth(Date d) {
         if (d == null) {

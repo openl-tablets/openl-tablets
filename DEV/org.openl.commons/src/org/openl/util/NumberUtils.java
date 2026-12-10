@@ -16,12 +16,12 @@ public final class NumberUtils {
     /**
      * Minimal negative float value.
      */
-    public static final double FLOAT_MIN_VALUE = -Float.MAX_VALUE;
+    private static final double FLOAT_MIN_VALUE = -Float.MAX_VALUE;
 
     /**
      * Minimal negative double value.
      */
-    public static final double DOUBLE_MIN_VALUE = -Double.MAX_VALUE;
+    private static final double DOUBLE_MIN_VALUE = -Double.MAX_VALUE;
 
     /** The smallest {@code long}, -2<sup>63</sup>, which a {@code double} holds exactly. */
     private static final double LONG_RANGE_START = Long.MIN_VALUE;
