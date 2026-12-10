@@ -536,3 +536,5 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
   ran without `clean`.
 * Fixed the deployment BOM listing deployment archives that are never built: for a module whose
   `src/main/openl/rules-deploy.xml` has empty publishers, or for an OpenL dependency in test or provided scope.
+* Fixed the OpenL Maven Plugin packaging into a deployment a dependent project whose archive holds an entry that leads
+  out of its folder.

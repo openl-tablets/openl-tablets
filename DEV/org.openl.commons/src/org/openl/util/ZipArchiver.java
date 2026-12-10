@@ -103,10 +103,11 @@ public final class ZipArchiver implements Closeable {
                 if (entry.isDirectory() || !entryNameFilter.test(entry.getName())) {
                     continue;
                 }
-                var zipPath = FileNameFormatter.normalizePath(normalizedPrefix + entry.getName());
-                if (!zipPath.startsWith(normalizedPrefix)) {
+                var entryName = FileNameFormatter.normalizePath(entry.getName());
+                if (leavesItsFolder(entryName)) {
                     throw new SecurityException("Zip Slip vulnerability detected! Invalid entry: " + entry.getName());
                 }
+                var zipPath = normalizedPrefix + entryName;
                 var newEntry = new ZipArchiveEntry(zipPath);
                 newEntry.setMethod(entry.getMethod());
                 newEntry.setSize(entry.getSize());
@@ -118,6 +119,22 @@ public final class ZipArchiver implements Closeable {
                 }
             }
         }
+    }
+
+    /** Whether the path climbs with {@code ..} above the folder it is read from. */
+    private static boolean leavesItsFolder(String path) {
+        var depth = 0;
+        for (var name : path.split("/")) {
+            if ("..".equals(name)) {
+                depth--;
+            } else if (!name.isEmpty() && !".".equals(name)) {
+                depth++;
+            }
+            if (depth < 0) {
+                return true;
+            }
+        }
+        return false;
     }
 
     @Override
