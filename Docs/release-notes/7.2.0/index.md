@@ -620,6 +620,8 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
   path.
 * Fixed creating a branch such as `foo` when a branch `foo/bar` exists failing in Git instead of being refused with an
   explanation.
+* Fixed uploading a project archive while another user uploads the same project failing with an internal error instead
+  of telling that the project is locked.
 
 ### OpenL Rule Services
 

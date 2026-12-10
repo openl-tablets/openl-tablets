@@ -440,6 +440,35 @@ class DesignTimeRepositoryControllerTest {
         }
     }
 
+    /** An archive of a project another user uploads meanwhile is refused as a conflict once the wait ends. */
+    @Test
+    void anArchiveUploadWaitingInVainForTheLockIsAConflict() throws Exception {
+        var lock = new LockManager(Path.of("target", "locks", "api"))
+                .getLock(REPOSITORY_ID + "/[branches]/" + BRANCH + "/Project");
+        assertTrue(lock.tryLock("other"));
+        try {
+            var archive = mock(MultipartFile.class);
+            when(archive.getOriginalFilename()).thenReturn("Project.zip");
+            when(archive.getInputStream()).thenAnswer(invocation -> {
+                // An interrupted wait for the lock ends at once instead of after its time
+                Thread.currentThread().interrupt();
+                return new ByteArrayInputStream(new byte[0]);
+            });
+            var archives = List.of(archive);
+
+            var refused = assertThrows(ConflictException.class,
+                    () -> controller.createProject(repository, "Project", null, "comment", archives, null,
+                            null, null, "Models", "rules/Models.xlsx", "Algorithms", "rules/Algorithms.xlsx",
+                            false, null, null, false));
+
+            assertEquals("openl.error.409.project.locked.message", refused.getErrorCode());
+            verify(zipProjectSaveStrategy, never()).save(any(), any(), any());
+        } finally {
+            Thread.interrupted();
+            lock.forceUnlock();
+        }
+    }
+
     @Test
     void createProjectFromProjectRequestBodyIsValidated() throws NoSuchMethodException {
         var method = DesignTimeRepositoryController.class.getMethod("createProjectFromProject", Repository.class,

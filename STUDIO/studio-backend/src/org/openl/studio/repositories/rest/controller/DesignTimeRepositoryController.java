@@ -50,6 +50,7 @@ import org.openl.security.acl.repository.RepositoryAclService;
 import org.openl.security.acl.utils.AclPathUtils;
 import org.openl.studio.audit.service.ProjectAuditor;
 import org.openl.studio.common.exception.BadRequestException;
+import org.openl.studio.common.exception.ConflictException;
 import org.openl.studio.common.exception.ForbiddenException;
 import org.openl.studio.common.exception.NotFoundException;
 import org.openl.studio.common.model.GenericView;
@@ -239,7 +240,8 @@ public class DesignTimeRepositoryController {
             var lock = getLock(repository, model);
             // Only a lock taken here is released: the lock of another user stays where it is.
             if (!lock.tryLock(getUserName(), 15, TimeUnit.SECONDS)) {
-                throw new IllegalStateException("Cannot create a lock.");
+                // Another user writes the same project, and goes on longer than the wait
+                throw new ConflictException("project.locked.message");
             }
             try {
                 return saveArchive(repository, model, archiveTmp);
