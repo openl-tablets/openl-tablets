@@ -552,6 +552,7 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
   Studio refused it.
 * Fixed the built-in MCP server refusing a conflicted file named by its path within the project, which several projects
   of the merge hold, as no conflicted file instead of listing the files it names.
+* Fixed a closed or recompiled project staying in memory because its OpenAPI schema had been checked.
 
 ### OpenL Rule Services
 
@@ -605,6 +606,7 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
   are logged to a storage synchronously.
 * Fixed the default record of a call being stored to the database although a store-log advice ignores it with
   `StoreLogDataHolder.get().ignore(DefaultEntity.class)`.
+* Fixed an undeployed service staying in memory because its OpenAPI schema had been generated.
 
 ### OpenL Maven Plugin
 

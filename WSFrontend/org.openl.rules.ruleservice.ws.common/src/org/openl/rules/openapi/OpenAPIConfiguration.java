@@ -18,6 +18,7 @@ import com.fasterxml.jackson.annotation.JsonView;
 import com.fasterxml.jackson.databind.MapperFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.SerializationFeature;
+import com.fasterxml.jackson.databind.type.TypeFactory;
 import io.swagger.v3.core.converter.ModelConverter;
 import io.swagger.v3.core.converter.ModelConverters;
 import io.swagger.v3.core.jackson.mixin.OpenAPIMixin;
@@ -166,7 +167,16 @@ public final class OpenAPIConfiguration {
                 // Restore in the revers order due addConverter put the element in the beginning of the list.
                 singleton.addConverter(converter);
             }
+            forgetTypes();
         }
+    }
+
+    /**
+     * Forgets the types that Jackson has met in the JVM-wide type cache, so the classes of a service no longer keep
+     * the service in memory once it is undeployed or compiled again. Swagger reads the classes through that cache.
+     */
+    public static void forgetTypes() {
+        TypeFactory.defaultInstance().clearCache();
     }
 
     /**

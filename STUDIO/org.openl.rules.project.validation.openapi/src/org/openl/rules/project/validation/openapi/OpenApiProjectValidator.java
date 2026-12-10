@@ -166,8 +166,23 @@ public class OpenApiProjectValidator {
         return null;
     }
 
+    /**
+     * Checks that the project serves the OpenAPI schema it declares.
+     *
+     * <p>Nothing kept in the JVM refers to the classes of the project once it is validated, so the project can be
+     * unloaded later.
+     */
     public CompiledOpenClass validate(ProjectDescriptor projectDescriptor,
                                       RulesInstantiationStrategy rulesInstantiationStrategy) throws RulesInstantiationException {
+        try {
+            return doValidate(projectDescriptor, rulesInstantiationStrategy);
+        } finally {
+            OpenAPIConfiguration.forgetTypes();
+        }
+    }
+
+    private CompiledOpenClass doValidate(ProjectDescriptor projectDescriptor,
+                                         RulesInstantiationStrategy rulesInstantiationStrategy) throws RulesInstantiationException {
         final var compiledOpenClass = rulesInstantiationStrategy.compile();
         final ValidatedCompiledOpenClass validatedCompiledOpenClass = ValidatedCompiledOpenClass
                 .instanceOf(compiledOpenClass);
