@@ -52,7 +52,8 @@ describe('RenderGroupCell', () => {
         await user.click(screen.getByText('+2'))
         await waitFor(() => expect(screen.getByText('external-a')).toBeInTheDocument())
         expect(apiCall).toHaveBeenCalledTimes(2)
-        expect(apiCall).toHaveBeenCalledWith('/users/jdoe/groups/external?matched=false')
+        expect(apiCall).toHaveBeenCalledWith('/users/jdoe/groups/external?matched=false', undefined,
+            { suppressErrorPages: true })
     })
 
     it('reads the unmatched groups of a user whose name needs escaping in a URL', async () => {
@@ -72,6 +73,29 @@ describe('RenderGroupCell', () => {
         await userEvent.click(screen.getByText('+1'))
 
         expect(await screen.findByText('external-a')).toBeInTheDocument()
-        expect(apiCall).toHaveBeenCalledWith('/users/jane%20doe%231/groups/external?matched=false')
+        expect(apiCall).toHaveBeenCalledWith('/users/jane%20doe%231/groups/external?matched=false', undefined,
+            { suppressErrorPages: true })
+    })
+
+    it('keeps the unmatched groups folded under their count when their read fails', async () => {
+        // apiCall has told the failure and answers with nothing.
+        vi.mocked(apiCall).mockResolvedValue(undefined)
+        render(
+            <RenderGroupCell
+                groups={[]}
+                notMatchedExternalGroupsCount={2}
+                onCloseEditDrawer={vi.fn()}
+                reloadGroups={vi.fn()}
+                reloadUsers={vi.fn()}
+                userGroups={[]}
+                username="jdoe"
+            />
+        )
+
+        await userEvent.click(screen.getByText('+2'))
+
+        await waitFor(() => expect(apiCall).toHaveBeenCalledTimes(1))
+        expect(screen.getByText('+2')).toBeInTheDocument()
+        expect(screen.queryByRole('button', { name: 'users:collapse_groups' })).not.toBeInTheDocument()
     })
 })

@@ -54,8 +54,13 @@ export const RenderGroupCell: FC<RenderGroupCellProps> = ({
     const [notMatchedExternalGroups, setNotMatchedExternalGroups] = React.useState<string[] | null>(null)
 
     const fetchExternalUserGroupsNotMatched = async () => {
-        const response: string[] = await apiCall(`/users/${encodeURIComponent(username)}/groups/external?matched=false`)
-        setNotMatchedExternalGroups(response)
+        // A failed read, such as of a user another administrator deleted meanwhile, is told by apiCall over the list,
+        // not by an error page in its place; the groups stay folded under their count.
+        const url = `/users/${encodeURIComponent(username)}/groups/external?matched=false`
+        const response: string[] | undefined = await apiCall(url, undefined, { suppressErrorPages: true })
+        if (response) {
+            setNotMatchedExternalGroups(response)
+        }
     }
 
     const onClickGroup = (group: GroupWithColor, onOpenEditDrawer: Function) => {

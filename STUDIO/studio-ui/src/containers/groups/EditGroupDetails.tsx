@@ -16,14 +16,22 @@ export const EditGroupDetails: React.FC = () => {
     const [externalGroups, setExternalGroups] = useState<string[]>([])
     const form = Form.useFormInstance<FormValues>()
 
-    const fetchExternalGroups = async () => {
-        const response: string[] = await apiCall(`/admin/management/groups/external?search=${encodeURIComponent(searchString)}`)
-        setExternalGroups(response)
-    }
-
+    // The matches of the text typed last are offered: those of an earlier text that answer late are dropped. A failed
+    // search is told by apiCall over the drawer, not by an error page in place of the list; the matches shown stay.
     useEffect(() => {
-        if (searchString) {
-            void fetchExternalGroups()
+        if (!searchString) {
+            return undefined
+        }
+        let current = true
+        void apiCall(`/admin/management/groups/external?search=${encodeURIComponent(searchString)}`, undefined,
+            { suppressErrorPages: true })
+            .then((response: string[] | undefined) => {
+                if (current && response) {
+                    setExternalGroups(response)
+                }
+            })
+        return () => {
+            current = false
         }
     }, [searchString])
 

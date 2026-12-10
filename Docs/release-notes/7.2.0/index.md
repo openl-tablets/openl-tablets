@@ -600,6 +600,9 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
   Groups page with a Not Found page instead of a message over the open form.
 * Fixed a failed read of the deployment repositories in the Deploy dialog, or of the repositories and roles in the user
   and group form, replacing the page under the dialog with an error page instead of a message over it.
+* Fixed a failed search of external groups in the group form breaking the form, the matches of an earlier search text
+  replacing those of the text typed last, and a failed read of the unmatched external groups of a user replacing the
+  Users page with an error page.
 
 ### OpenL Rule Services
 
