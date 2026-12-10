@@ -788,7 +788,6 @@ i18next.addResourceBundle('en', 'repository', {
             save: 'Save',
             edit: 'Edit',
             cancel: 'Cancel',
-            read_only: 'Read-only',
         },
         branch: {
             switch_failed: 'Failed to switch branch',
