@@ -811,7 +811,7 @@ header with a grey keyword and a bold name, and the cell borders the file draws,
 
 ### Referring to Tables
 
-OpenL Studio supports references from one table to another table. A referred table can be located in the same module where the first table resides, or in the different module of the same project.
+OpenL Studio supports references from one table to another table. A referred table can be located in the same module where the first table resides, in the different module of the same project, or in a project dependency. A link to a table of a project dependency opens the table in the module of that project, even when that module has the same name as the module of the first table.
 
 Links to the following tables are allowed:
 

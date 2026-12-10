@@ -716,14 +716,15 @@ export const ModuleWorkspace = () => {
         if (!usage.tableId || !usage.module) {
             return
         }
-        if (usage.module === moduleName) {
+        // A table this one uses may be written in a project this one depends on, and is read through that
+        // project's own screen — the module it names belongs to it, not to the project being read, even when the
+        // two modules are named alike.
+        if (usage.module === moduleName && (!usage.projectId || usage.projectId === project?.id)) {
             openTableById(usage.tableId)
             return
         }
-        // A table this one uses may be written in a project this one depends on, and is read through that
-        // project's own screen — the module it names belongs to it, not to the project being read.
         void navigate(moduleRoute(usage.projectId ?? projectId, usage.module, usage.tableId))
-    }, [clearTreeFilter, moduleName, navigate, openTableById, projectId])
+    }, [clearTreeFilter, moduleName, navigate, openTableById, project?.id, projectId])
 
     // The trace behind a message, read through the module the table was read through — the one whose
     // compilation raised it.

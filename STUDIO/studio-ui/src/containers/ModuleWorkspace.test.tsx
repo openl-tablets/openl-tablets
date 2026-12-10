@@ -843,6 +843,11 @@ describe('ModuleWorkspace', () => {
     it.each([
         ['this project', { tableId: 't-7', module: 'Pricing' }, '/projects/p1/modules/Pricing?table=t-7'],
         ['a project it depends on', { tableId: 't-8', module: 'Rates', projectId: 'p2' }, '/projects/p2/modules/Rates?table=t-8'],
+        [
+            'a project it depends on, named as this one',
+            { tableId: 't-8', module: 'Bank Rating', projectId: 'p2' },
+            '/projects/p2/modules/Bank%20Rating?table=t-8',
+        ],
     ])('opens a table a cell names in another module of %s, on that module', async (_, usage, route) => {
         workspace.opened = true
         handed.usage = usage

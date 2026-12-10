@@ -636,6 +636,8 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
   the opening failed.
 * Fixed the Deployments page sometimes showing the list of a repository as it was before a deployment, when the list
   read before it answered after the list read after it.
+* Fixed a link in a cell to a table of a project dependency staying in the current module, instead of opening the table
+  in the dependency, when the module of the dependency has the same name.
 
 ### OpenL Rule Services
 
