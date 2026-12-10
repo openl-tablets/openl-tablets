@@ -1,4 +1,4 @@
-ERROR: The provided default value '1899-12-31' is not supported for the field 'someDouble' of type 'java.lang.Double'. Please provide an default value that matches the field type.
+ERROR: The provided default value '1899-12-31' is not supported for the field 'someDouble' of type 'java.lang.Double'. Please provide a default value that matches the field type.
 ERROR: Cannot parse cell value '1900-01-11'. Expected value of type 'Double'.
 ERROR: Cannot parse cell value '1900-07-18' to the necessary type.
 ERROR: Cannot parse cell value '1900-01-14'. Expected value of type 'Double'.

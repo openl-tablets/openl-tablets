@@ -746,7 +746,7 @@ public class DatatypeTableBoundNode implements IMemberBoundNode {
     }
 
     private void handleDefaultValueError(String fieldName, IOpenClass fieldType, GridCellSourceCodeModule defaultValueCellSource, IBindingContext bindingContext) {
-        var errorMessage = "The provided default value '%s' is not supported for the field '%s' of type '%s'. Please provide an default value that matches the field type.".formatted(defaultValueCellSource.getCode().trim(), fieldName, fieldType.getName());
+        var errorMessage = "The provided default value '%s' is not supported for the field '%s' of type '%s'. Please provide a default value that matches the field type.".formatted(defaultValueCellSource.getCode().trim(), fieldName, fieldType.getName());
         BindHelper.processError(errorMessage, defaultValueCellSource, bindingContext);
     }
 
