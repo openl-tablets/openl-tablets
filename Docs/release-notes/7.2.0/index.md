@@ -541,3 +541,5 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
 * Fixed `openl:migrate` failing with `MalformedInputException` on a Groovy script saved in an encoding other than UTF-8;
   the script keeps its encoding.
 * Fixed a pom-less build failing with "Cannot read rules.xml" on a `rules.xml` saved in an encoding other than UTF-8.
+* Fixed `openl:test` stopping with "Invalid null character in text to output" when a failed test reports a value or a
+  message with a control character; the JUnit report shows the character as its code, such as `&#0;`.

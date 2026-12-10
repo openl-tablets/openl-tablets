@@ -7,15 +7,19 @@ import static org.mockito.Mockito.RETURNS_DEEP_STUBS;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
+import java.io.StringReader;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.LocalDateTime;
 import java.time.temporal.ChronoUnit;
 import java.util.List;
 import java.util.regex.Pattern;
+import javax.xml.parsers.DocumentBuilderFactory;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import org.w3c.dom.Element;
+import org.xml.sax.InputSource;
 
 import org.openl.rules.testmethod.ITestUnit;
 import org.openl.rules.testmethod.TestStatus;
@@ -59,6 +63,26 @@ class JUnitReportWriterTest {
     }
 
     @Test
+    void writesCharactersThatXmlDoesNotAllowAsTheirCodes() throws Exception {
+        var error = unit(TestStatus.TR_EXCEPTION);
+        when(error.getActualResult()).thenReturn(new IllegalStateException("Bad \u0000 \u001b[31mred"));
+        var failure = unit(TestStatus.TR_NEQ);
+        when(failure.getComparisonResults()).thenReturn(List.of(
+                new ComparedResult(null, "A\u0007B", "A\uD83D\uDE00B", TestStatus.TR_NEQ)));
+
+        var report = write(error, failure);
+
+        var document = DocumentBuilderFactory.newInstance()
+                .newDocumentBuilder()
+                .parse(new InputSource(new StringReader(report)));
+        var errorElement = (Element) document.getElementsByTagName("error").item(0);
+        assertEquals("Bad &#0; &#27;[31mred", errorElement.getAttribute("message"));
+        assertTrue(errorElement.getTextContent().contains("Bad &#0; &#27;[31mred"), report);
+        assertEquals("Expected: <A&#7;B> but was <A\uD83D\uDE00B>",
+                document.getElementsByTagName("failure").item(0).getTextContent().strip());
+    }
+
+    @Test
     void writesTheElementsOfArrays() throws Exception {
         var unit = unit(TestStatus.TR_NEQ);
         when(unit.getComparisonResults()).thenReturn(List.of(
@@ -92,9 +116,9 @@ class JUnitReportWriterTest {
         return unit;
     }
 
-    private String write(ITestUnit unit) throws Exception {
+    private String write(ITestUnit... units) throws Exception {
         var result = mock(TestUnitsResults.class, RETURNS_DEEP_STUBS);
-        when(result.getTestUnits()).thenReturn(List.of(unit));
+        when(result.getTestUnits()).thenReturn(List.of(units));
         new JUnitReportWriter(dir.toFile()).write("Suite", result);
         return Files.readString(dir.resolve("TEST-Suite.xml"));
     }
