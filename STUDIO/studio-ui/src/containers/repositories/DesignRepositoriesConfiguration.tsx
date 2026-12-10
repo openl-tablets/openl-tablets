@@ -279,6 +279,8 @@ export const DesignRepositoriesConfiguration = forwardRef<FormRefProps, DesignRe
             await updateRepositoryConfiguration(values)
             setIsEditingNewRepository(false)
             onEditingStateChange?.(false)
+        } catch {
+            // The refusal was reported where the changes were sent; they stay in the form, still to apply.
         } finally {
             setIsLoading(false)
         }

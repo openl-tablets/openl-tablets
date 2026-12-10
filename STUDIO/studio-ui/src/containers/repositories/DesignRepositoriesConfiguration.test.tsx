@@ -126,6 +126,32 @@ describe('DesignRepositoriesConfiguration, adding a repository', () => {
         })
     })
 
+    it('keeps the new repository in the form, still to apply, when the server refuses it', async () => {
+        const reload = vi.fn()
+        vi.stubGlobal('location', { ...window.location, reload })
+        const ref = await renderAndAddRepository(RepositoryDataType.DEPLOYMENT, [])
+        await chooseOption('repository:type', 'AWS S3')
+        await chooseOption('repository:region_name', REGION.description)
+        fireEvent.change(screen.getByRole('textbox', { name: 'repository:bucket_name' }), { target: { value: 'bucket' } })
+        const answer = mockApiCall.getMockImplementation()!
+        mockApiCall.mockImplementation(async (url: string, params?: RequestInit) => {
+            if (params?.method === 'PATCH') {
+                throw new Error('Cannot be empty.')
+            }
+            return answer(url, params)
+        })
+
+        await userEvent.click(screen.getByRole('button', { name: 'repository:buttons.apply_changes' }))
+        const confirmButtons = within(await screen.findByRole('dialog')).getAllByRole('button')
+        await userEvent.click(confirmButtons[confirmButtons.length - 1]!)
+
+        await waitFor(() => expect(mockApiCall).toHaveBeenCalledWith(
+            '/admin/settings/repos/production', expect.objectContaining({ method: 'PATCH' }), expect.anything()))
+        expect(await screen.findByText('common:error: Cannot be empty.')).toBeInTheDocument()
+        expect(reload).not.toHaveBeenCalled()
+        expect(ref.current!.isEditingNewRepository()).toBe(true)
+    })
+
     it('keeps the new repository in the form when its type is switched to AWS S3 and back to Git', async () => {
         const ref = await renderAndAddRepository(RepositoryDataType.DESIGN, [existingGit])
 
