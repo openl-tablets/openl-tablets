@@ -360,7 +360,7 @@ describe('getProjects', () => {
         expect(apiCall).toHaveBeenCalledWith(
             '/projects/a%2Bb%2Fc/history?search=fix&techRevs=true&page=1&size=10',
             undefined,
-            { throwError: true }
+            { throwError: true, suppressErrorPages: true }
         )
 
         vi.mocked(apiCall).mockResolvedValue([{ name: 'Team', extensible: true, nullable: false, values: [] }])

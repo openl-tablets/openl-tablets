@@ -572,6 +572,8 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
 * Fixed a refused or failed save, upload, creation, move, copy or deletion of a project file, or read of its history,
   replacing the project page with an error page, which lost a file being edited, instead of telling it in its pane or
   dialog.
+* Fixed a failed read of the history of a project, in its History panel or a dialog listing its revisions, replacing the
+  page with an error page instead of telling it there.
 
 ### OpenL Rule Services
 

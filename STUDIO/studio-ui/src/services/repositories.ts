@@ -483,7 +483,8 @@ export async function getProjectRevisions(
     query: RevisionQuery = {}
 ): Promise<RevisionPage> {
     const url = `/projects/${encodeURIComponent(projectId)}/history?${revisionQueryParams(query)}`
-    return toRevisionPage(await apiCall(url, undefined, { throwError: true }), query)
+    // The history panel and the dialogs listing revisions tell a failed read themselves, in place of an error page.
+    return toRevisionPage(await apiCall(url, undefined, LOCAL_LOAD_API_OPTIONS), query)
 }
 
 /** The files of a project one revision, or the working copy, changed against another revision. */
