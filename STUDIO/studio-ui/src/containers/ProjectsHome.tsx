@@ -24,10 +24,9 @@ import { mavenArtifactOf, mavenIdOf, projectCoordinatesOf, projectFileRoute, pro
 import { mavenIdOfParams, mavenProjectOf } from '../services/mavenDependencies'
 import { keptDesignRepositories, mavenProjectsQuery, readDesignRepositories, readTagTypes } from '../services/keptReads'
 import { queryClient } from '../services/queryClient'
-import { DEFAULT_PAGE_SIZE } from '../constants/ui'
 import { HeaderActions } from '../components/HeaderActions'
 import { ListFooter } from '../components/ListFooter'
-import { withPage } from '../utils/pageParams'
+import { pageOf, withPage } from '../utils/pageParams'
 import type { Repository, RepositoryInfo } from '../types/repositories'
 import type {
     Project,
@@ -113,11 +112,6 @@ const upsertStatus = (previous: ProjectStatusUpdate[], update: ProjectStatusUpda
     const next = [...previous]
     next[index] = update
     return next
-}
-
-const parsePositiveInt = (value: string | null, fallback: number): number => {
-    const parsed = Number(value)
-    return Number.isInteger(parsed) && parsed > 0 ? parsed : fallback
 }
 
 const useDebouncedValue = (value: string, delay: number): string => {
@@ -239,8 +233,7 @@ export const ProjectsHome = () => {
     // No sort in the URL means the default name order — shown without an arrow until a header is clicked.
     const sort = PROJECT_SORTS.find(column => column === params.get('sort')) ?? null
     const direction: SortDirection = params.get('dir') === 'desc' ? 'desc' : 'asc'
-    const pageSize = parsePositiveInt(params.get('size'), DEFAULT_PAGE_SIZE)
-    const requestedPage = parsePositiveInt(params.get('page'), 1)
+    const { page: requestedPage, pageSize } = pageOf(params)
     const debouncedSearch = useDebouncedValue(search, SEARCH_DEBOUNCE_MS)
 
     // The picks are read from their own parameters alone, so typing in the search box keeps the same picks — and

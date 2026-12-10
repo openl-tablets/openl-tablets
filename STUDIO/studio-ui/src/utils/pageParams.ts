@@ -13,3 +13,18 @@ export const withPage = (params: URLSearchParams, page: number, pageSize: number
     apply('size', pageSize === DEFAULT_PAGE_SIZE ? null : String(pageSize))
     return next
 }
+
+const positiveWhole = (value: string | null, fallback: number): number => {
+    const read = Number(value)
+    return Number.isInteger(read) && read > 0 ? read : fallback
+}
+
+/**
+ * Reads the page and the page size of a list from the address parameters.
+ *
+ * A value that is not a positive whole number, or none at all, is read as the first page and the default size.
+ */
+export const pageOf = (params: URLSearchParams): { page: number, pageSize: number } => ({
+    page: positiveWhole(params.get('page'), 1),
+    pageSize: positiveWhole(params.get('size'), DEFAULT_PAGE_SIZE),
+})

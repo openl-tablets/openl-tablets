@@ -5,9 +5,8 @@ import { Alert, Button, Empty, Skeleton, Typography } from 'antd'
 import { errorMessage } from '../utils/errorMessage'
 import { getDeployments, getProductionRepositories, type Deployment } from '../services/deployments'
 import type { Repository } from '../types/repositories'
-import { DEFAULT_PAGE_SIZE } from '../constants/ui'
 import { ListFooter } from '../components/ListFooter'
-import { withPage } from '../utils/pageParams'
+import { pageOf, withPage } from '../utils/pageParams'
 import { useSharedStyles } from './projects/sharedStyles'
 import { RepoBadge } from './projects/RepoBadge'
 import { useSearchScope } from '../hooks/useSearchScope'
@@ -34,8 +33,7 @@ export const DeploymentsHome = () => {
 
     const repoParam = params.get('repo') ?? ''
     const search = params.get('q') ?? ''
-    const pageSize = Number(params.get('size')) > 0 ? Number(params.get('size')) : DEFAULT_PAGE_SIZE
-    const requestedPage = Number(params.get('page')) > 0 ? Number(params.get('page')) : 1
+    const { page: requestedPage, pageSize } = pageOf(params)
     const selectedRepository = useMemo(() => {
         if (!repositories || repositories.length === 0) {
             return null

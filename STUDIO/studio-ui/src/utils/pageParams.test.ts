@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { withPage } from './pageParams'
+import { pageOf, withPage } from './pageParams'
+import { DEFAULT_PAGE_SIZE } from '../constants/ui'
 
 describe('withPage', () => {
     it('writes the page and the size beside the other parameters', () => {
@@ -21,4 +22,15 @@ describe('withPage', () => {
 
         expect(params.toString()).toBe('page=2')
     })
+})
+
+describe('pageOf', () => {
+    it('reads the page and the size the address names', () => {
+        expect(pageOf(new URLSearchParams('page=3&size=50'))).toEqual({ page: 3, pageSize: 50 })
+    })
+
+    it.each(['', 'page=0&size=-5', 'page=1.5&size=12.5', 'page=two&size=many'])(
+        'reads the first page and the default size from "%s"',
+        query => expect(pageOf(new URLSearchParams(query))).toEqual({ page: 1, pageSize: DEFAULT_PAGE_SIZE })
+    )
 })
