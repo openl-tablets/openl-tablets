@@ -39,7 +39,11 @@ final class SpreadsheetResultBeanByteCodeGenerator {
     public static final Method SET_VALUE = Method.getMethod("Object put(Object, Object)");
     private static final Type SR_TYPE = Type.getType(SpreadsheetResult.class);
     private static final Method SR_GET_VALUE = Method.getMethod("Object getModelValue(String)");
-    private static final Type METHOD_TYPE = Type.getType(java.lang.reflect.Method.class);
+    private static final Type BI_FUNCTION_TYPE = Type.getType(BiFunction.class);
+    private static final Method APPLY = Method.getMethod("Object apply(Object, Object)");
+    private static final String FILL_METHOD = "fill$";
+    // About 30 bytes of code a cell keep a method of this many cells far below the limit of 64 KiB
+    static final int CELLS_PER_METHOD = 1000;
 
     private final List<FieldDescription> fields;
     private final Type beanType;
@@ -237,9 +241,14 @@ final class SpreadsheetResultBeanByteCodeGenerator {
         mg.endMethod();
     }
 
+    /**
+     * Generates {@code valueOf}, which fills a new bean with the converted values of the cells of a spreadsheet result.
+     *
+     * <p>The cells are filled by helper methods of up to {@value #CELLS_PER_METHOD} cells each, so that a bean of
+     * many cells stays within the size limit of a method.
+     */
     private void visitValueOf(ClassWriter classWriter) {
         var mg = new GeneratorAdapter(Opcodes.ACC_PUBLIC | Opcodes.ACC_STATIC, valueOfMethod, null, null, classWriter);
-
         mg.visitCode();
 
         // bean = new Bean();
@@ -249,97 +258,50 @@ final class SpreadsheetResultBeanByteCodeGenerator {
         var bean = mg.newLocal(beanType);
         mg.storeLocal(bean);
 
-        // array
-        mg.push(beanType);
-        mg.invokeVirtual(Type.getType(Class.class), Method.getMethod("java.lang.reflect.Method[] getDeclaredMethods()"));
-        var array = mg.newLocal(Type.getType(java.lang.reflect.Method[].class));
-        mg.storeLocal(array);
-
-        // end index
-        mg.loadLocal(array);
-        mg.arrayLength();
-        var end = mg.newLocal(Type.INT_TYPE);
-        mg.storeLocal(end);
-
-        // index
-        mg.push(0);
-        var index = mg.newLocal(Type.INT_TYPE);
-        mg.storeLocal(index);
-
-
-        var methodVisitor = mg.getDelegate();
-
-        var forLoop = mg.mark();
-        methodVisitor.visitFrame(Opcodes.F_FULL, 6, new Object[]{"org/openl/rules/calc/SpreadsheetResult", "java/util/function/BiFunction", beanType.getInternalName(), "[Ljava/lang/reflect/Method;", Opcodes.INTEGER, Opcodes.INTEGER}, 0, new Object[]{});
-
-        // index >= end
-        mg.loadLocal(index);
-        mg.loadLocal(end);
-        var exitFor = mg.newLabel();
-        mg.ifCmp(Type.INT_TYPE, GeneratorAdapter.GE, exitFor);
-
-        // method = array[index]
-        mg.loadLocal(array);
-        mg.loadLocal(index);
-        mg.arrayLoad(METHOD_TYPE);
-        var method = mg.newLocal(METHOD_TYPE);
-        mg.storeLocal(method);
-
-        // annotation = method.getAnnotation(SpreadsheetCell.class)
-        mg.loadLocal(method);
-        mg.push(Type.getType(SpreadsheetCell.class));
-        mg.invokeVirtual(METHOD_TYPE, Method.getMethod("java.lang.annotation.Annotation getAnnotation(Class)"));
-        mg.checkCast(Type.getType(SpreadsheetCell.class));
-        var annotation = mg.newLocal(Type.getType(SpreadsheetCell.class));
-        mg.storeLocal(annotation);
-
-        // if annotation == null
-        mg.loadLocal(annotation);
-        var exitIf = mg.newLabel();
-        mg.ifNull(exitIf);
-
-        // cell = annotation.getCell()
-        mg.loadLocal(annotation);
-        mg.invokeInterface(Type.getType(SpreadsheetCell.class), Method.getMethod("String cell()"));
-        var cell = mg.newLocal(Type.getType(String.class));
-        mg.storeLocal(cell);
-
-        // put on the stack
-        mg.loadLocal(bean);
-        mg.getField(beanType, VALUES_FIELD, VALUES_TYPE);
-        mg.loadLocal(cell); // cell
-        mg.loadArg(1); // converter
-
-        // _v = sr.getFieldValue(cell)
-        mg.loadArg(0); // sr
-        mg.loadLocal(cell); // cell
-        mg.invokeVirtual(SR_TYPE, SR_GET_VALUE);
-
-        // _v = converter.apply(_v, method.getReturnType())
-        mg.loadLocal(method);
-        mg.invokeVirtual(METHOD_TYPE, Method.getMethod("Class getReturnType()"));
-        mg.invokeInterface(Type.getType(BiFunction.class), Method.getMethod("Object apply(Object, Object)"));
-
-        // _z = values.put(cell, _v);
-        mg.invokeVirtual(VALUES_TYPE, SET_VALUE);
-        // remove _z from the stack
-        mg.pop();
-
-        mg.mark(exitIf);
-        methodVisitor.visitFrame(Opcodes.F_SAME, 0, null, 0, null);
-
-        // index++
-        mg.iinc(index, 1);
-        mg.goTo(forLoop);
-
-        mg.mark(exitFor);
-        methodVisitor.visitFrame(Opcodes.F_CHOP, 3, null, 0, null);
-
-        // return bean
+        var descriptor = Type.getMethodDescriptor(Type.VOID_TYPE, beanType, SR_TYPE, BI_FUNCTION_TYPE);
+        var parts = (fields.size() + CELLS_PER_METHOD - 1) / CELLS_PER_METHOD;
+        for (var part = 0; part < parts; part++) {
+            // fill$N(bean, sr, converter);
+            mg.loadLocal(bean);
+            mg.loadArg(0);
+            mg.loadArg(1);
+            mg.invokeStatic(beanType, new Method(FILL_METHOD + part, descriptor));
+        }
         mg.loadLocal(bean);
         mg.returnValue();
         mg.endMethod();
 
+        for (var part = 0; part < parts; part++) {
+            var from = part * CELLS_PER_METHOD;
+            visitFill(classWriter,
+                    new Method(FILL_METHOD + part, descriptor),
+                    fields.subList(from, Math.min(from + CELLS_PER_METHOD, fields.size())));
+        }
+    }
+
+    private void visitFill(ClassWriter classWriter, Method method, List<FieldDescription> cells) {
+        var mg = new GeneratorAdapter(Opcodes.ACC_PRIVATE | Opcodes.ACC_STATIC | Opcodes.ACC_SYNTHETIC,
+                method,
+                null,
+                null,
+                classWriter);
+        mg.visitCode();
+        for (var field : cells) {
+            // Emits: bean.values.put(cell, converter.apply(sr.getModelValue(cell), FieldType.class))
+            mg.loadArg(0);
+            mg.getField(beanType, VALUES_FIELD, VALUES_TYPE);
+            mg.push(field.cell);
+            mg.loadArg(2);
+            mg.loadArg(1);
+            mg.push(field.cell);
+            mg.invokeVirtual(SR_TYPE, SR_GET_VALUE);
+            mg.push(field.type);
+            mg.invokeInterface(BI_FUNCTION_TYPE, APPLY);
+            mg.invokeVirtual(VALUES_TYPE, SET_VALUE);
+            mg.pop();
+        }
+        mg.returnValue();
+        mg.endMethod();
     }
 
     static final class FieldDescription {

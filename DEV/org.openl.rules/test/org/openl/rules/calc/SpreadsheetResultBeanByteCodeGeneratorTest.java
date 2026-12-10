@@ -1,12 +1,15 @@
 package org.openl.rules.calc;
 
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import static org.openl.gen.ByteCodeAnnotations.list;
 import static org.openl.gen.ByteCodeAnnotations.map;
 import static org.openl.gen.ByteCodeAnnotations.of;
 
+import java.util.ArrayList;
 import java.util.List;
+import java.util.function.BiFunction;
 
 import org.junit.jupiter.api.Test;
 
@@ -48,6 +51,70 @@ class SpreadsheetResultBeanByteCodeGeneratorTest {
         assertEquals("The kind", parameter.get("description"));
         var kinds = of(members, "getKinds", "Lio/swagger/v3/oas/annotations/media/ArraySchema;");
         assertEquals(List.of(values), list(map(kinds.get("schema")).get("allowableValues")));
+    }
+
+    /**
+     * {@code valueOf} fills every property with the value of its cell, converted to the type of the property.
+     */
+    @Test
+    void fillsTheBeanWithTheConvertedValuesOfTheCells() throws Exception {
+        var fields = List.of(
+                new FieldDescription(Integer.class.getCanonicalName(), "Count", "Value", null, null),
+                new FieldDescription(String[].class.getCanonicalName(), "Names", "Value", null, null));
+        var byteCode = SpreadsheetResultBeanByteCodeGenerator.byteCode("org.openl.generated.FilledBean", fields);
+        var generatedClass = new GeneratedClassLoader().define(byteCode);
+        var columns = new String[]{"Value"};
+        var rows = new String[]{"Count", "Names"};
+        var result = new SpreadsheetResult(new Object[][]{{5}, {new String[]{"a"}}},
+                rows,
+                columns,
+                rows,
+                columns,
+                SpreadsheetResult.buildFieldsCoordinates2(columns, rows, columns, rows));
+        var types = new ArrayList<Class<?>>();
+        BiFunction<Object, Class<?>, Object> converter = (value, type) -> {
+            types.add(type);
+            return value instanceof Integer i ? i + 1 : value;
+        };
+
+        var bean = generatedClass.getMethod("valueOf", SpreadsheetResult.class, BiFunction.class)
+                .invoke(null, result, converter);
+
+        assertEquals(6, generatedClass.getMethod("getValueCount").invoke(bean));
+        assertArrayEquals(new String[]{"a"}, (String[]) generatedClass.getMethod("getValueNames").invoke(bean));
+        assertEquals(List.of(Integer.class, String[].class), types);
+    }
+
+    /**
+     * A bean of more cells than one method can fill in the limit of its size is filled too.
+     */
+    @Test
+    void fillsABeanOfManyCells() throws Exception {
+        var count = SpreadsheetResultBeanByteCodeGenerator.CELLS_PER_METHOD * 3 + 1;
+        var rows = new String[count];
+        var values = new Object[count][];
+        var fields = new ArrayList<FieldDescription>();
+        for (var i = 0; i < count; i++) {
+            rows[i] = "Step" + i;
+            values[i] = new Object[]{i};
+            fields.add(new FieldDescription(Integer.class.getCanonicalName(), rows[i], null, null, null));
+        }
+        var byteCode = SpreadsheetResultBeanByteCodeGenerator.byteCode("org.openl.generated.ManyCells", fields);
+        var generatedClass = new GeneratedClassLoader().define(byteCode);
+        var columns = new String[]{"Value"};
+        var result = new SpreadsheetResult(values,
+                rows,
+                columns,
+                rows,
+                columns,
+                SpreadsheetResult.buildFieldsCoordinates2(columns, rows, columns, rows));
+        BiFunction<Object, Class<?>, Object> converter = (value, type) -> value;
+
+        var bean = generatedClass.getMethod("valueOf", SpreadsheetResult.class, BiFunction.class)
+                .invoke(null, result, converter);
+
+        assertEquals(0, generatedClass.getMethod("getStep0").invoke(bean));
+        assertEquals(count - 1, generatedClass.getMethod("getStep" + (count - 1)).invoke(bean));
     }
 
     private static final class GeneratedClassLoader extends ClassLoader {
