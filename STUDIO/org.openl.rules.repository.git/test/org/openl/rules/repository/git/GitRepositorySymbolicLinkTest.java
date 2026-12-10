@@ -2,6 +2,7 @@ package org.openl.rules.repository.git;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assumptions.assumeTrue;
 
@@ -23,11 +24,11 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
 import org.openl.rules.repository.api.ChangesetType;
-import org.openl.rules.repository.api.FileData;
 import org.openl.rules.repository.api.FileItem;
 
 /**
- * A symbolic link committed to the remote repository never lets a save write outside the local working tree.
+ * A symbolic link committed to the remote repository never lets a save write outside the local working tree, and a
+ * full save of a folder removes the links it leaves out as any other file.
  *
  * @author Yury Molchan
  */
@@ -86,14 +87,26 @@ class GitRepositorySymbolicLinkTest {
 
     @Test
     void aFolderSaveDoesNotWriteThroughALinkedFolder() {
-        var folder = new FileData();
-        folder.setName("rules/project1");
+        var folder = createFileData("rules/project1", "");
         var files = List.of(new FileItem("rules/project1/rules.xml", content("<project/>")),
                 new FileItem("rules/project1/folder/evil.txt", content("evil")));
 
         assertThrows(IOException.class, () -> repo.save(folder, files, ChangesetType.DIFF));
 
         assertFalse(Files.exists(outside.resolve("evil.txt")));
+    }
+
+    @Test
+    void aFullSaveRemovesTheLinksItLeavesOut() throws IOException {
+        Files.writeString(outside.resolve("kept.txt"), "kept");
+        var folder = createFileData("rules/project1", "");
+
+        repo.save(folder, List.of(new FileItem("rules/project1/rules.xml", content("<project/>"))), ChangesetType.FULL);
+
+        assertNull(repo.check("rules/project1/folder"));
+        assertNull(repo.check("rules/project1/file.txt"));
+        assertEquals("untouched", Files.readString(outside.resolve("target.txt")));
+        assertEquals("kept", Files.readString(outside.resolve("kept.txt")));
     }
 
     private static ByteArrayInputStream content(String text) {

@@ -4026,7 +4026,8 @@ public class GitRepository implements BranchRepository, IgnoringRepository, Clos
                                   File file,
                                   String relativePath,
                                   Collection<File> toSave) throws GitAPIException {
-        if (file.isDirectory()) {
+        // A link to a folder is a file of the repository: it is removed, not walked into.
+        if (file.isDirectory() && !Files.isSymbolicLink(file.toPath())) {
             removeAbsentFiles(baseAbsolutePath, file, toSave);
         } else if (!toSave.contains(file)) {
             git().rm().addFilepattern(relativePath).call();
