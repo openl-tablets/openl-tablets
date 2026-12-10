@@ -553,7 +553,9 @@ export const EditUserGroupDetailsWithAccessRights: React.FC<EditUserGroupDetails
 
         const url = isNewUser ? '/users' : `/users/${encodeURIComponent(userData.username)}`
 
-        const response = await apiCall(url, jsonRequest('PUT', updatedUser))
+        // A refusal, such as for a user another administrator deleted meanwhile, is told over the drawer rather than
+        // by an error page in place of the list.
+        const response = await apiCall(url, jsonRequest('PUT', updatedUser), { suppressErrorPages: true })
 
         // apiCall resolves to undefined when the backend rejected the request and
         // has already shown a specific notification (e.g. "username already exists").
@@ -584,11 +586,12 @@ export const EditUserGroupDetailsWithAccessRights: React.FC<EditUserGroupDetails
         headers.append('Content-Type', 'application/x-www-form-urlencoded')
         headers.append('Accept', 'application/json')
 
+        // As for a user: a group renamed or deleted meanwhile is told over the drawer, not by an error page.
         const response = await apiCall('/admin/management/groups', {
             method: 'POST',
             headers,
             body: encodedBody,
-        })
+        }, { suppressErrorPages: true })
         // See saveUser: undefined means apiCall already surfaced a specific error.
         return response ? updatedGroup.name : undefined
     }

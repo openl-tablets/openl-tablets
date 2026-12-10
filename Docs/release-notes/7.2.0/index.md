@@ -596,6 +596,8 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
 * Fixed the project dialogs marking a branch as protected, or not, unlike the server when a protected-branch pattern
   used a character set holding a backslash or a leading bracket, a negated set before a slash, or a closing brace
   outside a choice.
+* Fixed saving a user or a group that another administrator had deleted or renamed meanwhile replacing the Users or
+  Groups page with a Not Found page instead of a message over the open form.
 
 ### OpenL Rule Services
 

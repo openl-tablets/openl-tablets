@@ -380,7 +380,8 @@ describe('EditUserGroupDetailsWithAccessRights', () => {
         await waitFor(() => {
             expect(mockApiCall).toHaveBeenCalledWith(
                 '/users',
-                expect.objectContaining({ method: 'PUT' })
+                expect.objectContaining({ method: 'PUT' }),
+                { suppressErrorPages: true }
             )
         })
     })
@@ -413,7 +414,8 @@ describe('EditUserGroupDetailsWithAccessRights', () => {
         await waitFor(() => {
             expect(mockApiCall).toHaveBeenCalledWith(
                 '/users/testuser',
-                expect.objectContaining({ method: 'PUT' })
+                expect.objectContaining({ method: 'PUT' }),
+                { suppressErrorPages: true }
             )
         })
     })
@@ -438,7 +440,8 @@ describe('EditUserGroupDetailsWithAccessRights', () => {
         await waitFor(() => {
             expect(mockApiCall).toHaveBeenCalledWith(
                 '/admin/management/groups',
-                expect.objectContaining({ method: 'POST' })
+                expect.objectContaining({ method: 'POST' }),
+                { suppressErrorPages: true }
             )
         })
     })
@@ -464,7 +467,8 @@ describe('EditUserGroupDetailsWithAccessRights', () => {
         await waitFor(() => {
             expect(mockApiCall).toHaveBeenCalledWith(
                 '/admin/management/groups',
-                expect.objectContaining({ method: 'POST' })
+                expect.objectContaining({ method: 'POST' }),
+                { suppressErrorPages: true }
             )
         })
     })
@@ -554,7 +558,7 @@ describe('EditUserGroupDetailsWithAccessRights', () => {
 
         // onClose should NOT be called when save fails
         await waitFor(() => {
-            expect(mockApiCall).toHaveBeenCalledWith('/users', expect.anything())
+            expect(mockApiCall).toHaveBeenCalledWith('/users', expect.anything(), { suppressErrorPages: true })
         })
     })
 
@@ -653,7 +657,8 @@ describe('EditUserGroupDetailsWithAccessRights', () => {
         await waitFor(() => {
             expect(mockApiCall).toHaveBeenCalledWith(
                 '/users/testuser',
-                expect.objectContaining({ method: 'PUT' })
+                expect.objectContaining({ method: 'PUT' }),
+                { suppressErrorPages: true }
             )
         })
     })
@@ -677,7 +682,8 @@ describe('EditUserGroupDetailsWithAccessRights', () => {
         await waitFor(() => {
             expect(mockApiCall).toHaveBeenCalledWith(
                 '/admin/management/groups',
-                expect.objectContaining({ method: 'POST' })
+                expect.objectContaining({ method: 'POST' }),
+                { suppressErrorPages: true }
             )
         })
         // onClose should not be called on error
@@ -701,7 +707,8 @@ describe('EditUserGroupDetailsWithAccessRights', () => {
         await userEvent.click(screen.getByText('common:btn.save'))
 
         await waitFor(() => {
-            expect(mockApiCall).toHaveBeenCalledWith('/admin/management/groups', expect.objectContaining({ method: 'POST' }))
+            expect(mockApiCall).toHaveBeenCalledWith('/admin/management/groups',
+                expect.objectContaining({ method: 'POST' }), { suppressErrorPages: true })
         })
         const [, params] = mockApiCall.mock.calls.find(([url]) => url === '/admin/management/groups')!
         const body = new URLSearchParams(String(params?.body))
@@ -754,7 +761,8 @@ describe('EditUserGroupDetailsWithAccessRights', () => {
         await userEvent.click(await screen.findByText('common:btn.save'))
 
         await waitFor(() => {
-            expect(mockApiCall).toHaveBeenCalledWith('/users/qa%2F1%23x', expect.objectContaining({ method: 'PUT' }))
+            expect(mockApiCall).toHaveBeenCalledWith('/users/qa%2F1%23x', expect.objectContaining({ method: 'PUT' }),
+                { suppressErrorPages: true })
         })
     })
 
@@ -814,7 +822,8 @@ describe('EditUserGroupDetailsWithAccessRights', () => {
         await waitFor(() => {
             expect(mockApiCall).toHaveBeenCalledWith(
                 '/users/admin',
-                expect.objectContaining({ method: 'PUT' })
+                expect.objectContaining({ method: 'PUT' }),
+                { suppressErrorPages: true }
             )
         })
     })
@@ -847,7 +856,8 @@ describe('EditUserGroupDetailsWithAccessRights', () => {
 
         // Save was called
         await waitFor(() => {
-            expect(mockApiCall).toHaveBeenCalledWith('/users/testuser', expect.objectContaining({ method: 'PUT' }))
+            expect(mockApiCall).toHaveBeenCalledWith('/users/testuser', expect.objectContaining({ method: 'PUT' }),
+                { suppressErrorPages: true })
         })
     })
 
@@ -882,7 +892,8 @@ describe('EditUserGroupDetailsWithAccessRights', () => {
         await userEvent.click(screen.getByText('common:btn.save'))
 
         await waitFor(() => {
-            expect(mockApiCall).toHaveBeenCalledWith('/users/testuser', expect.objectContaining({ method: 'PUT' }))
+            expect(mockApiCall).toHaveBeenCalledWith('/users/testuser', expect.objectContaining({ method: 'PUT' }),
+                { suppressErrorPages: true })
         })
     })
 
