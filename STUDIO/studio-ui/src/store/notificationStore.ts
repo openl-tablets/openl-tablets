@@ -3,7 +3,6 @@ import { webSocketService, WebSocketMessage } from '../services/websocket'
 
 interface NotificationStore {
     notification?: string
-    isWebSocketConnected?: boolean
     setNotification: (notification: string) => void
     initializeWebSocket: () => void
     cleanupWebSocket: () => void
@@ -15,34 +14,28 @@ const NOTIFICATION_TOPICS = ['/app/public/notification.txt', '/topic/public/noti
 /** The subscriptions to the notification, to end them with the session. */
 let subscribed: string[] = []
 
-export const useNotificationStore = create<NotificationStore>((set, get) => ({
+export const useNotificationStore = create<NotificationStore>(set => ({
     notification: '',
-    isWebSocketConnected: false,
     setNotification: (notification: string) => {
-        if (get().isWebSocketConnected) {
-            // The server answers every screen with the notification as it keeps it, this one included: a message
-            // of blanks, for one, clears it.
-            webSocketService.send('/app/admin/notification.txt', notification)
-        }
+        // The server answers every screen with the notification as it keeps it, this one included: a message of
+        // blanks, for one, clears it. Nothing is sent while the connection is down.
+        webSocketService.send('/app/admin/notification.txt', notification)
     },
     initializeWebSocket: () => {
-        if (get().isWebSocketConnected) {
+        if (subscribed.length > 0) {
             return // Already initialized
         }
-
-        webSocketService.connect().then(() => {
-            set({ isWebSocketConnected: true })
-            const show = (message: WebSocketMessage) => set({ notification: message.body })
-            subscribed = NOTIFICATION_TOPICS.map(topic => webSocketService.subscribe(topic, show))
-        }).catch(() => {
-            set({ isWebSocketConnected: false })
+        // The subscriptions are made once the connection is there, and made again after every reconnect, which
+        // answers with the notification as it is then. A connection that takes longer than the first wait, as
+        // while the server starts, still brings the notification once it comes.
+        const show = (message: WebSocketMessage) => set({ notification: message.body })
+        subscribed = NOTIFICATION_TOPICS.map(topic => webSocketService.subscribe(topic, show))
+        webSocketService.connect().catch(() => {
+            // The service keeps trying to connect.
         })
     },
     cleanupWebSocket: () => {
-        if (get().isWebSocketConnected) {
-            subscribed.forEach(id => webSocketService.unsubscribe(id))
-            subscribed = []
-            set({ isWebSocketConnected: false })
-        }
+        subscribed.forEach(id => webSocketService.unsubscribe(id))
+        subscribed = []
     }
 }))

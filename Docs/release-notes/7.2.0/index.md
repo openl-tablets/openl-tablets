@@ -582,6 +582,9 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
   that project just before.
 * Fixed a failed read of the project templates in the New Project dialog replacing the Projects page with an error page
   instead of offering no template.
+* Fixed the notification an administrator sends to all users never showing, and the Notify button sending nothing, for
+  the whole session when the live connection to the server took longer than 8 seconds to open, as while the server
+  starts.
 
 ### OpenL Rule Services
 
