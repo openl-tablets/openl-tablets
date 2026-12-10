@@ -4371,12 +4371,12 @@ public class GitRepository implements BranchRepository, IgnoringRepository, Clos
         }
     }
 
-    public interface WalkCommand<T> {
+    private interface WalkCommand<T> {
         T apply(Repository repository, TreeWalk rootWalk, String baseFolder) throws IOException,
                 GitAPIException;
     }
 
-    public interface HistoryVisitor<T> {
+    private interface HistoryVisitor<T> {
         /**
          * Visit commit for a file with a path {@code fullPath}
          *
