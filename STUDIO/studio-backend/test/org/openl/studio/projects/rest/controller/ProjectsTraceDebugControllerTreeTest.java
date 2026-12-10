@@ -1,10 +1,14 @@
 package org.openl.studio.projects.rest.controller;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.clearInvocations;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import java.util.List;
@@ -54,6 +58,7 @@ class ProjectsTraceDebugControllerTreeTest {
     private final WorkspaceProjectService projectService = mock(WorkspaceProjectService.class);
     private final TraceDebugService traceDebugService = mock(TraceDebugService.class);
     private final DebugSessionRegistry sessionRegistry = new DebugSessionRegistry(new DebugSessionReaper());
+    private final TraceParameterRegistry parameterRegistry = mock(TraceParameterRegistry.class);
     private ProjectsTraceDebugController controller;
 
     @BeforeEach
@@ -75,7 +80,7 @@ class ProjectsTraceDebugControllerTreeTest {
                 traceDebugService,
                 sessionRegistry,
                 mock(SocketDebugListenerFactory.class),
-                mock(TraceParameterRegistry.class),
+                parameterRegistry,
                 mock(TraceHighlightService.class),
                 mock(TraceExportService.class),
                 mock(ProjectTablesGraphService.class),
@@ -96,6 +101,24 @@ class ProjectsTraceDebugControllerTreeTest {
         startClickRun("run-2");
 
         assertEquals(List.of("B", "C"), callNames("run-1"));
+    }
+
+    @Test
+    void aCancelForAnotherProjectLeavesTheTraceRunning() {
+        startClickRun("run-1");
+        var other = mock(RulesProject.class);
+        when(other.getProjectId()).thenReturn(ProjectIds.of("design", "Other"));
+        clearInvocations(parameterRegistry);
+
+        controller.cancelTrace(other);
+
+        assertNotNull(sessionRegistry.find(projectId));
+        verify(parameterRegistry, never()).clear();
+
+        controller.cancelTrace(project);
+
+        assertNull(sessionRegistry.find(projectId));
+        verify(parameterRegistry).clear();
     }
 
     @Test

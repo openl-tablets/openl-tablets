@@ -84,9 +84,42 @@ public class DebugSessionRegistry {
     public void clear() {
         var session = ref.getAndSet(null);
         if (session != null) {
-            reaper.unregister(session);
-            session.terminate();
+            end(session);
         }
+    }
+
+    /**
+     * Terminate and drop the active session of the given project. The kept trees stay.
+     *
+     * <p>A session of another project, or one started meanwhile, is left running.
+     *
+     * @return {@code false} when a session is left running, {@code true} otherwise
+     */
+    public boolean clear(ProjectId projectId) {
+        var session = ref.get();
+        if (session == null) {
+            return true;
+        }
+        if (!session.getProjectId().equals(projectId) || !ref.compareAndSet(session, null)) {
+            return false;
+        }
+        end(session);
+        return true;
+    }
+
+    /**
+     * Terminate and drop the given session if it is still the active one. A session started meanwhile is left
+     * running.
+     */
+    public void clear(DebugSession session) {
+        if (ref.compareAndSet(session, null)) {
+            end(session);
+        }
+    }
+
+    private void end(DebugSession session) {
+        reaper.unregister(session);
+        session.terminate();
     }
 
     /** Keep the executed tree of a finished business-view run. */

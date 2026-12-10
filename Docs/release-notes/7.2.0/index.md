@@ -615,6 +615,7 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
   sign.
 * Fixed a StackOverflowError when the OpenAPI file of a project has references that point to each other or a schema
   composed of itself.
+* Fixed closing the trace window of one project stopping the trace of another project open in another window.
 
 ### OpenL Rule Services
 

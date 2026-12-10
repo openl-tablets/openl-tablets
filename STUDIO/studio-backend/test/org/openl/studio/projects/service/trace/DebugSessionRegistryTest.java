@@ -1,9 +1,11 @@
 package org.openl.studio.projects.service.trace;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.clearInvocations;
 import static org.mockito.Mockito.spy;
 import static org.mockito.Mockito.times;
@@ -61,6 +63,37 @@ class DebugSessionRegistryTest {
         registry.start(session(projectId("A")));
         registry.clear();
         assertNull(registry.find(projectId("A")));
+    }
+
+    @Test
+    void clearOfAProjectDropsOnlyItsSession() {
+        var registry = registry();
+        var session = session(projectId("A"));
+        registry.start(session);
+
+        assertFalse(registry.clear(projectId("B")));
+        assertSame(session, registry.find(projectId("A")));
+
+        assertTrue(registry.clear(projectId("A")));
+        assertNull(registry.find(projectId("A")));
+
+        assertTrue(registry.clear(projectId("A")));
+    }
+
+    @Test
+    void clearOfASessionLeavesTheOneStartedMeanwhile() {
+        var registry = registry();
+        var reaped = session(projectId("A"));
+        registry.start(reaped);
+        var started = session(projectId("B"));
+        registry.start(started);
+
+        // A window that finds its reaped session gone must not end the session another window started.
+        registry.clear(reaped);
+        assertSame(started, registry.find(projectId("B")));
+
+        registry.clear(started);
+        assertNull(registry.find(projectId("B")));
     }
 
     @Test

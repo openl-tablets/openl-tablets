@@ -453,7 +453,7 @@ public class ProjectsTraceDebugController {
     @DeleteMapping
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void cancelTrace(@ProjectId @PathVariable("projectId") RulesProject project) {
-        releaseSession();
+        releaseSession(project);
     }
 
     @Operation(summary = "trace.export.summary", description = "trace.export.desc")
@@ -469,7 +469,7 @@ public class ProjectsTraceDebugController {
         var buffer = new StringWriter();
         traceExportService.exportTrace(session, buffer, smartNumbers);
         if (release) {
-            releaseSession();
+            releaseSession(project);
         }
         return ResponseEntity.ok()
                 .header(HttpHeaders.CONTENT_DISPOSITION, WebTool.getContentDispositionValue("trace.txt"))
@@ -505,10 +505,11 @@ public class ProjectsTraceDebugController {
                 : projectModel.getMessagesByTsn(uri, Severity.ERROR);
     }
 
-    /** Terminate the active session and drop its worker plus cached parameter values. */
-    private void releaseSession() {
-        sessionRegistry.clear();
-        parameterRegistry.clear();
+    /** Ends the trace of the project. The trace of another project, started in another window, goes on. */
+    private void releaseSession(RulesProject project) {
+        if (sessionRegistry.clear(project.getProjectId())) {
+            parameterRegistry.clear();
+        }
     }
 
     private DebugSession requireSession(RulesProject project) {
@@ -519,8 +520,9 @@ public class ProjectsTraceDebugController {
         if (session.getDebugger().status() == DebugStatus.TERMINATED) {
             // The reaper (idle timeout or global session cap) terminated this session out from under the
             // client-scoped registry, which still references it. Drop the dangling reference so the client
-            // gets a clean "no active trace" instead of driving a dead worker.
-            sessionRegistry.clear();
+            // gets a clean "no active trace" instead of driving a dead worker. A session another window started
+            // meanwhile is left running.
+            sessionRegistry.clear(session);
             throw new NotFoundException("trace.execution.task.message");
         }
         return session;
