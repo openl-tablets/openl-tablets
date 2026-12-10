@@ -23,9 +23,7 @@ Content-Type: application/json
         ]
       },
       "overloadGroup": "carPrice(java.lang.String)",
-      "module": "Prices",
-      "project": "EPBDS-17051",
-      "projectId": "***"
+      "module": "Prices"
     },
     {
       "id": "GWEP1CXXY3W0H1Z1",
@@ -47,9 +45,7 @@ Content-Type: application/json
         ]
       },
       "overloadGroup": "carPrice(java.lang.String)",
-      "module": "Prices",
-      "project": "EPBDS-17051",
-      "projectId": "***"
+      "module": "Prices"
     }
   ],
   "pageNumber": -1,

@@ -15,8 +15,6 @@ Content-Type: application/json
         "type": "table",
         "id": "JVHESDK37CW11ZVC",
         "name": "doSomething_SimpleSpr",
-        "projectId": "K6CJ2BSV2SZQC",
-        "project": "EPBDS-13931",
         "module": "Main",
         "cell": "C9",
         "start": 2,

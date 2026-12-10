@@ -13,9 +13,7 @@ Content-Type: application/json
       "file": "EPBDS-15980/Main.xlsx",
       "sheet": "Rules",
       "pos": "B3:B9",
-      "module": "Main",
-      "project": "EPBDS-15980",
-      "projectId": "M4FAZ9W17GQ8C"
+      "module": "Main"
     }
   ],
   "pageNumber": 0,

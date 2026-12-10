@@ -16,8 +16,6 @@ Content-Type: application/json
         "id": "D7FGBDAK4R98YQH7",
         "name": "states",
         "module": "Main",
-        "projectId": "MNNBJ3QJ702ZN",
-        "project": "EPBDS-15409",
         "cell": "B25",
         "start": 5,
         "end": 12
@@ -33,8 +31,6 @@ Content-Type: application/json
         "id": "D7FGBDAK4R98YQH7",
         "name": "states",
         "module": "Main",
-        "projectId": "MNNBJ3QJ702ZN",
-        "project": "EPBDS-15409",
         "cell": "B25",
         "start": 5,
         "end": 13

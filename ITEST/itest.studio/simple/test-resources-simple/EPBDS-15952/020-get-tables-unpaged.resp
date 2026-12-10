@@ -12,9 +12,7 @@ Content-Type: application/json
       "sheet": "Rules",
       "pos": "G4:H5",
       "errors": 1,
-      "module": "Main",
-      "project": "EPBDS-15952",
-      "projectId": "X7JMJ6K77AQ06"
+      "module": "Main"
     },
     {
       "id": "M1EKXX29F1J8CJSG",
@@ -29,9 +27,7 @@ Content-Type: application/json
       "hasTests": true,
       "errors": 1,
       "overloadGroup": "Hello(java.lang.Integer)",
-      "module": "Main",
-      "project": "EPBDS-15952",
-      "projectId": "X7JMJ6K77AQ06"
+      "module": "Main"
     },
     {
       "id": "RDBMQNZD6DJ19NV9",
@@ -55,9 +51,7 @@ Content-Type: application/json
         ]
       },
       "overloadGroup": "Hello(java.lang.Integer)",
-      "module": "Main",
-      "project": "EPBDS-15952",
-      "projectId": "X7JMJ6K77AQ06"
+      "module": "Main"
     },
     {
       "id": "AQ968QDDWZENGYFS",
@@ -81,9 +75,7 @@ Content-Type: application/json
         ]
       },
       "overloadGroup": "Hello(java.lang.Integer)",
-      "module": "Main",
-      "project": "EPBDS-15952",
-      "projectId": "X7JMJ6K77AQ06"
+      "module": "Main"
     },
     {
       "id": "M4WKEQ0V171GGTJR",
@@ -97,9 +89,7 @@ Content-Type: application/json
       "pos": "B3:E11",
       "errors": 1,
       "overloadGroup": "Hello(java.lang.Integer)",
-      "module": "Main2",
-      "project": "EPBDS-15952",
-      "projectId": "X7JMJ6K77AQ06"
+      "module": "Main2"
     },
     {
       "id": "AHG46YWASK1G57RS",
@@ -110,9 +100,7 @@ Content-Type: application/json
       "file": "EPBDS-15952-Project/Main.xlsx",
       "sheet": "Rules",
       "pos": "B13:C16",
-      "module": "Main",
-      "project": "EPBDS-15952",
-      "projectId": "X7JMJ6K77AQ06"
+      "module": "Main"
     },
     {
       "id": "MC1FR9TGN687D41D",
@@ -123,9 +111,7 @@ Content-Type: application/json
       "file": "EPBDS-15952-Project/Main.xlsx",
       "sheet": "Rules",
       "pos": "B45:C48",
-      "module": "Main",
-      "project": "EPBDS-15952",
-      "projectId": "X7JMJ6K77AQ06"
+      "module": "Main"
     }
   ],
   "pageNumber": -1,

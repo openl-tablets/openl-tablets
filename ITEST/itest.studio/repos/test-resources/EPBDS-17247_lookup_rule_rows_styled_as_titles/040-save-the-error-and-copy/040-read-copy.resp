@@ -16,8 +16,6 @@ Content-Type: application/json
         "id": "***",
         "name": "CorporateRatingCopy",
         "module": "StyleBroken",
-        "projectId": "***",
-        "project": "EPBDS-17247-StyleBroken",
         "cell": "D7",
         "start": 0,
         "end": 3

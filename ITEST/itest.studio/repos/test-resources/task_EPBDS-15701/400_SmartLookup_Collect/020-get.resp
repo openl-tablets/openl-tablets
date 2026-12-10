@@ -15,8 +15,6 @@ Content-Type: application/json
         "type": "table",
         "id": "SNQJHC9B6W3T5QFD",
         "name": "collectSmartLookup",
-        "projectId": "Y95XGQB9P9K0M",
-        "project": "EPBDS-15701",
         "module": "Main",
         "cell": "B2"
       },

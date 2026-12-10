@@ -12,8 +12,6 @@ Content-Type: application/json
         "id": "7ZJWV6B1MMPP090A",
         "name": "Claim",
         "module": "Main",
-        "projectId": "***",
-        "project": "EPBDS-16425-Columns",
         "cell": "B2"
       }
     }

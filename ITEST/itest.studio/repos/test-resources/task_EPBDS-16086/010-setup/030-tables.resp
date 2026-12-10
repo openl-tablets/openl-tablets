@@ -12,8 +12,6 @@ Content-Type: application/json
       "sheet": "Main",
       "pos": "E2:F7",
       "module": "EPBDS-16086",
-      "project": "EPBDS-16086",
-      "projectId": "XT5JSTKNF9PM3",
       "signature": "Side"
     },
     {
@@ -25,8 +23,6 @@ Content-Type: application/json
       "sheet": "Main",
       "pos": "B2:C3",
       "module": "EPBDS-16086",
-      "project": "EPBDS-16086",
-      "projectId": "XT5JSTKNF9PM3",
       "signature": "TypeA"
     },
     {
@@ -38,8 +34,6 @@ Content-Type: application/json
       "sheet": "Main",
       "pos": "B5:C6",
       "module": "EPBDS-16086",
-      "project": "EPBDS-16086",
-      "projectId": "XT5JSTKNF9PM3",
       "signature": "TypeB"
     },
     {
@@ -51,8 +45,6 @@ Content-Type: application/json
       "sheet": "Main",
       "pos": "B8:C9",
       "module": "EPBDS-16086",
-      "project": "EPBDS-16086",
-      "projectId": "XT5JSTKNF9PM3",
       "signature": "TypeC"
     }
   ],

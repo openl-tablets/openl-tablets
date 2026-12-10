@@ -15,8 +15,6 @@ Content-Type: application/json
         "type": "table",
         "id": "EZXGHF1A1XKAE8QD",
         "name": "FicaTaxRates",
-        "projectId": "T1666BXZDWZ27",
-        "project": "EPBDS-14434",
         "module": "EPBDS-14434",
         "cell": "B2",
         "start": 11,

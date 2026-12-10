@@ -13,9 +13,7 @@ Content-Type: application/json
       "file": "EPBDS-14095/Main 2.xlsx",
       "sheet": "Sheet2",
       "pos": "B8:C13",
-      "module": "Main 2",
-      "project": "EPBDS-14095",
-      "projectId": "QJ0HXVGHS8PET"
+      "module": "Main 2"
     }
   ],
   "pageNumber": 0,

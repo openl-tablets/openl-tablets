@@ -13,9 +13,7 @@ Content-Type: application/json
       "file": "EPBDS-16160/generalProject.xlsx",
       "sheet": "Sheet1",
       "pos": "C19:D21",
-      "module": "generalProject",
-      "project": "EPBDS-16160",
-      "projectId": "FKAG0N7VPPR01"
+      "module": "generalProject"
     }
   ],
   "pageNumber": 0,

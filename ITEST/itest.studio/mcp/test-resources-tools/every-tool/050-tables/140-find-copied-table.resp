@@ -12,9 +12,7 @@ HTTP/1.1 200 OK
       "file": "McpTools/rules/Main.xlsx",
       "sheet": "Copies",
       "pos": "B2:C6",
-      "module": "Main",
-      "project": "McpTools",
-      "projectId": "T19W2T33ZAYMF"
+      "module": "Main"
     }
   ],
   "pageNumber": 0,

@@ -247,7 +247,6 @@ describe('CompileProblemsPanel', () => {
                         type: 'table' as const,
                         id: 'table-9',
                         module: 'Bank Rating',
-                        projectId: 'p9',
                         cell: 'D101',
                     },
                 }], 'errors'),
@@ -256,8 +255,9 @@ describe('CompileProblemsPanel', () => {
 
         fireEvent.click(screen.getByTestId('compile-message-7'))
 
-        // The table opens with that cell marked, the way the old editor marked it.
-        expect(navigate).toHaveBeenCalledWith('/projects/p9/modules/Bank%20Rating?table=table-9&errorCell=D101')
+        // The table opens with that cell marked, the way the old editor marked it, in the project compiled: a message
+        // raised in it names no project.
+        expect(navigate).toHaveBeenCalledWith('/projects/p1/modules/Bank%20Rating?table=table-9&errorCell=D101')
     })
 
     it('opens the line of the file a problem points to', () => {

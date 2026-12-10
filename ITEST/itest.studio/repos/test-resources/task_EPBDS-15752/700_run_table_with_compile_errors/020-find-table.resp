@@ -14,9 +14,7 @@ Content-Type: application/json
       "sheet": "doCompileError",
       "pos": "*",
       "errors": 1,
-      "module": "Bank Rating",
-      "project": "EPBDS-15752",
-      "projectId": "A9ESPW314BJFP"
+      "module": "Bank Rating"
     }
   ],
   "pageNumber": 0,

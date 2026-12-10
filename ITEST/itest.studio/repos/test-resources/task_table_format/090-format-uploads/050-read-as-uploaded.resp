@@ -83,8 +83,6 @@ Content-Type: application/json
         "id": "0Y7PBH49SP49NSWF",
         "name": "Upload",
         "module": "Upload",
-        "projectId": "***",
-        "project": "TableTheme",
         "cell": "B2"
       }
     }

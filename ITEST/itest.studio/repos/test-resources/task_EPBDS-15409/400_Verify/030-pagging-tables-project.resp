@@ -14,9 +14,7 @@ Content-Type: application/json
       "sheet": "Tutorial6",
       "pos": "B31:F39",
       "hasTests": true,
-      "module": "Main",
-      "project": "EPBDS-15409",
-      "projectId": "MNNBJ3QJ702ZN"
+      "module": "Main"
     },
     {
       "id": "6N816WCDR37EJ9TJ",
@@ -27,8 +25,6 @@ Content-Type: application/json
       "sheet": "Tutorial6",
       "pos": "B57:E62",
       "module": "Main",
-      "project": "EPBDS-15409",
-      "projectId": "MNNBJ3QJ702ZN",
       "signature": "IncomeForecast IncomeForecastTest"
     },
     {
@@ -42,9 +38,7 @@ Content-Type: application/json
       "sheet": "BankRating",
       "pos": "B22:D25",
       "hasTests": true,
-      "module": "Main",
-      "project": "EPBDS-15409",
-      "projectId": "MNNBJ3QJ702ZN"
+      "module": "Main"
     },
     {
       "id": "Z60878E2XDV8DSYZ",
@@ -55,8 +49,6 @@ Content-Type: application/json
       "sheet": "BankRating",
       "pos": "B27:D33",
       "module": "Main",
-      "project": "EPBDS-15409",
-      "projectId": "MNNBJ3QJ702ZN",
       "signature": "IsAdequateMaxCreditRiskScore IsAdequateMaxCreditRiskScoreTest"
     },
     {
@@ -68,8 +60,6 @@ Content-Type: application/json
       "sheet": "Tutorial6",
       "pos": "B19:D22",
       "module": "Main",
-      "project": "EPBDS-15409",
-      "projectId": "MNNBJ3QJ702ZN",
       "signature": "Loss"
     },
     {
@@ -81,8 +71,6 @@ Content-Type: application/json
       "sheet": "Tutorial6",
       "pos": "B9:E17",
       "module": "Main",
-      "project": "EPBDS-15409",
-      "projectId": "MNNBJ3QJ702ZN",
       "signature": "Loss lossData"
     },
     {
@@ -95,9 +83,7 @@ Content-Type: application/json
       "file": "EPBDS-15409/Main.xlsx",
       "sheet": "Tutorial6",
       "pos": "B2:C7",
-      "module": "Main",
-      "project": "EPBDS-15409",
-      "projectId": "MNNBJ3QJ702ZN"
+      "module": "Main"
     },
     {
       "id": "XKWEPP6YJXRD01JF",
@@ -110,9 +96,7 @@ Content-Type: application/json
       "sheet": "Tutorial6",
       "pos": "B50:C55",
       "hasTests": true,
-      "module": "Main",
-      "project": "EPBDS-15409",
-      "projectId": "MNNBJ3QJ702ZN"
+      "module": "Main"
     },
     {
       "id": "D7F9DW6D4THPVEAM",
@@ -123,8 +107,6 @@ Content-Type: application/json
       "sheet": "LossFreeDiscountCalc",
       "pos": "B2:E10",
       "module": "Main",
-      "project": "EPBDS-15409",
-      "projectId": "MNNBJ3QJ702ZN",
       "signature": "Loss LossFreeDiscountCalc"
     },
     {
@@ -136,8 +118,6 @@ Content-Type: application/json
       "sheet": "Tutorial6",
       "pos": "B64:D70",
       "module": "Main",
-      "project": "EPBDS-15409",
-      "projectId": "MNNBJ3QJ702ZN",
       "signature": "LossFreeDiscountCalc LossFreeDiscountCalcTest"
     }
   ],

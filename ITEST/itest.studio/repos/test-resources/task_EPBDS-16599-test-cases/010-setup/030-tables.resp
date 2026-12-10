@@ -12,9 +12,7 @@ Content-Type: application/json
       "file": "EPBDS-16599-test-cases/TestCases.xlsx",
       "sheet": "Rules",
       "pos": "B13:E15",
-      "module": "TestCases",
-      "project": "EPBDS-16599-test-cases",
-      "projectId": "***"
+      "module": "TestCases"
     },
     {
       "id": "***",
@@ -25,9 +23,7 @@ Content-Type: application/json
       "file": "EPBDS-16599-test-cases/TestCases.xlsx",
       "sheet": "Rules",
       "pos": "B7:C11",
-      "module": "TestCases",
-      "project": "EPBDS-16599-test-cases",
-      "projectId": "***"
+      "module": "TestCases"
     },
     {
       "id": "***",
@@ -40,8 +36,6 @@ Content-Type: application/json
       "sheet": "Rules",
       "pos": "B2:C5",
       "module": "TestCases",
-      "project": "EPBDS-16599-test-cases",
-      "projectId": "***",
       "hasTests": true
     },
     {
@@ -53,9 +47,7 @@ Content-Type: application/json
       "file": "EPBDS-16599-test-cases/TestCases.xlsx",
       "sheet": "Rules",
       "pos": "B17:D19",
-      "module": "TestCases",
-      "project": "EPBDS-16599-test-cases",
-      "projectId": "***"
+      "module": "TestCases"
     }
   ],
   "pageNumber": 0,

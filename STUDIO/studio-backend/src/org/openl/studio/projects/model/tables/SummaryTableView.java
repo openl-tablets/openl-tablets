@@ -70,11 +70,15 @@ public class SummaryTableView extends TableView {
             a search of the project, or of everything the workspace has compiled""")
     public String module;
 
-    @Schema(description = "Name of the project that module belongs to, answered with the module")
-    public String project;
+    @Schema(description = """
+            Name of the project that module belongs to, answered only for a table of another project than the one \
+            searched: a project it depends on""")
+    public @Nullable String project;
 
-    @Schema(description = "Identifier of that project, as the Projects API addresses it")
-    public String projectId;
+    @Schema(description = """
+            Identifier of that project, as the Projects API addresses it. Answered with the name of the project, \
+            when the project can be addressed""")
+    public @Nullable String projectId;
 
     protected SummaryTableView(Builder builder) {
         super(builder);
@@ -93,7 +97,8 @@ public class SummaryTableView extends TableView {
      * Says where the table lives: the module it is written in, and the project that module belongs to.
      *
      * <p>Told only where an answer can hold tables of more than one module, because that is where a screen
-     * cannot work it out from the request it made.
+     * cannot work it out from the request it made. The project is told only for a table of a project the searched
+     * one depends on.
      */
     public SummaryTableView locatedAt(String module,
                                       @Nullable String project,

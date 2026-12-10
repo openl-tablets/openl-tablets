@@ -116,8 +116,6 @@ Content-Type: application/json
         "id": "J1H1GB0SKYPX0P9E",
         "name": "Policy",
         "module": "Model",
-        "projectId": "3E2WBRVQACHHQ",
-        "project": "EPBDS-16904",
         "cell": "B6"
       }
     }

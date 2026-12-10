@@ -13,9 +13,7 @@ Content-Type: application/json
       "file": "${PROJECT_BUSINESS_NAME}/BigDecimalRun.xlsx",
       "sheet": "Rules",
       "pos": "B1:C4",
-      "module": "BigDecimalRun",
-      "project": "${PROJECT_BUSINESS_NAME}",
-      "projectId": "***"
+      "module": "BigDecimalRun"
     }
   ],
   "pageNumber": 0,

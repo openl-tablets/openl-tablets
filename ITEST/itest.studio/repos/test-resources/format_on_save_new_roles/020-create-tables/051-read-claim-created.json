@@ -168,8 +168,6 @@
         "id": "***",
         "name": "Claim",
         "module": "Main",
-        "projectId": "***",
-        "project": "FormatOnSaveRoles",
         "cell": "B18"
       }
     }

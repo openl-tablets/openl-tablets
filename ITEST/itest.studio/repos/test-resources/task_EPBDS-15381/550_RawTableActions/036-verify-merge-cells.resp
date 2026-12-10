@@ -15,8 +15,6 @@ Content-Type: application/json
         "type": "table",
         "id": "5EA5V9J1B9MDKDV1",
         "name": "Greeting1",
-        "projectId": "R5VSKKF59M6A9",
-        "project": "EPBDS-15381",
         "module": "EPBDS-15381",
         "cell": "D5",
         "start": 0,

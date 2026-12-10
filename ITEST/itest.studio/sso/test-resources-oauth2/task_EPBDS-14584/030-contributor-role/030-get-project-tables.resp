@@ -13,9 +13,7 @@ Content-Type: application/json
       "file": "EPBDS_14584_Project/Main.xlsx",
       "sheet": "Rules",
       "pos": "B3:D8",
-      "module": "Main",
-      "project": "EPBDS_14584_Project",
-      "projectId": "514TTBJ5YYFYP"
+      "module": "Main"
     }
   ],
   "pageNumber": 0,

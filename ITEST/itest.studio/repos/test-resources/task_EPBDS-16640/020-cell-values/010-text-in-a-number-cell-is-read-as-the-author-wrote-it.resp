@@ -16,8 +16,6 @@ Content-Type: application/json
         "id": "*",
         "name": "Score",
         "module": "Score",
-        "projectId": "*",
-        "project": "EPBDS-16640",
         "cell": "C5",
         "start": 0,
         "end": 4

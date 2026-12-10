@@ -16,8 +16,6 @@ Content-Type: application/json
         "id": "NVHCWJ5KMHAHHJZ7",
         "name": "DriverPremium2",
         "module": "Tutorial1 - Intro to Decision Tables",
-        "projectId": "5D371F8JX4QG0",
-        "project": "EPBDS-16721",
         "cell": "D71",
         "start": 0,
         "end": 4

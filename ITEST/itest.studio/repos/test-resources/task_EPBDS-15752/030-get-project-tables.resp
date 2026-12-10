@@ -17,9 +17,7 @@ Content-Type: application/json
       "sheet": "Rating Algorithm",
       "pos": "D54:G68",
       "hasTests": true,
-      "module": "Bank Rating",
-      "project": "EPBDS-15752",
-      "projectId": "A9ESPW314BJFP"
+      "module": "Bank Rating"
     },
     {
       "id": "HMNKP31PFGAB35VW",
@@ -35,9 +33,7 @@ Content-Type: application/json
       "sheet": "Rating Algorithm",
       "pos": "D26:G49",
       "hasTests": true,
-      "module": "Bank Rating",
-      "project": "EPBDS-15752",
-      "projectId": "A9ESPW314BJFP"
+      "module": "Bank Rating"
     },
     {
       "id": "7DTW4B8JAXD6TVEJ",
@@ -48,8 +44,6 @@ Content-Type: application/json
       "sheet": "Domain",
       "pos": "C5:E12",
       "module": "Bank Rating",
-      "project": "EPBDS-15752",
-      "projectId": "A9ESPW314BJFP",
       "signature": "Bank"
     },
     {
@@ -61,8 +55,6 @@ Content-Type: application/json
       "sheet": "Test Data",
       "pos": "B5:H9",
       "module": "Bank Rating",
-      "project": "EPBDS-15752",
-      "projectId": "A9ESPW314BJFP",
       "signature": "Bank bankData"
     },
     {
@@ -74,8 +66,6 @@ Content-Type: application/json
       "sheet": "Test Data",
       "pos": "B12:S16",
       "module": "Bank Rating",
-      "project": "EPBDS-15752",
-      "projectId": "A9ESPW314BJFP",
       "signature": "FinancialData bankFinancialData"
     },
     {
@@ -89,9 +79,7 @@ Content-Type: application/json
       "sheet": "Limit",
       "pos": "C8:M24",
       "hasTests": true,
-      "module": "Bank Rating",
-      "project": "EPBDS-15752",
-      "projectId": "A9ESPW314BJFP"
+      "module": "Bank Rating"
     },
     {
       "id": "ZPK7HNRCHCT1YKXG",
@@ -102,8 +90,6 @@ Content-Type: application/json
       "sheet": "Limit Test",
       "pos": "C5:E9",
       "module": "Bank Rating",
-      "project": "EPBDS-15752",
-      "projectId": "A9ESPW314BJFP",
       "signature": "BankLimitIndex BankLimitIndexTest"
     },
     {
@@ -120,9 +106,7 @@ Content-Type: application/json
       "sheet": "Rating Algorithm",
       "pos": "D73:G83",
       "hasTests": true,
-      "module": "Bank Rating",
-      "project": "EPBDS-15752",
-      "projectId": "A9ESPW314BJFP"
+      "module": "Bank Rating"
     },
     {
       "id": "37WH5AWEBWJVGNV5",
@@ -141,9 +125,7 @@ Content-Type: application/json
       "sheet": "Rating Algorithm",
       "pos": "D9:G22",
       "hasTests": true,
-      "module": "Bank Rating",
-      "project": "EPBDS-15752",
-      "projectId": "A9ESPW314BJFP"
+      "module": "Bank Rating"
     },
     {
       "id": "FBECRJ3AHJD6QGK0",
@@ -156,9 +138,7 @@ Content-Type: application/json
       "sheet": "Rating Groups",
       "pos": "C8:D14",
       "hasTests": true,
-      "module": "Bank Rating",
-      "project": "EPBDS-15752",
-      "projectId": "A9ESPW314BJFP"
+      "module": "Bank Rating"
     },
     {
       "id": "RTM6SZ0QGVH3E9VW",
@@ -169,8 +149,6 @@ Content-Type: application/json
       "sheet": "Rating Groups Test",
       "pos": "C6:D13",
       "module": "Bank Rating",
-      "project": "EPBDS-15752",
-      "projectId": "A9ESPW314BJFP",
       "signature": "BankRatingGroup BankRatingGroupTest"
     },
     {
@@ -182,8 +160,6 @@ Content-Type: application/json
       "sheet": "Test Data",
       "pos": "B25:D90",
       "module": "Bank Rating",
-      "project": "EPBDS-15752",
-      "projectId": "A9ESPW314BJFP",
       "signature": "Rating bankRatingList"
     },
     {
@@ -195,8 +171,6 @@ Content-Type: application/json
       "sheet": "Algorithm Tests",
       "pos": "C6:E10",
       "module": "Bank Rating",
-      "project": "EPBDS-15752",
-      "projectId": "A9ESPW314BJFP",
       "signature": "BankRatingCalculation BankRatingTest"
     },
     {
@@ -210,9 +184,7 @@ Content-Type: application/json
       "sheet": "Balance Quality",
       "pos": "C8:D15",
       "hasTests": true,
-      "module": "Bank Rating",
-      "project": "EPBDS-15752",
-      "projectId": "A9ESPW314BJFP"
+      "module": "Bank Rating"
     },
     {
       "id": "RYW6VPKDPZAPVGHS",
@@ -223,8 +195,6 @@ Content-Type: application/json
       "sheet": "Balance Quality Tests",
       "pos": "C6:D12",
       "module": "Bank Rating",
-      "project": "EPBDS-15752",
-      "projectId": "A9ESPW314BJFP",
       "signature": "CapitalAdequacyScore CapitalAdequacyScoreTest"
     },
     {
@@ -237,9 +207,7 @@ Content-Type: application/json
       "file": "EPBDS-15752/Bank Rating.xlsx",
       "sheet": "Balance Quality in Dynamic",
       "pos": "C8:D13",
-      "module": "Bank Rating",
-      "project": "EPBDS-15752",
-      "projectId": "A9ESPW314BJFP"
+      "module": "Bank Rating"
     },
     {
       "id": "6ZSB81JN5PHVP08B",
@@ -251,9 +219,7 @@ Content-Type: application/json
       "file": "EPBDS-15752/Bank Rating.xlsx",
       "sheet": "Balance Quality",
       "pos": "C19:D25",
-      "module": "Bank Rating",
-      "project": "EPBDS-15752",
-      "projectId": "A9ESPW314BJFP"
+      "module": "Bank Rating"
     },
     {
       "id": "W8V06H154SNZCVG4",
@@ -263,9 +229,7 @@ Content-Type: application/json
       "file": "EPBDS-15752/Bank Rating.xlsx",
       "sheet": "Max Limit",
       "pos": "C7:E8",
-      "module": "Bank Rating",
-      "project": "EPBDS-15752",
-      "projectId": "A9ESPW314BJFP"
+      "module": "Bank Rating"
     },
     {
       "id": "Z728846XFCFB05H8",
@@ -276,8 +240,6 @@ Content-Type: application/json
       "sheet": "Vocabulary",
       "pos": "D59:D77",
       "module": "Bank Rating",
-      "project": "EPBDS-15752",
-      "projectId": "A9ESPW314BJFP",
       "signature": "CountryCode <String>"
     },
     {
@@ -290,9 +252,7 @@ Content-Type: application/json
       "file": "EPBDS-15752/Bank Rating.xlsx",
       "sheet": "Balance Quality",
       "pos": "C29:D36",
-      "module": "Bank Rating",
-      "project": "EPBDS-15752",
-      "projectId": "A9ESPW314BJFP"
+      "module": "Bank Rating"
     },
     {
       "id": "8HS8QSVSH72KBAY4",
@@ -304,9 +264,7 @@ Content-Type: application/json
       "file": "EPBDS-15752/Bank Rating.xlsx",
       "sheet": "Bank Qualitative factors",
       "pos": "C36:D39",
-      "module": "Bank Rating",
-      "project": "EPBDS-15752",
-      "projectId": "A9ESPW314BJFP"
+      "module": "Bank Rating"
     },
     {
       "id": "J32CXZ5MEVD097V5",
@@ -317,8 +275,6 @@ Content-Type: application/json
       "sheet": "Algorithm Tests",
       "pos": "C22:E26",
       "module": "Bank Rating",
-      "project": "EPBDS-15752",
-      "projectId": "A9ESPW314BJFP",
       "signature": "BalanceDynamicIndexCalculation DynamicIndexTest"
     },
     {
@@ -332,9 +288,7 @@ Content-Type: application/json
       "sheet": "Central Bank Req",
       "pos": "C29:F32",
       "hasTests": true,
-      "module": "Bank Rating",
-      "project": "EPBDS-15752",
-      "projectId": "A9ESPW314BJFP"
+      "module": "Bank Rating"
     },
     {
       "id": "WV13KR2SA6V0GVQA",
@@ -345,8 +299,6 @@ Content-Type: application/json
       "sheet": "Central Bank Req Tests",
       "pos": "C16:E22",
       "module": "Bank Rating",
-      "project": "EPBDS-15752",
-      "projectId": "A9ESPW314BJFP",
       "signature": "EquityScore EquityScoreTest"
     },
     {
@@ -358,8 +310,6 @@ Content-Type: application/json
       "sheet": "Domain",
       "pos": "C15:E32",
       "module": "Bank Rating",
-      "project": "EPBDS-15752",
-      "projectId": "A9ESPW314BJFP",
       "signature": "FinancialData"
     },
     {
@@ -372,9 +322,7 @@ Content-Type: application/json
       "file": "EPBDS-15752/Bank Rating.xlsx",
       "sheet": "Balance Quality",
       "pos": "C75:D82",
-      "module": "Bank Rating",
-      "project": "EPBDS-15752",
-      "projectId": "A9ESPW314BJFP"
+      "module": "Bank Rating"
     },
     {
       "id": "6X79KB25W8K6D215",
@@ -386,9 +334,7 @@ Content-Type: application/json
       "file": "EPBDS-15752/Bank Rating.xlsx",
       "sheet": "Central Bank Req",
       "pos": "C8:D11",
-      "module": "Bank Rating",
-      "project": "EPBDS-15752",
-      "projectId": "A9ESPW314BJFP"
+      "module": "Bank Rating"
     },
     {
       "id": "7TKTGFP0BHAMJBYG",
@@ -400,9 +346,7 @@ Content-Type: application/json
       "file": "EPBDS-15752/Bank Rating.xlsx",
       "sheet": "Central Bank Req",
       "pos": "C15:D18",
-      "module": "Bank Rating",
-      "project": "EPBDS-15752",
-      "projectId": "A9ESPW314BJFP"
+      "module": "Bank Rating"
     },
     {
       "id": "CR6E08BV42EMSDKD",
@@ -415,9 +359,7 @@ Content-Type: application/json
       "sheet": "Central Bank Req",
       "pos": "C22:E25",
       "hasTests": true,
-      "module": "Bank Rating",
-      "project": "EPBDS-15752",
-      "projectId": "A9ESPW314BJFP"
+      "module": "Bank Rating"
     },
     {
       "id": "R5HZGQBXH3J3H7JQ",
@@ -428,8 +370,6 @@ Content-Type: application/json
       "sheet": "Central Bank Req Tests",
       "pos": "C6:E12",
       "module": "Bank Rating",
-      "project": "EPBDS-15752",
-      "projectId": "A9ESPW314BJFP",
       "signature": "IsAdequateMaxCreditRiskScore  IsAdequateMaxCreditRiskScoreTest"
     },
     {
@@ -446,9 +386,7 @@ Content-Type: application/json
       "sheet": "Rating Algorithm",
       "pos": "D88:G96",
       "hasTests": true,
-      "module": "Bank Rating",
-      "project": "EPBDS-15752",
-      "projectId": "A9ESPW314BJFP"
+      "module": "Bank Rating"
     },
     {
       "id": "WHG9GK0YZ0M0FK6C",
@@ -459,8 +397,6 @@ Content-Type: application/json
       "sheet": "Algorithm Tests",
       "pos": "C38:D42",
       "module": "Bank Rating",
-      "project": "EPBDS-15752",
-      "projectId": "A9ESPW314BJFP",
       "signature": "IsAdequateNormativeIndexCalculation IsAdequateNormativeIndexTest"
     },
     {
@@ -473,9 +409,7 @@ Content-Type: application/json
       "file": "EPBDS-15752/Bank Rating.xlsx",
       "sheet": "Balance Quality in Dynamic",
       "pos": "C37:D42",
-      "module": "Bank Rating",
-      "project": "EPBDS-15752",
-      "projectId": "A9ESPW314BJFP"
+      "module": "Bank Rating"
     },
     {
       "id": "NE6374P3NQ7AMRBN",
@@ -487,9 +421,7 @@ Content-Type: application/json
       "file": "EPBDS-15752/Bank Rating.xlsx",
       "sheet": "Balance Quality",
       "pos": "C97:D105",
-      "module": "Bank Rating",
-      "project": "EPBDS-15752",
-      "projectId": "A9ESPW314BJFP"
+      "module": "Bank Rating"
     },
     {
       "id": "09T2XN2R2TBNGVQ8",
@@ -501,9 +433,7 @@ Content-Type: application/json
       "file": "EPBDS-15752/Bank Rating.xlsx",
       "sheet": "Balance Quality in Dynamic",
       "pos": "C17:D22",
-      "module": "Bank Rating",
-      "project": "EPBDS-15752",
-      "projectId": "A9ESPW314BJFP"
+      "module": "Bank Rating"
     },
     {
       "id": "B15BK77K3K2W142Y",
@@ -515,9 +445,7 @@ Content-Type: application/json
       "file": "EPBDS-15752/Bank Rating.xlsx",
       "sheet": "Balance Quality",
       "pos": "C63:D71",
-      "module": "Bank Rating",
-      "project": "EPBDS-15752",
-      "projectId": "A9ESPW314BJFP"
+      "module": "Bank Rating"
     },
     {
       "id": "T91Z9N1CQ5519C5X",
@@ -528,8 +456,6 @@ Content-Type: application/json
       "sheet": "Vocabulary",
       "pos": "D12:D56",
       "module": "Bank Rating",
-      "project": "EPBDS-15752",
-      "projectId": "A9ESPW314BJFP",
       "signature": "LongTermRating <String>"
     },
     {
@@ -543,9 +469,7 @@ Content-Type: application/json
       "sheet": "Bank Qualitative factors",
       "pos": "C8:D11",
       "hasTests": true,
-      "module": "Bank Rating",
-      "project": "EPBDS-15752",
-      "projectId": "A9ESPW314BJFP"
+      "module": "Bank Rating"
     },
     {
       "id": "ND8J43S76ABPEQ0C",
@@ -556,8 +480,6 @@ Content-Type: application/json
       "sheet": "Qualitat Factors Tests",
       "pos": "C6:D10",
       "module": "Bank Rating",
-      "project": "EPBDS-15752",
-      "projectId": "A9ESPW314BJFP",
       "signature": "LossesInThisYearScore LossesInThisYearScoreTest"
     },
     {
@@ -570,9 +492,7 @@ Content-Type: application/json
       "file": "EPBDS-15752/Bank Rating.xlsx",
       "sheet": "Bank Qualitative factors",
       "pos": "C15:D18",
-      "module": "Bank Rating",
-      "project": "EPBDS-15752",
-      "projectId": "A9ESPW314BJFP"
+      "module": "Bank Rating"
     },
     {
       "id": "EQAVVGF80334B8PN",
@@ -584,9 +504,7 @@ Content-Type: application/json
       "file": "EPBDS-15752/Bank Rating.xlsx",
       "sheet": "Bank Qualitative factors",
       "pos": "C29:D32",
-      "module": "Bank Rating",
-      "project": "EPBDS-15752",
-      "projectId": "A9ESPW314BJFP"
+      "module": "Bank Rating"
     },
     {
       "id": "0TVD31DZ3M4GSNGH",
@@ -598,9 +516,7 @@ Content-Type: application/json
       "file": "EPBDS-15752/Bank Rating.xlsx",
       "sheet": "Bank Qualitative factors",
       "pos": "C22:D25",
-      "module": "Bank Rating",
-      "project": "EPBDS-15752",
-      "projectId": "A9ESPW314BJFP"
+      "module": "Bank Rating"
     },
     {
       "id": "YH77K4C7X263E2W7",
@@ -612,9 +528,7 @@ Content-Type: application/json
       "file": "EPBDS-15752/Bank Rating.xlsx",
       "sheet": "Balance Quality",
       "pos": "C86:D93",
-      "module": "Bank Rating",
-      "project": "EPBDS-15752",
-      "projectId": "A9ESPW314BJFP"
+      "module": "Bank Rating"
     },
     {
       "id": "61VJ6C1B3G4XRPY0",
@@ -626,9 +540,7 @@ Content-Type: application/json
       "file": "EPBDS-15752/Bank Rating.xlsx",
       "sheet": "Set NonZero Values",
       "pos": "C17:D20",
-      "module": "Bank Rating",
-      "project": "EPBDS-15752",
-      "projectId": "A9ESPW314BJFP"
+      "module": "Bank Rating"
     },
     {
       "id": "91BFJBKEHSWRQVB2",
@@ -640,9 +552,7 @@ Content-Type: application/json
       "file": "EPBDS-15752/Bank Rating.xlsx",
       "sheet": "Balance Quality",
       "pos": "C109:D116",
-      "module": "Bank Rating",
-      "project": "EPBDS-15752",
-      "projectId": "A9ESPW314BJFP"
+      "module": "Bank Rating"
     },
     {
       "id": "6ACG03DS06DA9S6V",
@@ -655,9 +565,7 @@ Content-Type: application/json
       "sheet": "Balance Quality in Dynamic",
       "pos": "C26:E33",
       "hasTests": true,
-      "module": "Bank Rating",
-      "project": "EPBDS-15752",
-      "projectId": "A9ESPW314BJFP"
+      "module": "Bank Rating"
     },
     {
       "id": "ZY21XMMQP9QMMJ6F",
@@ -668,8 +576,6 @@ Content-Type: application/json
       "sheet": "Balance in Dynamic Tests",
       "pos": "C6:E12",
       "module": "Bank Rating",
-      "project": "EPBDS-15752",
-      "projectId": "A9ESPW314BJFP",
       "signature": "ProfitDynamicScore ProfitDynamicScoreTest"
     },
     {
@@ -681,8 +587,6 @@ Content-Type: application/json
       "sheet": "Algorithm Tests",
       "pos": "C30:D34",
       "module": "Bank Rating",
-      "project": "EPBDS-15752",
-      "projectId": "A9ESPW314BJFP",
       "signature": "BankQualitativeIndexCalculation QualitativeIndexTest"
     },
     {
@@ -694,8 +598,6 @@ Content-Type: application/json
       "sheet": "Algorithm Tests",
       "pos": "C14:D18",
       "module": "Bank Rating",
-      "project": "EPBDS-15752",
-      "projectId": "A9ESPW314BJFP",
       "signature": "BalanceQualityIndexCalculation QualityIndexTest"
     },
     {
@@ -707,8 +609,6 @@ Content-Type: application/json
       "sheet": "Domain",
       "pos": "C35:E44",
       "module": "Bank Rating",
-      "project": "EPBDS-15752",
-      "projectId": "A9ESPW314BJFP",
       "signature": "QualityIndicators"
     }
   ],

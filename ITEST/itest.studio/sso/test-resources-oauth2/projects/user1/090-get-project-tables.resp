@@ -13,9 +13,7 @@ Content-Type: application/json
       "file": "ProjectUser1/Main.xlsx",
       "sheet": "Rules",
       "pos": "B3:D8",
-      "module": "Main",
-      "project": "ProjectUser1",
-      "projectId": "WB1CP6RMZM61K"
+      "module": "Main"
     }
   ],
   "pageNumber": 0,

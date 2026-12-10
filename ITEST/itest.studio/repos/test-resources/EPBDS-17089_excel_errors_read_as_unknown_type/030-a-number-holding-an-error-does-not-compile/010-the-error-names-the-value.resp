@@ -16,8 +16,6 @@ Content-Type: application/json
         "id": "XH828RZA2R34MX0E",
         "name": "Ratio",
         "module": "Rules",
-        "projectId": "E8JBMEFQNE1M5",
-        "project": "EPBDS-17089",
         "cell": "C12",
         "start": 0,
         "end": 7

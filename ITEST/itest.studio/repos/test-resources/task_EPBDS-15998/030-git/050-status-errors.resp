@@ -15,8 +15,6 @@ Content-Type: application/json
               "type": "table",
               "id": "***",
               "name": "doWithError",
-              "projectId": "82SANCNZVER1B",
-              "project": "EPBDS-15998-git",
               "module": "Bank Rating",
               "cell": "***",
               "start": 2,

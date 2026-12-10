@@ -144,8 +144,6 @@
         "id": "***",
         "name": "Person",
         "module": "Main",
-        "projectId": "***",
-        "project": "FormatOnSaveRoles",
         "cell": "B14"
       }
     }

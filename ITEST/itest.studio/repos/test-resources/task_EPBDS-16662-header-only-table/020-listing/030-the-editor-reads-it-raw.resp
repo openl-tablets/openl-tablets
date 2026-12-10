@@ -16,8 +16,6 @@ Content-Type: application/json
         "id": "DR800RY5Z4TXNCGE",
         "name": "Spreadsheet",
         "module": "Rates",
-        "projectId": "*",
-        "project": "EPBDS-16662",
         "cell": "B7"
       },
       "stacktrace": true

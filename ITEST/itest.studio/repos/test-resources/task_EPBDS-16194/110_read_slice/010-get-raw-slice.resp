@@ -41,8 +41,6 @@ Content-Type: application/json
         "id": "HZW3F11ZYYN4DBYD",
         "name": "StyledData",
         "module": "Main",
-        "projectId": "***",
-        "project": "EPBDS-16194",
         "cell": "B2"
       }
     }

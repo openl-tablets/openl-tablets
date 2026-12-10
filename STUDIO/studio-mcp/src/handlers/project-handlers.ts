@@ -126,17 +126,17 @@ function localizationPlaceOf(location: Record<string, unknown>): string {
 
 /**
  * The place a compile message names: its table by name and id, which the table tools take, with its cell, or else its
- * module; the project first when it is another than the one of the status. A message about a localization file names
- * the file and the key.
+ * module; the project first for a message of a dependency, the only one Studio names a project for. A message about a
+ * localization file names the file and the key.
  */
-function placeOf(location: Record<string, unknown> | undefined, statusProject: string): string {
+function placeOf(location: Record<string, unknown> | undefined): string {
     if (location?.type === 'localization') {
         return localizationPlaceOf(location)
     }
-    const { projectId, project, id, name, cell, module } = (location ?? {}) as Record<string, string | undefined>
+    const { project, id, name, cell, module } = (location ?? {}) as Record<string, string | undefined>
     const table = id === undefined ? '' : `${tableLabel(name ?? id, id)}${cell === undefined ? '' : ` ${cell}`}`
     const place = table || (module === undefined ? '' : `module ${module}`)
-    return project === undefined || projectId === statusProject ? place : `${project}: ${place}`
+    return project === undefined ? place : `${project}: ${place}`
 }
 
 /** The name of a language in the header of the table of the keys: its tag, the default file as `default`. */
@@ -205,8 +205,8 @@ function localizationAction({ action, key, language, value, values }: schemas.Lo
 }
 
 /** A compile message on one line: `ERROR RateCalc (T1) B2: Need to close '(' (+2 more)`. */
-function messageLine({ severity, summary, location, more }: AnsweredMessage, statusProject: string): string {
-    const place = placeOf(location, statusProject)
+function messageLine({ severity, summary, location, more }: AnsweredMessage): string {
+    const place = placeOf(location)
     return `${severity ?? 'INFO'}${place ? ` ${place}` : ''}: ${summary ?? ''}${more ? ` (+${more} more)` : ''}`
 }
 
@@ -222,7 +222,7 @@ function changeLine({ path, type, tables }: Types.FileChange): string {
  * answer, and the note of the state. JSON spent most of a status on keys, a message on six of them.
  */
 function statusText(status: ProjectStatus, messages: AnsweredMessage[], note: string | undefined): string {
-    const { projectId, compileState, compilation, branch, revision, modifiedBy, modifiedAt, pendingChanges } = status
+    const { compileState, compilation, branch, revision, modifiedBy, modifiedAt, pendingChanges } = status
     // Zero errors of a compilation that has not ended would read as a project that compiles
     const counted = compileState === 'compiling' ? undefined : compilation
     const counts = [
@@ -245,7 +245,7 @@ function statusText(status: ProjectStatus, messages: AnsweredMessage[], note: st
                 : []),
             ...(messages.length ? ['', `Messages, errors first, ${messages.length} of ${compilation?.messages?.total}:`] : []),
         ],
-        lines: messages.map((message) => messageLine(message, projectId)),
+        lines: messages.map((message) => messageLine(message)),
         tail: note ? ['', note] : [],
         more: (left) => `… ${formatCount(left, 'more message')}: choose them with severity or limit.`,
     })
@@ -473,7 +473,7 @@ export function registerProjectHandlers(): void {
             }
             return textResult(fitLines({
                 head: [`${formatCount(problems.length, 'problem')} in the localization files:`],
-                lines: problems.map((problem) => messageLine(problem, args.projectId)),
+                lines: problems.map((problem) => messageLine(problem)),
                 more: (left) => `… ${formatCount(left, 'more problem')}.`,
             }))
         },

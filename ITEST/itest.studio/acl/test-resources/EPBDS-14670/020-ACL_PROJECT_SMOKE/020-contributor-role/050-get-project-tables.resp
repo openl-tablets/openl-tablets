@@ -13,9 +13,7 @@ Content-Type: application/json
       "file": "EPBDS_14670_Project/Main.xlsx",
       "sheet": "Rules",
       "pos": "B3:D8",
-      "module": "Main",
-      "project": "EPBDS_14670_Project",
-      "projectId": "3DCFAP1W16GYH"
+      "module": "Main"
     }
   ],
   "pageNumber": 0,

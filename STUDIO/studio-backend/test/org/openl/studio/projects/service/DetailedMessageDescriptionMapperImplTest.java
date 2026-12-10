@@ -10,6 +10,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
@@ -316,21 +317,51 @@ class DetailedMessageDescriptionMapperImplTest {
         assertNull(result.getFirst().location());
     }
 
+    /** A module of a project of the design repository, the workspace addressing that project. */
+    private static Module moduleOfProject(WebStudio studio, String projectName, String moduleName, String uri) {
+        var descriptor = new ProjectDescriptor();
+        descriptor.setName(projectName);
+        descriptor.setProjectFolder(Path.of("/workspace/design", projectName));
+        var module = module(moduleName, uri);
+        when(module.getProject()).thenReturn(descriptor);
+        var project = mock(RulesProject.class);
+        when(project.getProjectId()).thenReturn(ProjectIds.of("design", projectName));
+        when(studio.projectOf("design", descriptor)).thenReturn(project);
+        return module;
+    }
+
+    /** A workspace that compiled the first module, opened, and the others its project depends on. */
+    private void compiled(WebStudio studio, Module opened, Module... dependencies) {
+        var all = new ArrayList<Module>(List.of(dependencies));
+        all.addFirst(opened);
+        var projects = all.stream().map(Module::getProject).toList();
+        var workspace = workspaceOf(all.toArray(Module[]::new));
+        when(studio.getProjects()).thenReturn(Map.of("design", projects));
+        when(model.getStudio()).thenReturn(studio);
+        when(model.getModuleInfo()).thenReturn(opened);
+        when(model.getWebStudioWorkspaceDependencyManager()).thenReturn(workspace);
+    }
+
+    @Test
+    void aMessageRaisedInTheProjectBeingCompiledNamesNoProject() {
+        var studio = mock(WebStudio.class);
+        compiled(studio, moduleOfProject(studio, "Rating", "Main", "uri"),
+                moduleOfProject(studio, "Shared Rules", "Shared", "shared"));
+
+        var result = mapper.mapSorted(List.of(message("uri")), model);
+
+        // The reader knows which project it asked about
+        var location = (ModuleMessageSource) result.getFirst().location();
+        assertEquals("Main", location.name());
+        assertNull(location.project());
+        assertNull(location.projectId());
+    }
+
     @Test
     void aMessageRaisedInADependencyNamesThatProjectAndNotTheOneBeingCompiled() {
-        var dependency = new ProjectDescriptor();
-        dependency.setName("Shared Rules");
-        dependency.setProjectFolder(Path.of("/workspace/design/Shared Rules"));
-        var module = module("Shared", "uri");
-        when(module.getProject()).thenReturn(dependency);
-        var workspace = workspaceOf(module);
-        when(model.getWebStudioWorkspaceDependencyManager()).thenReturn(workspace);
         var studio = mock(WebStudio.class);
-        var project = mock(RulesProject.class);
-        when(studio.getProjects()).thenReturn(Map.of("design", List.of(dependency)));
-        when(studio.projectOf("design", dependency)).thenReturn(project);
-        when(model.getStudio()).thenReturn(studio);
-        when(project.getProjectId()).thenReturn(ProjectIds.of("design", "Shared Rules"));
+        compiled(studio, moduleOfProject(studio, "Rating", "Main", "main"),
+                moduleOfProject(studio, "Shared Rules", "Shared", "uri"));
 
         var result = mapper.mapSorted(List.of(message("uri")), model);
 

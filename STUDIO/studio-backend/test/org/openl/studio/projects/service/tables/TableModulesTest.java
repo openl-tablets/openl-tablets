@@ -71,6 +71,43 @@ class TableModulesTest {
         assertEquals(new TableModules.TableLocation("Main", "maven:com.example:domain:1.0.0", "Domain"), where);
     }
 
+    @Test
+    void aDependencyNothingAddressesIsNamedWithoutAnId() throws IOException {
+        var rules = Files.createDirectories(projects.resolve("elsewhere/Domain/rules"));
+        var project = new ProjectDescriptor();
+        project.setName("Domain");
+        project.setProjectFolder(rules.getParent());
+        var module = module(project, "Main", "rules/Main.xlsx");
+        var studio = mock(WebStudio.class);
+        when(studio.getProjects()).thenReturn(Map.of());
+
+        var loader = mock(IDependencyLoader.class);
+        when(loader.getModule()).thenReturn(module);
+        var manager = mock(WebStudioWorkspaceRelatedDependencyManager.class);
+        when(manager.getDependencyLoaders()).thenReturn(List.of(loader));
+        var model = mock(ProjectModel.class);
+        when(model.getStudio()).thenReturn(studio);
+        when(model.getWebStudioWorkspaceDependencyManager()).thenReturn(manager);
+
+        var where = TableModules.ofWorkspaceAddressed(model)
+                .locationOf(module.getRelativeUri() + "?sheet=Main&cell=A1");
+
+        // Its tables are not taken for those of the project asked about, which a reader cannot tell apart otherwise
+        assertEquals(new TableModules.TableLocation("Main", null, "Domain"), where);
+        assertEquals(where, where.seenFrom("Pricing"));
+        assertEquals(new TableModules.TableLocation("Main", null, null), where.seenFrom("Domain"));
+    }
+
+    @Test
+    void aTableOfTheProjectAskedAboutIsToldByItsModuleAlone() {
+        var where = new TableModules.TableLocation("Main", "design:Rating", "Rating");
+
+        assertEquals(new TableModules.TableLocation("Main", null, null), where.seenFrom("Rating"));
+        // A table of a project the asked one depends on names that project
+        assertEquals(where, where.seenFrom("Pricing"));
+        assertEquals(where, where.seenFrom(null));
+    }
+
     private static Module module(ProjectDescriptor project, String name, String path) {
         var module = new Module();
         module.setName(name);

@@ -12,8 +12,6 @@ Content-Type: application/json
         "id": "${DISCOUNT}",
         "name": "Discount",
         "module": "Model",
-        "projectId": "${PROJECT}",
-        "project": "${PROJECT_NAME}",
         "cell": "A1"
       }
     }

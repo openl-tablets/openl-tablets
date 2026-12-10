@@ -36,7 +36,7 @@ export interface ProjectStatusMessage {
 export interface ProjectStatusModuleMessageSource {
     type: 'module'
     name?: string
-    /** The project the module belongs to, which is not always the one compiled: a dependency is a project too */
+    /** The project the module belongs to, named only when it is a dependency: absent for the project compiled. */
     projectId?: string
     project?: string
     /**
@@ -76,7 +76,7 @@ export interface ProjectStatusTableMessageSource {
     line?: number
     /** Where the message is in that file, for an editor of the file to mark. */
     places?: FilePlace[]
-    /** The project the table belongs to, which is not always the one compiled: a dependency is a project too */
+    /** The project the table belongs to, named only when it is a dependency: absent for the project compiled. */
     projectId?: string
     project?: string
 }

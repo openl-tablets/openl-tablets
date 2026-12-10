@@ -12,8 +12,6 @@ Content-Type: application/json
         "id": "XKJG11YYNAGHNNBE",
         "name": "Policy",
         "module": "Main",
-        "projectId": "***",
-        "project": "EPBDS-16425-Columns",
         "cell": "B2"
       }
     }

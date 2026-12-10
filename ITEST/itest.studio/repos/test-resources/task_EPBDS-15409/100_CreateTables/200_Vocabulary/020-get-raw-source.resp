@@ -134,8 +134,6 @@ Content-Type: application/json
         "id": "BHVW9FQXFPJ1MKZX",
         "name": "CountryCode",
         "module": "Main",
-        "projectId": "***",
-        "project": "EPBDS-15409",
         "cell": "B2"
       }
     }

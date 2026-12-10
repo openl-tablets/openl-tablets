@@ -13,9 +13,7 @@ Content-Type: application/json
       "file": "EPBDS-16358/BankLimits.xlsx",
       "sheet": "Sheet1",
       "pos": "B22:H30",
-      "module": "BankLimits",
-      "project": "EPBDS-16358",
-      "projectId": "HBGBVRESBMJST"
+      "module": "BankLimits"
     }
   ],
   "pageNumber": 0,

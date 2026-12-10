@@ -107,3 +107,9 @@ OpenL Studio filters by the exact name of a branch, as listed for the developers
   repositories once in `repositories`, keyed by the `repository` the projects name, such as
   `"repositories": {"design": {"name": "Design", "type": "repo-git", "features": {...}}}`. A local project is stored in
   none of them. `GET /rest/projects/{projectId}` keeps `repositoryInfo` in the project.
+* **The projects API names the project of a table or a message only for a dependency.** A compilation message,
+  `messages[].location` of a table read and `compileStatus.compilation.messages.items[].location`, and a table that
+  `GET /rest/projects/{projectId}/tables` finds in a search of the project or of `scope=all` leave out `projectId` and
+  `project` when they belong to the project asked about. A table or a message of a project it depends on names that
+  project as before, and one OpenL Studio cannot open, which named none, now names its `project` without a
+  `projectId`. Read the project of the request where both are absent.

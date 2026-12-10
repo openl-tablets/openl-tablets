@@ -47,10 +47,26 @@ public final class TableModules {
      * {@code maven:groupId:artifactId:version}.
      *
      * @param module      name of the module holding the table
-     * @param projectId   identifier the Projects API addresses that project by, absent when it has none
+     * @param projectId   identifier the Projects API addresses that project by, absent when it has none, such as a
+     *                    dependency of no repository of the workspace that no Maven coordinates tell
      * @param projectName name of that project, absent when the project is not addressed
      */
     public record TableLocation(String module, @Nullable String projectId, @Nullable String projectName) {
+
+        /**
+         * The same location, as told to a reader of the given project.
+         *
+         * <p>The project is named only when it is another one, such as a project the given one depends on. A table
+         * of the given project is told by its module alone: the reader knows which project it asked about.
+         *
+         * @param projectName name of the project the reader asked about, or {@code null} when it is not known
+         * @return this location, or one naming no project when the table belongs to the given project
+         */
+        public TableLocation seenFrom(@Nullable String projectName) {
+            return projectName != null && projectName.equals(this.projectName)
+                    ? new TableLocation(module, null, null)
+                    : this;
+        }
     }
 
     /**
@@ -75,8 +91,13 @@ public final class TableModules {
         }
     }
 
-    /** How the Projects API addresses a project, and what it is called. */
-    private record ProjectAddress(String id, String name) {
+    /**
+     * How the Projects API addresses a project, and what it is called.
+     *
+     * @param id   identifier the Projects API opens the project by, absent when it cannot open it
+     * @param name name of the project, which tells it apart from the project a reader asked about
+     */
+    private record ProjectAddress(@Nullable String id, String name) {
     }
 
     private final List<ModuleLocation> modules;
@@ -232,11 +253,11 @@ public final class TableModules {
         };
     }
 
-    private static @Nullable ProjectAddress address(WebStudio studio,
-                                                    @Nullable String repositoryId,
-                                                    ProjectDescriptor descriptor) {
+    private static ProjectAddress address(WebStudio studio,
+                                          @Nullable String repositoryId,
+                                          ProjectDescriptor descriptor) {
         if (descriptor.getProjectFolder() == null) {
-            return null;
+            return new ProjectAddress(null, descriptor.getName());
         }
         var project = repositoryId == null ? null : studio.projectOf(repositoryId, descriptor);
         if (project != null) {
@@ -245,7 +266,8 @@ public final class TableModules {
         // A project of no repository of the workspace, or another folder than the one of the project of its name
         var resolver = studio.getMavenDependencyResolver();
         var coordinates = resolver == null ? null : resolver.coordinatesOf(descriptor.getProjectFolder());
-        return coordinates == null ? null : new ProjectAddress(coordinates.projectId(), descriptor.getName());
+        // Named without an id when nothing tells it, so its tables are not taken for those of the project asked about
+        return new ProjectAddress(coordinates == null ? null : coordinates.projectId(), descriptor.getName());
     }
 
     /**

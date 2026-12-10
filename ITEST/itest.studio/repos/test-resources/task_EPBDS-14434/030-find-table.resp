@@ -14,9 +14,7 @@ Content-Type: application/json
       "sheet": "Configs",
       "pos": "B2:E18",
       "errors": 1,
-      "module": "EPBDS-14434",
-      "project": "EPBDS-14434",
-      "projectId": "T1666BXZDWZ27"
+      "module": "EPBDS-14434"
     }
   ],
   "pageNumber": 0,

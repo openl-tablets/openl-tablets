@@ -17,9 +17,7 @@ Content-Type: application/json
       "sheet": "Rules",
       "pos": "A1:C5",
       "category": "Auto",
-      "module": "Main",
-      "project": "EPBDS-17013-Lost-Change",
-      "projectId": "***"
+      "module": "Main"
     }
   ],
   "pageNumber": 0,

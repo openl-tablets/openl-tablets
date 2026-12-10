@@ -23,8 +23,6 @@ Content-Type: application/json
         "id": "N7T0PDQJC5MRCTPN",
         "name": "Cat",
         "module": "Main",
-        "projectId": "***",
-        "project": "EPBDS-13931",
         "cell": "B17"
       }
     }

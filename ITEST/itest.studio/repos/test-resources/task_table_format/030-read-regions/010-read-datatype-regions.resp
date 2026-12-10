@@ -115,8 +115,6 @@ Content-Type: application/json
         "id": "P70JDTTY8GD07PK3",
         "name": "Person",
         "module": "Model",
-        "projectId": "***",
-        "project": "TableTheme",
         "cell": "C4",
         "start": 0,
         "end": 4
@@ -131,8 +129,6 @@ Content-Type: application/json
         "id": "P70JDTTY8GD07PK3",
         "name": "Person",
         "module": "Model",
-        "projectId": "***",
-        "project": "TableTheme",
         "cell": "C5",
         "start": 0,
         "end": 3

@@ -14,9 +14,7 @@ Content-Type: application/json
       "sheet": "Sheet1",
       "pos": "D7:F15",
       "errors": 4,
-      "module": "VocabularFail",
-      "project": "EPBDS-17245-VocabularFail",
-      "projectId": "***"
+      "module": "VocabularFail"
     }
   ],
   "pageNumber": 0,

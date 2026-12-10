@@ -14,9 +14,7 @@ Content-Type: application/json
       "sheet": "Rules",
       "pos": "B3:E11",
       "hasTests": true,
-      "module": "Greetings",
-      "project": "EPBDS-16987 Greetings",
-      "projectId": "***"
+      "module": "Greetings"
     }
   ],
   "pageNumber": 0,

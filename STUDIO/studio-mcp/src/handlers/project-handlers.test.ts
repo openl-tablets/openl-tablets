@@ -670,9 +670,9 @@ describe('project status', () => {
             compilation: {
                 messages: {
                     items: [
-                        { id: 1, summary: 'Bad formula', severity: 'ERROR', stacktrace: true, location: { ...table, projectId, project: 'Rating' } },
+                        { id: 1, summary: 'Bad formula', severity: 'ERROR', stacktrace: true, location: table },
                         { id: 2, summary: 'Bad type', severity: 'ERROR', location: { ...table, projectId: 'dep', project: 'Common' } },
-                        { id: 3, summary: 'Bad module', severity: 'ERROR', location: { type: 'module', module: 'Main', projectId } },
+                        { id: 3, summary: 'Bad module', severity: 'ERROR', location: { type: 'module', module: 'Main' } },
                     ],
                     total: 3,
                     errors: 3,
