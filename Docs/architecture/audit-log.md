@@ -215,8 +215,8 @@ hold its method and the message the client got. A failure to record the refusal 
 it is.
 
 A request without a sign-in is answered `401` by the security chain and is not recorded here; a refused sign-in is.
-The WebSocket channel refuses only the messages of a client that is not signed in, so its refusals are not recorded
-either.
+The refusals of the WebSocket channel — the messages of a client that is not signed in, and the messages a client
+sends straight to the broker — are not recorded either.
 
 ## Projects
 

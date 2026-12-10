@@ -233,6 +233,9 @@ reconnects. Behind them:
 
 - Subscriptions require an authenticated STOMP session (`WebSocketSecurityConfig`); user-scoped
   topics deliver only to the destination user's sessions.
+- Only the server speaks on the broker: a client sends only to `/app`, and subscribes to `/topic` or
+  `/queue` only below `/topic/public` or through the `/user` prefix. So no client broadcasts a message
+  as if the server had said it, and none hears the queues of the sessions of another user.
 - No per-project ACL filtering happens in the WebSocket layer: the pings carry no data, and all data
   reads stay behind the REST API's ACL.
 - The origins of the broadcast reach every authenticated session. A client id is an opaque token a

@@ -534,6 +534,8 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
   is unknown or the remote repository does not exist.
 * Fixed a sign-in through SAML or OAuth2 following the `from` parameter of the request, which could send the user to
   another site after the sign-in.
+* Fixed a signed-in user being able to show any text as the notification of an administrator on the screens of all
+  users, and to listen to the session messages of another user whose session id was known.
 
 ### OpenL Rule Services
 

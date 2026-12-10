@@ -22,6 +22,10 @@ public class WebSocketSecurityConfig {
                         "/app/public/**",
                         "/user/queue/errors"
                 ).permitAll()
+                // Only the server speaks on the broker. A message a client sent there would reach every subscriber
+                // as if the server had said it, and a subscription there past the user prefix would hear the queues
+                // of the sessions of other users.
+                .simpDestMatchers("/topic/**", "/queue/**").denyAll()
                 // Authentication is required to any other messages.
                 .anyMessage().authenticated()
                 .build();
