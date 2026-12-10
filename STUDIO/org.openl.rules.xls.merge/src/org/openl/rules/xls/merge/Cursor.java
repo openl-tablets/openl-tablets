@@ -7,6 +7,7 @@ import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.function.BooleanSupplier;
 
 import lombok.RequiredArgsConstructor;
 import org.apache.poi.ss.usermodel.Cell;
@@ -81,6 +82,12 @@ class Cursor {
      */
     private final Map<Workbook, Map<Short, CellStyle>> styleCopies = new IdentityHashMap<>();
 
+    /**
+     * Whether the styles of {@code workbook} look as the styles of another workbook do, by the workbook and by the
+     * indexes of the two styles. A style is never changed once compared, so two styles are compared once.
+     */
+    private final Map<Workbook, Map<Integer, Boolean>> equalStyles = new IdentityHashMap<>();
+
     public Cursor(Workbook workbook, Sheet sheet) {
         this.workbook = workbook;
         this.sheet = sheet;
@@ -130,6 +137,16 @@ class Cursor {
      */
     Map<Short, CellStyle> styleCopies(Workbook from) {
         return styleCopies.computeIfAbsent(from, key -> new HashMap<>());
+    }
+
+    /**
+     * Whether the current style of this cursor looks as the current style of the other one does, as the comparison
+     * tells it the first time the two styles are compared.
+     */
+    boolean equalStyles(Cursor other, BooleanSupplier comparison) {
+        var styles = (cellStyle.getIndex() & 0xFFFF) << 16 | other.cellStyle.getIndex() & 0xFFFF;
+        return equalStyles.computeIfAbsent(other.workbook, key -> new HashMap<>())
+                .computeIfAbsent(styles, key -> comparison.getAsBoolean());
     }
 
     /**

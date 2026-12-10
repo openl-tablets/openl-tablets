@@ -1,11 +1,13 @@
 package org.openl.rules.xls.merge;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.IOException;
 import java.nio.file.Path;
 import java.util.Iterator;
+import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.Consumer;
 
 import org.apache.poi.hssf.usermodel.HSSFWorkbook;
@@ -77,6 +79,25 @@ class XlsSheetsMatcherTest {
             assertFalse(rowHasNoContent(cursor, 1));
             assertFalse(rowHasNoContent(cursor, 2));
             assertTrue(rowHasNoContent(cursor, 3));
+        }
+    }
+
+    /** Two styles are compared once for all the cells of the same two styles. */
+    @Test
+    void comparesTwoStylesOnce() throws IOException {
+        try (var workbook = new XSSFWorkbook(); var other = new XSSFWorkbook()) {
+            var cursor = new Cursor(workbook, workbook.createSheet());
+            var otherCursor = new Cursor(other, other.createSheet());
+            cursor.cellStyle = workbook.getCellStyleAt(0);
+            otherCursor.cellStyle = other.getCellStyleAt(0);
+            var comparisons = new AtomicInteger();
+
+            assertTrue(cursor.equalStyles(otherCursor, () -> comparisons.incrementAndGet() > 0));
+            assertTrue(cursor.equalStyles(otherCursor, () -> comparisons.incrementAndGet() > 0));
+            otherCursor.cellStyle = other.createCellStyle();
+            assertFalse(cursor.equalStyles(otherCursor, () -> comparisons.incrementAndGet() < 0));
+
+            assertEquals(2, comparisons.get());
         }
     }
 

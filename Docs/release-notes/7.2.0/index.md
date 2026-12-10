@@ -59,6 +59,7 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
   again.
 * Checking a project of many rules against its OpenAPI file is faster.
 * Comparing and merging Excel sheets with many merged cells is faster.
+* Finding the changes and the conflicts of large Excel files in a merge is faster.
 
 ### OpenL Rule Services
 

@@ -681,12 +681,16 @@ public final class XlsSheetsMatcher {
     }
 
     /**
-     * Equals cell styles
+     * Equals cell styles. Two styles are compared once, and the answer is kept for the cells of the same styles.
      *
      * @param cursor     second cursor
      * @return {@code true} if no changes is detected, otherwise {@code false}
      */
     static boolean equalStylesInCell(Cursor baseCursor, Cursor cursor) {
+        return baseCursor.equalStyles(cursor, () -> compareStyles(baseCursor, cursor));
+    }
+
+    private static boolean compareStyles(Cursor baseCursor, Cursor cursor) {
         short dataFormat1 = baseCursor.cellStyle.getDataFormat();
         short dataFormat2 = cursor.cellStyle.getDataFormat();
         if (dataFormat1 != dataFormat2) {
