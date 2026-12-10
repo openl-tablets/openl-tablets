@@ -6,7 +6,10 @@
 /** How many unchanged lines stand around a change, as `git diff` shows them. */
 const CONTEXT_LINES = 3
 
-/** The most lines the two versions may hold together: the pairing of their lines costs their product. */
+/**
+ * The most lines the two versions may hold together between the lines both start and end with: the pairing of those
+ * lines costs their product.
+ */
 export const DIFF_MAX_CELLS = 4_000_000
 
 /** A line of a diff: kept in both versions, removed from the first or added in the second. */
@@ -28,8 +31,40 @@ function linesOf(text: string): string[] {
     return lines.at(-1) === '' ? lines.slice(0, -1) : lines
 }
 
-/** The lines of both versions paired as the longest run of lines they share, then the rest removed or added. */
-function pairLines(first: string[], second: string[]): DiffLine[] {
+/** How many lines both versions hold one after another from their start, or from their end when `fromEnd`. */
+function sharedRun(first: string[], second: string[], fromEnd: boolean, skipped = 0): number {
+    const most = Math.min(first.length, second.length) - skipped
+    const at = (lines: string[], index: number): string | undefined => lines[fromEnd ? lines.length - 1 - index : index]
+    let run = 0
+    while (run < most && at(first, run) === at(second, run)) {
+        run++
+    }
+    return run
+}
+
+/**
+ * The lines of both versions paired as the longest run of lines they share, then the rest removed or added; undefined
+ * when the lines between those both versions start and end with are more than {@link DIFF_MAX_CELLS} to pair. The
+ * lines both start and end with are kept as they are, so a long text with few changes is paired at the cost of the
+ * lines around its changes.
+ */
+function pairLines(first: string[], second: string[]): DiffLine[] | undefined {
+    const start = sharedRun(first, second, false)
+    const end = sharedRun(first, second, true, start)
+    const kept = (from: number, count: number, shift: number): DiffLine[] => Array.from({ length: count }, (_, index) =>
+        ({ kind: ' ', text: first[from + index] ?? '', before: from + index + 1, after: from + index + shift + 1 }))
+    const middle = pairMiddle(first.slice(start, first.length - end), second.slice(start, second.length - end), start)
+    return middle && [...kept(0, start, 0), ...middle, ...kept(first.length - end, end, second.length - first.length)]
+}
+
+/**
+ * The lines of two parts of the versions that start at the line `offset` of each, paired as the longest run of lines
+ * they share, then the rest removed or added; undefined for parts too long to pair.
+ */
+function pairMiddle(first: string[], second: string[], offset: number): DiffLine[] | undefined {
+    if ((first.length + 1) * (second.length + 1) > DIFF_MAX_CELLS) {
+        return undefined
+    }
     const width = second.length + 1
     // longest[i * width + j]: the most lines first[i..] and second[j..] share
     const longest = new Uint32Array((first.length + 1) * width)
@@ -44,15 +79,15 @@ function pairLines(first: string[], second: string[]): DiffLine[] {
     let j = 0
     while (i < first.length || j < second.length) {
         if (i < first.length && j < second.length && first[i] === second[j]) {
-            lines.push({ kind: ' ', text: first[i] ?? '', before: i + 1, after: j + 1 })
+            lines.push({ kind: ' ', text: first[i] ?? '', before: offset + i + 1, after: offset + j + 1 })
             i++
             j++
         } else if (i < first.length && (j === second.length || shared(i + 1, j) >= shared(i, j + 1))) {
             // A line replaced is told removed before the line put in its place, as `git diff` tells it
-            lines.push({ kind: '-', text: first[i] ?? '', before: i + 1 })
+            lines.push({ kind: '-', text: first[i] ?? '', before: offset + i + 1 })
             i++
         } else {
-            lines.push({ kind: '+', text: second[j] ?? '', after: j + 1 })
+            lines.push({ kind: '+', text: second[j] ?? '', after: offset + j + 1 })
             j++
         }
     }
@@ -82,16 +117,14 @@ function lastBefore(lines: DiffLine[], index: number, side: 'before' | 'after'):
  * The lines of a unified diff of two versions of a text, without the file header: each hunk headed by `@@ -a,b +c,d @@`,
  * its unchanged lines led by a space, the removed ones by `-` and the added ones by `+`.
  *
- * Two versions with the same lines answer no line. Versions whose lines are too many to pair, more than
- * {@link DIFF_MAX_CELLS} by their product, answer undefined.
+ * Two versions with the same lines answer no line. Versions whose lines between those both start and end with are too
+ * many to pair, more than {@link DIFF_MAX_CELLS} by their product, answer undefined.
  */
 export function unifiedDiff(before: string, after: string): string[] | undefined {
-    const first = linesOf(before)
-    const second = linesOf(after)
-    if ((first.length + 1) * (second.length + 1) > DIFF_MAX_CELLS) {
+    const lines = pairLines(linesOf(before), linesOf(after))
+    if (lines === undefined) {
         return undefined
     }
-    const lines = pairLines(first, second)
     const changed = lines.flatMap((line, index) => (line.kind === ' ' ? [] : [index]))
     const hunks: Array<[number, number]> = []
     for (const index of changed) {

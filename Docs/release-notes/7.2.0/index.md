@@ -69,6 +69,8 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
 * Checking a project of many rules against its OpenAPI file is faster.
 * Comparing and merging Excel sheets with many merged cells is faster.
 * Finding the changes and the conflicts of large Excel files in a merge is faster.
+* The built-in MCP server compares two versions of a long text file line by line when few lines changed, and faster; it
+  answered such a file as too long to compare.
 
 ### OpenL Rule Services
 

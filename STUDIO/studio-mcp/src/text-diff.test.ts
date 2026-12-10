@@ -43,8 +43,26 @@ describe('unifiedDiff', () => {
     })
 
     it('answers nothing for versions too long to pair', () => {
-        const long = numbered(Math.ceil(Math.sqrt(DIFF_MAX_CELLS))).join('\n')
+        const count = Math.ceil(Math.sqrt(DIFF_MAX_CELLS))
 
-        expect(unifiedDiff(long, `${long}\nmore`)).toBeUndefined()
+        expect(unifiedDiff(numbered(count).join('\n'), numbered(count, count + 1).join('\n'))).toBeUndefined()
+    })
+
+    it('pairs only the lines between those both versions start and end with, so a long text with few changes is told', () => {
+        const lines = numbered(3 * Math.ceil(Math.sqrt(DIFF_MAX_CELLS)))
+        const after = lines.toSpliced(4000, 1, 'changed', 'added')
+
+        expect(unifiedDiff(lines.join('\n'), after.join('\n'))).toEqual([
+            '@@ -3998,7 +3998,8 @@',
+            ' line 3998',
+            ' line 3999',
+            ' line 4000',
+            '-line 4001',
+            '+changed',
+            '+added',
+            ' line 4002',
+            ' line 4003',
+            ' line 4004',
+        ])
     })
 })
