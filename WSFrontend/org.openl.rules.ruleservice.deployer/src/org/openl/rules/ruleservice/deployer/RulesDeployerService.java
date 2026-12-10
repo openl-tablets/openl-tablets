@@ -24,15 +24,9 @@ import java.util.stream.Stream;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipInputStream;
 import java.util.zip.ZipOutputStream;
-import javax.xml.XMLConstants;
-import javax.xml.parsers.DocumentBuilderFactory;
-import javax.xml.parsers.ParserConfigurationException;
-import javax.xml.xpath.XPathExpressionException;
-import javax.xml.xpath.XPathFactory;
 
 import lombok.extern.slf4j.Slf4j;
-import org.xml.sax.SAXException;
-import org.xml.sax.helpers.DefaultHandler;
+import org.jspecify.annotations.Nullable;
 
 import org.openl.rules.dataformat.yaml.YamlMapperFactory;
 import org.openl.rules.repository.RepositoryInstatiator;
@@ -48,6 +42,7 @@ import org.openl.util.FileTypeHelper;
 import org.openl.util.FileUtils;
 import org.openl.util.IOUtils;
 import org.openl.util.StringUtils;
+import org.openl.util.XmlUtils;
 import org.openl.util.ZipUtils;
 
 /**
@@ -104,21 +99,10 @@ public class RulesDeployerService implements Closeable {
      *
      * @return the trimmed value, or {@code null} when it is blank or the descriptor is not well-formed XML
      */
-    private static String evaluateXPath(Path path, String expression) {
+    private static @Nullable String evaluateXPath(Path path, String expression) {
         try (var in = Files.newInputStream(path)) {
-            // The parser of the JDK, whatever library on the class path offers another one: it knows the settings below
-            var factory = DocumentBuilderFactory.newDefaultInstance();
-            factory.setNamespaceAware(true);
-            factory.setFeature(XMLConstants.FEATURE_SECURE_PROCESSING, true);
-            factory.setFeature("http://apache.org/xml/features/nonvalidating/load-external-dtd", false);
-            factory.setAttribute(XMLConstants.ACCESS_EXTERNAL_DTD, "");
-            factory.setAttribute(XMLConstants.ACCESS_EXTERNAL_SCHEMA, "");
-            var builder = factory.newDocumentBuilder();
-            // Not well-formed content is told by the exception alone, neither printed nor logged
-            builder.setErrorHandler(new DefaultHandler());
-            var document = builder.parse(in);
-            return StringUtils.trimToNull(XPathFactory.newDefaultInstance().newXPath().evaluate(expression, document));
-        } catch (ParserConfigurationException | SAXException | XPathExpressionException | IOException ignored) {
+            return StringUtils.trimToNull(XmlUtils.evaluate(in, expression));
+        } catch (IOException ignored) {
             return null;
         }
     }

@@ -31,11 +31,6 @@ import java.util.Objects;
 import java.util.Set;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.Predicate;
-import javax.xml.XMLConstants;
-import javax.xml.parsers.DocumentBuilderFactory;
-import javax.xml.parsers.ParserConfigurationException;
-import javax.xml.xpath.XPathExpressionException;
-import javax.xml.xpath.XPathFactory;
 import jakarta.xml.bind.JAXBException;
 import jakarta.xml.bind.Marshaller;
 import jakarta.xml.bind.annotation.XmlAccessType;
@@ -56,9 +51,7 @@ import lombok.SneakyThrows;
 import lombok.extern.slf4j.Slf4j;
 import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
-import org.xml.sax.SAXException;
 import org.xml.sax.SAXParseException;
-import org.xml.sax.helpers.DefaultHandler;
 
 import org.openl.excel.parser.markdown.MarkdownReader;
 import org.openl.util.CollectionUtils;
@@ -69,6 +62,7 @@ import org.openl.util.IOUtils;
 import org.openl.util.OS;
 import org.openl.util.RuntimeExceptionWrapper;
 import org.openl.util.StringUtils;
+import org.openl.util.XmlUtils;
 import org.openl.util.formatters.FileNameFormatter;
 
 @XmlAccessorType(XmlAccessType.FIELD)
@@ -806,23 +800,7 @@ public class ProjectDescriptor {
      * @return the name, or {@code null} when the content is not well-formed XML
      */
     public static @Nullable String readName(InputStream in) {
-        try {
-            // The parser of the JDK, whatever library on the class path offers another one: it knows the settings below
-            var factory = DocumentBuilderFactory.newDefaultInstance();
-            factory.setNamespaceAware(true);
-            // A DOCTYPE is read as JAXB reads it, but no external DTD, schema or entity is loaded
-            factory.setFeature(XMLConstants.FEATURE_SECURE_PROCESSING, true);
-            factory.setFeature("http://apache.org/xml/features/nonvalidating/load-external-dtd", false);
-            factory.setAttribute(XMLConstants.ACCESS_EXTERNAL_DTD, "");
-            factory.setAttribute(XMLConstants.ACCESS_EXTERNAL_SCHEMA, "");
-            var builder = factory.newDocumentBuilder();
-            // Not well-formed content is told by the exception alone, neither printed nor logged
-            builder.setErrorHandler(new DefaultHandler());
-            var document = builder.parse(in);
-            return XPathFactory.newDefaultInstance().newXPath().evaluate("normalize-space(/project/name)", document);
-        } catch (ParserConfigurationException | SAXException | IOException | XPathExpressionException e) {
-            return null;
-        }
+        return XmlUtils.evaluate(in, "normalize-space(/project/name)");
     }
 
     public byte[] toBytes() {
