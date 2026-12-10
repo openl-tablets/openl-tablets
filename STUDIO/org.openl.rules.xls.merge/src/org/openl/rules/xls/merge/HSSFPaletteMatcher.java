@@ -23,7 +23,7 @@ public final class HSSFPaletteMatcher {
     }
 
     public static final int FIRST_COLOR_INDEX = PaletteRecord.FIRST_COLOR_INDEX;
-    public static final int LAST_COLOR_INDEX = PaletteRecord.STANDARD_PALETTE_SIZE + FIRST_COLOR_INDEX;
+    static final int LAST_COLOR_INDEX = PaletteRecord.STANDARD_PALETTE_SIZE + FIRST_COLOR_INDEX;
 
     public static Map<Short, XlsMatch> matchPalette(HSSFWorkbook baseWorkbook, HSSFWorkbook workbook) {
         var basePalette = baseWorkbook.getCustomPalette();
