@@ -1,8 +1,5 @@
 package org.openl.rules.webstudio.web.repository.upload;
 
-import java.io.ByteArrayInputStream;
-import java.io.ByteArrayOutputStream;
-import java.io.IOException;
 import java.io.InputStream;
 import java.util.Map;
 
@@ -15,9 +12,9 @@ import org.openl.rules.common.ProjectException;
 import org.openl.rules.project.abstraction.RulesProject;
 import org.openl.rules.project.model.ProjectDescriptor;
 import org.openl.rules.repository.git.MergeConflictException;
+import org.openl.rules.webstudio.web.CopyProjectTransformer;
 import org.openl.rules.workspace.uw.UserWorkspace;
 import org.openl.studio.common.exception.RestRuntimeException;
-import org.openl.util.IOUtils;
 
 @Slf4j
 @RequiredArgsConstructor(access = AccessLevel.PROTECTED)
@@ -73,25 +70,7 @@ public abstract class AProjectCreator {
 
     protected InputStream changeFileIfNeeded(String fileName, InputStream inputStream) throws ProjectException {
         if (ProjectDescriptor.FILE_NAME.equals(fileName)) {
-            // Read the stream to memory and try to parse it and then change project name. If it cannot be parsed return
-            // original rules.xml.
-            var outputStream = new ByteArrayOutputStream();
-            try {
-                IOUtils.copyAndClose(inputStream, outputStream);
-            } catch (IOException e) {
-                throw new ProjectException(e.getMessage(), e);
-            }
-            var copy = new ByteArrayInputStream(outputStream.toByteArray());
-
-            try {
-                ProjectDescriptor projectDescriptor = ProjectDescriptor.read(copy);
-                projectDescriptor.setName(getProjectName());
-                return new ByteArrayInputStream(projectDescriptor.toBytes());
-            } catch (Exception e) {
-                log.warn(e.getMessage(), e);
-                copy.reset();
-                return copy;
-            }
+            return CopyProjectTransformer.withProjectName(inputStream, getProjectName());
         }
         return inputStream;
     }
