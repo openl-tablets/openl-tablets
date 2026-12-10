@@ -1597,6 +1597,69 @@ describe('project branch and merge handlers', () => {
         expect(harness.mockHttp.history.delete).toHaveLength(0)
     })
 
+    /** The branches of a project on `feature/rates` that names no base branch, the repository answering `repository`. */
+    const withoutBaseBranch = (repository: [number, unknown?]): void => {
+        harness.mockHttp.onGet('/projects/p1/branches').reply((config) =>
+            (config.params?.scope === 'repository' ? repository : [200, [{ name: 'feature/rates' }]]) as [number, unknown?])
+    }
+
+    it('takes the base branch from the branches of the repository when the project has none of them', async () => {
+        withoutBaseBranch([200, [{ name: 'main', base: true }, { name: 'feature/rates' }]])
+        harness.mockHttp.onGet('/projects/p1').reply(200, { id: 'p1', name: 'Rating', branch: 'feature/rates', status: 'OPENED' })
+        harness.mockHttp.onPost('/projects/p1/merge/check').reply(200, {
+            sourceBranch: 'feature/rates',
+            targetBranch: 'main',
+            status: 'up-to-date',
+        })
+        harness.mockHttp.onDelete('/projects/p1/branches/feature/rates').reply(204)
+
+        const response = await executeTool('delete_project_branch', { projectId: 'p1', branch: 'feature/rates' }, harness.client)
+
+        expect(harness.mockHttp.history.post.map(bodyOf)).toEqual([{ mode: 'send', otherBranch: 'main' }])
+        expect(dataOf<Record<string, unknown>>(response)).toEqual({
+            deleted: 'feature/rates',
+            divergenceStatus: 'up-to-date',
+            baseBranch: 'main',
+        })
+    })
+
+    it.each([
+        [
+            'no base branch is known',
+            { branch: 'feature/rates' },
+            [500] as [number],
+            undefined,
+            'Studio did not identify the repository base branch, so divergence cannot be checked.',
+        ],
+        [
+            'the project is on no branch Studio names',
+            {},
+            [200, [{ name: 'main', base: true }]] as [number, unknown],
+            undefined,
+            "Studio did not report a current branch for deletion target 'feature/rates', so divergence cannot be checked.",
+        ],
+        [
+            'the merge check fails',
+            { branch: 'feature/rates' },
+            [200, [{ name: 'main', base: true }]] as [number, unknown],
+            [500] as [number],
+            "Studio could not verify whether branch 'feature/rates' is merged into base branch 'main'.",
+        ],
+    ])('refuses to delete a branch unchecked until data loss is confirmed when %s', async (_, project, repository, check, reason) => {
+        withoutBaseBranch(repository)
+        harness.mockHttp.onGet('/projects/p1').reply(200, { id: 'p1', name: 'Rating', status: 'OPENED', ...project })
+        harness.mockHttp.onPost('/projects/p1/merge/check').reply(() => check ?? [200, {}])
+        harness.mockHttp.onDelete('/projects/p1/branches/feature/rates').reply(204)
+        const request = { projectId: 'p1', branch: 'feature/rates' }
+
+        await expect(executeTool('delete_project_branch', request, harness.client)).rejects.toThrow(`${reason} No branch was deleted.`)
+        expect(harness.mockHttp.history.delete).toHaveLength(0)
+
+        const response = await executeTool('delete_project_branch', { ...request, confirmDataLoss: true }, harness.client)
+
+        expect(dataOf<Record<string, unknown>>(response)).toMatchObject({ deleted: 'feature/rates', divergenceStatus: 'not-checked', reason })
+    })
+
     it('requires data-loss confirmation for unsaved changes without running merge check', async () => {
         const branches = [
             { name: 'main', base: true },
