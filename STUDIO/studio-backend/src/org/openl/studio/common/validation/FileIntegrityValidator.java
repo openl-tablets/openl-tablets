@@ -224,7 +224,11 @@ public final class FileIntegrityValidator {
         }
         byte[] content;
         try (var data = archive.getInputStream(entry)) {
-            content = data.readAllBytes();
+            // One byte past the recorded size: an entry of an archive whose checksums were skipped may unpack to more.
+            content = data.readNBytes((int) entry.getSize() + 1);
+        }
+        if (content.length != entry.getSize()) {
+            throw new IOException("The archive entry '%s' is damaged or incomplete.".formatted(entry.getName()));
         }
         try {
             verify(name, content);

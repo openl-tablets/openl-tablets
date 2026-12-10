@@ -444,6 +444,8 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
 * Fixed path errors showing other message texts in place of the `{…}` text the entered path holds.
 * Fixed a user without the right to create projects, or with project creation turned off, creating a project by
   uploading its archive with `overwrite=true`.
+* Fixed an uploaded ZIP archive that declares more than 2 GB being able to exhaust the memory of OpenL Studio with a
+  workbook that unpacks to more than its recorded size.
 
 ### OpenL Rule Services
 

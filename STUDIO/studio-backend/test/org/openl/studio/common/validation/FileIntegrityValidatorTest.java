@@ -140,6 +140,41 @@ class FileIntegrityValidatorTest {
     }
 
     /**
+     * An archive declaring more than the checksums are verified for still has a workbook it carries read no further
+     * than the size recorded for it, so a workbook unpacking to more is refused instead of being held in memory.
+     */
+    @Test
+    void workbookUnpackingToMoreThanRecordedIsRefusedWhereChecksumsAreSkipped() throws IOException {
+        var out = new ByteArrayOutputStream();
+        try (var zos = new ZipOutputStream(out)) {
+            zos.putNextEntry(new ZipEntry("rules/Rating.xlsx"));
+            zos.write(xlsx());
+            zos.putNextEntry(new ZipEntry("data/large.bin"));
+            zos.write(bytes("declared far larger than it is"));
+            zos.closeEntry();
+        }
+        var archive = out.toByteArray();
+        declareSize(archive, "rules/Rating.xlsx", 100);
+        declareSize(archive, "data/large.bin", 0xF000_0000L);
+        Path understated = write("understated.zip", archive);
+
+        var thrown = assertThrows(IOException.class, () -> FileIntegrityValidator.verifyArchive(understated));
+        assertTrue(thrown.getMessage().contains("rules/Rating.xlsx"), thrown.getMessage());
+    }
+
+    /** Writes into the central directory record of the entry the uncompressed size given. */
+    private static void declareSize(byte[] archive, String name, long size) {
+        var text = new String(archive, StandardCharsets.ISO_8859_1);
+        var recordAt = text.indexOf(new String(CENTRAL_DIRECTORY_SIGN, StandardCharsets.ISO_8859_1));
+        while (!text.startsWith(name, recordAt + 46)) {
+            recordAt = text.indexOf(new String(CENTRAL_DIRECTORY_SIGN, StandardCharsets.ISO_8859_1), recordAt + 1);
+        }
+        for (var i = 0; i < 4; i++) {
+            archive[recordAt + 24 + i] = (byte) (size >>> (8 * i));
+        }
+    }
+
+    /**
      * What Excel and the desktop leave beside a module carries the name of that module and none of
      * its content, so an archive is not judged by it.
      */
