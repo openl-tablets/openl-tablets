@@ -173,16 +173,7 @@ public final class OpenLFuzzyUtils {
                                        String t,
                                        int deepLevel,
                                        LinkedList<IOpenField> fields) {
-        for (Entry<Token, LinkedList<LinkedList<IOpenField>>> entry : ret.entrySet()) {
-            var token = entry.getKey();
-            if (token.getValue().equals(t) && entry.getKey().getDistance() == deepLevel) {
-                entry.getValue().add(fields);
-                return;
-            }
-        }
-        var x = new LinkedList<LinkedList<IOpenField>>();
-        x.add(fields);
-        ret.put(new Token(t, deepLevel), x);
+        ret.computeIfAbsent(new Token(t, deepLevel), e -> new LinkedList<>()).add(fields);
     }
 
     /**
