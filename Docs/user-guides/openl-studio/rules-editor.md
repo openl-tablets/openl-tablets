@@ -1013,7 +1013,8 @@ The tables found take the place of the table in the middle pane, and the **Table
     with the text marked where the header holds it, and followed by its sheet and its place on the sheet, such as
     `Vehicle-Premium!D4:E9`.
 -   To open a table, click it. The results are closed, and the browser **Back** button brings them back. A table of
-    another module or project opens in its own module.
+    another module or project opens in its own module. A table of a project the project depends on that OpenL Studio
+    cannot open, such as one of no repository of the workspace, is listed but can be neither opened nor shown.
 -   To see the first rows of a table right in the list, click the arrow before it. The cells holding the text are
     marked. Click the arrow again to hide the rows.
 -   To return to the table shown before the search, click **Close Results**.

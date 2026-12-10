@@ -245,6 +245,21 @@ describe('ModuleSearchResults', () => {
             expect(screen.getByRole('region', { name: 'Rating / Domain' })).toBeInTheDocument()
         })
 
+        it('neither opens nor reads a table of a project it depends on that cannot be opened', async () => {
+            const onOpen = vi.fn()
+            vi.mocked(searchTables).mockResolvedValue([
+                ...elsewhere,
+                { ...found[3] as ModuleTable, module: 'Domain', project: 'Archived' },
+            ])
+            show({ scope: 'all', onOpen })
+
+            expect(await screen.findByRole('region', { name: 'Archived / Domain' })).toBeInTheDocument()
+            expect(screen.getByTestId('module-found-open-notes')).toBeDisabled()
+            expect(screen.getByTestId('module-found-toggle-notes')).toBeDisabled()
+            expect(screen.getByTestId('module-found-open-plan')).toBeEnabled()
+            expect(screen.getByTestId('module-found-open-driver')).toBeEnabled()
+        })
+
         it('reads a table opened under its line where it is written', async () => {
             show({ scope: 'all' })
 

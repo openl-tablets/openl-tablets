@@ -627,6 +627,8 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
 * Fixed a change of access rights that failed and was undone still applying until the access rights cache expired.
 * Fixed the letters of a text file not written in UTF-8, such as a properties file in ISO-8859-1, shown and saved as
   replacement characters when the file was opened or edited on the page of its project.
+* Fixed a table found in a project the project depends on that OpenL Studio cannot open being opened, or shown under its
+  line, as a table of the searched project.
 
 ### OpenL Rule Services
 

@@ -211,6 +211,11 @@ export const ModuleSearchResults = memo(({
 
     /** Where a table found is written: the project and the module its body is read through. */
     const at = (table: ModuleTable) => ({ project: table.projectId ?? projectId, module: table.module ?? moduleName })
+    /**
+     * Whether a table found can be opened: one of a project it depends on that the session cannot address names its
+     * project with no id, and is neither read nor opened in place of a table of this project.
+     */
+    const unreachable = (table: ModuleTable) => table.project !== undefined && table.projectId === undefined
     const keyOf = (table: ModuleTable) => {
         const { project, module } = at(table)
         return `${project}/${module}/${table.id}`
@@ -251,6 +256,7 @@ export const ModuleSearchResults = memo(({
                         aria-label={t(body === undefined ? 'browser.module.found_show' : 'browser.module.found_hide')}
                         className={styles.twisty}
                         data-testid={`module-found-toggle-${table.id}`}
+                        disabled={unreachable(table)}
                         icon={<RightOutlined />}
                         onClick={() => toggle(table)}
                         size="small"
@@ -259,6 +265,7 @@ export const ModuleSearchResults = memo(({
                     <Button
                         className={styles.open}
                         data-testid={`module-found-open-${table.id}`}
+                        disabled={unreachable(table)}
                         onClick={() => onOpen(table)}
                         type="text"
                     >
