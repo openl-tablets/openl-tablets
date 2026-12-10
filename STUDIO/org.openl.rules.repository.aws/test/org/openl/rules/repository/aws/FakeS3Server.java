@@ -16,14 +16,18 @@ import com.sun.net.httpserver.HttpServer;
  * A bucket with versioning that answers just enough of the S3 protocol for {@link S3Repository} and records every
  * request it receives, so a test can check what is sent over the wire.
  *
- * <p>The bucket is always empty, whatever is written to it. A write or a delete of a path {@link #deny(String) denied}
- * fails with Access Denied.
+ * <p>The bucket lists the versions it is {@link #listVersions(String) given}, none by default, whatever is written to it,
+ * and every object holds the same {@link #CONTENT}. A write or a delete of a path {@link #deny(String) denied} fails with
+ * Access Denied.
  *
  * @author Yury Molchan
  */
 final class FakeS3Server implements AutoCloseable {
 
     static final String BUCKET = "openl-test";
+
+    /** The content of every object. */
+    static final String CONTENT = "content";
 
     private static final String HOST = "127.0.0.1";
 
@@ -32,6 +36,7 @@ final class FakeS3Server implements AutoCloseable {
     private final HttpServer server;
     private final List<Request> requests = new CopyOnWriteArrayList<>();
     private final Set<String> deniedPaths = ConcurrentHashMap.newKeySet();
+    private volatile String versions = "";
 
     FakeS3Server() throws IOException {
         server = HttpServer.create(new InetSocketAddress(HOST, 0), 0);
@@ -54,6 +59,15 @@ final class FakeS3Server implements AutoCloseable {
      */
     void deny(String path) {
         deniedPaths.add(path);
+    }
+
+    /**
+     * Makes the bucket list the versions and the delete markers given.
+     *
+     * @param versions the {@code Version} and {@code DeleteMarker} elements of a listing
+     */
+    void listVersions(String versions) {
+        this.versions = versions;
     }
 
     List<Request> requests(String method) {
@@ -91,15 +105,18 @@ final class FakeS3Server implements AutoCloseable {
         }
     }
 
-    private static void respondToGet(HttpExchange exchange, Request request) throws IOException {
+    private void respondToGet(HttpExchange exchange, Request request) throws IOException {
         if (request.query().contains("versioning")) {
             send(exchange, 200, "<VersioningConfiguration xmlns=\"" + NAMESPACE + "\"><Status>Enabled</Status>"
                     + "</VersioningConfiguration>");
         } else if (request.query().contains("versions")) {
             send(exchange, 200, "<ListVersionsResult xmlns=\"" + NAMESPACE + "\"><Name>" + BUCKET + "</Name>"
-                    + "<MaxKeys>1000</MaxKeys><IsTruncated>false</IsTruncated></ListVersionsResult>");
+                    + "<MaxKeys>1000</MaxKeys><IsTruncated>false</IsTruncated>" + versions + "</ListVersionsResult>");
         } else {
-            send(exchange, 501, "<Error><Code>NotImplemented</Code></Error>");
+            var body = CONTENT.getBytes(StandardCharsets.UTF_8);
+            exchange.getResponseHeaders().set("Content-Type", "application/octet-stream");
+            exchange.sendResponseHeaders(200, body.length);
+            exchange.getResponseBody().write(body);
         }
     }
 

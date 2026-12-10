@@ -13,6 +13,7 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.function.Consumer;
+import java.util.function.Function;
 import java.util.stream.Stream;
 
 import lombok.Getter;
@@ -222,28 +223,9 @@ public class S3Repository implements Repository, Closeable {
 
     @Override
     public FileData check(String name) throws IOException {
-        try {
-            var request = ListObjectVersionsRequest.builder().bucket(bucketName).prefix(name);
-            do {
-                var response = s3.listObjectVersions(request.build());
-                var versionSummaries = response.versions();
-                for (var versionSummary : versionSummaries) {
-                    if (Boolean.TRUE.equals(versionSummary.isLatest()) && Objects.equals(versionSummary.key(), name)) {
-                        return createFileData(versionSummary);
-                    }
-                }
-                for (var deleteMarker : response.deleteMarkers()) {
-                    if (Boolean.TRUE.equals(deleteMarker.isLatest()) && Objects.equals(deleteMarker.key(), name)) {
-                        return createFileData(deleteMarker);
-                    }
-                }
-                request = nextPage(request, response);
-            } while (request != null);
-
-            return null;
-        } catch (SdkClientException e) {
-            throw new IOException(e);
-        }
+        return findVersion(name,
+                version -> Boolean.TRUE.equals(version.isLatest()) ? createFileData(version) : null,
+                marker -> Boolean.TRUE.equals(marker.isLatest()) ? createFileData(marker) : null);
     }
 
     @Override
@@ -374,76 +356,79 @@ public class S3Repository implements Repository, Closeable {
 
     @Override
     public List<FileData> listHistory(String name) throws IOException {
-        try {
-            List<FileData> result = new ArrayList<>();
-
-            var request = ListObjectVersionsRequest.builder().bucket(bucketName).prefix(name);
-            do {
-                var response = s3.listObjectVersions(request.build());
-                for (ObjectVersion version : response.versions()) {
-                    if (version.key().equals(name)) {
-                        result.add(createFileData(version));
-                    }
-                }
-                for (DeleteMarkerEntry deleteMarkers : response.deleteMarkers()) {
-                    if (deleteMarkers.key().equals(name)) {
-                        result.add(createFileData(deleteMarkers));
-                    }
-                }
-                request = nextPage(request, response);
-            } while (request != null);
-
-            result.sort(FILE_DATA_COMPARATOR);
-            return result;
-        } catch (SdkClientException e) {
-            throw new IOException(e);
-        }
+        var result = new ArrayList<FileData>();
+        // No version gives an answer, so all of them are walked
+        findVersion(name, version -> {
+            result.add(createFileData(version));
+            return null;
+        }, marker -> {
+            result.add(createFileData(marker));
+            return null;
+        });
+        result.sort(FILE_DATA_COMPARATOR);
+        return result;
     }
 
     @Override
     public FileData checkHistory(String name, String version) throws IOException {
+        return findVersion(name,
+                found -> Objects.equals(found.versionId(), version) ? createFileData(found) : null,
+                marker -> Objects.equals(marker.versionId(), version) ? createFileData(marker) : null);
+    }
+
+    @Override
+    public FileItem readHistory(String name, String version) throws IOException {
+        var data = findVersion(name,
+                found -> Objects.equals(found.versionId(), version) ? createFileData(found) : null,
+                marker -> null);
+        try {
+            return data == null ? null : new FileItem(data, new DrainableInputStream(doRead(name, version)));
+        } catch (SdkClientException e) {
+            throw new IOException(e);
+        }
+    }
+
+    /**
+     * Walks the versions and the deletions of the object, as the bucket lists them, until one gives an answer.
+     *
+     * <p>Only the object of the very name is walked, not the others whose names start with it.
+     *
+     * @param ofVersion  the answer a version gives, or {@code null} to walk on
+     * @param ofDeletion the answer a deletion gives, or {@code null} to walk on
+     * @return the first answer, or {@code null} when none gives one
+     */
+    private <T> @Nullable T findVersion(String name,
+                                        Function<ObjectVersion, @Nullable T> ofVersion,
+                                        Function<DeleteMarkerEntry, @Nullable T> ofDeletion) throws IOException {
         try {
             var request = ListObjectVersionsRequest.builder().bucket(bucketName).prefix(name);
             do {
                 var response = s3.listObjectVersions(request.build());
-                for (ObjectVersion versionSummary : response.versions()) {
-                    if (versionSummary.key().equals(name) && versionSummary.versionId().equals(version)) {
-                        return createFileData(versionSummary);
-                    }
+                var found = first(response.versions(), ObjectVersion::key, name, ofVersion);
+                if (found == null) {
+                    found = first(response.deleteMarkers(), DeleteMarkerEntry::key, name, ofDeletion);
                 }
-                for (DeleteMarkerEntry deleteMarkers : response.deleteMarkers()) {
-                    if (deleteMarkers.key().equals(name) && deleteMarkers.versionId().equals(version)) {
-                        return createFileData(deleteMarkers);
-                    }
+                if (found != null) {
+                    return found;
                 }
                 request = nextPage(request, response);
             } while (request != null);
-
             return null;
         } catch (SdkClientException e) {
             throw new IOException(e);
         }
     }
 
-    @Override
-    public FileItem readHistory(String name, String version) throws IOException {
-        try {
-            var request = ListObjectVersionsRequest.builder().bucket(bucketName).prefix(name);
-            do {
-                var response = s3.listObjectVersions(request.build());
-                for (var versionSummary : response.versions()) {
-                    if (versionSummary.key().equals(name) && versionSummary.versionId().equals(version)) {
-                        return new FileItem(checkHistory(name, version),
-                                new DrainableInputStream(doRead(name, version)));
-                    }
-                }
-                request = nextPage(request, response);
-            } while (request != null);
-
-            return null;
-        } catch (SdkClientException e) {
-            throw new IOException(e);
-        }
+    private static <E, T> @Nullable T first(List<E> entries,
+                                           Function<E, String> keyOf,
+                                           String name,
+                                           Function<E, @Nullable T> answer) {
+        return entries.stream()
+                .filter(entry -> keyOf.apply(entry).equals(name))
+                .map(answer)
+                .filter(Objects::nonNull)
+                .findFirst()
+                .orElse(null);
     }
 
     @Override
