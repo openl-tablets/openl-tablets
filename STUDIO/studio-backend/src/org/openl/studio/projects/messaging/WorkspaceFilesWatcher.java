@@ -3,11 +3,15 @@ package org.openl.studio.projects.messaging;
 import java.io.IOException;
 import java.nio.file.ClosedWatchServiceException;
 import java.nio.file.FileSystems;
+import java.nio.file.FileVisitResult;
 import java.nio.file.Files;
+import java.nio.file.NoSuchFileException;
 import java.nio.file.Path;
+import java.nio.file.SimpleFileVisitor;
 import java.nio.file.StandardWatchEventKinds;
 import java.nio.file.WatchKey;
 import java.nio.file.WatchService;
+import java.nio.file.attribute.BasicFileAttributes;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
@@ -202,19 +206,45 @@ public class WorkspaceFilesWatcher {
         }
     }
 
+    /**
+     * Watches the folder and every folder below it, the bookkeeping ones left out.
+     *
+     * <p>A folder below it that cannot be read, or that is removed while it is walked, is left out: the rest is
+     * watched all the same. Only a folder that cannot be read itself fails the walk.
+     */
     private void registerTree(Path directory) throws IOException {
-        try (var tree = Files.walk(directory)) {
-            for (var current : tree.filter(Files::isDirectory).toList()) {
+        Files.walkFileTree(directory, new SimpleFileVisitor<>() {
+            @Override
+            public FileVisitResult preVisitDirectory(Path current, BasicFileAttributes attributes)
+                    throws IOException {
                 var relative = root.relativize(current);
                 if (isServicePath(relative) && !isLockPath(relative)) {
-                    continue;
+                    return FileVisitResult.SKIP_SUBTREE;
                 }
-                var key = current.register(watchService,
-                        StandardWatchEventKinds.ENTRY_CREATE,
-                        StandardWatchEventKinds.ENTRY_MODIFY,
-                        StandardWatchEventKinds.ENTRY_DELETE);
-                watchedDirectories.put(key, current);
+                try {
+                    var key = current.register(watchService,
+                            StandardWatchEventKinds.ENTRY_CREATE,
+                            StandardWatchEventKinds.ENTRY_MODIFY,
+                            StandardWatchEventKinds.ENTRY_DELETE);
+                    watchedDirectories.put(key, current);
+                    return FileVisitResult.CONTINUE;
+                } catch (NoSuchFileException e) {
+                    return skipped(current, e);
+                }
             }
-        }
+
+            @Override
+            public FileVisitResult visitFileFailed(Path file, IOException e) throws IOException {
+                return skipped(file, e);
+            }
+
+            private FileVisitResult skipped(Path file, IOException e) throws IOException {
+                if (file.equals(directory)) {
+                    throw e;
+                }
+                log.debug("Skipped watching '{}', which cannot be read.", file, e);
+                return FileVisitResult.SKIP_SUBTREE;
+            }
+        });
     }
 }

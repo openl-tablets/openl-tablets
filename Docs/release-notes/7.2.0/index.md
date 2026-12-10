@@ -478,6 +478,7 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
 * Fixed the design revision of a deployed project not being found when it was committed while OpenL Studio indexed the
   design repository.
 * Fixed a user not being able to sign in when the identity provider reported one of the user's groups twice.
+* Fixed the pages no longer refreshing on the changes of a workspace when a folder of the workspaces could not be read.
 
 ### OpenL Rule Services
 

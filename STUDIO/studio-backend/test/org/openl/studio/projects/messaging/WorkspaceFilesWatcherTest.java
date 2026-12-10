@@ -3,6 +3,8 @@ package org.openl.studio.projects.messaging;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assumptions.assumeFalse;
+import static org.junit.jupiter.api.Assumptions.assumeTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -11,7 +13,9 @@ import static org.mockito.Mockito.when;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.attribute.PosixFilePermissions;
 import java.util.List;
+import java.util.Set;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -176,6 +180,26 @@ class WorkspaceFilesWatcherTest {
             assertTrue(lateWatcher.tryRegisterRoot());
         } finally {
             lateWatcher.stop();
+        }
+    }
+
+    @Test
+    void a_folder_that_cannot_be_read_leaves_the_rest_watched() throws Exception {
+        assumeTrue(workspacesRoot.getFileSystem().supportedFileAttributeViews().contains("posix"));
+        var locked = Files.createDirectories(workspacesRoot.resolve("jane/Locked"));
+        Files.createDirectories(workspacesRoot.resolve("jane/Alpha/rules"));
+        var freshWatcher = new WorkspaceFilesWatcher(workspaceManager, eventPublisher, localWorkspaceManager,
+                broadcaster);
+        freshWatcher.start();
+        try {
+            Files.setPosixFilePermissions(locked, Set.of());
+            // A run as root reads the folder anyway
+            assumeFalse(Files.isReadable(locked));
+
+            assertTrue(freshWatcher.tryRegisterRoot());
+        } finally {
+            Files.setPosixFilePermissions(locked, PosixFilePermissions.fromString("rwx------"));
+            freshWatcher.stop();
         }
     }
 }
