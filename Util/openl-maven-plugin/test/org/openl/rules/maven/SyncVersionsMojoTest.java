@@ -4,13 +4,43 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.nio.charset.Charset;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.Map;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.ValueSource;
 
 class SyncVersionsMojoTest {
+
+    @ParameterizedTest
+    @ValueSource(strings = {"UTF-8", "windows-1252"})
+    void rewritesAFileKeepingTheBytesOfItsOtherText(String encoding, @TempDir Path folder) throws Exception {
+        var charset = Charset.forName(encoding);
+        var rulesXml = folder.resolve("rules.xml");
+        var xml = """
+                <?xml version="1.0" encoding="%s"?>
+                <project>
+                    <name>Café</name>
+                    <dependencies>
+                        <dependency>
+                            <name>core</name>
+                            <mavenArtifact>com.example.domain:core:%s</mavenArtifact>
+                        </dependency>
+                    </dependencies>
+                </project>
+                """;
+        Files.writeString(rulesXml, xml.formatted(encoding, "99.99.99"), charset);
+
+        var changed = SyncVersionsMojo.syncFile(rulesXml, Map.of("com.example.domain:core", "0.0.0"), Map.of());
+
+        assertEquals(1, changed);
+        assertEquals(xml.formatted(encoding, "0.0.0"), Files.readString(rulesXml, charset));
+    }
 
     @Test
     void rewritesManagedZipPlaceholderToManagedVersion() {

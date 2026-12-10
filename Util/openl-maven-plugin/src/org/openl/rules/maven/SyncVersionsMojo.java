@@ -1,7 +1,9 @@
 package org.openl.rules.maven;
 
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.regex.Matcher;
@@ -59,22 +61,36 @@ public final class SyncVersionsMojo extends AbstractMojo {
         if (managed.isEmpty() && reactor.isEmpty()) {
             return; // nothing to reconcile against
         }
+        var changed = syncFile(rulesXml, managed, reactor);
+        if (changed != 0) {
+            getLog().info("Synced " + changed + " <mavenArtifact> version(s) in " + rulesXml + ".");
+        }
+    }
+
+    /**
+     * Rewrites the versions of the file, which keeps the bytes of the rest of its text whatever its encoding. A file
+     * already in sync is not written, so the working tree stays untouched.
+     *
+     * @return how many versions changed
+     */
+    static int syncFile(Path rulesXml, Map<String, String> managed, Map<String, String> reactor)
+            throws MojoExecutionException {
+        // The coordinates are ASCII, so a byte-per-character reading keeps every other byte as it is.
         String original;
         try {
-            original = Files.readString(rulesXml);
+            original = Files.readString(rulesXml, StandardCharsets.ISO_8859_1);
         } catch (IOException e) {
             throw new MojoExecutionException("Cannot read '" + rulesXml + "'.", e);
         }
         var result = sync(original, managed, reactor);
-        if (result.changed() == 0) {
-            return; // already in sync — leave the file (and the working tree) untouched
+        if (result.changed() != 0) {
+            try {
+                Files.writeString(rulesXml, result.content(), StandardCharsets.ISO_8859_1);
+            } catch (IOException e) {
+                throw new MojoExecutionException("Failed to write '" + rulesXml + "'.", e);
+            }
         }
-        try {
-            Files.writeString(rulesXml, result.content());
-        } catch (IOException e) {
-            throw new MojoExecutionException("Failed to write '" + rulesXml + "'.", e);
-        }
-        getLog().info("Synced " + result.changed() + " <mavenArtifact> version(s) in " + rulesXml + ".");
+        return result.changed();
     }
 
     /**

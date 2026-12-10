@@ -540,3 +540,4 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
   out of its folder.
 * Fixed `openl:migrate` failing with `MalformedInputException` on a Groovy script saved in an encoding other than UTF-8;
   the script keeps its encoding.
+* Fixed a pom-less build failing with "Cannot read rules.xml" on a `rules.xml` saved in an encoding other than UTF-8.
