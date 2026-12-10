@@ -608,6 +608,7 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
   `StoreLogDataHolder.get().ignore(DefaultEntity.class)`.
 * Fixed an undeployed service staying in memory because its OpenAPI schema had been generated.
 * Fixed OpenL Rule Services stopped in a servlet container leaving the threads that served Kafka records running.
+* Fixed OpenL Rule Services stopped in a servlet container leaving the thread that stores the data of calls running.
 
 ### OpenL Maven Plugin
 
