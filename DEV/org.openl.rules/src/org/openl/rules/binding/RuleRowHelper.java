@@ -659,13 +659,7 @@ public final class RuleRowHelper {
         if (hasFormulas) {
             return new ArrayHolder(paramType, values.toArray(new Object[0]), aggregateType);
         }
-        var aggregateInfo = aggregateType.getAggregateInfo();
-        var array = aggregateInfo.makeIndexedAggregate(paramType, values.size());
-        var index = aggregateInfo.getIndex(aggregateType);
-        for (var i = 0; i < values.size(); i++) {
-            index.setValue(array, i, values.get(i));
-        }
-        return array;
+        return makeAggregate(aggregateType, paramType, values);
     }
 
     /**

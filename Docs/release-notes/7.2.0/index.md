@@ -198,6 +198,8 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
   when its tables convert cell values to its own Java classes or Datatypes.
 * Fixed a rare `ConcurrentModificationException` in a rule or a compilation when the type of a spreadsheet result of
   another module was built at the same time.
+* Fixed a Data table failing with "The element is null" on a field of the `Collection` type filled from the rows its key
+  cell is merged over.
 
 ### Server Locale and Charset
 

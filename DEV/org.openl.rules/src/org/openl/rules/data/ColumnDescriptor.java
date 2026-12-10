@@ -385,15 +385,7 @@ public class ColumnDescriptor {
             values.add(res);
         }
 
-        var aggregateInfo = aggregateType.getAggregateInfo();
-        var arrayValues = aggregateInfo.makeIndexedAggregate(paramType, values.size());
-        var index = aggregateInfo.getIndex(aggregateType);
-
-        for (var i = 0; i < values.size(); i++) {
-            index.setValue(arrayValues, i, values.get(i));
-        }
-
-        return arrayValues;
+        return RuleRowHelper.makeAggregate(aggregateType, paramType, values);
     }
 
     boolean isDeclaredClassSupportMultirow() {
