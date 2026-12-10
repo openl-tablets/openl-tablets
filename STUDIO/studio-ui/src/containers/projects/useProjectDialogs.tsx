@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react'
+import i18next from 'i18next'
 import type { Project } from '../../types/projects'
 import type { Repository } from '../../types/repositories'
 import { getDesignRepositories } from '../../services/repositories'
-import { LOCAL_LOAD_API_OPTIONS } from '../../services/apiCall'
+import { LOCAL_LOAD_API_OPTIONS, notifyLoadFailure } from '../../services/apiCall'
 import { creatableRepositories } from '../../utils/repositoryFeatures'
 import { SaveProjectModal } from './SaveProjectModal'
 import { CopyProjectModal } from './CopyProjectModal'
@@ -41,7 +42,7 @@ export const useProjectDialogs = (
 ): { actions: ProjectDialogActions, dialogs: ReactNode } => {
     const [saveOpen, setSaveOpen] = useState(false)
     const [copySource, setCopySource] = useState<Project | null>(null)
-    // Read only when the copy dialog first opens; `null` until then.
+    // Read only when the copy dialog first opens; `null` until then, and again after a failed read.
     const [repositories, setRepositories] = useState<Repository[] | null>(null)
 
     useEffect(() => {
@@ -50,7 +51,11 @@ export const useProjectDialogs = (
         }
         getDesignRepositories(LOCAL_LOAD_API_OPTIONS)
             .then(setRepositories)
-            .catch(() => setRepositories([]))
+            // The dialog can still cut a branch without the list, so a failed read costs the copy half rather than
+            // the whole dialog. It is said out loud, or the copy half looks simply absent, and the next opening of
+            // the dialog reads the list again.
+            .catch((error: unknown) =>
+                notifyLoadFailure(i18next.t('repository:browser.copy_dialog.repositories_failed'), error))
     }, [copySource, repositories])
 
     /** Runs the work under the screen's busy state when it has one, and plainly when it has none. */

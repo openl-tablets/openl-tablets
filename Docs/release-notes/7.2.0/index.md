@@ -638,6 +638,8 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
   read before it answered after the list read after it.
 * Fixed a link in a cell to a table of a project dependency staying in the current module, instead of opening the table
   in the dependency, when the module of the dependency has the same name.
+* Fixed the Copy dialog silently offering only a new branch, until the page was reloaded, after the list of repositories
+  to copy into failed to load once; the failure is now reported and the list is read again at the next opening.
 
 ### OpenL Rule Services
 
