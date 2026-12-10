@@ -1,9 +1,11 @@
 package org.openl.rules.webstudio.web.repository;
 
-import java.io.ByteArrayInputStream;
-import java.io.ByteArrayOutputStream;
+import java.io.BufferedInputStream;
+import java.io.BufferedOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
+import java.io.OutputStream;
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Collection;
 import java.util.HashSet;
@@ -32,6 +34,7 @@ import org.openl.rules.repository.api.Repository;
 import org.openl.rules.webstudio.web.admin.RepositoryConfiguration;
 import org.openl.rules.webstudio.web.repository.deployment.DeploymentManifestBuilder;
 import org.openl.rules.workspace.dtr.DesignTimeRepository;
+import org.openl.util.FileUtils;
 import org.openl.util.StringUtils;
 
 /**
@@ -180,8 +183,8 @@ public class DeploymentManager implements InitializingBean {
                                          Path folder,
                                          Repository deployRepo,
                                          String deploymentPath) throws IOException {
-        var archive = DeploymentExtras.archiveOf(folder);
-        save(deployRepo, fileData(request, deploymentPath + name), archive);
+        save(deployRepo, fileData(request, deploymentPath + name), out -> DeploymentExtras.archive(folder, out),
+                Map.of());
     }
 
     /** What is recorded about a file of the deployment: its name, and the author and the comment of the request. */
@@ -227,10 +230,9 @@ public class DeploymentManager implements InitializingBean {
                                                    InputStream in,
                                                    Manifest manifest,
                                                    Map<String, Path> libraries) throws ProjectException {
-        var out = new ByteArrayOutputStream();
         try (in) {
-            RepositoryUtils.includeManifestAndRepackArchive(in, out, manifest);
-            save(deployRepo, dest, DeploymentExtras.withEntries(out.toByteArray(), libraries));
+            save(deployRepo, dest, out -> RepositoryUtils.includeManifestAndRepackArchive(in, out, manifest),
+                    libraries);
         } catch (IOException e) {
             throw new ProjectException(e.getMessage(), e);
         }
@@ -244,19 +246,58 @@ public class DeploymentManager implements InitializingBean {
                                 FileData dest,
                                 Manifest manifest,
                                 Map<String, Path> libraries) throws ProjectException {
-        var out = new ByteArrayOutputStream();
         try {
-            RepositoryUtils.archive(designRepository, designRepo, rulesPath, projectName, version, out, manifest,
-                    projectFiles);
-            save(deployRepo, dest, DeploymentExtras.withEntries(out.toByteArray(), libraries));
+            save(deployRepo, dest, out -> RepositoryUtils.archive(designRepository, designRepo, rulesPath,
+                    projectName, version, out, manifest, projectFiles), libraries);
         } catch (IOException e) {
             throw new ProjectException(e.getMessage(), e);
         }
     }
 
-    private static void save(Repository deployRepo, FileData dest, byte[] archive) throws IOException {
-        dest.setSize(archive.length);
-        deployRepo.save(dest, new ByteArrayInputStream(archive));
+    /**
+     * Saves the archive of a project with the libraries added that it does not hold itself.
+     *
+     * <p>The archive goes through temporary files, which are deleted once it is saved: a project and its libraries
+     * may be too large to be held in memory.
+     *
+     * @param archive   writes the archive of the project
+     * @param libraries the libraries to add, by their path inside the archive
+     */
+    private static void save(Repository deployRepo,
+                             FileData dest,
+                             ArchiveWriter archive,
+                             Map<String, Path> libraries) throws IOException {
+        var written = FileUtils.createPrivateTempFile("openl-deployment", ".zip");
+        Path withLibraries = null;
+        try {
+            try (var out = new BufferedOutputStream(Files.newOutputStream(written))) {
+                archive.writeTo(out);
+            }
+            var saved = written;
+            if (!libraries.isEmpty()) {
+                withLibraries = FileUtils.createPrivateTempFile("openl-deployment", ".zip");
+                try (var in = new BufferedInputStream(Files.newInputStream(written));
+                     var out = new BufferedOutputStream(Files.newOutputStream(withLibraries))) {
+                    DeploymentExtras.copyWithEntries(in, libraries, out);
+                }
+                saved = withLibraries;
+            }
+            dest.setSize(Files.size(saved));
+            try (var in = new BufferedInputStream(Files.newInputStream(saved))) {
+                deployRepo.save(dest, in);
+            }
+        } finally {
+            FileUtils.deleteQuietly(written);
+            if (withLibraries != null) {
+                FileUtils.deleteQuietly(withLibraries);
+            }
+        }
+    }
+
+    /** Writes an archive to a stream, which it closes once the archive is written. */
+    @FunctionalInterface
+    private interface ArchiveWriter {
+        void writeTo(OutputStream out) throws IOException;
     }
 
     /**

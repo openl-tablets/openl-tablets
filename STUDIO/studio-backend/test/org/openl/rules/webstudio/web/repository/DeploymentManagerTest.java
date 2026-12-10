@@ -66,6 +66,7 @@ class DeploymentManagerTest {
         manager.deploy(request);
 
         assertEquals(List.of("deploy/Rules/Rules", "deploy/Rules/Domain"), new ArrayList<>(saved.keySet()));
+        assertEquals(List.of(), deploymentFilesLeft(), "the archives are saved through files deleted afterwards");
         var rules = saved.get("deploy/Rules/Rules");
         assertEquals("<project><name>Rules</name></project>", rules.get("rules.xml"));
         assertEquals("library", rules.get("lib/lib-1.0.0.jar"));
@@ -128,8 +129,11 @@ class DeploymentManagerTest {
             return true;
         });
         when(deployRepository.save(any(FileData.class), any(InputStream.class))).thenAnswer(call -> {
-            saved.put(call.<FileData>getArgument(0).getName(), unzip(call.getArgument(1)));
-            return call.getArgument(0);
+            var data = call.<FileData>getArgument(0);
+            var archive = call.<InputStream>getArgument(1).readAllBytes();
+            assertEquals(archive.length, data.getSize(), "the size of the archive saved");
+            saved.put(data.getName(), unzip(new ByteArrayInputStream(archive)));
+            return data;
         });
         var proxy = mock(RepositoryFactoryProxy.class);
         when(proxy.getRepositoryInstance("prod")).thenReturn(deployRepository);
@@ -140,6 +144,13 @@ class DeploymentManagerTest {
         manager.setDesignRepository(designRepository);
         manager.setRepositoryFactoryProxy(proxy);
         return manager;
+    }
+
+    /** The temporary files of the deployments that are still there. */
+    private static List<Path> deploymentFilesLeft() throws IOException {
+        try (var files = Files.list(Path.of(System.getProperty("java.io.tmpdir")))) {
+            return files.filter(file -> file.getFileName().toString().startsWith("openl-deployment")).toList();
+        }
     }
 
     private static byte[] zip(Map<String, String> entries) throws IOException {

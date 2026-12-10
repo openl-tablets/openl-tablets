@@ -1,8 +1,8 @@
 package org.openl.rules.webstudio.web.repository;
 
-import java.io.ByteArrayInputStream;
-import java.io.ByteArrayOutputStream;
 import java.io.IOException;
+import java.io.InputStream;
+import java.io.OutputStream;
 import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -70,18 +70,15 @@ public record DeploymentExtras(Map<String, List<Path>> libraries, Map<String, Pa
     }
 
     /**
-     * The archive of a project with the files added that it does not hold itself.
+     * Copies the archive of a project with the files added that it does not hold itself.
      *
      * @param archive the archive of the project
      * @param entries the files to add, by their path inside the archive
+     * @param out     where the archive is written to; closed once it is written
      */
-    static byte[] withEntries(byte[] archive, Map<String, Path> entries) throws IOException {
-        if (entries.isEmpty()) {
-            return archive;
-        }
-        var out = new ByteArrayOutputStream();
+    static void copyWithEntries(InputStream archive, Map<String, Path> entries, OutputStream out) throws IOException {
         var names = new HashSet<String>();
-        try (var zipIn = new ZipInputStream(new ByteArrayInputStream(archive));
+        try (var zipIn = new ZipInputStream(archive);
              var zipOut = new ZipOutputStream(out)) {
             for (var entry = zipIn.getNextEntry(); entry != null; entry = zipIn.getNextEntry()) {
                 names.add(entry.getName());
@@ -97,12 +94,14 @@ public record DeploymentExtras(Map<String, List<Path>> libraries, Map<String, Pa
                 }
             }
         }
-        return out.toByteArray();
     }
 
-    /** An archive of every file of a folder. */
-    static byte[] archiveOf(Path folder) throws IOException {
-        var out = new ByteArrayOutputStream();
+    /**
+     * Writes an archive of every file of a folder.
+     *
+     * @param out where the archive is written to; closed once it is written
+     */
+    static void archive(Path folder, OutputStream out) throws IOException {
         try (var zipOut = new ZipOutputStream(out)) {
             for (var entry : projectEntries(folder).entrySet()) {
                 zipOut.putNextEntry(new ZipEntry(entry.getKey()));
@@ -110,6 +109,5 @@ public record DeploymentExtras(Map<String, List<Path>> libraries, Map<String, Pa
                 zipOut.closeEntry();
             }
         }
-        return out.toByteArray();
     }
 }

@@ -1,5 +1,6 @@
 package org.openl.rules.webstudio.web.repository;
 
+import static java.nio.charset.StandardCharsets.UTF_8;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
@@ -8,13 +9,17 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
 import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Date;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.zip.ZipEntry;
+import java.util.zip.ZipOutputStream;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -151,6 +156,46 @@ class FileChangesToDeployTest {
                 "deployment/P16638/lib/added.jar",
                 "deployment/Domain/rules.xml",
                 "deployment/Domain/rules/Main.xlsx"), written);
+    }
+
+    @Test
+    void repacksAnArchivedProjectWithItsManifestThroughAFileDeletedOnceDeployed() throws Exception {
+        var history = new FileData();
+        history.setModifiedAt(new Date());
+        when(repository.checkHistory("P16638", "1")).thenReturn(history);
+        when(repository.readHistory("P16638", "1")).thenAnswer(
+                call -> new FileItem("P16638", new ByteArrayInputStream(zip("rules.xml", "<project/>"))));
+
+        var written = new LinkedHashMap<String, String>();
+        try (var changes = changes()) {
+            when(repository.supports()).thenReturn(new FeaturesBuilder(repository).setFolders(false).build());
+            for (var item : changes) {
+                written.put(item.getData().getName(), new String(item.getStream().readAllBytes(), UTF_8));
+            }
+            assertEquals(1, deploymentFilesLeft().size(), "the repacked archive is kept while it is deployed");
+        }
+
+        assertEquals(List.of("deployment/P16638/META-INF/MANIFEST.MF", "deployment/P16638/rules.xml"),
+                List.copyOf(written.keySet()));
+        assertEquals("<project/>", written.get("deployment/P16638/rules.xml"));
+        assertEquals(List.of(), deploymentFilesLeft());
+    }
+
+    private static byte[] zip(String name, String content) throws IOException {
+        var out = new ByteArrayOutputStream();
+        try (var zip = new ZipOutputStream(out)) {
+            zip.putNextEntry(new ZipEntry(name));
+            zip.write(content.getBytes(UTF_8));
+            zip.closeEntry();
+        }
+        return out.toByteArray();
+    }
+
+    /** The temporary files of the deployments that are still there. */
+    private static List<Path> deploymentFilesLeft() throws IOException {
+        try (var files = Files.list(Path.of(System.getProperty("java.io.tmpdir")))) {
+            return files.filter(file -> file.getFileName().toString().startsWith("openl-deployment")).toList();
+        }
     }
 
     private static FileData file(String name) {

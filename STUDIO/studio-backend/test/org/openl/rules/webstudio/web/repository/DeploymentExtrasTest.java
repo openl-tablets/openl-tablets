@@ -1,7 +1,6 @@
 package org.openl.rules.webstudio.web.repository;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertSame;
 
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
@@ -31,10 +30,11 @@ class DeploymentExtrasTest {
         var added = Files.writeString(temp.resolve("added.jar"), "downloaded");
         var extras = new DeploymentExtras(Map.of("Rules", List.of(kept, added)), Map.of());
 
-        var entries = unzip(DeploymentExtras.withEntries(archive, extras.libraryEntries("Rules")));
+        var out = new ByteArrayOutputStream();
+        DeploymentExtras.copyWithEntries(new ByteArrayInputStream(archive), extras.libraryEntries("Rules"), out);
 
-        assertEquals(Map.of("rules.xml", "<project/>", "lib/kept.jar", "own", "lib/added.jar", "downloaded"), entries);
-        assertSame(archive, DeploymentExtras.withEntries(archive, extras.libraryEntries("Other")));
+        assertEquals(Map.of("rules.xml", "<project/>", "lib/kept.jar", "own", "lib/added.jar", "downloaded"),
+                unzip(out.toByteArray()));
     }
 
     @Test
@@ -55,9 +55,10 @@ class DeploymentExtrasTest {
         Files.writeString(folder.resolveSibling("rules.xml"), "<project/>");
         Files.writeString(folder.resolve("Main.xlsx"), "workbook");
 
-        var entries = unzip(DeploymentExtras.archiveOf(folder.getParent()));
+        var out = new ByteArrayOutputStream();
+        DeploymentExtras.archive(folder.getParent(), out);
 
-        assertEquals(Map.of("rules.xml", "<project/>", "rules/Main.xlsx", "workbook"), entries);
+        assertEquals(Map.of("rules.xml", "<project/>", "rules/Main.xlsx", "workbook"), unzip(out.toByteArray()));
     }
 
     private static byte[] zip(Map<String, String> entries) throws IOException {

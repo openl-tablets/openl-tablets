@@ -45,6 +45,8 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
 * Reading projects and deployments from an AWS S3 repository takes less processor time.
 * Reading an earlier version of a file from an AWS S3 repository sends one request less.
 * Copying or deploying a large project into a repository that keeps projects as archives takes less memory.
+* Deploying a project kept as an archive, or to a repository that keeps the projects as archives, no longer holds the
+  archive of the project in memory.
 
 ### OpenL Rule Services
 

@@ -1,5 +1,7 @@
 package org.openl.rules.webstudio.web.repository;
 
+import java.io.BufferedInputStream;
+import java.io.BufferedOutputStream;
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.Closeable;
@@ -34,6 +36,7 @@ import org.openl.rules.webstudio.web.repository.deployment.DeploymentManifestBui
 import org.openl.rules.workspace.dtr.DesignTimeRepository;
 import org.openl.rules.workspace.dtr.FolderMapper;
 import org.openl.rules.workspace.dtr.impl.FileMappingData;
+import org.openl.util.FileUtils;
 import org.openl.util.IOUtils;
 
 class FileChangesToDeploy implements Iterable<FileItem>, Closeable {
@@ -47,6 +50,8 @@ class FileChangesToDeploy implements Iterable<FileItem>, Closeable {
     private final DeploymentExtras extras;
 
     private InputStream openedStream;
+    /** The archive of the project being deployed, repacked with its manifest; deleted once it is deployed. */
+    private @Nullable Path repacked;
 
     /**
      * @param extras what the deployment carries from the Maven repository, written after the files of the projects
@@ -225,12 +230,18 @@ class FileChangesToDeploy implements Iterable<FileItem>, Closeable {
             throw new UnsupportedOperationException("Remove is not supported");
         }
 
+        /**
+         * The archive repacked with the manifest. It goes through a temporary file, as a project may be too large to
+         * be held in memory: the file of the previous project is deleted, and the last one on {@link #close()}.
+         */
         private InputStream addManifestIntoArchive(InputStream in, Manifest manifest) throws IOException {
-            var out = new ByteArrayOutputStream();
-            try (in) {
+            deleteRepacked();
+            var file = FileUtils.createPrivateTempFile("openl-deployment", ".zip");
+            repacked = file;
+            try (in; var out = new BufferedOutputStream(Files.newOutputStream(file))) {
                 RepositoryUtils.includeManifestAndRepackArchive(in, out, manifest);
-                return new ByteArrayInputStream(out.toByteArray());
             }
+            return new BufferedInputStream(Files.newInputStream(file));
         }
     }
 
@@ -238,6 +249,14 @@ class FileChangesToDeploy implements Iterable<FileItem>, Closeable {
     public void close() {
         IOUtils.closeQuietly(openedStream);
         openedStream = null;
+        deleteRepacked();
+    }
+
+    private void deleteRepacked() {
+        if (repacked != null) {
+            FileUtils.deleteQuietly(repacked);
+            repacked = null;
+        }
     }
 
     private final class FolderIterator implements Iterator<FileItem> {
