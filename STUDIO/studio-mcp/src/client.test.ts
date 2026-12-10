@@ -77,7 +77,10 @@ describe('OpenLClient', () => {
         it('names no available repository when Studio has none', async () => {
             mockHttp.onGet('/repos').reply(200, [])
 
-            await expect(client.getRepositoryIdByName('design')).rejects.toThrow(/Available repositories: none\./)
+            await expect(client.getRepositoryIdByName('design')).rejects.toMatchObject({
+                code: ProtocolErrorCode.InvalidParams,
+                message: expect.stringMatching(/Available repositories: none\./),
+            })
         })
 
         it('reads the branches of a repository by its URL-encoded name', async () => {
@@ -305,7 +308,10 @@ describe('OpenLClient', () => {
         ])('refuses to %s a project of the local repository', async (_case, change) => {
             mockHttp.onGet('/projects/local-myproject').reply(200, projectView('OPENED', { id: 'local:myproject:hash', repository: 'local' }))
 
-            await expect(change('local-myproject')).rejects.toThrow(/local repository.*not connected to a remote Git/i)
+            await expect(change('local-myproject')).rejects.toMatchObject({
+                code: ProtocolErrorCode.InvalidRequest,
+                message: expect.stringMatching(/local repository.*not connected to a remote Git/i),
+            })
             expect(mockHttp.history.patch).toHaveLength(0)
         })
 
@@ -502,7 +508,7 @@ describe('OpenLClient', () => {
             const refused = /project-relative|not allowed/
 
             await expect(client.readProjectFile('p1', 'rules/../../etc/passwd')).rejects.toThrow(refused)
-            await expect(client.deleteProjectFile('p1', '..')).rejects.toThrow(refused)
+            await expect(client.deleteProjectFile('p1', '..')).rejects.toMatchObject({ code: ProtocolErrorCode.InvalidParams })
             await expect(client.transferProjectFile('copy', 'p1', { sourcePath: 'a.xlsx', destinationPath: '../b.xlsx' }))
                 .rejects.toThrow(refused)
             await expect(client.transferProjectFile('copy', 'p1', { sourcePath: '../a.xlsx', destinationPath: 'b.xlsx' }))

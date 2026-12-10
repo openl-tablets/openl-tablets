@@ -542,6 +542,8 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
   0.5, by its denominator only.
 * Fixed the built-in MCP server deleting the whole project when a table deletion named the table `..`; an id of `.`,
   `..` or nothing is refused now.
+* Fixed the built-in MCP server answering an unknown repository, a path leaving the project or a project of the local
+  repository it cannot open or close as an internal error of the call, logged as such in OpenL Studio.
 
 ### OpenL Rule Services
 

@@ -4,6 +4,7 @@
  */
 
 import { describe, it, expect } from 'vitest'
+import { ProtocolErrorCode } from '@modelcontextprotocol/server'
 import { executeTool } from './index.js'
 import { mockDeployments } from '../testing/openl-api-mocks.js'
 import { bodyOf } from '../testing/mock-http.js'
@@ -76,14 +77,17 @@ describe('deployment tools', () => {
             expect(bodyOf(harness.mockHttp.history.post[0])).toMatchObject({ productionRepositoryId: 'production-deploy' })
         })
 
-    it('openl_deploy_project names the available repositories when the name is unknown', async () => {
+    it('openl_deploy_project names the available repositories when the name is unknown, a mistake of the caller', async () => {
         harness.mockHttp.onGet('/production-repos').reply(200, deployRepositories)
 
         await expect(executeTool('deploy_project', {
             projectId: 'design-project1',
             deploymentName: 'project1',
             repository: 'Nope',
-        }, harness.client)).rejects.toThrow(/"Nope" not found.*\(Production Deployment\), .*\(Staging Deployment\)/)
+        }, harness.client)).rejects.toMatchObject({
+            code: ProtocolErrorCode.InvalidParams,
+            message: expect.stringMatching(/^Production repository "Nope" not found.*\(Production Deployment\), .*\(Staging Deployment\)/),
+        })
         expect(harness.mockHttp.history.post).toHaveLength(0)
     })
 

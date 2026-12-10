@@ -180,7 +180,8 @@ function encodeProjectFilePath(path: string): string {
 function assertSafeProjectPath(path: string): void {
     const segments = path.split('/').filter((seg) => seg.length > 0)
     if (segments.some((seg) => seg === '.' || seg === '..')) {
-        throw new Error(
+        throw new ProtocolError(
+            ProtocolErrorCode.InvalidParams,
             "Invalid path: '.' and '..' segments are not allowed; paths must be project-relative."
         )
     }
@@ -357,7 +358,8 @@ export class OpenLClient {
         if (match) return match
 
         const available = repositories.map(r => `${r.id} (${r.name})`).join(', ')
-        throw new Error(
+        throw new ProtocolError(
+            ProtocolErrorCode.InvalidParams,
             `Repository "${repositoryIdOrName}" not found. ` +
             `Available repositories: ${available || 'none'}. ` +
             'Use openl_list_repositories() to see all available repositories.'
@@ -400,7 +402,8 @@ export class OpenLClient {
 
         if (!repository) {
             const available = repositories.map(r => `${r.id} (${r.name})`).join(', ')
-            throw new Error(
+            throw new ProtocolError(
+                ProtocolErrorCode.InvalidParams,
                 `Production repository "${repositoryIdOrName}" not found. ` +
                 `Available production repositories: ${available || 'none'}. ` +
         'Use openl_list_deploy_repositories() to see all available production repositories.'
@@ -681,7 +684,7 @@ export class OpenLClient {
     private async getProjectAndEnsureNotLocal(projectId: string): Promise<Types.ProjectViewModel> {
         const project = await this.getProject(projectId)
         if (project.repository === REPOSITORY_LOCAL) {
-            throw new Error(ERROR_LOCAL_REPOSITORY)
+            throw new ProtocolError(ProtocolErrorCode.InvalidRequest, ERROR_LOCAL_REPOSITORY)
         }
         return project
     }
