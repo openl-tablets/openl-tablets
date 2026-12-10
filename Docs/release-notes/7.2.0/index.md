@@ -28,6 +28,7 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
   no extra object for a cell without a formula.
 * Reading dates written in cells and default values takes less time.
 * Reading LocalDate, LocalDateTime, LocalTime, ZonedDateTime and Instant values from cells takes less time.
+* Reading numbers written as text in cells, such as 1,500 or 17.5%, takes less time.
 
 ### OpenL Studio
 

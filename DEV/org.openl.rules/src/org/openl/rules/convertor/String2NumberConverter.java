@@ -5,6 +5,9 @@ import java.text.DecimalFormat;
 import java.text.DecimalFormatSymbols;
 import java.text.ParsePosition;
 import java.util.Locale;
+import java.util.concurrent.atomic.AtomicReference;
+
+import org.jspecify.annotations.Nullable;
 
 /**
  * A base converter class which implements logic for parsing Java's numbers. This converter uses US locale for parsing
@@ -14,6 +17,9 @@ import java.util.Locale;
  * @author Yury Molchan
  */
 abstract class String2NumberConverter<T extends Number> implements IString2DataConvertor<T> {
+
+    /** The default format, built on the first use: a copy of it costs less than a new one. */
+    private final AtomicReference<@Nullable DecimalFormat> defaultFormat = new AtomicReference<>();
 
     /**
      * Parse an input string to a number. If the input string is null then null will be returned.
@@ -47,7 +53,7 @@ abstract class String2NumberConverter<T extends Number> implements IString2DataC
         if ("%".equals(data)) {
             throw new NumberFormatException("Cannot convert '%' to a number.");
         }
-        var df = getFormatter(format);
+        var df = formatterOf(format);
         var text = data;
         var percent = data.endsWith("%");
         if (percent) {
@@ -123,7 +129,22 @@ abstract class String2NumberConverter<T extends Number> implements IString2DataC
      */
     abstract T convert(Number number, String data);
 
-    DecimalFormat getFormatter(String format) {
+    /**
+     * The format to parse a text with, which the caller may change. The default format is built once and copied.
+     */
+    DecimalFormat formatterOf(@Nullable String format) {
+        if (format != null) {
+            return getFormatter(format);
+        }
+        var prototype = defaultFormat.get();
+        if (prototype == null) {
+            prototype = getFormatter(null);
+            defaultFormat.set(prototype);
+        }
+        return (DecimalFormat) prototype.clone();
+    }
+
+    DecimalFormat getFormatter(@Nullable String format) {
         // Reset using a default locale and set force the US locale.
         var symbols = new DecimalFormatSymbols(Locale.US);
         symbols.setInfinity("Infinity");

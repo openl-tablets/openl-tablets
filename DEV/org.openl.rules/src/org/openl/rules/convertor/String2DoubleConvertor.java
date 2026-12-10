@@ -12,7 +12,7 @@ class String2DoubleConvertor extends String2NumberConverter<Double> {
             return value;
         }
         // A BigDecimal has no negative zero, so a zero is read again as a double to keep the sign of its text
-        var formatter = getFormatter(format);
+        var formatter = formatterOf(format);
         formatter.setParseBigDecimal(false);
         var number = data.endsWith("%") ? data.substring(0, data.length() - 1) : data;
         return formatter.parse(number, new ParsePosition(0)).doubleValue();
