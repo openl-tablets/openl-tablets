@@ -6,6 +6,9 @@ import { decodeText } from '../utils/decodeText'
 import { triggerDownload } from '../utils/download'
 import { jsonRequest } from './requests'
 
+// Every request here is made by a pane or a dialog that tells a failure itself, a refusal such as a file gone
+// meanwhile included, so none of them gives way to an error page that would take the screen, and an edit, with it.
+
 /** Build the files-API URL for a single file, encoding each path segment while keeping the separators. */
 const fileUrl = (projectId: string, path: string): string =>
     `/projects/${projectId}/files/${encodeProjectPath(path)}`
@@ -51,7 +54,7 @@ export async function updateFileContent(projectId: string, path: string, content
     await apiCall(
         fileUrl(projectId, path),
         { method: 'PUT', headers: { 'Content-Type': 'text/plain' }, body: content },
-        { throwError: true }
+        LOCAL_LOAD_API_OPTIONS
     )
 }
 
@@ -62,7 +65,7 @@ export async function updateFileContent(projectId: string, path: string, content
 export async function replaceFile(projectId: string, path: string, file: File): Promise<void> {
     const form = new FormData()
     form.append('file', file)
-    await apiCall(fileUrl(projectId, path), { method: 'PUT', body: form }, { throwError: true })
+    await apiCall(fileUrl(projectId, path), { method: 'PUT', body: form }, LOCAL_LOAD_API_OPTIONS)
 }
 
 /** Create a new text file, creating intermediate folders when the entered path includes them. */
@@ -70,13 +73,13 @@ export async function createTextFile(projectId: string, path: string): Promise<v
     await apiCall(
         `${fileUrl(projectId, path)}?createFolders=true`,
         { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: '' },
-        { throwError: true }
+        LOCAL_LOAD_API_OPTIONS
     )
 }
 
 /** Delete a project file or folder. The backend enforces the DELETE grant and the project's state. */
 export async function deleteFile(projectId: string, path: string): Promise<void> {
-    await apiCall(fileUrl(projectId, path), { method: 'DELETE' }, { throwError: true })
+    await apiCall(fileUrl(projectId, path), { method: 'DELETE' }, LOCAL_LOAD_API_OPTIONS)
 }
 
 /**
@@ -107,7 +110,7 @@ export async function moveFile(projectId: string, sourcePath: string, destinatio
     await apiCall(
         `/projects/${projectId}/file-move`,
         jsonRequest('POST', { sourcePath, destinationPath }),
-        { throwError: true }
+        LOCAL_LOAD_API_OPTIONS
     )
 }
 
@@ -116,7 +119,7 @@ export async function copyFile(projectId: string, sourcePath: string, destinatio
     await apiCall(
         `/projects/${projectId}/file-copy`,
         jsonRequest('POST', { sourcePath, destinationPath }),
-        { throwError: true }
+        LOCAL_LOAD_API_OPTIONS
     )
 }
 
@@ -135,7 +138,7 @@ export async function getFileRevisions(
     query: RevisionQuery = {}
 ): Promise<RevisionPage> {
     const url = `/projects/${projectId}/file-history/${encodeProjectPath(path)}?${revisionQueryParams(query)}`
-    return toRevisionPage(await apiCall(url, undefined, { throwError: true }), query)
+    return toRevisionPage(await apiCall(url, undefined, LOCAL_LOAD_API_OPTIONS), query)
 }
 
 /**
@@ -216,5 +219,5 @@ async function upload(
     const form = new FormData()
     // The third argument is the name the file lands under, which the user may have changed.
     entries.forEach(entry => form.append('file', entry.file, entry.name))
-    await apiCall(fileUrl(projectId, targetPath), { method: 'POST', body: form }, { throwError: true })
+    await apiCall(fileUrl(projectId, targetPath), { method: 'POST', body: form }, LOCAL_LOAD_API_OPTIONS)
 }

@@ -94,7 +94,7 @@ describe('files service', () => {
         expect(apiCall).toHaveBeenCalledWith(
             '/projects/project/files/rules/new.txt?createFolders=true',
             { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: '' },
-            { throwError: true }
+            { throwError: true, suppressErrorPages: true }
         )
     })
 
@@ -111,7 +111,7 @@ describe('files service', () => {
         expect(apiCall).toHaveBeenCalledWith(
             '/projects/project/files/rules/deploy.xml',
             { method: 'PUT', headers: { 'Content-Type': 'text/plain' }, body: '<deploy/>' },
-            { throwError: true }
+            { throwError: true, suppressErrorPages: true }
         )
     })
 
@@ -132,7 +132,7 @@ describe('files service', () => {
         expect(apiCall).toHaveBeenCalledWith(
             '/projects/project/files/rules/old.txt',
             { method: 'DELETE' },
-            { throwError: true }
+            { throwError: true, suppressErrorPages: true }
         )
     })
 
@@ -145,12 +145,12 @@ describe('files service', () => {
         expect(apiCall).toHaveBeenCalledWith(
             '/projects/project/file-move',
             { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ sourcePath: 'rules/a.txt', destinationPath: 'rules/b.txt' }) },
-            { throwError: true }
+            { throwError: true, suppressErrorPages: true }
         )
         expect(apiCall).toHaveBeenCalledWith(
             '/projects/project/file-copy',
             { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ sourcePath: 'rules/a.txt', destinationPath: 'rules/a-copy.txt' }) },
-            { throwError: true }
+            { throwError: true, suppressErrorPages: true }
         )
     })
 
@@ -169,7 +169,7 @@ describe('files service', () => {
         expect(apiCall).toHaveBeenCalledWith(
             '/projects/project/file-history/history/Main.xlsx?page=0&size=20',
             undefined,
-            { throwError: true }
+            { throwError: true, suppressErrorPages: true }
         )
         expect(page.content).toHaveLength(1)
     })
@@ -241,7 +241,7 @@ describe('files service', () => {
         expect(apiCall).toHaveBeenCalledWith(
             '/projects/project/files/rules.xml',
             { method: 'PUT', headers: { 'Content-Type': 'text/plain' }, body: '<project/>' },
-            { throwError: true }
+            { throwError: true, suppressErrorPages: true }
         )
     })
 
