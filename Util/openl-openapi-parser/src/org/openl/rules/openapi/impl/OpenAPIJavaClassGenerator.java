@@ -49,7 +49,7 @@ public class OpenAPIJavaClassGenerator {
     private static final Class<?> DEFAULT_DATATYPE_CLASS = Object.class;
     public static final String VALUE = "value";
     public static final String DEFAULT_OPEN_API_PATH = "org.openl.generated.services";
-    public static final String DEFAULT_RUNTIME_CTX_PARAM_NAME = "runtimeContext";
+    private static final String DEFAULT_RUNTIME_CTX_PARAM_NAME = "runtimeContext";
 
     private final ProjectModel projectModel;
 

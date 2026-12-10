@@ -33,7 +33,7 @@ public class OpenAPIGeneratedClasses {
         private Builder() {
         }
 
-        public Builder addGroovyCommonScript(GroovyScriptFile groovyScriptFile) {
+        Builder addGroovyCommonScript(GroovyScriptFile groovyScriptFile) {
             if (!groovyCommonClasses.add(groovyScriptFile)) {
                 throw new IllegalArgumentException(
                         "Groovy File Script '%s' is duplicated.".formatted(groovyScriptFile));

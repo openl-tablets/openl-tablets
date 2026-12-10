@@ -52,7 +52,7 @@ public final class OpenLOpenAPIUtils {
     public static final String APPLICATION_JSON = "application/json";
     public static final String TEXT_PLAIN = "text/plain";
 
-    public static final int MIN_PARAMETERS_COUNT = 1;
+    private static final int MIN_PARAMETERS_COUNT = 1;
 
     private OpenLOpenAPIUtils() {
     }
@@ -61,7 +61,7 @@ public final class OpenLOpenAPIUtils {
         return openAPIRefResolver.resolve(obj, getRefFuc);
     }
 
-    public static Object resolveByRef(OpenAPIRefResolver openAPIRefResolver, String ref) {
+    static Object resolveByRef(OpenAPIRefResolver openAPIRefResolver, String ref) {
         return openAPIRefResolver.resolve(ref);
     }
 
@@ -92,7 +92,7 @@ public final class OpenLOpenAPIUtils {
         return openAPI;
     }
 
-    public static Set<String> getUnusedSchemaRefs(OpenAPI openAPI, Iterable<String> usedRefs) {
+    static Set<String> getUnusedSchemaRefs(OpenAPI openAPI, Iterable<String> usedRefs) {
         var schemaNames = getSchemas(openAPI).keySet()
                 .stream()
                 .map(name -> SCHEMAS_LINK + name)
@@ -166,8 +166,8 @@ public final class OpenLOpenAPIUtils {
         return types;
     }
 
-    public static Map<String, Map<String, Integer>> collectPathsWithParams(Paths paths,
-                                                                           OpenAPIRefResolver openAPIRefResolver) {
+    static Map<String, Map<String, Integer>> collectPathsWithParams(Paths paths,
+                                                                    OpenAPIRefResolver openAPIRefResolver) {
         var resultMap = new HashMap<String, Map<String, Integer>>();
         var visitedSchemas = new HashSet<String>();
         if (CollectionUtils.isNotEmpty(paths)) {
@@ -224,7 +224,7 @@ public final class OpenLOpenAPIUtils {
         }
     }
 
-    public static Set<String> visitSchema(OpenAPIRefResolver openAPIRefResolver,
+    private static Set<String> visitSchema(OpenAPIRefResolver openAPIRefResolver,
                                           Schema<?> schema,
                                           boolean visitInterfaces,
                                           boolean visitProperties) {
@@ -603,10 +603,10 @@ public final class OpenLOpenAPIUtils {
      * Collects the input parameters of an operation: the parameters of its path, its own parameters and the fields or
      * the type of its request body.
      */
-    public static List<InputParameter> extractParameters(OpenAPIRefResolver openAPIRefResolver,
-                                                         Set<String> refsToExpand,
-                                                         PathItem pathItem,
-                                                         Map.Entry<PathItem.HttpMethod, Operation> operationEntry) {
+    static List<InputParameter> extractParameters(OpenAPIRefResolver openAPIRefResolver,
+                                                  Set<String> refsToExpand,
+                                                  PathItem pathItem,
+                                                  Map.Entry<PathItem.HttpMethod, Operation> operationEntry) {
         var parameterModels = new ArrayList<InputParameter>();
         List<Parameter> pathParameters = pathItem.getParameters();
         var pathParametersArePresented = CollectionUtils.isNotEmpty(pathParameters);
@@ -638,7 +638,7 @@ public final class OpenLOpenAPIUtils {
         return parameterModels;
     }
 
-    public static String normalizeName(String originalName) {
+    static String normalizeName(String originalName) {
         var resultName = new StringBuilder();
         for (var i = 0; i < originalName.length(); i++) {
             var curChar = originalName.charAt(i);
@@ -795,7 +795,7 @@ public final class OpenLOpenAPIUtils {
         return List.of(new ParameterModel(typeInfo, StringUtils.uncapitalize(parameter), parameter));
     }
 
-    public static ParameterModel extractParameter(Map.Entry<String, Schema> property,
+    private static ParameterModel extractParameter(Map.Entry<String, Schema> property,
                                                   OpenAPIRefResolver openAPIRefResolver) {
         var propertyName = property.getKey();
         Schema<?> valueSchema = property.getValue();

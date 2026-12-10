@@ -32,10 +32,10 @@ public final class OpenAPITypeUtils {
     private static final Map<String, Class<?>> PRIMITIVE_CLASSES = initPrimitiveMap();
     private static final Map<String, Class<?>> WRAPPER_CLASSES = initWrapperMap();
 
-    public static final String SCHEMAS_LINK = "#/components/schemas/";
+    static final String SCHEMAS_LINK = "#/components/schemas/";
 
-    public static final String DEFAULT_RUNTIME_CONTEXT = "DefaultRulesRuntimeContext";
-    public static final String LINK_TO_DEFAULT_RUNTIME_CONTEXT = SCHEMAS_LINK + DEFAULT_RUNTIME_CONTEXT;
+    static final String DEFAULT_RUNTIME_CONTEXT = "DefaultRulesRuntimeContext";
+    static final String LINK_TO_DEFAULT_RUNTIME_CONTEXT = SCHEMAS_LINK + DEFAULT_RUNTIME_CONTEXT;
 
     public static final String OBJECT = "Object";
     public static final String DATE = "Date";
@@ -46,11 +46,11 @@ public final class OpenAPITypeUtils {
     public static final String FLOAT = "Float";
     public static final String DOUBLE = "Double";
 
-    public static final String DOUBLE_PRIMITIVE = "double";
-    public static final String FLOAT_PRIMITIVE = "float";
-    public static final String BOOLEAN_PRIMITIVE = "boolean";
-    public static final String INTEGER_PRIMITIVE = "int";
-    public static final String LONG_PRIMITIVE = "long";
+    private static final String DOUBLE_PRIMITIVE = "double";
+    private static final String FLOAT_PRIMITIVE = "float";
+    private static final String BOOLEAN_PRIMITIVE = "boolean";
+    private static final String INTEGER_PRIMITIVE = "int";
+    private static final String LONG_PRIMITIVE = "long";
 
     public static final Pattern ARRAY_MATCHER = Pattern.compile("[\\[\\]]");
 
@@ -197,7 +197,7 @@ public final class OpenAPITypeUtils {
         };
     }
 
-    public static boolean isComplexSchema(OpenAPIRefResolver openAPIRefResolver, Schema<?> foundSchema) {
+    static boolean isComplexSchema(OpenAPIRefResolver openAPIRefResolver, Schema<?> foundSchema) {
         if (foundSchema instanceof ComposedSchema) {
             return true;
         } else if (foundSchema instanceof ArraySchema) {
@@ -207,7 +207,7 @@ public final class OpenAPITypeUtils {
         return OBJECT.equalsIgnoreCase(foundSchema.getType());
     }
 
-    public static String getArrayClassName(String javaName, int dim) {
+    private static String getArrayClassName(String javaName, int dim) {
         return switch (dim) {
             case 0 -> javaName;
             case 1 -> "[L" + javaName + ";";
@@ -215,7 +215,7 @@ public final class OpenAPITypeUtils {
         };
     }
 
-    public static String getSpreadsheetArrayClassName(int dim) {
+    static String getSpreadsheetArrayClassName(int dim) {
         return switch (dim) {
             case 0 -> SPREADSHEET_RESULT_CLASS_NAME;
             case 1 -> "[L" + SPREADSHEET_RESULT_CLASS_NAME + ";";
@@ -237,7 +237,7 @@ public final class OpenAPITypeUtils {
                 .equals(type) || BOOLEAN.equals(type) || DATE.equals(type) || OBJECT.equals(type) || isPrimitiveType(type);
     }
 
-    public static boolean isPrimitiveType(String type) {
+    static boolean isPrimitiveType(String type) {
         return FLOAT_PRIMITIVE.equals(type) || BOOLEAN_PRIMITIVE.equals(type) || INTEGER_PRIMITIVE
                 .equals(type) || LONG_PRIMITIVE.equals(type) || DOUBLE_PRIMITIVE.equals(type);
     }
@@ -255,7 +255,7 @@ public final class OpenAPITypeUtils {
         };
     }
 
-    public static String getJavaDefaultValue(TypeInfo type) {
+    static String getJavaDefaultValue(TypeInfo type) {
         return switch (type.getJavaName()) {
             case INTEGER_PRIMITIVE -> "0";
             case LONG_PRIMITIVE -> "0L";
@@ -266,7 +266,7 @@ public final class OpenAPITypeUtils {
         };
     }
 
-    public static String getParentName(ComposedSchema composedSchema, OpenAPI openAPI) {
+    static String getParentName(ComposedSchema composedSchema, OpenAPI openAPI) {
         var allSchemas = OpenLOpenAPIUtils.getSchemas(openAPI);
         var interfaces = OpenLOpenAPIUtils.getInterfaces(composedSchema);
         var refedWithoutDiscriminator = new ArrayList<String>();
@@ -368,7 +368,7 @@ public final class OpenAPITypeUtils {
         return allProperties;
     }
 
-    public static String removeArrayBrackets(String type) {
+    static String removeArrayBrackets(String type) {
         return ARRAY_MATCHER.matcher(type).replaceAll("");
     }
 

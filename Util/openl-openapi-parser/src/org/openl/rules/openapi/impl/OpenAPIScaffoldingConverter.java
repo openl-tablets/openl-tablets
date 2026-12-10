@@ -12,7 +12,6 @@ import static org.openl.rules.openapi.impl.OpenLOpenAPIUtils.resolve;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Collection;
-import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashSet;
@@ -58,12 +57,12 @@ import org.openl.util.StringUtils;
 public class OpenAPIScaffoldingConverter implements OpenAPIModelConverter {
 
     public static final String SPREADSHEET_RESULT = "SpreadsheetResult";
-    public static final String SPR_RESULT_LINK = SCHEMAS_LINK + SPREADSHEET_RESULT;
+    private static final String SPR_RESULT_LINK = SCHEMAS_LINK + SPREADSHEET_RESULT;
     public static final String RESULT = "Result";
-    public static final Pattern PARAMETERS_BRACKETS_MATCHER = Pattern.compile("\\{[^}]*+}");
+    private static final Pattern PARAMETERS_BRACKETS_MATCHER = Pattern.compile("\\{[^}]*+}");
     private static final Set<String> IGNORED_FIELDS = Set.copyOf(List.of("@class"));
-    public static final String SPREADSHEET_RESULT_CLASS_NAME = SpreadsheetResult.class.getName();
-    public static final String GET_PREFIX = "get";
+    static final String SPREADSHEET_RESULT_CLASS_NAME = SpreadsheetResult.class.getName();
+    private static final String GET_PREFIX = "get";
     private static final String PATH_SEPARATOR = "/";
 
     @Override
@@ -338,7 +337,7 @@ public class OpenAPIScaffoldingConverter implements OpenAPIModelConverter {
                                 new TypeInfo(SPREADSHEET_RESULT_CLASS_NAME, SPREADSHEET_RESULT, TypeInfo.Type.SPREADSHEET));
                     } else {
                         sprModel.setType(
-                                SPREADSHEET_RESULT + returnType + String.join("", Collections.nCopies(dimension, "[]")));
+                                SPREADSHEET_RESULT + returnType + "[]".repeat(dimension));
                         pathReturnType.setJavaName(OpenAPITypeUtils.getSpreadsheetArrayClassName(dimension));
                         pathReturnType.setType(TypeInfo.Type.SPREADSHEET);
                     }
@@ -630,8 +629,7 @@ public class OpenAPIScaffoldingConverter implements OpenAPIModelConverter {
             // change return type if the array of spreadsheets will be returned
             var dimension = existingPathInfo.getReturnType().getDimension();
             if (dimension > 0) {
-                spreadsheetModel.setType(SPREADSHEET_RESULT + willBeCalled.get().getValue() + String.join("",
-                        Collections.nCopies(dimension, "[]")));
+                spreadsheetModel.setType(SPREADSHEET_RESULT + willBeCalled.get().getValue() + "[]".repeat(dimension));
                 existingPathInfo.getReturnType()
                         .setJavaName(OpenAPITypeUtils.getSpreadsheetArrayClassName(dimension));
             }
@@ -703,9 +701,9 @@ public class OpenAPIScaffoldingConverter implements OpenAPIModelConverter {
 
     private String makeArrayCall(String stepType, String name, String call) {
         var dimension = calculateDimension(stepType);
-        String openingBrackets = String.join("", Collections.nCopies(dimension, "{"));
-        String closingBrackets = String.join("", Collections.nCopies(dimension, "}"));
-        String arrayBrackets = String.join("", Collections.nCopies(dimension, "[]"));
+        String openingBrackets = "{".repeat(dimension);
+        String closingBrackets = "}".repeat(dimension);
+        String arrayBrackets = "[]".repeat(dimension);
         return "= new SpreadsheetResult" + name + arrayBrackets + openingBrackets + call + closingBrackets;
     }
 
@@ -726,11 +724,11 @@ public class OpenAPIScaffoldingConverter implements OpenAPIModelConverter {
         return count;
     }
 
-    public boolean containsRuntimeContext(final Map<String, Integer> inputParametersEntry) {
+    private boolean containsRuntimeContext(final Map<String, Integer> inputParametersEntry) {
         return inputParametersEntry != null && inputParametersEntry.containsKey(LINK_TO_DEFAULT_RUNTIME_CONTEXT);
     }
 
-    public boolean containsOnlyRuntimeContext(final Collection<InputParameter> inputParameters) {
+    private boolean containsOnlyRuntimeContext(final Collection<InputParameter> inputParameters) {
         return CollectionUtils.isNotEmpty(inputParameters) && inputParameters.size() == 1 && inputParameters.stream()
                 .anyMatch(x -> x.getType().getType() == TypeInfo.Type.RUNTIMECONTEXT);
     }
