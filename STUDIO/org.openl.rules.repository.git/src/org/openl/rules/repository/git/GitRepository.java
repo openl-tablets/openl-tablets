@@ -17,6 +17,7 @@ import java.net.URISyntaxException;
 import java.net.UnknownHostException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
+import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.time.Instant;
 import java.util.ArrayList;
@@ -371,7 +372,7 @@ public class GitRepository implements BranchRepository, IgnoringRepository, Clos
     private RevCommit createCommit(FileData data, InputStream stream) throws GitAPIException, IOException {
         var fileInRepository = data.getName();
 
-        var file = workTreeFile(fileInRepository);
+        var file = writableWorkTreeFile(fileInRepository);
         createParent(file);
         IOUtils.copyAndClose(stream, new FileOutputStream(file));
 
@@ -472,7 +473,7 @@ public class GitRepository implements BranchRepository, IgnoringRepository, Clos
             if (src == null) {
                 throw new FileNotFoundException(srcName);
             }
-            var dest = workTreeFile(destData.getName());
+            var dest = writableWorkTreeFile(destData.getName());
             createParent(dest);
             try (var stream = src.getStream()) {
                 Files.copy(stream, dest.toPath(), StandardCopyOption.REPLACE_EXISTING);
@@ -3226,10 +3227,12 @@ public class GitRepository implements BranchRepository, IgnoringRepository, Clos
 
     private void applyChangeInWorkspace(FileItem change, Collection<String> changedFiles) throws IOException,
             GitAPIException {
-        var file = workTreeFile(change.getData().getName());
+        var stream = change.getStream();
+        var file = stream != null
+                ? writableWorkTreeFile(change.getData().getName())
+                : workTreeFile(change.getData().getName());
         createParent(file);
 
-        var stream = change.getStream();
         if (stream != null) {
             try (var output = new FileOutputStream(file)) {
                 stream.transferTo(output);
@@ -4180,12 +4183,40 @@ public class GitRepository implements BranchRepository, IgnoringRepository, Clos
     /**
      * Resolves a repository-relative path to a file in the local working tree.
      *
+     * <p>A folder of the path that is a symbolic link is refused, as a link committed to the repository may lead
+     * outside the working tree.
+     *
      * @throws java.nio.file.InvalidPathException if the path is absolute or not normalized, so it could point
      *                                            outside the working tree
+     * @throws IOException                        if a folder of the path is a symbolic link
      */
     private File workTreeFile(String path) throws IOException {
         validatePath(path);
-        return new File(getLocalGitRoot(), path);
+        var root = getLocalGitRoot().toPath();
+        var file = root.resolve(path);
+        for (var folder = file.getParent(); folder != null && !folder.equals(root); folder = folder.getParent()) {
+            refuseLink(path, folder);
+        }
+        return file.toFile();
+    }
+
+    /**
+     * Resolves a repository-relative path to a file in the local working tree that is written. Neither the file nor
+     * a folder of its path may be a symbolic link, which writing would follow.
+     *
+     * @throws IOException if the file or a folder of its path is a symbolic link
+     */
+    private File writableWorkTreeFile(String path) throws IOException {
+        var file = workTreeFile(path);
+        refuseLink(path, file.toPath());
+        return file;
+    }
+
+    private static void refuseLink(String path, Path file) throws IOException {
+        if (Files.isSymbolicLink(file)) {
+            throw new IOException("The path '%s' goes through the symbolic link '%s'.".formatted(path,
+                    file.getFileName()));
+        }
     }
 
     private File getLocalGitRoot() throws IOException {

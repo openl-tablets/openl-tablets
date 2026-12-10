@@ -467,6 +467,8 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
   ended.
 * Fixed merging a branch deleted meanwhile failing with an internal `NullPointerException` text instead of naming the
   missing branch.
+* Fixed saving a project into a Git repository writing through a symbolic link committed to the repository, which
+  changed files outside the local copy of the repository.
 
 ### OpenL Rule Services
 
