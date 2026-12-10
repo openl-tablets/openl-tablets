@@ -4,6 +4,7 @@ import java.util.IdentityHashMap;
 
 import lombok.AccessLevel;
 import lombok.Getter;
+import org.jspecify.annotations.Nullable;
 
 import org.openl.binding.IBindingContext;
 import org.openl.binding.exception.FieldNotFoundException;
@@ -178,10 +179,14 @@ public class SpreadsheetContext extends ComponentBindingContext {
         }
     }
 
-    private final IdentityHashMap<ModuleOpenClass, IdentityHashMap<ModuleOpenClass, Boolean>> cache = new IdentityHashMap<>();
+    /** Which modules depend on which, made when first needed: most contexts never ask. */
+    private @Nullable IdentityHashMap<ModuleOpenClass, IdentityHashMap<ModuleOpenClass, Boolean>> cache;
 
     @Override
     protected boolean isComponentSpecificOpenClass(IOpenClass componentOpenClass) {
+        if (cache == null) {
+            cache = new IdentityHashMap<>();
+        }
         return RulesModuleBindingContext
                 .isComponentSpecificOpenClass(componentOpenClass, xlsModuleOpenClass, cache);
     }
