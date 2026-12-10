@@ -609,6 +609,8 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
   the Repositories page with an error page and leaving the add button disabled with no repository added.
 * Fixed a refused or failed deletion of a group replacing the Groups page with an error page instead of a message over
   the list.
+* Fixed taking the lock of a project failing with "Cannot create a lock … Invalid argument" on macOS when
+  another user released a lock in the same repository at that moment.
 
 ### OpenL Rule Services
 

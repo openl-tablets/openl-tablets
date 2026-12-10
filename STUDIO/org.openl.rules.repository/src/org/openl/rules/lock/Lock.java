@@ -7,6 +7,7 @@ import java.io.UncheckedIOException;
 import java.io.Writer;
 import java.nio.file.AccessDeniedException;
 import java.nio.file.FileAlreadyExistsException;
+import java.nio.file.FileSystemException;
 import java.nio.file.Files;
 import java.nio.file.NoSuchFileException;
 import java.nio.file.Path;
@@ -33,6 +34,7 @@ import org.openl.util.PropertiesUtils;
 public class Lock {
 
     private static final String READY_LOCK = "ready.lock";
+    private static final int FOLDER_ATTEMPTS = 5;
 
     // lock info
     private static final String USER_NAME = "user";
@@ -195,7 +197,7 @@ public class Lock {
     @Nullable Path createLockFile(String userName) {
         var lock = lockPath.resolve(Integer.toString(userName.hashCode(), 24) + ".lock");
         try {
-            var folder = Files.createDirectories(lockPath);
+            var folder = createLockFolder();
             // A lock id that stays inside the locks folder can still be led out of it by a link on the way,
             // which the id alone does not show. The real path does.
             if (!folder.toRealPath().startsWith(locksLocation.toRealPath())) {
@@ -213,6 +215,25 @@ public class Lock {
             FileUtils.deleteQuietly(lock);
             deleteEmptyParentFolders();
             throw new UncheckedIOException("Cannot create a lock: " + e.getMessage(), e);
+        }
+    }
+
+    /**
+     * Creates the folder of the lock.
+     *
+     * <p>Another thread that releases a lock of the same repository may delete an empty parent folder at the same
+     * moment. Some file systems, such as APFS on macOS, then refuse the folder with an error other than a missing
+     * folder. So a refused folder is tried again a few times before the failure is reported.
+     */
+    private Path createLockFolder() throws IOException {
+        for (var attempt = 1;; attempt++) {
+            try {
+                return Files.createDirectories(lockPath);
+            } catch (FileSystemException e) {
+                if (attempt == FOLDER_ATTEMPTS) {
+                    throw e;
+                }
+            }
         }
     }
 
