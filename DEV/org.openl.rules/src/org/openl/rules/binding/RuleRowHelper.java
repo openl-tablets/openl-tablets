@@ -113,7 +113,12 @@ public final class RuleRowHelper {
         return arrayValues;
     }
 
-    /** Collects the values into the given aggregate type: an array or a collection of the parameter type. */
+    /**
+     * Collects the values into the given aggregate type: an array or a collection of the parameter type.
+     *
+     * <p>A collection is a list, unless the aggregate type cannot hold a list: a set is then made for a set type, and
+     * so on, as a new object of the type is.
+     */
     public static Object makeAggregate(IOpenClass aggregateType, IOpenClass paramType, List<Object> values) {
         var valuesArraySize = values.size();
         var aggregateInfo = aggregateType.getAggregateInfo();
@@ -124,7 +129,11 @@ public final class RuleRowHelper {
             for (var i = 0; i < valuesArraySize; i++) {
                 index.setValue(arrayValues, i, values.get(i));
             }
-        } else {
+        } else if (arrayValues instanceof Collection<?>) {
+            var type = aggregateType.getInstanceClass();
+            if (type != null && !type.isInstance(arrayValues)) {
+                arrayValues = aggregateType.newInstance(null);
+            }
             if (arrayValues instanceof Collection collection) {
                 collection.addAll(values);
             }

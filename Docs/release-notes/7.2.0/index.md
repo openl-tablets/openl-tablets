@@ -200,6 +200,7 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
   another module was built at the same time.
 * Fixed a Data table failing with "The element is null" on a field of the `Collection` type filled from the rows its key
   cell is merged over.
+* Fixed a Data table failing with "argument type mismatch" on a field of the `Set` type.
 
 ### Server Locale and Charset
 
