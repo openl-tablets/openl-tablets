@@ -587,6 +587,8 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
   starts.
 * Fixed the administration menu items, such as the audit log and Personal Access Tokens, sometimes missing after signing
   in until a reload, when the system settings read before the profile was known answered last.
+* Fixed a deployment deleted meanwhile, or a failed read of the deployments, replacing the page with an error page
+  instead of the message and the way back the Deployments screen offers.
 
 ### OpenL Rule Services
 

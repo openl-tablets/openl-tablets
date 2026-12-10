@@ -1,5 +1,8 @@
-import apiCall, { asArray } from './apiCall'
+import apiCall, { asArray, LOCAL_LOAD_API_OPTIONS } from './apiCall'
 import type { Repository } from '../types/repositories'
+
+// Every screen reading the deployments reports a failed read itself, so none of the reads replaces the page with an
+// error page.
 
 export interface Deployment {
     id: string
@@ -28,7 +31,7 @@ export interface DeploymentDetail extends Deployment {
 
 /** List the production (deployment) repositories the current user may read. */
 export async function getProductionRepositories(): Promise<Repository[]> {
-    const response = await apiCall('/production-repos', undefined, { throwError: true })
+    const response = await apiCall('/production-repos', undefined, LOCAL_LOAD_API_OPTIONS)
     return asArray(response)
 }
 
@@ -57,7 +60,7 @@ export async function getDeployments(repositoryId: string): Promise<Deployment[]
     const response = await apiCall(
         `/deployments?repository=${encodeURIComponent(repositoryId)}`,
         undefined,
-        { throwError: true }
+        LOCAL_LOAD_API_OPTIONS
     )
     return asArray(response)
 }
@@ -67,12 +70,13 @@ export async function getProjectDeployments(repositoryId: string, projectName: s
     const response = await apiCall(
         `/deployments?repository=${encodeURIComponent(repositoryId)}&project=${encodeURIComponent(projectName)}`,
         undefined,
-        { throwError: true }
+        LOCAL_LOAD_API_OPTIONS
     )
     return asArray(response)
 }
 
 /** Get a single deployment with its deployed projects (drill-down level). */
 export async function getDeployment(id: string): Promise<DeploymentDetail> {
-    return await apiCall(`/deployments/${encodeURIComponent(id)}`, undefined, { throwError: true }) as DeploymentDetail
+    const response = await apiCall(`/deployments/${encodeURIComponent(id)}`, undefined, LOCAL_LOAD_API_OPTIONS)
+    return response as DeploymentDetail
 }
