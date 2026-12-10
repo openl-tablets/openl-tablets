@@ -90,11 +90,15 @@ public class WebStudio implements DesignTimeRepositoryListener {
     private final Object projectsLock = new Object();
     private @Nullable Map<String, List<ProjectDescriptor>> projects;
 
+    /** Written under the monitor of the studio, and read without it by requests that do not wait for it. */
     @Getter
-    private String currentRepositoryId;
-    private ProjectDescriptor currentProject;
+    private volatile String currentRepositoryId;
+    // Each is replaced whole, never changed through these fields, so the volatile reference alone publishes it.
+    @SuppressWarnings("java:S3077")
+    private volatile ProjectDescriptor currentProject;
     @Getter
-    private Module currentModule;
+    @SuppressWarnings("java:S3077")
+    private volatile Module currentModule;
 
     private boolean forcedCompile = true;
     private boolean manualCompile;
@@ -275,7 +279,9 @@ public class WebStudio implements DesignTimeRepositoryListener {
     }
 
     public @Nullable RulesProject getCurrentProject() {
-        return currentProject == null ? null : projectOf(currentRepositoryId, currentProject);
+        // Read once: a reset of the studio may drop the project meanwhile.
+        var project = currentProject;
+        return project == null ? null : projectOf(currentRepositoryId, project);
     }
 
     /**
