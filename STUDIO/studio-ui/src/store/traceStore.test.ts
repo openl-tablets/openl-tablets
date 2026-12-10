@@ -197,6 +197,25 @@ describe('traceStore race hardening', () => {
         expect(state.status).toBe('suspended')
     })
 
+    it('keeps a fresh run going when the on-mount start it superseded fails', async () => {
+        const slowStart = deferred<any>()
+        getStack.mockRejectedValue(new Error('No session'))
+        vi.mocked(traceService.startTrace).mockReturnValue(slowStart.promise.then(() => {
+            throw new Error('Session replaced')
+        }))
+
+        const pending = useTraceStore.getState().start() // parks on the slow start of a session
+        // A Run supersedes it while it is in flight, and is still running.
+        useTraceStore.setState({ runId: useTraceStore.getState().runId + 1, status: 'running', loading: true })
+        slowStart.resolve(undefined)
+        await pending
+
+        const state = useTraceStore.getState()
+        expect(state.status).toBe('running')
+        expect(state.error).toBeNull()
+        expect(state.loading).toBe(true)
+    })
+
     it('surfaces an immediate error summary from the socket message', () => {
         getStack.mockResolvedValue({ status: 'error', frames: [] } as any)
 

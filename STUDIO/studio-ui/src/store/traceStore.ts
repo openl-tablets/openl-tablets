@@ -655,9 +655,15 @@ export const useTraceStore = create<DebugState>((set, get) => {
                 if (get().runId !== token) return
                 applyStack(stack)
             } catch (error) {
-                set({ status: 'error', error: errorMessageOr(error, 'Failed to start trace') })
+                // A failure of a superseded start is not the fresh run's: it must not mark that run failed.
+                if (get().runId === token) {
+                    set({ status: 'error', error: errorMessageOr(error, 'Failed to start trace') })
+                }
             } finally {
-                set({ loading: false })
+                // The fresh run hides its own spinner once it has its answer.
+                if (get().runId === token) {
+                    set({ loading: false })
+                }
             }
         },
 

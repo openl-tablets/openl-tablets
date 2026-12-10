@@ -632,6 +632,8 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
   line, as a table of the searched project.
 * Fixed a compilation problem of a project the project depends on that OpenL Studio cannot open leading to a missing
   table or file of the project itself.
+* Fixed the trace showing an error and stopping its spinner for a run started while the trace was still opening, when
+  the opening failed.
 
 ### OpenL Rule Services
 
