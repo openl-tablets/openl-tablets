@@ -21,7 +21,6 @@ import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.stream.Collectors;
 
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.io.TempDir;
 
 class ProjectFileTest {
 
@@ -99,13 +98,21 @@ class ProjectFileTest {
     }
 
     @Test
-    void boundedCopyRejectsOversizedStream(@TempDir Path tempDir) throws IOException {
-        var target = tempDir.resolve("upload").toFile();
-        assertThrows(IOException.class,
-                () -> ProjectFile.copyBounded(new ByteArrayInputStream(CONTENT), target, CONTENT.length - 1));
-
-        ProjectFile.copyBounded(new ByteArrayInputStream(CONTENT), target, CONTENT.length);
-        assertArrayEquals(CONTENT, Files.readAllBytes(target.toPath()));
+    void savingClosesTheStream() throws IOException {
+        var closed = new AtomicBoolean();
+        var projectFile = new ProjectFile("openapi.json", new ByteArrayInputStream(CONTENT) {
+            @Override
+            public void close() throws IOException {
+                closed.set(true);
+                super.close();
+            }
+        });
+        try {
+            projectFile.getTempFile();
+            assertTrue(closed.get());
+        } finally {
+            projectFile.destroy();
+        }
     }
 
     private static Set<Path> listUploadTempFiles() throws IOException {

@@ -2,7 +2,6 @@ package org.openl.rules.webstudio.web.repository.project;
 
 import java.io.File;
 import java.io.FileInputStream;
-import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.file.Files;
@@ -10,7 +9,7 @@ import java.nio.file.Files;
 import lombok.Getter;
 import lombok.extern.slf4j.Slf4j;
 
-import org.openl.util.FileTool;
+import org.openl.util.FileUtils;
 import org.openl.util.IOUtils;
 
 @Slf4j
@@ -32,22 +31,15 @@ public class ProjectFile {
     }
 
     /**
-     * Saves the stream to a fresh temporary file. A failed save deletes the partially written file
-     * before the error is rethrown.
+     * Saves the stream to a fresh temporary file and closes the stream. A failed save deletes the partially written
+     * file before the error is rethrown.
      */
     private static File saveToTempFile(InputStream input) throws IOException {
-        File file = FileTool.createTempFile("openl-upload", null).toFile();
-        try {
-            copyBounded(input, file, MAX_UPLOAD_SIZE);
-        } catch (IOException e) {
-            try {
-                Files.deleteIfExists(file.toPath());
-            } catch (IOException suppressed) {
-                log.warn("Cannot delete the temporary file {}", file, suppressed);
-            }
-            throw e;
+        try (input) {
+            return FileUtils.copyToPrivateTempFile(input, "openl-upload", null, MAX_UPLOAD_SIZE).toFile();
+        } catch (FileUtils.ContentTooLargeException e) {
+            throw new IOException("The uploaded file is larger than " + e.getMaxBytes() + " bytes.", e);
         }
-        return file;
     }
 
     public InputStream getInput() throws IOException {
@@ -73,25 +65,6 @@ public class ProjectFile {
             size = tempFile.length();
         }
         return tempFile;
-    }
-
-    /**
-     * Copies the stream to the file and closes both. Fails as soon as the copied content exceeds
-     * {@code maxSize} bytes, leaving the partially written file to the caller.
-     */
-    static void copyBounded(InputStream input, File file, long maxSize) throws IOException {
-        try (input; var output = new FileOutputStream(file)) {
-            byte[] buffer = new byte[64 * 1024];
-            long copied = 0;
-            int read;
-            while ((read = input.read(buffer)) != -1) {
-                copied += read;
-                if (copied > maxSize) {
-                    throw new IOException("The uploaded file is larger than " + maxSize + " bytes.");
-                }
-                output.write(buffer, 0, read);
-            }
-        }
     }
 
     /**
