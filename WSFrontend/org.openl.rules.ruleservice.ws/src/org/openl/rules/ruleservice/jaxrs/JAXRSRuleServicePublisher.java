@@ -47,7 +47,7 @@ import org.openl.rules.ruleservice.storelogdata.StoreLogDataManager;
 @Slf4j
 @RequiredArgsConstructor
 public class JAXRSRuleServicePublisher implements RuleServicePublisher {
-    public static final String REST_PREFIX = "REST/";
+    private static final String REST_PREFIX = "REST/";
 
     private final Map<OpenLService, Server> runningServices = new ConcurrentHashMap<>();
 

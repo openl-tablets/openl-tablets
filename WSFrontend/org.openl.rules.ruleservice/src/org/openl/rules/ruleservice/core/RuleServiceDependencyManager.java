@@ -34,15 +34,15 @@ public class RuleServiceDependencyManager extends AbstractDependencyManager {
         long embeddedTime;
     }
 
-    public void compilationBegin() {
+    void compilationBegin() {
         var compilationInfo = new CompilationInfo();
         compilationInfo.time = System.currentTimeMillis();
         Deque<CompilationInfo> compilationInfoStack = compilationInfoThreadLocal.get();
         compilationInfoStack.push(compilationInfo);
     }
 
-    public void compilationCompleted(IDependencyLoader dependencyLoader,
-                                     boolean writeToLog) {
+    void compilationCompleted(IDependencyLoader dependencyLoader,
+                              boolean writeToLog) {
         Deque<CompilationInfo> compilationInfoStack = compilationInfoThreadLocal.get();
         try {
             var compilationInfo = compilationInfoStack.pop();

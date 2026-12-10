@@ -31,7 +31,7 @@ class CacheAndWriteOutputStream extends CachedOutputStream {
         flowThroughStream = stream;
     }
 
-    public void copyCacheToFlowThroughStream() throws IOException {
+    void copyCacheToFlowThroughStream() throws IOException {
         flowThroughStreamCache.flush();
         flowThroughStream.write(flowThroughStreamCache.toByteArray());
         flowThroughStream.close();

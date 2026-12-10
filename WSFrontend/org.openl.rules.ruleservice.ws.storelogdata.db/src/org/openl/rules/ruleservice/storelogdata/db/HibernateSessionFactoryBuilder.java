@@ -33,7 +33,7 @@ public class HibernateSessionFactoryBuilder implements ApplicationContextAware {
         return properties;
     }
 
-    public SessionFactory buildSessionFactory(Class<?>[] entityClasses) {
+    SessionFactory buildSessionFactory(Class<?>[] entityClasses) {
         var configuration = new Configuration();
         Arrays.stream(entityClasses).forEach(configuration::addAnnotatedClass);
         configuration.setProperties(getApplicationContextProperties());
