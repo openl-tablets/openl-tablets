@@ -483,6 +483,7 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
 * Fixed a named Properties table losing the business dimensions the project declares.
 * Fixed the OpenAPI generation failing for a service whose annotation template puts the Swagger `@Parameter` annotation
   on a method or a parameter.
+* Fixed requests failing when they ran while their service was removed from the deployment repository.
 
 ### OpenL Maven Plugin
 

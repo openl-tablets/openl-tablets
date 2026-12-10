@@ -102,10 +102,21 @@ public class ServiceManagerImpl implements ServiceManager, DataSourceListener, S
         processServices();
     }
 
+    /**
+     * Undeploys the services that are gone and deploys the new and the changed ones.
+     *
+     * <p>The service calls wait meanwhile, so no call runs on a service while it is undeployed.
+     */
     private synchronized void processServices() {
         Map<String, ServiceDescription> newServices = gatherServicesToBeDeployed();
-        undeployUnnecessary(newServices);
-        deployServices(newServices);
+        var lock = RuleServiceRedeployLock.getInstance().getWriteLock();
+        lock.lock();
+        try {
+            undeployUnnecessary(newServices);
+            deployServices(newServices);
+        } finally {
+            lock.unlock();
+        }
     }
 
     private Map<String, ServiceDescription> gatherServicesToBeDeployed() {
@@ -139,16 +150,10 @@ public class ServiceManagerImpl implements ServiceManager, DataSourceListener, S
         final var groupedServices = newServices.values()
                 .stream()
                 .collect(Collectors.groupingBy(ServiceDescription::getDeployment));
-        var lock = RuleServiceRedeployLock.getInstance().getWriteLock();
-        try {
-            lock.lock();
-            for (List<ServiceDescription> serviceDescriptionsForDeployment : groupedServices.values()) {
-                if (hasAtLeastOneToDeploy(serviceDescriptionsForDeployment)) {
-                    redeployServices(serviceDescriptionsForDeployment);
-                }
+        for (List<ServiceDescription> serviceDescriptionsForDeployment : groupedServices.values()) {
+            if (hasAtLeastOneToDeploy(serviceDescriptionsForDeployment)) {
+                redeployServices(serviceDescriptionsForDeployment);
             }
-        } finally {
-            lock.unlock();
         }
     }
 
