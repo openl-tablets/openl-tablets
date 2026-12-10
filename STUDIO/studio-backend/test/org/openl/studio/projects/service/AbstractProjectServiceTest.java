@@ -27,7 +27,6 @@ import org.openl.rules.project.abstraction.RulesProject;
 import org.openl.rules.project.abstraction.UserWorkspaceProject;
 import org.openl.rules.repository.api.FeaturesBuilder;
 import org.openl.rules.repository.api.FileData;
-import org.openl.rules.repository.api.Page;
 import org.openl.rules.repository.api.Pageable;
 import org.openl.rules.repository.api.Repository;
 import org.openl.rules.repository.api.UserInfo;
@@ -35,8 +34,6 @@ import org.openl.rules.workspace.ProjectIds;
 import org.openl.security.acl.repository.RepositoryAclService;
 import org.openl.studio.projects.model.FacetCount;
 import org.openl.studio.projects.model.ProjectInclude;
-import org.openl.studio.projects.model.project.status.CompileState;
-import org.openl.studio.projects.model.project.status.ProjectStatusViewModel;
 
 class AbstractProjectServiceTest {
 
@@ -228,28 +225,6 @@ class AbstractProjectServiceTest {
     }
 
     @Test
-    void getProjectsIncludesCompilationStatusesForReturnedPageOnly() {
-        var alpha = project("Alpha");
-        var beta = project("Beta");
-        service.projects = List.of(alpha, beta);
-        service.projects.forEach(project -> {
-            grantRead(project);
-            stubProjectId(project);
-        });
-
-        var response = service.getProjects(
-                ProjectCriteriaQuery.builder()
-                        .include(ProjectInclude.STATUS)
-                        .build(),
-                Page.of(1, 1));
-
-        assertEquals(List.of("Beta"), service.statusedNames);
-        assertEquals(1, response.getStatuses().size());
-        assertEquals(ProjectIds.of("design", "Beta"), response.getStatuses().getFirst().projectId());
-        assertEquals(CompileState.IDLE, response.getStatuses().getFirst().compileState());
-    }
-
-    @Test
     void getProjectsSortsByUpdatedWithOneMetadataReadBeforeMapping() {
         var older = project("Older", new Date(1_000));
         var newer = project("Newer", new Date(2_000));
@@ -335,7 +310,6 @@ class AbstractProjectServiceTest {
     private static final class TestProjectService extends AbstractProjectService<AProject> {
 
         private List<AProject> projects = List.of();
-        private List<String> statusedNames = List.of();
 
         private TestProjectService(RepositoryAclService designRepositoryAclService,
                                    ProjectAccessService projectAccessService) {
@@ -361,19 +335,6 @@ class AbstractProjectServiceTest {
             return project instanceof UserWorkspaceProject workspaceProject
                     ? Optional.ofNullable(workspaceProject.getStatus())
                     : Optional.empty();
-        }
-
-        @Override
-        protected List<ProjectStatusViewModel> projectStatuses(List<? extends AProject> pageProjects) {
-            statusedNames = pageProjects.stream()
-                    .map(AProject::getBusinessName)
-                    .toList();
-            return pageProjects.stream()
-                    .map(project -> ProjectStatusViewModel.builder()
-                            .projectId(project.getProjectId())
-                            .compileState(CompileState.IDLE)
-                            .build())
-                    .toList();
         }
     }
 }

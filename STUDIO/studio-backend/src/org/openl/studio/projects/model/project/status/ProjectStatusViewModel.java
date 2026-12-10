@@ -7,19 +7,24 @@ import org.openl.rules.workspace.ProjectId;
 
 @Builder(toBuilder = true)
 public record ProjectStatusViewModel (
-        @Parameter(description = "Project identifier.")
+        @Parameter(description = "Project identifier. Absent where the status is embedded in the project.")
         ProjectId projectId,
 
-        @Parameter(description = "Branch name the project is currently opened on. Applicable only to repositories that support branches.")
+        @Parameter(description = """
+                Branch name the project is currently opened on. Applicable only to repositories that support \
+                branches. Absent where the status is embedded in the project.""")
         String branch,
 
-        @Parameter(description = "Revision of the project currently opened.")
+        @Parameter(description = "Revision of the project currently opened. "
+                + "Absent where the status is embedded in the project.")
         String revision,
 
         @Parameter(description = "Current compilation state of the project.")
         CompileState compileState,
 
-        @Parameter(description = "Information about the user who last modified the project.")
+        @Parameter(description = """
+                Information about the user who last modified the project. Absent where the status is embedded in \
+                the project.""")
         ModifiedBy lastModifiedBy,
 
         @Parameter(description = """

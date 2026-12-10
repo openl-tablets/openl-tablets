@@ -3,13 +3,7 @@ Content-Type: application/json
 
 {
   "compileStatus": {
-    "projectId": "EJ59YSPW9GKE4",
-    "revision": "*",
     "compileState": "errors",
-    "lastModifiedBy": {
-      "author": "admin",
-      "date": "*"
-    },
     "compilation": {
       "messages": {
         "items": [

@@ -4,6 +4,7 @@ export { default as CONFIG } from './config'
 export { default as webSocketService } from './websocket'
 export { subscribeProjectStatus } from './projectStatus'
 export type {
+    ProjectCompileStatus,
     ProjectStatusUpdate,
     ProjectStatusSubscription,
     ProjectStatusMessage,

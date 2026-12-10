@@ -3,13 +3,6 @@ Content-Type: application/json
 
 {
   "compileStatus": {
-    "projectId": "82SANCNZVER1B",
-    "branch": "master",
-    "revision": "*",
-    "compileState": "idle",
-    "lastModifiedBy": {
-      "author": "Admin",
-      "date": "*"
-    }
+    "compileState": "idle"
   }
 }

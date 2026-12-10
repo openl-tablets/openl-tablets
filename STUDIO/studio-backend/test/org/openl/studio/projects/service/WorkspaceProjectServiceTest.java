@@ -417,6 +417,30 @@ class WorkspaceProjectServiceTest {
         verify(resolverOf(service), never()).getLibraries(any());
     }
 
+    /** Each project of the list carries the summary of its own status, and only when the status is asked for. */
+    @Test
+    void list_embeds_the_status_summary_in_each_project_only_when_asked() throws Exception {
+        var acl = mock(RepositoryAclService.class);
+        var project = projectWithSimpleExcelModule();
+        when(acl.isGranted(project, List.of(BasePermission.READ))).thenReturn(true);
+        var service = newService(acl, mock(ProtectedBranchBypassService.class), workspaceFor(project));
+        var statusMapper = (ProjectStatusMapper) ReflectionTestUtils.getField(service, "projectStatusMapper");
+        var summary = ProjectStatusViewModel.builder().compileState(CompileState.IDLE).build();
+        when(statusMapper.mapSummary(project)).thenReturn(summary);
+        var withStatus = ProjectCriteriaQuery.builder().include(ProjectInclude.STATUS);
+        var elsewhere = new FieldProjectionSupport().parseSelection("name");
+
+        var listed = service.getProjects(withStatus.build(), Pageable.unpaged());
+        var unasked = service.getProjects(ProjectCriteriaQuery.builder().build(), Pageable.unpaged());
+        var leftOut = service.getProjects(withStatus.selection(elsewhere).build(), Pageable.unpaged());
+
+        assertSame(summary, listed.getContent().iterator().next().compileStatus);
+        assertNull(unasked.getContent().iterator().next().compileStatus);
+        assertNull(leftOut.getContent().iterator().next().compileStatus);
+        verify(statusMapper).mapSummary(project);
+        verify(statusMapper, never()).map(project);
+    }
+
     @Test
     void get_project_reports_the_repository_it_is_stored_in() throws Exception {
         var project = projectWithSimpleExcelModule();

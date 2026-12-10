@@ -3,14 +3,7 @@ Content-Type: application/json
 
 {
   "compileStatus": {
-    "projectId": "***",
-    "branch": "master",
-    "revision": "***",
     "compileState": "ok",
-    "lastModifiedBy": {
-      "author": "***",
-      "date": "***"
-    },
     "compilation": {
       "messages": {
         "total": 1,

@@ -1,7 +1,7 @@
 import { act, render } from '@testing-library/react'
 import { useRef } from 'react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { subscribeProjectStatus, type ProjectStatusUpdate } from '../services/projectStatus'
+import { subscribeProjectStatus, type ProjectCompileStatus, type ProjectStatusUpdate } from '../services/projectStatus'
 import { getProject } from '../services/repositories'
 import webSocketService from '../services/websocket'
 import type { Project } from '../types/projects'
@@ -30,9 +30,8 @@ vi.mock('../services/websocket', () => {
 
 const STATUS_ONLY = { includes: ['status'], fields: 'compileStatus' }
 
-const status = (compileState: ProjectStatusUpdate['compileState'], message?: string): ProjectStatusUpdate => ({
-    projectId: 'p1',
-    branch: 'main',
+/** A status as a read of the project carries it, which names no project. */
+const status = (compileState: ProjectCompileStatus['compileState'], message?: string): ProjectCompileStatus => ({
     compileState,
     ...(message === undefined ? {} : {
         compilation: {
@@ -43,7 +42,7 @@ const status = (compileState: ProjectStatusUpdate['compileState'], message?: str
 
 const Probe = ({ enabled, initial, readAt, waiting }: {
     enabled: boolean
-    initial: ProjectStatusUpdate | null
+    initial: ProjectCompileStatus | null
     readAt?: number
     waiting?: boolean
 }) => {
@@ -51,19 +50,19 @@ const Probe = ({ enabled, initial, readAt, waiting }: {
     return <span data-testid="state">{live?.compileState ?? 'none'}</span>
 }
 
-const Messages = ({ initial, readAt }: { initial: ProjectStatusUpdate, readAt?: number }) => {
+const Messages = ({ initial, readAt }: { initial: ProjectCompileStatus, readAt?: number }) => {
     const live = useLiveProjectStatus('p1', 'main', true, initial, readAt)
     return <span data-testid="message">{live?.compilation?.messages?.items?.[0]?.summary ?? 'none'}</span>
 }
 
-/** Captures the channel listener, so a test can push a status by hand. */
+/** Captures the channel listener, so a test can push a status by hand; a pushed status names its project. */
 const captureUpdates = () => {
     let onUpdate!: (update: ProjectStatusUpdate) => void
     vi.mocked(subscribeProjectStatus).mockImplementation((_id, _branch, listener) => {
         onUpdate = listener
         return { unsubscribe: vi.fn() }
     })
-    return (update: ProjectStatusUpdate) => onUpdate(update)
+    return (update: ProjectCompileStatus) => onUpdate({ ...update, projectId: 'p1', branch: 'main' })
 }
 
 describe('useLiveProjectStatus', () => {
@@ -123,9 +122,9 @@ describe('useLiveProjectStatus', () => {
     })
 
     it('answers with the same object when a re-read brings back the same status', async () => {
-        const Identity = ({ initial }: { initial: ProjectStatusUpdate }) => {
+        const Identity = ({ initial }: { initial: ProjectCompileStatus }) => {
             const live = useLiveProjectStatus('p1', 'main', true, initial)
-            const seen = useRef<ProjectStatusUpdate | null>(null)
+            const seen = useRef<ProjectCompileStatus | null>(null)
             const stable = seen.current === null || seen.current === live
             seen.current = live
             return <span data-testid="stable">{String(stable)}</span>
@@ -175,7 +174,7 @@ describe('useLiveProjectStatus', () => {
         // effect runs - that one is painted, so the branch left behind must not show through it.
         const answered: string[] = []
         const readAt = Date.now() - 1_000
-        const Branch = ({ branch, initial }: { branch: string, initial: ProjectStatusUpdate }) => {
+        const Branch = ({ branch, initial }: { branch: string, initial: ProjectCompileStatus }) => {
             const live = useLiveProjectStatus('p1', branch, true, initial, readAt)
             answered.push(live?.compilation?.messages?.items?.[0]?.summary ?? 'none')
             return null

@@ -8,7 +8,7 @@ import './keptReads'
 
 vi.mock('./repositories', () => ({ getProjects: vi.fn() }))
 
-const page = (...names: string[]) => ({ content: names.map(name => ({ id: name, name })), statuses: [] })
+const page = (...names: string[]) => ({ content: names.map(name => ({ id: name, name })) })
 
 describe('the projects snapshot', () => {
     beforeEach(() => {
@@ -34,6 +34,16 @@ describe('the projects snapshot', () => {
         expect(getProjects).toHaveBeenCalledTimes(1)
         expect(first).toBe(second)
         expect(first.projects.map(project => project.name)).toEqual(['Alpha'])
+    })
+
+    it('keys the compile status each project carries by the id of the project', async () => {
+        vi.mocked(getProjects).mockResolvedValue({
+            content: [{ id: 'p1', name: 'Alpha', compileStatus: { compileState: 'compiling' } }, { id: 'p2', name: 'Beta' }],
+        } as never)
+
+        const index = await getProjectIndex()
+
+        expect(index.statuses).toEqual([{ projectId: 'p1', compileState: 'compiling' }])
     })
 
     it('is read again after anything on the server changed, wherever the change was made', async () => {

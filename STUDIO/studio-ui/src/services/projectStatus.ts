@@ -176,10 +176,11 @@ interface ProjectPendingChanges {
     files: ProjectFileChange[]
 }
 
-export interface ProjectStatusUpdate {
-    projectId: string
-    branch?: string | null
-    revision?: string
+/**
+ * The compile status of a project, as a project read carries it. The project itself tells its id, branch and
+ * revision, so the status leaves them out.
+ */
+export interface ProjectCompileStatus {
     compileState: ProjectCompileState
     compilation?: ProjectStatusCompilation
     pendingChanges?: ProjectPendingChanges
@@ -194,6 +195,13 @@ export interface ProjectStatusUpdate {
      * compilation read it: what the screen shows of the file is what it held before, until the reader refreshes.
      */
     changedOnDisk?: boolean
+}
+
+/** A compile status the channel pushes on its own: it names the project, its branch and revision. */
+export interface ProjectStatusUpdate extends ProjectCompileStatus {
+    projectId: string
+    branch?: string | null
+    revision?: string
 }
 
 /** The one subscription handle shape — an alias of the shared topic multiplexer's. */

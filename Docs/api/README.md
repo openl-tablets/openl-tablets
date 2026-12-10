@@ -61,6 +61,11 @@ compiled it. A client asks it in short before working with the tables,
 `GET /rest/projects/{projectId}?include=status&fields=compileStatus(compileState,changedOnDisk)`, and compiles the
 module again with `POST /rest/projects/{projectId}/modules/{module}/compile?reset=true` when the files changed.
 
+`include=status` adds the status as `compileStatus` to the project of `GET /rest/projects/{projectId}` and to each
+project of `GET /rest/projects`, where it counts the messages without listing them. The status leaves out `projectId`,
+`branch`, `revision` and `lastModifiedBy`, which the project tells as `id`, `branch`, `revision`, `modifiedBy` and
+`modifiedAt`. A status the WebSocket channels push stands alone and names them.
+
 ### Pages of Results
 
 A list endpoint takes `size` (the page size, `50` by default) and either `page` (the zero-based page number) or `offset`

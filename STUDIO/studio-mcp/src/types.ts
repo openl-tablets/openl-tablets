@@ -1168,12 +1168,6 @@ interface CompilationDetails {
     tests?: CompilationTests
 }
 
-interface ProjectModifiedBy {
-    author?: string
-    /** ISO-8601 timestamp serialized from `ZonedDateTime`. */
-    date?: string
-}
-
 /**
  * Wire-level change type as serialized by the studio. The Java
  * `org.openl.studio.projects.model.project.status.ChangeType` enum is
@@ -1208,19 +1202,16 @@ interface PendingChanges {
 }
 
 /**
- * Post-compilation project status: the `compileStatus` of `GET /projects/{id}?include=status`.
+ * Post-compilation project status: the `compileStatus` of `GET /projects/{id}?include=status` and of each project of
+ * `GET /projects?include=status`. The project tells its id, branch, revision and last change, so the status leaves
+ * them out.
  *
  * Named `ProjectStatusView` to avoid collision with the existing
  * {@link ProjectStatus} string-enum that represents project lifecycle states
  * (OPENED / CLOSED / EDITING / …).
  */
 export interface ProjectStatusView {
-    projectId: string
-    /** Present only for repositories that support branches. */
-    branch?: string
-    revision?: string
     compileState: CompileState
-    lastModifiedBy?: ProjectModifiedBy
     /**
    * Omitted when no compilation has been registered yet (`compileState: "idle"`), unless the localization files of the
    * opened project have problems: Studio checks them without compiling, and tells their messages alone.

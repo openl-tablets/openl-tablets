@@ -82,12 +82,26 @@ public class ProjectStatusMapperImpl implements ProjectStatusMapper {
 
     @Override
     public ProjectStatusViewModel map(RulesProject project, @Nullable ProjectModel model) {
-        return map(project, model, Detail.FULL);
+        return withProjectFields(project, map(project, model, Detail.FULL));
     }
 
     @Override
     public ProjectStatusViewModel mapProgress(RulesProject project, @Nullable ProjectModel model) {
-        return map(project, model, Detail.PROGRESS);
+        return withProjectFields(project, map(project, model, Detail.PROGRESS));
+    }
+
+    /** The status standing alone names its project, the branch and the revision it is on and its last modifier. */
+    private ProjectStatusViewModel withProjectFields(RulesProject project, ProjectStatusViewModel status) {
+        var builder = status.toBuilder()
+                .projectId(project.getProjectId());
+        if (project.isSupportsBranches()) {
+            builder.branch(project.getBranch());
+        }
+        Optional.ofNullable(project.getFileData()).ifPresent(fileData -> {
+            Optional.ofNullable(fileData.getVersion()).ifPresent(builder::revision);
+            builder.lastModifiedBy(mapLastModifiedBy(fileData));
+        });
+        return builder.build();
     }
 
     // Read-only check: do not initiate any compilation. A status read must only
@@ -100,16 +114,7 @@ public class ProjectStatusMapperImpl implements ProjectStatusMapper {
     }
 
     private ProjectStatusViewModel map(RulesProject project, @Nullable ProjectModel model, Detail detail) {
-        var projectId = project.getProjectId();
-        var builder = ProjectStatusViewModel.builder()
-                .projectId(projectId);
-        if (project.isSupportsBranches()) {
-            builder.branch(project.getBranch());
-        }
-        Optional.ofNullable(project.getFileData()).ifPresent(fileData -> {
-            Optional.ofNullable(fileData.getVersion()).ifPresent(builder::revision);
-            builder.lastModifiedBy(mapLastModifiedBy(fileData));
-        });
+        var builder = ProjectStatusViewModel.builder();
         if (model == null) {
             builder.compileState(CompileState.IDLE);
         } else {

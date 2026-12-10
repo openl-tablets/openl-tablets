@@ -60,7 +60,11 @@ class WebSocketProjectStatusTest {
     }
 
     /** The project response, reduced to the compilation status it carries on request. */
-    record ProjectWithStatus(StatusUpdate compileStatus) {
+    record ProjectWithStatus(CompileStatus compileStatus) {
+    }
+
+    /** The status a project embeds, which names no project: the project tells it. */
+    record CompileStatus(String compileState) {
     }
 
     @Test
@@ -76,8 +80,7 @@ class WebSocketProjectStatusTest {
         var statusUrl = "/rest/projects/" + projectId + "?include=status";
         var tablesUrl = "/rest/projects/" + projectId + "/tables";
 
-        // 3. Status is idle before any compilation is triggered. Reuse the project id from the response so
-        //    the WebSocket topic always matches what the server publishes.
+        // 3. Status is idle before any compilation is triggered.
         var initial = client.getForObject(statusUrl, ProjectWithStatus.class, 200, "Authorization", ADMIN_BASIC)
                 .compileStatus();
         assertEquals("idle", initial.compileState(), "Project must be idle before compilation");
@@ -85,7 +88,7 @@ class WebSocketProjectStatusTest {
         // 4. Subscribe to the per-user project status topic, which the project id names as it is.
         try (var stomp = new StompTester(client, client.getWebSocketBaseURL(),
                 Map.of("Authorization", ADMIN_BASIC))) {
-            var statusTopic = "/user/topic/projects/" + initial.projectId() + "/status";
+            var statusTopic = "/user/topic/projects/" + projectId + "/status";
             var compiled = stomp.awaitMatching(statusTopic, StatusUpdate.class,
                     u -> TERMINAL_STATES.contains(u.compileState()));
 

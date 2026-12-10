@@ -6,10 +6,9 @@ import { COMPILE_RELEVANT_STATUSES } from '../../constants/projectStatusMeta'
 import type { Project } from '../../types/projects'
 import { useLiveProjectStatus } from '../../hooks/useLiveProjectStatus'
 import {
-    type ProjectCompileState,
+    type ProjectCompileStatus,
     type ProjectStatusDetailedMessage,
     type ProjectStatusMessageSource,
-    type ProjectStatusUpdate,
 } from '../../services/projectStatus'
 import { booleanText, storedSetting } from '../../utils/localStore'
 import { localizationRoute, moduleRoute, projectFileRoute, untranslatedRoute } from '../../services/projectId'
@@ -27,11 +26,9 @@ const COLLAPSED_STORAGE_KEY = 'openl.project.problems.collapsed'
 
 const problemsCollapsed = storedSetting(COLLAPSED_STORAGE_KEY, false, booleanText)
 
-const buildStatus = (project: Project, state: ProjectCompileState, supportsBranches: boolean): ProjectStatusUpdate => ({
-    projectId: project.id,
-    branch: supportsBranches ? project.branch || null : null,
-    compileState: state,
-})
+/** The status shown until the project tells one: compiling while it is open, idle otherwise. */
+const COMPILING: ProjectCompileStatus = { compileState: 'compiling' }
+const IDLE: ProjectCompileStatus = { compileState: 'idle' }
 
 /**
  * Where a message leads, from the place it names: the line of the file it points to, the cell of its table, or else
@@ -85,10 +82,10 @@ export const CompileProblemsPanel = ({ project, supportsBranches = true, statusR
         project.id,
         supportsBranches ? project.branch || null : null,
         live,
-        live ? project.compileStatus ?? buildStatus(project, 'compiling', supportsBranches) : null,
+        live ? project.compileStatus ?? COMPILING : null,
         statusReadAt
     )
-    const status = liveStatus ?? buildStatus(project, 'idle', supportsBranches)
+    const status = liveStatus ?? IDLE
 
     // The element the messages scroll in, which the list draws the messages in sight of.
     const [body, setBody] = useState<HTMLDivElement | null>(null)

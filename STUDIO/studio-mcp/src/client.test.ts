@@ -117,17 +117,17 @@ describe('OpenLClient', () => {
 
     describe('projects', () => {
         it('reads a page of projects with the metadata Studio adds to it, each project with its compile state', async () => {
+            const status: Types.ProjectStatusView = { compileState: 'warnings' }
             const content = Array.from({ length: 50 }, (_, i) =>
-                projectView('CLOSED', { id: `design:p${i + 50}:hash${i + 50}`, name: `p${i + 50}` }))
+                projectView('CLOSED', { id: `design:p${i + 50}:hash${i + 50}`, name: `p${i + 50}`, ...(i === 0 ? { compileStatus: status } : {}) }))
             const metadata = {
                 projectIndexHealth: { design: { state: 'ready', failedBranches: [] } },
                 repositoryCounts: [{ repository: 'design', count: 120 }],
                 statusCounts: { CLOSED: 120 },
                 tagCounts: [{ tag: 'release', count: 3 }],
             }
-            const status = { projectId: 'design:p50:hash50', compileState: 'warnings' }
             mockHttp.onGet('/projects', { params: { offset: 50, size: 50 } })
-                .reply(200, { ...pageOf(content, { pageNumber: 1, total: 120 }), ...metadata, statuses: [status] })
+                .reply(200, { ...pageOf(content, { pageNumber: 1, total: 120 }), ...metadata })
 
             const result = await client.listProjectsPage({ offset: 50, limit: 50 })
 
@@ -180,11 +180,8 @@ describe('OpenLClient', () => {
             expect(buildUrl(mockHttp.history.get[0])).toContain('include=status&include=descriptor')
         })
 
-        it('reads the status from the project Studio returns with include=status', async () => {
+        it('reads the status from the project Studio returns with include=status, naming the project', async () => {
             const status: Types.ProjectStatusView = {
-                projectId: 'design-AutoInsurance',
-                branch: 'main',
-                revision: 'abc123',
                 compileState: 'ok',
                 compilation: {
                     messages: { items: [], total: 0, errors: 0, warnings: 0 },
@@ -193,9 +190,26 @@ describe('OpenLClient', () => {
                 },
             }
             mockHttp.onGet('/projects/design-AutoInsurance', { params: { include: ['status'] } })
-                .reply(200, { id: 'design-AutoInsurance', name: 'AutoInsurance', compileStatus: status })
+                .reply(200, {
+                    id: 'design-AutoInsurance',
+                    name: 'AutoInsurance',
+                    branch: 'main',
+                    revision: 'abc123',
+                    modifiedBy: 'jane',
+                    modifiedAt: '2026-01-02T03:04:05Z',
+                    path: 'AutoInsurance',
+                    compileStatus: status,
+                })
 
-            await expect(client.getProjectStatus('design-AutoInsurance')).resolves.toEqual(status)
+            await expect(client.getProjectStatus('design-AutoInsurance')).resolves.toEqual({
+                ...status,
+                projectId: 'design-AutoInsurance',
+                branch: 'main',
+                revision: 'abc123',
+                modifiedBy: 'jane',
+                modifiedAt: '2026-01-02T03:04:05Z',
+                path: 'AutoInsurance',
+            })
         })
 
         it('triggers lazy compilation by listing a single table', async () => {

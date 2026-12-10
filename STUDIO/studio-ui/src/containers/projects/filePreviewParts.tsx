@@ -14,7 +14,7 @@ import {
     UploadOutlined,
 } from '@ant-design/icons'
 import { getFileContent } from '../../services/files'
-import type { ProjectStatusDetailedMessage, ProjectStatusUpdate } from '../../services/projectStatus'
+import type { ProjectStatusDetailedMessage, ProjectCompileStatus } from '../../services/projectStatus'
 import { isMarkdownPath } from '../../utils/workbooks'
 import { kindOf, TEXT_PREVIEW_LIMIT } from '../../utils/fileFormats'
 import { useSharedStyles } from './sharedStyles'
@@ -27,7 +27,7 @@ import { useStyles } from './FilePreviewPane.styles'
  * Whether the messages of a compilation are those of a module: the compilation is over, so every message of it is told,
  * and it compiled the module, the one opened or the whole project.
  */
-const isCompiled = (status: ProjectStatusUpdate | null | undefined, module: string): boolean =>
+const isCompiled = (status: ProjectCompileStatus | null | undefined, module: string): boolean =>
     status !== null && status !== undefined && status.compileState !== 'idle' && status.compileState !== 'compiling'
     && (status.compilation?.modules?.compiledModules ?? []).includes(module)
 
@@ -219,7 +219,7 @@ export const useFileProblems = (
     projectOpened: boolean,
     originalOfSelection: string | null,
     modules: Record<string, string>,
-    compileStatus: ProjectStatusUpdate | null | undefined
+    compileStatus: ProjectCompileStatus | null | undefined
 ): EditorProblem[] | undefined => {
     const { path } = selection
     const messageFile = messageFileOf(path, editable && projectOpened)

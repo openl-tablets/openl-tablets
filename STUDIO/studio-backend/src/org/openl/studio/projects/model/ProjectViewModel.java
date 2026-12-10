@@ -129,7 +129,9 @@ public final class ProjectViewModel extends AProjectViewModel {
     @JsonView(GenericView.Full.class)
     public final ProjectCapabilities capabilities;
 
-    @Parameter(description = "Current compilation status. Present only when requested.")
+    @Parameter(description = """
+            Current compilation status. Present only when requested. It leaves out the project id, branch, revision \
+            and last modifier, which the project tells.""")
     @JsonView(GenericView.Full.class)
     @JsonInclude(JsonInclude.Include.NON_NULL)
     public final ProjectStatusViewModel compileStatus;
