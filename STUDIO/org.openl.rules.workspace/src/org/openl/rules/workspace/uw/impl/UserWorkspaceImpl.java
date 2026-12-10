@@ -12,6 +12,7 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
+import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.atomic.AtomicLong;
 import java.util.stream.Collectors;
 
@@ -73,7 +74,11 @@ public class UserWorkspaceImpl implements UserWorkspace {
     private volatile boolean syncNeeded = true;
     private volatile boolean cleanUpOnActivation;
 
-    private final List<UserWorkspaceListener> listeners = new ArrayList<>();
+    /**
+     * Told by any thread, such as the one refreshing the design repository, while a release of the workspace removes
+     * them.
+     */
+    private final List<UserWorkspaceListener> listeners = new CopyOnWriteArrayList<>();
     @Getter
     private final LockEngine projectsLockEngine;
     private final DesignTimeRepositoryListener designRepoListener = this::designRepositoryRefreshed;
@@ -809,7 +814,7 @@ public class UserWorkspaceImpl implements UserWorkspace {
 
         scheduleProjectsRefresh();
 
-        for (UserWorkspaceListener listener : new ArrayList<>(listeners)) {
+        for (UserWorkspaceListener listener : listeners) {
             listener.workspaceReleased(this);
         }
     }

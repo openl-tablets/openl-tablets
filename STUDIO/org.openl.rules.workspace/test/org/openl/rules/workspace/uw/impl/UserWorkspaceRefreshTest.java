@@ -62,11 +62,14 @@ import org.openl.rules.workspace.WorkspaceUserImpl;
 import org.openl.rules.workspace.dtr.BranchedProject;
 import org.openl.rules.workspace.dtr.BranchedProject.BranchEntry;
 import org.openl.rules.workspace.dtr.DesignTimeRepository;
+import org.openl.rules.workspace.dtr.DesignTimeRepositoryListener;
 import org.openl.rules.workspace.dtr.FolderMapper;
 import org.openl.rules.workspace.dtr.OutsideDefaultBranch;
 import org.openl.rules.workspace.dtr.impl.FileMappingData;
 import org.openl.rules.workspace.lw.LocalProjects;
 import org.openl.rules.workspace.lw.LocalWorkspace;
+import org.openl.rules.workspace.uw.UserWorkspace;
+import org.openl.rules.workspace.uw.UserWorkspaceListener;
 
 /**
  * The workspace refresh keeps an opened copy linked when its repository is temporarily unavailable.
@@ -1205,6 +1208,59 @@ class UserWorkspaceRefreshTest {
 
         // Read before each listing is locked, and once by the listing the other request builds
         assertEquals(3, reads.get(), "Only the other request builds the listing.");
+    }
+
+    /**
+     * The design repository tells the workspace of its refresh from its own thread, while the sessions of the user
+     * come and go. Neither fails the other, and a listener that stays is told of every refresh.
+     */
+    @Test
+    void aRefreshOfTheDesignRepositoryWhileListenersComeAndGoFailsNothing() throws Exception {
+        // Records no calls: the listeners are added and removed too many times for that
+        var design = mock(DesignTimeRepository.class, withSettings().stubOnly());
+        var designListener = new AtomicReference<DesignTimeRepositoryListener>();
+        doAnswer(invocation -> {
+            designListener.set(invocation.getArgument(0));
+            return null;
+        }).when(design).addListener(any());
+        var workspace = new UserWorkspaceImpl(new WorkspaceUserImpl("jdoe", id -> new UserInfo("jdoe")),
+                localWorkspace,
+                design,
+                projectsLockEngine);
+        var told = new AtomicInteger();
+        workspace.addWorkspaceListener(new UserWorkspaceListener() {
+            @Override
+            public void workspaceReleased(UserWorkspace released) {
+                // Never released here
+            }
+
+            @Override
+            public void workspaceRefreshed() {
+                told.incrementAndGet();
+            }
+        });
+        var done = new AtomicBoolean();
+        var refreshes = CompletableFuture.supplyAsync(() -> {
+            var count = 0;
+            while (!done.get()) {
+                designListener.get().onRepositoryModified();
+                count++;
+            }
+            return count;
+        });
+        try {
+            for (var i = 0; i < 20_000 && !refreshes.isDone(); i++) {
+                UserWorkspaceListener other = released -> {
+                };
+                workspace.addWorkspaceListener(other);
+                workspace.removeWorkspaceListener(other);
+            }
+        } finally {
+            done.set(true);
+        }
+
+        int refreshCount = refreshes.get(10, TimeUnit.SECONDS);
+        assertEquals(refreshCount, told.get(), "The listener that stays is told of every refresh.");
     }
 
     /**

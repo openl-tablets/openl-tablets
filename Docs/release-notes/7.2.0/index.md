@@ -460,6 +460,8 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
   as a parallel API call with a new token, stored the user at the same moment.
 * Fixed copying or deploying a project kept as an archive writing a file outside the project folder when a file of the
   archive was named with `..` or an absolute path.
+* Fixed a rare `ConcurrentModificationException` when the design repository was refreshed while a session of a user
+  ended.
 
 ### OpenL Rule Services
 
