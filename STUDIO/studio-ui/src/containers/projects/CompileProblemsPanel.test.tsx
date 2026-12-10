@@ -234,6 +234,25 @@ describe('CompileProblemsPanel', () => {
             '/maven/com.example/offer-api/26.100.0/modules/Offer%20Configuration?table=table-9&errorCell=B46')
     })
 
+    it('opens no place of a dependency that cannot be opened', () => {
+        render(<CompileProblemsPanel
+            project={{
+                ...base,
+                compileStatus: status([{
+                    id: 7,
+                    severity: 'WARN' as const,
+                    summary: 'Deprecated function',
+                    stacktrace: false,
+                    location: { type: 'table' as const, id: 'table-9', module: 'Offer Configuration', project: 'Offer API' },
+                }], 'warnings'),
+            }}
+        />)
+
+        fireEvent.click(screen.getByTestId('compile-message-7'))
+
+        expect(navigate).not.toHaveBeenCalled()
+    })
+
     it('sends the reader to the cell the problem was raised against', () => {
         render(<CompileProblemsPanel
             project={{

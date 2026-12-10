@@ -629,6 +629,8 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
   replacement characters when the file was opened or edited on the page of its project.
 * Fixed a table found in a project the project depends on that OpenL Studio cannot open being opened, or shown under its
   line, as a table of the searched project.
+* Fixed a compilation problem of a project the project depends on that OpenL Studio cannot open leading to a missing
+  table or file of the project itself.
 
 ### OpenL Rule Services
 

@@ -34,7 +34,7 @@ const IDLE: ProjectCompileStatus = { compileState: 'idle' }
  * Where a message leads, from the place it names: the line of the file it points to, the cell of its table, or else
  * its module, in the project it is of. A message about a Markdown file that breaks the format leads to the line of the
  * file even when it names a cell: only the text tells what is wrong. A localization message opens the messages of the
- * project. Null for a message about no place to open.
+ * project. Null for a message about no place to open, and for one of a project it depends on that cannot be opened.
  */
 const routeOf = (projectId: string, where: ProjectStatusMessageSource | undefined): string | null => {
     if (!where) {
@@ -46,6 +46,10 @@ const routeOf = (projectId: string, where: ProjectStatusMessageSource | undefine
         return where.key === undefined
             ? untranslatedRoute(projectId, where.language ?? '')
             : localizationRoute(projectId, where.key, where.language)
+    }
+    // A dependency the session cannot address is named with no id, and none of its places opens in this project.
+    if (where.project !== undefined && where.projectId === undefined) {
+        return null
     }
     // The project the server names for a message of a dependency, or else the project compiled
     const inProject = where.projectId ?? projectId
