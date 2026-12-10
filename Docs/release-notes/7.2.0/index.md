@@ -640,6 +640,8 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
   in the dependency, when the module of the dependency has the same name.
 * Fixed the Copy dialog silently offering only a new branch, until the page was reloaded, after the list of repositories
   to copy into failed to load once; the failure is now reported and the list is read again at the next opening.
+* Fixed the From template step of the Create project dialog showing an empty list, with no explanation, when the project
+  templates failed to load; the failure is now reported.
 
 ### OpenL Rule Services
 

@@ -167,9 +167,13 @@ export const NewProjectModal = ({
     useEffect(() => {
         if (open && mode === 'template' && !templatesLoaded.current) {
             templatesLoaded.current = true
-            getProjectTemplates().then(setTemplates).catch(() => setTemplates([]))
+            // A failed read is told, or the step looks as if no template existed; the next opening reads again.
+            getProjectTemplates().then(setTemplates).catch((e: unknown) => {
+                setTemplates([])
+                notification.error({ title: t('browser.create.templates_failed'), description: errorMessage(e) })
+            })
         }
-    }, [open, mode])
+    }, [notification, open, mode, t])
 
     // The sources are read once a dialog asks for them: a new list of projects handed meanwhile, as each refresh of the
     // page brings, is only what is offered should the read fail.

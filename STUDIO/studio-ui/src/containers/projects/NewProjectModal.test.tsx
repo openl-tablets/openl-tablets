@@ -208,7 +208,10 @@ vi.mock('antd', async () => {
 })
 
 /** The pop-ups the component raises, as the mocked `antd` records them. */
-const popups = async () => (await import('antd')).notification as unknown as { success: ReturnType<typeof vi.fn> }
+const popups = async () => (await import('antd')).notification as unknown as {
+    success: ReturnType<typeof vi.fn>
+    error: ReturnType<typeof vi.fn>
+}
 
 const repositories = [{ id: 'design', name: 'Design', aclId: 'a', capabilities: { canCreateProject: true } }]
 const mappedRepositories = [
@@ -275,6 +278,19 @@ describe('NewProjectModal', () => {
             expect(screen.getAllByTestId('new-project-branch')).toHaveLength(1)
         }
     )
+
+    it('tells a failed read of the templates instead of showing no template', async () => {
+        vi.mocked(getProjectTemplates).mockRejectedValue(new Error('Templates are unavailable'))
+        renderWizard()
+
+        await toConfig()
+
+        const { error } = await popups()
+        await waitFor(() => expect(error).toHaveBeenCalledWith({
+            title: 'browser.create.templates_failed',
+            description: 'Templates are unavailable',
+        }))
+    })
 
     it('clears the form when the create method is switched', async () => {
         renderWizard()

@@ -874,6 +874,7 @@ i18next.addResourceBundle('en', 'repository', {
             mode_excel: 'From Excel files',
             mode_template: 'From template',
             template_required: 'Select a template',
+            templates_failed: 'Failed to load the project templates',
             template_custom: 'custom',
             repository_label: 'Repository',
             branch: 'Branch',
