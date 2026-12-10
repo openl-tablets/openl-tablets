@@ -50,9 +50,11 @@ export const Groups: React.FC = () => {
             title: t('groups:confirm_deletion_title'),
             content: t('groups:confirm_deletion'),
             onOk: () => {
+                // A refusal is told over the list, which is read again either way, rather than by an error page in
+                // its place.
                 void apiCall(`/admin/management/groups/${id}`, {
                     method: 'DELETE'
-                })
+                }, { suppressErrorPages: true })
                     .then(reloadGroups)
             },
             onCancel: () => {},

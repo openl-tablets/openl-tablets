@@ -607,6 +607,8 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
   error page instead of a message over the form.
 * Fixed a failed read of the settings template of a repository, when adding a repository or changing its type, replacing
   the Repositories page with an error page and leaving the add button disabled with no repository added.
+* Fixed a refused or failed deletion of a group replacing the Groups page with an error page instead of a message over
+  the list.
 
 ### OpenL Rule Services
 

@@ -162,7 +162,8 @@ describe('Groups', () => {
             vi.mocked(Modal.confirm).mock.calls[0]![0].onOk!()
         })
 
-        expect(apiCall).toHaveBeenCalledWith('/admin/management/groups/2', { method: 'DELETE' })
+        expect(apiCall).toHaveBeenCalledWith('/admin/management/groups/2', { method: 'DELETE' },
+            { suppressErrorPages: true })
         await waitFor(() => expect(reloadGroups).toHaveBeenCalledOnce())
     })
 
