@@ -58,11 +58,12 @@ public final class LockEngineImpl implements LockEngine {
     }
 
     /**
-     * Id in the format "${repo}/${projectName}/.branches/${branch}".
-     * If the branch is null, then id will be "${repo}/${projectName}/.no-branch".
+     * The id of the lock of a project: {@code ${repo}/${projectName}/[branches]/${branch}}, or
+     * {@code ${repo}/${projectName}} for a repository without branches.
      *
      * @param repo        repository id. For example: design1, design2, design3 etc.
      * @param branch      branch name. Can be null. Can contain '/' symbol.
+     * @param projectName the name of the project
      * @return the folder where lock file is stored
      */
     private String getId(String repo, String branch, String projectName) {
