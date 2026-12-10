@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { App } from 'antd'
 import { RepositoryDataType } from './constants'
 import { apiCall } from '../../services'
+import { EmptyError, LOCAL_LOAD_API_OPTIONS } from '../../services/apiCall'
 import { errorMessage } from '../../utils/errorMessage'
 import { useTranslation } from 'react-i18next'
 import { useSearchParams } from 'react-router'
@@ -20,6 +21,14 @@ export const useRepositoryConfiguration = (repositoryDataType: RepositoryDataTyp
         setSearchParams(searchParams)
     }
 
+    // A refused change is told here, over the form that is kept, rather than by an error page in its place. An expired
+    // session is answered by the login prompt, and its error carries no message to tell.
+    const reportRefusal = (error: unknown) => {
+        if (!(error instanceof EmptyError)) {
+            notification.error({ title: `${t('common:error')}: ${errorMessage(error)}` })
+        }
+    }
+
     const fetchConfiguration = async () => {
         setIsLoading(true)
         const response = await apiCall(`/admin/settings/repos/${repositoryDataType}`).finally(() => setIsLoading(false))
@@ -33,14 +42,14 @@ export const useRepositoryConfiguration = (repositoryDataType: RepositoryDataTyp
     }
 
     const updateRepositoryConfiguration = async (values: unknown) => {
-        return await apiCall(`/admin/settings/repos/${repositoryDataType}`, mergePatch(values), { throwError: true }).then(() => {
+        return await apiCall(`/admin/settings/repos/${repositoryDataType}`, mergePatch(values), LOCAL_LOAD_API_OPTIONS).then(() => {
             notification.success({
                 title: t('repository:notifications.configuration_applied'),
                 description: t('repository:notifications.configuration_applied_description'),
             })
             window.location.reload()
-        }).catch(error => {
-            notification.error({ title: `${t('common:error')}: ${errorMessage(error)}` })
+        }).catch((error: unknown) => {
+            reportRefusal(error)
             throw error
         })
     }
@@ -48,15 +57,13 @@ export const useRepositoryConfiguration = (repositoryDataType: RepositoryDataTyp
     const deleteRepositoryConfiguration = async (id: string) => {
         return await apiCall(`/admin/settings/repos/${repositoryDataType}/${id}`, {
             method: 'DELETE'
-        }, { throwError: true }).then(() => {
+        }, LOCAL_LOAD_API_OPTIONS).then(() => {
             notification.success({
                 title: t('repository:notifications.repository_deleted'),
                 description: t('repository:notifications.repository_deleted_description'),
             })
             window.location.reload()
-        }).catch(error => {
-            notification.error({ title: `${t('common:error')}: ${errorMessage(error)}` })
-        })
+        }).catch(reportRefusal)
     }
 
     useEffect(() => {

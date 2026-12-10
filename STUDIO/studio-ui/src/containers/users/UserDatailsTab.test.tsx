@@ -112,7 +112,8 @@ describe('UserDetailsTab', () => {
             await waitFor(() => expect(resend).toBeEnabled())
             await userEvent.click(resend)
 
-            expect(apiCall).toHaveBeenCalledExactlyOnceWith('/mail/send/jdoe', { method: 'POST' }, { throwError: true })
+            expect(apiCall).toHaveBeenCalledExactlyOnceWith('/mail/send/jdoe', { method: 'POST' },
+                { throwError: true, suppressErrorPages: true })
             // The email just sent is not sent again until the pause is over.
             await waitFor(() => expect(resend).toBeDisabled())
         })
@@ -125,7 +126,8 @@ describe('UserDetailsTab', () => {
             await waitFor(() => expect(resend).toBeEnabled())
             await userEvent.click(resend)
 
-            expect(apiCall).toHaveBeenCalledExactlyOnceWith('/mail/send/j%23doe', { method: 'POST' }, { throwError: true })
+            expect(apiCall).toHaveBeenCalledExactlyOnceWith('/mail/send/j%23doe', { method: 'POST' },
+                { throwError: true, suppressErrorPages: true })
         })
 
         it('keeps the email of the user, not changes to other fields, for the resend', async () => {

@@ -97,7 +97,8 @@ describe('Email', () => {
 
         const button = await apply()
 
-        await waitFor(() => expect(mockApiCall).toHaveBeenLastCalledWith('/admin/settings/mail', { method: 'DELETE' }))
+        await waitFor(() => expect(mockApiCall).toHaveBeenLastCalledWith('/admin/settings/mail',
+            { method: 'DELETE' }, { suppressErrorPages: true }))
         // A deletion reloads the page a second later, when the button stops loading.
         await waitFor(() => expect(button).not.toHaveClass('ant-btn-loading'), { timeout: 2000 })
         expect(reload).toHaveBeenCalledTimes(times)

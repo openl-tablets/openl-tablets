@@ -34,10 +34,12 @@ export const Email: React.FC = () => {
     const onFinish = async (values: EmailSettings & { isActive: boolean }) => {
         setLoading(true)
         const { isActive, ...restValues } = values
-        // A refused request was reported by apiCall, which then answers with nothing.
+        // A refused request was reported by apiCall over the form, which then answers with nothing; no error page
+        // takes the place of the form.
+        const refusalOverTheForm = { suppressErrorPages: true }
         const applied = isActive
-            ? await apiCall('/admin/settings/mail', mergePatch(restValues))
-            : await apiCall('/admin/settings/mail', { method: 'DELETE' })
+            ? await apiCall('/admin/settings/mail', mergePatch(restValues), refusalOverTheForm)
+            : await apiCall('/admin/settings/mail', { method: 'DELETE' }, refusalOverTheForm)
         if (!applied) {
             setLoading(false)
             return

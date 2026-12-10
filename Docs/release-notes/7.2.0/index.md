@@ -557,6 +557,10 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
   again for another project before the conflicts were read.
 * Fixed a failed read, creation or deletion of a personal access token replacing the Personal Access Tokens page with an
   error page, and an expired session showing an empty error over the sign-in.
+* Fixed a refused save of the repository, security, system, e-mail or tag template settings or of the user profile, or a
+  refused restore of the system defaults or deletion of the local history, such as deleting the last design repository,
+  replacing the page with an error page and losing the form, and an expired session showing an empty error over the
+  sign-in.
 
 ### OpenL Rule Services
 

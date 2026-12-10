@@ -3,6 +3,7 @@ import { App, Alert, Form, Input, Modal, Select, Space } from 'antd'
 import { MailOutlined, UserOutlined } from '@ant-design/icons'
 import { useTranslation } from 'react-i18next'
 import { apiCall } from '../../services'
+import { LOCAL_LOAD_API_OPTIONS } from '../../services/apiCall'
 import { DisplayUserName, WIDTH_OF_FORM_LABEL_MODAL } from '../../constants'
 import { deriveDisplayNameMode, formatDisplayName } from '../../utils/displayName'
 import type { UserProfile } from '../../types/user'
@@ -91,7 +92,7 @@ export const UserProfileCompletionModal: React.FC<UserProfileCompletionModalProp
                     displayName: values.displayName.trim(),
                     email: values.email.trim(),
                 }),
-                { throwError: true }
+                LOCAL_LOAD_API_OPTIONS
             )
 
             notification.success({

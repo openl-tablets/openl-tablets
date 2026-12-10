@@ -4,6 +4,7 @@ import React, { useContext, useEffect } from 'react'
 import { WarningFilled } from '@ant-design/icons'
 import { Trans, useTranslation } from 'react-i18next'
 import { apiCall } from '../services'
+import { EmptyError, LOCAL_LOAD_API_OPTIONS } from '../services/apiCall'
 import { errorMessage } from '../utils/errorMessage'
 import { Input, InputNumber, Checkbox, InputPassword } from '../components'
 import { WIDTH_OF_FORM_LABEL } from '../constants'
@@ -50,6 +51,9 @@ export const PERIOD_RULE: FormRule = {
     },
 }
 
+/** Options of an action of the page: a refusal is told over the page, not by an error page in its place. */
+const REFUSAL_OVER_THE_PAGE = { suppressErrorPages: true }
+
 export const System: React.FC = () => {
     const { modal, notification } = App.useApp()
     const { t } = useTranslation()
@@ -65,8 +69,8 @@ export const System: React.FC = () => {
     }
 
     const deleteAllHistory = async () => {
-        // A refused request was reported by apiCall, which then answers with nothing.
-        if (await apiCall('/admin/local-history', { method: 'DELETE' })) {
+        // A refused request was reported by apiCall over the page, which then answers with nothing.
+        if (await apiCall('/admin/local-history', { method: 'DELETE' }, REFUSAL_OVER_THE_PAGE)) {
             notification.success({
                 title: t('system:delete_all_history_success'),
             })
@@ -99,8 +103,8 @@ export const System: React.FC = () => {
             title: t('system:confirm_restore_defaults'),
             content: t('system:confirm_restore_defaults_message'),
             onOk: () => {
-                // A refused request was reported by apiCall, which then answers with nothing.
-                void apiCall('/admin/settings/system', { method: 'DELETE' })
+                // A refused request was reported by apiCall over the page, which then answers with nothing.
+                void apiCall('/admin/settings/system', { method: 'DELETE' }, REFUSAL_OVER_THE_PAGE)
                     .then(restored => {
                         if (restored) {
                             window.location.reload()
@@ -112,10 +116,13 @@ export const System: React.FC = () => {
 
     const onFinish = async (values: SystemSettings) => {
         // Apply the changes to the system settings
-        await apiCall('/admin/settings/system', mergePatch({ ...values, testRunThreadCount: Number(values.testRunThreadCount) }), { throwError: true }).then(() => {
+        await apiCall('/admin/settings/system', mergePatch({ ...values, testRunThreadCount: Number(values.testRunThreadCount) }), LOCAL_LOAD_API_OPTIONS).then(() => {
             window.location.reload()
-        }).catch(e => {
-            notification.error({ title: `${t('common:error')}: ${errorMessage(e)}` })
+        }).catch((e: unknown) => {
+            // Told over the form that is kept; an expired session is answered by the login prompt instead.
+            if (!(e instanceof EmptyError)) {
+                notification.error({ title: `${t('common:error')}: ${errorMessage(e)}` })
+            }
         })
     }
 

@@ -3,7 +3,7 @@ import TextArea from 'antd/es/input/TextArea'
 import React, { useEffect, useMemo, useState } from 'react'
 import { Trans, useTranslation } from 'react-i18next'
 import { apiCall } from '../services'
-import { LOCAL_LOAD_API_OPTIONS } from '../services/apiCall'
+import { EmptyError, LOCAL_LOAD_API_OPTIONS } from '../services/apiCall'
 import { defineTags, getProjectTagCounts } from '../services/repositories'
 import type { TagFacetSummary } from '../types/projects'
 import { TagTable, TagType } from './tags/TagTable'
@@ -171,7 +171,17 @@ export const Tags: React.FC = () => {
 
     const saveTemplatesRequest = async () => {
         const templateList = templates.split('\n').filter(line => line.trim() !== '')
-        await apiCall('/admin/tag-config/templates', jsonRequest('PUT', templateList), { throwError: true })
+        await apiCall('/admin/tag-config/templates', jsonRequest('PUT', templateList), LOCAL_LOAD_API_OPTIONS)
+    }
+
+    /**
+     * Tells why the templates were not saved, over the page that is kept. An expired session is answered by the
+     * login prompt, and its error carries no message to tell.
+     */
+    const reportTemplatesFailure = (error: unknown, fallback: string) => {
+        if (!(error instanceof EmptyError)) {
+            notification.error({ title: error instanceof Error ? error.message : fallback })
+        }
     }
 
     const onSaveTemplates = async () => {
@@ -180,7 +190,7 @@ export const Tags: React.FC = () => {
             await saveTemplatesRequest()
             notification.success({ title: t('tags:templates_saved') })
         } catch (e) {
-            notification.error({ title: e instanceof Error ? e.message : t('tags:templates_save_error') })
+            reportTemplatesFailure(e, t('tags:templates_save_error'))
         } finally {
             setIsSavingTemplates(false)
         }
@@ -193,7 +203,7 @@ export const Tags: React.FC = () => {
             await saveTemplatesRequest()
             setIsPreviewOpen(true)
         } catch (e) {
-            notification.error({ title: e instanceof Error ? e.message : t('tags:fill_tags_error') })
+            reportTemplatesFailure(e, t('tags:fill_tags_error'))
         } finally {
             setIsFillingTags(false)
         }

@@ -9,6 +9,7 @@ import { SystemUserMode } from '../constants/system'
 import { SystemContext } from '../contexts'
 import { UserDetailsTab } from './users/UserDatailsTab'
 import { apiCall } from '../services'
+import { EmptyError, LOCAL_LOAD_API_OPTIONS } from '../services/apiCall'
 import { UserProfileFormFields } from '../types/user'
 import { useUserStore } from 'store'
 import { useIsFormChanged } from '../hooks/useIsFormChanged'
@@ -78,7 +79,7 @@ export const UserProfile: React.FC = () => {
             await apiCall(
                 '/users/profile',
                 jsonRequest('PUT', body),
-                { throwError: true }
+                LOCAL_LOAD_API_OPTIONS
             )
             followAllFields.current = true
             await fetchUserProfile()
@@ -91,7 +92,10 @@ export const UserProfile: React.FC = () => {
                 })
             }
         } catch (error) {
-            notification.error({ title: error instanceof Error ? error.message : t('common:error') })
+            // Told over the form that is kept; an expired session is answered by the login prompt instead.
+            if (!(error instanceof EmptyError)) {
+                notification.error({ title: error instanceof Error ? error.message : t('common:error') })
+            }
         } finally {
             setSaving(false)
         }

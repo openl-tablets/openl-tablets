@@ -7,6 +7,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { PERIOD_RULE, System, THREAD_COUNT_RULE } from './System'
 import { SystemContext } from '../contexts'
 import * as services from '../services'
+import { EmptyError } from '../services/apiCall'
 import type { MockedFunction } from 'vitest'
 
 vi.mock('../services', () => ({ apiCall: vi.fn() }))
@@ -174,7 +175,8 @@ describe('System', () => {
             await vi.mocked(Modal.confirm).mock.calls[0]![0].onOk!()
         })
 
-        expect(mockApiCall).toHaveBeenLastCalledWith('/admin/local-history', { method: 'DELETE' })
+        expect(mockApiCall).toHaveBeenLastCalledWith('/admin/local-history', { method: 'DELETE' },
+            { suppressErrorPages: true })
         expect(notification.success).toHaveBeenCalledTimes(announced)
     })
 
@@ -193,7 +195,8 @@ describe('System', () => {
                 vi.mocked(Modal.confirm).mock.calls[0]![0].onOk!()
             })
 
-            expect(mockApiCall).toHaveBeenLastCalledWith('/admin/settings/system', { method: 'DELETE' })
+            expect(mockApiCall).toHaveBeenLastCalledWith('/admin/settings/system', { method: 'DELETE' },
+                { suppressErrorPages: true })
             await waitFor(() => expect(reload).toHaveBeenCalledTimes(restarts))
         } finally {
             vi.unstubAllGlobals()
@@ -210,6 +213,25 @@ describe('System', () => {
         })
 
         await waitFor(() => expect(notification.error).toHaveBeenCalledWith({ title: 'common:error: Cannot be empty.' }))
+        expect(mockApiCall).toHaveBeenLastCalledWith(
+            '/admin/settings/system',
+            expect.anything(),
+            { throwError: true, suppressErrorPages: true }
+        )
+    })
+
+    it('leaves an Apply refused by an expired session to the login prompt without an empty error', async () => {
+        render(<System />)
+        await userEvent.click(await screen.findByRole('button', { name: 'common:btn.apply' }))
+        mockApiCall.mockRejectedValueOnce(new EmptyError())
+
+        await act(async () => {
+            vi.mocked(Modal.confirm).mock.calls[0]![0].onOk!()
+        })
+
+        await waitFor(() => expect(mockApiCall).toHaveBeenLastCalledWith('/admin/settings/system', expect.anything(),
+            { throwError: true, suppressErrorPages: true }))
+        expect(notification.error).not.toHaveBeenCalled()
     })
 })
 

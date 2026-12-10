@@ -413,7 +413,7 @@ describe('Security', () => {
                 expect.objectContaining({
                     headers: { 'Content-Type': 'application/merge-patch+json' },
                 }),
-                { throwError: true }
+                { throwError: true, suppressErrorPages: true }
             )
         })
         await waitFor(() => expect(reload).toHaveBeenCalledTimes(1))

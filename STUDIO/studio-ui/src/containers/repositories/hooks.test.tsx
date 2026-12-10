@@ -7,6 +7,7 @@ import type { MockedFunction } from 'vitest'
 import { useRepositoryConfiguration } from './hooks'
 import { RepositoryDataType } from './constants'
 import * as services from '../../services'
+import { EmptyError, ForbiddenError } from '../../services/apiCall'
 
 vi.mock('../../services', () => ({ apiCall: vi.fn() }))
 
@@ -60,5 +61,34 @@ describe('useRepositoryConfiguration', () => {
         })
 
         expect(notification.error).toHaveBeenCalledWith({ title: 'common:error: Repository is in use.' })
+    })
+
+    it('tells a removal refused as forbidden over the page rather than by an error page in its place', async () => {
+        const result = await renderConfiguration()
+        mockApiCall.mockRejectedValueOnce(new ForbiddenError('At least one repository configuration should be present'))
+
+        await act(async () => {
+            await result.current.deleteRepositoryConfiguration('design')
+        })
+
+        expect(mockApiCall).toHaveBeenLastCalledWith(
+            '/admin/settings/repos/design/design',
+            { method: 'DELETE' },
+            { throwError: true, suppressErrorPages: true }
+        )
+        expect(notification.error).toHaveBeenCalledWith({
+            title: 'common:error: At least one repository configuration should be present',
+        })
+    })
+
+    it('leaves a change refused by an expired session to the login prompt without an empty error', async () => {
+        const result = await renderConfiguration()
+        mockApiCall.mockRejectedValueOnce(new EmptyError())
+
+        await act(async () => {
+            await expect(result.current.updateRepositoryConfiguration([])).rejects.toBeInstanceOf(EmptyError)
+        })
+
+        expect(notification.error).not.toHaveBeenCalled()
     })
 })

@@ -123,7 +123,7 @@ describe('UserProfileCompletionModal', () => {
                         email: 'jane@example.com',
                     }),
                 },
-                { throwError: true }
+                { throwError: true, suppressErrorPages: true }
             )
         })
         await waitFor(() => expect(props.onSave).toHaveBeenCalled())
@@ -185,7 +185,7 @@ describe('UserProfileCompletionModal', () => {
                         email: 'jane@example.com',
                     }),
                 }),
-                { throwError: true }
+                { throwError: true, suppressErrorPages: true }
             )
         })
     })

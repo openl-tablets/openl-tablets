@@ -3,6 +3,7 @@ import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { notification } from 'antd'
 import * as services from 'services'
+import { EmptyError } from 'services/apiCall'
 import type { MockedFunction } from 'vitest'
 
 vi.mock('antd/es/input/TextArea', async () => {
@@ -102,7 +103,7 @@ describe('Tags', () => {
             expect(mockApiCall).toHaveBeenCalledWith(
                 '/admin/tag-config/templates',
                 expect.objectContaining({ method: 'PUT' }),
-                { throwError: true }
+                { throwError: true, suppressErrorPages: true }
             )
             expect(notification.success).toHaveBeenCalledWith({
                 title: 'tags:templates_saved',
@@ -129,6 +130,17 @@ describe('Tags', () => {
                 title: 'Invalid tag template: Cannot find tag type \'Foo\'.',
             })
         })
+    })
+
+    it('leaves a save refused by an expired session to the login prompt without an empty error', async () => {
+        render(<Tags />)
+        await screen.findByDisplayValue('%Domain%-*')
+        mockApiCall.mockRejectedValueOnce(new EmptyError())
+
+        await userEvent.click(screen.getByRole('button', { name: /tags:save_templates/i }))
+
+        await waitFor(() => expect(mockApiCall).toHaveBeenCalledTimes(3))
+        expect(notification.error).not.toHaveBeenCalled()
     })
 
     it('saves the templates and opens the preview on Fill Tags click', async () => {

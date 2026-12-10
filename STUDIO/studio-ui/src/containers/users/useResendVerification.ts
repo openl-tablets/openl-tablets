@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { App } from 'antd'
 import { useTranslation } from 'react-i18next'
 import { apiCall } from '../../services'
+import { LOCAL_LOAD_API_OPTIONS } from '../../services/apiCall'
 import { errorHandler } from '../../utils/errorHandling'
 
 /** How long a user waits before the verification email can be sent once more, in seconds. */
@@ -36,7 +37,7 @@ export const useResendVerification = (username: string | undefined) => {
         }
         setSending(true)
         try {
-            await apiCall(`/mail/send/${encodeURIComponent(username)}`, { method: 'POST' }, { throwError: true })
+            await apiCall(`/mail/send/${encodeURIComponent(username)}`, { method: 'POST' }, LOCAL_LOAD_API_OPTIONS)
             notification.success({ title: t('users:verification_email_sent') })
             setCooldown(COOLDOWN)
         } catch (error) {

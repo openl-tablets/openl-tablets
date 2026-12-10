@@ -22,6 +22,8 @@ vi.mock('../services', () => ({
 }))
 
 vi.mock('store', () => ({
+    // The request layer reads the application store as it loads.
+    useAppStore: { getState: () => ({}) },
     useUserStore: () => ({
         userProfile: userProfileMock.current,
         fetchUserProfile: fetchUserProfileMock,

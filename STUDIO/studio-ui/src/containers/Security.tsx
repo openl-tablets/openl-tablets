@@ -6,6 +6,7 @@ import { Checkbox, RadioGroup } from '../components/form'
 import { SecurityUserMode } from '../constants/security'
 import { InitialUsers } from './security/InitialUsers'
 import { apiCall } from '../services'
+import { EmptyError, LOCAL_LOAD_API_OPTIONS } from '../services/apiCall'
 import { errorMessage } from '../utils/errorMessage'
 import { ActiveDirectoryMode } from './security/ActiveDirectoryMode'
 import { SAMLMode } from './security/SAMLMode'
@@ -128,12 +129,15 @@ export const Security = () => {
                 'Content-Type': 'application/merge-patch+json',
             },
             body: JSON.stringify(values),
-        }, { throwError: true })
+        }, LOCAL_LOAD_API_OPTIONS)
             .then(() => {
                 window.location.reload()
             })
-            .catch(error => {
-                notification.error({ title: `${t('common:error')}: ${errorMessage(error)}` })
+            .catch((error: unknown) => {
+                // Told over the form that is kept; an expired session is answered by the login prompt instead.
+                if (!(error instanceof EmptyError)) {
+                    notification.error({ title: `${t('common:error')}: ${errorMessage(error)}` })
+                }
             })
     }
 

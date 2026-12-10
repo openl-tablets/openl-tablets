@@ -5,6 +5,7 @@ import { UserProfile } from './UserProfile'
 import { SystemContext } from '../contexts'
 import { SystemUserMode } from '../constants/system'
 import * as services from '../services'
+import { EmptyError } from '../services/apiCall'
 import { useUserStore } from 'store'
 import type { MockedFunction } from 'vitest'
 import type { SystemSettings } from '../types/system'
@@ -41,7 +42,8 @@ vi.mock('../hooks/useIsFormChanged', () => ({
 // A real store, so the page renders the profile it holds and renders again when a save reads it anew.
 vi.mock('store', async () => {
     const { create } = await import('zustand')
-    return { useUserStore: create(() => ({})) }
+    // The request layer reads the application store as it loads.
+    return { useUserStore: create(() => ({})), useAppStore: { getState: () => ({}) } }
 })
 
 const profile = {
@@ -121,6 +123,17 @@ describe('UserProfile', () => {
         await userEvent.click(screen.getByRole('button', { name: 'common:btn.save' }))
 
         await waitFor(() => expect(notification.error).toHaveBeenCalledWith({ title: 'save failed' }))
+    })
+
+    it('leaves a save refused by an expired session to the login prompt without an empty error', async () => {
+        mockApiCall.mockRejectedValueOnce(new EmptyError())
+        render(<UserProfile />)
+
+        await userEvent.click(screen.getByRole('button', { name: 'common:btn.save' }))
+
+        await waitFor(() => expect(mockApiCall).toHaveBeenCalledWith('/users/profile', expect.anything(),
+            { throwError: true, suppressErrorPages: true }))
+        expect(notification.error).not.toHaveBeenCalled()
     })
 
     const renderWithUserMode = (userMode?: SystemUserMode) => {

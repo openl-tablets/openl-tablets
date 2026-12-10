@@ -1,5 +1,6 @@
 import { useCallback, useRef, useState } from 'react'
 import { apiCall } from '../services'
+import { LOCAL_LOAD_API_OPTIONS } from '../services/apiCall'
 import { useUserStore } from 'store'
 import { UserProfileCompletionModal } from 'containers/users/UserProfileCompletionModal'
 import { isUserProfileComplete, type UserIdentity } from 'utils/userProfile'
@@ -28,7 +29,7 @@ export const useCommitInfoGuard = () => {
             const userInfo = await apiCall(
                 `/users/${encodeURIComponent(username)}`,
                 { method: 'GET' },
-                { throwError: true }
+                LOCAL_LOAD_API_OPTIONS
             ) as UserIdentity
             if (isUserProfileComplete(userInfo)) {
                 await action()
