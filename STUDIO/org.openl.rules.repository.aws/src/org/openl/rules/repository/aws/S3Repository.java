@@ -46,6 +46,7 @@ import org.openl.rules.repository.api.Repository;
 import org.openl.rules.repository.api.UserInfo;
 import org.openl.rules.repository.common.ChangesMonitor;
 import org.openl.rules.repository.common.RevisionGetter;
+import org.openl.util.StringTool;
 import org.openl.util.StringUtils;
 
 @Slf4j
@@ -272,11 +273,11 @@ public class S3Repository implements Repository, Closeable {
 
         String username = Optional.ofNullable(data.getAuthor()).map(UserInfo::getUsername).orElse(null);
         if (!StringUtils.isBlank(username)) {
-            userMetadata.put(LazyFileData.METADATA_AUTHOR, LazyFileData.encode(username));
+            userMetadata.put(LazyFileData.METADATA_AUTHOR, StringTool.encodeURL(username));
         }
 
         if (!StringUtils.isBlank(data.getComment())) {
-            userMetadata.put(LazyFileData.METADATA_COMMENT, LazyFileData.encode(data.getComment()));
+            userMetadata.put(LazyFileData.METADATA_COMMENT, StringTool.encodeURL(data.getComment()));
         }
 
         return userMetadata;

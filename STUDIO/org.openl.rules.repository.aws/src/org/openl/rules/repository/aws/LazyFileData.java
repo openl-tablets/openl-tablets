@@ -1,8 +1,5 @@
 package org.openl.rules.repository.aws;
 
-import java.net.URLDecoder;
-import java.net.URLEncoder;
-import java.nio.charset.StandardCharsets;
 import java.util.Map;
 
 import software.amazon.awssdk.services.s3.S3Client;
@@ -10,7 +7,7 @@ import software.amazon.awssdk.services.s3.model.HeadObjectRequest;
 
 import org.openl.rules.repository.api.FileData;
 import org.openl.rules.repository.api.UserInfo;
-import org.openl.util.StringUtils;
+import org.openl.util.StringTool;
 
 class LazyFileData extends FileData {
     static final String METADATA_AUTHOR = "author";
@@ -55,24 +52,10 @@ class LazyFileData extends FileData {
 
             var response = api.headObject(request);
             Map<String, String> userMetadata = response.metadata();
-            super.setAuthor(new UserInfo(decode(userMetadata.get(METADATA_AUTHOR))));
-            super.setComment(decode(userMetadata.get(METADATA_COMMENT)));
+            super.setAuthor(new UserInfo(StringTool.decodeURL(userMetadata.get(METADATA_AUTHOR))));
+            super.setComment(StringTool.decodeURL(userMetadata.get(METADATA_COMMENT)));
 
             s3 = null;
         }
-    }
-
-    static String encode(String url) {
-        if (StringUtils.isBlank(url)) {
-            return url;
-        }
-        return URLEncoder.encode(url, StandardCharsets.UTF_8).replace("+", "%20");
-    }
-
-    static String decode(String url) {
-        if (StringUtils.isBlank(url)) {
-            return url;
-        }
-        return URLDecoder.decode(url, StandardCharsets.UTF_8);
     }
 }

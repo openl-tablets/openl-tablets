@@ -1,8 +1,6 @@
 package org.openl.rules.ruleservice.admin;
 
 import java.io.IOException;
-import java.net.URLEncoder;
-import java.nio.charset.StandardCharsets;
 import java.util.stream.Collectors;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.ws.rs.Consumes;
@@ -25,6 +23,7 @@ import org.openl.rules.ruleservice.core.OpenLService;
 import org.openl.rules.ruleservice.deployer.RulesDeployerService;
 import org.openl.rules.ruleservice.loader.DeploymentsUpdatedEvent;
 import org.openl.rules.ruleservice.management.ServiceManager;
+import org.openl.util.StringTool;
 
 /**
  * REST endpoint to deploy OpenL rules to the Web Service
@@ -97,8 +96,7 @@ public class RulesDeployerRestController {
         if (services.isEmpty()) {
             return Response.status(Status.NOT_FOUND).build();
         }
-        final var encodedFileName = URLEncoder.encode(deploymentName + ".zip", StandardCharsets.UTF_8)
-                .replace("+", "%20");
+        final var encodedFileName = StringTool.encodeURL(deploymentName + ".zip");
         return Response
                 .ok((StreamingOutput) outputStream -> rulesDeployerService.read(deploymentName,
                         services.stream().map(OpenLService::getDeployPath).collect(Collectors.toSet()),
