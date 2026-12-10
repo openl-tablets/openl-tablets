@@ -13,6 +13,7 @@ import java.util.List;
 import org.apache.maven.model.Build;
 import org.apache.maven.model.Model;
 import org.apache.maven.model.Parent;
+import org.apache.maven.model.io.xpp3.MavenXpp3Reader;
 import org.apache.maven.project.MavenProject;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -140,6 +141,23 @@ class OpenLPackagingsTest {
         assertFalse(xml.contains("flatten.skip"), "the transient flatten.skip property must be stripped");
         assertTrue(xml.contains("keep.me"), "unrelated properties must survive");
         assertTrue(xml.contains("<artifactId>rules</artifactId>"));
+    }
+
+    @Test
+    void installPomKeepsTheEncodingOfTheModel(@TempDir Path dir) throws Exception {
+        var model = new Model();
+        model.setModelVersion("4.0.0");
+        model.setModelEncoding("ISO-8859-1");
+        model.setGroupId("com.example");
+        model.setArtifactId("rules");
+        model.setVersion("1.0");
+        model.setName("Café rules");
+
+        var pom = OpenLPackagings.materialiseInstallPom(model, dir);
+
+        try (var in = Files.newInputStream(pom)) {
+            assertEquals("Café rules", new MavenXpp3Reader().read(in).getName());
+        }
     }
 
     private static MavenProject project(String groupId, String artifactId, String version, String packaging) {

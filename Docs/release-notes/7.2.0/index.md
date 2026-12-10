@@ -543,3 +543,5 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
 * Fixed a pom-less build failing with "Cannot read rules.xml" on a `rules.xml` saved in an encoding other than UTF-8.
 * Fixed `openl:test` stopping with "Invalid null character in text to output" when a failed test reports a value or a
   message with a control character; the JUnit report shows the character as its code, such as `&#0;`.
+* Fixed `openl:pomless` and the installed pom of a pom-less project garbling the non-ASCII characters of a pom that
+  declares an encoding other than UTF-8.

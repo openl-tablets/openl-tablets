@@ -918,7 +918,8 @@ public final class PomlessMojo extends AbstractMojo {
     }
 
     private void writeModel(Path pomFile, Model model) throws MojoExecutionException {
-        try (var out = Files.newBufferedWriter(pomFile)) {
+        // The stream is written in the encoding the model declares, the one the pom was read in
+        try (var out = Files.newOutputStream(pomFile)) {
             new MavenXpp3Writer().write(out, model);
         } catch (IOException e) {
             throw new MojoExecutionException("Failed to write '" + pomFile + "'.", e);

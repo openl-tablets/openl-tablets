@@ -98,7 +98,7 @@ public class PrepareDeploymentBomMojo extends AbstractMojo {
         var bomFile = buildDirectory.toPath().resolve(finalName + GENERATED_FILE_NAME_SUFFIX);
         try {
             Files.createDirectories(bomFile.getParent());
-            try (var out = Files.newBufferedWriter(bomFile)) {
+            try (var out = Files.newOutputStream(bomFile)) {
                 new MavenXpp3Writer().write(out, bom);
             }
         } catch (IOException e) {

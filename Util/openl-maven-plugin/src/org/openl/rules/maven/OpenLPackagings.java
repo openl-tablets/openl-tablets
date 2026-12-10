@@ -74,8 +74,9 @@ public final class OpenLPackagings {
         }
         Files.createDirectories(targetDir);
         var pomFile = targetDir.resolve(INSTALL_POM_FILE_NAME);
-        try (var writer = Files.newBufferedWriter(pomFile)) {
-            new MavenXpp3Writer().write(writer, minimal);
+        // The stream is written in the encoding the model declares
+        try (var out = Files.newOutputStream(pomFile)) {
+            new MavenXpp3Writer().write(out, minimal);
         }
         return pomFile;
     }
