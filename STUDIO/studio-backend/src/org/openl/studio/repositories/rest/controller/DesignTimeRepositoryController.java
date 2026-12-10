@@ -71,6 +71,7 @@ import org.openl.studio.repositories.service.RepositoryConfigService;
 import org.openl.studio.repositories.service.ZipProjectSaveStrategy;
 import org.openl.studio.repositories.validator.CreateUpdateProjectModelValidator;
 import org.openl.studio.repositories.validator.ZipArchiveValidator;
+import org.openl.util.FileTool;
 import org.openl.util.FileTypeHelper;
 import org.openl.util.FileUtils;
 import org.openl.util.IOUtils;
@@ -232,7 +233,7 @@ public class DesignTimeRepositoryController {
 
     private FileData createFromArchive(Repository repository, String projectName, MultipartFile file,
                                        CreateUpdateProjectModel model) throws IOException {
-        final Path archiveTmp = FileUtils.createPrivateTempFile(projectName, ".zip");
+        final Path archiveTmp = FileTool.createTempFile(projectName, ".zip");
         try {
             IOUtils.copyAndClose(file.getInputStream(), Files.newOutputStream(archiveTmp));
             var lock = getLock(repository, model);

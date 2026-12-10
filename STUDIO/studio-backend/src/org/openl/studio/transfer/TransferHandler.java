@@ -38,6 +38,7 @@ import org.openl.studio.common.exception.NotFoundException;
 import org.openl.studio.common.exception.RestRuntimeException;
 import org.openl.studio.common.validation.FileIntegrityValidator;
 import org.openl.studio.session.ClientSessions;
+import org.openl.util.FileTool;
 import org.openl.util.FileUtils;
 
 /**
@@ -147,7 +148,7 @@ public class TransferHandler {
             throws IOException, ServletException {
         var digest = DigestUtils.getSha256Digest();
         // The file is created before the body is read, so its path never depends on what the request sends
-        var body = FileUtils.createPrivateTempFile("openl-transfer", ".tmp");
+        var body = FileTool.createTempFile("openl-transfer", ".tmp");
         try {
             long size;
             try {

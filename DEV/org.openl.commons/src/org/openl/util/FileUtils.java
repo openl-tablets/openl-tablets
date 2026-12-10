@@ -42,19 +42,6 @@ public final class FileUtils {
     }
 
     /**
-     * Creates a temporary file readable and writable only by its owner, so other local users cannot
-     * read what is written to it (Sonar java:S5443). On file systems without POSIX permissions the
-     * per-user temporary directory is private already.
-     *
-     * @param prefix the prefix of the file name
-     * @param suffix the suffix of the file name, or {@code null} for {@code .tmp}
-     * @return the path of the created file
-     */
-    public static Path createPrivateTempFile(String prefix, String suffix) throws IOException {
-        return FileTool.createTempFile(prefix, suffix);
-    }
-
-    /**
      * Copies the content into a temporary file only its owner can read, and returns that file. The
      * stream is left open for the caller to close. A failed copy deletes the partially written file
      * before the error is rethrown.
@@ -72,7 +59,7 @@ public final class FileUtils {
      */
     public static Path copyToPrivateTempFile(InputStream content, String prefix, String suffix,
                                              long maxBytes) throws IOException {
-        Path file = createPrivateTempFile(prefix, suffix);
+        Path file = FileTool.createTempFile(prefix, suffix);
         try {
             copyBounded(content, file, maxBytes);
         } catch (IOException e) {
@@ -83,7 +70,7 @@ public final class FileUtils {
     }
 
     /**
-     * Copies the content into a file that exists already, such as one {@link #createPrivateTempFile} created, and
+     * Copies the content into a file that exists already, such as one {@link FileTool#createTempFile} created, and
      * returns how many bytes it copied. The stream is left open for the caller to close, and so is the file to
      * delete on a failure.
      *

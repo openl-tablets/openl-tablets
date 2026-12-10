@@ -100,7 +100,7 @@ public final class FileReplacement {
             throw new AccessDeniedException(target.toString(), null, "The file is read-only.");
         }
         var beside = createTemporaryBeside(target);
-        var temporary = beside == null ? FileUtils.createPrivateTempFile("openl-write", TEMPORARY_SUFFIX) : beside;
+        var temporary = beside == null ? FileTool.createTempFile("openl-write", TEMPORARY_SUFFIX) : beside;
         try {
             try (var out = Files.newOutputStream(temporary)) {
                 content.writeTo(out);

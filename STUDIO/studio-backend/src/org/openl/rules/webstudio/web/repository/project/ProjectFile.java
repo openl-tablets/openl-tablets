@@ -10,7 +10,7 @@ import java.nio.file.Files;
 import lombok.Getter;
 import lombok.extern.slf4j.Slf4j;
 
-import org.openl.util.FileUtils;
+import org.openl.util.FileTool;
 import org.openl.util.IOUtils;
 
 @Slf4j
@@ -36,7 +36,7 @@ public class ProjectFile {
      * before the error is rethrown.
      */
     private static File saveToTempFile(InputStream input) throws IOException {
-        File file = FileUtils.createPrivateTempFile("openl-upload", null).toFile();
+        File file = FileTool.createTempFile("openl-upload", null).toFile();
         try {
             copyBounded(input, file, MAX_UPLOAD_SIZE);
         } catch (IOException e) {

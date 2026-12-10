@@ -508,7 +508,7 @@ public class AProject extends AProjectFolder implements IProject {
                 changes = getResourceTransformer().transformChangedFiles(null, changes);
             }
 
-            archive = FileUtils.createPrivateTempFile("openl-project", ".zip");
+            archive = FileTool.createTempFile("openl-project", ".zip");
             try (var zipOutputStream = new ZipOutputStream(Files.newOutputStream(archive))) {
                 for (FileItem file : changes) {
                     zipOutputStream.putNextEntry(new ZipEntry(file.getData().getName()));

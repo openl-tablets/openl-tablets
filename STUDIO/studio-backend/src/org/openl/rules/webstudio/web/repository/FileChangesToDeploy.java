@@ -36,6 +36,7 @@ import org.openl.rules.webstudio.web.repository.deployment.DeploymentManifestBui
 import org.openl.rules.workspace.dtr.DesignTimeRepository;
 import org.openl.rules.workspace.dtr.FolderMapper;
 import org.openl.rules.workspace.dtr.impl.FileMappingData;
+import org.openl.util.FileTool;
 import org.openl.util.FileUtils;
 import org.openl.util.IOUtils;
 
@@ -236,7 +237,7 @@ class FileChangesToDeploy implements Iterable<FileItem>, Closeable {
          */
         private InputStream addManifestIntoArchive(InputStream in, Manifest manifest) throws IOException {
             deleteRepacked();
-            var file = FileUtils.createPrivateTempFile("openl-deployment", ".zip");
+            var file = FileTool.createTempFile("openl-deployment", ".zip");
             repacked = file;
             try (in; var out = new BufferedOutputStream(Files.newOutputStream(file))) {
                 RepositoryUtils.includeManifestAndRepackArchive(in, out, manifest);

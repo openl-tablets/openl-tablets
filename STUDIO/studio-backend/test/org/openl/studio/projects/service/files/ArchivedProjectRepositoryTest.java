@@ -39,7 +39,7 @@ import org.openl.rules.repository.api.FileData;
 import org.openl.rules.repository.api.FileItem;
 import org.openl.rules.repository.api.Repository;
 import org.openl.rules.repository.api.UserInfo;
-import org.openl.util.FileUtils;
+import org.openl.util.FileTool;
 
 /**
  * The files of a project a repository without folders keeps as one archive, written one by one: each write is a
@@ -205,8 +205,8 @@ class ArchivedProjectRepositoryTest {
         var data = new FileData();
         data.setName(PROJECT + "/docs/notes.txt");
         // A static mock answers on its own thread only: the next request, on another thread, makes its file.
-        try (var files = mockStatic(FileUtils.class, CALLS_REAL_METHODS)) {
-            files.when(() -> FileUtils.createPrivateTempFile(anyString(), anyString()))
+        try (var files = mockStatic(FileTool.class, CALLS_REAL_METHODS)) {
+            files.when(() -> FileTool.createTempFile(anyString(), anyString()))
                     .thenThrow(new IOException("No space left on device"));
             var failed = content("first");
 

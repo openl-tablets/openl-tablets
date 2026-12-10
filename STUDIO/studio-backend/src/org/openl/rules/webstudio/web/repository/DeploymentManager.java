@@ -34,6 +34,7 @@ import org.openl.rules.repository.api.Repository;
 import org.openl.rules.webstudio.web.admin.RepositoryConfiguration;
 import org.openl.rules.webstudio.web.repository.deployment.DeploymentManifestBuilder;
 import org.openl.rules.workspace.dtr.DesignTimeRepository;
+import org.openl.util.FileTool;
 import org.openl.util.FileUtils;
 import org.openl.util.StringUtils;
 
@@ -267,7 +268,7 @@ public class DeploymentManager implements InitializingBean {
                              FileData dest,
                              ArchiveWriter archive,
                              Map<String, Path> libraries) throws IOException {
-        var written = FileUtils.createPrivateTempFile("openl-deployment", ".zip");
+        var written = FileTool.createTempFile("openl-deployment", ".zip");
         Path withLibraries = null;
         try {
             try (var out = new BufferedOutputStream(Files.newOutputStream(written))) {
@@ -275,7 +276,7 @@ public class DeploymentManager implements InitializingBean {
             }
             var saved = written;
             if (!libraries.isEmpty()) {
-                withLibraries = FileUtils.createPrivateTempFile("openl-deployment", ".zip");
+                withLibraries = FileTool.createTempFile("openl-deployment", ".zip");
                 try (var in = new BufferedInputStream(Files.newInputStream(written));
                      var out = new BufferedOutputStream(Files.newOutputStream(withLibraries))) {
                     DeploymentExtras.copyWithEntries(in, libraries, out);

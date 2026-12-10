@@ -207,7 +207,7 @@ public class ZipProjectSaveStrategy {
                                           Predicate<Path> filter,
                                           Optional<byte[]> generatedRulesXml,
                                           FileAdaptor... adaptors) throws IOException {
-        Path tmp = FileUtils.createPrivateTempFile(FileUtils.getBaseName(projectData.getName()), ".zip");
+        Path tmp = FileTool.createTempFile(FileUtils.getBaseName(projectData.getName()), ".zip");
         try {
             try (var zos = new ZipOutputStream(Files.newOutputStream(tmp))) {
                 try (var changes = new FileChangesFromFolder(projectRoot, filter, adaptors)) {

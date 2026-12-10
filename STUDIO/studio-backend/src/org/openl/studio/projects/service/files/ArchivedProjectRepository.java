@@ -28,6 +28,7 @@ import org.openl.rules.repository.api.FileItem;
 import org.openl.rules.repository.api.Listener;
 import org.openl.rules.repository.api.Repository;
 import org.openl.rules.repository.api.UserInfo;
+import org.openl.util.FileTool;
 import org.openl.util.FileUtils;
 import org.openl.util.StringUtils;
 
@@ -231,7 +232,7 @@ final class ArchivedProjectRepository implements Repository {
     private @Nullable Map<String, Long> rewrite(Iterable<FileItem> changes, Collection<String> cleared, String comment)
             throws IOException {
         // Made before the lock is taken: a failure to make it leaves the lock free.
-        var archive = FileUtils.createPrivateTempFile("openl-archive-", ".zip");
+        var archive = FileTool.createTempFile("openl-archive-", ".zip");
         try {
             var lock = ARCHIVES.get(delegate.getId() + ':' + projectPath);
             lock.lock();
