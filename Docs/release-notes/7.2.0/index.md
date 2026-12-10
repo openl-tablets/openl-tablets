@@ -561,6 +561,8 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
   refused restore of the system defaults or deletion of the local history, such as deleting the last design repository,
   replacing the page with an error page and losing the form, and an expired session showing an empty error over the
   sign-in.
+* Fixed the e-mail verification page sending its request to another address of OpenL Studio when the token in its link
+  holds a path, and a refused verification replacing the page with an error page.
 
 ### OpenL Rule Services
 

@@ -5,15 +5,20 @@ import * as services from '../services'
 import type { MockedFunction } from 'vitest'
 
 const navigate = vi.hoisted(() => vi.fn())
+const search = vi.hoisted(() => ({ current: '?token=abc' }))
 
 vi.mock('react-router', () => ({
-    useLocation: () => ({ search: '?token=abc' }),
+    useLocation: () => ({ search: search.current }),
     useNavigate: () => navigate,
 }))
 
 vi.mock('../services', () => ({ apiCall: vi.fn() }))
 
-vi.mock('store', () => ({ useUserStore: () => ({ userProfile: { username: 'jdoe' } }) }))
+vi.mock('store', () => ({
+    // The request layer reads the application store as it loads.
+    useAppStore: { getState: () => ({}) },
+    useUserStore: () => ({ userProfile: { username: 'jdoe' } }),
+}))
 
 vi.mock('./users/useResendVerification', () => ({
     useResendVerification: () => ({ sending: false, cooldown: 0, resend: vi.fn() }),
@@ -35,6 +40,7 @@ describe('EmailVerification', () => {
     })
 
     afterEach(() => {
+        search.current = '?token=abc'
         vi.useRealTimers()
         vi.unstubAllGlobals()
     })
@@ -47,7 +53,8 @@ describe('EmailVerification', () => {
             await vi.advanceTimersByTimeAsync(0)
         })
 
-        expect(mockApiCall).toHaveBeenCalledWith('/mail/verify/abc', undefined, { throwError: true })
+        expect(mockApiCall).toHaveBeenCalledWith('/mail/verify/abc', undefined,
+            { throwError: true, suppressErrorPages: true })
         expect(screen.getByText('users:email_verified_redirect 10')).toBeInTheDocument()
         await act(async () => {
             await vi.advanceTimersByTimeAsync(9000)
@@ -61,5 +68,21 @@ describe('EmailVerification', () => {
 
         expect(navigate).toHaveBeenCalledExactlyOnceWith('/')
         expect(reload).toHaveBeenCalledOnce()
+    })
+
+    it('sends a token holding a path or a query as one segment of the verification address', async () => {
+        search.current = `?token=${encodeURIComponent('../users/jdoe?x=1#y')}`
+        mockApiCall.mockRejectedValue(new Error('mail.wrong.token'))
+
+        render(<EmailVerification />)
+        await act(async () => {
+            await vi.advanceTimersByTimeAsync(0)
+        })
+
+        expect(mockApiCall).toHaveBeenCalledExactlyOnceWith(
+            '/mail/verify/..%2Fusers%2Fjdoe%3Fx%3D1%23y',
+            undefined,
+            { throwError: true, suppressErrorPages: true }
+        )
     })
 })

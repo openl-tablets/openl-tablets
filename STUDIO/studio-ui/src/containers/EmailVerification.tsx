@@ -3,6 +3,7 @@ import { useLocation, useNavigate } from 'react-router'
 import { Button, Spin } from 'antd'
 import { SplashCard } from '../components/SplashCard'
 import { apiCall } from '../services'
+import { LOCAL_LOAD_API_OPTIONS } from '../services/apiCall'
 import { useResendVerification } from './users/useResendVerification'
 import { useUserStore } from 'store'
 import { useTranslation } from 'react-i18next'
@@ -33,7 +34,9 @@ export const EmailVerification = () => {
             return
         }
         setLoading(true)
-        apiCall(`/mail/verify/${token}`, undefined, { throwError: true })
+        // The token comes from the address the reader followed, so it stays one segment of the path whatever it holds.
+        // A token refused shows on this page, not as an error page in its place.
+        apiCall(`/mail/verify/${encodeURIComponent(token)}`, undefined, LOCAL_LOAD_API_OPTIONS)
             .then(() => setStatus('success'))
             .catch(() => setStatus('error'))
             .finally(() => setLoading(false))
