@@ -473,6 +473,7 @@ public class GitRepository implements BranchRepository, IgnoringRepository, Clos
                 throw new FileNotFoundException(srcName);
             }
             var dest = workTreeFile(destData.getName());
+            createParent(dest);
             try (var stream = src.getStream()) {
                 Files.copy(stream, dest.toPath(), StandardCopyOption.REPLACE_EXISTING);
             }
