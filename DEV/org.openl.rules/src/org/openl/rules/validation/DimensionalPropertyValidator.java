@@ -1,16 +1,18 @@
 package org.openl.rules.validation;
 
 import java.lang.reflect.Array;
+import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashSet;
+import java.util.IdentityHashMap;
 import java.util.LinkedHashSet;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
 import org.openl.message.OpenLMessage;
 import org.openl.message.OpenLMessagesUtils;
 import org.openl.rules.lang.xls.syntax.TableSyntaxNode;
-import org.openl.rules.table.properties.ITableProperties;
 import org.openl.rules.table.properties.PropertiesHelper;
 import org.openl.rules.types.OpenMethodDispatcher;
 import org.openl.types.IMemberMetaInfo;
@@ -32,14 +34,15 @@ public class DimensionalPropertyValidator implements IOpenLValidator {
     public ValidationResult validate(IOpenClass openClass) {
         var messages = new LinkedHashSet<OpenLMessage>();
         String[] vResult = new String[3]; // 0 - INCLUDE_TO_A, 1 - INCLUDE_TO_B, 2 - OVERLAP
+        var elements = new IdentityHashMap<Object, Set<Object>>();
         for (IOpenMethod method : openClass.getMethods()) {
             if (method instanceof OpenMethodDispatcher openMethodDispatcher) {
-                var methods = openMethodDispatcher.getCandidates().toArray(IOpenMethod.EMPTY_ARRAY);
-                for (var i = 0; i < methods.length - 1; i++) {
-                    ITableProperties propsA = PropertiesHelper.getTableProperties(methods[i]);
-                    Map<String, Object> propertiesA = propsA.getAllDimensionalProperties();
-                    for (var j = i + 1; j < methods.length; j++) {
-                        validatePair(messages, vResult, methods[i], propertiesA, methods[j]);
+                var methods = openMethodDispatcher.getCandidates();
+                var dimensions = methods.stream().map(Dimensions::of).toList();
+                for (var i = 0; i < methods.size() - 1; i++) {
+                    for (var j = i + 1; j < methods.size(); j++) {
+                        validatePair(messages, vResult, elements, methods.get(i), dimensions.get(i), methods.get(j),
+                                dimensions.get(j));
                     }
                 }
             }
@@ -52,37 +55,34 @@ public class DimensionalPropertyValidator implements IOpenLValidator {
      */
     private void validatePair(Collection<OpenLMessage> messages,
                               String[] vResult,
+                              Map<Object, Set<Object>> elements,
                               IOpenMethod methodA,
-                              Map<String, Object> propertiesA,
-                              IOpenMethod methodB) {
+                              Dimensions dimensionsA,
+                              IOpenMethod methodB,
+                              Dimensions dimensionsB) {
         var overlapState = OverlapState.UNKNOWN;
         for (var q = 0; q < 3; q++) {
             vResult[q] = null;
         }
-        ITableProperties propsB = PropertiesHelper.getTableProperties(methodB);
-        Map<String, Object> propertiesB = propsB.getAllDimensionalProperties();
+        var propertiesA = dimensionsA.values();
+        var propertiesB = dimensionsB.values();
 
-        var usedKeys = new HashSet<String>(); // Performance
-        // improvement
-        for (var entry : propertiesA.entrySet()) {
+        for (var entry : dimensionsA.entries()) {
             if (OverlapState.NOT_OVERLAP == overlapState) {
                 break;
             }
             var propKey = entry.getKey();
-            usedKeys.add(propKey);
             var prop = entry.getValue();
             var p = propertiesB.get(propKey);
-            overlapState = loopInternal(overlapState, vResult, propKey, prop, p);
+            overlapState = loopInternal(overlapState, vResult, elements, propKey, prop, p);
         }
-        for (var entry : propertiesB.entrySet()) {
+        for (var entry : dimensionsB.entries()) {
             if (OverlapState.NOT_OVERLAP == overlapState) {
                 break;
             }
             var propKey = entry.getKey();
-            if (!usedKeys.contains(propKey)) {
-                var prop = propertiesA.get(propKey);
-                var p = entry.getValue();
-                overlapState = loopInternal(overlapState, vResult, propKey, prop, p);
+            if (!propertiesA.containsKey(propKey)) {
+                overlapState = loopInternal(overlapState, vResult, elements, propKey, null, entry.getValue());
             }
         }
 
@@ -134,6 +134,19 @@ public class DimensionalPropertyValidator implements IOpenLValidator {
     }
 
     OverlapState loopInternal(OverlapState overlapState, String[] vResult, String propKey, Object prop, Object p) {
+        return loopInternal(overlapState, vResult, new IdentityHashMap<>(), propKey, prop, p);
+    }
+
+    /**
+     * Compares the values of one property of two methods. The elements of an array value are taken from the given
+     * map, so the elements of a value compared with many others are collected once.
+     */
+    private OverlapState loopInternal(OverlapState overlapState,
+                                      String[] vResult,
+                                      Map<Object, Set<Object>> elements,
+                                      String propKey,
+                                      Object prop,
+                                      Object p) {
         if (prop == null && p == null) { // Go to next
             return overlapState;
         }
@@ -150,7 +163,7 @@ public class DimensionalPropertyValidator implements IOpenLValidator {
             }
         }
         if (prop.getClass().isArray()) {
-            return compareArrays(overlapState, vResult, propKey, prop, p);
+            return compareArrays(overlapState, vResult, propKey, elementsOf(elements, prop, p));
         }
         if (!prop.equals(p)) {
             overlapState = OverlapState.NOT_OVERLAP; // Skip
@@ -167,18 +180,12 @@ public class DimensionalPropertyValidator implements IOpenLValidator {
     private OverlapState compareArrays(OverlapState overlapState,
                                        String[] vResult,
                                        String propKey,
-                                       Object prop,
-                                       Object p) {
-        var length1 = Array.getLength(prop);
-        var length2 = Array.getLength(p);
+                                       ArrayValues values) {
+        var length1 = values.length1();
+        var length2 = values.length2();
         var f1 = false;
         var f2 = false;
-
-        var propSet = arrayToSet(prop, length1);
-        var pSet = arrayToSet(p, length2);
-
-        propSet.retainAll(pSet);
-        var d = propSet.size();
+        var d = values.common();
 
         if (OverlapState.OVERLAP != overlapState) {
             if (length1 < length2) {
@@ -247,12 +254,43 @@ public class DimensionalPropertyValidator implements IOpenLValidator {
         return state;
     }
 
-    private Set<Object> arrayToSet(Object array, int length) {
-        var set = new HashSet<>();
+    private static ArrayValues elementsOf(Map<Object, Set<Object>> elements, Object prop, Object p) {
+        var propSet = elements.computeIfAbsent(prop, DimensionalPropertyValidator::arrayToSet);
+        var pSet = elements.computeIfAbsent(p, DimensionalPropertyValidator::arrayToSet);
+        var smaller = propSet.size() <= pSet.size() ? propSet : pSet;
+        var larger = smaller == propSet ? pSet : propSet;
+        var common = 0;
+        for (var element : smaller) {
+            if (larger.contains(element)) {
+                common++;
+            }
+        }
+        return new ArrayValues(Array.getLength(prop), Array.getLength(p), common);
+    }
+
+    private static Set<Object> arrayToSet(Object array) {
+        var length = Array.getLength(array);
+        var set = HashSet.newHashSet(length);
         for (var k = 0; k < length; k++) {
             set.add(Array.get(array, k));
         }
         return set;
+    }
+
+    /**
+     * The dimensional properties of a method, with their entries listed to be gone through fast.
+     */
+    private record Dimensions(Map<String, Object> values, List<Map.Entry<String, Object>> entries) {
+        static Dimensions of(IOpenMethod method) {
+            var values = PropertiesHelper.getTableProperties(method).getAllDimensionalProperties();
+            return new Dimensions(values, new ArrayList<>(values.entrySet()));
+        }
+    }
+
+    /**
+     * The lengths of two array values and the number of distinct elements they have in common.
+     */
+    private record ArrayValues(int length1, int length2, int common) {
     }
 
     private void writeMessageForProperty(StringBuilder sb, String pKey, Object value) {
