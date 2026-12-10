@@ -11,7 +11,6 @@ Content-Type: application/json
   "revision": "*",
   "comment": "contributor saved the project",
   "repositoryInfo": {
-    "id": "design",
     "name": "H2",
     "type": "repo-jdbc",
     "features": {

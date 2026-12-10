@@ -45,7 +45,7 @@ export const mavenProjectOf = (project: MavenProjectSummary): Project => ({
     modifiedAt: '',
     modifiedBy: '',
     repository: MAVEN_REPOSITORY.id,
-    repositoryInfo: { ...MAVEN_REPOSITORY },
+    repositoryInfo: { name: MAVEN_REPOSITORY.name, type: MAVEN_REPOSITORY.type },
     revision: '',
     path: coordinatesText(project),
     status: ProjectStatus.Opened,

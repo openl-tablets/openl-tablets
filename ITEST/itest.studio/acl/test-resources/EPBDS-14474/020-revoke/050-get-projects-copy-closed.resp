@@ -12,17 +12,6 @@ Content-Type: application/json
       "status": "CLOSED",
       "comment": "*",
       "repository": "design",
-      "repositoryInfo": {
-        "id": "design",
-        "name": "Design",
-        "type": "repo-jdbc",
-        "features": {
-          "branches": false,
-          "searchable": false,
-          "mappedFolders": false,
-          "comments": true
-        }
-      },
       "capabilities": {
         "canOpen": true,
         "canCompare": true,
@@ -34,5 +23,17 @@ Content-Type: application/json
   "pageNumber": 0,
   "pageSize": 50,
   "numberOfElements": 1,
-  "total": 1
+  "total": 1,
+  "repositories": {
+    "design": {
+      "name": "Design",
+      "type": "repo-jdbc",
+      "features": {
+        "branches": false,
+        "searchable": false,
+        "mappedFolders": false,
+        "comments": true
+      }
+    }
+  }
 }

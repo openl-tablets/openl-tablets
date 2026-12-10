@@ -38,6 +38,7 @@ import org.openl.studio.common.utils.DateTimes;
 import org.openl.studio.projects.model.FacetCount;
 import org.openl.studio.projects.model.ProjectCapabilities;
 import org.openl.studio.projects.model.ProjectLockInfo;
+import org.openl.studio.projects.model.ProjectRepositoryModel;
 import org.openl.studio.projects.model.ProjectStatusSummary;
 import org.openl.studio.projects.model.ProjectViewModel;
 import org.openl.studio.projects.model.ProjectsPageResponse;
@@ -120,6 +121,7 @@ public abstract class AbstractProjectService<T extends AProject> {
                 statusCounts,
                 repositoryCounts,
                 tagCounts,
+                repositoriesOf(pageProjects, query),
                 projectIndexHealth());
     }
 
@@ -231,6 +233,16 @@ public abstract class AbstractProjectService<T extends AProject> {
     /** Branch names which contain a project. A non-branch-aware service exposes only the current branch. */
     protected Stream<String> branchNamesOf(AProject project) {
         return Stream.of(branchOf(project));
+    }
+
+    /**
+     * The repositories the projects of a page are stored in, by the repository id each project names. The page
+     * tells each repository once instead of every project telling its own.
+     */
+    // A hook: the workspace project service overrides it and describes the repositories of its projects.
+    @SuppressWarnings("java:S1172")
+    protected Map<String, ProjectRepositoryModel> repositoriesOf(List<T> projects, ProjectCriteriaQuery query) {
+        return Map.of();
     }
 
     /** Cross-branch index health to include in the project-list response. */

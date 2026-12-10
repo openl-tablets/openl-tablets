@@ -3,11 +3,6 @@ import { Role } from '../constants'
 import type { ProjectCompileStatus } from '../services/projectStatus'
 import type { RepositoryInfo } from './repositories'
 
-/** The repository a project reports about itself. */
-interface ProjectRepository extends RepositoryInfo {
-    id: string
-}
-
 export interface Project {
     branch: string
     comment: string
@@ -24,9 +19,10 @@ export interface Project {
     repository: string
     /**
      * The repository the project is stored in. Comes with the project, so it stays readable for a user
-     * granted a single project and no access to the repository as a whole.
+     * granted a single project and no access to the repository as a whole. A page of projects tells each repository
+     * once, and the project index puts it on each of its projects. Absent for a local project.
      */
-    repositoryInfo?: ProjectRepository
+    repositoryInfo?: RepositoryInfo
     revision: string
     status: ProjectStatus
     tags?: Record<string, string>
@@ -193,6 +189,8 @@ export interface ProjectsPage {
     pageSize: number
     numberOfElements: number
     total?: number
+    /** The repositories the projects of the page are stored in, by the repository id each project names. */
+    repositories?: Record<string, RepositoryInfo>
     /** Cross-branch index health keyed by readable design-repository id. */
     projectIndexHealth?: Record<string, ProjectIndexHealth>
 }

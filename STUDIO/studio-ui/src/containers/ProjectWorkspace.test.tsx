@@ -494,7 +494,7 @@ describe('ProjectWorkspace', () => {
         // Granted the project alone, the user reads no repositories — the overview still names one.
         vi.mocked(getDesignRepositories).mockRejectedValue(new Error('forbidden'))
         vi.mocked(getProject).mockResolvedValue(project({
-            repositoryInfo: { id: 'design', name: 'Design', type: 'repo-git', features: { branches: false, searchable: false, mappedFolders: false } },
+            repositoryInfo: { name: 'Design', type: 'repo-git', features: { branches: false, searchable: false, mappedFolders: false } },
         }) as never)
 
         await renderWorkspace()
@@ -683,7 +683,7 @@ describe('ProjectWorkspace', () => {
         ] as never)
         vi.mocked(getProject).mockResolvedValue(project({
             capabilities: { canSave: true },
-            repositoryInfo: { id: 'design', name: 'Design', type: 'repo-git', features: { branches: true } },
+            repositoryInfo: { name: 'Design', type: 'repo-git', features: { branches: true } },
         }) as never)
         vi.mocked(getProjectBranches).mockResolvedValue([{ name: 'main', base: true }, { name: 'dev' }] as never)
         const switched = deferred<void>()
@@ -713,7 +713,7 @@ describe('ProjectWorkspace', () => {
         ] as never)
         vi.mocked(getProject).mockResolvedValue(project({
             capabilities: { canOpen: true },
-            repositoryInfo: { id: 'design', name: 'Design', type: 'repo-git', features: { branches: true } },
+            repositoryInfo: { name: 'Design', type: 'repo-git', features: { branches: true } },
         }) as never)
         const opened = deferred<void>()
         vi.mocked(setProjectStatus).mockReturnValue(opened.promise)
@@ -1080,7 +1080,7 @@ describe('ProjectWorkspace', () => {
             id: maven,
             name: 'Domain',
             repository: maven,
-            repositoryInfo: { id: maven, name: 'Maven', type: 'maven' },
+            repositoryInfo: { name: 'Maven', type: 'maven' },
             status: 'LOCAL',
             branch: undefined,
             readOnly: true,

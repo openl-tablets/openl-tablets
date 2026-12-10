@@ -15,17 +15,6 @@ Content-Type: application/json
       "path": "EPBDS-13931",
       "comment": "Project EPBDS-13931 is created.",
       "inDefaultBranch": true,
-      "repositoryInfo": {
-        "id": "design-flat",
-        "name": "Git Flat",
-        "type": "repo-git",
-        "features": {
-          "branches": true,
-          "searchable": true,
-          "mappedFolders": true,
-          "comments": true
-        }
-      },
       "capabilities": {
         "canWrite": true,
         "canDelete": true,
@@ -44,5 +33,17 @@ Content-Type: application/json
   "pageNumber": 0,
   "pageSize": 50,
   "numberOfElements": 1,
-  "total": 1
+  "total": 1,
+  "repositories": {
+    "design-flat": {
+      "name": "Git Flat",
+      "type": "repo-git",
+      "features": {
+        "branches": true,
+        "searchable": true,
+        "mappedFolders": true,
+        "comments": true
+      }
+    }
+  }
 }

@@ -289,7 +289,7 @@ const project = (status: string) => ({
     status,
     repository: 'design',
     branch: workspace.branch,
-    repositoryInfo: { id: 'design', name: 'Design', features: { branches: true } },
+    repositoryInfo: { name: 'Design', features: { branches: true } },
 })
 
 /** A message of the linter about a field of the table. */

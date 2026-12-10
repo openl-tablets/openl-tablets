@@ -327,7 +327,7 @@ export const ProjectsTree = ({
         const meta = new Map<string, { name?: string | undefined, type?: string | undefined }>()
         for (const project of projects ?? []) {
             if (project.repositoryInfo) {
-                meta.set(project.repositoryInfo.id, project.repositoryInfo)
+                meta.set(project.repository, project.repositoryInfo)
             }
         }
         for (const repo of repositories) {

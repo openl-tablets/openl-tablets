@@ -12,17 +12,6 @@ Content-Type: application/json
       "modifiedAt": "*",
       "revision": "*",
       "comment": "Project is created.",
-      "repositoryInfo": {
-        "id": "design",
-        "name": "H2",
-        "type": "repo-jdbc",
-        "features": {
-          "branches": false,
-          "searchable": false,
-          "mappedFolders": false,
-          "comments": true
-        }
-      },
       "capabilities": {
         "canDelete": true,
         "canOpen": true,
@@ -47,17 +36,6 @@ Content-Type: application/json
       "comment": "Project is created.",
       "branchDefault": true,
       "inDefaultBranch": true,
-      "repositoryInfo": {
-        "id": "design-flat",
-        "name": "Git Flat",
-        "type": "repo-git",
-        "features": {
-          "branches": true,
-          "searchable": true,
-          "mappedFolders": true,
-          "comments": true
-        }
-      },
       "capabilities": {
         "canDelete": true,
         "canOpen": true,
@@ -84,17 +62,6 @@ Content-Type: application/json
       "comment": "EPBDS-10682 Create project via rest",
       "branchDefault": true,
       "inDefaultBranch": true,
-      "repositoryInfo": {
-        "id": "design-non-flat",
-        "name": "Git Non Flat",
-        "type": "repo-git",
-        "features": {
-          "branches": true,
-          "searchable": true,
-          "mappedFolders": true,
-          "comments": true
-        }
-      },
       "capabilities": {
         "canDelete": true,
         "canOpen": true,
@@ -121,17 +88,6 @@ Content-Type: application/json
       "comment": "EPBDS-10682 Create project via rest",
       "branchDefault": true,
       "inDefaultBranch": true,
-      "repositoryInfo": {
-        "id": "design-non-flat",
-        "name": "Git Non Flat",
-        "type": "repo-git",
-        "features": {
-          "branches": true,
-          "searchable": true,
-          "mappedFolders": true,
-          "comments": true
-        }
-      },
       "capabilities": {
         "canDelete": true,
         "canOpen": true,
@@ -158,17 +114,6 @@ Content-Type: application/json
       "comment": "EPBDS-10682 Update project via rest",
       "branchDefault": true,
       "inDefaultBranch": true,
-      "repositoryInfo": {
-        "id": "design-non-flat",
-        "name": "Git Non Flat",
-        "type": "repo-git",
-        "features": {
-          "branches": true,
-          "searchable": true,
-          "mappedFolders": true,
-          "comments": true
-        }
-      },
       "capabilities": {
         "canDelete": true,
         "canOpen": true,
@@ -186,5 +131,37 @@ Content-Type: application/json
   "pageNumber": 2,
   "pageSize": 5,
   "numberOfElements": 5,
-  "total": 15
+  "total": 15,
+  "repositories": {
+    "design": {
+      "name": "H2",
+      "type": "repo-jdbc",
+      "features": {
+        "branches": false,
+        "searchable": false,
+        "mappedFolders": false,
+        "comments": true
+      }
+    },
+    "design-flat": {
+      "name": "Git Flat",
+      "type": "repo-git",
+      "features": {
+        "branches": true,
+        "searchable": true,
+        "mappedFolders": true,
+        "comments": true
+      }
+    },
+    "design-non-flat": {
+      "name": "Git Non Flat",
+      "type": "repo-git",
+      "features": {
+        "branches": true,
+        "searchable": true,
+        "mappedFolders": true,
+        "comments": true
+      }
+    }
+  }
 }

@@ -16,17 +16,6 @@ Content-Type: application/json
       "repository": "design-flat",
       "branchDefault": true,
       "inDefaultBranch": true,
-      "repositoryInfo": {
-        "id": "design-flat",
-        "name": "Git Flat",
-        "type": "repo-git",
-        "features": {
-          "branches": true,
-          "searchable": true,
-          "mappedFolders": true,
-          "comments": true
-        }
-      },
       "capabilities": {
         "canOpen": true,
         "canDelete": true,
@@ -52,17 +41,6 @@ Content-Type: application/json
       "repository": "design-flat",
       "branchDefault": true,
       "inDefaultBranch": true,
-      "repositoryInfo": {
-        "id": "design-flat",
-        "name": "Git Flat",
-        "type": "repo-git",
-        "features": {
-          "branches": true,
-          "searchable": true,
-          "mappedFolders": true,
-          "comments": true
-        }
-      },
       "capabilities": {
         "canOpen": true,
         "canDelete": true,
@@ -79,5 +57,17 @@ Content-Type: application/json
   "pageNumber": 0,
   "pageSize": 50,
   "numberOfElements": 2,
-  "total": 2
+  "total": 2,
+  "repositories": {
+    "design-flat": {
+      "name": "Git Flat",
+      "type": "repo-git",
+      "features": {
+        "branches": true,
+        "searchable": true,
+        "mappedFolders": true,
+        "comments": true
+      }
+    }
+  }
 }

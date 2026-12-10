@@ -102,3 +102,8 @@ OpenL Studio filters by the exact name of a branch, as listed for the developers
   `GET /rest/projects/{projectId}?include=status` does. A `compileStatus` in a project leaves out `projectId`,
   `branch`, `revision` and `lastModifiedBy`: read the `id`, `branch`, `revision`, `modifiedBy` and `modifiedAt` of the
   project. The status that the WebSocket channels push keeps them.
+* **The projects API describes each repository once.** `repositoryInfo` leaves out `id`, which the `repository` of the
+  project tells. The projects of `GET /rest/projects` carry no `repositoryInfo`: the page describes each of their
+  repositories once in `repositories`, keyed by the `repository` the projects name, such as
+  `"repositories": {"design": {"name": "Design", "type": "repo-git", "features": {...}}}`. A local project is stored in
+  none of them. `GET /rest/projects/{projectId}` keeps `repositoryInfo` in the project.

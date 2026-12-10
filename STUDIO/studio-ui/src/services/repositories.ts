@@ -73,6 +73,7 @@ export async function getProjects(
         pageSize: response?.pageSize ?? query.size ?? 0,
         numberOfElements: response?.numberOfElements ?? response?.content?.length ?? 0,
         total: response?.total,
+        repositories: response?.repositories,
         projectIndexHealth: response?.projectIndexHealth,
     }
 }

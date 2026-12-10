@@ -1,6 +1,8 @@
 import { getProjects } from './repositories'
 import { queryClient, READ_TRUST_MS } from './queryClient'
+import { ProjectStatus } from '../constants/project'
 import type { Project, ProjectIndexHealth } from '../types/projects'
+import type { RepositoryInfo } from '../types/repositories'
 import type { ProjectStatusUpdate } from './projectStatus'
 
 /**
@@ -46,7 +48,7 @@ const readIndex = async (): Promise<KeptIndex> => {
         { throwError: true, suppressErrorPages: true }
     )
     const index = {
-        projects: page.content,
+        projects: page.content.map(project => withRepository(project, page.repositories)),
         // Each project carries its own status, which names no project: the project's id keys it
         statuses: page.content.flatMap(project => (project.compileStatus
             ? [{ ...project.compileStatus, projectId: project.id }]
@@ -55,6 +57,15 @@ const readIndex = async (): Promise<KeptIndex> => {
         shows,
     }
     return shows === changes ? index : readIndex().catch(() => index)
+}
+
+/**
+ * The project with the repository it is stored in, which the page tells once for all of its projects. A local project
+ * is stored in none, even when it names the id of a repository.
+ */
+const withRepository = (project: Project, repositories: Record<string, RepositoryInfo> | undefined): Project => {
+    const repositoryInfo = project.status === ProjectStatus.Local ? undefined : repositories?.[project.repository]
+    return repositoryInfo ? { ...project, repositoryInfo } : project
 }
 
 /**

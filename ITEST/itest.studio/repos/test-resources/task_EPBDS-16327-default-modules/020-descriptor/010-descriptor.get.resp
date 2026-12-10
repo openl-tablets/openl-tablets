@@ -43,7 +43,6 @@ Content-Type: application/json
   "branchDefault": true,
   "inDefaultBranch": true,
   "repositoryInfo": {
-    "id": "design-flat",
     "name": "Git Flat",
     "type": "repo-git",
     "features": {

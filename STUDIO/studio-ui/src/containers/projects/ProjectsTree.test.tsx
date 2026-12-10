@@ -399,7 +399,7 @@ describe('ProjectsTree', () => {
                     name: 'Alpha',
                     repository: 'design',
                     status: ProjectStatus.Closed,
-                    repositoryInfo: { id: 'design', name: 'Design', type: 'repo-jdbc' },
+                    repositoryInfo: { name: 'Design', type: 'repo-jdbc' },
                 },
             ] as unknown as Project[],
             statuses: [],
@@ -1281,7 +1281,7 @@ describe('ProjectsTree', () => {
 
     it('keeps to the default branches until a branch is picked', async () => {
         localStorage.setItem('openl.projects.grouping', JSON.stringify(['', '', '']))
-        const git = { id: 'design', name: 'Design', features: { branches: true, searchable: true, mappedFolders: false } }
+        const git = { name: 'Design', features: { branches: true, searchable: true, mappedFolders: false } }
         const branched = [
             { id: 'p1', name: 'Alpha', repository: 'design', status: ProjectStatus.Closed, branch: 'main', inDefaultBranch: true, repositoryInfo: git },
             { id: 'p3', name: 'Gamma', repository: 'design', status: ProjectStatus.Closed, branch: 'feature/x', repositoryInfo: git },
@@ -1648,7 +1648,7 @@ describe('ProjectsTree', () => {
     })
 
     it('offers no tag that only a project the tree hides carries', async () => {
-        const git = { id: 'design', name: 'Design', features: { branches: true, searchable: true, mappedFolders: false } }
+        const git = { name: 'Design', features: { branches: true, searchable: true, mappedFolders: false } }
         const branched = [
             { id: 'p1', name: 'Alpha', repository: 'design', status: ProjectStatus.Closed, branch: 'main', inDefaultBranch: true, repositoryInfo: git, tags: { Domain: 'Policy' } },
             { id: 'p3', name: 'Gamma', repository: 'design', status: ProjectStatus.Closed, branch: 'feature/x', repositoryInfo: git, tags: { Hidden: '123' } },

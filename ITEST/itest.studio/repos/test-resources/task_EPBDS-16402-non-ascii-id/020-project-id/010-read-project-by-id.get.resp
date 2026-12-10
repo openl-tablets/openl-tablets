@@ -11,7 +11,6 @@ Content-Type: application/json
   "revision": "*",
   "comment": "Create a project whose name is not US-ASCII",
   "repositoryInfo": {
-    "id": "design",
     "name": "H2",
     "type": "repo-jdbc",
     "features": {

@@ -35142,10 +35142,6 @@ Content-Type: application/json
           "features": {
             "$ref": "#/components/schemas/RepositoryFeatures"
           },
-          "id": {
-            "type": "string",
-            "description": "***"
-          },
           "name": {
             "type": "string",
             "description": "***"
@@ -35162,10 +35158,6 @@ Content-Type: application/json
           "features": {
             "$ref": "#/components/schemas/RepositoryFeatures_Detailed"
           },
-          "id": {
-            "type": "string",
-            "description": "***"
-          },
           "name": {
             "type": "string",
             "description": "***"
@@ -35181,10 +35173,6 @@ Content-Type: application/json
         "properties": {
           "features": {
             "$ref": "#/components/schemas/RepositoryFeatures_Full"
-          },
-          "id": {
-            "type": "string",
-            "description": "***"
           },
           "name": {
             "type": "string",
@@ -36070,6 +36058,13 @@ Content-Type: application/json
             "type": "object",
             "additionalProperties": {
               "$ref": "#/components/schemas/IndexHealth_Full"
+            },
+            "description": "***"
+          },
+          "repositories": {
+            "type": "object",
+            "additionalProperties": {
+              "$ref": "#/components/schemas/ProjectRepositoryModel_Full"
             },
             "description": "***"
           },

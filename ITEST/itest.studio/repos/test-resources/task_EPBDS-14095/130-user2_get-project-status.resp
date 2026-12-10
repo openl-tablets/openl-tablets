@@ -16,17 +16,6 @@ Content-Type: application/json
       },
       "revision": "4",
       "comment": "Project EPBDS-14095 is created.",
-      "repositoryInfo": {
-        "id": "design",
-        "name": "H2",
-        "type": "repo-jdbc",
-        "features": {
-          "branches": false,
-          "searchable": false,
-          "mappedFolders": false,
-          "comments": true
-        }
-      },
       "capabilities": {
         "canClose": true,
         "canCompare": true,
@@ -44,17 +33,6 @@ Content-Type: application/json
       "modifiedAt": "*",
       "revision": "*",
       "comment": "Project is created.",
-      "repositoryInfo": {
-        "id": "design",
-        "name": "H2",
-        "type": "repo-jdbc",
-        "features": {
-          "branches": false,
-          "searchable": false,
-          "mappedFolders": false,
-          "comments": true
-        }
-      },
       "capabilities": {
         "canOpen": true,
         "canDelete": true,
@@ -73,17 +51,6 @@ Content-Type: application/json
       "modifiedAt": "*",
       "revision": "*",
       "comment": "Project is created.",
-      "repositoryInfo": {
-        "id": "design",
-        "name": "H2",
-        "type": "repo-jdbc",
-        "features": {
-          "branches": false,
-          "searchable": false,
-          "mappedFolders": false,
-          "comments": true
-        }
-      },
       "capabilities": {
         "canOpen": true,
         "canDelete": true,
@@ -97,5 +64,17 @@ Content-Type: application/json
   "pageNumber": 0,
   "pageSize": 50,
   "numberOfElements": 3,
-  "total": 3
+  "total": 3,
+  "repositories": {
+    "design": {
+      "name": "H2",
+      "type": "repo-jdbc",
+      "features": {
+        "branches": false,
+        "searchable": false,
+        "mappedFolders": false,
+        "comments": true
+      }
+    }
+  }
 }
