@@ -2,6 +2,7 @@ package org.openl.rules.calc;
 
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import static org.openl.gen.ByteCodeAnnotations.list;
 import static org.openl.gen.ByteCodeAnnotations.map;
@@ -115,6 +116,32 @@ class SpreadsheetResultBeanByteCodeGeneratorTest {
 
         assertEquals(0, generatedClass.getMethod("getStep0").invoke(bean));
         assertEquals(count - 1, generatedClass.getMethod("getStep" + (count - 1)).invoke(bean));
+    }
+
+    /**
+     * A spreadsheet result is converted to its bean through the {@code valueOf} of the bean, which a class without
+     * it lacks.
+     */
+    @Test
+    void createsTheBeanOfASpreadsheetResult() throws Exception {
+        var fields = List.of(new FieldDescription(Integer.class.getCanonicalName(), "Count", null, null, null));
+        var byteCode = SpreadsheetResultBeanByteCodeGenerator.byteCode("org.openl.generated.CreatedBean", fields);
+        var generatedClass = new GeneratedClassLoader().define(byteCode);
+        var columns = new String[]{"Value"};
+        var rows = new String[]{"Count"};
+        var result = new SpreadsheetResult(new Object[][]{{7}},
+                rows,
+                columns,
+                rows,
+                columns,
+                SpreadsheetResult.buildFieldsCoordinates2(columns, rows, columns, rows));
+
+        for (var i = 0; i < 2; i++) {
+            var bean = CustomSpreadsheetResultOpenClass.createBean(generatedClass, result, null);
+            assertEquals(7, generatedClass.getMethod("getCount").invoke(bean));
+        }
+        assertThrows(IllegalStateException.class,
+                () -> CustomSpreadsheetResultOpenClass.createBean(String.class, result, null));
     }
 
     private static final class GeneratedClassLoader extends ClassLoader {

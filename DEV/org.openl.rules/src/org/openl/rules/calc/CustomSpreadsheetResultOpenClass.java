@@ -6,6 +6,7 @@ import static org.openl.rules.calc.ASpreadsheetField.createFieldName;
 
 import java.lang.reflect.Array;
 import java.lang.reflect.InvocationTargetException;
+import java.lang.reflect.Method;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
@@ -627,12 +628,24 @@ public class CustomSpreadsheetResultOpenClass extends ADynamicClass implements M
 
     public static Object createBean(Class<?> clazz, SpreadsheetResult spreadsheetResult, SpreadsheetResultBeanPropertyNamingStrategy namingStrategy) {
         try {
-            var method = clazz.getMethod("valueOf", SpreadsheetResult.class, BiFunction.class);
-            return method.invoke(null, spreadsheetResult, new BeanValueConvertor(spreadsheetResult, namingStrategy));
-        } catch (IllegalAccessException | NoSuchMethodException | InvocationTargetException e) {
+            return VALUE_OF.get(clazz)
+                    .invoke(null, spreadsheetResult, new BeanValueConvertor(spreadsheetResult, namingStrategy));
+        } catch (IllegalAccessException | InvocationTargetException e) {
             throw new IllegalStateException(e);
         }
     }
+
+    /** The {@code valueOf} method of each bean class, looked up once. */
+    private static final ClassValue<Method> VALUE_OF = new ClassValue<>() {
+        @Override
+        protected Method computeValue(Class<?> type) {
+            try {
+                return type.getMethod("valueOf", SpreadsheetResult.class, BiFunction.class);
+            } catch (NoSuchMethodException e) {
+                throw new IllegalStateException(e);
+            }
+        }
+    };
 
     /**
      * Converts the values of a spreadsheet result to the types of the bean properties.
