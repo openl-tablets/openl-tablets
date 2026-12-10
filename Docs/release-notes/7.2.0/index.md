@@ -642,6 +642,7 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
   to copy into failed to load once; the failure is now reported and the list is read again at the next opening.
 * Fixed the From template step of the Create project dialog showing an empty list, with no explanation, when the project
   templates failed to load; the failure is now reported.
+* Fixed the highlight of a step in the trace ending too early when the same step was jumped to twice in a row.
 
 ### OpenL Rule Services
 
