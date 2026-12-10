@@ -38,7 +38,8 @@ function conflictedFiles(details: Types.ConflictDetailsResponse): string[] {
 
 /**
  * A conflicted file by the path the agent names it: as the conflicts list it, or by its path within the project,
- * which an agent takes from the other file tools and Studio does not find.
+ * which an agent takes from the other file tools and Studio does not find. A path within the project that several
+ * projects of the merge hold is refused with the files it names.
  */
 function conflictedPath(files: string[], path: string): string {
     if (files.length === 0 || files.includes(path)) {
@@ -47,6 +48,10 @@ function conflictedPath(files: string[], path: string): string {
     const within = files.filter((file) => file.endsWith(`/${path.replace(/^\/+/, '')}`))
     if (within.length === 1) {
         return within[0]
+    }
+    if (within.length > 1) {
+        throw new ProtocolError(ProtocolErrorCode.InvalidParams,
+            `'${path}' names ${within.length} conflicted files of the pending merge: ${within.join(', ')}. Name one as written here.`)
     }
     throw new ProtocolError(ProtocolErrorCode.InvalidParams,
         `'${path}' is no conflicted file of the pending merge; the conflicted files are ${files.join(', ')}.`)

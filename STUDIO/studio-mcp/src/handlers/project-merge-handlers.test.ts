@@ -404,6 +404,21 @@ describe('project branch and merge handlers', () => {
                     'Rating/rules/config.txt.')
         })
 
+        it('is refused with the files it names for a path several projects of the merge hold', async () => {
+            const conflicts = availability(true)
+            harness.mockHttp.onGet('/projects/p1/merge/conflicts').reply(200, {
+                ...conflicts,
+                conflictGroups: [...conflicts.conflictGroups, { projectName: 'Bank', files: ['Bank/rules/config.txt'] }],
+            })
+
+            await expect(executeTool('read_merge_conflict', {
+                projectId: 'p1',
+                path: 'rules/config.txt',
+                side: 'OURS',
+            }, harness.client)).rejects.toThrow("'rules/config.txt' names 2 conflicted files of the pending merge: "
+                + 'Rating/rules/config.txt, Bank/rules/config.txt. Name one as written here.')
+        })
+
         it('is refused when fileAvailability marks that it holds no file', async () => {
             harness.mockHttp.onGet('/projects/p1/merge/conflicts').reply(200, availability(true, false))
 

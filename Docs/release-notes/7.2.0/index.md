@@ -550,6 +550,8 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
   thousands of characters.
 * Fixed the built-in MCP server writing to its log a token sent in the Authorization header without a scheme when OpenL
   Studio refused it.
+* Fixed the built-in MCP server refusing a conflicted file named by its path within the project, which several projects
+  of the merge hold, as no conflicted file instead of listing the files it names.
 
 ### OpenL Rule Services
 
