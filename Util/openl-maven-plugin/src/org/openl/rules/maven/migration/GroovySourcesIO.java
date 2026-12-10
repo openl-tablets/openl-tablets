@@ -2,6 +2,9 @@ package org.openl.rules.maven.migration;
 
 import java.io.IOException;
 import java.io.UncheckedIOException;
+import java.nio.ByteBuffer;
+import java.nio.charset.CharacterCodingException;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
@@ -52,16 +55,31 @@ final class GroovySourcesIO {
      */
     private static boolean rewrite(Path sourceFolder, Path file, UnaryOperator<String> transform) {
         try {
-            var original = Files.readString(file);
+            var bytes = Files.readAllBytes(file);
+            var charset = isUtf8(bytes) ? StandardCharsets.UTF_8 : StandardCharsets.ISO_8859_1;
+            var original = new String(bytes, charset);
             var migrated = transform.apply(original);
             if (migrated.equals(original)) {
                 return false;
             }
             log.info("Migrate {}", sourceFolder.relativize(file));
-            Files.writeString(file, migrated);
+            Files.writeString(file, migrated, charset);
             return true;
         } catch (IOException e) {
             throw new UncheckedIOException(e);
+        }
+    }
+
+    /**
+     * Checks whether the bytes are UTF-8 text. A file in another encoding is read byte by byte, so the text the
+     * transform leaves is written back with the same bytes.
+     */
+    private static boolean isUtf8(byte[] bytes) {
+        try {
+            StandardCharsets.UTF_8.newDecoder().decode(ByteBuffer.wrap(bytes));
+            return true;
+        } catch (CharacterCodingException e) {
+            return false;
         }
     }
 }

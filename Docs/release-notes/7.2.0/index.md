@@ -538,3 +538,5 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
   `src/main/openl/rules-deploy.xml` has empty publishers, or for an OpenL dependency in test or provided scope.
 * Fixed the OpenL Maven Plugin packaging into a deployment a dependent project whose archive holds an entry that leads
   out of its folder.
+* Fixed `openl:migrate` failing with `MalformedInputException` on a Groovy script saved in an encoding other than UTF-8;
+  the script keeps its encoding.
