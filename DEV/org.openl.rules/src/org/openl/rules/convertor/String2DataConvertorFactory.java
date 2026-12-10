@@ -104,9 +104,15 @@ public final class String2DataConvertorFactory {
         return convertor.parse(data, null);
     }
 
-    @SuppressWarnings({"unchecked", "rawtypes"})
-    public static synchronized <T> IString2DataConvertor<T> getConvertor(Class<T> clazz) {
+    @SuppressWarnings("unchecked")
+    public static <T> IString2DataConvertor<T> getConvertor(Class<T> clazz) {
+        // The common converters never change, so they are read without the lock
+        var common = (IString2DataConvertor<T>) convertors.get(clazz);
+        return common != null ? common : getCachedConvertor(clazz);
+    }
 
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    private static synchronized <T> IString2DataConvertor<T> getCachedConvertor(Class<T> clazz) {
         if (convertorsCache.containsKey(clazz)) {
             return convertorsCache.get(clazz);
         }
