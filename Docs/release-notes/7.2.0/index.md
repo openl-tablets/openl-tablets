@@ -567,6 +567,8 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
   page; the error is told over the list, which is read again.
 * Fixed a failed read or CSV export of the audit log replacing the Audit Log page with an error page; the failure is
   told over the page, which keeps its filters.
+* Fixed a refused read or change of the access rights of a project, such as of a project deleted meanwhile, replacing
+  the project page with an error page instead of telling it in the Access panel or the Add Access dialog.
 
 ### OpenL Rule Services
 

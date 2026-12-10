@@ -1,6 +1,9 @@
-import apiCall, { asArray } from './apiCall'
+import apiCall, { asArray, LOCAL_LOAD_API_OPTIONS } from './apiCall'
 import { Role } from '../constants'
 import { jsonRequest } from './requests'
+
+// The access of a project is read and changed from its page and the Add Access dialog, which tell a failure
+// themselves, so none of them gives way to an error page.
 
 interface AclSubject {
     sid: string
@@ -26,7 +29,7 @@ export async function getProjectAcl(projectId: string, options?: { inherited?: b
     const response = (await apiCall(
         `/acls/projects/${encodeURIComponent(projectId)}${inherited}`,
         undefined,
-        { throwError: true }
+        LOCAL_LOAD_API_OPTIONS
     )) as AclProjectRule[]
     return asArray<AclProjectRule>(response).map(rule => ({ role: rule.role, source: rule.source, sub: rule.sid }))
 }
@@ -45,7 +48,7 @@ export async function searchProjectAclSubjects(
     const response = await apiCall(
         `/acls/projects/${encodeURIComponent(projectId)}/subjects?${params}`,
         undefined,
-        { throwError: true }
+        LOCAL_LOAD_API_OPTIONS
     )
     return asArray<string>(response)
 }
@@ -58,7 +61,7 @@ export async function setProjectAcl(projectId: string, sid: string, role: Role, 
     await apiCall(
         `/acls/projects/${encodeURIComponent(projectId)}?sid=${encodeURIComponent(sid)}&principal=${principal}`,
         jsonRequest('PUT', { role }),
-        { throwError: true }
+        LOCAL_LOAD_API_OPTIONS
     )
 }
 
@@ -67,6 +70,6 @@ export async function removeProjectAcl(projectId: string, sid: string, principal
     await apiCall(
         `/acls/projects/${encodeURIComponent(projectId)}?sid=${encodeURIComponent(sid)}&principal=${principal}`,
         { method: 'DELETE' },
-        { throwError: true }
+        LOCAL_LOAD_API_OPTIONS
     )
 }

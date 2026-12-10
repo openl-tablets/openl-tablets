@@ -1,8 +1,10 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import apiCall from './apiCall'
-import { getProjectAcl, searchProjectAclSubjects } from './acl'
+import { getProjectAcl, removeProjectAcl, searchProjectAclSubjects, setProjectAcl } from './acl'
+import { Role } from '../constants'
 
-vi.mock('./apiCall', () => ({
+vi.mock('./apiCall', async importOriginal => ({
+    ...await importOriginal<typeof import('./apiCall')>(),
     default: vi.fn(),
     asArray: (value: unknown) => Array.isArray(value) ? value : [],
 }))
@@ -21,7 +23,7 @@ describe('acl service', () => {
         expect(apiCall).toHaveBeenCalledWith(
             '/acls/projects/abc%3D/subjects?principal=true&search=ja&pageSize=7',
             undefined,
-            { throwError: true }
+            { throwError: true, suppressErrorPages: true }
         )
     })
 
@@ -38,7 +40,25 @@ describe('acl service', () => {
         expect(apiCall).toHaveBeenCalledWith(
             '/acls/projects/abc%3D?inherited=true',
             undefined,
-            { throwError: true }
+            { throwError: true, suppressErrorPages: true }
+        )
+    })
+
+    it('grants and revokes a role, leaving a refusal to the screen that asked', async () => {
+        vi.mocked(apiCall).mockResolvedValue(true)
+
+        await setProjectAcl('abc=', 'qa team', Role.VIEWER, false)
+        await removeProjectAcl('abc=', 'jane', true)
+
+        expect(apiCall).toHaveBeenCalledWith(
+            '/acls/projects/abc%3D?sid=qa%20team&principal=false',
+            expect.objectContaining({ method: 'PUT' }),
+            { throwError: true, suppressErrorPages: true }
+        )
+        expect(apiCall).toHaveBeenCalledWith(
+            '/acls/projects/abc%3D?sid=jane&principal=true',
+            { method: 'DELETE' },
+            { throwError: true, suppressErrorPages: true }
         )
     })
 })
