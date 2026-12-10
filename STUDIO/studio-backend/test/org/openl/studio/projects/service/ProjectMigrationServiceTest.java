@@ -539,10 +539,10 @@ class ProjectMigrationServiceTest {
     }
 
     private static FileNode file(String name) {
-        return FileNode.builder().path(name).name(name).build();
+        return FileNode.builder().path(name).build();
     }
 
     private static FolderNode folder(String name) {
-        return FolderNode.builder().path(name).name(name).build();
+        return FolderNode.builder().path(name).build();
     }
 }

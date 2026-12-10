@@ -5,7 +5,6 @@ Content-Type: application/json
   "content": [
     {
       "revisionNo": "*",
-      "shortRevisionNo": "*",
       "createdAt": "*",
       "fullComment": "Merge branch 'EPBDS-15439_MergeWithoutConflicts_two' into EPBDS-15439_MergeWithoutConflicts_one",
       "author": {
@@ -17,7 +16,6 @@ Content-Type: application/json
     },
     {
       "revisionNo": "*",
-      "shortRevisionNo": "*",
       "createdAt": "*",
       "fullComment": "EPBDS-15439 Save changes in branch two",
       "author": {
@@ -29,7 +27,6 @@ Content-Type: application/json
     },
     {
       "revisionNo": "*",
-      "shortRevisionNo": "*",
       "createdAt": "*",
       "fullComment": "Project EPBDS-15439 is created.",
       "author": {

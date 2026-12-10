@@ -4,24 +4,18 @@ Content-Type: application/json
 [
   {
     "path": "Added.txt",
-    "name": "Added.txt",
     "type": "file",
-    "extension": "txt",
     "size": -1
   },
   {
     "path": "Main.xlsx",
-    "name": "Main.xlsx",
     "type": "file",
-    "extension": "xlsx",
     "size": -1
   },
   {
     "path": "rules.xml",
-    "name": "rules.xml",
     "hidden": true,
     "type": "file",
-    "extension": "xml",
     "size": -1
   }
 ]

@@ -34,7 +34,7 @@ const editedInPlace = (): void => {
 /** Answers the metadata of a file of project p1, with its version in the ETag header. */
 const answerMeta = (path: string, size: number): void => {
     harness.mockHttp.onGet(`/projects/p1/files/${path}`, { params: expect.objectContaining({ view: 'meta' }) })
-        .reply(200, { path, name: path.split('/').at(-1), type: 'file', size }, { etag: '"v1"' })
+        .reply(200, { path, type: 'file', size }, { etag: '"v1"' })
 }
 
 describe('openl_read_project_file', () => {
@@ -174,7 +174,7 @@ describe('openl_read_project_file', () => {
 
     it('answers a path the metadata names a folder with a link to its archive', async () => {
         harness.mockHttp.onGet('/projects/p1/files/rules', { params: { view: 'meta' } })
-            .reply(200, { path: 'rules', name: 'rules', type: 'folder' })
+            .reply(200, { path: 'rules', type: 'folder' })
         authenticating()
 
         await executeTool('read_project_file', { projectId: 'p1', path: 'rules' }, harness.client)
@@ -552,7 +552,7 @@ describe('delete, search, copy and move', () => {
     })
 
     it('openl_search_project_files builds the query body and returns matches', async () => {
-        const nodes = [{ path: 'rules/config.xml', name: 'config.xml', type: 'file' }]
+        const nodes = [{ path: 'rules/config.xml', type: 'file' }]
         harness.mockHttp.onPost('/projects/p1/file-search', expect.objectContaining({ content: 'premium' }))
             .reply(200, nodes)
         harness.mockHttp.onPost('/projects/p1/file-search', expect.objectContaining({ type: 'FILE' })).reply(200, [])
@@ -647,9 +647,9 @@ describe('delete, search, copy and move', () => {
 
     it('openl_search_project_files from a folder without recursive answers the entries of that folder only', async () => {
         harness.mockHttp.onPost('/projects/p1/file-search').reply(200, [
-            { path: 'rules/Main.xlsx', name: 'Main.xlsx', type: 'file' },
-            { path: 'rules/old/Old.xlsx', name: 'Old.xlsx', type: 'file' },
-            { path: 'rules/old', name: 'old', type: 'folder' },
+            { path: 'rules/Main.xlsx', type: 'file' },
+            { path: 'rules/old/Old.xlsx', type: 'file' },
+            { path: 'rules/old', type: 'folder' },
         ])
 
         const result = await executeTool('search_project_files', {
@@ -664,7 +664,7 @@ describe('delete, search, copy and move', () => {
     })
 
     it('openl_search_project_files paginates the match set client-side (limit/offset)', async () => {
-        const nodes = Array.from({ length: 5 }, (_, i) => ({ path: `f${i}.xlsx`, name: `f${i}.xlsx`, type: 'file' }))
+        const nodes = Array.from({ length: 5 }, (_, i) => ({ path: `f${i}.xlsx`, type: 'file' }))
         harness.mockHttp.onPost('/projects/p1/file-search').reply(200, nodes)
 
         const page1 = textOf(await executeTool('search_project_files', {
@@ -672,18 +672,18 @@ describe('delete, search, copy and move', () => {
             pattern: '**/*.xlsx',
             limit: 2,
             offset: 0,
-            fields: 'name',
+            fields: 'path',
         }, harness.client))
         const page3 = textOf(await executeTool('search_project_files', {
             projectId: 'p1',
             pattern: '**/*.xlsx',
             limit: 2,
             offset: 4,
-            fields: 'name',
+            fields: 'path',
         }, harness.client))
 
-        expect(page1).toBe('5 matches; 1–2 below, the next page at offset=2.\n\n| name |\n| --- |\n| f0.xlsx |\n| f1.xlsx |')
-        expect(page3).toBe('5 matches; 5–5 below.\n\n| name |\n| --- |\n| f4.xlsx |')
+        expect(page1).toBe('5 matches; 1–2 below, the next page at offset=2.\n\n| path |\n| --- |\n| f0.xlsx |\n| f1.xlsx |')
+        expect(page3).toBe('5 matches; 5–5 below.\n\n| path |\n| --- |\n| f4.xlsx |')
     })
 
     it.each([
@@ -742,10 +742,10 @@ describe('delete, search, copy and move', () => {
 
     it('answers an ANCESTORS match larger than an inline text without its content', async () => {
         harness.mockHttp.onPost('/projects/p1/file-search').reply(200, [
-            { path: 'AGENTS.md', name: 'AGENTS.md', type: 'file', content: 'short' },
-            { path: '../AGENTS.md', name: 'AGENTS.md', type: 'file', content: 'x'.repeat(6_000) },
+            { path: 'AGENTS.md', type: 'file', content: 'short' },
+            { path: '../AGENTS.md', type: 'file', content: 'x'.repeat(6_000) },
             // 2,000 characters of 3 bytes each
-            { path: '../../AGENTS.md', name: 'AGENTS.md', type: 'file', content: '規'.repeat(2_000) },
+            { path: '../../AGENTS.md', type: 'file', content: '規'.repeat(2_000) },
         ])
 
         const result = await executeTool('search_project_files', {

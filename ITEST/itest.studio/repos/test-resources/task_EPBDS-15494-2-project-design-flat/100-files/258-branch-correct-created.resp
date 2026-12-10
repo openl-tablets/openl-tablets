@@ -4,8 +4,6 @@ Content-Type: application/json
 {
   "type": "file",
   "path": "branch-probe.dat",
-  "name": "branch-probe.dat",
-  "extension": "dat",
   "size": "*",
   "lastModified": "*"
 }

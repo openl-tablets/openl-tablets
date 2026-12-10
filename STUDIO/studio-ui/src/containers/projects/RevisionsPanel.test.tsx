@@ -107,8 +107,8 @@ vi.mock('antd', async () => {
 })
 
 const REVS: ProjectRevision[] = [
-    { revisionNo: 'abcdef1234', shortRevisionNo: 'abcdef1', createdAt: '2024-01-02T00:00:00Z', fullComment: 'Second', author: { displayName: 'jane' }, deleted: false, technicalRevision: false },
-    { revisionNo: '0987654321', shortRevisionNo: '0987654', createdAt: '2024-01-01T00:00:00Z', fullComment: 'First', author: { displayName: 'john' }, deleted: false, technicalRevision: false },
+    { revisionNo: 'abcdef1234', createdAt: '2024-01-02T00:00:00Z', fullComment: 'Second', author: { displayName: 'jane' }, deleted: false, technicalRevision: false },
+    { revisionNo: '0987654321', createdAt: '2024-01-01T00:00:00Z', fullComment: 'First', author: { displayName: 'john' }, deleted: false, technicalRevision: false },
 ]
 
 const page = (content: typeof REVS, total = content.length, pageSize = 20) => ({
@@ -344,7 +344,6 @@ describe('RevisionsPanel', () => {
         vi.mocked(getProjectRevisions).mockResolvedValue(page([
             {
                 revisionNo: 'technical123',
-                shortRevisionNo: 'technic',
                 createdAt: '2024-01-03T00:00:00Z',
                 fullComment: 'Technical update',
                 author: { displayName: 'system' },
@@ -478,7 +477,7 @@ describe('RevisionsPanel', () => {
     })
 
     it('lists a revision once when a commit made meanwhile brings it back on the next page', async () => {
-        const oldest: ProjectRevision = { ...REVS[1]!, revisionNo: '1111111111', shortRevisionNo: '1111111', fullComment: 'Initial' }
+        const oldest: ProjectRevision = { ...REVS[1]!, revisionNo: '1111111111', fullComment: 'Initial' }
         vi.mocked(getProjectRevisions).mockImplementation((_projectId, query) => Promise.resolve(query?.page === 1
             ? { ...page([REVS[1]!, oldest], 4, 2), pageNumber: 1 }
             : page([...REVS], 3, 2)))
@@ -517,7 +516,6 @@ describe('RevisionsPanel', () => {
         await act(async () => {
             stalePage.resolve(page([{
                 revisionNo: 'stale',
-                shortRevisionNo: 'stale',
                 createdAt: '2024-01-03T00:00:00Z',
                 fullComment: 'Stale page',
                 author: { displayName: 'old' },

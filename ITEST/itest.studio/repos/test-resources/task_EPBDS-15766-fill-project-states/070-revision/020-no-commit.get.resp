@@ -5,7 +5,6 @@ Content-Type: application/json
   "content": [
     {
       "revisionNo": "***",
-      "shortRevisionNo": "***",
       "createdAt": "***",
       "fullComment": "Fill tags from the project name templates",
       "author": {
@@ -17,7 +16,6 @@ Content-Type: application/json
     },
     {
       "revisionNo": "***",
-      "shortRevisionNo": "***",
       "createdAt": "***",
       "fullComment": "***",
       "author": {
@@ -29,7 +27,6 @@ Content-Type: application/json
     },
     {
       "revisionNo": "***",
-      "shortRevisionNo": "***",
       "createdAt": "***",
       "fullComment": "***",
       "author": {

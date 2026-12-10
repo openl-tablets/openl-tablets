@@ -302,7 +302,7 @@ class ProjectMetadataServiceTest {
         when(projectFileRootFactory.of(project)).thenReturn(root);
         var files = FileCriteriaQuery.builder().basePath("rules/Rating").extension("md").build();
         when(projectFilesService.getResources(root, files, true, FileViewMode.FLAT, null)).thenReturn(List.of(
-                FolderNode.builder().path("rules/Rating/Factors").name("Factors").basePath("rules/Rating").build(),
+                FolderNode.builder().path("rules/Rating/Factors").build(),
                 markdownFile("rules/Rating/Factors", "ageFactor.md"),
                 markdownFile("rules/Rating/Premium", "base.md"),
                 markdownFile("rules/Rating", "premium.md"),
@@ -323,7 +323,7 @@ class ProjectMetadataServiceTest {
     }
 
     private static FileNode markdownFile(String folder, String name) {
-        return FileNode.builder().path(folder + "/" + name).name(name).basePath(folder).extension("md").build();
+        return FileNode.builder().path(folder + "/" + name).build();
     }
 
     private static PropertyDefinitionView property(List<PropertyDefinitionView> properties, String name) {

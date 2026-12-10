@@ -21,9 +21,6 @@ public record ProjectRevision(
         @Parameter(description = "Revision number", required = true)
         String revisionNo,
 
-        @Parameter(description = "Short revision number")
-        String shortRevisionNo,
-
         @Parameter(description = "Creation date-time", required = true)
         ZonedDateTime createdAt,
 

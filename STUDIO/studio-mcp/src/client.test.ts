@@ -572,17 +572,17 @@ describe('OpenLClient', () => {
         })
 
         it('POSTs the FileSearchQuery body and returns the FsNode array', async () => {
-            const nodes = [{ path: 'rules/M.xlsx', name: 'M.xlsx', type: 'file' }]
+            const nodes = [{ path: 'rules/M.xlsx', type: 'file' }]
             mockHttp.onPost('/projects/p1/file-search').reply(200, nodes)
 
             const res = await client.searchProjectFiles(
                 'p1',
                 { pattern: '**/*.xlsx', content: 'premium', type: 'FILE' },
-                { branch: 'main', fields: 'path,name' }
+                { branch: 'main', fields: 'path,type' }
             )
 
             expect(bodyOf(mockHttp.history.post[0])).toEqual({ pattern: '**/*.xlsx', content: 'premium', type: 'FILE' })
-            expect(mockHttp.history.post[0].params).toMatchObject({ branch: 'main', fields: 'path,name' })
+            expect(mockHttp.history.post[0].params).toMatchObject({ branch: 'main', fields: 'path,type' })
             expect(res).toEqual(nodes)
         })
 
@@ -616,8 +616,8 @@ describe('OpenLClient', () => {
 
         describe('getProjectAgentContext', () => {
             const ancestorsNodes = [
-                { path: 'foo/Project-1/AGENTS.md', name: 'AGENTS.md', type: 'file', basePath: 'foo/Project-1', size: 7, lastModified: '2026-06-12T10:47:05Z', content: 'project' },
-                { path: 'foo/AGENTS.md', name: 'AGENTS.md', type: 'file', basePath: 'foo', size: 0, lastModified: '2026-06-12T10:47:06Z' },
+                { path: 'foo/Project-1/AGENTS.md', type: 'file', size: 7, lastModified: '2026-06-12T10:47:05Z', content: 'project' },
+                { path: 'foo/AGENTS.md', type: 'file', size: 0, lastModified: '2026-06-12T10:47:06Z' },
             ]
 
             it('issues a fixed ANCESTORS search from AGENTS.md and returns path+content nearest-first', async () => {

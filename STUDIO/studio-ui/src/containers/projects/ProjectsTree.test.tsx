@@ -295,9 +295,9 @@ describe('ProjectsTree', () => {
         Object.assign(room, { height: 0, width: 0 })
         vi.mocked(getProjectIndex).mockResolvedValue({ projects, statuses: [], projectIndexHealth: {} })
         vi.mocked(getProjectFiles).mockResolvedValue([
-            { path: 'rules', name: 'rules', basePath: '', type: 'folder' },
-            { path: 'rules/Main.xlsx', name: 'Main.xlsx', basePath: 'rules', type: 'file', size: 12_800 },
-            { path: 'rules.xml', name: 'rules.xml', basePath: '', type: 'file', size: 1536 },
+            { path: 'rules', type: 'folder' },
+            { path: 'rules/Main.xlsx', type: 'file', size: 12_800 },
+            { path: 'rules.xml', type: 'file', size: 1536 },
         ])
         vi.mocked(getProject).mockResolvedValue({ id: 'p1', name: 'Alpha', compileStatus: { pendingChanges: { files: [] } } } as never)
     })
@@ -465,8 +465,8 @@ describe('ProjectsTree', () => {
 
     it('picks a hidden file a link names as soon as the hidden files are shown', async () => {
         vi.mocked(getProjectFiles).mockResolvedValue([
-            { path: 'rules.xml', name: 'rules.xml', basePath: '', type: 'file', hidden: true },
-            { path: 'Main.xlsx', name: 'Main.xlsx', basePath: '', type: 'file' },
+            { path: 'rules.xml', type: 'file', hidden: true },
+            { path: 'Main.xlsx', type: 'file' },
         ])
         localStorage.setItem('openl.projects.grouping', JSON.stringify(['[Repository]', '', '']))
         Object.assign(room, { height: 300, width: 200 })
@@ -622,10 +622,10 @@ describe('ProjectsTree', () => {
 
     it('leaves the hidden files of a project out until Show Hidden Files is on, reading nothing again', async () => {
         vi.mocked(getProjectFiles).mockResolvedValue([
-            { path: 'rules', name: 'rules', basePath: '', type: 'folder' },
-            { path: 'rules/Main.xlsx', name: 'Main.xlsx', basePath: 'rules', type: 'file' },
-            { path: 'rules.xml', name: 'rules.xml', basePath: '', type: 'file', hidden: true },
-            { path: 'pom.xml', name: 'pom.xml', basePath: '', type: 'file', hidden: true },
+            { path: 'rules', type: 'folder' },
+            { path: 'rules/Main.xlsx', type: 'file' },
+            { path: 'rules.xml', type: 'file', hidden: true },
+            { path: 'pom.xml', type: 'file', hidden: true },
         ])
         localStorage.setItem('openl.projects.grouping', JSON.stringify(['', '', '']))
         await renderTree()
@@ -790,10 +790,10 @@ describe('ProjectsTree', () => {
     it('marks a folder holding only added files as added, and one that also holds older files as changed', async () => {
         localStorage.setItem('openl.projects.grouping', JSON.stringify(['', '', '']))
         vi.mocked(getProjectFiles).mockResolvedValue([
-            { path: 'rules/Main.xlsx', name: 'Main.xlsx', basePath: 'rules', type: 'file' },
-            { path: 'rules/New.xlsx', name: 'New.xlsx', basePath: 'rules', type: 'file' },
-            { path: 'docs/a.txt', name: 'a.txt', basePath: 'docs', type: 'file' },
-            { path: 'docs/b.txt', name: 'b.txt', basePath: 'docs', type: 'file' },
+            { path: 'rules/Main.xlsx', type: 'file' },
+            { path: 'rules/New.xlsx', type: 'file' },
+            { path: 'docs/a.txt', type: 'file' },
+            { path: 'docs/b.txt', type: 'file' },
         ])
         const changes = new Map([
             ['rules/New.xlsx', 'added' as const],
@@ -814,7 +814,7 @@ describe('ProjectsTree', () => {
     it('marks a folder a file was renamed in as changed, not as a new folder', async () => {
         localStorage.setItem('openl.projects.grouping', JSON.stringify(['', '', '']))
         vi.mocked(getProjectFiles).mockResolvedValue([
-            { path: 'docs/b.md', name: 'b.md', basePath: 'docs', type: 'file' },
+            { path: 'docs/b.md', type: 'file' },
         ])
         // A file renamed is deleted under its old name and added under the new one.
         const changes = new Map([
@@ -896,10 +896,10 @@ describe('ProjectsTree', () => {
     it('colours the folders of the project the way its rules.xml lays it out', async () => {
         localStorage.setItem('openl.projects.grouping', JSON.stringify(['', '', '']))
         vi.mocked(getProjectFiles).mockResolvedValue([
-            { path: 'model/Main.xlsx', name: 'Main.xlsx', basePath: 'model', type: 'file' },
-            { path: 'rules/Old.xlsx', name: 'Old.xlsx', basePath: 'rules', type: 'file' },
-            { path: 'scripts/a.groovy', name: 'a.groovy', basePath: 'scripts', type: 'file' },
-            { path: 'docs/a.txt', name: 'a.txt', basePath: 'docs', type: 'file' },
+            { path: 'model/Main.xlsx', type: 'file' },
+            { path: 'rules/Old.xlsx', type: 'file' },
+            { path: 'scripts/a.groovy', type: 'file' },
+            { path: 'docs/a.txt', type: 'file' },
         ])
         vi.mocked(getProject).mockResolvedValue({
             id: 'p2',
@@ -920,9 +920,9 @@ describe('ProjectsTree', () => {
     it('colours the folders of the engine defaults when rules.xml cannot be read', async () => {
         localStorage.setItem('openl.projects.grouping', JSON.stringify(['', '', '']))
         vi.mocked(getProjectFiles).mockResolvedValue([
-            { path: 'rules/Main.xlsx', name: 'Main.xlsx', basePath: 'rules', type: 'file' },
-            { path: 'docs/a.txt', name: 'a.txt', basePath: 'docs', type: 'file' },
-            { path: 'i18n/message.properties', name: 'message.properties', basePath: 'i18n', type: 'file' },
+            { path: 'rules/Main.xlsx', type: 'file' },
+            { path: 'docs/a.txt', type: 'file' },
+            { path: 'i18n/message.properties', type: 'file' },
         ])
         vi.mocked(getProject).mockRejectedValue(new Error('no descriptor'))
         await renderTree()
@@ -1038,8 +1038,8 @@ describe('ProjectsTree', () => {
 
         // ...and lists what is there now once they arrive.
         await act(async () => reread.resolve([
-            { path: 'rules.xml', name: 'rules.xml', basePath: '', type: 'file' },
-            { path: 'notes.txt', name: 'notes.txt', basePath: '', type: 'file' },
+            { path: 'rules.xml', type: 'file' },
+            { path: 'notes.txt', type: 'file' },
         ]))
         expect(screen.getByTestId('tree-file-p1-notes.txt')).toBeInTheDocument()
     })
@@ -1064,10 +1064,10 @@ describe('ProjectsTree', () => {
             />
         )
         vi.mocked(getProjectFiles).mockResolvedValueOnce([
-            { path: 'rules.xml', name: 'rules.xml', basePath: '', type: 'file' },
-            { path: 'notes.txt', name: 'notes.txt', basePath: '', type: 'file' },
+            { path: 'rules.xml', type: 'file' },
+            { path: 'notes.txt', type: 'file' },
         ])
-        await act(async () => first.resolve([{ path: 'rules.xml', name: 'rules.xml', basePath: '', type: 'file' }]))
+        await act(async () => first.resolve([{ path: 'rules.xml', type: 'file' }]))
         await act(async () => { await new Promise(resolve => setTimeout(resolve, 0)) })
 
         expect(getProjectFiles).toHaveBeenCalledTimes(2)
@@ -1093,8 +1093,8 @@ describe('ProjectsTree', () => {
     it('lists every file of a project found by its own name, those whose name holds the text too', async () => {
         localStorage.setItem('openl.projects.grouping', JSON.stringify(['', '', '']))
         vi.mocked(getProjectFiles).mockResolvedValue([
-            { path: 'alpha-notes.txt', name: 'alpha-notes.txt', basePath: '', type: 'file' },
-            { path: 'rules.xml', name: 'rules.xml', basePath: '', type: 'file' },
+            { path: 'alpha-notes.txt', type: 'file' },
+            { path: 'rules.xml', type: 'file' },
         ])
         await renderTree()
         await userEvent.click(screen.getByTestId('caret-grp/prj:p1'))
@@ -1127,7 +1127,7 @@ describe('ProjectsTree', () => {
         await userEvent.click(screen.getByTestId('caret-grp/prj:p2'))
         await act(async () => { await new Promise(resolve => setTimeout(resolve, 0)) })
         vi.mocked(getProjectFiles).mockClear()
-        vi.mocked(getProjectFiles).mockResolvedValue([{ path: 'fresh.txt', name: 'fresh.txt', basePath: '', type: 'file' }])
+        vi.mocked(getProjectFiles).mockResolvedValue([{ path: 'fresh.txt', type: 'file' }])
 
         // Another tab, or an agent, wrote a file of the project being edited: its state stays the same.
         await act(async () => pings.change?.())
@@ -1470,7 +1470,7 @@ describe('ProjectsTree', () => {
         localStorage.setItem('openl.projects.grouping', JSON.stringify(['', '', '']))
         const longName = 'a-file-whose-name-runs-far-past-the-edge-of-the-rail.txt'
         vi.mocked(getProjectFiles).mockResolvedValue([
-            { path: longName, name: longName, basePath: '', type: 'file', size: 10 },
+            { path: longName, type: 'file', size: 10 },
         ])
         Object.assign(room, { height: 300, width: 200 })
         await renderTree()

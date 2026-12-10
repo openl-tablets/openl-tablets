@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState, type Key } from 'react'
 import { App, type TreeDataNode } from 'antd'
 import { errorMessage } from '../../utils/errorMessage'
+import { fileName } from '../../utils/fileFormats'
 import { listRepoFolders } from '../../services/repositories'
 import type { FsNode } from '../../types/files'
 import { FolderPickerDialog, useFolderNode } from './FolderPickerDialog'
@@ -38,7 +39,7 @@ export const RepoFolderPicker = ({ open, repositoryId, onSelect, onClose }: Repo
     // null while the root level is loading; an array (possibly empty) once loaded.
     const [treeData, setTreeData] = useState<TreeDataNode[] | null>(null)
 
-    const toNode = useCallback((folder: FsNode) => folderNode(folder.path, folder.name), [folderNode])
+    const toNode = useCallback((folder: FsNode) => folderNode(folder.path, fileName(folder.path)), [folderNode])
 
 
     const loadChildren = useCallback(async (node: TreeDataNode) => {

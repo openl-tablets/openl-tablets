@@ -4,9 +4,6 @@ Content-Type: application/json
 {
   "type": "file",
   "path": "EPBDS-15494-repo/uploads/alpha.txt",
-  "name": "alpha.txt",
-  "basePath": "EPBDS-15494-repo/uploads",
-  "extension": "txt",
   "size": "*",
   "lastModified": "*"
 }

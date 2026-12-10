@@ -5,7 +5,6 @@ Content-Type: application/json
   "content": [
     {
       "revisionNo": "*",
-      "shortRevisionNo": "*",
       "createdAt": "*",
       "fullComment": "Project EPBDS-15494 is saved.",
       "author": {

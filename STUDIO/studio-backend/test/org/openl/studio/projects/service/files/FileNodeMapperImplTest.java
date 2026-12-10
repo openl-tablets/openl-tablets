@@ -11,6 +11,7 @@ import java.time.ZonedDateTime;
 import java.util.Date;
 import java.util.List;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.Test;
 
 import org.openl.rules.project.abstraction.AProjectArtefact;
@@ -49,10 +50,19 @@ class FileNodeMapperImplTest {
         var folder = mock(AProjectArtefact.class);
         when(folder.isFolder()).thenReturn(true);
         when(folder.getInternalPath()).thenReturn("docs");
-        when(folder.getName()).thenReturn("docs");
         var node = (FolderNode) mapper.map(folder, project());
         assertTrue(node.isHidden());
         assertTrue(node.withChildren(List.of()).isHidden());
+    }
+
+    @Test
+    void leavesTheNameOutOfJsonAsThePathTellsIt() {
+        var node = mapper.map(file("rules/Main.xlsx", null), project());
+
+        assertEquals("Main.xlsx", node.getName());
+        var json = new ObjectMapper().valueToTree(node);
+        assertEquals("rules/Main.xlsx", json.get("path").asText());
+        assertFalse(json.has("name"));
     }
 
     @Test
@@ -72,7 +82,6 @@ class FileNodeMapperImplTest {
         data.setModifiedAt(modifiedAt);
         var artefact = mock(AProjectArtefact.class);
         when(artefact.getInternalPath()).thenReturn(path);
-        when(artefact.getName()).thenReturn(path.substring(path.lastIndexOf('/') + 1));
         when(artefact.getFileData()).thenReturn(data);
         return artefact;
     }

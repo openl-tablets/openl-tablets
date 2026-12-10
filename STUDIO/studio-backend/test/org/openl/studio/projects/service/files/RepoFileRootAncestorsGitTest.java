@@ -87,7 +87,6 @@ class RepoFileRootAncestorsGitTest {
         assertEquals("services/AGENTS.md", matches.get(1).getPath());
         assertEquals("AGENTS.md", matches.get(2).getPath());
         assertEquals("AGENTS.md", matches.getFirst().getName());
-        assertEquals("services/rating", matches.getFirst().getBasePath());
     }
 
     @Test

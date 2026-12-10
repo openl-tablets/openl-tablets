@@ -16,15 +16,12 @@ import lombok.extern.jackson.Jacksonized;
 @Getter
 @SuperBuilder
 @Jacksonized
-@JsonPropertyOrder({"path", "name", "type", "basePath", "hidden", "extension", "size", "lastModified", "content"})
+@JsonPropertyOrder({"path", "type", "hidden", "size", "lastModified", "content"})
 @Schema(description = "A file resource in the mount")
 public class FileNode extends FsNode {
 
     @Schema(description = "File size in bytes")
     private final Long size;
-
-    @Schema(description = "File extension without the dot (e.g., 'xlsx', 'xml')")
-    private final String extension;
 
     @Schema(description = "Last modification timestamp")
     private final ZonedDateTime lastModified;

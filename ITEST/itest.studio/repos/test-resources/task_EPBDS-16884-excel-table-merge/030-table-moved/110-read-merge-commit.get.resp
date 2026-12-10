@@ -5,7 +5,6 @@ Content-Type: application/json
   "content": [
     {
       "revisionNo": "*",
-      "shortRevisionNo": "*",
       "createdAt": "*",
       "fullComment": "Format the workbooks merged from branch 'EPBDS-16884-table-moved'",
       "author": {
@@ -17,7 +16,6 @@ Content-Type: application/json
     },
     {
       "revisionNo": "*",
-      "shortRevisionNo": "*",
       "createdAt": "*",
       "fullComment": "Merge commit with *\n\n Automatically resolved conflicts:\n\tEPBDS-16884-Rates/Rates.xlsx\n\t\tRules (master, EPBDS-16884-table-moved)",
       "author": {

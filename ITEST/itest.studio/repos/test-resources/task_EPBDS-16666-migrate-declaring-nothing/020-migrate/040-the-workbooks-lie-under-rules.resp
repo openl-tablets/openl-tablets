@@ -4,33 +4,24 @@ Content-Type: application/json
 [
   {
     "path": "rules",
-    "name": "rules",
     "type": "folder"
   },
   {
     "path": "rules/Legacy.xls",
-    "name": "Legacy.xls",
     "type": "file",
-    "basePath": "rules",
-    "extension": "xls",
     "size": "*",
     "lastModified": "*"
   },
   {
     "path": "rules/Main.xlsx",
-    "name": "Main.xlsx",
     "type": "file",
-    "basePath": "rules",
-    "extension": "xlsx",
     "size": "*",
     "lastModified": "*"
   },
   {
     "path": "rules.xml",
     "hidden": true,
-    "name": "rules.xml",
     "type": "file",
-    "extension": "xml",
     "size": "*",
     "lastModified": "*"
   }

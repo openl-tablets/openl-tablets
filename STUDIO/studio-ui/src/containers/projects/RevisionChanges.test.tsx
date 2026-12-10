@@ -18,7 +18,6 @@ vi.mock('react-i18next', () => {
 /** A revision as the history tells it. */
 const revisionOf = (revisionNo: string): ProjectRevision => ({
     revisionNo,
-    shortRevisionNo: null,
     createdAt: '2026-10-30T10:00:00Z',
     fullComment: `Revision ${revisionNo}`,
     deleted: false,

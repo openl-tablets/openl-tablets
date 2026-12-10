@@ -91,7 +91,6 @@ const CHANGED = [
 function revisionOf(revisionNo: string) {
     return {
         revisionNo,
-        shortRevisionNo: revisionNo.slice(0, 6),
         createdAt: '2026-10-30T10:00:00Z',
         fullComment: `Subject of ${revisionNo}\r\nBody`,
         author: { displayName: 'Ada Admin' },

@@ -47,7 +47,7 @@ describe('listRepoFolders', () => {
     })
 
     it('lists the folders of a folder, leaving a failed read to the picker that asked', async () => {
-        const folders = [{ name: 'b c', path: 'a/b c', type: 'folder' }]
+        const folders = [{ path: 'a/b c', type: 'folder' }]
         vi.mocked(apiCall).mockResolvedValue(folders)
 
         await expect(listRepoFolders('design 1', '/a/b c/')).resolves.toEqual(folders)

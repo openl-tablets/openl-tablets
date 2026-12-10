@@ -72,7 +72,6 @@ describe('repository tools', () => {
     it('openl_repository_project_revision_changes pages the files a revision changed, telling the two revisions', async () => {
         const revision = (revisionNo: string, fullComment: string) => ({
             revisionNo,
-            shortRevisionNo: revisionNo,
             createdAt: '2026-01-01T00:00:00Z',
             fullComment,
             author: { displayName: 'Ada Admin' },

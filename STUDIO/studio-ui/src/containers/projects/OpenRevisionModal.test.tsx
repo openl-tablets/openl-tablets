@@ -94,8 +94,8 @@ describe('OpenRevisionModal', () => {
         vi.mocked(openProjectRevision).mockResolvedValue()
         vi.mocked(getProjectRevisions).mockResolvedValue({
             content: [
-                { revisionNo: 'rev-2', shortRevisionNo: 'rev2', createdAt: '2026-07-22T14:41:20Z', fullComment: '', deleted: false, technicalRevision: false, author: { displayName: 'DEFAULT' } },
-                { revisionNo: 'rev-1', shortRevisionNo: 'rev1', createdAt: '2026-07-21T10:00:00Z', fullComment: '', deleted: false, technicalRevision: false, author: { displayName: 'Joe Doe' } },
+                { revisionNo: 'rev-2', createdAt: '2026-07-22T14:41:20Z', fullComment: '', deleted: false, technicalRevision: false, author: { displayName: 'DEFAULT' } },
+                { revisionNo: 'rev-1', createdAt: '2026-07-21T10:00:00Z', fullComment: '', deleted: false, technicalRevision: false, author: { displayName: 'Joe Doe' } },
             ],
             pageNumber: 0,
             pageSize: 50,

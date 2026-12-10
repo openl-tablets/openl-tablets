@@ -95,8 +95,8 @@ describe('ExportProjectModal', () => {
         vi.mocked(fileExistsAt).mockResolvedValue(true)
         const projectPage = {
             content: [
-                { revisionNo: 'rev-2', shortRevisionNo: 'rev2', createdAt: '2026-07-22T10:00:00Z', fullComment: '', deleted: false, technicalRevision: false, author: { displayName: 'Joe Doe' } },
-                { revisionNo: 'rev-1', shortRevisionNo: 'rev1', createdAt: '2026-07-21T10:00:00Z', fullComment: '', deleted: false, technicalRevision: false, author: { displayName: 'Jane Roe' } },
+                { revisionNo: 'rev-2', createdAt: '2026-07-22T10:00:00Z', fullComment: '', deleted: false, technicalRevision: false, author: { displayName: 'Joe Doe' } },
+                { revisionNo: 'rev-1', createdAt: '2026-07-21T10:00:00Z', fullComment: '', deleted: false, technicalRevision: false, author: { displayName: 'Jane Roe' } },
             ],
             pageNumber: 0,
             pageSize: 50,
@@ -106,8 +106,8 @@ describe('ExportProjectModal', () => {
         // Naming a path asks for that file's own history; the two answer differently on purpose.
         const filePage = {
             content: [
-                { revisionNo: 'file-rev-2', shortRevisionNo: 'file-2', createdAt: '2026-07-22T10:00:00Z', fullComment: '', deleted: false, technicalRevision: false, author: { displayName: 'Joe Doe' } },
-                { revisionNo: 'file-gone', shortRevisionNo: 'gone', createdAt: '2026-07-23T10:00:00Z', fullComment: '', deleted: true, technicalRevision: false, author: { displayName: 'Joe Doe' } },
+                { revisionNo: 'file-rev-2', createdAt: '2026-07-22T10:00:00Z', fullComment: '', deleted: false, technicalRevision: false, author: { displayName: 'Joe Doe' } },
+                { revisionNo: 'file-gone', createdAt: '2026-07-23T10:00:00Z', fullComment: '', deleted: true, technicalRevision: false, author: { displayName: 'Joe Doe' } },
             ],
             pageNumber: 0,
             pageSize: 50,
@@ -171,7 +171,7 @@ describe('ExportProjectModal', () => {
     it('appends older revisions on demand', async () => {
         vi.mocked(getProjectRevisions).mockResolvedValueOnce({
             content: [
-                { revisionNo: 'rev-2', shortRevisionNo: 'rev2', createdAt: '2026-07-22T10:00:00Z', fullComment: '', deleted: false, technicalRevision: false, author: { displayName: 'Joe Doe' } },
+                { revisionNo: 'rev-2', createdAt: '2026-07-22T10:00:00Z', fullComment: '', deleted: false, technicalRevision: false, author: { displayName: 'Joe Doe' } },
             ],
             pageNumber: 0,
             pageSize: 1,
@@ -179,7 +179,7 @@ describe('ExportProjectModal', () => {
             total: 2,
         }).mockResolvedValueOnce({
             content: [
-                { revisionNo: 'rev-1', shortRevisionNo: 'rev1', createdAt: '2026-07-21T10:00:00Z', fullComment: '', deleted: false, technicalRevision: false, author: { displayName: 'Jane Roe' } },
+                { revisionNo: 'rev-1', createdAt: '2026-07-21T10:00:00Z', fullComment: '', deleted: false, technicalRevision: false, author: { displayName: 'Jane Roe' } },
             ],
             pageNumber: 1,
             pageSize: 1,
@@ -223,8 +223,8 @@ describe('ExportProjectModal', () => {
     it('defaults a closed project to the newest revision still offered', async () => {
         vi.mocked(getFileRevisions).mockResolvedValue({
             content: [
-                { revisionNo: 'file-gone', shortRevisionNo: 'gone', createdAt: '2026-07-23T10:00:00Z', fullComment: '', deleted: true, technicalRevision: false, author: { displayName: 'Joe Doe' } },
-                { revisionNo: 'file-rev-2', shortRevisionNo: 'file-2', createdAt: '2026-07-22T10:00:00Z', fullComment: '', deleted: false, technicalRevision: false, author: { displayName: 'Joe Doe' } },
+                { revisionNo: 'file-gone', createdAt: '2026-07-23T10:00:00Z', fullComment: '', deleted: true, technicalRevision: false, author: { displayName: 'Joe Doe' } },
+                { revisionNo: 'file-rev-2', createdAt: '2026-07-22T10:00:00Z', fullComment: '', deleted: false, technicalRevision: false, author: { displayName: 'Joe Doe' } },
             ],
             pageNumber: 0,
             pageSize: 50,

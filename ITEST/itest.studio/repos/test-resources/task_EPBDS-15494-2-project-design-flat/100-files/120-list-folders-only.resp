@@ -4,23 +4,18 @@ Content-Type: application/json
 [
   {
     "type": "folder",
-    "path": "groovy",
-    "name": "groovy"
+    "path": "groovy"
   },
   {
     "type": "folder",
-    "path": "i18n",
-    "name": "i18n"
+    "path": "i18n"
   },
   {
     "type": "folder",
-    "path": "rules",
-    "name": "rules"
+    "path": "rules"
   },
   {
     "type": "folder",
-    "path": "rules/UK",
-    "name": "UK",
-    "basePath": "rules"
+    "path": "rules/UK"
   }
 ]

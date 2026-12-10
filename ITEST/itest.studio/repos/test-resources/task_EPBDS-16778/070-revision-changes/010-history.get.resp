@@ -5,7 +5,6 @@ Content-Type: application/json
   "content": [
     {
       "revisionNo": "***",
-      "shortRevisionNo": "***",
       "createdAt": "***",
       "fullComment": "Delete Algorithm.xlsx",
       "author": {
@@ -17,7 +16,6 @@ Content-Type: application/json
     },
     {
       "revisionNo": "***",
-      "shortRevisionNo": "***",
       "createdAt": "***",
       "fullComment": "Save rules.xml",
       "author": {
@@ -29,7 +27,6 @@ Content-Type: application/json
     },
     {
       "revisionNo": "***",
-      "shortRevisionNo": "***",
       "createdAt": "***",
       "fullComment": "Delete copy.txt",
       "author": {
@@ -41,7 +38,6 @@ Content-Type: application/json
     },
     {
       "revisionNo": "***",
-      "shortRevisionNo": "***",
       "createdAt": "***",
       "fullComment": "Save copy.txt",
       "author": {
@@ -53,7 +49,6 @@ Content-Type: application/json
     },
     {
       "revisionNo": "***",
-      "shortRevisionNo": "***",
       "createdAt": "***",
       "fullComment": "Save copy.txt",
       "author": {
@@ -65,7 +60,6 @@ Content-Type: application/json
     },
     {
       "revisionNo": "***",
-      "shortRevisionNo": "***",
       "createdAt": "***",
       "fullComment": "Save data.txt",
       "author": {
@@ -77,7 +71,6 @@ Content-Type: application/json
     },
     {
       "revisionNo": "***",
-      "shortRevisionNo": "***",
       "createdAt": "***",
       "fullComment": "Save readme.txt",
       "author": {
@@ -89,7 +82,6 @@ Content-Type: application/json
     },
     {
       "revisionNo": "***",
-      "shortRevisionNo": "***",
       "createdAt": "***",
       "fullComment": "Add the project",
       "author": {

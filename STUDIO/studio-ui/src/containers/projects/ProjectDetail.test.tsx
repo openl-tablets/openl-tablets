@@ -229,18 +229,12 @@ const PROJECT: Project = {
 }
 
 const FILES: FsNode[] = [{
-    basePath: '',
-    name: 'rules.xlsx',
     path: 'rules.xlsx',
     type: 'file',
 }, {
-    basePath: '',
-    name: 'rules',
     path: 'rules',
     type: 'folder',
 }, {
-    basePath: 'rules',
-    name: 'Nested.xlsx',
     path: 'rules/Nested.xlsx',
     type: 'file',
 }]
@@ -801,7 +795,7 @@ describe('ProjectDetail', () => {
         expect(searchParamsMock.get('file')).toBe('rules/Moved.xlsx')
 
         // The reload behind the move brings files that hold the new path, and it stays selected.
-        const moved: FsNode = { basePath: 'rules', name: 'Moved.xlsx', path: 'rules/Moved.xlsx', type: 'file' }
+        const moved: FsNode = { path: 'rules/Moved.xlsx', type: 'file' }
         rerender(projectDetailElement({ files: [...FILES, moved] }))
 
         expect(searchParamsMock.get('file')).toBe('rules/Moved.xlsx')

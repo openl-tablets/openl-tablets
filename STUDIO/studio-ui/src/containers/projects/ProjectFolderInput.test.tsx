@@ -47,9 +47,9 @@ vi.mock('./ProjectFolderPicker', () => ({
 describe('projectFolders', () => {
     it('lists the folder paths of the project in order', () => {
         const files = [
-            { path: 'rules/nested', name: 'nested', basePath: 'rules', type: 'folder' },
-            { path: 'Main.xlsx', name: 'Main.xlsx', basePath: '', type: 'file' },
-            { path: 'rules', name: 'rules', basePath: '', type: 'folder' },
+            { path: 'rules/nested', type: 'folder' },
+            { path: 'Main.xlsx', type: 'file' },
+            { path: 'rules', type: 'folder' },
         ] as FsNode[]
 
         expect(projectFolders(files)).toEqual(['rules', 'rules/nested'])

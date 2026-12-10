@@ -3,7 +3,6 @@ import type { ProjectRevision } from '../../services/repositories'
 
 const revision = (overrides: Partial<ProjectRevision> = {}): ProjectRevision => ({
     revisionNo: '00f5781f0a32b2ab7f779d305795f20a257a6c1a',
-    shortRevisionNo: '00f578',
     createdAt: '2026-08-17T11:28:38Z',
     fullComment: 'Save the project',
     author: { displayName: 'Dillon Rippin' },

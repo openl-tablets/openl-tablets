@@ -1003,7 +1003,7 @@ export const searchProjectFilesSchema = z.strictObject({
     fields: z
         .string()
         .optional()
-        .describe("Comma-separated match fields, e.g. 'path,name,type'; an ANCESTORS match has every field."),
+        .describe("Comma-separated match fields, e.g. 'path,type,size'; an ANCESTORS match has every field."),
     ...paginationShape,
 })
 

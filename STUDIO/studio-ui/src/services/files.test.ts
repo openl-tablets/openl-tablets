@@ -117,7 +117,7 @@ describe('files service', () => {
 
     it('checks root file existence through a non-recursive listing', async () => {
         vi.mocked(getProjectFiles).mockResolvedValue([
-            { path: 'rules-deploy.xml', name: 'rules-deploy.xml', type: 'file', basePath: '' },
+            { path: 'rules-deploy.xml', type: 'file' },
         ])
 
         await expect(rootFileExists('project', 'rules-deploy.xml')).resolves.toBe(true)

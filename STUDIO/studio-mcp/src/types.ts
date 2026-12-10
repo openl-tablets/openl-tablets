@@ -137,30 +137,20 @@ export interface FilePathPairRequest {
     destinationPath: string
 }
 
-/**
- * A file or folder node returned by the Projects: Files (BETA) API
- * (folder listings, `view=meta`, and file-search). The base contract is the
- * path/name/type/basePath quartet; the backend additionally returns `extension`,
- * `size` and `lastModified` for files, so they are modelled here as optional.
- */
 /** The metadata of a file, with the version of its content that a replacement or a deletion of it names back. */
 export type ProjectFileMeta = FsNode & { version?: string }
 
+/**
+ * A file or folder node returned by the Projects: Files (BETA) API
+ * (folder listings, `view=meta`, and file-search). The base contract is the
+ * path/name/type trio; the backend additionally returns `size` and
+ * `lastModified` for files, so they are modelled here as optional.
+ */
 export interface FsNode {
     /** Project-relative path (e.g. 'folder/rules.xlsx'). */
     path: string
-    /** Simple file or folder name. */
-    name: string
     /** Resource type. */
     type: 'file' | 'folder'
-    /**
-   * Parent directory path, when provided. Project-relative for SUBTREE-scope
-   * results; repository-relative for ANCESTORS-scope results (which cross the
-   * project boundary).
-   */
-    basePath?: string
-    /** File extension without the dot (files only). */
-    extension?: string
     /** Size in bytes (files only). */
     size?: number
     /** ISO-8601 last-modified timestamp (files only). */
@@ -596,7 +586,6 @@ export interface ProjectRevisionChanges {
 /** Project revision from GET /projects/{projectId}/history. */
 export interface ProjectRevision {
     revisionNo: string
-    shortRevisionNo?: string
     createdAt: string
     /** Absent for a commit without a comment, such as the deletion of the project. */
     fullComment?: string
