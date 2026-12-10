@@ -60,6 +60,18 @@ describe('a project whose files changed on disk', () => {
         expect(harness.mockHttp.history.post[1].headers).toMatchObject({ 'If-Match': '"v1"' })
     })
 
+    it('is read as it is when it declares no module to compile', async () => {
+        harness.mockHttp.onGet(projectPath, status).reply(200, { compileStatus: { compileState: 'ok', changedOnDisk: true } })
+        harness.mockHttp.onGet('/projects/p1/modules').reply(200, [])
+        harness.mockHttp.onGet('/projects/p1/tables').reply(200, pageOf([]))
+
+        await executeTool('list_tables', { projectId: 'p1' }, harness.client)
+
+        expect(harness.mockHttp.history.get.map((request) => request.url))
+            .toEqual([projectPath, '/projects/p1/modules', '/projects/p1/tables'])
+        expect(harness.mockHttp.history.post).toHaveLength(0)
+    })
+
     it('is not compiled again while its files stand as compiled', async () => {
         harness.mockHttp.onGet(projectPath, status).reply(200, { compileStatus: { compileState: 'ok' } })
         harness.mockHttp.onGet('/projects/p1/tables').reply(200, pageOf([]))

@@ -93,6 +93,34 @@ describe('local change handlers', () => {
         expect(harness.mockHttp.history.delete.map((request) => request.url)).toEqual(['/compare/c1'])
     })
 
+    it('names a sheet Studio compares whole alone, and no sheet changed only outside its tables', async () => {
+        harness.mockHttp.onGet('/projects/p1/local-history', { params: { module: 'Lookups' } })
+            .reply(200, [{ id: 'l2_current', current: true }, { id: 'l1' }])
+        harness.mockHttp.onPost('/projects/p1/local-history/compare').reply(202, { id: 'c1' })
+        harness.mockHttp.onGet('/compare/c1').reply(200, {
+            id: 'c1',
+            identical: false,
+            sheets: [
+                { name: 'Notes', status: 'removed' },
+                { name: 'Regions', status: 'changed', children: [
+                    { name: 'RegionFactor', status: 'equal' },
+                    { name: 'A10:B12', status: 'changed', other: true },
+                ] },
+            ],
+        })
+        harness.mockHttp.onDelete('/compare/c1').reply(204)
+
+        const text = textOf(await executeTool('list_project_local_changes', {
+            projectId: 'p1',
+            module: 'Lookups',
+            historyId: 'l1',
+        }, harness.client))
+
+        expect(text).toContain('A restore of Lookups to l1 changes 1 table;')
+        expect(text).toMatch(/\| Notes \| {2}\| removed \|$/)
+        expect(text).not.toContain('Regions')
+    })
+
     it('tells a restore to the current version changes nothing, without comparing', async () => {
         harness.mockHttp.onGet('/projects/p1/local-history', { params: { module: 'Lookups' } })
             .reply(200, [{ id: 'l3_current', current: true }])
