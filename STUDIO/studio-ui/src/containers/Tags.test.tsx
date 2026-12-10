@@ -1,5 +1,5 @@
 import React from 'react'
-import { render, screen, waitFor } from '@testing-library/react'
+import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { notification } from 'antd'
 import * as services from 'services'
@@ -222,6 +222,54 @@ describe('Tags', () => {
         const posts = mockApiCall.mock.calls.filter(([url, params]) => url === '/admin/tag-config/types' && params?.method === 'POST')
         expect(posts).toHaveLength(1)
         expect(posts[0]![1]?.body).toContain('"name":"Region"')
+    })
+
+    it('deletes a tag leaving a refusal to a message over the catalog, which is read again', async () => {
+        render(<Tags />)
+        await screen.findByText('Policy')
+        mockApiCall.mockResolvedValue(undefined)
+
+        // The close control of the tag, named by the locale of Ant Design
+        await userEvent.click(within(screen.getByText('Policy').parentElement!).getByRole('button'))
+
+        await waitFor(() => {
+            expect(mockApiCall.mock.calls.filter(([url]) => url === '/admin/tag-config/types')).toHaveLength(2)
+        })
+        expect(mockApiCall).toHaveBeenCalledWith('/admin/tag-config/types/1/tags/1', { method: 'DELETE' },
+            { suppressErrorPages: true })
+    })
+
+    it('adds a tag to a tag type and reads the catalog again', async () => {
+        render(<Tags />)
+        await screen.findByText('Policy')
+        mockApiCall.mockResolvedValue(undefined)
+
+        await userEvent.click(screen.getByText('tags:add_tag'))
+        // The field of the new value takes the focus.
+        await userEvent.keyboard('Claim{Enter}')
+
+        await waitFor(() => {
+            expect(mockApiCall.mock.calls.filter(([url]) => url === '/admin/tag-config/types')).toHaveLength(2)
+        })
+        expect(mockApiCall).toHaveBeenCalledWith('/admin/tag-config/types/1/tags', { method: 'POST', body: 'Claim' },
+            { suppressErrorPages: true })
+    })
+
+    it('renames a tag and reads the catalog again', async () => {
+        render(<Tags />)
+        await screen.findByText('Policy')
+        mockApiCall.mockResolvedValue(undefined)
+
+        await userEvent.dblClick(screen.getByText('Policy'))
+        const field = screen.getByDisplayValue('Policy')
+        await userEvent.clear(field)
+        await userEvent.type(field, 'Claim{Enter}')
+
+        await waitFor(() => {
+            expect(mockApiCall.mock.calls.filter(([url]) => url === '/admin/tag-config/types')).toHaveLength(2)
+        })
+        expect(mockApiCall).toHaveBeenCalledWith('/admin/tag-config/types/1/tags/1', { method: 'PUT', body: 'Claim' },
+            { suppressErrorPages: true })
     })
 
     it('handles fetchTagTypes failure gracefully', async () => {

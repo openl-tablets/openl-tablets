@@ -589,6 +589,8 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
   in until a reload, when the system settings read before the profile was known answered last.
 * Fixed a deployment deleted meanwhile, or a failed read of the deployments, replacing the page with an error page
   instead of the message and the way back the Deployments screen offers.
+* Fixed renaming or deleting a tag or a tag type, or adding a tag to one, that another administrator had deleted
+  meanwhile replacing the Tags page with a Not Found page instead of a message over the refreshed catalog.
 
 ### OpenL Rule Services
 

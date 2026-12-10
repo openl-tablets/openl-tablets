@@ -14,6 +14,11 @@ import { TagTypesFoundInProjects, type DefineTags } from './tags/TagsFoundInProj
 import { tagsInProjects } from './tags/tagsInProjects'
 import { jsonRequest } from '../services/requests'
 
+/**
+ * Options of a change to a tag type or a tag. A refusal, such as for one another administrator deleted meanwhile, is
+ * told in a message over the catalog, which is read again either way, rather than by an error page in its place.
+ */
+const CHANGE_OPTIONS = { suppressErrorPages: true }
 
 export const Tags: React.FC = () => {
     const { notification } = App.useApp()
@@ -64,16 +69,15 @@ export const Tags: React.FC = () => {
 
     const updateTagType = async (tagType: TagType) => {
         setIsLoading(true)
-        const result = await apiCall(`/admin/tag-config/types/${tagType.id}`, jsonRequest('PUT', tagType))
+        const result = await apiCall(`/admin/tag-config/types/${tagType.id}`, jsonRequest('PUT', tagType),
+            CHANGE_OPTIONS)
         setIsLoading(false)
         return result
     }
 
     const deleteTagType = async (tagType: TagType) => {
         setIsLoading(true)
-        await apiCall(`/admin/tag-config/types/${tagType.id}`, {
-            method: 'DELETE'
-        })
+        await apiCall(`/admin/tag-config/types/${tagType.id}`, { method: 'DELETE' }, CHANGE_OPTIONS)
         setIsLoading(false)
     }
 
@@ -107,27 +111,21 @@ export const Tags: React.FC = () => {
 
     const createTag = async (tagName: string, tagTypeId: number) => {
         setIsLoading(true)
-        await apiCall(`/admin/tag-config/types/${tagTypeId}/tags`, {
-            method: 'POST',
-            body: tagName,
-        })
+        await apiCall(`/admin/tag-config/types/${tagTypeId}/tags`, { method: 'POST', body: tagName }, CHANGE_OPTIONS)
         setIsLoading(false)
     }
 
     const updateTag = async (tag: Tag) => {
         setIsLoading(true)
-        await apiCall(`/admin/tag-config/types/${tag.tagTypeId}/tags/${tag.id}`, {
-            method: 'PUT',
-            body: tag.name,
-        })
+        await apiCall(`/admin/tag-config/types/${tag.tagTypeId}/tags/${tag.id}`, { method: 'PUT', body: tag.name },
+            CHANGE_OPTIONS)
         setIsLoading(false)
     }
 
     const deleteTag = async (tag: Tag) => {
         setIsLoading(true)
-        await apiCall(`/admin/tag-config/types/${tag.tagTypeId}/tags/${tag.id}`, {
-            method: 'DELETE'
-        })
+        await apiCall(`/admin/tag-config/types/${tag.tagTypeId}/tags/${tag.id}`, { method: 'DELETE' },
+            CHANGE_OPTIONS)
         setIsLoading(false)
     }
 
