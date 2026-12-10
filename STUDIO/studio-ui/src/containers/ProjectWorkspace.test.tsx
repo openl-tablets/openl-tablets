@@ -135,7 +135,7 @@ vi.mock('./projects/PublishPanel', () => ({ PublishPanel: () => null }))
 vi.mock('./projects/AccessPanel', () => ({ AccessPanel: () => null }))
 
 vi.mock('../services/files', () => ({
-    getFileContent: vi.fn(),
+    getFileText: vi.fn(),
     updateFileContent: vi.fn(),
     deleteFile: vi.fn(),
     uploadFiles: vi.fn(),

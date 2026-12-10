@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { App, Alert, Input, Select, Skeleton, Space, Switch, Tag } from 'antd'
 import { EditToolbar } from './EditToolbar'
 import { FieldRow } from '../../components/FieldRow'
-import { getFileContent, rootFileExists, writeRootFile } from '../../services/files'
+import { getFileText, rootFileExists, writeRootFile } from '../../services/files'
 import { MigrateButton, useDescriptorMigration } from './projectMigration'
 import { MalformedXmlError } from '../../services/xmlDescriptor'
 import {
@@ -93,7 +93,7 @@ export const DeployConfigPanel = ({ projectId, canWrite, onSaved, reloadToken }:
                 if (cancelled) {
                     return
                 }
-                const xml = exists ? await getFileContent(projectId, FILE_PATH) : ''
+                const xml = exists ? await getFileText(projectId, FILE_PATH) : ''
                 if (cancelled) {
                     return
                 }

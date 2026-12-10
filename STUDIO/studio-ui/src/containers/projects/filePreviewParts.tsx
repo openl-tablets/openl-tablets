@@ -13,7 +13,7 @@ import {
     TableOutlined,
     UploadOutlined,
 } from '@ant-design/icons'
-import { getFileContent } from '../../services/files'
+import { getFileText } from '../../services/files'
 import type { ProjectStatusDetailedMessage, ProjectCompileStatus } from '../../services/projectStatus'
 import { isMarkdownPath } from '../../utils/workbooks'
 import { kindOf, TEXT_PREVIEW_LIMIT } from '../../utils/fileFormats'
@@ -101,7 +101,7 @@ export const useFileText = (selection: FileSelection, editable: boolean, changed
         let cancelled = false
         setLoading(true)
         setError(null)
-        getFileContent(projectId, path)
+        getFileText(projectId, path)
             .then(text => {
                 if (cancelled) {
                     return

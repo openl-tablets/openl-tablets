@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { WORKSPACE_CHANGED_EVENT } from './apiCall'
-import { getFileContent } from './files'
+import { getFileText } from './files'
 import {
     forgetWorkspaceReads,
     keptDesignRepositories,
@@ -35,7 +35,7 @@ vi.mock('./repositories', () => ({
     getProjectFiles: vi.fn(),
     getTagTypes: vi.fn(),
 }))
-vi.mock('./files', () => ({ getFileContent: vi.fn() }))
+vi.mock('./files', () => ({ getFileText: vi.fn() }))
 vi.mock('./mavenDependencies', () => ({ getMavenProjects: vi.fn() }))
 vi.mock('./migration', () => ({ getProjectMigration: vi.fn() }))
 vi.mock('./modules', () => ({
@@ -161,7 +161,7 @@ describe('the reads kept for the next screen', () => {
 
     it('keeps the files, the rules.xml, the modules and the migration of each project apart', async () => {
         vi.mocked(getProjectFiles).mockResolvedValue([])
-        vi.mocked(getFileContent).mockResolvedValue('<project/>')
+        vi.mocked(getFileText).mockResolvedValue('<project/>')
         vi.mocked(listModules).mockResolvedValue([])
         vi.mocked(getProjectMigration).mockResolvedValue({} as never)
 
@@ -173,8 +173,8 @@ describe('the reads kept for the next screen', () => {
         }
 
         expect(getProjectFiles).toHaveBeenCalledTimes(2)
-        expect(getFileContent).toHaveBeenCalledTimes(2)
-        expect(getFileContent).toHaveBeenLastCalledWith('p2', 'rules.xml')
+        expect(getFileText).toHaveBeenCalledTimes(2)
+        expect(getFileText).toHaveBeenLastCalledWith('p2', 'rules.xml')
         expect(listModules).toHaveBeenCalledTimes(2)
         expect(getProjectMigration).toHaveBeenCalledTimes(2)
     })

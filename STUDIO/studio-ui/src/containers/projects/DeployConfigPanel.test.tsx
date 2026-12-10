@@ -4,7 +4,7 @@ import { notification } from 'antd'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { PUBLISHER_TYPES } from '../../services/rulesDeploy'
 import { DeployConfigPanel } from './DeployConfigPanel'
-import { getFileContent, rootFileExists, writeRootFile } from '../../services/files'
+import { getFileText, rootFileExists, writeRootFile } from '../../services/files'
 import { getProjectMigration, migrateProject } from '../../services/migration'
 import { forgetWorkspaceReads } from '../../services/keptReads'
 
@@ -15,7 +15,7 @@ vi.mock('./CodeEditor', () => ({
 }))
 
 vi.mock('../../services/files', () => ({
-    getFileContent: vi.fn(),
+    getFileText: vi.fn(),
     rootFileExists: vi.fn(),
     writeRootFile: vi.fn(),
 }))
@@ -144,7 +144,7 @@ describe('DeployConfigPanel', () => {
     })
 
     it('reads the parsed descriptor as plain values, not as fields, by default', async () => {
-        vi.mocked(getFileContent).mockResolvedValue('<rules-deploy><serviceName>svc</serviceName></rules-deploy>')
+        vi.mocked(getFileText).mockResolvedValue('<rules-deploy><serviceName>svc</serviceName></rules-deploy>')
         await renderPanel()
 
         await waitFor(() => expect(screen.getByTestId('deploy-service-name')).toHaveTextContent('svc'))
@@ -157,7 +157,7 @@ describe('DeployConfigPanel', () => {
     })
 
     it('turns the values into fields when the user clicks Edit, and back on cancel', async () => {
-        vi.mocked(getFileContent).mockResolvedValue('<rules-deploy><serviceName>svc</serviceName></rules-deploy>')
+        vi.mocked(getFileText).mockResolvedValue('<rules-deploy><serviceName>svc</serviceName></rules-deploy>')
         await renderPanel()
         await waitFor(() => expect(screen.getByTestId('deploy-service-name')).toHaveTextContent('svc'))
 
@@ -174,7 +174,7 @@ describe('DeployConfigPanel', () => {
     })
 
     it('offers the publishers the engine understands, and takes no others', async () => {
-        vi.mocked(getFileContent).mockResolvedValue(SVC_XML)
+        vi.mocked(getFileText).mockResolvedValue(SVC_XML)
         await renderPanel()
         await waitFor(() => expect(screen.getByTestId('deploy-service-name')).toHaveTextContent('svc'))
 
@@ -191,7 +191,7 @@ describe('DeployConfigPanel', () => {
         // A descriptor written before a publisher was retired still names it. Dropping it on open would
         // edit the file behind the reader, so the panel hands the field every publisher the file names,
         // known or not; the field keeps a value its options do not hold, and offers it for removal.
-        vi.mocked(getFileContent).mockResolvedValue(
+        vi.mocked(getFileText).mockResolvedValue(
             '<rules-deploy><publishers><publisher>RESTFUL</publisher><publisher>WEBSERVICE</publisher></publishers></rules-deploy>')
         await renderPanel()
         await waitFor(() => expect(screen.getByTestId('deploy-publishers')).toHaveTextContent('RESTFUL'))
@@ -202,7 +202,7 @@ describe('DeployConfigPanel', () => {
     })
 
     it('keeps an edit under way when the project is read again', async () => {
-        vi.mocked(getFileContent).mockResolvedValue(SVC_XML)
+        vi.mocked(getFileText).mockResolvedValue(SVC_XML)
         const result = await renderPanel()
         await editServiceName('typed')
 
@@ -215,7 +215,7 @@ describe('DeployConfigPanel', () => {
     })
 
     it('keeps the way out of an edit when a reload cannot read the descriptor', async () => {
-        vi.mocked(getFileContent).mockResolvedValue(SVC_XML)
+        vi.mocked(getFileText).mockResolvedValue(SVC_XML)
         const result = await renderPanel()
         await editServiceName('typed')
 
@@ -246,13 +246,13 @@ describe('DeployConfigPanel', () => {
     })
 
     it('keeps what a save wrote when a read from before it answers afterwards', async () => {
-        vi.mocked(getFileContent).mockResolvedValue(SVC_XML)
+        vi.mocked(getFileText).mockResolvedValue(SVC_XML)
         const result = await renderPanel()
         await editServiceName('saved')
 
         // A reload starts while the edit is open, and its read of the descriptor hangs.
         let deployXml!: (xml: string) => void
-        vi.mocked(getFileContent).mockReturnValueOnce(new Promise<string>(resolve => { deployXml = resolve }))
+        vi.mocked(getFileText).mockReturnValueOnce(new Promise<string>(resolve => { deployXml = resolve }))
         await reload(result)
 
         await userEvent.click(screen.getByTestId('deploy-config-save'))
@@ -269,7 +269,7 @@ describe('DeployConfigPanel', () => {
     })
 
     it('shows the raw XML read-only until the edit starts', async () => {
-        vi.mocked(getFileContent).mockResolvedValue(
+        vi.mocked(getFileText).mockResolvedValue(
             '<rules-deploy><configuration><foo/></configuration></rules-deploy>')
         await renderPanel()
 
@@ -279,7 +279,7 @@ describe('DeployConfigPanel', () => {
     })
 
     it('writes the edited configuration XML on save', async () => {
-        vi.mocked(getFileContent).mockResolvedValue(
+        vi.mocked(getFileText).mockResolvedValue(
             '<rules-deploy><configuration><foo/></configuration></rules-deploy>')
         await renderPanel()
 
@@ -295,7 +295,7 @@ describe('DeployConfigPanel', () => {
     })
 
     it('keeps the edit open and writes nothing when the configuration is not well-formed XML', async () => {
-        vi.mocked(getFileContent).mockResolvedValue(SVC_XML)
+        vi.mocked(getFileText).mockResolvedValue(SVC_XML)
         await renderPanel()
 
         await userEvent.click(screen.getByTestId('deploy-config-edit'))
@@ -338,7 +338,7 @@ describe('DeployConfigPanel', () => {
 
     it('notifies the parent after updating an existing descriptor', async () => {
         const onSaved = vi.fn()
-        vi.mocked(getFileContent).mockResolvedValue('<rules-deploy><serviceName>svc</serviceName></rules-deploy>')
+        vi.mocked(getFileText).mockResolvedValue('<rules-deploy><serviceName>svc</serviceName></rules-deploy>')
         await renderPanel(true, onSaved)
 
         await waitFor(() => expect(screen.getByTestId('deploy-service-name')).toHaveTextContent('svc'))
@@ -357,7 +357,7 @@ describe('DeployConfigPanel', () => {
     })
 
     it('hides the save button without write access', async () => {
-        vi.mocked(getFileContent).mockResolvedValue('<rules-deploy/>')
+        vi.mocked(getFileText).mockResolvedValue('<rules-deploy/>')
         await renderPanel(false)
 
         expect(screen.queryByTestId('deploy-config-save')).toBeNull()
@@ -372,7 +372,7 @@ describe('DeployConfigPanel', () => {
     })
 
     it('does not render or save a malformed descriptor', async () => {
-        vi.mocked(getFileContent).mockResolvedValue('<rules-deploy><serviceName>svc</rules-deploy>')
+        vi.mocked(getFileText).mockResolvedValue('<rules-deploy><serviceName>svc</rules-deploy>')
         await renderPanel()
 
         expect(screen.getByTestId('deploy-config-invalid')).toBeInTheDocument()
@@ -381,7 +381,7 @@ describe('DeployConfigPanel', () => {
     })
 
     it('offers a migrate when rules-deploy.xml can be rewritten, and posts it with the scope', async () => {
-        vi.mocked(getFileContent).mockResolvedValue('<rules-deploy><serviceName>svc</serviceName></rules-deploy>')
+        vi.mocked(getFileText).mockResolvedValue('<rules-deploy><serviceName>svc</serviceName></rules-deploy>')
         vi.mocked(getProjectMigration).mockResolvedValue({
             rulesXml: { movableRootModules: [], migratable: false, newModules: [] },
             rulesDeploy: { migratable: true },
@@ -394,7 +394,7 @@ describe('DeployConfigPanel', () => {
     })
 
     it('disables the edit button while a migrate is in flight', async () => {
-        vi.mocked(getFileContent).mockResolvedValue('<rules-deploy><serviceName>svc</serviceName></rules-deploy>')
+        vi.mocked(getFileText).mockResolvedValue('<rules-deploy><serviceName>svc</serviceName></rules-deploy>')
         vi.mocked(getProjectMigration).mockResolvedValue({
             rulesXml: { movableRootModules: [], migratable: false, newModules: [] },
             rulesDeploy: { migratable: true },
@@ -415,7 +415,7 @@ describe('DeployConfigPanel', () => {
     })
 
     it('offers no migrate when rules-deploy.xml is already minimal', async () => {
-        vi.mocked(getFileContent).mockResolvedValue('<rules-deploy><serviceName>svc</serviceName></rules-deploy>')
+        vi.mocked(getFileText).mockResolvedValue('<rules-deploy><serviceName>svc</serviceName></rules-deploy>')
         await renderPanel()
 
         await screen.findByTestId('deploy-config')

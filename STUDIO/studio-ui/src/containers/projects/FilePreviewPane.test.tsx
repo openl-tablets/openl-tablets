@@ -5,7 +5,7 @@ import { notification } from 'antd'
 import { FilePreviewPane } from './FilePreviewPane'
 import {
     downloadFile,
-    getFileContent,
+    getFileText,
     updateFileContent,
 } from '../../services/files'
 import { searchTables } from '../../services/modules'
@@ -40,7 +40,7 @@ vi.mock('react-router', () => ({
 
 vi.mock('../../services/files', () => ({
     downloadFile: vi.fn(),
-    getFileContent: vi.fn(),
+    getFileText: vi.fn(),
     fileContentUrl: (projectId: string, path: string, reload?: number) => `/rest/projects/${projectId}/files/${path}${reload === undefined ? '' : `?reload=${reload}`}`,
     updateFileContent: vi.fn(),
 }))
@@ -245,7 +245,7 @@ const compiled = (
 describe('FilePreviewPane', () => {
     beforeEach(() => {
         vi.clearAllMocks()
-        vi.mocked(getFileContent).mockImplementation((_projectId, path) => {
+        vi.mocked(getFileText).mockImplementation((_projectId, path) => {
             if (path === 'second.txt') {
                 return Promise.resolve('second content')
             }
@@ -262,7 +262,7 @@ describe('FilePreviewPane', () => {
 
         // The text of the file opened next is the only one it is checked with: not the text of the file left.
         rerender(<FilePreviewPane {...baseProps} path="i18n/message_fr.properties" reloadToken={0} />)
-        await waitFor(() => expect(getFileContent).toHaveBeenCalledWith('p1', 'i18n/message_fr.properties'))
+        await waitFor(() => expect(getFileText).toHaveBeenCalledWith('p1', 'i18n/message_fr.properties'))
         await waitFor(() => expect(checkMessageFiles).toHaveBeenCalledTimes(2))
 
         await userEvent.click(screen.getByTestId('file-edit'))
@@ -384,7 +384,7 @@ describe('FilePreviewPane', () => {
 
         expect(screen.getByText('browser.files.discard_changes_title')).toBeTruthy()
         expect(screen.getByText('first.txt')).toBeTruthy()
-        expect(getFileContent).not.toHaveBeenCalledWith('p1', 'second.txt')
+        expect(getFileText).not.toHaveBeenCalledWith('p1', 'second.txt')
 
         await userEvent.click(screen.getByTestId('file-discard-cancel'))
 
@@ -441,7 +441,7 @@ describe('FilePreviewPane', () => {
         rerender(<FilePreviewPane {...baseProps} path="second.txt" reloadToken={0} />)
         await userEvent.click(screen.getByTestId('file-discard-confirm'))
 
-        await waitFor(() => expect(getFileContent).toHaveBeenCalledWith('p1', 'second.txt'))
+        await waitFor(() => expect(getFileText).toHaveBeenCalledWith('p1', 'second.txt'))
         await screen.findByDisplayValue('second content')
         expect(screen.getByText('second.txt')).toBeTruthy()
     })
@@ -457,13 +457,13 @@ describe('FilePreviewPane', () => {
         rerender(<FilePreviewPane {...baseProps} path="first.txt" reloadToken={1} />)
 
         expect(screen.getByText('browser.files.discard_changes_title')).toBeTruthy()
-        expect(getFileContent).toHaveBeenCalledTimes(1)
+        expect(getFileText).toHaveBeenCalledTimes(1)
 
         await userEvent.click(screen.getByTestId('file-discard-cancel'))
 
         expect(screen.queryByText('browser.files.discard_changes_title')).toBeNull()
         expect(screen.getByDisplayValue('modified content')).toBeTruthy()
-        expect(getFileContent).toHaveBeenCalledTimes(1)
+        expect(getFileText).toHaveBeenCalledTimes(1)
     })
 
     it('tells the user when a reload brought other content of the open file', async () => {
@@ -471,7 +471,7 @@ describe('FilePreviewPane', () => {
         await screen.findByDisplayValue('first content')
 
         // The file changed elsewhere; the page reload re-fetches it with new content.
-        vi.mocked(getFileContent).mockResolvedValue('changed elsewhere')
+        vi.mocked(getFileText).mockResolvedValue('changed elsewhere')
         rerender(<FilePreviewPane {...baseProps} path="first.txt" reloadToken={1} />)
 
         await screen.findByDisplayValue('changed elsewhere')
@@ -491,22 +491,22 @@ describe('FilePreviewPane', () => {
     it('does not re-fetch the open file when the reload names only other files', async () => {
         const { rerender } = render(<FilePreviewPane {...baseProps} path="first.txt" reloadToken={0} />)
         await screen.findByDisplayValue('first content')
-        expect(getFileContent).toHaveBeenCalledTimes(1)
+        expect(getFileText).toHaveBeenCalledTimes(1)
 
         rerender(<FilePreviewPane {...baseProps} changedFiles={['rules/Other.xlsx']} path="first.txt" reloadToken={1} />)
 
         await screen.findByDisplayValue('first content')
-        expect(getFileContent).toHaveBeenCalledTimes(1)
+        expect(getFileText).toHaveBeenCalledTimes(1)
     })
 
     it('re-fetches the open file when a changed folder covers it', async () => {
         const { rerender } = render(<FilePreviewPane {...baseProps} path="rules/first.txt" reloadToken={0} />)
         await screen.findByDisplayValue('first content')
-        expect(getFileContent).toHaveBeenCalledTimes(1)
+        expect(getFileText).toHaveBeenCalledTimes(1)
 
         rerender(<FilePreviewPane {...baseProps} changedFiles={['rules']} path="rules/first.txt" reloadToken={1} />)
 
-        await waitFor(() => expect(getFileContent).toHaveBeenCalledTimes(2))
+        await waitFor(() => expect(getFileText).toHaveBeenCalledTimes(2))
     })
 
     it('shows the file at the line it is opened on, and no line for a file still shown while it is left', async () => {
@@ -542,21 +542,21 @@ describe('FilePreviewPane', () => {
         expect(screen.getByText('browser.files.binary')).toBeInTheDocument()
         expect(screen.getByText('browser.files.binary_hint')).toBeInTheDocument()
         expect(screen.queryByTestId('file-open-as-text')).not.toBeInTheDocument()
-        expect(getFileContent).not.toHaveBeenCalled()
+        expect(getFileText).not.toHaveBeenCalled()
     })
 
     it('shows a file of an unknown format as binary, and reads a small one as text when asked', async () => {
-        vi.mocked(getFileContent).mockResolvedValue('plain words')
+        vi.mocked(getFileText).mockResolvedValue('plain words')
         render(<FilePreviewPane {...baseProps} path="notes.rates" size={2048} />)
 
         expect(screen.getByText('browser.files.unknown_hint')).toBeInTheDocument()
         expect(screen.getByText('browser.files.binary')).toBeInTheDocument()
-        expect(getFileContent).not.toHaveBeenCalled()
+        expect(getFileText).not.toHaveBeenCalled()
 
         await userEvent.click(screen.getByTestId('file-open-as-text'))
 
         expect(await screen.findByTestId('code-editor')).toHaveValue('plain words')
-        expect(getFileContent).toHaveBeenCalledWith('p1', 'notes.rates')
+        expect(getFileText).toHaveBeenCalledWith('p1', 'notes.rates')
         expect(screen.getByText('browser.files.text')).toBeInTheDocument()
     })
 
@@ -569,7 +569,7 @@ describe('FilePreviewPane', () => {
     })
 
     it('reads a file of a text format as text whatever its size', async () => {
-        vi.mocked(getFileContent).mockResolvedValue('<project/>')
+        vi.mocked(getFileText).mockResolvedValue('<project/>')
         render(<FilePreviewPane {...baseProps} path="rules.xml" size={50 * 1024} />)
 
         expect(await screen.findByTestId('code-editor')).toHaveValue('<project/>')
@@ -582,7 +582,7 @@ describe('FilePreviewPane', () => {
 
         expect(screen.getByText('browser.files.image')).toBeInTheDocument()
         expect(screen.getByTestId('file-preview-image')).toHaveAttribute('src', '/rest/projects/p1/files/img/logo.png?reload=2')
-        expect(getFileContent).not.toHaveBeenCalled()
+        expect(getFileText).not.toHaveBeenCalled()
         // A picture is no text to edit.
         expect(screen.queryByTestId('file-edit')).not.toBeInTheDocument()
 
@@ -747,7 +747,7 @@ describe('FilePreviewPane', () => {
     })
 
     it('surfaces load failures in the preview pane', async () => {
-        vi.mocked(getFileContent).mockRejectedValue(new Error('load failed'))
+        vi.mocked(getFileText).mockRejectedValue(new Error('load failed'))
 
         render(<FilePreviewPane {...baseProps} path="broken.txt" reloadToken={0} />)
 
@@ -757,7 +757,7 @@ describe('FilePreviewPane', () => {
     it('neither shows nor offers to edit the text of the file left when the next one cannot be read', async () => {
         const { rerender } = render(<FilePreviewPane {...baseProps} path="first.txt" reloadToken={0} />)
         await screen.findByDisplayValue('first content')
-        vi.mocked(getFileContent).mockRejectedValue(new Error('load failed'))
+        vi.mocked(getFileText).mockRejectedValue(new Error('load failed'))
 
         rerender(<FilePreviewPane {...baseProps} path="second.txt" reloadToken={0} />)
 

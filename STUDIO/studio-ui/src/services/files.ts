@@ -29,17 +29,13 @@ const readFile = async (projectId: string, path: string, version?: string): Prom
 }
 
 /**
- * Read a project file's raw text content. The body is always read as text, so a JSON file keeps its exact
- * formatting instead of being parsed into an object.
- */
-export async function getFileContent(projectId: string, path: string): Promise<string> {
-    return (await readFile(projectId, path)).text()
-}
-
-/**
- * Read a project file's text to show it, optionally at a specific historical revision, as a comparison shows two
- * versions of it. A file not written in UTF-8 reads as Windows-1252, every byte a character of its own, so lines
- * that differ in a single letter still differ.
+ * Read a project file's text, optionally at a specific historical revision, to show it, edit it, or compare two
+ * versions of it. The body is always read as text, so a JSON file keeps its exact formatting instead of being parsed
+ * into an object.
+ *
+ * A file not written in UTF-8 reads as Windows-1252, every byte a character of its own, as the server reads a
+ * localization file: a letter of it is shown and written back as itself rather than as the replacement character, and
+ * two lines that differ in a single letter still differ.
  */
 export async function getFileText(projectId: string, path: string, version?: string): Promise<string> {
     return decodeText(await (await readFile(projectId, path, version)).arrayBuffer())

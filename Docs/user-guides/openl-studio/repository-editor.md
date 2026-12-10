@@ -939,6 +939,9 @@ A text file, such as `rules.xml`, `rules-deploy.xml` or a Groovy script, selecte
 2.  Change the content.
 3.  Click **Save** to keep the changes in the workspace copy, or **Cancel** to discard them.
 
+A file not written in UTF-8, such as a properties file in ISO-8859-1, is read as Western European text
+(Windows-1252) and written in UTF-8 when it is saved.
+
 The viewer and the editor colour the syntax of an XML, JSON, YAML, `.properties`, Groovy and Java file in the colours
 of the theme; any other text file is shown plain. In Groovy and Java, a type, a method call and the path of an import
 each take a colour of their own, apart from a variable. In a `.properties` file, a key is coloured as the name of a

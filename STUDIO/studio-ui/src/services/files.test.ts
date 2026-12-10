@@ -10,7 +10,6 @@ import {
     downloadFolder,
     fileContentUrl,
     getFileRevisions,
-    getFileContent,
     getFileText,
     moveFile,
     replaceFile,
@@ -47,7 +46,7 @@ describe('files service', () => {
     it('loads file content through apiCall', async () => {
         vi.mocked(apiCall).mockResolvedValue(new Response('hello'))
 
-        await expect(getFileContent('06YZYX2FFV2RT', 'rules/My File.xml')).resolves.toBe('hello')
+        await expect(getFileText('06YZYX2FFV2RT', 'rules/My File.xml')).resolves.toBe('hello')
 
         expect(apiCall).toHaveBeenCalledWith(
             '/projects/06YZYX2FFV2RT/files/rules/My%20File.xml',
@@ -63,16 +62,23 @@ describe('files service', () => {
             new Response(json, { headers: { 'Content-Type': 'application/json' } })
         )
 
-        await expect(getFileContent('project', 'openapi.json')).resolves.toBe(json)
+        await expect(getFileText('project', 'openapi.json')).resolves.toBe(json)
     })
 
     it('preserves empty file content', async () => {
         vi.mocked(apiCall).mockResolvedValue(new Response(''))
 
-        await expect(getFileContent('project', 'empty.txt')).resolves.toBe('')
+        await expect(getFileText('project', 'empty.txt')).resolves.toBe('')
     })
 
-    it('shows a file not written in UTF-8 with every byte a character of its own', async () => {
+    it('reads a file not written in UTF-8 with every byte a character of its own, to show and edit it', async () => {
+        // "Prämie=1" written in ISO-8859-1: the umlaut is one byte, which is no UTF-8.
+        vi.mocked(apiCall).mockResolvedValue(new Response(new Uint8Array([0x50, 0x72, 0xe4, 0x6d, 0x69, 0x65, 0x3d, 0x31])))
+
+        await expect(getFileText('project', 'i18n/message.properties')).resolves.toBe('Prämie=1')
+    })
+
+    it('shows a version of a file not written in UTF-8 with every byte a character of its own', async () => {
         // "Prämie=1" written in ISO-8859-1: the umlaut is one byte, which is no UTF-8.
         vi.mocked(apiCall).mockResolvedValue(new Response(new Uint8Array([0x50, 0x72, 0xe4, 0x6d, 0x69, 0x65, 0x3d, 0x31])))
 

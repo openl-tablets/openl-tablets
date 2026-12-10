@@ -625,6 +625,8 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
 * Fixed uploading a project archive while another user uploads the same project failing with an internal error instead
   of telling that the project is locked.
 * Fixed a change of access rights that failed and was undone still applying until the access rights cache expired.
+* Fixed the letters of a text file not written in UTF-8, such as a properties file in ISO-8859-1, shown and saved as
+  replacement characters when the file was opened or edited on the page of its project.
 
 ### OpenL Rule Services
 

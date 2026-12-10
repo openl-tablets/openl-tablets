@@ -1,6 +1,6 @@
 import { queryOptions, type QueryKey } from '@tanstack/react-query'
 import { LOCAL_LOAD_API_OPTIONS, WORKSPACE_CHANGED_EVENT, type ApiCallOptions } from './apiCall'
-import { getFileContent } from './files'
+import { getFileText } from './files'
 import { getMavenProjects, type MavenProjectSummary } from './mavenDependencies'
 import {
     getModuleTables,
@@ -171,7 +171,7 @@ export const readProjectFiles = (projectId: string, { fresh = false } = {}): Pro
 
 /** The text of a file of a project. */
 export const readFileText = (projectId: string, path: string, { fresh = false } = {}): Promise<string> =>
-    keptRead(keptQuery(['file', projectId, path], () => getFileContent(projectId, path)), fresh)
+    keptRead(keptQuery(['file', projectId, path], () => getFileText(projectId, path)), fresh)
 
 /** The modules of a project, on the branch it stands on. */
 export const modulesQuery = (projectId: string, branch: string | null) =>

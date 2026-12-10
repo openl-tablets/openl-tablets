@@ -6,7 +6,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { getProjectFiles, getProjects } from '../../services/repositories'
 import { OverviewPanel, withProject } from './OverviewPanel'
 import { ProjectStatus } from '../../constants/project'
-import { getFileContent, uploadFile, writeRootFile } from '../../services/files'
+import { getFileText, uploadFile, writeRootFile } from '../../services/files'
 import { getProjectMigration, migrateProject } from '../../services/migration'
 import type { Project } from '../../types/projects'
 import { forgetWorkspaceReads } from '../../services/keptReads'
@@ -28,12 +28,12 @@ vi.mock('../../services/projectStatus', () => ({
 
 // The declared text of the overview is read from (and written to) rules.xml; each test sets the file.
 vi.mock('../../services/files', () => ({
-    getFileContent: vi.fn(),
+    getFileText: vi.fn(),
     uploadFile: vi.fn().mockResolvedValue(undefined),
     writeRootFile: vi.fn().mockResolvedValue(undefined),
 }))
 
-const setRulesXml = (xml: string) => vi.mocked(getFileContent).mockResolvedValue(xml)
+const setRulesXml = (xml: string) => vi.mocked(getFileText).mockResolvedValue(xml)
 
 /** The input behind the OpenAPI upload button — what a file is picked through. */
 const fileInput = (): HTMLInputElement => {
@@ -164,7 +164,7 @@ describe('OverviewPanel', () => {
         // A downloaded project has no status of the workspace: it is not a local project
         expect(screen.queryByText('browser.overview.status')).toBeNull()
         expect(screen.queryByTestId('overview-edit')).toBeNull()
-        expect(getFileContent).toHaveBeenCalledWith('maven:com.example:domain:1.0.0', 'rules.xml')
+        expect(getFileText).toHaveBeenCalledWith('maven:com.example:domain:1.0.0', 'rules.xml')
     })
 
     it('renders depends-on entries as links to the referenced projects', async () => {
@@ -225,7 +225,7 @@ describe('OverviewPanel', () => {
 
         expect(getProjectFiles).toHaveBeenCalledTimes(1)
         expect(getProjectFiles).toHaveBeenCalledWith(base.id)
-        expect(getFileContent).toHaveBeenCalledWith(base.id, 'rules.xml')
+        expect(getFileText).toHaveBeenCalledWith(base.id, 'rules.xml')
     })
 
     it('reads no rules.xml the files of the project do not hold', async () => {
@@ -233,7 +233,7 @@ describe('OverviewPanel', () => {
 
         await renderPanel({ ...base, capabilities: { canWrite: true } })
 
-        expect(getFileContent).not.toHaveBeenCalledWith(base.id, 'rules.xml')
+        expect(getFileText).not.toHaveBeenCalledWith(base.id, 'rules.xml')
     })
 
     it('reads the descriptor text from rules.xml and the modules from the project', async () => {
@@ -749,7 +749,7 @@ describe('OverviewPanel', () => {
             { type: 'file', path: 'openapi.json' },
             { type: 'file', path: 'rules.xml' },
         ] as never)
-        vi.mocked(getFileContent).mockRejectedValueOnce(new Error('unreadable'))
+        vi.mocked(getFileText).mockRejectedValueOnce(new Error('unreadable'))
 
         await renderPanel({ ...base, capabilities: { canWrite: true } })
 
@@ -918,7 +918,7 @@ describe('OverviewPanel', () => {
 
         // A reload starts while the edit is open, and its read of rules.xml hangs.
         let rulesXml!: (xml: string) => void
-        vi.mocked(getFileContent).mockReturnValueOnce(new Promise<string>(resolve => { rulesXml = resolve }))
+        vi.mocked(getFileText).mockReturnValueOnce(new Promise<string>(resolve => { rulesXml = resolve }))
         await act(async () => {
             result.rerender(panel(project, { reloadToken: 1 }))
             await Promise.resolve()
@@ -974,7 +974,7 @@ describe('OverviewPanel', () => {
 
         // A reload starts while the edit is open, and its read of rules.xml hangs.
         let rulesXml!: (xml: string) => void
-        vi.mocked(getFileContent).mockReturnValueOnce(new Promise<string>(resolve => { rulesXml = resolve }))
+        vi.mocked(getFileText).mockReturnValueOnce(new Promise<string>(resolve => { rulesXml = resolve }))
         await act(async () => {
             result.rerender(panel(project, { reloadToken: 1 }))
             // Two flushes, as the other reload tests use: the read awaits its lookup before the content.
@@ -1007,7 +1007,7 @@ describe('OverviewPanel', () => {
 
         // A reload starts while the edit is open, and its read of rules.xml hangs.
         let failRead!: (error: Error) => void
-        vi.mocked(getFileContent).mockReturnValueOnce(new Promise<string>((_resolve, reject) => { failRead = reject }))
+        vi.mocked(getFileText).mockReturnValueOnce(new Promise<string>((_resolve, reject) => { failRead = reject }))
         await act(async () => {
             result.rerender(panel(project, { reloadToken: 1 }))
             await Promise.resolve()
@@ -1070,7 +1070,7 @@ describe('OverviewPanel', () => {
         // A reload re-reads rules.xml. Taking the toolbar away until the new text lands would read as a
         // flicker, not as progress — the reload shows itself over the whole project instead.
         let rulesXml!: (xml: string) => void
-        vi.mocked(getFileContent).mockReturnValueOnce(new Promise<string>(resolve => { rulesXml = resolve }))
+        vi.mocked(getFileText).mockReturnValueOnce(new Promise<string>(resolve => { rulesXml = resolve }))
         result.rerender(panel(project, { reloadToken: 1 }))
 
         expect(screen.getByTestId('overview-edit')).toBeInTheDocument()
