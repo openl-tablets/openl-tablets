@@ -47,6 +47,8 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
 * Copying or deploying a large project into a repository that keeps projects as archives takes less memory.
 * Deploying a project kept as an archive, or to a repository that keeps the projects as archives, no longer holds the
   archive of the project in memory.
+* The versions of the projects of a repository with a long history are indexed faster, and the design revisions of the
+  deployed projects are found faster.
 
 ### OpenL Rule Services
 

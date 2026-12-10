@@ -39,6 +39,12 @@ public class ProjectVersionH2CacheDB extends H2CacheDB {
     private static final String SELECT_VERSION_QUERY = "SELECT " + VERSION + ", " + CREATED_AT + ", " + CREATED_BY + " FROM " + TABLE_NAME + " WHERE " + PROJECT_NAME + EQUALS_PARAM_AND + HASH + EQUALS_PARAM_AND + REPOSITORY + "=? ORDER BY " + CREATED_AT + " DESC FETCH FIRST 1 ROW ONLY";
     private static final String SELECT_HASH_QUERY = "SELECT " + HASH + " FROM " + TABLE_NAME + " WHERE " + CREATED_AT + EQUALS_PARAM_AND + PROJECT_NAME + EQUALS_PARAM_AND + REPOSITORY + EQUALS_PARAM_AND + VERSION + "=?";
     private static final String INSERT_QUERY = "INSERT INTO " + TABLE_NAME + "(" + PROJECT_NAME + ", " + VERSION + ", " + CREATED_AT + ", " + CREATED_BY + ", " + HASH + ", " + REPOSITORY + ") values" + "(?,?,?,?,?,?)";
+    /** Finds the hash of a version, which every version indexed asks for before it is hashed. */
+    private static final String CREATE_VERSION_INDEX_QUERY = "CREATE INDEX IF NOT EXISTS VERSION_HASHES_BY_VERSION ON "
+            + TABLE_NAME + "(" + PROJECT_NAME + ", " + VERSION + ")";
+    /** Finds the design version of a deployed project by its hash. */
+    private static final String CREATE_HASH_INDEX_QUERY = "CREATE INDEX IF NOT EXISTS VERSION_HASHES_BY_HASH ON "
+            + TABLE_NAME + "(" + PROJECT_NAME + ", " + HASH + ")";
     private static final String SELECT_COUNT_QUERY = "SELECT COUNT(*) FROM " + TABLE_NAME;
     private static final String DROP_QUERY = "DROP TABLE IF EXISTS " + TABLE_NAME;
 
@@ -51,6 +57,9 @@ public class ProjectVersionH2CacheDB extends H2CacheDB {
     private static final String SELECT_CACHE_STATE_QUERY = "SELECT * FROM " + STATE_TABLE_NAME;
     private static final String DROP_STATE_QUERY = "DROP TABLE IF EXISTS " + STATE_TABLE_NAME;
     private static final String CHECK_STATE_QUERY = "SELECT * FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_NAME ='" + STATE_TABLE_NAME + "'";
+
+    /** Whether the table of the hashes and its indexes were created since the cache was last created anew. */
+    private volatile boolean hashesReady;
 
     public ProjectVersionH2CacheDB() {
         super(CACHE_NAME);
@@ -156,17 +165,23 @@ public class ProjectVersionH2CacheDB extends H2CacheDB {
         T read(ResultSet rs) throws SQLException;
     }
 
+    /**
+     * Creates the table of the hashes, with the indexes its lookups need, once: every version indexed looks its hash
+     * up, so a lookup that reads the whole table makes indexing a repository quadratic in its versions.
+     */
     private void ensureCacheExist(Connection connection) throws IOException {
-        PreparedStatement createPreparedStatement = null;
-        try {
-            createPreparedStatement = connection.prepareStatement(CREATE_QUERY);
-            createPreparedStatement.executeUpdate();
-            connection.commit();
-        } catch (Exception e) {
-            throw new IOException(e);
-        } finally {
-            SqlDBUtils.safeClose(createPreparedStatement);
+        if (hashesReady) {
+            return;
         }
+        try (var statement = connection.createStatement()) {
+            statement.executeUpdate(CREATE_QUERY);
+            statement.executeUpdate(CREATE_VERSION_INDEX_QUERY);
+            statement.executeUpdate(CREATE_HASH_INDEX_QUERY);
+            connection.commit();
+        } catch (SQLException e) {
+            throw new IOException(e);
+        }
+        hashesReady = true;
     }
 
     public void setCacheCalculatedState(boolean state) throws IOException {
@@ -205,6 +220,7 @@ public class ProjectVersionH2CacheDB extends H2CacheDB {
             dropQueryPreparedStatement.execute();
             dropStatePreparedStatement = connection.prepareStatement(DROP_STATE_QUERY);
             dropStatePreparedStatement.execute();
+            hashesReady = false;
             ensureCacheExist(connection);
             createPreparedStatement = connection.prepareStatement(CREATE_CACHE_STATE_QUERY);
             createPreparedStatement.executeUpdate();
