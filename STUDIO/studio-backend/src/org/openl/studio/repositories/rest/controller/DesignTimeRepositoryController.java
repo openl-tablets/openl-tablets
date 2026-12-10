@@ -193,6 +193,10 @@ public class DesignTimeRepositoryController {
         allowedToPushRequestedBranch(repository, branch, force);
         var targetRepository = projectCreationTargetResolver.resolve(repository, branch, !archiveOverwrite);
         if (archiveOverwrite) {
+            // An archive that overwrites a project the target does not hold creates it, which takes a create grant.
+            if (!createUpdateProjectModelValidator.hasProjectInTarget(model, targetRepository)) {
+                requireCreatePermission(repository);
+            }
             checkOverwritePermission(targetRepository, path, projectName);
         }
 

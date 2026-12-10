@@ -442,6 +442,8 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
 * Fixed the OpenL Studio API document listing uploaded files as optional: file uploads, workbook comparison and other
   multipart requests now mark the file parts as required, and a form field with a default value is no longer required.
 * Fixed path errors showing other message texts in place of the `{…}` text the entered path holds.
+* Fixed a user without the right to create projects, or with project creation turned off, creating a project by
+  uploading its archive with `overwrite=true`.
 
 ### OpenL Rule Services
 

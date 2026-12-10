@@ -24,6 +24,7 @@ import jakarta.validation.Valid;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.springframework.security.acls.domain.BasePermission;
 import org.springframework.security.authentication.TestingAuthenticationToken;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.multipart.MultipartFile;
@@ -44,9 +45,11 @@ import org.openl.studio.audit.model.AuditAction;
 import org.openl.studio.audit.model.AuditEvent;
 import org.openl.studio.audit.service.ProjectAuditor;
 import org.openl.studio.common.exception.ConflictException;
+import org.openl.studio.common.exception.ForbiddenException;
 import org.openl.studio.common.exception.NotFoundException;
 import org.openl.studio.common.validation.BeanValidationProvider;
 import org.openl.studio.projects.converter.ProjectIdConverter;
+import org.openl.studio.projects.model.ProjectViewModel;
 import org.openl.studio.projects.service.protection.ProtectedBranchBypassService;
 import org.openl.studio.repositories.model.CreateFromProjectModel;
 import org.openl.studio.repositories.model.CreateUpdateProjectModel;
@@ -76,6 +79,7 @@ class DesignTimeRepositoryControllerTest {
     private ProjectCreationTargetResolver projectCreationTargetResolver;
     private RepositoryConfigService repositoryConfigService;
     private ProjectIdConverter projectIdConverter;
+    private CreateUpdateProjectModelValidator createUpdateProjectModelValidator;
     private DesignTimeRepositoryController controller;
 
     @BeforeEach
@@ -90,6 +94,7 @@ class DesignTimeRepositoryControllerTest {
         bypassService = mock(ProtectedBranchBypassService.class);
         projectCreationService = mock(ProjectCreationService.class);
         projectCreationTargetResolver = mock(ProjectCreationTargetResolver.class);
+        createUpdateProjectModelValidator = mock(CreateUpdateProjectModelValidator.class);
 
         when(repository.getId()).thenReturn(REPOSITORY_ID);
         when(repository.getBranch()).thenReturn(BRANCH);
@@ -102,7 +107,7 @@ class DesignTimeRepositoryControllerTest {
         controller = new DesignTimeRepositoryController(
                 designRepositoryAclService,
                 validationProvider,
-                mock(CreateUpdateProjectModelValidator.class),
+                createUpdateProjectModelValidator,
                 mock(ZipArchiveValidator.class),
                 zipProjectSaveStrategy,
                 "target",
@@ -366,6 +371,50 @@ class DesignTimeRepositoryControllerTest {
         verify(projectCreationService).finishArchiveUpload(any(AProject.class), eq(false), any());
         verify(projectCreationService).registerExtensibleTags(any(AProject.class));
         verify(projectCreationService, never()).refreshWorkspaceAfterDesignChange();
+    }
+
+    /** An archive overwriting a project the repository does not hold creates it, so it takes a create grant. */
+    @Test
+    void anArchiveOverwritingAMissingProjectTakesACreateGrant() throws Exception {
+        when(aclProjectsHelper.hasCreateProjectPermission(REPOSITORY_ID)).thenReturn(false);
+        when(designRepositoryAclService.isGranted(REPOSITORY_ID, "Project", List.of(BasePermission.WRITE)))
+                .thenReturn(true);
+        var archives = List.of(archive());
+
+        assertThrows(ForbiddenException.class, () -> overwrite(archives));
+
+        verify(zipProjectSaveStrategy, never()).save(any(Repository.class), any(CreateUpdateProjectModel.class),
+                any(Path.class));
+    }
+
+    /** An archive overwriting a project the repository holds takes a write grant on the project only. */
+    @Test
+    void anArchiveOverwritingAnExistingProjectTakesAWriteGrant() throws Exception {
+        when(aclProjectsHelper.hasCreateProjectPermission(REPOSITORY_ID)).thenReturn(false);
+        when(createUpdateProjectModelValidator.hasProjectInTarget(any(CreateUpdateProjectModel.class),
+                eq(repository))).thenReturn(true);
+        when(designRepositoryAclService.isGranted(REPOSITORY_ID, "Project", List.of(BasePermission.WRITE)))
+                .thenReturn(true);
+        var data = new FileData();
+        data.setName("Project");
+        when(zipProjectSaveStrategy.save(eq(repository), any(CreateUpdateProjectModel.class), any(Path.class)))
+                .thenReturn(data);
+
+        overwrite(List.of(archive()));
+
+        verify(zipProjectSaveStrategy).save(eq(repository), any(CreateUpdateProjectModel.class), any(Path.class));
+    }
+
+    private ProjectViewModel overwrite(List<MultipartFile> archives) throws IOException {
+        return controller.createProject(repository, "Project", null, "comment", archives, null, null, null,
+                "Models", "rules/Models.xlsx", "Algorithms", "rules/Algorithms.xlsx", true, null, null, false);
+    }
+
+    private static MultipartFile archive() throws IOException {
+        var archive = mock(MultipartFile.class);
+        when(archive.getOriginalFilename()).thenReturn("Project.zip");
+        when(archive.getInputStream()).thenReturn(new ByteArrayInputStream(new byte[0]));
+        return archive;
     }
 
     /** A failed upload leaves alone the lock of the project that another user holds. */

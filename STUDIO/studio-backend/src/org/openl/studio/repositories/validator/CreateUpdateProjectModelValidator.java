@@ -84,7 +84,11 @@ public class CreateUpdateProjectModelValidator implements Validator {
         }
     }
 
-    private boolean hasProjectInTarget(CreateUpdateProjectModel model, Repository repository) {
+    /**
+     * Whether the repository a project is written to already holds the project the model names, on the branch the
+     * repository stands on.
+     */
+    public boolean hasProjectInTarget(CreateUpdateProjectModel model, Repository repository) {
         if (repository.supports().branches()) {
             return findProjectInTargetBranch(model, repository).isPresent();
         }
