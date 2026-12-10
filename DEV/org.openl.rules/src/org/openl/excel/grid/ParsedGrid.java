@@ -3,6 +3,7 @@ package org.openl.excel.grid;
 import java.util.ArrayList;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicReference;
 
 import lombok.AccessLevel;
@@ -55,6 +56,12 @@ public class ParsedGrid extends AGrid {
      */
     private final AtomicReference<Editing> editing = new AtomicReference<>();
 
+    /**
+     * Told of the saves of the workbook once the sheet is first written. A sheet only read is not known to the
+     * workbook, so that a table kept after the compilation keeps its own sheet only, not every sheet of the file.
+     */
+    private final AtomicBoolean toldOfSaves = new AtomicBoolean();
+
     private IGridTable[] tables;
     private TableStyles currentTableStyles;
 
@@ -72,8 +79,6 @@ public class ParsedGrid extends AGrid {
         this.markdown = FileTypeHelper.isMarkdownFile(sheetSource.getWorkbookSource().getUri());
 
         findRegions();
-
-        sheetSource.getWorkbookSource().addListener(new WorkbookSaveListener());
     }
 
     @Override
@@ -298,6 +303,9 @@ public class ParsedGrid extends AGrid {
         var mine = Thread.currentThread().threadId();
         if (held != null && held.editor() == mine) {
             return held.grid();
+        }
+        if (toldOfSaves.compareAndSet(false, true)) {
+            sheetSource.getWorkbookSource().addListener(new WorkbookSaveListener());
         }
         var grid = held == null ? openForWriting() : held.grid();
         editing.set(new Editing(grid, mine));

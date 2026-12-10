@@ -29,6 +29,7 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
 * Reading dates written in cells and default values takes less time.
 * Reading LocalDate, LocalDateTime, LocalTime, ZonedDateTime and Instant values from cells takes less time.
 * Reading numbers written as text in cells, such as 1,500 or 17.5%, takes less time.
+* A compiled project whose Data tables share a workbook with large tables takes less memory.
 
 ### OpenL Studio
 

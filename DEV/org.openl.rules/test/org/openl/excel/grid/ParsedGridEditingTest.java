@@ -2,11 +2,13 @@ package org.openl.excel.grid;
 
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.mock;
 
 import java.io.IOException;
+import java.lang.ref.WeakReference;
 import java.nio.file.Path;
 import java.util.concurrent.CompletableFuture;
 import java.util.function.Supplier;
@@ -72,19 +74,47 @@ class ParsedGridEditingTest {
         assertNull(onAnotherThread(grid::writableGridIfWriting));
     }
 
-    /** The one table of a parsed sheet, and the loader holding the workbook it is written through. */
-    private record ParsedSheet(IGridTable table, UnloadableLazyWorkbookLoader loader) {
+    @Test
+    void a_save_of_the_workbook_ends_the_write_of_the_sheet() throws IOException {
+        var parsed = parsedSheet();
+        parsed.table().edit();
+
+        parsed.workbook().save();
+
+        assertTrue(parsed.loader().isCanUnload(), "the saved workbook may be unloaded again");
+        assertInstanceOf(ParsedGrid.class, parsed.table().getGrid(), "the sheet is read as parsed again");
+    }
+
+    @Test
+    void a_sheet_only_read_is_not_kept_by_its_workbook() throws IOException {
+        var parsed = parsedSheet();
+        // A table kept after the compilation keeps its workbook, which must not keep the other sheets of the file.
+        var sheet = new WeakReference<>(parsed.table().getGrid());
+
+        parsed = new ParsedSheet(null, parsed.loader(), parsed.workbook());
+        for (var attempt = 0; attempt < 50 && sheet.get() != null; attempt++) {
+            System.gc();
+        }
+
+        assertNull(sheet.get());
+        assertNotNull(parsed.workbook());
+    }
+
+    /** The one table of a parsed sheet, the loader holding the workbook it is written through, and the workbook. */
+    private record ParsedSheet(IGridTable table, UnloadableLazyWorkbookLoader loader,
+            XlsWorkbookSourceCodeModule workbook) {
     }
 
     private ParsedSheet parsedSheet() throws IOException {
         var file = TestWorkbooks.writeOneCell(folder);
         var source = new PathSourceCodeModule(file);
         var loader = new UnloadableLazyWorkbookLoader(source);
-        var sheetSource = new XlsSheetSourceCodeModule(0, new XlsWorkbookSourceCodeModule(source, loader));
+        var workbook = new XlsWorkbookSourceCodeModule(source, loader);
+        var sheetSource = new XlsSheetSourceCodeModule(0, workbook);
         Object[][] cells = {{TestWorkbooks.CELL}};
         // A sheet the parser answers for: its name is read only where a style cannot be, and it begins at 0:0.
         var grid = new ParsedGrid(file.toString(), sheetSource, mock(SheetDescriptor.class), cells, false);
-        return new ParsedSheet(grid.getTables()[0], loader);
+        return new ParsedSheet(grid.getTables()[0], loader, workbook);
     }
 
     private static <T> T onAnotherThread(Supplier<T> ask) {
