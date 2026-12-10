@@ -14,6 +14,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.test.context.TestPropertySource;
 import org.springframework.test.context.junit.jupiter.SpringJUnitConfig;
 
+import org.openl.rules.project.model.RulesDeploy;
 import org.openl.rules.ruleservice.core.RuleServiceUndeployException;
 import org.openl.rules.ruleservice.management.ServiceManager;
 
@@ -52,6 +53,16 @@ class RulesFrontendTest {
         assertEquals("i: null s: World", frontend.execute("RulesFrontendTest_multimodule", "worldHello", null, "World"));
         assertEquals("i: 5 s: null", frontend.execute("RulesFrontendTest_multimodule", "worldHello", 5, null));
         assertEquals("i: null s: null", frontend.execute("RulesFrontendTest_multimodule", "worldHello", new Object[]{null, null}));
+    }
+
+    @Test
+    void serviceCompiledOnItsFirstCallGetsItsOwnRulesDeploy() throws Exception {
+        var service = frontend.findServiceByName("simple/name");
+
+        service.getServiceBean();
+
+        var rulesDeploy = service.getServiceContext().getBean("rulesDeploy", RulesDeploy.class);
+        assertEquals("simple/name", rulesDeploy.getServiceName());
     }
 
     @Test

@@ -492,6 +492,8 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
 * Fixed requests failing when they ran while their service was removed from the deployment repository.
 * Fixed an uploaded archive writing outside its deployment folder when its project name, deployment name or service
   version held a path such as `../`; such an archive is now refused.
+* Fixed a service published to Java only ignoring the settings of its `rules-deploy.xml`, or taking those of another
+  service being deployed at the same time, when it was compiled on its first call.
 
 ### OpenL Maven Plugin
 

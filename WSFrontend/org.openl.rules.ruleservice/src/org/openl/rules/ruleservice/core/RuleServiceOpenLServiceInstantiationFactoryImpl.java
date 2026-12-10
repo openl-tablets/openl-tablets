@@ -99,7 +99,7 @@ public class RuleServiceOpenLServiceInstantiationFactoryImpl implements RuleServ
             var configurationClass = isPublished(service)
                     ? findSpringConfig(dependencyManager, serviceDescription.getProjectDescriptor())
                     : null;
-            instantiateServiceBean(service, serviceTarget, serviceClassLoader, configurationClass);
+            instantiateServiceBean(service, serviceDescription, serviceTarget, serviceClassLoader, configurationClass);
         } finally {
             Thread.currentThread().setContextClassLoader(oldClassLoader);
         }
@@ -172,6 +172,7 @@ public class RuleServiceOpenLServiceInstantiationFactoryImpl implements RuleServ
     }
 
     private void instantiateServiceBean(OpenLService service,
+                                        ServiceDescription serviceDescription,
                                         Pair<Object, Map<Method, Method>> serviceTarget,
                                         ClassLoader classLoader,
                                         @Nullable Class<?> configurationClass)
@@ -191,8 +192,8 @@ public class RuleServiceOpenLServiceInstantiationFactoryImpl implements RuleServ
                     configurationClass,
                     getListServiceInvocationAdviceListeners(),
                     applicationContext,
-                    getServiceManagerIfAvailable().map(ServiceManagerImpl::getRulesDeployInProcess),
-                    getServiceManagerIfAvailable().map(ServiceManagerImpl::getProjectDescriptorInProcess));
+                    Optional.ofNullable(serviceDescription.getRulesDeploy()),
+                    Optional.ofNullable(serviceDescription.getProjectDescriptor()));
             Object proxyServiceBean = ASMProxyFactory
                     .newProxyInstance(classLoader, serviceInvocationAdvice, serviceClass);
             service.setServiceBean(proxyServiceBean);

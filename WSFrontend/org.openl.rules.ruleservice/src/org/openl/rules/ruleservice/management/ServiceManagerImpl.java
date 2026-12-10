@@ -31,8 +31,6 @@ import org.openl.OpenClassUtil;
 import org.openl.message.OpenLMessage;
 import org.openl.message.OpenLMessagesUtils;
 import org.openl.message.Severity;
-import org.openl.rules.project.model.ProjectDescriptor;
-import org.openl.rules.project.model.RulesDeploy;
 import org.openl.rules.ruleservice.conf.ServiceConfigurer;
 import org.openl.rules.ruleservice.core.DeploymentDescription;
 import org.openl.rules.ruleservice.core.OpenLService;
@@ -260,14 +258,6 @@ public class ServiceManagerImpl implements ServiceManager, DataSourceListener, S
             services.put(servicePath, serviceDescription);
             startDates.put(servicePath, Instant.now());
         }
-    }
-
-    public RulesDeploy getRulesDeployInProcess() {
-        return serviceDescriptionInProcess != null ? serviceDescriptionInProcess.getRulesDeploy() : null;
-    }
-
-    public ProjectDescriptor getProjectDescriptorInProcess() {
-        return serviceDescriptionInProcess != null ? serviceDescriptionInProcess.getProjectDescriptor() : null;
     }
 
     // Null tells an unknown service, which the admin REST API answers with 404; empty is a service without errors.
