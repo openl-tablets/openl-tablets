@@ -56,10 +56,12 @@ public final class KafkaService implements Runnable {
     /**
      * Calls the services for the records of every topic. Its threads end when no record has come for a while, so they
      * do not keep the application in memory after it is stopped.
+     *
+     * <p>The queue has no limit, so the executor never runs more threads than its core ones.
      */
     static final ThreadPoolExecutor executor = new ThreadPoolExecutor(
             Runtime.getRuntime().availableProcessors(),
-            Runtime.getRuntime().availableProcessors() * 2,
+            Runtime.getRuntime().availableProcessors(),
             60L,
             TimeUnit.SECONDS,
             new LinkedBlockingQueue<>());
