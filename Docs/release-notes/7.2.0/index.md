@@ -465,6 +465,8 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
   archive was named with `..` or an absolute path.
 * Fixed a rare `ConcurrentModificationException` when the design repository was refreshed while a session of a user
   ended.
+* Fixed merging a branch deleted meanwhile failing with an internal `NullPointerException` text instead of naming the
+  missing branch.
 
 ### OpenL Rule Services
 

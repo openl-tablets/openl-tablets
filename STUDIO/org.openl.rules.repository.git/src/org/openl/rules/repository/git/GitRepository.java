@@ -2790,6 +2790,9 @@ public class GitRepository implements BranchRepository, IgnoringRepository, Clos
             refToResetTo = before.getName();
 
             var branchRef = repository.findRef(branchFrom);
+            if (branchRef == null) {
+                throw new IOException("Cannot find branch '%s'.".formatted(branchFrom));
+            }
             var mergeResult = git().merge()
                     .include(branchRef)
                     .setCommit(false)

@@ -700,6 +700,16 @@ class GitRepositoryTest {
     }
 
     @Test
+    void mergeOfAnUnknownBranchNamesIt() throws IOException {
+        var author = new UserInfo("jsmith", "jsmith@email", "John Smith");
+        var before = repo.check("rules/project1");
+
+        var e = assertThrows(IOException.class, () -> repo.merge("absent", author, null));
+        assertEquals("Cannot find branch 'absent'.", e.getMessage());
+        assertEquals(before.getVersion(), repo.check("rules/project1").getVersion());
+    }
+
+    @Test
     void branchStatusesSkipABranchOutsideTheReferences() throws IOException {
         writeOutsideRef(BRANCH);
         var branches = List.of("../../../../outside-ref");
