@@ -55,6 +55,25 @@ describe('OpenLClient', () => {
             expect(mockHttp.history.get).toHaveLength(1)
         })
 
+        it('reads the design repositories again for a repository added since they were read', async () => {
+            const added = { id: 'added', name: 'Added Repository' }
+            mockHttp.onGet('/repos').replyOnce(200, repos).onGet('/repos').replyOnce(200, [...repos, added])
+
+            await expect(client.getRepositoryIdByName('design')).resolves.toBe('design')
+            await expect(client.getRepositoryIdByName('Added Repository')).resolves.toBe('added')
+            await expect(client.getRepositoryIdByName('added')).resolves.toBe('added')
+
+            expect(mockHttp.history.get).toHaveLength(2)
+        })
+
+        it('lists the design repositories as Studio has them now', async () => {
+            const added = { id: 'added', name: 'Added Repository' }
+            mockHttp.onGet('/repos').replyOnce(200, repos).onGet('/repos').replyOnce(200, [...repos, added])
+
+            await expect(client.listRepositories()).resolves.toEqual(repos)
+            await expect(client.listRepositories()).resolves.toEqual([...repos, added])
+        })
+
         it.each([
             ['an exact id', 'design'],
             ['an exact display name', 'Design Repository'],

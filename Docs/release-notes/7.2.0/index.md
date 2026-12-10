@@ -643,6 +643,8 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
 * Fixed the From template step of the Create project dialog showing an empty list, with no explanation, when the project
   templates failed to load; the failure is now reported.
 * Fixed the highlight of a step in the trace ending too early when the same step was jumped to twice in a row.
+* Fixed a repository added in OpenL Studio being refused as not found, and left out of the list of repositories, by an
+  MCP client that had stayed connected since before it was added.
 
 ### OpenL Rule Services
 

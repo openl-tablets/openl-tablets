@@ -332,12 +332,13 @@ export class OpenLClient {
     // =============================================================================
 
     /**
-   * List all design repositories, once for the client
+   * List all design repositories as OpenL Studio has them now. The list is kept for the lookups of a repository by
+   * {@link getRepositoryIdByName}.
    *
    * @returns Array of repository information
    */
     async listRepositories(): Promise<Types.Repository[]> {
-        this.repositoriesCache ??= (await this.http.get<Types.Repository[]>('/repos')).data
+        this.repositoriesCache = (await this.http.get<Types.Repository[]>('/repos')).data
         return this.repositoriesCache
     }
 
@@ -351,8 +352,14 @@ export class OpenLClient {
         return (await this.findRepository(repositoryIdOrName)).id
     }
 
-    /** The design repository a user-supplied id or name names, matched as {@link getRepositoryIdByName} tells. */
+    /**
+   * The design repository a user-supplied id or name names, matched as {@link getRepositoryIdByName} tells. The list
+   * kept from an earlier read is read again when it names no such repository: a client of a session lives on while
+   * repositories are added in OpenL Studio.
+   */
     private async findRepository(repositoryIdOrName: string): Promise<Types.Repository> {
+        const kept = this.repositoriesCache && matchRepository(this.repositoriesCache, repositoryIdOrName)
+        if (kept) return kept
         const repositories = await this.listRepositories()
         const match = matchRepository(repositories, repositoryIdOrName)
         if (match) return match
