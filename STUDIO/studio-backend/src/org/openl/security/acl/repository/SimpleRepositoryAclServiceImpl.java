@@ -218,6 +218,8 @@ public class SimpleRepositoryAclServiceImpl implements SimpleRepositoryAclServic
             }
         }
         aclService.updateAcl(acl);
+        // The update caches the ACL as written, which a rollback leaves granting what the database does not hold.
+        evictCacheOnCommit(objectIdentity);
     }
 
     private Map<Sid, List<Permission>> joinSidsAndPermissions(List<Permission> permissions, List<Sid> sids) {
@@ -270,6 +272,7 @@ public class SimpleRepositoryAclServiceImpl implements SimpleRepositoryAclServic
                 }
             }
             aclService.updateAcl(acl);
+            evictCacheOnCommit(objectIdentity);
         } catch (NotFoundException ignored) {
             // no ACL entry exists for this object; nothing to remove
         }

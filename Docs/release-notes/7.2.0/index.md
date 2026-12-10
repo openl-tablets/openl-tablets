@@ -622,6 +622,7 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
   explanation.
 * Fixed uploading a project archive while another user uploads the same project failing with an internal error instead
   of telling that the project is locked.
+* Fixed a change of access rights that failed and was undone still applying until the access rights cache expired.
 
 ### OpenL Rule Services
 

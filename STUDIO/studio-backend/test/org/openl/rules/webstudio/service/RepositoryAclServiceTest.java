@@ -507,6 +507,36 @@ class RepositoryAclServiceTest {
         designRepositoryAclService.removePermissions(repositoryId, null);
     }
 
+    @Test
+    void aChangeRolledBackOnAnAclThatExistsLeavesItAnsweringAsBefore() {
+        var repositoryId = "repoRollbackExisting";
+        var group = new GrantedAuthoritySid(DEVELOPERS_JUNIT);
+        asAdmin();
+        designRepositoryAclService.addPermissions(repositoryId, null, List.of(BasePermission.READ), List.of(group));
+
+        asOleg();
+        assertTrue(designRepositoryAclService.isGranted(repositoryId, null, List.of(BasePermission.READ)));
+        assertFalse(designRepositoryAclService.isGranted(repositoryId, null, List.of(BasePermission.WRITE)));
+
+        asAdmin();
+        var template = new TransactionTemplate(txManager);
+        template.execute(status -> {
+            designRepositoryAclService.addPermissions(repositoryId, null, group, BasePermission.WRITE);
+            designRepositoryAclService.removePermissions(repositoryId, null, List.of(BasePermission.READ),
+                    List.of(group));
+            status.setRollbackOnly();
+            return null;
+        });
+
+        // Neither write reached the database, so the ACL answers as it did before them.
+        asOleg();
+        assertTrue(designRepositoryAclService.isGranted(repositoryId, null, List.of(BasePermission.READ)));
+        assertFalse(designRepositoryAclService.isGranted(repositoryId, null, List.of(BasePermission.WRITE)));
+
+        asAdmin();
+        designRepositoryAclService.removePermissions(repositoryId, null);
+    }
+
     private void asAdmin() {
         setAdminAuthenticationToContext();
     }
