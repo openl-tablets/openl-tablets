@@ -458,6 +458,8 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
   sign-in opened the session of the user.
 * Fixed a first sign-in through Active Directory, SAML or OAuth2 failing when another sign-in of the same new user, such
   as a parallel API call with a new token, stored the user at the same moment.
+* Fixed copying or deploying a project kept as an archive writing a file outside the project folder when a file of the
+  archive was named with `..` or an absolute path.
 
 ### OpenL Rule Services
 
