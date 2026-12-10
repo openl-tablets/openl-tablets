@@ -18,6 +18,8 @@ import org.junit.jupiter.api.io.TempDir;
 import org.springframework.core.env.MapPropertySource;
 import org.springframework.core.env.MutablePropertySources;
 
+import org.openl.info.OpenLVersion;
+
 class DynamicPropertySourceTest {
 
     private static final String CLIENT_SECRET = "security.oauth2.client-secret";
@@ -85,6 +87,23 @@ class DynamicPropertySourceTest {
 
         assertFalse(Files.exists(home.resolve("webstudio.properties")));
         assertNull(settings.getProperty(CLIENT_SECRET));
+    }
+
+    @Test
+    void holdsTheVersionAmongTheSavedSettingsAndForgetsThemAllWhenNothingDiffers() throws IOException {
+        var settings = settings(Map.of());
+
+        settings.save(Map.of("user.mode", "multi"), name -> false);
+
+        assertEquals(Map.of("user.mode", "multi", ".version", OpenLVersion.getVersion()), settings.getProperties());
+        assertTrue(stored().contains(".version="), stored());
+
+        var removed = new HashMap<String, String>();
+        removed.put("user.mode", null);
+        settings.save(removed, name -> false);
+
+        assertEquals(Map.of(), settings.getProperties());
+        assertFalse(Files.exists(home.resolve("webstudio.properties")));
     }
 
     @Test

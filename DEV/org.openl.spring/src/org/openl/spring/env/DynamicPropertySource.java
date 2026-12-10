@@ -175,20 +175,19 @@ public class DynamicPropertySource extends EnumerablePropertySource<Object> {
         // Remove version for correct determining of properties to save
         properties.remove(PROP_VERSION);
 
-        var noPropsToSave = properties.isEmpty();
-
         version = OpenLVersion.getVersion();
-        settings.set(properties);
 
-        if (noPropsToSave) {
+        if (properties.isEmpty()) {
+            settings.set(properties);
             // Nothing to save. Delete old settings.
             var settingsFile = getFile();
             FileUtils.deleteQuietly(settingsFile);
             return;
         }
 
-        // Mark version of the settings for migration purposes.
+        // Mark version of the settings for migration purposes, before other threads may read them.
         properties.put(PROP_VERSION, OpenLVersion.getVersion());
+        settings.set(properties);
 
         if (!origin.equals(properties)) {
             // Save the difference only
