@@ -22,6 +22,7 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
 * Decision tables run faster: reading a field of a rule row no longer copies all the fields of the row.
 * Rules with many versions overloaded by business dimension properties compile faster.
 * Rules taking large datatypes or arrays of numbers start faster on every call.
+* A rule called through the Java interface of a project starts faster on every call.
 
 ### OpenL Studio
 

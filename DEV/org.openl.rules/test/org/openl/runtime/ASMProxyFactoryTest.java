@@ -8,6 +8,8 @@ import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.lang.reflect.Method;
+import java.util.ArrayList;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CyclicBarrier;
 import java.util.concurrent.Executors;
@@ -35,6 +37,10 @@ class ASMProxyFactoryTest {
         @SuppressWarnings("java:S114")
         interface proxy {
         }
+    }
+
+    public interface Calculator extends Echo {
+        int add(int a, long b, double[] c, String d);
     }
 
     private static OpenLClassLoader newClassLoader() {
@@ -77,6 +83,27 @@ class ASMProxyFactoryTest {
         var proxy = ASMProxyFactory.newProxyInstance(classLoader, handler, Echo.class);
 
         assertSame(handler, ASMProxyFactory.getProxyHandler(proxy));
+    }
+
+    /** The handler gets the method of the interface that declares it, the same object at every call. */
+    @Test
+    void handlerGetsTheMethodOfTheInterface() throws Exception {
+        var methods = new ArrayList<Method>();
+        var proxy = ASMProxyFactory.newProxyInstance(newClassLoader(), (method, args) -> {
+            methods.add(method);
+            return method.getName().equals("add") ? (Object) (args.length + 1) : args[0];
+        }, Calculator.class);
+
+        assertEquals("x", proxy.echo("x"));
+        assertEquals("y", proxy.echo("y"));
+        assertEquals(5, proxy.add(1, 2L, new double[0], "z"));
+        assertEquals(5, proxy.add(3, 4L, null, null));
+
+        assertEquals(Echo.class.getMethod("echo", String.class), methods.getFirst());
+        assertSame(methods.get(0), methods.get(1));
+        assertEquals(Calculator.class.getMethod("add", int.class, long.class, double[].class, String.class),
+                methods.get(2));
+        assertSame(methods.get(2), methods.get(3));
     }
 
     @Test

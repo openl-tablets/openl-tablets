@@ -24,6 +24,8 @@ public final class ASMProxyFactory {
     private static final Type CLASS_TYPE = Type.getType(Class.class);
     private static final Method GET_METHOD = Method
             .getMethod("java.lang.reflect.Method getMethod(java.lang.String, java.lang.Class[])");
+    private static final Type METHOD_TYPE = Type.getType(java.lang.reflect.Method.class);
+    private static final String METHOD_FIELD = "$$method";
 
     private ASMProxyFactory() {
     }
@@ -119,7 +121,10 @@ public final class ASMProxyFactory {
             for (var method : proxyInterface.getMethods()) {
                 var m = Method.getMethod(method);
                 if (methods.add(m)) {
-                    writeMethods(cw, m, method, proxyType, interfaceType);
+                    var field = METHOD_FIELD + methods.size();
+                    cw.visitField(Opcodes.ACC_PRIVATE | Opcodes.ACC_STATIC | Opcodes.ACC_VOLATILE
+                            | Opcodes.ACC_SYNTHETIC, field, METHOD_TYPE.getDescriptor(), null, null).visitEnd();
+                    writeMethods(cw, m, method, proxyType, interfaceType, field);
                 }
             }
         }
@@ -143,7 +148,12 @@ public final class ASMProxyFactory {
         mv.endMethod();
     }
 
-    private static void writeMethods(ClassWriter cw, Method method, java.lang.reflect.Method m, Type name, Type proxyInterface) {
+    private static void writeMethods(ClassWriter cw,
+                                     Method method,
+                                     java.lang.reflect.Method m,
+                                     Type name,
+                                     Type proxyInterface,
+                                     String field) {
         var mv = new GeneratorAdapter(Opcodes.ACC_PUBLIC,
                 method,
                 null,
@@ -155,11 +165,29 @@ public final class ASMProxyFactory {
         mv.visitCode();
         mv.loadThis();
         mv.getField(name, HANDLER, HANDLER_TYPE);
+        pushMethod(mv, method, name, proxyInterface, field);
+        mv.loadArgArray();
+        mv.invokeInterface(HANDLER_TYPE, INVOKE_HANDLER);
+        mv.unbox(mv.getReturnType());
+        mv.returnValue();
+        mv.endMethod();
+    }
+
+    /**
+     * Pushes the reflected method of the interface, looked up at its first call and kept in a static field of the
+     * proxy.
+     */
+    private static void pushMethod(GeneratorAdapter mv, Method method, Type name, Type proxyInterface, String field) {
+        var found = mv.newLabel();
+        mv.getStatic(name, field, METHOD_TYPE);
+        mv.dup();
+        mv.ifNonNull(found);
+        mv.pop();
         mv.push(proxyInterface);
         mv.push(method.getName());
-        mv.push(method.getArgumentTypes().length);
-        mv.newArray(CLASS_TYPE);
         var parameterTypes = method.getArgumentTypes();
+        mv.push(parameterTypes.length);
+        mv.newArray(CLASS_TYPE);
         for (var i = 0; i < parameterTypes.length; i++) {
             mv.dup();
             mv.push(i);
@@ -167,11 +195,9 @@ public final class ASMProxyFactory {
             mv.arrayStore(CLASS_TYPE);
         }
         mv.invokeVirtual(CLASS_TYPE, GET_METHOD);
-        mv.loadArgArray();
-        mv.invokeInterface(HANDLER_TYPE, INVOKE_HANDLER);
-        mv.unbox(mv.getReturnType());
-        mv.returnValue();
-        mv.endMethod();
+        mv.dup();
+        mv.putStatic(name, field, METHOD_TYPE);
+        mv.mark(found);
     }
 
     public static boolean isProxy(Object o) {
