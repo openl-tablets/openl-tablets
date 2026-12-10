@@ -689,6 +689,8 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
   instead of naming the missing setting.
 * Fixed a Kafka message without a value, such as a tombstone, failing with a NullPointerException and never reaching the
   dead-letter topic.
+* Fixed REST services moving under the `REST/` path when `ruleservice.publishers` names the Kafka publisher in lower
+  case, such as `RESTFUL,kafka`.
 
 ### OpenL Maven Plugin
 

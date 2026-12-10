@@ -184,7 +184,8 @@ public class JAXRSRuleServicePublisher implements RuleServicePublisher {
     public String getUrl(OpenLService service) {
         String url = URLHelper.processURL(service.getUrl());
         var numOfServicesWithUrls = service.getPublishers().size();
-        if (service.getPublishers().contains(RulesDeploy.PublisherType.KAFKA.toString())) {
+        // Publishers are named in any case, as they are matched
+        if (service.getPublishers().stream().anyMatch(RulesDeploy.PublisherType.KAFKA.name()::equalsIgnoreCase)) {
             numOfServicesWithUrls--;
         }
         if (numOfServicesWithUrls != 1) {
