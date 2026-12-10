@@ -13,9 +13,7 @@ Content-Type: application/json
       "file": "***",
       "sheet": "Calculations",
       "pos": "B10:D14",
-      "module": "SpreadsheetMarks",
-      "project": "EPBDS-17039-SpreadsheetMarks",
-      "projectId": "***"
+      "module": "SpreadsheetMarks"
     }
   ],
   "pageNumber": 0,

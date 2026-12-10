@@ -16,8 +16,6 @@ Content-Type: application/json
               "id": "${METHOD}",
               "name": "describeCoverage",
               "module": "Rating",
-              "projectId": "${PROJECT}",
-              "project": "${PROJECT_NAME}",
               "cell": "A3",
               "start": 28,
               "end": 34
@@ -32,8 +30,6 @@ Content-Type: application/json
               "id": "${ADULT}",
               "name": "Adult",
               "module": "Model",
-              "projectId": "${PROJECT}",
-              "project": "${PROJECT_NAME}",
               "cell": "B5",
               "start": 0,
               "end": 5
@@ -48,8 +44,6 @@ Content-Type: application/json
               "id": "${COVERAGE}",
               "name": "Coverage",
               "module": "Model",
-              "projectId": "${PROJECT}",
-              "project": "${PROJECT_NAME}",
               "cell": "B4",
               "start": 0,
               "end": 5
@@ -64,8 +58,6 @@ Content-Type: application/json
               "id": "${DISCOUNT}",
               "name": "Discount",
               "module": "Model",
-              "projectId": "${PROJECT}",
-              "project": "${PROJECT_NAME}",
               "cell": "A1"
             }
           },
@@ -78,8 +70,6 @@ Content-Type: application/json
               "id": "${DRIVER}",
               "name": "Driver",
               "module": "Model",
-              "projectId": "${PROJECT}",
-              "project": "${PROJECT_NAME}",
               "cell": "B8",
               "start": 0,
               "end": 5
@@ -94,8 +84,6 @@ Content-Type: application/json
               "id": "${POLICY}",
               "name": "Policy",
               "module": "Model",
-              "projectId": "${PROJECT}",
-              "project": "${PROJECT_NAME}",
               "cell": "B7",
               "start": 0,
               "end": 7
@@ -110,8 +98,6 @@ Content-Type: application/json
               "id": "${POLICY}",
               "name": "Policy",
               "module": "Model",
-              "projectId": "${PROJECT}",
-              "project": "${PROJECT_NAME}",
               "cell": "B8",
               "start": 0,
               "end": 9
@@ -126,8 +112,6 @@ Content-Type: application/json
               "id": "${REGION}",
               "name": "Region",
               "module": "Model",
-              "projectId": "${PROJECT}",
-              "project": "${PROJECT_NAME}",
               "cell": "A1"
             }
           }

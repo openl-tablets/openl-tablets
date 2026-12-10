@@ -12,8 +12,6 @@ Content-Type: application/json
       "sheet": "Sheet1",
       "pos": "B7:C8",
       "module": "Qwerty",
-      "project": "EPBDS-15612",
-      "projectId": "NTJDSG2H1A783",
       "signature": "Foo"
     },
     {
@@ -26,9 +24,7 @@ Content-Type: application/json
       "file": "EPBDS-15612/Main.xlsx",
       "sheet": "Rules",
       "pos": "B3:E11",
-      "module": "Main",
-      "project": "EPBDS-15612",
-      "projectId": "NTJDSG2H1A783"
+      "module": "Main"
     }
   ],
   "pageNumber": 0,

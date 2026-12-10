@@ -12,8 +12,6 @@ Content-Type: application/json
         "id": "NPP14QYTY236WDTH",
         "name": "TitledType",
         "module": "Main",
-        "projectId": "***",
-        "project": "EPBDS-16418-Titles",
         "cell": "B2"
       }
     }

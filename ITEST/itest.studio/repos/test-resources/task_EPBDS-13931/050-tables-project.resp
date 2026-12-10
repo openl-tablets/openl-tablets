@@ -12,8 +12,6 @@ Content-Type: application/json
       "sheet": "Rules",
       "pos": "B17:C18",
       "module": "Main",
-      "project": "EPBDS-13931",
-      "projectId": "K6CJ2BSV2SZQC",
       "signature": "Cat extends Pet"
     },
     {
@@ -25,8 +23,6 @@ Content-Type: application/json
       "sheet": "Rules",
       "pos": "B28:B32",
       "module": "Main",
-      "project": "EPBDS-13931",
-      "projectId": "K6CJ2BSV2SZQC",
       "signature": "Color <String>"
     },
     {
@@ -39,9 +35,7 @@ Content-Type: application/json
       "file": "EPBDS-13931/Main.xlsx",
       "sheet": "Sheet1",
       "pos": "B4:C8",
-      "module": "Main",
-      "project": "EPBDS-13931",
-      "projectId": "K6CJ2BSV2SZQC"
+      "module": "Main"
     },
     {
       "id": "AZE45F9VWYPT3WW0",
@@ -56,9 +50,7 @@ Content-Type: application/json
       "file": "EPBDS-13931/Main.xlsx",
       "sheet": "Sheet1",
       "pos": "B17:E20",
-      "module": "Main",
-      "project": "EPBDS-13931",
-      "projectId": "K6CJ2BSV2SZQC"
+      "module": "Main"
     },
     {
       "id": "ZVQZAEMV548Q4AZ0",
@@ -70,9 +62,7 @@ Content-Type: application/json
       "file": "EPBDS-13931/Main.xlsx",
       "sheet": "Sheet1",
       "pos": "B33:F41",
-      "module": "Main",
-      "project": "EPBDS-13931",
-      "projectId": "K6CJ2BSV2SZQC"
+      "module": "Main"
     },
     {
       "id": "NDR36G4MCRR82P3G",
@@ -86,8 +76,6 @@ Content-Type: application/json
       "sheet": "Rules",
       "pos": "B5:D8",
       "module": "Main",
-      "project": "EPBDS-13931",
-      "projectId": "K6CJ2BSV2SZQC",
       "signature": "Pet"
     },
     {
@@ -100,9 +88,7 @@ Content-Type: application/json
       "file": "EPBDS-13931/Main.xlsx",
       "sheet": "Sheet2",
       "pos": "B8:C13",
-      "module": "Main",
-      "project": "EPBDS-13931",
-      "projectId": "K6CJ2BSV2SZQC"
+      "module": "Main"
     }
   ],
   "pageNumber": 0,

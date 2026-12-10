@@ -96,6 +96,7 @@ import org.openl.rules.project.abstraction.RepositoryWriteException;
 import org.openl.rules.project.abstraction.RulesProject;
 import org.openl.rules.project.impl.local.LocalRepository;
 import org.openl.rules.project.impl.local.MetainfoRegistry;
+import org.openl.rules.project.instantiation.IDependencyLoader;
 import org.openl.rules.project.instantiation.ReloadType;
 import org.openl.rules.project.model.ExposedMethods;
 import org.openl.rules.project.model.Module;
@@ -121,10 +122,12 @@ import org.openl.rules.ui.ProjectModel;
 import org.openl.rules.ui.WebStudio;
 import org.openl.rules.ui.WorkbookWrites;
 import org.openl.rules.webstudio.dependencies.MavenDependencyResolver;
+import org.openl.rules.webstudio.dependencies.WebStudioWorkspaceRelatedDependencyManager;
 import org.openl.rules.webstudio.web.Props;
 import org.openl.rules.webstudio.web.SearchScope;
 import org.openl.rules.workspace.MultiUserWorkspaceManager;
 import org.openl.rules.workspace.ProjectId;
+import org.openl.rules.workspace.ProjectIds;
 import org.openl.rules.workspace.WorkspaceUser;
 import org.openl.rules.workspace.dtr.BranchedProject;
 import org.openl.rules.workspace.dtr.BranchedProjectIndexService.IndexHealth;
@@ -4217,23 +4220,75 @@ class WorkspaceProjectServiceTest {
         var projectModel = mock(ProjectModel.class);
         var job = mock(CompilationJob.class);
         var registry = mock(CompilationJobRegistry.class);
-        var openLTable = mock(IOpenLTable.class);
-        var found = SummaryTableView.builder().id("id").name("Greeting").build();
+        var own = foundTable("file:/Pricing/Claims.xlsx?sheet=Main&range=A1:B2");
+        var ofDependency = foundTable("file:/Common/Codes.xlsx?sheet=Main&range=A1:B2");
+        var ownRow = SummaryTableView.builder().id("own").name("Bonus").build();
+        var dependencyRow = SummaryTableView.builder().id("dependency").name("Codes").build();
         var project = openedProject(webStudio, projectModel, "Pricing", "Claims");
         doReturn(registry).when(service).getCompilationJobRegistry();
         when(registry.acquire(any(), any())).thenReturn(job);
         when(job.future()).thenReturn(CompletableFuture.completedFuture(null));
-        when(projectModel.search(any(), eq(SearchScope.ALL))).thenReturn(List.of(openLTable));
-        when(summaryTableReader.read(eq(openLTable), any())).thenReturn(found);
+        when(projectModel.search(any(), eq(SearchScope.ALL))).thenReturn(List.of(own, ofDependency));
+        when(summaryTableReader.read(eq(own), any())).thenReturn(ownRow);
+        when(summaryTableReader.read(eq(ofDependency), any())).thenReturn(dependencyRow);
+        compiledInWorkspace(webStudio, projectModel, Map.of("Pricing", "Claims", "Common", "Codes"));
 
         var tables = service.getTables(project,
                 ProjectTableCriteriaQuery.builder().module("Claims").scope(TableSearchScope.ALL).build(),
                 Pageable.unpaged());
 
-        assertEquals(List.of(found), tables.getContent());
+        assertEquals(List.of(ownRow, dependencyRow), tables.getContent());
+        // A table of the project searched names its module alone; one of a dependency names that project too.
+        assertEquals("Claims", ownRow.module);
+        assertNull(ownRow.project);
+        assertNull(ownRow.projectId);
+        assertEquals("Codes", dependencyRow.module);
+        assertEquals("Common", dependencyRow.project);
+        assertEquals(ProjectIds.of("design", "Common").value(), dependencyRow.projectId);
         // A search that reaches past one module can only be waited for: the modules it spans are compiled behind
         // the one that was opened.
         verify(job).future();
+    }
+
+    /** A table a search finds, written at the given location. */
+    private static IOpenLTable foundTable(String uri) {
+        var table = mock(IOpenLTable.class);
+        when(table.getUri()).thenReturn(uri);
+        return table;
+    }
+
+    /**
+     * Compiles into the workspace one module of each given project, written in the workbook named after the module in
+     * the folder named after the project, each project addressed in the design repository.
+     */
+    private static void compiledInWorkspace(WebStudio webStudio,
+                                            ProjectModel projectModel,
+                                            Map<String, String> moduleOfProject) {
+        var descriptors = new ArrayList<ProjectDescriptor>();
+        var loaders = new ArrayList<IDependencyLoader>();
+        moduleOfProject.forEach((projectName, moduleName) -> {
+            var descriptor = new ProjectDescriptor();
+            descriptor.setName(projectName);
+            descriptor.setProjectFolder(Path.of(projectName));
+            descriptors.add(descriptor);
+            var module = mock(Module.class);
+            var uri = "file:/" + projectName + "/" + moduleName + ".xlsx";
+            when(module.getName()).thenReturn(moduleName);
+            when(module.getRulesRootPath()).thenReturn(moduleName + ".xlsx");
+            when(module.getRelativeUri()).thenReturn(uri);
+            when(module.getProject()).thenReturn(descriptor);
+            var loader = mock(IDependencyLoader.class);
+            when(loader.getModule()).thenReturn(module);
+            loaders.add(loader);
+            var addressed = mock(RulesProject.class);
+            when(addressed.getProjectId()).thenReturn(ProjectIds.of("design", projectName));
+            when(webStudio.projectOf("design", descriptor)).thenReturn(addressed);
+        });
+        var dependencyManager = mock(WebStudioWorkspaceRelatedDependencyManager.class);
+        when(dependencyManager.getDependencyLoaders()).thenReturn(List.copyOf(loaders));
+        when(webStudio.getProjects()).thenReturn(Map.of("design", descriptors));
+        when(projectModel.getStudio()).thenReturn(webStudio);
+        when(projectModel.getWebStudioWorkspaceDependencyManager()).thenReturn(dependencyManager);
     }
 
     /** A module written on disk, opened in a session whose service reads it as the editor's searches do. */

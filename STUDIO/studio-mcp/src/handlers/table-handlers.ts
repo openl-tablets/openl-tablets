@@ -109,7 +109,7 @@ function tableNames(page: Types.TableMetadata[], ofDependency: (table: Types.Tab
             others.length === 0 || others.some((other) => JSON.stringify(other.dimensions?.[key]) !== JSON.stringify(value))
         const dimensions = Object.entries(table.dimensions ?? {}).filter(([key, value]) => differs(key, value))
             .map(([key, value]) => `${key}=${cellText(value)}`).join('; ')
-        return tableLabel(table.name ?? table.id, table.id, dimensions, ofDependency(table) ? `project ${table.project} ${table.projectId}` : undefined)
+        return tableLabel(table.name ?? table.id, table.id, dimensions, ofDependency(table) ? ['project', table.project, table.projectId].filter(Boolean).join(' ') : undefined)
     }
     const kindLine = ([kind, tables]: [string | undefined, Types.TableMetadata[]]): string =>
         `${kind ? `${kind}: ` : ''}${tables.map(label).join(', ')}`
@@ -134,8 +134,10 @@ export function registerTableHandlers(): void {
         handler: async (args, client): Promise<ToolResponse> => {
             const { projectId, propertyFilter, ...filters } = args
             const tablesPage = await client.listTablesPage(projectId, { ...filters, properties: propertyFilter })
-            // A table of the project the caller named does not repeat it; one of a dependency, which scope 'all' finds, does
-            const ofDependency = (table: Types.TableMetadata): boolean => table.projectId !== undefined && table.projectId !== projectId
+            // Studio names the project of a table of a dependency alone, which scope 'all' finds; one it cannot open
+            // has a name and no id
+            const ofDependency = (table: Types.TableMetadata): boolean =>
+                table.project !== undefined || table.projectId !== undefined
             return textResult(formatStudioPage(tablesPage, filters.offset, {
                 noun: 'tables',
                 // The module of a table, which many tables share, is written once over them. Studio leaves it out of the

@@ -104,8 +104,6 @@ Content-Type: application/json
               "id": "${TABLE}",
               "name": "Greet",
               "module": "Main",
-              "projectId": "${PROJECT}",
-              "project": "${PROJECT_NAME}",
               "cell": "C4",
               "start": 2,
               "end": 24

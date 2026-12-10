@@ -15,9 +15,7 @@ Content-Type: application/json
       "file": "${PROJECT_NAME}/rules/Model/Adult.md",
       "sheet": "Model",
       "pos": "A1:C5",
-      "module": "Model",
-      "project": "${PROJECT_NAME}",
-      "projectId": "${PROJECT}"
+      "module": "Model"
     },
     {
       "id": "***",
@@ -31,9 +29,7 @@ Content-Type: application/json
       "file": "${PROJECT_NAME}/rules/Model/Coverage.md",
       "sheet": "Model",
       "pos": "A1:C4",
-      "module": "Model",
-      "project": "${PROJECT_NAME}",
-      "projectId": "${PROJECT}"
+      "module": "Model"
     },
     {
       "id": "***",
@@ -47,9 +43,7 @@ Content-Type: application/json
       "file": "${PROJECT_NAME}/rules/Model/Discount.md",
       "sheet": "Model",
       "pos": "A1:C5",
-      "module": "Model",
-      "project": "${PROJECT_NAME}",
-      "projectId": "${PROJECT}"
+      "module": "Model"
     },
     {
       "id": "***",
@@ -63,9 +57,7 @@ Content-Type: application/json
       "file": "${PROJECT_NAME}/rules/Model/Driver.md",
       "sheet": "Model",
       "pos": "A1:C8",
-      "module": "Model",
-      "project": "${PROJECT_NAME}",
-      "projectId": "${PROJECT}"
+      "module": "Model"
     },
     {
       "id": "***",
@@ -79,9 +71,7 @@ Content-Type: application/json
       "file": "${PROJECT_NAME}/rules/Model/Level.md",
       "sheet": "Model",
       "pos": "A1:C4",
-      "module": "Model",
-      "project": "${PROJECT_NAME}",
-      "projectId": "${PROJECT}"
+      "module": "Model"
     },
     {
       "id": "***",
@@ -95,9 +85,7 @@ Content-Type: application/json
       "file": "${PROJECT_NAME}/rules/Model/Policy.md",
       "sheet": "Model",
       "pos": "A1:C8",
-      "module": "Model",
-      "project": "${PROJECT_NAME}",
-      "projectId": "${PROJECT}"
+      "module": "Model"
     },
     {
       "id": "***",
@@ -111,9 +99,7 @@ Content-Type: application/json
       "file": "${PROJECT_NAME}/rules/Model/Rate.md",
       "sheet": "Model",
       "pos": "A1:C5",
-      "module": "Model",
-      "project": "${PROJECT_NAME}",
-      "projectId": "${PROJECT}"
+      "module": "Model"
     },
     {
       "id": "***",
@@ -127,9 +113,7 @@ Content-Type: application/json
       "file": "${PROJECT_NAME}/rules/Model/Region.md",
       "sheet": "Model",
       "pos": "A1:C4",
-      "module": "Model",
-      "project": "${PROJECT_NAME}",
-      "projectId": "${PROJECT}"
+      "module": "Model"
     },
     {
       "id": "***",
@@ -143,9 +127,7 @@ Content-Type: application/json
       "file": "${PROJECT_NAME}/rules/Model/Vehicle.md",
       "sheet": "Model",
       "pos": "A1:C8",
-      "module": "Model",
-      "project": "${PROJECT_NAME}",
-      "projectId": "${PROJECT}"
+      "module": "Model"
     }
   ],
   "pageNumber": 0,

@@ -13,9 +13,7 @@ Content-Type: application/json
       "file": "EPBDS-14376/DateBug.xlsx",
       "sheet": "Лист1",
       "pos": "C5:E9",
-      "module": "DateBug",
-      "project": "EPBDS-14376",
-      "projectId": "T6Q97P3GPQ04X"
+      "module": "DateBug"
     }
   ],
   "pageNumber": 0,

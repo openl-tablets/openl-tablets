@@ -12,8 +12,6 @@ Content-Type: application/json
         "id": "QQEWAT54RJ40S1X1",
         "name": "LegacyType",
         "module": "Main",
-        "projectId": "***",
-        "project": "EPBDS-16418-Titles",
         "cell": "B6"
       }
     }

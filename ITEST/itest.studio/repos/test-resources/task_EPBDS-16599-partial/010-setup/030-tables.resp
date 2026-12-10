@@ -13,9 +13,7 @@ Content-Type: application/json
       "file": "EPBDS-16599-partial/PartialTables.xlsx",
       "sheet": "Rules",
       "pos": "B10:C12",
-      "module": "PartialTables",
-      "project": "EPBDS-16599-partial",
-      "projectId": "***"
+      "module": "PartialTables"
     },
     {
       "id": "***",
@@ -27,9 +25,7 @@ Content-Type: application/json
       "file": "EPBDS-16599-partial/PartialTables.xlsx",
       "sheet": "Rules",
       "pos": "B3:C8",
-      "module": "PartialTables",
-      "project": "EPBDS-16599-partial",
-      "projectId": "***"
+      "module": "PartialTables"
     }
   ],
   "pageNumber": 0,

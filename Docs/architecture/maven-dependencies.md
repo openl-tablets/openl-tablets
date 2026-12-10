@@ -255,7 +255,11 @@ A table names where a table it leads to lives (`TableModules.TableLocation`): th
 unpacked into (`MavenDependencyResolver.coordinatesOf`). The views that send a reader to a table carry it: a word of
 a cell (`RawTableCellUsage`), a table a search finds (`SummaryTableView`), the tables a test exercises
 (`TableTargetView`), the tests of a table (`TableTestView`), and a message of the compilation about a table or a
-module (`TableMessageSource`, `ModuleMessageSource`), which the problems of the project lead to. `projectRoute` and
+module (`TableMessageSource`, `ModuleMessageSource`), which the problems of the project lead to. A search result and a
+message name the project only when it is not the one asked about (`TableLocation.seenFrom`): a client reads the
+project of its request where none is named. A project OpenL Studio cannot open — one of no repository of the workspace
+whose folder no Maven coordinates tell, such as an artifact with a classifier — is named by its `project` alone,
+without a `projectId`, so its tables are never taken for those of the project asked about. `projectRoute` and
 `moduleRoute` turn a `maven:` id into the `/maven/...` addresses, so a link leads from a project of the workspace
 into a downloaded one and back, and from one downloaded project into another.
 

@@ -12,8 +12,6 @@ Content-Type: application/json
         "id": "3FB2HZZ4FS2FYXJN",
         "name": "Foo",
         "module": "Qwerty",
-        "projectId": "***",
-        "project": "EPBDS-14418",
         "cell": "B7"
       }
     }

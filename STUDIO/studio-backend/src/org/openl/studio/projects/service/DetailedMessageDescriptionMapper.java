@@ -24,6 +24,9 @@ public interface DetailedMessageDescriptionMapper {
     /**
      * Map every input message and return the result sorted by severity then by id: the errors first, the information
      * messages last.
+     *
+     * <p>A message raised in a project the compiled one depends on names that project. A message raised in the
+     * compiled project names none.
      */
     List<DetailedMessageDescription> mapSorted(Collection<OpenLMessage> messages, ProjectModel model);
 

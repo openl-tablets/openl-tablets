@@ -13,9 +13,7 @@ Content-Type: application/json
       "file": "greetings/rules/Farewells.xlsx",
       "sheet": "Rules",
       "pos": "B3:E11",
-      "module": "Farewells",
-      "project": "EPBDS-16987 Greetings",
-      "projectId": "***"
+      "module": "Farewells"
     },
     {
       "id": "***",
@@ -27,9 +25,7 @@ Content-Type: application/json
       "file": "greetings/rules/Greetings.xlsx",
       "sheet": "Rules",
       "pos": "B3:E11",
-      "module": "Greetings",
-      "project": "EPBDS-16987 Greetings",
-      "projectId": "***"
+      "module": "Greetings"
     }
   ],
   "pageNumber": 0,

@@ -12,8 +12,6 @@ Content-Type: application/json
         "id": "${REGION}",
         "name": "Region",
         "module": "Model",
-        "projectId": "${PROJECT}",
-        "project": "${PROJECT_NAME}",
         "cell": "A1"
       }
     }

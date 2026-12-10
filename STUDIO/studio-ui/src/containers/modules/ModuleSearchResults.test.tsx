@@ -201,9 +201,10 @@ describe('ModuleSearchResults', () => {
     })
 
     describe('searching the project and the projects it depends on', () => {
+        // A table of the project searched names its module alone; one of a dependency names its project too
         const elsewhere: ModuleTable[] = [
-            { ...found[0] as ModuleTable, module: 'Bank Rating', project: 'Rating', projectId: 'p1' },
-            { ...found[2] as ModuleTable, module: 'Domain', project: 'Rating', projectId: 'p1' },
+            { ...found[0] as ModuleTable, module: 'Bank Rating' },
+            { ...found[2] as ModuleTable, module: 'Domain' },
             { ...found[1] as ModuleTable, module: 'Common', project: 'Shared', projectId: 'p2' },
         ]
 

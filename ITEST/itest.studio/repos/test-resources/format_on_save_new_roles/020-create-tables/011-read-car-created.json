@@ -176,8 +176,6 @@
         "id": "***",
         "name": "Car",
         "module": "Main",
-        "projectId": "***",
-        "project": "FormatOnSaveRoles",
         "cell": "B2"
       }
     }

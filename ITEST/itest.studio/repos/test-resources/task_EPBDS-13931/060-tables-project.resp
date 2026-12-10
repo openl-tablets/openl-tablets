@@ -12,8 +12,6 @@ Content-Type: application/json
       "sheet": "Rules",
       "pos": "B17:C18",
       "module": "Main",
-      "project": "EPBDS-13931",
-      "projectId": "K6CJ2BSV2SZQC",
       "signature": "Cat extends Pet"
     },
     {
@@ -25,8 +23,6 @@ Content-Type: application/json
       "sheet": "Rules",
       "pos": "B28:B32",
       "module": "Main",
-      "project": "EPBDS-13931",
-      "projectId": "K6CJ2BSV2SZQC",
       "signature": "Color <String>"
     },
     {
@@ -41,8 +37,6 @@ Content-Type: application/json
       "sheet": "Rules",
       "pos": "B5:D8",
       "module": "Main",
-      "project": "EPBDS-13931",
-      "projectId": "K6CJ2BSV2SZQC",
       "signature": "Pet"
     }
   ],

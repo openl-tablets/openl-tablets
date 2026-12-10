@@ -12,8 +12,6 @@ Content-Type: application/json
         "id": "***",
         "name": "ArrayDefaults",
         "module": "ArrayDefaults",
-        "projectId": "***",
-        "project": "EPBDS-16509-CellArrays",
         "cell": "B2"
       }
     }

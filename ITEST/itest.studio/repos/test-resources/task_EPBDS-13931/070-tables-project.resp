@@ -13,9 +13,7 @@ Content-Type: application/json
       "file": "EPBDS-13931/Main.xlsx",
       "sheet": "Sheet1",
       "pos": "B4:C8",
-      "module": "Main",
-      "project": "EPBDS-13931",
-      "projectId": "K6CJ2BSV2SZQC"
+      "module": "Main"
     },
     {
       "id": "AZE45F9VWYPT3WW0",
@@ -30,9 +28,7 @@ Content-Type: application/json
       "file": "EPBDS-13931/Main.xlsx",
       "sheet": "Sheet1",
       "pos": "B17:E20",
-      "module": "Main",
-      "project": "EPBDS-13931",
-      "projectId": "K6CJ2BSV2SZQC"
+      "module": "Main"
     }
   ],
   "pageNumber": 0,

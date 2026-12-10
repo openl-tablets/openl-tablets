@@ -16,8 +16,6 @@ Content-Type: application/json
         "id": "***",
         "name": "CorporateRatingNewElement",
         "module": "StyleBroken",
-        "projectId": "***",
-        "project": "EPBDS-17247-StyleBroken",
         "cell": "G16",
         "start": 0,
         "end": 3

@@ -32,7 +32,7 @@ const expectNoRequest = (): void => expect(harness.mockHttp.requests).toHaveLeng
 describe('reading tables', () => {
     it('openl_list_tables pages the tables Studio pages, also from an offset off the page grid', async () => {
         harness.mockHttp.onGet(tablesPath, { params: { offset: 25, size: 50 } }).reply(200, pageOf(
-            [{ id: 't26', name: 'calculatePremium', tableType: 'SimpleRules', kind: 'Rules', module: 'Main', project: 'Rates', projectId: 'p1' }],
+            [{ id: 't26', name: 'calculatePremium', tableType: 'SimpleRules', kind: 'Rules', module: 'Main' }],
             { total: 26 }
         ))
 
@@ -42,17 +42,16 @@ describe('reading tables', () => {
             offset: 25
         }, harness.client)
 
-        // The project the caller named is not repeated in each table
         expect(textOf(result)).toBe('26 tables; 26–26 below.\n\nmodule: Main\n\nRules: calculatePremium')
     })
 
     it('openl_list_tables names its tables by module and kind, and the versions of a table by id and the properties they differ in', async () => {
         harness.mockHttp.onGet(tablesPath).reply(200, pageOf([
-            { id: 't1', name: 'AreaFactor', kind: 'Rules', module: 'Lookups', projectId: 'p1' },
-            { id: 't2', name: 'Premium', kind: 'Spreadsheet', module: 'Algorithm', projectId: 'p1' },
-            { id: 't3', name: 'StateFactor', kind: 'Rules', module: 'Lookups', projectId: 'p1', dimensions: { effectiveDate: '2027-01-01', state: ['CA', 'NY'] } },
-            { id: 't4', name: 'StateFactor', kind: 'Rules', module: 'Lookups', projectId: 'p1', dimensions: { effectiveDate: '2026-01-01', state: ['CA', 'NY'] } },
-            { id: 't5', name: 'Rate', kind: 'Rules', module: 'Algorithm', projectId: 'p1', dimensions: { state: 'CA' } },
+            { id: 't1', name: 'AreaFactor', kind: 'Rules', module: 'Lookups' },
+            { id: 't2', name: 'Premium', kind: 'Spreadsheet', module: 'Algorithm' },
+            { id: 't3', name: 'StateFactor', kind: 'Rules', module: 'Lookups', dimensions: { effectiveDate: '2027-01-01', state: ['CA', 'NY'] } },
+            { id: 't4', name: 'StateFactor', kind: 'Rules', module: 'Lookups', dimensions: { effectiveDate: '2026-01-01', state: ['CA', 'NY'] } },
+            { id: 't5', name: 'Rate', kind: 'Rules', module: 'Algorithm', dimensions: { state: 'CA' } },
         ], { total: 5 }))
 
         const result = await executeTool('list_tables', { projectId: 'p1' }, harness.client)
@@ -65,9 +64,11 @@ describe('reading tables', () => {
 
     it('openl_list_tables finds the tables a text is in, names the module it filters by, and the project of a table of a dependency', async () => {
         harness.mockHttp.onGet(tablesPath).reply(200, pageOf([
-            { id: 't1', name: 'Messages', tableType: 'SimpleRules', kind: 'Rules', project: 'Rates', projectId: 'p1' },
+            { id: 't1', name: 'Messages', tableType: 'SimpleRules', kind: 'Rules' },
             { id: 't9', name: 'Codes', tableType: 'Data', kind: 'Data', project: 'Common', projectId: 'p9' },
-        ], { total: 2 }))
+            // A dependency Studio cannot open is named without an id
+            { id: 't8', name: 'Units', tableType: 'Data', kind: 'Data', project: 'Legacy' },
+        ], { total: 3 }))
 
         const result = await executeTool('list_tables', {
             projectId: 'p1',
@@ -89,7 +90,7 @@ describe('reading tables', () => {
             sort: 'position',
         })
         // Studio leaves out the module of the tables it filters by it, which the list names over the tables of the project
-        expect(textOf(result)).toBe('2 tables.\n\nmodule: Lookups\n\nRules: Messages\n\nData: Codes (t9, project Common p9)')
+        expect(textOf(result)).toBe('3 tables.\n\nmodule: Lookups\n\nRules: Messages\n\nData: Codes (t9, project Common p9), Units (t8, project Legacy)')
     })
 
     it.each([

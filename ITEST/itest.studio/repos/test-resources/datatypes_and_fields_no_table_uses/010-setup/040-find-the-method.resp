@@ -16,9 +16,7 @@ Content-Type: application/json
       "file": "${PROJECT_NAME}/rules/Rating/Builders/describeCoverage.md",
       "sheet": "Builders",
       "pos": "A1:C3",
-      "module": "Rating",
-      "project": "${PROJECT_NAME}",
-      "projectId": "${PROJECT}"
+      "module": "Rating"
     }
   ],
   "pageNumber": 0,

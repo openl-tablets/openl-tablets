@@ -16,8 +16,6 @@ Content-Type: application/json
               "id": "***",
               "name": "MetaRows",
               "module": "Main",
-              "projectId": "***",
-              "project": "EPBDS-16514-MetaRows",
               "cell": "B2"
             }
           }

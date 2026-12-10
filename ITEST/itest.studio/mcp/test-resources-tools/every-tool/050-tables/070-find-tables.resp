@@ -12,9 +12,7 @@ HTTP/1.1 200 OK
       "file": "McpTools/rules/Main.xlsx",
       "sheet": "Rules",
       "pos": "B2:C6",
-      "module": "Main",
-      "project": "McpTools",
-      "projectId": "T19W2T33ZAYMF"
+      "module": "Main"
     },
     {
       "id": "*",
@@ -25,9 +23,7 @@ HTTP/1.1 200 OK
       "file": "McpTools/rules/Main.xlsx",
       "sheet": "Data",
       "pos": "B2:C4",
-      "module": "Main",
-      "project": "McpTools",
-      "projectId": "T19W2T33ZAYMF"
+      "module": "Main"
     },
     {
       "id": "*",
@@ -40,9 +36,7 @@ HTTP/1.1 200 OK
       "sheet": "Rules",
       "pos": "B8:C12",
       "hasTests": true,
-      "module": "Main",
-      "project": "McpTools",
-      "projectId": "T19W2T33ZAYMF"
+      "module": "Main"
     },
     {
       "id": "*",
@@ -53,9 +47,7 @@ HTTP/1.1 200 OK
       "file": "McpTools/rules/Main.xlsx",
       "sheet": "Tests",
       "pos": "B2:D7",
-      "module": "Main",
-      "project": "McpTools",
-      "projectId": "T19W2T33ZAYMF"
+      "module": "Main"
     }
   ],
   "pageNumber": 0,

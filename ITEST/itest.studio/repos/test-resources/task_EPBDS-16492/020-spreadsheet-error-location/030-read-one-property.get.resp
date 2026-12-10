@@ -15,8 +15,6 @@ Content-Type: application/json
         "type": "table",
         "id": "T8QHJKJ96VW26J0Z",
         "name": "ErrorAfterOneProperty",
-        "projectId": "HBZ4CATEXY313",
-        "project": "EPBDS-16492-ErrorLocation",
         "module": "Main",
         "cell": "C5",
         "start": 1,

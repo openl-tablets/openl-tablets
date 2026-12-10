@@ -14,9 +14,7 @@ Content-Type: application/json
       "sheet": "Sheet1",
       "pos": "E11:G16",
       "errors": 1,
-      "module": "StyleBroken",
-      "project": "EPBDS-17247-StyleBroken",
-      "projectId": "***"
+      "module": "StyleBroken"
     }
   ],
   "pageNumber": 0,

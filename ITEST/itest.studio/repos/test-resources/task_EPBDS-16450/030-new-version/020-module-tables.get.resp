@@ -13,9 +13,7 @@ Content-Type: application/json
       "file": "EPBDS-16450/BankLimits.xlsx",
       "sheet": "Sheet1",
       "pos": "B22:H30",
-      "module": "BankLimits",
-      "project": "EPBDS-16450",
-      "projectId": "2YBNFAFB7DPGN"
+      "module": "BankLimits"
     },
     {
       "id": "1H11C3EC8Z78G2YZ",
@@ -34,9 +32,7 @@ Content-Type: application/json
       "sheet": "Sheet1",
       "pos": "B32:H44",
       "active": false,
-      "module": "BankLimits",
-      "project": "EPBDS-16450",
-      "projectId": "2YBNFAFB7DPGN"
+      "module": "BankLimits"
     },
     {
       "id": "ZF3SDJ8KGTVWREZC",
@@ -53,9 +49,7 @@ Content-Type: application/json
       "file": "EPBDS-16450/BankLimits.xlsx",
       "sheet": "Sheet1",
       "pos": "B46:H57",
-      "module": "BankLimits",
-      "project": "EPBDS-16450",
-      "projectId": "2YBNFAFB7DPGN"
+      "module": "BankLimits"
     }
   ],
   "pageNumber": 0,

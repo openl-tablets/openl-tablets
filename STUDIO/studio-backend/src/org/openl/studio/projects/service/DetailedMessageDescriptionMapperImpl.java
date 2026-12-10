@@ -50,17 +50,18 @@ public class DetailedMessageDescriptionMapperImpl implements DetailedMessageDesc
         // modules independently rescanned every table twice per message; instead, index the tables and
         // modules once and look each message up against those indexes.
         var module = model.getModuleInfo();
-        var projectFolder = module == null || module.getProject() == null
-                ? null
-                : module.getProject().getProjectFolder();
-        return mapSorted(messages, new MessageLocator(model, projectFolder, MessagePositions.FILE));
+        var project = module == null ? null : module.getProject();
+        return mapSorted(messages, new MessageLocator(model,
+                project == null ? null : project.getName(),
+                project == null ? null : project.getProjectFolder(),
+                MessagePositions.FILE));
     }
 
     @Override
     public List<DetailedMessageDescription> mapFileMessages(Collection<OpenLMessage> messages,
                                                             Path projectFolder,
                                                             MessagePositions positions) {
-        return mapSorted(messages, new MessageLocator(null, projectFolder, positions));
+        return mapSorted(messages, new MessageLocator(null, null, projectFolder, positions));
     }
 
     private static List<DetailedMessageDescription> mapSorted(Collection<OpenLMessage> messages,
@@ -119,6 +120,11 @@ public class DetailedMessageDescriptionMapperImpl implements DetailedMessageDesc
         /** Where a table lives — a message can come from a module of a project this one depends on. */
         @Getter(value = AccessLevel.PRIVATE, lazy = true)
         private final TableModules tableModules = TableModules.ofWorkspaceAddressed(Objects.requireNonNull(model));
+        /**
+         * The name of the project being compiled. A message raised in it names no project; one raised in a project
+         * it depends on names that project.
+         */
+        private final @Nullable String projectName;
         /** The folder of the project being compiled, which the path of a file it raised a message about is told in. */
         private final @Nullable Path projectFolder;
         /** What the places of a message about a file are counted from. */
@@ -133,7 +139,8 @@ public class DetailedMessageDescriptionMapperImpl implements DetailedMessageDesc
                 return fileSource(fileMessage);
             }
             var location = new XlsUrlParser(sourceLocation);
-            var where = getTableModules().locationOf(sourceLocation);
+            var located = getTableModules().locationOf(sourceLocation);
+            var where = located == null ? null : located.seenFrom(projectName);
             var node = getTables().find(location);
             var inFile = formatPlaceOf(message, sourceLocation);
             if (node != null) {

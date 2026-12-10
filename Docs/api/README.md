@@ -64,7 +64,9 @@ module again with `POST /rest/projects/{projectId}/modules/{module}/compile?rese
 `include=status` adds the status as `compileStatus` to the project of `GET /rest/projects/{projectId}` and to each
 project of `GET /rest/projects`, where it counts the messages without listing them. The status leaves out `projectId`,
 `branch`, `revision` and `lastModifiedBy`, which the project tells as `id`, `branch`, `revision`, `modifiedBy` and
-`modifiedAt`. A status the WebSocket channels push stands alone and names them.
+`modifiedAt`. A status the WebSocket channels push stands alone and names them. The `location` of a compilation
+message names its `project` and `projectId` only for a message raised in a project this one depends on; a dependency
+OpenL Studio cannot open is named by its `project` alone.
 
 A project names the repository it is stored in by its id, `repository`. `GET /rest/projects/{projectId}` describes the
 repository in `repositoryInfo`: its `name`, `type` and `features`. `GET /rest/projects` describes each repository of
@@ -126,7 +128,9 @@ endpoints read and write, and in `tableType` that selects it.
 
 - **`GET /rest/projects/{projectId}/tables`** — a page of the tables of the project, with the `id` of each. The filters
   are `kind`, `name`, `module`, `scope`, `header`, `text`, and `properties.<name>`, and `includeOther=true` adds the tables
-  that OpenL does not recognize.
+  that OpenL does not recognize. A search of the project or of `scope=all` names the `module` of each table, and the
+  `project` and `projectId` only of a table of a project this one depends on; a dependency OpenL Studio cannot open
+  is named by its `project` alone.
 - **`GET /rest/projects/{projectId}/types`** — the datatypes and vocabularies the rules of the project may name, as the
   compiler resolved them, those of the projects it depends on included: each datatype with all its fields, the
   inherited ones first, each vocabulary with its values. A type whose own table did not compile is missing.

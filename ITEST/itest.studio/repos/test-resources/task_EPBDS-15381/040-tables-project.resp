@@ -12,8 +12,6 @@ Content-Type: application/json
       "sheet": "CoverageForm",
       "pos": "B4:C6",
       "module": "EPBDS-15381",
-      "project": "EPBDS-15381",
-      "projectId": "R5VSKKF59M6A9",
       "signature": "CoverageForm"
     },
     {
@@ -25,8 +23,6 @@ Content-Type: application/json
       "sheet": "CoverageFormData",
       "pos": "B5:D11",
       "module": "EPBDS-15381",
-      "project": "EPBDS-15381",
-      "projectId": "R5VSKKF59M6A9",
       "signature": "CoverageForm CoverageFormData"
     },
     {
@@ -40,9 +36,7 @@ Content-Type: application/json
       "sheet": "CoverageRate",
       "pos": "B4:G11",
       "hasTests": true,
-      "module": "EPBDS-15381",
-      "project": "EPBDS-15381",
-      "projectId": "R5VSKKF59M6A9"
+      "module": "EPBDS-15381"
     },
     {
       "id": "P2P9MAMG1ZKE2Q3Y",
@@ -53,8 +47,6 @@ Content-Type: application/json
       "sheet": "CoverageRateTest",
       "pos": "B6:E13",
       "module": "EPBDS-15381",
-      "project": "EPBDS-15381",
-      "projectId": "R5VSKKF59M6A9",
       "signature": "CoverageRate CoverageRateTest"
     },
     {
@@ -68,9 +60,7 @@ Content-Type: application/json
       "sheet": "Sheet5",
       "pos": "B4:D12",
       "hasTests": true,
-      "module": "EPBDS-15381",
-      "project": "EPBDS-15381",
-      "projectId": "R5VSKKF59M6A9"
+      "module": "EPBDS-15381"
     },
     {
       "id": "CH51JPJEF7HMVSW4",
@@ -81,8 +71,6 @@ Content-Type: application/json
       "sheet": "Sheet5",
       "pos": "B20:C26",
       "module": "EPBDS-15381",
-      "project": "EPBDS-15381",
-      "projectId": "R5VSKKF59M6A9",
       "signature": "Greeting1 Greeting1Test"
     },
     {
@@ -96,9 +84,7 @@ Content-Type: application/json
       "sheet": "Sheet6",
       "pos": "B4:D7",
       "hasTests": true,
-      "module": "EPBDS-15381",
-      "project": "EPBDS-15381",
-      "projectId": "R5VSKKF59M6A9"
+      "module": "EPBDS-15381"
     },
     {
       "id": "PRCR0XAAPPGM6EPY",
@@ -109,8 +95,6 @@ Content-Type: application/json
       "sheet": "Sheet6",
       "pos": "B21:D27",
       "module": "EPBDS-15381",
-      "project": "EPBDS-15381",
-      "projectId": "R5VSKKF59M6A9",
       "signature": "IsAdequateMaxCreditRiskScore  IsAdequateMaxCreditRiskScoreTest"
     }
   ],

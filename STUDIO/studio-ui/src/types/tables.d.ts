@@ -384,7 +384,9 @@ export interface ModuleTable extends ProjectTable {
     hasTests?: boolean
     /** Module the table is written in; answered by a search that spans more than the module it was asked through. */
     module?: string
-    /** Name of the project that module belongs to, answered with the module. */
+    /**
+     * Name of the project that module belongs to, answered only for a table of a project the searched one depends on.
+     */
     project?: string
     /** Identifier of that project, as the Projects API addresses it. */
     projectId?: string

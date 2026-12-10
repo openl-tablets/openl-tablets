@@ -50,8 +50,6 @@ Content-Type: application/json
         "id": "BB8822TS0QXDJVRT",
         "name": "Coverage",
         "module": "Rates",
-        "projectId": "***",
-        "project": "EPBDS-16662",
         "cell": "B14"
       }
     }

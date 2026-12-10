@@ -15,8 +15,6 @@ Content-Type: application/json
         "type": "table",
         "id": "37WH5AWEBWJVGNV5",
         "name": "BankRatingCalculation",
-        "projectId": "WPFYGX2RF62DZ",
-        "project": "EPBDS-15997",
         "module": "Bank Rating",
         "cell": "G21",
         "start": 16,

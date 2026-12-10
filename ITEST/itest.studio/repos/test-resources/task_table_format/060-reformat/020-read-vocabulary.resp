@@ -119,8 +119,6 @@ Content-Type: application/json
         "id": "J8TR3RXHJ1V02CFR",
         "name": "Code",
         "module": "Model",
-        "projectId": "***",
-        "project": "TableTheme",
         "cell": "B8"
       }
     }

@@ -15,8 +15,6 @@ Content-Type: application/json
         "type": "table",
         "id": "VDZ8WZ9HG07DDY43",
         "name": "Address",
-        "projectId": "MNNBJ3QJ702ZN",
-        "project": "EPBDS-15409",
         "module": "Main",
         "cell": "B103",
         "start": 0,

@@ -13,9 +13,7 @@ Content-Type: application/json
       "sheet": "Rules",
       "signature": "Root ( )",
       "tableType": "SimpleSpreadsheet",
-      "module": "arrayCallProject",
-      "project": "EPBDS-16291-profiling",
-      "projectId": "K6WQ78E46JQEV"
+      "module": "arrayCallProject"
     },
     {
       "file": "EPBDS-16291-profiling/arrayCallProject.xlsx",
@@ -27,9 +25,7 @@ Content-Type: application/json
       "sheet": "Rules",
       "signature": "SubCalc ( Integer x )",
       "tableType": "SimpleSpreadsheet",
-      "module": "arrayCallProject",
-      "project": "EPBDS-16291-profiling",
-      "projectId": "K6WQ78E46JQEV"
+      "module": "arrayCallProject"
     }
   ],
   "numberOfElements": 2,

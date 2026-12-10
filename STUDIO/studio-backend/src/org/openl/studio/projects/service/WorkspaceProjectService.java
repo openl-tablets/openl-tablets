@@ -2113,6 +2113,7 @@ public class WorkspaceProjectService extends AbstractProjectService<RulesProject
         // other projects — so each of them says where it lives, or nothing could be opened from the answer.
         var locations = scope == SearchScope.CURRENT_MODULE ? null
                 : TableModules.ofWorkspaceAddressed(moduleModel);
+        var searched = projectDescriptor.getName();
 
         // What the compilation made of each table — its errors, and whether anything tests it — read once for
         // the whole list rather than worked out again for every row of it.
@@ -2123,7 +2124,7 @@ public class WorkspaceProjectService extends AbstractProjectService<RulesProject
         var byName = query.getSort() == TableSort.NAME;
         var read = moduleModel.search(selectors, scope)
                 .stream()
-                .map(table -> report(locate(summaryTableReader.read(table, overloads), table, locations),
+                .map(table -> report(locate(summaryTableReader.read(table, overloads), table, locations, searched),
                         table, statuses));
         var allTables = (byName ? read.sorted(BY_VIEW_NAME) : read).toList();
 
@@ -2182,13 +2183,20 @@ public class WorkspaceProjectService extends AbstractProjectService<RulesProject
         };
     }
 
-    /** Says where a table found by a search lives, so the screen showing it can open it there. */
-    private static SummaryTableView locate(SummaryTableView view, IOpenLTable table, @Nullable TableModules modules) {
-        if (modules == null) {
+    /**
+     * Says where a table found by a search lives, so the screen showing it can open it there. The project is named
+     * only for a table of another project than the one searched.
+     */
+    private static SummaryTableView locate(SummaryTableView view,
+                                           IOpenLTable table,
+                                           @Nullable TableModules modules,
+                                           String searched) {
+        var located = modules == null ? null : modules.locationOf(table.getUri());
+        if (located == null) {
             return view;
         }
-        var where = modules.locationOf(table.getUri());
-        return where == null ? view : view.locatedAt(where.module(), where.projectName(), where.projectId());
+        var where = located.seenFrom(searched);
+        return view.locatedAt(where.module(), where.projectName(), where.projectId());
     }
 
     /** Hangs what the compilation made of a table onto the row that lists it. */

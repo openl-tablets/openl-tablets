@@ -16,8 +16,6 @@ Content-Type: application/json
         "id": "${TBASIC}",
         "name": "TBasicTable",
         "module": "Rules",
-        "projectId": "${PROJECT_ID}",
-        "project": "${PROJECT_NAME}",
         "cell": "F34",
         "start": 1,
         "end": 3

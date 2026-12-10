@@ -15,8 +15,6 @@ Content-Type: application/json
         "type": "table",
         "id": "8S967739C3RRFVBG",
         "name": "ErrorAfterTwoProperties",
-        "projectId": "HBZ4CATEXY313",
-        "project": "EPBDS-16492-ErrorLocation",
         "module": "Main",
         "cell": "C6",
         "start": 1,

@@ -13,9 +13,7 @@ Content-Type: application/json
       "file": "EPBDS-16808/Rules.xlsx",
       "sheet": "Rules",
       "pos": "B2:C4",
-      "module": "Rules",
-      "project": "EPBDS-16808",
-      "projectId": "***"
+      "module": "Rules"
     }
   ],
   "pageNumber": 0,

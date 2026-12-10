@@ -12,9 +12,7 @@ Content-Type: application/json
       "file": "EPBDS-16959/Calc.xlsx",
       "sheet": "Calc",
       "pos": "B5:C9",
-      "module": "Calc",
-      "project": "EPBDS-16959",
-      "projectId": "***"
+      "module": "Calc"
     }
   ],
   "pageNumber": 0,

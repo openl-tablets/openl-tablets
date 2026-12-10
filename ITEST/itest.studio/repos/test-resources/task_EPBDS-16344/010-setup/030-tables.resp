@@ -14,9 +14,7 @@ Content-Type: application/json
       "sheet": "Alg",
       "pos": "C25:D28",
       "errors": 1,
-      "module": "BugReproducing",
-      "project": "EPBDS-16344",
-      "projectId": "92A1DD19NCVTM"
+      "module": "BugReproducing"
     },
     {
       "id": "HFD582QBAW4KZESZ",
@@ -27,8 +25,6 @@ Content-Type: application/json
       "sheet": "calc1",
       "pos": "B2:D5",
       "module": "BugReproducing",
-      "project": "EPBDS-16344",
-      "projectId": "92A1DD19NCVTM",
       "signature": "calc3 calc1Test"
     },
     {
@@ -41,9 +37,7 @@ Content-Type: application/json
       "file": "EPBDS-16344/BugReproducing.xlsx",
       "sheet": "Alg",
       "pos": "C14:D18",
-      "module": "BugReproducing",
-      "project": "EPBDS-16344",
-      "projectId": "92A1DD19NCVTM"
+      "module": "BugReproducing"
     },
     {
       "id": "DX2ENRJ9VD2BMD06",
@@ -56,9 +50,7 @@ Content-Type: application/json
       "sheet": "Alg",
       "pos": "C3:D6",
       "hasTests": true,
-      "module": "BugReproducing",
-      "project": "EPBDS-16344",
-      "projectId": "92A1DD19NCVTM"
+      "module": "BugReproducing"
     },
     {
       "id": "HCRZ1PQHZJEV7HX9",
@@ -69,8 +61,6 @@ Content-Type: application/json
       "sheet": "Alg",
       "pos": "C52:D53",
       "module": "BugReproducing",
-      "project": "EPBDS-16344",
-      "projectId": "92A1DD19NCVTM",
       "signature": "Type1"
     },
     {
@@ -82,8 +72,6 @@ Content-Type: application/json
       "sheet": "Alg",
       "pos": "C35:D37",
       "module": "BugReproducing",
-      "project": "EPBDS-16344",
-      "projectId": "92A1DD19NCVTM",
       "signature": "Type3"
     }
   ],

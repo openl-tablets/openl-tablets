@@ -16,8 +16,6 @@ Content-Type: application/json
         "id": "***",
         "name": "CorporateRating",
         "module": "VocabularFail",
-        "projectId": "***",
-        "project": "EPBDS-17245-VocabularFail",
         "cell": "E12",
         "start": 0,
         "end": 3
@@ -33,8 +31,6 @@ Content-Type: application/json
         "id": "***",
         "name": "CorporateRating",
         "module": "VocabularFail",
-        "projectId": "***",
-        "project": "EPBDS-17245-VocabularFail",
         "cell": "E13",
         "start": 0,
         "end": 2
@@ -50,8 +46,6 @@ Content-Type: application/json
         "id": "***",
         "name": "CorporateRating",
         "module": "VocabularFail",
-        "projectId": "***",
-        "project": "EPBDS-17245-VocabularFail",
         "cell": "E14",
         "start": 0,
         "end": 1
@@ -67,8 +61,6 @@ Content-Type: application/json
         "id": "***",
         "name": "CorporateRating",
         "module": "VocabularFail",
-        "projectId": "***",
-        "project": "EPBDS-17245-VocabularFail",
         "cell": "E15",
         "start": 0,
         "end": 1

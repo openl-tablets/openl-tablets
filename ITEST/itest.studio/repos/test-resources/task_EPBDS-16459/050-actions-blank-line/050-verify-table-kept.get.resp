@@ -12,8 +12,6 @@ Content-Type: application/json
         "id": "WGN4Y3TJMV5060DQ",
         "name": "Coverage",
         "module": "Main",
-        "projectId": "***",
-        "project": "EPBDS-16459-Blank",
         "cell": "B2"
       }
     }

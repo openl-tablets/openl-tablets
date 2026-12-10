@@ -278,7 +278,7 @@ export interface TableMetadata {
     pos?: string
     /** The module the table is written in. */
     module?: string
-    /** The name and the id of the project of the table, the one the list was asked for. */
+    /** The name and the id of the project of a table of a dependency; absent for a table of the project asked for. */
     project?: string
     projectId?: string
 }

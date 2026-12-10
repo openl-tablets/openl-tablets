@@ -150,8 +150,6 @@ Content-Type: application/json
               "id": "${TABLE}",
               "name": "Greet",
               "module": "Main",
-              "projectId": "${PROJECT}",
-              "project": "${PROJECT_NAME}",
               "cell": "C5",
               "start": 2,
               "end": 31
@@ -166,8 +164,6 @@ Content-Type: application/json
               "id": "${TABLE}",
               "name": "Greet",
               "module": "Main",
-              "projectId": "${PROJECT}",
-              "project": "${PROJECT_NAME}",
               "cell": "C6",
               "start": 6,
               "end": 16
