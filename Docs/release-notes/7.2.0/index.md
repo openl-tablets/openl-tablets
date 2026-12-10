@@ -555,6 +555,8 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
 * Fixed a closed or recompiled project staying in memory because its OpenAPI schema had been checked.
 * Fixed the merge dialog of a project showing the unresolved conflicts of another project when it was closed and opened
   again for another project before the conflicts were read.
+* Fixed a failed read, creation or deletion of a personal access token replacing the Personal Access Tokens page with an
+  error page, and an expired session showing an empty error over the sign-in.
 
 ### OpenL Rule Services
 

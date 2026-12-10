@@ -5,6 +5,7 @@ import { notification } from 'antd'
 import { PersonalAccessTokens } from './PersonalAccessTokens'
 import { SystemContext } from '../contexts'
 import * as services from '../services'
+import { ApiHttpError, EmptyError } from '../services/apiCall'
 import type { MockedFunction } from 'vitest'
 
 vi.mock('../services', () => ({ apiCall: vi.fn() }))
@@ -134,6 +135,28 @@ describe('PersonalAccessTokens', () => {
         const disabled = { isPersonalAccessTokenEnabled: false } as React.ContextType<typeof SystemContext>
         renderPat(disabled)
         await waitFor(() => expect(screen.queryByText('pat:title')).not.toBeInTheDocument())
+    })
+
+    it('reports a failed read of the tokens itself, in place of an error page', async () => {
+        mockApiCall.mockRejectedValueOnce(new ApiHttpError(500, 'Server is down'))
+
+        renderPat()
+
+        await waitFor(() => expect(notification.error).toHaveBeenCalledWith({ title: 'Server is down' }))
+        expect(mockApiCall).toHaveBeenCalledWith(
+            '/users/personal-access-tokens',
+            undefined,
+            { throwError: true, suppressErrorPages: true }
+        )
+    })
+
+    it('leaves an expired session to the login prompt without an empty error', async () => {
+        mockApiCall.mockRejectedValueOnce(new EmptyError())
+
+        renderPat()
+
+        expect(await screen.findByText('pat:no_tokens')).toBeInTheDocument()
+        expect(notification.error).not.toHaveBeenCalled()
     })
 
     it('creates a token and copies it to clipboard with feedback', async () => {

@@ -22,6 +22,7 @@ import { useTranslation } from 'react-i18next'
 import { useTheme } from 'antd-style'
 import dayjs, { Dayjs } from 'dayjs'
 import { apiCall } from '../services'
+import { EmptyError, LOCAL_LOAD_API_OPTIONS } from '../services/apiCall'
 import { SystemContext } from '../contexts'
 import { useCopyToClipboard } from '../hooks'
 import { datePickerFormat, formatDate, useDateFormats } from '../utils/dateFormat'
@@ -67,7 +68,12 @@ export const PersonalAccessTokens: React.FC = () => {
     const [expirationOption, setExpirationOption] = useState<ExpirationOption>('7_days')
     const { copied, copyToClipboard } = useCopyToClipboard()
 
+    // The page reports a failure itself, in place of an error page over it. An expired session is answered by the
+    // login prompt, and its error carries no message to show.
     const showError = useCallback((error: unknown) => {
+        if (error instanceof EmptyError) {
+            return
+        }
         const errorMessage = error instanceof Error ? error.message : t('common:error')
         notification.error({ title: errorMessage })
     }, [notification, t])
@@ -75,7 +81,7 @@ export const PersonalAccessTokens: React.FC = () => {
     const fetchTokens = useCallback(async () => {
         setLoading(true)
         try {
-            const response = await apiCall('/users/personal-access-tokens', undefined, { throwError: true })
+            const response = await apiCall('/users/personal-access-tokens', undefined, LOCAL_LOAD_API_OPTIONS)
             if (response) {
                 setTokens(response)
             }
@@ -130,7 +136,7 @@ export const PersonalAccessTokens: React.FC = () => {
             const response = await apiCall('/users/personal-access-tokens', jsonRequest('POST', {
                 name: values.name,
                 expiresAt,
-            }), { throwError: true })
+            }), LOCAL_LOAD_API_OPTIONS)
 
             if (response) {
                 setCreatedToken(response)
@@ -149,7 +155,7 @@ export const PersonalAccessTokens: React.FC = () => {
         try {
             await apiCall(`/users/personal-access-tokens/${publicId}`, {
                 method: 'DELETE',
-            }, { throwError: true })
+            }, LOCAL_LOAD_API_OPTIONS)
             await fetchTokens()
         } catch (error) {
             showError(error)
