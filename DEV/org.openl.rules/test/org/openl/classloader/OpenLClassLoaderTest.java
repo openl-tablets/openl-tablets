@@ -4,9 +4,13 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
+import java.net.URL;
+import java.net.URLClassLoader;
 import java.util.ArrayList;
 import java.util.concurrent.Callable;
+import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.Executors;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 import org.junit.jupiter.api.Test;
 
@@ -40,5 +44,40 @@ class OpenLClassLoaderTest {
         assertSame(classLoader.loadClass(NAME), Class.forName(NAME, false, classLoader));
         assertThrows(OpenLGeneratedClassAlreadyDefinedException.class,
                 () -> classLoader.addGeneratedClass(NAME, new byte[0]));
+    }
+
+    /**
+     * A class loader of a module is read by the threads running its rules while a class loader is added to it, as
+     * when the bean class of a spreadsheet result of another module is generated on demand.
+     */
+    @Test
+    void aClassIsLookedUpWhileAnotherThreadAddsAClassLoader() throws Exception {
+        try (var loader = new OpenLClassLoader(null)) {
+            var adding = new AtomicBoolean(true);
+            var lookups = CompletableFuture.runAsync(() -> {
+                while (adding.get()) {
+                    assertThrows(ClassNotFoundException.class, () -> loader.loadClass("org.openl.Missing"));
+                    loader.getResource("missing.txt");
+                }
+            });
+            try {
+                for (var i = 0; i < 2_000 && !lookups.isDone(); i++) {
+                    loader.addClassLoader(new URLClassLoader(new URL[0], null));
+                }
+            } finally {
+                adding.set(false);
+            }
+
+            lookups.join();
+        }
+    }
+
+    @Test
+    void aClassIsFoundInAnAddedClassLoader() throws Exception {
+        try (var loader = new OpenLClassLoader(null)) {
+            loader.addClassLoader(getClass().getClassLoader());
+
+            assertEquals(getClass(), loader.loadClass(getClass().getName()));
+        }
     }
 }

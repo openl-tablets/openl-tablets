@@ -192,6 +192,8 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
   null." instead of the table that is not found.
 * Fixed the memory of a project not freed after it is recompiled in OpenL Studio or redeployed to OpenL Rule Services
   when its tables convert cell values to its own Java classes or Datatypes.
+* Fixed a rare `ConcurrentModificationException` in a rule or a compilation when the type of a spreadsheet result of
+  another module was built at the same time.
 
 ### Server Locale and Charset
 

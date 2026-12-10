@@ -7,9 +7,7 @@ import java.net.URLClassLoader;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Enumeration;
-import java.util.HashSet;
 import java.util.IdentityHashMap;
-import java.util.LinkedHashSet;
 import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
@@ -18,6 +16,7 @@ import java.util.Objects;
 import java.util.Queue;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.CopyOnWriteArraySet;
 
 import groovy.lang.GroovyClassLoader;
 import lombok.RequiredArgsConstructor;
@@ -32,7 +31,8 @@ import org.openl.util.IOUtils;
  */
 public class OpenLClassLoader extends GroovyClassLoader {
 
-    private final Set<ClassLoader> bundleClassLoaders = new LinkedHashSet<>();
+    /** Read by every class lookup, while a class loader may be added by another thread: copied on each addition. */
+    private final Set<ClassLoader> bundleClassLoaders = new CopyOnWriteArraySet<>();
 
     /** Stands for the byte code of a class that is defined already, which the loader does not need any more. */
     private static final byte[] DEFINED = {};
@@ -40,7 +40,7 @@ public class OpenLClassLoader extends GroovyClassLoader {
     /** The byte code of the generated classes by their names; the byte code of a defined class is let go. */
     private final Map<String, byte[]> generatedClasses = new ConcurrentHashMap<>();
 
-    private final Set<GroovyClassLoader> groovyClassLoaders = new HashSet<>();
+    private final Set<GroovyClassLoader> groovyClassLoaders = new CopyOnWriteArraySet<>();
 
     public OpenLClassLoader(ClassLoader parent) {
         this(new URL[0], parent);
