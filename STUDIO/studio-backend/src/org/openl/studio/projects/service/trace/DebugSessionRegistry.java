@@ -4,7 +4,6 @@ import java.util.Collection;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Set;
-import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicReference;
 import jakarta.annotation.PreDestroy;
 
@@ -41,8 +40,9 @@ public class DebugSessionRegistry {
     private final AtomicReference<DebugSession> ref = new AtomicReference<>();
     /** The kept trees by run. Guarded by this registry, so a tree is never kept and released at once. */
     private final Map<String, TraceTreeSnapshot> trees = new HashMap<>();
-    private final Set<String> breakpoints = ConcurrentHashMap.newKeySet();
-    private final Set<String> watches = ConcurrentHashMap.newKeySet();
+    /** Replaced whole, so a read never meets a set half replaced. */
+    private volatile Set<String> breakpoints = Set.of();
+    private volatile Set<String> watches = Set.of();
     private final DebugSessionReaper reaper;
     /** Input JSON of the last launch, kept so a restart (profiling toggle, replay) can re-run with the same input. */
     private volatile @Nullable String lastInputJson;
@@ -162,21 +162,21 @@ public class DebugSessionRegistry {
     }
 
     public Set<String> breakpoints() {
-        return Set.copyOf(breakpoints);
+        return breakpoints;
     }
 
     /** Replace the breakpoint set and apply it to the running session, if any. */
     public void setBreakpoints(Collection<String> uris) {
-        breakpoints.clear();
-        breakpoints.addAll(uris);
+        var replaced = Set.copyOf(uris);
+        breakpoints = replaced;
         var session = ref.get();
         if (session != null) {
-            session.getDebugger().setBreakpoints(breakpoints());
+            session.getDebugger().setBreakpoints(replaced);
         }
     }
 
     public Set<String> watches() {
-        return Set.copyOf(watches);
+        return watches;
     }
 
     /**
@@ -185,11 +185,11 @@ public class DebugSessionRegistry {
      * captures from the beginning of the run.
      */
     public void setWatches(Collection<String> cells) {
-        watches.clear();
-        watches.addAll(cells);
+        var replaced = Set.copyOf(cells);
+        watches = replaced;
         var session = ref.get();
         if (session != null) {
-            session.getDebugger().setWatches(watches());
+            session.getDebugger().setWatches(replaced);
         }
     }
 
