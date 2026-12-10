@@ -68,6 +68,17 @@ record TableWindow(int startRow, int rows) {
         return new TableWindow(start, maxRows == null ? left : Math.min(maxRows, left));
     }
 
+    /** The rows of the table from the window's first row down, or {@code null} when it opens past the last row. */
+    @Nullable IGridTable slice(IGridTable table) {
+        if (startRow <= 0) {
+            return table;
+        }
+        if (startRow >= table.getHeight()) {
+            return null;
+        }
+        return table.getRows(startRow);
+    }
+
     /** Whether the window holds fewer rows than the table has. */
     boolean partial(int height) {
         return startRow > 0 || (rows != EVERY_ROW && rows < height);

@@ -153,7 +153,7 @@ public class RawTableReader extends TableReader<RawTableView, RawTableView.Build
     }
 
     /** The table's meta info, or an empty one when the table carries none. */
-    private static MetaInfoReader metaInfoReaderOf(IOpenLTable openLTable) {
+    static MetaInfoReader metaInfoReaderOf(IOpenLTable openLTable) {
         var metaInfoReader = openLTable.getSyntaxNode().getMetaInfoReader();
         return metaInfoReader == null ? EmptyMetaInfoReader.getInstance() : metaInfoReader;
     }
@@ -170,7 +170,7 @@ public class RawTableReader extends TableReader<RawTableView, RawTableView.Build
         var window = read.cutMerges()
                 ? TableWindow.exact(drawn, read.startRow(), read.maxRows())
                 : TableWindow.of(drawn, read.startRow(), read.maxRows());
-        var gridTable = sliceFrom(drawn, window.startRow());
+        var gridTable = window.slice(drawn);
         var tableModel = gridTable == null ? null
                 : TableModel.initializeTableModel(gridTable, window.rows(), metaInfoReader);
 
@@ -263,17 +263,6 @@ public class RawTableReader extends TableReader<RawTableView, RawTableView.Build
             return 0;
         }
         return Math.max(0, whole.getHeight() - business.getHeight());
-    }
-
-    /** Crop the table to the rows at and below {@code startRow}, or {@code null} when the offset is past the end. */
-    private static @Nullable IGridTable sliceFrom(IGridTable table, @Nullable Integer startRow) {
-        if (startRow == null || startRow <= 0) {
-            return table;
-        }
-        if (startRow >= table.getHeight()) {
-            return null;
-        }
-        return table.getRows(startRow);
     }
 
     /**

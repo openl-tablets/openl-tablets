@@ -9,7 +9,6 @@ import org.jspecify.annotations.Nullable;
 import org.springframework.stereotype.Component;
 
 import org.openl.rules.lang.xls.types.CellMetaInfo;
-import org.openl.rules.lang.xls.types.meta.EmptyMetaInfoReader;
 import org.openl.rules.lang.xls.types.meta.MetaInfoReader;
 import org.openl.rules.lang.xls.types.meta.TableArea;
 import org.openl.rules.table.ICell;
@@ -61,10 +60,10 @@ public class TableEditorsReader {
     public TableEditorsView read(IOpenLTable openLTable, @Nullable Integer startRow, @Nullable Integer maxRows,
             CellConstants constants) {
         var selector = new CellEditorSelector(constants);
-        var metaInfoReader = metaInfoReaderOf(openLTable);
+        var metaInfoReader = RawTableReader.metaInfoReaderOf(openLTable);
         // The same window the raw read answers with, merged cells whole and all; see TableWindow.
         var window = TableWindow.of(openLTable.getGridTable(), startRow, maxRows);
-        var gridTable = sliceFrom(openLTable.getGridTable(), window.startRow());
+        var gridTable = window.slice(openLTable.getGridTable());
         var tableModel = gridTable == null ? null
                 : TableModel.initializeTableModel(gridTable, window.rows(), metaInfoReader);
         if (tableModel == null) {
@@ -247,22 +246,5 @@ public class TableEditorsReader {
     /** What to show for each choice, or the choices themselves when the domain gives no other wording. */
     private static @Nullable List<String> displayValues(String @Nullable [] displayValues) {
         return displayValues == null ? null : List.of(displayValues);
-    }
-
-    /** The table's meta info, or an empty one when the table carries none. */
-    private static MetaInfoReader metaInfoReaderOf(IOpenLTable openLTable) {
-        var metaInfoReader = openLTable.getSyntaxNode().getMetaInfoReader();
-        return metaInfoReader == null ? EmptyMetaInfoReader.getInstance() : metaInfoReader;
-    }
-
-    /** The table from {@code startRow} down, or {@code null} when the window starts past its last row. */
-    private static @Nullable IGridTable sliceFrom(IGridTable table, int startRow) {
-        if (startRow <= 0) {
-            return table;
-        }
-        if (startRow >= table.getHeight()) {
-            return null;
-        }
-        return table.getRows(startRow);
     }
 }
