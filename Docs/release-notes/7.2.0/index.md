@@ -613,6 +613,8 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
   another user released a lock in the same repository at that moment.
 * Fixed the file of a table being named with a space in place of a plus sign when the name of its workbook holds a plus
   sign.
+* Fixed a StackOverflowError when the OpenAPI file of a project has references that point to each other or a schema
+  composed of itself.
 
 ### OpenL Rule Services
 
