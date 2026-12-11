@@ -661,7 +661,8 @@ public final class RuleRowHelper {
             values.removeLast();
         }
         for (var i = 0; i < values.size(); i++) {
-            if (values.get(i) == EMPTY_CELL) {
+            // a value that failed to load is reported already; an array of primitives cannot hold it as null
+            if (values.get(i) == EMPTY_CELL || values.get(i) == null) {
                 values.set(i, paramType.nullObject());
             }
         }

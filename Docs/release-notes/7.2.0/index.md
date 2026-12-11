@@ -269,6 +269,8 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
 * Fixed a Datatype whose parent type is not found getting a second error "Failed to load a class for datatype".
 * Fixed the error about an unknown base type of an alias Datatype, such as Datatype Gender <NoType>, marking the first
   letters of the header instead of the type.
+* Fixed a value that cannot be parsed in a list of int or other primitive values, such as an alias Datatype of int,
+  adding a second error "IllegalArgumentException" for the whole table.
 
 ### Server Locale and Charset
 
