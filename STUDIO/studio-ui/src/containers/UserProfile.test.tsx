@@ -158,6 +158,23 @@ describe('UserProfile', () => {
         expect(screen.getByText('users:edit_modal.change_password')).toBeDefined()
     })
 
+    it('clears the passwords once a change of the password is saved', async () => {
+        mockApiCall.mockResolvedValue(undefined)
+        renderWithUserMode(SystemUserMode.INTERNAL)
+        const current = screen.getByLabelText('users:edit_modal.current_password')
+        await userEvent.type(current, 'old-secret')
+        await userEvent.type(screen.getByLabelText('users:edit_modal.new_password'), 'new-secret')
+        await userEvent.type(screen.getByLabelText('users:edit_modal.confirm_password'), 'new-secret')
+
+        await userEvent.click(screen.getByRole('button', { name: 'common:btn.save' }))
+
+        // The current password is the new one now: a later save of a detail must not send the old one again.
+        await waitFor(() => expect(notification.success).toHaveBeenCalled())
+        expect(current).toHaveValue('')
+        expect(screen.getByLabelText('users:edit_modal.new_password')).toHaveValue('')
+        expect(screen.getByLabelText('users:edit_modal.confirm_password')).toHaveValue('')
+    })
+
     it('keeps what another tab saved when a second save follows the first', async () => {
         // The profile the first save reads back holds a change another tab saved in the meantime.
         useUserStore.setState({

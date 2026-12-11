@@ -15,6 +15,10 @@ import { useUserStore } from 'store'
 import { useIsFormChanged } from '../hooks/useIsFormChanged'
 import { jsonRequest } from '../services/requests'
 
+/** The fields of a change of the password. */
+const PASSWORD_FIELDS = (['currentPassword', 'newPassword', 'confirmPassword'] as const)
+    .map(name => ['changePassword', name])
+
 export const UserProfile: React.FC = () => {
     const { notification } = App.useApp()
     const { t } = useTranslation()
@@ -81,6 +85,8 @@ export const UserProfile: React.FC = () => {
                 jsonRequest('PUT', body),
                 LOCAL_LOAD_API_OPTIONS
             )
+            // The password changed is the current one now: sent again with a later save, the old one would be refused.
+            form.setFields(PASSWORD_FIELDS.map(name => ({ name, value: '' })))
             followAllFields.current = true
             await fetchUserProfile()
             notification.success({ title: t('users:user_profile_updated_successfully') })

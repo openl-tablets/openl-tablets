@@ -690,6 +690,8 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
   holds "\E", such as "Fix \E(".
 * Fixed a user or a group saved twice, with a "username already exists" error for a new user, when Save was pressed
   again while the save was going on.
+* Fixed My Profile keeping the passwords typed after a password change, so the next save of the profile was refused with
+  a wrong current password.
 
 ### OpenL Rule Services
 
