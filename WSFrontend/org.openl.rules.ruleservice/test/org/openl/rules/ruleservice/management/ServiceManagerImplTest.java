@@ -2,6 +2,7 @@ package org.openl.rules.ruleservice.management;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.mock;
@@ -9,7 +10,9 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import java.util.List;
+import java.util.Map;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicReference;
@@ -21,8 +24,10 @@ import org.openl.rules.ruleservice.conf.ServiceConfigurer;
 import org.openl.rules.ruleservice.core.DeploymentDescription;
 import org.openl.rules.ruleservice.core.OpenLService;
 import org.openl.rules.ruleservice.core.ResourceLoader;
+import org.openl.rules.ruleservice.core.RuleServiceDeployException;
 import org.openl.rules.ruleservice.core.RuleServiceInstantiationFactory;
 import org.openl.rules.ruleservice.core.RuleServiceRedeployLock;
+import org.openl.rules.ruleservice.core.RuleServiceUndeployException;
 import org.openl.rules.ruleservice.core.ServiceDescription;
 import org.openl.rules.ruleservice.loader.RuleServiceLoader;
 import org.openl.rules.ruleservice.publish.RuleServicePublisher;
@@ -118,6 +123,76 @@ class ServiceManagerImplTest {
 
         verify(publisher).undeploy(any());
         assertEquals(0, compilations.get());
+    }
+
+    @Test
+    void describesTheServicesWhileTheyAreRedeployed() throws Exception {
+        var deployment = new DeploymentDescription("deployment", new CommonVersionImpl("1"));
+        var description = new ServiceDescription.ServiceDescriptionBuilder().setName("service")
+                .setServicePath(DEPLOY_PATH)
+                .setDeployment(deployment)
+                .setResourceLoader(mock(ResourceLoader.class))
+                .setModules(List.of())
+                .build();
+        var calls = new AtomicInteger();
+        // Deployed and removed in turn
+        ServiceConfigurer configurer = loader -> calls.incrementAndGet() % 2 == 1 ? List.of(description) : List.of();
+        var factory = mock(RuleServiceInstantiationFactory.class);
+        when(factory.createService(description)).thenAnswer(i -> new OpenLService.OpenLServiceBuilder()
+                .setName("service")
+                .setDeployPath(DEPLOY_PATH)
+                .setDeployment(deployment)
+                .build(service -> {
+                }));
+        var manager = new ServiceManagerImpl();
+        manager.setServiceConfigurer(configurer);
+        manager.setRuleServiceInstantiationFactory(factory);
+        manager.setSupportedPublishers(List.of(new MapPublisher()));
+        manager.setRuleServiceLoader(mock(RuleServiceLoader.class));
+
+        var redeployments = CompletableFuture.runAsync(() -> {
+            for (var i = 0; i < 20_000; i++) {
+                manager.onDeploymentAdded();
+            }
+        });
+        Throwable failure = null;
+        while (failure == null && !redeployments.isDone()) {
+            try {
+                manager.getServicesInfo();
+            } catch (RuntimeException e) {
+                failure = e;
+            }
+        }
+        redeployments.get();
+
+        assertNull(failure);
+    }
+
+    /**
+     * Publishes the services to a map, the way the publishers of OpenL Rule Services keep them.
+     */
+    private static final class MapPublisher implements RuleServicePublisher {
+        private final Map<String, OpenLService> services = new ConcurrentHashMap<>();
+
+        @Override
+        public void deploy(OpenLService service) throws RuleServiceDeployException {
+            services.put(service.getDeployPath(), service);
+        }
+
+        @Override
+        public void undeploy(OpenLService service) throws RuleServiceUndeployException {
+            services.remove(service.getDeployPath());
+        }
+
+        @Override
+        public OpenLService getServiceByDeploy(String deployPath) {
+            return services.get(deployPath);
+        }
+
+        @Override
+        public String getUrl(OpenLService service) {
+            return service.getDeployPath();
+        }
     }
 
     /**

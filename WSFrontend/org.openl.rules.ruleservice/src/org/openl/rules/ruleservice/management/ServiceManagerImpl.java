@@ -64,9 +64,15 @@ public class ServiceManagerImpl implements ServiceManager, DataSourceListener, S
     @Setter
     private ServiceConfigurer serviceConfigurer;
     private RuleServiceLoader ruleServiceLoader;
-    private final Map<String, ServiceDescription> services = new ConcurrentHashMap<>();
+    private final Map<String, Registration> services = new ConcurrentHashMap<>();
     private final Map<String, OpenLService> services2 = new ConcurrentHashMap<>();
-    private final Map<String, Instant> startDates = new ConcurrentHashMap<>();
+
+    /**
+     * A service description with the time it was deployed at, kept together so that a reader never sees one without
+     * the other.
+     */
+    private record Registration(ServiceDescription description, Instant startedTime) {
+    }
 
     @Setter(onMethod_ = @Autowired)
     private Collection<RuleServicePublisher> supportedPublishers;
@@ -137,7 +143,7 @@ public class ServiceManagerImpl implements ServiceManager, DataSourceListener, S
         for (String deployPath : services.keySet().toArray(StringUtils.EMPTY_STRING_ARRAY)) {
             if (!newServices.containsKey(deployPath)) {
                 try {
-                    undeploy(services.get(deployPath));
+                    undeploy(services.get(deployPath).description());
                 } catch (Exception e) {
                     log.error(UNDEPLOY_FAILED, deployPath, e);
                 }
@@ -164,7 +170,7 @@ public class ServiceManagerImpl implements ServiceManager, DataSourceListener, S
             var old = services.get(serviceDescription.getDeployPath());
             if (old != null) {
                 try {
-                    undeploy(old);
+                    undeploy(old.description());
                 } catch (Exception e) {
                     log.error(UNDEPLOY_FAILED, serviceDescription.getDeployPath(), e);
                 }
@@ -183,7 +189,7 @@ public class ServiceManagerImpl implements ServiceManager, DataSourceListener, S
         for (ServiceDescription serviceDescription : serviceDescriptionsForCurrentDeployment) {
             var old = services.get(serviceDescription.getDeployPath());
             if (old != null) {
-                var oldVersion = old.getDeployment().getVersion();
+                var oldVersion = old.description().getDeployment().getVersion();
                 if (oldVersion.compareTo(serviceDescription.getDeployment().getVersion()) != 0) {
                     return true;
                 }
@@ -204,7 +210,6 @@ public class ServiceManagerImpl implements ServiceManager, DataSourceListener, S
             log.info("Service '{}' has been undeployed successfully.", serviceName);
         } finally {
             this.serviceDescriptionInProcess = null;
-            startDates.remove(serviceName);
             services.remove(serviceName);
             releaseClassLoader(service);
             cleanDeploymentResources(serviceDescription);
@@ -227,14 +232,8 @@ public class ServiceManagerImpl implements ServiceManager, DataSourceListener, S
     }
 
     private void cleanDeploymentResources(ServiceDescription serviceDescription) {
-        var foundServiceWithThisDeployment = false;
-        for (ServiceDescription sd : services.values()) {
-            if (sd.getDeployment().equals(serviceDescription.getDeployment())) {
-                foundServiceWithThisDeployment = true;
-                break;
-            }
-        }
-        if (!foundServiceWithThisDeployment) {
+        var deployment = serviceDescription.getDeployment();
+        if (services.values().stream().noneMatch(r -> r.description().getDeployment().equals(deployment))) {
             ruleServiceInstantiationFactory.clean(serviceDescription);
         }
     }
@@ -255,8 +254,7 @@ public class ServiceManagerImpl implements ServiceManager, DataSourceListener, S
         } finally {
             this.serviceDescriptionInProcess = null;
             // Register a service even it was deployed unsuccessfully.
-            services.put(servicePath, serviceDescription);
-            startDates.put(servicePath, Instant.now());
+            services.put(servicePath, new Registration(serviceDescription, Instant.now()));
         }
     }
 
@@ -285,18 +283,19 @@ public class ServiceManagerImpl implements ServiceManager, DataSourceListener, S
 
     @Override
     public Manifest getManifest(String deployPath) {
-        var service = services.get(deployPath);
-        if (service == null) {
+        var registration = services.get(deployPath);
+        if (registration == null) {
             return null;
         }
-        return service.getManifest();
+        return registration.description().getManifest();
     }
 
     @Override
     public Collection<ServiceInfo> getServicesInfo() {
-        return services.values().stream().map(s -> {
+        return services.values().stream().map(registration -> {
+                    var s = registration.description();
                     var serviceByName = Optional.ofNullable(getServiceByDeploy(s.getDeployPath()));
-                    return new ServiceInfo(startDates.get(s.getDeployPath()),
+                    return new ServiceInfo(registration.startedTime(),
                             s.getName(),
                             serviceByName.map(ServiceManagerImpl::hasError).orElse(true),
                             serviceByName.map(OpenLService::getUrls).orElseGet(Collections::emptyMap),
