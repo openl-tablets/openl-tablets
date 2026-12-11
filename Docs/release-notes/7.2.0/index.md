@@ -252,6 +252,8 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
   or".
 * Fixed the error about a module property that the file name pattern already gives pointing at no table; it now marks
   the property in the Properties table.
+* Fixed the warnings about a Spreadsheet description that names no step marking the whole table and calling a
+  description row a column.
 
 ### Server Locale and Charset
 

@@ -1053,19 +1053,27 @@ public class SpreadsheetStructureBuilder {
             cell = tableBody.getCell(index + 1, 0);
             descriptions = columnDescriptions;
         }
-        var value = cell.getStringValue();
-        if (value != null && value.trim().startsWith("//")) {
-            value = value.trim().substring(2).trim();
+        var text = cell.getStringValue();
+        if (text != null && text.trim().startsWith("//")) {
+            var value = text.trim().substring(2).trim();
+            var kind = row ? "row" : "column";
+            // A description is reported on its own cell
+            var node = new IdentifierNode(null, null, text, new CellSourceCodeModule(cell, tableBody));
             var mappedRowIndex = names.get(value);
             if (mappedRowIndex != null) {
                 if (used.contains(value)) {
-                    bindingContext.addMessage(OpenLMessagesUtils.newWarnMessage("The description column '%s' is already defined.".formatted(value), tableSyntaxNode));
+                    bindingContext.addMessage(OpenLMessagesUtils.newWarnMessage(
+                            "The description %s '%s' is already defined.".formatted(kind, value), node));
                 } else {
                     used.add(value);
                     descriptions.put(index, mappedRowIndex);
                 }
             } else {
-                bindingContext.addMessage(OpenLMessagesUtils.newWarnMessage("The description column '%s' does not correspond to any existing %s in the table.".formatted(cell.getStringValue(), row ? "row" : "column"), tableSyntaxNode));
+                bindingContext.addMessage(OpenLMessagesUtils.newWarnMessage(
+                        "The description %s '%s' does not correspond to any existing %s in the table.".formatted(kind,
+                                text,
+                                kind),
+                        node));
             }
         }
     }
