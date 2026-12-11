@@ -267,6 +267,8 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
 * Fixed the grammar of the errors "Properties for module ... already exist." and "Properties for category ... already
   exist.", which read "exists".
 * Fixed a Datatype whose parent type is not found getting a second error "Failed to load a class for datatype".
+* Fixed the error about an unknown base type of an alias Datatype, such as Datatype Gender <NoType>, marking the first
+  letters of the header instead of the type.
 
 ### Server Locale and Charset
 

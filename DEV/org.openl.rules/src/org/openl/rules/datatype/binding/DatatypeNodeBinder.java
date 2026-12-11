@@ -163,7 +163,10 @@ public class DatatypeNodeBinder extends AXlsTableBinder {
             // Prevent NPE if type is not found
             if (bindingContext.getErrors().length > 0) {
                 if (bindingContext.getErrors().length == 1) {
-                    throw bindingContext.getErrors()[0];
+                    // The type is parsed out of the header, so the error marks the type in it
+                    throw SyntaxNodeExceptionUtils.createError(bindingContext.getErrors()[0].getMessage(),
+                            null,
+                            aliasTypeNode);
                 }
                 throw new CompositeOpenlException("Binding Errors:",
                         bindingContext.getErrors(),
