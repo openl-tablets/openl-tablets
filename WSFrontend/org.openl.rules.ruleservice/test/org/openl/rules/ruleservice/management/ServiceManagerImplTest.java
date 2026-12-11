@@ -168,6 +168,45 @@ class ServiceManagerImplTest {
         assertNull(failure);
     }
 
+    @Test
+    void undeploysTheServicesOnShutdownOnceTheCallsEnd() throws Exception {
+        var deployment = new DeploymentDescription("deployment", new CommonVersionImpl("1"));
+        var description = new ServiceDescription.ServiceDescriptionBuilder().setName("service")
+                .setServicePath(DEPLOY_PATH)
+                .setDeployment(deployment)
+                .setResourceLoader(mock(ResourceLoader.class))
+                .setModules(List.of())
+                .build();
+        var factory = mock(RuleServiceInstantiationFactory.class);
+        when(factory.createService(description)).thenAnswer(i -> new OpenLService.OpenLServiceBuilder()
+                .setName("service")
+                .setDeployPath(DEPLOY_PATH)
+                .setDeployment(deployment)
+                .build(service -> {
+                }));
+        var publisher = new MapPublisher();
+        var manager = new ServiceManagerImpl();
+        manager.setServiceConfigurer(loader -> List.of(description));
+        manager.setRuleServiceInstantiationFactory(factory);
+        manager.setSupportedPublishers(List.of(publisher));
+        manager.setRuleServiceLoader(mock(RuleServiceLoader.class));
+        manager.start();
+
+        var call = RuleServiceRedeployLock.getInstance().getReadLock();
+        call.lock();
+        CompletableFuture<Void> shutdown;
+        try {
+            shutdown = CompletableFuture.runAsync(manager::destroy);
+            Thread.sleep(200);
+            assertFalse(shutdown.isDone());
+        } finally {
+            call.unlock();
+        }
+        shutdown.get();
+
+        assertNull(publisher.getServiceByDeploy(DEPLOY_PATH));
+    }
+
     /**
      * Publishes the services to a map, the way the publishers of OpenL Rule Services keep them.
      */

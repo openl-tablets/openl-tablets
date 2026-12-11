@@ -113,7 +113,14 @@ public class ServiceManagerImpl implements ServiceManager, DataSourceListener, S
      * <p>The service calls wait meanwhile, so no call runs on a service while it is undeployed.
      */
     private synchronized void processServices() {
-        Map<String, ServiceDescription> newServices = gatherServicesToBeDeployed();
+        redeploy(gatherServicesToBeDeployed());
+    }
+
+    /**
+     * Undeploys the services that are not given and deploys the given ones that are new or changed, while no service
+     * call runs.
+     */
+    private synchronized void redeploy(Map<String, ServiceDescription> newServices) {
         var lock = RuleServiceRedeployLock.getInstance().getWriteLock();
         lock.lock();
         try {
@@ -490,8 +497,11 @@ public class ServiceManagerImpl implements ServiceManager, DataSourceListener, S
         }
     }
 
+    /**
+     * Undeploys all services once the service calls in progress end, and not while the services are redeployed.
+     */
     @PreDestroy
     public void destroy() {
-        undeployUnnecessary(Map.of());
+        redeploy(Map.of());
     }
 }

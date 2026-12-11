@@ -791,6 +791,8 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
   @Name in an annotation template.
 * Fixed a rule called through RulesFrontend or an OpenLServiceFactoryBean proxy failing when its deployment was
   redeployed during the call; the redeployment now waits for the call to end, as for REST calls.
+* Fixed calls in progress failing, and a redeployment running at the same time breaking, when OpenL Rule Services was
+  stopped; the services are now undeployed once the calls in progress end.
 
 ### OpenL Maven Plugin
 
