@@ -15,6 +15,9 @@ import org.openl.binding.exception.AmbiguousTypeException;
 import org.openl.binding.impl.BindingContextDelegator;
 import org.openl.classloader.OpenLClassLoader;
 import org.openl.message.OpenLMessagesUtils;
+import org.openl.rules.calc.SpreadsheetResult;
+import org.openl.rules.lang.xls.XlsModuleOpenClassHolder;
+import org.openl.rules.lang.xls.binding.XlsModuleOpenClass;
 import org.openl.syntax.code.Dependency;
 import org.openl.syntax.impl.IdentifierNode;
 import org.openl.types.IOpenClass;
@@ -22,10 +25,6 @@ import org.openl.types.IOpenField;
 import org.openl.types.java.JavaOpenClass;
 
 public class DependencyBindingContext extends BindingContextDelegator {
-
-    public static AdditionalSearchTypesInModule additionalSearchTypesInModule;
-
-    public static ExternalTypesRegistration externalTypesRegistration;
 
     private final IDependencyManager dependencyManager;
 
@@ -64,12 +63,10 @@ public class DependencyBindingContext extends BindingContextDelegator {
         if (t != null) {
             return t;
         }
-        if (additionalSearchTypesInModule != null) {
-            t = additionalSearchTypesInModule.getType(tName,
-                    compiledDependency.getCompiledOpenClass().getOpenClassWithErrors());
-        }
-        if (t != null) {
-            return t;
+        var module = compiledDependency.getCompiledOpenClass().getOpenClassWithErrors();
+        if (module instanceof XlsModuleOpenClass xlsModule && (SpreadsheetResult.class.getName().equals(tName)
+                || SpreadsheetResult.class.getSimpleName().equals(tName))) {
+            return xlsModule.getSpreadsheetResultOpenClassWithResolvedFieldTypes();
         }
         try {
             t = JavaOpenClass.getOpenClass(compiledDependency.getClassLoader().loadClass(tName));
@@ -85,7 +82,7 @@ public class DependencyBindingContext extends BindingContextDelegator {
         }
     }
 
-    // The new variable is announced to an external registration hook, which may look dependencies up again,
+    // The module of the dependency is registered in the module being bound, which may look dependencies up again,
     // so the cache is not updated inside computeIfAbsent.
     @SuppressWarnings("java:S3824")
     private DependencyVar buildDependencyVar(CompiledDependency compiledDependency) {
@@ -98,8 +95,10 @@ public class DependencyBindingContext extends BindingContextDelegator {
             ((OpenLClassLoader) Thread.currentThread().getContextClassLoader())
                     .addClassLoader(compiledDependency.getClassLoader());
             dependencyVarsCache.put(compiledDependency, dependencyVar);
-            if (externalTypesRegistration != null) {
-                externalTypesRegistration.register(compiledDependency.getCompiledOpenClass().getOpenClassWithErrors());
+            var bound = XlsModuleOpenClassHolder.getInstance().getXlsModuleOpenClass();
+            if (bound != null && compiledDependency.getCompiledOpenClass()
+                    .getOpenClassWithErrors() instanceof XlsModuleOpenClass dependency) {
+                bound.addExternalXlsModuleOpenClass(dependency);
             }
         }
         return dependencyVar;

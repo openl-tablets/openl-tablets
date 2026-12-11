@@ -5,13 +5,13 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
 
+import org.openl.rules.lang.xls.binding.XlsModuleOpenClass;
+import org.openl.rules.lang.xls.binding.wrapper.WrapperLogic;
 import org.openl.types.IOpenClass;
 import org.openl.types.IOpenMethod;
 import org.openl.types.OpenClassDelegator;
 
 public class DependencyOpenClass extends OpenClassDelegator {
-
-    public static DependencyWrapperLogicToMethod dependencyWrapperLogicToMethod;
 
     private final Map<IOpenMethod, IOpenMethod> dependencyLogicAppliedToMethodMap = new HashMap<>();
 
@@ -28,9 +28,9 @@ public class DependencyOpenClass extends OpenClassDelegator {
     }
 
     private IOpenMethod applyDependencyLogicToMethod(IOpenMethod openMethod) {
-        if (dependencyWrapperLogicToMethod != null && openMethod != null) {
+        if (openMethod != null) {
             return dependencyLogicAppliedToMethodMap.computeIfAbsent(openMethod,
-                    method -> dependencyWrapperLogicToMethod.apply(method, this));
+                    method -> WrapperLogic.wrapOpenMethod(method, (XlsModuleOpenClass) getDelegate(), true));
         }
         return openMethod;
     }

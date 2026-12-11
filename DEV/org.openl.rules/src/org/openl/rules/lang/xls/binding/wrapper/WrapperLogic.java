@@ -1,7 +1,5 @@
 package org.openl.rules.lang.xls.binding.wrapper;
 
-import org.openl.dependency.DependencyBindingContext;
-import org.openl.dependency.DependencyOpenClass;
 import org.openl.rules.calc.CustomSpreadsheetResultOpenClass;
 import org.openl.rules.calc.Spreadsheet;
 import org.openl.rules.calc.SpreadsheetResult;
@@ -9,7 +7,6 @@ import org.openl.rules.calc.SpreadsheetResultOpenClass;
 import org.openl.rules.cmatch.ColumnMatch;
 import org.openl.rules.context.ContextAttributes;
 import org.openl.rules.dt.DecisionTable;
-import org.openl.rules.lang.xls.XlsModuleOpenClassHolder;
 import org.openl.rules.lang.xls.binding.XlsModuleOpenClass;
 import org.openl.rules.method.table.TableMethod;
 import org.openl.rules.table.properties.model.PropertyModel;
@@ -33,30 +30,6 @@ import org.openl.vm.IRuntimeEnv;
 import org.openl.vm.SimpleRuntimeEnv;
 
 public final class WrapperLogic {
-
-    static {
-        DependencyOpenClass.dependencyWrapperLogicToMethod = (openMethod, dependencyOpenClass) -> wrapOpenMethod(
-                openMethod,
-                (XlsModuleOpenClass) dependencyOpenClass.getDelegate(),
-                true);
-        // Can be refactored by returning the SpreadsheetResultOpenClass by XlsModuleOpenClass, but may introduce
-        // another problems.
-        DependencyBindingContext.additionalSearchTypesInModule = (name, module) -> {
-            if (SpreadsheetResult.class.getName().equals(name) || SpreadsheetResult.class.getSimpleName()
-                    .equals(name)) {
-                return ((XlsModuleOpenClass) module).getSpreadsheetResultOpenClassWithResolvedFieldTypes();
-            }
-            return null;
-        };
-
-        DependencyBindingContext.externalTypesRegistration = openClass -> {
-            if (openClass instanceof XlsModuleOpenClass class1) {
-                XlsModuleOpenClassHolder.getInstance()
-                        .getXlsModuleOpenClass()
-                        .addExternalXlsModuleOpenClass(class1);
-            }
-        };
-    }
 
     private WrapperLogic() {
     }
