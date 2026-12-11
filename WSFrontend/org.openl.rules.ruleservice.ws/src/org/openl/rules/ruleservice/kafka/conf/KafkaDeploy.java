@@ -4,6 +4,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
+import com.fasterxml.jackson.annotation.JsonSetter;
+import com.fasterxml.jackson.annotation.Nulls;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -16,6 +18,7 @@ public final class KafkaDeploy {
     private KafkaServiceConfig serviceConfig;
 
     @JsonProperty("methods")
+    @JsonSetter(nulls = Nulls.AS_EMPTY)
     private List<KafkaMethodConfig> methodConfigs = new ArrayList<>();
 
 }

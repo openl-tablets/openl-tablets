@@ -776,6 +776,7 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
   case, such as `RESTFUL,kafka`.
 * Fixed a deployment failing with a StringIndexOutOfBoundsException when rules-deploy.xml sets the service URL to /; the
   error now tells that the URL has no path.
+* Fixed a Kafka service failing to deploy with a NullPointerException when kafka-deploy.yaml has an empty methods key.
 
 ### OpenL Maven Plugin
 
