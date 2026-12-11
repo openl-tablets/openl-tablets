@@ -427,7 +427,7 @@ public class SpreadsheetBoundNode extends AMethodBasedNode {
         var width = tableBody.getWidth();
 
         if (height < 2 || width < 2) {
-            var message = "Spreadsheet has empty body. Spreadsheet table should has at least 2x3 cells.";
+            var message = "Spreadsheet has empty body. Spreadsheet table should have at least 2x3 cells.";
             BindHelper.processWarn(message, tableSyntaxNode, bindingContext);
         }
     }
