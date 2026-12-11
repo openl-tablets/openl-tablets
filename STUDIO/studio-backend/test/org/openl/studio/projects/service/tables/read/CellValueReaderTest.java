@@ -5,7 +5,12 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
 import java.math.BigDecimal;
+import java.time.LocalDateTime;
+import java.time.LocalTime;
+import java.time.ZoneId;
+import java.util.Date;
 
+import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.ValueSource;
@@ -48,7 +53,15 @@ class CellValueReaderTest {
         assertEquals(text, read(text, BigDecimal.class));
     }
 
-    private static Object read(String text, Class<?> type) {
+    /** An Excel time of the day in a cell of a time is read as the time, without the day Excel counts it from. */
+    @Test
+    void readsTimeOfTheDayOfACellOfATime() {
+        var excelTime = Date.from(LocalDateTime.of(1899, 12, 31, 0, 5, 16).atZone(ZoneId.systemDefault()).toInstant());
+
+        assertEquals(LocalTime.of(0, 5, 16), read(excelTime, LocalTime.class));
+    }
+
+    private static Object read(Object text, Class<?> type) {
         var cell = mock(ICell.class);
         when(cell.getObjectValue()).thenReturn(text);
         when(cell.getAbsoluteRow()).thenReturn(3);

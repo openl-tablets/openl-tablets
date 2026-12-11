@@ -830,6 +830,8 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
   write no longer takes that column out.
 * A text such as TRUE merged over several rules is read through the API as the same value for each of them, so a write
   no longer unmerges it.
+* A cell of a LocalTime is read through the API as the time of the day, not as a date of 1899, so a write keeps it a
+  time.
 
 ### OpenL Rule Services
 
