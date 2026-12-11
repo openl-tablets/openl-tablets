@@ -2252,11 +2252,15 @@ public class GitRepository implements BranchRepository, IgnoringRepository, Clos
         }
 
         var dirCache = repository.lockDirCache();
-        dirCache.clear();
-        dirCache.write();
-        if (!dirCache.commit()) {
+        try {
+            dirCache.clear();
+            dirCache.write();
+            if (!dirCache.commit()) {
+                throw new IOException("Cannot clear the index before creating branch '%s'.".formatted(branch));
+            }
+        } finally {
+            // A failed write leaves no lock behind that would refuse every later change; a committed index has none
             dirCache.unlock();
-            throw new IOException("Cannot clear the index before creating branch '%s'.".formatted(branch));
         }
         git().clean().setCleanDirectories(true).setForce(true).setIgnore(false).call();
     }
