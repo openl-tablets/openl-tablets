@@ -1,10 +1,12 @@
 package org.openl.rules.project.validation.openapi;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 
 import java.beans.Introspector;
 import java.lang.ref.WeakReference;
+import java.util.List;
 import java.util.Locale;
 import java.util.TimeZone;
 
@@ -12,7 +14,9 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+import org.openl.CompiledOpenClass;
 import org.openl.OpenClassUtil;
+import org.openl.message.OpenLMessage;
 import org.openl.rules.project.instantiation.SimpleProjectEngineFactory;
 
 final class OpenApiProjectValidatorTest {
@@ -51,6 +55,27 @@ final class OpenApiProjectValidatorTest {
             Thread.sleep(10);
         }
         assertNull(released.get(), "A validated project keeps its class loader in memory.");
+    }
+
+    @Test
+    void checksEachProjectByItsOwnSettingsWhenReused() throws Exception {
+        var validator = new OpenApiProjectValidator();
+        assertFalse(validate(validator, "EPBDS-12711").hasErrors());
+
+        var reused = summaries(validate(validator, "EPBDS-10489"));
+
+        assertEquals(summaries(validate(new OpenApiProjectValidator(), "EPBDS-10489")), reused);
+    }
+
+    private static CompiledOpenClass validate(OpenApiProjectValidator validator, String project) throws Exception {
+        var engineFactory = new SimpleProjectEngineFactory.SimpleProjectEngineFactoryBuilder<>()
+                .setProject(DIR + project)
+                .build();
+        return validator.validate(engineFactory.getProjectDescriptor(), engineFactory.getRulesInstantiationStrategy());
+    }
+
+    private static List<String> summaries(CompiledOpenClass compiled) {
+        return compiled.getAllMessages().stream().map(OpenLMessage::getSummary).sorted().toList();
     }
 
     private static WeakReference<ClassLoader> validateAndRelease() throws Exception {

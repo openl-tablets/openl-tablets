@@ -117,9 +117,6 @@ public class OpenApiProjectValidator {
     private static final String OPENAPI_YML = "openapi.yml";
     private static final String OPEN_API_VALIDATION_MSG_PREFIX = "OpenAPI Reconciliation: ";
 
-    private RulesDeploy rulesDeploy;
-    private ClassLoader classLoader;
-
     private OpenAPI loadOpenAPI(Context context,
                                 ProjectDescriptor projectDescriptor,
                                 ValidatedCompiledOpenClass validatedCompiledOpenClass) {
@@ -200,7 +197,7 @@ public class OpenApiProjectValidator {
         var serviceClassLoader = resolveServiceClassLoader(rulesInstantiationStrategy, context.getOpenClass());
         context.setServiceClassLoader(serviceClassLoader);
 
-        var projectRulesDeploy = getRulesDeploy(projectDescriptor, compiledOpenClass);
+        var projectRulesDeploy = loadRulesDeploy(projectDescriptor, compiledOpenClass);
         context.setRulesDeploy(projectRulesDeploy);
 
         final var provideRuntimeContext = projectRulesDeploy != null
@@ -236,6 +233,7 @@ public class OpenApiProjectValidator {
                 serviceClass = resolveInterface(projectRulesDeploy,
                         rulesInstantiationStrategy,
                         validatedCompiledOpenClass,
+                        serviceClassLoader,
                         provideRuntimeContext);
             } catch (Exception e) {
                 validatedCompiledOpenClass.addMessage(OpenLMessagesUtils.newErrorMessage(
@@ -1487,29 +1485,18 @@ public class OpenApiProjectValidator {
         return null;
     }
 
-    private RulesDeploy getRulesDeploy(ProjectDescriptor projectDescriptor, CompiledOpenClass compiledOpenClass) {
-        if (rulesDeploy == null) {
-            rulesDeploy = loadRulesDeploy(projectDescriptor, compiledOpenClass);
-        }
-        return rulesDeploy;
-    }
-
-    private ClassLoader resolveServiceClassLoader(RulesInstantiationStrategy instantiationStrategy,
-                                                  IOpenClass moduleOpenClass) throws RulesInstantiationException {
-        if (classLoader == null) {
-            var moduleGeneratedClassesClassLoader = ((XlsModuleOpenClass) moduleOpenClass)
-                    .getClassGenerationClassLoader();
-            var openLClassLoader = new OpenLClassLoader(null);
-            openLClassLoader.addClassLoader(moduleGeneratedClassesClassLoader);
-            openLClassLoader.addClassLoader(instantiationStrategy.getClassLoader());
-            classLoader = openLClassLoader;
-        }
-        return classLoader;
+    private static ClassLoader resolveServiceClassLoader(RulesInstantiationStrategy instantiationStrategy,
+                                                         IOpenClass moduleOpenClass) throws RulesInstantiationException {
+        var openLClassLoader = new OpenLClassLoader(null);
+        openLClassLoader.addClassLoader(((XlsModuleOpenClass) moduleOpenClass).getClassGenerationClassLoader());
+        openLClassLoader.addClassLoader(instantiationStrategy.getClassLoader());
+        return openLClassLoader;
     }
 
     private Class<?> resolveInterface(RulesDeploy rulesDeploy,
                                         RulesInstantiationStrategy rulesInstantiationStrategy,
                                         ValidatedCompiledOpenClass validatedCompiledOpenClass,
+                                        ClassLoader serviceClassLoader,
                                         boolean provideRuntimeContext) throws RulesInstantiationException {
         if (rulesDeploy != null && rulesDeploy.getServiceClass() != null) {
             final var serviceClassName = rulesDeploy.getServiceClass().trim();
@@ -1527,17 +1514,16 @@ public class OpenApiProjectValidator {
         }
         Class<?> serviceClass = rulesInstantiationStrategy.getInstanceClass();
         var moduleOpenClass = validatedCompiledOpenClass.getOpenClassWithErrors();
-        var resolveServiceClassLoader = resolveServiceClassLoader(rulesInstantiationStrategy, moduleOpenClass);
         if (!org.apache.commons.lang3.StringUtils.isEmpty(annotationTemplateClassName)) {
             serviceClass = applyAnnotationTemplate(serviceClass,
                     annotationTemplateClassName,
                     moduleOpenClass,
-                    resolveServiceClassLoader);
+                    serviceClassLoader);
         }
         return RuleServiceInstantiationFactoryHelper.buildInterfaceForService(
                 moduleOpenClass,
                 serviceClass,
-                resolveServiceClassLoader,
+                serviceClassLoader,
                 rulesInstantiationStrategy.instantiate(true),
                 provideRuntimeContext);
     }
