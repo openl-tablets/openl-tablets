@@ -49,6 +49,8 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
   found." instead of naming the Java class of the context.
 * An array written without its type, such as {1, 2} as an argument, is reported as "An array needs its type, such as
   'new Integer[] {1, 2}'." instead of "Array has always to be initialized with a type".
+* A field named twice in a constructor call, such as new T(a = 1, a = 2), is reported as "Field 'a' is set twice."
+  instead of "Field 'a' has already used."
 
 ### OpenL Studio
 

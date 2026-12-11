@@ -150,7 +150,7 @@ public final class ConstructorSugarSupport {
             var defaultConstructor = MethodSearch.findConstructor(IOpenClass.EMPTY, bindingContext, type);
             if (duplicatedParamSyntaxNode != null) {
                 cleanErrorsAndMessages(bindingContext);
-                return ANodeBinder.makeErrorNode("Field '%s' has already used.".formatted(
+                return ANodeBinder.makeErrorNode("Field '%s' is set twice.".formatted(
                         paramName(duplicatedParamSyntaxNode)), duplicatedParamSyntaxNode, bindingContext);
             }
             return makeNamedParamsConstructor(node,
