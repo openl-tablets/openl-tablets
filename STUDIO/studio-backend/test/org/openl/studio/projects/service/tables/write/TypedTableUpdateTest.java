@@ -13,6 +13,7 @@ import org.apache.poi.ss.util.CellRangeAddress;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
+import org.openl.rules.table.GridRegionUtils;
 import org.openl.studio.common.exception.BadRequestException;
 import org.openl.studio.projects.model.tables.ArgumentView;
 import org.openl.studio.projects.model.tables.DataHeaderView;
@@ -357,6 +358,27 @@ class TypedTableUpdateTest {
                 row("SmartRules String Price(String make, Integer age)", null, null, null),
                 row("Make", "Age", null, "Price"),
                 row("Audi", null, null, "100")), rawSource(project));
+    }
+
+    @Test
+    void keepsTheTitleOfARangeOfASmartRulesMergedDownTwoRows() throws Exception {
+        var project = tempDir.resolve("smartTallRange");
+        TableTestProjects.projectModel(project, "Rules", sheet -> {
+            TableTestProjects.row(sheet, 1, 1, "SmartRules String Price(Integer age, String make)");
+            TableTestProjects.row(sheet, 2, 1, "Age", null, "Make", "Price");
+            sheet.createRow(3);
+            TableTestProjects.row(sheet, 4, 1, "18", "65", "Audi", "100");
+            sheet.addMergedRegion(new CellRangeAddress(1, 1, 1, 4));
+            sheet.addMergedRegion(new CellRangeAddress(2, 3, 1, 2));
+            sheet.addMergedRegion(new CellRangeAddress(2, 3, 3, 3));
+            sheet.addMergedRegion(new CellRangeAddress(2, 3, 4, 4));
+        });
+        var table = TableTestProjects.onlyTable(project);
+
+        new SmartRulesWriter(table).write(new SmartRulesTableReader().read(table));
+
+        var age = TableTestProjects.onlyTable(project).getGridTable().getGrid().getRegionStartingAt(1, 2);
+        assertEquals(2, age == null ? 1 : GridRegionUtils.height(age));
     }
 
     @Test

@@ -823,6 +823,7 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
   the API as a grid, so a write no longer adds or takes out columns.
 * Rules, lookup and spreadsheet tables whose header says more than a name, a return type and arguments, such as Collect
   as, are read through the API as a grid, so a write no longer cuts the header.
+* Writing SmartRules through the API no longer cut a range title merged down several rows to its first row.
 
 ### OpenL Rule Services
 
