@@ -45,6 +45,9 @@ public class DatatypeNodeBinder extends AXlsTableBinder {
     public static final int PARENT_TYPE_INDEX = 3;
     public static final int TYPE_INDEX = 1;
 
+    private static final String HEADER_FORMATS = "Datatype table formats: 'Datatype <name>', "
+            + "'Datatype <name> extends <parent>' or 'Datatype <name> <<type>>'.";
+
     /** Adds the type of the table to the module, and generates its class, as it binds it: not bound alone. */
     @Override
     public boolean bindsAlone() {
@@ -62,8 +65,7 @@ public class DatatypeNodeBinder extends AXlsTableBinder {
 
         IdentifierNode[] parsedHeader = Tokenizer.tokenize(tableSource, " \n\r");
         if (parsedHeader.length < 2) {
-            String message1 = "Datatype table format: Datatype <typename>";
-            throw SyntaxNodeExceptionUtils.createError(message1, null, null, tableSource);
+            throw SyntaxNodeExceptionUtils.createError(HEADER_FORMATS, null, null, tableSource);
         }
 
         String typeName = parsedHeader[TYPE_INDEX].getIdentifier();
@@ -102,8 +104,7 @@ public class DatatypeNodeBinder extends AXlsTableBinder {
                 .getIdentifier()
                 .equals("extends")) {
 
-            String message = "Datatype table formats: [Datatype %typename%] " + "or [Datatype %typename% extends %parentTypeName%] " + "or [Datatype %typename% %<aliastype>%] ";
-            throw SyntaxNodeExceptionUtils.createError(message, null, null, tableSource);
+            throw SyntaxNodeExceptionUtils.createError(HEADER_FORMATS, null, null, tableSource);
         }
 
         DatatypeOpenClass tableType = new DatatypeOpenClass(typeName, packageName);

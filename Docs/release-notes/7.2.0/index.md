@@ -279,6 +279,8 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
   whole table; they now mark the property in it.
 * Fixed the warning "TablePart number ... has height = ... instead of ..." pointing at no table; it now marks the header
   of the part.
+* Fixed the error about a Datatype header of a wrong form, which listed only one form for a header without a name and
+  wrote the others as "[Datatype %typename%]".
 
 ### Server Locale and Charset
 
