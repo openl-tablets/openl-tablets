@@ -225,6 +225,9 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
   `Collections.singletonList`.
 * Fixed toLocale giving an empty locale for a locale written with underscores, as Java writes it, such as `en_US`; it
   now gives the same locale as `en-US`.
+* Fixed Date, setDate, setTime and toDate with a format giving an empty result for a time that the clocks skip in the
+  time zone of the server, such as Date(2024, 4, 26) in Cairo, where summer time starts at midnight; the time is now
+  moved forward by the skipped hour.
 
 ### Server Locale and Charset
 

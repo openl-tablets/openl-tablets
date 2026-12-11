@@ -4,9 +4,11 @@ import java.text.DateFormat;
 import java.text.ParsePosition;
 import java.text.SimpleDateFormat;
 import java.time.Year;
+import java.time.ZoneOffset;
 import java.util.Calendar;
 import java.util.Date;
 import java.util.Locale;
+import java.util.TimeZone;
 
 import org.jspecify.annotations.Nullable;
 
@@ -73,13 +75,7 @@ public final class Dates {
         Calendar calendar = Calendar.getInstance();
         calendar.set(year, month - 1, day, hours, minutes, seconds);
         calendar.set(Calendar.MILLISECOND, milliseconds);
-        calendar.setLenient(false); // Strict matching
-        try {
-            return calendar.getTime();
-        } catch (IllegalArgumentException ignored) {
-            // return null for invalid date arguments
-            return null;
-        }
+        return timeOf(calendar);
     }
 
     /**
@@ -187,6 +183,27 @@ public final class Dates {
         for (var i = 0; i < fieldsAndValues.length; i += 2) {
             calendar.set(fieldsAndValues[i], fieldsAndValues[i + 1]);
         }
+        return timeOf(calendar);
+    }
+
+    /**
+     * The date the fields of a calendar make, or {@code null} when they make no date.
+     *
+     * <p>A local time that a change of the clocks skips, such as midnight of some days in some zones, is moved forward
+     * by the length of the skip, as {@code toDate} reads it.
+     */
+    private static @Nullable Date timeOf(Calendar calendar) {
+        var date = strictTime((Calendar) calendar.clone());
+        if (date == null) {
+            // Where the clocks never change, the fields of a skipped local time make a date
+            var steady = (Calendar) calendar.clone();
+            steady.setTimeZone(TimeZone.getTimeZone(ZoneOffset.UTC));
+            date = strictTime(steady) == null ? null : calendar.getTime();
+        }
+        return date;
+    }
+
+    private static @Nullable Date strictTime(Calendar calendar) {
         calendar.setLenient(false);
         try {
             return calendar.getTime();
@@ -222,9 +239,25 @@ public final class Dates {
         return Year.isLeap(year);
     }
 
+    /**
+     * Reads a date strictly. A local time that a change of the clocks skips is moved forward by the length of the skip.
+     */
     private static @Nullable Date parse(String str, String pattern) {
+        var date = parse(str, getDateFormat(pattern));
+        if (date == null) {
+            // Where the clocks never change, the text of a skipped local time is a date
+            var steady = getDateFormat(pattern);
+            steady.setTimeZone(TimeZone.getTimeZone(ZoneOffset.UTC));
+            var lenient = getDateFormat(pattern);
+            lenient.setLenient(true);
+            date = parse(str, steady) == null ? null : parse(str, lenient);
+        }
+        return date;
+    }
+
+    private static @Nullable Date parse(String str, DateFormat format) {
         var position = new ParsePosition(0);
-        var date = getDateFormat(pattern).parse(str, position);
+        var date = format.parse(str, position);
         return position.getIndex() == str.length() ? date : null;
     }
 

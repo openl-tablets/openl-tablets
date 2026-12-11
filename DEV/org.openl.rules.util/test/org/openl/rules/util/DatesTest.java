@@ -6,9 +6,11 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.time.Instant;
 import java.util.Calendar;
 import java.util.Date;
 import java.util.GregorianCalendar;
+import java.util.TimeZone;
 
 import org.junit.jupiter.api.Test;
 
@@ -341,6 +343,31 @@ class DatesTest {
         assertEquals(new Date(122, 0, 1, 11, 11, 11), Dates.setTime(date, 11, 11, 11));
         var l = new Date(122, 0, 1, 11, 11, 11).getTime() + 11;
         assertEquals(l, Dates.setTime(date, 11, 11, 11, 11).getTime());
+    }
+
+    // Cairo moves its clocks from midnight to 1 AM on the last Friday of April, so that day has no midnight
+    @Test
+    void skippedLocalTime() {
+        var defaultZone = TimeZone.getDefault();
+        try {
+            TimeZone.setDefault(TimeZone.getTimeZone("Africa/Cairo"));
+            var oneAm = Instant.parse("2024-04-25T22:00:00Z");
+            assertEquals(oneAm, Dates.Date(2024, 4, 26).toInstant());
+            assertEquals(oneAm.plusSeconds(1800), Dates.Date(2024, 4, 26, 0, 30).toInstant());
+            assertEquals(Dates.toDate("04/26/2024"), Dates.Date(2024, 4, 26));
+            assertEquals(oneAm, Dates.setTime(Dates.Date(2024, 4, 26, 12, 0), 0, 0).toInstant());
+            assertEquals(oneAm, Dates.setDate(Dates.Date(2024, 4, 25), 2024, 4, 26).toInstant());
+            assertEquals(oneAm.plusSeconds(1800), Dates.toDate("2024-04-26 00:30", "yyyy-MM-dd HH:mm").toInstant());
+            assertNull(Dates.toDate("2024-04-26 24:30", "yyyy-MM-dd HH:mm"));
+            assertNull(Dates.toDate("2024-02-30 00:30", "yyyy-MM-dd HH:mm"));
+            assertNull(Dates.Date(2024, 2, 30));
+            assertNull(Dates.Date(2024, 4, 26, 24, 0));
+            assertNull(Dates.setTime(Dates.Date(2024, 4, 26, 12, 0), 0, 60));
+            // An hour that happens twice is taken in standard time, as before
+            assertEquals(Instant.parse("2024-10-31T21:30:00Z"), Dates.Date(2024, 10, 31, 23, 30).toInstant());
+        } finally {
+            TimeZone.setDefault(defaultZone);
+        }
     }
 
     @Test
