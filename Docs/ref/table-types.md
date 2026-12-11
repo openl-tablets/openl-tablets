@@ -536,15 +536,15 @@ All 41 properties from `DefaultPropertyDefinitions.java`, ordered by group.
 | `origin`                   | Origin                     | Business | OriginsEnum                 | DT, SPR, TBASIC, CM, MTH | Rule origin hierarchy                                          |
 | `usregion`                 | US Region                  | Business | UsRegionsEnum[]             | DT, SPR, TBASIC, CM, MTH | US region filter                                               |
 | `state`                    | US States                  | Business | UsStatesEnum[]              | DT, SPR, TBASIC, CM, MTH | US state filter                                                |
-| `nature`                   | Nature                     | Business | String[]                    | DT, SPR, TBASIC, CM, MTH | Nature/type filter                                             |
+| `nature`                   | Nature                     | Business | String                      | DT, SPR, TBASIC, CM, MTH | Nature/type filter                                             |
 | `id`                       | ID                         | Dev      | String                      | DT, SPR, TBASIC, CM, MTH | Unique ID; pattern `[a-zA-Z_][a-zA-Z0-9_]*`                    |
 | `buildPhase`               | Build Phase                | Dev      | String                      | Removed in 6.0.0         | Values: `common`, `vocabulary[N]`, `main[N]`                   |
 | `validateDT`               | Validate DT                | Dev      | ValidateDTEnum              | DT                       | On/Off DT validation mode                                      |
 | `failOnMiss`               | Fail On Miss               | Dev      | Boolean                     | DT                       | Default: `false`; error if no rows match                       |
-| `scope`                    | Scope                      | Dev      | String                      |                          | `Worksheet`, `Workbook`, or `Module`                           |
-| `priority`                 | Priority                   | Dev      | Integer                     |                          | Default: `0`; for global properties ordering                   |
+| `scope`                    | Scope                      | Dev      | String                      | PROP                     | `Worksheet`, `Workbook`, or `Module`                           |
+| `priority`                 | Priority                   | Dev      | Integer                     | PROP                     | Default: `0`; for global properties ordering                   |
 | `datatypePackage`          | Datatype Package           | Dev      | String                      | DTA                      | Default: `org.openl.generated.beans`                           |
-| `spreadsheetResultPackage` | Spreadsheet Result Package | Dev      | String                      | SPR                      | Default: `org.openl.generated.spreadsheetresults`              |
+| `spreadsheetResultPackage` | Spreadsheet Result Package | Dev      | String                      | PROP                     | Default: `org.openl.generated.spreadsheetresults`              |
 | `cacheable`                | Cacheable                  | Dev      | Boolean                     | Removed in 6.0.0         | Cache results for variations                                   |
 | `recalculate`              | Recalculate                | Dev      | RecalculateEnum             | Removed in 6.0.0         | Recalculation strategy for variations                          |
 | `emptyResultProcessing`    | Empty Result Processing    | Dev      | DTEmptyResultProcessingEnum | DT                       | Default: `SKIP`                                                |
@@ -558,7 +558,7 @@ The `Business` properties are the built-in ones. A project adds its own and chan
 `business-properties`, see [Business Properties](business-properties.md).
 
 **Table abbreviations:** DT = Decision Table, SPR = Spreadsheet, TBASIC = TBasic, CM = Column Match, MTH = Method,
-DTA = Datatype, TEST = Test, ALL = all table types.
+DTA = Datatype, TEST = Test, PROP = Properties, ALL = all table types.
 
 ## Property Applicability Matrix
 
