@@ -8,6 +8,7 @@ import java.sql.SQLException;
 import java.sql.Timestamp;
 import java.util.Date;
 
+import org.apache.commons.lang3.StringUtils;
 import org.jspecify.annotations.Nullable;
 
 import org.openl.rules.common.ProjectVersion;
@@ -34,8 +35,9 @@ public class ProjectVersionH2CacheDB extends H2CacheDB {
     private static final String CREATED_AT = "created_at";
     private static final String CREATED_BY = "created_by";
     private static final String REPOSITORY = "repository";
+    private static final int CREATED_BY_LENGTH = 50;
 
-    private static final String CREATE_QUERY = "CREATE TABLE IF NOT EXISTS " + TABLE_NAME + "(" + PROJECT_NAME + " varchar(1000)," + VERSION + " varchar(50), " + CREATED_AT + " TIMESTAMP, " + CREATED_BY + " varchar(50), " + HASH + " varchar(64), " + REPOSITORY + " varchar(6))";
+    private static final String CREATE_QUERY = "CREATE TABLE IF NOT EXISTS " + TABLE_NAME + "(" + PROJECT_NAME + " varchar(1000)," + VERSION + " varchar(50), " + CREATED_AT + " TIMESTAMP, " + CREATED_BY + " varchar(" + CREATED_BY_LENGTH + "), " + HASH + " varchar(64), " + REPOSITORY + " varchar(6))";
     private static final String SELECT_VERSION_QUERY = "SELECT " + VERSION + ", " + CREATED_AT + ", " + CREATED_BY + " FROM " + TABLE_NAME + " WHERE " + PROJECT_NAME + EQUALS_PARAM_AND + HASH + EQUALS_PARAM_AND + REPOSITORY + "=? ORDER BY " + CREATED_AT + " DESC FETCH FIRST 1 ROW ONLY";
     private static final String SELECT_HASH_QUERY = "SELECT " + HASH + " FROM " + TABLE_NAME + " WHERE " + CREATED_AT + EQUALS_PARAM_AND + PROJECT_NAME + EQUALS_PARAM_AND + REPOSITORY + EQUALS_PARAM_AND + VERSION + "=?";
     private static final String INSERT_QUERY = "INSERT INTO " + TABLE_NAME + "(" + PROJECT_NAME + ", " + VERSION + ", " + CREATED_AT + ", " + CREATED_BY + ", " + HASH + ", " + REPOSITORY + ") values" + "(?,?,?,?,?,?)";
@@ -73,7 +75,8 @@ public class ProjectVersionH2CacheDB extends H2CacheDB {
             statement.setString(1, projectName);
             statement.setString(2, version.getVersionName());
             statement.setTimestamp(3, new Timestamp(version.getVersionInfo().getCreatedAt().getTime()));
-            statement.setString(4, version.getVersionInfo().getCreatedBy());
+            // An author named longer than the column is kept by the start of the name, so the version is cached
+            statement.setString(4, StringUtils.left(version.getVersionInfo().getCreatedBy(), CREATED_BY_LENGTH));
             statement.setString(5, hash);
             statement.setString(6, repoType.name());
         }, null);

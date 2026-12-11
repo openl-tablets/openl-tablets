@@ -49,6 +49,23 @@ class ProjectVersionH2CacheDBTest {
         assertEquals(List.of("VERSION_HASHES_BY_HASH", "VERSION_HASHES_BY_VERSION"), indexes());
     }
 
+    @Test
+    void keepsAVersionWhoseAuthorHasANameLongerThanItsColumn() throws IOException {
+        var cache = new ProjectVersionH2CacheDB();
+        cache.setOpenLHome(home.toString());
+        var author = "Maximilian-Alexander Montgomery-Fitzwilliam von Habsburg";
+        var version = new RepositoryProjectVersionImpl("a1",
+                new RepositoryVersionInfoImpl(new Date(1_000_000), author), false);
+
+        cache.insertProject("Rules", version, "hash-1", RepoType.DESIGN);
+
+        var found = cache.getVersion("Rules", "hash-1", RepoType.DESIGN);
+        cache.closeDb();
+        cache.close();
+        assertEquals("a1", found.version());
+        assertEquals(author.substring(0, 50), found.createdBy());
+    }
+
     /** The indexes of the table of the hashes, as the database file holds them. */
     private List<String> indexes() throws SQLException {
         var url = "jdbc:h2:" + home + "/cache/projectsCache";
