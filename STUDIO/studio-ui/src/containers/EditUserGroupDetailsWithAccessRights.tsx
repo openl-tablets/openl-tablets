@@ -581,7 +581,9 @@ export const EditUserGroupDetailsWithAccessRights: React.FC<EditUserGroupDetails
         // and takes away the one a request does not name.
         const updatedGroup = {
             ...group,
-            name: values.name,
+            // The server keeps a name as it is given, and a space around it would keep it from matching the group
+            // an identity provider names.
+            name: values.name.trim(),
             description: values.description || '',
             admin: !!values.admin,
             ...rootRoleParam('designRole', values.designRootRole),

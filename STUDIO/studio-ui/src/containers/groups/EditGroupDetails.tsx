@@ -74,7 +74,7 @@ export const EditGroupDetails: React.FC = () => {
                 style={{ width: '100%' }}
                 suffix={null}
                 rules={[
-                    { required: true, message: t('groups:name_required') },
+                    { required: true, whitespace: true, message: t('groups:name_required') },
                     { max: 65, message: t('groups:group_name_max_length') }
                 ]}
             />

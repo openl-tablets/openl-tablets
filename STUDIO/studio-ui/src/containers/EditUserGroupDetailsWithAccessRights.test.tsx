@@ -1,4 +1,4 @@
-import { act, render, screen, waitFor } from '@testing-library/react'
+import { act, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { notification } from 'antd'
 import { runSequentialCollectErrors } from 'utils/async'
@@ -450,6 +450,27 @@ describe('EditUserGroupDetailsWithAccessRights', () => {
                 { suppressErrorPages: true }
             )
         })
+    })
+
+    it('invites a group by its name without the spaces typed around it', async () => {
+        mockApiCall.mockImplementation((url: string) => {
+            if (url === '/repos') return Promise.resolve([mockDesignRepo])
+            if (url === '/admin/management/groups') return Promise.resolve(true)
+            return Promise.resolve([])
+        })
+        await act(async () => {
+            renderComponent({ isOpenFromParent: true, group: { name: '' }, newUser: undefined })
+        })
+
+        await userEvent.type(within(screen.getByTestId('edit-group-details')).getAllByRole('textbox')[0]!, ' Auditors ')
+        await userEvent.click(screen.getByText('common:btn.invite'))
+
+        await waitFor(() => {
+            expect(mockApiCall).toHaveBeenCalledWith('/admin/management/groups',
+                expect.objectContaining({ method: 'POST' }), { suppressErrorPages: true })
+        })
+        const [, params] = mockApiCall.mock.calls.find(([url]) => url === '/admin/management/groups')!
+        expect(new URLSearchParams(String(params?.body)).get('name')).toBe('Auditors')
     })
 
     it('calls saveGroup API on form submit for existing group', async () => {
