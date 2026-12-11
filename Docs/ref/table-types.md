@@ -50,11 +50,11 @@ without repeating the `←`.
 TBasic <returnType> <tableName>(<param1Type> <param1>, <param2Type> <param2>, ...)
 Method <returnType> <tableName>(<param1Type> <param1>, <param2Type> <param2>, ...)
 Spreadsheet <returnType> <tableName>(<param1Type> <param1>, <param2Type> <param2>, ...)
-Rules [Collect] <returnType> <tableName>(<param1Type> <param1>, <param2Type> <param2>, ...)
-SimpleRules [Collect] <returnType> <tableName>(<param1Type> <param1>, <param2Type> <param2>, ...)
-SmartRules [Collect] <returnType> <tableName>(<param1Type> <param1>, <param2Type> <param2>, ...)
-SimpleLookup [Collect] <returnType> <tableName>(<param1Type> <param1>, <param2Type> <param2>, ...)
-SmartLookup [Collect] <returnType> <tableName>(<param1Type> <param1>, <param2Type> <param2>, ...)
+Rules <returnType> <tableName>(<param1Type> <param1>, <param2Type> <param2>, ...)
+SimpleRules [Collect [as <type> [and <type>]]] <returnType> <tableName>(<param1Type> <param1>, <param2Type> <param2>, ...)
+SmartRules [Collect [as <type> [and <type>]]] <returnType> <tableName>(<param1Type> <param1>, <param2Type> <param2>, ...)
+SimpleLookup [Collect [as <type> [and <type>]]] <returnType> <tableName>(<param1Type> <param1>, <param2Type> <param2>, ...)
+SmartLookup [Collect [as <type> [and <type>]]] <returnType> <tableName>(<param1Type> <param1>, <param2Type> <param2>, ...)
 Environment [<tableName>]
 Properties [<tableName>]
 Run <executableTableName> [<tableName>]
@@ -64,6 +64,9 @@ Datatype <tableName> [extends <parentType>]
 Datatype <tableName><<enumerationType>>
 Constants [<tableName>]
 ```
+
+`Collect` returns all matching results as an array or a collection. `as <elementType>` names the element type of a
+`List`, `Set` or `Collection`, and `as <keyType> and <valueType>` the types of a `Map`.
 
 > [!Note]
 > All names in the header (table name, parameter names, datatype names) must follow Java identifier rules: start with
@@ -138,7 +141,7 @@ Evaluates multiple conditions and returns a result. The most common table type.
 - A lookup returns all the values under an `HC` value merged across columns as one array when its `RET` column is one
   column wide and declares an array parameter, or has none and no expression in a table returning an array
 - Supports merged cells for multi-row grouping
-- Supports `Collect` keyword to collect all matching results into an array
+- A `CRET` return column collects all matching results into an array; the `Collect` keyword is an error here
 
 ```
 | Rules String Greeting1(Integer hour)                                |
@@ -290,7 +293,6 @@ Relational data table — defines a named collection of typed records.
 - Row 3+: data rows
 - Use `this` as a field name to reference the data type itself (for scalar arrays)
 - Supports nested structures and foreign-key-style references to other Data tables
-- `Collect` keyword chains multiple Data tables into one result
 
 ```
 | Data Address addressBook          |
