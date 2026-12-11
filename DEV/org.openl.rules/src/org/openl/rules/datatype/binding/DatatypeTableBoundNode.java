@@ -39,7 +39,6 @@ import org.openl.binding.impl.module.ContextPropertyBinderUtils;
 import org.openl.binding.impl.module.ModuleOpenClass;
 import org.openl.classloader.OpenLClassLoader;
 import org.openl.engine.OpenLManager;
-import org.openl.exception.OpenLCompilationException;
 import org.openl.gen.ByteCodeGenerationException;
 import org.openl.gen.FieldDescription;
 import org.openl.gen.TypeDescription;
@@ -58,6 +57,7 @@ import org.openl.rules.table.ICell;
 import org.openl.rules.table.ILogicalTable;
 import org.openl.rules.table.openl.GridCellSourceCodeModule;
 import org.openl.syntax.exception.SyntaxNodeException;
+import org.openl.syntax.exception.SyntaxNodeExceptionUtils;
 import org.openl.syntax.impl.IdentifierNode;
 import org.openl.types.IOpenClass;
 import org.openl.types.IOpenField;
@@ -1097,7 +1097,7 @@ public class DatatypeTableBoundNode implements IMemberBoundNode {
         }
         if (!generated) {
             if (generatingInProcess) {
-                throw new OpenLCompilationException("Circular dependency with respect to inheritance '%s' is detected."
+                throw parentError("Circular dependency with respect to inheritance '%s' is detected."
                         .formatted(parentClassName));
             }
             generatingInProcess = true;
@@ -1127,30 +1127,36 @@ public class DatatypeTableBoundNode implements IMemberBoundNode {
             parentOpenClass = bindingContext.findType(parentClassName);
         }
         if (parentOpenClass == null) {
-            throw new OpenLCompilationException(
+            throw parentError(
                     "Parent class '%s' is not found.".formatted(parentClassName));
+        }
+
+        if (parentOpenClass instanceof DomainOpenClass) {
+            throw parentError(
+                    "Parent class '%s' cannot be a domain type.".formatted(parentClassName));
         }
 
         if (parentOpenClass.getInstanceClass() != null) {// parent class has
             // errors
             if (Modifier.isFinal(parentOpenClass.getInstanceClass().getModifiers())) {
-                throw new OpenLCompilationException(
+                throw parentError(
                         "Cannot inherit from final class '%s'.".formatted(parentClassName));
             }
             try {
                 parentOpenClass.getInstanceClass().getConstructor();
             } catch (NoSuchMethodException e) {
-                throw new OpenLCompilationException(
+                throw parentError(
                         "Cannot inherit from class '%s'. Default constructor is not found.".formatted(
                                 parentClassName));
             }
         }
 
-        if (parentOpenClass instanceof DomainOpenClass) {
-            throw new OpenLCompilationException(
-                    "Parent class '%s' cannot be a domain type.".formatted(parentClassName));
-        }
         return parentOpenClass;
+    }
+
+    /** An error about the parent of the datatype, marking the parent name in the header. */
+    private SyntaxNodeException parentError(String message) {
+        return SyntaxNodeExceptionUtils.createError(message, parentClassIdentifier);
     }
 
     /** Checks the fields declared by the parent class too: each one is reported on the cell that names it. */

@@ -289,6 +289,8 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
   for its value.
 * Fixed a Data table of a type such as Double whose columns are all unknown also reporting "java.lang.Double.<init>()"
   or "RuntimeException" on the whole table.
+* Fixed the errors about the parent of a Datatype, such as "Parent class '...' is not found.", marking the whole table;
+  they now mark the parent name, and an alias Datatype parent is reported as a domain type instead of a final class.
 
 ### Server Locale and Charset
 
