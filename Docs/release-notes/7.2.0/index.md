@@ -774,6 +774,8 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
   dead-letter topic.
 * Fixed REST services moving under the `REST/` path when `ruleservice.publishers` names the Kafka publisher in lower
   case, such as `RESTFUL,kafka`.
+* Fixed a deployment failing with a StringIndexOutOfBoundsException when rules-deploy.xml sets the service URL to /; the
+  error now tells that the URL has no path.
 
 ### OpenL Maven Plugin
 
