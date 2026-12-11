@@ -9,6 +9,7 @@ import java.io.IOException;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
+import java.util.stream.Collectors;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -194,6 +195,15 @@ class DataTableTest {
         assertEquals(TypeInfo.Type.DATATYPE, superDatatypeDataPathInfo.getReturnType().getType());
         assertEquals("getSuperDatatypeData", superDatatypeDataPathInfo.getFormattedPath());
         assertEquals("/getSuper/DatatypeData", superDatatypeDataPathInfo.getOriginalPath());
+    }
+
+    @Test
+    void aCyclicInheritanceEndsAtTheFirstParentMetAgain() throws IOException {
+        var projectModel = converter.extractProjectModel("test.converter/problems/cyclic_inheritance.json");
+
+        var allData = findDataModel(projectModel.getDataModels(), "All");
+        assertEquals(Set.of("x", "y"),
+                allData.getDatatypeModel().getFields().stream().map(FieldModel::getName).collect(Collectors.toSet()));
     }
 
     private DataModel findDataModel(final List<DataModel> dataModels, final String modelName) {

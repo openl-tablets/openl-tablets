@@ -7,8 +7,10 @@ import java.math.BigInteger;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.regex.Pattern;
 
 import io.swagger.v3.oas.models.OpenAPI;
@@ -287,7 +289,7 @@ public final class OpenAPITypeUtils {
                     if (s == null) {
                         log.error("Failed to obtain schema from {}", parentName);
                         return "UNKNOWN_PARENT_NAME";
-                    } else if (hasOrInheritsDiscriminator(s, allSchemas)) {
+                    } else if (hasOrInheritsDiscriminator(s, allSchemas, new HashSet<>(Set.of(parentName)))) {
                         // discriminator.propertyName is used
                         return parentName;
                     }
@@ -305,25 +307,28 @@ public final class OpenAPITypeUtils {
         return null;
     }
 
-    private static boolean hasOrInheritsDiscriminator(Schema<?> schema, Map<String, Schema> allSchemas) {
+    /**
+     * Tells whether a schema or one of its parents names the property that tells the subtypes apart.
+     *
+     * <p>A parent met again on the way up, as in a cyclic inheritance, tells nothing more.
+     */
+    private static boolean hasOrInheritsDiscriminator(Schema<?> schema,
+                                                      Map<String, Schema> allSchemas,
+                                                      Set<String> visitedParents) {
         if (schema.getDiscriminator() != null && StringUtils.isNotEmpty(schema.getDiscriminator().getPropertyName())) {
             return true;
         } else if (StringUtils.isNotEmpty(schema.get$ref())) {
             String parentName = OpenAPITypeUtils.getSimpleName(schema.get$ref());
             Schema<?> s = allSchemas.get(parentName);
-            if (s != null) {
-                return hasOrInheritsDiscriminator(s, allSchemas);
+            if (s == null) {
+                log.error("Failed to obtain schema from {}", parentName);
+                return false;
             }
-            log.error("Failed to obtain schema from {}", parentName);
+            return visitedParents.add(parentName) && hasOrInheritsDiscriminator(s, allSchemas, visitedParents);
         } else if (schema instanceof ComposedSchema composed) {
-            final var interfaces = OpenLOpenAPIUtils.getInterfaces(composed);
-            for (Schema<?> i : interfaces) {
-                if (hasOrInheritsDiscriminator(i, allSchemas)) {
-                    return true;
-                }
-            }
-        } else {
-            return false;
+            return OpenLOpenAPIUtils.getInterfaces(composed)
+                    .stream()
+                    .anyMatch(i -> hasOrInheritsDiscriminator(i, allSchemas, visitedParents));
         }
         return false;
     }
@@ -355,17 +360,30 @@ public final class OpenAPITypeUtils {
         return propMap;
     }
 
+    /**
+     * Collects the properties of a schema and of its parents.
+     *
+     * <p>A parent met again on the way up, as in a cyclic inheritance, adds nothing more.
+     */
     public static Map<String, Schema> getAllProperties(ComposedSchema cs, OpenAPI openAPI) {
+        return getAllProperties(cs, openAPI, new HashSet<>());
+    }
+
+    private static Map<String, Schema> getAllProperties(ComposedSchema cs,
+                                                        OpenAPI openAPI,
+                                                        Set<String> visitedParents) {
         var allProperties = new HashMap<>(getFieldsOfChild(cs));
         String parentName = getParentName(cs, openAPI);
-        Schema<?> parentSchema = OpenLOpenAPIUtils.getSchemas(openAPI).get(parentName);
+        Schema<?> parentSchema = parentName != null && visitedParents.add(parentName)
+                ? OpenLOpenAPIUtils.getSchemas(openAPI).get(parentName)
+                : null;
         if (parentSchema != null) {
             Map<String, Schema> properties = parentSchema.getProperties();
             if (CollectionUtils.isNotEmpty(properties)) {
                 properties.forEach(allProperties::putIfAbsent);
             }
             if (parentSchema instanceof ComposedSchema schema) {
-                getAllProperties(schema, openAPI).forEach(allProperties::putIfAbsent);
+                getAllProperties(schema, openAPI, visitedParents).forEach(allProperties::putIfAbsent);
             }
         }
         Map<String, Schema> properties = cs.getProperties();

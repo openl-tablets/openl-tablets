@@ -842,6 +842,8 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
   not declare; such a type is read as Object.
 * Fixed a project creation from an OpenAPI file failing on a cookie parameter when the server runs with a Turkish or
   Azerbaijani locale.
+* Fixed a project creation from an OpenAPI file failing with an internal error when its schemas inherit from each other
+  in a cycle.
 
 ### OpenL Rule Services
 
