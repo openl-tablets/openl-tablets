@@ -116,6 +116,11 @@ Type resolution, method binding, overload resolution. Performance-sensitive.
 never `java.lang.reflect.Array.get`/`set`. Those are native calls the JIT cannot optimize; on a spreadsheet range or a
 varargs call they cost more than the rest of the formula.
 
+A bound node that builds the arguments of a call for that call only, as `MethodBoundNode` and `BinaryOpNode` do,
+passes them through `MethodBoundNode.invokeWithOwnArguments`: a `CastingMethodCaller` then converts them in that
+array instead of a copy of it. Pass an array there only when nothing else refers to it and nothing reads it after the
+call.
+
 It calls Java methods — operators, functions, the getters and setters of datatypes — through
 `org.openl.types.java.MethodInvoker`, never `Method.invoke`. The invoker gives the results and failures of reflection,
 but a method called often gets a generated class that calls it directly (`DirectCalls`): a hidden class for a class

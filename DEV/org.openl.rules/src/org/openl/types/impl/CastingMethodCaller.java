@@ -24,16 +24,26 @@ public class CastingMethodCaller extends MethodCaller {
 
     @Override
     public Object invoke(Object target, Object[] params, IRuntimeEnv env) {
-        Object[] newParams = new Object[params.length];
-
-        for (var i = 0; i < newParams.length; i++) {
-            if (casts[i] == null) {
-                newParams[i] = params[i];
-            } else {
-                newParams[i] = casts[i].convert(params[i], env);
-            }
-        }
-
+        var newParams = new Object[params.length];
+        convert(params, newParams, env);
         return getMethod().invoke(target, newParams, env);
+    }
+
+    /**
+     * Calls the method with arguments made for this call only.
+     *
+     * <p>The arguments are converted in the given array, not in a copy of it, so the array holds the converted
+     * values afterwards. The caller passes an array nothing else refers to and reads it no more.
+     */
+    public Object invokeWithOwnArguments(Object target, Object[] params, IRuntimeEnv env) {
+        convert(params, params, env);
+        return getMethod().invoke(target, params, env);
+    }
+
+    private void convert(Object[] params, Object[] converted, IRuntimeEnv env) {
+        for (var i = 0; i < params.length; i++) {
+            var cast = casts[i];
+            converted[i] = cast == null ? params[i] : cast.convert(params[i], env);
+        }
     }
 }
