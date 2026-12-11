@@ -108,7 +108,7 @@ export const ProjectActionBar = ({ project, pendingId, handlers, onAddFiles }: P
             run: handlers[id],
             ...(PROJECT_ACTIONS[id].danger ? { danger: true } : {}),
             // Only unlock confirms inline via Popconfirm; delete delegates to the global delete modal.
-            ...(id === 'unlock' ? { confirm: t(`browser.${id}_confirm`) } : {}),
+            ...(id === 'unlock' ? { confirm: t('browser.unlock_confirm') } : {}),
         })
 
         // Opening a revision rides in the Open menu while the project can be opened, and stands as a button of its own
