@@ -114,6 +114,26 @@ class SpringInitializerTest {
         }
     }
 
+    @Test
+    void settingsFoundChangedOnceTheShutdownBeganDoNotStartTheContextAgain() {
+        var applicationContext = mock(XmlWebApplicationContext.class);
+        var initializer = new SpringInitializer();
+        ReflectionTestUtils.setField(initializer, "applicationContext", applicationContext);
+        ReflectionTestUtils.setField(initializer, "shuttingDown", true);
+        var settings = mock(DynamicPropertySource.class);
+        when(settings.isModified()).thenReturn(true);
+        when(settings.reloadIfModified()).thenReturn(true);
+        var previous = ReflectionTestUtils.getField(DynamicPropertySource.class, "THE");
+        ReflectionTestUtils.setField(DynamicPropertySource.class, "THE", settings);
+        try {
+            initializer.run();
+
+            verify(applicationContext, never()).refresh();
+        } finally {
+            ReflectionTestUtils.setField(DynamicPropertySource.class, "THE", previous);
+        }
+    }
+
     private static ServletRegistration.Dynamic registerDispatcher() {
         var applicationContext = mock(XmlWebApplicationContext.class);
         var servletContext = mock(ServletContext.class);

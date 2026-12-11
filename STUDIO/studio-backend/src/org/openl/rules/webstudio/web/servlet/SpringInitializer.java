@@ -175,7 +175,14 @@ public final class SpringInitializer implements Runnable, ServletContextListener
 
     @Override
     public void contextDestroyed(ServletContextEvent sce) {
-        shuttingDown = true;
+        // A reload that has begun ends before the context closes, and none begins after: a refresh would start the
+        // closed context again
+        checking.lock();
+        try {
+            shuttingDown = true;
+        } finally {
+            checking.unlock();
+        }
         OpenLInfoLogger.memStat();
         var servletContext = sce.getServletContext();
         servletContext.removeAttribute(THIS);
@@ -230,7 +237,7 @@ public final class SpringInitializer implements Runnable, ServletContextListener
 
     @Locked("checking")
     private void reloadIfModified() {
-        if (DynamicPropertySource.get().reloadIfModified()) {
+        if (!shuttingDown && DynamicPropertySource.get().reloadIfModified()) {
             refreshContext();
         }
     }

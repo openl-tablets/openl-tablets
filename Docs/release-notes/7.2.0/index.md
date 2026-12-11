@@ -672,6 +672,7 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
   date.
 * Fixed a rare error listing the files of a project while another request of the same user added or deleted a file in
   it.
+* Fixed OpenL Studio starting again in the background when it was stopped shortly after its settings were saved.
 
 ### OpenL Rule Services
 
