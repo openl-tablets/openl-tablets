@@ -275,6 +275,8 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
   adding a second error "IllegalArgumentException" for the whole table.
 * Fixed a Data table of an unknown type getting a second error "Type ... is defined with errors." after "Type ... is not
   found."
+* Fixed the messages "Incorrect value ... for property" and "Found non-unique value ... for table property" marking the
+  whole table; they now mark the property in it.
 
 ### Server Locale and Charset
 

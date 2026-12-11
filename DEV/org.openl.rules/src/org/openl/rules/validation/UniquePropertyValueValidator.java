@@ -47,7 +47,7 @@ public class UniquePropertyValueValidator extends TablesValidator {
                     var message = ValidationUtils.messageOf(
                             "Found non-unique value '%s' for table property '%s'.".formatted(value, propertyName),
                             errorSeverity,
-                            method.getSyntaxNode());
+                            ValidationUtils.propertyCellOf(method.getSyntaxNode(), propertyName));
                     messages.add(message);
                 }
             }

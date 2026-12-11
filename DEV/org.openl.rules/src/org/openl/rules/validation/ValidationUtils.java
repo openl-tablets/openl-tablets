@@ -23,6 +23,8 @@ import org.openl.message.Severity;
 import org.openl.rules.lang.xls.binding.XlsModuleOpenClass;
 import org.openl.rules.lang.xls.syntax.TableSyntaxNode;
 import org.openl.rules.table.properties.def.TablePropertyDefinitionUtils;
+import org.openl.rules.table.properties.inherit.PropertiesChecker;
+import org.openl.syntax.ISyntaxNode;
 import org.openl.syntax.exception.SyntaxNodeExceptionUtils;
 import org.openl.types.IOpenClass;
 import org.openl.validation.ValidationResult;
@@ -55,13 +57,22 @@ public final class ValidationUtils {
     }
 
     /**
+     * The cell of the table that names the property, or the table itself when the table does not list it.
+     */
+    static @Nullable ISyntaxNode propertyCellOf(@Nullable TableSyntaxNode node, String propertyName) {
+        var properties = node == null ? null : node.getTableProperties();
+        var section = properties == null ? null : properties.getPropertiesSection();
+        return section == null ? node : PropertiesChecker.propertyNameNode(section, propertyName, node);
+    }
+
+    /**
      * A message about a table: an error for the {@code ERROR} severity, and a warning for any other one.
      *
      * @param message the text of the message
      * @param severity the severity of the message
-     * @param node the table the message is about, or {@code null} for none
+     * @param node the table or the cell the message is about, or {@code null} for none
      */
-    static OpenLMessage messageOf(String message, Severity severity, @Nullable TableSyntaxNode node) {
+    static OpenLMessage messageOf(String message, Severity severity, @Nullable ISyntaxNode node) {
         if (severity == Severity.ERROR) {
             return new OpenLErrorMessage(SyntaxNodeExceptionUtils.createError(message, node));
         }

@@ -42,7 +42,9 @@ public class RegexpPropertyValidator extends TablesValidator {
                 if (propertyValue == null || !pattern.matcher(propertyValue).matches()) {
                     messages.add(ValidationUtils.messageOf("Incorrect value '%s' for property '%s'".formatted(
                             propertyValue,
-                            TablePropertyDefinitionUtils.getPropertyDisplayName(propertyName)), severity, tsn));
+                            TablePropertyDefinitionUtils.getPropertyDisplayName(propertyName)),
+                            severity,
+                            ValidationUtils.propertyCellOf(tsn, propertyName)));
                 }
             }
         }
