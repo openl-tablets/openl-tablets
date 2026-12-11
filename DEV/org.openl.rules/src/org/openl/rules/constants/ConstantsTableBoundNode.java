@@ -29,6 +29,7 @@ import org.openl.source.impl.SubTextSourceCodeModule;
 import org.openl.syntax.exception.SyntaxNodeException;
 import org.openl.types.FieldMetaInfo;
 import org.openl.types.IOpenClass;
+import org.openl.types.NullOpenClass;
 import org.openl.types.impl.CompositeMethod;
 import org.openl.types.impl.MethodSignature;
 import org.openl.types.impl.OpenMethodHeader;
@@ -139,7 +140,10 @@ public class ConstantsTableBoundNode implements IMemberBoundNode {
                               String value,
                               GridCellSourceCodeModule defaultValueSrc) {
         Object objectValue = null;
-        if (DefaultValue.DEFAULT.equals(value)) {
+        if (constantType == NullOpenClass.the) {
+            // the type is not found, which is already reported
+            return null;
+        } else if (DefaultValue.DEFAULT.equals(value)) {
             objectValue = constantType.newInstance(openl.getVm().getRuntimeEnv());
         } else if (RuleRowHelper.isFormula(value)) {
             objectValue = evaluateFormula(cxt, constantType, constantName, defaultValueSrc);

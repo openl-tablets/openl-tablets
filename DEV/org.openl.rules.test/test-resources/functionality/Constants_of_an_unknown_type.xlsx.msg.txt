@@ -1,0 +1,3 @@
+ERROR: Type 'Strin' is not found.
+ERROR: Type 'Strin' is not found.
+ERROR: Type 'Strin' is not found.

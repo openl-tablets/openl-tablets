@@ -285,6 +285,8 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
   wrote the others as "[Datatype %typename%]".
 * Fixed a Spreadsheet cell that refers to itself, directly or through other cells, failing with StackOverflowError; it
   now fails with "The cell '$Other$B' of the Spreadsheet 's' needs its own value."
+* Fixed a constant of an unknown type also reporting "Cannot parse cell value ... Expected value of type 'null-Class'."
+  for its value.
 
 ### Server Locale and Charset
 
