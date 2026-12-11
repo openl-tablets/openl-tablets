@@ -7,6 +7,7 @@ import java.util.List;
 import lombok.Getter;
 
 import org.openl.OpenL;
+import org.openl.base.INamedThing;
 import org.openl.binding.IBindingContext;
 import org.openl.binding.IBoundNode;
 import org.openl.binding.IMemberBoundNode;
@@ -88,8 +89,9 @@ public class ConstantsTableBoundNode implements IMemberBoundNode {
         GridCellSourceCodeModule nameCellSource = DatatypeTableBoundNode.getCellSource(row, cxt, 1);
         var constantName = nameCellSource.getCode();
         if (TableNameChecker.isInvalidJavaIdentifier(constantName)) {
-            var errorMessage = "Bad constant name: %s".formatted(constantName);
+            var errorMessage = "Bad constant name: '%s'.".formatted(constantName);
             BindHelper.processError(errorMessage, nameCellSource, cxt);
+            return;
         }
 
         String value = null;
@@ -121,7 +123,7 @@ public class ConstantsTableBoundNode implements IMemberBoundNode {
 
             constantOpenFields.add(constantField);
         } catch (Exception t) {
-            BindHelper.processError(t, rowSrc, cxt);
+            BindHelper.processError(t, nameCellSource, cxt);
         }
     }
 
@@ -150,7 +152,8 @@ public class ConstantsTableBoundNode implements IMemberBoundNode {
                     objectValue = String2DataConvertorFactory.parse(constantType.getInstanceClass(), value, cxt);
                 }
             } catch (RuntimeException e) {
-                var message = "Cannot parse cell value '%s'.".formatted(value);
+                var message = "Cannot parse cell value '%s'. Expected value of type '%s'.".formatted(value,
+                        constantType.getDisplayName(INamedThing.SHORT));
                 BindHelper.processError(message, e, defaultValueSrc, cxt);
             }
         }

@@ -240,6 +240,8 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
 * Fixed a project hanging on compilation when a dependency it names in an Environment table has many * wildcards.
 * Fixed the error of a Test, Run or Properties table without a body calling it a 'Data' table.
 * Fixed the wording of the warning about a Spreadsheet table without a body.
+* Fixed the errors of a Constants table that showed an empty constant name as nothing, did not tell the expected type of
+  a wrong value, and marked the whole row of a duplicate constant instead of its name.
 
 ### Server Locale and Charset
 

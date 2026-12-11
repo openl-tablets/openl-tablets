@@ -1,0 +1,3 @@
+ERROR: Bad constant name: '1Rate'.
+ERROR: Field 'Rate' has already been defined.
+ERROR: Cannot parse cell value 'abc'. Expected value of type 'Double'.
