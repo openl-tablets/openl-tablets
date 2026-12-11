@@ -20,15 +20,19 @@ import org.openl.studio.projects.model.tables.LookupHeaderView;
 import org.openl.studio.projects.model.tables.LookupView;
 import org.openl.studio.projects.model.tables.SimpleRuleHeaderView;
 import org.openl.studio.projects.model.tables.SimpleRulesView;
+import org.openl.studio.projects.model.tables.SimpleSpreadsheetAppend;
+import org.openl.studio.projects.model.tables.SimpleSpreadsheetView;
 import org.openl.studio.projects.model.tables.SmartRulesHeaderView;
 import org.openl.studio.projects.model.tables.SmartRulesView;
 import org.openl.studio.projects.model.tables.SpreadsheetCellView;
 import org.openl.studio.projects.model.tables.SpreadsheetColumnView;
 import org.openl.studio.projects.model.tables.SpreadsheetRowView;
+import org.openl.studio.projects.model.tables.SpreadsheetStepView;
 import org.openl.studio.projects.model.tables.SpreadsheetView;
 import org.openl.studio.projects.service.tables.TableTestProjects;
 import org.openl.studio.projects.service.tables.read.LookupTableReader;
 import org.openl.studio.projects.service.tables.read.SimpleRulesTableReader;
+import org.openl.studio.projects.service.tables.read.SimpleSpreadsheetReader;
 import org.openl.studio.projects.service.tables.read.SmartRulesTableReader;
 
 /**
@@ -66,6 +70,44 @@ class TypedTableUpdateTest {
                 row("Spreadsheet String Total()", null),
                 row("Step", "X"),
                 row("A", "e")), rawSource(project));
+    }
+
+    @Test
+    void writesTheStepsOfASpreadsheetLaidAcrossTheColumnsAcrossTheColumns() throws Exception {
+        var project = project("across", new String[][]{
+                {"Spreadsheet String Total()", null, null},
+                {"Step", "A", "B"},
+                {"Value", "a", "b"}});
+        var read = (SimpleSpreadsheetView) new SimpleSpreadsheetReader().read(TableTestProjects.onlyTable(project));
+
+        new SimpleSpreadsheetTableWriter(TableTestProjects.onlyTable(project)).write(SimpleSpreadsheetView.builder()
+                .name("Total")
+                .returnType("String")
+                .steps(List.of(read.steps.getFirst(), read.steps.getLast(), step("C", "c")))
+                .build());
+
+        assertEquals(List.of(
+                row("Spreadsheet String Total()", null, null, null),
+                row("Steps", "A", "B", "C"),
+                row("Value", "a", "b", "c")), rawSource(project));
+    }
+
+    @Test
+    void appendsTheStepsOfASpreadsheetLaidAcrossTheColumnsAsColumns() throws Exception {
+        var project = project("appended", new String[][]{
+                {"Spreadsheet String Total()", null, null},
+                {"Step", "A", "B"},
+                {"Value", "a", "b"}});
+
+        var append = new SimpleSpreadsheetAppend();
+        append.setSteps(List.of(step("C", "c")));
+
+        new SimpleSpreadsheetTableWriter(TableTestProjects.onlyTable(project)).append(append);
+
+        assertEquals(List.of(
+                row("Spreadsheet String Total()", null, null, null),
+                row("Step", "A", "B", "C"),
+                row("Value", "a", "b", "c")), rawSource(project));
     }
 
     @Test
@@ -298,6 +340,10 @@ class TypedTableUpdateTest {
 
     private static List<String> row(String... cells) {
         return Arrays.asList(cells);
+    }
+
+    private static SpreadsheetStepView step(String name, String value) {
+        return SpreadsheetStepView.builder().name(name).value(value).build();
     }
 
     private static ArgumentView argument(String type, String name) {

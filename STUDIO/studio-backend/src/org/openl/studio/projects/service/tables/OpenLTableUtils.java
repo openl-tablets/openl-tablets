@@ -207,6 +207,17 @@ public final class OpenLTableUtils {
     }
 
     /**
+     * Whether the body of a simple spreadsheet lays its steps out across the columns: a row of the names and a row of
+     * the values, with more than one step.
+     *
+     * @param tableBody the body of the table below its header
+     * @return {@code true} if the steps stand in the columns, {@code false} if they stand in the rows
+     */
+    public static boolean isSimpleSpreadsheetAcross(ITable<?> tableBody) {
+        return getHeightWithoutEmptyRows(tableBody) == 2 && getWidthWithoutEmptyColumns(tableBody) > 2;
+    }
+
+    /**
      * Whether the table has rows under its header. A table written as a header alone, the way an author leaves
      * it while writing one, has none.
      *

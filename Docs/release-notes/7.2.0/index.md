@@ -804,6 +804,8 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
   old merged titles over the new ones, which then were lost.
 * A trace restarted through the API without input now runs on the input last sent for its own table, not on the
   input of a table traced since in another project or window.
+* Writing a simple spreadsheet whose steps stand across the columns through the API no longer laid them out down the
+  rows.
 
 ### OpenL Rule Services
 

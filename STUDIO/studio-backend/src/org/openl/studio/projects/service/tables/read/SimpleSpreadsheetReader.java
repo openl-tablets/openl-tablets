@@ -35,12 +35,10 @@ public class SimpleSpreadsheetReader extends ExecutableTableReader<SimpleSpreads
         var metaInfoReader = tsn.getMetaInfoReader();
         var cellValueReader = new CellValueReader(metaInfoReader);
         var tableBody = tsn.getTableBody();
-        var height = OpenLTableUtils.getHeightWithoutEmptyRows(tableBody);
-        var width = OpenLTableUtils.getWidthWithoutEmptyColumns(tableBody);
-        if (height == 2 && width > 2) {
+        if (OpenLTableUtils.isSimpleSpreadsheetAcross(tableBody)) {
             tableBody = tableBody.transpose();
-            height = OpenLTableUtils.getHeightWithoutEmptyRows(tableBody);
         }
+        var height = OpenLTableUtils.getHeightWithoutEmptyRows(tableBody);
 
         var steps = new ArrayList<SpreadsheetStepView>();
         for (var row = 1; row < height; row++) {
