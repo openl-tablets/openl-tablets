@@ -675,6 +675,7 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
 * Fixed OpenL Studio starting again in the background when it was stopped shortly after its settings were saved.
 * Fixed an earlier revision of a project in an Azure Blob repository showing the content of a file saved after it for a
   few seconds after the save.
+* Fixed a NullPointerException when the history of a project was shown on a Git branch that another user had deleted.
 
 ### OpenL Rule Services
 

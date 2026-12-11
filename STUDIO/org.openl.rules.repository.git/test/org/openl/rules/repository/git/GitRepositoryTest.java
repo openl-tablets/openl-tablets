@@ -52,6 +52,7 @@ import org.openl.rules.repository.api.FileData;
 import org.openl.rules.repository.api.FileItem;
 import org.openl.rules.repository.api.Listener;
 import org.openl.rules.repository.api.Page;
+import org.openl.rules.repository.api.Pageable;
 import org.openl.rules.repository.api.UserInfo;
 import org.openl.util.FileUtils;
 import org.openl.util.IOUtils;
@@ -1220,6 +1221,16 @@ class GitRepositoryTest {
             var branchRepo = repository.forBranch("project1/test2");
             assertNotNull(branchRepo.check("rules/project1/file1"));
         }
+    }
+
+    @Test
+    void historyOfADeletedBranchIsEmpty() throws IOException {
+        repo.createRepositoryBranch("project1/test1", repo.getBranch());
+        var branchRepo = repo.forBranch("project1/test1");
+        branchRepo.deleteRepositoryBranch("project1/test1");
+
+        assertEquals(List.of(), branchRepo.listHistory(FOLDER_IN_REPOSITORY));
+        assertEquals(List.of(), branchRepo.listHistory(FOLDER_IN_REPOSITORY, null, false, Pageable.unpaged()));
     }
 
     @Test

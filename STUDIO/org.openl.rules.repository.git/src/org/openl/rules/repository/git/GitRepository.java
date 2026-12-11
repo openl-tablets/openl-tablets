@@ -1996,13 +1996,14 @@ public class GitRepository implements BranchRepository, IgnoringRepository, Clos
             readLock.lock();
             initLfsCredentials();
 
-            if (isEmpty()) {
+            // A branch another user has deleted has no history
+            var branchId = isEmpty() ? null : resolveBranchId();
+            if (branchId == null) {
                 return historyVisitor.getResult();
             }
 
             // We cannot use git().log().addPath(path) because jgit has some issues for some scenarios when merging commits
             // so some history elements aren't shown. So we iterate all commits and filter them out ourselves.
-            var branchId = resolveBranchId();
             Iterator<RevCommit> iterator = new DescendantsFirstCommits(git().log()
                     .add(branchId)
                     .setRevFilter(buildGlobalRevisionFilter(globalFilter))
