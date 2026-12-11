@@ -1,8 +1,9 @@
 package org.openl.studio.projects.service.tables.write;
 
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.stream.IntStream;
+import java.util.function.Function;
 
 import org.jspecify.annotations.Nullable;
 
@@ -54,7 +55,7 @@ class SimpleRulesWriter extends ExecutableTableWriter<SimpleRulesView> {
         writeConditionHeaders(tableBody, tableView, starts);
         var firstRule = titleRows(tableBody);
         if (isUpdateMode()) {
-            unmergeSplitValues(tableBody, tableView, starts, firstRule);
+            unmergeSplitValues(tableBody, firstRule, tableView.rules, valueColumns(tableView, starts));
         }
         var row = firstRule;
         for (var rule : tableView.rules) {
@@ -70,40 +71,15 @@ class SimpleRulesWriter extends ExecutableTableWriter<SimpleRulesView> {
         }
     }
 
-    /**
-     * Unmerges a value merged over several rules when the written rules give them different values, so that each rule
-     * keeps its own. A value merged over rules that keep one value stays merged.
-     */
-    private void unmergeSplitValues(IGridTable tableBody, SimpleRulesView tableView, int[] starts, int firstRule) {
-        var grid = tableBody.getGrid();
-        var table = tableBody.getRegion();
-        var height = GridRegionUtils.height(table);
+    /** The value of a rule each column of the body is written with, by the column. */
+    private static Map<Integer, Function<Map<String, Object>, @Nullable Object>> valueColumns(SimpleRulesView tableView,
+                                                                                            int[] starts) {
+        var columns = new HashMap<Integer, Function<Map<String, Object>, @Nullable Object>>();
         for (var col = 0; col < tableView.headers.size(); col++) {
             var title = tableView.headers.get(col).title;
-            var row = firstRule;
-            while (row < height) {
-                var merged = grid.getRegionContaining(table.getLeft() + starts[col], table.getTop() + row);
-                var rows = merged == null ? 1 : GridRegionUtils.height(merged);
-                if (rows > 1 && !sameValue(tableView.rules, title, row - firstRule, rows)) {
-                    removeMergedRegions(tableBody, merged);
-                }
-                row += rows;
-            }
+            columns.put(starts[col], rule -> rule.get(title));
         }
-    }
-
-    /**
-     * Whether the rules from the first one on give the column one value, a missing rule giving none. A list of values
-     * is compared value by value.
-     */
-    private static boolean sameValue(List<? extends Map<String, Object>> rules, String title, int first, int count) {
-        var value = valueOf(rules, title, first);
-        return IntStream.range(first + 1, first + count)
-                .allMatch(i -> TableWriter.sameValue(valueOf(rules, title, i), value));
-    }
-
-    private static @Nullable Object valueOf(List<? extends Map<String, Object>> rules, String title, int index) {
-        return index < rules.size() ? rules.get(index).get(title) : null;
+        return columns;
     }
 
     private void writeConditionHeaders(IGridTable tableBody, SimpleRulesView tableView, int[] starts) {

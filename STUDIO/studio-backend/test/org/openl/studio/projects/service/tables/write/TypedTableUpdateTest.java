@@ -315,6 +315,27 @@ class TypedTableUpdateTest {
     }
 
     @Test
+    void splitsAValueOfASmartRulesMergedOverRulesThatNoLongerShareIt() throws Exception {
+        var project = tempDir.resolve("smartSplit");
+        TableTestProjects.projectModel(project, "Rules", sheet -> {
+            TableTestProjects.row(sheet, 1, 1, "SmartRules String Price(String make, String year)");
+            TableTestProjects.row(sheet, 2, 1, "Make", "Year", "Price");
+            TableTestProjects.row(sheet, 3, 1, "Audi", "2020", "100");
+            TableTestProjects.row(sheet, 4, 1, null, "2021", "110");
+            sheet.addMergedRegion(new CellRangeAddress(1, 1, 1, 3));
+            sheet.addMergedRegion(new CellRangeAddress(3, 4, 1, 1));
+        });
+        var table = TableTestProjects.onlyTable(project);
+        var view = new SmartRulesTableReader().read(table);
+        view.rules.get(1).put("Make", "BMW");
+
+        new SmartRulesWriter(table).write(view);
+
+        assertEquals("[{Make=Audi, Year=2020, Price=100}, {Make=BMW, Year=2021, Price=110}]",
+                new SmartRulesTableReader().read(TableTestProjects.onlyTable(project)).rules.toString());
+    }
+
+    @Test
     void writesTheRowsOfALookupUnderTitlesMergedDownTwoRows() throws Exception {
         var project = tallTitles("lookupTall", "SmartLookup String Price(String make, String price)");
 

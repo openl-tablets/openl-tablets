@@ -1,9 +1,13 @@
 package org.openl.studio.projects.service.tables.write;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.function.Function;
+
+import org.jspecify.annotations.Nullable;
 
 import org.openl.rules.lang.xls.IXlsTableNames;
 import org.openl.rules.lang.xls.types.meta.MetaInfoWriter;
@@ -43,6 +47,9 @@ class SmartRulesWriter extends ExecutableTableWriter<SmartRulesView> {
         var tableBody = getGridTable(IXlsTableNames.VIEW_BUSINESS);
         var width = writeConditionHeaders(tableBody, tableView);
         var row = titleRows(tableBody);
+        if (isUpdateMode()) {
+            unmergeSplitValues(tableBody, row, tableView.rules, valueColumns(tableView.headers));
+        }
         for (var rule : tableView.rules) {
             writeRule(tableBody, row++, tableView.headers, rule);
         }
@@ -66,7 +73,7 @@ class SmartRulesWriter extends ExecutableTableWriter<SmartRulesView> {
         for (var header : headers) {
             var value = rule.get(header.title);
             if (header.width == 2) {
-                var range = value instanceof Map<?, ?> map ? map : Map.of();
+                var range = rangeOf(value);
                 createOrUpdateCell(tableBody, buildCellKey(col++, row),
                         range.get(SmartRulesTableReader.RANGE_RULE_MIN));
                 createOrUpdateCell(tableBody, buildCellKey(col++, row),
@@ -75,6 +82,31 @@ class SmartRulesWriter extends ExecutableTableWriter<SmartRulesView> {
                 createOrUpdateCell(tableBody, buildCellKey(col++, row), value);
             }
         }
+    }
+
+    /** The minimum and the maximum of a range value, or none for a value that is not a range. */
+    private static Map<?, ?> rangeOf(@Nullable Object value) {
+        return value instanceof Map<?, ?> map ? map : Map.of();
+    }
+
+    /**
+     * The value of a rule each column of the body is written with, by the column: one column for each header, two for
+     * a range, its minimum and its maximum.
+     */
+    private static Map<Integer, Function<Map<String, Object>, @Nullable Object>> valueColumns(
+            List<SmartRulesHeaderView> headers) {
+        var columns = new HashMap<Integer, Function<Map<String, Object>, @Nullable Object>>();
+        var col = 0;
+        for (var header : headers) {
+            var title = header.title;
+            if (header.width == 2) {
+                columns.put(col++, rule -> rangeOf(rule.get(title)).get(SmartRulesTableReader.RANGE_RULE_MIN));
+                columns.put(col++, rule -> rangeOf(rule.get(title)).get(SmartRulesTableReader.RANGE_RULE_MAX));
+            } else {
+                columns.put(col++, rule -> rule.get(title));
+            }
+        }
+        return columns;
     }
 
     /**
