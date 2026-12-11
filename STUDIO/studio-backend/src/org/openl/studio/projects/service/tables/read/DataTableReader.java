@@ -24,7 +24,7 @@ public class DataTableReader extends AbstractDataTableReader<DataView, DataView.
 
     @Override
     public boolean supports(IOpenLTable table) {
-        return OpenLTableUtils.isDataTable(table);
+        return OpenLTableUtils.isDataTable(table) && holdsARowPerRecord(table);
     }
 
     @Override

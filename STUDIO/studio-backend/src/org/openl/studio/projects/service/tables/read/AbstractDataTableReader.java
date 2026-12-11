@@ -3,12 +3,18 @@ package org.openl.studio.projects.service.tables.read;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Function;
+import java.util.stream.IntStream;
 
 import org.jspecify.annotations.Nullable;
 
+import org.openl.rules.data.DataOpenField;
+import org.openl.rules.lang.xls.syntax.TableSyntaxNode;
+import org.openl.rules.table.GridRegionUtils;
 import org.openl.rules.table.ICell;
+import org.openl.rules.table.IGridTable;
 import org.openl.rules.table.IOpenLTable;
 import org.openl.rules.table.ITable;
+import org.openl.rules.testmethod.TestSuiteMethod;
 import org.openl.studio.projects.model.tables.AbstractDataView;
 import org.openl.studio.projects.model.tables.DataHeaderView;
 import org.openl.studio.projects.model.tables.DataRowView;
@@ -37,6 +43,38 @@ public abstract class AbstractDataTableReader<T extends AbstractDataView, R exte
         if (tableBody != null) {
             readAndSetTableBody(builder, tableBody, new CellValueReader(tsn.getMetaInfoReader()));
         }
+    }
+
+    /**
+     * Whether the table holds a row for each record and a cell for each value, the way its records are read.
+     *
+     * <p>A table with a merged cell under its header, such as a record whose array values take several rows, or one
+     * written transposed, is not. Read as records it would lose values, and writing them back would overwrite the
+     * records below, so such a table is read as the grid it is.
+     */
+    protected static boolean holdsARowPerRecord(IOpenLTable table) {
+        var node = table.getSyntaxNode();
+        var body = node.getTableBody();
+        return body == null || !hasMergedCell(body.getSource()) && !isTransposed(node);
+    }
+
+    /** Whether a merged cell of the sheet reaches into the cells; the sheet is asked once, not cell by cell. */
+    private static boolean hasMergedCell(IGridTable cells) {
+        var region = cells.getRegion();
+        var grid = cells.getGrid();
+        return IntStream.range(0, grid.getNumberOfMergedRegions())
+                .anyMatch(i -> GridRegionUtils.intersects(region, grid.getMergedRegion(i)));
+    }
+
+    /** Whether the compiler read the records across the columns; a table it could not read is taken as not. */
+    private static boolean isTransposed(TableSyntaxNode node) {
+        var data = switch (node.getMember()) {
+            case DataOpenField field -> field.getTable();
+            case TestSuiteMethod test -> test.getBoundNode() == null ? null : test.getBoundNode().getTable();
+            case null, default -> null;
+        };
+        var header = data == null ? null : data.getHeaderTable();
+        return header != null && !header.isNormalOrientation();
     }
 
     /**

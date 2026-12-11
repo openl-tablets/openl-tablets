@@ -55,6 +55,10 @@ Coverage Form Data  Number Of Employees   Area     Expected Premium
 - **Display names** — the row under the field names, or under the foreign keys.
 - **Test cases** — all the following rows.
 
+A table that does not hold a row for each test case and a cell for each value is read as a matrix of cells, with the
+`tableType` `RawSource`; see [Raw Tables API](raw-tables-api.md). Such a table has a merged cell under its header, such
+as a test case whose array values take several rows, or is written transposed, its test cases across the columns.
+
 ## Writing a Table
 
 ### Replace the Headers and the Test Cases

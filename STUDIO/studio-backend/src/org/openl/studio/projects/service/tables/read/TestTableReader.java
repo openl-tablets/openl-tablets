@@ -24,7 +24,7 @@ public class TestTableReader extends AbstractDataTableReader<TestView, TestView.
 
     @Override
     public boolean supports(IOpenLTable table) {
-        return OpenLTableUtils.isTestTable(table);
+        return OpenLTableUtils.isTestTable(table) && holdsARowPerRecord(table);
     }
 
     @Override

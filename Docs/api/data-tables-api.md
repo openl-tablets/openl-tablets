@@ -54,6 +54,10 @@ commerz          MA2, FA+, SPA    2010
 - **Display names** — the row under the field names, or under the foreign keys (`displayName`).
 - **Data rows** — all the following rows.
 
+A table that does not hold a row for each record and a cell for each value is read as a matrix of cells, with the
+`tableType` `RawSource`; see [Raw Tables API](raw-tables-api.md). Such a table has a merged cell under its header, such
+as a record whose array values take several rows, or is written transposed, its records across the columns.
+
 ## Writing a Table
 
 ### Replace the Headers and the Rows
