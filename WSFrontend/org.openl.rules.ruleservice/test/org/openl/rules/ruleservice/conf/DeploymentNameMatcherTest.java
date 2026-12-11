@@ -56,6 +56,22 @@ class DeploymentNameMatcherTest {
     }
 
     @Test
+    void shouldMatchAnyName_whenAnyPatternIsASingleWildcard() {
+        for (var source : new String[]{"foo,*", "foo, *", "*,foo", " * "}) {
+            var matcher = new DeploymentNameMatcher(source);
+            assertTrue(matcher.hasMatches("foo"), source);
+            assertTrue(matcher.hasMatches("bar"), source);
+        }
+    }
+
+    @Test
+    void shouldMatchANameWithRegexQuotes() {
+        var matcher = new DeploymentNameMatcher("a\\Eb*");
+        assertTrue(matcher.hasMatches("a\\Eb-1"));
+        assertFalse(matcher.hasMatches("ab-1"));
+    }
+
+    @Test
     void shouldMatchByPrefixPattern_NotMatchByPostfixPattern_whenPostfixPatternNotCorrect() {
         var matcher = new DeploymentNameMatcher("**foo, bar*");
         assertFalse(matcher.hasMatches("foo"));

@@ -798,6 +798,8 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
 * Fixed a RuleServiceWrapperException of the BAD_REQUEST type answered with status 500 instead of 400.
 * Fixed a GET method of a service interface taking an @Context parameter, such as HttpServletRequest, expecting an extra
   path segment or query parameter for it.
+* Fixed ruleservice.datasource.deployments loading only the named deployments when a single * was written among them
+  without spaces, such as foo,*; it now loads all deployments, as foo, * did.
 
 ### OpenL Maven Plugin
 
