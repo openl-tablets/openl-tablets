@@ -4,8 +4,6 @@
 <rules-deploy>
     <!-- Indicates whether to provide a runtime context object to the service implementation. DEPRECATED -->
     <isProvideRuntimeContext>false</isProvideRuntimeContext>
-    <!-- Indicates whether to provide variations of rules for different contexts. DEPRECATED -->
-    <isProvideVariations>false</isProvideVariations>
     <!-- Unique logical name of the service to be exposed by OpenL Rule Services. -->
     <serviceName>my-pricing-service</serviceName>
     <!-- Base URL path segment for the service endpoint -->
@@ -14,10 +12,6 @@
     <version>2.0</version>
     <!-- Comma-separated list of deployment groups for selective deployment -->
     <groups>group1,group2</groups>
-    <!-- RMI publisher configuration. DEPRECATED -->
-    <rmiServiceClass>com.example.IPricingServiceRMI</rmiServiceClass>
-    <!-- RMI binding name. DEPRECATED -->
-    <rmiName>PricingServiceRMI</rmiName>
     <!-- Fully-qualified Java interface that the generated service will implement. -->
     <serviceClass>com.example.IPricingService</serviceClass>
     <!-- Fully-qualified class name of an AOP interceptor to apply to the service. DEPRECATED, Use <annotationTemplateClassName> -->
@@ -27,10 +21,6 @@
     <!-- Publishers to expose the service through. Multiple publishers can be active simultaneously. -->
     <!-- If publishers is omitted, then defaults is `RESTFUL` according to the OpenL Rule Services config. -->
     <publishers>
-        <!-- RMI publisher. DEPRECATED -->
-        <publisher>RMI</publisher>
-        <!-- SOAP web service publisher. DEPRECATED -->
-        <publisher>WEBSERVICE</publisher>
         <publisher>KAFKA</publisher>
         <publisher>RESTFUL</publisher>
     </publishers>
@@ -76,3 +66,7 @@
     </configuration>
 </rules-deploy>
 ```
+
+- **Publishers** — `RESTFUL` and `KAFKA`; a value OpenL does not know, such as the removed `RMI` and `WEBSERVICE`, is
+  skipped when the file is read.
+- **Removed elements** — `isProvideVariations`, `rmiServiceClass` and `rmiName` are ignored when the file is read.
