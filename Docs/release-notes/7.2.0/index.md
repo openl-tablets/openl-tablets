@@ -808,6 +808,8 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
   rows.
 * Writing a spreadsheet through the API with fewer cells than its steps and columns was answered with 500 instead of
   400.
+* Writing SimpleRules through the API no longer split a list of values merged over several rules into one cell for each
+  rule.
 
 ### OpenL Rule Services
 

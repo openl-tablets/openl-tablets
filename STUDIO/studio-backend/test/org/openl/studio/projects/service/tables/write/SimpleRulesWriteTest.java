@@ -58,6 +58,25 @@ class SimpleRulesWriteTest {
     }
 
     @Test
+    void keepsAMergedListOfValuesTheRulesStillShare() throws Exception {
+        var project = tempDir.resolve("list");
+        TableTestProjects.projectModel(project, "Rules", sheet -> {
+            row(sheet, 1, 1, "SimpleRules String price(String make, Integer year)");
+            row(sheet, 2, 1, "Make", "Year", "Price");
+            row(sheet, 3, 1, "Audi, BMW", "2020", "100");
+            row(sheet, 4, 1, null, "2021", "110");
+            merge(sheet, 1, 1, 1, 3);
+            merge(sheet, 3, 4, 1, 1);
+        });
+        var table = TableTestProjects.onlyTable(project);
+        var view = new SimpleRulesTableReader().read(table);
+
+        new SimpleRulesWriter(table).write(view);
+
+        assertEquals(2, TableTestProjects.onlyTable(project).getGridTable().getGrid().getNumberOfMergedRegions());
+    }
+
+    @Test
     void writesTheColumnsAfterATitleMergedOverTwoCellsIntoTheirOwnCells() throws Exception {
         var project = wideTitled("wide");
         var table = TableTestProjects.onlyTable(project);

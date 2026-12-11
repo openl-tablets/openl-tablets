@@ -2,7 +2,6 @@ package org.openl.studio.projects.service.tables.write;
 
 import java.util.List;
 import java.util.Map;
-import java.util.Objects;
 import java.util.stream.IntStream;
 
 import org.jspecify.annotations.Nullable;
@@ -93,10 +92,14 @@ class SimpleRulesWriter extends ExecutableTableWriter<SimpleRulesView> {
         }
     }
 
-    /** Whether the rules from the first one on give the column one value, a missing rule giving none. */
+    /**
+     * Whether the rules from the first one on give the column one value, a missing rule giving none. A list of values
+     * is compared value by value.
+     */
     private static boolean sameValue(List<? extends Map<String, Object>> rules, String title, int first, int count) {
         var value = valueOf(rules, title, first);
-        return IntStream.range(first + 1, first + count).allMatch(i -> Objects.equals(valueOf(rules, title, i), value));
+        return IntStream.range(first + 1, first + count)
+                .allMatch(i -> TableWriter.sameValue(valueOf(rules, title, i), value));
     }
 
     private static @Nullable Object valueOf(List<? extends Map<String, Object>> rules, String title, int index) {
