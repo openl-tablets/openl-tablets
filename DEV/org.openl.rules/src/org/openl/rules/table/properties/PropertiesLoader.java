@@ -193,7 +193,10 @@ public class PropertiesLoader {
         final var tableType = tsn.getType();
         if (!XlsNodeTypes.XLS_PROPERTIES.toString().equals(tableType)) {
             try {
-                loadPropertiesAsDataTable(tsn);
+                // An Environment table ignores its properties; the parser warns about them
+                if (!XlsNodeTypes.XLS_ENVIRONMENT.toString().equals(tableType)) {
+                    loadPropertiesAsDataTable(tsn);
+                }
             } catch (Exception ex) {
                 createTableProperties(tsn);
                 throw ex;

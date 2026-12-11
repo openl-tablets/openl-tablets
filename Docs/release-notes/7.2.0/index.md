@@ -258,6 +258,8 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
   gives no value, as for an array.
 * Fixed an empty key in a comma-separated list of references in a Data table, such as 'Ann,,Bob', failing with "Index
   Key 'null' is not found"; it is skipped, as an empty row of references is.
+* Fixed a property such as lob in an Environment table failing with "cannot be defined in 'Environment' table" while the
+  warning says it is ignored; it is only ignored now.
 
 ### Server Locale and Charset
 
