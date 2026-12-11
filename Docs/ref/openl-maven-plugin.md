@@ -151,10 +151,12 @@ Each OpenL folder holds only `rules.xml` + the standard layout ([project-structu
 Coordinates derive from the folder path under the anchor:
 
 - `artifactId` — folder name
-- `groupId` — anchor `<groupId>` + dotted intermediate path
+- `groupId` — anchor `<groupId>` + dotted intermediate path; only the anchor `<groupId>` when the anchor's plugin
+  configuration sets `<flattenGroupId>true</flattenGroupId>` or the build runs with `-Dopenl.flattenGroupId=true`
 - `version` — inherited from the anchor
 
-Example: anchor `com.example` + `pricing/auto/rules.xml` → `com.example.pricing:auto:<anchor-version>`.
+Example: anchor `com.example` + `pricing/auto/rules.xml` → `com.example.pricing:auto:<anchor-version>`, or
+`com.example:auto:<anchor-version>` with `flattenGroupId`.
 
 ### Inheritance from the anchor
 
