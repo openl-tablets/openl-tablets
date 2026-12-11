@@ -220,6 +220,9 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
   null from toNumber, while a formula reads it as 1500.
 * Fixed a Test table with a precision comparing the elements of a `List` field exactly, while it compares the elements
   of an array within the precision.
+* Fixed copy and the arguments of a Test table losing the elements of a collection or a map of a class OpenL does not
+  know, such as a `Vector`, and failing on a JDK list or set such as one of `Arrays.asList` or
+  `Collections.singletonList`.
 
 ### Server Locale and Charset
 

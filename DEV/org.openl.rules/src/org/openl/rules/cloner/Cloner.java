@@ -261,7 +261,10 @@ public final class Cloner {
             }
         }
 
-        cloner = new BeanCloner<>(clazz);
+        cloner = ContainerCloners.of(clazz);
+        if (cloner == null) {
+            cloner = new BeanCloner<>(clazz);
+        }
         synchronized (cache) {
             // there is no problem if multiple instances of the same cloner will be instantiated and placed at the same time.
             cache.put(clazz, new WeakReference<>(cloner));
