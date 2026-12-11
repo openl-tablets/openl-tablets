@@ -15,8 +15,8 @@ import org.openl.rules.table.IOpenLTable;
 import org.openl.studio.projects.service.tables.TableTestProjects;
 
 /**
- * A SmartRules table is read as its rules only when its signature holds its whole header, each of its columns takes
- * one sheet column, or two for a range, and no two columns share a title. Any other one is read as the grid it is:
+ * A SmartRules table is read as its rules only when its signature holds its whole header, each of its columns has a
+ * title and takes one sheet column, or two for a range, and no two columns share a title. Any other one is read as the grid it is:
  * its model has no shape for such a header or column, and keys a value by the title of its column.
  *
  * @author Yury Molchan
@@ -81,6 +81,19 @@ class SmartRulesShapeTest {
         });
 
         // Read as rules, the header would read as a table named String, and a write would lose the rest of it
+        assertFalse(new SmartRulesTableReader().supports(table));
+    }
+
+    @Test
+    void readsAsTheGridASmartRulesWithAColumnOfValuesWithoutATitle() throws Exception {
+        var table = rules("untitled", sheet -> {
+            TableTestProjects.row(sheet, 1, 1, "SmartRules Integer Price(Integer age)");
+            TableTestProjects.row(sheet, 2, 1, "Age");
+            TableTestProjects.row(sheet, 3, 1, "18", "= age * 2");
+            TableTestProjects.merge(sheet, 1, 1, 1, 2);
+        });
+
+        // Read as rules, the untitled result would be left out, and writing the rules back would take it out
         assertFalse(new SmartRulesTableReader().supports(table));
     }
 

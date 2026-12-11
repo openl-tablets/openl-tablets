@@ -25,10 +25,19 @@ public class SimpleRulesTableReader extends ExecutableTableReader<SimpleRulesVie
         super(SimpleRulesView::builder);
     }
 
+    /**
+     * A SimpleRules table whose titles leave a column of values out, or title two columns alike, is read as a grid:
+     * writing its rules back would take that column out, or put the value of one column in both.
+     */
     @Override
     protected boolean supportsShape(IOpenLTable table) {
-        return OpenLTableUtils.isSimpleRules(table) && hasDistinctTitles(getConditionHeaders(
-                table.getSyntaxNode().getTableBody().getRow(0)).stream().map(header -> header.title).toList());
+        if (!OpenLTableUtils.isSimpleRules(table)) {
+            return false;
+        }
+        var body = table.getSyntaxNode().getTableBody();
+        var headers = getConditionHeaders(body.getRow(0));
+        return headers.size() >= OpenLTableUtils.getWidthWithoutEmptyColumns(body)
+                && hasDistinctTitles(headers.stream().map(header -> header.title).toList());
     }
 
     @Override

@@ -67,4 +67,17 @@ class SimpleRulesTableReaderTest {
         // Read as rules, both columns a would read < 10, and writing them back would put < 10 in both
         assertFalse(new SimpleRulesTableReader().supports(TableTestProjects.table(model, "myRule")));
     }
+
+    @Test
+    void readsAsTheGridASimpleRulesWithAColumnOfValuesWithoutATitle() throws Exception {
+        var model = TableTestProjects.projectModel(tempDir, "Rules", sheet -> {
+            row(sheet, 1, 1, "SimpleRules String myRule(int a)");
+            row(sheet, 2, 1, "a");
+            row(sheet, 3, 1, "1", "aaa");
+            merge(sheet, 1, 1, 1, 2);
+        });
+
+        // Read as rules, writing them back would take the untitled result out
+        assertFalse(new SimpleRulesTableReader().supports(TableTestProjects.table(model, "myRule")));
+    }
 }

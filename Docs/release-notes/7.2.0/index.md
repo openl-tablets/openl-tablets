@@ -826,6 +826,8 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
 * Writing SmartRules through the API no longer cut a range title merged down several rows to its first row.
 * Reading a table through the API no longer failed when a cell held several values of a field typed as an array of
   LocalDate, LocalDateTime, LocalTime, ZonedDateTime or Instant.
+* SimpleRules and SmartRules tables with a column of values under no title are read through the API as a grid, so a
+  write no longer takes that column out.
 
 ### OpenL Rule Services
 

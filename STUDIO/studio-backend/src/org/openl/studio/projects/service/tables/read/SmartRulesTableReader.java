@@ -28,19 +28,24 @@ public class SmartRulesTableReader extends ExecutableTableReader<SmartRulesView,
         super(SmartRulesView::builder);
     }
 
+    /**
+     * A SmartRules table is read as a grid when a column takes more than two sheet columns, when its titles leave a
+     * column of values out, or when they title two columns alike.
+     *
+     * <p>Its model reads a column of one sheet column as a value, and one of two as a range. Writing the rules of
+     * such a table back would take the column without a title out, or put the value of one column in both.
+     */
     @Override
     protected boolean supportsShape(IOpenLTable table) {
-        return OpenLTableUtils.isSmartRules(table) && !hasWideColumn(table) && hasDistinctTitles(getConditionHeaders(
-                table.getSyntaxNode().getTableBody().getRow(0)).stream().map(header -> header.title).toList());
-    }
-
-    /**
-     * Whether a column of the table takes more than two sheet columns. Its model reads a column of one sheet column
-     * as a value, and one of two as a range: such a table is read as a grid instead.
-     */
-    private static boolean hasWideColumn(IOpenLTable table) {
+        if (!OpenLTableUtils.isSmartRules(table)) {
+            return false;
+        }
         var body = table.getSyntaxNode().getTableBody();
-        return body != null && getConditionHeaders(body.getRow(0)).stream().anyMatch(header -> header.width > 2);
+        var headers = getConditionHeaders(body.getRow(0));
+        return headers.stream().allMatch(header -> header.width <= 2)
+                && headers.stream().mapToInt(header -> header.width).sum()
+                        >= OpenLTableUtils.getWidthWithoutEmptyColumns(body.getSource())
+                && hasDistinctTitles(headers.stream().map(header -> header.title).toList());
     }
 
     @Override
