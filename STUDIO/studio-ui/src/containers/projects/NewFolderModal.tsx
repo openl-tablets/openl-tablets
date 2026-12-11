@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Modal } from 'antd'
+import { Modal, Typography } from 'antd'
 import { FieldRow } from '../../components/FieldRow'
 import { ProjectFolderInput } from './ProjectFolderInput'
 import { normalizeProjectPath } from './projectPaths'
+import { isValidFilePath } from '../../utils/fileName'
 
 const LABEL_WIDTH = 80
 
@@ -29,9 +30,13 @@ export const NewFolderModal = ({ open, folders, targetFolder, onClose, onCreate 
         }
     }, [open, targetFolder])
 
+    const normalized = normalizeProjectPath(path)
+    // The folder is kept by the tree alone until a file lands in it, so a name the server refuses is told now, not
+    // by the failure of that file.
+    const invalid = normalized !== '' && !isValidFilePath(normalized)
+
     const submit = () => {
-        const normalized = normalizeProjectPath(path)
-        if (normalized) {
+        if (normalized && !invalid) {
             onCreate(normalized)
             onClose()
         }
@@ -40,7 +45,7 @@ export const NewFolderModal = ({ open, folders, targetFolder, onClose, onCreate 
     return (
         <Modal
             destroyOnHidden
-            okButtonProps={{ 'data-testid': 'files-folder-submit', disabled: !normalizeProjectPath(path) }}
+            okButtonProps={{ 'data-testid': 'files-folder-submit', disabled: !normalized || invalid }}
             onCancel={onClose}
             onOk={submit}
             open={open}
@@ -53,6 +58,11 @@ export const NewFolderModal = ({ open, folders, targetFolder, onClose, onCreate 
                     onChange={setPath}
                     value={path}
                 />
+                {invalid && (
+                    <Typography.Text data-testid="files-folder-path-error" type="danger">
+                        {t('browser.files.name_invalid')}
+                    </Typography.Text>
+                )}
             </FieldRow>
         </Modal>
     )

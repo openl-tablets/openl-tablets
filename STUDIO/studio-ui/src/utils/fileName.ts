@@ -10,3 +10,7 @@ const FORBIDDEN = /[\\/:;<>?*%'[\]|"]/
  */
 export const isValidFileName = (name: string): boolean => !FORBIDDEN.test(name) && !name.startsWith(' ')
     && !/[ .]$/.test(name)
+
+/** Whether a path of the project names only files and folders that can be given these names, none of them empty. */
+export const isValidFilePath = (path: string): boolean =>
+    path.split('/').every(name => name !== '' && isValidFileName(name))

@@ -850,6 +850,8 @@ To create a new folder in the project structure, proceed as follows:
 3.  In the **New folder** window, enter the path of the folder in the **Path** field and click **OK**.
 
     The path starts with the folder selected in the tree. To select an existing folder as the beginning of the path, click **Browse folders** **⋮**.
+    A folder of the path cannot be named with the characters `\ : ; < > ? * % ' [ ] | "`, start with a space, or end
+    with a space or a dot; the window then says so under the path, and **OK** is unavailable.
 
 ![The New folder window](images/new-folder-dialog.png "Creating a folder")
 

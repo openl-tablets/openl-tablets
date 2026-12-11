@@ -16,7 +16,9 @@ vi.mock('antd', () => {
             <button {...(okButtonProps as Record<string, unknown>)} onClick={onOk as never}>ok</button>
         </div>
     ) : null
-    return { Modal }
+    const Text = ({ children, ...rest }: Record<string, unknown>) => <span {...rest}>{children as never}</span>
+    const Typography = { Text }
+    return { Modal, Typography }
 })
 
 // The path field has its own tests; here it is just an input carrying the path.
@@ -53,6 +55,15 @@ describe('NewFolderModal', () => {
 
         expect(props.onCreate).toHaveBeenCalledWith('rules/2026')
         expect(props.onClose).toHaveBeenCalled()
+    })
+
+    it('refuses a folder the server would refuse, saying why, instead of showing it in the tree', async () => {
+        render(<NewFolderModal {...props} />)
+
+        fireEvent.change(screen.getByTestId('files-folder-path'), { target: { value: 'rules/a:b' } })
+
+        expect(screen.getByTestId('files-folder-path-error')).toHaveTextContent('browser.files.name_invalid')
+        expect(screen.getByText('ok')).toBeDisabled()
     })
 
     it('starts from the selected folder so the field always shows the full path', () => {

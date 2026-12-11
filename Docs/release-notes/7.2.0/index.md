@@ -693,6 +693,8 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
 * Fixed My Profile keeping the passwords typed after a password change, so the next save of the profile was refused with
   a wrong current password.
 * Fixed a new branch named with one character refused as invalid when creating or copying a project.
+* Fixed a new folder named with a forbidden character shown in the project tree, so that adding a file to it failed
+  later; the New folder window now refuses such a name.
 
 ### OpenL Rule Services
 
