@@ -26,9 +26,8 @@ public class LocalRepository extends FileSystemRepository {
     protected String getVersion(Path file) {
         if (Files.isDirectory(file)) {
             var hash = 1;
-            for (var path : listAllFiles(file)) {
-                var f = path.toFile();
-                hash = 31 * hash + Objects.hash(f.getName(), f.lastModified(), f.length());
+            for (var stamp : listAllFiles(file)) {
+                hash = 31 * hash + stamp;
             }
             return String.valueOf(hash);
         }
@@ -41,14 +40,18 @@ public class LocalRepository extends FileSystemRepository {
         return data != null ? data.getVersion() : null;
     }
 
-    private List<Path> listAllFiles(Path dir) {
-        var files = new ArrayList<Path>();
+    /** The stamps of the files of a folder: their names, the times they were modified and their sizes. */
+    private List<Integer> listAllFiles(Path dir) {
+        var stamps = new ArrayList<Integer>();
         try {
-            walkListed(dir, files::add);
+            walkListed(dir,
+                    (file, attributes) -> stamps.add(Objects.hash(file.getFileName().toString(),
+                            attributes.lastModifiedTime().toMillis(),
+                            attributes.size())));
         } catch (IOException unused) {
             return List.of();
         }
-        return files;
+        return stamps;
     }
 
     @Override

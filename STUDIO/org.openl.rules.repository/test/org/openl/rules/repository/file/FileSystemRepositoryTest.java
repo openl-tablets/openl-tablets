@@ -2,6 +2,7 @@ package org.openl.rules.repository.file;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -305,6 +306,27 @@ class FileSystemRepositoryTest {
                 repo.listFolders("project/").stream().map(FileData::getName).toList());
     }
 
+    /** A link to a file is listed as the file, and stamps the version of a local folder as the file does. */
+    @Test
+    void aLinkToAFileIsListedAndABrokenOneIsNot() throws IOException {
+        var repo = new LocalRepository();
+        repo.setRoot(tmpDir);
+        assertSave(repo, "project/rules.xml", "<project/>");
+        assertSave(repo, "target/Rates.xlsx", "rates");
+        var version = repo.check("project").getVersion();
+        try {
+            Files.createSymbolicLink(tmpDir.resolve("project/Rates.xlsx"), tmpDir.resolve("target/Rates.xlsx"));
+            Files.createSymbolicLink(tmpDir.resolve("project/Broken.xlsx"), tmpDir.resolve("absent.xlsx"));
+        } catch (UnsupportedOperationException | IOException e) {
+            assumeTrue(false, "The file system makes no links: " + e);
+        }
+
+        var listed = repo.list("project/").stream().map(FileData::getName).sorted().toList();
+
+        assertEquals(List.of("project/Rates.xlsx", "project/rules.xml"), listed);
+        assertNotEquals(version, repo.check("project").getVersion());
+    }
+
     /**
      * A file or a folder another program deletes while a folder is walked is left out, and so is the folder walked
      * when it is deleted itself (EPBDS-17364).
@@ -317,13 +339,13 @@ class FileSystemRepositoryTest {
         }
         var walked = new ArrayList<Path>();
 
-        repo.walkListed(tmpDir.resolve("project"), file -> {
+        repo.walkListed(tmpDir.resolve("project"), (file, attributes) -> {
             if (walked.isEmpty()) {
                 deleteAllBut(tmpDir.resolve("project"), file);
             }
             walked.add(file);
         });
-        repo.walkListed(tmpDir.resolve("absent"), walked::add);
+        repo.walkListed(tmpDir.resolve("absent"), (file, attributes) -> walked.add(file));
 
         assertEquals(1, walked.size(), "Only the file walked before the others were deleted: " + walked);
     }

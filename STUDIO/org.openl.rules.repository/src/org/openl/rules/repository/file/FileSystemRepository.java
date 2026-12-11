@@ -29,7 +29,7 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.concurrent.locks.ReadWriteLock;
 import java.util.concurrent.locks.ReentrantReadWriteLock;
-import java.util.function.Consumer;
+import java.util.function.BiConsumer;
 
 import lombok.Getter;
 import lombok.Locked;
@@ -139,7 +139,7 @@ public class FileSystemRepository implements Repository, IgnoringRepository, Clo
         var directory = resolveInRoot(path);
         var list = new ArrayList<FileData>();
         if (Files.isDirectory(directory) && !isIgnored(directory)) {
-            walkListed(directory, file -> {
+            walkListed(directory, (file, attributes) -> {
                 if (!FileReplacement.isTemporary(file)) {
                     addFileData(list, file, directory);
                 }
@@ -150,11 +150,11 @@ public class FileSystemRepository implements Repository, IgnoringRepository, Clo
 
     /**
      * Walks the files of a folder the listings show: a file, or a link to one, whose path is not ignored. An ignored
-     * folder is not read.
+     * folder is not read. Each file is given with its attributes, those of the file a link points to for a link.
      *
      * <p>A file or a folder deleted by another program while the folder is walked is left out.
      */
-    void walkListed(Path directory, Consumer<Path> onFile) throws IOException {
+    void walkListed(Path directory, BiConsumer<Path, BasicFileAttributes> onFile) throws IOException {
         Files.walkFileTree(directory, new SimpleFileVisitor<>() {
             @Override
             public FileVisitResult preVisitDirectory(Path dir, BasicFileAttributes attrs) {
@@ -163,9 +163,9 @@ public class FileSystemRepository implements Repository, IgnoringRepository, Clo
 
             @Override
             public FileVisitResult visitFile(Path file, BasicFileAttributes attrs) {
-                var regular = attrs.isRegularFile() || attrs.isSymbolicLink() && Files.isRegularFile(file);
-                if (regular && isListed(file)) {
-                    onFile.accept(file);
+                var target = attrs.isSymbolicLink() ? linkTarget(file) : attrs;
+                if (target != null && target.isRegularFile() && isListed(file)) {
+                    onFile.accept(file, target);
                 }
                 return FileVisitResult.CONTINUE;
             }
@@ -178,6 +178,15 @@ public class FileSystemRepository implements Repository, IgnoringRepository, Clo
                 throw exc;
             }
         });
+    }
+
+    /** The attributes of the file a link points to, or {@code null} when it points to nothing that can be read. */
+    private static @Nullable BasicFileAttributes linkTarget(Path link) {
+        try {
+            return Files.readAttributes(link, BasicFileAttributes.class);
+        } catch (IOException e) {
+            return null;
+        }
     }
 
     /** Adds the data of a file to the list. One deleted by another program meanwhile is left out. */
