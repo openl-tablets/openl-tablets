@@ -21,6 +21,7 @@ import org.openl.rules.common.ProjectException;
 import org.openl.rules.project.abstraction.AProject;
 import org.openl.rules.project.abstraction.AProjectArtefact;
 import org.openl.rules.project.abstraction.AProjectResource;
+import org.openl.rules.repository.ProjectFiles;
 import org.openl.rules.workspace.dtr.DesignTimeRepository;
 import org.openl.util.StringUtils;
 
@@ -32,6 +33,9 @@ public class ProjectVersionCacheManager implements InitializingBean {
     private DesignTimeRepository designRepository;
 
     private ProjectVersionH2CacheDB projectVersionCacheDB;
+
+    /** The protected files of a project, which a deployment leaves out and the hash leaves out alike. */
+    private ProjectFiles projectFiles = ProjectFiles.of(null, null);
 
     /**
      * Whether the design repository is indexed at all. Nothing is looked up while it is not: without an index
@@ -86,7 +90,8 @@ public class ProjectVersionCacheManager implements InitializingBean {
      *
      * <p>The hash is built from the content and the name of every file of the project, so two versions with
      * the same content get the same hash whatever repository holds them. The deployment manifest is left out,
-     * because it is written at deploy time and describes the deployment rather than the project.
+     * because it is written at deploy time and describes the deployment rather than the project. The protected
+     * files are left out too, because a deployment leaves them out.
      *
      * <p>Where the repository gives every file an id of its own, the hash of a single file is looked up in
      * {@code fileHashCache} by that id, so a file left untouched by a revision is read and hashed once for
@@ -120,38 +125,39 @@ public class ProjectVersionCacheManager implements InitializingBean {
                                  Map<String, String> fileHashCache,
                                  List<String> hashes) throws ProjectException, IOException {
         var contentAddressable = wsProject.getRepository().supports().uniqueFileId();
-        final var manName = wsProject.getProject().getFolderPath() + "/" + JarFile.MANIFEST_NAME;
+        var folderPath = wsProject.getFolderPath();
         for (AProjectArtefact artefact : wsProject.getArtefacts()) {
-            if (manName.equals(artefact.getFileData().getName())) {
-                //skip manifest from hash calculation
-                continue;
-            }
-            if (artefact instanceof AProjectResource resource) {
-                hashes.add(computeFileHash(resource, contentAddressable, fileHashCache));
-                var fileName = artefact.getFileData().getName();
-                var folderPath = wsProject.getFolderPath();
-                if (!StringUtils.isEmpty(folderPath)) {
-                    fileName = fileName.substring(folderPath.length() + 1);
-                }
+            var fileName = artefact instanceof AProjectResource ? nameInProject(artefact, folderPath) : null;
+            if (fileName != null && isHashed(fileName)) {
+                hashes.add(computeFileHash((AProjectResource) artefact, contentAddressable, fileHashCache));
                 hashes.add(DigestUtils.sha256Hex(fileName));
             }
         }
     }
 
+    /** The path of a file in its project. */
+    private static String nameInProject(AProjectArtefact artefact, String folderPath) {
+        var fileName = artefact.getFileData().getName();
+        return StringUtils.isEmpty(folderPath) ? fileName : fileName.substring(folderPath.length() + 1);
+    }
+
+    /** Whether a file of the project, by its path in the project, is deployed and so counts in the hash. */
+    private boolean isHashed(String fileName) {
+        return !JarFile.MANIFEST_NAME.equals(fileName) && !projectFiles.isProtected(fileName);
+    }
+
     /**
      * Adds the hashes of the content and of the name of every entry of a project stored as an archive.
      */
-    private static void addArchiveHashes(AProject wsProject, List<String> hashes) throws IOException {
+    private void addArchiveHashes(AProject wsProject, List<String> hashes) throws IOException {
         var zip = wsProject.getRepository().read(wsProject.getFolderPath());
         try (var zin = new ZipInputStream(zip.getStream())) {
             ZipEntry entry;
             while ((entry = zin.getNextEntry()) != null) {
-                if (JarFile.MANIFEST_NAME.equals(entry.getName())) {
-                    //skip manifest from hash calculation
-                    continue;
+                if (isHashed(entry.getName())) {
+                    hashes.add(DigestUtils.sha256Hex(zin));
+                    hashes.add(DigestUtils.sha256Hex(entry.getName()));
                 }
-                hashes.add(DigestUtils.sha256Hex(zin));
-                hashes.add(DigestUtils.sha256Hex(entry.getName()));
             }
         }
     }

@@ -31,6 +31,7 @@ import org.mockito.ArgumentCaptor;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 
 import org.openl.rules.project.abstraction.AProject;
+import org.openl.rules.repository.ProjectFiles;
 import org.openl.rules.repository.api.BranchRepository;
 import org.openl.rules.repository.api.BranchStatus;
 import org.openl.rules.repository.api.FeaturesBuilder;
@@ -141,6 +142,22 @@ class ProjectVersionCacheMonitorTest {
         assertNotNull(hashCold);
         assertTrue(hashCold.matches("[0-9a-f]{64}"), "a SHA-256 digest in hex: " + hashCold);
         assertEquals(hashCold, hashWarm);
+    }
+
+    @Test
+    void findsTheDesignVersionOfADeploymentThatLeftOutTheProtectedFiles() throws IOException {
+        var deployed = repo.save(createFileData("project/a", "a"), IOUtils.toInputStream("a1"));
+        var design = repo.save(createFileData("project/pom.xml", "pom"), IOUtils.toInputStream("<project/>"));
+        projectVersionCacheManager.setProjectFiles(ProjectFiles.of("pom.xml", null));
+        projectVersionCacheMonitor.cacheProjectVersion(new AProject(repo, "project", design.getVersion()),
+                ProjectVersionH2CacheDB.RepoType.DESIGN,
+                new HashMap<>());
+
+        var found = projectVersionCacheManager
+                .getDesignVersionOfDeployedProject(new AProject(repo, "project", deployed.getVersion()));
+
+        assertEquals(design.getVersion(), found.version());
+        projectVersionCacheDB.closeDb();
     }
 
     /**
