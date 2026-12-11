@@ -653,6 +653,19 @@ class OpenAPIConverterTest {
         validateTypeInfo(expectedJavaName, aType.getJavaName(), expectedSimpleName, aType.getSimpleName());
     }
 
+    @Test
+    void aReferenceToAnUndeclaredSchemaReadsAsObject() throws IOException {
+        var pm = converter.extractProjectModel("test.converter/problems/missing_ref.json");
+
+        var spreadsheet = findSpreadsheetByName(pm.getSpreadsheetResultModels(), "calculate");
+        assertEquals("Object", spreadsheet.getType());
+        assertEquals(List.of("driver Object", "amount Double"),
+                spreadsheet.getParameters()
+                        .stream()
+                        .map(p -> p.getFormattedName() + " " + p.getType().getSimpleName())
+                        .toList());
+    }
+
     private SpreadsheetModel findSpreadsheetByName(final List<SpreadsheetModel> spreadsheetResultModels,
                                                    final String name) {
         Optional<SpreadsheetModel> model = spreadsheetResultModels.stream()

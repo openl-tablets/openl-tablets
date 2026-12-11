@@ -197,8 +197,15 @@ public final class OpenAPITypeUtils {
         };
     }
 
-    static boolean isComplexSchema(OpenAPIRefResolver openAPIRefResolver, Schema<?> foundSchema) {
-        if (foundSchema instanceof ComposedSchema) {
+    /**
+     * Tells whether a schema describes a type of its own: an object, a composition or an array of such types.
+     *
+     * <p>A reference to a schema the file does not declare resolves to nothing, which is not a complex type.
+     */
+    static boolean isComplexSchema(OpenAPIRefResolver openAPIRefResolver, @Nullable Schema<?> foundSchema) {
+        if (foundSchema == null) {
+            return false;
+        } else if (foundSchema instanceof ComposedSchema) {
             return true;
         } else if (foundSchema instanceof ArraySchema) {
             TypeInfo typeInfo = extractType(openAPIRefResolver, foundSchema, false);
