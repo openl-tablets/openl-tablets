@@ -39,6 +39,8 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
 * Decision tables without headers (Smart Rules) compile faster.
 * A module of many spreadsheets compiles faster.
 * A module of many tables compiles faster.
+* The warning "Ambiguous definition of properties values" writes a date property in its format, such as 12/31/2019 11:59
+  PM, instead of the server time zone text Tue Dec 31 23:59:59 CET 2019.
 
 ### OpenL Studio
 

@@ -3,6 +3,7 @@ package org.openl.rules.validation;
 import java.lang.reflect.Array;
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.Date;
 import java.util.HashSet;
 import java.util.IdentityHashMap;
 import java.util.LinkedHashSet;
@@ -15,6 +16,7 @@ import org.jspecify.annotations.Nullable;
 import org.openl.message.OpenLMessage;
 import org.openl.message.OpenLMessagesUtils;
 import org.openl.rules.lang.xls.syntax.TableSyntaxNode;
+import org.openl.rules.table.properties.ITableProperties;
 import org.openl.rules.table.properties.PropertiesHelper;
 import org.openl.rules.types.OpenMethodDispatcher;
 import org.openl.types.IMemberMetaInfo;
@@ -90,7 +92,7 @@ public class DimensionalPropertyValidator implements IOpenLValidator {
 
         if (overlapState == OverlapState.OVERLAP) {
             var sb = new StringBuilder();
-            writeOverlapMessage(sb, vResult, propertiesA, propertiesB);
+            writeOverlapMessage(sb, vResult, dimensionsA, dimensionsB);
             addValidationWarn(messages, sb.toString(), methodA);
             addValidationWarn(messages, sb.toString(), methodB);
         }
@@ -101,36 +103,30 @@ public class DimensionalPropertyValidator implements IOpenLValidator {
      */
     private void writeOverlapMessage(StringBuilder sb,
                                      String[] vResult,
-                                     Map<String, Object> propertiesA,
-                                     Map<String, Object> propertiesB) {
+                                     Dimensions dimensionsA,
+                                     Dimensions dimensionsB) {
         if (vResult[2] != null) {
             var pKey = vResult[2];
-            var valueA = propertiesA.get(pKey);
-            var valueB = propertiesB.get(pKey);
             sb.append('(');
-            writeMessageForProperty(sb, pKey, valueA);
+            writeMessageForProperty(sb, pKey, dimensionsA);
             sb.append(')');
             sb.append(" and ");
             sb.append('(');
-            writeMessageForProperty(sb, pKey, valueB);
+            writeMessageForProperty(sb, pKey, dimensionsB);
             sb.append(')');
         } else {
             var pKey1 = vResult[0];
-            var value1A = propertiesA.get(pKey1);
-            var value1B = propertiesB.get(pKey1);
             var pKey2 = vResult[1];
-            var value2A = propertiesA.get(pKey2);
-            var value2B = propertiesB.get(pKey2);
             sb.append('(');
-            writeMessageForProperty(sb, pKey1, value1A);
+            writeMessageForProperty(sb, pKey1, dimensionsA);
             sb.append(", ");
-            writeMessageForProperty(sb, pKey2, value2A);
+            writeMessageForProperty(sb, pKey2, dimensionsA);
             sb.append(')');
             sb.append(" and ");
             sb.append('(');
-            writeMessageForProperty(sb, pKey1, value1B);
+            writeMessageForProperty(sb, pKey1, dimensionsB);
             sb.append(", ");
-            writeMessageForProperty(sb, pKey2, value2B);
+            writeMessageForProperty(sb, pKey2, dimensionsB);
             sb.append(')');
         }
     }
@@ -282,10 +278,13 @@ public class DimensionalPropertyValidator implements IOpenLValidator {
     /**
      * The dimensional properties of a method, with their entries listed to be gone through fast.
      */
-    private record Dimensions(Map<String, Object> values, List<Map.Entry<String, Object>> entries) {
+    private record Dimensions(ITableProperties properties,
+                              Map<String, Object> values,
+                              List<Map.Entry<String, Object>> entries) {
         static Dimensions of(IOpenMethod method) {
-            var values = PropertiesHelper.getTableProperties(method).getAllDimensionalProperties();
-            return new Dimensions(values, new ArrayList<>(values.entrySet()));
+            var properties = PropertiesHelper.getTableProperties(method);
+            var values = properties.getAllDimensionalProperties();
+            return new Dimensions(properties, values, new ArrayList<>(values.entrySet()));
         }
     }
 
@@ -295,10 +294,15 @@ public class DimensionalPropertyValidator implements IOpenLValidator {
     private record ArrayValues(int length1, int length2, int common) {
     }
 
-    private void writeMessageForProperty(StringBuilder sb, String pKey, Object value) {
+    /** Writes the values of a property; a date is written in the format of the property, as the table gives it. */
+    private void writeMessageForProperty(StringBuilder sb, String pKey, Dimensions dimensions) {
+        var value = dimensions.values().get(pKey);
         sb.append(pKey);
         sb.append("={");
-        if (value != null) {
+        if (value instanceof Date date) {
+            var text = dimensions.properties().getPropertyValueAsString(pKey);
+            sb.append(text == null ? date : text);
+        } else if (value != null) {
             if (value.getClass().isArray()) {
                 var length = Array.getLength(value);
                 for (var k = 0; k < length; k++) {
