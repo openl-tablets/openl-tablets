@@ -459,6 +459,25 @@ class ProjectDescriptorTest {
         assertEquals(10, projectDescriptor.getClassPathUrls().length);
     }
 
+    /** A classpath entry named with a space or a percent sign is read, relative to the project or absolute. */
+    @Test
+    void classPathReadsEntriesNamedWithSpaces(@TempDir Path tempDir) throws Exception {
+        var project = Files.createDirectories(tempDir.resolve("project"));
+        Files.writeString(Files.createDirectories(project.resolve("my classes")).resolve("relative.txt"), "x");
+        Files.writeString(Files.createDirectories(project.resolve("a%20b")).resolve("percent.txt"), "x");
+        var outside = Files.createDirectories(tempDir.resolve("shared classes"));
+        Files.writeString(outside.resolve("absolute.txt"), "x");
+        var projectDescriptor = new ProjectDescriptor();
+        projectDescriptor.setProjectFolder(project);
+        projectDescriptor.setClasspath(List.of("my classes/", "a%20b/", outside.toString()));
+
+        try (var classLoader = new URLClassLoader(projectDescriptor.getClassPathUrls(), null)) {
+            assertNotNull(classLoader.getResource("relative.txt"));
+            assertNotNull(classLoader.getResource("percent.txt"));
+            assertNotNull(classLoader.getResource("absolute.txt"));
+        }
+    }
+
     @Test
     void zipArchive_testClassPathUrls() throws Exception {
         try (FileSystem fs = openZipFile(DESCRIPTOR_ZIP)) {

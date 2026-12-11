@@ -9,6 +9,7 @@ import java.io.InputStream;
 import java.io.OutputStream;
 import java.lang.ref.Cleaner;
 import java.net.MalformedURLException;
+import java.net.URI;
 import java.net.URISyntaxException;
 import java.net.URL;
 import java.nio.file.FileVisitResult;
@@ -165,7 +166,7 @@ public class ProjectDescriptor {
             // so needs to add '!/' to the end
             suffix = "!/";
         }
-        return new URL(projectUrl.getProtocol(), projectUrl.getHost(), projectUrl.getPort(), file + suffix, null);
+        return URI.create(projectUrl + suffix).toURL();
     }
 
     private URL[] resolveClassPathUrls(URL projectUrl) {
@@ -183,28 +184,40 @@ public class ProjectDescriptor {
     }
 
     /**
-     * Resolves a classpath path, either absolute or relative to the project.
+     * Resolves a classpath path: an absolute file path, a URL, or a path relative to the project. A name may hold
+     * any character a file name may, such as a space.
      *
      * @return the classpath entry, or {@code null} when the path is not a valid URL
      */
     private @Nullable ClassPathEntry toClassPathEntry(URL projectUrl, String path) {
+        var url = toAbsoluteUrl(path);
+        return url != null ? new ClassPathEntry(url, url) : toRelativeClassPathEntry(projectUrl, path);
+    }
+
+    /**
+     * The URL of an absolute file path, or of a path written as a URL.
+     *
+     * @return the URL, or {@code null} for a path relative to the project
+     */
+    private static @Nullable URL toAbsoluteUrl(String path) {
         try {
-            var url = new URL(path.startsWith("/") ? "file://" + path : path).toURI().normalize().toURL();
-            return new ClassPathEntry(url, url);
-        } catch (URISyntaxException | MalformedURLException e1) {
-            return toRelativeClassPathEntry(projectUrl, path);
+            if (path.startsWith("/") || new File(path).isAbsolute()) {
+                return Path.of(path).toUri().normalize().toURL();
+            }
+            var uri = new URI(path);
+            return uri.isAbsolute() ? uri.normalize().toURL() : null;
+        } catch (URISyntaxException | MalformedURLException | IllegalArgumentException e) {
+            return null;
         }
     }
 
     private @Nullable ClassPathEntry toRelativeClassPathEntry(URL projectUrl, String path) {
         URL url;
         try {
-            url = new URL(projectUrl.getProtocol(),
-                    projectUrl.getHost(),
-                    projectUrl.getPort(),
-                    projectUrl.getPath() + (projectUrl.getPath().endsWith("/") ? "" : "/") + path,
-                    null).toURI().normalize().toURL();
-        } catch (URISyntaxException | MalformedURLException e2) {
+            var relative = new URI(null, null, path, null).getRawPath();
+            var separator = projectUrl.getPath().endsWith("/") ? "" : "/";
+            url = new URI(projectUrl + separator + relative).normalize().toURL();
+        } catch (URISyntaxException | MalformedURLException | IllegalArgumentException e) {
             return null;
         }
         if ("jar".equals(url.getProtocol()) && "jar".equals(FileUtils.getExtension(path))) {
