@@ -6,6 +6,7 @@ import org.openl.exception.OpenLRuntimeException;
 import org.openl.syntax.ISyntaxNode;
 import org.openl.types.IMethodCaller;
 import org.openl.types.IOpenClass;
+import org.openl.types.impl.CastingMethodCaller;
 import org.openl.vm.IRuntimeEnv;
 
 /**
@@ -34,7 +35,7 @@ public class MethodBoundNode extends ATargetBoundNode {
                     && !boundMethod.getMethod().isStatic()) {
                 return getType().nullObject();
             }
-            return boundMethod.invoke(target, pars, env);
+            return invokeWithOwnArguments(target, pars, env);
         } catch (ControlSignalReturn signal) {
             return signal.getReturnValue();
         } catch (OpenLRuntimeException opex) {
@@ -56,6 +57,19 @@ public class MethodBoundNode extends ATargetBoundNode {
 
     public IMethodCaller getMethodCaller() {
         return boundMethod;
+    }
+
+    /**
+     * Calls the bound method with arguments made for this call only.
+     *
+     * <p>A method that converts its arguments converts them in the given array instead of a copy of it. The caller
+     * passes an array nothing else refers to and reads it no more.
+     */
+    protected final Object invokeWithOwnArguments(Object target, Object[] args, IRuntimeEnv env) {
+        if (boundMethod instanceof CastingMethodCaller caller) {
+            return caller.invokeWithOwnArguments(target, args, env);
+        }
+        return boundMethod.invoke(target, args, env);
     }
 
     protected Object[] evaluateChildren(IRuntimeEnv env) {

@@ -35,8 +35,8 @@ public class BinaryOpNode extends MethodBoundNode {
         var rightValue = right.evaluate(env);
 
         if (useBinaryMethod) {
-            return boundMethod.invoke(null, new Object[]{leftValue, rightValue}, env);
+            return invokeWithOwnArguments(null, new Object[]{leftValue, rightValue}, env);
         }
-        return boundMethod.invoke(leftValue, new Object[]{rightValue}, env);
+        return invokeWithOwnArguments(leftValue, new Object[]{rightValue}, env);
     }
 }
