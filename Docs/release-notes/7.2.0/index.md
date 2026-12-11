@@ -214,6 +214,8 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
   rules-root path; such a module is now skipped with a warning.
 * Fixed a Test table with a precision passing two different whole numbers above 9,007,199,254,740,992 that a double
   cannot tell apart.
+* Fixed textJoin writing an array passed beside other values, such as textJoin(", ", names, "Smith"), as an unreadable
+  `[Ljava.lang.String;@…` instead of its elements.
 
 ### Server Locale and Charset
 

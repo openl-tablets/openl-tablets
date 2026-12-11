@@ -684,7 +684,10 @@ public final class Strings {
     }
 
     /**
-     * Joins an array of objects by the given delimiter to the single string. Blank strings will be ignored.</br>
+     * Joins an array of objects by the given delimiter to the single string. Empty strings and nulls are skipped.</br>
+     * <br/>
+     * An array among the objects is joined element by element, so {@code textJoin(", ", names, "Smith")} lists every
+     * name and then {@code Smith}.<br/>
      * <br/>
      * Examples:<br/>
      * <br/>
@@ -694,7 +697,8 @@ public final class Strings {
      * textJoin(",", [])                          = ""<br/>
      * textJoin(null, ["a,b,c"])                  = "a,b,c"<br/>
      * textJoin(", ", ["a", "b", "c"])            = "a, b, c"<br/>
-     * textJoin(",", ["a", "", "b", null, "c"])   = "a, b, c"<br/>
+     * textJoin(", ", ["a", "", "b", null, "c"])  = "a, b, c"<br/>
+     * textJoin(", ", ["a", "b"], "c")            = "a, b, c"<br/>
      * </code>
      *
      * @param delimiter the delimiting string
@@ -705,24 +709,22 @@ public final class Strings {
         if (values == null) {
             return null;
         }
-        if (values.length == 0) {
-            return "";
-        }
-        var hasDelimiter = !isEmpty0(delimiter);
-        var sb = new StringBuilder();
-        var i = 0;
-        for (Object o : values) {
-            String str = o == null ? null : String.valueOf(o);
-            if (isEmpty0(str)) {
-                continue;
+        var text = new StringJoiner(isEmpty0(delimiter) ? "" : delimiter);
+        join(text, values);
+        return text.toString();
+    }
+
+    /** Adds the texts of the elements of an array that are not empty, of a nested array too. */
+    private static void join(StringJoiner text, Object values) {
+        var length = Array.getLength(values);
+        for (var i = 0; i < length; i++) {
+            var value = Array.get(values, i);
+            if (value != null && value.getClass().isArray()) {
+                join(text, value);
+            } else if (value != null && !String.valueOf(value).isEmpty()) {
+                text.add(String.valueOf(value));
             }
-            if (hasDelimiter && i > 0) {
-                sb.append(delimiter);
-            }
-            sb.append(str);
-            i++;
         }
-        return sb.toString();
     }
 
     /**

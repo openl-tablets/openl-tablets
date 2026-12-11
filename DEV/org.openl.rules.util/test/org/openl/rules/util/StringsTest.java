@@ -698,6 +698,14 @@ class StringsTest {
     }
 
     @Test
+    void textJoinOfArrays() {
+        assertEquals("a, b, c", Strings.textJoin(", ", new String[]{"a", null, "b"}, "c"));
+        assertEquals("1, 2, x, 3", Strings.textJoin(", ", new int[]{1, 2}, "x", new Object[]{new Long[]{3L}, ""}));
+        assertEquals("c", Strings.textJoin(", ", new String[0], "c"));
+        assertEquals("", Strings.textJoin(", ", (Object) new String[]{null, ""}));
+    }
+
+    @Test
     void testTextSplit() {
         assertNull(Strings.textSplit(null, null));
         assertNull(Strings.textSplit(",", null));
