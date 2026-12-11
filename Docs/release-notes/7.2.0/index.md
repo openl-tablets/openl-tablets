@@ -262,6 +262,8 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
   warning says it is ignored; it is only ignored now.
 * Fixed the warnings about an unknown keyword or properties in an Environment table marking the whole table; they now
   mark the ignored row.
+* Fixed a dimension property value that cannot be parsed, such as an unknown state, adding six "Failed to execute
+  validator ... NullPointerException" errors to the parse error.
 
 ### Server Locale and Charset
 

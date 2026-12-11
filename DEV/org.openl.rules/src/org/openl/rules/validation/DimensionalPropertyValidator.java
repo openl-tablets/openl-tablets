@@ -10,6 +10,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
+import org.jspecify.annotations.Nullable;
+
 import org.openl.message.OpenLMessage;
 import org.openl.message.OpenLMessagesUtils;
 import org.openl.rules.lang.xls.syntax.TableSyntaxNode;
@@ -312,12 +314,9 @@ public class DimensionalPropertyValidator implements IOpenLValidator {
         sb.append('}');
     }
 
-    private void writeObject(StringBuilder sb, Object value) {
-        if (value.getClass().isEnum()) {
-            sb.append(((Enum<?>) value).name());
-        } else {
-            sb.append(value.toString());
-        }
+    /** Writes a value of a property; a value the table failed to parse is written as {@code null}. */
+    private void writeObject(StringBuilder sb, @Nullable Object value) {
+        sb.append(value instanceof Enum<?> constant ? constant.name() : String.valueOf(value));
     }
 
     private void addValidationWarn(Collection<OpenLMessage> messages, String message, IOpenMethod method) {

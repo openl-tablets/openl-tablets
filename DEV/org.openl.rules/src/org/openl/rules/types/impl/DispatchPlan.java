@@ -294,8 +294,14 @@ public final class DispatchPlan {
             return false;
         }
 
-        /** Whether the two are one value of the dimension, whatever its order. */
-        private static boolean same(Object value, Object expected) {
+        /**
+         * Whether the two are one value of the dimension, whatever its order. A missing value, such as one a table
+         * failed to parse, is the same as a missing value only.
+         */
+        private static boolean same(@Nullable Object value, @Nullable Object expected) {
+            if (value == null || expected == null) {
+                return value == expected;
+            }
             return compare(List.of(), value, expected) == 0;
         }
     }
