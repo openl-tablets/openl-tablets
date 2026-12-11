@@ -61,6 +61,23 @@ describe('TagTableTagsCell', () => {
         expect(screen.queryByRole('textbox')).not.toBeInTheDocument()
     })
 
+    it('sends a value without the spaces typed around it, which the server refuses in a name', async () => {
+        const props = actions()
+        render(<TagTableTagsCell {...props} tags={[tag(1, 'A')]} tagTypeId={7} />)
+
+        await userEvent.click(screen.getByText('tags:add_tag'))
+        await userEvent.type(screen.getByRole('textbox'), ' Auto {Enter}')
+        fireEvent.doubleClick(screen.getByText('A'))
+        const field = await screen.findByRole('textbox')
+        await userEvent.clear(field)
+        await userEvent.type(field, 'Home {Enter}')
+        fireEvent.doubleClick(screen.getByText('A'))
+        await userEvent.type(await screen.findByRole('textbox'), ' {Enter}')
+
+        expect(props.createTag).toHaveBeenCalledExactlyOnceWith('Auto', 7)
+        expect(props.updateTag).toHaveBeenCalledExactlyOnceWith(tag(1, 'Home'))
+    })
+
     it('deletes the tag whose close control is pressed', async () => {
         const props = actions()
         render(<TagTableTagsCell {...props} tags={[tag(1, 'A'), tag(2, 'B')]} tagTypeId={7} />)

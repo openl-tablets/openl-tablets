@@ -697,6 +697,8 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
   later; the New folder window now refuses such a name.
 * Fixed a Personal Access Token named with spaces alone refused by the server instead of under the name, and a name kept
   with the spaces typed around it.
+* Fixed a tag or a tag type named with a space before or after it refused as an invalid name; the spaces typed around a
+  name are dropped.
 
 ### OpenL Rule Services
 

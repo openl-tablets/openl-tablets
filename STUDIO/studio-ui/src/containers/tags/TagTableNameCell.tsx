@@ -27,10 +27,12 @@ export const TagTableNameCell: FC<TagTableNameCellProps> = ({ name, onChange }) 
         }
     }, [editing])
 
-    // A name left as it was, or left blank, is not sent.
-    const handleChangeName = async (nextName: string) => {
+    // A name left as it was, or left blank, is not sent. The server refuses a name that starts or ends with a space,
+    // so the spaces typed around it are dropped.
+    const handleChangeName = async (typed: string) => {
         toggleEdit()
-        if (nextName.trim() === '' || nextName === name) {
+        const nextName = typed.trim()
+        if (nextName === '' || nextName === name) {
             setValue(name)
             return
         }

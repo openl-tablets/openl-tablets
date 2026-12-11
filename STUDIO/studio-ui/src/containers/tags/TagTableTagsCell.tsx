@@ -55,9 +55,11 @@ export const TagTableTagsCell: React.FC<TagListProps> = ({ tags, tagTypeId, crea
         setInputValue(e.target.value)
     }
 
+    // The server refuses a name that starts or ends with a space, so the spaces typed around a value are dropped.
     const handleInputConfirm = () => {
-        if (inputValue) {
-            createTag(inputValue, tagTypeId)
+        const name = inputValue.trim()
+        if (name) {
+            createTag(name, tagTypeId)
         }
         setInputVisible(false)
         setInputValue('')
@@ -70,8 +72,9 @@ export const TagTableTagsCell: React.FC<TagListProps> = ({ tags, tagTypeId, crea
     // A value left as it was, or left blank, is not sent.
     const handleEditInputConfirm = () => {
         const edited = tags.find(tag => tag.id === editedTagId)
-        if (edited && editInputValue.trim() !== '' && editInputValue !== edited.name) {
-            updateTag({ id: edited.id, name: editInputValue, tagTypeId })
+        const name = editInputValue.trim()
+        if (edited && name !== '' && name !== edited.name) {
+            updateTag({ id: edited.id, name, tagTypeId })
         }
         setEditedTagId(null)
         setEditInputValue('')

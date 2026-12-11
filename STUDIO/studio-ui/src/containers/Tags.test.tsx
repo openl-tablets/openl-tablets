@@ -210,13 +210,13 @@ describe('Tags', () => {
         })
     })
 
-    it('creates a tag type once when Enter is followed by leaving the field', async () => {
+    it('creates a tag type once, named without the spaces around it, on Enter and then leaving', async () => {
         const created = new Promise(() => undefined)
         render(<Tags />)
         const name = await screen.findByPlaceholderText('tags:tag_input_placeholder')
         mockApiCall.mockImplementation((url, params) => (params?.method === 'POST' ? created : Promise.resolve([])))
 
-        await userEvent.type(name, 'Region{Enter}')
+        await userEvent.type(name, ' Region {Enter}')
         await userEvent.tab()
 
         const posts = mockApiCall.mock.calls.filter(([url, params]) => url === '/admin/tag-config/types' && params?.method === 'POST')

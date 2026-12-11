@@ -39,6 +39,20 @@ describe('TagTableNameCell', () => {
         await waitFor(() => expect(onChange).toHaveBeenCalledWith('Coverage'))
     })
 
+    it('reports a new name without the spaces around it, and nothing for the old name with spaces', async () => {
+        const onChange = vi.fn().mockResolvedValue(true)
+        render(<TagTableNameCell name="Rating" onChange={onChange} />)
+
+        await userEvent.click(screen.getByText('Rating'))
+        await userEvent.type(await screen.findByRole('textbox'), ' {Enter}')
+        await userEvent.click(screen.getByText('Rating'))
+        const field = await screen.findByRole('textbox')
+        await userEvent.clear(field)
+        await userEvent.type(field, ' Coverage {Enter}')
+
+        await waitFor(() => expect(onChange).toHaveBeenCalledExactlyOnceWith('Coverage'))
+    })
+
     it('sends nothing when the name is left as it was, or blank', async () => {
         const onChange = vi.fn().mockResolvedValue(true)
         render(<TagTableNameCell name="Rating" onChange={onChange} />)
