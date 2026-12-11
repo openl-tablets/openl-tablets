@@ -6,15 +6,10 @@ import static org.openl.rules.excel.builder.export.EnvironmentTableExporter.ENV_
 import static org.openl.rules.excel.builder.export.SpreadsheetResultTableExporter.SPR_RESULT_SHEET;
 
 import java.io.IOException;
-import java.util.HashMap;
 import java.util.Map;
-import java.util.Objects;
 
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
-import org.apache.poi.openxml4j.exceptions.InvalidFormatException;
-import org.apache.poi.openxml4j.opc.OPCPackage;
 import org.apache.poi.ss.usermodel.BuiltinFormats;
 import org.apache.poi.ss.usermodel.Cell;
 import org.apache.poi.ss.usermodel.CellStyle;
@@ -34,7 +29,6 @@ import org.openl.rules.table.xls.PoiExcelHelper;
 import org.openl.rules.table.xls.formatters.FormatConstants;
 
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
-@Slf4j
 public final class ExcelTemplateUtils {
 
     public static final byte LEFT_MARGIN = 1;
@@ -45,10 +39,15 @@ public final class ExcelTemplateUtils {
     public static final short DATE_TIME_FORMAT = (short) BuiltinFormats.getBuiltinFormat("m/d/yy h:mm");
     public static final short DATE_FORMAT = (short) BuiltinFormats
             .getBuiltinFormat(FormatConstants.DEFAULT_XLS_DATE_FORMAT);
+    private static final String TEMPLATE = "template.xlsx";
 
+    /**
+     * Opens an empty workbook that holds the cell styles and the fonts of the template.
+     *
+     * @throws IOException when the template cannot be read
+     */
     public static SXSSFWorkbook getTemplate() throws IOException {
-        var classLoader = ExcelTemplateUtils.class.getClassLoader();
-        var template = new XSSFWorkbook(classLoader.getResourceAsStream("template.xlsx"));
+        var template = readTemplate();
         var sheets = template.getNumberOfSheets();
         for (var i = 0; i < sheets; i++) {
             template.removeSheetAt(0);
@@ -56,50 +55,30 @@ public final class ExcelTemplateUtils {
         return new SXSSFWorkbook(template);
     }
 
-    public static Map<String, TableStyle> extractTemplateInfo(Workbook targetWorkbook) {
-        var templateStyles = new HashMap<String, TableStyle>();
-        var classLoader = ExcelTemplateUtils.class.getClassLoader();
-        try (OPCPackage fs = OPCPackage
-                .open(Objects.requireNonNull(classLoader.getResourceAsStream("template.xlsx"), "Template wasn't found."))) {
-            var wb = new XSSFWorkbook(fs);
-
-            var dataTypeSheet = wb.getSheet(DATATYPES_SHEET);
-            if (dataTypeSheet == null) {
-                log.error("Datatype sheet template wasn't found.");
-            }
-
-            TableStyle dataTypeStyle = extractDatatypeStyle(dataTypeSheet, targetWorkbook);
-            templateStyles.put(DATATYPES_SHEET, dataTypeStyle);
-
-            var sprResultSheet = wb.getSheet(SPR_RESULT_SHEET);
-            if (sprResultSheet == null) {
-                log.error("SpreadSheetResults sheet template wasn't found.");
-            }
-
-            TableStyle spreadSheetStyle = extractSpreadSheetResultStyle(sprResultSheet, targetWorkbook);
-            templateStyles.put(SPR_RESULT_SHEET, spreadSheetStyle);
-
-            var environmentSheet = wb.getSheet(ENV_SHEET);
-            if (environmentSheet == null) {
-                log.error("Environment sheet template wasn't found.");
-            }
-            TableStyle envStyle = extractEnvStyle(environmentSheet, targetWorkbook);
-            templateStyles.put(ENV_SHEET, envStyle);
-
-            var dataSheet = wb.getSheet(DATA_SHEET);
-            if (dataSheet == null) {
-                log.error("Data table template wasn't found.");
-            }
-            TableStyle dataStyle = extractDataTableStyle(dataSheet, targetWorkbook);
-            templateStyles.put(DATA_SHEET, dataStyle);
-
-        } catch (InvalidFormatException e) {
-            log.error("Invalid format exception occurred.", e);
-        } catch (IOException e) {
-            log.error("There was a problem with reading the template file.", e);
+    /**
+     * Reads the styles of the tables of the template into the target workbook, by the name of the sheet a table goes to.
+     *
+     * @throws IOException when the template cannot be read
+     */
+    public static Map<String, TableStyle> extractTemplateInfo(Workbook targetWorkbook) throws IOException {
+        try (var wb = readTemplate()) {
+            return Map.of(DATATYPES_SHEET,
+                    extractDatatypeStyle(wb.getSheet(DATATYPES_SHEET), targetWorkbook),
+                    SPR_RESULT_SHEET,
+                    extractSpreadSheetResultStyle(wb.getSheet(SPR_RESULT_SHEET), targetWorkbook),
+                    ENV_SHEET,
+                    extractEnvStyle(wb.getSheet(ENV_SHEET), targetWorkbook),
+                    DATA_SHEET,
+                    extractDataTableStyle(wb.getSheet(DATA_SHEET), targetWorkbook));
         }
+    }
 
-        return templateStyles;
+    private static XSSFWorkbook readTemplate() throws IOException {
+        var stream = ExcelTemplateUtils.class.getClassLoader().getResourceAsStream(TEMPLATE);
+        if (stream == null) {
+            throw new IOException("The template '%s' is not found.".formatted(TEMPLATE));
+        }
+        return new XSSFWorkbook(stream);
     }
 
     private static TableStyle extractSpreadSheetResultStyle(Sheet sprResultSheet, Workbook targetWorkbook) {
