@@ -785,6 +785,8 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
   text/plain request body ended with a line break or had surrounding spaces.
 * Fixed OpenLService.call, callJSON and callJSONArgs reporting a service that failed to compile as not found or failing
   with a NullPointerException; they now tell that the service failed to initialize, with the cause.
+* Fixed a RuleServiceWrapperException thrown by a service interceptor, such as a VALIDATION error, being answered as a
+  500 SYSTEM error instead of its own type and status.
 
 ### OpenL Maven Plugin
 

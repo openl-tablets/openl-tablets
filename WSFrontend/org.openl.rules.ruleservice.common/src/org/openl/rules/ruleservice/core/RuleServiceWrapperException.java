@@ -56,7 +56,12 @@ public class RuleServiceWrapperException extends RuleServiceRuntimeException {
         var type = ExceptionType.SYSTEM;
         var message = ex.getMessage();
         for (Throwable t : ExceptionUtils.getThrowableList(ex)) {
-            if (t instanceof OpenLUserRuntimeException exception) {
+            if (t instanceof RuleServiceWrapperException wrapper) {
+                // Thrown on purpose, such as by an interceptor, to answer with its type
+                body = wrapper.body;
+                type = wrapper.type;
+                message = t.getMessage();
+            } else if (t instanceof OpenLUserRuntimeException exception) {
                 body = exception.getBody();
                 body = SpreadsheetResult.convertSpreadsheetResult(body, namingStrategy);
                 type = ExceptionType.USER_ERROR;
