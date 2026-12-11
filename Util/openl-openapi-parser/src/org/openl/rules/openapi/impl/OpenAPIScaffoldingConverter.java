@@ -16,7 +16,6 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
-import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.function.Consumer;
@@ -34,6 +33,7 @@ import io.swagger.v3.oas.models.media.NumberSchema;
 import io.swagger.v3.oas.models.media.Schema;
 import io.swagger.v3.oas.models.parameters.RequestBody;
 import org.apache.commons.lang3.tuple.Pair;
+import org.jspecify.annotations.Nullable;
 
 import org.openl.rules.calc.SpreadsheetResult;
 import org.openl.rules.model.scaffolding.DatatypeModel;
@@ -618,15 +618,16 @@ public class OpenAPIScaffoldingConverter implements OpenAPIModelConverter {
                 ? OpenAPITypeUtils
                 .getSimpleName(parserModel.getReturnRef())
                 : "";
-        Optional<Pair<String, String>> willBeCalled = sprResultNames.stream()
+        @Nullable Pair<String, String> willBeCalled = sprResultNames.stream()
                 .filter(p -> p.getKey().equals(refType) && !p.getValue().equals(spreadsheetModel.getName()))
-                .findAny();
+                .findAny()
+                .orElse(null);
         var existingPathInfo = spreadsheetModel.getPathInfo();
-        if (willBeCalled.isPresent()) {
+        if (willBeCalled != null) {
             // change return type if the array of spreadsheets will be returned
             var dimension = existingPathInfo.getReturnType().getDimension();
             if (dimension > 0) {
-                spreadsheetModel.setType(SPREADSHEET_RESULT + willBeCalled.get().getValue() + "[]".repeat(dimension));
+                spreadsheetModel.setType(SPREADSHEET_RESULT + willBeCalled.getValue() + "[]".repeat(dimension));
                 existingPathInfo.getReturnType()
                         .setJavaName(OpenAPITypeUtils.getSpreadsheetArrayClassName(dimension));
             }
@@ -643,30 +644,25 @@ public class OpenAPIScaffoldingConverter implements OpenAPIModelConverter {
 
     private static Optional<SpreadsheetParserModel> findCalledSpreadsheet(List<SpreadsheetParserModel> models,
                                                                           SpreadsheetModel spreadsheetModel,
-                                                                          Optional<Pair<String, String>> willBeCalled,
+                                                                          @Nullable Pair<String, String> willBeCalled,
                                                                           String type) {
-        Optional<SpreadsheetParserModel> foundSpr = Optional.empty();
-        if (willBeCalled.isPresent()) {
-            Pair<String, String> called = willBeCalled.get();
-            var calledType = called.getKey();
-            // if step type equals to the returned type of spreadsheet
-            if (type.equals(calledType)) {
-                foundSpr = models.stream()
-                        .filter(x -> x.getModel().getName().equals(called.getRight()))
-                        .findFirst();
+        // if step type equals to the returned type of spreadsheet
+        if (willBeCalled != null && type.equals(willBeCalled.getKey())) {
+            var calledSpreadsheet = models.stream()
+                    .filter(x -> x.getModel().getName().equals(willBeCalled.getValue()))
+                    .findFirst();
+            if (calledSpreadsheet.isPresent()) {
+                return calledSpreadsheet;
             }
         }
         // the called spreadsheet is not returned by the model
-        if (Objects.equals(foundSpr, Optional.empty())) {
-            foundSpr = models.stream().filter(sprModel -> {
-                var typesAreTheSame = sprModel.getReturnRef() != null && type
-                        .equals(OpenAPITypeUtils.getSimpleName(sprModel.getReturnRef()));
-                var notItSelf = !sprModel.getModel().getName().equals(spreadsheetModel.getName());
-                var isSpreadsheetResult = sprModel.getModel().getType().equals(SPREADSHEET_RESULT);
-                return typesAreTheSame && notItSelf && isSpreadsheetResult;
-            }).findAny();
-        }
-        return foundSpr;
+        return models.stream().filter(sprModel -> {
+            var typesAreTheSame = sprModel.getReturnRef() != null && type
+                    .equals(OpenAPITypeUtils.getSimpleName(sprModel.getReturnRef()));
+            var notItSelf = !sprModel.getModel().getName().equals(spreadsheetModel.getName());
+            var isSpreadsheetResult = sprModel.getModel().getType().equals(SPREADSHEET_RESULT);
+            return typesAreTheSame && notItSelf && isSpreadsheetResult;
+        }).findAny();
     }
 
     private void setCall(StepModel step, SpreadsheetModel calledModel) {
