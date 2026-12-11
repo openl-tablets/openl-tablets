@@ -694,6 +694,8 @@ public class TableCreatorService {
     /**
      * The grid model of a sheet in the module's first workbook, creating the sheet when it is absent.
      *
+     * <p>A name longer than Excel keeps names the sheet of its first 31 characters, as Excel names it.
+     *
      * @param projectModel the compiled module the copy is written to
      * @param sheetName    name of the sheet the copy goes to
      * @return the grid model to write the copy into
@@ -709,9 +711,13 @@ public class TableCreatorService {
         var currentWorkbook = moduleNode.getWorkbookSyntaxNodes()[0].getWorkbookSourceCodeModule();
 
         var excelWorkbook = currentWorkbook.getWorkbook();
-        var sheet = excelWorkbook.getSheet(sheetName);
+        // Excel keeps the first 31 characters of a sheet name: a longer name is the sheet of those, made once
+        var kept = sheetName.length() > Workbook.MAX_SENSITIVE_SHEET_NAME_LEN
+                ? sheetName.substring(0, Workbook.MAX_SENSITIVE_SHEET_NAME_LEN)
+                : sheetName;
+        var sheet = excelWorkbook.getSheet(kept);
         if (sheet == null) {
-            sheet = createSheet(excelWorkbook, sheetName);
+            sheet = createSheet(excelWorkbook, kept);
         }
 
         var sourceCodeModule = new XlsSheetSourceCodeModule(new SimpleSheetLoader(sheet), currentWorkbook);

@@ -122,6 +122,24 @@ class TableCreatorServiceTest {
     }
 
     @Test
+    void writesASheetNamedPastTheLengthExcelKeepsWhereItsShortenedNameIs() throws Exception {
+        var project = TableTestProjects.writeProject(dir.resolve("long"), "long", "Rules",
+                new String[][]{{"Datatype Plan"}, {"String", "name"}});
+        var model = TableTestProjects.projectModel(project);
+        var longName = "CalculatePremiumForCommercialAutoPolicy";
+
+        var first = service.sheetGridModel(model, longName);
+        var again = service.sheetGridModel(model, longName);
+        var sharingTheShortName = service.sheetGridModel(model, longName + "V2");
+
+        // Excel keeps the first 31 characters of a sheet name, so every one of them is the sheet of that name
+        var sheet = first.getSheetSource().getSheet();
+        assertEquals(longName.substring(0, 31), sheet.getSheetName());
+        assertEquals(sheet, again.getSheetSource().getSheet());
+        assertEquals(sheet, sharingTheShortName.getSheetSource().getSheet());
+    }
+
+    @Test
     void refusesToWriteATableIntoAMarkdownModule() {
         var model = mock(ProjectModel.class);
         var moduleNode = mock(XlsModuleSyntaxNode.class);

@@ -778,6 +778,8 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
   folders of a repository.
 * Fixed saving a Data or a Test table whose header is merged down several rows writing the field names into the header
   and losing them.
+* Fixed creating or copying a table into a sheet whose name is longer than 31 characters failing with an invalid sheet
+  name error when Excel had already shortened that name for an earlier table.
 
 ### OpenL Rule Services
 
