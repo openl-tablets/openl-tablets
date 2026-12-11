@@ -117,7 +117,8 @@ public class ForeignKeyColumnDescriptor extends ColumnDescriptor {
             if (src != null) {
                 String[] tokens = ArraySplitter.split(src);
                 for (String token : tokens) {
-                    var res = getValueByForeignKeyIndex(bindingContext,
+                    // an empty key between commas refers to nothing, as an empty row does
+                    var res = token == null ? null : getValueByForeignKeyIndex(bindingContext,
                             foreignTable,
                             foreignKeyIndex,
                             foreignKeyTableAccessorChainTokens,

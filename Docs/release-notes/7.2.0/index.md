@@ -256,6 +256,8 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
   description row a column.
 * Fixed reading a list element at a negative index, such as list[-1], failing with IndexOutOfBoundsException; it now
   gives no value, as for an array.
+* Fixed an empty key in a comma-separated list of references in a Data table, such as 'Ann,,Bob', failing with "Index
+  Key 'null' is not found"; it is skipped, as an empty row of references is.
 
 ### Server Locale and Charset
 
