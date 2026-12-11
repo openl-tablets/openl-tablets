@@ -213,6 +213,33 @@ class TypedTableUpdateTest {
         assertEquals(TALL_TITLES, rawSource(project).stream().skip(1).toList());
     }
 
+    @Test
+    void writesTheTitlesOfARangeColumnMadeASingleOneIntoTheirOwnCells() throws Exception {
+        var project = tempDir.resolve("smartRulesRange");
+        TableTestProjects.projectModel(project, "Rules", sheet -> {
+            TableTestProjects.row(sheet, 1, 1, "SmartRules String Price(Integer age)");
+            TableTestProjects.row(sheet, 2, 1, "Age", null, "Price");
+            TableTestProjects.row(sheet, 3, 1, "18", "65", "low");
+            sheet.addMergedRegion(new CellRangeAddress(1, 1, 1, 3));
+            sheet.addMergedRegion(new CellRangeAddress(2, 2, 1, 2));
+        });
+        var rule = new LinkedHashMap<String, Object>();
+        rule.put("Age", "18");
+        rule.put("Price", "low");
+
+        new SmartRulesWriter(TableTestProjects.onlyTable(project)).write(SmartRulesView.builder()
+                .name("Price")
+                .returnType("String")
+                .args(List.of(argument("Integer", "age")))
+                .headers(List.of(SmartRulesHeaderView.builder().title("Age").build(),
+                        SmartRulesHeaderView.builder().title("Price").build()))
+                .rules(List.of(rule))
+                .build());
+
+        // Left merged over the two columns of the range, the title of the first would hide the title of the second
+        assertEquals(List.of(row("Age", "Price"), row("18", "low")), rawSource(project).stream().skip(1).toList());
+    }
+
     /** A table of two columns whose titles are merged down two rows, over two rows of values. */
     private Path tallTitles(String name, String header) throws Exception {
         var project = tempDir.resolve(name);

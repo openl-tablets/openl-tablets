@@ -798,6 +798,8 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
   cells; such a table is now read as a grid of cells.
 * Fixed saving a SmartRules, SimpleRules, SmartLookup or SimpleLookup table through the table API losing its first rule,
   or unmerging its titles, when the column titles are merged down several rows.
+* Fixed saving a SmartRules table through the table API with a range column made a single one leaving its title merged
+  over the next title, which then was lost.
 
 ### OpenL Rule Services
 

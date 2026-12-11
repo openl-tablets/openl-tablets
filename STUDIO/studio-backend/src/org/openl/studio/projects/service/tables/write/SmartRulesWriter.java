@@ -77,7 +77,10 @@ class SmartRulesWriter extends ExecutableTableWriter<SmartRulesView> {
         }
     }
 
-    /** Writes the titles of the columns, a range title merged over its two columns, and answers their count. */
+    /**
+     * Writes the titles of the columns, a range title merged over its two columns, and answers their count. A title
+     * merged over the two columns of a range that is no longer one is unmerged: it would hide the next title.
+     */
     private int writeConditionHeaders(IGridTable tableBody, SmartRulesView tableView) {
         var col = 0;
         var mergeRegions = new ArrayList<IGridRegion>();
@@ -91,10 +94,27 @@ class SmartRulesWriter extends ExecutableTableWriter<SmartRulesView> {
             if (header.width > 1) {
                 var mergeCondition = new GridRegion(0, fromCol, 0, col - 1);
                 mergeRegions.add(mergeCondition);
+            } else if (isUpdateMode()) {
+                unmergeWiderTitle(tableBody, fromCol, mergeRegions);
             }
         }
         applyMergeRegions(tableBody, mergeRegions);
         return col;
+    }
+
+    /**
+     * Unmerges a title of one column merged over more columns. A title merged down several rows stays merged down
+     * them, over its own column.
+     */
+    private void unmergeWiderTitle(IGridTable tableBody, int column, List<IGridRegion> mergeRegions) {
+        var region = tableBody.getRegion();
+        var merged = tableBody.getGrid().getRegionStartingAt(region.getLeft() + column, region.getTop());
+        if (merged != null && GridRegionUtils.width(merged) > 1) {
+            removeMergedRegions(tableBody, merged);
+            if (GridRegionUtils.height(merged) > 1) {
+                mergeRegions.add(new GridRegion(0, column, GridRegionUtils.height(merged) - 1, column));
+            }
+        }
     }
 
     private void updateHeaderWidth(SmartRulesHeaderView header, List<LinkedHashMap<String, Object>> rules) {
