@@ -1,0 +1,2 @@
+ERROR: Datatype table formats: 'Datatype <name>', 'Datatype <name> extends <parent>' or 'Datatype <name> <<type>>'.
+ERROR: Datatype table formats: 'Datatype <name>', 'Datatype <name> extends <parent>' or 'Datatype <name> <<type>>'.

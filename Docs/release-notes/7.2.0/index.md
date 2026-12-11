@@ -299,6 +299,8 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
   or "RuntimeException" on the whole table.
 * Fixed the errors about the parent of a Datatype, such as "Parent class '...' is not found.", marking the whole table;
   they now mark the parent name, and an alias Datatype parent is reported as a domain type instead of a final class.
+* Fixed the header "Datatype A <>" reporting the parser error "Encountered "<EOF>" at line 0, column 0."; it now lists
+  the Datatype header forms.
 
 ### Server Locale and Charset
 

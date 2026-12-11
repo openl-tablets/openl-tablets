@@ -153,6 +153,9 @@ public class DatatypeNodeBinder extends AXlsTableBinder {
         // Get type name.
         //
         String type = aliasTypeNode.getOriginalText().substring(beginIndex, endIndex).trim();
+        if (type.isEmpty()) {
+            throw SyntaxNodeExceptionUtils.createError(HEADER_FORMATS, aliasTypeNode);
+        }
 
         // Domain values are loaded as elements of array. We create one
         // more type for it - array with appropriate type of elements.
