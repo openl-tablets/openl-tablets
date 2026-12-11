@@ -1116,7 +1116,8 @@ To create a table:
    The module decides only where the table is written — it does not change what a Test or Run table may target.
 
    A module name the project does not declare creates a module. OpenL Studio derives its project-relative `.xlsx`
-   path — `rules/` for a rules table, `tests/` for a Test or Run table — creates the workbook, and registers it in
+   path — `rules/` for a rules table, `tests/` for a Test or Run table, and a `-` in the file name for each character
+   a file name cannot hold, such as `'`, `%` or `/` — creates the workbook, and registers it in
    `rules.xml` when the path is not already covered by a module wildcard. For a simple project without `rules.xml`,
    OpenL Studio creates the descriptor and keeps all existing root modules registered.
 

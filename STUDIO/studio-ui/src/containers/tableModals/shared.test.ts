@@ -65,6 +65,11 @@ describe('shared', () => {
             expect(defaultModulePath(' Pricing v1.2 ', 'Test', 'markdown')).toBe('tests/Pricing v1-2')
             expect(defaultModulePath('', 'Datatype', 'markdown')).toBe('rules/NewModule')
         })
+
+        it('replaces every character the server refuses in a file name', () => {
+            expect(defaultModulePath(String.raw`Bob's [rates]; 10% a\b/c:d*e?f"g<h>i|j`))
+                .toBe('rules/Bob-s -rates-- 10- a-b-c-d-e-f-g-h-i-j.xlsx')
+        })
     })
 
     describe('toPropertyGroups', () => {

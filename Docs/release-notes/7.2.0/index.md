@@ -699,6 +699,8 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
   with the spaces typed around it.
 * Fixed a tag or a tag type named with a space before or after it refused as an invalid name; the spaces typed around a
   name are dropped.
+* Fixed a table created in a new module whose name holds an apostrophe, a percent sign, a semicolon or a square bracket
+  refused as an invalid file name.
 
 ### OpenL Rule Services
 

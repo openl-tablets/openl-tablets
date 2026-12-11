@@ -1,5 +1,10 @@
 /** The characters the server's `NameChecker` refuses in the name of a file or a folder. */
 const FORBIDDEN = /[\\/:;<>?*%'[\]|"]/
+const EVERY_FORBIDDEN = new RegExp(FORBIDDEN.source, 'g')
+
+/** A name with each character the server refuses in the name of a file or a folder replaced. */
+export const withoutForbidden = (name: string, replacement: string): string =>
+    name.replaceAll(EVERY_FORBIDDEN, replacement)
 
 /**
  * Whether a name can be given to a file or a folder of a project.

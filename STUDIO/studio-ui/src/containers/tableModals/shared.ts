@@ -2,6 +2,7 @@ import type { DefaultOptionType, SearchConfig } from 'antd/es/select'
 import type { ProjectModule } from 'types/projects'
 import type { ProjectProperty } from 'types/tables'
 import { isMarkdownPath, isWorkbookPath } from '../../utils/workbooks'
+import { withoutForbidden } from '../../utils/fileName'
 
 /**
  * A legal OpenL table name, matching the identifier rule the compiler applies to the table header.
@@ -185,7 +186,7 @@ const moduleFolder = (kind: string): string => kind === 'Test' || kind === 'Run'
  * no dot: the server reads a path with an extension as a file.
  */
 export const defaultModulePath = (moduleName: string, kind = 'Datatype', format: ModuleFormat = 'excel'): string => {
-    const safeName = moduleName.trim().replaceAll(/[\\/:*?"<>|]/g, '-') || 'NewModule'
+    const safeName = withoutForbidden(moduleName.trim(), '-') || 'NewModule'
     return format === 'markdown'
         ? `${moduleFolder(kind)}/${safeName.replaceAll('.', '-')}`
         : `${moduleFolder(kind)}/${safeName}.xlsx`
