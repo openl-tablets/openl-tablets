@@ -789,6 +789,8 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
   500 SYSTEM error instead of its own type and status.
 * Fixed a REST service failing to deploy when three or more parameters of one method had the same name, such as the same
   @Name in an annotation template.
+* Fixed a rule called through RulesFrontend or an OpenLServiceFactoryBean proxy failing when its deployment was
+  redeployed during the call; the redeployment now waits for the call to end, as for REST calls.
 
 ### OpenL Maven Plugin
 

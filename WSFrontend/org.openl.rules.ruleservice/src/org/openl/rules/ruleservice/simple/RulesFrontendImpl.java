@@ -62,6 +62,10 @@ public class RulesFrontendImpl implements RulesFrontend {
         return getService(serviceName);
     }
 
+    /**
+     * Invokes the method of the service. The service is not undeployed while the method runs: a redeployment waits for
+     * the call to end, as it does for a REST call.
+     */
     @Override
     public Object execute(String serviceName,
                           String ruleName,
@@ -69,7 +73,14 @@ public class RulesFrontendImpl implements RulesFrontend {
                           Object[] params) throws MethodInvocationException {
         Objects.requireNonNull(serviceName, SERVICE_NAME_REQUIRED);
         Objects.requireNonNull(ruleName, "ruleName cannot be null");
-        var service = getService(serviceName);
+        return underReadLock(() -> executeLocked(serviceName, ruleName, inputParamsTypes, params));
+    }
+
+    private Object executeLocked(String serviceName,
+                                 String ruleName,
+                                 Class<?>[] inputParamsTypes,
+                                 Object[] params) throws MethodInvocationException {
+        var service = runningServices.get(serviceName);
         if (service == null) {
             throw new MethodInvocationException("Service '%s' is not found.".formatted(serviceName));
         }
@@ -111,10 +122,27 @@ public class RulesFrontendImpl implements RulesFrontend {
         }
     }
 
+    /**
+     * A call of a service that runs while no service is redeployed.
+     */
+    private interface ServiceCall {
+        Object call() throws MethodInvocationException;
+    }
+
+    private static Object underReadLock(ServiceCall call) throws MethodInvocationException {
+        var lock = RuleServiceRedeployLock.getInstance().getReadLock();
+        lock.lock();
+        try {
+            return call.call();
+        } finally {
+            lock.unlock();
+        }
+    }
+
     private OpenLService getService(String serviceName) {
         var lock = RuleServiceRedeployLock.getInstance().getReadLock();
+        lock.lock();
         try {
-            lock.lock();
             return runningServices.get(serviceName);
         } finally {
             lock.unlock();
@@ -142,9 +170,13 @@ public class RulesFrontendImpl implements RulesFrontend {
 
         log.debug("Getting value from service with name='{}', fieldName='{}'.", serviceName, fieldName);
 
+        return underReadLock(() -> getValueLocked(serviceName, fieldName));
+    }
+
+    private Object getValueLocked(String serviceName, String fieldName) throws MethodInvocationException {
         Object result = null;
 
-        var service = getService(serviceName);
+        var service = runningServices.get(serviceName);
         if (service != null) {
             try {
                 var serviceMethod = service.getServiceBean().getClass().getMethod(ClassUtils.getter(fieldName));
