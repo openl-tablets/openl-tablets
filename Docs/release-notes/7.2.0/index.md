@@ -806,6 +806,8 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
   input of a table traced since in another project or window.
 * Writing a simple spreadsheet whose steps stand across the columns through the API no longer laid them out down the
   rows.
+* Writing a spreadsheet through the API with fewer cells than its steps and columns was answered with 500 instead of
+  400.
 
 ### OpenL Rule Services
 

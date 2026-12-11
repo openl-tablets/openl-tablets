@@ -3,6 +3,7 @@ package org.openl.studio.projects.service.tables.write;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Objects;
+import java.util.stream.IntStream;
 
 import org.openl.rules.lang.xls.IXlsTableNames;
 import org.openl.rules.lang.xls.types.meta.MetaInfoWriter;
@@ -57,6 +58,7 @@ class SpreadsheetTableWriter extends ExecutableTableWriter<SpreadsheetView> {
      */
     @Override
     protected void updateBusinessBody(SpreadsheetView tableView) {
+        requireCellsFor(tableView);
         var tableBody = getGridTable(IXlsTableNames.VIEW_BUSINESS);
 
         final var headerRowIndex = 0;
@@ -85,6 +87,24 @@ class SpreadsheetTableWriter extends ExecutableTableWriter<SpreadsheetView> {
             // clean up removed columns and steps
             removeColumnsFrom(tableBody, tableView.columns.size() + FIRST_DATA_COL_IDX);
             removeRowsFrom(tableBody, tableView.rows.size() + firstStepRowIndex);
+        }
+    }
+
+    /**
+     * Verifies before anything is written that the cells hold a row for each step and a cell for each column.
+     *
+     * @throws BadRequestException if a row of cells or a cell is left out
+     */
+    private static void requireCellsFor(SpreadsheetView tableView) {
+        var cells = tableView.cells;
+        var columns = tableView.columns.size();
+        var steps = tableView.rows.size();
+        var given = steps == 0 || cells != null && cells.length >= steps && IntStream.range(0, steps)
+                .mapToObj(step -> cells[step])
+                .allMatch(row -> row != null && row.length >= columns
+                        && Arrays.stream(row, 0, columns).allMatch(Objects::nonNull));
+        if (!given) {
+            throw new BadRequestException("spreadsheet.cells.mismatch.message");
         }
     }
 

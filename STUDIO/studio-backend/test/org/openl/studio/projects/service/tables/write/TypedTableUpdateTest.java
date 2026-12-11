@@ -1,6 +1,7 @@
 package org.openl.studio.projects.service.tables.write;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import java.nio.file.Path;
 import java.util.Arrays;
@@ -11,6 +12,7 @@ import org.apache.poi.ss.util.CellRangeAddress;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
+import org.openl.studio.common.exception.BadRequestException;
 import org.openl.studio.projects.model.tables.ArgumentView;
 import org.openl.studio.projects.model.tables.DataHeaderView;
 import org.openl.studio.projects.model.tables.DataRowView;
@@ -70,6 +72,41 @@ class TypedTableUpdateTest {
                 row("Spreadsheet String Total()", null),
                 row("Step", "X"),
                 row("A", "e")), rawSource(project));
+    }
+
+    @Test
+    void refusesASpreadsheetWhoseCellsLeaveOutAStepOrAColumn() throws Exception {
+        var project = project("cells", new String[][]{
+                {"Spreadsheet String Total()", null, null},
+                {"Step", "X", "Y"},
+                {"A", "a", "b"}});
+        var rows = List.of(SpreadsheetRowView.builder().name("A").build(),
+                SpreadsheetRowView.builder().name("B").build());
+        var columns = List.of(SpreadsheetColumnView.builder().name("X").build(),
+                SpreadsheetColumnView.builder().name("Y").build());
+        var cell = SpreadsheetCellView.builder().value("e").build();
+
+        for (var cells : List.of(new SpreadsheetCellView[][]{{cell, cell}},
+                new SpreadsheetCellView[][]{{cell, cell}, {cell}},
+                new SpreadsheetCellView[][]{{cell, cell}, {cell, null}},
+                new SpreadsheetCellView[][]{{cell, cell}, null})) {
+            var writer = new SpreadsheetTableWriter(TableTestProjects.onlyTable(project));
+            var view = SpreadsheetView.builder()
+                    .name("Total")
+                    .returnType("String")
+                    .rows(rows)
+                    .columns(columns)
+                    .cells(cells)
+                    .build();
+
+            var refused = assertThrows(BadRequestException.class, () -> writer.write(view));
+
+            assertEquals("openl.error.400.spreadsheet.cells.mismatch.message", refused.getErrorCode());
+        }
+        assertEquals(List.of(
+                row("Spreadsheet String Total()", null, null),
+                row("Step", "X", "Y"),
+                row("A", "a", "b")), rawSource(project));
     }
 
     @Test
