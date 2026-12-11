@@ -479,7 +479,7 @@ public class FileSystemRepository implements Repository, IgnoringRepository, Clo
 
     private static void deleteFile(Path file) throws IOException {
         try {
-            Files.delete(file);
+            Files.deleteIfExists(file);
         } catch (FileSystemException e) {
             throw locked(e);
         }
@@ -732,18 +732,18 @@ public class FileSystemRepository implements Repository, IgnoringRepository, Clo
         return Files.exists(folder) ? getFileData(folder) : null;
     }
 
-    /** Writes a file a change gives content, and deletes one it gives none. */
+    /** Writes a file a change gives content, and deletes one it gives none, unless it is gone already. */
     private static void apply(FileItem change, Path file) throws IOException {
-        Files.createDirectories(file.getParent());
         var stream = change.getStream();
-        if (stream != null) {
-            replace(stream, file);
-            var modifiedAt = change.getData().getModifiedAt();
-            if (modifiedAt != null) {
-                Files.setLastModifiedTime(file, fromMillis(modifiedAt.getTime()));
-            }
-        } else {
+        if (stream == null) {
             deleteFile(file);
+            return;
+        }
+        Files.createDirectories(file.getParent());
+        replace(stream, file);
+        var modifiedAt = change.getData().getModifiedAt();
+        if (modifiedAt != null) {
+            Files.setLastModifiedTime(file, fromMillis(modifiedAt.getTime()));
         }
     }
 

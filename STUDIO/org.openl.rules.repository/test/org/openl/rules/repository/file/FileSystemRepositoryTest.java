@@ -66,6 +66,23 @@ class FileSystemRepositoryTest {
         assertNull(repo.readHistory("absent.xml", null));
     }
 
+    /** A change that deletes a file another program has deleted already finds nothing to do, as Git does. */
+    @Test
+    void aFolderSaveDeletingAFileThatIsGoneSavesTheRest() throws IOException {
+        var repo = new FileSystemRepository();
+        repo.setRoot(tmpDir);
+        repo.initialize();
+        assertSave(repo, "project/rules.xml", "<project/>");
+        var project = fileData("project");
+        try (var gone = new FileItem(fileData("project/old/Gone.xlsx"), null);
+             var kept = new FileItem(fileData("project/Rates.xlsx"), new ByteArrayInputStream("rates".getBytes()))) {
+            assertNotNull(repo.save(project, List.of(gone, kept), ChangesetType.DIFF));
+        }
+
+        assertRead(repo, "project/Rates.xlsx", "rates");
+        assertFalse(Files.exists(tmpDir.resolve("project/old")));
+    }
+
     /**
      * A file the file system refuses to change is reported by its name, and stays as it is. Its folder is made
      * read-only here: on Windows a file Excel holds open is refused the same way. A file of such a folder is still

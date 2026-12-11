@@ -680,6 +680,8 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
 * Fixed a NullPointerException when the history of a project was shown on a Git branch that another user had deleted.
 * Fixed the history of a JDBC or JNDI repository naming the author and the comment of the last save instead of those of
   the deletion.
+* Fixed saving a project of a local repository failing with NoSuchFileException when the save deleted a file another
+  program had deleted already.
 
 ### OpenL Rule Services
 
