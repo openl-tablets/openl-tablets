@@ -8,6 +8,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.IOException;
 import java.util.List;
+import java.util.Locale;
 import java.util.Optional;
 import java.util.Set;
 
@@ -664,6 +665,20 @@ class OpenAPIConverterTest {
                         .stream()
                         .map(p -> p.getFormattedName() + " " + p.getType().getSimpleName())
                         .toList());
+    }
+
+    @Test
+    void readsWhereAParameterGoesWhateverTheLocale() throws IOException {
+        var defaultLocale = Locale.getDefault();
+        Locale.setDefault(Locale.forLanguageTag("tr"));
+        try {
+            var pm = converter.extractProjectModel("test.converter/problems/cookie_parameter.json");
+
+            var spreadsheet = findSpreadsheetByName(pm.getSpreadsheetResultModels(), "greet");
+            assertEquals(InputParameter.In.COOKIE, findInputParameter(spreadsheet.getParameters(), "session").getIn());
+        } finally {
+            Locale.setDefault(defaultLocale);
+        }
     }
 
     private SpreadsheetModel findSpreadsheetByName(final List<SpreadsheetModel> spreadsheetResultModels,

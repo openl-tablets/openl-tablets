@@ -840,6 +840,8 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
   formula instead of being computed back to the formula's value.
 * Fixed a project creation from an OpenAPI file failing with an internal error when the file refers to a schema it does
   not declare; such a type is read as Object.
+* Fixed a project creation from an OpenAPI file failing on a cookie parameter when the server runs with a Turkish or
+  Azerbaijani locale.
 
 ### OpenL Rule Services
 

@@ -8,6 +8,7 @@ import java.util.Collection;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
@@ -698,8 +699,7 @@ public final class OpenLOpenAPIUtils {
                 normalizeName(p.getName()),
                 p.getName());
         Optional.ofNullable(p.getIn())
-                .map(String::toUpperCase)
-                .map(InputParameter.In::valueOf)
+                .map(in -> InputParameter.In.valueOf(in.toUpperCase(Locale.ROOT)))
                 .ifPresent(parameterModel::setIn);
         return parameterModel;
     }
