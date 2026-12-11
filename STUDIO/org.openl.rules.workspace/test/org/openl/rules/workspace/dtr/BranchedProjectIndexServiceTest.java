@@ -31,6 +31,8 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.ExecutionException;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
 import java.util.concurrent.atomic.AtomicInteger;
@@ -733,6 +735,34 @@ class BranchedProjectIndexServiceTest {
             assertEquals("feature-3",
                     Objects.requireNonNull(snapshot.branches().get("feature")).status().lastCommitRevision());
             assertEquals(3, repository.scanCount("feature"));
+        }
+    }
+
+    /** A change told while the indexing pass ends is indexed, whenever it comes. */
+    @Test
+    void indexesAChangeToldWhileThePassEnds() throws Exception {
+        var repository = new TestBranchRepository();
+        repository.put("main", "main-1", "tree-main", NOW);
+        repository.put("feature", "feature-1", "tree-1", NOW, "DESIGN/Project");
+
+        try (var service = new BranchedProjectIndexService()) {
+            await(register(service, repository));
+            try (var tellers = Executors.newFixedThreadPool(4)) {
+                var told = new ArrayList<Future<?>>();
+                for (var teller = 0; teller < 4; teller++) {
+                    told.add(tellers.submit(() -> {
+                        for (var i = 0; i < 5_000; i++) {
+                            service.invalidateBranch("design", "feature")
+                                    .toCompletableFuture()
+                                    .get(5, TimeUnit.SECONDS);
+                        }
+                        return null;
+                    }));
+                }
+                for (var future : told) {
+                    future.get();
+                }
+            }
         }
     }
 

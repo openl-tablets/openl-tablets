@@ -650,6 +650,8 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
   MCP client that had stayed connected since before it was added.
 * Fixed requests reading the default settings, or all settings lost until a restart after a failed save, while the
   administrator saved the settings.
+* Fixed a save or a branch change that sometimes waited a long time and then left the projects of the branch out of
+  date.
 
 ### OpenL Rule Services
 

@@ -463,25 +463,31 @@ public final class BranchedProjectIndexService implements AutoCloseable {
         }
 
         private void run() {
+            var ended = false;
             try {
                 index();
+                ended = true;
             } finally {
-                // Whatever ended the pass, the coordinator must not stay marked as running: a later
+                // Whatever broke the pass, the coordinator must not stay marked as running: a later
                 // invalidation has to be able to schedule it again.
-                synchronized (monitor) {
-                    scheduled = false;
+                if (!ended) {
+                    synchronized (monitor) {
+                        scheduled = false;
+                    }
                 }
             }
         }
 
+        /**
+         * Builds the snapshots until no change waits. The pass is marked as ended together with finding no change
+         * waits, so a change told right after is scheduled anew rather than left for a pass that has ended.
+         */
         private void index() {
             while (true) {
                 Work work;
                 synchronized (monitor) {
-                    if (stopped || abandoned()) {
-                        return;
-                    }
-                    if (!dirtyRepository && dirtyBranches.isEmpty()) {
+                    if (stopped || abandoned() || !dirtyRepository && dirtyBranches.isEmpty()) {
+                        scheduled = false;
                         return;
                     }
                     work = new Work(Set.copyOf(dirtyBranches), invalidationSequence);
