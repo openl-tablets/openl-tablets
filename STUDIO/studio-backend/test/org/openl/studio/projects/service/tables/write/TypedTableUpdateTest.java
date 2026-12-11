@@ -15,6 +15,7 @@ import org.openl.studio.projects.model.tables.ArgumentView;
 import org.openl.studio.projects.model.tables.DataHeaderView;
 import org.openl.studio.projects.model.tables.DataRowView;
 import org.openl.studio.projects.model.tables.DataView;
+import org.openl.studio.projects.model.tables.LookupAppend;
 import org.openl.studio.projects.model.tables.LookupHeaderView;
 import org.openl.studio.projects.model.tables.LookupView;
 import org.openl.studio.projects.model.tables.SimpleRuleHeaderView;
@@ -147,6 +148,32 @@ class TypedTableUpdateTest {
 
         assertEquals(List.of(row("Data String names"), row((String) null), row("this"), row("Name"), row("BMW"),
                 row("Kia")), rawSource(project));
+    }
+
+    @Test
+    void appendsARowUnderTheColumnsOfALookupGroup() throws Exception {
+        var project = tempDir.resolve("lookupAppend");
+        TableTestProjects.projectModel(project, "Rules", sheet -> {
+            TableTestProjects.row(sheet, 1, 1, "SmartLookup String Price(String make, String year)");
+            TableTestProjects.row(sheet, 2, 1, "make", "year", "year");
+            TableTestProjects.row(sheet, 3, 1, "make", "2020", "2021");
+            TableTestProjects.row(sheet, 4, 1, "Audi", "100", "110");
+            sheet.addMergedRegion(new CellRangeAddress(1, 1, 1, 3));
+            sheet.addMergedRegion(new CellRangeAddress(2, 3, 1, 1));
+            sheet.addMergedRegion(new CellRangeAddress(2, 2, 2, 3));
+        });
+        var year = new LinkedHashMap<String, Object>();
+        year.put("2020", "200");
+        year.put("2021", "210");
+        var rule = new LinkedHashMap<String, Object>();
+        rule.put("make", "BMW");
+        rule.put("year", year);
+        var appended = new LookupAppend();
+        appended.setRows(List.of(rule));
+
+        new LookupWriter(TableTestProjects.onlyTable(project)).append(appended);
+
+        assertEquals(row("BMW", "200", "210"), rawSource(project).getLast());
     }
 
     private Path project(String name, String[][] grid) throws Exception {
