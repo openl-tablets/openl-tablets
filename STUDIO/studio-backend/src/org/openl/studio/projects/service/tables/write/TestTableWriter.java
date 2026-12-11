@@ -33,11 +33,20 @@ class TestTableWriter extends AbstractDataTableWriter<TestView> {
         if (StringUtils.isNotBlank(tableView.testedTableName)) {
             header.append(' ').append(tableView.testedTableName);
         }
-        if (StringUtils.isNotBlank(tableView.name)) {
+        if (StringUtils.isNotBlank(tableView.name) && !keepsNoName(tableView)) {
             header.append(' ').append(tableView.name);
         }
         createOrUpdateCell(getGridTable(), buildCellKey(0, 0), header.toString());
         mergeHeader(tableView);
+    }
+
+    /**
+     * Whether the table written over gives no name of its own, and the view keeps the name read for it. Such a table
+     * reads as named after the table it tests, and stays without a name.
+     */
+    private boolean keepsNoName(TestView tableView) {
+        return isUpdateMode() && tableView.name.equals(tableView.testedTableName)
+                && table.getSyntaxNode().getHeader().getSourceString().strip().split("\\s+").length < 3;
     }
 
     /**

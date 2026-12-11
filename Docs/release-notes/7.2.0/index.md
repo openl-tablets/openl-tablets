@@ -814,6 +814,7 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
   with Steps and Value.
 * SimpleRules, SmartRules and lookup tables with two columns titled alike are read through the API as a grid, so a write
   no longer puts the value of one of them in both.
+* Writing a test table without a name through the API no longer named it after the table it tests.
 
 ### OpenL Rule Services
 

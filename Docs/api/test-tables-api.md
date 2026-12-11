@@ -49,7 +49,8 @@ Coverage Form Data  Number Of Employees   Area     Expected Premium
 ```
 
 - **Header** — `Test <testedTableName> <name>`. `testedTableName` is the second word of the header, and the `name`
-  is the third word, which may be absent.
+  is the third word, which may be absent. A header without it reads with the `name` of the tested table, and a
+  write that keeps that `name` leaves the header without one.
 - **First row** — the field names: the input fields of the tested table and `_res_` for the expected result.
 - **Foreign keys** — a second row, which exists only when a cell of the row starts with `>`.
 - **Display names** — the row under the field names, or under the foreign keys.

@@ -2,6 +2,7 @@ package org.openl.studio.projects.service.tables.write;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.nio.file.Path;
 import java.util.Arrays;
@@ -36,6 +37,7 @@ import org.openl.studio.projects.service.tables.read.LookupTableReader;
 import org.openl.studio.projects.service.tables.read.SimpleRulesTableReader;
 import org.openl.studio.projects.service.tables.read.SimpleSpreadsheetReader;
 import org.openl.studio.projects.service.tables.read.SmartRulesTableReader;
+import org.openl.studio.projects.service.tables.read.TestTableReader;
 
 /**
  * A table written through the view of its type ends up holding what the view holds: the parts the view no longer
@@ -127,6 +129,27 @@ class TypedTableUpdateTest {
                 row("Spreadsheet String Total()", null, null, null),
                 row("Step", "A", "B", "C"),
                 row("Value", "a", "b", "c")), rawSource(project));
+    }
+
+    @Test
+    void keepsATestTableWithoutANameWithoutOne() throws Exception {
+        var project = project("unnamedTest", new String[][]{
+                {"Spreadsheet String Total()", null},
+                {"Step", "Value"},
+                {"A", "a"},
+                {null, null},
+                {"Test Total", null},
+                {"_res_.$Value$A", null},
+                {"A", null},
+                {"a", null}});
+        var table = TableTestProjects.tableHeaded(TableTestProjects.projectModel(project), "Test Total");
+
+        new TestTableWriter(table).write(new TestTableReader().read(table));
+
+        var headers = TableTestProjects.projectModel(project).getAllTableSyntaxNodes().stream()
+                .map(node -> node.getGridTable().getCell(0, 0).getStringValue())
+                .toList();
+        assertTrue(headers.contains("Test Total"), headers::toString);
     }
 
     @Test
