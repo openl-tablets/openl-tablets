@@ -10,7 +10,6 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Map.Entry;
-import java.util.Objects;
 import java.util.Set;
 import java.util.regex.Pattern;
 
@@ -424,28 +423,39 @@ public final class OpenLFuzzyUtils {
         for (var k = 0; k < sourceTokens.length; k++) {
             sm[k] = TOKENS_STRONG_MATCH.contains(sourceTokens[k]);
         }
+        // The tokens share most of their words, so the similarities of a word are computed once
+        var similaritiesOfWords = new HashMap<String, double[]>();
         for (var i = 0; i < tokensList.length; i++) {
+            var tokenWords = tokensList[i];
             for (var k = 0; k < sourceTokens.length; k++) {
-                distances[i][k] = getDistances(sourceTokens[k], sm[k], tokensList[i]);
+                distances[i][k] = new double[tokenWords.length];
+            }
+            for (var q = 0; q < tokenWords.length; q++) {
+                var similarities = similaritiesOfWords.computeIfAbsent(tokenWords[q],
+                        word -> getSimilarities(sourceTokens, sm, word));
+                for (var k = 0; k < sourceTokens.length; k++) {
+                    distances[i][k][q] = similarities[k];
+                }
             }
         }
         return distances;
     }
 
     /**
-     * Returns the similarity of the source token to each word of the token. A strong match word is similar only when
-     * it is equal.
+     * Returns the similarity of each source token to the word of a token. A strong match word is similar only when it
+     * is equal.
      */
-    private static double[] getDistances(String sourceToken, boolean strongMatch, String[] tokenWords) {
-        double[] w = new double[tokenWords.length];
-        for (var q = 0; q < tokenWords.length; q++) {
-            if (strongMatch || TOKENS_STRONG_MATCH.contains(tokenWords[q])) {
-                w[q] = Objects.equals(sourceToken, tokenWords[q]) ? 1.0d : 0d;
+    private static double[] getSimilarities(String[] sourceTokens, boolean[] strongMatch, String tokenWord) {
+        var strongMatchWord = TOKENS_STRONG_MATCH.contains(tokenWord);
+        var similarities = new double[sourceTokens.length];
+        for (var k = 0; k < sourceTokens.length; k++) {
+            if (strongMatch[k] || strongMatchWord) {
+                similarities[k] = sourceTokens[k].equals(tokenWord) ? 1.0d : 0d;
             } else {
-                w[q] = StringUtils.getJaroWinklerDistance(sourceToken, tokenWords[q]);
+                similarities[k] = StringUtils.getJaroWinklerDistance(sourceTokens[k], tokenWord);
             }
         }
-        return w;
+        return similarities;
     }
 
     /**
