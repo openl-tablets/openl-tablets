@@ -1,7 +1,6 @@
 package org.openl.rules.openapi.impl;
 
 import java.lang.annotation.Annotation;
-import java.lang.reflect.Array;
 import java.util.List;
 import java.util.Objects;
 import java.util.stream.Stream;
@@ -263,9 +262,8 @@ public class OpenAPIJavaClassGenerator {
     static String resolveType(TypeInfo typeInfo) {
         if (typeInfo.getType() == TypeInfo.Type.DATATYPE) {
             Class<?> type = DEFAULT_DATATYPE_CLASS;
-            if (typeInfo.getDimension() > 0) {
-                int[] dimensions = new int[typeInfo.getDimension()];
-                type = Array.newInstance(type, dimensions).getClass();
+            for (var i = 0; i < typeInfo.getDimension(); i++) {
+                type = type.arrayType();
             }
             return type.getName();
         }
