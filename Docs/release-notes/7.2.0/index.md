@@ -244,6 +244,8 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
   a wrong value, and marked the whole row of a duplicate constant instead of its name.
 * Fixed the error about a property that a table or a properties level cannot define marking the whole table instead of
   the cell that names the property.
+* Fixed the messages about a Datatype field that its parent type declares too marking the whole table instead of the
+  cell that names the field.
 
 ### Server Locale and Charset
 

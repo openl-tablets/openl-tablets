@@ -1154,22 +1154,28 @@ public class DatatypeTableBoundNode implements IMemberBoundNode {
         return parentOpenClass;
     }
 
+    /** Checks the fields declared by the parent class too: each one is reported on the cell that names it. */
     private void validateInheritedFieldsDuplication(final IBindingContext cxt) {
         final var superClass = dataType.getSuperClass();
-        if (superClass != null) {
-            for (final IOpenField field : dataType.getDeclaredFields()) {
-                var fieldInParent = superClass.getField(field.getName());
-                if (fieldInParent != null) {
-                    if (Objects.equals(fieldInParent.getType(), field.getType())) {
-                        BindHelper.processWarn("Field '%s' is already declared in parent class '%s'.".formatted(
-                                field.getName(),
-                                fieldInParent.getDeclaringClass().getDisplayName(0)), tableSyntaxNode, cxt);
-                    } else {
-                        var errorMessage = "Field '%s' is already declared in class '%s' with another type.".formatted(
-                                field.getName(),
-                                fieldInParent.getDeclaringClass().getDisplayName(0));
-                        BindHelper.processError(errorMessage, tableSyntaxNode, cxt);
-                    }
+        if (superClass == null) {
+            return;
+        }
+        var nameColumn = columnTitlesOrder.getOrDefault(NAME_COLUMN_TITLE, 1);
+        for (var row = 0; row < rowFields.length; row++) {
+            var field = rowFields[row];
+            var fieldInParent = field == null ? null : superClass.getField(field.getName());
+            if (fieldInParent != null) {
+                var nameCell = getCellSource(table.getRow(row), cxt, nameColumn);
+                var parentName = fieldInParent.getDeclaringClass().getDisplayName(0);
+                if (Objects.equals(fieldInParent.getType(), field.getType())) {
+                    var message = "Field '%s' is already declared in parent class '%s'.".formatted(field.getName(),
+                            parentName);
+                    BindHelper.processWarn(message, new IdentifierNode(null, null, field.getName(), nameCell), cxt);
+                } else {
+                    var errorMessage = "Field '%s' is already declared in class '%s' with another type.".formatted(
+                            field.getName(),
+                            parentName);
+                    BindHelper.processError(errorMessage, nameCell, cxt);
                 }
             }
         }

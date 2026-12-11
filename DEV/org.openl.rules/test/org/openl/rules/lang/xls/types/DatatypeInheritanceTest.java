@@ -43,26 +43,23 @@ class DatatypeInheritanceTest extends BaseOpenlBuilderHelper {
 
     @Test
     void testWarning() {
-        var wasFound = false;
-        for (OpenLMessage message : getCompiledOpenClass().getAllMessages()) {
-            if (message.getSeverity() == Severity.WARN && message.getSummary()
-                    .equals("Field 'field1' is already declared in parent class 'ParentType'.")) {
-                wasFound = true;
-            }
-        }
-        assertTrue(wasFound);
+        var message = findMessage(Severity.WARN, "Field 'field1' is already declared in parent class 'ParentType'.");
+        assertTrue(message.getSourceLocation().endsWith("?sheet=Types&cell=C13"), message::getSourceLocation);
     }
 
     @Test
     void testError() {
-        var wasFound = false;
-        for (OpenLMessage message : getCompiledOpenClass().getAllMessages()) {
-            if (message.getSeverity() == Severity.ERROR && message.getSummary()
-                    .equals("Field 'field1' is already declared in class 'ParentType' with another type.")) {
-                wasFound = true;
-            }
-        }
-        assertTrue(wasFound);
+        var message = findMessage(Severity.ERROR,
+                "Field 'field1' is already declared in class 'ParentType' with another type.");
+        assertTrue(message.getSourceLocation().endsWith("?sheet=Types&cell=C25"), message::getSourceLocation);
+    }
+
+    private OpenLMessage findMessage(Severity severity, String summary) {
+        return getCompiledOpenClass().getAllMessages()
+                .stream()
+                .filter(message -> message.getSeverity() == severity && message.getSummary().equals(summary))
+                .findFirst()
+                .orElseThrow(() -> new AssertionError("No message: " + summary));
     }
 
     @Test
