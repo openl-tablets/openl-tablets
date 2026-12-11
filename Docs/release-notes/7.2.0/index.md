@@ -238,6 +238,7 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
   moved forward by the skipped hour.
 * Fixed a project hanging on open or deploy when a path or method pattern of its rules.xml has many * wildcards.
 * Fixed a project hanging on compilation when a dependency it names in an Environment table has many * wildcards.
+* Fixed the error of a Test, Run or Properties table without a body calling it a 'Data' table.
 
 ### Server Locale and Charset
 

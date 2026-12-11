@@ -192,6 +192,16 @@ public class DataNodeBinder extends AXlsTableBinder {
         return parsedHeader1.toArray(new IdentifierNode[]{});
     }
 
+    /** The kind of a table filled as data, as its header names it. */
+    private static String kindOf(TableSyntaxNode tableSyntaxNode) {
+        return switch (tableSyntaxNode.getNodeType()) {
+            case XLS_TEST_METHOD -> IXlsTableNames.TEST_TABLE;
+            case XLS_RUN_METHOD -> IXlsTableNames.RUN_TABLE;
+            case XLS_PROPERTIES -> IXlsTableNames.PROPERTY_TABLE;
+            case null, default -> IXlsTableNames.DATA_TABLE;
+        };
+    }
+
     /**
      * Populate the <code>ITable</code> with data from <code>ILogicalTable</code>.
      *
@@ -213,8 +223,9 @@ public class DataNodeBinder extends AXlsTableBinder {
                              boolean hasColumnTitleRow) throws OpenLCompilationException {
 
         if (tableBody == null) {
-            var message = "There is no body in 'Data' table.";
-            throw SyntaxNodeExceptionUtils.createError(message, tableToProcess.getTableSyntaxNode());
+            var tableSyntaxNode = tableToProcess.getTableSyntaxNode();
+            var message = "There is no body in '%s' table.".formatted(kindOf(tableSyntaxNode));
+            throw SyntaxNodeExceptionUtils.createError(message, tableSyntaxNode);
         }
         ILogicalTable horizDataTableBody = DataTableBindHelper.getHorizontalTable(tableBody, tableType);
         if (horizDataTableBody.getHeight() > 1) {
