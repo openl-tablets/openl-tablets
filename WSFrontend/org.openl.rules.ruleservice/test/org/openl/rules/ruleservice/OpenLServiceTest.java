@@ -7,18 +7,23 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
 
 import java.util.Arrays;
 import java.util.List;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.function.Executable;
 import org.junitpioneer.jupiter.SetSystemProperty;
+import org.springframework.context.ConfigurableApplicationContext;
 
 import org.openl.rules.common.impl.CommonVersionImpl;
 import org.openl.rules.ruleservice.core.DeploymentDescription;
 import org.openl.rules.ruleservice.core.OpenLService.OpenLServiceBuilder;
+import org.openl.rules.ruleservice.core.ServiceInvocationAdvice;
 import org.openl.rules.ruleservice.simple.RulesFrontendImpl;
 
 class OpenLServiceTest {
@@ -63,6 +68,33 @@ class OpenLServiceTest {
         }
         assertEquals("{\"result\":null,\"error\":{\"message\":\"Service 'failed' has failed to initialize.\","
                 + "\"type\":\"SYSTEM\"}}", OpenLService.tryJSON("failed", "hello", null));
+        OpenLService.rulesFrontend.set(null);
+    }
+
+    /** A service of a rule with a primitive parameter. */
+    public static class Calculator {
+        public String calculate(int amount, String currency) {
+            return amount + " " + currency;
+        }
+    }
+
+    @Test
+    void callJsonWithoutAPrimitiveArgument() throws Exception {
+        var context = mock(ConfigurableApplicationContext.class);
+        when(context.getBean(ServiceInvocationAdvice.OBJECT_MAPPER_ID, ObjectMapper.class)).thenReturn(new ObjectMapper());
+        var service = mock(org.openl.rules.ruleservice.core.OpenLService.class);
+        when(service.getName()).thenReturn("calculator");
+        when(service.getServiceBean()).thenReturn(new Calculator());
+        when(service.getServiceContext()).thenReturn(context);
+        var frontend = new RulesFrontendImpl();
+        frontend.registerService(service);
+        OpenLService.rulesFrontend.set(frontend);
+
+        assertEquals("0 EUR", OpenLService.callJSON("calculator", "calculate", "{\"currency\":\"EUR\"}"));
+        assertEquals("0 null", OpenLService.callJSON("calculator", "calculate", null));
+        assertEquals("{\"result\":\"0 null\",\"error\":null}", OpenLService.tryJSON("calculator", "calculate", "{}"));
+        assertEquals("0 null", OpenLService.callJSONArgs("calculator", "calculate", null, null));
+        assertEquals("7 \"EUR\"", OpenLService.callJSONArgs("calculator", "calculate", "7", "\"EUR\""));
         OpenLService.rulesFrontend.set(null);
     }
 

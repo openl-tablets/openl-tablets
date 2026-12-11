@@ -802,6 +802,8 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
   without spaces, such as foo,*; it now loads all deployments, as foo, * did.
 * Fixed a POST request without a body answering 500 with a NullPointerException for a rule of several parameters one of
   which is a primitive, such as int; the empty body is read as an empty JSON object, as {} is.
+* Fixed OpenLService.callJSON, tryJSON and callJSONArgs failing with a NullPointerException when no value was given for
+  a primitive parameter, such as int, of a rule with several parameters; the parameter is read as JSON null, which is 0.
 
 ### OpenL Maven Plugin
 

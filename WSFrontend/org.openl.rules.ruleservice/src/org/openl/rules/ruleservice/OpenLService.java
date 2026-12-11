@@ -11,6 +11,7 @@ import com.fasterxml.jackson.core.JsonParseException;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.core.io.JsonStringEncoder;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.node.NullNode;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import org.jspecify.annotations.Nullable;
@@ -132,24 +133,23 @@ public final class OpenLService {
     /**
      * Reads the arguments of the method from JSON: the whole JSON is the only argument of a single-parameter method,
      * otherwise each argument is the JSON property named as the parameter.
+     *
+     * <p>An argument that is absent, as all are without JSON, is read from JSON {@code null}: {@code null}, and zero or
+     * {@code false} for a primitive.
      */
     private static Object[] readArguments(Method caller,
                                           @Nullable String json,
                                           ObjectMapper mapper) throws JsonProcessingException {
-        var args = new Object[caller.getParameterCount()];
-        if (json != null) {
-            if (caller.getParameterCount() == 1) {
-                Class<?> type = caller.getParameterTypes()[0];
-                args[0] = type.isAssignableFrom(String.class) ? json : mapper.readValue(json, type);
-            } else {
-                var tree = mapper.readTree(json);
-                for (var i = 0; i < caller.getParameterCount(); i++) {
-                    var parameter = caller.getParameters()[i];
-                    var name = parameter.getName();
-                    var type = parameter.getType();
-                    var node = tree.get(name);
-                    args[i] = mapper.treeToValue(node, type);
-                }
+        var parameters = caller.getParameters();
+        var args = new Object[parameters.length];
+        if (json != null && parameters.length == 1) {
+            Class<?> type = parameters[0].getType();
+            args[0] = type.isAssignableFrom(String.class) ? json : mapper.readValue(json, type);
+        } else {
+            var tree = json != null ? mapper.readTree(json) : NullNode.getInstance();
+            for (var i = 0; i < parameters.length; i++) {
+                var node = tree.get(parameters[i].getName());
+                args[i] = mapper.treeToValue(node != null ? node : NullNode.getInstance(), parameters[i].getType());
             }
         }
         return args;
@@ -231,7 +231,12 @@ public final class OpenLService {
         var mapper = service.getServiceContext().getBean(ServiceInvocationAdvice.OBJECT_MAPPER_ID, ObjectMapper.class);
         for (var i = 0; i < argsCount; i++) {
             Class<?> type = caller.getParameterTypes()[i];
-            args[i] = json[i] == null || String.class.isAssignableFrom(type) ? json[i] : mapper.readValue(json[i], type);
+            if (json[i] == null) {
+                // null, and zero or false for a primitive
+                args[i] = mapper.treeToValue(NullNode.getInstance(), type);
+            } else {
+                args[i] = String.class.isAssignableFrom(type) ? json[i] : mapper.readValue(json[i], type);
+            }
         }
         var result = caller.invoke(instance, args);
         return result == null || result instanceof String ? (String) result : mapper.writeValueAsString(result);
