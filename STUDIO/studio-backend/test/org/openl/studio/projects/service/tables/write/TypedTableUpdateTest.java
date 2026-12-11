@@ -125,8 +125,27 @@ class TypedTableUpdateTest {
 
         assertEquals(List.of(
                 row("Spreadsheet String Total()", null, null, null),
-                row("Steps", "A", "B", "C"),
+                row("Step", "A", "B", "C"),
                 row("Value", "a", "b", "c")), rawSource(project));
+    }
+
+    @Test
+    void keepsTheTitlesASimpleSpreadsheetGivesItsSteps() throws Exception {
+        var project = project("titles", new String[][]{
+                {"Spreadsheet String Total()", null},
+                {"Step", "Formula"},
+                {"A", "a"}});
+
+        new SimpleSpreadsheetTableWriter(TableTestProjects.onlyTable(project)).write(SimpleSpreadsheetView.builder()
+                .name("Total")
+                .returnType("String")
+                .steps(List.of(step("A", "b")))
+                .build());
+
+        assertEquals(List.of(
+                row("Spreadsheet String Total()", null),
+                row("Step", "Formula"),
+                row("A", "b")), rawSource(project));
     }
 
     @Test

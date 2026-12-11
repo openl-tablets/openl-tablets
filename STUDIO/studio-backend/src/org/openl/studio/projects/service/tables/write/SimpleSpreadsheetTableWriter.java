@@ -4,6 +4,7 @@ package org.openl.studio.projects.service.tables.write;
 import org.openl.rules.lang.xls.IXlsTableNames;
 import org.openl.rules.lang.xls.XlsNodeTypes;
 import org.openl.rules.lang.xls.types.meta.MetaInfoWriter;
+import org.openl.rules.table.CellKey;
 import org.openl.rules.table.GridRegionUtils;
 import org.openl.rules.table.IGridTable;
 import org.openl.rules.table.IOpenLTable;
@@ -41,15 +42,18 @@ class SimpleSpreadsheetTableWriter extends ExecutableTableWriter<SimpleSpreadshe
 
     /**
      * Writes the steps one to a row, or one to a column in a table that already lays them out across the columns.
+     *
+     * <p>The titles of the names and of the values are kept as the table gives them; a table that gives none is
+     * titled {@code Steps} and {@code Value}.
      */
     @Override
     protected void updateBusinessBody(SimpleSpreadsheetView tableView) {
         var tableBody = getGridTable(IXlsTableNames.VIEW_BUSINESS);
         var across = isAcross(tableBody);
 
-        var line = 0;
-        write(tableBody, across, line, "Steps", "Value");
-        line++;
+        writeTitle(tableBody, across, STEP_NAME_COLUMN, "Steps");
+        writeTitle(tableBody, across, STEP_VALUE_COLUMN, "Value");
+        var line = 1;
         for (var step : tableView.steps) {
             write(tableBody, across, line, step);
             line++;
@@ -90,10 +94,23 @@ class SimpleSpreadsheetTableWriter extends ExecutableTableWriter<SimpleSpreadshe
 
     /** Writes the name and the value of a line: a row, or a column when the steps stand across the columns. */
     private void write(IGridTable tableBody, boolean across, int line, String name, Object value) {
-        createOrUpdateCell(tableBody, across ? buildCellKey(line, STEP_NAME_COLUMN)
-                : buildCellKey(STEP_NAME_COLUMN, line), name);
-        createOrUpdateCell(tableBody, across ? buildCellKey(line, STEP_VALUE_COLUMN)
-                : buildCellKey(STEP_VALUE_COLUMN, line), value);
+        createOrUpdateCell(tableBody, keyOf(across, line, STEP_NAME_COLUMN), name);
+        createOrUpdateCell(tableBody, keyOf(across, line, STEP_VALUE_COLUMN), value);
+    }
+
+    /** Writes the title of the names or of the values, unless the table already gives it a title of its own. */
+    private void writeTitle(IGridTable tableBody, boolean across, int column, String title) {
+        var key = keyOf(across, 0, column);
+        var titled = isUpdateMode() && key.getRow() < tableBody.getHeight() && key.getColumn() < tableBody.getWidth()
+                && StringUtils.isNotBlank(tableBody.getCell(key.getColumn(), key.getRow()).getStringValue());
+        if (!titled) {
+            createOrUpdateCell(tableBody, key, title);
+        }
+    }
+
+    /** Where a line keeps its name or its value: a row, or a column when the steps stand across the columns. */
+    private CellKey keyOf(boolean across, int line, int column) {
+        return across ? buildCellKey(line, column) : buildCellKey(column, line);
     }
 
     public static String createStep(String name, String type) {

@@ -810,6 +810,8 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
   400.
 * Writing SimpleRules through the API no longer split a list of values merged over several rules into one cell for each
   rule.
+* Writing a simple spreadsheet through the API no longer replaced the titles of its steps, such as Step and Formula,
+  with Steps and Value.
 
 ### OpenL Rule Services
 
