@@ -465,21 +465,16 @@ public class OpenApiSpringMvcReaderImpl {
                 .ifPresent(res -> openApiContext.addClassTags(beanType, res));
     }
 
-    protected String getOperationId(OpenApiContext apiContext, String operationId) {
-        var operationIdUsed = existOperationId(apiContext, operationId);
-        String operationIdToFind = null;
-        var counter = 0;
-        while (operationIdUsed) {
-            operationIdToFind = operationId + "_" + ++counter;
-            operationIdUsed = existOperationId(apiContext, operationIdToFind);
+    /** The operation id, numbered with a suffix when another operation already has it. */
+    private static String getOperationId(OpenApiContext apiContext, String operationId) {
+        var id = operationId;
+        for (var counter = 1; existOperationId(apiContext, id); counter++) {
+            id = operationId + "_" + counter;
         }
-        if (operationIdToFind != null) {
-            operationId = operationIdToFind;
-        }
-        return operationId;
+        return id;
     }
 
-    private boolean existOperationId(OpenApiContext apiContext, String operationId) {
+    private static boolean existOperationId(OpenApiContext apiContext, String operationId) {
         if (apiContext.getPaths() == null) {
             return false;
         }
@@ -492,7 +487,7 @@ public class OpenApiSpringMvcReaderImpl {
         return false;
     }
 
-    private Set<String> extractOperationIdFromPathItem(PathItem path) {
+    private static Set<String> extractOperationIdFromPathItem(PathItem path) {
         return Stream
                 .of(path.getGet(),
                         path.getPost(),
