@@ -21,6 +21,7 @@ import org.openl.rules.table.GridTable;
 import org.openl.rules.table.IGridTable;
 import org.openl.rules.table.openl.GridCellSourceCodeModule;
 import org.openl.source.IOpenSourceCodeModule;
+import org.openl.syntax.impl.IdentifierNode;
 
 public class TablePartProcessor {
 
@@ -144,7 +145,9 @@ public class TablePartProcessor {
                         null,
                         makeSourceModule(tablePart.getTable()));
             }
-            messages.add(OpenLMessagesUtils.newWarnMessage(message));
+            var header = makeSourceModule(tablePart.getTable());
+            messages.add(OpenLMessagesUtils.newWarnMessage(message,
+                    new IdentifierNode(null, null, header.getCode(), header)));
         }
     }
 

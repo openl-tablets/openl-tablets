@@ -277,6 +277,8 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
   found."
 * Fixed the messages "Incorrect value ... for property" and "Found non-unique value ... for table property" marking the
   whole table; they now mark the property in it.
+* Fixed the warning "TablePart number ... has height = ... instead of ..." pointing at no table; it now marks the header
+  of the part.
 
 ### Server Locale and Charset
 
