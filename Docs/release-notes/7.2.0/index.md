@@ -781,6 +781,8 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
   deployment was being redeployed.
 * Fixed POST /admin/deploy/{name} answering "Invalid prefix or suffix" or failing with an internal error when the name
   had a slash or was very long; the archive is now deployed under the name of its project.
+* Fixed a rule taking one decimal number (Double, Float, BigDecimal) or one date answering 400 Bad Request when the
+  text/plain request body ended with a line break or had surrounding spaces.
 
 ### OpenL Maven Plugin
 

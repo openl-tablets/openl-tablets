@@ -61,6 +61,13 @@ class TextPlainMessageProviderTest {
     }
 
     @Test
+    void readsAValueAroundWhichTheTextHasWhitespace() throws IOException {
+        assertEquals(12.5, read(Double.class, "12.5\n"));
+        assertEquals(new BigDecimal("1000.10"), read(BigDecimal.class, " 1000.10\r\n"));
+        assertEquals(LocalDate.of(2024, 1, 31), read(LocalDate.class, "\t2024-01-31 "));
+    }
+
+    @Test
     void closesTheRequestStream() throws IOException {
         var closed = new boolean[1];
         var stream = new ByteArrayInputStream("1.5".getBytes(StandardCharsets.UTF_8)) {

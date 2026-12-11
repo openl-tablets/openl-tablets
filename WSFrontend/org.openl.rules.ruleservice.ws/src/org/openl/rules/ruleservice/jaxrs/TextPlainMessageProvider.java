@@ -63,7 +63,8 @@ public class TextPlainMessageProvider implements MessageBodyWriter, MessageBodyR
         // stream implicitly. But in the interface pointed that it should be done by a caller, not inside
         // implementations.
         try (inputStream) {
-            final var str = new String(inputStream.readAllBytes(), StandardCharsets.UTF_8);
+            // A text file or a terminal often ends the value with a line break
+            final var str = new String(inputStream.readAllBytes(), StandardCharsets.UTF_8).strip();
             return objectMapper.readValue(quote(str), aClass);
         }
     }
