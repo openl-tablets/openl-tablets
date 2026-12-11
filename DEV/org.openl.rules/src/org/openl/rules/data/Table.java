@@ -24,6 +24,7 @@ import lombok.Getter;
 import org.apache.commons.lang3.StringUtils;
 import org.jspecify.annotations.Nullable;
 
+import org.openl.base.INamedThing;
 import org.openl.binding.IBindingContext;
 import org.openl.binding.impl.BindHelper;
 import org.openl.exception.OpenLCompilationException;
@@ -865,7 +866,17 @@ public class Table implements ITable {
             }
             return Array.newInstance(type, new int[dim]);
         }
-        var literal = dataModel.newInstance();
+        Object literal;
+        try {
+            literal = dataModel.newInstance();
+        } catch (RuntimeException e) {
+            if (Arrays.stream(dataModel.getDescriptors()).allMatch(descriptor -> descriptor.getField() == null)) {
+                // no column is loaded, and the errors of the header tell why
+                return null;
+            }
+            throw new OpenLCompilationException("Cannot create an instance of '%s'.".formatted(
+                    dataModel.getType().getDisplayName(INamedThing.SHORT)), e);
+        }
         if (literal == null) {
             throw new OpenLCompilationException(
                     "Cannot create an instance of '%s'.".formatted(dataModel.getName()));

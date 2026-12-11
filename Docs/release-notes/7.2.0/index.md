@@ -287,6 +287,8 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
   now fails with "The cell '$Other$B' of the Spreadsheet 's' needs its own value."
 * Fixed a constant of an unknown type also reporting "Cannot parse cell value ... Expected value of type 'null-Class'."
   for its value.
+* Fixed a Data table of a type such as Double whose columns are all unknown also reporting "java.lang.Double.<init>()"
+  or "RuntimeException" on the whole table.
 
 ### Server Locale and Charset
 

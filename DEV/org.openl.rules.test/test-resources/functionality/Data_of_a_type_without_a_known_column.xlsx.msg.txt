@@ -1,0 +1,2 @@
+ERROR: Field 'v' is not found in type 'java.lang.Double'.
+ERROR: Field 'intValue' is not found in type 'java.lang.Number'.
