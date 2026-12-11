@@ -1,6 +1,6 @@
 import { jsonText, storedSetting } from '../../utils/localStore'
 import type { Project } from '../../types/projects'
-import { projectMatches } from './projectListing'
+import { projectMatches, writePicked } from './projectListing'
 
 /** Group a level by the repository the project lives in. */
 export const GROUP_BY_REPOSITORY = '[Repository]'
@@ -251,15 +251,8 @@ export const groupKeys = (nodes: GroupNode[]): string[] =>
 /** The list parameters that show the projects of a tree group. */
 export const groupQuery = (filters: NodeFilters): string => {
     const params = new URLSearchParams()
-    if (filters.repositories.length > 0) {
-        params.set('repo', filters.repositories.join(','))
-    }
-    // Branch names may contain a comma, so each branch rides as its own param instead of a comma-joined one.
-    for (const branch of filters.branches) {
-        params.append('branch', branch)
-    }
-    if (filters.tags.length > 0) {
-        params.set('tags', filters.tags.join(','))
-    }
+    writePicked(params, 'repo', filters.repositories)
+    writePicked(params, 'branch', filters.branches)
+    writePicked(params, 'tags', filters.tags)
     return params.toString()
 }
