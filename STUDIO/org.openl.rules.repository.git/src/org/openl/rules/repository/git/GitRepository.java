@@ -27,7 +27,6 @@ import java.util.Collection;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
-import java.util.Iterator;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -2002,16 +2001,6 @@ public class GitRepository implements BranchRepository, IgnoringRepository, Clos
                 return historyVisitor.getResult();
             }
 
-            // We cannot use git().log().addPath(path) because jgit has some issues for some scenarios when merging commits
-            // so some history elements aren't shown. So we iterate all commits and filter them out ourselves.
-            Iterator<RevCommit> iterator = new DescendantsFirstCommits(git().log()
-                    .add(branchId)
-                    .setRevFilter(buildGlobalRevisionFilter(globalFilter))
-                    .call()
-                    .iterator());
-
-            var repository = git().getRepository();
-
             var totalProcessed = 0;
             var processed = 0;
             var skip = -1;
@@ -2020,7 +2009,14 @@ public class GitRepository implements BranchRepository, IgnoringRepository, Clos
                 skip = page.getOffset();
                 maxCount = page.getPageSize();
             }
-            try (var or = repository.newObjectReader(); var walk = headersWalk(or)) {
+            try (var or = git().getRepository().newObjectReader();
+                 var walk = headersWalk(or);
+                 var history = new RevWalk(or)) {
+                // We cannot use git().log().addPath(path) because jgit has some issues for some scenarios when merging
+                // commits so some history elements aren't shown. So we iterate all commits and filter them out ourselves.
+                history.setRevFilter(buildGlobalRevisionFilter(globalFilter));
+                history.markStart(history.parseCommit(branchId));
+                var iterator = new DescendantsFirstCommits(history.iterator());
                 var tw = createTreeWalk(or, name, protectedFiles);
                 var head = !techRevs && isFolder(walk, name, branchId) ? branchId : null;
 

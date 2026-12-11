@@ -1224,6 +1224,21 @@ class GitRepositoryTest {
     }
 
     @Test
+    void historySearchFindsTheCommitsOfAnAuthorOrAMessage() throws IOException {
+        assertEquals(List.of("Initial commit in test branch", "Second modification"),
+                comments(repo.listHistory(FOLDER_IN_REPOSITORY, null, false, Pageable.unpaged())));
+        assertEquals(List.of("Second modification"),
+                comments(repo.listHistory(FOLDER_IN_REPOSITORY, "User 2", false, Pageable.unpaged())));
+        assertEquals(List.of("Initial commit in test branch"),
+                comments(repo.listHistory(FOLDER_IN_REPOSITORY, "Init.*test", false, Pageable.unpaged())));
+        assertEquals(List.of(), repo.listHistory(FOLDER_IN_REPOSITORY, "absent", false, Pageable.unpaged()));
+    }
+
+    private static List<String> comments(List<FileData> history) {
+        return history.stream().map(FileData::getComment).toList();
+    }
+
+    @Test
     void historyOfADeletedBranchIsEmpty() throws IOException {
         repo.createRepositoryBranch("project1/test1", repo.getBranch());
         var branchRepo = repo.forBranch("project1/test1");
