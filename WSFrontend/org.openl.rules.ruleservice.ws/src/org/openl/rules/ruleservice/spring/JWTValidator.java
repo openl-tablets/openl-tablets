@@ -4,6 +4,8 @@ import java.io.IOException;
 import java.net.URI;
 import java.net.URISyntaxException;
 import java.nio.charset.StandardCharsets;
+import java.util.Objects;
+import java.util.regex.Pattern;
 import jakarta.servlet.http.HttpServletRequest;
 
 import lombok.extern.slf4j.Slf4j;
@@ -16,11 +18,13 @@ import org.jose4j.keys.resolvers.HttpsJwksVerificationKeyResolver;
 import org.jose4j.keys.resolvers.JwksVerificationKeyResolver;
 import org.jose4j.keys.resolvers.VerificationKeyResolver;
 import org.jose4j.lang.JoseException;
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.env.Environment;
 import org.springframework.stereotype.Component;
 
 import org.openl.rules.ruleservice.api.AuthorizationChecker;
+import org.openl.rules.ruleservice.management.ServiceManager;
 import org.openl.spring.config.ConditionalOnEnable;
 import org.openl.util.CollectionUtils;
 import org.openl.util.StringUtils;
@@ -36,12 +40,18 @@ import org.openl.util.StringUtils;
 public class JWTValidator implements AuthorizationChecker {
 
     private static final String BEARER = "Bearer ";
+    private static final String REST_PUBLISHER = "RESTFUL";
+    private static final Pattern TRAILING_SLASHES = Pattern.compile("/+$");
 
 
     private final JwtConsumer jwtConsumer;
 
+    private final ObjectProvider<ServiceManager> serviceManager;
+
     @Autowired
-    public JWTValidator(Environment env) throws JoseException, IOException, URISyntaxException {
+    public JWTValidator(Environment env, ObjectProvider<ServiceManager> serviceManager)
+            throws JoseException, IOException, URISyntaxException {
+        this.serviceManager = serviceManager;
         var expectedIssuers = StringUtils.split(env.getProperty("ruleservice.authentication.iss"), ',');
         if (CollectionUtils.isEmpty(expectedIssuers)) {
             throw new IllegalArgumentException("The 'ruleservice.authentication.iss' property should contain an issuer id");
@@ -83,9 +93,7 @@ public class JWTValidator implements AuthorizationChecker {
         if (pathInfo.startsWith("/admin/")) {
             return true;
         }
-        // The OpenAPI schema of a service is open: the last segment of its path is the file name, not a part of
-        // another value, such as a path parameter of a rule
-        if (pathInfo.endsWith("/openapi.json") || pathInfo.endsWith("/openapi.yaml")) {
+        if (isOpenApiSchema(pathInfo)) {
             return true;
         }
 
@@ -109,5 +117,35 @@ public class JWTValidator implements AuthorizationChecker {
         }
 
         return true;
+    }
+
+    /**
+     * Tells whether the path is the address of the OpenAPI schema of a REST service, which is open. A path that only
+     * ends like it, such as a call of a rule whose last path parameter is {@code openapi.json}, is not.
+     */
+    private boolean isOpenApiSchema(String pathInfo) {
+        if (!pathInfo.endsWith("/openapi.json") && !pathInfo.endsWith("/openapi.yaml")) {
+            return false;
+        }
+        var address = withoutTrailingSlashes(pathInfo.substring(0, pathInfo.lastIndexOf('/')));
+        var manager = serviceManager.getIfAvailable();
+        return manager != null && manager.getServices()
+                .stream()
+                .map(service -> service.getUrls().get(REST_PUBLISHER))
+                .filter(Objects::nonNull)
+                .anyMatch(url -> address.equals(withoutTrailingSlashes("/" + decode(url))));
+    }
+
+    private static String withoutTrailingSlashes(String path) {
+        return TRAILING_SLASHES.matcher(path).replaceFirst("");
+    }
+
+    /** The URL of a service as the path of a request names it: the URL has its path segments encoded. */
+    private static String decode(String url) {
+        try {
+            return new URI(url).getPath();
+        } catch (URISyntaxException e) {
+            return url;
+        }
     }
 }
