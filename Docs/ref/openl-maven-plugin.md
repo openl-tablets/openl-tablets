@@ -40,7 +40,7 @@ Integrates OpenL rules compilation into the Maven lifecycle. Runs on Java 21 and
 |-----------------|--------------------|---------------------------------------------------------------|
 | `sync-versions` | `validate`         | Actualize dependency versions in `rules.xml`                  |
 | `compile`       | `compile`          | Compile OpenL rules; validate syntax and types                |
-| `test`          | `test`             | Execute Test tables; generate JUnit XML + XLSX reports        |
+| `test`          | `test`             | Execute Test tables; generate JUnit XML or XLSX reports       |
 | `verify`        | `verify`           | Run all validations including OpenAPI reconciliation          |
 | `generate`      | `generate-sources` | Generate Java interfaces and datatype classes from rules      |
 | `package`       | `package`          | Package rules as a ZIP artifact for deployment                |
@@ -75,14 +75,14 @@ the same deployment name at the same time can both be stored, where a sequential
 
 ## Test reports
 
-The `test` goal writes one report of each format in `reportsFormat` (`junit4`, `xlsx`) for every Test table, into
-`target/openl-test-reports`, named `TEST-OpenL.<module>.<test>`. A Test table with a name of its own is reported
+The `test` goal writes one report of each format in `reportsFormat` (`junit4` by default, `xlsx`) for every Test table,
+into `target/openl-test-reports`, named `TEST-OpenL.<module>.<test>`. A Test table with a name of its own is reported
 under that name. A Test table without one, such as `Test SayHello`, is reported under the name of the table it tests
-followed by `Test`: `SayHelloTest`, then `SayHelloTest-2` and so on when the module has several. Any table whose name
-a table of the same module reported before it already took gets such a number, even a table named by its author:
-a Test table named `SayHelloTest` next to `Test SayHello` can be reported as `SayHelloTest-2`. Names that differ in
-case only count as taken too, as Windows and macOS keep one file for both: `sayHelloTest` after `SayHelloTest` is
-reported as `sayHelloTest-2`.
+followed by `Test`: `SayHelloTest`, then `SayHelloTest-2` and so on when the module has several. Any table whose name a
+table of the same module reported before it already took gets such a number, even a table named by its author: a Test
+table named `SayHelloTest` next to `Test SayHello` can be reported as `SayHelloTest-2`. Names that differ in case only
+count as taken too, as Windows and macOS keep one file for both: `sayHelloTest` after `SayHelloTest` is reported as
+`sayHelloTest-2`.
 
 ## Skipping tests
 
