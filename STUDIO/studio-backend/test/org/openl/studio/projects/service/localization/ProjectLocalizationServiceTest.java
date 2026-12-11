@@ -32,6 +32,7 @@ import org.openl.message.Severity;
 import org.openl.rules.common.ProjectException;
 import org.openl.rules.project.abstraction.RulesProject;
 import org.openl.rules.project.model.ProjectDescriptor;
+import org.openl.rules.repository.api.Offset;
 import org.openl.rules.repository.api.Page;
 import org.openl.rules.rest.compile.MessageDescription;
 import org.openl.rules.ui.ProjectModel;
@@ -113,6 +114,14 @@ class ProjectLocalizationServiceTest {
         assertEquals(List.of(new LocalizationWarningView("de", "Something is wrong.", List.of(new TextSpot(0, 5)))),
                 rows.get(0).warnings());
         assertEquals(Map.of("de", new LocalizationSharedValueView("Tschüss", "base", "BASE")), rows.get(1).shared());
+    }
+
+    @Test
+    void answersTheKeysPastTheOffsetForThePageOfTheLargestSize() {
+        var page = service.messages(project, LocalizationQuery.ALL, null, Offset.of(1, Integer.MAX_VALUE));
+
+        assertEquals(List.of("farewell", "total"),
+                page.getContent().stream().map(LocalizationMessageView::key).toList());
     }
 
     @Test

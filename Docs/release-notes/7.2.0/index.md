@@ -785,6 +785,8 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
 * Fixed the table API losing array values of a Data or Test table record that takes several rows, or misreading a
   transposed table, and overwriting the records below when the table was written back; such a table is now read as a
   grid of cells.
+* Fixed the localization messages API answering with an internal error for a page of the largest size that starts past
+  the first key.
 
 ### OpenL Rule Services
 

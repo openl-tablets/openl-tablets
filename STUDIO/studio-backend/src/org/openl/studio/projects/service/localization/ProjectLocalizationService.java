@@ -102,7 +102,7 @@ public class ProjectLocalizationService {
         var tags = sharedTags(messages);
         var keys = key == null ? query.keysOf(messages, read.warnings().keySet()) : keyAlone(messages, key, tags);
         var from = page.isUnpaged() ? 0 : Math.min(page.getOffset(), keys.size());
-        var to = page.isUnpaged() ? keys.size() : Math.min(from + page.getPageSize(), keys.size());
+        var to = page.isUnpaged() ? keys.size() : (int) Math.min((long) from + page.getPageSize(), keys.size());
         var ids = new SharedIds(project, messages);
         var content = keys.subList(from, to)
                 .stream()
