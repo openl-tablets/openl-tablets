@@ -39,6 +39,8 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
 * Decision tables without headers (Smart Rules) compile faster.
 * A module of many spreadsheets compiles faster.
 * A module of many tables compiles faster.
+* A rule that takes a context property from a field of its argument no longer copies the runtime context when the
+  context already has that value.
 * A Spreadsheet call creates less garbage: the values of its cells are no longer copied into its result.
 * Operators and functions whose arguments are converted, such as an Integer added to a Double, create less garbage
   when rules run.

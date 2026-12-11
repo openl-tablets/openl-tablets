@@ -16,15 +16,19 @@ public interface IRulesMethodWrapper {
                                                                Object[] params,
                                                                IRuntimeEnv env,
                                                                SimpleRuntimeEnv simpleRuntimeEnv) {
-        return withInjectedContext(params, env, simpleRuntimeEnv, () -> {
-            var rulesMethodWrapper = simpleRuntimeEnv.getMethodWrapper();
-            try {
-                simpleRuntimeEnv.setMethodWrapper(this);
-                return getDelegate().invoke(target, params, env);
-            } finally {
-                simpleRuntimeEnv.setMethodWrapper(rulesMethodWrapper);
+        // No lambda as withInjectedContext takes: this runs on every call of a rule
+        var injector = getContextPropertiesInjector();
+        var isNewRuntimeContext = injector.push(params, env, simpleRuntimeEnv);
+        var rulesMethodWrapper = simpleRuntimeEnv.getMethodWrapper();
+        try {
+            simpleRuntimeEnv.setMethodWrapper(this);
+            return getDelegate().invoke(target, params, env);
+        } finally {
+            simpleRuntimeEnv.setMethodWrapper(rulesMethodWrapper);
+            if (isNewRuntimeContext) {
+                injector.pop(simpleRuntimeEnv);
             }
-        });
+        }
     }
 
     /**

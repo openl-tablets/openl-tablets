@@ -1,6 +1,8 @@
 package org.openl.rules.lang.xls.binding.wrapper;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
@@ -50,6 +52,46 @@ class ContextPropertiesInjectorTest {
         var env = new SimpleRuntimeEnv();
         assertTrue(injector.push(new Object[]{new Object()}, env, env));
         assertEquals("Auto", ((IRulesRuntimeContext) env.getContext()).getLob());
+    }
+
+    @Test
+    void aValueTheContextAlreadyHasKeepsTheCallInTheCurrentContext() {
+        var env = new SimpleRuntimeEnv();
+        var context = (IRulesRuntimeContext) env.getContext();
+        context.setLob("Auto");
+        var injector = lobInjector("Auto");
+
+        assertFalse(injector.push(new Object[]{new Object()}, env, env));
+        assertSame(context, env.getContext());
+    }
+
+    @Test
+    void aValueThatDiffersRunsTheCallInACopyOfTheContext() {
+        var env = new SimpleRuntimeEnv();
+        var context = (IRulesRuntimeContext) env.getContext();
+        context.setLob("Home");
+        var injector = lobInjector("Auto");
+
+        assertTrue(injector.push(new Object[]{new Object()}, env, env));
+        assertEquals("Auto", ((IRulesRuntimeContext) env.getContext()).getLob());
+        assertEquals("Home", context.getLob());
+        injector.pop(env);
+        assertSame(context, env.getContext());
+    }
+
+    private static ContextPropertiesInjector lobInjector(String lob) {
+        var type = mock(IOpenClass.class);
+        when(type.getName()).thenReturn("Policy");
+        var field = contextField(type, "lineOfBusiness", "lob", lob);
+        when(type.getFields()).thenReturn(List.of(field));
+        var cast = mock(IOpenCast.class);
+        when(cast.isImplicit()).thenReturn(true);
+        when(cast.convert(any())).thenAnswer(invocation -> invocation.getArgument(0));
+        var castFactory = mock(ICastFactory.class);
+        when(castFactory.getCast(any(), any())).thenReturn(cast);
+        return new ContextPropertiesInjector(new MethodSignature(new ParameterDeclaration(type, "policy")),
+                castFactory,
+                Map.of("lob", JavaOpenClass.STRING));
     }
 
     private static IOpenField contextField(IOpenClass owner, String name, String property, String value) {
