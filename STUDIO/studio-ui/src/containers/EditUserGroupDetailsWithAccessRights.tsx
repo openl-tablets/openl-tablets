@@ -131,6 +131,9 @@ export const EditUserGroupDetailsWithAccessRights: React.FC<EditUserGroupDetails
     const [hasErrorOnTab, setHasErrorOnTab] = useState<Partial<Record<TabKeys, boolean>>>({})
 
     const [isOpen, setIsOpen] = React.useState(false)
+    // A save writes the user or the group and then its roles one by one; pressed again meanwhile, it would write
+    // them twice.
+    const [saving, setSaving] = useState(false)
 
     const [userGroups, setUserGroups] = React.useState<string[]>([])
 
@@ -448,6 +451,7 @@ export const EditUserGroupDetailsWithAccessRights: React.FC<EditUserGroupDetails
     ], [hasErrorOnTab, selectedRepositories, selectedProjects, designRepositories, t, token])
 
     const onFinish = async (values: FormValues) => {
+        setSaving(true)
         try {
             let sid
             if (isUser) {
@@ -496,6 +500,8 @@ export const EditUserGroupDetailsWithAccessRights: React.FC<EditUserGroupDetails
                 title: t('common:error'),
                 description: failureText(error),
             })
+        } finally {
+            setSaving(false)
         }
     }
 
@@ -618,6 +624,7 @@ export const EditUserGroupDetailsWithAccessRights: React.FC<EditUserGroupDetails
                             {t('groups:cancel')}
                         </Button>
                         <Button
+                            loading={saving}
                             onClick={form.submit}
                             type="primary"
                         >

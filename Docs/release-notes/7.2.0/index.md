@@ -688,6 +688,8 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
   as "Bank Rating 2" with "Bank Rating".
 * Fixed the search in the project history failing with an error when the searched text is no regular expression and
   holds "\E", such as "Fix \E(".
+* Fixed a user or a group saved twice, with a "username already exists" error for a new user, when Save was pressed
+  again while the save was going on.
 
 ### OpenL Rule Services
 

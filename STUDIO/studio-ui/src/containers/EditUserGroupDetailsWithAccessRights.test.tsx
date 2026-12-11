@@ -548,6 +548,31 @@ describe('EditUserGroupDetailsWithAccessRights', () => {
         })
     })
 
+    it('saves a user once when Save is pressed again while the save goes on', async () => {
+        const user = { username: 'existinguser', email: 'test@test.com', displayName: 'Test User', userGroups: [] }
+        let answerSave: (value: unknown) => void = () => undefined
+        mockApiCall.mockImplementation((url: string) => {
+            if (url === '/repos') return Promise.resolve([mockDesignRepo])
+            if (url === '/users/existinguser') return new Promise(resolve => { answerSave = resolve })
+            return Promise.resolve([])
+        })
+
+        await act(async () => {
+            renderComponent({ isOpenFromParent: true, user, sid: 'existinguser' })
+        })
+
+        await userEvent.click(screen.getByText('common:btn.save'))
+        await waitFor(() => {
+            expect(mockApiCall).toHaveBeenCalledWith('/users/existinguser', expect.anything(), expect.anything())
+        })
+        await userEvent.click(screen.getByText('common:btn.save'))
+        await act(async () => {
+            answerSave({ username: 'existinguser' })
+        })
+
+        expect(mockApiCall.mock.calls.filter(([url]) => url === '/users/existinguser')).toHaveLength(1)
+    })
+
     it('handles saveUser error gracefully', async () => {
         mockApiCall.mockImplementation((url: string) => {
             if (url === '/repos') return Promise.resolve([mockDesignRepo])
