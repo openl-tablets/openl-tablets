@@ -1,6 +1,7 @@
 package org.openl.gen.writers;
 
 import java.lang.reflect.Array;
+import java.lang.reflect.Modifier;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -276,6 +277,10 @@ public class DefaultConstructorWriter extends DefaultBeanByteCodeWriter {
             return;
         }
 
+        if (Modifier.isAbstract(clazz.getModifiers())) {
+            throw new ByteCodeGenerationException(
+                    "Cannot create an instance of abstract type '%s'.".formatted(className));
+        }
         try {
             clazz.getDeclaredConstructor(parameterTypes);
         } catch (NoSuchMethodException e) {

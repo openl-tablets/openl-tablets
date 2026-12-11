@@ -301,6 +301,8 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
   they now mark the parent name, and an alias Datatype parent is reported as a domain type instead of a final class.
 * Fixed the header "Datatype A <>" reporting the parser error "Encountered "<EOF>" at line 0, column 0."; it now lists
   the Datatype header forms.
+* Fixed a Datatype field of an abstract type such as Number with the default value _DEFAULT_ compiling and then failing
+  every new instance with "java.lang.RuntimeException: java.lang.Number"; it is a compilation error now.
 
 ### Server Locale and Charset
 
