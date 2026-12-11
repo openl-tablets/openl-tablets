@@ -76,6 +76,7 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
 * A local repository is no longer refreshed when only an ignored file changes, such as the lock file Excel keeps beside
   an open workbook or a growing log.
 * Listing the projects of a local repository is faster.
+* Saving a project of many files to a Git repository is about twice as fast.
 
 ### OpenL Rule Services
 

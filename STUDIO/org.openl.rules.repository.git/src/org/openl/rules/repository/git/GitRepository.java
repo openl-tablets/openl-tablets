@@ -3221,19 +3221,25 @@ public class GitRepository implements BranchRepository, IgnoringRepository, Clos
 
         var changedFiles = new ArrayList<String>();
 
-        // Add new files and update existing ones
-        var savedFiles = new ArrayList<File>();
+        // Add new files and update existing ones. The index is written once for all of them, not once for each.
+        var written = new ArrayList<String>();
+        var savedFiles = new HashSet<File>();
         for (FileItem change : files) {
             var file = workTreeFile(change.getData().getName());
             savedFiles.add(file);
-            applyChangeInWorkspace(change, changedFiles);
+            if (writeInWorkspace(change, changedFiles)) {
+                written.add(change.getData().getName());
+            }
         }
+        addToIndex(written);
 
         if (changesetType == ChangesetType.FULL) {
             // Remove absent files
             var basePath = getLocalGitRoot().getAbsolutePath();
             var folder = workTreeFile(relativeFolder);
-            removeAbsentFiles(basePath, folder, savedFiles);
+            var absent = new ArrayList<String>();
+            collectAbsentFiles(basePath, folder, savedFiles, absent);
+            removeFromIndex(absent);
         }
 
         var commitCommand = git().commit()
@@ -3246,23 +3252,53 @@ public class GitRepository implements BranchRepository, IgnoringRepository, Clos
 
     private void applyChangeInWorkspace(FileItem change, Collection<String> changedFiles) throws IOException,
             GitAPIException {
+        if (writeInWorkspace(change, changedFiles)) {
+            addToIndex(List.of(change.getData().getName()));
+        }
+    }
+
+    /**
+     * Writes the file of the change to the work tree. A change without content removes the file from the work tree
+     * and from the index. The path of a file written or removed is added to the changed files.
+     *
+     * @return whether the file is written, so it is yet to be added to the index
+     */
+    private boolean writeInWorkspace(FileItem change, Collection<String> changedFiles) throws IOException,
+            GitAPIException {
+        var name = change.getData().getName();
         var stream = change.getStream();
-        var file = stream != null
-                ? writableWorkTreeFile(change.getData().getName())
-                : workTreeFile(change.getData().getName());
+        var file = stream != null ? writableWorkTreeFile(name) : workTreeFile(name);
         createParent(file);
 
         if (stream != null) {
             try (var output = new FileOutputStream(file)) {
                 stream.transferTo(output);
             }
-            git().add().addFilepattern(change.getData().getName()).call();
-            changedFiles.add(change.getData().getName());
-        } else {
-            if (isInWorkTree(file)) {
-                git().rm().addFilepattern(change.getData().getName()).call();
-                changedFiles.add(change.getData().getName());
-            }
+            changedFiles.add(name);
+            return true;
+        }
+        if (isInWorkTree(file)) {
+            git().rm().addFilepattern(name).call();
+            changedFiles.add(name);
+        }
+        return false;
+    }
+
+    /** Adds the files to the index in one go: each addition reads and writes the whole index. */
+    private void addToIndex(Collection<String> paths) throws GitAPIException {
+        if (!paths.isEmpty()) {
+            var add = git().add();
+            paths.forEach(add::addFilepattern);
+            add.call();
+        }
+    }
+
+    /** Removes the files from the work tree and from the index in one go. */
+    private void removeFromIndex(Collection<String> paths) throws GitAPIException {
+        if (!paths.isEmpty()) {
+            var rm = git().rm();
+            paths.forEach(rm::addFilepattern);
+            rm.call();
         }
     }
 
@@ -4021,9 +4057,11 @@ public class GitRepository implements BranchRepository, IgnoringRepository, Clos
         validatePushResults(results);
     }
 
-    private void removeAbsentFiles(String baseAbsolutePath,
-                                   File directory,
-                                   Collection<File> toSave) throws GitAPIException {
+    /** Collects the paths of the files in the folder that are not saved, but the ignored ones. */
+    private void collectAbsentFiles(String baseAbsolutePath,
+                                    File directory,
+                                    Collection<File> toSave,
+                                    Collection<String> absent) {
         var found = directory.listFiles();
 
         if (found != null) {
@@ -4036,21 +4074,22 @@ public class GitRepository implements BranchRepository, IgnoringRepository, Clos
                 }
                 // A full save keeps the ignored files: no one in OpenL Studio sees them to save them.
                 if (!ignoredPaths.matches(relativePath)) {
-                    removeAbsentFile(baseAbsolutePath, file, relativePath, toSave);
+                    collectAbsentFile(baseAbsolutePath, file, relativePath, toSave, absent);
                 }
             }
         }
     }
 
-    private void removeAbsentFile(String baseAbsolutePath,
-                                  File file,
-                                  String relativePath,
-                                  Collection<File> toSave) throws GitAPIException {
+    private void collectAbsentFile(String baseAbsolutePath,
+                                   File file,
+                                   String relativePath,
+                                   Collection<File> toSave,
+                                   Collection<String> absent) {
         // A link to a folder is a file of the repository: it is removed, not walked into.
         if (file.isDirectory() && !Files.isSymbolicLink(file.toPath())) {
-            removeAbsentFiles(baseAbsolutePath, file, toSave);
+            collectAbsentFiles(baseAbsolutePath, file, toSave, absent);
         } else if (!toSave.contains(file)) {
-            git().rm().addFilepattern(relativePath).call();
+            absent.add(relativePath);
         }
     }
 
