@@ -104,7 +104,7 @@
         <opensaml.version>5.3.0</opensaml.version>
         <!-- Apache HttpComponents 5.x come transitively through OpenSAML. Pinned to a consistent
              up-to-date set and to realign the drifted core5 / core5-h2 versions. -->
-        <httpcomponents.client5.version>5.6.5</httpcomponents.client5.version>
+        <httpcomponents.client5.version>5.6.6</httpcomponents.client5.version>
         <httpcomponents.core5.version>5.5.1</httpcomponents.core5.version>
         <jose4j.version>0.9.7</jose4j.version>
         <nimbus-jose-jwt.version>10.11</nimbus-jose-jwt.version>
