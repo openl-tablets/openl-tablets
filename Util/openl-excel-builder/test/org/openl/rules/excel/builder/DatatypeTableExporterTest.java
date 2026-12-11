@@ -17,8 +17,10 @@ import java.io.IOException;
 import java.math.BigDecimal;
 import java.math.BigInteger;
 import java.nio.file.Files;
+import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.time.ZoneId;
+import java.time.ZoneOffset;
 import java.util.Arrays;
 import java.util.Date;
 import java.util.LinkedHashSet;
@@ -52,7 +54,9 @@ class DatatypeTableExporterTest {
         var stringField = new FieldModel("type", STRING_TYPE, "Hello, World");
         var doubleField = new FieldModel("sum", "Double", 0.0d);
         var floatField = new FieldModel("weight", "Float", 1.3124124f);
-        var dateValue = new Date();
+        // An OpenAPI date: the midnight UTC of its day.
+        var day = LocalDate.of(2020, 1, 15);
+        var dateValue = Date.from(day.atStartOfDay(ZoneOffset.UTC).toInstant());
         var dateField = new FieldModel("registrationDate", "Date", dateValue);
 
         OffsetDateTime dateTimeValue = OffsetDateTime.now(ZoneId.systemDefault());
@@ -104,7 +108,7 @@ class DatatypeTableExporterTest {
             assertEquals(0.0d, defaultValueCell(dtsSheet, TOP_MARGIN + 2).getNumericCellValue(), 1e-8);
 
             assertEquals(List.of("Date", "registrationDate"), typeAndName(dtsSheet, TOP_MARGIN + 3));
-            assertEquals(dateValue, defaultValueCell(dtsSheet, TOP_MARGIN + 3).getDateCellValue());
+            assertEquals(day, defaultValueCell(dtsSheet, TOP_MARGIN + 3).getLocalDateTimeCellValue().toLocalDate());
 
             assertEquals(List.of("Boolean", "isOk"), typeAndName(dtsSheet, TOP_MARGIN + 4));
             assertTrue(defaultValueCell(dtsSheet, TOP_MARGIN + 4).getBooleanCellValue());

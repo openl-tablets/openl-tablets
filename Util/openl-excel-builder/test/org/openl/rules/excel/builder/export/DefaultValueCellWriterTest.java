@@ -4,6 +4,10 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import java.io.IOException;
 import java.math.BigDecimal;
+import java.time.Instant;
+import java.time.LocalDate;
+import java.util.Date;
+import java.util.TimeZone;
 
 import org.apache.poi.ss.usermodel.CellType;
 import org.apache.poi.xssf.usermodel.XSSFCell;
@@ -11,6 +15,9 @@ import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
+
+import org.openl.rules.model.scaffolding.DatatypeModel;
+import org.openl.rules.model.scaffolding.FieldModel;
 
 class DefaultValueCellWriterTest {
 
@@ -65,6 +72,27 @@ class DefaultValueCellWriterTest {
             DefaultValueCellWriter.writeValueToCell("Long", "abc", cell);
 
             assertEquals(CellType.BLANK, cell.getCellType());
+        }
+    }
+
+    /** An OpenAPI date is the midnight UTC of its day, and the cell shows that day in any time zone of the server. */
+    @Test
+    void writesTheDayOfADateWhateverTheTimeZone() throws IOException {
+        var defaultTimeZone = TimeZone.getDefault();
+        TimeZone.setDefault(TimeZone.getTimeZone("America/New_York"));
+        try (var workbook = new XSSFWorkbook()) {
+            var cell = cellOf(workbook);
+            var day = Date.from(Instant.parse("2020-01-15T00:00:00Z"));
+
+            DefaultValueCellWriter.writeDefaultValueToCell(new DatatypeModel("Event"),
+                    new FieldModel("day", "Date", day),
+                    cell,
+                    null,
+                    null);
+
+            assertEquals(LocalDate.of(2020, 1, 15), cell.getLocalDateTimeCellValue().toLocalDate());
+        } finally {
+            TimeZone.setDefault(defaultTimeZone);
         }
     }
 
