@@ -5,6 +5,7 @@ import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicReference;
 import jakarta.annotation.PreDestroy;
 
@@ -21,8 +22,9 @@ import org.openl.studio.session.ClientSessionScope;
 /**
  * Client-scoped holder for the user's active debug session and breakpoints.
  *
- * <p>Holds at most one debug session; starting a new one terminates the previous. Breakpoints persist
- * across runs so the user can set them before starting and they apply to the next run. Everything is
+ * <p>Holds at most one debug session; starting a new one terminates the previous. Breakpoints and watches are kept
+ * for each project, so the trace of one project never meets those set for another. They persist across runs so the
+ * user can set them before starting and they apply to the next run of the project. Everything is
  * released when a new session starts, on explicit cancel, when the workspace is reset, or when the client
  * ends — its HTTP session, or the idle credentials of a stateless client.
  *
@@ -44,9 +46,10 @@ public class DebugSessionRegistry {
     private final AtomicReference<DebugSession> ref = new AtomicReference<>();
     /** The kept trees by run. Guarded by this registry, so a tree is never kept and released at once. */
     private final Map<String, TraceTreeSnapshot> trees = new HashMap<>();
-    /** Replaced whole, so a read never meets a set half replaced. */
-    private volatile Set<String> breakpoints = Set.of();
-    private volatile Set<String> watches = Set.of();
+    /** The breakpoints of each project. A set is replaced whole, so a read never meets a set half replaced. */
+    private final Map<ProjectId, Set<String>> breakpoints = new ConcurrentHashMap<>();
+    /** The watches of each project, replaced whole like the breakpoints. */
+    private final Map<ProjectId, Set<String>> watches = new ConcurrentHashMap<>();
     private final DebugSessionReaper reaper;
     /**
      * The input of the last launch of each table, kept so a restart (profiling toggle, replay) can re-run with the
@@ -98,13 +101,18 @@ public class DebugSessionRegistry {
 
     /** The active session if it belongs to the given project, otherwise {@code null}. */
     public @Nullable DebugSession find(ProjectId projectId) {
-        var session = ref.get();
-        if (session == null || !session.getProjectId().equals(projectId)) {
+        var session = active(projectId);
+        if (session == null) {
             return null;
         }
         session.touch();
         touchTrees();
         return session;
+    }
+
+    private @Nullable DebugSession active(ProjectId projectId) {
+        var session = ref.get();
+        return session != null && session.getProjectId().equals(projectId) ? session : null;
     }
 
     /** Terminate and drop the active session. The kept tree stays. */
@@ -188,36 +196,48 @@ public class DebugSessionRegistry {
         }
     }
 
-    public Set<String> breakpoints() {
-        return breakpoints;
+    /** The breakpoints of the given project. */
+    public Set<String> breakpoints(ProjectId projectId) {
+        return breakpoints.getOrDefault(projectId, Set.of());
     }
 
-    /** Replace the breakpoint set and apply it to the running session, if any. */
-    public void setBreakpoints(Collection<String> uris) {
-        var replaced = Set.copyOf(uris);
-        breakpoints = replaced;
-        var session = ref.get();
+    /** Replace the breakpoint set of the given project and apply it to its running session, if any. */
+    public void setBreakpoints(ProjectId projectId, Collection<String> uris) {
+        var replaced = replace(breakpoints, projectId, uris);
+        var session = active(projectId);
         if (session != null) {
             session.getDebugger().setBreakpoints(replaced);
         }
     }
 
-    public Set<String> watches() {
-        return watches;
+    /** The watches of the given project. */
+    public Set<String> watches(ProjectId projectId) {
+        return watches.getOrDefault(projectId, Set.of());
     }
 
     /**
-     * Replace the watch set and apply it to the running session, if any, so a cell added mid-debug is
-     * captured as stepping reaches it. It cannot recover executions that already happened; a fresh start
+     * Replace the watch set of the given project and apply it to its running session, if any, so a cell added
+     * mid-debug is captured as stepping reaches it. It cannot recover executions that already happened; a fresh start
      * captures from the beginning of the run.
      */
-    public void setWatches(Collection<String> cells) {
-        var replaced = Set.copyOf(cells);
-        watches = replaced;
-        var session = ref.get();
+    public void setWatches(ProjectId projectId, Collection<String> cells) {
+        var replaced = replace(watches, projectId, cells);
+        var session = active(projectId);
         if (session != null) {
             session.getDebugger().setWatches(replaced);
         }
+    }
+
+    /** Replace the set of the project; an empty set is not kept. */
+    private static Set<String> replace(Map<ProjectId, Set<String>> sets, ProjectId projectId,
+                                       Collection<String> items) {
+        var replaced = Set.copyOf(items);
+        if (replaced.isEmpty()) {
+            sets.remove(projectId);
+        } else {
+            sets.put(projectId, replaced);
+        }
+        return replaced;
     }
 
     @EventListener

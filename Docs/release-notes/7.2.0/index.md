@@ -715,6 +715,8 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
 * Fixed a StackOverflowError when the OpenAPI file of a project has references that point to each other or a schema
   composed of itself.
 * Fixed closing the trace window of one project stopping the trace of another project open in another window.
+* Fixed breakpoints and watches set in the trace of one project being shown, applied or cleared in the trace of
+  another project.
 * Fixed a project path or a repository base path holding a `.git` folder being accepted, while Git cannot store such a
   path.
 * Fixed creating a branch such as `foo` when a branch `foo/bar` exists failing in Git instead of being refused with an

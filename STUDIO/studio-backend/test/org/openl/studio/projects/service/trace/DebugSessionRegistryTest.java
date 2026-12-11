@@ -102,8 +102,8 @@ class DebugSessionRegistryTest {
         var session = session(projectId("A"));
         registry.start(session);
 
-        registry.setBreakpoints(Set.of("uri/1", "uri/2"));
-        assertEquals(Set.of("uri/1", "uri/2"), registry.breakpoints());
+        registry.setBreakpoints(projectId("A"), Set.of("uri/1", "uri/2"));
+        assertEquals(Set.of("uri/1", "uri/2"), registry.breakpoints(projectId("A")));
         assertEquals(Set.of("uri/1", "uri/2"), session.getDebugger().getBreakpoints());
     }
 
@@ -113,10 +113,32 @@ class DebugSessionRegistryTest {
         var session = session(projectId("A"));
         registry.start(session);
 
-        registry.setWatches(Set.of("$A", "$B"));
-        assertEquals(Set.of("$A", "$B"), registry.watches());
+        registry.setWatches(projectId("A"), Set.of("$A", "$B"));
+        assertEquals(Set.of("$A", "$B"), registry.watches(projectId("A")));
         assertEquals(Set.of("$A", "$B"), session.getDebugger().getWatches(),
                 "a watch added mid-debug applies to the running session");
+    }
+
+    @Test
+    void breakpointsAndWatchesOfAProjectStayOutOfTheTraceOfAnother() {
+        var registry = registry();
+        registry.setBreakpoints(projectId("A"), Set.of("Premium"));
+        registry.setWatches(projectId("A"), Set.of("$Rate"));
+        var session = session(projectId("B"));
+        registry.start(session);
+
+        // The window of project B sees none of project A's, and clearing its own leaves project A's.
+        assertEquals(Set.of(), registry.breakpoints(projectId("B")));
+        registry.setBreakpoints(projectId("B"), Set.of());
+        registry.setWatches(projectId("B"), Set.of());
+        assertEquals(Set.of("Premium"), registry.breakpoints(projectId("A")));
+        assertEquals(Set.of("$Rate"), registry.watches(projectId("A")));
+
+        // Those set in the window of project A do not reach the running session of project B.
+        registry.setBreakpoints(projectId("A"), Set.of("Discount"));
+        registry.setWatches(projectId("A"), Set.of("$Total"));
+        assertEquals(Set.of(), session.getDebugger().getBreakpoints());
+        assertEquals(Set.of(), session.getDebugger().getWatches());
     }
 
     @Test

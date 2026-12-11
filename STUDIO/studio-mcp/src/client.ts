@@ -1768,7 +1768,8 @@ export class OpenLClient {
     }
 
     /**
-   * Active breakpoint keys. Session-scoped, persist across runs, work without
+   * Active breakpoint keys of the project. Kept for the session and the project,
+   * persist across runs, work without
    * an active debug session.
    */
     async getTraceBreakpoints(projectId: string): Promise<string[]> {

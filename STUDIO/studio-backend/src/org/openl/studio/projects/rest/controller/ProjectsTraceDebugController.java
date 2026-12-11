@@ -177,8 +177,8 @@ public class ProjectsTraceDebugController {
             sessionRegistry.rememberInputJson(projectId, tableId, inputJson);
         }
         var request = new TraceDebugStartRequest(projectModel, table, method, projectId, tableId, testRanges,
-                currentOpenedModule, effectiveInputJson, objectMapper, sessionRegistry.breakpoints(),
-                sessionRegistry.watches(), stopAtEntry, profiling, detailedTitles, breakOnErrors, listener, sessionId);
+                currentOpenedModule, effectiveInputJson, objectMapper, sessionRegistry.breakpoints(projectId),
+                sessionRegistry.watches(projectId), stopAtEntry, profiling, detailedTitles, breakOnErrors, listener, sessionId);
 
         var session = sessionRegistry.start(traceDebugService.startSession(request));
         // Build the inspection mapper now, while the traced module is the current module, so the session
@@ -369,7 +369,7 @@ public class ProjectsTraceDebugController {
     @ApiResponse(responseCode = "200", description = "trace.get-breakpoints.200.desc")
     @GetMapping("/breakpoints")
     public List<String> getBreakpoints(@ProjectId @PathVariable("projectId") RulesProject project) {
-        return List.copyOf(sessionRegistry.breakpoints());
+        return List.copyOf(sessionRegistry.breakpoints(project.getProjectId()));
     }
 
     @Operation(summary = "trace.set-breakpoints.summary", description = "trace.set-breakpoints.desc")
@@ -380,7 +380,7 @@ public class ProjectsTraceDebugController {
     public void setBreakpoints(
             @ProjectId @PathVariable("projectId") RulesProject project,
             @Valid @RequestBody BreakpointsRequest request) {
-        sessionRegistry.setBreakpoints(request.safeUris());
+        sessionRegistry.setBreakpoints(project.getProjectId(), request.safeUris());
     }
 
     @Operation(summary = "trace.watch.summary", description = "trace.watch.desc")
@@ -403,7 +403,7 @@ public class ProjectsTraceDebugController {
     @ApiResponse(responseCode = "200", description = "trace.get-watches.200.desc")
     @GetMapping("/watches")
     public List<String> getWatches(@ProjectId @PathVariable("projectId") RulesProject project) {
-        return List.copyOf(sessionRegistry.watches());
+        return List.copyOf(sessionRegistry.watches(project.getProjectId()));
     }
 
     @Operation(summary = "trace.set-watches.summary", description = "trace.set-watches.desc")
@@ -414,7 +414,7 @@ public class ProjectsTraceDebugController {
     public void setWatches(
             @ProjectId @PathVariable("projectId") RulesProject project,
             @Valid @RequestBody WatchesRequest request) {
-        sessionRegistry.setWatches(request.safeCells());
+        sessionRegistry.setWatches(project.getProjectId(), request.safeCells());
     }
 
     @Operation(summary = "trace.breakpoint-tables.summary", description = "trace.breakpoint-tables.desc")

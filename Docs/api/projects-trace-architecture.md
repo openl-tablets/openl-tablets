@@ -280,10 +280,11 @@ Keys are matched by set membership, never parsed: the matcher builds `key` and `
 candidate and asks the set: a sub-step builds `uri#ref` and `name#ref`, each also with `@instance`, so a
 key needs no parsing and a `@` or `#` occurring inside a URI or a rule name cannot confuse it.
 
-Breakpoints persist across runs in the session registry, so they can be set before a run and apply to the
-next one. `GET /breakpoint-tables` suggests targets by name: only tables **reachable** from the traced
-table through the dependency graph (falling back to all tables when there is no session), deduplicated by
-name so one key covers every version.
+Breakpoints persist across runs in the session registry, one set for each project, so they can be set before a
+run and apply to the next one of that project, while a trace of another project neither sees nor clears them.
+`GET /breakpoint-tables` suggests targets by name: only tables **reachable** from the traced table through the
+dependency graph (falling back to all tables when there is no session), deduplicated by name so one key covers
+every version.
 
 ## Freezing variables (live stack only)
 

@@ -276,8 +276,8 @@ line executes.
 
 **Endpoint**: `GET /rest/projects/{projectId}/trace/breakpoints`
 
-Returns the active breakpoint keys. Works without a running session (breakpoints are kept for the client and
-persist across runs).
+Returns the active breakpoint keys of the project. Works without a running session (breakpoints are kept for the
+client and the project, and persist across runs).
 
 **Response**: `200 OK` — array of strings (see [Breakpoint Keys](#breakpoint-keys)).
 
@@ -287,8 +287,8 @@ persist across runs).
 
 **Endpoint**: `PUT /rest/projects/{projectId}/trace/breakpoints`
 
-Replaces the whole breakpoint set. Effective on the next frame enter / current-line change. Works without
-a running session, so breakpoints can be set before starting.
+Replaces the whole breakpoint set of the project; those of other projects stay. Effective on the next frame
+enter / current-line change. Works without a running session, so breakpoints can be set before starting.
 
 **Request body** ([`BreakpointsRequest`](#breakpointsrequest)):
 ```json
@@ -336,8 +336,8 @@ table, so a factor can be read across all coverages or iterations without dumpin
 retain values only for the named cells — the one opt-in exception to the values-only-while-suspended rule.
 
 **Set the watch set** — `PUT /rest/projects/{projectId}/trace/watches`, body
-[`WatchesRequest`](#watchesrequest). The set persists across runs and applies on the **next start**, since
-a watch captures from the beginning of a run. `204 No Content`.
+[`WatchesRequest`](#watchesrequest). The set is kept for the project, persists across runs and applies on the
+**next start**, since a watch captures from the beginning of a run. `204 No Content`.
 
 **Get the watch set** — `GET /rest/projects/{projectId}/trace/watches` → `string[]`.
 
