@@ -1,9 +1,12 @@
 package org.openl.studio.projects.service.tables.write;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+
+import org.jspecify.annotations.Nullable;
 
 import org.openl.rules.lang.xls.IXlsTableNames;
 import org.openl.rules.lang.xls.types.meta.MetaInfoWriter;
@@ -51,6 +54,9 @@ class LookupWriter extends ExecutableTableWriter<LookupView> {
                     new GridRegion(body.getTop(), body.getLeft(), body.getTop() + titleRows - 1, body.getRight()));
         }
         var colMax = writeSubHeader(tableBody, tableView.headers, 0, 0, headerRows);
+        if (isUpdateMode()) {
+            unmergeSplitCells(tableBody, headerRows, valuesOf(tableView.headers, tableView.rows));
+        }
 
         var rowNum = writeRows(tableBody, tableView.headers, tableView.rows, headerRows);
 
@@ -87,6 +93,54 @@ class LookupWriter extends ExecutableTableWriter<LookupView> {
             rowNum++;
         }
         return rowNum;
+    }
+
+    /** The values the rows give the columns, one array for each row. */
+    private List<Object[]> valuesOf(List<LookupHeaderView> headers, List<LinkedHashMap<String, Object>> rows) {
+        return rows.stream()
+                .map(row -> headers.stream().flatMap(header -> Arrays.stream(extractValues(header, row))).toArray())
+                .toList();
+    }
+
+    /**
+     * Unmerges a cell merged over values the rows give apart, so that each of them is seen: a key merged over rules,
+     * or a value merged over columns. A cell merged over values the rows give alike stays merged.
+     *
+     * @param tableBody the body of the table
+     * @param firstRow  the row of the body the first row of values is written into
+     * @param values    the values of the rows by column
+     */
+    private void unmergeSplitCells(IGridTable tableBody, int firstRow, List<Object[]> values) {
+        var table = tableBody.getRegion();
+        var grid = tableBody.getGrid();
+        var split = new ArrayList<IGridRegion>();
+        for (var i = 0; i < grid.getNumberOfMergedRegions(); i++) {
+            var merged = grid.getMergedRegion(i);
+            var row = merged.getTop() - table.getTop() - firstRow;
+            if (row >= 0 && GridRegionUtils.contains(table, merged.getLeft(), merged.getTop())
+                    && givesApart(values, merged, row, merged.getLeft() - table.getLeft())) {
+                split.add(merged);
+            }
+        }
+        split.forEach(merged -> removeMergedRegions(tableBody, merged));
+    }
+
+    /** Whether the rows give the cells a merged cell covers values other than the one of its first cell. */
+    private static boolean givesApart(List<Object[]> values, IGridRegion merged, int row, int column) {
+        var value = valueAt(values, row, column);
+        for (var r = 0; r < GridRegionUtils.height(merged); r++) {
+            for (var c = 0; c < GridRegionUtils.width(merged); c++) {
+                if (!sameValue(valueAt(values, row + r, column + c), value)) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    /** The value a row gives a column, none past the rows or the columns. */
+    private static @Nullable Object valueAt(List<Object[]> values, int row, int column) {
+        return row < values.size() && column < values.get(row).length ? values.get(row)[column] : null;
     }
 
     /**

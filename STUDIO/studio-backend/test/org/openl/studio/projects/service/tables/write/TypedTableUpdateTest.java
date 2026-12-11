@@ -154,6 +154,35 @@ class TypedTableUpdateTest {
     }
 
     @Test
+    void splitsTheCellsOfALookupMergedOverValuesItsRowsNoLongerShare() throws Exception {
+        var project = tempDir.resolve("lookupSplit");
+        TableTestProjects.projectModel(project, "Rules", sheet -> {
+            TableTestProjects.row(sheet, 1, 1, "SimpleLookup Double Score(String country, Boolean adequate)");
+            TableTestProjects.row(sheet, 2, 1, "Country/Adequate", "yes", "no");
+            TableTestProjects.row(sheet, 3, 1, "DE", "1", null);
+            TableTestProjects.row(sheet, 4, 1, null, "0.9", "0.5");
+            TableTestProjects.row(sheet, 5, 1, "IT", "1", "0.7");
+            TableTestProjects.merge(sheet, 1, 1, 1, 3);
+            TableTestProjects.merge(sheet, 3, 3, 2, 3);
+            TableTestProjects.merge(sheet, 3, 4, 1, 1);
+        });
+        var table = TableTestProjects.onlyTable(project);
+        var read = new LookupTableReader().read(table);
+
+        new LookupWriter(table).write(LookupView.builder()
+                .tableType(read.tableType)
+                .name(read.name)
+                .returnType(read.returnType)
+                .args(read.args)
+                .headers(read.headers)
+                .rows(read.rows.subList(1, read.rows.size()))
+                .build());
+
+        var source = rawSource(project);
+        assertEquals(List.of(row("DE", "0.9", "0.5"), row("IT", "1", "0.7")), source.subList(2, source.size()));
+    }
+
+    @Test
     void keepsTheTitlesASimpleSpreadsheetGivesItsSteps() throws Exception {
         var project = project("titles", new String[][]{
                 {"Spreadsheet String Total()", null},

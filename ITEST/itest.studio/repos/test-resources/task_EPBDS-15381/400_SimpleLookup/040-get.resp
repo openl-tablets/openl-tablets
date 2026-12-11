@@ -32,7 +32,7 @@ Content-Type: application/json
     {
       "Country Code/AdequateMaxCreditRisk": "ME",
       "yes": 11,
-      "no": 11
+      "no": 10
     },
     {
       "yes": 10,

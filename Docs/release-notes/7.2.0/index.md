@@ -834,6 +834,8 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
   time.
 * A Datatype without fields or a Vocabulary without values, written back through the API as it was read, is kept instead
   of failing with an internal error.
+* A lookup written through the API unmerges a key or a value merged over rows or columns the write gives different
+  values, instead of hiding the new values under the merge.
 
 ### OpenL Rule Services
 
