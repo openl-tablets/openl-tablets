@@ -791,6 +791,9 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
   the wrong cells; such a table is now read as a grid of cells.
 * Fixed saving or appending to a SimpleRules table through the table API losing the columns after a column titled over
   several cells.
+* Fixed the table API reading the values of a SmartLookup or SimpleLookup table under the wrong columns when a column of
+  values takes several sheet columns, and losing a column when writing them back; such a table is now read as a grid of
+  cells.
 
 ### OpenL Rule Services
 

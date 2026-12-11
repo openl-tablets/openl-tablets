@@ -1,0 +1,66 @@
+package org.openl.studio.projects.service.tables.read;
+
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import java.nio.file.Path;
+import java.util.function.Consumer;
+
+import org.apache.poi.ss.usermodel.Sheet;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+
+import org.openl.rules.table.IOpenLTable;
+import org.openl.studio.projects.service.tables.TableTestProjects;
+
+/**
+ * A lookup table is read as its columns only when each column of values takes one column of the sheet. Any other
+ * one is read as the grid it is: its rows would read values under the wrong columns, and writing them back would
+ * take a column out.
+ *
+ * @author Yury Molchan
+ */
+class LookupShapeTest {
+
+    @TempDir
+    Path tempDir;
+
+    @Test
+    void readsTheColumnsOfALookupWhoseGroupAndTitlesAreMerged() throws Exception {
+        var table = lookup("grouped", sheet -> {
+            TableTestProjects.row(sheet, 1, 1, "SmartLookup String Price(String make, String year)");
+            TableTestProjects.row(sheet, 2, 1, "make", "year", "year");
+            TableTestProjects.row(sheet, 3, 1, null, "2020", "2021");
+            TableTestProjects.row(sheet, 4, 1, "Audi", "100", "110");
+            TableTestProjects.row(sheet, 5, 1, null, "120", "130");
+            TableTestProjects.merge(sheet, 1, 1, 1, 3);
+            TableTestProjects.merge(sheet, 2, 3, 1, 1);
+            TableTestProjects.merge(sheet, 2, 2, 2, 3);
+            TableTestProjects.merge(sheet, 4, 5, 1, 1);
+        });
+
+        assertTrue(new LookupTableReader().supports(table));
+    }
+
+    @Test
+    void readsAsTheGridALookupWhoseColumnTakesTwoColumns() throws Exception {
+        var table = lookup("wide", sheet -> {
+            TableTestProjects.row(sheet, 1, 1, "SmartLookup String Price(String make, String year)");
+            TableTestProjects.row(sheet, 2, 1, "make", null, "year", "year");
+            TableTestProjects.row(sheet, 3, 1, null, null, "2020", "2021");
+            TableTestProjects.row(sheet, 4, 1, "Audi", null, "100", "110");
+            TableTestProjects.merge(sheet, 1, 1, 1, 4);
+            TableTestProjects.merge(sheet, 2, 3, 1, 2);
+            TableTestProjects.merge(sheet, 2, 2, 3, 4);
+            TableTestProjects.merge(sheet, 4, 4, 1, 2);
+        });
+
+        // Read as columns, the year 2020 would read Audi, and the year 2021 would be written out of the table
+        assertFalse(new LookupTableReader().supports(table));
+    }
+
+    private IOpenLTable lookup(String name, Consumer<Sheet> content) throws Exception {
+        var model = TableTestProjects.projectModel(tempDir.resolve(name), "Rules", content);
+        return TableTestProjects.table(model, "Price");
+    }
+}
