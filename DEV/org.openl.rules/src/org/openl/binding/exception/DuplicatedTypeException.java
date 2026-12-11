@@ -10,7 +10,12 @@ public class DuplicatedTypeException extends OpenlNotCheckedException {
     private static final long serialVersionUID = 1L;
 
     public DuplicatedTypeException(String type) {
-        super("Type '%s' has already been defined.".formatted(type));
+        super(messageOf(type));
+    }
+
+    /** The message about a type of the given name defined twice. */
+    public static String messageOf(String type) {
+        return "Type '%s' has already been defined.".formatted(type);
     }
 
 }

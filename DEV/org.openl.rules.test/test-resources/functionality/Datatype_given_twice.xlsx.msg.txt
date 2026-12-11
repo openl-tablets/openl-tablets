@@ -1,0 +1,1 @@
+ERROR: Type 'D' has already been defined.

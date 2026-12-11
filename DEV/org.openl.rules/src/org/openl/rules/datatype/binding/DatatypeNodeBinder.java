@@ -11,6 +11,7 @@ import java.util.Map;
 
 import org.openl.OpenL;
 import org.openl.binding.IMemberBoundNode;
+import org.openl.binding.exception.DuplicatedTypeException;
 import org.openl.domain.EnumDomain;
 import org.openl.domain.IDomain;
 import org.openl.engine.OpenLManager;
@@ -86,8 +87,9 @@ public class DatatypeNodeBinder extends AXlsTableBinder {
         // Additional condition that it is not loaded class from classloader
         if (openClass != null && !(openClass instanceof JavaOpenClass) && openClass.getPackageName()
                 .equals(packageName)) {
-            String message = "Duplicate type definition: " + typeName;
-            throw SyntaxNodeExceptionUtils.createError(message, null, parsedHeader[TYPE_INDEX]);
+            throw SyntaxNodeExceptionUtils.createError(DuplicatedTypeException.messageOf(typeName),
+                    null,
+                    parsedHeader[TYPE_INDEX]);
         }
 
         // Put sub table without header and properties section for business view.
