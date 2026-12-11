@@ -41,11 +41,18 @@ class LookupWriter extends ExecutableTableWriter<LookupView> {
     @Override
     protected void updateBusinessBody(LookupView tableView) {
         var tableBody = getGridTable(IXlsTableNames.VIEW_BUSINESS);
+        var titleRows = titleRows(tableBody);
         // A title merged down more rows than the headers take keeps them: the rows are read under them
-        var rowNum = Math.max(LookupHeaderView.getHeaderDepth(tableView.headers), titleRows(tableBody));
-        var colMax = writeSubHeader(tableBody, tableView.headers, 0, 0);
+        var headerRows = Math.max(LookupHeaderView.getHeaderDepth(tableView.headers), titleRows);
+        if (isUpdateMode()) {
+            // The titles are merged anew as the headers lay them: a merge they no longer have would hide a title
+            var body = tableBody.getRegion();
+            removeMergedRegions(tableBody,
+                    new GridRegion(body.getTop(), body.getLeft(), body.getTop() + titleRows - 1, body.getRight()));
+        }
+        var colMax = writeSubHeader(tableBody, tableView.headers, 0, 0, headerRows);
 
-        rowNum = writeRows(tableBody, tableView.headers, tableView.rows, rowNum);
+        var rowNum = writeRows(tableBody, tableView.headers, tableView.rows, headerRows);
 
         if (isUpdateMode()) {
             // clean up removed columns
@@ -102,9 +109,14 @@ class LookupWriter extends ExecutableTableWriter<LookupView> {
         return values;
     }
 
-    private int writeSubHeader(IGridTable tableBody, List<LookupHeaderView>  headers, int fromCol, int fromRow) {
+    /**
+     * Writes the titles of the headers from a row down, and answers the column after the last one.
+     *
+     * @param height how many rows the titles take: a title without headers under it is merged down them all
+     */
+    private int writeSubHeader(IGridTable tableBody, List<LookupHeaderView> headers, int fromCol, int fromRow,
+                               int height) {
         var col = fromCol;
-        var maxHeight = LookupHeaderView.getHeaderDepth(headers);
         var mergeRegions = new ArrayList<IGridRegion>();
         for (var header : headers) {
             var width = header.getWidth();
@@ -114,10 +126,10 @@ class LookupWriter extends ExecutableTableWriter<LookupView> {
                 createOrUpdateCell(tableBody, buildCellKey(c, fromRow), header.title);
             }
             if (!header.children.isEmpty()) {
-                writeSubHeader(tableBody, header.children, left, fromRow + 1);
+                writeSubHeader(tableBody, header.children, left, fromRow + 1, height - 1);
             }
             int bottom = header.children.isEmpty()
-                    ? fromRow + maxHeight - 1 // merge vertically only if no children
+                    ? fromRow + height - 1 // merge vertically only if no children
                     : fromRow;
             if (left < right || fromRow < bottom) {
                 var mergeCondition = new GridRegion(fromRow, left, bottom, right);

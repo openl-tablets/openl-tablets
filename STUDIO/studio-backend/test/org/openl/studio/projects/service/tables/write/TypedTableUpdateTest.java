@@ -240,6 +240,38 @@ class TypedTableUpdateTest {
         assertEquals(List.of(row("Age", "Price"), row("18", "low")), rawSource(project).stream().skip(1).toList());
     }
 
+    @Test
+    void writesTheTitlesOfALookupGroupMadeAColumnIntoTheirOwnCells() throws Exception {
+        var project = tempDir.resolve("lookupGroup");
+        TableTestProjects.projectModel(project, "Rules", sheet -> {
+            TableTestProjects.row(sheet, 1, 1, "SmartLookup String Price(String make, String year)");
+            TableTestProjects.row(sheet, 2, 1, "make", "year", "year");
+            TableTestProjects.row(sheet, 3, 1, "make", "2020", "2021");
+            TableTestProjects.row(sheet, 4, 1, "Audi", "100", "110");
+            sheet.addMergedRegion(new CellRangeAddress(1, 1, 1, 3));
+            sheet.addMergedRegion(new CellRangeAddress(2, 3, 1, 1));
+            sheet.addMergedRegion(new CellRangeAddress(2, 2, 2, 3));
+        });
+        var rule = new LinkedHashMap<String, Object>();
+        rule.put("make", "Audi");
+        rule.put("year", "2020");
+        rule.put("price", "100");
+
+        new LookupWriter(TableTestProjects.onlyTable(project)).write(LookupView.builder()
+                .tableType(LookupView.SMART_TABLE_TYPE)
+                .name("Price")
+                .returnType("String")
+                .args(List.of(argument("String", "make"), argument("String", "year")))
+                .headers(List.of(LookupHeaderView.builder().title("make").build(),
+                        LookupHeaderView.builder().title("year").build(),
+                        LookupHeaderView.builder().title("price").build()))
+                .rows(List.of(rule))
+                .build());
+
+        // Left merged over the two years, the title of the group would hide the title of the next column
+        assertEquals(List.of(rule), new LookupTableReader().read(TableTestProjects.onlyTable(project)).rows);
+    }
+
     /** A table of two columns whose titles are merged down two rows, over two rows of values. */
     private Path tallTitles(String name, String header) throws Exception {
         var project = tempDir.resolve(name);

@@ -800,6 +800,8 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
   or unmerging its titles, when the column titles are merged down several rows.
 * Fixed saving a SmartRules table through the table API with a range column made a single one leaving its title merged
   over the next title, which then was lost.
+* Fixed saving a SmartLookup or SimpleLookup table through the table API with its column headers regrouped leaving the
+  old merged titles over the new ones, which then were lost.
 
 ### OpenL Rule Services
 
