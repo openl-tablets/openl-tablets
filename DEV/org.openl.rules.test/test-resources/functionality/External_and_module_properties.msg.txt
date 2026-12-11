@@ -1,0 +1,1 @@
+ERROR: Property 'lob' is already defined via external properties.

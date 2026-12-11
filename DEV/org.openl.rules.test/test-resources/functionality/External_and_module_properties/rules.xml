@@ -1,0 +1,10 @@
+<project>
+    <name>External_and_module_properties</name>
+    <modules>
+        <module>
+            <name>AUTO</name>
+            <rules-root path="AUTO.xlsx"/>
+        </module>
+    </modules>
+    <properties-file-name-pattern>%lob%</properties-file-name-pattern>
+</project>

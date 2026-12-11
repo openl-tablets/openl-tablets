@@ -8,7 +8,6 @@ import lombok.RequiredArgsConstructor;
 
 import org.openl.OpenL;
 import org.openl.exception.OpenLCompilationException;
-import org.openl.message.OpenLMessagesUtils;
 import org.openl.rules.binding.RulesModuleBindingContext;
 import org.openl.rules.data.DataNodeBinder;
 import org.openl.rules.lang.xls.XlsNodeTypes;
@@ -18,6 +17,7 @@ import org.openl.rules.table.ILogicalTable;
 import org.openl.rules.table.properties.def.TablePropertyDefinitionUtils;
 import org.openl.rules.table.properties.inherit.InheritanceLevel;
 import org.openl.rules.table.properties.inherit.PropertiesChecker;
+import org.openl.syntax.exception.SyntaxNodeExceptionUtils;
 import org.openl.types.IOpenClass;
 
 /**
@@ -234,8 +234,11 @@ public class PropertiesLoader {
             if (moduleProperties != null) {
                 for (String key : externalProperties.getAllProperties().keySet()) {
                     if (moduleProperties.getAllProperties().containsKey(key)) {
-                        bindingContext.addMessage(OpenLMessagesUtils.newErrorMessage(
-                                "Property '%s' is already defined via external properties.".formatted(key)));
+                        var message = "Property '%s' is already defined via external properties.".formatted(key);
+                        bindingContext.addError(SyntaxNodeExceptionUtils.createError(message,
+                                PropertiesChecker.propertyNameNode(moduleProperties.getPropertiesSection(),
+                                        key,
+                                        modulePropertiesTsn)));
                     }
                 }
             }

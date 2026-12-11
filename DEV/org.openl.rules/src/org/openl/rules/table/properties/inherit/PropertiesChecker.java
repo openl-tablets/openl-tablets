@@ -156,8 +156,10 @@ public final class PropertiesChecker {
 
     /**
      * Finds the cell that names the property. The table itself stands in for a property the section does not list.
+     *
+     * @param propertiesSection rows of the table that define the properties, the name in the first column
      */
-    private static ISyntaxNode propertyNameNode(ILogicalTable propertiesSection,
+    public static ISyntaxNode propertyNameNode(ILogicalTable propertiesSection,
                                                 String propertyName,
                                                 TableSyntaxNode tableSyntaxNode) {
         for (var row = 0; row < propertiesSection.getHeight(); row++) {

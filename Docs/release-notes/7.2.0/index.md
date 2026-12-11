@@ -250,6 +250,8 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
   now reported as a problem.
 * Fixed the error of a Properties table with an unknown scope, which did not show the scope and read "is neither ...
   or".
+* Fixed the error about a module property that the file name pattern already gives pointing at no table; it now marks
+  the property in the Properties table.
 
 ### Server Locale and Charset
 
