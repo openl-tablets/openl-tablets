@@ -30,6 +30,7 @@ import org.openl.studio.projects.model.tables.SpreadsheetAppend;
 import org.openl.studio.projects.model.tables.SpreadsheetCellView;
 import org.openl.studio.projects.model.tables.SpreadsheetRowView;
 import org.openl.studio.projects.model.tables.SpreadsheetStepView;
+import org.openl.studio.projects.model.tables.VocabularyView;
 import org.openl.studio.projects.service.tables.TableTestProjects;
 
 /**
@@ -98,6 +99,30 @@ class HeaderOnlyTableWriteTest {
                 row("SmartRules String Price(String make)", null),
                 row("make", "Price"),
                 row("Audi", "100")), rawSource(project));
+    }
+
+    /** A table without a value reads as none, which its JSON leaves out: written back so, it is left as it was. */
+    @Test
+    void keepsADatatypeWithoutFieldsWrittenWithoutThem() throws Exception {
+        var project = headerOnly("noFields", "Datatype Plan");
+
+        new DatatypeTableWriter(TableTestProjects.onlyTable(project)).write(DatatypeView.builder()
+                .name("Plan")
+                .build());
+
+        assertEquals(List.of(row("Datatype Plan")), rawSource(project));
+    }
+
+    @Test
+    void keepsAVocabularyWithoutValuesWrittenWithoutThem() throws Exception {
+        var project = headerOnly("noValues", "Datatype Colors <String>");
+
+        new VocabularyTableWriter(TableTestProjects.onlyTable(project)).write(VocabularyView.builder()
+                .name("Colors")
+                .type("String")
+                .build());
+
+        assertEquals(List.of(row("Datatype Colors <String>")), rawSource(project));
     }
 
     @Test

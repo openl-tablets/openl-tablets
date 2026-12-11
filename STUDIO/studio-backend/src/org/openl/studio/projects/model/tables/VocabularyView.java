@@ -1,6 +1,8 @@
 package org.openl.studio.projects.model.tables;
 
 import java.util.Collection;
+import java.util.List;
+import java.util.Objects;
 
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
@@ -32,7 +34,8 @@ public final class VocabularyView extends TableView implements EditableTableView
     private VocabularyView(Builder builder) {
         super(builder);
         this.type = builder.type;
-        this.values = builder.values;
+        // Left out of the JSON when there are none, as it is read for a table without them
+        this.values = Objects.requireNonNullElse(builder.values, List.of());
     }
 
     @Override

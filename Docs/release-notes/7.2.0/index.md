@@ -832,6 +832,8 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
   no longer unmerges it.
 * A cell of a LocalTime is read through the API as the time of the day, not as a date of 1899, so a write keeps it a
   time.
+* A Datatype without fields or a Vocabulary without values, written back through the API as it was read, is kept instead
+  of failing with an internal error.
 
 ### OpenL Rule Services
 
