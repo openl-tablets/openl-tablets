@@ -4,7 +4,9 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Objects;
 import java.util.function.Supplier;
+import java.util.stream.Collectors;
 
 import org.jspecify.annotations.Nullable;
 
@@ -31,7 +33,38 @@ public abstract class ExecutableTableReader<T extends ExecutableView, R extends 
      */
     @Override
     public final boolean supports(IOpenLTable table) {
-        return OpenLTableUtils.hasBody(table) && supportsShape(table);
+        return OpenLTableUtils.hasBody(table) && holdsTheHeader(table.getSyntaxNode().getHeader())
+                && supportsShape(table);
+    }
+
+    /**
+     * Whether the signature a view reads holds the whole header: the type of the table, its return type, its name
+     * and its arguments. A header that says more, such as a type with spaces in it, is read as a grid instead: a
+     * write of the signature would lose the rest of it.
+     */
+    private static boolean holdsTheHeader(HeaderSyntaxNode header) {
+        var signature = signatureOf(header);
+        var text = new StringBuilder(Objects.toString(signature.tableType(), ""));
+        if (signature.collect() != null) {
+            text.append(signature.collect());
+        }
+        text.append(Objects.toString(signature.returnType(), "")).append(Objects.toString(signature.name(), ""));
+        if (signature.args() != null) {
+            text.append('(')
+                    .append(signature.args()
+                            .stream()
+                            .map(arg -> Objects.toString(arg.type, "") + Objects.toString(arg.name, ""))
+                            .collect(Collectors.joining(",")))
+                    .append(')');
+        }
+        return withoutSpaces(text).equals(withoutSpaces(header.getSourceString()));
+    }
+
+    private static String withoutSpaces(CharSequence text) {
+        return text.codePoints()
+                .filter(c -> !Character.isWhitespace(c))
+                .collect(StringBuilder::new, StringBuilder::appendCodePoint, StringBuilder::append)
+                .toString();
     }
 
     /** Whether the table, which has a body, is of the shape this reader reads. */
@@ -54,28 +87,52 @@ public abstract class ExecutableTableReader<T extends ExecutableView, R extends 
     }
 
     private void initializeSignature(R builder, HeaderSyntaxNode header) {
+        var signature = signatureOf(header);
+        builder.tableType(signature.tableType());
+        builder.returnType(signature.returnType());
+        builder.name(signature.name());
+        if (signature.args() != null) {
+            builder.args(signature.args());
+        }
+    }
+
+    /** The signature a header gives: the words of its type, return type and name, and its arguments. */
+    private static Signature signatureOf(HeaderSyntaxNode header) {
         var headerSource = header.getSourceString();
 
         var parsedTableType = readIdentifier(headerSource, 0);
-        builder.tableType(parsedTableType.identifier());
 
-        var pos = rollWhitespaces(headerSource, parsedTableType.pos());
+        var pos = parsedTableType.pos();
+        String collect = null;
         if (header.isCollect()) {
-            // skip "Collect" keyword
-            pos = rollIdentifier(headerSource, pos);
+            var parsedCollect = readIdentifier(headerSource, pos);
+            collect = parsedCollect.identifier();
+            pos = parsedCollect.pos();
         }
 
         var parsedReturnType = readIdentifier(headerSource, pos);
-        builder.returnType(parsedReturnType.identifier());
-
         var parsedName = readIdentifier(headerSource, parsedReturnType.pos());
-        builder.name(parsedName.identifier());
 
         pos = rollWhitespaces(headerSource, parsedName.pos());
+        List<ArgumentView> args = null;
         if (pos < headerSource.length() && headerSource.charAt(pos) == '(') {
-            var args = parseArguments(headerSource, pos);
-            builder.args(args);
+            args = parseArguments(headerSource, pos);
         }
+        return new Signature(parsedTableType.identifier(), collect, parsedReturnType.identifier(),
+                parsedName.identifier(), args);
+    }
+
+    /**
+     * The signature of a header.
+     *
+     * @param collect the {@code Collect} word of a table that collects its results, or {@code null}
+     * @param args    the arguments, or {@code null} when the header has no parentheses
+     */
+    private record Signature(@Nullable String tableType,
+                             @Nullable String collect,
+                             @Nullable String returnType,
+                             @Nullable String name,
+                             @Nullable List<ArgumentView> args) {
     }
 
     private static List<ArgumentView> parseArguments(String headerSource, int pos) {

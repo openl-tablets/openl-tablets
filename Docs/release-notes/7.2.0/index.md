@@ -821,6 +821,8 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
   two columns, that no rule gave a value.
 * Lookup tables with several rows of horizontal conditions, or with columns of values under no title, are read through
   the API as a grid, so a write no longer adds or takes out columns.
+* Rules, lookup and spreadsheet tables whose header says more than a name, a return type and arguments, such as Collect
+  as, are read through the API as a grid, so a write no longer cuts the header.
 
 ### OpenL Rule Services
 
