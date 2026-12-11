@@ -685,6 +685,8 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
   program had deleted already.
 * Fixed erasing a project from an Azure Blob repository erasing also the projects whose names start with its name, such
   as "Bank Rating 2" with "Bank Rating".
+* Fixed the search in the project history failing with an error when the searched text is no regular expression and
+  holds "\E", such as "Fix \E(".
 
 ### OpenL Rule Services
 

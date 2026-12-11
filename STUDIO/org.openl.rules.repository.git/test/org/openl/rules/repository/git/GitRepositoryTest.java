@@ -1261,6 +1261,12 @@ class GitRepositoryTest {
         assertEquals(List.of(), repo.listHistory(FOLDER_IN_REPOSITORY, "absent", false, Pageable.unpaged()));
     }
 
+    @Test
+    void historySearchForTextThatIsNoPatternLooksForTheText() throws IOException {
+        assertEquals(List.of(), repo.listHistory(FOLDER_IN_REPOSITORY, "Second (", false, Pageable.unpaged()));
+        assertEquals(List.of(), repo.listHistory(FOLDER_IN_REPOSITORY, "Second \\E(", false, Pageable.unpaged()));
+    }
+
     private static List<String> comments(List<FileData> history) {
         return history.stream().map(FileData::getComment).toList();
     }

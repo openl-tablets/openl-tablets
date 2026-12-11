@@ -2096,7 +2096,7 @@ public class GitRepository implements BranchRepository, IgnoringRepository, Clos
             return globalFilter;
         } catch (PatternSyntaxException e) {
             log.debug(e.getMessage(), e);
-            return "\\Q%s\\E".formatted(globalFilter);
+            return Pattern.quote(globalFilter);
         }
     }
 
