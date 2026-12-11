@@ -25,6 +25,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
 import java.util.List;
+import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.CyclicBarrier;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
@@ -1220,6 +1221,32 @@ class GitRepositoryTest {
         try (var repository = createRepository(remote, temp, Constants.MASTER, true)) {
             var branchRepo = repository.forBranch("project1/test2");
             assertNotNull(branchRepo.check("rules/project1/file1"));
+        }
+    }
+
+    @Test
+    void closingABranchViewKeepsTheRepositoryWatchingTheServer() throws Exception {
+        var watching = new GitRepository();
+        watching.setId(REPO_ID);
+        watching.setUri(remote.toURI().toString());
+        watching.setLocalRepositoriesFolder(repositoriesFolder);
+        watching.setBranch(BRANCH);
+        watching.setListenerTimerPeriod(1);
+        var clone = new File(root, "watching");
+        watching.initialize(TestGitUtils.mockGitRootFactory(REPO_ID, remote.toURI().toString(), clone,
+                repositoriesFolder, true, true));
+        try (watching) {
+            watching.createRepositoryBranch("view", BRANCH);
+            var changed = new CountDownLatch(1);
+            watching.setListener(changed::countDown);
+
+            watching.forBranch("view").close();
+            // Another user changes the branch on the server
+            var text = "Changed on the server";
+            repo.save(createFileData("rules/project1/server", text), IOUtils.toInputStream(text));
+
+            assertTrue(changed.await(20, TimeUnit.SECONDS), "The change on the server is not noticed");
+            assertNotNull(watching.check("rules/project1/server"));
         }
     }
 

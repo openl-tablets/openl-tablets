@@ -246,6 +246,8 @@ public class GitRepository implements BranchRepository, IgnoringRepository, Clos
     private ReentrantLock remoteRepoLock = new ReentrantLock();
 
     private boolean closed;
+    /** Whether this is a view of a branch, which shares the Git and the monitor of the repository it is made from. */
+    private boolean branchView;
 
     @Override
     public List<FileData> list(String path) throws IOException {
@@ -934,9 +936,16 @@ public class GitRepository implements BranchRepository, IgnoringRepository, Clos
         }
     }
 
+    /**
+     * Closes the repository. Closing a view of a branch leaves the repository it is made from, and its other views,
+     * working.
+     */
     @Override
     public void close() {
         closed = true;
+        if (branchView) {
+            return;
+        }
 
         if (monitor != null) {
             monitor.release();
@@ -3965,6 +3974,7 @@ public class GitRepository implements BranchRepository, IgnoringRepository, Clos
         repo.mergeBases = mergeBases;
         repo.tagNames = tagNames;
         repo.useLFS = useLFS;
+        repo.branchView = true;
         return repo;
     }
 
