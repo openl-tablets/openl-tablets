@@ -34,7 +34,7 @@ public class JavaListAggregateInfo extends AAggregateInfo {
         public Object getValue(Object container, Object index) {
             var idx = (Integer) index;
             var list = (List<Object>) container;
-            if (list == null || idx == null || idx >= list.size()) {
+            if (list == null || idx == null || idx < 0 || idx >= list.size()) {
                 return null;
             }
             return list.get(idx);

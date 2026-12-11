@@ -254,6 +254,8 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
   the property in the Properties table.
 * Fixed the warnings about a Spreadsheet description that names no step marking the whole table and calling a
   description row a column.
+* Fixed reading a list element at a negative index, such as list[-1], failing with IndexOutOfBoundsException; it now
+  gives no value, as for an array.
 
 ### Server Locale and Charset
 
