@@ -770,29 +770,25 @@ public class GitRepository implements BranchRepository, IgnoringRepository, Clos
                 cloneCommand.setCredentialsProvider(credentials);
             }
 
-            var cloned = cloneCommand.call();
-            successAuthentication(GitActionType.CLONE);
+            // A clone that fails after it is made is closed before its folder is deleted
+            try (var cloned = cloneCommand.call()) {
+                successAuthentication(GitActionType.CLONE);
 
-            // After cloning without checkout we don't have HEAD and local branches. Need to create them.
-            trackRemoteBranches(cloned);
+                // After cloning without checkout we don't have HEAD and local branches. Need to create them.
+                trackRemoteBranches(cloned);
 
-            // Detect if our repository needs to use built-in LFS.
-            configureBuiltInLFS(cloned.getRepository());
+                // Detect if our repository needs to use built-in LFS.
+                configureBuiltInLFS(cloned.getRepository());
 
-            // The first checkout writes the files as stored, whatever core.autocrlf the host's git config sets
-            var config = cloned.getRepository().getConfig();
-            keepLineBreaks(config);
-            config.save();
+                // The first checkout writes the files as stored, whatever core.autocrlf the host's git config sets
+                var config = cloned.getRepository().getConfig();
+                keepLineBreaks(config);
+                config.save();
 
-            try {
                 // Checkout after clone with LFS enabled.
                 initLfsCredentials();
                 cloned.checkout().setName(branch).setForced(true).call();
-            } finally {
-                resetLfsCredentials();
             }
-
-            cloned.close();
         } catch (Exception e) {
             FileUtils.deleteQuietly(getLocalGitRoot());
             throw e;
