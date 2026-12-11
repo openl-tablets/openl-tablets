@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNotSame;
 import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertTimeoutPreemptively;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.net.URISyntaxException;
@@ -15,6 +16,7 @@ import java.nio.file.FileSystem;
 import java.nio.file.FileSystems;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.time.Duration;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
@@ -113,7 +115,19 @@ class AbstractDependencyManagerTest {
                                                        boolean expected) {
         var pattern = AbstractDependencyManager.dependencyPattern(identifier, withWildcardSupport);
 
-        assertEquals(expected, pattern.matcher(name).matches());
+        assertEquals(expected, pattern.test(name));
+    }
+
+    @Test
+    void dependencyPatternTakesLinearTimeOnManyWildcards() {
+        // A module names its dependencies in its Environment table: each wildcard must not multiply the work
+        var name = "a".repeat(200);
+        assertTimeoutPreemptively(Duration.ofSeconds(5), () -> {
+            assertFalse(AbstractDependencyManager.dependencyPattern("*a".repeat(20) + "*b", true).test(name));
+            assertFalse(AbstractDependencyManager.dependencyPattern("*/".repeat(20) + "b", true)
+                    .test(" / ".repeat(200)));
+            assertTrue(AbstractDependencyManager.dependencyPattern("*a".repeat(20) + "*", true).test(name));
+        });
     }
 
     @Test

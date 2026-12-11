@@ -19,7 +19,7 @@ import java.util.Queue;
 import java.util.Set;
 import java.util.concurrent.CopyOnWriteArraySet;
 import java.util.concurrent.atomic.AtomicReference;
-import java.util.regex.Pattern;
+import java.util.function.Predicate;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
@@ -51,6 +51,13 @@ import org.openl.syntax.impl.IdentifierNode;
 public abstract class AbstractDependencyManager implements IDependencyManager {
 
     private static final String DEPENDENCY_NOT_FOUND = "Dependency '%s' is not found.";
+
+    // The wildcards of a dependency name: ?, * and the spaces around a slash
+    private static final int ANY_CHAR = -1;
+    private static final int ANY_CHARS = -2;
+    private static final int SPACES = -3;
+    /** The characters a regular expression counts as spaces, those a slash of a dependency name allows. */
+    private static final String SPACE_CHARS = " \t\n\u000B\f\r";
 
 
 
@@ -234,56 +241,87 @@ public abstract class AbstractDependencyManager implements IDependencyManager {
     }
 
     /**
-     * Builds the pattern that matches dependency names against the given identifier.
+     * Builds the test that matches dependency names against the given identifier.
      *
      * <p>With wildcard support, {@code *} matches any sequence of characters, {@code ?} matches one character, and
      * {@code /} matches a slash with any whitespace around it. All other characters match only themselves.
+     *
+     * <p>The time of a match grows with the length of the identifier times the length of the name, whatever wildcards
+     * the identifier holds.
      */
-    static Pattern dependencyPattern(String identifier, boolean withWildcardSupport) {
+    static Predicate<String> dependencyPattern(String identifier, boolean withWildcardSupport) {
         if (!withWildcardSupport) {
-            return Pattern.compile(Pattern.quote(identifier));
+            return identifier::equals;
         }
-        var regex = new StringBuilder();
-        var literal = new StringBuilder();
-        boolean afterSlash = false;
+        // A slash gives three tokens: the spaces before it, itself and the spaces after it
+        var tokens = new int[identifier.length() * 3];
+        var count = 0;
+        var afterSlash = false;
         for (char c : identifier.toCharArray()) {
             switch (c) {
-                case '*' -> appendWildcard(regex, literal, ".*");
-                case '?' -> appendWildcard(regex, literal, ".");
+                case '*' -> tokens[count++] = ANY_CHARS;
+                case '?' -> tokens[count++] = ANY_CHAR;
                 case '/' -> {
-                    literal.setLength(literal.toString().stripTrailing().length());
-                    appendWildcard(regex, literal, "\\s*/\\s*");
+                    count = withoutTrailingSpaces(tokens, count);
+                    tokens[count++] = SPACES;
+                    tokens[count++] = '/';
+                    tokens[count++] = SPACES;
                 }
                 default -> {
                     if (!afterSlash || !Character.isWhitespace(c)) {
-                        literal.append(c);
+                        tokens[count++] = c;
                     }
                 }
             }
             afterSlash = c == '/' || afterSlash && Character.isWhitespace(c);
         }
-        appendWildcard(regex, literal, "");
-        return Pattern.compile(regex.toString());
+        var pattern = Arrays.copyOf(tokens, count);
+        return name -> matches(pattern, name);
     }
 
-    private static void appendWildcard(StringBuilder regex, StringBuilder literal, String wildcard) {
-        if (!literal.isEmpty()) {
-            regex.append(Pattern.quote(literal.toString()));
-            literal.setLength(0);
+    /** The count of the tokens left when the whitespace characters ending them are dropped. */
+    private static int withoutTrailingSpaces(int[] tokens, int count) {
+        var left = count;
+        while (left > 0 && tokens[left - 1] >= 0 && Character.isWhitespace(tokens[left - 1])) {
+            left--;
         }
-        regex.append(wildcard);
+        return left;
+    }
+
+    /** Whether the name matches the tokens, each wildcard tried at every position of the name once. */
+    private static boolean matches(int[] pattern, String name) {
+        var n = name.length();
+        // rest[j]: whether the tokens after the current one match the name from the position j to its end
+        var rest = new boolean[n + 1];
+        rest[n] = true;
+        for (var t = pattern.length - 1; t >= 0; t--) {
+            var token = pattern[t];
+            var here = new boolean[n + 1];
+            for (var j = n; j >= 0; j--) {
+                var more = j < n;
+                var c = more ? name.charAt(j) : 0;
+                here[j] = switch (token) {
+                    case ANY_CHAR -> more && rest[j + 1];
+                    case ANY_CHARS -> rest[j] || more && here[j + 1];
+                    case SPACES -> rest[j] || more && SPACE_CHARS.indexOf(c) >= 0 && here[j + 1];
+                    default -> more && c == token && rest[j + 1];
+                };
+            }
+            rest = here;
+        }
+        return rest[0];
     }
 
     private static boolean matchesDependencyName(IDependencyLoader loader,
-                                                 Pattern pattern,
+                                                 Predicate<String> pattern,
                                                  @Nullable IDependencyLoader currentLoader) {
         var ownProject = loader.isProjectLoader() && currentLoader != null
                 && Objects.equals(loader.getProject(), currentLoader.getProject());
-        return !ownProject && pattern.matcher(loader.getDependency().getNode().getIdentifier()).matches();
+        return !ownProject && pattern.test(loader.getDependency().getNode().getIdentifier());
     }
 
-    private static boolean matchesModuleName(IDependencyLoader loader, Pattern pattern) {
-        return !loader.isProjectLoader() && pattern.matcher(loader.getModule().getName()).matches();
+    private static boolean matchesModuleName(IDependencyLoader loader, Predicate<String> pattern) {
+        return !loader.isProjectLoader() && pattern.test(loader.getModule().getName());
     }
 
     @Override
