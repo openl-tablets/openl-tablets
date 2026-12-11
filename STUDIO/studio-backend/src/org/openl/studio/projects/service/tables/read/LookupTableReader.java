@@ -30,7 +30,19 @@ public class LookupTableReader extends ExecutableTableReader<LookupView, LookupV
     protected boolean supportsShape(IOpenLTable table) {
         return (OpenLTableUtils.isSmartLookup(table) || OpenLTableUtils.isSimpleLookup(table))
                 && !hasWideColumn(table)
+                && readsEachColumnOnce(table)
                 && areTitledApart(buildHeaders(table.getSyntaxNode().getTableBody().getRow(0)));
+    }
+
+    /**
+     * Whether the titles name each column of the body once. Rows of values under one title would read as more
+     * columns than the sheet has, and a column of values under no title would be left out. Such a table is read as a
+     * grid instead: writing its rows back would add a column or take one out.
+     */
+    private static boolean readsEachColumnOnce(IOpenLTable table) {
+        var body = table.getSyntaxNode().getTableBody();
+        var columns = buildHeaders(body.getRow(0)).stream().mapToInt(LookupTableReader::getHeaderColumnCount).sum();
+        return columns == OpenLTableUtils.getWidthWithoutEmptyColumns(body.getSource());
     }
 
     /** Whether no two columns under one parent, or at the top, are titled alike. */
@@ -169,10 +181,10 @@ public class LookupTableReader extends ExecutableTableReader<LookupView, LookupV
     /**
      * Gets the total column count for a header and all its descendants.
      */
-    private int getHeaderColumnCount(LookupHeaderView header) {
+    private static int getHeaderColumnCount(LookupHeaderView header) {
         if (header.children.isEmpty()) {
             return 1;
         }
-        return header.children.stream().mapToInt(this::getHeaderColumnCount).sum();
+        return header.children.stream().mapToInt(LookupTableReader::getHeaderColumnCount).sum();
     }
 }

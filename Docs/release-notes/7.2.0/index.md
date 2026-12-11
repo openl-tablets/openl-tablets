@@ -819,6 +819,8 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
   around it.
 * Writing SmartRules through the API no longer took out the second column of a range column, or of a column titled over
   two columns, that no rule gave a value.
+* Lookup tables with several rows of horizontal conditions, or with columns of values under no title, are read through
+  the API as a grid, so a write no longer adds or takes out columns.
 
 ### OpenL Rule Services
 
