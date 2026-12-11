@@ -95,6 +95,21 @@ class NumberComparatorTest {
     }
 
     @Test
+    void longBeyondDoubleWithinPrecision() {
+        // A double holds 2^60 + 100 as 2^60 + 128 and 2^60 + 1 as 2^60
+        var big = 1L << 60;
+        var whole = TestResultComparatorFactory.getComparator(Long.class, delta(BigDecimal.ONE));
+        assertFalse(whole.isEqual(big, big + 100));
+        assertFalse(whole.isEqual(big + 1, big));
+        assertTrue(whole.isEqual(big + 1, big + 1));
+        var hundreds = TestResultComparatorFactory.getComparator(Long.class, delta(new BigDecimal("100")));
+        assertTrue(hundreds.isEqual(big, big + 99));
+        assertFalse(hundreds.isEqual(big, big + 100));
+        assertFalse(NumberComparator.INSTANCE.isEqual(Long.MAX_VALUE, Long.MAX_VALUE - 1));
+        assertTrue(NumberComparator.INSTANCE.isEqual(5, 5L));
+    }
+
+    @Test
     void floatingPointWithinPrecision() {
         // A double difference is computed in binary: 0.4 - 0.3 is 0.10000000000000003
         assertFalse(TestResultComparatorFactory.getComparator(Double.class, delta(new BigDecimal("0.1")))

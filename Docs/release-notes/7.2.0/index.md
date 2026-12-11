@@ -212,6 +212,8 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
   declared in rules.xml.
 * Fixed a project failing to compile with the error "NullPointerException" when a module of its rules.xml had no
   rules-root path; such a module is now skipped with a warning.
+* Fixed a Test table with a precision passing two different whole numbers above 9,007,199,254,740,992 that a double
+  cannot tell apart.
 
 ### Server Locale and Charset
 
