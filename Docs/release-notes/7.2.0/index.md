@@ -45,6 +45,8 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
   as an alias Datatype is, instead of "Duplicate type definition: D".
 * An unknown table property is reported as "Property 'foo' is not found." instead of "Field 'foo' is not found in type
   'org.openl.rules.table.properties.TableProperties'."
+* An unknown context attribute in a Test table, such as _context_.foo, is reported as "Context attribute 'foo' is not
+  found." instead of naming the Java class of the context.
 
 ### OpenL Studio
 

@@ -22,6 +22,7 @@ import org.openl.binding.impl.BindHelper;
 import org.openl.exception.OpenLCompilationException;
 import org.openl.rules.calc.SpreadsheetResult;
 import org.openl.rules.calc.SpreadsheetResultField;
+import org.openl.rules.context.IRulesRuntimeContext;
 import org.openl.rules.convertor.String2DataConvertorFactory;
 import org.openl.rules.lang.xls.syntax.TableSyntaxNode;
 import org.openl.rules.method.ExecutableRulesMethod;
@@ -985,6 +986,11 @@ public final class DataTableBindHelper {
             return fieldInChain;
         }
 
+        private static boolean isRuntimeContext(IOpenClass type) {
+            var instanceClass = type.getInstanceClass();
+            return instanceClass != null && IRulesRuntimeContext.class.isAssignableFrom(instanceClass);
+        }
+
         /**
          * Gets the field, and if it is not <code>null</code> and isWritable, returns it. In other case processes errors and
          * return <code>null</code>.
@@ -1010,6 +1016,8 @@ public final class DataTableBindHelper {
                             .formatted(sb, fieldName);
                 } else if (loadedFieldType.getInstanceClass() == TableProperties.class) {
                     errorMessage = "Property '%s' is not found.".formatted(fieldName);
+                } else if (isRuntimeContext(loadedFieldType)) {
+                    errorMessage = "Context attribute '%s' is not found.".formatted(fieldName);
                 } else {
                     errorMessage = "%s '%s' is not found in type '%s'.".formatted(
                             loadedFieldType.isStatic() ? "Static field" : "Field",
