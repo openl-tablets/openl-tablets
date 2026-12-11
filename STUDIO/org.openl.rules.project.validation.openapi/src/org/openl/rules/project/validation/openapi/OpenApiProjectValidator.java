@@ -1508,10 +1508,10 @@ public class OpenApiProjectValidator {
         }
         String annotationTemplateClassName = null;
         if (rulesDeploy != null) {
-            annotationTemplateClassName = rulesDeploy.getAnnotationTemplateClassName() != null ? rulesDeploy
-                    .getAnnotationTemplateClassName() : rulesDeploy.getInterceptingTemplateClassName();
-            if (annotationTemplateClassName != null) {
-                annotationTemplateClassName = annotationTemplateClassName.trim();
+            // A blank annotation template leaves the legacy intercepting template in effect, as in OpenL Rule Services
+            annotationTemplateClassName = StringUtils.trimToNull(rulesDeploy.getAnnotationTemplateClassName());
+            if (annotationTemplateClassName == null) {
+                annotationTemplateClassName = StringUtils.trimToNull(rulesDeploy.getInterceptingTemplateClassName());
             }
         }
         Class<?> serviceClass = rulesInstantiationStrategy.getInstanceClass();

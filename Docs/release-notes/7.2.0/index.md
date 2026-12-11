@@ -852,6 +852,8 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
   operation answers with a success code other than 200, such as 201.
 * Fixed a StackOverflowError when a project is compiled in OpenAPI reconciliation mode and its OpenAPI file has schemas
   that extend each other in a cycle.
+* Fixed OpenAPI reconciliation checking a project without its legacy intercepting template class when rules-deploy.xml
+  also has an empty annotation template class.
 
 ### OpenL Rule Services
 
