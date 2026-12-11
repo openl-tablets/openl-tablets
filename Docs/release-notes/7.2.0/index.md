@@ -783,6 +783,8 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
   had a slash or was very long; the archive is now deployed under the name of its project.
 * Fixed a rule taking one decimal number (Double, Float, BigDecimal) or one date answering 400 Bad Request when the
   text/plain request body ended with a line break or had surrounding spaces.
+* Fixed OpenLService.call, callJSON and callJSONArgs reporting a service that failed to compile as not found or failing
+  with a NullPointerException; they now tell that the service failed to initialize, with the cause.
 
 ### OpenL Maven Plugin
 

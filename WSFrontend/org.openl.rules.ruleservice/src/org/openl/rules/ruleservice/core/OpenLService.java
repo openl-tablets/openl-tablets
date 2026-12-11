@@ -39,7 +39,7 @@ public final class OpenLService {
     @Setter(AccessLevel.PACKAGE)
     private Class<?> serviceClass;
     @Setter(AccessLevel.PACKAGE)
-    private Object serviceBean;
+    private @Nullable Object serviceBean;
     @Getter
     private @Nullable CompiledOpenClass compiledOpenClass;
     @Getter
@@ -122,7 +122,8 @@ public final class OpenLService {
         return serviceClass;
     }
 
-    public Object getServiceBean() throws RuleServiceInstantiationException {
+    /** The bean that serves the calls, or {@code null} when the service has failed to initialize. */
+    public @Nullable Object getServiceBean() throws RuleServiceInstantiationException {
         ensureInitialization();
         return serviceBean;
     }

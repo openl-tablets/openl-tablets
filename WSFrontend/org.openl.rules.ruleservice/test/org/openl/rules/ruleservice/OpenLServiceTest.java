@@ -9,10 +9,17 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.Arrays;
+import java.util.List;
 
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.function.Executable;
 import org.junitpioneer.jupiter.SetSystemProperty;
+
+import org.openl.rules.common.impl.CommonVersionImpl;
+import org.openl.rules.ruleservice.core.DeploymentDescription;
+import org.openl.rules.ruleservice.core.OpenLService.OpenLServiceBuilder;
+import org.openl.rules.ruleservice.simple.RulesFrontendImpl;
 
 class OpenLServiceTest {
 
@@ -31,6 +38,32 @@ class OpenLServiceTest {
         assertTrue(OpenLService.rulesFrontend.get().getServiceNames().isEmpty());
         OpenLService.reset();
         assertNull(OpenLService.rulesFrontend.get());
+    }
+
+    @Test
+    void callFailedService() {
+        var failure = new IllegalStateException("Compilation errors");
+        var service = new OpenLServiceBuilder().setName("failed")
+                .setDeployPath("failed")
+                .setDeployment(new DeploymentDescription("failed", new CommonVersionImpl("1")))
+                .build(s -> {
+            // Initialized before, without a service bean
+        });
+        service.setException(failure);
+        var frontend = new RulesFrontendImpl();
+        frontend.registerService(service);
+        OpenLService.rulesFrontend.set(frontend);
+
+        for (Executable call : List.<Executable>of(() -> OpenLService.call("failed", "hello"),
+                () -> OpenLService.callJSON("failed", "hello", null),
+                () -> OpenLService.callJSONArgs("failed", "hello"))) {
+            var ex = assertThrows(IllegalStateException.class, call);
+            assertEquals("Service 'failed' has failed to initialize.", ex.getMessage());
+            assertSame(failure, ex.getCause());
+        }
+        assertEquals("{\"result\":null,\"error\":{\"message\":\"Service 'failed' has failed to initialize.\","
+                + "\"type\":\"SYSTEM\"}}", OpenLService.tryJSON("failed", "hello", null));
+        OpenLService.rulesFrontend.set(null);
     }
 
     @Test

@@ -108,10 +108,7 @@ public final class OpenLService {
     }
 
     private static Invoker getInvoker(String serviceName, String ruleName, String json) throws Exception {
-        var service = getService(serviceName);
-        if (service == null) {
-            throw new IllegalArgumentException(SERVICE_NOT_FOUND.formatted(serviceName));
-        }
+        var service = getDeployedService(serviceName);
         var instance = service.getServiceBean();
 
         var methods = Arrays.stream(instance.getClass().getMethods())
@@ -212,10 +209,7 @@ public final class OpenLService {
      * @return Result of execution
      */
     public static String callJSONArgs(String serviceName, String ruleName, String... json) throws Exception {
-        var service = getService(serviceName);
-        if (service == null) {
-            throw new IllegalArgumentException(SERVICE_NOT_FOUND.formatted(serviceName));
-        }
+        var service = getDeployedService(serviceName);
         var instance = service.getServiceBean();
 
         int argsCount = json == null ? 0 : json.length;
@@ -289,6 +283,25 @@ public final class OpenLService {
     }
 
     /**
+     * Returns the service of the given name that can be called.
+     *
+     * @throws IllegalArgumentException if there is no such service
+     * @throws IllegalStateException    if the service has failed to initialize, with the failure as the cause
+     */
+    private static org.openl.rules.ruleservice.core.OpenLService getDeployedService(String serviceName)
+            throws RuleServiceInstantiationException {
+        var service = getService(serviceName);
+        if (service == null) {
+            throw new IllegalArgumentException(SERVICE_NOT_FOUND.formatted(serviceName));
+        }
+        if (service.getServiceBean() == null) {
+            throw new IllegalStateException("Service '%s' has failed to initialize.".formatted(serviceName),
+                    service.getException());
+        }
+        return service;
+    }
+
+    /**
      * Reset the previous initialized Rules Frontend instance.
      */
     public static void reset() {
@@ -309,10 +322,7 @@ public final class OpenLService {
                                   Class<?>[] inputParamsTypes,
                                   Object[] params) throws RuleServiceInstantiationException,
             ReflectiveOperationException {
-        var instance = get(serviceName);
-        if (instance == null) {
-            throw new IllegalArgumentException(SERVICE_NOT_FOUND.formatted(serviceName));
-        }
+        var instance = getDeployedService(serviceName).getServiceBean();
         var method = MethodUtil.getMatchingAccessibleMethod(instance.getClass(), ruleName, inputParamsTypes);
         if (method == null) {
             var types = Arrays.stream(inputParamsTypes).map(x -> x == null ? "null-class" : x.getTypeName()).collect(Collectors.joining(", "));
