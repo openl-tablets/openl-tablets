@@ -42,7 +42,7 @@ class SmartRulesWriter extends ExecutableTableWriter<SmartRulesView> {
     protected void updateBusinessBody(SmartRulesView tableView) {
         var tableBody = getGridTable(IXlsTableNames.VIEW_BUSINESS);
         var width = writeConditionHeaders(tableBody, tableView);
-        var row = 1;
+        var row = titleRows(tableBody);
         for (var rule : tableView.rules) {
             writeRule(tableBody, row++, tableView.headers, rule);
         }

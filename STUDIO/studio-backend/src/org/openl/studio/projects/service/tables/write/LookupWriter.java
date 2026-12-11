@@ -41,7 +41,8 @@ class LookupWriter extends ExecutableTableWriter<LookupView> {
     @Override
     protected void updateBusinessBody(LookupView tableView) {
         var tableBody = getGridTable(IXlsTableNames.VIEW_BUSINESS);
-        var rowNum = LookupHeaderView.getHeaderDepth(tableView.headers);
+        // A title merged down more rows than the headers take keeps them: the rows are read under them
+        var rowNum = Math.max(LookupHeaderView.getHeaderDepth(tableView.headers), titleRows(tableBody));
         var colMax = writeSubHeader(tableBody, tableView.headers, 0, 0);
 
         rowNum = writeRows(tableBody, tableView.headers, tableView.rows, rowNum);

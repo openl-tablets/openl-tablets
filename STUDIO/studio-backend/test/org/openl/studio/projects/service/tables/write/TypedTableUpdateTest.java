@@ -27,6 +27,9 @@ import org.openl.studio.projects.model.tables.SpreadsheetColumnView;
 import org.openl.studio.projects.model.tables.SpreadsheetRowView;
 import org.openl.studio.projects.model.tables.SpreadsheetView;
 import org.openl.studio.projects.service.tables.TableTestProjects;
+import org.openl.studio.projects.service.tables.read.LookupTableReader;
+import org.openl.studio.projects.service.tables.read.SimpleRulesTableReader;
+import org.openl.studio.projects.service.tables.read.SmartRulesTableReader;
 
 /**
  * A table written through the view of its type ends up holding what the view holds: the parts the view no longer
@@ -35,6 +38,10 @@ import org.openl.studio.projects.service.tables.TableTestProjects;
  * @author Yury Molchan
  */
 class TypedTableUpdateTest {
+
+    /** The titles and the rows of a table whose titles are merged down two rows. */
+    private static final List<List<String>> TALL_TITLES = List.of(row("Make", "Price"), row(null, null),
+            row("Audi", "100"), row("BMW", "200"));
 
     @TempDir
     Path tempDir;
@@ -174,6 +181,51 @@ class TypedTableUpdateTest {
         new LookupWriter(TableTestProjects.onlyTable(project)).append(appended);
 
         assertEquals(row("BMW", "200", "210"), rawSource(project).getLast());
+    }
+
+    @Test
+    void writesTheRulesOfASmartRulesUnderTitlesMergedDownTwoRows() throws Exception {
+        var project = tallTitles("smartRules", "SmartRules String Price(String make)");
+
+        var table = TableTestProjects.onlyTable(project);
+        new SmartRulesWriter(table).write(new SmartRulesTableReader().read(table));
+
+        assertEquals(TALL_TITLES, rawSource(project).stream().skip(1).toList());
+    }
+
+    @Test
+    void writesTheRowsOfALookupUnderTitlesMergedDownTwoRows() throws Exception {
+        var project = tallTitles("lookupTall", "SmartLookup String Price(String make, String price)");
+
+        var table = TableTestProjects.onlyTable(project);
+        new LookupWriter(table).write(new LookupTableReader().read(table));
+
+        assertEquals(TALL_TITLES, rawSource(project).stream().skip(1).toList());
+    }
+
+    @Test
+    void writesTheRulesOfASimpleRulesUnderTitlesMergedDownTwoRows() throws Exception {
+        var project = tallTitles("simpleRules", "SimpleRules String Price(String make)");
+
+        var table = TableTestProjects.onlyTable(project);
+        new SimpleRulesWriter(table).write(new SimpleRulesTableReader().read(table));
+
+        assertEquals(TALL_TITLES, rawSource(project).stream().skip(1).toList());
+    }
+
+    /** A table of two columns whose titles are merged down two rows, over two rows of values. */
+    private Path tallTitles(String name, String header) throws Exception {
+        var project = tempDir.resolve(name);
+        TableTestProjects.projectModel(project, "Rules", sheet -> {
+            TableTestProjects.row(sheet, 1, 1, header);
+            TableTestProjects.row(sheet, 2, 1, "Make", "Price");
+            TableTestProjects.row(sheet, 4, 1, "Audi", "100");
+            TableTestProjects.row(sheet, 5, 1, "BMW", "200");
+            sheet.addMergedRegion(new CellRangeAddress(1, 1, 1, 2));
+            sheet.addMergedRegion(new CellRangeAddress(2, 3, 1, 1));
+            sheet.addMergedRegion(new CellRangeAddress(2, 3, 2, 2));
+        });
+        return project;
     }
 
     private Path project(String name, String[][] grid) throws Exception {

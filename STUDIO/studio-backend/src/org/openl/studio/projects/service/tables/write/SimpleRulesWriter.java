@@ -53,10 +53,11 @@ class SimpleRulesWriter extends ExecutableTableWriter<SimpleRulesView> {
         var tableBody = getGridTable(IXlsTableNames.VIEW_BUSINESS);
         var starts = columnStarts(tableBody, tableView.headers.size());
         writeConditionHeaders(tableBody, tableView, starts);
+        var firstRule = titleRows(tableBody);
         if (isUpdateMode()) {
-            unmergeSplitValues(tableBody, tableView, starts);
+            unmergeSplitValues(tableBody, tableView, starts, firstRule);
         }
-        var row = 1;
+        var row = firstRule;
         for (var rule : tableView.rules) {
             writeRule(tableBody, row++, tableView.headers, rule, starts);
         }
@@ -74,17 +75,17 @@ class SimpleRulesWriter extends ExecutableTableWriter<SimpleRulesView> {
      * Unmerges a value merged over several rules when the written rules give them different values, so that each rule
      * keeps its own. A value merged over rules that keep one value stays merged.
      */
-    private void unmergeSplitValues(IGridTable tableBody, SimpleRulesView tableView, int[] starts) {
+    private void unmergeSplitValues(IGridTable tableBody, SimpleRulesView tableView, int[] starts, int firstRule) {
         var grid = tableBody.getGrid();
         var table = tableBody.getRegion();
         var height = GridRegionUtils.height(table);
         for (var col = 0; col < tableView.headers.size(); col++) {
             var title = tableView.headers.get(col).title;
-            var row = 1;
+            var row = firstRule;
             while (row < height) {
                 var merged = grid.getRegionContaining(table.getLeft() + starts[col], table.getTop() + row);
                 var rows = merged == null ? 1 : GridRegionUtils.height(merged);
-                if (rows > 1 && !sameValue(tableView.rules, title, row - 1, rows)) {
+                if (rows > 1 && !sameValue(tableView.rules, title, row - firstRule, rows)) {
                     removeMergedRegions(tableBody, merged);
                 }
                 row += rows;

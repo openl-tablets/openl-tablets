@@ -5,6 +5,7 @@ import java.util.stream.Collectors;
 import org.openl.rules.lang.xls.types.meta.MetaInfoWriter;
 import org.openl.rules.table.IGridTable;
 import org.openl.rules.table.IOpenLTable;
+import org.openl.rules.table.LogicalTableHelper;
 import org.openl.studio.projects.model.tables.ExecutableView;
 import org.openl.util.CollectionUtils;
 
@@ -40,4 +41,17 @@ public abstract class ExecutableTableWriter<T extends ExecutableView> extends Ta
     }
 
     protected abstract void mergeHeaderCells(T tableView);
+
+    /**
+     * How many rows the titles of the columns take at the top of the body. A title merged down several rows takes
+     * them all, and the rules are read under its last one, so they are written there too. A new table takes one row.
+     *
+     * @param tableBody the body of the table
+     */
+    protected int titleRows(IGridTable tableBody) {
+        if (!isUpdateMode() || tableBody.getHeight() == 0) {
+            return 1;
+        }
+        return LogicalTableHelper.logicalTable(tableBody).getRow(0).getSource().getHeight();
+    }
 }
