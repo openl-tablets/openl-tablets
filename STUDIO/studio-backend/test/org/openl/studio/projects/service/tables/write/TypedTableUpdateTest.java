@@ -337,6 +337,25 @@ class TypedTableUpdateTest {
     }
 
     @Test
+    void keepsATextOfASmartRulesMergedOverRulesThatShareIt() throws Exception {
+        var project = tempDir.resolve("smartShared");
+        TableTestProjects.projectModel(project, "Rules", sheet -> {
+            TableTestProjects.row(sheet, 1, 1, "SmartRules String Price(Boolean used)");
+            TableTestProjects.row(sheet, 2, 1, "Used", "Price");
+            TableTestProjects.row(sheet, 3, 1, "TRUE", "100");
+            TableTestProjects.row(sheet, 4, 1, null, "110");
+            TableTestProjects.row(sheet, 5, 1, null, "120");
+            sheet.addMergedRegion(new CellRangeAddress(1, 1, 1, 2));
+            sheet.addMergedRegion(new CellRangeAddress(3, 5, 1, 1));
+        });
+        var table = TableTestProjects.onlyTable(project);
+
+        new SmartRulesWriter(table).write(new SmartRulesTableReader().read(table));
+
+        assertEquals(2, TableTestProjects.onlyTable(project).getGridTable().getGrid().getNumberOfMergedRegions());
+    }
+
+    @Test
     void keepsTheTwoColumnsOfARangeOfASmartRulesNoRuleGivesAValue() throws Exception {
         var project = tempDir.resolve("smartEmptyRange");
         TableTestProjects.projectModel(project, "Rules", sheet -> {

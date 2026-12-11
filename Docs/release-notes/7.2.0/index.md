@@ -828,6 +828,8 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
   LocalDate, LocalDateTime, LocalTime, ZonedDateTime or Instant.
 * SimpleRules and SmartRules tables with a column of values under no title are read through the API as a grid, so a
   write no longer takes that column out.
+* A text such as TRUE merged over several rules is read through the API as the same value for each of them, so a write
+  no longer unmerges it.
 
 ### OpenL Rule Services
 

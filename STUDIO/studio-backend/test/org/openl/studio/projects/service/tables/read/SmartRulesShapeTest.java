@@ -97,6 +97,23 @@ class SmartRulesShapeTest {
         assertFalse(new SmartRulesTableReader().supports(table));
     }
 
+    @Test
+    void readsAValueMergedOverRulesAsOneValueForEachOfThem() throws Exception {
+        var table = rules("shared", sheet -> {
+            TableTestProjects.row(sheet, 1, 1, "SmartRules String Price(Boolean used)");
+            TableTestProjects.row(sheet, 2, 1, "Used", "Price");
+            TableTestProjects.row(sheet, 3, 1, "TRUE", "low");
+            TableTestProjects.row(sheet, 4, 1, null, "high");
+            TableTestProjects.merge(sheet, 1, 1, 1, 2);
+            TableTestProjects.merge(sheet, 3, 4, 1, 1);
+        });
+
+        var rules = new SmartRulesTableReader().read(table).rules;
+
+        assertEquals(true, rules.get(0).get("Used"));
+        assertEquals(true, rules.get(1).get("Used"));
+    }
+
     private IOpenLTable rules(String name, Consumer<Sheet> content) throws Exception {
         var model = TableTestProjects.projectModel(tempDir.resolve(name), "Rules", content);
         return TableTestProjects.table(model, "Price");

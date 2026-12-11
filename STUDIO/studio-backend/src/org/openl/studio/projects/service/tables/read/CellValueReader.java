@@ -3,6 +3,7 @@ package org.openl.studio.projects.service.tables.read;
 import java.time.LocalTime;
 import java.time.ZoneId;
 import java.util.Date;
+import java.util.Objects;
 import java.util.function.Function;
 
 import lombok.RequiredArgsConstructor;
@@ -16,7 +17,8 @@ import org.openl.util.NumberUtils;
  * Reads the value of a cell as the table API answers it.
  *
  * <p>A text in a cell of a typed value is read as a value of that type, such as a number or a date, when it reads as
- * one. A date is answered without a time of the day when it has none.
+ * one. A date is answered without a time of the day when it has none. A cell a merged cell covers reads as the
+ * merged cell.
  *
  * <p>A text of a number that a {@code double} does not hold exactly, such as
  * {@code 0.6666666666666666666666666666666667}, stays a text. A cell keeps such a number so, and a client reading a
@@ -31,8 +33,10 @@ public class CellValueReader implements Function<ICell, Object> {
     public Object apply(ICell cell) {
         var value = cell.getObjectValue();
         if (value instanceof String string) {
-            var metaInfo = metaInfoReader.getMetaInfo(cell.getAbsoluteRow(), cell.getAbsoluteColumn());
-            var formatter = XlsDataFormatterFactory.getFormatter(cell, metaInfo);
+            // A cell a merged cell covers reads as the merged cell, the type of its value included
+            var topLeft = Objects.requireNonNullElse(cell.getTopLeftCellFromRegion(), cell);
+            var metaInfo = metaInfoReader.getMetaInfo(topLeft.getAbsoluteRow(), topLeft.getAbsoluteColumn());
+            var formatter = XlsDataFormatterFactory.getFormatter(topLeft, metaInfo);
             if (formatter != null) {
                 var parsedValue = formatter.parse(string);
                 if (parsedValue != null && !(parsedValue instanceof Number && NumberUtils.beyondDouble(string) != null)) {
