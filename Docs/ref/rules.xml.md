@@ -99,10 +99,10 @@
     <properties-file-name-processor>com.example.CustomPropertiesFileNameProcessor</properties-file-name-processor>
 
     <!-- OpenAPI integration -->
-    <!-- If absent, openapi.json in RECONCILIATION mode is defined by default -->
+    <!-- If absent, RECONCILIATION mode with the first of openapi.json, openapi.yaml and openapi.yml found -->
     <openapi>
         <!-- Path to the OpenAPI specification file; supports .json or .yaml formats. -->
-        <!-- openapi.json is the default name and location for the spec file, but it can be customized as needed. -->
+        <!-- Without it, the first of openapi.json, openapi.yaml and openapi.yml in the project root is used. -->
         <path>openapi.json</path>
         <!-- Mode of operation: GENERATION creates modules with rules from the spec; RECONCILIATION validates rules against the spec. -->
         <mode>GENERATION</mode>
