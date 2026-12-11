@@ -73,6 +73,8 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
   answered such a file as too long to compare.
 * Comparing two long versions of a text file that differ in a few lines is faster and no longer refused as too large.
 * Coming back to the tab of OpenL Studio after a while reads the shown projects or project once rather than twice.
+* A local repository is no longer refreshed when only an ignored file changes, such as the lock file Excel keeps beside
+  an open workbook or a growing log.
 
 ### OpenL Rule Services
 

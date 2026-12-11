@@ -121,7 +121,8 @@ flowchart LR
     Windows, such as `GIT~1`, gets around the patterns;
   - a full save of a folder keeps its ignored files;
   - a listing does not read an ignored folder, nor does the repository watcher (`FileChangesMonitor`), so a fetch into
-    `.git` or a build is no change;
+    `.git` or a build is no change; nor is a change of an ignored file, such as the lock file Excel keeps beside an
+    open workbook;
   - the version of a folder (`LocalRepository.getVersion`) leaves the ignored files out;
   - `InPlaceRepository`, which a project edited in place is read through, takes the patterns of its design repository,
     and the project is resolved with `FileSystemRepository.ignores`, so a module path with a wildcard finds no

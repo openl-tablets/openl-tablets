@@ -38,7 +38,8 @@ import org.openl.util.FileReplacement;
  * read is left out, and the next question sees what is there.
  *
  * <p>A folder that is not watched, such as one the {@link IgnoredPaths ignored paths} name, is not read, so a change in
- * it, such as a fetch into the {@code .git} folder or a build into its output folder, is no change.
+ * it, such as a fetch into the {@code .git} folder or a build into its output folder, is no change. Nor is a change of
+ * a file that is not watched, such as the lock file Excel keeps beside a workbook it opens, or a log that grows.
  */
 @RequiredArgsConstructor(access = AccessLevel.PACKAGE)
 public final class FileChangesMonitor implements RevisionGetter {
@@ -49,7 +50,7 @@ public final class FileChangesMonitor implements RevisionGetter {
     private static final ForkJoinPool READERS = new ForkJoinPool(4);
 
     private final Path baseDir;
-    /** Tells the folders inside the base folder that are read. */
+    /** Tells the folders inside the base folder that are read, and the files whose changes count. */
     private final Predicate<Path> watched;
     private Map<Path, FileStamp> stamps = Map.of();
     private int revision;
@@ -58,10 +59,23 @@ public final class FileChangesMonitor implements RevisionGetter {
     public Object getRevision() {
         var current = scan();
         if (!current.equals(stamps)) {
+            if (changesWatchedFile(current)) {
+                revision++;
+            }
             stamps = current;
-            revision++;
         }
         return revision;
+    }
+
+    /**
+     * Whether a watched file is added, removed or written since the last scan. Only the files that differ are matched,
+     * so a scan that finds nothing new costs no matching.
+     */
+    private boolean changesWatchedFile(Map<Path, FileStamp> current) {
+        return current.entrySet()
+                .stream()
+                .anyMatch(file -> !file.getValue().equals(stamps.get(file.getKey())) && watched.test(file.getKey()))
+                || stamps.keySet().stream().anyMatch(file -> !current.containsKey(file) && watched.test(file));
     }
 
     private Map<Path, FileStamp> scan() {

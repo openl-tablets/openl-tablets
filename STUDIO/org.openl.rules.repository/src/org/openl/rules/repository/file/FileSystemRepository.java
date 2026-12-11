@@ -62,7 +62,7 @@ import org.openl.util.IOUtils;
  * deleted folder goes with everything in it, its ignored files included, as a deleted project does. A path a request
  * names is matched as the file system resolves it too, so neither a short name of Windows, such as {@code GIT~1}, nor
  * a link gets around the patterns. A save of a whole folder keeps the ignored files it holds, and the changes of an
- * ignored folder are not watched.
+ * ignored file or folder are not watched.
  *
  * <p>The changes made through one repository are made one at a time, and a reading waits for a change under way:
  * a folder saved whole is seen as it was or as it is saved, never half saved. A change made by another program is not

@@ -51,6 +51,29 @@ class FileChangesMonitorTest {
     }
 
     @Test
+    void doesNotWatchTheIgnoredFiles() throws IOException {
+        write("project/rules.xlsx", "rules");
+        write("project/app.log", "started");
+        var repository = new FileSystemRepository();
+        repository.setRoot(root);
+        repository.setIgnoredPaths("**/~$*, **/*.log");
+        var monitor = new FileChangesMonitor(root, repository::isListed);
+        var revision = monitor.getRevision();
+
+        // Excel keeps a lock file beside the workbook it opens, and a log grows
+        write("project/~$rules.xlsx", "owner");
+        Files.writeString(root.resolve("project/app.log"), "started, working");
+        assertEquals(revision, monitor.getRevision());
+
+        Files.delete(root.resolve("project/~$rules.xlsx"));
+        Files.delete(root.resolve("project/app.log"));
+        assertEquals(revision, monitor.getRevision());
+
+        Files.writeString(root.resolve("project/rules.xlsx"), "changed rules");
+        assertNotEquals(revision, monitor.getRevision());
+    }
+
+    @Test
     void keepsTheRevisionWhileNothingChanges() throws IOException {
         write("project/rules.xml", "<project/>");
         var monitor = new FileChangesMonitor(root, ALL);
