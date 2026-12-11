@@ -1127,7 +1127,6 @@ public class DatatypeTableBoundNode implements IMemberBoundNode {
             parentOpenClass = bindingContext.findType(parentClassName);
         }
         if (parentOpenClass == null) {
-            byteCodeReadyToLoad = true;
             throw new OpenLCompilationException(
                     "Parent class '%s' is not found.".formatted(parentClassName));
         }

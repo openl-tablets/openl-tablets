@@ -266,6 +266,7 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
   validator ... NullPointerException" errors to the parse error.
 * Fixed the grammar of the errors "Properties for module ... already exist." and "Properties for category ... already
   exist.", which read "exists".
+* Fixed a Datatype whose parent type is not found getting a second error "Failed to load a class for datatype".
 
 ### Server Locale and Charset
 
