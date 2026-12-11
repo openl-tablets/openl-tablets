@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTimeoutPreemptively;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.ByteArrayInputStream;
@@ -13,6 +14,7 @@ import java.nio.file.FileSystems;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.attribute.PosixFilePermissions;
+import java.time.Duration;
 import java.util.List;
 
 import org.junit.jupiter.api.Test;
@@ -345,6 +347,18 @@ class FileUtilsTest {
             """)
     void testPathMatches(String pattern, String path, boolean matches) {
         assertEquals(matches, FileUtils.pathMatches(pattern, path));
+    }
+
+    @Test
+    void pathMatchesTakesLinearTimeOnPatternsOfManyWildcards() {
+        // A rules.xml may name such a pattern: each wildcard must not multiply the work of the match
+        var path = "a".repeat(200);
+        assertTimeoutPreemptively(Duration.ofSeconds(5), () -> {
+            assertFalse(FileUtils.pathMatches("*a".repeat(20) + "*b", path));
+            assertFalse(FileUtils.pathMatches("**a".repeat(20) + "**b", path));
+            assertFalse(FileUtils.pathMatches("**/a".repeat(20) + "**/b", (path + "/").repeat(20)));
+            assertTrue(FileUtils.pathMatches("*a".repeat(20) + "*", path));
+        });
     }
 
     @Test

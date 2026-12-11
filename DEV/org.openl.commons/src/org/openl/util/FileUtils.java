@@ -13,6 +13,7 @@ import java.nio.file.Path;
 import java.nio.file.SimpleFileVisitor;
 import java.nio.file.attribute.BasicFileAttributes;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collection;
 import java.util.List;
 
@@ -32,6 +33,12 @@ public final class FileUtils {
     }
 
     private static final int DEFAULT_BUFFER_SIZE = 8 * 1024 * 1024;
+
+    // The wildcards of an Ant-style pattern: ?, *, **/ and **
+    private static final int ONE_CHAR = -1;
+    private static final int IN_FOLDER = -2;
+    private static final int ANY_CHARS = -3;
+    private static final int FOLDERS = -4;
 
     /**
      * Returns the path to the system temporary directory.
@@ -498,10 +505,14 @@ public final class FileUtils {
 
     /**
      * Checks if a path matches an Ant-style pattern.
-     * <p>
-     * This method uses the {@link #antPatternToRegex(String)} function to convert the Ant-style pattern
-     * to a Java regex pattern and then performs the matching.
-     * <p>
+     *
+     * <p>{@code ?} matches one character other than {@code /}, {@code *} matches any characters other than
+     * {@code /}, {@code **&#47;} matches zero or more whole folders, and {@code **} matches any characters. Every other
+     * character matches itself. Backslashes of the pattern and of the path count as {@code /}.
+     *
+     * <p>The time of the match grows with the length of the pattern times the length of the path, whatever wildcards
+     * the pattern holds, so a pattern taken from a project file cannot keep the caller busy.
+     *
      * <p><b>Examples:</b>
      * <ul>
      * <li>{@code pathMatches("com/t?st.jsp", "com/test.jsp")} &rarr; {@code true}</li>
@@ -519,70 +530,68 @@ public final class FileUtils {
         if (antPattern == null || path == null) {
             throw new NullPointerException("Ant pattern and path must not be null");
         }
-
-        // Normalize path separators to forward slashes
         var normalizedPath = path.replace('\\', '/');
-        var normalizedPattern = antPattern.replace('\\', '/');
-
-        // Convert Ant pattern to regex and match
-        var regex = antPatternToRegex(normalizedPattern);
-        return normalizedPath.matches(regex);
+        var tokens = antTokens(antPattern.replace('\\', '/'));
+        // matched[j]: whether the tokens after the current one match the path from the position j to its end
+        var matched = new boolean[normalizedPath.length() + 1];
+        matched[normalizedPath.length()] = true;
+        for (var t = tokens.length - 1; t >= 0; t--) {
+            matched = matchToken(tokens[t], normalizedPath, matched);
+        }
+        return matched[0];
     }
 
     /**
-     * Converts an Ant-style pattern to a Java regex pattern.
-     * <p>
-     * This method converts the following Ant-style wildcards to regex equivalents:
-     * <ul>
-     * <li>{@code ?} - matches exactly one character (except path separators) -&gt; {@code [^/]}</li>
-     * <li>{@code *} - matches zero or more characters except path separators -&gt; {@code [^/]*}</li>
-     * <li>{@code **&#47;} - matches zero or more whole folders -&gt; {@code (?:.*&#47;)?}</li>
-     * <li>{@code **} - matches zero or more characters including path separators -&gt; {@code .*}</li>
-     * </ul>
-     * </p>
-     *
+     * The tokens of an Ant-style pattern: a character to match itself, or a wildcard code.
      */
-    private static String antPatternToRegex(String antPattern) {
-        if (antPattern == null) {
-            throw new NullPointerException("Ant pattern must not be null");
-        }
-
-        var regex = new StringBuilder();
-        regex.append('^'); // Start of string
-
-        var length = antPattern.length();
+    private static int[] antTokens(String antPattern) {
+        var tokens = new int[antPattern.length()];
+        var count = 0;
         var i = 0;
-        while (i < length) {
+        while (i < antPattern.length()) {
             var c = antPattern.charAt(i);
-            var consumed = 1;
-            switch (c) {
-                // ? matches exactly one character except path separator
-                case '?' -> regex.append("[^/]");
-                case '*' -> {
-                    if (i + 1 < length && antPattern.charAt(i + 1) == '*') {
-                        if (i + 2 < length && antPattern.charAt(i + 2) == '/') {
-                            // **/ matches zero or more whole folders
-                            regex.append("(?:.*/)?");
-                            consumed = 3;
-                        } else {
-                            // ** matches zero or more characters including path separators
-                            regex.append(".*");
-                            consumed = 2;
-                        }
-                    } else {
-                        // * matches zero or more characters except path separators
-                        regex.append("[^/]*");
-                    }
-                }
-                // Escape regex special characters
-                case '.', '^', '$', '[', ']', '(', ')', '{', '}', '+', '|', '\\' -> regex.append('\\').append(c);
-                // Regular character
-                default -> regex.append(c);
+            int token;
+            if (c == '?') {
+                token = ONE_CHAR;
+            } else if (c != '*') {
+                token = c;
+            } else if (antPattern.startsWith("**/", i)) {
+                token = FOLDERS;
+                i += 2;
+            } else if (antPattern.startsWith("**", i)) {
+                token = ANY_CHARS;
+                i++;
+            } else {
+                token = IN_FOLDER;
             }
-            i += consumed;
+            tokens[count++] = token;
+            i++;
         }
+        return Arrays.copyOf(tokens, count);
+    }
 
-        regex.append('$'); // End of string
-        return regex.toString();
+    /**
+     * Where the token followed by the rest of the pattern matches the path to its end, given where the rest does.
+     */
+    private static boolean[] matchToken(int token, String path, boolean[] rest) {
+        var n = path.length();
+        var matched = new boolean[n + 1];
+        var folders = false;
+        for (var j = n; j >= 0; j--) {
+            var more = j < n;
+            var c = more ? path.charAt(j) : '/';
+            matched[j] = switch (token) {
+                case ONE_CHAR -> more && c != '/' && rest[j + 1];
+                case IN_FOLDER -> rest[j] || more && c != '/' && matched[j + 1];
+                case ANY_CHARS -> rest[j] || more && matched[j + 1];
+                case FOLDERS -> {
+                    // Zero folders, or any characters up to a '/' the rest of the pattern follows
+                    folders = folders || more && c == '/' && rest[j + 1];
+                    yield rest[j] || folders;
+                }
+                default -> more && c == token && rest[j + 1];
+            };
+        }
+        return matched;
     }
 }

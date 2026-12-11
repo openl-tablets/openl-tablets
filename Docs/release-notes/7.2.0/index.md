@@ -236,6 +236,7 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
 * Fixed Date, setDate, setTime and toDate with a format giving an empty result for a time that the clocks skip in the
   time zone of the server, such as Date(2024, 4, 26) in Cairo, where summer time starts at midnight; the time is now
   moved forward by the skipped hour.
+* Fixed a project hanging on open or deploy when a path or method pattern of its rules.xml has many * wildcards.
 
 ### Server Locale and Charset
 
