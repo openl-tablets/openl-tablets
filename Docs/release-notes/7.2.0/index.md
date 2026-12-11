@@ -824,6 +824,8 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
 * Rules, lookup and spreadsheet tables whose header says more than a name, a return type and arguments, such as Collect
   as, are read through the API as a grid, so a write no longer cuts the header.
 * Writing SmartRules through the API no longer cut a range title merged down several rows to its first row.
+* Reading a table through the API no longer failed when a cell held several values of a field typed as an array of
+  LocalDate, LocalDateTime, LocalTime, ZonedDateTime or Instant.
 
 ### OpenL Rule Services
 

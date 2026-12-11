@@ -1,5 +1,6 @@
 package org.openl.rules.table.xls.formatters;
 
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertNull;
@@ -7,9 +8,12 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
 import java.time.DayOfWeek;
+import java.time.Instant;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.time.Month;
 import java.time.ZoneId;
+import java.time.ZonedDateTime;
 import java.util.Date;
 
 import org.junit.jupiter.api.Test;
@@ -99,6 +103,19 @@ class XlsDataFormatterFactoryTest {
 
         var array = assertInstanceOf(ArrayFormatter.class, formatter);
         assertInstanceOf(XlsNumberFormatter.class, array.getElementFormat());
+    }
+
+    @ParameterizedTest
+    @ValueSource(classes = {Date.class, LocalDate.class, LocalDateTime.class, ZonedDateTime.class, Instant.class})
+    void readsEachDateOfACellOfSeveralDates(Class<?> type) {
+        var formatter = XlsDataFormatterFactory.getFormatter(cell("yyyy-mm-dd"), meta(type, true));
+
+        assertArrayEquals(new Object[]{JANUARY_31, JANUARY_31}, (Object[]) formatter.parse("2024-01-31,2024-01-31"));
+    }
+
+    @Test
+    void hasNoDateFormatterForACellOfSeveralDatesWithoutStyle() {
+        assertNull(XlsDataFormatterFactory.getFormatter(mock(ICell.class), meta(LocalDate.class, true)));
     }
 
     @Test

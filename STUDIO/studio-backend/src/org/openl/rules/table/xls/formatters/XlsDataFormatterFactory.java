@@ -9,6 +9,7 @@ import java.util.Date;
 import java.util.Locale;
 
 import org.apache.poi.ss.usermodel.DataFormatter;
+import org.jspecify.annotations.Nullable;
 
 import org.openl.rules.lang.xls.types.CellMetaInfo;
 import org.openl.rules.table.ICell;
@@ -57,7 +58,8 @@ public final class XlsDataFormatterFactory {
                     LocalDateTime.class) || ClassUtils.isAssignable(instanceClass, LocalDate.class) || ClassUtils
                     .isAssignable(instanceClass, LocalTime.class) || ClassUtils.isAssignable(instanceClass,
                     ZonedDateTime.class) || ClassUtils.isAssignable(instanceClass, Instant.class)) {
-                formatter = forEachValue(getDateFormatter(cell), instanceClass, cellMetaInfo);
+                // A date of any type is read as a Date.
+                formatter = forEachValue(getDateFormatter(cell), Date.class, cellMetaInfo);
                 // Boolean
             } else if (ClassUtils.isAssignable(instanceClass, Boolean.class)) {
                 formatter = forEachValue(new BooleanFormatter(), Boolean.class, cellMetaInfo);
@@ -81,10 +83,15 @@ public final class XlsDataFormatterFactory {
     }
 
     /**
-     * Applies the formatter of one value to each element of the array when the cell holds several values.
+     * Applies the formatter of one value to each element of the array when the cell holds several values. A cell
+     * with no formatter for its values has none for them all.
      */
-    private static IFormatter forEachValue(IFormatter formatter, Class<?> elementType, CellMetaInfo cellMetaInfo) {
-        return cellMetaInfo.isMultiValue() ? new ArrayFormatter(formatter, elementType) : formatter;
+    private static @Nullable IFormatter forEachValue(@Nullable IFormatter formatter,
+                                                     Class<?> elementType,
+                                                     CellMetaInfo cellMetaInfo) {
+        return formatter != null && cellMetaInfo.isMultiValue()
+                ? new ArrayFormatter(formatter, elementType)
+                : formatter;
     }
 
     private static IFormatter getNumberFormatter(ICell cell) {
