@@ -72,7 +72,7 @@ public final class Arrays {
      * Arrays.addElement(null, 0, "a")       = ["a"]
      * Arrays.addElement(["a"], 1, null)     = ["a", null]
      * Arrays.addElement(["a"], 1, "b")      = ["a", "b"]
-     * Arrays.addElement(["a", "b"], 3, "c") = ["a", "b", "c"]
+     * Arrays.addElement(["a", "b"], 2, "c") = ["a", "b", "c"]
      * </pre>
      *
      * @param array    the array to add the element to, may be <code>null</code>
