@@ -36,7 +36,7 @@ class JAXRSMethodHandler extends AbstractOpenLMethodHandler<Method, Method> {
             throw new IllegalStateException("Method is not found in the map of methods.");
         }
         if (args != null && args.length > 0 && method.getParameterCount() != m.getParameterCount()) {
-            args = unwrapRequestArgs(m, args);
+            args = unwrapRequestArgs(method, m, args);
         }
 
         Object o;
@@ -57,21 +57,21 @@ class JAXRSMethodHandler extends AbstractOpenLMethodHandler<Method, Method> {
     /**
      * Replaces the request wrapper, the first argument, with the values it wraps. The arguments that are not wrapped
      * keep their order.
+     *
+     * <p>A request without a body wraps the values of an empty object: {@code null}, and zero or {@code false} for a
+     * primitive.
      */
-    private static Object[] unwrapRequestArgs(Method m, Object[] args)
-            throws NoSuchMethodException, IllegalAccessException, InvocationTargetException {
-        var requestObject = args[0];
+    private static Object[] unwrapRequestArgs(Method method, Method m, Object[] args)
+            throws ReflectiveOperationException {
+        var requestObject = args[0] != null ? args[0] : method.getParameterTypes()[0].getConstructor().newInstance();
         Object[] newArgs = new Object[m.getParameterCount()];
-        Object[] requestWrapperArgs = null;
-        if (requestObject != null) {
-            requestWrapperArgs = (Object[]) requestObject.getClass().getMethod("_args").invoke(requestObject);
-        }
+        var requestWrapperArgs = (Object[]) requestObject.getClass().getMethod("_args").invoke(requestObject);
         var i = 0;
         var j = 1;
         var k = 0;
         for (Parameter parameter : m.getParameters()) {
             if (JAXRSOpenLServiceEnhancerHelper.isParameterInWrapperClass(parameter)) {
-                newArgs[i] = requestWrapperArgs != null ? requestWrapperArgs[k++] : null;
+                newArgs[i] = requestWrapperArgs[k++];
             } else {
                 newArgs[i] = args[j++];
             }

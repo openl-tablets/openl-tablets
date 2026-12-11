@@ -800,6 +800,8 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
   path segment or query parameter for it.
 * Fixed ruleservice.datasource.deployments loading only the named deployments when a single * was written among them
   without spaces, such as foo,*; it now loads all deployments, as foo, * did.
+* Fixed a POST request without a body answering 500 with a NullPointerException for a rule of several parameters one of
+  which is a primitive, such as int; the empty body is read as an empty JSON object, as {} is.
 
 ### OpenL Maven Plugin
 

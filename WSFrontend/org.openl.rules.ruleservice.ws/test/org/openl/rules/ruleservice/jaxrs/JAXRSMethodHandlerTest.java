@@ -13,6 +13,9 @@ import jakarta.ws.rs.core.Response;
 
 import org.junit.jupiter.api.Test;
 
+import org.openl.classloader.OpenLClassLoader;
+import org.openl.rules.ruleservice.publish.jaxrs.JAXRSOpenLServiceEnhancerHelper;
+
 class JAXRSMethodHandlerTest {
 
     @Test
@@ -53,6 +56,29 @@ class JAXRSMethodHandlerTest {
 
         assertInstanceOf(Response.class, result);
         assertEquals("Done", ((Response) result).getEntity());
+    }
+
+    @Test
+    void readsAnEmptyBodyAsAnEmptyObject() throws Exception {
+        var target = (Calculator) (amount, currency) -> amount + " " + currency;
+        try (var classLoader = new OpenLClassLoader(getClass().getClassLoader())) {
+            var enhanced = JAXRSOpenLServiceEnhancerHelper.enhanceInterface(Calculator.class,
+                    target,
+                    classLoader,
+                    null,
+                    false);
+            var methods = JAXRSOpenLServiceEnhancerHelper.buildMethodMap(Calculator.class, enhanced);
+            var handler = new JAXRSMethodHandler(target, methods);
+            var method = methods.keySet().iterator().next();
+
+            var result = handler.invoke(method, new Object[]{null});
+
+            assertEquals("0 null", ((Response) result).getEntity());
+        }
+    }
+
+    public interface Calculator {
+        String calculate(int amount, String currency);
     }
 
     private interface InvokedClass {
