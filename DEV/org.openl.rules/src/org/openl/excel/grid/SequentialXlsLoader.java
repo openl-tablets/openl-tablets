@@ -182,15 +182,20 @@ public class SequentialXlsLoader {
                 preprocessImportTable(row.getSource());
             } else if (PropertiesHelper.PROPERTIES_HEADER.equals(value)) {
                 var message = "Properties are not supported in an Environment table and are ignored.";
-                messages.add(OpenLMessagesUtils.newWarnMessage(message, tableSyntaxNode));
+                messages.add(OpenLMessagesUtils.newWarnMessage(message, keywordNode(row.getSource(), value)));
             } else if (ParserUtils.isBlankOrCommented(value)) {
                 // ignore comment
                 log.debug("Comment: {}", value);
             } else {
                 var message = "Unrecognized keyword '%s' in an Environment table is ignored.".formatted(value);
-                messages.add(OpenLMessagesUtils.newWarnMessage(message, tableSyntaxNode));
+                messages.add(OpenLMessagesUtils.newWarnMessage(message, keywordNode(row.getSource(), value)));
             }
         }
+    }
+
+    /** The cell of a row of an Environment table that names the keyword of the row. */
+    private static IdentifierNode keywordNode(IGridTable row, String keyword) {
+        return new IdentifierNode(null, null, keyword, new GridCellSourceCodeModule(row, 0, 0, null));
     }
 
     private void preprocessDependency(TableSyntaxNode tableSyntaxNode, IGridTable gridTable) {

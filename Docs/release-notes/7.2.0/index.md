@@ -260,6 +260,8 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
   Key 'null' is not found"; it is skipped, as an empty row of references is.
 * Fixed a property such as lob in an Environment table failing with "cannot be defined in 'Environment' table" while the
   warning says it is ignored; it is only ignored now.
+* Fixed the warnings about an unknown keyword or properties in an Environment table marking the whole table; they now
+  mark the ignored row.
 
 ### Server Locale and Charset
 
