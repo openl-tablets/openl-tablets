@@ -26,6 +26,7 @@ import org.junit.jupiter.api.Test;
 
 import org.openl.rules.repository.api.FileData;
 import org.openl.rules.repository.api.FileItem;
+import org.openl.rules.repository.api.UserInfo;
 
 /**
  * A version the repository does not number names no version of a file. The history then answers as for a version it
@@ -178,6 +179,32 @@ class DBRepositoryTest {
         assertThrows(IOException.class, () -> repository.save(List.of(saved, refused)));
 
         assertEquals(1, rollbacks.get());
+    }
+
+    @Test
+    void a_deletion_is_recorded_with_the_author_and_the_comment_of_the_deletion() throws IOException {
+        repository.save(fileData(COPY), new ByteArrayInputStream(CONTENT));
+
+        assertTrue(repository.delete(deletionOf(FILE, "john")));
+        assertTrue(repository.delete(List.of(deletionOf(COPY, "jane"))));
+
+        assertDeletedBy("john", FILE);
+        assertDeletedBy("jane", COPY);
+    }
+
+    private void assertDeletedBy(String author, String name) throws IOException {
+        var deletion = repository.listHistory(name).getLast();
+        assertTrue(deletion.isDeleted());
+        assertEquals(author, deletion.getAuthor().getUsername());
+        assertEquals("Deleted by " + author, deletion.getComment());
+    }
+
+    private static FileData deletionOf(String name, String author) {
+        var data = new FileData();
+        data.setName(name);
+        data.setAuthor(new UserInfo(author));
+        data.setComment("Deleted by " + author);
+        return data;
     }
 
     @Test

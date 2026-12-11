@@ -93,14 +93,8 @@ abstract class DBRepository implements Repository, Closeable {
     }
 
     @Override
-    public boolean delete(FileData path) throws IOException {
-        var data = getLatestVersionFileData(path.getName());
-        if (data != null) {
-            insertFile(data, null);
-            invokeListener();
-            return true;
-        }
-        return false;
+    public boolean delete(FileData data) throws IOException {
+        return delete(List.of(data));
     }
 
     @Override
@@ -111,9 +105,9 @@ abstract class DBRepository implements Repository, Closeable {
         var deleted = new AtomicBoolean();
         inTransaction(connection -> {
             for (FileData f : data) {
-                var lastVersion = getLatestVersionFileData(connection, f.getName());
-                if (lastVersion != null) {
-                    insertDeletion(connection, lastVersion);
+                if (getLatestVersionFileData(connection, f.getName()) != null) {
+                    // Recorded as made by the author of the deletion, with its comment
+                    insertDeletion(connection, f);
                     deleted.set(true);
                 }
             }
@@ -156,8 +150,8 @@ abstract class DBRepository implements Repository, Closeable {
         }
     }
 
-    private void insertDeletion(Connection connection, FileData lastVersion) throws IOException {
-        try (var statement = createInsertFileStatement(connection, lastVersion, null)) {
+    private void insertDeletion(Connection connection, FileData deletion) throws IOException {
+        try (var statement = createInsertFileStatement(connection, deletion, null)) {
             statement.executeUpdate();
         } catch (SQLException e) {
             throw new IOException(e);
