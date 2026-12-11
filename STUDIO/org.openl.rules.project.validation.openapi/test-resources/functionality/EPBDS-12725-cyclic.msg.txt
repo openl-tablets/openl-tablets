@@ -1,0 +1,2 @@
+ERROR: OpenAPI Reconciliation: Parent 'Person' of type 'Employee' mismatches to declared schema:
+ERROR: OpenAPI Reconciliation: Type 'Employee' of parameter 'employee' in method 'takeEmployee' must be compatible with OpenAPI schema.

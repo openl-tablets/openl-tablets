@@ -8,8 +8,10 @@ import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -2041,16 +2043,22 @@ public class OpenApiProjectValidator {
     /**
      * Whether the declared schema restricts the properties it does not list, so a child may not add its own: it sets
      * {@code additionalProperties} to {@code false} or to a schema, or extends a schema that does.
+     *
+     * <p>Schemas that extend each other in a cycle are each looked at once.
      */
     private boolean isClosed(Context context, Schema<?> expectedSchema) {
+        return isClosed(context, expectedSchema, Collections.newSetFromMap(new IdentityHashMap<>()));
+    }
+
+    private boolean isClosed(Context context, Schema<?> expectedSchema, Set<Schema<?>> visited) {
         var resolved = context.getExpectedOpenAPIResolver().resolve(expectedSchema, Schema::get$ref);
-        if (resolved == null) {
+        if (resolved == null || !visited.add(resolved)) {
             return false;
         }
         var additionalProperties = resolved.getAdditionalProperties();
-        return additionalProperties != null && !Boolean.TRUE.equals(additionalProperties)
-                || resolved instanceof ComposedSchema composedSchema && composedSchema.getAllOf() != null
-                && composedSchema.getAllOf().stream().anyMatch(member -> isClosed(context, member));
+        return (additionalProperties != null && !Boolean.TRUE.equals(additionalProperties))
+                || (resolved instanceof ComposedSchema composedSchema && composedSchema.getAllOf() != null
+                && composedSchema.getAllOf().stream().anyMatch(member -> isClosed(context, member, visited)));
     }
 
     /** The parent the schema extends, or {@code null} when it extends none. */

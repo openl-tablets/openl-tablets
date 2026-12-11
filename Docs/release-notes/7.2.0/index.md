@@ -850,6 +850,8 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
   items; such a type is read as an array of Object.
 * Fixed a project created from an OpenAPI file taking the error response of an operation as its result when the
   operation answers with a success code other than 200, such as 201.
+* Fixed a StackOverflowError when a project is compiled in OpenAPI reconciliation mode and its OpenAPI file has schemas
+  that extend each other in a cycle.
 
 ### OpenL Rule Services
 
