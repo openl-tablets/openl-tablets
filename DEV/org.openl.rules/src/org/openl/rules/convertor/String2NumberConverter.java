@@ -79,16 +79,20 @@ abstract class String2NumberConverter<T extends Number> implements IString2DataC
     /**
      * Parses the text from the start of the position, as {@link DecimalFormat#parse(String, ParsePosition)} does.
      * <p>
-     * An exponent may also be written with a small letter. A small letter in a prefix or a suffix of the format is read
-     * as written.
+     * An exponent may also be written with a small letter, and with a plus sign before its digits, as in
+     * {@code 1.5E+3}. A small letter in a prefix or a suffix of the format is read as written.
      */
     private static Number parseNumber(DecimalFormat df, String text, ParsePosition position) {
         var number = df.parse(text, position);
         var stop = position.getIndex();
-        if (stop < text.length() && text.charAt(stop) == 'e') {
-            // DecimalFormat reads only the capital exponent letter of its symbols
+        if (stop < text.length() && (text.charAt(stop) == 'e' || text.charAt(stop) == 'E')) {
+            // DecimalFormat reads only the capital exponent letter of its symbols, and no plus sign after it
+            var plus = text.startsWith("+", stop + 1) ? 1 : 0;
             position.setIndex(0);
-            number = df.parse(text.substring(0, stop) + 'E' + text.substring(stop + 1), position);
+            number = df.parse(text.substring(0, stop) + 'E' + text.substring(stop + 1 + plus), position);
+            if (position.getIndex() > stop) {
+                position.setIndex(position.getIndex() + plus);
+            }
         }
         return number;
     }

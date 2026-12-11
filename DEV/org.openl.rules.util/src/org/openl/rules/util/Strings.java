@@ -605,9 +605,10 @@ public final class Strings {
             return null;
         }
         var parsePosition = new ParsePosition(0);
-        // DecimalFormat reads only the capital exponent letter of its symbols
-        var parsed = NumberFormat.getInstance(Locale.US).parse(str.replace('e', 'E'), parsePosition);
-        if (parsePosition.getIndex() != str.length()) {
+        // DecimalFormat reads only the capital exponent letter of its symbols, and no plus sign after it
+        var text = str.replace('e', 'E').replace("E+", "E");
+        var parsed = NumberFormat.getInstance(Locale.US).parse(text, parsePosition);
+        if (parsePosition.getIndex() != text.length()) {
             return null;
         }
         return parsed;

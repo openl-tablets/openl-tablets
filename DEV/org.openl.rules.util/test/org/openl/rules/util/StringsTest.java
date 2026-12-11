@@ -506,6 +506,11 @@ class StringsTest {
         assertEquals(1500L, toNumber("1.5E3"));
         assertEquals(1500L, toNumber("1.5e3"));
         assertEquals(-0.00123, toNumber("-1.23e-3"));
+        assertEquals(100L, toNumber("1E+2"));
+        assertEquals(1500L, toNumber("1.5e+3"));
+        assertNull(toNumber("1E+"));
+        assertNull(toNumber("1E++2"));
+        assertNull(toNumber("1+2"));
         assertNull(toNumber("X"));
         assertNull(toNumber("13.."));
         assertNull(toNumber("1e"));

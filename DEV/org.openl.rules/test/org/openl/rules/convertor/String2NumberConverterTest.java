@@ -234,12 +234,26 @@ class String2NumberConverterTest {
                 arguments(BigDecimal.class, new BigDecimal("1E+2")));
     }
 
-    @ParameterizedTest(name = "{0} reads \"1E2\" and \"1e2\" as {1}")
+    @ParameterizedTest(name = "{0} reads \"1E2\", \"1e2\", \"1E+2\" and \"1e+2\" as {1}")
     @MethodSource
     void testParseExponentOfEveryType(Class<?> type, Number expected) {
         var converter = String2DataConvertorFactory.getConvertor(type);
         assertEquals(expected, converter.parse("1E2", null));
         assertEquals(expected, converter.parse("1e2", null));
+        assertEquals(expected, converter.parse("1E+2", null));
+        assertEquals(expected, converter.parse("1e+2", null));
+    }
+
+    // An exponent with a plus sign, as Excel and BigDecimal write it, in a percent and a negative number too
+    @Test
+    void testParsePlusSignedExponent() {
+        assertEquals(1500d, String2DataConvertorFactory.parse(Double.class, "1.5E+3", null));
+        assertEquals(-0.15d, String2DataConvertorFactory.parse(Double.class, "-1.5e+1%", null));
+        assertEquals(new BigDecimal("1.5E+3"), String2DataConvertorFactory.parse(BigDecimal.class, "1.5E+3", null));
+        assertNotANumber(Long.class, "25E+-1");
+        assertNotANumber(Double.class, "1E+");
+        assertNotANumber(Double.class, "1E++2");
+        assertNotANumber(Double.class, "1+2");
     }
 
     private String2NumberConverter<Number> getNumberConverter() {
