@@ -796,6 +796,8 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
 * Fixed a rule called without a token when JWT authentication was on and the last path parameter of the call was
   openapi.json or openapi.yaml, or ended with /openapi.json; only the OpenAPI schema of a deployed service is open now.
 * Fixed a RuleServiceWrapperException of the BAD_REQUEST type answered with status 500 instead of 400.
+* Fixed a GET method of a service interface taking an @Context parameter, such as HttpServletRequest, expecting an extra
+  path segment or query parameter for it.
 
 ### OpenL Maven Plugin
 

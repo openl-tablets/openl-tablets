@@ -506,7 +506,7 @@ public final class JAXRSOpenLServiceEnhancerHelper {
 
         /**
          * Adds a path parameter for each method parameter that has none, and returns the path template of all path
-         * parameters.
+         * parameters. A parameter the server injects, annotated with {@link Context}, is no part of the path.
          */
         private String annotatePathParameters(MethodVisitor mv,
                                               Method originalMethod,
@@ -517,7 +517,9 @@ public final class JAXRSOpenLServiceEnhancerHelper {
             for (String paramName : parameterNames) {
                 var parameter = originalMethod.getParameters()[i];
                 var pathParam = parameter.getAnnotation(PathParam.class);
-                if (pathParam == null) {
+                if (pathParam != null) {
+                    sb.append("/{").append(pathParam.value()).append(": .*}");
+                } else if (isParameterInWrapperClass(parameter)) {
                     var p = paramName;
                     var j = 1;
                     while (usedParamNames.contains(p)) {
@@ -526,8 +528,6 @@ public final class JAXRSOpenLServiceEnhancerHelper {
                     sb.append("/{").append(p).append(": .*}");
                     addPathParamAnnotation(mv, i, p);
                     usedParamNames.add(p);
-                } else {
-                    sb.append("/{").append(pathParam.value()).append(": .*}");
                 }
                 i++;
             }
@@ -540,8 +540,8 @@ public final class JAXRSOpenLServiceEnhancerHelper {
                                              Set<String> usedParamNames) {
             var i = 0;
             for (String paramName : parameterNames) {
-                var jaxrsAnnotationPresented = isJAXRSParamAnnotation(originalMethod.getParameters()[i]);
-                if (!jaxrsAnnotationPresented) {
+                var parameter = originalMethod.getParameters()[i];
+                if (!isJAXRSParamAnnotation(parameter) && isParameterInWrapperClass(parameter)) {
                     var p = paramName;
                     var j = 1;
                     while (usedParamNames.contains(p)) {
