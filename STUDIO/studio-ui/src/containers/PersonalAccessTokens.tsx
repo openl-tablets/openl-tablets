@@ -134,7 +134,7 @@ export const PersonalAccessTokens: React.FC = () => {
         try {
             const expiresAt = calculateExpirationDate(values.expirationOption as ExpirationOption, values.customDate)
             const response = await apiCall('/users/personal-access-tokens', jsonRequest('POST', {
-                name: values.name,
+                name: values.name.trim(),
                 expiresAt,
             }), LOCAL_LOAD_API_OPTIONS)
 
@@ -268,7 +268,7 @@ export const PersonalAccessTokens: React.FC = () => {
                 label={t('pat:token_name')}
                 name="name"
                 rules={[
-                    { required: true, message: t('pat:validation.name_required') },
+                    { required: true, whitespace: true, message: t('pat:validation.name_required') },
                     { max: 100, message: t('pat:validation.name_max_length') },
                 ]}
             >

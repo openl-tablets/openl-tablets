@@ -695,6 +695,8 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
 * Fixed a new branch named with one character refused as invalid when creating or copying a project.
 * Fixed a new folder named with a forbidden character shown in the project tree, so that adding a file to it failed
   later; the New folder window now refuses such a name.
+* Fixed a Personal Access Token named with spaces alone refused by the server instead of under the name, and a name kept
+  with the spaces typed around it.
 
 ### OpenL Rule Services
 

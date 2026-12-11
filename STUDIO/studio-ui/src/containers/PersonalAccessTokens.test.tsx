@@ -22,7 +22,7 @@ vi.mock('./PersonalAccessTokens.styles', () => ({
 // Ant Design Table hangs act() in jsdom (see AGENTS.md) — mock antd with plain HTML equivalents.
 vi.mock('antd', async () => {
     const formInstance = {
-        submit: () => formInstance._onFinish?.({ name: 'ci-token', expirationOption: '7_days' }),
+        submit: () => formInstance._onFinish?.({ name: ' ci-token ', expirationOption: '7_days' }),
         resetFields: vi.fn(),
         _onFinish: undefined as ((values: unknown) => void) | undefined,
     }
@@ -202,6 +202,9 @@ describe('PersonalAccessTokens', () => {
 
         // The created token is shown once and can be copied
         await waitFor(() => expect(screen.getByText('SECRET123')).toBeInTheDocument())
+        // The name is sent without the spaces typed around it, which would tell apart two tokens that look alike.
+        const create = mockApiCall.mock.calls.find(([, init]) => init?.method === 'POST')
+        expect(JSON.parse((create?.[1] as RequestInit).body as string)).toMatchObject({ name: 'ci-token' })
         await userEvent.click(screen.getByTestId('pat-copy-token'))
 
         await waitFor(() => expect(writeText).toHaveBeenCalledWith('SECRET123'))
