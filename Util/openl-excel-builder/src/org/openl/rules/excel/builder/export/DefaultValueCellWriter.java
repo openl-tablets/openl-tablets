@@ -19,11 +19,11 @@ import org.openl.rules.model.scaffolding.Model;
 import org.openl.rules.table.xls.PoiExcelHelper;
 import org.openl.util.StringUtils;
 
-@NoArgsConstructor(access = AccessLevel.PROTECTED)
+@NoArgsConstructor(access = AccessLevel.PRIVATE)
 @Slf4j
-class DefaultValueCellWriter {
+final class DefaultValueCellWriter {
 
-    public static void writeDefaultValueToCell(Model model,
+    static void writeDefaultValueToCell(Model model,
                                                FieldModel field,
                                                Cell valueCell,
                                                CellStyle dateStyle,
@@ -44,7 +44,7 @@ class DefaultValueCellWriter {
      * Writes a value of a simple type that is not a date: a number as a number, the rest as text. A value the type
      * cannot read is logged and leaves the cell empty.
      */
-    public static void writeValueToCell(String type, Object value, Cell valueCell) {
+    static void writeValueToCell(String type, Object value, Cell valueCell) {
         try {
             setValue(type, value, valueCell, null, null);
         } catch (NumberFormatException e) {
