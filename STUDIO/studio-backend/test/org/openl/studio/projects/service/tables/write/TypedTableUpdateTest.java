@@ -4,14 +4,26 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Arrays;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.function.UnaryOperator;
+import java.util.zip.ZipEntry;
+import java.util.zip.ZipInputStream;
+import java.util.zip.ZipOutputStream;
 
 import org.apache.poi.ss.util.CellRangeAddress;
+import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 
 import org.openl.rules.table.GridRegionUtils;
 import org.openl.studio.common.exception.BadRequestException;
@@ -282,6 +294,59 @@ class TypedTableUpdateTest {
                 .build());
 
         assertEquals(row("Audi", null, null), rawSource(project).getLast());
+    }
+
+    /** A value other than the one a formula Excel filled down computes replaces the formula, the first one or not. */
+    @ParameterizedTest
+    @CsvSource({"true, false", "false, true"})
+    void replacesAnExcelFormulaWithAnotherValueWrittenInItsPlace(boolean first, boolean second) throws Exception {
+        var project = Files.createDirectories(tempDir.resolve("formula" + first));
+        var bytes = new ByteArrayOutputStream();
+        try (var workbook = new XSSFWorkbook()) {
+            var sheet = workbook.createSheet("Rules");
+            TableTestProjects.row(sheet, 1, 1, "Data Boolean flags");
+            TableTestProjects.row(sheet, 2, 1, "this");
+            TableTestProjects.row(sheet, 3, 1, "Flag");
+            sheet.createRow(4).createCell(1).setCellFormula("TRUE()");
+            sheet.createRow(5).createCell(1).setCellFormula("TRUE()");
+            workbook.write(bytes);
+        }
+        // Excel fills a formula down as one formula the cells under the first one share
+        writeReplacing(bytes.toByteArray(), project.resolve("Rules.xlsx"), "xl/worksheets/sheet1.xml",
+                xml -> xml.replace("<c r=\"B5\" s=\"0\"><f>TRUE()</f></c>",
+                                "<c r=\"B5\" s=\"0\" t=\"b\">"
+                                        + "<f t=\"shared\" si=\"0\" ref=\"B5:B6\">TRUE()</f><v>1</v></c>")
+                        .replace("<c r=\"B6\" s=\"0\"><f>TRUE()</f></c>",
+                                "<c r=\"B6\" s=\"0\" t=\"b\"><f t=\"shared\" si=\"0\"/><v>1</v></c>"));
+
+        new DataTableWriter(TableTestProjects.onlyTable(project)).write(DataView.builder()
+                .name("flags")
+                .dataType("Boolean")
+                .headers(List.of(DataHeaderView.builder().fieldName("this").displayName("Flag").build()))
+                .rows(List.of(DataRowView.builder().values(List.of(first)).build(),
+                        DataRowView.builder().values(List.of(second)).build()))
+                .build());
+
+        assertEquals(List.of(row("Data Boolean flags"), row("this"), row("Flag"), row(String.valueOf(first)),
+                row(String.valueOf(second))), rawSource(project));
+    }
+
+    /** Copies a workbook, changing the text of one of its parts. */
+    private static void writeReplacing(byte[] workbook, Path target, String part, UnaryOperator<String> change)
+            throws IOException {
+        try (var in = new ZipInputStream(new ByteArrayInputStream(workbook));
+             var out = new ZipOutputStream(Files.newOutputStream(target))) {
+            for (var entry = in.getNextEntry(); entry != null; entry = in.getNextEntry()) {
+                var content = in.readAllBytes();
+                if (entry.getName().equals(part)) {
+                    var text = change.apply(new String(content, StandardCharsets.UTF_8));
+                    content = text.getBytes(StandardCharsets.UTF_8);
+                }
+                out.putNextEntry(new ZipEntry(entry.getName()));
+                out.write(content);
+                out.closeEntry();
+            }
+        }
     }
 
     @Test

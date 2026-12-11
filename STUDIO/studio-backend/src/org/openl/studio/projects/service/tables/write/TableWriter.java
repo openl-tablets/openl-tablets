@@ -453,15 +453,19 @@ public abstract class TableWriter<T extends TableView> {
      * <p>So a line written past the edge grows the table once, by its first cell.
      *
      * <p>On update, a cell that already holds the value is left as it is: written again, a number kept as a text
-     * would become a number, and the table would change where nobody changed it.
+     * would become a number, and the table would change where nobody changed it. Another value replaces an Excel
+     * formula the cell holds, which would otherwise compute its own value again.
      *
      * @param gridTable table to update
      * @param cellKey   relative cell coordinates
      * @param value     new cell value
      */
     protected void createOrUpdateCell(IGridTable gridTable, CellKey cellKey, Object value) {
-        if (isUpdateMode() && holds(gridTable, cellKey, value)) {
-            return;
+        if (isUpdateMode()) {
+            if (holds(gridTable, cellKey, value)) {
+                return;
+            }
+            dropFormula(gridTable, cellKey);
         }
         var at = reach(gridTable, cellKey);
         updateCellValue(gridTable, at.column(), at.row(), value);

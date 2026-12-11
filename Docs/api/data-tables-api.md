@@ -150,3 +150,6 @@ read can be written back unchanged.
 
 A cell is returned as the value the workbook holds: a number, a boolean, or a string. A date is returned as
 `YYYY-MM-DD`, and a date with a time as `YYYY-MM-DDThh:mm:ss`. An empty cell is `null`.
+
+A cell holding an Excel formula is returned as the value the formula computed. Written back with that value, it keeps
+the formula; written with another value, the value replaces the formula.

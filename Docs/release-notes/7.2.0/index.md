@@ -836,6 +836,8 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
   of failing with an internal error.
 * A lookup written through the API unmerges a key or a value merged over rows or columns the write gives different
   values, instead of hiding the new values under the merge.
+* A value written through the API into a cell that holds an Excel formula, such as a filled-down TRUE(), replaces the
+  formula instead of being computed back to the formula's value.
 
 ### OpenL Rule Services
 
