@@ -4,9 +4,11 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.NoSuchFileException;
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashSet;
+import java.util.List;
 import java.util.Set;
 import java.util.function.Predicate;
 import jakarta.xml.bind.JAXBException;
@@ -19,6 +21,7 @@ import org.openl.rules.project.model.Module;
 import org.openl.rules.project.model.ModuleNames;
 import org.openl.rules.project.model.ProjectDescriptor;
 import org.openl.rules.table.properties.PropertiesLoader;
+import org.openl.util.StringUtils;
 
 @Slf4j
 public class ProjectDescriptorBasedResolvingStrategy implements ResolvingStrategy {
@@ -56,10 +59,10 @@ public class ProjectDescriptorBasedResolvingStrategy implements ResolvingStrateg
         var propertiesFileNameProcessorBuilder = new PropertiesFileNameProcessorBuilder();
         try {
             var projectDescriptor = declared.expand(ignored);
+            var globalWarnMessages = new LinkedHashSet<>(dropModulesWithoutPath(projectDescriptor));
             var processor = buildProcessor(propertiesFileNameProcessorBuilder, projectDescriptor, globalErrorMessages);
             globalErrorMessages.addAll(ModuleNames.duplicates(projectDescriptor.getModules()));
 
-            var globalWarnMessages = new LinkedHashSet<String>();
             if ("org.openl.rules.project.resolving.CWPropertyFileNameProcessor"
                     .equals(projectDescriptor.getPropertiesFileNameProcessor())) {
                 globalWarnMessages.add(
@@ -74,6 +77,31 @@ public class ProjectDescriptorBasedResolvingStrategy implements ResolvingStrateg
         } finally {
             propertiesFileNameProcessorBuilder.destroy();
         }
+    }
+
+    /**
+     * Leaves out the modules that declare no path, which have no file to compile, as {@code rules.xml} is written
+     * without them.
+     *
+     * @return a warning for each module left out
+     */
+    private static List<String> dropModulesWithoutPath(ProjectDescriptor projectDescriptor) {
+        var warnings = new ArrayList<String>();
+        var modules = new ArrayList<Module>();
+        for (var module : projectDescriptor.getModules()) {
+            if (StringUtils.isNotBlank(module.getRulesRootPath())) {
+                modules.add(module);
+            } else if (StringUtils.isBlank(module.getName())) {
+                warnings.add("A module without 'rules-root' path in 'rules.xml' is skipped.");
+            } else {
+                warnings.add("Module '%s' without 'rules-root' path in 'rules.xml' is skipped."
+                        .formatted(module.getName()));
+            }
+        }
+        if (!warnings.isEmpty()) {
+            projectDescriptor.setModules(modules);
+        }
+        return warnings;
     }
 
     private static ProjectDescriptor readDescriptor(Path folder) throws ProjectResolvingException {

@@ -155,7 +155,8 @@ editor, or a direct call — and the one the OpenAPI tables generation writes. T
 
 Only what a write changes is checked, so a descriptor rewritten for another reason — a module registered, a project
 migrated — is never rejected for a module or a setting it inherited. An upload of several files or of an archive
-brings its own libraries with it, and its descriptor is written unchecked for the same reason.
+brings its own libraries with it, and its descriptor is written unchecked for the same reason. A module that declares
+no path in a descriptor written unchecked is left out of the compilation, which warns about it.
 
 The files module paths name, and the workbooks patterns read, are looked for in the project's working copy. A project
 that is not open in the workspace has no working copy, so they are left unchecked.

@@ -210,6 +210,8 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
 * Fixed a jar or a folder of the project classpath being ignored when its name or path had a space or a percent sign.
 * Fixed a class found in several jars of the project classpath being taken from any of them instead of the first one
   declared in rules.xml.
+* Fixed a project failing to compile with the error "NullPointerException" when a module of its rules.xml had no
+  rules-root path; such a module is now skipped with a warning.
 
 ### Server Locale and Charset
 

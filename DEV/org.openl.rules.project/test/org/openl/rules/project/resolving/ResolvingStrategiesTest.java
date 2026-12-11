@@ -11,11 +11,15 @@ import java.nio.file.FileSystem;
 import java.nio.file.FileSystems;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
+import org.openl.engine.OpenLCompileManager;
+import org.openl.rules.project.model.Module;
 import org.openl.util.ZipUtils;
 
 class ResolvingStrategiesTest {
@@ -112,5 +116,32 @@ class ResolvingStrategiesTest {
                 () -> strategy.resolveProject(projectFolder));
 
         assertEquals("Project descriptor is not found. File 'rules.xml' is missed.", failure.getMessage());
+    }
+
+    /** A module that declares no path has no file to compile: it is left out with a warning, not with a failure. */
+    @Test
+    void aModuleWithoutPathIsSkippedWithAWarning(@TempDir Path projectFolder) throws Exception {
+        Files.writeString(projectFolder.resolve("rules.xml"), """
+                <project>
+                    <name>skipping</name>
+                    <modules>
+                        <module>
+                            <name>NoPath</name>
+                        </module>
+                        <module/>
+                        <module>
+                            <name>Main</name>
+                            <rules-root path="Main.xlsx"/>
+                        </module>
+                    </modules>
+                </project>
+                """);
+
+        var modules = new ProjectDescriptorBasedResolvingStrategy().resolveProject(projectFolder).getModules();
+
+        assertEquals(List.of("Main"), modules.stream().map(Module::getName).toList());
+        assertEquals(Set.of("Module 'NoPath' without 'rules-root' path in 'rules.xml' is skipped.",
+                        "A module without 'rules-root' path in 'rules.xml' is skipped."),
+                modules.getFirst().getProperties().get(OpenLCompileManager.ADDITIONAL_WARN_MESSAGES_KEY));
     }
 }
