@@ -1,0 +1,2 @@
+ERROR: Value 'Foo' of the property 'scope' must be 'Global', 'Module' or 'Category'.
+ERROR: There is no obligatory property 'scope'.

@@ -110,7 +110,7 @@ public class PropertyTableBinder extends DataNodeBinder {
             } else if (isGlobalProperties(scope)) {
                 processGlobalProperties(tableSyntaxNode, bindingContext);
             } else {
-                var message = "Value of the property '%s' is neither '%s', '%s' or '%s'.".formatted(
+                var message = "Value '%s' of the property '%s' must be '%s', '%s' or '%s'.".formatted(scope,
                         SCOPE_PROPERTY_NAME,
                         InheritanceLevel.GLOBAL.getDisplayName(),
                         InheritanceLevel.MODULE.getDisplayName(),

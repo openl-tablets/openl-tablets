@@ -248,6 +248,8 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
   cell that names the field.
 * Fixed a Markdown table file whose front matter gives a key or a property twice silently using the last value; it is
   now reported as a problem.
+* Fixed the error of a Properties table with an unknown scope, which did not show the scope and read "is neither ...
+  or".
 
 ### Server Locale and Charset
 
