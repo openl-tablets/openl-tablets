@@ -208,6 +208,8 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
 * Fixed a Data table failing with "argument type mismatch" on a field of the `Set` type.
 * Fixed a Data table failing with a cast error on a field of the `Set` or `Collection` type filled by foreign keys.
 * Fixed a jar or a folder of the project classpath being ignored when its name or path had a space or a percent sign.
+* Fixed a class found in several jars of the project classpath being taken from any of them instead of the first one
+  declared in rules.xml.
 
 ### Server Locale and Charset
 

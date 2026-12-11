@@ -50,6 +50,8 @@
     <!-- JAR and groovy dependencies on the classpath -->
     <!-- Classpath entries are resolved at runtime and can include JAR files, compiled classes, or Groovy scripts. -->
     <!-- If not defined `groovy/` and `lib/*.jar` are used by default -->
+    <!-- A class is looked up in the entries in the order they are declared; the files a wildcard matches are -->
+    <!-- taken in the order of their paths. -->
     <classpath>
         <!-- Ant-style wildcard for all JARs in lib/. -->
         <!-- It is not recommended to include binary JARs files inside the project as sources. -->

@@ -27,6 +27,7 @@ import java.util.Collections;
 import java.util.Comparator;
 import java.util.HashSet;
 import java.util.IdentityHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Objects;
 import java.util.Set;
@@ -318,8 +319,12 @@ public class ProjectDescriptor {
         return DEFAULT_CLASSPATH;
     }
 
+    /**
+     * The classpath entries in the order they are declared. The files a pattern matches are in the order of their
+     * paths.
+     */
     private Set<String> processClasspathPathPatterns() {
-        var pathEntries = new HashSet<String>();
+        var pathEntries = new LinkedHashSet<String>();
         var entries = CollectionUtils.isEmpty(classpath) ? DEFAULT_CLASSPATH : this.classpath;
         for (String pathEntry : entries) {
             var path = pathEntry.replace('\\', '/').trim();
@@ -327,7 +332,7 @@ public class ProjectDescriptor {
                 path = path.substring(2);
             }
             if (path.contains("*") || path.contains("?")) {
-                resolve(projectFolder, pathEntries, path, projectFolder);
+                pathEntries.addAll(filesMatching(path));
             } else {
                 // without wildcard path
                 pathEntries.add(toPathEntry(path));
@@ -353,18 +358,20 @@ public class ProjectDescriptor {
         return path;
     }
 
-    private void resolve(Path folder, Collection<String> pathEntries, String pathPattern, Path rootFolder) {
+    /** The paths of the files of the project a pattern matches, sorted. */
+    private List<String> filesMatching(String pathPattern) {
+        var matched = new ArrayList<String>();
         try {
-            Files.walkFileTree(folder, new SimpleFileVisitor<>() {
+            Files.walkFileTree(projectFolder, new SimpleFileVisitor<>() {
                 @Override
                 public FileVisitResult visitFile(Path file, BasicFileAttributes attrs) {
                     if (attrs.isDirectory()) {
                         return FileVisitResult.CONTINUE;
                     }
-                    var relativePath = rootFolder.relativize(file).toString();
+                    var relativePath = projectFolder.relativize(file).toString();
                     relativePath = relativePath.replace('\\', '/');
                     if (FileUtils.pathMatches(pathPattern, relativePath)) {
-                        pathEntries.add(relativePath);
+                        matched.add(relativePath);
                     }
                     return FileVisitResult.CONTINUE;
                 }
@@ -372,6 +379,8 @@ public class ProjectDescriptor {
         } catch (IOException e) {
             throw RuntimeExceptionWrapper.wrap(e);
         }
+        matched.sort(null);
+        return matched;
     }
 
     @Override

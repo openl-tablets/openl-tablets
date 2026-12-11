@@ -14,6 +14,7 @@ import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.PrintStream;
+import java.net.URI;
 import java.net.URISyntaxException;
 import java.net.URL;
 import java.net.URLClassLoader;
@@ -476,6 +477,30 @@ class ProjectDescriptorTest {
             assertNotNull(classLoader.getResource("percent.txt"));
             assertNotNull(classLoader.getResource("absolute.txt"));
         }
+    }
+
+    /** The classpath keeps the order of rules.xml; the files a pattern matches follow in the order of their paths. */
+    @Test
+    void classPathKeepsTheDeclaredOrder(@TempDir Path project) throws Exception {
+        var declared = List.of("f/", "b/", "e/", "a/", "d/", "c/", "lib/**/*.jar");
+        for (var folder : List.of("a", "b", "c", "d", "e", "f", "lib/z", "lib/y", "lib/x")) {
+            Files.createDirectories(project.resolve(folder));
+        }
+        for (var jar : List.of("lib/x/3.jar", "lib/z/1.jar", "lib/y/2.jar")) {
+            Files.writeString(project.resolve(jar), "");
+        }
+        var projectDescriptor = new ProjectDescriptor();
+        projectDescriptor.setProjectFolder(project);
+        projectDescriptor.setClasspath(declared);
+
+        var projectUri = project.toUri();
+        var entries = Arrays.stream(projectDescriptor.getClassPathUrls())
+                .skip(1)
+                .map(url -> projectUri.relativize(URI.create(url.toString())).toString())
+                .toList();
+
+        assertEquals(List.of("f/", "b/", "e/", "a/", "d/", "c/", "lib/x/3.jar", "lib/y/2.jar", "lib/z/1.jar"),
+                entries);
     }
 
     @Test
