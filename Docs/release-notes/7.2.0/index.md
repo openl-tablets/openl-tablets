@@ -218,6 +218,8 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
   `[Ljava.lang.String;@…` instead of its elements.
 * Fixed a number typed as text with a plus-signed exponent, such as `1.5E+3`, failing to compile in a cell and giving
   null from toNumber, while a formula reads it as 1500.
+* Fixed a Test table with a precision comparing the elements of a `List` field exactly, while it compares the elements
+  of an array within the precision.
 
 ### Server Locale and Charset
 

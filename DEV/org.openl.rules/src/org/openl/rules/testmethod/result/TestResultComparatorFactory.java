@@ -28,7 +28,7 @@ public final class TestResultComparatorFactory {
             // Expected result and actual result can be different types (StubSpreadsheet)
             return ComparableComparator.INSTANCE;
         } else if (ClassUtils.isAssignable(clazz, Collection.class)) {
-            return CollectionComparator.INSTANCE;
+            return tolerance == null ? CollectionComparator.INSTANCE : new CollectionComparator(tolerance);
         } else if (ClassUtils.isAssignable(clazz, Map.class)) {
             return MapComparator.INSTANCE;
         } else if (Object.class == clazz || Serializable.class == clazz) {

@@ -3,19 +3,21 @@ package org.openl.rules.testmethod.result;
 import java.util.Collection;
 import java.util.Iterator;
 
+import org.jspecify.annotations.Nullable;
+
 /**
+ * Compares the elements of two collections in their order, within the precision of the test when it has one.
+ *
  * @author Yury Molchan
  */
 final class CollectionComparator extends GenericComparator<Collection<?>> {
 
-    static final TestResultComparator INSTANCE = new CollectionComparator();
+    static final TestResultComparator INSTANCE = new CollectionComparator(null);
 
-    private final TestResultComparator comparator = TestResultComparatorFactory.getComparator(Object.class, null);
+    private final TestResultComparator comparator;
 
-    /**
-     * Use {@link #INSTANCE} instead.
-     */
-    private CollectionComparator() {
+    CollectionComparator(@Nullable Tolerance tolerance) {
+        comparator = TestResultComparatorFactory.getComparator(Object.class, tolerance);
     }
 
     @Override
