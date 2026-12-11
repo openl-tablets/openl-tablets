@@ -322,6 +322,20 @@ class RulesDeployerServiceTest {
     }
 
     @Test
+    void nameOfTheRequestIsNotATemporaryFileName() throws Exception {
+        init(false);
+        try (var is = getResourceAsStream(SINGLE_DEPLOYMENT)) {
+            deployer.deploy("a/b", is, true);
+        }
+        assertSingleDeployment(DEPLOY_PATH + "project2/project2");
+
+        try (var is = getResourceAsStream(NO_NAME_DEPLOYMENT)) {
+            var e = assertThrows(IllegalArgumentException.class, () -> deployer.deploy("a/b", is, true));
+            assertEquals("Invalid deployment or project name 'a/b'.", e.getMessage());
+        }
+    }
+
+    @Test
     void deploymentNameThatLeavesTheDeploymentFolderIsRefused() throws Exception {
         initWithFolders(false);
         var archive = new ByteArrayOutputStream();

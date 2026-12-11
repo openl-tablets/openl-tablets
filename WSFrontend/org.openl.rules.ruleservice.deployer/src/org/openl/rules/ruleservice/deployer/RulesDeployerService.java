@@ -116,7 +116,8 @@ public class RulesDeployerService implements Closeable {
      *                       it will be overridden.
      */
     public void deploy(String name, InputStream in, boolean ignoreIfExists) throws IOException {
-        Path archiveTmp = FileTool.createTempFile(StringUtils.isBlank(name) ? DEFAULT_DEPLOYMENT_NAME : name, ".zip");
+        // The name comes from the request, so it does not name the temporary file
+        Path archiveTmp = FileTool.createTempFile(DEFAULT_DEPLOYMENT_NAME, ".zip");
         try {
             IOUtils.copyAndClose(in, Files.newOutputStream(archiveTmp));
             deployInternal(name, archiveTmp, ignoreIfExists);

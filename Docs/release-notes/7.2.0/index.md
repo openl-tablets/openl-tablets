@@ -779,6 +779,8 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
 * Fixed a Kafka service failing to deploy with a NullPointerException when kafka-deploy.yaml has an empty methods key.
 * Fixed the list of services, the UI and the readiness probe failing with an internal error when called while a
   deployment was being redeployed.
+* Fixed POST /admin/deploy/{name} answering "Invalid prefix or suffix" or failing with an internal error when the name
+  had a slash or was very long; the archive is now deployed under the name of its project.
 
 ### OpenL Maven Plugin
 
