@@ -32,6 +32,10 @@ public class RuleServiceExceptionMapper implements ExceptionMapper<RuleServiceWr
                 errorResponse = new JAXRSErrorResponse(message, type);
                 status = JAXRSOpenLServiceEnhancerHelper.UNPROCESSABLE_ENTITY;
             }
+            case BAD_REQUEST -> {
+                errorResponse = new JAXRSErrorResponse(message, type);
+                status = Response.Status.BAD_REQUEST.getStatusCode();
+            }
             case USER_ERROR -> {
                 errorResponse = wrapperException.getBody();
                 status = JAXRSOpenLServiceEnhancerHelper.UNPROCESSABLE_ENTITY;

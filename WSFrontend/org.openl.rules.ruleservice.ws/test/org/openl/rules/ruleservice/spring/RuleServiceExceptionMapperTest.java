@@ -28,6 +28,15 @@ class RuleServiceExceptionMapperTest {
     }
 
     @Test
+    void answersABadRequestAsBadRequest() {
+        var response = mapper.toResponse(new RuleServiceWrapperException("Unknown currency", ExceptionType.BAD_REQUEST));
+
+        assertEquals(400, response.getStatus());
+        assertEquals(MediaType.APPLICATION_JSON_TYPE, response.getMediaType());
+        assertEquals(new JAXRSErrorResponse("Unknown currency", ExceptionType.BAD_REQUEST), response.getEntity());
+    }
+
+    @Test
     void answersTheBodyOfAUserErrorAsUnprocessable() {
         var error = RuleServiceWrapperException.create(new OpenLUserRuntimeException("E-17", "Driver is too young"),
                 null);

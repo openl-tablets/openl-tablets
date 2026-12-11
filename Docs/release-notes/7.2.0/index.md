@@ -795,6 +795,7 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
   stopped; the services are now undeployed once the calls in progress end.
 * Fixed a rule called without a token when JWT authentication was on and the last path parameter of the call was
   openapi.json or openapi.yaml, or ended with /openapi.json; only the OpenAPI schema of a deployed service is open now.
+* Fixed a RuleServiceWrapperException of the BAD_REQUEST type answered with status 500 instead of 400.
 
 ### OpenL Maven Plugin
 

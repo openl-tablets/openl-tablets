@@ -12,3 +12,6 @@ OpenL Rule Services:
 | Runtime execution error in OpenL rules (NPE, CCE, DivByZero) | 500 | `RULES_RUNTIME` | `Cannot convert '1ab2' to Double` |
 | Compilation and parsing errors | 500 | `COMPILATION` | `Missed condition column in Rules table` |
 | Other exception outside the OpenL engine (NPE, CCE, AccessException) | 500 | `SYSTEM` | `Cannot be null` |
+
+A service interceptor can throw `org.openl.rules.ruleservice.core.RuleServiceWrapperException` with one of these
+types to answer with the status code of the type.
