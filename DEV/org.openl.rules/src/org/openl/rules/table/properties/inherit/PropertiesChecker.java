@@ -40,7 +40,7 @@ public final class PropertiesChecker {
      * 1) properties can be defined on TABLE level;<br>
      * 2) properties can be defined for current type of table; 3) deprecated properties;
      *
-     * A deprecated property is reported on the cell that names it.
+     * A property is reported on the cell that names it.
      *
      * @param propertyNamesToCheck properties names that are physically defined in table.
      * @param propertiesSection    rows of the table that define the properties, the name in the first column.
@@ -54,16 +54,18 @@ public final class PropertiesChecker {
                                        ILogicalTable propertiesSection,
                                        InheritanceLevel level,
                                        PropertyDefinitions definitions) {
-        checkForErrors(bindingContext, propertyNamesToCheck, tableSyntaxNode, level, definitions);
+        checkForErrors(bindingContext, propertyNamesToCheck, tableSyntaxNode, propertiesSection, level, definitions);
         checkForDeprecation(bindingContext, propertyNamesToCheck, tableSyntaxNode, propertiesSection, definitions);
     }
 
     /**
-     * Checks if properties can be defined for given type of table and for given inheritance level.
+     * Checks if properties can be defined for given type of table and for given inheritance level. A property that
+     * cannot be defined is reported on the cell that names it.
      */
     private static void checkForErrors(IBindingContext bindingContext,
                                        Set<String> propertyNamesToCheck,
                                        TableSyntaxNode tableSyntaxNode,
+                                       ILogicalTable propertiesSection,
                                        InheritanceLevel level,
                                        PropertyDefinitions definitions) {
         var tableType = tableSyntaxNode.getType();
@@ -73,12 +75,16 @@ public final class PropertiesChecker {
             if (!isPropertySuitableForTableType(definitions, propertyNameToCheck, tableType)) {
                 var message = "Property '%s' cannot be defined in '%s' table."
                         .formatted(propertyNameToCheck, typeName);
-                BindHelper.processError(message, tableSyntaxNode, bindingContext);
+                BindHelper.processError(message,
+                        propertyNameNode(propertiesSection, propertyNameToCheck, tableSyntaxNode),
+                        bindingContext);
             } else if (level != null && !isPropertySuitableForLevel(definitions, level, propertyNameToCheck)) {
                 var message = "Property '%s' cannot be defined on level '%s'.".formatted(
                         propertyNameToCheck,
                         level.getDisplayName());
-                BindHelper.processError(message, tableSyntaxNode, bindingContext);
+                BindHelper.processError(message,
+                        propertyNameNode(propertiesSection, propertyNameToCheck, tableSyntaxNode),
+                        bindingContext);
             }
         }
     }

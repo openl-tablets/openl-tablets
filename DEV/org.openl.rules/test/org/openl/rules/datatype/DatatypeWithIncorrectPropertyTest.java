@@ -18,8 +18,11 @@ class DatatypeWithIncorrectPropertyTest extends BaseOpenlBuilderHelper {
 
         assertTrue(compiledOpenClass.hasErrors(), "Expected an error in the project");
         assertEquals(1, compiledOpenClass.getAllMessages().size(), "Datatype must have only one error");
+        var error = compiledOpenClass.getAllMessages().iterator().next();
         assertEquals("Property 'precision' cannot be defined in 'Datatype' table.",
-                compiledOpenClass.getAllMessages().iterator().next().getSummary(),
+                error.getSummary(),
                 "Incorrect error message");
+        assertTrue(error.getSourceLocation().endsWith("?sheet=Sheet1&cell=E7"),
+                "The error marks the cell that names the property: " + error.getSourceLocation());
     }
 }

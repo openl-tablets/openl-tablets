@@ -242,6 +242,8 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
 * Fixed the wording of the warning about a Spreadsheet table without a body.
 * Fixed the errors of a Constants table that showed an empty constant name as nothing, did not tell the expected type of
   a wrong value, and marked the whole row of a duplicate constant instead of its name.
+* Fixed the error about a property that a table or a properties level cannot define marking the whole table instead of
+  the cell that names the property.
 
 ### Server Locale and Charset
 
