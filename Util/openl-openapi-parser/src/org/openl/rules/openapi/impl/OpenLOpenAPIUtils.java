@@ -48,17 +48,17 @@ import org.openl.util.CollectionUtils;
 import org.openl.util.StringUtils;
 
 @Slf4j
-public final class OpenLOpenAPIUtils {
+final class OpenLOpenAPIUtils {
 
-    public static final String APPLICATION_JSON = "application/json";
-    public static final String TEXT_PLAIN = "text/plain";
+    static final String APPLICATION_JSON = "application/json";
+    static final String TEXT_PLAIN = "text/plain";
 
     private static final int MIN_PARAMETERS_COUNT = 1;
 
     private OpenLOpenAPIUtils() {
     }
 
-    public static <T> T resolve(OpenAPIRefResolver openAPIRefResolver, T obj, Function<T, String> getRefFuc) {
+    static <T> T resolve(OpenAPIRefResolver openAPIRefResolver, T obj, Function<T, String> getRefFuc) {
         return openAPIRefResolver.resolve(obj, getRefFuc);
     }
 
@@ -76,7 +76,7 @@ public final class OpenLOpenAPIUtils {
      *
      * @return the OpenAPI, or {@code null} if the file cannot be read
      */
-    public static @Nullable OpenAPI read(String location) {
+    static @Nullable OpenAPI read(String location) {
         var options = new ParseOptions();
         options.setResolve(true);
         var openAPI = new OpenAPIV3Parser().read(location, null, options);
@@ -106,7 +106,7 @@ public final class OpenLOpenAPIUtils {
 
     // Swagger hands out schemas raw, and the type parameter of a schema depends on its kind.
     @SuppressWarnings("java:S1452")
-    public static Schema<?> getUsedSchemaInResponse(OpenAPIRefResolver openAPIRefResolver, Operation operation) {
+    static Schema<?> getUsedSchemaInResponse(OpenAPIRefResolver openAPIRefResolver, Operation operation) {
         if (operation == null) {
             return null;
         }
@@ -125,7 +125,7 @@ public final class OpenLOpenAPIUtils {
         return mediaType.getSchema();
     }
 
-    public static ApiResponse getResponse(OpenAPIRefResolver openAPIRefResolver, ApiResponses apiResponses) {
+    static ApiResponse getResponse(OpenAPIRefResolver openAPIRefResolver, ApiResponses apiResponses) {
         if (CollectionUtils.isEmpty(apiResponses)) {
             return null;
         }
@@ -142,7 +142,7 @@ public final class OpenLOpenAPIUtils {
         return resolve(openAPIRefResolver, result, ApiResponse::get$ref);
     }
 
-    public static MediaType getMediaType(Content content) {
+    static MediaType getMediaType(Content content) {
         Set<String> mediaTypes = content.keySet();
         if (mediaTypes.contains(APPLICATION_JSON)) {
             return content.get(APPLICATION_JSON);
@@ -152,7 +152,7 @@ public final class OpenLOpenAPIUtils {
         return content.values().stream().findFirst().orElse(null);
     }
 
-    public static Map<String, Integer> getAllUsedSchemaRefs(Paths paths, OpenAPIRefResolver openAPIRefResolver) {
+    static Map<String, Integer> getAllUsedSchemaRefs(Paths paths, OpenAPIRefResolver openAPIRefResolver) {
         var types = new HashMap<String, Integer>();
         visitOpenAPI(paths, openAPIRefResolver, s -> {
             var ref = s.get$ref();
@@ -192,7 +192,7 @@ public final class OpenLOpenAPIUtils {
         resultMap.computeIfAbsent(path, k -> new HashMap<>()).merge(ref, 1, Integer::sum);
     }
 
-    public static Map<Pair<String, PathItem.HttpMethod>, Set<String>> getAllUsedRefResponses(Paths paths,
+    static Map<Pair<String, PathItem.HttpMethod>, Set<String>> getAllUsedRefResponses(Paths paths,
                                                                                              OpenAPIRefResolver openAPIRefResolver) {
         var allSchemaRefResponses = new HashMap<Pair<String, PathItem.HttpMethod>, Set<String>>();
         if (paths != null) {
@@ -545,7 +545,7 @@ public final class OpenLOpenAPIUtils {
                 || schema.getAdditionalProperties() instanceof Boolean && (Boolean) schema.getAdditionalProperties());
     }
 
-    public static Map<String, Schema> getSchemas(OpenAPI openAPI) {
+    static Map<String, Schema> getSchemas(OpenAPI openAPI) {
         if (openAPI != null && openAPI.getComponents() != null && CollectionUtils
                 .isNotEmpty(openAPI.getComponents().getSchemas())) {
             return openAPI.getComponents().getSchemas();
@@ -553,7 +553,7 @@ public final class OpenLOpenAPIUtils {
         return Map.of();
     }
 
-    public static Map<String, Schema> getAllFields(OpenAPIRefResolver openAPIRefResolver, ComposedSchema cs) {
+    static Map<String, Schema> getAllFields(OpenAPIRefResolver openAPIRefResolver, ComposedSchema cs) {
         var propMap = new HashMap<String, Schema>();
         var interfaces = getInterfaces(cs);
         if (CollectionUtils.isNotEmpty(cs.getProperties())) {
@@ -575,7 +575,7 @@ public final class OpenLOpenAPIUtils {
         return propMap;
     }
 
-    public static Map<String, Set<String>> getRefsInProperties(OpenAPI openAPI, OpenAPIRefResolver openAPIRefResolver) {
+    static Map<String, Set<String>> getRefsInProperties(OpenAPI openAPI, OpenAPIRefResolver openAPIRefResolver) {
         var refs = new HashMap<String, Set<String>>();
         var schemas = getSchemas(openAPI);
         if (CollectionUtils.isNotEmpty(schemas)) {
@@ -589,7 +589,7 @@ public final class OpenLOpenAPIUtils {
         return refs;
     }
 
-    public static List<Schema> getInterfaces(ComposedSchema composed) {
+    static List<Schema> getInterfaces(ComposedSchema composed) {
         if (composed.getAllOf() != null && !composed.getAllOf().isEmpty()) {
             return composed.getAllOf();
         } else if (composed.getAnyOf() != null && !composed.getAnyOf().isEmpty()) {

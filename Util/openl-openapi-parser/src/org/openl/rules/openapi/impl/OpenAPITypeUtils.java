@@ -3,7 +3,6 @@ package org.openl.rules.openapi.impl;
 import static org.openl.rules.openapi.impl.OpenAPIScaffoldingConverter.SPREADSHEET_RESULT;
 import static org.openl.rules.openapi.impl.OpenAPIScaffoldingConverter.SPREADSHEET_RESULT_CLASS_NAME;
 
-import java.math.BigInteger;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.HashMap;
@@ -39,14 +38,14 @@ public final class OpenAPITypeUtils {
     static final String DEFAULT_RUNTIME_CONTEXT = "DefaultRulesRuntimeContext";
     static final String LINK_TO_DEFAULT_RUNTIME_CONTEXT = SCHEMAS_LINK + DEFAULT_RUNTIME_CONTEXT;
 
-    public static final String OBJECT = "Object";
-    public static final String DATE = "Date";
-    public static final String BOOLEAN = "Boolean";
-    public static final String STRING = "String";
-    public static final String INTEGER = "Integer";
-    public static final String LONG = "Long";
-    public static final String FLOAT = "Float";
-    public static final String DOUBLE = "Double";
+    static final String OBJECT = "Object";
+    static final String DATE = "Date";
+    static final String BOOLEAN = "Boolean";
+    static final String STRING = "String";
+    static final String INTEGER = "Integer";
+    static final String LONG = "Long";
+    static final String FLOAT = "Float";
+    static final String DOUBLE = "Double";
 
     private static final String DOUBLE_PRIMITIVE = "double";
     private static final String FLOAT_PRIMITIVE = "float";
@@ -54,7 +53,7 @@ public final class OpenAPITypeUtils {
     private static final String INTEGER_PRIMITIVE = "int";
     private static final String LONG_PRIMITIVE = "long";
 
-    public static final Pattern ARRAY_MATCHER = Pattern.compile("[\\[\\]]");
+    private static final Pattern ARRAY_MATCHER = Pattern.compile("[\\[\\]]");
 
     private OpenAPITypeUtils() {
     }
@@ -88,9 +87,7 @@ public final class OpenAPITypeUtils {
                 boolean.class.getSimpleName(),
                 Boolean.class,
                 Object.class.getSimpleName(),
-                Object.class,
-                "bigInt",
-                BigInteger.class);
+                Object.class);
     }
 
     /**
@@ -232,7 +229,7 @@ public final class OpenAPITypeUtils {
         };
     }
 
-    public static String getSimpleName(String ref) {
+    static String getSimpleName(String ref) {
         if (ref.startsWith("#/components/")) {
             ref = ref.substring(ref.lastIndexOf('/') + 1);
         } else {
@@ -241,7 +238,7 @@ public final class OpenAPITypeUtils {
         return ref;
     }
 
-    public static boolean isSimpleType(String type) {
+    static boolean isSimpleType(String type) {
         return STRING.equals(type) || FLOAT.equals(type) || DOUBLE.equals(type) || INTEGER.equals(type) || LONG
                 .equals(type) || BOOLEAN.equals(type) || DATE.equals(type) || OBJECT.equals(type) || isPrimitiveType(type);
     }
@@ -251,7 +248,7 @@ public final class OpenAPITypeUtils {
                 .equals(type) || LONG_PRIMITIVE.equals(type) || DOUBLE_PRIMITIVE.equals(type);
     }
 
-    public static String getSimpleValue(String type) {
+    static String getSimpleValue(String type) {
         return switch (type) {
             case INTEGER, INTEGER_PRIMITIVE -> "= 0";
             case LONG, LONG_PRIMITIVE -> "= 0L";
@@ -333,7 +330,7 @@ public final class OpenAPITypeUtils {
         return false;
     }
 
-    public static Map<String, List<String>> getChildrenMap(OpenAPI openAPI) {
+    static Map<String, List<String>> getChildrenMap(OpenAPI openAPI) {
         var childrenByParent = new HashMap<String, List<String>>();
         OpenLOpenAPIUtils.getSchemas(openAPI).forEach((name, schema) -> {
             if (schema instanceof ComposedSchema composed) {
@@ -347,7 +344,7 @@ public final class OpenAPITypeUtils {
         return childrenByParent;
     }
 
-    public static Map<String, Schema> getFieldsOfChild(ComposedSchema cs) {
+    static Map<String, Schema> getFieldsOfChild(ComposedSchema cs) {
         var propMap = new HashMap<String, Schema>();
         var interfaces = OpenLOpenAPIUtils.getInterfaces(cs);
         if (CollectionUtils.isNotEmpty(interfaces)) {
@@ -365,7 +362,7 @@ public final class OpenAPITypeUtils {
      *
      * <p>A parent met again on the way up, as in a cyclic inheritance, adds nothing more.
      */
-    public static Map<String, Schema> getAllProperties(ComposedSchema cs, OpenAPI openAPI) {
+    static Map<String, Schema> getAllProperties(ComposedSchema cs, OpenAPI openAPI) {
         return getAllProperties(cs, openAPI, new HashSet<>());
     }
 

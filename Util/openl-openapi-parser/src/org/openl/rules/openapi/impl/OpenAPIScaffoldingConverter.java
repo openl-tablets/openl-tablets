@@ -56,9 +56,9 @@ import org.openl.util.StringUtils;
 
 public class OpenAPIScaffoldingConverter implements OpenAPIModelConverter {
 
-    public static final String SPREADSHEET_RESULT = "SpreadsheetResult";
+    static final String SPREADSHEET_RESULT = "SpreadsheetResult";
     private static final String SPR_RESULT_LINK = SCHEMAS_LINK + SPREADSHEET_RESULT;
-    public static final String RESULT = "Result";
+    private static final String RESULT = "Result";
     private static final Pattern PARAMETERS_BRACKETS_MATCHER = Pattern.compile("\\{[^}]*+}");
     private static final Set<String> IGNORED_FIELDS = Set.copyOf(List.of("@class"));
     static final String SPREADSHEET_RESULT_CLASS_NAME = SpreadsheetResult.class.getName();
