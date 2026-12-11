@@ -133,6 +133,17 @@ class AzureBlobRepositoryTest {
     }
 
     @Test
+    void saveFolderKeepsTheFilesOfTheEarlierVersion() throws IOException {
+        var changes = List.of(new FileItem("rules/project1/file11", IOUtils.toInputStream("Modified")));
+        repo.save(createFileData("rules/project1"), changes, ChangesetType.DIFF);
+
+        try (var input = repo.readHistory("rules/project1/file11", "version11").getStream()) {
+            assertEquals(createFileContent("rules/project1/file11"),
+                    new String(input.readAllBytes(), StandardCharsets.UTF_8));
+        }
+    }
+
+    @Test
     void list() throws IOException {
         assertEquals(4, repo.list("").size());
         assertEquals(2, repo.list("rules/project1/").size());

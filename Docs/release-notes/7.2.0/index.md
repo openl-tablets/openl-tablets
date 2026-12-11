@@ -673,6 +673,8 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
 * Fixed a rare error listing the files of a project while another request of the same user added or deleted a file in
   it.
 * Fixed OpenL Studio starting again in the background when it was stopped shortly after its settings were saved.
+* Fixed an earlier revision of a project in an Azure Blob repository showing the content of a file saved after it for a
+  few seconds after the save.
 
 ### OpenL Rule Services
 

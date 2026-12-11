@@ -223,21 +223,27 @@ public class AzureBlobRepository implements Repository {
                 commitFiles.removeIf(f -> f.getPath().equals(filePath));
             } else {
                 var response = saveFile(file);
-                var revision = response.getValue().getVersionId();
-
-                final Optional<FileInfo> existingFile = commitFiles.stream()
-                        .filter(f -> f.getPath().equals(filePath))
-                        .findAny();
-                if (existingFile.isPresent()) {
-                    existingFile.get().setRevision(revision);
-                } else {
-                    final var fileInfo = new FileInfo();
-                    fileInfo.setPath(filePath);
-                    fileInfo.setRevision(revision);
+                var fileInfo = new FileInfo();
+                fileInfo.setPath(filePath);
+                fileInfo.setRevision(response.getValue().getVersionId());
+                // The base commit is cached and still read, so its entry is replaced, never changed
+                var index = indexOf(commitFiles, filePath);
+                if (index < 0) {
                     commitFiles.add(fileInfo);
+                } else {
+                    commitFiles.set(index, fileInfo);
                 }
             }
         }
+    }
+
+    private static int indexOf(List<FileInfo> files, String path) {
+        for (var i = 0; i < files.size(); i++) {
+            if (files.get(i).getPath().equals(path)) {
+                return i;
+            }
+        }
+        return -1;
     }
 
     @Override
