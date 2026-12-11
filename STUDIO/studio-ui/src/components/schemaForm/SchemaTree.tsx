@@ -8,6 +8,7 @@ import { formatLocalDateTime, useDateFormats } from 'utils/dateFormat'
 import { isExactNumber, type ExactNumber } from 'utils/exactJson'
 import { labelOf, ScalarEditor } from './ScalarEditor'
 import {
+    asRecord,
     clearedValue,
     createValue,
     fieldKind,
@@ -23,8 +24,6 @@ import {
 const { Text } = Typography
 
 const isUnset = (value: unknown): boolean => value === undefined || value === null
-
-const asRecord = (value: unknown): Record<string, unknown> => (isRecord(value) ? value : {})
 
 const sameValue = (value: unknown, other: unknown): boolean =>
     value === other || (isExactNumber(value) && isExactNumber(other) && value.source === other.source)

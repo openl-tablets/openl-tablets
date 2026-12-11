@@ -138,6 +138,9 @@ export const mapValueSchema = (schema: JsonSchema): JsonSchema =>
 export const isRecord = (value: unknown): value is Record<string, unknown> =>
     value !== null && typeof value === 'object' && !Array.isArray(value) && !isExactNumber(value)
 
+/** The fields of a value that is an object, and none for any other value. */
+export const asRecord = (value: unknown): Record<string, unknown> => (isRecord(value) ? value : {})
+
 /**
  * A value without its `null` leaves.
  *

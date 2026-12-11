@@ -2,7 +2,7 @@ import React, { lazy, Suspense, useCallback, useEffect, useMemo, useState } from
 import { Form, Radio, Skeleton, Space } from 'antd'
 import { useTranslation } from 'react-i18next'
 import { initialFormValue, SchemaForm, type SchemaFormParameter } from 'components/schemaForm/SchemaForm'
-import { isRecord, primaryType, resolveSchema, type JsonSchema } from 'components/schemaForm/schema'
+import { asRecord, primaryType, resolveSchema, type JsonSchema } from 'components/schemaForm/schema'
 import type { TraceParameterValue } from 'types/trace'
 import { parseJson } from 'utils/exactJson'
 import { runtimeContextLabelsOf } from './runtimeContextLabels'
@@ -39,8 +39,6 @@ interface ParametersInputProps {
 }
 
 type InputMode = 'form' | 'json'
-
-const asRecord = (value: unknown): Record<string, unknown> => (isRecord(value) ? value : {})
 
 /** The structured input the run and trace APIs read. The parameters go by name, the context only when it is set. */
 const toInputJson = (value: Record<string, unknown>): string => {
