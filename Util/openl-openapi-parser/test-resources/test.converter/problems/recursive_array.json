@@ -1,0 +1,54 @@
+{
+  "openapi": "3.0.1",
+  "info": {
+    "title": "RecursiveArray",
+    "version": "1"
+  },
+  "paths": {
+    "/a": {
+      "post": {
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/P"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Tree"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Tree": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/Tree"
+        }
+      },
+      "P": {
+        "type": "object",
+        "properties": {
+          "t": {
+            "$ref": "#/components/schemas/Tree"
+          },
+          "n": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  }
+}

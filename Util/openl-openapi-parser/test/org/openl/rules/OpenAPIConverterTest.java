@@ -668,6 +668,19 @@ class OpenAPIConverterTest {
     }
 
     @Test
+    void anArrayOfItselfReadsAsAnArrayOfObjects() throws IOException {
+        var pm = converter.extractProjectModel("test.converter/problems/recursive_array.json");
+
+        var spreadsheet = findSpreadsheetByName(pm.getSpreadsheetResultModels(), "a");
+        assertEquals("Object[]", spreadsheet.getType());
+        assertEquals(List.of("t Object[]", "n String"),
+                spreadsheet.getParameters()
+                        .stream()
+                        .map(p -> p.getFormattedName() + " " + p.getType().getSimpleName())
+                        .toList());
+    }
+
+    @Test
     void readsWhereAParameterGoesWhateverTheLocale() throws IOException {
         var defaultLocale = Locale.getDefault();
         Locale.setDefault(Locale.forLanguageTag("tr"));

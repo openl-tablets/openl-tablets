@@ -108,12 +108,39 @@ public final class OpenAPITypeUtils {
     public static TypeInfo extractType(OpenAPIRefResolver openAPIRefResolver,
                                        Schema<?> schema,
                                        boolean allowPrimitiveTypes) {
-        var isRefToComplexType = false;
-        Schema<?> foundSchema = null;
-        if (schema.get$ref() != null) {
-            foundSchema = OpenLOpenAPIUtils.resolve(openAPIRefResolver, schema, Schema::get$ref);
-            isRefToComplexType = isComplexSchema(openAPIRefResolver, foundSchema);
+        return extractType(openAPIRefResolver, schema, allowPrimitiveTypes, new HashSet<>());
+    }
+
+    /**
+     * Extracts the type of a schema, following the references in {@code refsOnPath} no more.
+     *
+     * <p>A reference met again inside itself, as an array whose items are the array, is an {@code Object}.
+     */
+    private static TypeInfo extractType(OpenAPIRefResolver openAPIRefResolver,
+                                        Schema<?> schema,
+                                        boolean allowPrimitiveTypes,
+                                        Set<String> refsOnPath) {
+        var ref = schema.get$ref();
+        if (ref == null) {
+            return extractResolvedType(openAPIRefResolver, schema, null, allowPrimitiveTypes, refsOnPath);
         }
+        if (!refsOnPath.add(ref)) {
+            return wrapperType(OBJECT);
+        }
+        try {
+            var foundSchema = OpenLOpenAPIUtils.resolve(openAPIRefResolver, schema, Schema::get$ref);
+            return extractResolvedType(openAPIRefResolver, schema, foundSchema, allowPrimitiveTypes, refsOnPath);
+        } finally {
+            refsOnPath.remove(ref);
+        }
+    }
+
+    private static TypeInfo extractResolvedType(OpenAPIRefResolver openAPIRefResolver,
+                                                Schema<?> schema,
+                                                @Nullable Schema<?> foundSchema,
+                                                boolean allowPrimitiveTypes,
+                                                Set<String> refsOnPath) {
+        var isRefToComplexType = foundSchema != null && isComplexSchema(openAPIRefResolver, foundSchema, refsOnPath);
 
         if (isRefToComplexType) {
             String simpleName = getSimpleName(schema.get$ref());
@@ -125,16 +152,14 @@ public final class OpenAPITypeUtils {
             }
             return new TypeInfo(simpleName, simpleName, true, 0);
         }
-        if (foundSchema != null) {
-            schema = foundSchema;
-        }
-        if (OpenAPIVocabularies.isVocabulary(schema) && StringUtils.isNotBlank(schema.getTitle())) {
+        var target = foundSchema != null ? foundSchema : schema;
+        if (OpenAPIVocabularies.isVocabulary(target) && StringUtils.isNotBlank(target.getTitle())) {
             // A vocabulary datatype: the rules see it by its name, the Java side by its base type.
-            return new TypeInfo(OpenAPIVocabularies.baseClass(schema).getName(),
-                    schema.getTitle(),
+            return new TypeInfo(OpenAPIVocabularies.baseClass(target).getName(),
+                    target.getTitle(),
                     TypeInfo.Type.VOCABULARY);
         }
-        var result = extractValueType(openAPIRefResolver, schema, allowPrimitiveTypes);
+        var result = extractValueType(openAPIRefResolver, target, allowPrimitiveTypes, refsOnPath);
         if (result == null) {
             result = wrapperType(OBJECT);
         }
@@ -148,7 +173,8 @@ public final class OpenAPITypeUtils {
      */
     private static @Nullable TypeInfo extractValueType(OpenAPIRefResolver openAPIRefResolver,
                                                        Schema<?> schema,
-                                                       boolean allowPrimitiveTypes) {
+                                                       boolean allowPrimitiveTypes,
+                                                       Set<String> refsOnPath) {
         var schemaType = schema.getType();
         var format = schema.getFormat();
         if ("string".equals(schemaType)) {
@@ -160,7 +186,7 @@ public final class OpenAPITypeUtils {
         } else if (BOOLEAN_PRIMITIVE.equals(schemaType)) {
             return allowPrimitiveTypes ? primitiveType(schemaType) : wrapperType(schemaType);
         } else if (schema instanceof ArraySchema arraySchema) {
-            TypeInfo type = extractType(openAPIRefResolver, arraySchema.getItems(), false);
+            TypeInfo type = extractType(openAPIRefResolver, arraySchema.getItems(), false, refsOnPath);
             var name = type.getSimpleName() + "[]";
             var dim = type.getDimension() + 1;
             var className = type.isReference() ? name : getArrayClassName(type.getJavaName(), dim);
@@ -202,13 +228,16 @@ public final class OpenAPITypeUtils {
      * <p>A reference to a schema the file does not declare resolves to nothing, which is not a complex type.
      */
     static boolean isComplexSchema(OpenAPIRefResolver openAPIRefResolver, @Nullable Schema<?> foundSchema) {
-        if (foundSchema == null) {
-            return false;
-        } else if (foundSchema instanceof ComposedSchema) {
+        return foundSchema != null && isComplexSchema(openAPIRefResolver, foundSchema, new HashSet<>());
+    }
+
+    private static boolean isComplexSchema(OpenAPIRefResolver openAPIRefResolver,
+                                           Schema<?> foundSchema,
+                                           Set<String> refsOnPath) {
+        if (foundSchema instanceof ComposedSchema) {
             return true;
         } else if (foundSchema instanceof ArraySchema) {
-            TypeInfo typeInfo = extractType(openAPIRefResolver, foundSchema, false);
-            return typeInfo.isReference();
+            return extractType(openAPIRefResolver, foundSchema, false, refsOnPath).isReference();
         }
         return OBJECT.equalsIgnoreCase(foundSchema.getType());
     }

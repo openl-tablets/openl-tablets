@@ -846,6 +846,8 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
   in a cycle.
 * Fixed the default value of a date field in a project created from an OpenAPI file showing the previous day when the
   server runs in a time zone west of UTC.
+* Fixed a project creation from an OpenAPI file failing with an internal error when an array schema holds itself as its
+  items; such a type is read as an array of Object.
 
 ### OpenL Rule Services
 
