@@ -27,7 +27,8 @@ public class SpreadsheetTableReader extends ExecutableTableReader<SpreadsheetVie
 
     @Override
     protected boolean supportsShape(IOpenLTable table) {
-        return OpenLTableUtils.isSpreadsheetTable(table) && !OpenLTableUtils.isSimpleSpreadsheet(table);
+        return OpenLTableUtils.isSpreadsheetTable(table) && !OpenLTableUtils.isSimpleSpreadsheet(table)
+                && !hasMergedBodyCell(table);
     }
 
     @Override

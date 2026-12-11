@@ -145,7 +145,9 @@ endpoints read and write, and in `tableType` that selects it.
 - **`DELETE /rest/projects/{projectId}/tables/{tableId}`** — deletes the table.
 
 Table types: `Datatype`, `Vocabulary`, `Spreadsheet`, `SimpleSpreadsheet`, `SimpleRules`, `SmartRules`, `SmartLookup`,
-`SimpleLookup`, `Data`, `Test`, and `RawSource`. The write endpoints take the model of the type in `tableType`.
+`SimpleLookup`, `Data`, `Test`, and `RawSource`. The write endpoints take the model of the type in `tableType`. A
+`Spreadsheet` or a `SimpleSpreadsheet` table with a merged cell under its header is read as `RawSource`: its model
+names each step and column by one cell, so its values would be lost and written back into the wrong cells.
 
 **Rules for every table endpoint:**
 

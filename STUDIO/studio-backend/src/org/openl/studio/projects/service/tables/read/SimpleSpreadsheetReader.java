@@ -23,7 +23,7 @@ public class SimpleSpreadsheetReader extends ExecutableTableReader<SimpleSpreads
 
     @Override
     protected boolean supportsShape(IOpenLTable table) {
-        return OpenLTableUtils.isSimpleSpreadsheet(table);
+        return OpenLTableUtils.isSimpleSpreadsheet(table) && !hasMergedBodyCell(table);
     }
 
     @Override

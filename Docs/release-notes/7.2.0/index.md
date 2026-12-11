@@ -787,6 +787,8 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
   grid of cells.
 * Fixed the localization messages API answering with an internal error for a page of the largest size that starts past
   the first key.
+* Fixed the table API losing the values of a Spreadsheet with a merged cell under its header, and writing them back into
+  the wrong cells; such a table is now read as a grid of cells.
 
 ### OpenL Rule Services
 

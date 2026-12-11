@@ -2577,8 +2577,8 @@ public class WorkspaceProjectService extends AbstractProjectService<RulesProject
      * Reads a table in the shape its kind gives it.
      *
      * <p>A table no reader takes — a kind without a shape of its own, a table written as a header alone, which
-     * has no body to shape it by, or a Data or Test table whose records are not a row each — is read as the grid
-     * it is.
+     * has no body to shape it by, a Data or Test table whose records are not a row each, or a Spreadsheet with a
+     * merged cell under its header — is read as the grid it is.
      *
      * @param project    project owning the table
      * @param moduleName module to read the table in, or null for the project's own
