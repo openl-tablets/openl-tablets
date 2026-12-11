@@ -5,7 +5,7 @@ HTTP/1.1 200 OK
     "content": [
       {
         "type": "text",
-        "text": "2 matches.\n\n| path | type | size | lastModified |\n| --- | --- | --- | --- |\n| docs/notes.txt | file | 37 | * |\n| archive/notes.txt | file | 37 | * |"
+        "text": "2 matches.\n\n| path | type | size | lastModified |\n| --- | --- | --- | --- |\n| archive/notes.txt | file | 37 | * |\n| docs/notes.txt | file | 37 | * |"
       }
     ],
     "resultType": "complete",

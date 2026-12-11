@@ -13,7 +13,8 @@ public interface FileNodeMapper {
 
     Comparator<FsNode> NODE_COMPARATOR = Comparator
             .<FsNode, Boolean>comparing(FileNode.class::isInstance)
-            .thenComparing(FsNode::getName, String.CASE_INSENSITIVE_ORDER);
+            .thenComparing(FsNode::getName, String.CASE_INSENSITIVE_ORDER)
+            .thenComparing(FsNode::getPath);
 
     /**
      * Maps an artefact of a mount.

@@ -9,6 +9,7 @@ import java.util.Collection;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.stream.Stream;
 
 import lombok.Getter;
@@ -52,7 +53,7 @@ public class AProjectFolder extends AProjectArtefact implements IProjectFolder {
     }
 
     /**
-     * Create a folder with pre-initialised content
+     * Create a folder with pre-initialised content. The folder keeps a copy of the given artefacts.
      *
      * @param artefacts pre-initialized artefact collection
      */
@@ -61,7 +62,7 @@ public class AProjectFolder extends AProjectArtefact implements IProjectFolder {
                           Repository repository,
                           String folderPath) {
         this(project, repository, folderPath, null);
-        this.artefacts = artefacts;
+        this.artefacts = new ConcurrentHashMap<>(artefacts);
     }
 
     @Override
@@ -444,7 +445,8 @@ public class AProjectFolder extends AProjectArtefact implements IProjectFolder {
     @Synchronized("lock")
     protected Map<String, AProjectArtefact> getArtefactsInternal() {
         if (artefacts == null) {
-            artefacts = createInternalArtefacts();
+            // The requests of a user change the files of a project while others list them
+            artefacts = new ConcurrentHashMap<>(createInternalArtefacts());
         }
         return artefacts;
     }

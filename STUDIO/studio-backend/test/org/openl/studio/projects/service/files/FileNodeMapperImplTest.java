@@ -8,6 +8,7 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
 import java.time.ZonedDateTime;
+import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 
@@ -19,11 +20,25 @@ import org.openl.rules.repository.ProjectFiles;
 import org.openl.rules.repository.api.FileData;
 import org.openl.studio.projects.model.files.FileNode;
 import org.openl.studio.projects.model.files.FolderNode;
+import org.openl.studio.projects.model.files.FsNode;
 
 class FileNodeMapperImplTest {
 
     private final FileNodeMapperImpl mapper = new FileNodeMapperImpl(
             ProjectFiles.of("pom.xml", "rules.xml, docs/**"));
+
+    @Test
+    void ordersNodesOfTheSameNameByTheirPath() {
+        var nodes = new ArrayList<>(List.of(FileNode.builder().path("docs/notes.txt").build(),
+                FolderNode.builder().path("rules").build(), FileNode.builder().path("archive/notes.txt").build()));
+
+        nodes.sort(FileNodeMapper.NODE_COMPARATOR);
+
+        // Folders first, then by name, and files of one name in different folders by their path: the order a
+        // search returns does not hang on the order the folders were walked in.
+        assertEquals(List.of("rules", "archive/notes.txt", "docs/notes.txt"),
+                nodes.stream().map(FsNode::getPath).toList());
+    }
 
     @Test
     void mapsTheModificationTimeToUtc() {

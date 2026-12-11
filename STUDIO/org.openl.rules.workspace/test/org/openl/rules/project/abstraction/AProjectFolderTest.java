@@ -11,11 +11,15 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.TreeSet;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -68,6 +72,37 @@ class AProjectFolderTest {
             assertFalse(folder.hasArtefact("absent"));
         }
         refreshing.get();
+    }
+
+    @Test
+    void theFilesAreListedWhileOthersAreAdded() throws Exception {
+        var folder = new AProjectFolder(new HashMap<>(), null, null, "project");
+        var start = new CountDownLatch(1);
+        try (var executor = Executors.newFixedThreadPool(4)) {
+            var writer = executor.submit(() -> {
+                start.await();
+                for (var i = 0; i < 20_000; i++) {
+                    folder.addArtefact(new AProjectFolder(new HashMap<>(), null, null, "project/folder" + i));
+                }
+                return null;
+            });
+            var readers = new ArrayList<Future<?>>();
+            for (var r = 0; r < 3; r++) {
+                readers.add(executor.submit(() -> {
+                    start.await();
+                    while (!writer.isDone()) {
+                        folder.getArtefacts().forEach(AProjectArtefact::getName);
+                    }
+                    return null;
+                }));
+            }
+            start.countDown();
+            writer.get();
+            for (var reader : readers) {
+                reader.get();
+            }
+        }
+        assertEquals(20_000, folder.getArtefacts().size());
     }
 
     @Test

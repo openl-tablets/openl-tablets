@@ -670,6 +670,8 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
   administrator saved the settings.
 * Fixed a save or a branch change that sometimes waited a long time and then left the projects of the branch out of
   date.
+* Fixed a rare error listing the files of a project while another request of the same user added or deleted a file in
+  it.
 
 ### OpenL Rule Services
 
