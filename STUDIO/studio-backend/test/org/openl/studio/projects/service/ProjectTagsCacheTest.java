@@ -21,9 +21,14 @@ class ProjectTagsCacheTest {
             new ProjectTagsCache(new ConcurrentMapCacheManager(ProjectTagsCache.CACHE_NAME));
 
     private static RulesProject project(boolean opened, String revision, Map<String, String> tags) {
+        return project("rules/Proj", opened, revision, tags);
+    }
+
+    private static RulesProject project(String path, boolean opened, String revision, Map<String, String> tags) {
         var project = mock(RulesProject.class);
         when(project.isOpened()).thenReturn(opened);
-        when(project.getName()).thenReturn("Proj");
+        when(project.getName()).thenReturn(path.substring(path.lastIndexOf('/') + 1));
+        when(project.getRealPath()).thenReturn(path);
         var repository = mock(Repository.class);
         when(repository.getId()).thenReturn("design");
         when(project.getDesignRepository()).thenReturn(repository);
@@ -69,5 +74,14 @@ class ProjectTagsCacheTest {
         cache.getTags(project);
 
         verify(project, times(2)).getLocalTags();
+    }
+
+    @Test
+    void keeps_apart_projects_of_one_name_in_different_folders() {
+        var first = project("dev/Proj", false, "v1", Map.of("Category", "Payroll"));
+        var second = project("prod/Proj", false, "v1", Map.of("Category", "Billing"));
+
+        assertEquals(Map.of("Category", "Payroll"), cache.getTags(first));
+        assertEquals(Map.of("Category", "Billing"), cache.getTags(second));
     }
 }

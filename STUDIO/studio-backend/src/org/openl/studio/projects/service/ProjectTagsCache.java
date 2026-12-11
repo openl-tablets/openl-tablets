@@ -12,8 +12,9 @@ import org.openl.rules.project.abstraction.RulesProject;
  * Caches project tags per repository revision.
  *
  * <p>Tags are a committed project property, so the tags of a given revision are immutable and identical for
- * every user. They are cached by repository, project and revision: a new revision — any commit, including a
- * tag edit — is a new key and reads fresh.
+ * every user. They are cached by repository, project folder and revision: a new revision — any commit, including a
+ * tag edit — is a new key and reads fresh. Two projects of one name in different folders of a repository are cached
+ * apart.
  *
  * <p>Opened projects are read fresh: their working copy may hold uncommitted tag edits that must not leak
  * between users through a shared cache. Reading the tags file is a repository read, so caching turns the
@@ -49,6 +50,6 @@ public class ProjectTagsCache {
     }
 
     private static String key(RulesProject project, String revision) {
-        return project.getDesignRepository().getId() + '/' + project.getName() + '@' + revision;
+        return project.getDesignRepository().getId() + '/' + project.getRealPath() + '@' + revision;
     }
 }
