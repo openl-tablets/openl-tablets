@@ -1,0 +1,2 @@
+ERROR: An array needs its type, such as 'new Integer[] {1, 2}'.
+ERROR: Cannot convert an array into 'Integer'.

@@ -20,7 +20,7 @@ public class ArrayInitializationBinder extends ANodeBinder {
 
     @Override
     public IBoundNode bind(ISyntaxNode node, IBindingContext bindingContext) throws Exception {
-        return makeErrorNode("Array has always to be initialized with a type", node, bindingContext);
+        return makeErrorNode("An array needs its type, such as 'new Integer[] {1, 2}'.", node, bindingContext);
     }
 
     @Override
@@ -28,7 +28,7 @@ public class ArrayInitializationBinder extends ANodeBinder {
 
         var componentType = type.getAggregateInfo().getComponentType(type);
         if (componentType == null) {
-            var message = "Cannot convert an array into '%s'".formatted(type.getDisplayName(INamedThing.SHORT));
+            var message = "Cannot convert an array into '%s'.".formatted(type.getDisplayName(INamedThing.SHORT));
             return makeErrorNode(message, node, bindingContext);
         }
 

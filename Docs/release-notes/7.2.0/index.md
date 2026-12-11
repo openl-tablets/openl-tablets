@@ -47,6 +47,8 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
   'org.openl.rules.table.properties.TableProperties'."
 * An unknown context attribute in a Test table, such as _context_.foo, is reported as "Context attribute 'foo' is not
   found." instead of naming the Java class of the context.
+* An array written without its type, such as {1, 2} as an argument, is reported as "An array needs its type, such as
+  'new Integer[] {1, 2}'." instead of "Array has always to be initialized with a type".
 
 ### OpenL Studio
 
