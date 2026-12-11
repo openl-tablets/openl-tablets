@@ -789,6 +789,8 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
   the first key.
 * Fixed the table API losing the values of a Spreadsheet with a merged cell under its header, and writing them back into
   the wrong cells; such a table is now read as a grid of cells.
+* Fixed saving or appending to a SimpleRules table through the table API losing the columns after a column titled over
+  several cells.
 
 ### OpenL Rule Services
 

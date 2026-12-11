@@ -51,18 +51,19 @@ class SimpleRulesWriter extends ExecutableTableWriter<SimpleRulesView> {
     @Override
     protected void updateBusinessBody(SimpleRulesView tableView) {
         var tableBody = getGridTable(IXlsTableNames.VIEW_BUSINESS);
-        writeConditionHeaders(tableBody, tableView);
+        var starts = columnStarts(tableBody, tableView.headers.size());
+        writeConditionHeaders(tableBody, tableView, starts);
         if (isUpdateMode()) {
-            unmergeSplitValues(tableBody, tableView);
+            unmergeSplitValues(tableBody, tableView, starts);
         }
         var row = 1;
         for (var rule : tableView.rules) {
-            writeRule(tableBody, row++, tableView.headers, rule);
+            writeRule(tableBody, row++, tableView.headers, rule, starts);
         }
 
         if (isUpdateMode()) {
             // clean up removed columns
-            removeColumnsFrom(tableBody, tableView.headers.size());
+            removeColumnsFrom(tableBody, starts[tableView.headers.size()]);
 
             // clean up removed rows
             removeRowsFrom(tableBody, row);
@@ -73,7 +74,7 @@ class SimpleRulesWriter extends ExecutableTableWriter<SimpleRulesView> {
      * Unmerges a value merged over several rules when the written rules give them different values, so that each rule
      * keeps its own. A value merged over rules that keep one value stays merged.
      */
-    private void unmergeSplitValues(IGridTable tableBody, SimpleRulesView tableView) {
+    private void unmergeSplitValues(IGridTable tableBody, SimpleRulesView tableView, int[] starts) {
         var grid = tableBody.getGrid();
         var table = tableBody.getRegion();
         var height = GridRegionUtils.height(table);
@@ -81,7 +82,7 @@ class SimpleRulesWriter extends ExecutableTableWriter<SimpleRulesView> {
             var title = tableView.headers.get(col).title;
             var row = 1;
             while (row < height) {
-                var merged = grid.getRegionContaining(table.getLeft() + col, table.getTop() + row);
+                var merged = grid.getRegionContaining(table.getLeft() + starts[col], table.getTop() + row);
                 var rows = merged == null ? 1 : GridRegionUtils.height(merged);
                 if (rows > 1 && !sameValue(tableView.rules, title, row - 1, rows)) {
                     removeMergedRegions(tableBody, merged);
@@ -101,12 +102,28 @@ class SimpleRulesWriter extends ExecutableTableWriter<SimpleRulesView> {
         return index < rules.size() ? rules.get(index).get(title) : null;
     }
 
-    private void writeConditionHeaders(IGridTable tableBody, SimpleRulesView tableView) {
+    private void writeConditionHeaders(IGridTable tableBody, SimpleRulesView tableView, int[] starts) {
         var col = 0;
         for (var arg : tableView.headers) {
-            createOrUpdateCell(tableBody, buildCellKey(col, 0), arg.title);
+            createOrUpdateCell(tableBody, buildCellKey(starts[col], 0), arg.title);
             col++;
         }
+    }
+
+    /**
+     * The cell of the sheet each column of the rules starts at, and past the last one the cell the columns end at.
+     *
+     * <p>A column titled over several cells of the sheet takes them all, and its values are written into the first of
+     * them, where they are read. A column the table does not title yet takes one cell.
+     */
+    private int[] columnStarts(IGridTable tableBody, int columns) {
+        var titles = isUpdateMode() ? LogicalTableHelper.logicalTable(tableBody.getRow(0)) : null;
+        var titled = titles == null ? 0 : titles.getWidth();
+        var starts = new int[columns + 1];
+        for (var col = 0; col < columns; col++) {
+            starts[col + 1] = starts[col] + (col < titled ? titles.getColumnWidth(col) : 1);
+        }
+        return starts;
     }
 
     public void append(SimpleRulesAppend tableAppend) {
@@ -115,19 +132,20 @@ class SimpleRulesWriter extends ExecutableTableWriter<SimpleRulesView> {
             var tableBody = getGridTable(IXlsTableNames.VIEW_BUSINESS);
             var headers = SimpleRulesTableReader
                     .getConditionHeaders(LogicalTableHelper.logicalTable(tableBody.getRow(0)));
+            var starts = columnStarts(tableBody, headers.size());
             var row = GridRegionUtils.height(tableBody.getRegion());
             for (var rule : tableAppend.getRules()) {
-                writeRule(tableBody, row++, headers, rule);
+                writeRule(tableBody, row++, headers, rule, starts);
             }
         });
     }
 
     /** Writes the values of a rule into a row of the body, one column for each header. */
     private void writeRule(IGridTable tableBody, int row, List<? extends ARuleHeaderView> headers,
-                           Map<String, Object> rule) {
+                           Map<String, Object> rule, int[] starts) {
         var col = 0;
         for (var header : headers) {
-            createOrUpdateCell(tableBody, buildCellKey(col++, row), rule.get(header.title));
+            createOrUpdateCell(tableBody, buildCellKey(starts[col++], row), rule.get(header.title));
         }
     }
 

@@ -8,6 +8,7 @@ import static org.openl.studio.projects.service.tables.TableTestProjects.row;
 import java.io.OutputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -16,6 +17,7 @@ import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
+import org.openl.studio.projects.model.tables.SimpleRulesAppend;
 import org.openl.studio.projects.model.tables.SimpleRulesView;
 import org.openl.studio.projects.service.tables.TableTestProjects;
 import org.openl.studio.projects.service.tables.read.SimpleRulesTableReader;
@@ -53,6 +55,61 @@ class SimpleRulesWriteTest {
 
         assertEquals("[{a=1, b=10, res=xxx}, {a=1, b=20, res=yyy}, {a=2, b=30, res=zzz}]", read(project));
         assertEquals(1, TableTestProjects.onlyTable(project).getGridTable().getGrid().getNumberOfMergedRegions());
+    }
+
+    @Test
+    void writesTheColumnsAfterATitleMergedOverTwoCellsIntoTheirOwnCells() throws Exception {
+        var project = wideTitled("wide");
+        var table = TableTestProjects.onlyTable(project);
+        var view = new SimpleRulesTableReader().read(table);
+        var rules = new ArrayList<>(view.rules);
+        rules.add(evening());
+
+        new SimpleRulesWriter(table).write(SimpleRulesView.builder()
+                .name(view.name)
+                .returnType(view.returnType)
+                .args(view.args)
+                .headers(view.headers)
+                .rules(rules)
+                .build());
+
+        assertEquals("[{Hour=0-11, Greeting=Morning}, {Hour=12-23, Greeting=Day}, {Hour=18-23, Greeting=Evening}]",
+                read(project));
+    }
+
+    @Test
+    void appendsARuleIntoTheColumnsAfterATitleMergedOverTwoCells() throws Exception {
+        var project = wideTitled("wideAppend");
+        var appended = new SimpleRulesAppend();
+        appended.setRules(List.of(evening()));
+
+        new SimpleRulesWriter(TableTestProjects.onlyTable(project)).append(appended);
+
+        assertEquals("[{Hour=0-11, Greeting=Morning}, {Hour=12-23, Greeting=Day}, {Hour=18-23, Greeting=Evening}]",
+                read(project));
+    }
+
+    /** {@code greet} whose column {@code Hour} is titled over two cells, and whose values are merged over both. */
+    private Path wideTitled(String name) throws Exception {
+        var project = tempDir.resolve(name);
+        TableTestProjects.projectModel(project, "Rules", sheet -> {
+            row(sheet, 1, 1, "SimpleRules String greet(Integer hour)");
+            row(sheet, 2, 1, "Hour", null, "Greeting");
+            row(sheet, 3, 1, "0-11", null, "Morning");
+            row(sheet, 4, 1, "12-23", null, "Day");
+            merge(sheet, 1, 1, 1, 3);
+            merge(sheet, 2, 2, 1, 2);
+            merge(sheet, 3, 3, 1, 2);
+            merge(sheet, 4, 4, 1, 2);
+        });
+        return project;
+    }
+
+    private static LinkedHashMap<String, Object> evening() {
+        var evening = new LinkedHashMap<String, Object>();
+        evening.put("Hour", "18-23");
+        evening.put("Greeting", "Evening");
+        return evening;
     }
 
     /** {@code myRule} with the value {@code a = 1} merged over its first two rules. */
