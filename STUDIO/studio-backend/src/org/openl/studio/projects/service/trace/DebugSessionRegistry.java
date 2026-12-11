@@ -2,6 +2,7 @@ package org.openl.studio.projects.service.trace;
 
 import java.util.Collection;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.atomic.AtomicReference;
@@ -37,6 +38,9 @@ import org.openl.studio.session.ClientSessionScope;
 @RequiredArgsConstructor
 public class DebugSessionRegistry {
 
+    /** How many tables the input of their last launch is kept for. */
+    private static final int MAX_LAUNCHES = 16;
+
     private final AtomicReference<DebugSession> ref = new AtomicReference<>();
     /** The kept trees by run. Guarded by this registry, so a tree is never kept and released at once. */
     private final Map<String, TraceTreeSnapshot> trees = new HashMap<>();
@@ -44,17 +48,40 @@ public class DebugSessionRegistry {
     private volatile Set<String> breakpoints = Set.of();
     private volatile Set<String> watches = Set.of();
     private final DebugSessionReaper reaper;
-    /** Input JSON of the last launch, kept so a restart (profiling toggle, replay) can re-run with the same input. */
-    private volatile @Nullable String lastInputJson;
+    /**
+     * The input of the last launch of each table, kept so a restart (profiling toggle, replay) can re-run with the
+     * same input. Only the tables launched last are kept. Guarded by itself.
+     */
+    private final Map<Launch, @Nullable String> launches = new LinkedHashMap<>(16, 0.75f, true) {
+        @Override
+        protected boolean removeEldestEntry(Map.Entry<Launch, @Nullable String> eldest) {
+            return size() > MAX_LAUNCHES;
+        }
+    };
 
-    /** The input JSON the current trace was launched with, or {@code null}. Survives a session cancel. */
-    public @Nullable String lastInputJson() {
-        return lastInputJson;
+    /** A table of a project a trace was launched on. */
+    private record Launch(ProjectId projectId, String tableId) {
     }
 
-    /** Remember the input JSON a fresh launch was started with. */
-    public void rememberInputJson(@Nullable String inputJson) {
-        this.lastInputJson = inputJson;
+    /**
+     * The input JSON the last trace of the given table was launched with. Survives a session cancel and the launch
+     * of another table, unless many other tables were launched since.
+     *
+     * @param projectId the project of the table
+     * @param tableId   the table a trace is restarted on
+     * @return the input, or {@code null} when the table was last launched without one or not launched lately
+     */
+    public @Nullable String lastInputJson(ProjectId projectId, String tableId) {
+        synchronized (launches) {
+            return launches.get(new Launch(projectId, tableId));
+        }
+    }
+
+    /** Remember the input JSON a fresh launch on a table was started with. */
+    public void rememberInputJson(ProjectId projectId, String tableId, @Nullable String inputJson) {
+        synchronized (launches) {
+            launches.put(new Launch(projectId, tableId), inputJson);
+        }
     }
 
     /** Register a new session, terminating any previous one. */

@@ -150,8 +150,10 @@ to express positional input unambiguously. A positional array cannot contain mor
 missing trailing values remain unset. The body is parsed by `TableInputParserService`.
 
 > [!Note]
-> The session remembers the last input. A restart that sends **neither** a body **nor** `testRanges`
-> (for example toggling `profiling`, or a replay) re-runs the trace with the remembered input.
+> The client remembers the last input of each table, for the 16 tables launched last. A restart of a table that
+> sends **neither** a body **nor** `testRanges` (for example toggling `profiling`, or a replay) re-runs the trace with
+> the input remembered for that table, even after a trace of another table or project. A table with no input
+> remembered runs without it.
 
 **Response**: `200 OK` — a [`DebugStackView`](#debugstackview) at the first suspension (or terminal state).
 

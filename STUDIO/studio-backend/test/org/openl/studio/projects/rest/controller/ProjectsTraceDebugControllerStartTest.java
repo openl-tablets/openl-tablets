@@ -2,12 +2,14 @@ package org.openl.studio.projects.rest.controller;
 
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -15,6 +17,7 @@ import java.util.List;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.mockito.ArgumentCaptor;
 
 import org.openl.message.OpenLMessage;
 import org.openl.message.Severity;
@@ -37,8 +40,10 @@ import org.openl.studio.projects.service.ProjectObjectMapperService;
 import org.openl.studio.projects.service.WorkspaceProjectService;
 import org.openl.studio.projects.service.project.compile.ProjectHandle;
 import org.openl.studio.projects.service.tables.graph.ProjectTablesGraphService;
+import org.openl.studio.projects.service.trace.DebugSessionReaper;
 import org.openl.studio.projects.service.trace.DebugSessionRegistry;
 import org.openl.studio.projects.service.trace.TraceDebugService;
+import org.openl.studio.projects.service.trace.TraceDebugStartRequest;
 import org.openl.studio.projects.service.trace.TraceExportService;
 import org.openl.studio.projects.service.trace.TraceHighlightService;
 import org.openl.studio.projects.service.trace.TraceParameterRegistry;
@@ -49,6 +54,7 @@ class ProjectsTraceDebugControllerStartTest {
 
     private static final String ERROR_CODE = "openl.error.409.trace.table.compile.errors.message";
     private static final String TABLE_ID = "abc123";
+    private static final String OTHER_TABLE_ID = "def456";
     private static final String TABLE_URI = "file:/Test/rules/Main.xlsx?sheet=Rules&range=B3:E11";
     private static final String TARGET_URI = "file:/Test/rules/Main.xlsx?sheet=Rules&range=B15:E23";
     private static final String OTHER_TARGET_URI = "file:/Test/rules/Main.xlsx?sheet=Rules&range=B27:E35";
@@ -278,6 +284,55 @@ class ProjectsTraceDebugControllerStartTest {
         assertTraceStarts(" ");
 
         verify(projectModel, never()).getOpenedModuleMethod(any());
+    }
+
+    @Test
+    void startTrace_restartsATableWithTheInputItWasLaunchedWith() {
+        withRememberedInputs();
+        givenTable(null, method);
+        launch(TABLE_ID, INPUT);
+
+        launch(TABLE_ID, null);
+
+        assertEquals(INPUT, launchInputs().getLast());
+    }
+
+    @Test
+    void startTrace_launchesAnotherTableWithoutTheInputOfTheTableBefore() {
+        withRememberedInputs();
+        givenTable(null, method);
+        when(projectModel.getTableById(OTHER_TABLE_ID)).thenReturn(table);
+        launch(TABLE_ID, INPUT);
+
+        launch(OTHER_TABLE_ID, null);
+
+        assertNull(launchInputs().getLast());
+    }
+
+    /** The controller keeps the launch inputs in a registry of its own, as the client session does. */
+    private void withRememberedInputs() {
+        controller = new ProjectsTraceDebugController(
+                projectService,
+                traceDebugService,
+                new DebugSessionRegistry(mock(DebugSessionReaper.class)),
+                mock(SocketDebugListenerFactory.class),
+                mock(TraceParameterRegistry.class),
+                mock(TraceHighlightService.class),
+                mock(TraceExportService.class),
+                mock(ProjectTablesGraphService.class),
+                mock(ProjectObjectMapperService.class));
+    }
+
+    private void launch(String tableId, String inputJson) {
+        assertSame(sessionStarted, assertThrows(IllegalStateException.class, () -> controller.startTrace(project,
+                tableId, null, null, true, false, false, true, true, 20, StackViewMode.FULL, false, inputJson)));
+    }
+
+    /** The inputs the traces were launched with, in the order they were launched. */
+    private List<String> launchInputs() {
+        var requests = ArgumentCaptor.forClass(TraceDebugStartRequest.class);
+        verify(traceDebugService, times(2)).startSession(requests.capture());
+        return requests.getAllValues().stream().map(TraceDebugStartRequest::inputJson).toList();
     }
 
     private void startTrace(String fromModule) {

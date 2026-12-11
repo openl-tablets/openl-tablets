@@ -130,13 +130,54 @@ class DebugSessionRegistryTest {
     @Test
     void remembersLaunchInputAcrossAClearSoARestartCanReuseIt() {
         var registry = registry();
-        assertNull(registry.lastInputJson());
+        assertNull(registry.lastInputJson(projectId("A"), "T"));
 
-        registry.rememberInputJson("{\"policy\":1}");
+        registry.rememberInputJson(projectId("A"), "T", "{\"policy\":1}");
         registry.clear();
 
         // A restart (profiling toggle, replay) cancels then re-launches; the input must survive the cancel.
-        assertEquals("{\"policy\":1}", registry.lastInputJson());
+        assertEquals("{\"policy\":1}", registry.lastInputJson(projectId("A"), "T"));
+    }
+
+    @Test
+    void givesTheLaunchInputOnlyToTheTableItWasLaunchedOn() {
+        var registry = registry();
+        registry.rememberInputJson(projectId("A"), "T", "{\"policy\":1}");
+
+        // The input of one table means nothing to another one, nor to a table of another project.
+        assertNull(registry.lastInputJson(projectId("A"), "U"));
+        assertNull(registry.lastInputJson(projectId("B"), "T"));
+    }
+
+    @Test
+    void keepsTheLaunchInputOfEachTableWhileOthersAreLaunched() {
+        var registry = registry();
+        registry.rememberInputJson(projectId("A"), "T", "{\"policy\":1}");
+        registry.rememberInputJson(projectId("B"), "U", "{\"policy\":2}");
+
+        // A restart in the window of project A, after a launch in the window of project B, keeps its own input.
+        assertEquals("{\"policy\":1}", registry.lastInputJson(projectId("A"), "T"));
+        assertEquals("{\"policy\":2}", registry.lastInputJson(projectId("B"), "U"));
+
+        registry.rememberInputJson(projectId("A"), "T", null);
+        assertNull(registry.lastInputJson(projectId("A"), "T"), "a launch without input replaces the input");
+    }
+
+    @Test
+    void forgetsTheLaunchInputOfTheTableLaunchedLongestAgo() {
+        var registry = registry();
+        registry.rememberInputJson(projectId("A"), "T0", "{}");
+        registry.rememberInputJson(projectId("A"), "T1", "{}");
+        for (int i = 2; i <= 16; i++) {
+            registry.rememberInputJson(projectId("A"), "T" + i, "{}");
+        }
+        // T1 is restarted, so T0 is the one launched longest ago and gives way to the 17th table.
+        assertEquals("{}", registry.lastInputJson(projectId("A"), "T1"));
+        registry.rememberInputJson(projectId("A"), "T17", "{}");
+
+        assertNull(registry.lastInputJson(projectId("A"), "T0"));
+        assertEquals("{}", registry.lastInputJson(projectId("A"), "T1"));
+        assertEquals("{}", registry.lastInputJson(projectId("A"), "T17"));
     }
 
     private static CallNode tree() {

@@ -802,6 +802,8 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
   over the next title, which then was lost.
 * Fixed saving a SmartLookup or SimpleLookup table through the table API with its column headers regrouped leaving the
   old merged titles over the new ones, which then were lost.
+* A trace restarted through the API without input now runs on the input last sent for its own table, not on the
+  input of a table traced since in another project or window.
 
 ### OpenL Rule Services
 
