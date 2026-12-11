@@ -4,10 +4,16 @@ import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTimeoutPreemptively;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assumptions.assumeTrue;
 
 import java.io.IOException;
+import java.net.ConnectException;
+import java.net.Inet4Address;
 import java.net.InetAddress;
 import java.net.InetSocketAddress;
+import java.net.NetworkInterface;
+import java.net.Socket;
 import java.net.SocketTimeoutException;
 import java.net.URI;
 import java.nio.charset.StandardCharsets;
@@ -16,6 +22,8 @@ import java.util.concurrent.CountDownLatch;
 
 import com.sun.net.httpserver.HttpExchange;
 import com.sun.net.httpserver.HttpServer;
+import org.eclipse.jetty.server.ServerConnector;
+import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -73,6 +81,41 @@ class AppServerTest {
         assertTimeoutPreemptively(TIMEOUT,
                 () -> assertThrows(SocketTimeoutException.class,
                         () -> AppServer.checkReadiness(uri("/silent"), Duration.ofMillis(200))));
+    }
+
+    @Test
+    void theVerifiedApplicationListensOnTheLoopbackInterfaceOnly() throws Exception {
+        var jetty = AppServer.newServer();
+        jetty.start();
+        try {
+            var port = ((ServerConnector) jetty.getConnectors()[0]).getLocalPort();
+            try (var socket = new Socket(InetAddress.getLoopbackAddress(), port)) {
+                assertTrue(socket.isConnected());
+            }
+            // Another machine of the network reaches the build machine by an address of its own
+            var external = externalAddress();
+            assumeTrue(external != null, "The machine has no network address other than the loopback one");
+            assertThrows(ConnectException.class, () -> new Socket(external, port).close());
+        } finally {
+            jetty.stop();
+        }
+    }
+
+    private static @Nullable InetAddress externalAddress() throws IOException {
+        return NetworkInterface.networkInterfaces()
+                .filter(AppServerTest::isUp)
+                .flatMap(NetworkInterface::inetAddresses)
+                .filter(address -> address instanceof Inet4Address && !address.isLoopbackAddress())
+                .findFirst()
+                .orElse(null);
+    }
+
+    private static boolean isUp(NetworkInterface network) {
+        try {
+            return network.isUp() && !network.isLoopback();
+        } catch (IOException e) {
+            return false;
+        }
     }
 
     private URI uri(String path) {

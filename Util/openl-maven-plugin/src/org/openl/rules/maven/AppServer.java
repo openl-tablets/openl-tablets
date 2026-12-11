@@ -21,6 +21,8 @@ import org.eclipse.jetty.util.resource.ResourceFactory;
 
 public final class AppServer {
 
+    private static final String LOOPBACK = "127.0.0.1";
+
     private AppServer() {
         // Utility class
     }
@@ -51,7 +53,7 @@ public final class AppServer {
 
         webAppContext.setAttribute(MetaInfConfiguration.WEBINF_JAR_PATTERN, ".*ruleservice.ws[^/]*\\.jar$"); // For scanning annotations of the RuleService WS
 
-        var server = new Server(0); // Random port
+        var server = newServer();
         server.setHandler(webAppContext);
 
         // Prevent memory leak via JDK ClassValue. See GROOVY-7591.
@@ -63,13 +65,28 @@ public final class AppServer {
             server.start();
 
             var port = ((ServerConnector) server.getConnectors()[0]).getLocalPort();
-            var uri = new URI("http://localhost:" + port + "/admin/healthcheck/readiness");
+            var uri = new URI("http://" + LOOPBACK + ":" + port + "/admin/healthcheck/readiness");
             checkReadiness(uri, Duration.ofSeconds(60)); // wait a minute, it is usual enough a second
         } finally {
             server.stop();
             server.destroy();
             Files.deleteIfExists(warFolder);
         }
+    }
+
+    /**
+     * A server on a free port of the loopback interface.
+     *
+     * <p>The verified application takes a deployment from anyone who reaches it. Another machine of the network does
+     * not reach the build machine through the loopback interface.
+     */
+    static Server newServer() {
+        var server = new Server();
+        var connector = new ServerConnector(server);
+        connector.setHost(LOOPBACK);
+        connector.setPort(0); // Random port
+        server.addConnector(connector);
+        return server;
     }
 
     /**

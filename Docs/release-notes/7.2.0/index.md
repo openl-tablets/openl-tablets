@@ -834,3 +834,5 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
   that manifest now becomes the manifest of the classes jar.
 * Fixed the report of a Test table replacing the report of another one whose name differs in case only, on Windows and
   macOS.
+* Fixed the application that the verify goal starts for a check being reachable from other machines of the network,
+  where anyone could deploy rules into it while the build ran.
