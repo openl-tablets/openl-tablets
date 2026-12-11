@@ -2,11 +2,17 @@ package org.openl.rules.openapi.impl;
 
 import java.util.Objects;
 
+import lombok.EqualsAndHashCode;
 import lombok.Getter;
 
+/**
+ * A Groovy script to add to a project, known by the name of the class it declares.
+ */
+@EqualsAndHashCode(onlyExplicitlyIncluded = true)
 @Getter
 public class GroovyScriptFile {
 
+    @EqualsAndHashCode.Include
     private final String nameWithPackage;
     private final String path;
     private final String scriptText;
@@ -18,18 +24,7 @@ public class GroovyScriptFile {
     }
 
     @Override
-    public boolean equals(Object o) {
-        return this == o || o instanceof GroovyScriptFile that && Objects.equals(nameWithPackage, that.nameWithPackage);
-    }
-
-    @Override
-    public int hashCode() {
-        return Objects.hash(nameWithPackage);
-    }
-
-    @Override
     public String toString() {
         return nameWithPackage;
     }
-
 }
