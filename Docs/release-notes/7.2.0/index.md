@@ -776,6 +776,8 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
 * Fixed a group name typed with a space around it saved with the space, and a group name of spaces only accepted.
 * Fixed the projects list showing the tags of another project when two projects of one name are stored in different
   folders of a repository.
+* Fixed saving a Data or a Test table whose header is merged down several rows writing the field names into the header
+  and losing them.
 
 ### OpenL Rule Services
 

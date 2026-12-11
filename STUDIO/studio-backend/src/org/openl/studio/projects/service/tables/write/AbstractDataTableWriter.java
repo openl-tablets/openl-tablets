@@ -164,12 +164,12 @@ public abstract class AbstractDataTableWriter<T extends AbstractDataView> extend
             var originalGrid = originalTable.getGrid();
             var leftCell = gridRegion.getLeft();
             var topCell = gridRegion.getTop();
+            // A header merged down several rows takes them all: the body starts under its last one
             var firstPropertyRow = GridRegionUtils.height(originalGrid.getCell(leftCell, topCell).getAbsoluteRegion());
             var propsHeader = originalGrid.getCell(leftCell, topCell + firstPropertyRow).getStringValue();
-            var fromRow = 1;
+            var fromRow = firstPropertyRow;
             if (!GridTool.tableWithoutPropertySection(propsHeader)) {
-                var propsCount = originalGrid.getCell(leftCell, topCell + 1).getHeight();
-                fromRow += propsCount;
+                fromRow += originalGrid.getCell(leftCell, topCell + firstPropertyRow).getHeight();
             }
             return bodyBelow(fromRow);
         }

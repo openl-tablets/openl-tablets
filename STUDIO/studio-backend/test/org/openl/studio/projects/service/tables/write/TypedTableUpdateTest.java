@@ -7,10 +7,14 @@ import java.util.Arrays;
 import java.util.LinkedHashMap;
 import java.util.List;
 
+import org.apache.poi.ss.util.CellRangeAddress;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
 import org.openl.studio.projects.model.tables.ArgumentView;
+import org.openl.studio.projects.model.tables.DataHeaderView;
+import org.openl.studio.projects.model.tables.DataRowView;
+import org.openl.studio.projects.model.tables.DataView;
 import org.openl.studio.projects.model.tables.LookupHeaderView;
 import org.openl.studio.projects.model.tables.LookupView;
 import org.openl.studio.projects.model.tables.SimpleRuleHeaderView;
@@ -119,6 +123,30 @@ class TypedTableUpdateTest {
                 .build());
 
         assertEquals(row("Audi", null, null), rawSource(project).getLast());
+    }
+
+    @Test
+    void writesTheRecordsOfADataTableUnderAHeaderMergedDownTwoRows() throws Exception {
+        var project = tempDir.resolve("data");
+        TableTestProjects.projectModel(project, "Rules", sheet -> {
+            TableTestProjects.row(sheet, 1, 1, "Data String names");
+            sheet.createRow(2);
+            TableTestProjects.row(sheet, 3, 1, "this");
+            TableTestProjects.row(sheet, 4, 1, "Name");
+            TableTestProjects.row(sheet, 5, 1, "Audi");
+            sheet.addMergedRegion(new CellRangeAddress(1, 2, 1, 1));
+        });
+
+        new DataTableWriter(TableTestProjects.onlyTable(project)).write(DataView.builder()
+                .name("names")
+                .dataType("String")
+                .headers(List.of(DataHeaderView.builder().fieldName("this").displayName("Name").build()))
+                .rows(List.of(DataRowView.builder().values(List.of("BMW")).build(),
+                        DataRowView.builder().values(List.of("Kia")).build()))
+                .build());
+
+        assertEquals(List.of(row("Data String names"), row((String) null), row("this"), row("Name"), row("BMW"),
+                row("Kia")), rawSource(project));
     }
 
     private Path project(String name, String[][] grid) throws Exception {
