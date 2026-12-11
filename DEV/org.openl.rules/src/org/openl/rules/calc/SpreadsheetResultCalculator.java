@@ -150,18 +150,28 @@ public class SpreadsheetResultCalculator implements IDynamicObject {
         return spreadsheet.getWidth();
     }
 
+    /**
+     * Calculates every cell and gives their values.
+     *
+     * <p>The calculator gives its own array of the values, not a copy of it. An empty cell and a description cell give
+     * {@code null}. A later call gives the same array again.
+     */
     public Object[][] getValues() {
         var height = height();
         var width = width();
-
-        Object[][] resultArray = new Object[height][width];
-
-        // Iterate with logical indices since getValue() now expects logical indices
         for (var row = 0; row < height; row++) {
             for (var col = 0; col < width; col++) {
-                resultArray[row][col] = getValue(row, col);
+                getValue(row, col);
             }
         }
-        return resultArray;
+        // Every cell holds its value now, but the empty and the description ones hold their markers
+        for (var row : results) {
+            for (var col = 0; col < row.length; col++) {
+                if (row[col] == EMPTY_CELL || row[col] == DESCRIPTION_CELL) {
+                    row[col] = null;
+                }
+            }
+        }
+        return results;
     }
 }
