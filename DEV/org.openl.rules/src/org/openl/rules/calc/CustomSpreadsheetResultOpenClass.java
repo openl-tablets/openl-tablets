@@ -1,7 +1,5 @@
 package org.openl.rules.calc;
 
-import static java.util.stream.Collectors.toSet;
-
 import static org.openl.rules.calc.ASpreadsheetField.createFieldName;
 
 import java.lang.reflect.Array;
@@ -123,7 +121,12 @@ public class CustomSpreadsheetResultOpenClass extends ADynamicClass implements M
         private final Map<String, String> xmlNames;
     }
 
+    @Getter(AccessLevel.PACKAGE)
     private String[][] descriptions;
+    /** The number of descriptions in each row, or -1 when the rows may differ. */
+    private int descriptionColumns = -1;
+    /** The first place of each row name, kept from one extension of the type to the next. */
+    private @Nullable NamePlaces rowPlaces;
     @Getter
     private final boolean spreadsheet;
 
@@ -301,30 +304,35 @@ public class CustomSpreadsheetResultOpenClass extends ADynamicClass implements M
 
         var nRowNames = new ArrayList<>(Arrays.asList(this.rowNames));
         var nRowNamesForResultModel = new ArrayList<>(Arrays.asList(this.rowNamesForResultModel));
-        var existedRowNamesSet = Arrays.stream(this.rowNames).collect(toSet());
+        var rowPlaces = rowPlaces();
+        // The places are kept again once the type is extended
+        this.rowPlaces = null;
 
         var nColumnNames = new ArrayList<>(Arrays.asList(this.columnNames));
         var nColumnNamesForResultModel = new ArrayList<>(Arrays.asList(this.columnNamesForResultModel));
-        var existedColumnNamesSet = Arrays.stream(this.columnNames).collect(toSet());
+        var columnPlaces = firstPlaces(nColumnNames);
 
         var rowNamesForResultModelNeedUpdate = mergeNames(Arrays.asList(rowNames),
                 Arrays.asList(rowNamesForResultModel),
-                existedRowNamesSet,
+                rowPlaces,
                 nRowNames,
                 nRowNamesForResultModel);
         var columnNamesForResultModelNeedUpdate = mergeNames(Arrays.asList(columnNames),
                 Arrays.asList(columnNamesForResultModel),
-                existedColumnNamesSet,
+                columnPlaces,
                 nColumnNames,
                 nColumnNamesForResultModel);
+        addPlaces(rowPlaces, nRowNames, this.rowNames.length);
 
-        this.descriptions = mergeDescriptions(nRowNames, nColumnNames, rowNames, columnNames, descriptions);
+        this.descriptions = mergeDescriptions(nRowNames, rowPlaces, nColumnNames, rowNames, columnNames, descriptions);
+        this.descriptionColumns = nColumnNames.size();
 
         if (rowNamesForResultModelNeedUpdate || columnNamesForResultModelNeedUpdate) {
             this.simpleRefByRow = simpleRefByRow && this.simpleRefByRow;
             this.simpleRefByColumn = simpleRefByColumn && this.simpleRefByColumn;
             setNames(nRowNames, nRowNamesForResultModel, nColumnNames, nColumnNamesForResultModel);
         }
+        this.rowPlaces = new NamePlaces(this.rowNames, rowPlaces);
 
         for (IOpenField field : fields) {
             var thisField = fieldMap().get(field.getName());
@@ -360,16 +368,18 @@ public class CustomSpreadsheetResultOpenClass extends ADynamicClass implements M
         }
         var nRowNames = new ArrayList<String>();
         var nRowNamesForResultModel = new ArrayList<String>();
-        var mergedRowNames = new HashSet<String>();
+        var mergedRowNames = new HashMap<String, Integer>();
         var nColumnNames = new ArrayList<String>();
         var nColumnNamesForResultModel = new ArrayList<String>();
-        var mergedColumnNames = new HashSet<String>();
+        var mergedColumnNames = new HashMap<String, Integer>();
         cells.stream().sorted(Comparator.comparingInt(TableCells::place)).forEach(c -> {
+            var mergedRows = nRowNames.size();
             mergeNames(c.rowNames(), c.rowNamesForResultModel(), mergedRowNames, nRowNames, nRowNamesForResultModel);
-            mergedRowNames.addAll(c.rowNames());
+            addPlaces(mergedRowNames, nRowNames, mergedRows);
+            var mergedColumns = nColumnNames.size();
             mergeNames(c.columnNames(), c.columnNamesForResultModel(), mergedColumnNames, nColumnNames,
                     nColumnNamesForResultModel);
-            mergedColumnNames.addAll(c.columnNames());
+            addPlaces(mergedColumnNames, nColumnNames, mergedColumns);
         });
         var sameOrder = nRowNames.equals(Arrays.asList(rowNames)) && nColumnNames.equals(Arrays.asList(columnNames));
         if (sameOrder) {
@@ -378,6 +388,7 @@ public class CustomSpreadsheetResultOpenClass extends ADynamicClass implements M
             columnNamesForResultModel = nColumnNamesForResultModel.toArray(StringUtils.EMPTY_STRING_ARRAY);
         } else {
             descriptions = reorderDescriptions(nRowNames, nColumnNames);
+            descriptionColumns = -1;
             setNames(nRowNames, nRowNamesForResultModel, nColumnNames, nColumnNamesForResultModel);
         }
     }
@@ -425,23 +436,24 @@ public class CustomSpreadsheetResultOpenClass extends ADynamicClass implements M
     /**
      * Appends the names that are not merged yet, and replaces the result model names of the merged ones when given.
      *
+     * @param mergedPlaces the first place of each name merged before; the names appended now are not among them
      * @return {@code true} when the merged result model names are changed
      */
     private static boolean mergeNames(List<String> names,
                                       List<String> namesForResultModel,
-                                      Set<String> existedNamesSet,
+                                      Map<String, Integer> mergedPlaces,
                                       List<String> nNames,
                                       List<String> nNamesForResultModel) {
         var namesForResultModelNeedUpdate = false;
         for (var i = 0; i < names.size(); i++) {
             var name = names.get(i);
             var nameForResultModel = namesForResultModel.get(i);
-            if (!existedNamesSet.contains(name)) {
+            var k = mergedPlaces.get(name);
+            if (k == null) {
                 nNames.add(name);
                 nNamesForResultModel.add(nameForResultModel);
                 namesForResultModelNeedUpdate = true;
             } else if (nameForResultModel != null) {
-                var k = nNames.indexOf(name);
                 nNamesForResultModel.set(k, nameForResultModel);
                 namesForResultModelNeedUpdate = true;
             }
@@ -449,34 +461,90 @@ public class CustomSpreadsheetResultOpenClass extends ADynamicClass implements M
         return namesForResultModelNeedUpdate;
     }
 
+    /** The names a place among the names was worked out for, and the first place of each of them. */
+    // Never compared: its names are told apart from the current ones by identity.
+    @SuppressWarnings("java:S6218")
+    private record NamePlaces(String[] names, Map<String, Integer> places) {
+    }
+
+    /** The first place of each row name, worked out again only when the rows have changed since. */
+    private Map<String, Integer> rowPlaces() {
+        var places = rowPlaces;
+        return places != null && places.names() == rowNames ? places.places() : firstPlaces(Arrays.asList(rowNames));
+    }
+
+    /** The first place of each of the names. */
+    private static Map<String, Integer> firstPlaces(List<String> names) {
+        var places = HashMap.<String, Integer>newHashMap(names.size());
+        addPlaces(places, names, 0);
+        return places;
+    }
+
+    /** Adds the first places of the names from the given place on. */
+    private static void addPlaces(Map<String, Integer> places, List<String> names, int from) {
+        for (var k = from; k < names.size(); k++) {
+            places.putIfAbsent(names.get(k), k);
+        }
+    }
+
     /**
      * Builds the descriptions of the merged rows and columns, choosing the best one when both spreadsheets describe
      * the same cell.
      */
     private String[][] mergeDescriptions(List<String> nRowNames,
+                                         Map<String, Integer> nRowPlaces,
                                          List<String> nColumnNames,
                                          String[] rowNames,
                                          String[] columnNames,
                                          String[][] descriptions) {
         var columns = nColumnNames.size();
-        var newDescriptions = new String[nRowNames.size()][];
-        var rowIndexes = positionsIn(nRowNames, rowNames);
+        // The rows of the merged spreadsheet are copied as they change: the others are kept as they are
+        var newDescriptions = Arrays.copyOf(this.descriptions, nRowNames.size());
+        // The rows kept are widened only when the columns change
+        var kept = descriptionColumns == columns ? Math.min(this.descriptions.length, newDescriptions.length) : 0;
+        for (var i = kept; i < newDescriptions.length; i++) {
+            if (i >= this.descriptions.length) {
+                newDescriptions[i] = new String[columns];
+            } else if (newDescriptions[i].length != columns) {
+                newDescriptions[i] = Arrays.copyOf(newDescriptions[i], columns);
+            }
+        }
         var columnIndexes = positionsIn(nColumnNames, columnNames);
-        for (var i = 0; i < newDescriptions.length; i++) {
-            newDescriptions[i] = i < this.descriptions.length
-                    ? Arrays.copyOf(this.descriptions[i], columns)
-                    : new String[columns];
-            var i0 = rowIndexes[i];
-            if (i0 >= 0) {
-                for (var j = 0; j < columns; j++) {
-                    var j0 = columnIndexes[j];
-                    if (j0 >= 0) {
-                        newDescriptions[i][j] = chooseBestDescription(newDescriptions[i][j], descriptions[i0][j0]);
-                    }
+        if (nRowPlaces.size() == nRowNames.size()) {
+            // Each name is in one row only
+            firstPlaces(Arrays.asList(rowNames)).forEach((name, i0) -> mergeDescriptionsOfRow(newDescriptions,
+                    nRowPlaces.get(name),
+                    descriptions,
+                    i0,
+                    columnIndexes));
+        } else {
+            var rowIndexes = positionsIn(nRowNames, rowNames);
+            for (var i = 0; i < newDescriptions.length; i++) {
+                var i0 = rowIndexes[i];
+                if (i0 >= 0) {
+                    mergeDescriptionsOfRow(newDescriptions, i, descriptions, i0, columnIndexes);
                 }
             }
         }
         return newDescriptions;
+    }
+
+    /** Merges the descriptions of a row of a merged spreadsheet into a copy of the row of the type. */
+    private void mergeDescriptionsOfRow(String[][] newDescriptions,
+                                        int i,
+                                        String[][] descriptions,
+                                        int i0,
+                                        int[] columnIndexes) {
+        var row = i < this.descriptions.length && newDescriptions[i] == this.descriptions[i]
+                ? newDescriptions[i].clone()
+                : newDescriptions[i];
+        for (var j = 0; j < row.length; j++) {
+            var j0 = columnIndexes[j];
+            if (j0 >= 0) {
+                row[j] = chooseBestDescription(row[j], descriptions[i0][j0]);
+            }
+        }
+        newDescriptions[i] = row;
     }
 
     /** The place of each name among the given names, the first one when a name repeats, or -1 when it is not there. */
@@ -546,6 +614,7 @@ public class CustomSpreadsheetResultOpenClass extends ADynamicClass implements M
         rowNamesForResultModel = StringUtils.EMPTY_STRING_ARRAY;
         columnNamesForResultModel = StringUtils.EMPTY_STRING_ARRAY;
         descriptions = EMPTY_DESCRIPTIONS_ARRAY;
+        descriptionColumns = -1;
         fieldsCoordinates.set(Map.of());
         simpleRefByRow = true;
         simpleRefByColumn = true;

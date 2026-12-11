@@ -37,6 +37,7 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
 * A sheet with a wide table and many narrow ones takes much less memory once compiled.
 * A project with many spreadsheet results builds the beans of its combined spreadsheet result types faster.
 * Decision tables without headers (Smart Rules) compile faster.
+* A module of many spreadsheets compiles faster.
 
 ### OpenL Studio
 
