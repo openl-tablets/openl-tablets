@@ -20,7 +20,7 @@
 - `business-properties/` - the business dimensions of this project, see [Business Properties](business-properties.md)
     - `channel.properties` - a dimension: its settings, its texts and its values
     - `priority.conf` - the order the versions of a table that fit a call are compared in
-- `tags.properties` - tag definitions of this project
+- `tags.properties` - the tags of this project, one `<tag type>=<tag>` per line
 - `openapi.json` - OpenAPI specification file for reconciliation or rules generation
 - `kafka-deploy.yaml` - Deployment configuration for the Kafka Publisher.
 - `README.md` - project documentation and instructions for developers
