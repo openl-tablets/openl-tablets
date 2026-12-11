@@ -30,14 +30,32 @@ export const FILTER_PARAMS = ['status', 'repo', 'tags', 'branch'] as const
 export type FilterParam = (typeof FILTER_PARAMS)[number]
 
 /**
+ * The tags a comma-joined value picks. A tag value may hold a comma, but neither a tag type nor a tag value may hold
+ * a colon, so a part without one continues the tag before it.
+ */
+const tagsIn = (value: string): string[] => value.split(',').reduce<string[]>((tags, part) => {
+    if (tags.length > 0 && !part.includes(':')) {
+        tags[tags.length - 1] += ',' + part
+    } else {
+        tags.push(part)
+    }
+    return tags
+}, [])
+
+/**
  * The values one parameter of the list's URL picks.
  *
  * Branch names may legally contain a comma, so branch filters ride as repeated params (branch=a&branch=b)
- * rather than one comma-joined value like the other facets, which can never collide with their values.
+ * rather than one comma-joined value like the other facets. A tag value may hold a comma too: its tag is told apart
+ * by the colon each one has.
  */
-export const pickedIn = (params: URLSearchParams, param: FilterParam): Set<string> => new Set(
-    (param === 'branch' ? params.getAll(param) : (params.get(param) ?? '').split(',')).filter(Boolean)
-)
+export const pickedIn = (params: URLSearchParams, param: FilterParam): Set<string> => {
+    if (param === 'branch') {
+        return new Set(params.getAll(param).filter(Boolean))
+    }
+    const value = params.get(param) ?? ''
+    return new Set((param === 'tags' ? tagsIn(value) : value.split(',')).filter(Boolean))
+}
 
 /** Writes the values one parameter of the list's URL picks, the way {@link pickedIn} reads them; none drop it. */
 export const writePicked = (params: URLSearchParams, param: FilterParam, values: Iterable<string>): void => {

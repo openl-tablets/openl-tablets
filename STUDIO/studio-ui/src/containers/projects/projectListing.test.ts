@@ -135,6 +135,14 @@ describe('writePicked', () => {
         expect(pickedIn(params, 'repo')).toEqual(new Set(['design', 'local']))
     })
 
+    it('reads a tag whose value holds a comma back as one tag', () => {
+        const params = new URLSearchParams()
+
+        writePicked(params, 'tags', ['Region:North, East', 'LOB:Auto'])
+
+        expect(pickedIn(params, 'tags')).toEqual(new Set(['Region:North, East', 'LOB:Auto']))
+    })
+
     it('drops the parameter once nothing is picked, keeping the others', () => {
         const params = new URLSearchParams('q=rates&branch=main&branch=dev&tags=LOB:Auto')
 

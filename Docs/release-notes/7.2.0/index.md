@@ -701,6 +701,7 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
   name are dropped.
 * Fixed a table created in a new module whose name holds an apostrophe, a percent sign, a semicolon or a square bracket
   refused as an invalid file name.
+* Fixed the projects list showing no project when filtered by a tag whose value holds a comma.
 
 ### OpenL Rule Services
 
