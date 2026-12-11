@@ -13,6 +13,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.Predicate;
 
+import org.jspecify.annotations.Nullable;
 import org.springframework.core.env.EnumerablePropertySource;
 
 import org.openl.info.OpenLVersion;
@@ -42,6 +43,10 @@ public class DynamicPropertySource extends EnumerablePropertySource<Object> {
     private final AtomicReference<Map<String, String>> settings = new AtomicReference<>();
     private volatile String version;
     private volatile long timestamp;
+    /** The thread saving settings, which reads none from this source while it compares them with the defaults. */
+    // Only the identity of the thread is read, so the volatile reference alone publishes it safely.
+    @SuppressWarnings("java:S3077")
+    private volatile @Nullable Thread comparingWithDefaults;
 
     public DynamicPropertySource(String appName, FirewallPropertyResolver resolver) {
         super(PROPS_NAME);
@@ -52,12 +57,12 @@ public class DynamicPropertySource extends EnumerablePropertySource<Object> {
 
     @Override
     public String[] getPropertyNames() {
-        return settings.get().keySet().toArray(StringUtils.EMPTY_STRING_ARRAY);
+        return read().keySet().toArray(StringUtils.EMPTY_STRING_ARRAY);
     }
 
     @Override
     public boolean containsProperty(String name) {
-        return settings.get().containsKey(name);
+        return read().containsKey(name);
     }
 
     /** Tells whether the settings file has changed since it was last read, without reading it. */
@@ -93,6 +98,11 @@ public class DynamicPropertySource extends EnumerablePropertySource<Object> {
         timestamp = lastModified;
     }
 
+    /** The settings as other sources see them: none for the thread comparing the saved settings with the defaults. */
+    private Map<String, String> read() {
+        return Thread.currentThread() == comparingWithDefaults ? Map.of() : settings.get();
+    }
+
     private File getFile() {
         var property = resolver.getProperty(OPENL_HOME_SHARED);
         return new File(property, appName + ".properties");
@@ -104,7 +114,7 @@ public class DynamicPropertySource extends EnumerablePropertySource<Object> {
             // prevent cycled call
             return null;
         }
-        var property = settings.get().get(name);
+        var property = read().get(name);
         if (property == null) {
             return null;
         }
@@ -169,12 +179,15 @@ public class DynamicPropertySource extends EnumerablePropertySource<Object> {
         }
         var origin = settings.get();
 
-        // 'unconfigure' settings for matching with defaults. to get settings not from a file
-        settings.set(Map.of());
-
-        // Do clean up from default values
-        properties.entrySet()
-                .removeIf(e -> Objects.equals(resolver.getRawProperty(e.getKey()), e.getValue()));
+        // Clean up the default values, the ones read with no settings from the file. Other threads keep reading
+        // the settings of before until the saved ones replace them.
+        comparingWithDefaults = Thread.currentThread();
+        try {
+            properties.entrySet()
+                    .removeIf(e -> Objects.equals(resolver.getRawProperty(e.getKey()), e.getValue()));
+        } finally {
+            comparingWithDefaults = null;
+        }
 
         // Remove version for correct determining of properties to save
         properties.remove(PROP_VERSION);

@@ -11,12 +11,14 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.concurrent.CompletableFuture;
 
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.springframework.core.env.MapPropertySource;
 import org.springframework.core.env.MutablePropertySources;
+import org.springframework.core.env.PropertySource;
 
 import org.openl.info.OpenLVersion;
 
@@ -114,6 +116,52 @@ class DynamicPropertySourceTest {
 
         assertEquals("multi", settings.getProperty("user.mode"));
         assertNull(settings.getProperty("path"));
+    }
+
+    /** Other threads keep reading the settings of before while the saved ones are compared with the defaults. */
+    @Test
+    void keepsTheSettingsReadableByOtherThreadsWhileSaving() throws IOException {
+        Files.writeString(home.resolve("webstudio.properties"), "user.mode=multi\n");
+        var sources = new MutablePropertySources();
+        sources.addFirst(new MapPropertySource("test", Map.of("openl.home.shared", home.toString())));
+        var settings = new DynamicPropertySource("webstudio", new FirewallPropertyResolver(sources));
+        var seenBySaving = new HashMap<String, Object>();
+        var seenByOthers = new HashMap<String, Object>();
+        sources.addLast(settings);
+        sources.addLast(new PropertySource<>("defaults") {
+            @Override
+            public Object getProperty(String name) {
+                if ("user.mode".equals(name)) {
+                    seenBySaving.put(name, String.valueOf(settings.getProperty(name)));
+                    seenByOthers.put(name, CompletableFuture.supplyAsync(() -> settings.getProperty(name)).join());
+                }
+                return null;
+            }
+        });
+
+        settings.save(Map.of("user.mode", "single"), name -> false);
+
+        assertEquals(Map.of("user.mode", "null"), seenBySaving);
+        assertEquals(Map.of("user.mode", "multi"), seenByOthers);
+        assertEquals("single", settings.getProperty("user.mode"));
+    }
+
+    @Test
+    void keepsTheSettingsWhenTheDefaultsCannotBeRead() throws IOException {
+        Files.writeString(home.resolve("webstudio.properties"), "user.mode=multi\n");
+        var sources = new MutablePropertySources();
+        sources.addFirst(new MapPropertySource("test", Map.of("openl.home.shared", home.toString())));
+        var settings = new DynamicPropertySource("webstudio", new FirewallPropertyResolver(sources));
+        sources.addLast(new PropertySource<>("broken") {
+            @Override
+            public Object getProperty(String name) {
+                throw new IllegalStateException("broken");
+            }
+        });
+
+        assertThrows(IllegalStateException.class, () -> settings.save(Map.of("user.mode", "single"), name -> false));
+
+        assertEquals("multi", settings.getProperty("user.mode"));
     }
 
     private DynamicPropertySource settings(Map<String, Object> secret) {
