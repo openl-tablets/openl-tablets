@@ -246,6 +246,8 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
   the cell that names the property.
 * Fixed the messages about a Datatype field that its parent type declares too marking the whole table instead of the
   cell that names the field.
+* Fixed a Markdown table file whose front matter gives a key or a property twice silently using the last value; it is
+  now reported as a problem.
 
 ### Server Locale and Charset
 

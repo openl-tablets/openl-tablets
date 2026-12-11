@@ -87,6 +87,8 @@ Text after the table is documentation.
 | `merges` | The merged ranges of the body, one to a line under it, in A1 notation; none in a Data, Test or Run table | `merges:` then `  - A1:B1` |
 
 - Any other key is a problem: the table is read without it, and the key stays in the file as written.
+- A key or a property given twice is a problem: the table is read with the first one, as `The key 'table' is given
+  twice` and `The property 'tags' is given twice` tell.
 - The description is never a property of the front matter: a `description` under `properties` is a problem, and the
   table is read without it.
 - Values are read as written: `NO` stays `NO`; a list is joined with commas.

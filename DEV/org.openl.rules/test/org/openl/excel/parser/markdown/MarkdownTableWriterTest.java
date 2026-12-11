@@ -468,6 +468,41 @@ class MarkdownTableWriterTest {
     }
 
     @Test
+    void keyGivenTwiceIsAProblemAndTheFirstOneIsRead() {
+        var text = """
+                ---
+                table: SmartRules Integer first(Integer a)
+                properties:
+                  tags: first
+                  tags: second
+                merges:
+                  - A1:A2
+                table: SmartRules Integer second(Integer a)
+                properties:
+                  lob: auto
+                merges:
+                  - B1:B2
+                ---
+
+                | A | Result |
+                |---|---|
+                |  |  |
+                |  | 1 |
+                """;
+        var file = parse(text);
+
+        assertEquals("SmartRules Integer first(Integer a)", file.table().header());
+        assertEquals(Map.of("tags", "first"), file.table().properties());
+        assertEquals(List.of(CellRangeAddress.valueOf("A1:A2")), file.table().merges());
+        assertEquals(List.of(new MarkdownProblem(5, "The property 'tags' is given twice", null),
+                new MarkdownProblem(8, "The key 'table' is given twice", null),
+                new MarkdownProblem(9, "The key 'properties' is given twice", null),
+                new MarkdownProblem(11, "The key 'merges' is given twice", null)), file.problems());
+        // The file stays as written while the table is the same
+        assertEquals(text, write(text, cellsOf(text)));
+    }
+
+    @Test
     void mergesOfARecordsTableAreAProblemAndAreNotRead() {
         var file = parse("""
                 ---

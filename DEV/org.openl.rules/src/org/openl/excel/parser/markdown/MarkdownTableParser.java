@@ -12,6 +12,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 import java.util.SequencedMap;
+import java.util.Set;
 import java.util.regex.Pattern;
 import java.util.stream.Stream;
 
@@ -89,6 +90,8 @@ final class MarkdownTableParser {
     private static final String TABLE = "table";
     private static final String PROPERTIES = "properties";
     private static final String MERGES = "merges";
+    private static final Set<String> TABLE_KEYS = Set.of(TABLE, PROPERTIES, MERGES);
+    private static final String GIVEN_TWICE = "The %s '%s' is given twice";
     static final String NO_MERGES_IN_RECORDS =
             "A Data, Test or Run table holds no merged cells: index each element, such as 'drivers[0].name'";
 
@@ -267,22 +270,33 @@ final class MarkdownTableParser {
             var keyLine = firstLine + tuple.getKeyNode().getStartMark().getLine();
             var key = scalar(tuple.getKeyNode(), keyLine);
             var value = "";
+            // The table is read without a key given again
+            var repeated = keys.stream().anyMatch(written -> written.name().equals(key));
+            if (repeated && TABLE_KEYS.contains(key)) {
+                problem(keyLine, GIVEN_TWICE.formatted("key", key), null);
+            }
             switch (key) {
                 case TABLE -> {
-                    header = String.join(",", values(tuple.getValueNode(), keyLine)).strip();
-                    value = header;
+                    value = String.join(",", values(tuple.getValueNode(), keyLine)).strip();
+                    header = repeated ? header : value;
                 }
-                case PROPERTIES -> readProperties(tuple.getValueNode(), keyLine, firstLine, properties, propertyKeys);
+                case PROPERTIES -> {
+                    if (!repeated) {
+                        readProperties(tuple.getValueNode(), keyLine, firstLine, properties, propertyKeys);
+                    }
+                }
                 case MERGES -> {
                     var values = values(tuple.getValueNode(), keyLine);
                     value = String.join(",", values);
-                    mergesLine = keyLine;
-                    merges = values.stream()
-                            .flatMap(range -> Arrays.stream(range.split(",")))
-                            .map(String::strip)
-                            .filter(range -> !range.isEmpty())
-                            .flatMap(range -> range(range, keyLine).stream())
-                            .toList();
+                    if (!repeated) {
+                        mergesLine = keyLine;
+                        merges = values.stream()
+                                .flatMap(range -> Arrays.stream(range.split(",")))
+                                .map(String::strip)
+                                .filter(range -> !range.isEmpty())
+                                .flatMap(range -> range(range, keyLine).stream())
+                                .toList();
+                    }
                 }
                 // The table is read without it, and the key stays in the file as written
                 default -> problem(keyLine,
@@ -322,8 +336,9 @@ final class MarkdownTableParser {
                 problem(keyLine, """
                         The description of a table is the text between the front matter and the table, not a \
                         property under '%s'""".formatted(PROPERTIES), null);
-            } else {
-                properties.put(name, value);
+            } else if (properties.putIfAbsent(name, value) != null) {
+                // The table is read without the value given again
+                problem(keyLine, GIVEN_TWICE.formatted("property", name), null);
             }
             keys.add(new TableFile.Key(name, value, keyLine - 1));
         }
