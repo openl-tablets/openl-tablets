@@ -420,9 +420,11 @@ public class AzureBlobRepository implements Repository {
             final var version = data.getVersion();
 
             if (version == null) {
-                // Delete all versions.
-                deleteAllByPrefix(VERSIONS_PREFIX + path);
-                deleteAllByPrefix(CONTENT_PREFIX + path);
+                // Delete all versions. The folder ends with a slash, so a project whose name starts with this one
+                // stays.
+                var folder = path.endsWith(PATH_SEPARATOR) ? path : path + PATH_SEPARATOR;
+                deleteAllByPrefix(VERSIONS_PREFIX + folder);
+                deleteAllByPrefix(CONTENT_PREFIX + folder);
             } else {
                 // Undelete
                 final var history = listHistory(path);

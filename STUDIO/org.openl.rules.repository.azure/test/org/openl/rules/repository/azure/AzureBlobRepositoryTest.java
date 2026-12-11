@@ -218,6 +218,18 @@ class AzureBlobRepositoryTest {
     }
 
     @Test
+    void erasingAProjectKeepsTheProjectsWhoseNamesStartWithItsName() throws IOException {
+        addBlobsForProject("rules/project10", "version101", "rules/project10/file101");
+        var toErase = createFileData("rules/project1");
+
+        assertTrue(repo.deleteHistory(toErase));
+
+        assertNull(repo.check("rules/project1"));
+        assertNotNull(repo.check("rules/project10"));
+        assertNotNull(repo.read("rules/project10/file101"));
+    }
+
+    @Test
     void listHistory() throws IOException {
         var project2History = repo.listHistory("rules/project2");
         assertEquals(1, project2History.size());

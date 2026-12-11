@@ -683,6 +683,8 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
   the deletion.
 * Fixed saving a project of a local repository failing with NoSuchFileException when the save deleted a file another
   program had deleted already.
+* Fixed erasing a project from an Azure Blob repository erasing also the projects whose names start with its name, such
+  as "Bank Rating 2" with "Bank Rating".
 
 ### OpenL Rule Services
 
