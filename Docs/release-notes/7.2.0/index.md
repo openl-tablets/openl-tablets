@@ -264,6 +264,8 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
   mark the ignored row.
 * Fixed a dimension property value that cannot be parsed, such as an unknown state, adding six "Failed to execute
   validator ... NullPointerException" errors to the parse error.
+* Fixed the grammar of the errors "Properties for module ... already exist." and "Properties for category ... already
+  exist.", which read "exists".
 
 ### Server Locale and Charset
 

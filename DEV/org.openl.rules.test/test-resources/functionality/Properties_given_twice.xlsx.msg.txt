@@ -1,0 +1,3 @@
+ERROR: Properties for module 'Properties_given_twice.xlsx' already exist.
+ERROR: Properties for category 'Cat1' already exist.
+ERROR: Global properties already exist.

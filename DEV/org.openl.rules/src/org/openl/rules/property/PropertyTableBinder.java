@@ -135,7 +135,7 @@ public class PropertyTableBinder extends DataNodeBinder {
         if (!bindingContext.isTableSyntaxNodePresented(key)) {
             bindingContext.registerTableSyntaxNode(key, tableSyntaxNode);
         } else {
-            var message = "Properties for category '%s' already exists.".formatted(category);
+            var message = "Properties for category '%s' already exist.".formatted(category);
 
             throw new DuplicatedPropertiesTableException(message, null, tableSyntaxNode);
         }
@@ -162,7 +162,7 @@ public class PropertyTableBinder extends DataNodeBinder {
             var module = ((XlsSheetSourceCodeModule) tableSyntaxNode.getModule())
                     .getWorkbookSource();
             var moduleName = module.getDisplayName();
-            var message = "Properties for module '%s' already exists".formatted(moduleName);
+            var message = "Properties for module '%s' already exist.".formatted(moduleName);
 
             throw new DuplicatedPropertiesTableException(message, null, tableSyntaxNode);
         }
