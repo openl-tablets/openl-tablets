@@ -838,15 +838,15 @@ public class CustomSpreadsheetResultOpenClass extends ADynamicClass implements M
                 if (generatedBean.get() == null && !initializing) {
                     try {
                         initializing = true;
-                        var xmlNames = new TreeMap<String, String>(FIELD_COMPARATOR);
+                        var names = new BeanNames();
                         @SuppressWarnings("unchecked")
                         List<IOpenField>[][] used = new List[rowNames.length][columnNames.length];
                         var fieldsMap = new HashMap<String, List<IOpenField>>();
                         List<Pair<Point, IOpenField>> fields = getListOfFields();
                         var cache = new IdentityHashMap<ModuleOpenClass, IdentityHashMap<ModuleOpenClass, Boolean>>();
                         var beanFields = new ArrayList<FieldDescription>();
-                        addFieldsToJavaClassBuilder(beanFields, fields, used, xmlNames, true, fieldsMap, cache);
-                        addFieldsToJavaClassBuilder(beanFields, fields, used, xmlNames, false, fieldsMap, cache);
+                        addFieldsToJavaClassBuilder(beanFields, fields, used, names, true, fieldsMap, cache);
+                        addFieldsToJavaClassBuilder(beanFields, fields, used, names, false, fieldsMap, cache);
 
                         final var className = getBeanClassName();
                         var bc = generateBytecode(className, beanFields);
@@ -854,7 +854,7 @@ public class CustomSpreadsheetResultOpenClass extends ADynamicClass implements M
 
                         generatedBean.set(new GeneratedBean(bc,
                                 Collections.unmodifiableMap(fieldsMap),
-                                Collections.unmodifiableMap(xmlNames)));
+                                Collections.unmodifiableMap(names.xmlNames)));
                     } finally {
                         initializing = false;
                     }
@@ -912,7 +912,7 @@ public class CustomSpreadsheetResultOpenClass extends ADynamicClass implements M
     private void addFieldsToJavaClassBuilder(List<FieldDescription> beanFields,
                                              List<Pair<Point, IOpenField>> fields,
                                              List<IOpenField>[][] used,
-                                             Map<String, String> usedXmlNames,
+                                             BeanNames usedNames,
                                              boolean addFieldNameWithCollisions,
                                              Map<String, List<IOpenField>> beanFieldsMap,
                                              IdentityHashMap<ModuleOpenClass, IdentityHashMap<ModuleOpenClass, Boolean>> cache) {
@@ -927,7 +927,7 @@ public class CustomSpreadsheetResultOpenClass extends ADynamicClass implements M
                     addBeanField(beanFields,
                             pair,
                             used,
-                            usedXmlNames,
+                            usedNames,
                             addFieldNameWithCollisions,
                             beanFieldsMap,
                             cache);
@@ -947,7 +947,7 @@ public class CustomSpreadsheetResultOpenClass extends ADynamicClass implements M
     private void addBeanField(List<FieldDescription> beanFields,
                               Pair<Point, IOpenField> pair,
                               List<IOpenField>[][] used,
-                              Map<String, String> usedXmlNames,
+                              BeanNames usedNames,
                               boolean addFieldNameWithCollisions,
                               Map<String, List<IOpenField>> beanFieldsMap,
                               IdentityHashMap<ModuleOpenClass, IdentityHashMap<ModuleOpenClass, Boolean>> cache) {
@@ -974,17 +974,38 @@ public class CustomSpreadsheetResultOpenClass extends ADynamicClass implements M
         }
 
         fieldName = ClassUtils.decapitalize(fieldName);
-        if (!usedXmlNames.containsKey(fieldName) && !usedXmlNames.containsValue(xmlName)
-                || addFieldNameWithCollisions) {
-            if (usedXmlNames.containsKey(fieldName) || usedXmlNames.containsValue(xmlName)) {
-                fieldName = uniqueName(fieldName, usedXmlNames::containsKey);
-                xmlName = uniqueName(xmlName, usedXmlNames::containsValue);
+        if (!usedNames.hasName(fieldName) && !usedNames.hasXmlName(xmlName) || addFieldNameWithCollisions) {
+            if (usedNames.hasName(fieldName) || usedNames.hasXmlName(xmlName)) {
+                fieldName = uniqueName(fieldName, usedNames::hasName);
+                xmlName = uniqueName(xmlName, usedNames::hasXmlName);
             }
 
             var fieldDescription = createFieldDescription(typeName, point, field);
             beanFields.add(fieldDescription);
             beanFieldsMap.put(fieldName, fillUsed(used, point, field));
-            usedXmlNames.put(fieldName, xmlName);
+            usedNames.add(fieldName, xmlName);
+        }
+    }
+
+    /**
+     * The property names of a bean with their XML names. Tells whether an XML name is used without a look at every
+     * property.
+     */
+    private static final class BeanNames {
+        private final Map<String, String> xmlNames = new TreeMap<>(FIELD_COMPARATOR);
+        private final Set<String> usedXmlNames = new HashSet<>();
+
+        boolean hasName(String name) {
+            return xmlNames.containsKey(name);
+        }
+
+        boolean hasXmlName(String xmlName) {
+            return usedXmlNames.contains(xmlName);
+        }
+
+        void add(String name, String xmlName) {
+            xmlNames.put(name, xmlName);
+            usedXmlNames.add(xmlName);
         }
     }
 
