@@ -126,7 +126,7 @@ export async function getProjectFiles(projectId: string, recursive = true): Prom
         `/projects/${encodeURIComponent(projectId)}/files/?${params.toString()}`,
         undefined,
         // The file pane shows its own error state; a failure here must not take over the whole screen.
-        { throwError: true, suppressErrorPages: true }
+        LOCAL_LOAD_API_OPTIONS
     )
     return asArray(response)
 }

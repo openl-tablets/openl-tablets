@@ -29,7 +29,7 @@ const readExistingConflicts = async (projectId: string): Promise<ConflictGroup[]
         const conflictDetails: ConflictDetails = await apiCall(
             `/projects/${projectId}/merge/conflicts`,
             { method: 'GET' },
-            { throwError: true, suppressErrorPages: true }
+            LOCAL_LOAD_API_OPTIONS
         )
         return conflictDetails?.conflictGroups ?? []
     } catch {

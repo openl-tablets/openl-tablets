@@ -31,7 +31,7 @@ const hasMergeConflicts = async (projectId: string): Promise<boolean> => {
         const details = await apiCall(
             `/projects/${encodeURIComponent(projectId)}/merge/conflicts`,
             { method: 'GET' },
-            { throwError: true, suppressErrorPages: true }
+            LOCAL_LOAD_API_OPTIONS
         )
         return Array.isArray(details?.conflictGroups) && details.conflictGroups.length > 0
     } catch {
