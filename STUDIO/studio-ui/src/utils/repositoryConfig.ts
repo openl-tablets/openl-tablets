@@ -101,7 +101,7 @@ export const validateBranchName = (
 
 /** Mirrors the ref-format and structural checks applied by the server's `NewBranchValidator`. */
 const isValidGitBranchName = (name: string): boolean => {
-    if (name.length < 2 || name === '@' || INVALID_BRANCH_CHARACTERS.test(name) ||
+    if (name === '@' || INVALID_BRANCH_CHARACTERS.test(name) ||
         name.includes('..') || name.includes('@{')) {
         return false
     }

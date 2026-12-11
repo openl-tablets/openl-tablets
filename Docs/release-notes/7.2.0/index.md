@@ -692,6 +692,7 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
   again while the save was going on.
 * Fixed My Profile keeping the passwords typed after a password change, so the next save of the profile was refused with
   a wrong current password.
+* Fixed a new branch named with one character refused as invalid when creating or copying a project.
 
 ### OpenL Rule Services
 

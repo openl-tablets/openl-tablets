@@ -97,6 +97,10 @@ describe('validateBranchName', () => {
     it('accepts a valid Git branch name when the repository configures no expression', () => {
         expect(validateBranchName('feature/rates', config(), 'Name is required', 'Name is invalid')).toBeNull()
     })
+
+    it('accepts a branch name of one character, as Git does', () => {
+        expect(validateBranchName('b', config(), 'Name is required', 'Name is invalid')).toBeNull()
+    })
 })
 
 describe('validateComment', () => {
