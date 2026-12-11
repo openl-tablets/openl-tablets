@@ -4,17 +4,18 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
-import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
+import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.Setter;
 
 import org.openl.rules.model.scaffolding.data.DataModel;
 
+@EqualsAndHashCode
 public class ProjectModel {
 
     @Getter
@@ -31,6 +32,7 @@ public class ProjectModel {
     private List<SpreadsheetModel> spreadsheetModels;
     @Getter
     private List<DataModel> dataModels = new ArrayList<>();
+    @EqualsAndHashCode.Exclude
     private Set<String> includeMethodFilter;
     /*
      * Spreadsheets which will be generate through interface. for case, when isRuntimeContextProvided is true, but these
@@ -68,27 +70,5 @@ public class ProjectModel {
                     .collect(Collectors.toSet());
         }
         return includeMethodFilter;
-    }
-
-    @Override
-    public boolean equals(Object o) {
-        return this == o || o instanceof ProjectModel that && isRuntimeContextProvided == that.isRuntimeContextProvided
-                && Objects.equals(name, that.name) && Objects.equals(datatypeModels, that.datatypeModels)
-                && Objects.equals(vocabularyModels, that.vocabularyModels)
-                && Objects.equals(dataModels, that.dataModels)
-                && Objects.equals(spreadsheetModels, that.spreadsheetModels)
-                && Objects.equals(notOpenLModels, that.notOpenLModels);
-    }
-
-    @Override
-    public int hashCode() {
-        int result = name != null ? name.hashCode() : 0;
-        result = 31 * result + (isRuntimeContextProvided ? 1 : 0);
-        result = 31 * result + (datatypeModels != null ? datatypeModels.hashCode() : 0);
-        result = 31 * result + (vocabularyModels != null ? vocabularyModels.hashCode() : 0);
-        result = 31 * result + (dataModels != null ? dataModels.hashCode() : 0);
-        result = 31 * result + (spreadsheetModels != null ? spreadsheetModels.hashCode() : 0);
-        result = 31 * result + (notOpenLModels != null ? notOpenLModels.hashCode() : 0);
-        return result;
     }
 }

@@ -1,10 +1,10 @@
 package org.openl.rules.model.scaffolding;
 
-import java.util.Objects;
-
+import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.Setter;
 
+@EqualsAndHashCode
 @Setter
 @Getter
 public class TypeInfo {
@@ -43,18 +43,6 @@ public class TypeInfo {
         this.type = type;
         this.dimension = dimension;
         this.reference = reference;
-    }
-
-    @Override
-    public boolean equals(Object o) {
-        return this == o || o instanceof TypeInfo typeInfo && type == typeInfo.type && dimension == typeInfo.dimension
-                && reference == typeInfo.reference && Objects.equals(javaName, typeInfo.javaName)
-                && Objects.equals(simpleName, typeInfo.simpleName);
-    }
-
-    @Override
-    public int hashCode() {
-        return Objects.hash(javaName, simpleName, type, dimension, reference);
     }
 
     public enum Type {

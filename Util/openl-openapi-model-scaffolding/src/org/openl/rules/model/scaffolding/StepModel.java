@@ -1,10 +1,10 @@
 package org.openl.rules.model.scaffolding;
 
-import java.util.Objects;
-
+import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.Setter;
 
+@EqualsAndHashCode
 @Getter
 @Setter
 public class StepModel {
@@ -27,21 +27,5 @@ public class StepModel {
         this.type = type;
         this.description = description;
         this.value = value;
-    }
-
-    @Override
-    public boolean equals(Object o) {
-        return this == o || o instanceof StepModel stepModel && Objects.equals(name, stepModel.name)
-                && Objects.equals(type, stepModel.type) && Objects.equals(description, stepModel.description)
-                && Objects.equals(value, stepModel.value);
-    }
-
-    @Override
-    public int hashCode() {
-        int result = name != null ? name.hashCode() : 0;
-        result = 31 * result + (type != null ? type.hashCode() : 0);
-        result = 31 * result + (description != null ? description.hashCode() : 0);
-        result = 31 * result + (value != null ? value.hashCode() : 0);
-        return result;
     }
 }

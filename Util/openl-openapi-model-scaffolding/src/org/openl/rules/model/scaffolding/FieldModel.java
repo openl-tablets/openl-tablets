@@ -1,10 +1,12 @@
 package org.openl.rules.model.scaffolding;
 
-import java.util.Objects;
-
+import lombok.AllArgsConstructor;
+import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 
+@AllArgsConstructor
+@EqualsAndHashCode
 @RequiredArgsConstructor
 @Getter
 public class FieldModel {
@@ -12,25 +14,4 @@ public class FieldModel {
     private final String name;
     private final String type;
     private Object defaultValue;
-
-    public FieldModel(String name, String type, Object defaultValue) {
-        this.name = name;
-        this.type = type;
-        this.defaultValue = defaultValue;
-    }
-
-    @Override
-    public boolean equals(Object o) {
-        return this == o || o instanceof FieldModel that && Objects.equals(name, that.name)
-                && Objects.equals(type, that.type) && Objects.equals(defaultValue, that.defaultValue);
-    }
-
-    @Override
-    public int hashCode() {
-        int result = name != null ? name.hashCode() : 0;
-        result = 31 * result + (type != null ? type.hashCode() : 0);
-        result = 31 * result + (defaultValue != null ? defaultValue.hashCode() : 0);
-        return result;
-    }
-
 }

@@ -1,8 +1,8 @@
 package org.openl.rules.model.scaffolding.data;
 
 import java.util.List;
-import java.util.Objects;
 
+import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -11,6 +11,7 @@ import org.openl.rules.model.scaffolding.InputParameter;
 import org.openl.rules.model.scaffolding.MethodModel;
 import org.openl.rules.model.scaffolding.PathInfo;
 
+@EqualsAndHashCode
 @Getter
 public class DataModel implements MethodModel {
 
@@ -19,6 +20,7 @@ public class DataModel implements MethodModel {
     private final PathInfo pathInfo;
     private final DatatypeModel datatypeModel;
     @Setter
+    @EqualsAndHashCode.Exclude
     private boolean include;
 
     public DataModel(String name, String type, PathInfo info, DatatypeModel dataType) {
@@ -31,21 +33,5 @@ public class DataModel implements MethodModel {
     @Override
     public List<InputParameter> getParameters() {
         return List.of();
-    }
-
-    @Override
-    public boolean equals(Object o) {
-        return this == o || o instanceof DataModel dataModel && Objects.equals(name, dataModel.name)
-                && Objects.equals(type, dataModel.type) && Objects.equals(pathInfo, dataModel.pathInfo)
-                && Objects.equals(datatypeModel, dataModel.datatypeModel);
-    }
-
-    @Override
-    public int hashCode() {
-        int result = name != null ? name.hashCode() : 0;
-        result = 31 * result + (type != null ? type.hashCode() : 0);
-        result = 31 * result + (pathInfo != null ? pathInfo.hashCode() : 0);
-        result = 31 * result + (datatypeModel != null ? datatypeModel.hashCode() : 0);
-        return result;
     }
 }

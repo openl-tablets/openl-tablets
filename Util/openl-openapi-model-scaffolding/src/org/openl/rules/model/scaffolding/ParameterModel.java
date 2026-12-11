@@ -1,11 +1,11 @@
 package org.openl.rules.model.scaffolding;
 
-import java.util.Objects;
-
+import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import lombok.Setter;
 
+@EqualsAndHashCode
 @RequiredArgsConstructor
 @Getter
 public class ParameterModel implements InputParameter {
@@ -20,17 +20,5 @@ public class ParameterModel implements InputParameter {
         this.type = type;
         this.formattedName = formattedName;
         this.originalName = formattedName;
-    }
-
-    @Override
-    public boolean equals(Object o) {
-        return this == o || o instanceof ParameterModel that && Objects.equals(type, that.type)
-                && Objects.equals(formattedName, that.formattedName)
-                && Objects .equals(originalName, that.originalName) && in == that.in;
-    }
-
-    @Override
-    public int hashCode() {
-        return Objects.hash(type, formattedName, in, originalName);
     }
 }
