@@ -354,10 +354,12 @@ type in angle brackets; OpenL Studio calls this table type `Vocabulary`.
 Declares module-level imports and inter-module dependencies.
 
 - **Header:** `Environment` (no signature)
-- **Commands (row 1 = command, row 2 = value):**
+- **Commands (column 1 = command, column 2 = value, one per row):**
     - `dependency <moduleName>` — include another module's rules
-    - `import <fully.qualified.ClassName>` — Java class import
-    - `import <package.*>` — wildcard package import
+    - `include <path>` — read the tables of another workbook, the path relative to the folder of this one
+    - `import <package>` — the types of a package; `<package>.*` is the same
+    - `import <fully.qualified.ClassName>` — one Java class
+    - `import <fully.qualified.ClassName>.*` — the static methods of the class, called without the class name
     - `language <ruleSetName>` — parsed and ignored; support was dropped
 
 ```
