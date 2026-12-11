@@ -787,6 +787,8 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
   with a NullPointerException; they now tell that the service failed to initialize, with the cause.
 * Fixed a RuleServiceWrapperException thrown by a service interceptor, such as a VALIDATION error, being answered as a
   500 SYSTEM error instead of its own type and status.
+* Fixed a REST service failing to deploy when three or more parameters of one method had the same name, such as the same
+  @Name in an annotation template.
 
 ### OpenL Maven Plugin
 

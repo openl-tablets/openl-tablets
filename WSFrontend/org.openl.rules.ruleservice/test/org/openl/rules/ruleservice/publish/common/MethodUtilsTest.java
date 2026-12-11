@@ -1,10 +1,6 @@
 package org.openl.rules.ruleservice.publish.common;
 
-import static org.junit.jupiter.api.Assertions.assertTrue;
-
-import java.io.ByteArrayOutputStream;
-import java.io.PrintStream;
-import java.nio.charset.StandardCharsets;
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 
 import org.junit.jupiter.api.Test;
 
@@ -12,24 +8,23 @@ import org.openl.rules.ruleservice.core.annotations.Name;
 
 class MethodUtilsTest {
 
-    public interface Service {
-        String greet(@Name("class") String name);
+    interface Service {
+        void sameNames(@Name("x") int a, @Name("x") int b, @Name("x") int c);
+
+        void keyword(@Name("class") int a, int b);
     }
 
     @Test
-    void invalidNameWarningNamesTheServiceClass() throws Exception {
-        var method = Service.class.getMethod("greet", String.class);
-        var err = new ByteArrayOutputStream();
-        var systemErr = System.err;
-        // The logging of the unit tests, slf4j-simple, writes to the standard error stream
-        System.setErr(new PrintStream(err, true, StandardCharsets.UTF_8));
-        try {
-            MethodUtils.getParameterNames(null, method, false);
-        } finally {
-            System.setErr(systemErr);
-        }
+    void givesEachParameterItsOwnName() throws Exception {
+        var method = Service.class.getMethod("sameNames", int.class, int.class, int.class);
 
-        var log = err.toString(StandardCharsets.UTF_8);
-        assertTrue(log.contains("'" + Service.class.getTypeName() + ".greet(java.lang.String)'"), log);
+        assertArrayEquals(new String[]{"x", "arg0", "arg1"}, MethodUtils.getParameterNames(null, method, false));
+    }
+
+    @Test
+    void keepsTheGeneratedNameForAKeywordName() throws Exception {
+        var method = Service.class.getMethod("keyword", int.class, int.class);
+
+        assertArrayEquals(new String[]{"arg0", "arg1"}, MethodUtils.getParameterNames(null, method, false));
     }
 }

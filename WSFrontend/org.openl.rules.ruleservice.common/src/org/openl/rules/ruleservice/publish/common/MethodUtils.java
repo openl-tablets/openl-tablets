@@ -41,6 +41,7 @@ public final class MethodUtils {
                     j++;
                 }
                 parameterNames[i] = "arg" + j;
+                usedNames.add(parameterNames[i]);
             }
         }
     }
