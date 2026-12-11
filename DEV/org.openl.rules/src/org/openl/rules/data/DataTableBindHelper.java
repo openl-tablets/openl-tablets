@@ -1008,6 +1008,8 @@ public final class DataTableBindHelper {
                     MethodUtil.printMethod(class1.getTestedMethod(), sb);
                     errorMessage = "Expected one of the parameters from the method '%s', but found '%s'."
                             .formatted(sb, fieldName);
+                } else if (loadedFieldType.getInstanceClass() == TableProperties.class) {
+                    errorMessage = "Property '%s' is not found.".formatted(fieldName);
                 } else {
                     errorMessage = "%s '%s' is not found in type '%s'.".formatted(
                             loadedFieldType.isStatic() ? "Static field" : "Field",

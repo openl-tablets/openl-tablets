@@ -43,6 +43,8 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
   PM, instead of the server time zone text Tue Dec 31 23:59:59 CET 2019.
 * A Datatype whose name another Datatype of the package already has is reported as "Type 'D' has already been defined.",
   as an alias Datatype is, instead of "Duplicate type definition: D".
+* An unknown table property is reported as "Property 'foo' is not found." instead of "Field 'foo' is not found in type
+  'org.openl.rules.table.properties.TableProperties'."
 
 ### OpenL Studio
 

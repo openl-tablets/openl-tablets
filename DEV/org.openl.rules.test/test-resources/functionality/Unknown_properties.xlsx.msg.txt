@@ -1,0 +1,4 @@
+ERROR: Property 'foo' is not found.
+ERROR: Property 'bar' is not found.
+ERROR: Property 'baz' is not found.
+ERROR: Property 'qux' is not found.
