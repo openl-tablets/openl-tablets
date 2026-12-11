@@ -3,8 +3,6 @@ package org.openl.rules.openapi.impl;
 import static org.openl.rules.openapi.impl.OpenAPITypeUtils.LINK_TO_DEFAULT_RUNTIME_CONTEXT;
 import static org.openl.rules.openapi.impl.OpenAPITypeUtils.SCHEMAS_LINK;
 import static org.openl.rules.openapi.impl.OpenAPITypeUtils.getSimpleName;
-import static org.openl.rules.openapi.impl.OpenLOpenAPIUtils.APPLICATION_JSON;
-import static org.openl.rules.openapi.impl.OpenLOpenAPIUtils.TEXT_PLAIN;
 import static org.openl.rules.openapi.impl.OpenLOpenAPIUtils.getSchemas;
 import static org.openl.rules.openapi.impl.OpenLOpenAPIUtils.normalizeName;
 import static org.openl.rules.openapi.impl.OpenLOpenAPIUtils.resolve;
@@ -31,7 +29,6 @@ import io.swagger.v3.oas.models.Operation;
 import io.swagger.v3.oas.models.PathItem;
 import io.swagger.v3.oas.models.Paths;
 import io.swagger.v3.oas.models.media.ComposedSchema;
-import io.swagger.v3.oas.models.media.Content;
 import io.swagger.v3.oas.models.media.IntegerSchema;
 import io.swagger.v3.oas.models.media.NumberSchema;
 import io.swagger.v3.oas.models.media.Schema;
@@ -874,11 +871,11 @@ public class OpenAPIScaffoldingConverter implements OpenAPIModelConverter {
         pathInfo.setOperation(PathInfo.Operation.valueOf(operationEntry.getKey().name()));
         var requestBody = resolve(openAPIRefResolver, operation.getRequestBody(), RequestBody::get$ref);
         if (requestBody != null && CollectionUtils.isNotEmpty(requestBody.getContent())) {
-            pathInfo.setConsumes(chooseMediaType(requestBody.getContent()));
+            pathInfo.setConsumes(OpenLOpenAPIUtils.getMediaTypeName(requestBody.getContent()));
         }
         var response = OpenLOpenAPIUtils.getResponse(openAPIRefResolver, operation.getResponses());
         if (response != null && CollectionUtils.isNotEmpty(response.getContent())) {
-            pathInfo.setProduces(chooseMediaType(response.getContent()));
+            pathInfo.setProduces(OpenLOpenAPIUtils.getMediaTypeName(response.getContent()));
         }
         return pathInfo;
     }
@@ -937,18 +934,6 @@ public class OpenAPIScaffoldingConverter implements OpenAPIModelConverter {
 
     private List<StepModel> makeSingleStep(TypeInfo stepType) {
         return List.of(new StepModel(OpenAPIScaffoldingConverter.RESULT, stepType.getSimpleName(), makeValue(stepType)));
-    }
-
-    /**
-     * Chooses JSON, then plain text, then the first media type of the content.
-     */
-    private static String chooseMediaType(Content content) {
-        if (content.containsKey(APPLICATION_JSON)) {
-            return APPLICATION_JSON;
-        } else if (content.containsKey(TEXT_PLAIN)) {
-            return TEXT_PLAIN;
-        }
-        return content.keySet().iterator().next();
     }
 
     private String replaceBrackets(String path) {

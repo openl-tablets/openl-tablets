@@ -152,14 +152,23 @@ final class OpenLOpenAPIUtils {
         return resolved != null && CollectionUtils.isNotEmpty(resolved.getContent());
     }
 
-    static MediaType getMediaType(Content content) {
-        Set<String> mediaTypes = content.keySet();
-        if (mediaTypes.contains(APPLICATION_JSON)) {
-            return content.get(APPLICATION_JSON);
-        } else if (mediaTypes.contains(TEXT_PLAIN)) {
-            return content.get(TEXT_PLAIN);
+    static @Nullable MediaType getMediaType(Content content) {
+        var name = getMediaTypeName(content);
+        return name == null ? null : content.get(name);
+    }
+
+    /**
+     * Chooses JSON, then plain text, then the first media type of the content.
+     *
+     * @return the media type, or {@code null} for an empty content
+     */
+    static @Nullable String getMediaTypeName(Content content) {
+        if (content.containsKey(APPLICATION_JSON)) {
+            return APPLICATION_JSON;
+        } else if (content.containsKey(TEXT_PLAIN)) {
+            return TEXT_PLAIN;
         }
-        return content.values().stream().findFirst().orElse(null);
+        return content.keySet().stream().findFirst().orElse(null);
     }
 
     static Map<String, Integer> getAllUsedSchemaRefs(Paths paths, OpenAPIRefResolver openAPIRefResolver) {
