@@ -29,7 +29,14 @@ public class LookupTableReader extends ExecutableTableReader<LookupView, LookupV
     @Override
     protected boolean supportsShape(IOpenLTable table) {
         return (OpenLTableUtils.isSmartLookup(table) || OpenLTableUtils.isSimpleLookup(table))
-                && !hasWideColumn(table);
+                && !hasWideColumn(table)
+                && areTitledApart(buildHeaders(table.getSyntaxNode().getTableBody().getRow(0)));
+    }
+
+    /** Whether no two columns under one parent, or at the top, are titled alike. */
+    private static boolean areTitledApart(List<LookupHeaderView> headers) {
+        return hasDistinctTitles(headers.stream().map(header -> header.title).toList())
+                && headers.stream().allMatch(header -> areTitledApart(header.children));
     }
 
     /**

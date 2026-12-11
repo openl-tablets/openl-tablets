@@ -812,6 +812,8 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
   rule.
 * Writing a simple spreadsheet through the API no longer replaced the titles of its steps, such as Step and Formula,
   with Steps and Value.
+* SimpleRules, SmartRules and lookup tables with two columns titled alike are read through the API as a grid, so a write
+  no longer puts the value of one of them in both.
 
 ### OpenL Rule Services
 

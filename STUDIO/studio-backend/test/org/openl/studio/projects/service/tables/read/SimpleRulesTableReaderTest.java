@@ -1,6 +1,7 @@
 package org.openl.studio.projects.service.tables.read;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 
 import static org.openl.studio.projects.service.tables.TableTestProjects.merge;
 import static org.openl.studio.projects.service.tables.TableTestProjects.row;
@@ -52,5 +53,18 @@ class SimpleRulesTableReaderTest {
         var view = new SimpleRulesTableReader().read(TableTestProjects.table(model, "myRule"));
 
         assertEquals("[{a=1, b=10, res=aaa}, {a=2, b=20, res=bbb}]", view.rules.toString());
+    }
+
+    @Test
+    void readsAsTheGridASimpleRulesTitlingTwoColumnsAlike() throws Exception {
+        var model = TableTestProjects.projectModel(tempDir, "Rules", sheet -> {
+            row(sheet, 1, 1, "SimpleRules String myRule(int a)");
+            row(sheet, 2, 1, "a", "a", "res");
+            row(sheet, 3, 1, ">= 1", "< 10", "aaa");
+            merge(sheet, 1, 1, 1, 3);
+        });
+
+        // Read as rules, both columns a would read < 10, and writing them back would put < 10 in both
+        assertFalse(new SimpleRulesTableReader().supports(TableTestProjects.table(model, "myRule")));
     }
 }

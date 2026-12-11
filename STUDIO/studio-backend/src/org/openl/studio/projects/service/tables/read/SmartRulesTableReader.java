@@ -30,7 +30,8 @@ public class SmartRulesTableReader extends ExecutableTableReader<SmartRulesView,
 
     @Override
     protected boolean supportsShape(IOpenLTable table) {
-        return OpenLTableUtils.isSmartRules(table) && !hasWideColumn(table);
+        return OpenLTableUtils.isSmartRules(table) && !hasWideColumn(table) && hasDistinctTitles(getConditionHeaders(
+                table.getSyntaxNode().getTableBody().getRow(0)).stream().map(header -> header.title).toList());
     }
 
     /**

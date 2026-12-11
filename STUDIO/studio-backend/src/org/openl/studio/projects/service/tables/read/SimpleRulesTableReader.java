@@ -27,7 +27,8 @@ public class SimpleRulesTableReader extends ExecutableTableReader<SimpleRulesVie
 
     @Override
     protected boolean supportsShape(IOpenLTable table) {
-        return OpenLTableUtils.isSimpleRules(table);
+        return OpenLTableUtils.isSimpleRules(table) && hasDistinctTitles(getConditionHeaders(
+                table.getSyntaxNode().getTableBody().getRow(0)).stream().map(header -> header.title).toList());
     }
 
     @Override

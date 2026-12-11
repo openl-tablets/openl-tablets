@@ -15,8 +15,9 @@ import org.openl.rules.table.IOpenLTable;
 import org.openl.studio.projects.service.tables.TableTestProjects;
 
 /**
- * A SmartRules table is read as its rules only when each of its columns takes one sheet column, or two for a range.
- * Any other one is read as the grid it is: its model has no shape for such a column.
+ * A SmartRules table is read as its rules only when each of its columns takes one sheet column, or two for a range,
+ * and no two columns share a title. Any other one is read as the grid it is: its model has no shape for such a
+ * column, and keys a value by the title of its column.
  *
  * @author Yury Molchan
  */
@@ -54,6 +55,19 @@ class SmartRulesShapeTest {
         });
 
         // Read as rules, the table would fail to be read at all
+        assertFalse(new SmartRulesTableReader().supports(table));
+    }
+
+    @Test
+    void readsAsTheGridASmartRulesTitlingTwoColumnsAlike() throws Exception {
+        var table = rules("twice", sheet -> {
+            TableTestProjects.row(sheet, 1, 1, "SmartRules String Price(Integer age)");
+            TableTestProjects.row(sheet, 2, 1, "Age", "Age", "Price");
+            TableTestProjects.row(sheet, 3, 1, ">= 18", "< 65", "low");
+            TableTestProjects.merge(sheet, 1, 1, 1, 3);
+        });
+
+        // Read as rules, both columns Age would read < 65, and writing them back would put < 65 in both
         assertFalse(new SmartRulesTableReader().supports(table));
     }
 

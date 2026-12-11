@@ -2,8 +2,11 @@ package org.openl.studio.projects.service.tables.read;
 
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.HashSet;
 import java.util.List;
 import java.util.function.Supplier;
+
+import org.jspecify.annotations.Nullable;
 
 import org.openl.rules.lang.xls.syntax.HeaderSyntaxNode;
 import org.openl.rules.table.IOpenLTable;
@@ -33,6 +36,16 @@ public abstract class ExecutableTableReader<T extends ExecutableView, R extends 
 
     /** Whether the table, which has a body, is of the shape this reader reads. */
     protected abstract boolean supportsShape(IOpenLTable table);
+
+    /**
+     * Whether no two of the titles are alike.
+     *
+     * <p>A view keys the value of a column by its title, so two columns titled alike would read as one value, and
+     * a write would put that value in both. Such a table is read as a grid instead.
+     */
+    protected static boolean hasDistinctTitles(List<? extends @Nullable String> titles) {
+        return new HashSet<>(titles).size() == titles.size();
+    }
 
     @Override
     protected void initialize(R builder, IOpenLTable openLTable) {
