@@ -817,6 +817,8 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
 * Writing a test table without a name through the API no longer named it after the table it tests.
 * Writing SmartRules through the API no longer lost a changed value of a rule whose cell was merged with the rules
   around it.
+* Writing SmartRules through the API no longer took out the second column of a range column, or of a column titled over
+  two columns, that no rule gave a value.
 
 ### OpenL Rule Services
 

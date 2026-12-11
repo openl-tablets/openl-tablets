@@ -5,7 +5,10 @@ import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
+import java.util.Set;
 import java.util.function.Function;
+import java.util.stream.Collectors;
 
 import org.jspecify.annotations.Nullable;
 
@@ -116,8 +119,9 @@ class SmartRulesWriter extends ExecutableTableWriter<SmartRulesView> {
     private int writeConditionHeaders(IGridTable tableBody, SmartRulesView tableView) {
         var col = 0;
         var mergeRegions = new ArrayList<IGridRegion>();
+        var ranges = rangeTitles(tableBody);
         for (var header : tableView.headers) {
-            updateHeaderWidth(header, tableView.rules);
+            updateHeaderWidth(header, tableView.rules, ranges);
             var fromCol = col;
             for (var i = 0; i < header.width; i++) {
                 createOrUpdateCell(tableBody, buildCellKey(col, 0), header.title);
@@ -149,15 +153,28 @@ class SmartRulesWriter extends ExecutableTableWriter<SmartRulesView> {
         }
     }
 
-    private void updateHeaderWidth(SmartRulesHeaderView header, List<LinkedHashMap<String, Object>> rules) {
-        for (var rule : rules) {
-            var value = rule.get(header.title);
-            if (value != null) {
-                if (value instanceof Map) {
-                    header.width = 2;
-                }
-                break;
-            }
+    /** The titles the table gives a range: a title over two columns. A new table gives none. */
+    private Set<String> rangeTitles(IGridTable tableBody) {
+        if (!isUpdateMode() || tableBody.getHeight() == 0) {
+            return Set.of();
+        }
+        return SmartRulesTableReader.getConditionHeaders(LogicalTableHelper.logicalTable(tableBody.getRow(0)))
+                .stream()
+                .filter(header -> header.width == 2)
+                .map(header -> header.title)
+                .collect(Collectors.toSet());
+    }
+
+    /**
+     * Takes a column for a range, two columns, when the first value a rule gives it is a range. A column no rule
+     * gives a value keeps the columns the table gives it: a range without values is left out of a request.
+     */
+    private static void updateHeaderWidth(SmartRulesHeaderView header,
+                                          List<LinkedHashMap<String, Object>> rules,
+                                          Set<String> ranges) {
+        var value = rules.stream().map(rule -> rule.get(header.title)).filter(Objects::nonNull).findFirst();
+        if (value.isPresent() ? value.get() instanceof Map : ranges.contains(header.title)) {
+            header.width = 2;
         }
     }
 

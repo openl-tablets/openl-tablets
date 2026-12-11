@@ -336,6 +336,30 @@ class TypedTableUpdateTest {
     }
 
     @Test
+    void keepsTheTwoColumnsOfARangeOfASmartRulesNoRuleGivesAValue() throws Exception {
+        var project = tempDir.resolve("smartEmptyRange");
+        TableTestProjects.projectModel(project, "Rules", sheet -> {
+            TableTestProjects.row(sheet, 1, 1, "SmartRules String Price(String make, Integer age)");
+            TableTestProjects.row(sheet, 2, 1, "Make", "Age", null, "Price");
+            TableTestProjects.row(sheet, 3, 1, "Audi", null, null, "100");
+            sheet.addMergedRegion(new CellRangeAddress(1, 1, 1, 4));
+            sheet.addMergedRegion(new CellRangeAddress(2, 2, 2, 3));
+        });
+        var table = TableTestProjects.onlyTable(project);
+        var view = new SmartRulesTableReader().read(table);
+        // A request gives no widths, and leaves out a range without values, as the API answers it
+        view.headers.forEach(header -> header.width = 1);
+        view.rules.forEach(rule -> rule.remove("Age"));
+
+        new SmartRulesWriter(table).write(view);
+
+        assertEquals(List.of(
+                row("SmartRules String Price(String make, Integer age)", null, null, null),
+                row("Make", "Age", null, "Price"),
+                row("Audi", null, null, "100")), rawSource(project));
+    }
+
+    @Test
     void writesTheRowsOfALookupUnderTitlesMergedDownTwoRows() throws Exception {
         var project = tallTitles("lookupTall", "SmartLookup String Price(String make, String price)");
 
