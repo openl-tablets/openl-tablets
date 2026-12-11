@@ -21,21 +21,6 @@ Content-Type: application/json
         "end": 12
       },
       "stacktrace": true
-    },
-    {
-      "id": "*",
-      "summary": "Type 'Address' is defined with errors.",
-      "severity": "ERROR",
-      "location": {
-        "type": "table",
-        "id": "SHGXN211FSAB58KM",
-        "name": "addresses",
-        "module": "Main",
-        "cell": "B88",
-        "start": 5,
-        "end": 13
-      },
-      "stacktrace": true
     }
   ],
   "headers": [

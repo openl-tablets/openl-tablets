@@ -12,6 +12,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
@@ -94,15 +95,25 @@ public class DataNodeBinder extends AXlsTableBinder {
             var message = NAME_ERROR_MESSAGE.formatted("Data table", tableName);
             bindingContext.addMessage(OpenLMessagesUtils.newWarnMessage(message, parsedHeader[TABLE_NAME_INDEX]));
         }
-        IOpenClass tableType = OpenLManager
-                .makeType(bindingContext.getOpenL(), typeName, source, bindingContext);
+        IOpenClass tableType;
+        List<SyntaxNodeException> typeErrors;
+        bindingContext.pushErrors();
+        try {
+            tableType = OpenLManager.makeType(bindingContext.getOpenL(), typeName, source, bindingContext);
+        } finally {
+            typeErrors = bindingContext.popErrors();
+        }
 
-        // Check that table type loaded properly.
+        // Check that table type loaded properly. A type that is not found is reported once, by its own error.
         //
         if (tableType.getInstanceClass() == null) {
+            if (!typeErrors.isEmpty()) {
+                throw typeErrors.getFirst();
+            }
             String message = MessageUtils.getTypeDefinedErrorMessage(typeName);
             throw SyntaxNodeExceptionUtils.createError(message, parsedHeader[TYPE_INDEX]);
         }
+        typeErrors.forEach(bindingContext::addError);
 
         var dataTable = makeTable(tableSyntaxNode, tableName, tableType, bindingContext, openl, true);
         dataNode.setTable(dataTable);

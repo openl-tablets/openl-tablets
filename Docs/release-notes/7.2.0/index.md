@@ -271,6 +271,8 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
   letters of the header instead of the type.
 * Fixed a value that cannot be parsed in a list of int or other primitive values, such as an alias Datatype of int,
   adding a second error "IllegalArgumentException" for the whole table.
+* Fixed a Data table of an unknown type getting a second error "Type ... is defined with errors." after "Type ... is not
+  found."
 
 ### Server Locale and Charset
 

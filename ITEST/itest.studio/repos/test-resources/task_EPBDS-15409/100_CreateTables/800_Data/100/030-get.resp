@@ -21,21 +21,6 @@ Content-Type: application/json
         "end": 12
       },
       "stacktrace": true
-    },
-    {
-      "id": "*",
-      "summary": "Type 'USState' is defined with errors.",
-      "severity": "ERROR",
-      "location": {
-        "type": "table",
-        "id": "D7FGBDAK4R98YQH7",
-        "name": "states",
-        "module": "Main",
-        "cell": "B25",
-        "start": 5,
-        "end": 13
-      },
-      "stacktrace": true
     }
   ],
   "headers": [
