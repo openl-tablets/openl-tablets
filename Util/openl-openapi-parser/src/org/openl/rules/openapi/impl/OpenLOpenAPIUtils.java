@@ -125,21 +125,31 @@ final class OpenLOpenAPIUtils {
         return mediaType.getSchema();
     }
 
+    /**
+     * Chooses the response that holds the result of an operation: {@code 200}, else the first other success response
+     * with a content, else the default one, else the first one listed.
+     */
     static ApiResponse getResponse(OpenAPIRefResolver openAPIRefResolver, ApiResponses apiResponses) {
         if (CollectionUtils.isEmpty(apiResponses)) {
             return null;
         }
-        var successResponse = apiResponses.get("200");
-        var defaultResponse = apiResponses.get(ApiResponses.DEFAULT);
-        ApiResponse result;
-        if (successResponse != null) {
-            result = successResponse;
-        } else if (defaultResponse != null) {
-            result = defaultResponse;
-        } else {
-            result = apiResponses.values().iterator().next();
+        var result = apiResponses.get("200");
+        if (result == null) {
+            result = apiResponses.entrySet()
+                    .stream()
+                    .filter(response -> response.getKey().startsWith("2"))
+                    .map(Map.Entry::getValue)
+                    .filter(response -> hasContent(openAPIRefResolver, response))
+                    .findFirst()
+                    .orElseGet(() -> apiResponses.getOrDefault(ApiResponses.DEFAULT,
+                            apiResponses.values().iterator().next()));
         }
         return resolve(openAPIRefResolver, result, ApiResponse::get$ref);
+    }
+
+    private static boolean hasContent(OpenAPIRefResolver openAPIRefResolver, ApiResponse response) {
+        var resolved = resolve(openAPIRefResolver, response, ApiResponse::get$ref);
+        return resolved != null && CollectionUtils.isNotEmpty(resolved.getContent());
     }
 
     static MediaType getMediaType(Content content) {

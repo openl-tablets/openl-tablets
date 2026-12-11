@@ -681,6 +681,15 @@ class OpenAPIConverterTest {
     }
 
     @Test
+    void readsTheResultOfASuccessfulResponseListedAfterAnError() throws IOException {
+        var pm = converter.extractProjectModel("test.converter/problems/created_response.json");
+
+        var spreadsheet = findSpreadsheetByName(pm.getSpreadsheetResultModels(), "premium");
+        assertEquals("Double", spreadsheet.getType());
+        assertEquals("text/plain", spreadsheet.getPathInfo().getProduces());
+    }
+
+    @Test
     void readsWhereAParameterGoesWhateverTheLocale() throws IOException {
         var defaultLocale = Locale.getDefault();
         Locale.setDefault(Locale.forLanguageTag("tr"));

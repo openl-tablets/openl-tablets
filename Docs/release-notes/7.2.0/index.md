@@ -848,6 +848,8 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
   server runs in a time zone west of UTC.
 * Fixed a project creation from an OpenAPI file failing with an internal error when an array schema holds itself as its
   items; such a type is read as an array of Object.
+* Fixed a project created from an OpenAPI file taking the error response of an operation as its result when the
+  operation answers with a success code other than 200, such as 201.
 
 ### OpenL Rule Services
 
