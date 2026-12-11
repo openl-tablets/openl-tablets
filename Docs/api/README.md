@@ -146,9 +146,10 @@ endpoints read and write, and in `tableType` that selects it.
 
 Table types: `Datatype`, `Vocabulary`, `Spreadsheet`, `SimpleSpreadsheet`, `SimpleRules`, `SmartRules`, `SmartLookup`,
 `SimpleLookup`, `Data`, `Test`, and `RawSource`. The write endpoints take the model of the type in `tableType`. A
-`Spreadsheet` or a `SimpleSpreadsheet` table with a merged cell under its header, and a `SmartLookup` or `SimpleLookup`
-table with a column of values over several sheet columns, are read as `RawSource`: their model names each step and
-column by one cell, so their values would be lost and written back into the wrong cells.
+`Spreadsheet` or a `SimpleSpreadsheet` table with a merged cell under its header, a `SmartLookup` or `SimpleLookup`
+table with a column of values over several sheet columns, and a `SmartRules` table with a column over more than two
+sheet columns are read as `RawSource`: their model names each step and column by one cell, or two for a range, so
+their values would be lost and written back into the wrong cells.
 
 **Rules for every table endpoint:**
 

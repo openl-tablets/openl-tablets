@@ -30,7 +30,16 @@ public class SmartRulesTableReader extends ExecutableTableReader<SmartRulesView,
 
     @Override
     protected boolean supportsShape(IOpenLTable table) {
-        return OpenLTableUtils.isSmartRules(table);
+        return OpenLTableUtils.isSmartRules(table) && !hasWideColumn(table);
+    }
+
+    /**
+     * Whether a column of the table takes more than two sheet columns. Its model reads a column of one sheet column
+     * as a value, and one of two as a range: such a table is read as a grid instead.
+     */
+    private static boolean hasWideColumn(IOpenLTable table) {
+        var body = table.getSyntaxNode().getTableBody();
+        return body != null && getConditionHeaders(body.getRow(0)).stream().anyMatch(header -> header.width > 2);
     }
 
     @Override

@@ -794,6 +794,8 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
 * Fixed the table API reading the values of a SmartLookup or SimpleLookup table under the wrong columns when a column of
   values takes several sheet columns, and losing a column when writing them back; such a table is now read as a grid of
   cells.
+* Fixed the table API answering with an internal error for a SmartRules table with a column titled over more than two
+  cells; such a table is now read as a grid of cells.
 
 ### OpenL Rule Services
 

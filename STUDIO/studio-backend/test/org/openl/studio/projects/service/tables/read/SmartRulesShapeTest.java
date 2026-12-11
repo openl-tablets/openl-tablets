@@ -1,0 +1,64 @@
+package org.openl.studio.projects.service.tables.read;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+
+import java.nio.file.Path;
+import java.util.Map;
+import java.util.function.Consumer;
+
+import org.apache.poi.ss.usermodel.Sheet;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+
+import org.openl.rules.table.IOpenLTable;
+import org.openl.studio.projects.service.tables.TableTestProjects;
+
+/**
+ * A SmartRules table is read as its rules only when each of its columns takes one sheet column, or two for a range.
+ * Any other one is read as the grid it is: its model has no shape for such a column.
+ *
+ * @author Yury Molchan
+ */
+class SmartRulesShapeTest {
+
+    @TempDir
+    Path tempDir;
+
+    @Test
+    void readsTheRangeOfAColumnTitledOverTwoColumns() throws Exception {
+        var table = rules("range", sheet -> {
+            TableTestProjects.row(sheet, 1, 1, "SmartRules String Price(Integer age)");
+            TableTestProjects.row(sheet, 2, 1, "Age", null, "Price");
+            TableTestProjects.row(sheet, 3, 1, "18", "65", "low");
+            TableTestProjects.merge(sheet, 1, 1, 1, 3);
+            TableTestProjects.merge(sheet, 2, 2, 1, 2);
+        });
+
+        var rules = new SmartRulesTableReader().read(table).rules;
+
+        var age = (Map<?, ?>) rules.getFirst().get("Age");
+        assertEquals("18", String.valueOf(age.get("min")));
+        assertEquals("65", String.valueOf(age.get("max")));
+    }
+
+    @Test
+    void readsAsTheGridASmartRulesWhoseColumnTakesThreeColumns() throws Exception {
+        var table = rules("wide", sheet -> {
+            TableTestProjects.row(sheet, 1, 1, "SmartRules String Price(Integer age)");
+            TableTestProjects.row(sheet, 2, 1, "Age", null, null, "Price");
+            TableTestProjects.row(sheet, 3, 1, "18", null, null, "low");
+            TableTestProjects.merge(sheet, 1, 1, 1, 4);
+            TableTestProjects.merge(sheet, 2, 2, 1, 3);
+            TableTestProjects.merge(sheet, 3, 3, 1, 3);
+        });
+
+        // Read as rules, the table would fail to be read at all
+        assertFalse(new SmartRulesTableReader().supports(table));
+    }
+
+    private IOpenLTable rules(String name, Consumer<Sheet> content) throws Exception {
+        var model = TableTestProjects.projectModel(tempDir.resolve(name), "Rules", content);
+        return TableTestProjects.table(model, "Price");
+    }
+}
