@@ -762,5 +762,8 @@ class StringsTest {
         assertNull(toLocale(null));
         assertNull(toLocale(""));
         assertEquals(Locale.of("fr", "FR"), toLocale("fr-FR"));
+        assertEquals(Locale.US, toLocale("en_US"));
+        assertEquals(Locale.forLanguageTag("zh-Hans-CN"), toLocale("zh_Hans_CN"));
+        assertEquals(Locale.ENGLISH, toLocale("en"));
     }
 }

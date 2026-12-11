@@ -223,6 +223,8 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
 * Fixed copy and the arguments of a Test table losing the elements of a collection or a map of a class OpenL does not
   know, such as a `Vector`, and failing on a JDK list or set such as one of `Arrays.asList` or
   `Collections.singletonList`.
+* Fixed toLocale giving an empty locale for a locale written with underscores, as Java writes it, such as `en_US`; it
+  now gives the same locale as `en-US`.
 
 ### Server Locale and Charset
 

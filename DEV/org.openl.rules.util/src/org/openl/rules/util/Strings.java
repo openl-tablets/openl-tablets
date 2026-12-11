@@ -800,15 +800,18 @@ public final class Strings {
     }
 
     /**
-     * Convert string locale to {@link Locale}
+     * Converts a text to a {@link Locale}.
+     *
+     * <p>The text is a language tag, such as {@code fr-FR}, or the same parts joined with underscores, as Java writes a
+     * locale, such as {@code fr_FR}.
      *
      * @param localeStr locale as string
-     * @return parsed {@link Locale} object
+     * @return parsed {@link Locale} object, or {@code null} for an empty text
      */
     public static Locale toLocale(String localeStr) {
         if (isEmpty0(localeStr)) {
             return null;
         }
-        return Locale.forLanguageTag(localeStr);
+        return Locale.forLanguageTag(localeStr.replace('_', '-'));
     }
 }
