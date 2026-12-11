@@ -283,6 +283,8 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
   of the part.
 * Fixed the error about a Datatype header of a wrong form, which listed only one form for a header without a name and
   wrote the others as "[Datatype %typename%]".
+* Fixed a Spreadsheet cell that refers to itself, directly or through other cells, failing with StackOverflowError; it
+  now fails with "The cell '$Other$B' of the Spreadsheet 's' needs its own value."
 
 ### Server Locale and Charset
 

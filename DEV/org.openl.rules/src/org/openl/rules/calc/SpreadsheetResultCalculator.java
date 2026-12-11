@@ -4,6 +4,7 @@ import java.util.Map;
 
 import lombok.Getter;
 
+import org.openl.exception.OpenLRuntimeException;
 import org.openl.rules.calc.element.SpreadsheetCellField;
 import org.openl.rules.calc.element.SpreadsheetCellType;
 import org.openl.types.IDynamicObject;
@@ -14,6 +15,8 @@ public class SpreadsheetResultCalculator implements IDynamicObject {
     public static final Object METHOD_VALUE = new Object();
     public static final Object EMPTY_CELL = new Object();
     public static final Object DESCRIPTION_CELL = new Object();
+    /** The value of a cell being calculated: a cell that needs it refers to itself, maybe through other cells. */
+    private static final Object CALCULATING = new Object();
 
     @Getter
     private final Spreadsheet spreadsheet;
@@ -100,6 +103,12 @@ public class SpreadsheetResultCalculator implements IDynamicObject {
         if (result == DESCRIPTION_CELL) {
             return null;
         }
+        if (result == CALCULATING) {
+            throw new OpenLRuntimeException("The cell '$%s$%s' of the Spreadsheet '%s' needs its own value.".formatted(
+                    spreadsheet.getColumnNames()[column],
+                    spreadsheet.getRowNames()[row],
+                    spreadsheet.getName()));
+        }
 
         // cells[][] is also indexed with logical indices
         var spreadsheetCell = spreadsheet.getCells()[row][column];
@@ -113,7 +122,12 @@ public class SpreadsheetResultCalculator implements IDynamicObject {
             }
             return result;
         }
-        result = env.getTracer().invoke(spreadsheetCell, this, params, env, this);
+        results[row][column] = CALCULATING;
+        try {
+            result = env.getTracer().invoke(spreadsheetCell, this, params, env, this);
+        } finally {
+            results[row][column] = METHOD_VALUE;
+        }
         results[row][column] = result;
         return result;
     }
