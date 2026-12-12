@@ -914,6 +914,8 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
   whose names hold it and sort before it, such as AgeFactor.
 * Fixed the MCP test tools answering past the size of an answer when a compile error left hundreds of test tables out of
   a run.
+* Fixed the MCP preview of a restore from the local history answering past the size of an answer when the restore
+  changed hundreds of tables.
 
 ### OpenL Rule Services
 

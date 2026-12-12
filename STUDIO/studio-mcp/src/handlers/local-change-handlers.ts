@@ -5,7 +5,7 @@
 
 import type { OpenLClient } from '../client.js'
 import * as schemas from '../schemas.js'
-import { formatListOf, markdownTable } from '../markdown-list.js'
+import { fitLines, formatListOf, markdownTable } from '../markdown-list.js'
 import { formatCount } from '../text.js'
 import { registerTool, formatResult, textResult, type ToolHandlerExtra, type ToolResponse } from './common.js'
 import { changedTables, changedTablesIfCompared } from './comparison.js'
@@ -106,13 +106,21 @@ async function restoreEffect(
         return `A restore of ${module} to ${historyId} changes no table: the version holds what the module holds now.`
     }
     // The status reads from the version restored to the current one: what the restore undoes
-    return [
-        `A restore of ${module} to ${historyId} changes ${formatCount(changed.length, 'table')}; ` +
-            "'added' is a table the restore removes, 'removed' one it brings back.",
-        markdownTable(changed, [
-            { header: 'sheet', value: (row) => row.sheet },
-            { header: 'table', value: (row) => row.table },
-            { header: 'since the version', value: (row) => row.status },
-        ]),
-    ].join('\n\n')
+    const [header, separator, ...rows] = markdownTable(changed, [
+        { header: 'sheet', value: (row) => row.sheet },
+        { header: 'table', value: (row) => row.table },
+        { header: 'since the version', value: (row) => row.status },
+    ]).split('\n')
+    // A rework of a large module changes hundreds of tables: the rows are cut to the size of an answer
+    return fitLines({
+        head: [
+            `A restore of ${module} to ${historyId} changes ${formatCount(changed.length, 'table')}; ` +
+                "'added' is a table the restore removes, 'removed' one it brings back.",
+            '',
+            header,
+            separator,
+        ],
+        lines: rows,
+        more: (left) => `\n… ${formatCount(left, 'more table')}.`,
+    })
 }

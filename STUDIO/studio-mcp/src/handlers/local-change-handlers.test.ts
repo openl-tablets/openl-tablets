@@ -93,6 +93,30 @@ describe('local change handlers', () => {
         expect(harness.mockHttp.history.delete.map((request) => request.url)).toEqual(['/compare/c1'])
     })
 
+    it('cuts the tables a restore would change to the size of an answer, counting the others', async () => {
+        harness.mockHttp.onGet('/projects/p1/local-history', { params: { module: 'Lookups' } })
+            .reply(200, [{ id: 'l2_current', current: true }, { id: 'l1' }])
+        harness.mockHttp.onPost('/projects/p1/local-history/compare').reply(202, { id: 'c1' })
+        harness.mockHttp.onGet('/compare/c1').reply(200, {
+            id: 'c1',
+            identical: false,
+            sheets: [{ name: 'Rates', status: 'changed', children: Array.from({ length: 2_000 }, (_, i) =>
+                ({ name: `RateFactorOfTheRegionNumber${i}`, status: 'changed' })) }],
+        })
+        harness.mockHttp.onDelete('/compare/c1').reply(204)
+
+        const text = textOf(await executeTool('list_project_local_changes', {
+            projectId: 'p1',
+            module: 'Lookups',
+            historyId: 'l1',
+        }, harness.client))
+
+        expect(text.length).toBeLessThanOrEqual(25_000)
+        expect(text).toMatch(/^A restore of Lookups to l1 changes 2000 tables;/)
+        expect(text).toMatch(/\| Rates \| RateFactorOfTheRegionNumber0 \| changed \|\n/)
+        expect(text).toMatch(/\n\n… \d+ more tables\.$/)
+    })
+
     it('names a sheet Studio compares whole alone, and no sheet changed only outside its tables', async () => {
         harness.mockHttp.onGet('/projects/p1/local-history', { params: { module: 'Lookups' } })
             .reply(200, [{ id: 'l2_current', current: true }, { id: 'l1' }])
