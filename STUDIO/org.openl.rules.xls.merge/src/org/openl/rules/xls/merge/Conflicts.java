@@ -11,7 +11,6 @@ import java.util.function.Predicate;
 
 import org.apache.poi.ss.usermodel.Workbook;
 import org.apache.poi.ss.util.CellRangeAddress;
-import org.jspecify.annotations.NullMarked;
 import org.jspecify.annotations.Nullable;
 
 import org.openl.rules.xls.merge.diff.CellResolution;
@@ -32,7 +31,6 @@ import org.openl.rules.xls.merge.diff.UnresolvedConflictsException;
  * <p>A sheet or the palette of a workbook is decided as a whole. A decision for a sheet stands for every table of the
  * sheet. A table is decided as a whole, or cell by cell when only some of its cells conflict.
  */
-@NullMarked
 final class Conflicts {
 
     private enum Mode {

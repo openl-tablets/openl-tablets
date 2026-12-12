@@ -2,7 +2,6 @@ package org.openl.rules.project.impl.local;
 
 import java.util.Map;
 
-import org.jspecify.annotations.NullMarked;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -17,7 +16,6 @@ import org.jspecify.annotations.Nullable;
  *
  * @author Yury Molchan
  */
-@NullMarked
 public record ProjectMetainfo(String repositoryId,
                               @Nullable String pathInRepository,
                               @Nullable String branch,

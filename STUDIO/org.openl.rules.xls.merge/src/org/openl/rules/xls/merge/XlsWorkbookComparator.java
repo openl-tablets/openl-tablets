@@ -28,7 +28,6 @@ import org.apache.poi.ss.util.CellAddress;
 import org.apache.poi.ss.util.CellRangeAddress;
 import org.apache.poi.ss.util.SheetUtil;
 import org.apache.poi.util.IOUtils;
-import org.jspecify.annotations.NullMarked;
 import org.jspecify.annotations.Nullable;
 
 import org.openl.rules.xls.merge.compare.ChangeStatus;
@@ -60,7 +59,6 @@ import org.openl.rules.xls.merge.compare.WorkbookComparison;
  * <p>The workbooks are read as they are. Nothing in them is compiled.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
-@NullMarked
 public final class XlsWorkbookComparator {
 
     /**
