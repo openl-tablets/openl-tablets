@@ -1005,6 +1005,7 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
 * Fixed a Kafka dead-letter record carrying the request id header twice when the failed message had one.
 * Fixed a Kafka message with an empty methodParameters header failing with 'Method ... is not found' for a rule without
   parameters.
+* Fixed the memory of a redeployed Kafka service not being released while other Kafka services keep receiving messages.
 
 ### OpenL Maven Plugin
 

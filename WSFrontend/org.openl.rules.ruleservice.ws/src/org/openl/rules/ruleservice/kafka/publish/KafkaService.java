@@ -17,6 +17,7 @@ import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.LinkedBlockingQueue;
 import java.util.concurrent.ThreadPoolExecutor;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicInteger;
 
 import com.fasterxml.jackson.databind.PropertyNamingStrategy;
 import lombok.Getter;
@@ -54,6 +55,8 @@ import org.openl.rules.serialization.ProjectJacksonObjectMapperFactoryBean;
 @Slf4j
 public final class KafkaService implements Runnable {
 
+    private static final AtomicInteger RECORD_THREAD_NUMBER = new AtomicInteger(1);
+
     /**
      * Calls the services for the records of every topic. Its threads end when no record has come for a while, so they
      * do not keep the application in memory after it is stopped.
@@ -65,10 +68,25 @@ public final class KafkaService implements Runnable {
             Runtime.getRuntime().availableProcessors(),
             60L,
             TimeUnit.SECONDS,
-            new LinkedBlockingQueue<>());
+            new LinkedBlockingQueue<>(),
+            KafkaService::newRecordThread);
 
     static {
         executor.allowCoreThreadTimeOut(true);
+    }
+
+    /**
+     * Creates a thread of the record executor. A thread serves the records of every service, so it takes the class
+     * loader of the application, not the one of the service whose record started it: that one would stay in memory
+     * after the service is undeployed, as long as the thread runs.
+     */
+    private static Thread newRecordThread(Runnable task) {
+        var thread = Thread.ofPlatform()
+                .name("kafka-record-", RECORD_THREAD_NUMBER.getAndIncrement())
+                .inheritInheritableThreadLocals(false)
+                .unstarted(task);
+        thread.setContextClassLoader(KafkaService.class.getClassLoader());
+        return thread;
     }
 
 

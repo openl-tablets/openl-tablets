@@ -2,6 +2,7 @@ package org.openl.rules.ruleservice.kafka.publish;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
@@ -18,6 +19,8 @@ import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 import java.io.IOException;
+import java.net.URL;
+import java.net.URLClassLoader;
 import java.nio.charset.StandardCharsets;
 import java.time.ZonedDateTime;
 import java.util.ArrayList;
@@ -302,6 +305,23 @@ class KafkaServiceTest {
         kafkaService.processRecords(records(1, 7));
 
         assertEquals(List.of(Map.of(new TopicPartition("in", 1), new OffsetAndMetadata(8))), commits);
+    }
+
+    @Test
+    void recordThreadsDoNotKeepTheClassLoaderOfTheServiceThatStartedThem() throws Exception {
+        var current = Thread.currentThread();
+        var previous = current.getContextClassLoader();
+        try (var serviceClassLoader = new URLClassLoader(new URL[0], previous)) {
+            current.setContextClassLoader(serviceClassLoader);
+
+            var thread = KafkaService.executor.getThreadFactory().newThread(() -> {
+            });
+
+            assertSame(KafkaService.class.getClassLoader(), thread.getContextClassLoader());
+            assertTrue(thread.getName().startsWith("kafka-record-"), thread.getName());
+        } finally {
+            current.setContextClassLoader(previous);
+        }
     }
 
     @Test
