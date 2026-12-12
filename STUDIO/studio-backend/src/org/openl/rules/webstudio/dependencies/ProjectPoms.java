@@ -90,7 +90,7 @@ public final class ProjectPoms {
         var fileData = project.getFileData();
         var version = project.isOpenedOtherVersion() && fileData != null ? fileData.getVersion() : null;
         ProjectPom.Reader reader = path -> textOf(read(repository, path, version));
-        var path = project.getRealPath() + "/" + ProjectPom.FILE_NAME;
+        var path = ProjectPom.pathIn(project.getRealPath());
         var text = saved != null ? saved : reader.read(path);
         var origin = repository.getId() + "@" + (version == null ? "head" : version);
         return text != null

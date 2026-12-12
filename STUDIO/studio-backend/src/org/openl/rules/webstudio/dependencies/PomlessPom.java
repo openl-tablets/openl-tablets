@@ -37,6 +37,7 @@ final class PomlessPom {
     private static final String PLUGIN = "openl-maven-plugin";
     private static final Set<String> OPENL_PACKAGINGS = Set.of("openl", "openl-jar");
     private static final String TARGET = "target";
+    private static final String PARENT_FOLDER = "../";
     private static final Pattern INVALID_ID = Pattern.compile("[^A-Za-z0-9_.-]");
 
     private PomlessPom() {
@@ -55,11 +56,14 @@ final class PomlessPom {
                                    String origin,
                                    ProjectPom.Reader reader,
                                    @Nullable Collection<ProjectDependencyDescriptor> dependencies) throws IOException {
-        var path = folder + "/" + ProjectPom.FILE_NAME;
-        var relativePath = "../" + ProjectPom.FILE_NAME;
+        var path = ProjectPom.pathIn(folder);
         // Up to the root of the repository, above which no path leads
-        for (var above = ProjectPom.resolve(path, relativePath); above != null;
-                above = ProjectPom.resolve(path, relativePath)) {
+        for (var levels = 1;; levels++) {
+            var relativePath = PARENT_FOLDER.repeat(levels) + ProjectPom.FILE_NAME;
+            var above = ProjectPom.resolve(path, relativePath);
+            if (above == null) {
+                return null;
+            }
             var text = reader.read(above);
             if (text != null) {
                 // The plugin looks no higher than the nearest pom.xml: the scan of a higher anchor stops at its folder
@@ -72,9 +76,7 @@ final class PomlessPom {
                                 reader,
                                 projectsOf(dependencies));
             }
-            relativePath = "../" + relativePath;
         }
-        return null;
     }
 
     /** Whether the plugin builds the projects without a {@code pom.xml} below the {@code pom.xml}. */

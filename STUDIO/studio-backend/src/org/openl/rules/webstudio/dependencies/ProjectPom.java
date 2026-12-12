@@ -120,13 +120,18 @@ public final class ProjectPom {
         return new Source(this);
     }
 
+    /** The path of the {@code pom.xml} of the folder, both with {@code /} separators. */
+    static String pathIn(String folder) {
+        return folder + '/' + FILE_NAME;
+    }
+
     /**
      * The path the relative path leads to from the folder of the file, or {@code null} when it leads out of the root.
      * A path naming no {@code .xml} file names a folder, whose {@code pom.xml} is meant, as Maven reads it.
      */
     static @Nullable String resolve(String file, String relativePath) {
         var target = FileNameFormatter.normalizePath(relativePath);
-        target = target.endsWith(".xml") ? target : StringUtils.trimTrailingCharacter(target, '/') + "/" + FILE_NAME;
+        target = target.endsWith(".xml") ? target : pathIn(StringUtils.trimTrailingCharacter(target, '/'));
         var resolved = StringUtils.cleanPath(file.substring(0, file.lastIndexOf('/') + 1) + target);
         return resolved.startsWith("../") || resolved.startsWith("/../") ? null : resolved;
     }
