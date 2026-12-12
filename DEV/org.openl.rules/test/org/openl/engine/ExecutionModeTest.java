@@ -11,7 +11,9 @@ import java.util.Calendar;
 
 import org.junit.jupiter.api.Test;
 
+import org.openl.rules.TestUtils;
 import org.openl.rules.calc.Spreadsheet;
+import org.openl.rules.calc.SpreadsheetResult;
 import org.openl.rules.cmatch.ColumnMatch;
 import org.openl.rules.context.DefaultRulesRuntimeContext;
 import org.openl.rules.overload.OverloadTest.ITestI;
@@ -21,6 +23,7 @@ import org.openl.rules.types.OpenMethodDispatcher;
 import org.openl.types.IOpenClass;
 import org.openl.types.IOpenField;
 import org.openl.types.IOpenMethod;
+import org.openl.types.impl.CompositeMethod;
 import org.openl.types.java.JavaOpenClass;
 
 class ExecutionModeTest {
@@ -197,5 +200,31 @@ class ExecutionModeTest {
             Object instance = engineFactory.newEngineInstance();
             method.invoke(instance, new Object[]{null});
         });
+    }
+
+    /** A formula of a Spreadsheet keeps no syntax node in the execution mode, and still computes its cell. */
+    @Test
+    void spreadsheetFormulasKeepNoSyntaxNodes() {
+        var engineFactory = new RulesEngineFactory<>("test/rules/markdown/Greetings");
+        engineFactory.setExecutionMode(true);
+        var formulas = 0;
+        for (var method : engineFactory.getCompiledOpenClass().getOpenClass().getMethods()) {
+            if (method instanceof Spreadsheet spreadsheet) {
+                for (var row : spreadsheet.getCells()) {
+                    for (var cell : row) {
+                        if (cell.getMethod() instanceof CompositeMethod formula) {
+                            formulas++;
+                            assertNull(formula.getMethodBodyBoundNode(), cell::toString);
+                        }
+                    }
+                }
+            }
+        }
+        assertEquals(3, formulas);
+
+        var rules = engineFactory.newEngineInstance();
+        Object[] drivers = TestUtils.invoke(rules, "getDrivers");
+        SpreadsheetResult premium = TestUtils.invoke(rules, "premium", drivers[0]);
+        assertNotNull(premium.getFieldValue("$Total"));
     }
 }

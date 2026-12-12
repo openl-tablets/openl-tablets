@@ -145,7 +145,10 @@ OpenL Rule Services compile a project to run it, in the execution mode (`IBindin
 **Rules**: what only OpenL Studio reads is never kept in the execution mode: the meta info of the cells, the syntax
 nodes, the binding context, and anything collected only to warn the author. Collect it only outside the execution
 mode, as the binders set a `MetaInfoReader` only then, or drop it in `XlsModuleOpenClass.clearForExecutionMode()`. A
-kept syntax node holds the source of its table, and with it the workbook.
+kept syntax node holds the source of its table, and with it the workbook. Every table drops the syntax nodes of its
+compiled expressions with `CompositeMethod.removeDebugInformation`: a Method table, the cells of a decision table and
+the formulas of a Spreadsheet (`SpreadsheetBoundNode.removeDebugInformation`). An error of such an expression at run
+time therefore names no place in the source.
 
 A dependency is cleared at the end of its own compilation, before the module using it is validated. Data that a
 validator of the using module reads from its dependencies, such as the `msg` calls OpenL Studio checks with

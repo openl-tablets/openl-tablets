@@ -462,6 +462,21 @@ public class SpreadsheetBoundNode extends AMethodBasedNode {
             //
             this.structureBuilder.getSpreadsheetStructureBuilderHolder().clear();
             this.bindingContext = null;
+            removeDebugInformationOfCells();
+        }
+    }
+
+    /** Drops the syntax nodes of the formulas: each holds the text and the place of its cell, and so the workbook. */
+    private void removeDebugInformationOfCells() {
+        if (cells == null) {
+            return;
+        }
+        for (var row : cells) {
+            for (var i = 0; row != null && i < row.length; i++) {
+                if (row[i] != null && row[i].getMethod() instanceof CompositeMethod formula) {
+                    formula.removeDebugInformation();
+                }
+            }
         }
     }
 }
