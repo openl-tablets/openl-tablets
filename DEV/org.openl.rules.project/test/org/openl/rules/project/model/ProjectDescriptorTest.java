@@ -141,6 +141,27 @@ class ProjectDescriptorTest {
                 modules.stream().map(Module::getRulesRootPath).toList());
     }
 
+    /** A workbook a module declares is not matched again by a wildcard, however its path is written. */
+    @Test
+    void wildcardSkipsAWorkbookDeclaredWithADotFolder(@TempDir Path projectFolder) throws Exception {
+        Files.createDirectories(projectFolder.resolve("rules"));
+        Files.write(projectFolder.resolve("rules/Main.xlsx"), new byte[0]);
+        Files.write(projectFolder.resolve("rules/Rates.xlsx"), new byte[0]);
+        var declared = new Module();
+        declared.setRulesRootPath("./rules/Main.xlsx");
+        var wildcard = new Module();
+        wildcard.setRulesRootPath("rules/*.xlsx");
+        var descriptor = new ProjectDescriptor();
+        descriptor.setProjectFolder(projectFolder);
+        descriptor.setModules(new ArrayList<>(List.of(declared, wildcard)));
+
+        var modules = descriptor.expand().getModules();
+
+        assertEquals(List.of("./rules/Main.xlsx", "rules/Rates.xlsx"),
+                modules.stream().map(Module::getRulesRootPath).toList());
+        assertEquals(List.of("Main", "Rates"), modules.stream().map(Module::getName).toList());
+    }
+
     @Test
     void readsAPathDeclaredWithBackslashesAsSlashes() {
         var declared = """

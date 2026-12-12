@@ -532,12 +532,16 @@ public class ProjectDescriptor {
         return name == null || name.isBlank() ? folderName : name;
     }
 
-    /** Whether a module of the given ones has the file of the module. A module without path has no file. */
+    /**
+     * Whether a module of the given ones has the file of the module, its path written as {@code ./a.xlsx} or not. A
+     * module without path has no file.
+     */
     private static boolean containsInProcessedModules(Collection<Module> modules, Module m, Path projectRoot) {
-        var targetModulePath = projectRoot.resolve(m.getRulesRootPath());
+        var targetModulePath = projectRoot.resolve(m.getRulesRootPath()).normalize();
         return modules.stream()
-                .filter(module -> module.getRulesRootPath() != null)
-                .anyMatch(module -> targetModulePath.equals(projectRoot.resolve(module.getRulesRootPath())));
+                .map(Module::getRulesRootPath)
+                .filter(Objects::nonNull)
+                .anyMatch(path -> targetModulePath.equals(projectRoot.resolve(path).normalize()));
     }
 
     /**

@@ -322,6 +322,8 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
   every new instance with "java.lang.RuntimeException: java.lang.Number"; it is a compilation error now.
 * Fixed a project failing with "Failed to read project descriptor." when rules.xml declared a module without a path next
   to a module with a wildcard path.
+* Fixed a project reporting several modules of one name when rules.xml declared a workbook with a path starting with ./
+  and a wildcard module matched the same workbook.
 
 ### Server Locale and Charset
 
