@@ -892,6 +892,8 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
   of the files of the project.
 * Fixed the fields of a datatype, the columns of a data table and the parameters of a spreadsheet created from an
   OpenAPI file coming in a random order instead of the declared one when the schema used allOf, anyOf or oneOf.
+* Fixed a datatype created from an OpenAPI file extending the missing type UNKNOWN_PARENT_NAME when its allOf referred
+  to a schema the file does not declare.
 
 ### OpenL Rule Services
 

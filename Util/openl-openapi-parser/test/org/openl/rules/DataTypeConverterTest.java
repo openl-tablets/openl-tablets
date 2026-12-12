@@ -272,6 +272,20 @@ class DataTypeConverterTest {
         assertEquals(ownFields, premium.getParameters().stream().map(InputParameter::getFormattedName).toList());
     }
 
+    @Test
+    void anUndeclaredParentIsNoParent() throws IOException {
+        var projectModel = converter.extractProjectModel("test.converter/datatype/datatype_undeclared_parent.json");
+        var datatypeModels = projectModel.getDatatypeModels();
+
+        var orphan = findDataTypeModel(datatypeModels, "Orphan");
+        assertNull(orphan.getParent());
+        assertEquals(List.of("name"), orphan.getFields().stream().map(FieldModel::getName).toList());
+
+        var child = findDataTypeModel(datatypeModels, "Child");
+        assertEquals("Base", child.getParent());
+        assertEquals(List.of("age"), child.getFields().stream().map(FieldModel::getName).toList());
+    }
+
     private DatatypeModel findDataTypeModel(final Set<DatatypeModel> datatypeModels, final String name) {
         Optional<DatatypeModel> dt = datatypeModels.stream().filter(x -> x.getName().equals(name)).findFirst();
         assertTrue(dt.isPresent());

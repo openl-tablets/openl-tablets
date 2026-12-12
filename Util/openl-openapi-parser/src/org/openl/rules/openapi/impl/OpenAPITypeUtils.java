@@ -302,7 +302,15 @@ public final class OpenAPITypeUtils {
         };
     }
 
-    static String getParentName(ComposedSchema composedSchema, OpenAPI openAPI) {
+    /**
+     * Returns the name of the schema a composed schema extends: the first referenced schema that names or inherits a
+     * discriminator, otherwise the only referenced schema.
+     *
+     * <p>A reference to a schema the file does not declare is left out.
+     *
+     * @return the name of the parent, or {@code null} when there is none
+     */
+    static @Nullable String getParentName(ComposedSchema composedSchema, OpenAPI openAPI) {
         var allSchemas = OpenLOpenAPIUtils.getSchemas(openAPI);
         var interfaces = OpenLOpenAPIUtils.getInterfaces(composedSchema);
         var refedWithoutDiscriminator = new ArrayList<String>();
@@ -314,14 +322,15 @@ public final class OpenAPITypeUtils {
                     String parentName = OpenAPITypeUtils.getSimpleName(schema.get$ref());
                     Schema<?> s = allSchemas.get(parentName);
                     if (s == null) {
+                        // A schema the file does not declare is no parent.
                         log.error("Failed to obtain schema from {}", parentName);
-                        return "UNKNOWN_PARENT_NAME";
                     } else if (hasOrInheritsDiscriminator(s, allSchemas, new HashSet<>(Set.of(parentName)))) {
                         // discriminator.propertyName is used
                         return parentName;
+                    } else {
+                        // not a parent since discriminator.propertyName is not set
+                        refedWithoutDiscriminator.add(parentName);
                     }
-                    // not a parent since discriminator.propertyName is not set
-                    refedWithoutDiscriminator.add(parentName);
                 }
             }
         }
