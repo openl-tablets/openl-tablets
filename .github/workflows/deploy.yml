@@ -102,18 +102,19 @@ jobs:
           echo Platforms: ${BUILD_PLATFORMS}
           created="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
           publish() { # <image> <tag suffix> <webapp> <title> <description>
-            local tags=(-t "$REPO/$1:$TAG_VERSION$2")
+            local image="$1" suffix="$2" webapp="$3" title="$4" description="$5"
+            local tags=(-t "$REPO/$image:$TAG_VERSION$suffix")
             if [ -z "$RC_TAG" ]; then
-              tags+=(-t "$REPO/$1:latest$2")
+              tags+=(-t "$REPO/$image:latest$suffix")
             fi
             docker buildx build "${tags[@]}" . \
-              --build-arg APP="$3" \
+              --build-arg APP="$webapp" \
               --platform "$BUILD_PLATFORMS" --push \
               --label "org.opencontainers.image.created=$created" \
               --label "org.opencontainers.image.version=$TAG_VERSION" \
               --label "org.opencontainers.image.revision=$GITHUB_SHA" \
-              --label "org.opencontainers.image.title=$4" \
-              --label "org.opencontainers.image.description=$5"
+              --label "org.opencontainers.image.title=$title" \
+              --label "org.opencontainers.image.description=$description"
           }
           publish ws '' WSFrontend/org.openl.rules.ruleservice.ws/target/webapp \
             'OpenL RuleServices' 'A minimal image with OpenL web service to run OpenL rules'

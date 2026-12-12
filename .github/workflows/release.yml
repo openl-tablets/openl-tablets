@@ -97,10 +97,11 @@ jobs:
           set -euo pipefail
           mkdir release-assets
           take() { # <module directory> <war file name>
-            local target="build/$1/target"
-            mv "$target/$2" release-assets/
+            local module="$1" war="$2"
+            local target="build/$module/target"
+            mv "$target/$war" release-assets/
             # The signature is named after the artifact, <artifactId>-<version>.war.asc; it is the only one.
-            mv "$target"/*.war.asc "release-assets/$2.asc"
+            mv "$target"/*.war.asc "release-assets/$war.asc"
           }
           take STUDIO/studio-backend openl-studio.war
           take WSFrontend/org.openl.rules.ruleservice.ws ruleservices.war

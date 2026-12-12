@@ -637,15 +637,17 @@ jobs:
 
           # The URL answers 200
           answers_200() {
-            code=$(curl -s -m 10 -L -o /dev/null -w '%{http_code}' "$1")
+            local url="$1"
+            code=$(curl -s -m 10 -L -o /dev/null -w '%{http_code}' "$url")
             code="${code:-XXX}"
             [ "$code" = "200" ]
           }
 
           # The MCP server built into OpenL Studio answers a discovery request at /mcp of OpenL Studio
           answers_mcp() {
+            local url="$1"
             code="MCP"
-            curl -s -m 10 -X POST "$1" -H 'Content-Type: application/json' \
+            curl -s -m 10 -X POST "$url" -H 'Content-Type: application/json' \
                 -H 'Accept: application/json, text/event-stream' -H 'MCP-Protocol-Version: 2026-07-28' \
                 -H 'Mcp-Method: server/discover' \
                 -d '{"jsonrpc":"2.0","id":1,"method":"server/discover","params":{"_meta":{"io.modelcontextprotocol/protocolVersion":"2026-07-28","io.modelcontextprotocol/clientInfo":{"name":"ci","version":"1"},"io.modelcontextprotocol/clientCapabilities":{}}}}' \
