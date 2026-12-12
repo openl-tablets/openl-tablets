@@ -3,14 +3,13 @@ package org.openl.rules.util.dates;
 import static org.openl.rules.util.dates.CalendarWrapper.DAYS_IN_WEEK;
 import static org.openl.rules.util.dates.CalendarWrapper.MONTH_IN_YEAR;
 
-import java.time.Instant;
 import java.time.LocalDate;
-import java.time.LocalDateTime;
-import java.time.ZoneId;
-import java.time.ZoneOffset;
+import java.time.Month;
 import java.util.Calendar;
 import java.util.Date;
 import java.util.Objects;
+import java.util.SimpleTimeZone;
+import java.util.TimeZone;
 
 import org.jspecify.annotations.Nullable;
 
@@ -23,37 +22,36 @@ final class DateIntervalImpl extends DateInterval {
 
     static final DateInterval NULLABLE = new NullableInterval();
 
-    private static final long MILLIS_IN_SECOND = 1000;
-    private static final int NANOS_IN_MILLI = 1_000_000;
-    private static final long MILLIS_IN_DAY = 24 * 60 * 60 * MILLIS_IN_SECOND;
+    private static final long MILLIS_IN_DAY = 24 * 60 * 60 * 1000L;
     /** The start of 1583, the first year wholly of the calendar of today, in any time zone. */
-    private static final long PLAIN_DATES_FROM = LocalDate.of(1583, 1, 2).toEpochDay() * MILLIS_IN_DAY;
+    private static final long PLAIN_DATES_FROM = LocalDate.of(1583, Month.JANUARY, 2).toEpochDay() * MILLIS_IN_DAY;
+    /** The end of the year 9998, in any time zone. */
+    private static final long PLAIN_DATES_TO = LocalDate.of(9998, Month.DECEMBER, 31).toEpochDay() * MILLIS_IN_DAY;
 
-    /** The earlier and the later date. Their calendars are made when a difference needs them. */
-    private final @Nullable Date earlier;
-    private final @Nullable Date later;
+    /** The earlier and the later time. Their calendars are made when a difference needs them. */
+    private final long earlier;
+    private final long later;
+    /** The time zone of the server when the interval was made, or {@code null} for an interval of calendars. */
+    private final @Nullable TimeZone zone;
     private @Nullable CalendarWrapper startDate;
     private @Nullable CalendarWrapper endDate;
     private final boolean isNegative;
-    /** The whole days between two dates that need no calendar to count them, or {@code null}. */
-    private final @Nullable Integer plainDays;
 
     DateIntervalImpl(Date start, Date end) {
-        this(start, end, start.after(end));
+        this(start.getTime(), end.getTime());
     }
 
-    private DateIntervalImpl(Date start, Date end, boolean negative) {
-        this.isNegative = negative;
-        this.plainDays = negative ? plainDays(end.getTime(), start.getTime())
-                : plainDays(start.getTime(), end.getTime());
-        this.earlier = negative ? end : start;
-        this.later = negative ? start : end;
+    private DateIntervalImpl(long start, long end) {
+        this.isNegative = start > end;
+        this.earlier = Math.min(start, end);
+        this.later = Math.max(start, end);
+        this.zone = TimeZone.getDefault();
     }
 
     private CalendarWrapper start() {
         var calendar = startDate;
         if (calendar == null) {
-            calendar = new CalendarWrapper(Objects.requireNonNull(earlier));
+            calendar = new CalendarWrapper(earlier, Objects.requireNonNull(zone));
             startDate = calendar;
         }
         return calendar;
@@ -62,7 +60,7 @@ final class DateIntervalImpl extends DateInterval {
     private CalendarWrapper end() {
         var calendar = endDate;
         if (calendar == null) {
-            calendar = new CalendarWrapper(Objects.requireNonNull(later));
+            calendar = new CalendarWrapper(later, Objects.requireNonNull(zone));
             endDate = calendar;
         }
         return calendar;
@@ -70,37 +68,29 @@ final class DateIntervalImpl extends DateInterval {
 
     /**
      * The whole days from the start to the end, counted without a calendar, or {@code null} when a calendar has to
-     * count them: for a date before 1583, and when the time of the day of the start does not exist or comes twice on
-     * one of the days around the end, as it does when the clocks change.
+     * count them: for a date before 1583 or past the year 9998, when the clocks change within a few days of the
+     * end, where the time of the day of the start may not exist or may come twice, and for a time zone of its own
+     * rules that changes the clocks, as it may do so twice within a day.
      *
      * <p>A day ends at the time of the day of the start, so the days are the days between the two dates, less one
      * when the end comes before that time.
      */
-    static @Nullable Integer plainDays(long start, long end) {
-        if (start < PLAIN_DATES_FROM) {
+    static @Nullable Integer plainDays(TimeZone zone, long start, long end) {
+        var ownClockChanges = zone instanceof SimpleTimeZone && zone.useDaylightTime();
+        if (start < PLAIN_DATES_FROM || end >= PLAIN_DATES_TO || ownClockChanges) {
             return null;
         }
-        var rules = ZoneId.systemDefault().getRules();
-        var endOffset = rules.getOffset(Instant.ofEpochMilli(end));
-        if (!rules.isFixedOffset()) {
-            // No change of the clocks from three days before the end to two days after it
-            var change = rules.nextTransition(Instant.ofEpochMilli(end - 3 * MILLIS_IN_DAY));
-            if (change != null && change.getInstant().toEpochMilli() <= end + 2 * MILLIS_IN_DAY) {
+        var endOffset = zone.getOffset(end);
+        for (var around = -3; around <= 2; around++) {
+            if (zone.getOffset(end + around * MILLIS_IN_DAY) != endOffset) {
                 return null;
             }
         }
-        var startTime = local(start, rules.getOffset(Instant.ofEpochMilli(start)));
-        var endDay = local(end, endOffset).toLocalDate();
-        var lastDay = LocalDateTime.of(endDay, startTime.toLocalTime());
-        var lastDayStart = lastDay.toEpochSecond(endOffset) * MILLIS_IN_SECOND + lastDay.getNano() / NANOS_IN_MILLI;
-        var days = endDay.toEpochDay() - startTime.toLocalDate().toEpochDay();
+        var startLocal = start + zone.getOffset(start);
+        var endDay = Math.floorDiv(end + endOffset, MILLIS_IN_DAY);
+        var lastDayStart = endDay * MILLIS_IN_DAY + Math.floorMod(startLocal, MILLIS_IN_DAY) - endOffset;
+        var days = endDay - Math.floorDiv(startLocal, MILLIS_IN_DAY);
         return (int) (lastDayStart <= end ? days : days - 1);
-    }
-
-    private static LocalDateTime local(long millis, ZoneOffset offset) {
-        return LocalDateTime.ofEpochSecond(Math.floorDiv(millis, MILLIS_IN_SECOND),
-                (int) Math.floorMod(millis, MILLIS_IN_SECOND) * NANOS_IN_MILLI,
-                offset);
     }
 
     DateIntervalImpl(Calendar start, Calendar end) {
@@ -111,14 +101,58 @@ final class DateIntervalImpl extends DateInterval {
         this.startDate = negative ? end : start;
         this.endDate = negative ? start : end;
         this.isNegative = negative;
-        this.plainDays = null;
-        this.earlier = null;
-        this.later = null;
+        this.earlier = 0;
+        this.later = 0;
+        this.zone = null;
     }
 
     @Override
     public Double toDays() {
+        var plainDays = zone == null ? null : plainDays(zone, earlier, later);
         return toSignDouble(plainDays != null ? plainDays : calendarDays());
+    }
+
+    /** The whole months from the start to the end: a month is whole on the day of the month of the start. */
+    int wholeMonths() {
+        var from = plainDate(earlier);
+        var to = plainDate(later);
+        if (from == null || to == null) {
+            return calendarMonths();
+        }
+        var months = to.getMonthValue() - from.getMonthValue() + MONTH_IN_YEAR * (to.getYear() - from.getYear());
+        return from.getDayOfMonth() > to.getDayOfMonth() ? months - 1 : months;
+    }
+
+    /** The whole years from the start to the end: a year is whole on the day and the month of the start. */
+    int wholeYears() {
+        var from = plainDate(earlier);
+        var to = plainDate(later);
+        if (from == null || to == null) {
+            return calendarYears();
+        }
+        var years = to.getYear() - from.getYear();
+        var whole = to.getMonthValue() > from.getMonthValue()
+                || to.getMonthValue() == from.getMonthValue() && to.getDayOfMonth() >= from.getDayOfMonth();
+        return whole ? years : years - 1;
+    }
+
+    int calendarMonths() {
+        return end().monthsDiff(start());
+    }
+
+    int calendarYears() {
+        return end().yearsDiff(start());
+    }
+
+    /**
+     * The day of a time in the time zone of the interval, read without a calendar, or {@code null} for a date
+     * before 1583 or past the year 9998, and for an interval of calendars.
+     */
+    private @Nullable LocalDate plainDate(long time) {
+        if (zone == null || time < PLAIN_DATES_FROM || time >= PLAIN_DATES_TO) {
+            return null;
+        }
+        return LocalDate.ofEpochDay(Math.floorDiv(time + zone.getOffset(time), MILLIS_IN_DAY));
     }
 
     /** The whole days from the start to the end, counted by the calendar. */
@@ -137,10 +171,10 @@ final class DateIntervalImpl extends DateInterval {
 
     @Override
     public Double toMonths(Scale scale) {
-        int result = end().monthsDiff(start());
         if (Scale.INT == scale) {
-            return toSignDouble(result);
+            return toSignDouble(wholeMonths());
         }
+        int result = end().monthsDiff(start());
 
         double daysDif = end().daysDiffExcludeYearsAndMonths(start());
         int prevMonthL = getUncompleteMonthLength();
@@ -149,10 +183,10 @@ final class DateIntervalImpl extends DateInterval {
 
     @Override
     public Double toYears(Scale scale) {
-        int result = end().yearsDiff(start());
         if (Scale.INT == scale) {
-            return toSignDouble(result);
+            return toSignDouble(wholeYears());
         }
+        int result = end().yearsDiff(start());
 
         double daysDif = end().daysDiffExcludeYears(start());
         int yearLen = end().lastYearLength(start());

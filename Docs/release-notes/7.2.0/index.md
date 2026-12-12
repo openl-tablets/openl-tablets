@@ -34,7 +34,7 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
   faster.
 * `sum` of `Byte`, `Short`, `Integer`, `Long` and `Float` numbers and `product` of `Long` numbers no longer create a
   number for every element.
-* `dayDiff` and `dateDif` in days count the days of two dates several times faster.
+* `dayDiff`, `monthDiff`, `yearDiff` and `dateDif` in whole days, months or years count them several times faster.
 * `removeElement` removes many elements of a long array in one pass.
 * `contains` of an array of ranges and a value no longer creates a stream for each call.
 * A formula in a cell of an indexed condition that compares texts, whole numbers or dates for equality no longer
