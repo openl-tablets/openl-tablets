@@ -87,7 +87,7 @@ public class InterfaceImplBuilder {
         var methods = Arrays.stream(clazzInterface.getMethods())
                 .filter(InterfaceImplBuilder::isImplemented)
                 .collect(Collectors.toCollection(() -> new TreeSet<>(Comparator.comparing(Method::getName)
-                        .thenComparing(m -> Type.getMethodDescriptor(m)))));
+                        .thenComparing(Comparator.comparing(Type::getMethodDescriptor)))));
         for (var method : methods) {
             var propertyMethod = propertyMethodOf(method);
             if (propertyMethod != null) {

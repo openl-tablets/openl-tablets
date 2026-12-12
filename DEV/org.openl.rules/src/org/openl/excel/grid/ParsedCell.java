@@ -85,7 +85,7 @@ public class ParsedCell implements ICell {
             case Date date -> ISO8601DateFormater.format(date);
             // A whole number too large for an int is written as the cell shows it: 5100800601, not 5.100800601E9.
             case Double number when NumberUtils.isExactWhole(number) -> Long.toString(number.longValue());
-            case Object value -> value.toString();
+            case Object other -> other.toString();
         };
     }
 
