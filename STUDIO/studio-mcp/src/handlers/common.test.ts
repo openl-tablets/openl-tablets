@@ -231,7 +231,7 @@ describe('a table named by its name', () => {
 
     it('is read by the id of the one table of that name', async () => {
         harness.mockHttp.onGet(`${tablesPath}/AgeFactor`).reply(404, { message: 'The table is not found.' })
-        harness.mockHttp.onGet(tablesPath, { params: { name: 'AgeFactor', size: 50 } })
+        harness.mockHttp.onGet(tablesPath, { params: { name: 'AgeFactor', offset: 0, size: 50 } })
             .reply(200, pageOf([{ id: 'T1', name: 'AgeFactor' }, { id: 'T2', name: 'AgeFactorOld' }], { total: 2 }))
         harness.mockHttp.onGet(`${tablesPath}/T1`).reply(200, { id: 'T1', name: 'AgeFactor', tableType: 'RawSource', source: [[{ value: 'x' }]] })
 
@@ -242,13 +242,40 @@ describe('a table named by its name', () => {
     })
 
     it('is read by openl_get_table from its name argument, as from its tableId', async () => {
-        harness.mockHttp.onGet(tablesPath, { params: { name: 'AgeFactor', size: 50 } })
+        harness.mockHttp.onGet(tablesPath, { params: { name: 'AgeFactor', offset: 0, size: 50 } })
             .reply(200, pageOf([{ id: 'T1', name: 'AgeFactor' }], { total: 1 }))
         harness.mockHttp.onGet(`${tablesPath}/T1`).reply(200, { id: 'T1', name: 'AgeFactor', tableType: 'RawSource', source: [[{ value: 'x' }]] })
 
         const result = await executeTool('get_table', { projectId: 'p1', name: 'AgeFactor' }, harness.client)
 
         expect(JSON.parse(result.content[0].text).data.rows).toEqual([['x']])
+    })
+
+    it('is found past the first page of the tables whose names hold it, which sort before it', async () => {
+        const before = Array.from({ length: 50 }, (_, i) => ({ id: `A${i}`, name: `AgeFactor${i}` }))
+        harness.mockHttp.onGet(tablesPath, { params: { name: 'Factor', offset: 0, size: 50 } }).reply(200, pageOf(before, { total: 53 }))
+        harness.mockHttp.onGet(tablesPath, { params: { name: 'Factor', offset: 50, size: 50 } }).reply(200, pageOf([
+            { id: 'T7', name: 'Factor' },
+            { id: 'Z1', name: 'ZipFactor' },
+            { id: 'Z2', name: 'ZoneFactor' },
+        ], { total: 53 }))
+        harness.mockHttp.onGet(`${tablesPath}/T7`).reply(200, { id: 'T7', name: 'Factor', tableType: 'RawSource', source: [[{ value: 'x' }]] })
+
+        const result = await executeTool('get_table', { projectId: 'p1', tableId: 'Factor' }, harness.client)
+
+        expect(JSON.parse(result.content[0].text).data.rows).toEqual([['x']])
+    })
+
+    it('reads no page past the tables that sort after the name', async () => {
+        harness.mockHttp.onGet(tablesPath, { params: { name: 'Factor', offset: 0, size: 50 } }).reply(200, pageOf([
+            { id: 'T7', name: 'Factor' },
+            ...Array.from({ length: 49 }, (_, i) => ({ id: `Z${i}`, name: `ZipFactor${i}` })),
+        ], { total: 120 }))
+        harness.mockHttp.onGet(`${tablesPath}/T7`).reply(200, { id: 'T7', name: 'Factor', tableType: 'RawSource', source: [[{ value: 'x' }]] })
+
+        await executeTool('get_table', { projectId: 'p1', tableId: 'Factor' }, harness.client)
+
+        expect(harness.mockHttp.history.get.filter((request) => request.url === tablesPath)).toHaveLength(1)
     })
 
     it('is refused at once when it holds a slash, as the sheet and header of a project status do', async () => {

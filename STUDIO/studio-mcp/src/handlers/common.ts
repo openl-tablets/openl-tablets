@@ -15,6 +15,8 @@ import type { OpenLClient } from '../client.js'
 import { isPlainObject, sanitizeError, extractApiErrorInfo, sanitizeJson, type ExtractedErrorInfo } from '../utils.js'
 import { isConflictError, isHttpError, type HttpError } from '../http.js'
 import { formatResponse, type FormatOptions } from '../formatters.js'
+import { hasMoreItems } from '../markdown-list.js'
+import type { TableMetadata } from '../types.js'
 import { refreshWhenChangedOnDisk } from './freshness.js'
 
 /**
@@ -379,14 +381,7 @@ async function withTableId<T>(client: OpenLClient, args: T): Promise<T> {
             `'${tableId}' is no table id or name: openl_list_tables with name finds the id of a table by its name.`
         )
     }
-    // A closed project is opened before the lookup is made again; any other failure leaves the call to refuse the name
-    const page = await client.listTablesPage(projectId, { name: tableId, limit: 50 }).catch((error: unknown) => {
-        if (isConflictOf(error, NOT_OPENED_CODE)) {
-            throw error
-        }
-        return undefined
-    })
-    const named = (page?.items ?? []).filter((table) => table.name === tableId)
+    const named = await tablesNamed(client, projectId, tableId)
     if (named.length > 1) {
         const ids = named.map((table) => (table.module ? `${table.id} (${table.module})` : table.id)).join(', ')
         throw new ProtocolError(
@@ -395,6 +390,34 @@ async function withTableId<T>(client: OpenLClient, args: T): Promise<T> {
         )
     }
     return named.length === 1 ? { ...args, tableId: named[0].id } : args
+}
+
+/** How many tables a page of the lookup of a table by its name holds. */
+const NAME_LOOKUP_PAGE = 50
+
+/**
+ * The tables of a project of exactly this name. Studio finds the tables whose name holds it, sorted by name ignoring
+ * case, so the pages are read until they are past the name: a project may hold more tables with the name in theirs,
+ * such as `AgeFactor` for `Factor`, than a page does. A closed project is opened before the lookup is made again; any
+ * other failure finds none, which leaves the call to refuse the name.
+ */
+async function tablesNamed(client: OpenLClient, projectId: string, name: string): Promise<TableMetadata[]> {
+    const needle = name.toLowerCase()
+    const named: TableMetadata[] = []
+    for (let offset = 0; ; offset += NAME_LOOKUP_PAGE) {
+        const page = await client.listTablesPage(projectId, { name, offset, limit: NAME_LOOKUP_PAGE }).catch((error: unknown) => {
+            if (isConflictOf(error, NOT_OPENED_CODE)) {
+                throw error
+            }
+            return undefined
+        })
+        const items = page?.items ?? []
+        named.push(...items.filter((table) => table.name === name))
+        const last = items.at(-1)?.name?.toLowerCase()
+        if (!page || !hasMoreItems(offset, items.length, page.pageSize, page.total) || (last !== undefined && last > needle)) {
+            return named
+        }
+    }
 }
 
 /** The code OpenL Studio refuses a write with when another program changed the workbook since it was read. */
