@@ -36,12 +36,17 @@ The first server of the schema is the address the schema is requested from, with
 
 ### Multiple Configuration Files
 
-OpenL Rule Services scans the classpath for every file matching the `openapi-configuration*.json` pattern and merges them on top of the auto-generated schema. This makes it possible to split overrides across modules or layer environment-specific tweaks on top of a shared base.
+OpenL Rule Services scans the classpath for `openapi-configuration.json` and every file matching the
+`openapi-configuration-*.json` pattern and merges them on top of the auto-generated schema. This makes it possible to
+split overrides across modules or layer environment-specific tweaks on top of a shared base.
 
 Files are applied in a deterministic order:
 
 - `openapi-configuration.json` is always applied first.
-- Suffixed variants such as `openapi-configuration-1.json` or `openapi-configuration-alpha.json` follow in natural filename order, so `openapi-configuration-alpha.json` is applied before `openapi-configuration-zeta.json`.
+- Suffixed variants such as `openapi-configuration-1.json` or `openapi-configuration-alpha.json` follow in the
+  alphabetical order of their file names, compared character by character, so `openapi-configuration-alpha.json` is
+  applied before `openapi-configuration-zeta.json`, and `openapi-configuration-10.json` before
+  `openapi-configuration-2.json`.
 - Each subsequent file overrides matching fields from the previous ones; non-overlapping fields are merged.
 
 > [!Note] Resources are resolved against the deployed service classpath, which means an extension JAR can ship its own `openapi-configuration-*.json` and it will be picked up automatically alongside the base file.
