@@ -332,7 +332,7 @@ public class ProjectMigrationService {
             return content.readAllBytes();
         } catch (ProjectException | IOException e) {
             log.warn("Failed to read '{}' of the project", name, e);
-            throw new ConflictException("file.update.failed.message");
+            throw new ConflictException("file.read.failed.message");
         }
     }
 

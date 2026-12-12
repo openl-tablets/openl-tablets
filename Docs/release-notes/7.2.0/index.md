@@ -986,6 +986,8 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
   before the first click took effect.
 * Fixed the connection check of the database and Active Directory settings changing an error message that holds braces,
   such as a server address, into another text.
+* Fixed the project migration reporting "Failed to update the resource" when it could not read the `rules.xml` or
+  `rules-deploy.xml` of the project.
 
 ### OpenL Rule Services
 
