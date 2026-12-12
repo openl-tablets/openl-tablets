@@ -148,8 +148,9 @@ class WebStudioProjectsTest {
         var localWorkspace = mock(LocalWorkspace.class);
         when(localWorkspace.getRepository(REPOSITORY_ID)).thenReturn(workspaceRepository);
         doReturn(List.of(bankRating, plain)).when(localWorkspace).getProjects();
+        var designRepository = mock(DesignTimeRepository.class);
         var userWorkspace = mock(UserWorkspace.class);
-        when(userWorkspace.getDesignTimeRepository()).thenReturn(mock(DesignTimeRepository.class));
+        when(userWorkspace.getDesignTimeRepository()).thenReturn(designRepository);
         when(userWorkspace.getLocalWorkspace()).thenReturn(localWorkspace);
         var session = mock(RulesUserSession.class);
         when(session.getUserWorkspace()).thenReturn(userWorkspace);
@@ -243,7 +244,8 @@ class WebStudioProjectsTest {
             var local = mock(LocalWorkspace.class);
             when(local.getRepository(REPOSITORY_ID)).thenReturn(repository);
             doAnswer(invocation -> listed.get()).when(local).getProjects();
-            when(user.getDesignTimeRepository()).thenReturn(mock(DesignTimeRepository.class));
+            var designRepository = mock(DesignTimeRepository.class);
+            when(user.getDesignTimeRepository()).thenReturn(designRepository);
             when(user.getLocalWorkspace()).thenReturn(local);
             list(folders.toArray(String[]::new));
         }
