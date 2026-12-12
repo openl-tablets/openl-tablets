@@ -58,7 +58,7 @@ public final class ProjectTableCriteriaQuery {
         this.scope = scope;
         this.properties = Map.copyOf(properties);
         this.includeOther = includeOther;
-        this.sort = sort;
+        this.sort = sort == null ? TableSort.NAME : sort;
     }
 
     public Optional<String> getName() {
@@ -103,9 +103,4 @@ public final class ProjectTableCriteriaQuery {
     public Optional<TableSearchScope> getScope() {
         return Optional.ofNullable(scope);
     }
-
-    public static class Builder {
-        private TableSort sort = TableSort.NAME;
-    }
-
 }
