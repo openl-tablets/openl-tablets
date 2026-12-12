@@ -7,11 +7,13 @@ import java.util.Objects;
 import java.util.TreeMap;
 
 import lombok.Setter;
+import org.jspecify.annotations.Nullable;
 
 import org.openl.rules.dt.DecisionTableRuleNode;
 import org.openl.rules.dt.DecisionTableRuleNodeBuilder;
 import org.openl.rules.dt.EqualsIndexDecisionTableRuleNode;
 import org.openl.rules.dt.IDecisionTableRuleNodeV2;
+import org.openl.rules.dt.RangeIndexDecisionTableRuleNode;
 import org.openl.rules.dt.element.ConditionCasts;
 
 /**
@@ -21,8 +23,16 @@ import org.openl.rules.dt.element.ConditionCasts;
  */
 public class EqualsIndexV2 extends ARuleIndexV2 {
 
+    /**
+     * The share of the rules with a blank cell from which they are kept as a set of bits: one word of the set stands
+     * for 64 rules, so joining it with the rules of a value costs less than merging two arrays of the rules.
+     */
+    private static final int DENSE_BLANKS_SHARE = 32;
+
     private final Map<Object, int[]> index;
     private final ConditionCasts conditionCasts;
+    /** The rules with a blank cell, when they are many; {@code null} when they are few. */
+    private final @Nullable BitSet blankRules;
 
     public EqualsIndexV2(DecisionTableRuleNode nextNode,
                          Map<Object, int[]> index,
@@ -31,6 +41,15 @@ public class EqualsIndexV2 extends ARuleIndexV2 {
         super(nextNode, emptyRules);
         this.index = Collections.unmodifiableMap(index);
         this.conditionCasts = Objects.requireNonNull(conditionCasts, "conditionCasts cannot be null");
+        this.blankRules = emptyRules.length > rulesTotalSize / DENSE_BLANKS_SHARE ? ruleSetOf(emptyRules) : null;
+    }
+
+    private static BitSet ruleSetOf(int[] rules) {
+        var ruleSet = new BitSet(rules.length == 0 ? 0 : rules[rules.length - 1] + 1);
+        for (int ruleN : rules) {
+            ruleSet.set(ruleN);
+        }
+        return ruleSet;
     }
 
     protected int[] findIndex(Object value) {
@@ -44,7 +63,32 @@ public class EqualsIndexV2 extends ARuleIndexV2 {
 
     @Override
     protected DecisionTableRuleNode findNode(Object value, DecisionTableRuleNode prevResult) {
+        if (blankRules != null) {
+            return new RangeIndexDecisionTableRuleNode(findRuleSet(value, prevResult), nextNode.getNextIndex());
+        }
         return new EqualsIndexDecisionTableRuleNode(findRules(value, prevResult), nextNode.getNextIndex());
+    }
+
+    /**
+     * The rules of the value and the rules with a blank cell, among the rules the conditions before have left.
+     *
+     * <p>The blank rules never change, so they are kept as a set and copied, instead of being merged with the rules
+     * of the value on every call.
+     */
+    private BitSet findRuleSet(Object value, DecisionTableRuleNode prevResult) {
+        var prevRules = prevResult instanceof IDecisionTableRuleNodeV2 prev ? prev.getRuleSet() : null;
+        if (prevRules != null && prevRules.isEmpty()) {
+            // no rule is left, so the value is not looked up: it may be one the column cannot be asked about
+            return new BitSet();
+        }
+        var ruleSet = (BitSet) blankRules.clone();
+        for (int ruleN : findIndex(value)) {
+            ruleSet.set(ruleN);
+        }
+        if (prevRules != null) {
+            ruleSet.and(prevRules);
+        }
+        return ruleSet;
     }
 
     private int[] findRules(Object value, DecisionTableRuleNode prevResult) {
