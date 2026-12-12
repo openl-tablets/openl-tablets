@@ -17,8 +17,11 @@ final class JndiLogger extends OpenLLogger {
         log("JNDI Context:");
         try {
             var ctx = new InitialContext();
-            var path = ctx.getNameInNamespace();
-            toMap(ctx, path);
+            try {
+                toMap(ctx, ctx.getNameInNamespace());
+            } finally {
+                ctx.close();
+            }
         } catch (NoInitialContextException ex) {
             log("  ##### No initial JNDI context found.");
         }
