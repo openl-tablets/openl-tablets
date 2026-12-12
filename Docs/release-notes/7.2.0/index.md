@@ -951,6 +951,8 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
 * Fixed the Add User form showing the display name as required in red before anything was typed.
 * Fixed a step of the executed tree in the tracer spinning for good, and no longer opening, when the trace finished
   while its sub-calls were being read.
+* Fixed a trace run again from the top showing the tables as they were read in the earlier run, before the rules were
+  edited.
 
 ### OpenL Rule Services
 

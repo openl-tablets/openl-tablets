@@ -277,6 +277,19 @@ describe('traceStore race hardening', () => {
         expect(useTraceStore.getState().rawTableCache).toEqual({})
     })
 
+    it('reads the tables again for a rerun, which may run rules edited since', async () => {
+        const startTrace = traceService.startTrace as MockedFunction<typeof traceService.startTrace>
+        getStack.mockRejectedValue(new Error('no session'))
+        startTrace.mockResolvedValue({ status: 'suspended', frames: [] } as any)
+        getRawTable.mockResolvedValueOnce({ id: 'tbl', name: 'Old', source: [] })
+            .mockResolvedValueOnce({ id: 'tbl', name: 'Edited', source: [] })
+        await useTraceStore.getState().loadRawTable('tbl')
+
+        await useTraceStore.getState().rerun()
+
+        expect((await useTraceStore.getState().loadRawTable('tbl'))?.name).toBe('Edited')
+    })
+
     it('reruns from the top: terminates, starts fresh, and re-applies the breakpoints', async () => {
         const cancelTrace = traceService.cancelTrace as MockedFunction<typeof traceService.cancelTrace>
         const startTrace = traceService.startTrace as MockedFunction<typeof traceService.startTrace>

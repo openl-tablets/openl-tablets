@@ -780,8 +780,12 @@ export const useTraceStore = create<DebugState>((set, get) => {
             await restart()
         },
 
-        /** Re-run the whole trace from the top with the current table, input, profiling, and watches. */
+        /**
+         * Re-run the whole trace from the top with the current table, input, profiling, and watches. The rules may
+         * have been edited since the tables were read, so the tables are read again with the run.
+         */
         rerun: async () => {
+            set({ rawTableCache: {} })
             await restart()
         },
 
