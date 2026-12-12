@@ -14,8 +14,11 @@ import org.springframework.security.web.authentication.www.BasicAuthenticationFi
 
 import org.openl.studio.security.pat.filter.PatAuthenticationFilter;
 
+// CrossSiteRequestFilter (web.xml) guards /rest/*, /mcp/* and /login against cross-site requests by the Origin and
+// Sec-Fetch-Site headers, so the token-based CSRF protection of Spring Security is not needed on top of it.
 @Configuration
 @ConditionalOnExpression("'${user.mode}' == 'ad' || '${user.mode}' == 'multi'")
+@SuppressWarnings("java:S4502")
 public class FormBasedAuthenticationConfig {
 
     // REST endpoints and the WebSocket handshake - also accept Personal Access Tokens
