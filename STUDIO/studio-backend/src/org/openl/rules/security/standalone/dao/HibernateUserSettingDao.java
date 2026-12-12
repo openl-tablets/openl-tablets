@@ -13,13 +13,13 @@ public class HibernateUserSettingDao extends BaseHibernateDao<UserSetting> imple
     @Override
     @Transactional
     public UserSetting getProperty(String login, String key) {
-        return getSession().find(UserSetting.class, new UserSettingId(login, key));
+        return find(login, key);
     }
 
     @Override
     @Transactional
     public void setProperty(String login, String key, String value) {
-        var property = getProperty(login, key);
+        var property = find(login, key);
         if (property == null) {
             property = new UserSetting();
             property.setId(new UserSettingId(login, key));
@@ -41,5 +41,9 @@ public class HibernateUserSettingDao extends BaseHibernateDao<UserSetting> imple
                 cb.equal(root.get("id").get(LOGIN_NAME), login),
                 cb.equal(root.get("id").get(SETTING_KEY), key)));
         session.createMutationQuery(delete).executeUpdate();
+    }
+
+    private UserSetting find(String login, String key) {
+        return getSession().find(UserSetting.class, new UserSettingId(login, key));
     }
 }
