@@ -2,6 +2,7 @@ package org.openl.rules.ruleservice.kafka.ser;
 
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.mock;
@@ -17,6 +18,7 @@ import org.apache.kafka.common.header.internals.RecordHeaders;
 import org.junit.jupiter.api.Test;
 
 import org.openl.rules.ruleservice.core.OpenLService;
+import org.openl.rules.ruleservice.core.RuleServiceInstantiationException;
 import org.openl.rules.ruleservice.kafka.KafkaHeaders;
 import org.openl.rules.ruleservice.kafka.publish.MethodNotFoundException;
 
@@ -38,6 +40,22 @@ class RequestMessageDeserializerTest {
         var message = deserializer.deserialize("in", new RecordHeaders(), rawData);
 
         assertArrayEquals(new Object[]{"café", "über"}, message.getParameters());
+    }
+
+    @Test
+    void aServiceThatHasFailedToInitializeIsRefused() throws Exception {
+        var service = mock(OpenLService.class);
+        var failure = new IllegalStateException("Compilation failed");
+        when(service.getName()).thenReturn("broken");
+        when(service.getException()).thenReturn(failure);
+        var method = Service.class.getMethod("greet", String.class, String.class);
+        var objectMapper = new ObjectMapper();
+
+        var e = assertThrows(RuleServiceInstantiationException.class,
+                () -> new RequestMessageDeserializer(service, objectMapper, method));
+
+        assertEquals("Service 'broken' has failed to initialize.", e.getMessage());
+        assertSame(failure, e.getCause());
     }
 
     @Test
