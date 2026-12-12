@@ -103,7 +103,7 @@ public class MethodNodeBinder extends ANodeBinder {
                                 String methodName,
                                 @Nullable IOpenClass namedType,
                                 ConstructorSugarSupport.@Nullable NamedValues namedValues,
-                                IBindingContext bindingContext) throws Exception {
+                                IBindingContext bindingContext) throws FieldNotFoundException {
         var childrenCount = node.getNumberOfChildren();
         var funcNode = node.getChild(childrenCount - 1);
         var argumentTypes = IOpenClass.EMPTY;

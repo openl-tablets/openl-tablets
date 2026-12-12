@@ -22,7 +22,7 @@ public class IdentifierNode extends TerminalNode {
     public IdentifierNode(String type, ILocation location, String identifier, IOpenSourceCodeModule module) {
         super(type, location, module);
         var x = identifier.replace("`", "");
-        this.originalIdentifier = !x.equals(identifier) ? StringPool.intern(identifier) : null;
+        this.originalIdentifier = x.equals(identifier) ? null : StringPool.intern(identifier);
         this.identifier = StringPool.intern(x);
     }
 
