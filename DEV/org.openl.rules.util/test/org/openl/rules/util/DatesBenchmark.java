@@ -62,6 +62,21 @@ public class DatesBenchmark {
     }
 
     @Benchmark
+    public Date dateWithItsDaySet() {
+        return Dates.setDate(date, year, 3, 15);
+    }
+
+    @Benchmark
+    public Date dateWithItsTimeSet() {
+        return Dates.setTime(date, 10, 15);
+    }
+
+    @Benchmark
+    public Boolean isLeap() {
+        return Dates.isLeap(date);
+    }
+
+    @Benchmark
     public Date dateOfFieldsByCalendar() {
         return Dates.calendarDate(year, 12, 12, 0, 0, 0, 0);
     }
