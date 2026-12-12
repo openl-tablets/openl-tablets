@@ -876,6 +876,54 @@ describe('EditUserGroupDetailsWithAccessRights', () => {
         expect(onClose).not.toHaveBeenCalled()
     })
 
+    it('saves the roles of a new user whose roles failed without creating the user again', async () => {
+        const reloadUsers = vi.fn().mockResolvedValue(undefined)
+        let refuse = true
+        mockApiCall.mockImplementation((url: string, params?: RequestInit) => {
+            if (url === '/repos') return Promise.resolve([mockDesignRepo])
+            if (url === '/users' || url.startsWith('/users/')) return Promise.resolve(true)
+            if (url.startsWith('/acls/repositories/roots/') && refuse) {
+                refuse = false
+                return Promise.reject(new Error('Refused'))
+            }
+            return Promise.resolve(params?.method ? undefined : [])
+        })
+        renderComponent({ isOpenFromParent: true, newUser: true, sid: undefined, reloadUsers })
+        await userEvent.type(await screen.findByTestId('input-username'), 'neo')
+        await userEvent.type(within(screen.getByTestId('design-repos-tab')).getAllByRole('textbox')[1]!, 'VIEWER')
+
+        await userEvent.click(screen.getByText('common:btn.save'))
+        // The user is there, so the list shows it, though the drawer stays open on the role that failed.
+        await waitFor(() => expect(reloadUsers).toHaveBeenCalledOnce())
+        await userEvent.click(screen.getByText('common:btn.save'))
+
+        await waitFor(() => expect(reloadUsers).toHaveBeenCalledTimes(2))
+        const userWrites = mockApiCall.mock.calls.map(([url]) => url).filter(url => url.startsWith('/users'))
+        expect(userWrites).toEqual(['/users', '/users/neo'])
+    })
+
+    it('saves the roles of a new group whose roles failed by changing the group invited', async () => {
+        const reloadGroups = vi.fn().mockResolvedValue(undefined)
+        vi.mocked(runSequentialCollectErrors).mockResolvedValueOnce([{ item: mockDesignRepo, error: new Error('Refused') }])
+        mockApiCall.mockImplementation((url: string) => {
+            if (url === '/repos') return Promise.resolve([mockDesignRepo])
+            if (url === '/admin/management/groups') return Promise.resolve(true)
+            return Promise.resolve([])
+        })
+        renderComponent({ isOpenFromParent: true, group: { name: '' }, newUser: undefined, reloadGroups })
+        await userEvent.type(within(await screen.findByTestId('edit-group-details')).getAllByRole('textbox')[0]!, 'Ops')
+
+        await userEvent.click(screen.getByText('common:btn.invite'))
+        await waitFor(() => expect(reloadGroups).toHaveBeenCalledOnce())
+        await userEvent.click(screen.getByText('common:btn.invite'))
+
+        await waitFor(() => expect(reloadGroups).toHaveBeenCalledTimes(2))
+        const bodies = mockApiCall.mock.calls
+            .filter(([url]) => url === '/admin/management/groups')
+            .map(([, params]) => new URLSearchParams(String(params?.body)).get('oldName'))
+        expect(bodies).toEqual([null, 'Ops'])
+    })
+
     it('refreshes user profile when editing current user', async () => {
         // The user being edited matches the logged-in user ('admin' from store mock)
         const user = {

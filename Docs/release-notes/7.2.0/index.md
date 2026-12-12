@@ -957,6 +957,8 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
   a message over the tag types.
 * Fixed a role of a user or group that cannot be saved being reported twice, the second time in an untranslated
   technical message.
+* Fixed a new user or group whose access rights failed to save being refused as an existing name when saved again; the
+  drawer now saves its access rights, and the list shows the new user or group at once.
 
 ### OpenL Rule Services
 

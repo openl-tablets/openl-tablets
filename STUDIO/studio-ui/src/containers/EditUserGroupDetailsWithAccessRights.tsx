@@ -136,6 +136,9 @@ export const EditUserGroupDetailsWithAccessRights: React.FC<EditUserGroupDetails
     const [saving, setSaving] = useState(false)
     // Whether the root roles of the subject were read: a group saved without them would lose the ones it has.
     const [rootRolesRead, setRootRolesRead] = useState(false)
+    // The name of the user or group this drawer has created. When its roles then fail, the next save changes it
+    // instead of creating it again, which the server refuses for a name taken.
+    const [created, setCreated] = useState<string>()
 
     const [userGroups, setUserGroups] = React.useState<string[]>([])
 
@@ -229,6 +232,7 @@ export const EditUserGroupDetailsWithAccessRights: React.FC<EditUserGroupDetails
         setSelectedProjects([])
         setUserGroups([])
         setHasErrorOnTab({})
+        setCreated(undefined)
     }
 
     const handleCloseDrawer = () => {
@@ -454,10 +458,15 @@ export const EditUserGroupDetailsWithAccessRights: React.FC<EditUserGroupDetails
         }
     ], [hasErrorOnTab, selectedRepositories, selectedProjects, designRepositories, t, token])
 
+    const reloadLists = async () => {
+        await reloadUsers?.()
+        await reloadGroups?.()
+    }
+
     const onFinish = async (values: FormValues) => {
         setSaving(true)
+        let sid
         try {
-            let sid
             if (isUser) {
                 sid = await saveUser(values as UserFormValues)
             } else {
@@ -479,13 +488,7 @@ export const EditUserGroupDetailsWithAccessRights: React.FC<EditUserGroupDetails
             }
             await saveProjectRoles(values, sid)
 
-            // Reload users and groups if necessary
-            if (reloadUsers) {
-                await reloadUsers()
-            }
-            if (reloadGroups) {
-                await reloadGroups()
-            }
+            await reloadLists()
 
             // If the edited user is the current user, refresh profile so "My Profile" and header show updated data
             if (isUser && sid && sid === userProfile?.username) {
@@ -499,6 +502,10 @@ export const EditUserGroupDetailsWithAccessRights: React.FC<EditUserGroupDetails
                 title: t('common:error'),
                 description: failureText(error),
             })
+            if (sid) {
+                // The user or group is saved even though some of its roles are not: the list shows it.
+                await reloadLists()
+            }
         } finally {
             setSaving(false)
         }
@@ -556,14 +563,15 @@ export const EditUserGroupDetailsWithAccessRights: React.FC<EditUserGroupDetails
             ...(isGroupsManagementEnabled && { groups: userGroups }),
         }
 
-        if (isNewUser) {
+        const creating = isNewUser && !created
+        if (creating) {
             updatedUser.username = userData.username
             updatedUser.internalPassword = {
                 password
             }
         }
 
-        const url = isNewUser ? '/users' : `/users/${encodeURIComponent(userData.username)}`
+        const url = creating ? '/users' : `/users/${encodeURIComponent(created ?? userData.username)}`
 
         // A refusal, such as for a user another administrator deleted meanwhile, is told over the drawer rather than
         // by an error page in place of the list.
@@ -572,7 +580,13 @@ export const EditUserGroupDetailsWithAccessRights: React.FC<EditUserGroupDetails
         // apiCall resolves to undefined when the backend rejected the request and
         // has already shown a specific notification (e.g. "username already exists").
         // Return undefined so onFinish can early-exit without duplicating the message.
-        return response ? userData.username : undefined
+        if (!response) {
+            return undefined
+        }
+        if (creating) {
+            setCreated(userData.username)
+        }
+        return created ?? userData.username
     }
 
     const saveGroup = async (values: GroupFormValues) => {
@@ -589,7 +603,9 @@ export const EditUserGroupDetailsWithAccessRights: React.FC<EditUserGroupDetails
             ...rootRoleParam('prodRole', values.deployRootRole),
         } as GroupFormValues
 
-        if (!isNewGroup) {
+        if (created) {
+            updatedGroup.oldName = created
+        } else if (!isNewGroup) {
             updatedGroup.oldName = group?.oldName || updatedGroup.name
         }
 
@@ -607,7 +623,13 @@ export const EditUserGroupDetailsWithAccessRights: React.FC<EditUserGroupDetails
             body: encodedBody,
         }, { suppressErrorPages: true })
         // See saveUser: undefined means apiCall already surfaced a specific error.
-        return response ? updatedGroup.name : undefined
+        if (!response) {
+            return undefined
+        }
+        if (isNewGroup) {
+            setCreated(updatedGroup.name)
+        }
+        return updatedGroup.name
     }
 
     return (
@@ -646,7 +668,7 @@ export const EditUserGroupDetailsWithAccessRights: React.FC<EditUserGroupDetails
                     {isUser ? (
                         <UserDetailsTab
                             externalFlags={user?.externalFlags}
-                            isNewUser={!!newUser}
+                            isNewUser={!!newUser && !created}
                             userProfile={user}
                         />
                     ) : (
