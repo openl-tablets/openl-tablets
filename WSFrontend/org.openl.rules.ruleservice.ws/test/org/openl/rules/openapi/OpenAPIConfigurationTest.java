@@ -4,6 +4,8 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 
 import java.io.IOException;
+import java.lang.ref.Reference;
+import java.lang.ref.ReferenceQueue;
 import java.lang.ref.WeakReference;
 import java.util.Set;
 import jakarta.ws.rs.POST;
@@ -21,15 +23,18 @@ class OpenAPIConfigurationTest {
 
     @Test
     void letsTheClassLoaderOfAServiceGo() throws Exception {
-        var released = generateInThrowawayClassLoader();
-        for (var i = 0; i < 100 && released.get() != null; i++) {
+        var queue = new ReferenceQueue<ClassLoader>();
+        var released = generateInThrowawayClassLoader(queue);
+        Reference<?> cleared = null;
+        for (var i = 0; i < 100 && cleared == null; i++) {
             System.gc();
-            Thread.sleep(10);
+            cleared = queue.remove(10);
         }
         assertNull(released.get(), "The OpenAPI schema of a service keeps its class loader in memory.");
     }
 
-    private static WeakReference<ClassLoader> generateInThrowawayClassLoader() throws Exception {
+    private static WeakReference<ClassLoader> generateInThrowawayClassLoader(ReferenceQueue<ClassLoader> queue)
+            throws Exception {
         var classLoader = new CopyingClassLoader(Set.of(OpenAPIConfigurationTest.class.getName(),
                 Service.class.getName(),
                 Person.class.getName()));
@@ -38,7 +43,7 @@ class OpenAPIConfigurationTest {
                 new ObjectMapper());
 
         assertNotNull(openAPI.getComponents().getSchemas().get("Person"), openAPI.toString());
-        return new WeakReference<>(classLoader);
+        return new WeakReference<>(classLoader, queue);
     }
 
     @Path("/")

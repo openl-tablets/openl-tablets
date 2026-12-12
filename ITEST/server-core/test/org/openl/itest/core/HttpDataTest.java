@@ -132,8 +132,13 @@ class HttpDataTest {
     @Test
     void anExpectedHeaderWithoutAValueStaysAbsent(@TempDir Path tempDir) throws IOException {
         var expected = tempDir.resolve("expected.resp");
-        Files.writeString(expected, "HTTP/1.1 200\r\nAccess-Control-Allow-Origin:\r\nContent-Type: text/plain\r\n\r\n"
-                + "Hello\r\n", StandardCharsets.UTF_8);
+        Files.writeString(expected, """
+                HTTP/1.1 200\r
+                Access-Control-Allow-Origin:\r
+                Content-Type: text/plain\r
+                \r
+                Hello\r
+                """, StandardCharsets.UTF_8);
         var actual = createResponse(tempDir.resolve("actual.resp"), "text/plain", "Hello");
         var resolved = HttpData.readFile(expected.toString()).resolvePlaceholders(Map.of());
 

@@ -3,6 +3,7 @@ package org.openl.rules.ruleservice.management;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.mock;
@@ -13,6 +14,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.TimeoutException;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicReference;
@@ -197,8 +200,8 @@ class ServiceManagerImplTest {
         CompletableFuture<Void> shutdown;
         try {
             shutdown = CompletableFuture.runAsync(manager::destroy);
-            Thread.sleep(200);
-            assertFalse(shutdown.isDone());
+            var running = shutdown;
+            assertThrows(TimeoutException.class, () -> running.get(200, TimeUnit.MILLISECONDS));
         } finally {
             call.unlock();
         }
