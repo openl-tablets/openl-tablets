@@ -107,14 +107,22 @@ export const useModuleCompilation = ({
     //
     // Remembered under the name of the module and the copy of the project it was compiled in, so that the
     // module switched to is answered for itself in the very render it is switched to, not for the one left -
-    // and a module come back to is still ready, whatever the report at hand carries.
-    const compiledKey = `${projectId} ${branch ?? ''} ${moduleName} ${reloadToken}`
-    const [compiledKeys, setCompiledKeys] = useState<ReadonlySet<string>>(new Set())
-    const ready = compiledKeys.has(compiledKey) || named
+    // and a module come back to is still ready, whatever the report at hand carries. Switching the branch checks
+    // another copy out and drops everything compiled from the first, so what was remembered goes with it.
+    const checkout = `${projectId} ${branch ?? ''}`
+    const compiledKey = `${checkout} ${moduleName} ${reloadToken}`
+    const [compiledKeys, setCompiledKeys] = useState<{ checkout: string, keys: ReadonlySet<string> }>(
+        { checkout, keys: new Set() })
+    if (compiledKeys.checkout !== checkout) {
+        setCompiledKeys({ checkout, keys: new Set() })
+    }
+    const ready = (compiledKeys.checkout === checkout && compiledKeys.keys.has(compiledKey)) || named
 
     useEffect(() => {
         if (named) {
-            setCompiledKeys(keys => (keys.has(compiledKey) ? keys : new Set(keys).add(compiledKey)))
+            setCompiledKeys(compiled => (compiled.keys.has(compiledKey)
+                ? compiled
+                : { checkout: compiled.checkout, keys: new Set(compiled.keys).add(compiledKey) }))
         }
     }, [named, compiledKey])
 
