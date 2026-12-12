@@ -109,6 +109,8 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
 * Saving a project of many files to a Git repository is about twice as fast.
 * The server log tells why a file, branch or OpenAPI file could not be read or written when OpenL Studio answers with a
   conflict.
+* A settings file that exists but cannot be read, such as one without read permission, is now reported in the log as a
+  warning instead of being skipped silently.
 
 ### OpenL Rule Services
 

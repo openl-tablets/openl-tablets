@@ -165,7 +165,7 @@ public class ApplicationPropertySource extends EnumerablePropertySource<Deque<Pr
         try {
             resources = new PathMatchingResourcePatternResolver().getResources(location);
         } catch (IOException e) {
-            ConfigLog.LOG.debug("!     Error: '{}'", location, e);
+            ConfigLog.LOG.warn("!     Error: '{}'", location, e);
             return;
         }
         if (CollectionUtils.isEmpty(resources)) {
@@ -194,7 +194,7 @@ public class ApplicationPropertySource extends EnumerablePropertySource<Deque<Pr
                     ConfigLog.LOG.debug("- Not exist: [{}] '{}'", location, getInfo(resource));
                 }
             } catch (Exception ex) {
-                ConfigLog.LOG.debug("!     Error: [{}] '{}'", location, getInfo(resource), ex);
+                ConfigLog.LOG.warn("!     Error: [{}] '{}'", location, getInfo(resource), ex);
             }
         }
     }
