@@ -99,6 +99,15 @@ const moduleNamesByFile = (modules: ProjectModule[] | undefined): Record<string,
 }
 
 /**
+ * The files the page goes by: the ones read before stand in for a read not asked for yet or still on its way.
+ *
+ * @param read     the files as the project page has them now
+ * @param lastRead the files as last read, if any were
+ */
+const filesShown = (read: ProjectDetailProps['files'], lastRead: FsNode[] | undefined): ProjectDetailProps['files'] =>
+    (read === undefined || read === 'loading' ? lastRead ?? read : read)
+
+/**
  * A single project's workspace: identity header, capability-driven action bar, and the Overview, Revisions,
  * Deploy Configuration and Management tabs. A file or a folder picked in the projects tree (`?file=`) is shown
  * in place of the content of a tab, with its actions.
@@ -138,7 +147,7 @@ export const ProjectDetail = ({
     if (Array.isArray(readFiles) && readFiles !== lastRead) {
         setLastRead(readFiles)
     }
-    const files = readFiles === undefined || readFiles === 'loading' ? lastRead ?? readFiles : readFiles
+    const files = filesShown(readFiles, lastRead)
     // A folder selection shows folder actions; a file selection shows its content. A virtual folder has
     // no backend node yet, but it is still a folder selection — never fetch its (missing) content.
     const selectedNode = useMemo(
