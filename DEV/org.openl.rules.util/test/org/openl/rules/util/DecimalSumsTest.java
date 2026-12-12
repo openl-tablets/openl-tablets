@@ -5,7 +5,6 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 
 import java.math.BigDecimal;
 import java.math.BigInteger;
-import java.math.MathContext;
 import java.util.Arrays;
 import java.util.Random;
 
@@ -15,7 +14,6 @@ class DecimalSumsTest {
 
     private static final double NAN = Double.NaN;
     private static final double INF = Double.POSITIVE_INFINITY;
-    private static final MathContext EXACT = new MathContext(2000);
 
     @Test
     void computeWithDecimals() {
@@ -173,7 +171,7 @@ class DecimalSumsTest {
             }
             if (count > 0 && sum.signum() != 0) {
                 assertSame(DecimalModel.snap(sum.doubleValue(), rounding), Sum.sum(values));
-                var average = sum.divide(BigDecimal.valueOf(count), EXACT).doubleValue();
+                var average = DecimalModel.quotient(sum, BigDecimal.valueOf(count));
                 assertSame(DecimalModel.snap(average, rounding / count), Avg.avg(values));
             }
             if (count > 0 && product.signum() != 0) {
