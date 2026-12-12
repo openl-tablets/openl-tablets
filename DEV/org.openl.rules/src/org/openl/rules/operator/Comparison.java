@@ -224,7 +224,7 @@ public final class Comparison {
         return x > y && (Double.isInfinite(x) || (x - y) > Math.ulp(x));
     }
 
-    public static Boolean gt(Float x, Float y) {
+    public static @Nullable Boolean gt(Float x, Float y) {
         if (x == null && y == null) {
             // Two absent values are equal to each other, so neither of them is the greater one.
             return false;
@@ -235,7 +235,7 @@ public final class Comparison {
         return null;
     }
 
-    public static Boolean gt(Double x, Double y) {
+    public static @Nullable Boolean gt(Double x, Double y) {
         if (x == null && y == null) {
             // Two absent values are equal to each other, so neither of them is the greater one.
             return false;
@@ -334,7 +334,7 @@ public final class Comparison {
         return gt(x, y);
     }
 
-    public static Boolean ge(Float x, Float y) {
+    public static @Nullable Boolean ge(Float x, Float y) {
         if (x == null && y == null) {
             return true;
         } else if (x != null && y != null) {
@@ -343,7 +343,7 @@ public final class Comparison {
         return null;
     }
 
-    public static Boolean ge(Double x, Double y) {
+    public static @Nullable Boolean ge(Double x, Double y) {
         if (x == null && y == null) {
             return true;
         } else if (x != null && y != null) {
