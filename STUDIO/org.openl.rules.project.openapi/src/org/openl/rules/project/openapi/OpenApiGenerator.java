@@ -105,7 +105,7 @@ public final class OpenApiGenerator {
                 throw new OpenApiGenerationException(
                         "An error is occurred during loading a service class '%s'.%s".formatted(
                                 serviceClassName,
-                                StringUtils.isNotBlank(e.getMessage()) ? " " + e.getMessage() : StringUtils.EMPTY));
+                                StringUtils.isNotBlank(e.getMessage()) ? " " + e.getMessage() : StringUtils.EMPTY), e);
             }
         }
 
@@ -158,7 +158,7 @@ public final class OpenApiGenerator {
             throw new OpenApiGenerationException(
                     "An error is occurred during loading or applying annotation template class '%s'.%s".formatted(
                             templateClassName,
-                            StringUtils.isNotBlank(e.getMessage()) ? " " + e.getMessage() : StringUtils.EMPTY));
+                            StringUtils.isNotBlank(e.getMessage()) ? " " + e.getMessage() : StringUtils.EMPTY), e);
         }
     }
 

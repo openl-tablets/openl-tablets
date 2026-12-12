@@ -1,6 +1,7 @@
 package org.openl.rules.project.openapi;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import java.io.IOException;
@@ -36,6 +37,17 @@ class OpenApiGeneratorServiceClassTest {
 
         assertEquals("An error is occurred during loading a service class 'org.openl.Missing'. org.openl.Missing",
                 e.getMessage());
+        assertInstanceOf(ClassNotFoundException.class, e.getCause());
+    }
+
+    @Test
+    void namesAnAnnotationTemplateClassThatIsNotFound() {
+        var e = assertThrows(OpenApiGenerationException.class,
+                () -> generate("<annotationTemplateClassName>org.openl.Missing</annotationTemplateClassName>"));
+
+        assertEquals("An error is occurred during loading or applying annotation template class 'org.openl.Missing'."
+                + " org.openl.Missing", e.getMessage());
+        assertInstanceOf(ClassNotFoundException.class, e.getCause());
     }
 
     @Test
