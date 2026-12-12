@@ -948,6 +948,7 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
   project could not move onto it; the dialog now closes and says so.
 * Fixed the found cycles and the tables of one name in the table graph unreachable by keyboard.
 * Fixed + Add Tag and the renaming of a tag value in the Tags settings unreachable by keyboard.
+* Fixed the Add User form showing the display name as required in red before anything was typed.
 
 ### OpenL Rule Services
 

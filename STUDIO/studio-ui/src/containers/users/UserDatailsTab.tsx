@@ -66,8 +66,11 @@ export const UserDetailsTab: FC<UserDetailsTabProps> = ({
         if (formatted !== null) {
             form.setFieldsValue({ displayName: formatted })
         }
-        // The form shows a failed validation next to the field; the rejection carries nothing more to report.
-        form.validateFields(['displayName']).catch(() => undefined)
+        // A name typed tells at once whether the display name is valid; a form just opened says nothing before the user
+        // types. The form shows a failed validation next to the field; the rejection carries nothing more to report.
+        if (form.isFieldsTouched(['firstName', 'lastName'])) {
+            form.validateFields(['displayName']).catch(() => undefined)
+        }
     }, [firstName, lastName])
 
     return (

@@ -43,6 +43,22 @@ describe('UserDetailsTab', () => {
         expect(onFinish).not.toHaveBeenCalled()
     })
 
+    it('tells the display name is required once a name is typed, not as a new user is opened', async () => {
+        render(
+            <Form initialValues={{ displayNameSelect: DisplayUserName.Other }}>
+                <UserDetailsTab isNewUser displayPasswordField={false} />
+            </Form>
+        )
+        await waitFor(() => expect(screen.getByLabelText('users:edit_modal.first_name')).toBeInTheDocument())
+        await new Promise(resolve => setTimeout(resolve, 50))
+
+        expect(screen.queryByText('users:edit_modal.display_name_required')).not.toBeInTheDocument()
+
+        await userEvent.type(screen.getByLabelText('users:edit_modal.first_name'), 'Jane')
+
+        expect(await screen.findByText('users:edit_modal.display_name_required')).toBeInTheDocument()
+    })
+
     it('does not require an email or a display name that an external system manages', async () => {
         const onFinish = renderUserDetails({
             emailExternal: true,
