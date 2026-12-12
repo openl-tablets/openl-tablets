@@ -135,7 +135,7 @@ the elements of an array (`ArrayCast`) included, goes through it, by `CheckedAli
 `IOpenCast.convert(from, env)`. A cast that wraps other casts, such as a chain of casts (`CastsLinkageCast`) or the
 cast of a value to an array of one element, passes the environment on to them. The same text or number passed on from rule to rule is looked up once, a mutable value,
 such as a `java.util.Date`, every time (`Cloner.isImmutable` tells the two apart). Other casts, such as the cast of an
-expression, still look the value up.
+expression, still look the value up. `ValidationHandler` looks only into the arguments whose type can hold a value of a vocabulary: the module answers that once for a type (`XlsModuleOpenClass.getVocabularyTypes()`), through the fields of a datatype, the datatypes that extend it and the datatypes those reach, so a project without vocabularies pays nothing for the check.
 
 ### Execution Mode
 

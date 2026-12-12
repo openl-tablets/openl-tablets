@@ -57,6 +57,7 @@ import org.openl.rules.lang.xls.binding.wrapper.DataOpenFieldWrapper;
 import org.openl.rules.lang.xls.binding.wrapper.WrapperLogic;
 import org.openl.rules.lang.xls.syntax.XlsModuleSyntaxNode;
 import org.openl.rules.method.ExecutableRulesMethod;
+import org.openl.rules.runtime.VocabularyTypes;
 import org.openl.rules.table.properties.DependencyTablesCheck;
 import org.openl.rules.table.properties.ITableProperties;
 import org.openl.rules.table.properties.def.PropertyDefinitions;
@@ -85,6 +86,10 @@ public class XlsModuleOpenClass extends ModuleOpenClass {
     private final IDataBase dataBase;
 
     private final boolean dispatchingValidationEnabled;
+
+    /** The types of the module whose values can hold a value of a vocabulary. */
+    @Getter
+    private final VocabularyTypes vocabularyTypes = new VocabularyTypes(this);
 
     /** The business properties the module is compiled with. */
     @Getter
