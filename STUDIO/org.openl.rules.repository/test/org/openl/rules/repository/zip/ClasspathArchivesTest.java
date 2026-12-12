@@ -21,6 +21,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Stream;
 import java.util.zip.CRC32;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipOutputStream;
@@ -28,6 +29,9 @@ import java.util.zip.ZipOutputStream;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
 import org.springframework.core.io.Resource;
 import org.springframework.core.io.support.ResourcePatternResolver;
 
@@ -177,22 +181,21 @@ class ClasspathArchivesTest {
         assertEquals(List.of("first", "second"), names);
     }
 
-    @Test
-    void jarsOfTheSameNameConflict() throws Exception {
-        var first = jarIn("a", "rules.jar");
-        var second = jarIn("b", "rules.jar");
+    @ParameterizedTest
+    @MethodSource("conflictingJars")
+    void jarsOfOneNameConflict(String firstJar, String secondJar, String conflict) throws Exception {
+        var first = jarIn("a", firstJar);
+        var second = jarIn("b", secondJar);
 
         var e = assertThrows(IllegalStateException.class, () -> listProjects(first, second));
-        assertTrue(e.getMessage().contains("conflict for the same 'rules' name"), e.getMessage());
+        assertTrue(e.getMessage().contains(conflict), e.getMessage());
     }
 
-    @Test
-    void jarsOfNamesDifferingInCaseConflict() throws Exception {
-        var first = jarIn("a", "Rules.jar");
-        var second = jarIn("b", "rules.jar");
-
-        var e = assertThrows(IllegalStateException.class, () -> listProjects(first, second));
-        assertTrue(e.getMessage().contains("conflict for the same"), e.getMessage());
+    private static Stream<Arguments> conflictingJars() {
+        return Stream.of(Arguments.of("rules.jar", "rules.jar", "conflict for the same 'rules' name"),
+                Arguments.of("Rules.jar", "rules.jar", "conflict for the same"),
+                // "\u0130" lowercases to "i" with a combining dot, the same as the second name
+                Arguments.of("\u0130.jar", "i\u0307.jar", "conflict for the same"));
     }
 
     @Test
@@ -204,16 +207,6 @@ class ClasspathArchivesTest {
                 .toList();
 
         assertEquals(List.of("I", "\u0131"), names);
-    }
-
-    @Test
-    void namesTheRepositoryTakesAsOneConflict() throws Exception {
-        // "\u0130" lowercases to "i" with a combining dot, the same as the second name
-        var first = jarIn("a", "\u0130.jar");
-        var second = jarIn("b", "i\u0307.jar");
-
-        var e = assertThrows(IllegalStateException.class, () -> listProjects(first, second));
-        assertTrue(e.getMessage().contains("conflict for the same"), e.getMessage());
     }
 
     @Test
