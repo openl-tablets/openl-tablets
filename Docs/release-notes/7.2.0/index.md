@@ -36,6 +36,7 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
   number for every element.
 * `dayDiff` and `dateDif` in days count the days of two dates several times faster.
 * `removeElement` removes many elements of a long array in one pass.
+* `contains` of an array of ranges and a value no longer creates a stream for each call.
 * A formula in a cell of an indexed condition that compares texts, whole numbers or dates for equality no longer
   makes the decision table check all its rules one by one: only the rules with a formula are checked so.
 * Decision tables run faster: a call no longer collects the fired rules into a list of objects, and a condition creates

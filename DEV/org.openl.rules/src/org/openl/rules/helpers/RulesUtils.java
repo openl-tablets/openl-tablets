@@ -745,7 +745,14 @@ public final class RulesUtils {
     }
 
     private static <R> boolean containsInRanges(R @Nullable [] array, Predicate<R> rangeContains) {
-        return array != null && Arrays.stream(array).anyMatch(range -> range != null && rangeContains.test(range));
+        if (array != null) {
+            for (var range : array) {
+                if (range != null && rangeContains.test(range)) {
+                    return true;
+                }
+            }
+        }
+        return false;
     }
 
     public static boolean contains(DoubleRange @Nullable[] array, Double elem) {
