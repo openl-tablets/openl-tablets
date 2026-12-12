@@ -976,6 +976,7 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
 * Fixed the groups of the tables tree folding back after a table was saved, the project changed or Refresh was pressed.
 * Fixed the Localization screen listing the modules the project had before another revision was opened, the project was
   synchronized or Refresh was pressed.
+* Fixed a module opened as compiled, with no compilation asked for, after switching to another branch and back.
 
 ### OpenL Rule Services
 

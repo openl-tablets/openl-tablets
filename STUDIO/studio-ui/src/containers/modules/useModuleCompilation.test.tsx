@@ -226,6 +226,34 @@ describe('useModuleCompilation', () => {
         expect(startModuleCompilation).toHaveBeenCalledTimes(3)
     })
 
+    it('waits again for a module compiled on a branch visited before, whose copy of the project is gone', async () => {
+        const push = captureUpdates()
+        const { getByTestId, rerender } = render(<Probe branch="main" />)
+        push(compiling(12, 12, 'Claims'))
+        expect(getByTestId('state')).toHaveTextContent('ready')
+
+        rerender(<Probe branch="release" />)
+        push(compiling(0, 12))
+        rerender(<Probe branch="main" />)
+        push(compiling(0, 12))
+
+        // What was compiled from the first copy is gone with it: the module is compiled again and waited for.
+        expect(getByTestId('state')).toHaveTextContent('waiting')
+        expect(startModuleCompilation).toHaveBeenCalledTimes(3)
+    })
+
+    it('keeps a module ready on another branch where it is compiled too, whatever a later report names', () => {
+        const push = captureUpdates()
+        const compiledOn = (branch: string) => ({ ...compiling(12, 12, 'Claims'), branch })
+        const { getByTestId, rerender } = render(<Probe branch="main" initial={compiledOn('main')} />)
+
+        rerender(<Probe branch="release" initial={compiledOn('release')} />)
+        push(compiling(5, 12))
+
+        expect(getByTestId('state')).toHaveTextContent('ready')
+        expect(startModuleCompilation).not.toHaveBeenCalled()
+    })
+
     it('asks once, however many statuses arrive', async () => {
         const push = captureUpdates()
         render(<Probe />)
