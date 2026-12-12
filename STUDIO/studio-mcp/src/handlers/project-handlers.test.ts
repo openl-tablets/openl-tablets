@@ -624,6 +624,23 @@ describe('project status', () => {
             + '- rules.xml modified\n- rules/New.xlsx added')
     })
 
+    it('names the first 50 changed files and counts the others, comparing only the workbooks named', async () => {
+        const files = Array.from({ length: 52 }, (_, index) => ({ path: `Rating/rules/T${index + 1}.xlsx`, type: 'modified' as const }))
+        harness.mockHttp.onGet(projectPath).reply(200, withStatus({ compileState: 'ok', pendingChanges: { total: 52, files } },
+            { revision: 'r1', path: 'Rating' }))
+        harness.mockHttp.onPost(`${projectPath}/compare`).reply(202, { id: 'c1' })
+        harness.mockHttp.onGet('/compare/c1').reply(200, { id: 'c1', identical: true, sheets: [] })
+        harness.mockHttp.onDelete('/compare/c1').reply(204)
+
+        const lines = textOf(await executeTool('project_status', { projectId, changes: true }, harness.client)).split('\n')
+
+        expect(lines.filter((line) => line.startsWith('- rules/'))).toHaveLength(50)
+        expect(lines).toContain('- rules/T50.xlsx modified')
+        expect(lines).not.toContain('- rules/T51.xlsx modified')
+        expect(lines.at(-1)).toBe('- … 2 more files: openl_repository_project_revision_changes lists them all.')
+        expect(harness.mockHttp.history.post).toHaveLength(50)
+    })
+
     it('names a message about a localization file by the file, its places from 1 and the key', async () => {
         const fixture: ProjectStatusView = {
             compileState: 'warnings',

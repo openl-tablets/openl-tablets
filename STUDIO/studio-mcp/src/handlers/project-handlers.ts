@@ -65,10 +65,16 @@ function groupedByTable(messages: Types.DetailedMessageDescription[]): AnsweredM
 type ProjectStatus = Awaited<ReturnType<OpenLClient['getProjectStatus']>>
 
 /**
- * The status with its pending changes named by their paths in the project, which the file tools take, and, when they
- * are asked for, the tables each changed workbook holds otherwise than the saved revision: the pending changes name
- * files only. Studio holds one comparison per client, so the workbooks are compared one by one; a workbook whose
- * comparison fails is named without its tables.
+ * The most changed files the status names: Studio names every one, and a project of thousands of new files, such as
+ * one created from an archive, made a status far over the size of an answer.
+ */
+const CHANGED_FILES_LISTED = 50
+
+/**
+ * The status with its first {@link CHANGED_FILES_LISTED} pending changes, named by their paths in the project, which
+ * the file tools take, and, when they are asked for, the tables each of these changed workbooks holds otherwise than
+ * the saved revision: the pending changes name files only. Studio holds one comparison per client, so the workbooks
+ * are compared one by one; a workbook whose comparison fails is named without its tables.
  */
 async function withChangedTables(
     client: OpenLClient,
@@ -81,7 +87,7 @@ async function withChangedTables(
         return status
     }
     // A pending change names its file by the path of the project in its repository, every other tool by the path in it
-    const inProject = pendingChanges.files.map((file) =>
+    const inProject = pendingChanges.files.slice(0, CHANGED_FILES_LISTED).map((file) =>
         (root && file.path.startsWith(`${root}/`) ? { ...file, path: file.path.slice(root.length + 1) } : file))
     if (!asked || !revision) {
         return { ...status, pendingChanges: { ...pendingChanges, files: inProject } }
@@ -241,7 +247,13 @@ function statusText(status: ProjectStatus, messages: AnsweredMessage[], note: st
             `Compile state: ${compileState}${counts.length ? `; ${counts.join('; ')}` : ''}.`,
             ...(version ? [version] : []),
             ...(pendingChanges?.files.length
-                ? [`Changed since the last save, ${formatCount(pendingChanges.total, 'file')}:`, ...pendingChanges.files.map(changeLine)]
+                ? [
+                    `Changed since the last save, ${formatCount(pendingChanges.total, 'file')}:`,
+                    ...pendingChanges.files.map(changeLine),
+                    ...(pendingChanges.total > pendingChanges.files.length
+                        ? [`- … ${formatCount(pendingChanges.total - pendingChanges.files.length, 'more file')}: openl_repository_project_revision_changes lists them all.`]
+                        : []),
+                ]
                 : []),
             ...(messages.length ? ['', `Messages, errors first, ${messages.length} of ${compilation?.messages?.total}:`] : []),
         ],

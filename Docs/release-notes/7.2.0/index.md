@@ -902,6 +902,8 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
   though the project was deployed.
 * Fixed the built-in MCP server following a redirect of OpenL Studio to another address with the secret of its run and
   without the credentials of the user.
+* Fixed the MCP tool openl_project_status answering every changed file, far over the size of an answer, and comparing
+  every changed workbook when a project had thousands of unsaved files.
 
 ### OpenL Rule Services
 
