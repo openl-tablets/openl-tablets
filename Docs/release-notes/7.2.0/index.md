@@ -935,6 +935,8 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
   instead of the button.
 * Fixed the Deploy dialog offering no deployment repository until the page was reloaded once their read had failed, and
   not offering one added meanwhile.
+* Fixed a message key or a language added, or a key removed, while the messages were being saved, disappearing unsaved
+  once the save ended.
 
 ### OpenL Rule Services
 

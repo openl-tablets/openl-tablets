@@ -53,4 +53,13 @@ describe('MessagesToolbar', () => {
         await userEvent.click(screen.getByTestId('localization-undo'))
         expect(onUndo).toHaveBeenCalled()
     })
+
+    it('does nothing else to the messages while they are being saved', () => {
+        toolbar({ dirty: true, canUndo: true, saving: true, onRemoveKey: vi.fn() })
+
+        expect(screen.getByTestId('localization-add-key')).toBeDisabled()
+        expect(screen.getByTestId('localization-add-language')).toBeDisabled()
+        expect(screen.getByTestId('localization-remove-key')).toBeDisabled()
+        expect(screen.getByTestId('localization-undo')).toBeDisabled()
+    })
 })

@@ -99,14 +99,14 @@ const savedKeyOf = (key: string | null, added: ReadonlySet<string>): string | nu
 
 /**
  * What the reader may do to the messages: write them in a project they may change, add keys once the default file is
- * there, as a key is added with its default text, and edit the texts while nothing is being saved, as a text written
- * meanwhile would be cleared with the saved ones.
+ * there, as a key is added with its default text, and add keys and edit the texts while nothing is being saved, as a
+ * change made meanwhile would be cleared with the saved ones.
  */
 const rightsOf = (project: Project, closed: boolean, languages: readonly BundleLanguage[] | null, saving: boolean) => {
     const canWrite = project.capabilities?.canWrite === true && !closed
     return {
         canWrite,
-        canAddKeys: canWrite && languages?.some(language => language.tag === '') === true,
+        canAddKeys: canWrite && !saving && languages?.some(language => language.tag === '') === true,
         canEdit: canWrite && !saving,
     }
 }

@@ -30,6 +30,9 @@ interface MessagesToolbarProps {
  *
  * <p>Undo takes back the last thing done to the messages, on any page, and Redo does it again, as the band over a
  * table does.
+ *
+ * <p>While the changes are being saved, nothing else is done to the messages: what is saved is taken off the list of
+ * changes once written, and a change made meanwhile would be taken off with it.
  */
 export const MessagesToolbar = ({
     dirty,
@@ -65,9 +68,9 @@ export const MessagesToolbar = ({
             {action('save', <SaveOutlined />, onSave, dirty)}
             {action('undo', <UndoOutlined />, onUndo, canUndo && !saving)}
             {action('redo', <RedoOutlined />, onRedo, canRedo && !saving)}
-            {action('add_key', <PlusOutlined />, onAddKey, canAddKey)}
-            {action('add_language', <GlobalOutlined />, onAddLanguage, canAddLanguage)}
-            {onRemoveKey !== undefined && action('remove_key', <DeleteOutlined />, onRemoveKey, true)}
+            {action('add_key', <PlusOutlined />, onAddKey, canAddKey && !saving)}
+            {action('add_language', <GlobalOutlined />, onAddLanguage, canAddLanguage && !saving)}
+            {onRemoveKey !== undefined && action('remove_key', <DeleteOutlined />, onRemoveKey, !saving)}
         </div>
     )
 }
