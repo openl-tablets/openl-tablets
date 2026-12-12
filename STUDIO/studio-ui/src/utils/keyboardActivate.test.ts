@@ -1,5 +1,5 @@
 import type React from 'react'
-import { onActivate } from 'utils/keyboardActivate'
+import { onActivate, onRowActivate } from 'utils/keyboardActivate'
 
 const keyEvent = (key: string, repeat = false): React.KeyboardEvent => {
     const preventDefault = vi.fn()
@@ -54,5 +54,34 @@ describe('onActivate', () => {
         expect(tab.preventDefault).not.toHaveBeenCalled()
         expect(arrow.preventDefault).not.toHaveBeenCalled()
         expect(letter.preventDefault).not.toHaveBeenCalled()
+    })
+})
+
+describe('onRowActivate', () => {
+    const row = {}
+    const pressed = (key: string, target: object) => {
+        const event = keyEvent(key) as React.KeyboardEvent & { preventDefault: ReturnType<typeof vi.fn> }
+        return Object.assign(event, { target, currentTarget: row })
+    }
+
+    it('picks the row on Enter or Space pressed on the row itself', () => {
+        const action = vi.fn()
+        const handler = onRowActivate(action)
+
+        handler(pressed('Enter', row))
+        handler(pressed(' ', row))
+
+        expect(action).toHaveBeenCalledTimes(2)
+    })
+
+    it('leaves a key pressed on a control inside the row to the control', () => {
+        const action = vi.fn()
+        const event = pressed('Enter', {})
+
+        onRowActivate(action)(event)
+
+        expect(action).not.toHaveBeenCalled()
+        // Not prevented, so the control is pressed as the browser presses it.
+        expect(event.preventDefault).not.toHaveBeenCalled()
     })
 })

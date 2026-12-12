@@ -1,4 +1,3 @@
-import type { KeyboardEvent } from 'react'
 import type { TFunction } from 'i18next'
 import { createStyles } from 'antd-style'
 import { ProjectStatus } from '../../constants/project'
@@ -34,14 +33,6 @@ export function deriveProjectRow(project: Project, repoInfoOf: (project: Project
             : undefined,
         date: formatDateTimeToMinute(project.modifiedAt),
         day: project.modifiedAt ? formatDate(project.modifiedAt) : null,
-    }
-}
-
-/** Activate a non-button table row from the keyboard: Enter or Space run the handler. */
-export const activateOnKey = (onActivate: () => void) => (event: KeyboardEvent) => {
-    if (event.key === 'Enter' || event.key === ' ') {
-        event.preventDefault()
-        onActivate()
     }
 }
 

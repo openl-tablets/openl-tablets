@@ -21,7 +21,6 @@ vi.mock('./CompileIndicator', () => ({ RowCompileDot: () => null }))
 vi.mock('./StatusIndicator', () => ({ StatusMark: () => null }))
 vi.mock('./ProjectRowActions', () => ({ ProjectRowActions: () => null }))
 vi.mock('./projectRow', () => ({
-    activateOnKey: () => () => {},
     // The shared branch cell decides for itself whether a project shows a branch; that rule is tested in
     // projectRow.test.tsx, against the real switcher. Here it only has to say which props it was handed.
     ProjectBranchSwitch: (props: Record<string, unknown>) => {

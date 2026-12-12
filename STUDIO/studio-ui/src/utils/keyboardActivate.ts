@@ -17,3 +17,16 @@ export const onActivate =
                 }
             }
         }
+
+/**
+ * {@link onActivate} for a row that holds controls of its own: only a key pressed while the row itself has the focus
+ * picks it. A key pressed on a control inside the row, or in a menu the control opens, is the control's own.
+ */
+export const onRowActivate = (action: () => void) => {
+    const activate = onActivate(action)
+    return (event: React.KeyboardEvent): void => {
+        if (event.target === event.currentTarget) {
+            activate(event)
+        }
+    }
+}

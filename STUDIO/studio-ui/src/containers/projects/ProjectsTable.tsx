@@ -8,7 +8,8 @@ import { RowCompileDot } from './CompileIndicator'
 import { StatusMark } from './StatusIndicator'
 import { ProjectRowActions, type ProjectListHandlers } from './ProjectRowActions'
 import type { RowBusyId } from './projectActions'
-import { deriveProjectRow, activateOnKey, hasBranch, ProjectBranchSwitch } from './projectRow'
+import { deriveProjectRow, hasBranch, ProjectBranchSwitch } from './projectRow'
+import { onRowActivate } from '../../utils/keyboardActivate'
 import { originMarkOf, originTooltip, projectOriginOf } from './projectOrigin'
 import { useSharedStyles } from './sharedStyles'
 import type { ProjectStatusUpdate } from '../../services/projectStatus'
@@ -182,7 +183,7 @@ export const ProjectsTable = ({
                             className={classes.row}
                             data-testid={`project-row-${project.id}`}
                             onClick={() => onOpen(project)}
-                            onKeyDown={activateOnKey(() => onOpen(project))}
+                            onKeyDown={onRowActivate(() => onOpen(project))}
                             tabIndex={0}
                         >
                             <td>
