@@ -27,6 +27,7 @@ import org.openl.cache.GenericKey;
 import org.openl.conf.LibrariesRegistry;
 import org.openl.domain.IDomain;
 import org.openl.ie.constrainer.IntExp;
+import org.openl.rules.operator.CastOperators;
 import org.openl.types.IMethodCaller;
 import org.openl.types.IOpenClass;
 import org.openl.types.IOpenMethod;
@@ -1300,5 +1301,16 @@ public class CastFactory implements ICastFactory {
         }
         return !fromClass.isPrimitive() && !Modifier.isFinal(fromClass.getModifiers()) && to.isInterface()
                 || !toClass.isPrimitive() && !Modifier.isFinal(toClass.getModifiers()) && from.isInterface();
+    }
+
+    /**
+     * Whether the conversion is one of the engine, which gives the same result for the same value. A conversion
+     * of another library, and the building of a compiled value, are not.
+     */
+    public static boolean isBuiltIn(IOpenCast cast) {
+        if (cast instanceof MethodBasedCast method) {
+            return method.isDeclaredIn(CastOperators.class);
+        }
+        return cast.getClass().getPackage() == IOpenCast.class.getPackage() && !(cast instanceof CompiledValueCast);
     }
 }

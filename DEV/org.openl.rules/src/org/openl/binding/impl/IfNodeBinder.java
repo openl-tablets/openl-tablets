@@ -59,11 +59,11 @@ public class IfNodeBinder extends ANodeBinder {
         type = castToWiderType.getWiderType();
         var cast1 = castToWiderType.getCast1();
         if (cast1 != null && cast1.getDistance() != CastFactory.NO_CAST_DISTANCE) {
-            thenNode = new CastNode(null, thenNode, cast1, type);
+            thenNode = ConstantFolding.cast(thenNode, cast1, type, bindingContext);
         }
         var cast2 = castToWiderType.getCast2();
         if (cast2 != null && cast2.getDistance() != CastFactory.NO_CAST_DISTANCE) {
-            elseNode = new CastNode(null, elseNode, cast2, type);
+            elseNode = ConstantFolding.cast(elseNode, cast2, type, bindingContext);
         }
         return new IfNode(node, conditionNode, thenNode, elseNode, type);
     }

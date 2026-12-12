@@ -46,6 +46,6 @@ abstract class NumberLiteralNodeBinder extends ANodeBinder {
             return boundNode;
         }
 
-        return new CastNode(null, boundNode, cast, type);
+        return ConstantFolding.cast(boundNode, cast, type, bindingContext);
     }
 }

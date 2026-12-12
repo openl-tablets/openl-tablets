@@ -3,8 +3,10 @@ package org.openl.binding.impl.cast;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 
+import org.openl.binding.impl.method.AOpenMethodDelegator;
 import org.openl.types.IMethodCaller;
 import org.openl.types.IOpenClass;
+import org.openl.types.java.JavaOpenMethod;
 
 @RequiredArgsConstructor
 final class MethodBasedCast implements IOpenCast {
@@ -16,6 +18,13 @@ final class MethodBasedCast implements IOpenCast {
     private final int distance;
     private final IOpenClass destType;
     private final Object nullObject;
+
+    /** Whether the conversion is a Java method of the given library. */
+    boolean isDeclaredIn(Class<?> library) {
+        var method = AOpenMethodDelegator.unwrap(caller.getMethod());
+        return method instanceof JavaOpenMethod javaMethod
+                && javaMethod.getJavaMethod().getDeclaringClass() == library;
+    }
 
     @Override
     public Object convert(Object from) {

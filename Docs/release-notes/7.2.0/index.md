@@ -104,6 +104,7 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
   when the module compiles, instead of on every call.
 * The constants of a multiplication, or of additions and subtractions, of whole numbers are joined: `days * 24 * 60`
   multiplies by `1440` once.
+* A constant of another type than its operation takes, such as `2` in `rate * 2`, is converted once.
 * The like, format, toString and toDate functions read a pattern written as text in the call once, when the module
   compiles, instead of on every call.
 

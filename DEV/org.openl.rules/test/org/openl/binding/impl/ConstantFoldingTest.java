@@ -21,6 +21,7 @@ import org.openl.engine.OpenLManager;
 import org.openl.exception.OpenLRuntimeException;
 import org.openl.message.OpenLMessage;
 import org.openl.source.impl.StringSourceCodeModule;
+import org.openl.types.impl.CastingMethodCaller;
 import org.openl.types.impl.CompositeMethod;
 
 /**
@@ -141,6 +142,53 @@ class ConstantFoldingTest {
         var compiled = compile(expression);
         assertEquals(List.of(), compiled.messages(), expression);
         assertEquals(false, compiled.expression() instanceof ConstantBoundNode, expression);
+    }
+
+    /** The constant is of the type the operator or the function takes, so the call converts nothing. */
+    @ParameterizedTest
+    @CsvSource(delimiterString = " | ", textBlock = """
+            x * 2            | Double     | double c = 2; x * c
+            2 * x            | Double     | double c = 2; c * x
+            y + 1            | Double     | Double c = 1.0; y + c
+            l - 5            | Long       | long c = 5; l - c
+            d * 2            | BigDecimal | BigDecimal c = 2; d * c
+            g + 1            | BigInteger | BigInteger c = 1; g + c
+            x > 0            | Double     | double c = 0; x > c
+            x * (1 + 1)      | Double     | double c = 2; x * c
+            pow(y, 2)        | Integer    | Integer c = 2; pow(y, c)
+            """)
+    void convertsAConstantToTheTypeTheCallTakes(String expression, String type, String same) {
+        var compiled = compile(expression);
+        assertEquals(List.of(), compiled.messages(), expression);
+        var call = assertInstanceOf(MethodBoundNode.class, callIn(compiled.method().getMethodBodyBoundNode()));
+        assertEquals(false, call.getMethodCaller() instanceof CastingMethodCaller, expression);
+        var constants = new ArrayList<Object>();
+        collectConstants(call, constants);
+        assertEquals(List.of(type), constants.stream().map(c -> c.getClass().getSimpleName()).toList(), expression);
+        for (var arguments : new Object[][]{ARGUMENTS, EMPTY}) {
+            assertEquals(outcome(compile(same), arguments), outcome(compiled, arguments), expression);
+        }
+    }
+
+    /** A constant whose conversion is not one of the engine, or fails, is converted by the call as before. */
+    @ParameterizedTest
+    @ValueSource(strings = {"i * x", "s + 1", "x * i"})
+    void convertsNothingElse(String expression) {
+        var compiled = compile(expression);
+        assertEquals(List.of(), compiled.messages(), expression);
+        assertEquals(compile(expression.replace(" ", "  ")).run(ARGUMENTS), compiled.run(ARGUMENTS));
+    }
+
+    private static IBoundNode callIn(IBoundNode node) {
+        if (node instanceof MethodBoundNode) {
+            return node;
+        }
+        IBoundNode call = null;
+        var children = node.getChildren();
+        for (var i = 0; children != null && i < children.length && call == null; i++) {
+            call = children[i] == null ? null : callIn(children[i]);
+        }
+        return call;
     }
 
     /** The joined constants fail on their own, but the author wrote no such operation: nothing is reported. */

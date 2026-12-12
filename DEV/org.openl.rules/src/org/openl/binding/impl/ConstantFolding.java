@@ -5,17 +5,24 @@ import java.math.BigInteger;
 import java.util.Set;
 
 import lombok.AccessLevel;
+import lombok.Getter;
 import lombok.NoArgsConstructor;
+import lombok.RequiredArgsConstructor;
+import lombok.experimental.Accessors;
 import org.apache.commons.lang3.exception.ExceptionUtils;
 import org.jspecify.annotations.Nullable;
 
 import org.openl.binding.IBindingContext;
 import org.openl.binding.IBoundNode;
+import org.openl.binding.impl.cast.CastFactory;
+import org.openl.binding.impl.cast.IOpenCast;
 import org.openl.binding.impl.method.AOpenMethodDelegator;
 import org.openl.rules.operator.Comparison;
 import org.openl.rules.operator.Operators;
 import org.openl.syntax.ISyntaxNode;
 import org.openl.types.IMethodCaller;
+import org.openl.types.IOpenClass;
+import org.openl.types.impl.CastingMethodCaller;
 import org.openl.types.java.JavaOpenMethod;
 import org.openl.util.ClassUtils;
 import org.openl.vm.SimpleRuntimeEnv;
@@ -72,6 +79,24 @@ final class ConstantFolding {
     }
 
     /**
+     * Binds a binary operator: computes it when both its operands are constants, and converts a constant operand to
+     * the type the operator takes otherwise.
+     */
+    static IBoundNode binary(ISyntaxNode node,
+                             IBoundNode left,
+                             IBoundNode right,
+                             IMethodCaller caller,
+                             IBindingContext bindingContext) {
+        var folded = fold(new BinaryOpNode(node, left, right, caller), bindingContext);
+        if (!(folded instanceof BinaryOpNode)) {
+            return folded;
+        }
+        var call = convert(caller, new IBoundNode[]{left, right}, bindingContext);
+        return call.caller() == caller ? folded
+                : new BinaryOpNode(node, call.arguments()[0], call.arguments()[1], call.caller());
+    }
+
+    /**
      * Computes a node that calls no method, such as a logical operator, when all its operands are constants.
      *
      * @return the computed constant, or the given node when it is not computed
@@ -96,6 +121,65 @@ final class ConstantFolding {
                     bindingContext);
             return node;
         }
+    }
+
+    /**
+     * Converts the constant arguments of a call to the types its method takes, so no run converts them again:
+     * in {@code rate * 2} of a {@code double} rate the {@code 2} becomes {@code 2.0}.
+     *
+     * <p>Only the built-in conversions to an immutable value are done. A conversion that fails on its constant is
+     * left to the call.
+     *
+     * @return the call with the converted arguments, or with the given ones when nothing is converted
+     */
+    static Call convert(IMethodCaller caller, IBoundNode[] arguments, IBindingContext bindingContext) {
+        var types = caller.getMethod().getSignature().getParameterTypes();
+        if (caller.getClass() != CastingMethodCaller.class || types.length != arguments.length) {
+            return new Call(caller, arguments);
+        }
+        var casting = (CastingMethodCaller) caller;
+        var converted = new boolean[arguments.length];
+        var result = arguments;
+        for (var i = 0; i < arguments.length; i++) {
+            var constant = converted(arguments[i], casting.getCast(i), types[i], bindingContext);
+            if (constant != null) {
+                result = result == arguments ? arguments.clone() : result;
+                result[i] = constant;
+                converted[i] = true;
+            }
+        }
+        return result == arguments ? new Call(caller, arguments) : new Call(casting.withConverted(converted), result);
+    }
+
+    /**
+     * Converts a value to the type its place takes: a constant now, by a conversion of the engine, and any other
+     * value when the rules run.
+     */
+    static IBoundNode cast(IBoundNode node, IOpenCast cast, IOpenClass type, IBindingContext bindingContext) {
+        var constant = converted(node, cast, type, bindingContext);
+        return constant != null ? constant : new CastNode(null, node, cast, type);
+    }
+
+    /** The constant converted by the cast, or {@code null} when it is not converted now. */
+    private static @Nullable IBoundNode converted(IBoundNode argument,
+                                                  @Nullable IOpenCast cast,
+                                                  IOpenClass type,
+                                                  IBindingContext bindingContext) {
+        if (cast == null || bindingContext.isBoundAsWritten() || !ConstantBoundNode.isConstant(argument)
+                || !CastFactory.isBuiltIn(cast)) {
+            return null;
+        }
+        Object value;
+        try {
+            value = cast.convert(ConstantBoundNode.valueOf(argument));
+        } catch (RuntimeException e) {
+            return null;
+        }
+        if (value != null && !IMMUTABLE.contains(value.getClass())) {
+            return null;
+        }
+        return argument instanceof LiteralBoundNode ? new LiteralBoundNode(argument.getSyntaxNode(), value, type)
+                : new ConstantBoundNode(argument, value, type, !bindingContext.isExecutionMode());
     }
 
     private static String reasonOf(Throwable failure) {
@@ -255,6 +339,15 @@ final class ConstantFolding {
         }
         var declaringClass = javaMethod.getJavaMethod().getDeclaringClass();
         return declaringClass == Operators.class || declaringClass == Comparison.class;
+    }
+
+    /** A method to call and the arguments to call it with. */
+    @RequiredArgsConstructor
+    @Getter
+    @Accessors(fluent = true)
+    static final class Call {
+        private final IMethodCaller caller;
+        private final IBoundNode[] arguments;
     }
 
     /** A variable with a constant added to it, subtracted from it, or the variable subtracted from the constant. */
