@@ -984,6 +984,8 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
   the server took them out of order.
 * Fixed the trace running past the chosen row, or restarting twice, when Run to here or a replay was clicked again
   before the first click took effect.
+* Fixed the connection check of the database and Active Directory settings changing an error message that holds braces,
+  such as a server address, into another text.
 
 ### OpenL Rule Services
 

@@ -1,11 +1,10 @@
 package org.openl.studio.settings.model.constraint;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.RETURNS_DEEP_STUBS;
 import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 
 import java.sql.Connection;
@@ -16,6 +15,8 @@ import java.sql.SQLException;
 import java.util.Properties;
 import java.util.logging.Logger;
 import jakarta.validation.ConstraintValidatorContext;
+import jakarta.validation.ConstraintViolation;
+import jakarta.validation.Validation;
 
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -65,28 +66,37 @@ class DBConnectionConstraintValidatorTest {
 
     @Test
     void explainsAKnownErrorOfTheDatabase() {
-        assertFalse(validator.isValid(settings("jdbc:openl-refusing:1045", "sa"), ctx));
-
-        verify(ctx).disableDefaultConstraintViolation();
-        verify(ctx).buildConstraintViolationWithTemplate(
-                "Database error: Incorrect login/password or database does not exist.");
+        assertEquals("Database error: Incorrect login/password or database does not exist.",
+                violation(settings("jdbc:openl-refusing:1045", "sa")));
     }
 
     @Test
     void givesTheMessageOfTheDriverForAnotherError() {
-        assertFalse(validator.isValid(settings("jdbc:openl-refusing:42", "sa"), ctx));
+        assertEquals("Refused with 42", violation(settings("jdbc:openl-refusing:42", "sa")));
+    }
 
-        verify(ctx).buildConstraintViolationWithTemplate("Refused with 42");
+    @Test
+    void givesTheMessageOfTheDriverAsWritten() {
+        var message = "42/{jakarta.validation.constraints.NotNull.message} ${1 + 1} \\{x\\}";
+
+        assertEquals("Refused with " + message, violation(settings("jdbc:openl-refusing:" + message, "sa")));
     }
 
     @Test
     void tellsAUrlNoDriverReads() {
-        assertFalse(validator.isValid(settings("jdbc:openl-unknown:db", "sa"), ctx));
-
-        verify(ctx).buildConstraintViolationWithTemplate(anyString());
+        assertFalse(violation(settings("jdbc:openl-unknown:db", "sa")).isBlank());
     }
 
-    /** Refuses every connection with the error code the address ends with. */
+    /** Validates the settings as Studio does and gives the message of the only violation. */
+    private static String violation(DBSettings settings) {
+        try (var factory = Validation.buildDefaultValidatorFactory()) {
+            var violations = factory.getValidator().validate(settings);
+            assertEquals(1, violations.size(), violations::toString);
+            return violations.stream().map(ConstraintViolation::getMessage).findFirst().orElseThrow();
+        }
+    }
+
+    /** Refuses every connection with the error code the address ends with, before an optional {@code /} text. */
     private static final class RefusingDriver implements Driver {
 
         private static final String PREFIX = "jdbc:openl-refusing:";
@@ -96,8 +106,9 @@ class DBConnectionConstraintValidatorTest {
             if (!acceptsURL(url)) {
                 return null;
             }
-            var code = url.substring(PREFIX.length());
-            throw new SQLException("Refused with " + code, "28000", Integer.parseInt(code));
+            var details = url.substring(PREFIX.length());
+            var code = details.split("/", 2)[0];
+            throw new SQLException("Refused with " + details, "28000", Integer.parseInt(code));
         }
 
         @Override

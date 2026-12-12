@@ -31,8 +31,7 @@ public class DBConnectionConstraintValidator implements ConstraintValidator<DBCo
             var errorMessage = Optional.of(e.getErrorCode())
                     .map(this::explainSqlError)
                     .orElseGet(e::getMessage);
-            ctx.disableDefaultConstraintViolation();
-            ctx.buildConstraintViolationWithTemplate(errorMessage).addConstraintViolation();
+            ViolationMessages.literal(ctx, errorMessage).addConstraintViolation();
             return false;
         }
     }
