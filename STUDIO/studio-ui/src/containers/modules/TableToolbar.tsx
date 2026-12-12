@@ -401,10 +401,12 @@ export const TableToolbar = ({
             {offered.map(action => {
                 const refused = readOnly && action.writes
                 const answers = refused ? undefined : answer(action)
+                // Why the action cannot be taken: the project is read-only, or the action is not there yet.
+                const notTaken = refused ? 'browser.module.read_only' : 'browser.module.planned'
                 return (
                     <Tooltip
                         key={action.key}
-                        title={answers ? undefined : t(refused ? 'browser.module.read_only' : 'browser.module.planned')}
+                        title={answers ? undefined : t(notTaken)}
                     >
                         <BandAction
                             disabled={!answers}

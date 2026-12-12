@@ -156,7 +156,7 @@ export const RowsInSight = <R extends KeyedRow>({
     const { rows, laidOut, margin, list, virtualizer, items, setFocused } = view
     const { styles, cx } = treeStyles
     const onFocus = (event: React.FocusEvent<HTMLDivElement>): void => {
-        setFocused((event.target as HTMLElement).closest('[data-rowkey]')?.getAttribute('data-rowkey') ?? null)
+        setFocused((event.target as HTMLElement).closest<HTMLElement>('[data-rowkey]')?.dataset['rowkey'] ?? null)
     }
     const onBlur = (event: React.FocusEvent<HTMLDivElement>): void => {
         if (!event.currentTarget.contains(event.relatedTarget)) {

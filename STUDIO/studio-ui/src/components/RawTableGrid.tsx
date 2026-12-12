@@ -173,7 +173,7 @@ const caseNumbersOf = (layout: TableLayout | undefined, lines: number): Map<numb
         return numbers
     }
     const given = layout.caseLines
-    const fits = given !== undefined && given.reduce((sum, caseLines) => sum + caseLines, 0) === lines
+    const fits = given?.reduce((sum, caseLines) => sum + caseLines, 0) === lines
     const spans = fits ? given : Array.from({ length: lines }, () => 1)
     let line = layout.firstDataLine
     spans.forEach((caseLines, index) => {

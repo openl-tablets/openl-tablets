@@ -117,5 +117,5 @@ export const peekProjectIndex = (): ProjectIndex | undefined =>
  */
 export const isProjectIndexStale = (): boolean => {
     const state = queryClient.getQueryState<KeptIndex>(PROJECT_INDEX_KEY)
-    return state?.data === undefined || state.data.shows !== changes || Date.now() - state.dataUpdatedAt > READ_TRUST_MS
+    return state?.data?.shows !== changes || Date.now() - state.dataUpdatedAt > READ_TRUST_MS
 }
