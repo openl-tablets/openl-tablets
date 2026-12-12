@@ -1,0 +1,82 @@
+package org.openl.rules.binding;
+
+import lombok.AccessLevel;
+import lombok.NoArgsConstructor;
+import org.jspecify.annotations.Nullable;
+
+import org.openl.binding.IBindingContext;
+import org.openl.binding.IBoundNode;
+import org.openl.binding.impl.BindHelper;
+import org.openl.binding.impl.LiteralBoundNode;
+import org.openl.binding.impl.cast.CompiledValueCast;
+import org.openl.binding.impl.method.AOpenMethodDelegator;
+import org.openl.rules.annotations.CompiledValue;
+import org.openl.types.IMethodCaller;
+import org.openl.types.IOpenClass;
+
+/**
+ * Builds the values that a call writes as constants, when the rules compile.
+ *
+ * <p>Such a value is an argument for a parameter of a type marked with {@link CompiledValue}, such as the pattern of
+ * {@code like} or of a date. One written as a constant is built once and the call keeps the built value, so no run
+ * builds it again. A constant the type does not accept fails every call: it is reported as a compilation error on the
+ * argument, and the call is left as it is.
+ *
+ * <p>An argument passed through a variable, built from parts or returned by another rule is known at runtime alone,
+ * so its value is built when the call runs.
+ *
+ * @author Yury Molchan
+ */
+@NoArgsConstructor(access = AccessLevel.PRIVATE)
+public final class CompiledArguments {
+
+    /**
+     * Replaces the constants with the values built from them and reports the invalid ones.
+     *
+     * @param caller    the method the call binds to
+     * @param arguments the bound arguments of the call
+     * @return the arguments with the built values, or the given array when no value is built
+     */
+    public static IBoundNode[] build(IMethodCaller caller, IBoundNode[] arguments, IBindingContext bindingContext) {
+        var method = caller.getMethod();
+        while (method instanceof AOpenMethodDelegator delegator) {
+            method = delegator.getDelegate();
+        }
+        var types = method.getSignature().getParameterTypes();
+        var built = arguments;
+        for (var i = 0; i < Math.min(types.length, arguments.length); i++) {
+            var value = build(arguments[i], types[i], method.getName(), bindingContext);
+            if (value != null) {
+                built = built == arguments ? arguments.clone() : built;
+                built[i] = value;
+            }
+        }
+        return built;
+    }
+
+    /** The built value, or {@code null} when the argument is no constant of a compiled value or is not valid. */
+    private static @Nullable IBoundNode build(IBoundNode argument,
+                                              IOpenClass type,
+                                              String function,
+                                              IBindingContext bindingContext) {
+        var valueType = type.getInstanceClass();
+        var compiled = valueType == null ? null : valueType.getAnnotation(CompiledValue.class);
+        if (compiled != null && argument instanceof LiteralBoundNode literal && literal.getValue() != null
+                && bindingContext.getCast(literal.getType(), type) instanceof CompiledValueCast cast) {
+            try {
+                return new LiteralBoundNode(literal.getSyntaxNode(), cast.build(literal.getValue()), type);
+            } catch (IllegalArgumentException e) {
+                var message = "%s '%s' of the function '%s' is not valid: %s."
+                        .formatted(compiled.value(), literal.getValue(), function, reasonOf(e));
+                BindHelper.processError(message, literal.getSyntaxNode(), bindingContext);
+            }
+        }
+        return null;
+    }
+
+    /** The reason as a sentence without its full stop: the message ends with one. */
+    private static String reasonOf(IllegalArgumentException e) {
+        var reason = e.getMessage() == null ? e.toString() : e.getMessage();
+        return reason.endsWith(".") ? reason.substring(0, reason.length() - 1) : reason;
+    }
+}

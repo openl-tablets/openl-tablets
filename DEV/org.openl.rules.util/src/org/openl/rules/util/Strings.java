@@ -568,7 +568,7 @@ public final class Strings {
         return switch (obj) {
             case null -> null;
             case Number number -> Numbers.toString(number);
-            case Date date -> Dates.toString(date, "yyyy-MM-dd");
+            case Date date -> Dates.toString(date, Dates.ISO);
             case Object array when array.getClass().isArray() -> arrayToString(array);
             case Object value -> value.toString();
         };
@@ -676,12 +676,9 @@ public final class Strings {
      * @param str     any String
      * @return {@code true} if the String matches given pattern
      */
-    public static boolean like(@Nullable String str, @Nullable String pattern) {
+    public static boolean like(@Nullable String str, @Nullable LikePattern pattern) {
         var text = str == null ? "" : str;
-        if (pattern == null || pattern.isEmpty()) {
-            return text.isEmpty();
-        }
-        return LikePattern.compile(pattern).matcher(text).matches();
+        return pattern == null ? text.isEmpty() : pattern.matches(text);
     }
 
     /**
@@ -791,12 +788,8 @@ public final class Strings {
      * @return formatted string
      * @see MessageFormat
      */
-    public static String format(String pattern, Object... args) {
-        if (pattern == null || isEmpty0(pattern)) {
-            return pattern;
-        }
-        var msg = new MessageFormat(pattern, Locale.US);
-        return msg.format(args);
+    public static @Nullable String format(@Nullable MessagePattern pattern, Object... args) {
+        return pattern == null ? null : pattern.format(args);
     }
 
     /**

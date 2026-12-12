@@ -5,8 +5,6 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import java.util.regex.PatternSyntaxException;
-
 import org.junit.jupiter.api.Test;
 
 /**
@@ -15,35 +13,48 @@ import org.junit.jupiter.api.Test;
 class LikePatternTest {
 
     @Test
+    void matchesAnEmptyTextOnlyWhenEmpty() {
+        assertTrue(LikePattern.of("").matches(""));
+        assertFalse(LikePattern.of("").matches("a"));
+    }
+
+    @Test
+    void isThePatternItIsWrittenAs() {
+        assertEquals("[A-D]##", LikePattern.of("[A-D]##").toString());
+        assertEquals(LikePattern.of("[A-D]##"), LikePattern.of("[A-D]##"));
+        assertEquals(LikePattern.of("[A-D]##").hashCode(), LikePattern.of("[A-D]##").hashCode());
+    }
+
+    @Test
     void compilesAValidPattern() {
-        assertTrue(LikePattern.compile("[A-D]####").matcher("B1010").matches());
+        assertTrue(LikePattern.of("[A-D]####").matches("B1010"));
     }
 
     @Test
     void matchesACaretAsItself() {
-        assertTrue(LikePattern.compile("x^2").matcher("x^2").matches());
-        assertTrue(LikePattern.compile("[^a]").matcher("^").matches());
-        assertTrue(LikePattern.compile("[^a]").matcher("a").matches());
-        assertFalse(LikePattern.compile("[^a]").matcher("b").matches());
-        assertTrue(LikePattern.compile("[!^]").matcher("b").matches());
-        assertFalse(LikePattern.compile("[!^]").matcher("^").matches());
+        assertTrue(LikePattern.of("x^2").matches("x^2"));
+        assertTrue(LikePattern.of("[^a]").matches("^"));
+        assertTrue(LikePattern.of("[^a]").matches("a"));
+        assertFalse(LikePattern.of("[^a]").matches("b"));
+        assertTrue(LikePattern.of("[!^]").matches("b"));
+        assertFalse(LikePattern.of("[!^]").matches("^"));
     }
 
     @Test
     void matchesAnAmpersandInASetAsItself() {
-        assertTrue(LikePattern.compile("[a&&b]").matcher("a").matches());
-        assertTrue(LikePattern.compile("[a&&b]").matcher("&").matches());
-        assertFalse(LikePattern.compile("[a&&b]").matcher("c").matches());
+        assertTrue(LikePattern.of("[a&&b]").matches("a"));
+        assertTrue(LikePattern.of("[a&&b]").matches("&"));
+        assertFalse(LikePattern.of("[a&&b]").matches("c"));
     }
 
     @Test
     void rejectsAReversedRange() {
-        var error = assertThrows(PatternSyntaxException.class, () -> LikePattern.compile("[a-A]"));
-        assertEquals("Illegal character range", error.getDescription());
+        var error = assertThrows(IllegalArgumentException.class, () -> LikePattern.of("[a-A]"));
+        assertEquals("Illegal character range", error.getMessage());
     }
 
     @Test
     void rejectsAnUnclosedSet() {
-        assertThrows(PatternSyntaxException.class, () -> LikePattern.compile("[ab"));
+        assertThrows(IllegalArgumentException.class, () -> LikePattern.of("[ab"));
     }
 }

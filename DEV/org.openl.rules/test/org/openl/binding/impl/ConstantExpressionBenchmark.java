@@ -9,7 +9,6 @@ import java.util.Date;
 import java.util.GregorianCalendar;
 import java.util.Locale;
 import java.util.concurrent.TimeUnit;
-import java.util.regex.Pattern;
 
 import org.openjdk.jmh.annotations.Benchmark;
 import org.openjdk.jmh.annotations.BenchmarkMode;
@@ -85,7 +84,7 @@ public class ConstantExpressionBenchmark {
     private IOpenMethod formatNumber;
     private IOpenMethod formatMessage;
 
-    private Pattern likePattern;
+    private LikePattern likePattern;
     private SimpleDateFormat dateFormat;
     private DecimalFormat numberFormat;
     private MessageFormat messageFormat;
@@ -109,7 +108,7 @@ public class ConstantExpressionBenchmark {
         formatNumber = compile(openl, "toString(x, \"%s\")".formatted(NUMBER_PATTERN));
         formatMessage = compile(openl, "format(\"%s\", text, x)".formatted(MESSAGE_PATTERN));
 
-        likePattern = LikePattern.compile(LIKE_PATTERN);
+        likePattern = LikePattern.of(LIKE_PATTERN);
         dateFormat = new SimpleDateFormat(DATE_PATTERN, Locale.US);
         dateFormat.setLenient(false);
         numberFormat = new DecimalFormat(NUMBER_PATTERN, DecimalFormatSymbols.getInstance(Locale.US));
@@ -179,7 +178,7 @@ public class ConstantExpressionBenchmark {
 
     @Benchmark
     public Object likePrecompiled() {
-        return likePattern.matcher(text).matches();
+        return likePattern.matches(text);
     }
 
     @Benchmark

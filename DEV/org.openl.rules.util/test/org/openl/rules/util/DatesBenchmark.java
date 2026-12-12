@@ -42,11 +42,11 @@ public class DatesBenchmark {
 
     @Benchmark
     public Date readDateByPattern() {
-        return Dates.toDate("2026-12-12 10:15", "yyyy-MM-dd HH:mm");
+        return Dates.toDate("2026-12-12 10:15", DatePattern.of("yyyy-MM-dd HH:mm"));
     }
 
     @Benchmark
     public String writeDateByPattern() {
-        return Dates.toString(date, "yyyy-MM-dd");
+        return Dates.toString(date, DatePattern.of("yyyy-MM-dd"));
     }
 }

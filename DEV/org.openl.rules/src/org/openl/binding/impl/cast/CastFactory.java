@@ -75,6 +75,8 @@ public class CastFactory implements ICastFactory {
 
     public static final int CAST_TO_ANY_DISTANCE = 12;
 
+    public static final int COMPILED_VALUE_CAST_DISTANCE = 14;
+
     public static final int STRING_ENUM_TO_CAST_DISTANCE = 16;
 
     public static final int PRIMITIVE_TO_NONPRIMITIVE_AUTOCAST_DISTANCE = 18;
@@ -924,7 +926,7 @@ public class CastFactory implements ICastFactory {
         if (String.class == fromClass && toClass.isEnum()) {
             return new StringToEnumCast(toClass);
         }
-        return null;
+        return CompiledValueCast.of(fromClass, toClass);
     }
 
     /**
