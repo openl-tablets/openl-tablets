@@ -244,6 +244,26 @@ export function extractApiErrorInfo(
     }
 }
 
+/** The results of `fn` for each of `items`, in their order, with at most `limit` calls running at once. */
+export async function mapLimit<T, R>(
+    items: T[],
+    limit: number,
+    fn: (item: T, index: number) => Promise<R>
+): Promise<R[]> {
+    const results = new Array<R>(items.length)
+    let next = 0
+    // Each worker takes the next item once it is done with the previous one
+    const worker = async (): Promise<void> => {
+        if (next < items.length) {
+            const i = next++
+            results[i] = await fn(items[i], i)
+            return worker()
+        }
+    }
+    await Promise.all(Array.from({ length: Math.min(limit, items.length) }, worker))
+    return results
+}
+
 /** Whether a file is an Excel workbook, which Studio reads and compares table by table. */
 export function isWorkbook(path: string): boolean {
     return /\.xls[xm]?$/i.test(path)

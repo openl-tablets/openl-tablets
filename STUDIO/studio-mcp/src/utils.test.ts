@@ -1,11 +1,13 @@
 /**
  * Unit tests for utils.ts: the redaction of secrets in error messages and in the context of a logged error, and the
- * reading of the error answers of OpenL Studio.
+ * reading of the error answers of OpenL Studio, and the bounded concurrency of a map.
  */
 
 import { describe, it, expect } from 'vitest'
+import { setTimeout as sleep } from 'node:timers/promises'
 import {
     extractApiErrorInfo,
+    mapLimit,
     sanitizeError,
     sanitizeJson,
 } from './utils.js'
@@ -107,6 +109,23 @@ describe('utils', () => {
             ['an object without a code or a message', { detail: 'x' }, 404],
         ])('keeps %s as the raw response', (_case, body, status) => {
             expect(extractApiErrorInfo(body, status)).toEqual({ rawResponse: body })
+        })
+    })
+
+    describe('mapLimit', () => {
+        it('answers in the order of the items, with at most limit calls running at once', async () => {
+            let running = 0
+            let most = 0
+            const results = await mapLimit([30, 5, 20, 1, 10, 2], 2, async (delay, index) => {
+                running++
+                most = Math.max(most, running)
+                await sleep(delay)
+                running--
+                return `${index}:${delay}`
+            })
+
+            expect(results).toEqual(['0:30', '1:5', '2:20', '3:1', '4:10', '5:2'])
+            expect(most).toBe(2)
         })
     })
 })

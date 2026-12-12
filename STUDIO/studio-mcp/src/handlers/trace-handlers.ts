@@ -22,6 +22,7 @@ import { cutText, formatCount, tableLabel } from '../text.js'
 import { reportProgress } from './wait.js'
 import type { OpenLClient } from '../client.js'
 import type * as Types from '../types.js'
+import { mapLimit } from '../utils.js'
 
 /** How often openl_resume_trace polls GET /status while the worker runs. */
 const RESUME_POLL_INTERVAL_MS = 250
@@ -54,26 +55,6 @@ const WATCH_FIELDS =
 
 /** Max concurrent lazy-value fetches when resolving steps for excludeStepValues. */
 const LAZY_RESOLVE_CONCURRENCY = 8
-
-/** Map over `items` running at most `limit` async calls at once (order preserved). */
-async function mapLimit<T, R>(
-    items: T[],
-    limit: number,
-    fn: (item: T, index: number) => Promise<R>
-): Promise<R[]> {
-    const results = new Array<R>(items.length)
-    let next = 0
-    // Each worker takes the next item once it is done with the previous one
-    const worker = async (): Promise<void> => {
-        if (next < items.length) {
-            const i = next++
-            results[i] = await fn(items[i], i)
-            return worker()
-        }
-    }
-    await Promise.all(Array.from({ length: Math.min(limit, items.length) }, worker))
-    return results
-}
 
 /**
  * Optionally thin out a frame's `steps` so an anomaly stands out among many

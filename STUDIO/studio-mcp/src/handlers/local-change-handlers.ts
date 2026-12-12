@@ -8,7 +8,11 @@ import * as schemas from '../schemas.js'
 import { fitLines, formatListOf, markdownTable } from '../markdown-list.js'
 import { formatCount } from '../text.js'
 import { registerTool, formatResult, textResult, type ToolHandlerExtra, type ToolResponse } from './common.js'
+import { mapLimit } from '../utils.js'
 import { changedTables, changedTablesIfCompared } from './comparison.js'
+
+/** How many module histories the list of every module reads at once. */
+const HISTORY_READS = 8
 
 export function registerLocalChangeHandlers(): void {
     registerTool({
@@ -30,8 +34,9 @@ export function registerLocalChangeHandlers(): void {
             const modules = module === undefined
                 ? (await client.listProjectModules(projectId)).flatMap(({ name }) => (name === undefined ? [] : [name]))
                 : [module]
-            const versions = (await Promise.all(modules.map(async (name) =>
-                (await client.getProjectLocalChanges(projectId, name)).map((change) => ({ module: name, ...change })))))
+            // A few modules at a time: a project of hundreds of modules would send Studio a request for each at once
+            const versions = (await mapLimit(modules, HISTORY_READS, async (name) =>
+                (await client.getProjectLocalChanges(projectId, name)).map((change) => ({ module: name, ...change }))))
                 .flat()
 
             // Each entry is named by the historyId openl_restore_project_local_change takes
