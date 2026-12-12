@@ -95,16 +95,14 @@ public class AuthoringRepository implements BranchRepository {
      * Stamps the author and the comment on the data, replacing the ones it was read with.
      */
     private static FileData stamp(FileData data, UserInfo author, String comment) {
-        if (data != null) {
-            data.setAuthor(author);
-            data.setComment(comment);
-        }
+        data.setAuthor(author);
+        data.setComment(comment);
         return data;
     }
 
     /** The name a commit message gives the file or the folder of the data. */
     static String nameOf(FileData data) {
-        String name = data == null ? null : data.getName();
+        var name = data.getName();
         return StringUtils.isBlank(name) ? "files" : FilePaths.name(name);
     }
 
@@ -124,7 +122,7 @@ public class AuthoringRepository implements BranchRepository {
     public FileData save(FileData folderData, Iterable<FileItem> files, ChangesetType changesetType) throws IOException {
         var user = author.get();
         files.forEach(item -> stamp(item.getData(), user, SAVE_PREFIX + nameOf(item.getData())));
-        var comment = folderData == null || StringUtils.isBlank(folderData.getComment())
+        var comment = StringUtils.isBlank(folderData.getComment())
                 ? "Update files"
                 : folderData.getComment();
         return delegate.save(stamp(folderData, user, comment), files, changesetType);

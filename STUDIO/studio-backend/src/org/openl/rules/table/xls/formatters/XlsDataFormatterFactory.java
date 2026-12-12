@@ -42,7 +42,7 @@ public final class XlsDataFormatterFactory {
      * @param cellMetaInfo meta info for the cell
      * @return found formatter
      */
-    public static IFormatter getFormatter(ICell cell, CellMetaInfo cellMetaInfo) {
+    public static @Nullable IFormatter getFormatter(ICell cell, @Nullable CellMetaInfo cellMetaInfo) {
         IFormatter formatter = null;
         IOpenClass dataType = cellMetaInfo == null ? null : cellMetaInfo.getDataType();
         if (dataType != null) {
@@ -95,7 +95,7 @@ public final class XlsDataFormatterFactory {
     }
 
     private static IFormatter getNumberFormatter(ICell cell) {
-        ICellStyle xlsStyle = cell == null ? null : cell.getStyle();
+        ICellStyle xlsStyle = cell.getStyle();
         if (xlsStyle != null) {
             short formatIndex = xlsStyle.getFormatIndex();
             var format = xlsStyle.getFormatString();
@@ -107,10 +107,10 @@ public final class XlsDataFormatterFactory {
         return new NumberFormatter(FormattersManager.DEFAULT_NUMBER_FORMAT, locale);
     }
 
-    private static IFormatter getDateFormatter(ICell cell) {
+    private static @Nullable IFormatter getDateFormatter(ICell cell) {
         IFormatter formatter = null;
 
-        ICellStyle xlsStyle = cell == null ? null : cell.getStyle();
+        ICellStyle xlsStyle = cell.getStyle();
 
         if (xlsStyle != null) {
             var format = xlsStyle.getFormatString();
