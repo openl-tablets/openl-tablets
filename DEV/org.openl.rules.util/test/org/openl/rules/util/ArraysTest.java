@@ -67,4 +67,23 @@ class ArraysTest {
         assertEquals(Number[].class, numbers.getClass());
         assertArrayEquals(new Number[]{2.5}, numbers);
     }
+
+    @Test
+    void removeElementOfALongArrayRemovesTheFirstOccurrencesOnly() {
+        var array = new String[40];
+        for (var i = 0; i < array.length; i++) {
+            array[i] = i % 4 == 0 ? null : "v" + i % 10;
+        }
+        // "v1" twice removes two of its four occurrences; "absent" removes nothing; null removes the first null
+        String[] rest = removeElement(array, "v1", "v2", "v1", "absent", null);
+
+        var expected = new java.util.ArrayList<>(java.util.Arrays.asList(array));
+        for (var element : new String[]{"v1", "v2", "v1", "absent", null}) {
+            expected.remove(element);
+        }
+        assertArrayEquals(expected.toArray(new String[0]), rest);
+        assertEquals(36, rest.length);
+        assertEquals(String[].class, rest.getClass());
+        assertEquals(40, removeElement(array, "a", "b").length);
+    }
 }

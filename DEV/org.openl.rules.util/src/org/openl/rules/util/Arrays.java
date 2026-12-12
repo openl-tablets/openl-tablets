@@ -3,6 +3,9 @@ package org.openl.rules.util;
 import java.lang.reflect.Array;
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.HashMap;
+
+import org.jspecify.annotations.Nullable;
 
 import org.openl.rules.annotations.ArrayResultType;
 import org.openl.rules.annotations.NonNullLiteral;
@@ -197,9 +200,39 @@ public final class Arrays {
         if (elements == null) {
             return array;
         }
+        if ((long) array.length * elements.length > SEARCHES_WORTH_A_MAP) {
+            return removeCounted(array, elements);
+        }
         var result = new ArrayList<>(java.util.Arrays.asList(array));
         java.util.Arrays.stream(elements).forEach(result::remove);
         return result.toArray((T[]) Array.newInstance(array.getClass().getComponentType(), 0));
+    }
+
+    /** The comparisons of a search element by element, past which the elements to remove are counted in a map. */
+    private static final int SEARCHES_WORTH_A_MAP = 64;
+
+    /**
+     * Removes the elements in one pass over the array: an element given several times removes as many of its first
+     * occurrences.
+     */
+    private static <T> T[] removeCounted(T[] array, Object[] elements) {
+        var toRemove = HashMap.<@Nullable Object, Integer>newHashMap(elements.length);
+        for (var element : elements) {
+            toRemove.merge(element, 1, Integer::sum);
+        }
+        var result = (T[]) Array.newInstance(array.getClass().getComponentType(), array.length);
+        var size = 0;
+        for (var value : array) {
+            var left = toRemove.get(value);
+            if (left == null) {
+                result[size++] = value;
+            } else if (left == 1) {
+                toRemove.remove(value);
+            } else {
+                toRemove.put(value, left - 1);
+            }
+        }
+        return java.util.Arrays.copyOf(result, size);
     }
 
     /**
