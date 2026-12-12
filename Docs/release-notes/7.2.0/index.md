@@ -904,6 +904,8 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
   without the credentials of the user.
 * Fixed the MCP tool openl_project_status answering every changed file, far over the size of an answer, and comparing
   every changed workbook when a project had thousands of unsaved files.
+* Fixed the MCP tool openl_get_test_results answering past the size of an answer when a failed test compared a large
+  expected or actual value.
 
 ### OpenL Rule Services
 

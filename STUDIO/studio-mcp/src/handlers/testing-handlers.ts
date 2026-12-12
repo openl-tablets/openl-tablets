@@ -9,6 +9,7 @@ import { cutJson } from '../json-cut.js'
 import { countLine, fitItems, hasMoreItems, markdownTable, type Column, type ListPage } from '../markdown-list.js'
 import { cutText, formatCount } from '../text.js'
 import type * as Types from '../types.js'
+import { isPlainObject } from '../utils.js'
 import { registerTool, textResult, type ToolHandlerExtra, type ToolResponse } from './common.js'
 import type { OpenLClient } from '../client.js'
 import { waitForResult, type WaitOptions } from './wait.js'
@@ -163,15 +164,18 @@ function assertionName(assertion: Types.TestAssertionExecutionResult): string {
     return assertion.description ? `${assertion.description} (${assertion.field})` : assertion.field
 }
 
-/** The failures of a test: each error, and each failed assertion with its values. */
+/** The longest text of a value of a failed assertion the table of tests shows; caseId reads the test with its values. */
+const FAILURE_TEXT = 500
+
+/** The failures of a test: each error, and each failed assertion with its values, a long value cut. */
 function failuresOf(unit: Types.TestUnitExecutionResult): string {
+    const valueText = (value: unknown): string => cutText(String(JSON.stringify(value)), FAILURE_TEXT)
     return [
         ...(unit.errors ?? []).map((error) => `error: ${error.summary}`),
         ...(unit.testAssertions ?? []).filter((assertion) => assertion.status !== 'TR_OK').map((assertion) => {
             const name = assertionName(assertion)
             const label = name ? `${name}: ` : ''
-            return `${label}expected ${JSON.stringify(assertion.expectedValue)}, `
-                + `actual ${JSON.stringify(assertion.actualValue)}`
+            return `${label}expected ${valueText(assertion.expectedValue)}, actual ${valueText(assertion.actualValue)}`
         }),
     ].join('; ')
 }
@@ -265,22 +269,32 @@ function testsOfTable(results: Types.TestsExecutionSummary, offset: number, limi
 }
 
 /**
- * One test with its inputs as JSON without indentation, whole unless they exceed half the response limit, and every
- * assertion of it: the inputs are cut as they are written, so the answer stays within the limit.
+ * One test with its inputs as JSON without indentation, and every assertion of it with its expected and actual values:
+ * the inputs and the values are each whole unless they exceed half the response limit, and are cut as they are
+ * written otherwise, so the answer stays within the limit.
  */
 function testCaseMarkdown(unit: Types.TestUnitExecutionResult): string {
     const inputs = Object.fromEntries((unit.parameters ?? []).map(({ name, value }) => [name, value]))
     const { value, cuts } = cutJson(inputs, RESPONSE_LIMITS.MAX_CHARACTERS / 2)
     const cutNote = cuts.length > 0 ? `, cut to fit: ${cuts.join('; ')}` : ''
+    const assertions = unit.testAssertions ?? []
+    const compared = cutJson(assertions.map(({ expectedValue, actualValue }) => ({ expected: expectedValue, actual: actualValue })),
+        RESPONSE_LIMITS.MAX_CHARACTERS / 2)
+    // A pair cut whole, as an assertion of hundreds, is named by the note alone
+    const valuesOf = (index: number): { expected?: unknown, actual?: unknown } => {
+        const pair = Array.isArray(compared.value) ? compared.value[index] : undefined
+        return isPlainObject(pair) ? pair : {}
+    }
     return [
         `Test ${unit.id}: ${statusOf(unit.status)}.`,
         `Inputs${cutNote}:\n\n\`\`\`json\n${JSON.stringify(value)}\n\`\`\``,
-        markdownTable(unit.testAssertions ?? [], [
-            { header: 'assertion', value: assertionName },
-            { header: 'status', value: (assertion) => statusOf(assertion.status) },
-            { header: 'expected', value: (assertion) => JSON.stringify(assertion.expectedValue) },
-            { header: 'actual', value: (assertion) => JSON.stringify(assertion.actualValue) },
+        markdownTable(assertions.map((assertion, index) => ({ assertion, ...valuesOf(index) })), [
+            { header: 'assertion', value: ({ assertion }) => assertionName(assertion) },
+            { header: 'status', value: ({ assertion }) => statusOf(assertion.status) },
+            { header: 'expected', value: ({ expected }) => JSON.stringify(expected) },
+            { header: 'actual', value: ({ actual }) => JSON.stringify(actual) },
         ]),
+        ...(compared.cuts.length > 0 ? [`Values cut to fit, by assertion from 0: ${compared.cuts.join('; ')}`] : []),
         ...(unit.errors ?? []).map((error) => `Error: ${error.summary}`),
     ].join('\n\n')
 }

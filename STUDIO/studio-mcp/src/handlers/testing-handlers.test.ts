@@ -443,6 +443,40 @@ describe('test results', () => {
         expect(text.length).toBeLessThanOrEqual(25_000)
     })
 
+    it('reads one test with assertion values over half the limit cut, naming the cuts', async () => {
+        const drivers = Array.from({ length: 2_000 }, (_, i) => ({ id: i, name: `Driver ${i}` }))
+        harness.mockHttp.onGet(`${summaryPath}/Test_calculatePremium_1234/cases/3`).reply(200, failed('3', {
+            testAssertions: [{ description: 'Drivers', expectedValue: drivers, actualValue: drivers.slice(1), status: 'TR_NEQ' }],
+        }))
+
+        const text = textOf(await executeTool('get_test_results', {
+            projectId: 'design-project1',
+            tableId: 'Test_calculatePremium_1234',
+            caseId: '3',
+        }, harness.client))
+
+        expect(text).toMatch(/\| Drivers \| failed \| \[\{"id":0,"name":"Driver 0"\},.*\] \|/)
+        expect(text).toMatch(/Values cut to fit, by assertion from 0: \[0\]\.expected \(\d+ of 2000 items from the middle\); /)
+        expect(text.length).toBeLessThanOrEqual(25_000)
+    })
+
+    it('cuts a long value of a failed assertion in the list of tests', async () => {
+        harness.mockHttp.onGet(summaryPath).reply(200, resultsPage({
+            numberOfTests: 1,
+            numberOfFailures: 1,
+            testCases: [{
+                ...testCase('Test_premium', 'Test_premium_1', 1, 1),
+                testUnits: [failed('1', {
+                    testAssertions: [{ description: 'Note', expectedValue: 'x'.repeat(600), actualValue: 'y', status: 'TR_NEQ' }],
+                })],
+            }],
+        }))
+
+        const text = textOf(await executeTool('get_test_results', { projectId: 'design-project1' }, harness.client))
+
+        expect(text).toContain(`| Note: expected "${'x'.repeat(499)}…, actual "y" |`)
+    })
+
     it('cuts a page over the limit by whole test tables and continues it (EPBDS-16807)', async () => {
         harness.mockHttp.onGet(summaryPath).reply(200, resultsPage({
             testCases: Array.from({ length: 13 }, (_, i) => ({ ...tableOfTests(3, 1_000), name: `Test_${i}` })),
