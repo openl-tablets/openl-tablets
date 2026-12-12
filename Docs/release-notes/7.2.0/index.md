@@ -897,6 +897,7 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
   to a schema the file does not declare.
 * Fixed a project staying in compilation for good, with nothing in the log, when its compilation failed with an
   unexpected error.
+* Fixed a failure to read or post the system notification leaving nothing in the server log.
 
 ### OpenL Rule Services
 
