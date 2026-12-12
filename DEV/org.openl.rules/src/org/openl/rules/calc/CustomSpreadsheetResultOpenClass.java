@@ -116,7 +116,7 @@ public class CustomSpreadsheetResultOpenClass extends ADynamicClass implements M
     @Getter
     @RequiredArgsConstructor
     private static final class GeneratedBean {
-        private final byte[] byteCode;
+        private final byte @Nullable [] byteCode;
         private final Map<String, List<IOpenField>> fieldsMap;
         private final Map<String, String> xmlNames;
     }
@@ -249,8 +249,20 @@ public class CustomSpreadsheetResultOpenClass extends ADynamicClass implements M
         return DynamicArrayAggregateInfo.aggregateInfo;
     }
 
+    /**
+     * The bytecode of the bean class generated for the type.
+     *
+     * @throws IllegalStateException when the project is not compiled with
+     *                               {@link org.openl.engine.OpenLSystemProperties#GENERATED_BYTECODE_KEPT} or the
+     *                               bean class is not generated yet
+     */
     public byte[] getBeanClassByteCode() {
-        return generatedBean.get().getByteCode().clone();
+        var bean = generatedBean.get();
+        if (bean == null || bean.getByteCode() == null) {
+            throw new IllegalStateException(
+                    "The bytecode of the bean class of '%s' is not kept.".formatted(getName()));
+        }
+        return bean.getByteCode().clone();
     }
 
     @Override
@@ -926,7 +938,7 @@ public class CustomSpreadsheetResultOpenClass extends ADynamicClass implements M
                         var bc = generateBytecode(className, beanFields);
                         getModule().getClassGenerationClassLoader().addGeneratedClass(className, bc);
 
-                        generatedBean.set(new GeneratedBean(bc,
+                        generatedBean.set(new GeneratedBean(getModule().isGeneratedBytecodeKept() ? bc : null,
                                 Collections.unmodifiableMap(fieldsMap),
                                 Collections.unmodifiableMap(names.xmlNames)));
                     } finally {

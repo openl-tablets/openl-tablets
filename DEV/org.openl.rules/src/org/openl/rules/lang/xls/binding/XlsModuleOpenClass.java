@@ -86,6 +86,9 @@ public class XlsModuleOpenClass extends ModuleOpenClass {
     private final IDataBase dataBase;
 
     private final boolean dispatchingValidationEnabled;
+    /** Whether the types of the module keep the bytecode of the classes generated for them. */
+    @Getter
+    private final boolean generatedBytecodeKept;
 
     /** The types of the module whose values can hold a value of a vocabulary. */
     @Getter
@@ -193,6 +196,8 @@ public class XlsModuleOpenClass extends ModuleOpenClass {
         this.xlsMetaInfo = xlsMetaInfo;
         this.dispatchingValidationEnabled = OpenLSystemProperties
                 .isDispatchingValidationEnabled(bindingContext.getExternalParams());
+        this.generatedBytecodeKept = OpenLSystemProperties
+                .isGeneratedBytecodeKept(bindingContext.getExternalParams());
         this.propertyModel = propertyModel(bindingContext.getExternalParams(), usingModules);
         this.propertyDefinitions = PropertyDefinitions.of(propertyModel);
         this.dispatchPlan = DispatchPlan.of(propertyModel);
