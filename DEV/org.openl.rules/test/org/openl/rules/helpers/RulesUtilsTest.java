@@ -26,6 +26,7 @@ import java.util.UUID;
 import lombok.Getter;
 import lombok.Setter;
 import org.apache.commons.lang3.ArrayUtils;
+import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
@@ -643,10 +644,17 @@ class RulesUtilsTest {
         Object copyObject(Object o);
     }
 
+    private static final Locale DEFAULT_LOCALE = Locale.getDefault();
+
     @BeforeAll
     static void init() {
         Locale.setDefault(Locale.US);
         instance = TestUtils.create(SRC, TestInterf.class);
+    }
+
+    @AfterAll
+    static void restoreLocale() {
+        Locale.setDefault(DEFAULT_LOCALE);
     }
 
     @Test
@@ -2036,7 +2044,6 @@ class RulesUtilsTest {
         int hour = 15;
         int min = 3;
         Calendar c = Calendar.getInstance();
-        Locale.setDefault(Locale.ENGLISH);
 
         c.set(year, month, date, hour, min);
 
@@ -2052,7 +2059,6 @@ class RulesUtilsTest {
         int hour = 15;
         int min = 3;
         Calendar c = Calendar.getInstance();
-        Locale.setDefault(Locale.ENGLISH);
 
         c.set(year, month, date, hour, min);
 
@@ -2063,7 +2069,6 @@ class RulesUtilsTest {
     @Test
     void testDateDiff() {
         Calendar c = Calendar.getInstance();
-        Locale.setDefault(Locale.ENGLISH);
 
         c.set(2013, 1, 25, 15, 3);
         Date date1 = c.getTime();
@@ -2076,7 +2081,6 @@ class RulesUtilsTest {
     @Test
     void testDayOfMonth() {
         Calendar c = Calendar.getInstance();
-        Locale.setDefault(Locale.ENGLISH);
 
         c.set(2013, 1, 25, 15, 3);
         Date date1 = c.getTime();
