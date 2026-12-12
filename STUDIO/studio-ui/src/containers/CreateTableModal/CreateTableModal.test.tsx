@@ -4,7 +4,10 @@ import userEvent, { type UserEvent } from '@testing-library/user-event'
 import type { Dayjs } from 'dayjs'
 import { notification } from 'antd'
 import type { MockedFunction } from 'vitest'
-import { getModuleSheets, getProjectModules, getProjectProperties } from 'services/projects'
+import { readModules } from 'services/keptReads'
+import { listModules } from 'services/modules'
+import { getModuleSheets, getProjectProperties } from 'services/projects'
+import { queryClient } from 'services/queryClient'
 import { createTable, getProjectTables, getProjectTypes } from 'services/tables'
 import type { CreateTableRequest, ProjectProperty, ProjectTable, ProjectType } from 'types/tables'
 import { property } from '../tableModals/propertyFixture'
@@ -13,8 +16,12 @@ import { CreateTableModal } from './CreateTableModal'
 import type { CreateTableModalDetail } from './tableDraft'
 import { SIMPLE_TYPES } from './tableSkeletons'
 
+vi.mock('services/modules', async importOriginal => ({
+    ...await importOriginal<typeof import('services/modules')>(),
+    listModules: vi.fn(),
+}))
+
 vi.mock('services/projects', () => ({
-    getProjectModules: vi.fn(),
     getProjectProperties: vi.fn(),
     getModuleSheets: vi.fn(),
 }))
@@ -236,7 +243,7 @@ const projectProperties: ProjectProperty[] = [
     }),
 ]
 
-const mockGetModules = getProjectModules as MockedFunction<typeof getProjectModules>
+const mockGetModules = listModules as MockedFunction<typeof listModules>
 const mockGetTables = getProjectTables as MockedFunction<typeof getProjectTables>
 const mockGetTypes = getProjectTypes as MockedFunction<typeof getProjectTypes>
 const mockGetProperties = getProjectProperties as MockedFunction<typeof getProjectProperties>
@@ -266,6 +273,7 @@ const enterTableName = (user: UserEvent, name = 'NewTable') =>
 describe('CreateTableModal', () => {
     beforeEach(() => {
         vi.clearAllMocks()
+        queryClient.clear()
         mockGetModules.mockResolvedValue([
             { name: 'Main', path: 'rules/Main.xlsx' },
             { name: 'Pricing', path: 'rules/Pricing.xlsx' },
@@ -948,6 +956,15 @@ describe('CreateTableModal', () => {
             .toEqual(['Customer', 'Address', 'Policy'])
         expect(mockGetTypes).toHaveBeenCalledTimes(1)
     })
+    it('lists the modules the editor read on the branch without asking for them again', async () => {
+        await readModules('project-id', 'main')
+        render(<CreateTableModal />)
+        await openModal({ branch: 'main', currentModuleName: 'Pricing' })
+
+        await waitFor(() => expect(screen.getByTestId('create-table-module')).toHaveValue('Pricing'))
+        expect(mockGetModules).toHaveBeenCalledTimes(1)
+    })
+
     it('creates the first module when the project has no modules', async () => {
         mockGetModules.mockResolvedValueOnce([])
         const user = userEvent.setup({ delay: null })

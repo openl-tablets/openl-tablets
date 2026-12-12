@@ -3,14 +3,21 @@ import { act, fireEvent, render, screen, waitFor, within } from '@testing-librar
 import type { Dayjs } from 'dayjs'
 import userEvent from '@testing-library/user-event'
 import type { MockedFunction } from 'vitest'
-import { getModuleSheets, getProjectModules, getProjectProperties } from 'services/projects'
+import { readModules } from 'services/keptReads'
+import { listModules } from 'services/modules'
+import { getModuleSheets, getProjectProperties } from 'services/projects'
+import { queryClient } from 'services/queryClient'
 import { copyTable, getTableCopyInfo } from 'services/tables'
 import type { TableCopyInfo } from 'types/tables'
 import { property } from '../tableModals/propertyFixture'
 import { CopyTableModal, type CopyTableModalDetail } from './CopyTableModal'
 
+vi.mock('services/modules', async importOriginal => ({
+    ...await importOriginal<typeof import('services/modules')>(),
+    listModules: vi.fn(),
+}))
+
 vi.mock('services/projects', () => ({
-    getProjectModules: vi.fn(),
     getModuleSheets: vi.fn(),
     getProjectProperties: vi.fn(),
 }))
@@ -171,7 +178,7 @@ const sourceInfo: TableCopyInfo = {
 }
 
 const mockGetInfo = getTableCopyInfo as MockedFunction<typeof getTableCopyInfo>
-const mockGetModules = getProjectModules as MockedFunction<typeof getProjectModules>
+const mockGetModules = listModules as MockedFunction<typeof listModules>
 const mockGetProperties = getProjectProperties as MockedFunction<typeof getProjectProperties>
 const mockGetSheets = getModuleSheets as MockedFunction<typeof getModuleSheets>
 const mockCopy = copyTable as MockedFunction<typeof copyTable>
@@ -195,6 +202,7 @@ const openModal = async (overrides: Partial<CopyTableModalDetail> = {}) => {
 describe('CopyTableModal', () => {
     beforeEach(() => {
         vi.clearAllMocks()
+        queryClient.clear()
         mockGetInfo.mockResolvedValue(sourceInfo)
         mockGetModules.mockResolvedValue([
             { name: 'Main', path: 'rules/Main.xlsx' },
@@ -229,6 +237,15 @@ describe('CopyTableModal', () => {
             kind: 'Rules',
             name: 'EligibilityCopy',
         })
+    })
+
+    it('lists the modules the editor read on the branch without asking for them again', async () => {
+        await readModules('project-id', 'main')
+        render(<CopyTableModal />)
+        await openModal({ branch: 'main', currentModuleName: 'Pricing' })
+
+        await waitFor(() => expect(screen.getByTestId('copy-table-module')).toHaveValue('Pricing'))
+        expect(mockGetModules).toHaveBeenCalledTimes(1)
     })
 
     it('prefills a date property with the date the source declares', async () => {

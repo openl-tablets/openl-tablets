@@ -54,6 +54,8 @@ export const ENVIRONMENT_KEY_OPTIONS = asOptions(ENVIRONMENT_KEYS)
 
 export interface CreateTableModalDetail {
     projectId: string
+    /** The branch the project stands on: the modules the editor read on it answer the dialog's list. */
+    branch?: string | null | undefined
     currentModuleName?: string
     sourceTableId?: string
     onSuccess?: (table: SummaryTable, moduleName: string) => void

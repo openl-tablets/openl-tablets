@@ -116,6 +116,8 @@ const ACTIONS: TableAction[] = [
 
 interface TableToolbarProps {
     projectId: string
+    /** The branch the project stands on, which the dialogs opened from here read the modules of. */
+    branch?: string | null | undefined
     moduleName: string
     table: ModuleTable
     /** Whether every module is compiled, since a test covering this table may be written in another one. */
@@ -163,6 +165,7 @@ interface TableToolbarProps {
  */
 export const TableToolbar = ({
     projectId,
+    branch,
     moduleName,
     table,
     projectCompiled = false,
@@ -252,6 +255,7 @@ export const TableToolbar = ({
     const openDialog = (event: string) => window.dispatchEvent(new CustomEvent(event, {
         detail: {
             projectId,
+            branch,
             currentModuleName: moduleName,
             currentSheetName: table.sheet,
             sourceTableId: table.id,
