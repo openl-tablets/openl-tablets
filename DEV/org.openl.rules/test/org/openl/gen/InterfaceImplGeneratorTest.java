@@ -189,9 +189,7 @@ class InterfaceImplGeneratorTest {
             String className = builder.getBeanName();
             return ClassLoaderUtils.defineClass(className, byteCode, simpleClassLoader);
         } catch (Exception e) {
-            e.printStackTrace();
-            fail();
-            return null;
+            return fail(e);
         } finally {
             Thread.currentThread().setContextClassLoader(oldClassLoader);
         }
