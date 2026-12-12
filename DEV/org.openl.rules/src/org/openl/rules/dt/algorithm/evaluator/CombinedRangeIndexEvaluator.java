@@ -60,8 +60,9 @@ public class CombinedRangeIndexEvaluator extends ARangeIndexEvaluator {
         while (it.hasNext()) {
             var ruleN = it.nextInt();
             nextNodeBuilder.addRule(ruleN);
-            var origVal = condition.getParamValue(0, ruleN);
-            origVal = conditionCasts.castToInputType(origVal);
+            // a rule with a formula has no bound to index: it passes, and the expression checks it
+            var origVal = condition.hasFormula(ruleN) ? null
+                    : conditionCasts.castToInputType(condition.getParamValue(0, ruleN));
             if (origVal == null) {
                 emptyRulesBuilder.addRule(ruleN);
                 continue;
@@ -83,8 +84,8 @@ public class CombinedRangeIndexEvaluator extends ARangeIndexEvaluator {
         final int paramN = nparams == 2 ? 1 : 0;
         while (it.hasNext()) {
             var ruleN = it.nextInt();
-            var origVal = condition.getParamValue(paramN, ruleN);
-            origVal = conditionCasts.castToInputType(origVal);
+            var origVal = condition.hasFormula(ruleN) ? null
+                    : conditionCasts.castToInputType(condition.getParamValue(paramN, ruleN));
             if (origVal == null) {
                 emptyRulesBuilder.addRule(ruleN);
                 continue;

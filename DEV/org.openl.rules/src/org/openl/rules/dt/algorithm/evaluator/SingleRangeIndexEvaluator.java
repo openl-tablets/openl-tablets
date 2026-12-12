@@ -30,7 +30,7 @@ public class SingleRangeIndexEvaluator extends ARangeIndexEvaluator {
         while (it.hasNext()) {
             var ruleN = it.nextInt();
             nextNodeBuilder.addRule(ruleN);
-            if (condition.isEmpty(ruleN)) {
+            if (condition.hasNoValue(ruleN)) {
                 emptyRulesBuilder.addRule(ruleN);
                 continue;
             }
