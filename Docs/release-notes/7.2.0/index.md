@@ -347,6 +347,7 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
   class failed, naming the table instead of the datatype and hiding the reason.
 * Fixed the startup information log reporting more elements than shown for a list of exactly 10 items or listing 51
   entries of a map it says it cut at 50.
+* Fixed the startup information log with `OPENL_INFO=all` listing no libraries for the application class loader.
 
 ### Server Locale and Charset
 
