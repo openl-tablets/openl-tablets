@@ -230,4 +230,23 @@ class NumbersTest {
         var reallyBigValue = 85070590000000000000000000000000000000f;
         assertEquals("85070590000000000000000000000000000000", Numbers.toString(reallyBigValue));
     }
+
+    @Test
+    void theTextOfAFloatingPointNumberIsTheTextOfItsDecimal() {
+        var random = new java.util.SplittableRandom(3);
+        for (var i = 0; i < 20_000; i++) {
+            // Whole numbers, fractions, and numbers Java writes with an exponent
+            var scale = Math.pow(10, random.nextInt(-8, 12));
+            var number = i % 3 == 0 ? random.nextInt(-5000, 5000) * scale : random.nextDouble(-1, 1) * scale;
+            var expected = new java.math.BigDecimal(Double.toString(number)).stripTrailingZeros().toPlainString();
+            assertEquals(expected, Numbers.toString(number));
+            var single = (float) number;
+            assertEquals(new java.math.BigDecimal(Float.toString(single)).stripTrailingZeros().toPlainString(),
+                    Numbers.toString(single));
+        }
+        assertEquals("0", Numbers.toString(-0.0));
+        assertEquals("0", Numbers.toString(0.0f));
+        assertEquals("10000000", Numbers.toString(1.0E7));
+        assertEquals("0.0001", Numbers.toString(1.0E-4));
+    }
 }
