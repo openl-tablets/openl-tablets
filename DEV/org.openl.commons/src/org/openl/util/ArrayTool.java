@@ -2,7 +2,9 @@ package org.openl.util;
 
 import java.lang.reflect.Array;
 import java.util.Arrays;
+import java.util.HashSet;
 import java.util.Objects;
+import java.util.Set;
 
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
@@ -12,6 +14,9 @@ import org.jspecify.annotations.Nullable;
 public final class ArrayTool {
 
     public static final Object[] ZERO_OBJECT = {};
+
+    /** The most comparisons of two arrays, element by element, that cost less than a set of the elements. */
+    private static final int LINEAR_SEARCH_LIMIT = 64;
 
     public static boolean contains(@Nullable Object array, Object test) {
         if (array == null) {
@@ -45,6 +50,40 @@ public final class ArrayTool {
     }
 
     /**
+     * Whether the array holds each element of the tested one, compared as {@link Objects#equals} compares the
+     * elements, a primitive as its wrapper.
+     *
+     * <p>Only for arrays of primitives and of texts: their {@code hashCode} agrees with their {@code equals}.
+     */
+    private static boolean containsEach(Object array, Object tested) {
+        var count = Array.getLength(tested);
+        var elements = elementsOf(array, count);
+        for (var i = 0; i < count; i++) {
+            var element = ArrayElements.get(tested, i);
+            if (elements == null ? !contains(array, element) : !elements.contains(element)) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    /**
+     * The elements of the array as a set, to look many values up in a long array without reading it for each of
+     * them, or {@code null} when reading the array is cheaper than making the set.
+     */
+    private static @Nullable Set<@Nullable Object> elementsOf(Object array, int lookups) {
+        var size = Array.getLength(array);
+        if ((long) size * lookups <= LINEAR_SEARCH_LIMIT) {
+            return null;
+        }
+        Set<@Nullable Object> elements = HashSet.newHashSet(size);
+        for (var i = 0; i < size; i++) {
+            elements.add(ArrayElements.get(array, i));
+        }
+        return elements;
+    }
+
+    /**
      * Checks that array is not empty.
      * <p>
      * Used the following rules for checking: isEmpty (null) -> true; isEmpty (new Object[] {}) -> true; isEmpty (new
@@ -64,111 +103,39 @@ public final class ArrayTool {
     }
 
     public static boolean containsAll(int @Nullable[] ary1, int @Nullable[] ary2) {
-        if (ary1 == null || ary2 == null) {
-            return false;
-        }
-        for (int arrayElement : ary2) {
-            if (!contains(ary1, arrayElement)) {
-                return false;
-            }
-        }
-        return true;
+        return ary1 != null && ary2 != null && containsEach(ary1, ary2);
     }
 
     public static boolean containsAll(byte @Nullable[] ary1, byte @Nullable[] ary2) {
-        if (ary1 == null || ary2 == null) {
-            return false;
-        }
-        for (byte arrayElement : ary2) {
-            if (!contains(ary1, arrayElement)) {
-                return false;
-            }
-        }
-        return true;
+        return ary1 != null && ary2 != null && containsEach(ary1, ary2);
     }
 
     public static boolean containsAll(short @Nullable[] ary1, short @Nullable[] ary2) {
-        if (ary1 == null || ary2 == null) {
-            return false;
-        }
-        for (short arrayElement : ary2) {
-            if (!contains(ary1, arrayElement)) {
-                return false;
-            }
-        }
-        return true;
+        return ary1 != null && ary2 != null && containsEach(ary1, ary2);
     }
 
     public static boolean containsAll(long @Nullable[] ary1, long @Nullable[] ary2) {
-        if (ary1 == null || ary2 == null) {
-            return false;
-        }
-        for (long arrayElement : ary2) {
-            if (!contains(ary1, arrayElement)) {
-                return false;
-            }
-        }
-        return true;
+        return ary1 != null && ary2 != null && containsEach(ary1, ary2);
     }
 
     public static boolean containsAll(char @Nullable[] ary1, char @Nullable[] ary2) {
-        if (ary1 == null || ary2 == null) {
-            return false;
-        }
-        for (char arrayElement : ary2) {
-            if (!contains(ary1, arrayElement)) {
-                return false;
-            }
-        }
-        return true;
+        return ary1 != null && ary2 != null && containsEach(ary1, ary2);
     }
 
     public static boolean containsAll(float @Nullable[] ary1, float @Nullable[] ary2) {
-        if (ary1 == null || ary2 == null) {
-            return false;
-        }
-        for (float arrayElement : ary2) {
-            if (!contains(ary1, arrayElement)) {
-                return false;
-            }
-        }
-        return true;
+        return ary1 != null && ary2 != null && containsEach(ary1, ary2);
     }
 
     public static boolean containsAll(String @Nullable[] ary1, String @Nullable[] ary2) {
-        if (ary1 == null || ary2 == null) {
-            return false;
-        }
-        for (String arrayElement : ary2) {
-            if (!contains(ary1, arrayElement)) {
-                return false;
-            }
-        }
-        return true;
+        return ary1 != null && ary2 != null && containsEach(ary1, ary2);
     }
 
     public static boolean containsAll(double @Nullable[] ary1, double @Nullable[] ary2) {
-        if (ary1 == null || ary2 == null) {
-            return false;
-        }
-        for (double arrayElement : ary2) {
-            if (!contains(ary1, arrayElement)) {
-                return false;
-            }
-        }
-        return true;
+        return ary1 != null && ary2 != null && containsEach(ary1, ary2);
     }
 
     public static boolean containsAll(boolean @Nullable[] ary1, boolean @Nullable[] ary2) {
-        if (ary1 == null || ary2 == null) {
-            return false;
-        }
-        for (boolean arrayElement : ary2) {
-            if (!contains(ary1, arrayElement)) {
-                return false;
-            }
-        }
-        return true;
+        return ary1 != null && ary2 != null && containsEach(ary1, ary2);
     }
 
     // Rules reach it through RulesUtils.intersection, where a null array gives a null result.
@@ -177,7 +144,10 @@ public final class ArrayTool {
         if (ary1 == null || ary2 == null) {
             return null;
         }
-        return Arrays.stream(ary2).filter(s -> contains(ary1, s)).toArray(String[]::new);
+        var elements = elementsOf(ary1, ary2.length);
+        return Arrays.stream(ary2)
+                .filter(s -> elements == null ? contains(ary1, s) : elements.contains(s))
+                .toArray(String[]::new);
     }
 
     /**

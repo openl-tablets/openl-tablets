@@ -28,6 +28,7 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
 * A rule called through the Java interface of a project starts faster on every call.
 * A Method table whose body ends with a `return` of a value runs several times faster.
 * Rules read and write the fields of Java classes several times faster.
+* `contains` of two arrays and `intersection` look long arrays up many times faster.
 * Decision tables run faster: a call no longer collects the fired rules into a list of objects, and a condition creates
   no extra object for a cell without a formula.
 * Reading dates written in cells and default values takes less time.
