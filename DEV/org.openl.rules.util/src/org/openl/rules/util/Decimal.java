@@ -160,7 +160,7 @@ final class Decimal {
     private static int scale(double x) {
         for (var s = 0; s <= SCALED_DIGITS; s++) {
             var m = Math.rint(x * POW10[s]);
-            if (!(Math.abs(m) < MAX_SCALED)) {
+            if (Double.isNaN(m) || Math.abs(m) >= MAX_SCALED) {
                 return -1;
             }
             if (m / POW10[s] == x) {
