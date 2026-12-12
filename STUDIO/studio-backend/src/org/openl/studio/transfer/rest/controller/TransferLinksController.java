@@ -77,10 +77,11 @@ public class TransferLinksController {
             case ARCHIVE -> new TransferOperation.Download(projectId, request.path(), request.branch(),
                     request.version(), true);
             case CONFLICT_VERSION -> {
-                if (request.side() == null) {
+                var side = request.side();
+                if (side == null) {
                     throw new BadRequestException("transfer.link.side.message");
                 }
-                yield new TransferOperation.ConflictVersion(projectId, request.path(), request.side());
+                yield new TransferOperation.ConflictVersion(projectId, request.path(), side);
             }
             case UPLOAD -> TransferOperation.Upload.builder()
                     .projectId(projectId)

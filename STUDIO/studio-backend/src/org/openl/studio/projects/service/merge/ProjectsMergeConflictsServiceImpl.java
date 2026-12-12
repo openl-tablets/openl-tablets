@@ -872,11 +872,12 @@ public class ProjectsMergeConflictsServiceImpl implements ProjectsMergeConflicts
      * Declares the modules of the resolved workbooks again in the descriptors of their projects, in a commit of
      * its own on the branch the resolution was committed to.
      *
+     * @param branch the branch the resolution was committed to, {@code null} when the repository has no branches
      * @return the descriptors written, or {@code null} when none needed it or the save told no revision of them
      */
     private @Nullable SavedDescriptors updateRulesXmlFiles(MergeConflictInfo mergeConflictInfo,
                                                            Map<String, List<Module>> modulesToAppend,
-                                                           String branch,
+                                                           @Nullable String branch,
                                                            String mergeMessage) throws IOException {
         if (modulesToAppend.isEmpty()) {
             return null;

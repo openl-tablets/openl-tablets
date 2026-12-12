@@ -76,7 +76,7 @@ public abstract class ExecutableTableReader<T extends ExecutableView, R extends 
      * <p>A view keys the value of a column by its title, so two columns titled alike would read as one value, and
      * a write would put that value in both. Such a table is read as a grid instead.
      */
-    protected static boolean hasDistinctTitles(List<? extends @Nullable String> titles) {
+    protected static boolean hasDistinctTitles(List<@Nullable String> titles) {
         return new HashSet<>(titles).size() == titles.size();
     }
 
