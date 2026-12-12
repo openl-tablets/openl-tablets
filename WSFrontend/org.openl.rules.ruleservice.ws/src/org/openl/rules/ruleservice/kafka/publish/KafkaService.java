@@ -78,8 +78,8 @@ public final class KafkaService implements Runnable {
     private final String requestIdHeaderKey;
     @Getter
     private final String inTopic;
-    private final String outTopic;
-    private final String dltTopic;
+    private final @Nullable String outTopic;
+    private final @Nullable String dltTopic;
     private final Map<TopicPartition, OffsetAndMetadata> currentOffsets = new HashMap<>();
     private final KafkaProducer<String, Object> producer;
     private final KafkaProducer<String, byte[]> dltProducer;
@@ -97,8 +97,8 @@ public final class KafkaService implements Runnable {
     KafkaService(OpenLService service,
                  String requestIdHeaderKey,
                  String inTopic,
-                 String outTopic,
-                 String dltTopic,
+                 @Nullable String outTopic,
+                 @Nullable String dltTopic,
                  KafkaConsumer<String, RequestMessage> consumer,
                  KafkaProducer<String, Object> producer,
                  KafkaProducer<String, byte[]> dltProducer,
@@ -136,24 +136,26 @@ public final class KafkaService implements Runnable {
         return storageEnabled;
     }
 
-    public String getOutTopic(ConsumerRecord<?, ?> consumerRecord) {
-        var header = consumerRecord.headers().lastHeader(KafkaHeaders.REPLY_TOPIC);
-        if (header != null && header.value() != null) {
-            return new String(header.value(), StandardCharsets.UTF_8);
-        }
-        return outTopic;
+    public @Nullable String getOutTopic(ConsumerRecord<?, ?> consumerRecord) {
+        var topic = headerValue(consumerRecord, KafkaHeaders.REPLY_TOPIC);
+        return topic != null ? topic : outTopic;
     }
 
-    public String getDltTopic(ConsumerRecord<?, ?> consumerRecord) {
-        var header = consumerRecord.headers().lastHeader(KafkaHeaders.REPLY_DLT_TOPIC);
-        if (header != null && header.value() != null) {
-            return new String(header.value(), StandardCharsets.UTF_8);
+    public @Nullable String getDltTopic(ConsumerRecord<?, ?> consumerRecord) {
+        var topic = headerValue(consumerRecord, KafkaHeaders.REPLY_DLT_TOPIC);
+        if (topic == null) {
+            topic = headerValue(consumerRecord, KafkaHeaders.REPLY_TOPIC);
         }
-        header = consumerRecord.headers().lastHeader(KafkaHeaders.REPLY_TOPIC);
-        if (header != null && header.value() != null) {
-            return new String(header.value(), StandardCharsets.UTF_8);
-        }
-        return dltTopic;
+        return topic != null ? topic : dltTopic;
+    }
+
+    /**
+     * Returns the value of the last header of the given key, or {@code null} when the record has no such header or
+     * the header has no value.
+     */
+    private static @Nullable String headerValue(ConsumerRecord<?, ?> consumerRecord, String key) {
+        var header = consumerRecord.headers().lastHeader(key);
+        return header == null || header.value() == null ? null : new String(header.value(), StandardCharsets.UTF_8);
     }
 
     /**
@@ -305,15 +307,8 @@ public final class KafkaService implements Runnable {
      * Returns the request id from the message header, or a new random id when the header is blank.
      */
     private String resolveRequestIdHeader(ConsumerRecord<String, RequestMessage> consumerRecord) {
-        String requestIdHeader = null;
-        var idHeader = consumerRecord.headers().lastHeader(requestIdHeaderKey);
-        if (idHeader != null) {
-            requestIdHeader = new String(idHeader.value(), StandardCharsets.UTF_8);
-        }
-        if (StringUtils.isBlank(requestIdHeader)) {
-            requestIdHeader = UUID.randomUUID().toString();
-        }
-        return requestIdHeader;
+        var requestIdHeader = headerValue(consumerRecord, requestIdHeaderKey);
+        return StringUtils.isBlank(requestIdHeader) ? UUID.randomUUID().toString() : requestIdHeader;
     }
 
     /**
@@ -327,20 +322,10 @@ public final class KafkaService implements Runnable {
                             @Nullable String requestIdHeader) throws Exception {
         var result = requestMessage.getMethod()
                 .invoke(service.getServiceBean(), requestMessage.getParameters());
-        var header = consumerRecord.headers().lastHeader(KafkaHeaders.REPLY_PARTITION);
-        ProducerRecord<String, Object> producerRecord;
-        if (header == null) {
-            producerRecord = new ProducerRecord<>(outputTopic,
-                    consumerRecord.key(),
-                    result);
-        } else {
-            Integer partition = Integer
-                    .parseInt(new String(header.value(), StandardCharsets.UTF_8));
-            producerRecord = new ProducerRecord<>(outputTopic,
-                    partition,
-                    consumerRecord.key(),
-                    result);
-        }
+        var producerRecord = new ProducerRecord<>(outputTopic,
+                partition(consumerRecord, KafkaHeaders.REPLY_PARTITION),
+                consumerRecord.key(),
+                result);
         if (requestIdHeader != null) {
             producerRecord.headers().add(requestIdHeaderKey, requestIdHeader.getBytes(StandardCharsets.UTF_8));
         }
@@ -478,19 +463,10 @@ public final class KafkaService implements Runnable {
             if (requestIdHeader != null) {
                 consumerRecord.headers().add(requestIdHeaderKey, requestIdHeader.getBytes(StandardCharsets.UTF_8));
             }
-            ProducerRecord<String, byte[]> dltRecord;
-            var header = consumerRecord.headers().lastHeader(KafkaHeaders.REPLY_DLT_PARTITION);
-            if (header == null) {
-                dltRecord = new ProducerRecord<>(recordDltTopic,
-                        consumerRecord.key(),
-                        rawData(consumerRecord));
-            } else {
-                Integer partition = Integer.parseInt(new String(header.value(), StandardCharsets.UTF_8));
-                dltRecord = new ProducerRecord<>(recordDltTopic,
-                        partition,
-                        consumerRecord.key(),
-                        rawData(consumerRecord));
-            }
+            var dltRecord = new ProducerRecord<>(recordDltTopic,
+                    partition(consumerRecord, KafkaHeaders.REPLY_DLT_PARTITION),
+                    consumerRecord.key(),
+                    rawData(consumerRecord));
             forwardHeadersToDlt(consumerRecord, dltRecord);
             setDltHeaders(consumerRecord, e, dltRecord);
             if (storeLogData != null) {
@@ -510,6 +486,14 @@ public final class KafkaService implements Runnable {
                         payload(consumerRecord), e1);
             }
         }
+    }
+
+    /**
+     * Returns the partition the given header names, or {@code null} to let the producer choose it.
+     */
+    private static @Nullable Integer partition(ConsumerRecord<?, ?> consumerRecord, String key) {
+        var partition = headerValue(consumerRecord, key);
+        return partition == null ? null : Integer.valueOf(partition);
     }
 
     private static byte @Nullable [] rawData(ConsumerRecord<String, RequestMessage> consumerRecord) {

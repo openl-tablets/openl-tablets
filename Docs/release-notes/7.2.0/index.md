@@ -999,6 +999,8 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
   name was on its classpath.
 * Fixed Kafka messages processed again after a consumer group rebalance in which a Rule Services instance failed to
   commit its offsets or lost its partitions.
+* Fixed a Kafka message sent to the dead-letter topic with a NullPointerException when its request id, reply topic,
+  reply partition or method name header has no value.
 
 ### OpenL Maven Plugin
 

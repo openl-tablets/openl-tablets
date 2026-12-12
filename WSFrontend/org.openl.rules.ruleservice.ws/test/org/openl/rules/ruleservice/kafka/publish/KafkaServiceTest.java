@@ -14,6 +14,8 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.reset;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
+import static org.mockito.Mockito.when;
 
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
@@ -53,6 +55,8 @@ class KafkaServiceTest {
     private KafkaService kafkaService;
     private KafkaProducer<String, byte[]> dltProducer;
     private KafkaConsumer<String, RequestMessage> consumer;
+    private KafkaProducer<String, Object> producer;
+    private OpenLService service;
 
     @BeforeEach
     @SuppressWarnings("unchecked")
@@ -60,18 +64,93 @@ class KafkaServiceTest {
         storeLogDataManager = mock(StoreLogDataManager.class);
         dltProducer = mock(KafkaProducer.class);
         consumer = mock(KafkaConsumer.class);
-        kafkaService = new KafkaService(mock(OpenLService.class),
-                null,
+        producer = mock(KafkaProducer.class);
+        service = mock(OpenLService.class);
+        kafkaService = newKafkaService(null);
+    }
+
+    private KafkaService newKafkaService(String requestIdHeaderKey) throws KafkaServiceException {
+        return newKafkaService(requestIdHeaderKey, "out", "dlt");
+    }
+
+    private KafkaService newKafkaService(String requestIdHeaderKey,
+                                         String outTopic,
+                                         String dltTopic) throws KafkaServiceException {
+        return new KafkaService(service,
+                requestIdHeaderKey,
                 "in",
-                "out",
-                "dlt",
+                outTopic,
+                dltTopic,
                 consumer,
-                mock(KafkaProducer.class),
+                producer,
                 dltProducer,
                 mock(ObjectSerializer.class),
                 storeLogDataManager,
                 true,
                 null);
+    }
+
+    private static List<String> headerValues(ProducerRecord<?, ?> producerRecord, String key) {
+        return StreamSupport.stream(producerRecord.headers().headers(key).spliterator(), false)
+                .map(h -> new String(h.value(), StandardCharsets.UTF_8))
+                .toList();
+    }
+
+    @SuppressWarnings("unchecked")
+    private ProducerRecord<String, Object> sentResult() {
+        var sent = ArgumentCaptor.forClass(ProducerRecord.class);
+        verify(producer).send(sent.capture(), any());
+        return sent.getValue();
+    }
+
+    @SuppressWarnings("unchecked")
+    private ProducerRecord<String, byte[]> sentDeadLetter() {
+        var sent = ArgumentCaptor.forClass(ProducerRecord.class);
+        verify(dltProducer).send(sent.capture(), any());
+        return sent.getValue();
+    }
+
+    @Test
+    void headersWithoutAValueAreTakenForMissingOnes() throws Exception {
+        when(service.getServiceBean()).thenReturn("result");
+        var message = new RequestMessage(Object.class.getMethod("toString"),
+                new Object[0],
+                new byte[0],
+                StandardCharsets.UTF_8);
+        var consumerRecord = new ConsumerRecord<>("in", 0, 0L, "key", message);
+        for (var key : List.of("X-Id", KafkaHeaders.REPLY_TOPIC, KafkaHeaders.REPLY_PARTITION)) {
+            consumerRecord.headers().add(key, null);
+        }
+
+        newKafkaService("X-Id").processRecord(consumerRecord, ZonedDateTime.now(), new CountDownLatch(1));
+
+        var result = sentResult();
+        assertEquals("out", result.topic());
+        assertNull(result.partition());
+        assertEquals("result", result.value());
+        assertEquals(36, headerValues(result, "X-Id").getFirst().length());
+    }
+
+    @Test
+    void messageOfAServiceWithoutAnOutputTopicIsStoredWithoutAReply() throws Exception {
+        var message = new RequestMessage(Object.class.getMethod("toString"),
+                new Object[0],
+                new byte[0],
+                StandardCharsets.UTF_8);
+
+        newKafkaService(null, null, null)
+                .processRecord(new ConsumerRecord<>("in", 0, 0L, "key", message), ZonedDateTime.now(), new CountDownLatch(1));
+
+        verify(storeLogDataManager).store(any());
+        verifyNoInteractions(producer, dltProducer);
+    }
+
+    @Test
+    void failedMessageOfAServiceWithoutADeadLetterTopicSendsNothing() throws Exception {
+        newKafkaService(null, null, null)
+                .processRecord(new ConsumerRecord<>("in", 0, 0L, "key", null), ZonedDateTime.now(), new CountDownLatch(1));
+
+        verifyNoInteractions(producer, dltProducer);
     }
 
     private static ConsumerRecord<String, RequestMessage> consumerRecord(String key) {
@@ -86,11 +165,7 @@ class KafkaServiceTest {
 
         kafkaService.setDltHeaders(consumerRecord("key"), null, dltRecord);
 
-        var keys = StreamSupport
-                .stream(dltRecord.headers().headers(KafkaHeaders.DLT_ORIGINAL_MESSAGE_KEY).spliterator(), false)
-                .map(h -> new String(h.value(), StandardCharsets.UTF_8))
-                .toList();
-        assertEquals(List.of("key"), keys);
+        assertEquals(List.of("key"), headerValues(dltRecord, KafkaHeaders.DLT_ORIGINAL_MESSAGE_KEY));
     }
 
     @Test
@@ -107,24 +182,18 @@ class KafkaServiceTest {
 
         kafkaService.setDltHeaders(consumerRecord, failure, dltRecord);
 
-        var names = StreamSupport
-                .stream(dltRecord.headers().headers(KafkaHeaders.DLT_EXCEPTION_FQCN).spliterator(), false)
-                .map(h -> new String(h.value(), StandardCharsets.UTF_8))
-                .toList();
-        assertEquals(List.of(IllegalStateException.class.getName()), names);
+        assertEquals(List.of(IllegalStateException.class.getName()),
+                headerValues(dltRecord, KafkaHeaders.DLT_EXCEPTION_FQCN));
     }
 
     @Test
-    @SuppressWarnings("unchecked")
     void messageWithoutAValueGoesToTheDeadLetterTopic() {
         // Kafka passes no value to the deserializer for a record without a value, such as a tombstone
         var consumerRecord = new ConsumerRecord<String, RequestMessage>("in", 0, 0L, "key", null);
 
         kafkaService.processRecord(consumerRecord, ZonedDateTime.now(), new CountDownLatch(1));
 
-        var sent = ArgumentCaptor.forClass(ProducerRecord.class);
-        verify(dltProducer).send(sent.capture(), any());
-        var dltRecord = (ProducerRecord<String, byte[]>) sent.getValue();
+        var dltRecord = sentDeadLetter();
         assertNull(dltRecord.value());
         var message = dltRecord.headers().lastHeader(KafkaHeaders.DLT_EXCEPTION_MESSAGE).value();
         assertEquals("The message has no value.", new String(message, StandardCharsets.UTF_8));

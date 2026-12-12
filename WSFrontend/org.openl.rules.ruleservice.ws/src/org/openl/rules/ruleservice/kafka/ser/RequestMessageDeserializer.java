@@ -77,7 +77,7 @@ public class RequestMessageDeserializer implements Deserializer<RequestMessage> 
 
     private String getStringFromHeaders(Headers headers, String key) {
         var header = headers.lastHeader(key);
-        if (header != null) {
+        if (header != null && header.value() != null) {
             return new String(header.value(), StandardCharsets.UTF_8);
         }
         return null;

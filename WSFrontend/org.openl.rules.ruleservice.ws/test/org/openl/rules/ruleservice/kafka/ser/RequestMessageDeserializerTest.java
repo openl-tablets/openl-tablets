@@ -2,6 +2,7 @@ package org.openl.rules.ruleservice.kafka.ser;
 
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.times;
@@ -17,6 +18,7 @@ import org.junit.jupiter.api.Test;
 
 import org.openl.rules.ruleservice.core.OpenLService;
 import org.openl.rules.ruleservice.kafka.KafkaHeaders;
+import org.openl.rules.ruleservice.kafka.publish.MethodNotFoundException;
 
 class RequestMessageDeserializerTest {
 
@@ -58,5 +60,20 @@ class RequestMessageDeserializerTest {
         }
         // The service class is read twice to find the method, for the first message only
         verify(service, times(2)).getServiceClass();
+    }
+
+    @Test
+    void methodNameHeaderWithoutAValueIsTakenForAMissingName() throws Exception {
+        var service = mock(OpenLService.class);
+        doReturn(Service.class).when(service).getServiceClass();
+        var deserializer = new RequestMessageDeserializer(service, new ObjectMapper(), null);
+        var headers = new RecordHeaders();
+        headers.add(KafkaHeaders.METHOD_NAME, null);
+        headers.add(KafkaHeaders.METHOD_PARAMETERS, null);
+
+        var message = deserializer.deserialize("in", headers, "{}".getBytes(StandardCharsets.UTF_8));
+
+        var e = assertThrows(MethodNotFoundException.class, message::getParameters);
+        assertEquals("Method name is not found.", e.getMessage());
     }
 }
