@@ -42,7 +42,7 @@ public final class Numbers {
             return notFinite;
         }
         if (number instanceof Double || number instanceof Float) {
-            return toString(new BigDecimal(number.toString())); // number.toString() is more accurate than just number
+            return plainText(number.toString());
         } else if (number instanceof BigDecimal decimal) {
             return toString(decimal);
         }
@@ -67,6 +67,21 @@ public final class Numbers {
             }
         }
         return null;
+    }
+
+    /**
+     * The text of a floating-point number without an exponent and without a fraction of zeros.
+     *
+     * <p>The text Java gives has an exponent only for a number below a thousandth or from ten millions, and ends a
+     * whole number with {@code .0}.
+     */
+    private static String plainText(String text) {
+        if (text.indexOf('E') >= 0) {
+            // the text of the number is more accurate than the number itself
+            return toString(new BigDecimal(text));
+        }
+        var plain = text.endsWith(".0") ? text.substring(0, text.length() - 2) : text;
+        return "-0".equals(plain) ? "0" : plain;
     }
 
     private static String toString(BigDecimal bd) {
