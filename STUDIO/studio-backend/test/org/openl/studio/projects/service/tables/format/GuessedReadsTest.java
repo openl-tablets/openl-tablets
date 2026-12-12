@@ -34,6 +34,9 @@ class GuessedReadsTest {
         assertTrue(GuessedReads.isField("größe"));
         assertTrue(GuessedReads.isField("имя.фамилия[0]"));
         assertTrue(GuessedReads.isField("_res_.$Value$Total (2)"));
+        assertTrue(GuessedReads.isField("_res_( -2 )"));
+        assertFalse(GuessedReads.isField("_res_ (2) x"), "The precision ends a field name");
+        assertFalse(GuessedReads.isField("(2)"), "A precision alone names no field");
         assertFalse(GuessedReads.isField("Größe"), "A title starts with a capital");
         assertTrue(GuessedReads.isType("Größe[]"));
         assertTrue(GuessedReads.isType("Имя"));
