@@ -92,6 +92,7 @@ public class ProjectDescriptor {
     @XmlElement(name = "properties-file-name-pattern")
     private String[] propertiesFileNamePatterns;
     @XmlElement(name = "properties-file-name-processor")
+    @XmlJavaTypeAdapter(CollapsedStringAdapter2.class)
     private String propertiesFileNameProcessor;
 
     /**

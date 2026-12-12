@@ -774,6 +774,21 @@ class ProjectDescriptorTest {
         assertEquals("Rules", openapi.getAlgorithmModuleName());
     }
 
+    /** The class of the properties file name processor is read without the spaces written around it. */
+    @Test
+    void readsTheProcessorClassWithoutSpacesAround() {
+        var descriptor = ProjectDescriptor.read(new ByteArrayInputStream("""
+                <project>
+                    <name>p</name>
+                    <properties-file-name-processor>
+                        com.example.LobProcessor
+                    </properties-file-name-processor>
+                </project>
+                """.getBytes(StandardCharsets.UTF_8)));
+
+        assertEquals("com.example.LobProcessor", descriptor.getPropertiesFileNameProcessor());
+    }
+
     @Test
     void testWriteKeepsOpenApiWithPath() {
         var descriptor = new ProjectDescriptor();

@@ -328,6 +328,8 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
   is not found", while the name of the project itself was read without them.
 * Fixed the OpenAPI file, model module or algorithm module of rules.xml not being found when written with spaces or line
   breaks around it.
+* Fixed the properties-file-name-processor class of rules.xml failing with "is not found" when written with spaces or
+  line breaks around it.
 
 ### Server Locale and Charset
 
