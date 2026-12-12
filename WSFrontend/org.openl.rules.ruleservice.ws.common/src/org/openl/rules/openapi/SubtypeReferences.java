@@ -316,21 +316,27 @@ public final class SubtypeReferences {
                         subtypesOf(name).forEach(subtype -> pending.add(new Schema<>().$ref(SCHEMAS_REF + subtype)));
                     }
                 } else {
-                    if (schema.getProperties() != null) {
-                        pending.addAll((Collection) schema.getProperties().values());
-                    }
-                    if (schema.getItems() != null) {
-                        pending.add(schema.getItems());
-                    }
-                    if (schema.getAdditionalProperties() instanceof Schema additionalProperties) {
-                        pending.add(additionalProperties);
-                    }
-                    Stream.of(schema.getAllOf(), schema.getAnyOf(), schema.getOneOf())
-                            .filter(Objects::nonNull)
-                            .forEach(composition -> pending.addAll((List) composition));
+                    addHeldSchemas(schema, pending);
                 }
             }
             return names;
+        }
+
+        /** Adds the schemas the given schema holds in place: of its fields, its elements and its compositions. */
+        @SuppressWarnings({"rawtypes", "unchecked"})
+        private static void addHeldSchemas(Schema<?> schema, Collection<Schema<?>> pending) {
+            if (schema.getProperties() != null) {
+                pending.addAll((Collection) schema.getProperties().values());
+            }
+            if (schema.getItems() != null) {
+                pending.add(schema.getItems());
+            }
+            if (schema.getAdditionalProperties() instanceof Schema additionalProperties) {
+                pending.add(additionalProperties);
+            }
+            Stream.of(schema.getAllOf(), schema.getAnyOf(), schema.getOneOf())
+                    .filter(Objects::nonNull)
+                    .forEach(composition -> pending.addAll((List) composition));
         }
 
         /** Tells whether the schema of a type or the schema of any type it extends has a discriminator. */
