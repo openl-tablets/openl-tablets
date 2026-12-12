@@ -997,6 +997,8 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
 * Fixed a log storage annotation placed on a boolean getter named isX leaving the value unset with an error in the log.
 * Fixed a project taking its OpenAPI file or rules-deploy.xml from the libraries of the application when a file of that
   name was on its classpath.
+* Fixed Kafka messages processed again after a consumer group rebalance in which a Rule Services instance failed to
+  commit its offsets or lost its partitions.
 
 ### OpenL Maven Plugin
 

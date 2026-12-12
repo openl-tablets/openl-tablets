@@ -25,6 +25,7 @@ import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.lang3.exception.ExceptionUtils;
 import org.apache.kafka.clients.consumer.ConsumerRebalanceListener;
 import org.apache.kafka.clients.consumer.ConsumerRecord;
+import org.apache.kafka.clients.consumer.ConsumerRecords;
 import org.apache.kafka.clients.consumer.KafkaConsumer;
 import org.apache.kafka.clients.consumer.OffsetAndMetadata;
 import org.apache.kafka.clients.producer.KafkaProducer;
@@ -155,14 +156,32 @@ public final class KafkaService implements Runnable {
         return dltTopic;
     }
 
-    private void subscribeConsumer() {
+    /**
+     * Subscribes the consumer to the input topic.
+     *
+     * <p>The offsets of the processed records are committed before their partitions go to another consumer. They are
+     * forgotten after that, even when the commit fails, and not committed at all when the partitions are lost: a
+     * later commit of them would move back the offsets of the consumer that owns the partitions now.
+     */
+    void subscribeConsumer() {
         consumer.subscribe(List.of(getInTopic()), new ConsumerRebalanceListener() {
             @Override
             public void onPartitionsRevoked(Collection<TopicPartition> partitions) {
                 if (log.isInfoEnabled()) {
                     log.info("Lost partitions in rebalance. Committing current offsets: {}", currentOffsets);
                 }
-                consumer.commitSync(currentOffsets);
+                try {
+                    consumer.commitSync(currentOffsets);
+                } finally {
+                    currentOffsets.clear();
+                }
+            }
+
+            @Override
+            public void onPartitionsLost(Collection<TopicPartition> partitions) {
+                if (log.isInfoEnabled()) {
+                    log.info("Lost partitions without a rebalance. Dropping current offsets: {}", currentOffsets);
+                }
                 currentOffsets.clear();
             }
 
@@ -191,25 +210,11 @@ public final class KafkaService implements Runnable {
         }
     }
 
-    @SuppressWarnings("FutureReturnValueIgnored")
     @Override
     public void run() {
         while (flag) {
             try {
-                var records = consumer.poll(Duration.ofMillis(100));
-                if (!records.isEmpty()) {
-                    var countDownLatch = new CountDownLatch(records.count());
-                    ZonedDateTime incomingTime = ZonedDateTime.now(ZoneId.systemDefault());
-                    for (ConsumerRecord<String, RequestMessage> consumerRecord : records) {
-                        executor.submit(() -> processRecord(consumerRecord, incomingTime, countDownLatch));
-                    }
-                    countDownLatch.await();
-                    for (ConsumerRecord<String, RequestMessage> consumerRecord : records) {
-                        currentOffsets.put(new TopicPartition(consumerRecord.topic(), consumerRecord.partition()),
-                                new OffsetAndMetadata(consumerRecord.offset() + 1));
-                    }
-                    commitCurrentOffsets();
-                }
+                processRecords(consumer.poll(Duration.ofMillis(100)));
             } catch (Exception e) {
                 log.error("Something wrong.", e);
                 if (e instanceof InterruptedException) {
@@ -221,6 +226,27 @@ public final class KafkaService implements Runnable {
                 }
             }
         }
+    }
+
+    /**
+     * Processes the polled records in parallel, then commits their offsets.
+     */
+    @SuppressWarnings("FutureReturnValueIgnored")
+    void processRecords(ConsumerRecords<String, RequestMessage> records) throws InterruptedException {
+        if (records.isEmpty()) {
+            return;
+        }
+        var countDownLatch = new CountDownLatch(records.count());
+        var incomingTime = ZonedDateTime.now(ZoneId.systemDefault());
+        for (var consumerRecord : records) {
+            executor.submit(() -> processRecord(consumerRecord, incomingTime, countDownLatch));
+        }
+        countDownLatch.await();
+        for (var consumerRecord : records) {
+            currentOffsets.put(new TopicPartition(consumerRecord.topic(), consumerRecord.partition()),
+                    new OffsetAndMetadata(consumerRecord.offset() + 1));
+        }
+        commitCurrentOffsets();
     }
 
     void processRecord(ConsumerRecord<String, RequestMessage> consumerRecord,
@@ -377,7 +403,7 @@ public final class KafkaService implements Runnable {
             }
         } catch (Exception e) {
             if (log.isErrorEnabled()) {
-                log.error("Failed to commit current offsets: {}", currentOffsets);
+                log.error("Failed to commit current offsets: {}", currentOffsets, e);
             }
         }
     }
