@@ -12,7 +12,9 @@ import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.FileSystems;
 import java.nio.file.Files;
+import java.nio.file.Path;
 import java.nio.file.attribute.PosixFilePermissions;
+import java.util.UUID;
 
 import org.junit.jupiter.api.Test;
 
@@ -72,14 +74,19 @@ class FileToolTest {
     }
 
     @Test
-    void reportsNoFileWhenTheStreamCannotBeRead() {
+    void reportsNoFileAndLeavesNoneBehindWhenTheStreamCannotBeRead() throws IOException {
         var source = new InputStream() {
             @Override
             public int read() throws IOException {
                 throw new IOException("unreadable");
             }
         };
+        var prefix = "broken-" + UUID.randomUUID();
 
-        assertNull(FileTool.toTempFile(source, "broken"));
+        assertNull(FileTool.toTempFile(source, prefix));
+
+        try (var files = Files.list(Path.of(System.getProperty("java.io.tmpdir")))) {
+            assertTrue(files.noneMatch(file -> file.getFileName().toString().startsWith(prefix)));
+        }
     }
 }

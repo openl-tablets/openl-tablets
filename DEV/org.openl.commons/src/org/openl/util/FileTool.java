@@ -55,19 +55,23 @@ public final class FileTool {
     /**
      * Copies a stream into a new file in the temporary directory and closes the stream.
      *
-     * <p>The failure is logged and {@code null} is returned when the file cannot be created or written.
+     * <p>The failure is logged and {@code null} is returned when the file cannot be created or written. The stream
+     * is closed then too, and no part of the file is left in the temporary directory.
      *
      * @param source   the content of the file
      * @param fileName the start of the file name
      * @return the new file, or {@code null} when it could not be written
      */
     public static @Nullable File toTempFile(InputStream source, String fileName) {
+        Path file = null;
         try {
-            var file = createTempFile(fileName, null);
+            file = createTempFile(fileName, null);
             IOUtils.copyAndClose(source, Files.newOutputStream(file));
             return file.toFile();
         } catch (IOException e) {
             log.error("Failed to create a file: {}", fileName, e);
+            IOUtils.closeQuietly(source);
+            FileUtils.deleteQuietly(file);
             return null;
         }
     }

@@ -333,6 +333,8 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
   breaks around it.
 * Fixed the properties-file-name-processor class of rules.xml failing with "is not found" when written with spaces or
   line breaks around it.
+* Fixed a partial copy of a workbook or an uploaded file left in the temporary folder when its content could not be
+  read.
 
 ### Server Locale and Charset
 
