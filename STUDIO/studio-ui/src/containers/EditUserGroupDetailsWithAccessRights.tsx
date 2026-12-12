@@ -6,7 +6,7 @@ import { deriveDisplayNameMode } from 'utils/displayName'
 import { DeployRepositoriesTab, DesignRepositoriesTab, ProjectsTab } from '../components/accessManagement'
 import { NONE_ROLE_VALUE } from '../components/accessManagement/utils'
 import { apiCall } from '../services'
-import { LOCAL_LOAD_API_OPTIONS } from '../services/apiCall'
+import { LOCAL_LOAD_API_OPTIONS, type ApiCallOptions } from '../services/apiCall'
 import { Repository, RepositoryRole, RepositoryRootRole } from '../types/repositories'
 import { ProjectRole } from '../types/projects'
 import { WarningOutlined } from '@ant-design/icons'
@@ -134,6 +134,8 @@ export const EditUserGroupDetailsWithAccessRights: React.FC<EditUserGroupDetails
     // A save writes the user or the group and then its roles one by one; pressed again meanwhile, it would write
     // them twice.
     const [saving, setSaving] = useState(false)
+    // Whether the root roles of the subject were read: a group saved without them would lose the ones it has.
+    const [rootRolesRead, setRootRolesRead] = useState(false)
 
     const [userGroups, setUserGroups] = React.useState<string[]>([])
 
@@ -151,8 +153,13 @@ export const EditUserGroupDetailsWithAccessRights: React.FC<EditUserGroupDetails
      * A failed read was reported by apiCall and gives no roles. An answer that comes once the drawer is closed or
      * open for another subject is dropped: the roles of the form are what a save is weighed against.
      */
-    const readRoles = async <T,>(url: string, isCurrent: () => boolean, apply: (roles: T[]) => void) => {
-        const response: unknown = await apiCall(url, undefined, READ_OVER_THE_DRAWER)
+    const readRoles = async <T,>(
+        url: string,
+        isCurrent: () => boolean,
+        apply: (roles: T[]) => void,
+        options: ApiCallOptions = READ_OVER_THE_DRAWER
+    ) => {
+        const response: unknown = await apiCall(url, undefined, options)
         if (isCurrent()) {
             apply(Array.isArray(response) ? response : [])
         }
@@ -171,11 +178,16 @@ export const EditUserGroupDetailsWithAccessRights: React.FC<EditUserGroupDetails
             setSelectedProjects(roles.map(project => project.id))
         })
 
+    /**
+     * Reads the root roles of the subject. A failed read is told over the drawer, and a group cannot be saved then:
+     * saving a group writes its root roles, and takes away the ones the drawer did not read.
+     */
     const fetchRootRepositoryRoles = async (isCurrent: () => boolean) => {
         try {
             await readRoles<RepositoryRootRole>(`/acls/repositories/roots?${aclQuery(sid)}`, isCurrent, roles => {
                 setRootRepositoryRoles(Object.fromEntries(roles.map(rootRole => [rootRole.type, rootRole])))
-            })
+                setRootRolesRead(true)
+            }, LOCAL_LOAD_API_OPTIONS)
         } catch {
             if (isCurrent()) {
                 notification.error({
@@ -237,6 +249,7 @@ export const EditUserGroupDetailsWithAccessRights: React.FC<EditUserGroupDetails
         }
         let current = true
         const isCurrent = () => current
+        setRootRolesRead(false)
         void fetchReposRoles(isCurrent)
         void fetchProjectRoles(isCurrent)
         void fetchRootRepositoryRoles(isCurrent)
@@ -626,6 +639,7 @@ export const EditUserGroupDetailsWithAccessRights: React.FC<EditUserGroupDetails
                             {t('groups:cancel')}
                         </Button>
                         <Button
+                            disabled={!isUser && !isNewGroup && !rootRolesRead}
                             loading={saving}
                             onClick={form.submit}
                             type="primary"

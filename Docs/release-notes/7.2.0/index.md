@@ -928,6 +928,8 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
   changed hundreds of tables.
 * Fixed the "Cannot open source file or file is corrupted" error not naming the workbook that could not be opened.
 * Fixed the custom scripts of the pages running again each time My Profile was opened or saved.
+* Fixed a group losing its role on all design or deployment repositories when it was saved while those roles had not
+  been read or could not be read.
 
 ### OpenL Rule Services
 

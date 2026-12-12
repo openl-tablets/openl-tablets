@@ -1,4 +1,4 @@
-import { act, render, screen, waitFor, within } from '@testing-library/react'
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { notification } from 'antd'
 import { runSequentialCollectErrors } from 'utils/async'
@@ -123,6 +123,8 @@ const mockApiCall = services.apiCall as MockedFunction<typeof services.apiCall>
 
 /** The arguments of a read the drawer makes, which leaves a failure to a message over it. */
 const drawerRead = (url: unknown) => [url, undefined, { suppressErrorPages: true }] as const
+/** The read of the root roles, which fails rather than answering nothing. */
+const rootsRead = (url: unknown) => [url, undefined, { suppressErrorPages: true, throwError: true }] as const
 
 import { EditUserGroupDetailsWithAccessRights } from 'containers/EditUserGroupDetailsWithAccessRights'
 
@@ -294,7 +296,7 @@ describe('EditUserGroupDetailsWithAccessRights', () => {
             expect(mockApiCall)
                 .toHaveBeenCalledWith(...drawerRead(expect.stringContaining('/acls/projects?sid=testuser')))
             expect(mockApiCall)
-                .toHaveBeenCalledWith(...drawerRead(expect.stringContaining('/acls/repositories/roots?sid=testuser')))
+                .toHaveBeenCalledWith(...rootsRead(expect.stringContaining('/acls/repositories/roots?sid=testuser')))
             expect(mockApiCall).toHaveBeenCalledWith(...drawerRead('/repos'))
         })
     })
@@ -770,6 +772,29 @@ describe('EditUserGroupDetailsWithAccessRights', () => {
         expect(mockApiCall).not.toHaveBeenCalledWith(expect.stringContaining('/acls/repositories/roots/'), expect.anything())
     })
 
+    it.each([
+        ['cannot be read', () => Promise.reject(new Error('Root fetch failed'))],
+        ['are still on their way', () => new Promise(() => undefined)],
+    ])('does not save a group whose root roles %s, which the save would take away', async (_, roots) => {
+        const group = { id: 1, name: 'Admins', oldName: 'Admins', description: '' }
+        mockApiCall.mockImplementation((url: string) => {
+            if (url === '/repos') return Promise.resolve([mockDesignRepo])
+            if (url.startsWith('/acls/repositories/roots?')) return roots()
+            return Promise.resolve([])
+        })
+
+        await act(async () => {
+            renderComponent({ isOpenFromParent: true, group, newUser: undefined, isPrincipal: false, sid: 'Admins' })
+        })
+
+        const save = screen.getByText('common:btn.save').closest('button')!
+        expect(save).toBeDisabled()
+        await act(async () => {
+            fireEvent.click(save)
+        })
+        expect(mockApiCall).not.toHaveBeenCalledWith('/admin/management/groups', expect.anything(), expect.anything())
+    })
+
     it('reads the roles of a group whose name needs escaping in a URL', async () => {
         const group = { id: 1, name: 'R&D', oldName: 'R&D', description: '' }
 
@@ -778,7 +803,7 @@ describe('EditUserGroupDetailsWithAccessRights', () => {
         await waitFor(() => {
             expect(mockApiCall).toHaveBeenCalledWith(...drawerRead('/acls/repositories?sid=R%26D'))
             expect(mockApiCall).toHaveBeenCalledWith(...drawerRead('/acls/projects?sid=R%26D'))
-            expect(mockApiCall).toHaveBeenCalledWith(...drawerRead('/acls/repositories/roots?sid=R%26D'))
+            expect(mockApiCall).toHaveBeenCalledWith(...rootsRead('/acls/repositories/roots?sid=R%26D'))
         })
     })
 
@@ -939,7 +964,7 @@ describe('EditUserGroupDetailsWithAccessRights', () => {
 
         await waitFor(() => {
             expect(mockApiCall)
-                .toHaveBeenCalledWith(...drawerRead(expect.stringContaining('/acls/repositories/roots?sid=testuser')))
+                .toHaveBeenCalledWith(...rootsRead(expect.stringContaining('/acls/repositories/roots?sid=testuser')))
         })
 
         // Save triggers root role sync
@@ -976,7 +1001,7 @@ describe('EditUserGroupDetailsWithAccessRights', () => {
 
         const { rerender } = render(drawerOf('first'))
         await waitFor(() => {
-            expect(mockApiCall).toHaveBeenCalledWith(...drawerRead('/acls/repositories/roots?sid=first&principal=true'))
+            expect(mockApiCall).toHaveBeenCalledWith(...rootsRead('/acls/repositories/roots?sid=first&principal=true'))
         })
         rerender(drawerOf('second'))
         expect(await screen.findByDisplayValue('VIEWER')).toBeInTheDocument()
