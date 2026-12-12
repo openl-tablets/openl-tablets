@@ -74,11 +74,13 @@ public final class ExcelTemplateUtils {
     }
 
     private static XSSFWorkbook readTemplate() throws IOException {
-        var stream = ExcelTemplateUtils.class.getClassLoader().getResourceAsStream(TEMPLATE);
-        if (stream == null) {
-            throw new IOException("The template '%s' is not found.".formatted(TEMPLATE));
+        try (var stream = ExcelTemplateUtils.class.getClassLoader().getResourceAsStream(TEMPLATE)) {
+            if (stream == null) {
+                throw new IOException("The template '%s' is not found.".formatted(TEMPLATE));
+            }
+            // The workbook reads the whole stream and leaves it open.
+            return new XSSFWorkbook(stream);
         }
-        return new XSSFWorkbook(stream);
     }
 
     private static TableStyle extractSpreadSheetResultStyle(Sheet sprResultSheet, Workbook targetWorkbook) {
