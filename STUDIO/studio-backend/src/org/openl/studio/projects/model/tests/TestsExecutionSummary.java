@@ -52,9 +52,4 @@ public final class TestsExecutionSummary extends PageResponse<TestCaseExecutionR
     public Collection<TestCaseExecutionResult> getContent() {
         return super.getContent();
     }
-
-    public static class Builder {
-        private List<String> notRunTables = List.of();
-    }
-
 }
