@@ -2,13 +2,16 @@ package org.openl.rules.ruleservice.jaxrs;
 
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
-import java.lang.reflect.Parameter;
 import java.lang.reflect.UndeclaredThrowableException;
 import java.util.Map;
 import java.util.Objects;
+import java.util.concurrent.ConcurrentHashMap;
 import jakarta.ws.rs.core.Response;
 
+import lombok.AccessLevel;
 import lombok.Getter;
+import lombok.RequiredArgsConstructor;
+import lombok.SneakyThrows;
 
 import org.openl.rules.ruleservice.publish.jaxrs.JAXRSOpenLServiceEnhancerHelper;
 import org.openl.runtime.AbstractOpenLMethodHandler;
@@ -18,6 +21,7 @@ class JAXRSMethodHandler extends AbstractOpenLMethodHandler<Method, Method> {
     @Getter
     private final Object target;
     private final Map<Method, Method> methodMap;
+    private final Map<Method, RequestWrapper> requestWrappers = new ConcurrentHashMap<>();
 
     @Override
     public Method getTargetMember(Method key) {
@@ -36,7 +40,7 @@ class JAXRSMethodHandler extends AbstractOpenLMethodHandler<Method, Method> {
             throw new IllegalStateException("Method is not found in the map of methods.");
         }
         if (args != null && args.length > 0 && method.getParameterCount() != m.getParameterCount()) {
-            args = unwrapRequestArgs(method, m, args);
+            args = requestWrappers.computeIfAbsent(method, key -> RequestWrapper.of(key, m)).unwrap(args);
         }
 
         Object o;
@@ -55,28 +59,46 @@ class JAXRSMethodHandler extends AbstractOpenLMethodHandler<Method, Method> {
     }
 
     /**
-     * Replaces the request wrapper, the first argument, with the values it wraps. The arguments that are not wrapped
-     * keep their order.
-     *
-     * <p>A request without a body wraps the values of an empty object: {@code null}, and zero or {@code false} for a
-     * primitive.
+     * How the request wrapper of a service method is unwrapped. It is read once for the method: the annotations of a
+     * parameter are costly to ask on every request.
      */
-    private static Object[] unwrapRequestArgs(Method method, Method m, Object[] args)
-            throws ReflectiveOperationException {
-        var requestObject = args[0] != null ? args[0] : method.getParameterTypes()[0].getConstructor().newInstance();
-        Object[] newArgs = new Object[m.getParameterCount()];
-        var requestWrapperArgs = (Object[]) requestObject.getClass().getMethod("_args").invoke(requestObject);
-        var i = 0;
-        var j = 1;
-        var k = 0;
-        for (Parameter parameter : m.getParameters()) {
-            if (JAXRSOpenLServiceEnhancerHelper.isParameterInWrapperClass(parameter)) {
-                newArgs[i] = requestWrapperArgs[k++];
-            } else {
-                newArgs[i] = args[j++];
+    @RequiredArgsConstructor(access = AccessLevel.PRIVATE)
+    private static final class RequestWrapper {
+        /** The class of the request wrapper, the first argument of the service method. */
+        private final Class<?> wrapperType;
+        /** The method of the wrapper that gives the values it wraps. */
+        private final Method values;
+        /** For each parameter of the rule method, whether its value comes from the wrapper. */
+        private final boolean[] wrapped;
+
+        @SneakyThrows(NoSuchMethodException.class)
+        static RequestWrapper of(Method method, Method m) {
+            var wrapperType = method.getParameterTypes()[0];
+            var parameters = m.getParameters();
+            var wrapped = new boolean[parameters.length];
+            for (var i = 0; i < parameters.length; i++) {
+                wrapped[i] = JAXRSOpenLServiceEnhancerHelper.isParameterInWrapperClass(parameters[i]);
             }
-            i++;
+            return new RequestWrapper(wrapperType, wrapperType.getMethod("_args"), wrapped);
         }
-        return newArgs;
+
+        /**
+         * Replaces the request wrapper, the first argument, with the values it wraps. The arguments that are not
+         * wrapped keep their order.
+         *
+         * <p>A request without a body wraps the values of an empty object: {@code null}, and zero or {@code false}
+         * for a primitive.
+         */
+        Object[] unwrap(Object[] args) throws ReflectiveOperationException {
+            var requestObject = args[0] != null ? args[0] : wrapperType.getConstructor().newInstance();
+            var requestWrapperArgs = (Object[]) values.invoke(requestObject);
+            var newArgs = new Object[wrapped.length];
+            var j = 1;
+            var k = 0;
+            for (var i = 0; i < wrapped.length; i++) {
+                newArgs[i] = wrapped[i] ? requestWrapperArgs[k++] : args[j++];
+            }
+            return newArgs;
+        }
     }
 }
