@@ -24,9 +24,14 @@ public final class ConstantBoundNode extends ABoundNode {
     private final IOpenClass type;
 
     ConstantBoundNode(IBoundNode expression, @Nullable Object value, boolean keepExpression) {
-        super(expression.getSyntaxNode(), keepExpression ? new IBoundNode[]{expression} : IBoundNode.EMPTY);
+        this(expression, value, expression.getType(), keepExpression);
+    }
+
+    /** The constant converted to another type: the value is the converted one already. */
+    ConstantBoundNode(IBoundNode constant, @Nullable Object value, IOpenClass type, boolean keepExpression) {
+        super(constant.getSyntaxNode(), keepExpression ? new IBoundNode[]{constant} : IBoundNode.EMPTY);
         this.value = value;
-        this.type = expression.getType();
+        this.type = type;
     }
 
     @Override

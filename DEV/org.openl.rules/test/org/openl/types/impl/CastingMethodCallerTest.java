@@ -47,6 +47,30 @@ class CastingMethodCallerTest {
         assertArrayEquals(new Object[]{1L, "text"}, args);
     }
 
+    @Test
+    void keepsOnlyTheConversionsOfTheArgumentsNotConvertedYet() {
+        var twoCasts = new CastingMethodCaller(caller.getMethod(), new IOpenCast[]{toLong(), toLong()});
+        Object[] args = {1L, 2};
+
+        var left = twoCasts.withConverted(new boolean[]{true, false});
+
+        assertEquals("called", left.invoke(null, args, new SimpleRuntimeEnv()));
+        assertArrayEquals(new Object[]{1L, 2L}, received.get());
+    }
+
+    @Test
+    void callsTheMethodThroughAPlainCallerWhenEveryArgumentIsConverted() {
+        Object[] args = {1L, "text"};
+
+        var plain = caller.withConverted(new boolean[]{true, false});
+
+        // The operators call a caller faster than the method itself
+        assertSame(MethodCaller.class, plain.getClass());
+        assertSame(caller.getMethod(), plain.getMethod());
+        assertEquals("called", plain.invoke(null, args, new SimpleRuntimeEnv()));
+        assertSame(args, received.get());
+    }
+
     private IOpenMethod method() {
         var method = mock(IOpenMethod.class);
         when(method.invoke(any(), any(), any())).thenAnswer(invocation -> {

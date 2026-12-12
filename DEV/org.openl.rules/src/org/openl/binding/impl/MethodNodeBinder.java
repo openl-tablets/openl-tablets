@@ -155,7 +155,9 @@ public class MethodNodeBinder extends ANodeBinder {
                         methodCaller = builtCaller;
                         children = built;
                     }
-                    methodCaller = processFoundMethodCaller(methodCaller);
+                    var call = ConstantFolding.convert(methodCaller, children, bindingContext);
+                    children = call.arguments();
+                    methodCaller = processFoundMethodCaller(call.caller());
                     validateMethodArguments(methodCaller, children, bindingContext);
                     MessageSourceResourceMethod.keepCall(node, methodCaller, children, bindingContext);
                     bindingContext.addMessages(openLMessages);

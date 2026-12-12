@@ -142,7 +142,7 @@ public abstract class ANodeBinder implements INodeBinder {
             return node;
         }
 
-        return new CastNode(null, node, cast, type);
+        return ConstantFolding.cast(node, cast, type, bindingContext);
     }
 
     public static IOpenCast getCast(IBoundNode node,

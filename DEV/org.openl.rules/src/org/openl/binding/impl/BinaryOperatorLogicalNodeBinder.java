@@ -50,7 +50,7 @@ public class BinaryOperatorLogicalNodeBinder extends BinaryOperatorNodeBinder {
             return makeErrorNode(message, node, bindingContext);
         }
 
-        return ConstantFolding.fold(new BinaryOpNode(node, left, right, methodCaller), bindingContext);
+        return ConstantFolding.binary(node, left, right, methodCaller, bindingContext);
     }
 
 }
