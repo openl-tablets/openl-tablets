@@ -697,6 +697,117 @@ describe('traceStore actions', () => {
         expect(setBreakpoints).toHaveBeenLastCalledWith('p1', ['uA', 'uC'])
     })
 
+    it('resumes once when run to here is clicked again before the first click took effect', async () => {
+        let answer!: () => void
+        setBreakpoints.mockReturnValue(new Promise<void>(resolve => {
+            answer = resolve
+        }))
+        resume.mockResolvedValue(undefined)
+        useTraceStore.setState({ status: 'suspended' })
+
+        const first = useTraceStore.getState().runTo('uA', 'A')
+        const second = useTraceStore.getState().runTo('uA', 'A')
+        answer()
+        await first
+        await second
+
+        // A second resume would carry the session on past the row it was asked to stop at.
+        expect(resume).toHaveBeenCalledTimes(1)
+        expect(useTraceStore.getState().transientBreakpoint).toBe('uA')
+    })
+
+    it('runs to a breakpoint only once the backend has it, when it was set behind another write', async () => {
+        let answer!: () => void
+        setBreakpoints
+            .mockReturnValueOnce(new Promise<void>(resolve => {
+                answer = resolve
+            }))
+            .mockResolvedValue(undefined)
+        resume.mockResolvedValue(undefined)
+        useTraceStore.setState({ status: 'suspended', breakpoints: [], breakpointLabels: {} })
+
+        const earlier = useTraceStore.getState().toggleBreakpoint('uB', 'B')
+        await Promise.resolve()
+        const pinned = useTraceStore.getState().toggleBreakpoint('uA', 'A')
+        const running = useTraceStore.getState().runTo('uA', 'A')
+        await Promise.resolve()
+        await Promise.resolve()
+
+        // The breakpoint is shown already, but its write waits behind the earlier one: the session must not move yet.
+        expect(resume).not.toHaveBeenCalled()
+        answer()
+        await earlier
+        await pinned
+        await running
+
+        expect(setBreakpoints).toHaveBeenLastCalledWith('p1', ['uB', 'uA'])
+        expect(resume).toHaveBeenCalledTimes(1)
+        expect(resume.mock.invocationCallOrder[0]).toBeGreaterThan(setBreakpoints.mock.invocationCallOrder[1] ?? Infinity)
+    })
+
+    it('does not run to a breakpoint the backend refused', async () => {
+        setBreakpoints.mockRejectedValue(new Error('nope'))
+        useTraceStore.setState({ status: 'suspended', breakpoints: [], breakpointLabels: {} })
+
+        await useTraceStore.getState().runTo('uA', 'A')
+
+        expect(resume).not.toHaveBeenCalled()
+        expect(useTraceStore.getState().breakpoints).toEqual([])
+    })
+
+    it('replays once when a node is clicked again before the first replay ended', async () => {
+        let cancelled!: () => void
+        cancelTrace.mockReturnValue(new Promise<void>(resolve => {
+            cancelled = resolve
+        }))
+
+        const first = useTraceStore.getState().replayNode('uA', 'A')
+        const second = useTraceStore.getState().replayNode('uA', 'A')
+        cancelled()
+        await first
+        await second
+
+        // A second replay would end the session the first one starts.
+        expect(cancelTrace).toHaveBeenCalledTimes(1)
+    })
+
+    it('does not run to here while a replay is ending the session', async () => {
+        let cancelled!: () => void
+        cancelTrace.mockReturnValue(new Promise<void>(resolve => {
+            cancelled = resolve
+        }))
+        setBreakpoints.mockResolvedValue(undefined)
+        resume.mockResolvedValue(undefined)
+        useTraceStore.setState({ status: 'suspended', breakpoints: [], breakpointLabels: {} })
+
+        const replay = useTraceStore.getState().replayNode('uB', 'B')
+        await useTraceStore.getState().runTo('uA', 'A')
+
+        // The run to here would resume the session the replay starts, before the replay could run to its own node.
+        expect(setBreakpoints).not.toHaveBeenCalled()
+        expect(resume).not.toHaveBeenCalled()
+        cancelled()
+        await replay
+    })
+
+    it('does not replay while run to here is still on its way', async () => {
+        let answer!: () => void
+        setBreakpoints.mockReturnValue(new Promise<void>(resolve => {
+            answer = resolve
+        }))
+        resume.mockResolvedValue(undefined)
+        useTraceStore.setState({ status: 'suspended' })
+
+        const running = useTraceStore.getState().runTo('uA', 'A')
+        await useTraceStore.getState().replayNode('uB', 'B')
+        answer()
+        await running
+
+        // The replay would end the session that the run to here then resumes.
+        expect(cancelTrace).not.toHaveBeenCalled()
+        expect(resume).toHaveBeenCalledTimes(1)
+    })
+
     it('registers watch cells and fetches their series', async () => {
         setWatches.mockResolvedValue(undefined)
         getWatch.mockResolvedValue({ series: [] } as any)

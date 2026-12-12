@@ -441,6 +441,12 @@ export const useTraceStore = create<DebugState>((set, get) => {
     // Only that settle can tell the row was not reached; a later one (a session reaped, a project edited) cannot.
     let awaitingRow = false
 
+    // True while a run to a node or a replay is under way: a second click meanwhile would resume the session past
+    // the node, or start another session over the one the first click starts. No replay starts during a run to a
+    // node either: that run would resume the session the replay starts.
+    let runningTo = false
+    let replaying = false
+
     // The breakpoint writes on their way, sent one after another so the backend takes them in the order they were made.
     let breakpointWrites: Promise<unknown> = Promise.resolve()
     // The toggles whose writes have not answered yet, oldest first, and the set the backend confirmed before them.
@@ -543,6 +549,30 @@ export const useTraceStore = create<DebugState>((set, get) => {
         set({ loading: true, error: null, runId: get().runId + 1, ...extra })
 
     /** Restart the session from the top with the current settings, re-applying the user's breakpoints. */
+    /**
+     * Run to a node (its breakpoint key) without leaving a permanent breakpoint: add a one-shot breakpoint unless the
+     * user already pinned one here, then resume. applyStack drops it on the next suspension. Only meaningful while
+     * paused.
+     */
+    const runToNode = async (key: string, label?: string): Promise<void> => {
+        if (runningTo || get().status !== 'suspended') return
+        runningTo = true
+        try {
+            if (!get().breakpoints.includes(key)) {
+                await get().toggleBreakpoint(key, label)
+                set({ transientBreakpoint: key })
+            }
+            // The breakpoint may still be on its way behind earlier writes: the run waits until the backend has it,
+            // and does not start when the backend refused it.
+            await breakpointWrites
+            if (get().breakpoints.includes(key)) {
+                await get().resume()
+            }
+        } finally {
+            runningTo = false
+        }
+    }
+
     const restart = async (): Promise<void> => {
         const { projectId, breakpoints } = get()
         if (!projectId) return
@@ -793,15 +823,10 @@ export const useTraceStore = create<DebugState>((set, get) => {
         },
 
         runTo: async (key, label) => {
-            // Run to a node (its breakpoint key) without leaving a permanent breakpoint: add a one-shot
-            // breakpoint unless the user already pinned one here, then resume. applyStack drops it on the
-            // next suspension. Only meaningful while paused.
-            if (get().status !== 'suspended') return
-            if (!get().breakpoints.includes(key)) {
-                await get().toggleBreakpoint(key, label)
-                set({ transientBreakpoint: key })
-            }
-            await get().resume()
+            // A replay runs to its node itself, in the session it starts: a run to another node meanwhile would
+            // resume that session instead.
+            if (replaying) return
+            await runToNode(key, label)
         },
 
         setProfiling: async (value) => {
@@ -821,12 +846,17 @@ export const useTraceStore = create<DebugState>((set, get) => {
         },
 
         replayNode: async (uri, label) => {
-            if (!get().projectId) return
+            if (!get().projectId || replaying || runningTo) return
+            replaying = true
             // The executed tree has structure only, so to inspect a returned branch we re-run to it: restart
             // from the top, then run to that table, where it becomes the live frame again with its values.
-            await get().terminate()
-            await get().start()
-            await get().runTo(uri, label)
+            try {
+                await get().terminate()
+                await get().start()
+                await runToNode(uri, label)
+            } finally {
+                replaying = false
+            }
         },
 
         setWatchCells: async (cells) => {
