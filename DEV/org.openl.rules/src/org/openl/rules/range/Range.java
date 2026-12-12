@@ -228,7 +228,7 @@ public abstract class Range<T> {
             return type.left == Bound.OPEN ? 1 : -1;
         }
         // -Infinity is always less than any bound
-        return otherType.left != Bound.UNBOUND ? -1 : 0;
+        return otherType.left == Bound.UNBOUND ? 0 : -1;
     }
 
 
@@ -248,6 +248,6 @@ public abstract class Range<T> {
             return type.right == Bound.OPEN ? -1 : 1;
         }
         // Infinity is always greater than any bound
-        return otherType.right != Bound.UNBOUND ? 1 : 0;
+        return otherType.right == Bound.UNBOUND ? 0 : 1;
     }
 }

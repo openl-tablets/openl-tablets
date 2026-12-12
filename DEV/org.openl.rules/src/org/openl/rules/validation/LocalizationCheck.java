@@ -74,8 +74,8 @@ public final class LocalizationCheck {
     /** The name of a localization file: {@code message.properties}, or {@code message_} with a language tag. */
     public static final Pattern FILE = Pattern.compile("message(?:_(" + LANGUAGE_TAG + "))?\\.properties");
 
-    private static final String BROKEN_ESCAPE = """
-            A \\u not followed by four hexadecimal digits is read as written. Write \\\\u for a backslash before u.""";
+    private static final String BROKEN_ESCAPE =
+            "A \\u not followed by four hexadecimal digits is read as written. Write \\\\u for a backslash before u.";
 
     /**
      * One localization file of the project: its language and what it writes, line by line. A key written on a

@@ -52,10 +52,9 @@ class ContextPropertiesInjector {
             }
             i++;
         }
-        this.contextPropertyInjections = !contextInjections.isEmpty()
-                ? contextInjections.values()
-                .toArray(PROPERTY_INJECTIONS)
-                : null;
+        this.contextPropertyInjections = contextInjections.isEmpty()
+                ? null
+                : contextInjections.values().toArray(PROPERTY_INJECTIONS);
     }
 
     /**

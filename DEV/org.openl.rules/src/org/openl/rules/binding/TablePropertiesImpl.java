@@ -3,9 +3,9 @@ package org.openl.rules.binding;
 import java.util.Arrays;
 
 import lombok.AccessLevel;
+import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.Delegate;
-import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.NullMarked;
 import org.jspecify.annotations.Nullable;
 
@@ -22,7 +22,7 @@ import org.openl.rules.table.properties.ITableProperties;
 @NullMarked
 @RequiredArgsConstructor(access = AccessLevel.PACKAGE)
 public final class TablePropertiesImpl implements TableProperties {
-    // @NonNull makes the constructor Lombok generates refuse null
+    // Lombok @NonNull makes the generated constructor refuse null
     @Delegate(types = TableProperties.class)
     private final @NonNull ITableProperties properties;
 

@@ -2,7 +2,7 @@ package org.openl.rules.convertor;
 
 import java.math.BigDecimal;
 import java.text.DecimalFormat;
-import java.util.function.LongFunction;
+import java.util.function.Function;
 
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
@@ -12,20 +12,20 @@ final class String2IntegersConvertor<T extends Number> extends String2NumberConv
 
     static final String2IntegersConvertor<Byte> BYTE = new String2IntegersConvertor<>(Byte.MIN_VALUE,
             Byte.MAX_VALUE,
-            number -> (byte) number);
+            BigDecimal::byteValue);
     static final String2IntegersConvertor<Short> SHORT = new String2IntegersConvertor<>(Short.MIN_VALUE,
             Short.MAX_VALUE,
-            number -> (short) number);
+            BigDecimal::shortValue);
     static final String2IntegersConvertor<Integer> INT = new String2IntegersConvertor<>(Integer.MIN_VALUE,
             Integer.MAX_VALUE,
-            number -> (int) number);
+            BigDecimal::intValue);
     static final String2IntegersConvertor<Long> LONG = new String2IntegersConvertor<>(Long.MIN_VALUE,
             Long.MAX_VALUE,
-            number -> number);
+            BigDecimal::longValue);
 
     private final long min;
     private final long max;
-    private final LongFunction<T> toNumber;
+    private final Function<BigDecimal, T> toNumber;
 
     @Override
     T convert(Number number, String data) {
@@ -35,7 +35,7 @@ final class String2IntegersConvertor<T extends Number> extends String2NumberConv
             throw new NumberFormatException(
                     "The number '%s' is out of the range [%s]".formatted(number, min + "...+" + max));
         }
-        return toNumber.apply(decimal.longValue());
+        return toNumber.apply(decimal);
     }
 
     @Override

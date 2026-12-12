@@ -250,8 +250,8 @@ public final class RuleRowHelper {
             if (cell.getObjectValue() instanceof Date) {
                 IObjectToDataConvertor objectConverter = ObjectToDataConvertorFactory.getConvertor(expectedType,
                         Date.class);
-                return objectConverter != ObjectToDataConvertorFactory.NO_Convertor ? objectConverter
-                        .convert(cell.getNativeDate()) : null;
+                return objectConverter == ObjectToDataConvertorFactory.NO_Convertor ? null
+                        : objectConverter.convert(cell.getNativeDate());
             }
 
             if (ClassUtils.isAssignable(expectedType, BigDecimal.class)) {

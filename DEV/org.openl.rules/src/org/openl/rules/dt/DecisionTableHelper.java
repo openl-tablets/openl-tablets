@@ -585,11 +585,9 @@ public final class DecisionTableHelper {
     }
 
     private static boolean isCompoundReturnType(IOpenClass compoundType) {
-        if (IGNORED_CLASSES_FOR_COMPOUND_TYPE.contains(compoundType.getInstanceClass())) {
-            return false;
-        } else if (compoundType.getConstructor(IOpenClass.EMPTY) == null) {
-            return false;
-        } else if (ClassUtils.isAssignable(compoundType.getInstanceClass(), SpreadsheetResult.class)) {
+        if (IGNORED_CLASSES_FOR_COMPOUND_TYPE.contains(compoundType.getInstanceClass())
+                || compoundType.getConstructor(IOpenClass.EMPTY) == null
+                || ClassUtils.isAssignable(compoundType.getInstanceClass(), SpreadsheetResult.class)) {
             return false;
         }
         var count = 0;
