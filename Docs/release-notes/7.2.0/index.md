@@ -324,6 +324,8 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
   to a module with a wildcard path.
 * Fixed a project reporting several modules of one name when rules.xml declared a workbook with a path starting with ./
   and a wildcard module matched the same workbook.
+* Fixed a dependency of rules.xml whose name was written with spaces or line breaks around it failing with "Dependency
+  is not found", while the name of the project itself was read without them.
 
 ### Server Locale and Charset
 

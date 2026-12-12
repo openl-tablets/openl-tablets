@@ -245,6 +245,32 @@ class ProjectDescriptorTest {
         assertEquals("", printed.toString(StandardCharsets.UTF_8));
     }
 
+    /** A dependency names a project the way the project names itself: spaces collapsed, a blank name none. */
+    @Test
+    void readsTheNameOfADependencyAsTheNameOfAProject() {
+        var descriptor = ProjectDescriptor.read(new ByteArrayInputStream("""
+                <project>
+                    <name>Claims</name>
+                    <dependencies>
+                        <dependency>
+                            <name>
+                                Shared  Data
+                            </name>
+                        </dependency>
+                        <dependency>
+                            <name> </name>
+                            <mavenArtifact> org.example:rates:1.0 </mavenArtifact>
+                        </dependency>
+                    </dependencies>
+                </project>
+                """.getBytes(StandardCharsets.UTF_8)));
+
+        var dependencies = descriptor.getDependencies();
+        assertEquals("Shared Data", dependencies.getFirst().getName());
+        assertNull(dependencies.get(1).getName());
+        assertEquals("org.example:rates:1.0", dependencies.get(1).getMavenArtifact());
+    }
+
     private static @Nullable String readName(String descriptor) {
         return ProjectDescriptor.readName(new ByteArrayInputStream(descriptor.getBytes(StandardCharsets.UTF_8)));
     }
