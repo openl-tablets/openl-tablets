@@ -88,9 +88,9 @@ class SpreadsheetModelTest {
 
     @Test
     void testSprWithStepsAndParams() {
-        StepModel firstName = new StepModel("String", "firstName", "First name of person.", "John");
-        StepModel secondName = new StepModel("secondName", "String", "Second name of person.", "Doe");
-        StepModel city = new StepModel("city", "String", "The place of birth.", "Kazan");
+        StepModel firstName = new StepModel("String", "firstName", "John");
+        StepModel secondName = new StepModel("secondName", "String", "Doe");
+        StepModel city = new StepModel("city", "String", "Kazan");
         List<StepModel> steps = Arrays.asList(firstName, secondName);
         List<StepModel> fullSteps = Arrays.asList(firstName, secondName, city);
 
