@@ -62,19 +62,19 @@ Mount volumes on `OPENL_HOME` and `OPENL_HOME_SHARED` to keep the data between r
 
 ### Environment variables
 
-| Variable                                   | Default                             | Purpose                  |
-|--------------------------------------------|-------------------------------------|--------------------------|
-| `JAVA_OPTS`                                | `-Xms32m -XX:MaxRAMPercentage=90.0` | JVM options.             |
-| `LOGGING_FORMAT`                           | `ecs`                               | Log output format.       |
-| `LOGGING_LEVEL_ROOT`                       | `INFO`                              | Root log level.          |
-| `OTEL_EXPORTER_OTLP_ENDPOINT`              |                                     | OTLP endpoint.           |
-| `OTEL_JAVAAGENT_ENABLED`                   | `false` without `OTEL_EXPORTER_*`   | Agent on or off.         |
-| `OTEL_INSTRUMENTATION_OPENL_RULES_ENABLED` | `true`                              | Tracing of OpenL rules.  |
-| `OTEL_INSTRUMENTATION_HIBERNATE_ENABLED`   | `false`                             | Tracing of Hibernate.    |
-| `OTEL_INSTRUMENTATION_JDBC_ENABLED`        | `false`                             | Tracing of JDBC calls.   |
-| `OTEL_SERVICE_NAME`                        | `OpenL`                             | Service name.            |
-| `SERVICE_VERSION`                          | `0`                                 | `service.version` field. |
-| `ENVIRONMENT`                              | `production`                        | `service.environment` field. |
+| Variable                                   | Default                                                          | Purpose                      |
+|--------------------------------------------|------------------------------------------------------------------|------------------------------|
+| `JAVA_OPTS`                                | `-Xms32m -XX:MaxRAMPercentage=90.0 -XX:+UseCompactObjectHeaders` | JVM options.                 |
+| `LOGGING_FORMAT`                           | `ecs`                                                            | Log output format.           |
+| `LOGGING_LEVEL_ROOT`                       | `INFO`                                                           | Root log level.              |
+| `OTEL_EXPORTER_OTLP_ENDPOINT`              |                                                                  | OTLP endpoint.               |
+| `OTEL_JAVAAGENT_ENABLED`                   | `false` without `OTEL_EXPORTER_*`                                | Agent on or off.             |
+| `OTEL_INSTRUMENTATION_OPENL_RULES_ENABLED` | `true`                                                           | Tracing of OpenL rules.      |
+| `OTEL_INSTRUMENTATION_HIBERNATE_ENABLED`   | `false`                                                          | Tracing of Hibernate.        |
+| `OTEL_INSTRUMENTATION_JDBC_ENABLED`        | `false`                                                          | Tracing of JDBC calls.       |
+| `OTEL_SERVICE_NAME`                        | `OpenL`                                                          | Service name.                |
+| `SERVICE_VERSION`                          | `0`                                                              | `service.version` field.     |
+| `ENVIRONMENT`                              | `production`                                                     | `service.environment` field. |
 
 A `JAVA_OPTS` value replaces the default. `OTEL_SERVICE_NAME`, `SERVICE_VERSION` and `ENVIRONMENT` also fill the
 fields of the `ecs` log format. Any variable that starts with `OTEL_EXPORTER_` turns OpenTelemetry on, and

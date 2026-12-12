@@ -264,7 +264,8 @@ EOT
 # Define executables
 ENV PATH .:$JAVA_HOME/bin:$PATH
 
-ENV JAVA_OPTS="-Xms32m -XX:MaxRAMPercentage=90.0"
+# Compact object headers make every object 4 bytes smaller: less heap and shorter GC pauses
+ENV JAVA_OPTS="-Xms32m -XX:MaxRAMPercentage=90.0 -XX:+UseCompactObjectHeaders"
 
 # Create a system 'openl' user with home directory. Home directory is required for Java Prefs persistence to prevent
 # WARN spamming in the log.

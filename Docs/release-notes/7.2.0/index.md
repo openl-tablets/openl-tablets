@@ -114,6 +114,8 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
 * Responses that hold spreadsheet results are built faster and with less garbage.
 * Responses with many floating point numbers are written to JSON twice as fast and with less garbage.
 * Storing the request logs to a database takes less processor time.
+* The OpenL Studio and OpenL Rule Services Docker images run Java with compact object headers: the heap holds less and
+  garbage collection pauses are shorter.
 
 ### OpenL Maven Plugin
 
