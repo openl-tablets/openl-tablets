@@ -29,6 +29,8 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
 * OpenL Rule Services call one rule from many threads without waiting on each other for the annotations of its
   parameters.
 * A Method table whose body ends with a `return` of a value runs several times faster.
+* A Spreadsheet runs its steps 10–20% faster, and a Spreadsheet that returns one of its steps is called from
+  another rule a third faster.
 * Rules read and write the fields of Java classes several times faster.
 * `contains` of two arrays and `intersection` look long arrays of primitive numbers and of texts up many times
   faster.

@@ -1,5 +1,9 @@
 package org.openl.rules.calc;
 
+import java.util.Arrays;
+
+import org.jspecify.annotations.Nullable;
+
 import org.openl.rules.calc.element.SpreadsheetCell;
 import org.openl.rules.method.RulesMethodInvoker;
 import org.openl.types.IDynamicObject;
@@ -14,10 +18,16 @@ public class SpreadsheetInvoker extends RulesMethodInvoker<Spreadsheet> {
 
     private static final Object[][] EMPTY_RESULT = new Object[0][0];
     protected final Object[][] preFetchedResult;
+    /** The same values in one array, row after row, for a Spreadsheet whose result is made of some cells. */
+    private final Object @Nullable [] preFetchedCells;
 
     public SpreadsheetInvoker(Spreadsheet spreadsheet) {
         super(spreadsheet);
         this.preFetchedResult = preFetchResult(spreadsheet);
+        // A result made of some cells needs no rows of them: all cells go to one array, which is cheaper to copy
+        var resultBuilder = spreadsheet.getResultBuilder();
+        this.preFetchedCells = resultBuilder == null || resultBuilder.takesRows() ? null
+                : Arrays.stream(preFetchedResult).flatMap(Arrays::stream).toArray();
     }
 
     @Override
@@ -27,7 +37,10 @@ public class SpreadsheetInvoker extends RulesMethodInvoker<Spreadsheet> {
 
     @Override
     public Object invokeSimple(Object target, Object[] params, IRuntimeEnv env) {
-        var res = new SpreadsheetResultCalculator(getInvokableMethod(),
+        var cells = preFetchedCells;
+        var res = cells != null
+                ? new SpreadsheetResultCalculator(getInvokableMethod(), (IDynamicObject) target, params, env, cells)
+                : new SpreadsheetResultCalculator(getInvokableMethod(),
                 (IDynamicObject) target,
                 params,
                 env,
