@@ -95,10 +95,15 @@ public class Action extends FunctionalRow implements IAction {
                 return null;
             }
 
-            Object[] dest = new Object[getNumberOfParams()];
-            loadValues(dest, 0, ruleN, target, params, env);
-
-            var returnValue = dest[0];
+            Object returnValue;
+            if (getNumberOfParams() == 1) {
+                returnValue = loadValue(0, ruleN, target, params, env);
+            } else {
+                // every value is loaded, as its formula may fail
+                Object[] dest = new Object[getNumberOfParams()];
+                loadValues(dest, 0, ruleN, target, params, env);
+                returnValue = dest[0];
+            }
             var method = getMethod();
             var methodType = method.getType();
 

@@ -10,6 +10,7 @@ import java.util.HashMap;
 import java.util.Map;
 
 import lombok.Getter;
+import org.jspecify.annotations.Nullable;
 
 import org.openl.types.IDynamicObject;
 import org.openl.types.IOpenClass;
@@ -24,7 +25,8 @@ public class DynamicObject implements IDynamicObject {
     @Getter
     private IOpenClass type;
 
-    private final HashMap<String, Object> fieldValues = new HashMap<>();
+    /** The values of the fields, made with the first one: many objects, such as a rule of a table, get none. */
+    private @Nullable HashMap<String, Object> fieldValues;
 
     /*
      * Added to support deployment of OpenL project as web services
@@ -38,18 +40,18 @@ public class DynamicObject implements IDynamicObject {
     }
 
     public boolean containsField(String name) {
-        return fieldValues.containsKey(name);
+        return fieldValues != null && fieldValues.containsKey(name);
     }
 
     @Override
     public Object getFieldValue(String name) {
-        return fieldValues.get(name);
+        return fieldValues == null ? null : fieldValues.get(name);
     }
 
     @Override
     @SuppressWarnings("unchecked")
     public Map<String, Object> getFieldValues() {
-        return (HashMap<String, Object>) fieldValues.clone();
+        return fieldValues == null ? new HashMap<>() : (HashMap<String, Object>) fieldValues.clone();
     }
 
     protected boolean isMyField(String name) {
@@ -58,6 +60,9 @@ public class DynamicObject implements IDynamicObject {
 
     @Override
     public void setFieldValue(String name, Object value) {
+        if (fieldValues == null) {
+            fieldValues = new HashMap<>();
+        }
         fieldValues.put(name, value);
     }
 
