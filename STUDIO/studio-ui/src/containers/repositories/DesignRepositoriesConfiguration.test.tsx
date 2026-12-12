@@ -201,7 +201,7 @@ describe('DesignRepositoriesConfiguration, a failed template read', () => {
         await act(() => ref.current!.addRepository())
 
         expect(mockApiCall).toHaveBeenCalledWith('/admin/settings/repos/design/template', expect.anything(),
-            { suppressErrorPages: true })
+            { suppressErrorPages: true, skipWorkspaceEvent: true })
         expect(ref.current!.isEditingNewRepository()).toBe(false)
         expect(onEditingStateChange).not.toHaveBeenCalledWith(true)
         expect(screen.getByDisplayValue(existingGit.name)).toBeInTheDocument()

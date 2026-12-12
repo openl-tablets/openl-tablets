@@ -144,8 +144,10 @@ export const Security = () => {
     /** Fills in the template of the chosen user mode; one that answers once another mode is chosen is dropped. */
     const fetchSecuritySettingsTemplate = async (isCurrent: () => boolean) => {
         // A failed read is told by apiCall over the form, which keeps what it shows, not by an error page in its place.
+        // The template is only read, so the projects and files kept for the other pages stay.
         const request = jsonRequest('POST', { userMode: mode })
-        const response = await apiCall('/admin/settings/authentication/template', request, { suppressErrorPages: true })
+        const response = await apiCall('/admin/settings/authentication/template', request,
+            { suppressErrorPages: true, skipWorkspaceEvent: true })
         if (isCurrent()) {
             form.setFieldsValue(response)
         }

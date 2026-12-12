@@ -35,11 +35,12 @@ export const useRepositoryConfiguration = (repositoryDataType: RepositoryDataTyp
         setConfiguration(response)
     }
 
-    // A failed read is told by apiCall over the form, which keeps what it shows, and answers with nothing.
+    // A failed read is told by apiCall over the form, which keeps what it shows, and answers with nothing. The template
+    // is only read, so the projects and files kept for the other pages stay.
     const fetchRepositoryConfigurationTemplate = async (repositoryType: string) => {
         return await apiCall(`/admin/settings/repos/${repositoryDataType}/template`, jsonRequest('POST', {
             type: repositoryType
-        }), { suppressErrorPages: true })
+        }), { suppressErrorPages: true, skipWorkspaceEvent: true })
     }
 
     const updateRepositoryConfiguration = async (values: unknown) => {

@@ -340,7 +340,7 @@ describe('Security', () => {
         await waitFor(() => {
             expect(mockApiCall).toHaveBeenCalledWith('/admin/settings/authentication/template', expect.objectContaining({
                 method: 'POST',
-            }), { suppressErrorPages: true })
+            }), { suppressErrorPages: true, skipWorkspaceEvent: true })
         })
     })
 
@@ -358,7 +358,7 @@ describe('Security', () => {
         await waitFor(() => expect(mockApiCall).toHaveBeenCalledWith(
             '/admin/settings/authentication/template',
             expect.objectContaining({ body: JSON.stringify({ userMode: SecurityUserMode.SAML }) }),
-            { suppressErrorPages: true }
+            { suppressErrorPages: true, skipWorkspaceEvent: true }
         ))
 
         mockUserMode = SecurityUserMode.OAUTH2
