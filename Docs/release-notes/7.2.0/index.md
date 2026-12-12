@@ -963,6 +963,7 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
   has the name of a file the project already has.
 * Fixed the results window showing an earlier Run, Test or Benchmark that started slowly instead of the one clicked
   last.
+* Fixed a trace step that answers after the trace was run again showing the earlier run's tables over the new run.
 
 ### OpenL Rule Services
 

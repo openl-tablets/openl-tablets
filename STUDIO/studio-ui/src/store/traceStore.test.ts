@@ -90,6 +90,20 @@ describe('traceStore race hardening', () => {
         expect(state.variables).toBeNull() // the stale frame's variables are dropped
     })
 
+    it('drops a step that answers after the trace started again', async () => {
+        const answer = deferred<any>()
+        vi.mocked(traceService.step).mockReturnValue(answer.promise)
+        useTraceStore.setState({ status: 'suspended', frames: [] })
+
+        const stepping = useTraceStore.getState().stepOver()
+        // A rerun begins: its own spinner shows until its entry stack arrives.
+        useTraceStore.setState({ runId: useTraceStore.getState().runId + 1, loading: true, status: 'pending' })
+        answer.resolve({ status: 'suspended', frames: [{ index: 0, uri: 'old' }] })
+        await stepping
+
+        expect(useTraceStore.getState()).toMatchObject({ status: 'pending', frames: [], loading: true })
+    })
+
     it('lets a step be expanded again when its page is dropped for a stack applied meanwhile', async () => {
         const page = deferred<any>()
         const getTreeChildren = traceService.getTreeChildren as MockedFunction<typeof traceService.getTreeChildren>

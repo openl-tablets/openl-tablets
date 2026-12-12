@@ -491,16 +491,24 @@ export const useTraceStore = create<DebugState>((set, get) => {
         }
     }
 
+    /** Takes one step. A step that answers after the trace started again belongs to the run before: it is dropped. */
     const runStep = async (step: () => Promise<DebugStackView>): Promise<void> => {
-        const { projectId } = get()
+        const { projectId, runId } = get()
         if (!projectId) return
         set({ loading: true, error: null })
         try {
-            applyStack(await step())
+            const stack = await step()
+            if (get().runId === runId) {
+                applyStack(stack)
+            }
         } catch (error) {
-            set({ error: errorMessageOr(error, 'Step failed') })
+            if (get().runId === runId) {
+                set({ error: errorMessageOr(error, 'Step failed') })
+            }
         } finally {
-            set({ loading: false })
+            if (get().runId === runId) {
+                set({ loading: false })
+            }
         }
     }
 
