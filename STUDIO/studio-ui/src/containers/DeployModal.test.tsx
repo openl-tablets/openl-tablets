@@ -232,6 +232,24 @@ describe('DeployModal', () => {
         expect(mockApiCall.mock.calls.filter(([url]) => url === '/production-repos')).toHaveLength(1)
     })
 
+    it('reads the deployment repositories again when opened again after a failed read', async () => {
+        mockApiCall.mockReset().mockImplementation(url => Promise.resolve(url === '/production-repos' ? undefined : []))
+        renderDeployModal()
+        await openModal(defaultDetail)
+        expect(await screen.findByRole('dialog')).toBeInTheDocument()
+        await act(async () => {
+            window.dispatchEvent(new CustomEvent('openDeployModal', { detail: null }))
+        })
+
+        mockApiCall.mockImplementation(url => Promise.resolve(url === '/production-repos'
+            ? [{ id: 'repo-1', name: 'Production' }]
+            : []))
+        await openModal(defaultDetail)
+
+        expect(await screen.findByRole('option', { name: 'Production' })).toBeInTheDocument()
+        expect(mockApiCall.mock.calls.filter(([url]) => url === '/production-repos')).toHaveLength(2)
+    })
+
     it('lists the deployments of the repository chosen last when those of the previous one answer late', async () => {
         let answerFirst: (value: unknown) => void = () => undefined
         const firstAnswer = new Promise(resolve => { answerFirst = resolve })

@@ -933,6 +933,8 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
 * Fixed the folder picker of the project path reloading its folders without end and folding the folders opened in it.
 * Fixed Enter or Space pressed on a button or the branch switcher of a row of the projects list opening the project
   instead of the button.
+* Fixed the Deploy dialog offering no deployment repository until the page was reloaded once their read had failed, and
+  not offering one added meanwhile.
 
 ### OpenL Rule Services
 

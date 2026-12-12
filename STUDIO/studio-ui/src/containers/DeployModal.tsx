@@ -80,11 +80,16 @@ export const DeployModal: React.FC = () => {
     // A dependency asked for in several versions is deployed in the one the project is compiled with
     const conflicting = (detail?.dependencies ?? []).filter(dependency => (dependency.conflicts?.length ?? 0) > 0)
 
-    const fetchDeploymentRepositories = async () => {
+    /**
+     * Reads the deployment repositories each time the dialog opens, so it lists one added since and a failed read is
+     * tried again. A failed read was reported by apiCall over the dialog, which goes on without repositories; no error
+     * page takes the place of the screen under it. An answer that comes once the dialog is closed is dropped.
+     */
+    const fetchDeploymentRepositories = async (isCurrent: () => boolean) => {
         const response: unknown = await apiCall('/production-repos', undefined, { suppressErrorPages: true })
-        // A failed read was reported by apiCall over the dialog, which goes on without repositories instead of reading
-        // again; no error page takes the place of the screen under it.
-        setDeploymentRepositories(Array.isArray(response) ? response : [])
+        if (isCurrent()) {
+            setDeploymentRepositories(Array.isArray(response) ? response : [])
+        }
     }
 
     /** Reads the deployments of the chosen repository; an answer that comes once another one is chosen is dropped. */
@@ -122,10 +127,15 @@ export const DeployModal: React.FC = () => {
     }
 
     useEffect(() => {
-        if (opened && !deploymentRepositories) {
-            void fetchDeploymentRepositories()
+        if (!opened) {
+            return undefined
         }
-    }, [opened, deploymentRepositories])
+        let current = true
+        void fetchDeploymentRepositories(() => current)
+        return () => {
+            current = false
+        }
+    }, [opened])
 
     useEffect(() => {
         let current = true
