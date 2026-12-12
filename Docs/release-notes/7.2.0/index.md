@@ -39,6 +39,8 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
 * Decision tables without headers (Smart Rules) compile faster.
 * A module of many spreadsheets compiles faster.
 * A module of many tables compiles faster.
+* A decision table condition of ranges, such as an age band, finds its rules several times faster, and a large one
+  dozens of times faster.
 * Reading dates from text in rules, such as toDate("12/12/2026"), and taking the year, the month or the day of a date
   are several times faster and create less garbage.
 * Rounding a number to decimal places, such as round(x, 2), is many times faster and creates less garbage.
