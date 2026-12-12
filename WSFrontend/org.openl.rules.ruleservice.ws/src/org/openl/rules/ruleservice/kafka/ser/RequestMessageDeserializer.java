@@ -4,11 +4,14 @@ import java.io.IOException;
 import java.lang.reflect.Method;
 import java.nio.charset.Charset;
 import java.nio.charset.StandardCharsets;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.concurrent.ConcurrentHashMap;
 
+import com.fasterxml.jackson.core.JsonParser;
+import com.fasterxml.jackson.core.JsonToken;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.apache.kafka.common.header.Headers;
 import org.apache.kafka.common.serialization.Deserializer;
@@ -123,25 +126,48 @@ public class RequestMessageDeserializer implements Deserializer<RequestMessage> 
         return switch (numOfParameters) {
             case 0 -> new RequestMessage(method, new Object[]{}, rawData, encoding);
             case 1 -> {
-                var arg = objectMapper.readValue(new String(rawData, encoding), method.getParameterTypes()[0]);
+                Object arg;
+                try (var parser = parser(rawData)) {
+                    arg = objectMapper.readValue(parser, method.getParameterTypes()[0]);
+                }
                 yield new RequestMessage(method, new Object[]{arg}, rawData, encoding);
             }
-            default -> {
-                Object[] parameters = new Object[numOfParameters];
-
-                var tree = objectMapper.readTree(new String(rawData, encoding));
-                if (!tree.isObject()) {
-                    throw new IllegalArgumentException("Expecting a JSON object");
-                }
-                for (var i = 0; i < method.getParameterCount(); i++) {
-                    var name = entry.paramNames[i];
-                    var type = method.getParameterTypes()[i];
-                    var node = tree.get(name);
-                    parameters[i] = objectMapper.treeToValue(node, type);
-                }
-                yield new RequestMessage(method, parameters, rawData, encoding);
-            }
+            default -> new RequestMessage(method, readByNames(entry, rawData), rawData, encoding);
         };
+    }
+
+    /**
+     * Reads the arguments of the method from the fields of a JSON object named as the parameters. A parameter
+     * without a field gets {@code null}, a field of no parameter is skipped, and the last of equal fields wins.
+     */
+    private @Nullable Object[] readByNames(Entry entry, byte[] rawData) throws IOException {
+        var types = entry.method.getParameterTypes();
+        var parameters = new Object[types.length];
+        try (var parser = parser(rawData)) {
+            if (parser.nextToken() != JsonToken.START_OBJECT) {
+                throw new IllegalArgumentException("Expecting a JSON object");
+            }
+            while (parser.nextToken() == JsonToken.FIELD_NAME) {
+                var index = Arrays.asList(entry.paramNames).indexOf(parser.currentName());
+                parser.nextToken();
+                if (index < 0) {
+                    parser.skipChildren();
+                } else {
+                    parameters[index] = objectMapper.readValue(parser, types[index]);
+                }
+            }
+        }
+        return parameters;
+    }
+
+    /**
+     * A parser of the message. A message in UTF-8 is read from its bytes; another encoding is decoded to a text
+     * first, as the parser itself tells only the Unicode encodings apart.
+     */
+    private JsonParser parser(byte[] rawData) throws IOException {
+        var factory = objectMapper.getFactory();
+        return StandardCharsets.UTF_8.equals(encoding) ? factory.createParser(rawData)
+                : factory.createParser(new String(rawData, encoding));
     }
 
     private record MethodKey(@Nullable String name, @Nullable List<String> parameters) {

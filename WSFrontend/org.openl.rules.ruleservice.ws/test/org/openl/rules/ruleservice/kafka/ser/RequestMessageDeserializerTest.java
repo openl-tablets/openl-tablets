@@ -2,6 +2,8 @@ package org.openl.rules.ruleservice.kafka.ser;
 
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.Mockito.doReturn;
@@ -11,6 +13,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import java.nio.charset.StandardCharsets;
+import java.util.List;
 import java.util.Map;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -26,6 +29,10 @@ class RequestMessageDeserializerTest {
 
     public interface Service {
         String greet(String arg0, String arg1);
+
+        String rate(Map<String, Object> arg0, int[] arg1);
+
+        int count(Map<String, Object> arg0);
     }
 
     @Test
@@ -40,6 +47,75 @@ class RequestMessageDeserializerTest {
         var message = deserializer.deserialize("in", new RecordHeaders(), rawData);
 
         assertArrayEquals(new Object[]{"café", "über"}, message.getParameters());
+    }
+
+    @Test
+    void severalParametersAreReadByTheirNamesWhateverElseTheMessageHolds() throws Exception {
+        var deserializer = deserializer("greet", String.class, String.class);
+        var rawData = """
+            {"other":{"arg0":"no","list":[1,{"arg1":"no"}]},"arg1":"first","skipped":7,"arg1":"b","arg0":null}"""
+                .getBytes(StandardCharsets.UTF_8);
+
+        var message = deserializer.deserialize("in", new RecordHeaders(), rawData);
+
+        assertNull(message.getException());
+        assertArrayEquals(new Object[]{null, "b"}, message.getParameters());
+        assertArrayEquals(new Object[]{null, null},
+                deserializer.deserialize("in", new RecordHeaders(), "{}".getBytes(StandardCharsets.UTF_8))
+                        .getParameters());
+    }
+
+    @Test
+    void severalParametersOfDifferentTypesAreRead() throws Exception {
+        var deserializer = deserializer("rate", Map.class, int[].class);
+        var rawData = "{\"arg1\":[1,2,3],\"arg0\":{\"a\":[true,{\"b\":1.5}]}}".getBytes(StandardCharsets.UTF_8);
+
+        var message = deserializer.deserialize("in", new RecordHeaders(), rawData);
+
+        assertNull(message.getException());
+        assertEquals(Map.of("a", List.of(true, Map.of("b", 1.5))), message.getParameters()[0]);
+        assertArrayEquals(new int[]{1, 2, 3}, (int[]) message.getParameters()[1]);
+    }
+
+    @Test
+    void aMessageOfSeveralParametersThatIsNotAnObjectIsRefused() throws Exception {
+        var deserializer = deserializer("greet", String.class, String.class);
+        for (var content : new String[]{"[\"a\",\"b\"]", "\"a\"", "", "{\"arg0\":"}) {
+            var message = deserializer.deserialize("in", new RecordHeaders(), content.getBytes(StandardCharsets.UTF_8));
+
+            assertNotNull(message.getException(), content);
+        }
+        assertEquals("Expecting a JSON object",
+                deserializer.deserialize("in", new RecordHeaders(), "[]".getBytes(StandardCharsets.UTF_8))
+                        .getException()
+                        .getMessage());
+    }
+
+    @Test
+    void oneParameterIsTheWholeMessage() throws Exception {
+        var deserializer = deserializer("count", Map.class);
+
+        var message = deserializer.deserialize("in",
+                new RecordHeaders(),
+                "{\"arg0\":\"café\"}".getBytes(StandardCharsets.UTF_8));
+        assertArrayEquals(new Object[]{Map.of("arg0", "café")}, message.getParameters());
+
+        assertArrayEquals(new Object[]{null},
+                deserializer.deserialize("in", new RecordHeaders(), "null".getBytes(StandardCharsets.UTF_8))
+                        .getParameters());
+        assertNotNull(deserializer.deserialize("in", new RecordHeaders(), new byte[0]).getException());
+
+        deserializer.configure(Map.of("value.deserializer.encoding", "ISO-8859-1"), false);
+        message = deserializer.deserialize("in",
+                new RecordHeaders(),
+                "{\"arg0\":\"café\"}".getBytes(StandardCharsets.ISO_8859_1));
+        assertArrayEquals(new Object[]{Map.of("arg0", "café")}, message.getParameters());
+    }
+
+    private static RequestMessageDeserializer deserializer(String name, Class<?>... types) throws Exception {
+        var service = mock(OpenLService.class);
+        when(service.getServiceBean()).thenReturn(new Object());
+        return new RequestMessageDeserializer(service, new ObjectMapper(), Service.class.getMethod(name, types));
     }
 
     @Test
