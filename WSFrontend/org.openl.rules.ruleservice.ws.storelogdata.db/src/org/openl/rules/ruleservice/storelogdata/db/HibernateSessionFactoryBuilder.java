@@ -2,8 +2,9 @@ package org.openl.rules.ruleservice.storelogdata.db;
 
 import java.util.Arrays;
 import java.util.Properties;
-import java.util.concurrent.atomic.AtomicReference;
 
+import lombok.AccessLevel;
+import lombok.Getter;
 import lombok.Setter;
 import org.hibernate.SessionFactory;
 import org.hibernate.boot.registry.StandardServiceRegistryBuilder;
@@ -17,21 +18,11 @@ public class HibernateSessionFactoryBuilder implements ApplicationContextAware {
 
     @Setter
     private ApplicationContext applicationContext;
-    private final AtomicReference<Properties> applicationContextProperties = new AtomicReference<>();
 
-    private Properties getApplicationContextProperties() {
-        var properties = applicationContextProperties.get();
-        if (properties == null) {
-            synchronized (this) {
-                properties = applicationContextProperties.get();
-                if (properties == null) {
-                    properties = PropertiesLoader.getApplicationContextProperties(applicationContext);
-                    applicationContextProperties.set(properties);
-                }
-            }
-        }
-        return properties;
-    }
+    /** The properties of the application, read once, when the first session factory is built. */
+    @Getter(value = AccessLevel.PRIVATE, lazy = true)
+    private final Properties applicationContextProperties = PropertiesLoader
+            .getApplicationContextProperties(applicationContext);
 
     SessionFactory buildSessionFactory(Class<?>[] entityClasses) {
         var configuration = new Configuration();
