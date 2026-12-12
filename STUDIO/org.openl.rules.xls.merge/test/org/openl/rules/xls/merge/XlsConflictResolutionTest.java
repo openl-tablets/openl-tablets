@@ -24,6 +24,7 @@ import static org.openl.rules.xls.merge.MergeFixture.tables;
 import static org.openl.rules.xls.merge.MergeFixture.text;
 
 import java.io.IOException;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -685,9 +686,8 @@ class XlsConflictResolutionTest {
     private static List<CellRangeAddress> sorted(Sheet sheet) {
         return sheet.getMergedRegions()
                 .stream()
-                .sorted((a, b) -> a.getFirstRow() != b.getFirstRow()
-                        ? Integer.compare(a.getFirstRow(), b.getFirstRow())
-                        : Integer.compare(a.getFirstColumn(), b.getFirstColumn()))
+                .sorted(Comparator.comparingInt(CellRangeAddress::getFirstRow)
+                        .thenComparingInt(CellRangeAddress::getFirstColumn))
                 .toList();
     }
 }
