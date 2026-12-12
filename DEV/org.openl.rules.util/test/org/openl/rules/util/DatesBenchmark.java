@@ -13,6 +13,8 @@ import org.openjdk.jmh.annotations.Scope;
 import org.openjdk.jmh.annotations.State;
 import org.openjdk.jmh.annotations.Warmup;
 
+import org.openl.rules.util.dates.DateInterval;
+
 /**
  * Reads and writes dates as text, as rules do with the dates of a request.
  *
@@ -48,5 +50,12 @@ public class DatesBenchmark {
     @Benchmark
     public String writeDateByPattern() {
         return Dates.toString(date, "yyyy-MM-dd");
+    }
+
+    private final Date policyStart = new Date(1_735_700_000_000L);
+
+    @Benchmark
+    public Double daysBetweenDates() {
+        return DateInterval.between(policyStart, date).toDays();
     }
 }
