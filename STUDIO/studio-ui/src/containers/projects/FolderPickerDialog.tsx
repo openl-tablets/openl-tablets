@@ -82,14 +82,18 @@ export const FolderPickerDialog = ({
 /**
  * A folder row of the picker tree, drawn the way the projects tree draws its folders.
  *
- * The builder keeps its identity between renders, so callers can safely depend on it from an effect.
+ * The builder keeps its identity between renders, so callers can safely depend on it from an effect: it follows the
+ * class names of the row, not the style objects, which are new on every render.
  */
 export const useFolderNode = () => {
     const { styles: shared } = useSharedStyles()
     const { styles, cx } = useStyles()
+    const iconClass = styles.folderIcon
+    const nodeClass = styles.node
+    const nameClass = cx(shared.ellipsis, styles.name)
     return useCallback((key: Key, name: string): TreeDataNode => ({
         key,
-        icon: <FolderOutlined className={styles.folderIcon} />,
-        title: <span className={styles.node}><span className={cx(shared.ellipsis, styles.name)}>{name}</span></span>,
-    }), [cx, shared, styles])
+        icon: <FolderOutlined className={iconClass} />,
+        title: <span className={nodeClass}><span className={nameClass}>{name}</span></span>,
+    }), [iconClass, nodeClass, nameClass])
 }

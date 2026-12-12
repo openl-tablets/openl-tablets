@@ -930,6 +930,7 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
 * Fixed the custom scripts of the pages running again each time My Profile was opened or saved.
 * Fixed a group losing its role on all design or deployment repositories when it was saved while those roles had not
   been read or could not be read.
+* Fixed the folder picker of the project path reloading its folders without end and folding the folders opened in it.
 
 ### OpenL Rule Services
 

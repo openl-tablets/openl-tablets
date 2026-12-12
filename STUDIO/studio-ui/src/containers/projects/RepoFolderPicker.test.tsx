@@ -16,10 +16,10 @@ vi.mock('./folderPicker.styles', () => {
     return { useStyles: () => ({ styles, cx }) }
 })
 
-vi.mock('./sharedStyles', () => {
-    const styles = new Proxy({}, { get: () => '' })
-    return { useSharedStyles: () => ({ styles }) }
-})
+vi.mock('./sharedStyles', () => ({
+    // A fresh styles object per render, as the hook hands out.
+    useSharedStyles: () => ({ styles: new Proxy({}, { get: () => '' }) }),
+}))
 
 interface Node { key: string, title: string, children?: Node[] }
 
@@ -64,6 +64,11 @@ describe('RepoFolderPicker', () => {
         await waitFor(() => expect(listRepoFolders).toHaveBeenCalledWith('design'))
         expect(await screen.findByTestId('pick-rules')).toBeTruthy()
         expect(screen.getByTestId('pick-team')).toBeTruthy()
+        // The folders shown, the root is not read again.
+        await act(async () => {
+            await new Promise(resolve => setTimeout(resolve, 0))
+        })
+        expect(listRepoFolders).toHaveBeenCalledTimes(1)
     })
 
     it('reports the selected folder path only after confirming, then closes', async () => {
