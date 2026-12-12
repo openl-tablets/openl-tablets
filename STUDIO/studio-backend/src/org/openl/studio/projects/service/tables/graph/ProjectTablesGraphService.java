@@ -422,7 +422,7 @@ public class ProjectTablesGraphService {
         var type = field.getType();
         var elementType = OpenClassUtils.getRootComponentClass(type);
         return new DatatypeNodeFieldView(field.getName(), type.getDisplayName(INamedThing.SHORT),
-                datatypeTableId(elementType, modules), elementType != type ? Boolean.TRUE : null);
+                datatypeTableId(elementType, modules), elementType == type ? null : Boolean.TRUE);
     }
 
     /**

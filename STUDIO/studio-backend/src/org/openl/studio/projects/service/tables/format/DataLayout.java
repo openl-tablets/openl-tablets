@@ -118,10 +118,10 @@ final class DataLayout {
     private static Set<Integer> recordGroups(ILogicalTable fields, int firstRecord, boolean transposed) {
         var starts = new HashSet<Integer>();
         var severalLines = false;
-        for (var record = firstRecord; record < fields.getHeight(); record++) {
-            var region = fields.getRow(record).getCell(0, 0).getAbsoluteRegion();
-            severalLines |= fields.getRow(record).getSource().getHeight() > 1;
-            if (record > firstRecord) {
+        for (var row = firstRecord; row < fields.getHeight(); row++) {
+            var region = fields.getRow(row).getCell(0, 0).getAbsoluteRegion();
+            severalLines |= fields.getRow(row).getSource().getHeight() > 1;
+            if (row > firstRecord) {
                 starts.add(transposed ? region.getLeft() : region.getTop());
             }
         }

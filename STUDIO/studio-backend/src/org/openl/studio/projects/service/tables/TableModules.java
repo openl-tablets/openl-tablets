@@ -229,7 +229,7 @@ public final class TableModules {
     private static Function<String, @Nullable TableLocation> generatedIn(ProjectModel model, TableLocation opened) {
         var answered = new ConcurrentHashMap<String, Boolean>();
         return tableUri -> ProjectModel.inCompilersWorkbook(tableUri)
-                && answered.computeIfAbsent(tableUri, model::holdsTable) ? opened : null;
+                && Boolean.TRUE.equals(answered.computeIfAbsent(tableUri, model::holdsTable)) ? opened : null;
     }
 
     /**
