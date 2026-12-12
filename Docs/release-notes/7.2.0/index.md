@@ -341,6 +341,8 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
 * Fixed the "Unknown file format" error not naming the file of the project that is not an Excel workbook.
 * Fixed the error of a custom file name processor that failed on a module naming the exception type instead of the
   processor class and the module file.
+* Fixed the error of a Data table whose datatype object could not be created, such as when the constructor of its parent
+  class failed, naming the table instead of the datatype and hiding the reason.
 
 ### Server Locale and Charset
 

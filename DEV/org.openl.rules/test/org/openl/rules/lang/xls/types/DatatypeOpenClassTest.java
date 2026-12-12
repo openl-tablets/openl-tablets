@@ -2,6 +2,7 @@ package org.openl.rules.lang.xls.types;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -102,5 +103,23 @@ class DatatypeOpenClassTest {
     @Test
     void test_toString() {
         assertEquals("[Lorg.openl.generated.X.MyType;", from.toString());
+    }
+
+    /** A datatype whose object cannot be created tells why, instead of giving no object. */
+    @Test
+    void tellsWhyAnObjectCannotBeCreated() {
+        var datatype = new DatatypeOpenClass("Kid", "org.openl.generated.X");
+        datatype.setInstanceClass(Failing.class);
+
+        var error = assertThrows(RuntimeException.class, () -> datatype.newInstance(null));
+
+        assertEquals("no default values", error.getMessage());
+    }
+
+    /** A class whose constructor fails, as the parent class of a datatype may. */
+    public static class Failing {
+        public Failing() {
+            throw new IllegalStateException("no default values");
+        }
     }
 }

@@ -19,7 +19,6 @@ import java.util.concurrent.atomic.AtomicReference;
 
 import lombok.Getter;
 import lombok.Setter;
-import lombok.extern.slf4j.Slf4j;
 
 import org.openl.base.INamedThing;
 import org.openl.binding.exception.DuplicatedFieldException;
@@ -39,6 +38,7 @@ import org.openl.types.impl.ParameterDeclaration;
 import org.openl.types.java.JavaOpenClass;
 import org.openl.types.java.JavaOpenConstructor;
 import org.openl.types.java.JavaOpenMethod;
+import org.openl.util.RuntimeExceptionWrapper;
 import org.openl.util.StringUtils;
 import org.openl.vm.IRuntimeEnv;
 
@@ -47,7 +47,6 @@ import org.openl.vm.IRuntimeEnv;
  *
  * @author snshor
  */
-@Slf4j
 public class DatatypeOpenClass extends ADynamicClass implements BelongsToModuleOpenClass, WrapModuleSpecificTypes {
 
 
@@ -173,15 +172,19 @@ public class DatatypeOpenClass extends ADynamicClass implements BelongsToModuleO
         invalidateInternalData();
     }
 
+    /**
+     * Creates an object of the datatype with its default values.
+     *
+     * @throws RuntimeException when the object cannot be created, such as when the constructor of the parent class
+     *                          fails
+     */
     @Override
     public Object newInstance(IRuntimeEnv env) {
-        Object instance = null;
         try {
-            instance = getInstanceClass().getDeclaredConstructor().newInstance();
+            return getInstanceClass().getDeclaredConstructor().newInstance();
         } catch (Exception e) {
-            log.error("{}", this, e);
+            throw RuntimeExceptionWrapper.wrap(e);
         }
-        return instance;
     }
 
     @Override
