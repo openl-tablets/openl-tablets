@@ -45,7 +45,9 @@ export type Palette = Record<(typeof PALETTE_KEYS)[number], string>
 /** The colour, or the shade of it, that white text clears WCAG AA on: the fill of a solid badge. */
 const badgeFill = (color: string): string => {
     let fill = color
-    for (let share = 0.02; contrastRatio(fill, '#ffffff') < 4.5; share += 0.02) {
+    let share = 0
+    while (contrastRatio(fill, '#ffffff') < 4.5) {
+        share += 0.02
         fill = mix(color, '#000000', share)
     }
     return fill

@@ -69,12 +69,14 @@ export async function untilCompiled(
     signal?: AbortSignal
 ): Promise<void> {
     // A pause twice as long as the previous one, up to a ceiling: a long compilation is read a few times a minute
-    for (let pauseMs = REFRESH_POLL_MS; Date.now() < deadline; pauseMs = Math.min(pauseMs * 2, REFRESH_POLL_MAX_MS)) {
+    let pauseMs = REFRESH_POLL_MS
+    while (Date.now() < deadline) {
         // An unreferenced timer does not keep the process alive; a cancelled call rejects with an AbortError
         await sleep(Math.min(pauseMs, deadline - Date.now()), undefined, { signal, ref: false })
         const status = await client.getProjectStatusSummary(projectId, signal)
         if (status.changedOnDisk !== true && status.compileState !== 'compiling') {
             return
         }
+        pauseMs = Math.min(pauseMs * 2, REFRESH_POLL_MAX_MS)
     }
 }
