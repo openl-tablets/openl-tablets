@@ -26,7 +26,7 @@ public class ContainsInArrayIndexedEvaluatorV2 extends AContainsInArrayIndexedEv
             var ruleN = iterator.nextInt();
             builder.addRule(ruleN);
 
-            if (condition.isEmpty(ruleN)) {
+            if (condition.hasNoValue(ruleN)) {
                 builder.putEmptyRule(ruleN);
                 continue;
             }
@@ -45,7 +45,9 @@ public class ContainsInArrayIndexedEvaluatorV2 extends AContainsInArrayIndexedEv
     }
 
     public ContainsInArrayIndexedEvaluator toV1() {
-        return new ContainsInArrayIndexedEvaluator(conditionCasts);
+        var evaluator = new ContainsInArrayIndexedEvaluator(conditionCasts);
+        evaluator.setOptimizedSourceCode(getOptimizedSourceCode());
+        return evaluator;
     }
 
     @Override

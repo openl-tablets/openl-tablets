@@ -72,7 +72,7 @@ public abstract class AContainsInArrayIndexedEvaluator extends AConditionEvaluat
         Set<Object> uniqueVals = null;
         while (it.hasNext()) {
             var i = it.nextInt();
-            if (condition.isEmpty(i)) {
+            if (condition.hasNoValue(i)) {
                 continue;
             }
             var values = condition.getParamValue(0, i);

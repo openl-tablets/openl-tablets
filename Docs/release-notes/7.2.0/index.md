@@ -35,6 +35,8 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
 * `sum` of `Byte`, `Short`, `Integer`, `Long` and `Float` numbers and `product` of `Long` numbers no longer create a
   number for every element.
 * `dayDiff` and `dateDif` in days count the days of two dates several times faster.
+* A formula in a cell of an indexed condition that compares texts, whole numbers or dates for equality no longer
+  makes the decision table check all its rules one by one: only the rules with a formula are checked so.
 * Decision tables run faster: a call no longer collects the fired rules into a list of objects, and a condition creates
   no extra object for a cell without a formula.
 * Reading dates written in cells and default values takes less time.

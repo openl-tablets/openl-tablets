@@ -22,6 +22,13 @@ public interface IBaseDecisionRow {
 
     boolean hasFormula(int ruleN);
 
+    /**
+     * Whether the rule gives no value to an index: its cells are blank, or one of them is a formula.
+     */
+    default boolean hasNoValue(int ruleN) {
+        return isEmpty(ruleN) || hasFormula(ruleN);
+    }
+
     Object getParamValue(int paramIdx, int ruleN);
 
     Expr getExprValue(int paramIdx, int ruleN);

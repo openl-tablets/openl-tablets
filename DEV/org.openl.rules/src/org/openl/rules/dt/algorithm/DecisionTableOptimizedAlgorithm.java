@@ -10,6 +10,7 @@ import org.openl.binding.BindingDependencies;
 import org.openl.binding.IBindingContext;
 import org.openl.binding.impl.BindHelper;
 import org.openl.domain.IIntIterator;
+import org.openl.domain.IIntSelector;
 import org.openl.rules.binding.RulesBindingDependencies;
 import org.openl.rules.dt.DecisionTable;
 import org.openl.rules.dt.DecisionTableRuleNode;
@@ -474,7 +475,8 @@ public class DecisionTableOptimizedAlgorithm implements IDecisionTableAlgorithm 
     public void cleanParamValuesForIndexedConditions() {
         if (dependencies != null) {
             for (ConditionToEvaluatorHolder eval : evaluators) {
-                if (eval.isIndexed() && !isDependencyOnConditionExists(eval.getCondition())) {
+                if (eval.isIndexed() && !eval.getCondition().hasFormulas()
+                        && !isDependencyOnConditionExists(eval.getCondition())) {
                     eval.getCondition().clearParamValues();
                 }
             }
@@ -550,16 +552,33 @@ public class DecisionTableOptimizedAlgorithm implements IDecisionTableAlgorithm 
             }
         }
 
-        while (conditionNumber < evaluators.length) {
+        return checkedOneByOne(iterator, conditionNumber, target, params, env);
+    }
+
+    /**
+     * Checks the rules the indexes have left one by one: the rules with a formula of the indexed conditions, and
+     * every rule by the conditions without an index.
+     *
+     * @param indexed the number of the conditions answered by an index
+     */
+    private IIntIterator checkedOneByOne(IIntIterator rules,
+                                         int indexed,
+                                         Object target,
+                                         Object[] params,
+                                         IRuntimeEnv env) {
+        var iterator = rules;
+        for (var conditionNumber = 0; conditionNumber < evaluators.length; conditionNumber++) {
             var pair = evaluators[conditionNumber];
-            var condition = pair.getCondition();
-            var evaluator = pair.getEvaluator();
-
-            var sel = evaluator.getSelector(condition, target, params, env);
-            sel = env.getTracer().wrap(this, sel, condition);
-
-            iterator = iterator.select(sel);
-            conditionNumber++;
+            IIntSelector sel = null;
+            if (conditionNumber >= indexed) {
+                sel = pair.selector(target, params, env);
+            } else if (pair.checksFormulasByExpression()) {
+                // the index keeps the rules with a formula beside the blank ones, so they are checked here
+                sel = pair.formulaRules(target, params, env);
+            }
+            if (sel != null) {
+                iterator = iterator.select(env.getTracer().wrap(this, sel, pair.getCondition()));
+            }
         }
 
         return iterator;
@@ -581,8 +600,31 @@ public class DecisionTableOptimizedAlgorithm implements IDecisionTableAlgorithm 
             this.localInfo = localInfo;
         }
 
+        /**
+         * Whether the rules of the condition are found in an index.
+         *
+         * <p>A condition with formulas is indexed when its expression compares the input with the values of the
+         * column. The index takes the rules written as values, and the rules with a formula are checked by the
+         * expression one by one.
+         */
         public boolean isIndexed() {
-            return evaluator.isIndexed() && !condition.hasFormulas();
+            return evaluator.isIndexed() && (!condition.hasFormulas() || evaluator.getOptimizedSourceCode() != null);
+        }
+
+        boolean checksFormulasByExpression() {
+            return condition.hasFormulas() && evaluator.isIndexed() && evaluator.getOptimizedSourceCode() != null;
+        }
+
+        /** Checks the rules one by one: by the expression of the condition when a rule may have a formula. */
+        IIntSelector selector(Object target, Object[] params, IRuntimeEnv env) {
+            var rowByRow = checksFormulasByExpression() ? DefaultConditionEvaluator.INSTANCE : evaluator;
+            return rowByRow.getSelector(condition, target, params, env);
+        }
+
+        /** Checks the rules with a formula by the expression of the condition and lets the other rules pass. */
+        IIntSelector formulaRules(Object target, Object[] params, IRuntimeEnv env) {
+            var byExpression = DefaultConditionEvaluator.INSTANCE.getSelector(condition, target, params, env);
+            return ruleN -> !condition.hasFormula(ruleN) || byExpression.select(ruleN);
         }
 
         public IRuleIndex makeIndex(IIntIterator it) {

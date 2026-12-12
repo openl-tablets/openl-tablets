@@ -49,7 +49,7 @@ public abstract class AConditionEvaluator implements IConditionEvaluator {
     @Override
     public IDomain<?> getRuleParameterDomain(IBaseCondition condition) throws DomainCanNotBeDefined {
         var mc = condition.getEvaluator();
-        if (mc instanceof ParameterMethodCaller) {
+        if (mc instanceof ParameterMethodCaller && !hasFormulas(condition)) {
             return indexedDomain(condition);
         }
         throw new DomainCanNotBeDefined("Not a Simple Expression", getFormalSourceCode(condition).getCode());
@@ -57,7 +57,12 @@ public abstract class AConditionEvaluator implements IConditionEvaluator {
 
     @Override
     public IDomain<?> getConditionParameterDomain(int paramIdx, IBaseCondition condition) throws DomainCanNotBeDefined {
-        return indexedDomain(condition);
+        // a formula has no value until the rules run, so the values of the column are not known
+        return hasFormulas(condition) ? null : indexedDomain(condition);
+    }
+
+    private static boolean hasFormulas(IBaseCondition condition) {
+        return condition instanceof ICondition cond && cond.hasFormulas();
     }
 
     // Added to support dependent parameters

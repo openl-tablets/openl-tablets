@@ -32,7 +32,7 @@ public class EqualsIndexedEvaluator extends AEqualsIndexedEvaluator {
         while (it.hasNext()) {
             var ruleN = it.nextInt();
 
-            if (condition.isEmpty(ruleN)) {
+            if (condition.hasNoValue(ruleN)) {
                 builder.putEmptyRule(ruleN);
                 continue;
             }
@@ -49,7 +49,7 @@ public class EqualsIndexedEvaluator extends AEqualsIndexedEvaluator {
         Set<Object> uniqueVals = null;
         while (it.hasNext()) {
             var i = it.nextInt();
-            if (condition.isEmpty(i)) {
+            if (condition.hasNoValue(i)) {
                 continue;
             }
             var val = conditionCasts.castToInputType(condition.getParamValue(0, i));

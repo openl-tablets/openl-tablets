@@ -25,6 +25,7 @@ import org.openl.binding.impl.IndexNode;
 import org.openl.binding.impl.LiteralBoundNode;
 import org.openl.binding.impl.MethodBoundNode;
 import org.openl.rules.dt.algorithm.evaluator.AConditionEvaluator;
+import org.openl.rules.dt.algorithm.evaluator.AContainsInArrayIndexedEvaluator;
 import org.openl.rules.dt.algorithm.evaluator.CombinedRangeIndexEvaluator;
 import org.openl.rules.dt.algorithm.evaluator.ConditionParameter;
 import org.openl.rules.dt.algorithm.evaluator.ContainsInArrayIndexedEvaluator;
@@ -74,9 +75,34 @@ class DependentParametersOptimizedAlgorithm {
                                              IMethodSignature signature,
                                              IBindingContext bindingContext,
                                              ICondition[] conditions) {
-        if (condition.hasFormulas() || condition.isRuleIdOrRuleNameUsed()) {
+        if (condition.isRuleIdOrRuleNameUsed()) {
             return null;
         }
+        var evaluator = makeIndexedEvaluator(condition, signature, bindingContext, conditions);
+        // an index of values holds the rules with a formula beside the blank ones; an index of ranges does not
+        var formulasBesideIndex = evaluator instanceof EqualsIndexedEvaluator
+                || evaluator instanceof EqualsIndexedEvaluatorV2
+                || evaluator instanceof AContainsInArrayIndexedEvaluator;
+        return condition.hasFormulas() && !(formulasBesideIndex && hasExactValues(condition)) ? null : evaluator;
+    }
+
+    /**
+     * Whether equal values of the condition are the same value. Decimal numbers are equal within a tolerance when a
+     * rule is checked by the expression, so an index would find other rules for them.
+     */
+    private static boolean hasExactValues(ICondition condition) {
+        var type = condition.getParams()[0].getType();
+        var valueClass = (type.isArray() ? type.getComponentClass() : type).getInstanceClass();
+        return valueClass != double.class && valueClass != float.class
+                && valueClass != Double.class
+                && valueClass != Float.class
+                && valueClass != BigDecimal.class;
+    }
+
+    private static IConditionEvaluator makeIndexedEvaluator(ICondition condition,
+                                                            IMethodSignature signature,
+                                                            IBindingContext bindingContext,
+                                                            ICondition[] conditions) {
 
         EvaluatorFactory evaluatorFactory = determineOptimizedEvaluationFactory(condition,
                 signature,

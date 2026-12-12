@@ -24,7 +24,7 @@ public class EqualsIndexedEvaluatorV2 extends AEqualsIndexedEvaluator {
             var ruleN = it.nextInt();
             builder.addRule(ruleN);
 
-            if (condition.isEmpty(ruleN)) {
+            if (condition.hasNoValue(ruleN)) {
                 builder.putEmptyRule(ruleN);
                 continue;
             }

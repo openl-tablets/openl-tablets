@@ -127,12 +127,28 @@ gives the value to look up.
 The call itself is never replaced at run time: the rules the index does not answer are still evaluated by calling
 the table, so the answer of the condition is the same either way.
 
+## Formulas in the cells of a condition
+
+A formula has no value until the rules run, so an index cannot hold its rule. A condition that compares for equality
+(`input == column`) or looks the input up in the array of the column (`contains(column, input)`) is still indexed:
+the index is built of the rules written as values. The rules with a formula are kept beside the rules with an empty cell, which every lookup
+returns, and only they are then checked by the expression of the condition, one by one. The order of the rules
+stays the order of the table, and the answer is the one of the row by row evaluation.
+
+A condition on decimal numbers (`Double`, `Float`, `BigDecimal`) with a formula in a cell is not indexed: the
+expression takes such numbers for equal within a tolerance, and an index of them would find other rules.
+
+The values of such a condition are kept after the index is built, and its column gives no domain to the
+validation of gaps and overlaps.
+
 ## Falling back
 
 Indexing is skipped, and the condition is evaluated row by row, when:
 
 - the expression is not one of the shapes above;
-- the condition cells contain formulas;
+- the condition cells contain formulas, and the condition is not a comparison for equality or a lookup in the
+  array of the column, or its values are decimal numbers: a condition on ranges, or a lookup in an input array,
+  with a formula in a cell is evaluated row by row;
 - the condition uses `$Rule` or `$RuleId`;
 - the condition uses the parameters of another column in any shape but the chain of lookups above;
 - the called table is written of several lines, carries dimension properties, or its expression names anything but
