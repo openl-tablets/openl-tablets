@@ -10,7 +10,6 @@ import org.springframework.stereotype.Service;
 
 import org.openl.rules.repository.api.BranchRepository;
 import org.openl.rules.repository.api.Repository;
-import org.openl.rules.repository.api.RepositoryDelegate;
 import org.openl.studio.audit.service.ProjectAuditor;
 import org.openl.studio.common.exception.ConflictException;
 import org.openl.studio.common.exception.ForbiddenException;
@@ -47,13 +46,13 @@ public class ProjectCreationTargetResolver {
         }
 
         var branchRepository = (BranchRepository) repository;
-        var rawRepository = unwrap(branchRepository);
+        var rawRepository = BranchRepositories.unwrap(branchRepository);
         if (branch.equalsIgnoreCase(rawRepository.getBaseBranch())) {
             return repository;
         }
         try {
             if (rawRepository.branchExists(branch)) {
-                branch = canonicalBranchName(rawRepository, branch);
+                branch = BranchRepositories.canonicalBranchName(rawRepository, branch);
             } else {
                 if (!allowBranchCreation) {
                     throw new ConflictException("repository.branch.message");
@@ -70,21 +69,5 @@ public class ProjectCreationTargetResolver {
         } catch (IOException e) {
             throw new ConflictException("project.create.branch.failed.message", branch).causedBy(e);
         }
-    }
-
-    private static String canonicalBranchName(BranchRepository repository, String branch) throws IOException {
-        return repository.listBranches()
-                .stream()
-                .filter(candidate -> candidate.equalsIgnoreCase(branch))
-                .findFirst()
-                .orElse(branch);
-    }
-
-    private static BranchRepository unwrap(BranchRepository repository) {
-        Repository current = repository;
-        while (current instanceof RepositoryDelegate delegate) {
-            current = delegate.getOriginal();
-        }
-        return (BranchRepository) current;
     }
 }

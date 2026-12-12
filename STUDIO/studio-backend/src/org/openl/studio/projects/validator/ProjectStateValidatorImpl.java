@@ -10,9 +10,8 @@ import org.springframework.stereotype.Component;
 import org.openl.rules.project.abstraction.RulesProject;
 import org.openl.rules.project.abstraction.UserWorkspaceProject;
 import org.openl.rules.repository.api.BranchRepository;
-import org.openl.rules.repository.api.Repository;
-import org.openl.rules.repository.api.RepositoryDelegate;
 import org.openl.studio.projects.service.protection.ProtectedBranchBypassService;
+import org.openl.studio.repositories.service.BranchRepositories;
 
 /**
  * Project state validator implementation
@@ -137,20 +136,12 @@ public class ProjectStateValidatorImpl implements ProjectStateValidator {
     }
 
     private boolean hasMergeTarget(RulesProject project) {
-        var repository = unwrap((BranchRepository) project.getDesignRepository());
+        var repository = BranchRepositories.unwrap((BranchRepository) project.getDesignRepository());
         try {
             return repository.listBranches().stream().anyMatch(branch -> !branch.equals(project.getBranch()));
         } catch (IOException e) {
             log.debug("Cannot list merge targets for project '{}'.", project.getName(), e);
             return false;
         }
-    }
-
-    private static BranchRepository unwrap(BranchRepository repository) {
-        Repository current = repository;
-        while (current instanceof RepositoryDelegate delegate) {
-            current = delegate.getOriginal();
-        }
-        return (BranchRepository) current;
     }
 }
