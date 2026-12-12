@@ -5,19 +5,21 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.fail;
 
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.file.FileSystemException;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.concurrent.CountDownLatch;
+import java.util.ArrayList;
 import java.util.concurrent.TimeUnit;
-import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.concurrent.atomic.AtomicReference;
+import java.util.function.IntFunction;
+import java.util.function.Predicate;
 
 import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.condition.DisabledOnOs;
 import org.junit.jupiter.api.condition.OS;
@@ -101,51 +103,17 @@ class LockTest {
         assertFalse(lockInfo.isLocked());
     }
 
-    @Disabled("Unstable test. It proves non-working solution of the Lock system based on the file system.")
     @Test
     void testSimultaneousMultiThreadsForDifferentUsers() throws InterruptedException {
-        testSimultaneousMultiThreads(true);
-        testSimultaneousMultiThreads(false);
+        takeTheLockInManyThreads(i -> "user" + i, 100, lock::tryLock);
     }
 
-    private void testSimultaneousMultiThreads(boolean diffUsers) throws InterruptedException {
-        var streaming = MAX_THREADS;
-        var attempts = 100;
-        var passed = new AtomicBoolean(true);
-        var testedValue = new AtomicInteger(0);
-        var countDown = new CountDownLatch(streaming);
-        for (var i = 0; i < streaming; i++) {
-            var finalI = i;
-            var thread = new Thread(() -> {
-                for (var j = 0; j < attempts; j++) {
-                    try {
-                        String userName = diffUsers ? "user" + finalI : "";
-                        if (lock.tryLock(userName)) {
-                            testedValue.set(31);
-                            for (var k = 0; k <= 1000; k++) {
-                                var i1 = testedValue.get();
-                                testedValue.set(i1 + k);
-                                Thread.yield();
-                            }
-                            //Test that more than one thread does not receive locks at the same time and do not interfere with calculations
-                            if (testedValue.get() != 500531) {
-                                passed.set(false);
-                                break;
-                            }
-                            lock.unlock();
-                        }
-                    } catch (Exception e) {
-                        passed.set(false);
-                        e.printStackTrace();
-                        break;
-                    }
-                }
-                countDown.countDown();
-            });
-            thread.start();
-        }
-        countDown.await();
-        assertTrue(passed.get());
+    /**
+     * Threads without a user name write lock files of one name, and still only one of them holds the lock at a time.
+     */
+    @Test
+    void testSimultaneousMultiThreadsWithoutUserName() throws InterruptedException {
+        takeTheLockInManyThreads(i -> "", 100, lock::tryLock);
     }
 
     @Test
@@ -157,48 +125,63 @@ class LockTest {
         // lock fails in bounded time instead of attempts x the wait, while a healthy run (which drains well
         // inside the deadline) still lands every acquisition. The old 100 attempts / 30 s-per-attempt pairing
         // let the window outlast one attempt's budget, timing out a single acquisition of 800 ("799 != 800").
-        var streaming = MAX_THREADS;
         var attempts = 50;
         var deadline = System.currentTimeMillis() + TimeUnit.SECONDS.toMillis(90);
-        var passed = new AtomicBoolean(true);
-        var testedValue = new AtomicInteger(0);
-        var countDown = new CountDownLatch(streaming);
-        var locksCounter = new AtomicInteger();
-        for (var i = 0; i < streaming; i++) {
-            var finalI = i;
-            var thread = new Thread(() -> {
-                for (var j = 0; j < attempts; j++) {
+
+        var taken = takeTheLockInManyThreads(i -> "user" + i, attempts, userName -> {
+            var remainingMillis = deadline - System.currentTimeMillis();
+            return remainingMillis > 0 && lock.tryLock(userName, remainingMillis, TimeUnit.MILLISECONDS);
+        });
+
+        assertEquals(MAX_THREADS * attempts, taken);
+    }
+
+    /**
+     * Lets threads take and release the lock again and again, each under the user name the function gives it.
+     *
+     * <p>A thread that holds the lock checks that no other thread holds it at the same time. The first failure of a
+     * thread, such as an exception of the lock, ends all threads and fails the test.
+     *
+     * @return how many times the lock was taken
+     */
+    private int takeTheLockInManyThreads(IntFunction<String> userName, int attempts, Predicate<String> tryLock)
+            throws InterruptedException {
+        var failure = new AtomicReference<Throwable>();
+        var holders = new AtomicInteger();
+        var taken = new AtomicInteger();
+        var threads = new ArrayList<Thread>();
+        for (var i = 0; i < MAX_THREADS; i++) {
+            var user = userName.apply(i);
+            threads.add(Thread.ofPlatform().start(() -> {
+                for (var j = 0; j < attempts && failure.get() == null; j++) {
                     try {
-                        var userName = "user" + finalI;
-                        var remainingMillis = deadline - System.currentTimeMillis();
-                        if (remainingMillis > 0 && lock.tryLock(userName, remainingMillis, TimeUnit.MILLISECONDS)) {
-                            locksCounter.getAndIncrement();
-                            testedValue.set(31);
-                            for (var k = 0; k <= 1000; k++) {
-                                var i1 = testedValue.get();
-                                testedValue.set(i1 + k);
-                                Thread.yield();
-                            }
-                            //Test that more than one thread does not receive locks at the same time and do not interfere with calculations
-                            if (testedValue.get() != 500531) {
-                                passed.set(false);
-                                break;
-                            }
+                        if (tryLock.test(user)) {
+                            taken.incrementAndGet();
+                            holdAlone(holders);
                             lock.unlock();
                         }
-                    } catch (Exception e) {
-                        passed.set(false);
-                        e.printStackTrace();
-                        break;
+                    } catch (RuntimeException | AssertionError e) {
+                        failure.compareAndSet(null, e);
                     }
                 }
-                countDown.countDown();
-            });
-            thread.start();
+            }));
         }
-        countDown.await();
-        assertEquals(streaming * attempts, locksCounter.get());
-        assertTrue(passed.get());
+        for (var thread : threads) {
+            thread.join();
+        }
+        if (failure.get() != null) {
+            fail("A thread failed.", failure.get());
+        }
+        return taken.get();
+    }
+
+    private static void holdAlone(AtomicInteger holders) {
+        var others = holders.getAndIncrement();
+        for (var k = 0; k <= 1000; k++) {
+            Thread.yield();
+        }
+        others += holders.decrementAndGet();
+        assertEquals(0, others, "Several threads hold the lock at the same time.");
     }
 
     @Test

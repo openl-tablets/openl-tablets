@@ -964,6 +964,8 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
 * Fixed the results window showing an earlier Run, Test or Benchmark that started slowly instead of the one clicked
   last.
 * Fixed a trace step that answers after the trace was run again showing the earlier run's tables over the new run.
+* Fixed opening a project for editing failing with "Cannot create a lock" when another user released a lock at the same
+  moment on macOS.
 
 ### OpenL Rule Services
 

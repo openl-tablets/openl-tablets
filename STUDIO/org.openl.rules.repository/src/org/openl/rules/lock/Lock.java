@@ -7,7 +7,6 @@ import java.io.UncheckedIOException;
 import java.io.Writer;
 import java.nio.file.AccessDeniedException;
 import java.nio.file.FileAlreadyExistsException;
-import java.nio.file.FileSystemException;
 import java.nio.file.Files;
 import java.nio.file.NoSuchFileException;
 import java.nio.file.Path;
@@ -34,7 +33,7 @@ import org.openl.util.PropertiesUtils;
 public class Lock {
 
     private static final String READY_LOCK = "ready.lock";
-    private static final int FOLDER_ATTEMPTS = 5;
+    private static final int WRITE_ATTEMPTS = 5;
 
     // lock info
     private static final String USER_NAME = "user";
@@ -191,57 +190,56 @@ public class Lock {
     /**
      * Writes the lock file of the user, which the user then competes with.
      *
+     * <p>Another thread that releases a lock of the same repository may delete an empty folder of the lock at the
+     * same moment. Some file systems, such as APFS on macOS, then refuse the folder or the lock file with an error
+     * other than a missing file. So a refused lock file is tried again a few times before the failure is reported.
+     *
      * @return the lock file, or {@code null} when another thread holds or removes the lock at the same time
      * @throws UncheckedIOException if the lock file cannot be written, for example when the disk is full
      */
     @Nullable Path createLockFile(String userName) {
         var lock = lockPath.resolve(Integer.toString(userName.hashCode(), 24) + ".lock");
-        try {
-            var folder = createLockFolder();
-            // A lock id that stays inside the locks folder can still be led out of it by a link on the way,
-            // which the id alone does not show. The real path does.
-            if (!folder.toRealPath().startsWith(locksLocation.toRealPath())) {
-                log.warn("A lock folder is led outside of the locks folder by a link.");
-                return null;
-            }
-            writeLockFile(lock, userName);
-            return lock;
-        } catch (FileAlreadyExistsException | AccessDeniedException | NoSuchFileException e) {
-            // Another thread of the same user holds the lock file, or another thread removes the folder of the lock
-            // while unlocking.
-            return null;
-        } catch (IOException e) {
-            // The lock file can be created but not written completely.
-            FileUtils.deleteQuietly(lock);
-            deleteEmptyParentFolders();
-            throw new UncheckedIOException("Cannot create a lock: " + e.getMessage(), e);
-        }
-    }
-
-    /**
-     * Creates the folder of the lock.
-     *
-     * <p>Another thread that releases a lock of the same repository may delete an empty parent folder at the same
-     * moment. Some file systems, such as APFS on macOS, then refuse the folder with an error other than a missing
-     * folder. So a refused folder is tried again a few times before the failure is reported.
-     */
-    private Path createLockFolder() throws IOException {
         for (var attempt = 1;; attempt++) {
             try {
-                return Files.createDirectories(lockPath);
-            } catch (FileSystemException e) {
-                if (attempt == FOLDER_ATTEMPTS) {
-                    throw e;
+                return writeLockFileInItsFolder(lock, userName);
+            } catch (FileAlreadyExistsException | AccessDeniedException | NoSuchFileException e) {
+                // Another thread of the same user holds the lock file, or another thread removes the folder of the
+                // lock while unlocking.
+                return null;
+            } catch (IOException e) {
+                deleteEmptyParentFolders();
+                if (attempt == WRITE_ATTEMPTS) {
+                    throw new UncheckedIOException("Cannot create a lock: " + e.getMessage(), e);
                 }
             }
         }
     }
 
+    private @Nullable Path writeLockFileInItsFolder(Path lock, String userName) throws IOException {
+        var folder = Files.createDirectories(lockPath);
+        // A lock id that stays inside the locks folder can still be led out of it by a link on the way,
+        // which the id alone does not show. The real path does.
+        if (!folder.toRealPath().startsWith(locksLocation.toRealPath())) {
+            log.warn("A lock folder is led outside of the locks folder by a link.");
+            return null;
+        }
+        writeLockFile(lock, userName);
+        return lock;
+    }
+
+    /**
+     * Writes a new lock file. A lock file that is created but not written completely is deleted. A lock file that
+     * cannot be created is left as it is: it may belong to another thread of the same user.
+     */
     private static void writeLockFile(Path lock, String userName) throws IOException {
-        try (Writer os = Files.newBufferedWriter(lock, StandardOpenOption.CREATE_NEW)) {
-            os.write("#Lock info\n");
-            os.append("user=").append(userName).write('\n');
-            os.append("date=").append(Instant.now().toString()).write('\n');
+        Writer writer = Files.newBufferedWriter(lock, StandardOpenOption.CREATE_NEW);
+        try (writer) {
+            writer.write("#Lock info\n");
+            writer.append("user=").append(userName).write('\n');
+            writer.append("date=").append(Instant.now().toString()).write('\n');
+        } catch (IOException e) {
+            FileUtils.deleteQuietly(lock);
+            throw e;
         }
     }
 
