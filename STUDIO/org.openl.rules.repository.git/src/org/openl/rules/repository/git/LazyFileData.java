@@ -2,6 +2,7 @@ package org.openl.rules.repository.git;
 
 import java.io.IOException;
 import java.util.Date;
+import java.util.Objects;
 
 import lombok.extern.slf4j.Slf4j;
 import org.eclipse.jgit.api.Git;
@@ -252,7 +253,7 @@ class LazyFileData extends FileData {
             var committerIdent = revision.committer();
             var version = knownVersion != null
                     ? knownVersion
-                    : resolveVersionName(git, standing == null ? revision.id() : standing);
+                    : resolveVersionName(git, Objects.requireNonNullElse(standing, revision.id()));
             var history = isTechnicalRevision() ? gitRepo.checkHistory(fullPath, version) : null;
             synchronized (this) {
                 if (loaded) {
