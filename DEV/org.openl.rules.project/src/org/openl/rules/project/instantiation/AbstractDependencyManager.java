@@ -330,8 +330,8 @@ public abstract class AbstractDependencyManager implements IDependencyManager {
         var identifier = dependency.getNode().getIdentifier();
         boolean withWildcard = withWildcardSupport && (identifier.indexOf('*') >= 0 || identifier.indexOf('?') >= 0);
         var pattern = dependencyPattern(identifier, withWildcardSupport);
-        IDependencyLoader currentDependencyLoader = !getCompilationStack().isEmpty() ? getCompilationStack().getFirst()
-                : null;
+        IDependencyLoader currentDependencyLoader = getCompilationStack().isEmpty() ? null
+                : getCompilationStack().getFirst();
         Collection<IDependencyLoader> visibleDependencyLoaders = currentDependencyLoader != null ? findAllProjectDependencyLoaders(
                 currentDependencyLoader.getProject()) : getDependencyLoaders();
 

@@ -126,7 +126,7 @@ public final class Modular {
         if (remainder.signum() == 0) {
             return BigDecimal.ZERO;
         }
-        return remainder.signum() != divisor.signum() ? remainder.add(divisor) : remainder;
+        return remainder.signum() == divisor.signum() ? remainder : remainder.add(divisor);
     }
 
     private static float modFloat(float dividend, float divisor) {

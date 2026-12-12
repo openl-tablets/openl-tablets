@@ -494,7 +494,8 @@ public final class Maths {
         return value == null ? null : function.applyAsDouble(value);
     }
 
-    private static @Nullable Double apply(@Nullable Double x, @Nullable Double y, DoubleBinaryOperator function) {
-        return x == null || y == null ? null : function.applyAsDouble(x, y);
+    private static @Nullable Double apply(@Nullable Double first, @Nullable Double second,
+                                          DoubleBinaryOperator function) {
+        return first == null || second == null ? null : function.applyAsDouble(first, second);
     }
 }
