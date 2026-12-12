@@ -24,6 +24,21 @@ public class ArrayInitializerNode extends ABoundNode {
         this.casts = casts;
     }
 
+    /**
+     * Whether every element is written as a constant, an array of constants included, so the array has the same
+     * content on every run.
+     */
+    public boolean isConstant() {
+        for (var child : children) {
+            var constant = child instanceof ArrayInitializerNode array ? array.isConstant()
+                    : ConstantBoundNode.isConstant(child);
+            if (!constant) {
+                return false;
+            }
+        }
+        return true;
+    }
+
     @Override
     protected Object evaluateRuntime(IRuntimeEnv env) {
         var info = type.getAggregateInfo();

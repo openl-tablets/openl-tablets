@@ -19,6 +19,7 @@ import org.junit.jupiter.params.provider.CsvSource;
 import org.openl.OpenL;
 import org.openl.binding.IBindingContext;
 import org.openl.binding.IBoundNode;
+import org.openl.binding.impl.ArrayInitializerNode;
 import org.openl.binding.impl.LiteralBoundNode;
 import org.openl.engine.OpenLManager;
 import org.openl.exception.OpenLRuntimeException;
@@ -182,6 +183,91 @@ class CompiledArgumentsTest {
         assertNull(bindingContext.getCast(JavaOpenClass.INT, factor).convert(null));
         assertNull(bindingContext.getCast(JavaOpenClass.STRING, factor));
         assertNull(bindingContext.getCast(JavaOpenClass.DOUBLE, factor));
+    }
+
+    @ParameterizedTest
+    @CsvSource(delimiterString = " | ", textBlock = """
+            new int[] {10, 20 + 5, -7}          | 28
+            new int[][] {{1, 2}, {3}, {}}       | 6
+            new int[] {}                        | 0
+            """)
+    void buildsAValueFromAnArrayOfConstants(String array, int total) throws NoSuchMethodException {
+        var compiled = compile(array);
+        var function = new JavaOpenMethod(CompiledArgumentsTest.class.getMethod("total", Weights.class));
+        IBoundNode[] arguments = {arrayIn(compiled.method().getMethodBodyBoundNode())};
+
+        var built = CompiledArguments.build(function, arguments, compiled.bindingContext());
+
+        assertEquals(new Weights(total), ((LiteralBoundNode) built[0]).getValue());
+        assertEquals(List.of(), compiled.errors());
+    }
+
+    @ParameterizedTest
+    @CsvSource(delimiterString = " | ", textBlock = """
+            int x = 1; new int[] {x, 2}
+            int x = 1; new int[][] {{1}, {x}}
+            new int[] {abs(-1), 2}
+            """)
+    void buildsNoValueFromAnArrayWithAnElementKnownAtRuntime(String array) throws NoSuchMethodException {
+        var compiled = compile(array);
+        var total = new JavaOpenMethod(CompiledArgumentsTest.class.getMethod("total", Weights.class));
+        IBoundNode[] arguments = {arrayIn(compiled.method().getMethodBodyBoundNode())};
+
+        assertSame(arguments, CompiledArguments.build(total, arguments, compiled.bindingContext()));
+        assertEquals(List.of(), compiled.errors());
+    }
+
+    @Test
+    void reportsAnArrayOfConstantsTheTypeRefuses() throws NoSuchMethodException {
+        var compiled = compile("new int[][] {{1, -2}, {3}}");
+        var total = new JavaOpenMethod(CompiledArgumentsTest.class.getMethod("total", Weights.class));
+        IBoundNode[] arguments = {arrayIn(compiled.method().getMethodBodyBoundNode())};
+
+        assertSame(arguments, CompiledArguments.build(total, arguments, compiled.bindingContext()));
+
+        assertEquals(
+                List.of("Weights '{{1, -2}, {3}}' of the function 'total' is not valid: A weight is not negative."),
+                compiled.errors());
+    }
+
+    /** A rules function of the test, which takes a compiled value built from an array. */
+    public static int total(Weights weights) {
+        return weights.total();
+    }
+
+    /** A compiled value of the test, built from an array or from a matrix. It keeps nothing of them. */
+    @CompiledValue("Weights")
+    public record Weights(int total) {
+
+        public static Weights of(int[] weights) {
+            return new Weights(java.util.Arrays.stream(weights).sum());
+        }
+
+        public static Weights of(int[][] weights) {
+            var total = 0;
+            for (var row : weights) {
+                for (var weight : row) {
+                    if (weight < 0) {
+                        throw new IllegalArgumentException("A weight is not negative.");
+                    }
+                    total += weight;
+                }
+            }
+            return new Weights(total);
+        }
+    }
+
+    /** The outermost array written in the expression. */
+    private static IBoundNode arrayIn(IBoundNode node) {
+        if (node instanceof ArrayInitializerNode) {
+            return node;
+        }
+        IBoundNode array = null;
+        var children = node.getChildren();
+        for (var i = 0; children != null && i < children.length && array == null; i++) {
+            array = children[i] == null ? null : arrayIn(children[i]);
+        }
+        return array;
     }
 
     /** A rules function of the test, which takes a compiled value. */
