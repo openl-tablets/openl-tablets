@@ -74,14 +74,14 @@ public class SpreadsheetCell implements Invokable {
     }
 
     @Override
-    @SuppressWarnings("unchecked")
     public Object invoke(Object spreadsheetResult, Object[] params, IRuntimeEnv env) {
-        if (isValueCell() || isConstantCell() || isDefaultPrimitiveCell()) {
-            return getValue();
-        } else if (isMethodCell()) {
-            return getMethod().invoke(spreadsheetResult, params, env);
-        }
-        return null;
+        // The kind of the cell first: only an empty one has to look at its type
+        return switch (spreadsheetCellType) {
+            case METHOD -> method.invoke(spreadsheetResult, params, env);
+            case VALUE, CONSTANT -> value;
+            case EMPTY -> isDefaultPrimitiveCell() ? value : null;
+            case DESCRIPTION -> null;
+        };
     }
 
     @Override
