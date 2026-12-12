@@ -55,8 +55,8 @@ public final class ProjectViewModel extends AProjectViewModel {
     @JsonView(GenericView.Full.class)
     public final List<ProjectDependencyViewModel> dependencies;
 
-    @Parameter(description = """
-            Maven coordinates of the libraries the project's rules.xml names. Absent when it names none""")
+    @Parameter(description = "Maven coordinates of the libraries the project's rules.xml names. "
+            + "Absent when it names none")
     @JsonView(GenericView.Full.class)
     @JsonInclude(JsonInclude.Include.NON_EMPTY)
     public final List<String> libraries;
