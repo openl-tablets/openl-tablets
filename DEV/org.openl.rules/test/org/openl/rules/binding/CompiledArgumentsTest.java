@@ -101,6 +101,14 @@ class CompiledArgumentsTest {
     }
 
     @Test
+    void parsesAPatternBuiltOfTextsOnce() {
+        assertInstanceOf(LikePattern.class, patternOf("like(\"B1010\", \"[A-D]\" + \"####\")"));
+        assertEquals(true, run("like(\"B1010\", \"[A-D]\" + \"####\")"));
+        assertEquals(List.of("Pattern '[a-A]*' of the function 'like' is not valid: Illegal character range."),
+                compile("like(\"a\", \"[a-A]\" + \"*\")").errors());
+    }
+
+    @Test
     void keepsAPatternOfAVariableAsText() {
         assertNull(patternOf("String p = \"@#\"; like(\"a1\", p)"));
     }

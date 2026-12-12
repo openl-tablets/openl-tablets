@@ -15,6 +15,11 @@ listed for the developers.
   such a module compiled: an invalid pattern of a date or of a message failed when the rule ran, and an invalid
   pattern of a number gave an empty value. Correct the pattern. A pattern passed through a parameter, a variable or a
   table cell works as before.
+* **A pattern joined from texts in the call is checked too.** A pattern written as `"[A-D]" + "####"` is computed
+  when the module compiles, so an invalid one does not compile either.
+* **An operation on constants that always fails gets a warning.** An operation whose values are all written in the
+  formula is computed when the module compiles. One that fails, such as `10 % 0`, is reported with the warning
+  `The expression always fails: / by zero` and fails when the rule runs, as before. Correct the formula.
 
 ## Developers
 

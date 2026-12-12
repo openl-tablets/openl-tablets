@@ -7,6 +7,7 @@ import org.jspecify.annotations.Nullable;
 import org.openl.binding.IBindingContext;
 import org.openl.binding.IBoundNode;
 import org.openl.binding.impl.BindHelper;
+import org.openl.binding.impl.ConstantBoundNode;
 import org.openl.binding.impl.LiteralBoundNode;
 import org.openl.binding.impl.cast.CompiledValueCast;
 import org.openl.binding.impl.method.AOpenMethodDelegator;
@@ -22,8 +23,8 @@ import org.openl.types.IOpenClass;
  * builds it again. A constant the type does not accept fails every call: it is reported as a compilation error on the
  * argument, and the call is left as it is.
  *
- * <p>An argument passed through a variable, built from parts or returned by another rule is known at runtime alone,
- * so its value is built when the call runs.
+ * <p>A constant is a literal or an expression of literals, such as {@code "[A-Z]" + "*"}. An argument passed through
+ * a variable or returned by another rule is known at runtime alone, so its value is built when the call runs.
  *
  * @author Yury Molchan
  */
@@ -61,14 +62,17 @@ public final class CompiledArguments {
                                               IBindingContext bindingContext) {
         var valueType = type.getInstanceClass();
         var compiled = valueType == null ? null : valueType.getAnnotation(CompiledValue.class);
-        if (compiled != null && argument instanceof LiteralBoundNode literal && literal.getValue() != null
-                && bindingContext.getCast(literal.getType(), type) instanceof CompiledValueCast cast) {
+        var constant = compiled != null && ConstantBoundNode.isConstant(argument)
+                ? ConstantBoundNode.valueOf(argument)
+                : null;
+        if (constant != null
+                && bindingContext.getCast(argument.getType(), type) instanceof CompiledValueCast cast) {
             try {
-                return new LiteralBoundNode(literal.getSyntaxNode(), cast.build(literal.getValue()), type);
+                return new LiteralBoundNode(argument.getSyntaxNode(), cast.build(constant), type);
             } catch (IllegalArgumentException e) {
                 var message = "%s '%s' of the function '%s' is not valid: %s."
-                        .formatted(compiled.value(), literal.getValue(), function, reasonOf(e));
-                BindHelper.processError(message, literal.getSyntaxNode(), bindingContext);
+                        .formatted(compiled.value(), constant, function, reasonOf(e));
+                BindHelper.processError(message, argument.getSyntaxNode(), bindingContext);
             }
         }
         return null;
