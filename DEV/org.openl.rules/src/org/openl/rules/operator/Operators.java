@@ -5,6 +5,7 @@ import java.math.BigInteger;
 import java.math.MathContext;
 import java.util.Calendar;
 import java.util.Date;
+import java.util.TimeZone;
 
 import org.jspecify.annotations.Nullable;
 
@@ -60,11 +61,48 @@ public final class Operators {
         if (d == null) {
             return null;
         }
+        var plain = plainDaysLater(d.getTime(), days);
+        return plain != null ? new Date(plain) : calendarDaysLater(d, days);
+    }
+
+    /** The same time of the day some days later, as the calendar of the server counts it. */
+    static Date calendarDaysLater(Date d, int days) {
         // We should use calendar to take into account daylight saving
         Calendar c = Calendar.getInstance();
         c.setTime(d);
         c.add(Calendar.DAY_OF_MONTH, days);
         return c.getTime();
+    }
+
+    private static final long MILLIS_IN_DAY = 24 * 60 * 60 * 1000L;
+    /** The start of 1583, the first year wholly of the calendar of today, in any time zone. */
+    private static final long PLAIN_DATES_FROM = -12_212_467_200_000L;
+    /** The start of the year 9999, in any time zone. */
+    private static final long PLAIN_DATES_TO = 253_370_678_400_000L;
+
+    /**
+     * The same time of the day some days later in the time zone of the server, counted without a calendar.
+     *
+     * <p>It is {@code null} when a calendar has to count it: for a date before 1583 or past the year 9998, and when
+     * the clocks change within a day of the result, where the time of the day may not exist or may come twice.
+     */
+    static @Nullable Long plainDaysLater(long time, int days) {
+        if (time < PLAIN_DATES_FROM || time >= PLAIN_DATES_TO) {
+            return null;
+        }
+        var zone = TimeZone.getDefault();
+        var sameOffset = time + days * MILLIS_IN_DAY;
+        if (sameOffset < PLAIN_DATES_FROM || sameOffset >= PLAIN_DATES_TO) {
+            return null;
+        }
+        var offset = zone.getOffset(sameOffset);
+        var later = sameOffset + zone.getOffset(time) - offset;
+        for (var around = -1; around <= 1; around++) {
+            if (zone.getOffset(later + around * MILLIS_IN_DAY) != offset) {
+                return null;
+            }
+        }
+        return later;
     }
 
     public static byte add(byte x, byte y) {
