@@ -5,6 +5,7 @@ import java.io.IOException;
 import com.fasterxml.jackson.core.JsonParser;
 import com.fasterxml.jackson.databind.DeserializationContext;
 import com.fasterxml.jackson.databind.JsonDeserializer;
+import org.jspecify.annotations.Nullable;
 
 import org.openl.rules.project.abstraction.ProjectStatus;
 
@@ -16,7 +17,7 @@ import org.openl.rules.project.abstraction.ProjectStatus;
 public class ProjectStatusDeserializer extends JsonDeserializer<ProjectStatus> {
 
     @Override
-    public ProjectStatus deserialize(JsonParser parser, DeserializationContext ctx) throws IOException {
+    public @Nullable ProjectStatus deserialize(JsonParser parser, DeserializationContext ctx) throws IOException {
         var value = parser.getValueAsString();
         return value == null ? null : ProjectStatusConverter.parse(value);
     }

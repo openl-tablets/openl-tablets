@@ -8,6 +8,7 @@ import jakarta.validation.constraints.NotNull;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.jspecify.annotations.Nullable;
 import org.springframework.beans.factory.annotation.Lookup;
 import org.springframework.security.acls.domain.BasePermission;
 import org.springframework.stereotype.Service;
@@ -79,7 +80,7 @@ public class ProjectsMergeServiceImpl implements ProjectsMergeService {
      * <p>A protected branch reports whether this user may still confirm the merge as a bypass, so the
      * caller can offer the confirmation instead of a refusal.
      */
-    private MergeBlockedBy mergeBlockedBy(RulesProject project, BranchRepository repository, String target) {
+    private @Nullable MergeBlockedBy mergeBlockedBy(RulesProject project, BranchRepository repository, String target) {
         if (repository.isBranchProtected(target)) {
             return bypassService.isBypassEligible(project) ? MergeBlockedBy.BYPASS_REQUIRED : MergeBlockedBy.PROTECTED_BRANCH;
         }
