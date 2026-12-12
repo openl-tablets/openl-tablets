@@ -1,0 +1,123 @@
+{
+  "openapi": "3.0.1",
+  "info": {
+    "title": "Inherited field order",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/premium": {
+      "post": {
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Request"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/AutoPolicy"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/getPolicies": {
+      "get": {
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/AutoPolicy"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Policy": {
+        "type": "object",
+        "discriminator": {
+          "propertyName": "kind"
+        },
+        "properties": {
+          "kind": {
+            "type": "string"
+          },
+          "number": {
+            "type": "string"
+          }
+        }
+      },
+      "AutoPolicy": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Policy"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "zeta": {
+                "type": "string"
+              },
+              "alpha": {
+                "type": "string"
+              },
+              "vehicleCount": {
+                "type": "integer"
+              },
+              "brand": {
+                "type": "string"
+              },
+              "mileage": {
+                "type": "number"
+              }
+            }
+          }
+        ]
+      },
+      "Request": {
+        "allOf": [
+          {
+            "type": "object",
+            "properties": {
+              "zeta": {
+                "type": "string"
+              },
+              "alpha": {
+                "type": "string"
+              },
+              "vehicleCount": {
+                "type": "integer"
+              },
+              "brand": {
+                "type": "string"
+              },
+              "mileage": {
+                "type": "number"
+              }
+            }
+          }
+        ]
+      }
+    }
+  }
+}

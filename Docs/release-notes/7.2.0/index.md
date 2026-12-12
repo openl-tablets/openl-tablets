@@ -890,6 +890,8 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
   more.
 * Fixed copying an earlier version of a project deleted from a Git repository, which wrote one unreadable file instead
   of the files of the project.
+* Fixed the fields of a datatype, the columns of a data table and the parameters of a spreadsheet created from an
+  OpenAPI file coming in a random order instead of the declared one when the schema used allOf, anyOf or oneOf.
 
 ### OpenL Rule Services
 

@@ -13,6 +13,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -251,6 +252,24 @@ class DataTypeConverterTest {
         Set<DatatypeModel> datatypeModels = projectModel.getDatatypeModels();
         assertEquals(5, datatypeModels.size());
         assertTrue(datatypeModels.stream().anyMatch(model -> model.getName().equals("NewNewDatatype")));
+    }
+
+    @Test
+    void inheritedTypesKeepTheDeclaredOrderOfTheirFields() throws IOException {
+        var projectModel = converter
+                .extractProjectModel("test.converter/datatype/datatype_inherited_field_order.json");
+        var ownFields = List.of("zeta", "alpha", "vehicleCount", "brand", "mileage");
+
+        var autoPolicy = findDataTypeModel(projectModel.getDatatypeModels(), "AutoPolicy");
+        assertEquals("Policy", autoPolicy.getParent());
+        assertEquals(ownFields, autoPolicy.getFields().stream().map(FieldModel::getName).toList());
+
+        var policies = projectModel.getDataModels().getFirst();
+        assertEquals(Stream.concat(ownFields.stream(), Stream.of("kind", "number")).toList(),
+                policies.getDatatypeModel().getFields().stream().map(FieldModel::getName).toList());
+
+        var premium = projectModel.getSpreadsheetResultModels().getFirst();
+        assertEquals(ownFields, premium.getParameters().stream().map(InputParameter::getFormattedName).toList());
     }
 
     private DatatypeModel findDataTypeModel(final Set<DatatypeModel> datatypeModels, final String name) {

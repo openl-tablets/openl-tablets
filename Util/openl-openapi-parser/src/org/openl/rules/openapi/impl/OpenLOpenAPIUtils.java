@@ -7,6 +7,7 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -574,8 +575,9 @@ final class OpenLOpenAPIUtils {
         return Map.of();
     }
 
+    /** Collects the properties of a composed schema and of the schemas it is composed of, in declared order. */
     static Map<String, Schema> getAllFields(OpenAPIRefResolver openAPIRefResolver, ComposedSchema cs) {
-        var propMap = new HashMap<String, Schema>();
+        var propMap = new LinkedHashMap<String, Schema>();
         var interfaces = getInterfaces(cs);
         if (CollectionUtils.isNotEmpty(cs.getProperties())) {
             propMap.putAll(cs.getProperties());

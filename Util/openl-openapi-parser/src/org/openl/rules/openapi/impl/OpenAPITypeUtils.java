@@ -7,6 +7,7 @@ import java.util.ArrayList;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -373,8 +374,9 @@ public final class OpenAPITypeUtils {
         return childrenByParent;
     }
 
+    /** Collects the properties the schema declares in its composition, in the order they are declared. */
     static Map<String, Schema> getFieldsOfChild(ComposedSchema cs) {
-        var propMap = new HashMap<String, Schema>();
+        var propMap = new LinkedHashMap<String, Schema>();
         var interfaces = OpenLOpenAPIUtils.getInterfaces(cs);
         if (CollectionUtils.isNotEmpty(interfaces)) {
             for (Schema<?> sc : interfaces) {
@@ -387,7 +389,7 @@ public final class OpenAPITypeUtils {
     }
 
     /**
-     * Collects the properties of a schema and of its parents.
+     * Collects the properties of a schema and of its parents: its own ones first, each in the order it is declared.
      *
      * <p>A parent met again on the way up, as in a cyclic inheritance, adds nothing more.
      */
@@ -398,7 +400,7 @@ public final class OpenAPITypeUtils {
     private static Map<String, Schema> getAllProperties(ComposedSchema cs,
                                                         OpenAPI openAPI,
                                                         Set<String> visitedParents) {
-        var allProperties = new HashMap<>(getFieldsOfChild(cs));
+        var allProperties = getFieldsOfChild(cs);
         String parentName = getParentName(cs, openAPI);
         Schema<?> parentSchema = parentName != null && visitedParents.add(parentName)
                 ? OpenLOpenAPIUtils.getSchemas(openAPI).get(parentName)
