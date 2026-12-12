@@ -95,14 +95,14 @@ describe('createTable', () => {
     })
 
     it('reports an API error and keeps the caller in the modal', async () => {
-        mockApiCall.mockRejectedValueOnce(new Error('Project is locked'))
+        // The failure goes to notifyLoadFailure, which stays silent for an expired session.
+        const locked = new Error('Project is locked')
+        mockApiCall.mockRejectedValueOnce(locked)
 
         await expect(createTable('project-id', request)).resolves.toBeNull()
 
-        expect(notification.error).toHaveBeenCalledWith({
-            title: 'Failed to create the table',
-            description: 'Project is locked',
-        })
+        expect(vi.mocked(notifyLoadFailure)).toHaveBeenCalledWith('Failed to create the table', locked)
+        expect(notification.error).not.toHaveBeenCalled()
     })
 
     it('treats a missing compiled table response as a failed creation', async () => {
@@ -110,9 +110,7 @@ describe('createTable', () => {
 
         await expect(createTable('project-id', request)).resolves.toBeNull()
 
-        expect(notification.error).toHaveBeenCalledWith(expect.objectContaining({
-            title: 'Failed to create the table',
-        }))
+        expect(vi.mocked(notifyLoadFailure)).toHaveBeenCalledWith('Failed to create the table', expect.any(Error))
     })
 })
 
@@ -205,14 +203,13 @@ describe('copyTable', () => {
     })
 
     it('reports a copy failure without closing its caller', async () => {
-        mockApiCall.mockRejectedValueOnce(new Error('Version already exists'))
+        const exists = new Error('Version already exists')
+        mockApiCall.mockRejectedValueOnce(exists)
 
         await expect(copyTable('project-id', 'source-id', copyRequest)).resolves.toBeNull()
 
-        expect(notification.error).toHaveBeenCalledWith({
-            title: 'Failed to copy the table',
-            description: 'Version already exists',
-        })
+        expect(vi.mocked(notifyLoadFailure)).toHaveBeenCalledWith('Failed to copy the table', exists)
+        expect(notification.error).not.toHaveBeenCalled()
     })
 })
 

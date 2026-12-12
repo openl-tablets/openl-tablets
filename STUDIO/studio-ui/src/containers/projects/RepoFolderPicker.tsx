@@ -3,6 +3,7 @@ import { App, type TreeDataNode } from 'antd'
 import { errorMessage } from '../../utils/errorMessage'
 import { fileName } from '../../utils/fileFormats'
 import { listRepoFolders } from '../../services/repositories'
+import { EmptyError } from '../../services/apiCall'
 import type { FsNode } from '../../types/files'
 import { FolderPickerDialog, useFolderNode } from './FolderPickerDialog'
 
@@ -40,6 +41,12 @@ export const RepoFolderPicker = ({ open, repositoryId, onSelect, onClose }: Repo
     const [treeData, setTreeData] = useState<TreeDataNode[] | null>(null)
 
     const toNode = useCallback((folder: FsNode) => folderNode(folder.path, fileName(folder.path)), [folderNode])
+    // An expired session is answered by the sign-in prompt; its error has no message, so a toast would be blank.
+    const reportFailure = useCallback((error: unknown) => {
+        if (!(error instanceof EmptyError)) {
+            notification.error({ title: errorMessage(error) })
+        }
+    }, [notification])
 
 
     const loadChildren = useCallback(async (node: TreeDataNode) => {
@@ -48,9 +55,9 @@ export const RepoFolderPicker = ({ open, repositoryId, onSelect, onClose }: Repo
             setTreeData(prev => attachChildren(prev ?? [], node.key, folders.map(toNode)))
         } catch (e) {
             setTreeData(prev => attachChildren(prev ?? [], node.key, []))
-            notification.error({ title: errorMessage(e) })
+            reportFailure(e)
         }
-    }, [repositoryId, notification, toNode])
+    }, [repositoryId, reportFailure, toNode])
 
     // The root level of the repository shown; a read for one shown before is dropped.
     useEffect(() => {
@@ -68,11 +75,11 @@ export const RepoFolderPicker = ({ open, repositoryId, onSelect, onClose }: Repo
             .catch((e: unknown) => {
                 if (!cancelled) {
                     setTreeData([])
-                    notification.error({ title: errorMessage(e) })
+                    reportFailure(e)
                 }
             })
         return () => { cancelled = true }
-    }, [open, repositoryId, notification, toNode])
+    }, [open, repositoryId, reportFailure, toNode])
 
     return (
         <FolderPickerDialog

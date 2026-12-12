@@ -3,6 +3,8 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { useSheetLoader } from './useSheetLoader'
 import { getModuleSheets } from 'services/projects'
+import { EmptyError } from 'services/apiCall'
+import { notification } from 'antd'
 
 vi.mock('services/projects', () => ({ getModuleSheets: vi.fn() }))
 
@@ -13,6 +15,16 @@ const MODULES = [{ name: 'Main' }]
 describe('useSheetLoader', () => {
     beforeEach(() => {
         vi.clearAllMocks()
+    })
+
+    it('offers no sheets and leaves an expired session to the sign-in prompt instead of a toast', async () => {
+        vi.mocked(getModuleSheets).mockRejectedValue(new EmptyError())
+        const { result } = renderHook(() => useSheetLoader('error'))
+
+        await act(() => result.current.load('p1', 'Main', MODULES))
+
+        expect(result.current.sheets).toEqual([])
+        expect(notification.error).not.toHaveBeenCalled()
     })
 
     it('stops the spinner when sheets are handed over while a request is still in flight', async () => {

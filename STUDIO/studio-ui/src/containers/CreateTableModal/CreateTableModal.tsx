@@ -12,7 +12,7 @@ import { IconAction } from 'components/IconAction'
 import { LineActions } from './LineActions'
 import { SuggestInput } from 'components/SuggestInput'
 import { useGlobalEvents } from 'hooks'
-import { errorMessage } from 'utils/errorMessage'
+import { notifyLoadFailure } from '../../services/apiCall'
 import { readModules } from 'services/keptReads'
 import { getModuleSheets, getProjectProperties } from 'services/projects'
 import { createTable, getProjectTables, getProjectTypes } from 'services/tables'
@@ -311,10 +311,7 @@ const CreateTableForm: React.FC<{ detail: CreateTableModalDetail, close: () => v
                         // Forgotten rather than cached, so choosing the type again asks once more.
                         executablesRequest.current = null
                         setLoadingTargets(false)
-                        notification.error({
-                            title: t('project:create_table_modal.options_load_failed'),
-                            description: errorMessage(error),
-                        })
+                        notifyLoadFailure(t('project:create_table_modal.options_load_failed'), error, notification)
                     }
                     return []
                 })
@@ -418,10 +415,7 @@ const CreateTableForm: React.FC<{ detail: CreateTableModalDetail, close: () => v
                 setProperties([])
                 setSelectedModule('')
                 resetRowsForPreset('datatype', '')
-                notification.error({
-                    title: t('project:create_table_modal.modules_load_failed'),
-                    description: errorMessage(error),
-                })
+                notifyLoadFailure(t('project:create_table_modal.modules_load_failed'), error, notification)
             })
             .finally(() => {
                 if (active) {

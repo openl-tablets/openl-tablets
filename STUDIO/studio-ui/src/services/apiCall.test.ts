@@ -360,6 +360,16 @@ describe('apiCall', () => {
 
             expect(notification.error).not.toHaveBeenCalled()
         })
+
+        it('tells the failure where the screen asks, and the expired session nowhere', () => {
+            const popups = { error: vi.fn() }
+
+            notifyLoadFailure('Failed to save', new Error('locked'), popups)
+            notifyLoadFailure('Failed to save', new EmptyError(), popups)
+
+            expect(popups.error.mock.calls).toEqual([[{ title: 'Failed to save', description: 'locked' }]])
+            expect(notification.error).not.toHaveBeenCalled()
+        })
     })
 
     it('announces a change of the server state, so what other screens cached is read again', async () => {

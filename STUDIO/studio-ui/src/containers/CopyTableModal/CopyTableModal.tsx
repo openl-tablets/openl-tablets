@@ -11,7 +11,7 @@ import { readModules } from 'services/keptReads'
 import { getModuleSheets, getProjectProperties } from 'services/projects'
 import { copyTable, getTableCopyInfo } from 'services/tables'
 import type { ProjectProperty, SummaryTable, TableCopyInfo } from 'types/tables'
-import { errorMessage } from 'utils/errorMessage'
+import { notifyLoadFailure } from '../../services/apiCall'
 import {
     defaultModulePath,
     deleteAt,
@@ -152,10 +152,7 @@ const CopyTableForm: React.FC<{ detail: CopyTableModalDetail, close: () => void 
             })
             .catch(error => {
                 if (active) {
-                    notification.error({
-                        title: t('project:copy_table_modal.options_load_failed'),
-                        description: errorMessage(error),
-                    })
+                    notifyLoadFailure(t('project:copy_table_modal.options_load_failed'), error, notification)
                     close()
                 }
             })

@@ -4,6 +4,7 @@ import type { UploadFile } from 'antd'
 import { UploadOutlined } from '@ant-design/icons'
 import { useTranslation } from 'react-i18next'
 import { errorMessage } from '../../utils/errorMessage'
+import { EmptyError } from '../../services/apiCall'
 import { FileDropzone } from '../../components/FileDropzone'
 import { replaceFile } from '../../services/files'
 
@@ -70,10 +71,12 @@ export const UpdateFileModal = ({
             onUpdated()
             onClose()
         } catch (e) {
-            notification.error({
-                title: t('repository:browser.files.update_failed'),
-                description: errorMessage(e),
-            })
+            if (!(e instanceof EmptyError)) {
+                notification.error({
+                    title: t('repository:browser.files.update_failed'),
+                    description: errorMessage(e),
+                })
+            }
         } finally {
             setUploading(false)
         }

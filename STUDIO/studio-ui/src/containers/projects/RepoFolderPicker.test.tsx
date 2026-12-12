@@ -4,6 +4,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import type { TreeDataNode } from 'antd'
 import { RepoFolderPicker, attachChildren } from './RepoFolderPicker'
 import { listRepoFolders } from '../../services/repositories'
+import { EmptyError } from '../../services/apiCall'
 
 vi.mock('../../services/repositories', () => ({ listRepoFolders: vi.fn() }))
 
@@ -123,6 +124,24 @@ describe('RepoFolderPicker', () => {
         render(<RepoFolderPicker open onClose={vi.fn()} onSelect={vi.fn()} repositoryId="design" />)
 
         await waitFor(() => expect(notification.error).toHaveBeenCalledWith({ title: 'offline' }))
+    })
+
+    it('leaves an expired session to the sign-in prompt instead of a blank toast', async () => {
+        const { App } = await import('antd')
+        const { notification } = App.useApp()
+        vi.mocked(listRepoFolders)
+            .mockResolvedValueOnce([folder('rules')])
+            .mockRejectedValueOnce(new EmptyError())
+            .mockRejectedValueOnce(new EmptyError())
+        const { rerender } = render(<RepoFolderPicker open onClose={vi.fn()} onSelect={vi.fn()} repositoryId="design" />)
+
+        await userEvent.click(await screen.findByTestId('expand-rules'))
+        await waitFor(() => expect(listRepoFolders).toHaveBeenCalledTimes(2))
+        rerender(<RepoFolderPicker open onClose={vi.fn()} onSelect={vi.fn()} repositoryId="second" />)
+        await waitFor(() => expect(screen.queryByTestId('pick-rules')).toBeNull())
+
+        expect(listRepoFolders).toHaveBeenCalledTimes(3)
+        expect(notification.error).not.toHaveBeenCalled()
     })
 
     it('strips a leading slash from the confirmed path', async () => {

@@ -7,6 +7,7 @@ import { DeployConfigPanel } from './DeployConfigPanel'
 import { getFileText, rootFileExists, writeRootFile } from '../../services/files'
 import { getProjectMigration, migrateProject } from '../../services/migration'
 import { forgetWorkspaceReads } from '../../services/keptReads'
+import { EmptyError } from '../../services/apiCall'
 
 vi.mock('./CodeEditor', () => ({
     CodeEditor: ({ value, readOnly, onChange }: { value: string, readOnly?: boolean, onChange?: (value: string) => void }) => (
@@ -292,6 +293,20 @@ describe('DeployConfigPanel', () => {
         const xml = vi.mocked(writeRootFile).mock.calls[0]![2]
         expect(xml).toContain('<bar>1</bar>')
         expect(xml).not.toContain('<foo/>')
+    })
+
+    it('leaves an expired session to the sign-in prompt instead of a toast', async () => {
+        vi.mocked(getFileText).mockResolvedValue(SVC_XML)
+        vi.mocked(writeRootFile).mockRejectedValue(new EmptyError())
+        await renderPanel()
+
+        await userEvent.click(screen.getByTestId('deploy-config-edit'))
+        await userEvent.click(screen.getByTestId('deploy-config-save'))
+
+        await waitFor(() => expect(writeRootFile).toHaveBeenCalledTimes(1))
+        await waitFor(() => expect(screen.getByTestId('deploy-config-save')).not.toBeDisabled())
+        expect(notification.error).not.toHaveBeenCalled()
+        expect(screen.getByTestId('deploy-config-save')).toBeInTheDocument()
     })
 
     it('keeps the edit open and writes nothing when the configuration is not well-formed XML', async () => {

@@ -6,7 +6,7 @@ import { Alert, App, Modal } from 'antd'
 import type { Project } from '../../types/projects'
 import { getProject } from '../../services/repositories'
 import type { ModuleInfo } from '../../services/modules'
-import { LOCAL_LOAD_API_OPTIONS } from '../../services/apiCall'
+import { LOCAL_LOAD_API_OPTIONS, notifyLoadFailure } from '../../services/apiCall'
 import { applyMessageActions, BUNDLE_FOLDER } from '../../services/localization'
 import { localizationRoute } from '../../services/projectId'
 import { isUnresolvedProjectLink } from '../../services/projectLink'
@@ -307,7 +307,7 @@ const LocalizationScreen = () => {
         // The messages are read again whether or not the project is: a failed read of the project is told.
         void getProject(projectId, { includes: ['status'] }, LOCAL_LOAD_API_OPTIONS)
             .then(setProject)
-            .catch((error: unknown) => notification.error({ title: t('load_failed'), description: errorMessage(error) }))
+            .catch((error: unknown) => notifyLoadFailure(t('load_failed'), error, notification))
     }, [clear, projectId, reread, notification, t])
 
     // A closed project is opened from here, as from its module, and its messages are read once it is open.
@@ -336,7 +336,7 @@ const LocalizationScreen = () => {
             void getProject(projectId, { includes: ['status'] }, LOCAL_LOAD_API_OPTIONS).then(setProject).catch(() => undefined)
             return true
         } catch (error) {
-            notification.error({ title: t('save_failed'), description: errorMessage(error) })
+            notifyLoadFailure(t('save_failed'), error, notification)
             return false
         } finally {
             setSaving(false)

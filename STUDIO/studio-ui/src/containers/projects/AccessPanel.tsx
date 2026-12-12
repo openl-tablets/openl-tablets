@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { errorMessage } from '../../utils/errorMessage'
+import { EmptyError } from '../../services/apiCall'
 import { useTranslation } from 'react-i18next'
 import { App, Alert, Button, Empty, Popconfirm, Select, Skeleton, Tag } from 'antd'
 import { DeleteOutlined, PlusOutlined, TeamOutlined, UserOutlined } from '@ant-design/icons'
@@ -37,7 +38,9 @@ export const AccessPanel = ({ projectId, projectName, canManage }: AccessPanelPr
             await setProjectAcl(projectId, sid, role, principal)
             reload()
         } catch (e) {
-            notification.error({ title: t('browser.access.update_failed'), description: errorMessage(e) })
+            if (!(e instanceof EmptyError)) {
+                notification.error({ title: t('browser.access.update_failed'), description: errorMessage(e) })
+            }
         } finally {
             setBusy(false)
         }
@@ -49,7 +52,9 @@ export const AccessPanel = ({ projectId, projectName, canManage }: AccessPanelPr
             await removeProjectAcl(projectId, sid, principal)
             reload()
         } catch (e) {
-            notification.error({ title: t('browser.access.remove_failed'), description: errorMessage(e) })
+            if (!(e instanceof EmptyError)) {
+                notification.error({ title: t('browser.access.remove_failed'), description: errorMessage(e) })
+            }
         } finally {
             setBusy(false)
         }

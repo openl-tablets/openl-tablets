@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { App, Button, Tooltip } from 'antd'
 import { ThunderboltOutlined } from '@ant-design/icons'
-import { errorMessage } from '../../utils/errorMessage'
+import { notifyLoadFailure } from '../../services/apiCall'
 import {
     EMPTY_MIGRATION,
     migrateProject,
@@ -48,7 +48,7 @@ export const useDescriptorMigration = (
             }))
             onMigrated()
         } catch (e) {
-            notification.error({ title: failedTitle, description: errorMessage(e) })
+            notifyLoadFailure(failedTitle, e, notification)
         } finally {
             setMigrating(false)
         }

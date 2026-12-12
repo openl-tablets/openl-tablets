@@ -1,7 +1,7 @@
 import { type Dispatch, type SetStateAction, useCallback, useEffect, useRef, useState } from 'react'
 import { App } from 'antd'
 import { getModuleSheets } from 'services/projects'
-import { errorMessage } from 'utils/errorMessage'
+import { notifyLoadFailure } from '../../services/apiCall'
 import type { ModuleOption } from './shared'
 
 interface SheetLoader {
@@ -85,7 +85,7 @@ export const useSheetLoader = (errorTitle: string): SheetLoader => {
                 // The module could not be read, so it offers nothing: leaving the previous module's sheets up would
                 // suggest this one has them.
                 setSheets([])
-                notification.error({ title: errorTitle, description: errorMessage(error) })
+                notifyLoadFailure(errorTitle, error, notification)
             }
         } finally {
             if (current === token.current) {

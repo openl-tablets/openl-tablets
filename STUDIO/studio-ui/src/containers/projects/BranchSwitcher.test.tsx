@@ -5,6 +5,7 @@ import { notification } from 'antd'
 import { BranchSwitcher } from './BranchSwitcher'
 import { recentBranches } from '../../utils/recentChoices'
 import { getProjectBranches, switchProjectBranch, type ProjectBranch } from '../../services/repositories'
+import { EmptyError } from '../../services/apiCall'
 
 vi.mock('../../services/repositories', () => ({
     getProjectBranches: vi.fn(),
@@ -340,6 +341,22 @@ describe('BranchSwitcher', () => {
 
         await waitFor(() => expect(onBusyChange).toHaveBeenLastCalledWith(false))
         expect(screen.queryByTestId('branch-switcher-switching')).not.toBeInTheDocument()
+    })
+
+    it('leaves an expired session to the sign-in prompt instead of a toast', async () => {
+        vi.mocked(getProjectBranches).mockRejectedValueOnce(new EmptyError())
+        render(<BranchSwitcher {...props} />)
+        await userEvent.click(screen.getByTestId('branch-switcher-trigger'))
+        await waitFor(() => expect(getProjectBranches).toHaveBeenCalled())
+
+        await userEvent.click(screen.getByTestId('branch-switcher-trigger'))
+        await screen.findByTestId('option-dev')
+        vi.mocked(switchProjectBranch).mockRejectedValueOnce(new EmptyError())
+        await userEvent.click(screen.getByTestId('option-dev'))
+        await waitFor(() => expect(switchProjectBranch).toHaveBeenCalled())
+        await waitFor(() => expect(screen.queryByTestId('branch-switcher-switching')).not.toBeInTheDocument())
+
+        expect(notification.error).not.toHaveBeenCalled()
     })
 
     it('releases the project when the switch fails', async () => {

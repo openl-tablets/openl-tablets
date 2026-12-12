@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { ConfirmDiscard } from '../modules/useDiscardConfirm'
 import { GO_AHEAD } from '../modules/useConfirmBefore'
-import { errorMessage } from '../../utils/errorMessage'
+import { notifyLoadFailure } from '../../services/apiCall'
 import { useTranslation } from 'react-i18next'
 import { App, Button, Empty, Skeleton, Space, Switch, Tag, Tooltip, Typography } from 'antd'
 import { CheckCircleFilled, DownOutlined, RightOutlined, SearchOutlined } from '@ant-design/icons'
@@ -171,7 +171,7 @@ export const RevisionsPanel = ({
             setPageInfo({ pageSize: response.pageSize, numberOfElements: response.numberOfElements, total: response.total })
         } catch (e) {
             if (generation === fetchGeneration.current) {
-                notification.error({ title: t('browser.history.error'), description: errorMessage(e) })
+                notifyLoadFailure(t('browser.history.error'), e, notification)
             }
         } finally {
             if (generation === fetchGeneration.current) {
@@ -260,7 +260,7 @@ export const RevisionsPanel = ({
                 setDiscardOpenRevision(revisionNo)
                 return
             }
-            notification.error({ title: t('browser.history.open_failed'), description: errorMessage(e) })
+            notifyLoadFailure(t('browser.history.open_failed'), e, notification)
         } finally {
             setOpening(null)
         }

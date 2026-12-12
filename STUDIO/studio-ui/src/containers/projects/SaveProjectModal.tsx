@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { App, Collapse, Flex, Modal, Typography } from 'antd'
 import { SaveOutlined } from '@ant-design/icons'
 import { apiCall, isApiHttpError } from '../../services'
-import { LOCAL_LOAD_API_OPTIONS } from '../../services/apiCall'
+import { EmptyError, LOCAL_LOAD_API_OPTIONS } from '../../services/apiCall'
 import { getProject, saveProject } from '../../services/repositories'
 import { useCommitInfoGuard, useRepositoryConfig } from '../../hooks'
 import { errorHandler } from '../../utils/errorHandling'
@@ -137,10 +137,12 @@ export const SaveProjectModal = ({ open, project, onClose, onSaved }: SaveProjec
                 onClose()
                 return
             }
-            notification.error({
-                title: t('browser.save_failed'),
-                description: errorMessage(e),
-            })
+            if (!(e instanceof EmptyError)) {
+                notification.error({
+                    title: t('browser.save_failed'),
+                    description: errorMessage(e),
+                })
+            }
         } finally {
             setSubmitting(false)
         }

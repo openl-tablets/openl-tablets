@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { errorMessage } from '../../utils/errorMessage'
+import { notifyLoadFailure } from '../../services/apiCall'
 import { useTranslation } from 'react-i18next'
 import { App, Alert, Checkbox, Input, Modal, Select } from 'antd'
 import {
@@ -196,10 +197,7 @@ export const CopyProjectModal = ({ open, project, repositories, onClose, onCopie
             }
             // The branch is there whatever stopped the move, so the dialog closes as for a copy made: a second
             // attempt would only try to create the branch again and be refused.
-            notification.error({
-                title: t('browser.copy_dialog.branch_created_switch_failed', { name: trimmed }),
-                description: errorMessage(e),
-            })
+            notifyLoadFailure(t('browser.copy_dialog.branch_created_switch_failed', { name: trimmed }), e, notification)
             return true
         }
         notification.success({ title: t('browser.copy_dialog.branch_success', { name: trimmed }) })

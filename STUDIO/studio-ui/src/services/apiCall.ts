@@ -261,10 +261,15 @@ export const LOCAL_LOAD_API_OPTIONS = { throwError: true, suppressErrorPages: tr
  * error carries no message, so a toast would only cover that prompt with a blank one.
  *
  * @param title what could not be read or done, already translated
+ * @param popups where the failure is told: the notifications of the screen, or those of the application by default
  */
-export const notifyLoadFailure = (title: string, error: unknown): void => {
+export const notifyLoadFailure = (
+    title: string,
+    error: unknown,
+    popups: Pick<typeof notification, 'error'> = notification
+): void => {
     if (!(error instanceof EmptyError)) {
-        notification.error({ title, description: errorMessage(error) })
+        popups.error({ title, description: errorMessage(error) })
     }
 }
 

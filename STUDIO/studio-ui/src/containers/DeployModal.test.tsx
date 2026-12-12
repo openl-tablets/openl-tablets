@@ -30,8 +30,12 @@ class MockApiHttpError extends Error {
     }
 }
 
+/** What apiCall throws for an expired session, which the login prompt answers. */
+const MockEmptyError = vi.hoisted(() => class EmptyError extends Error {})
+
 vi.mock('services', async () => ({
     apiCall: vi.fn(),
+    EmptyError: MockEmptyError,
     fieldErrorsOf: (error: unknown) => (error instanceof MockApiHttpError ? error.payload?.fields ?? [] : []),
     ForbiddenError: class ForbiddenError extends Error {
         constructor(message?: string) {
@@ -467,6 +471,41 @@ describe('DeployModal', () => {
         await userEvent.selectOptions(screen.getByLabelText('deploy:repository.label'), 'repo-1')
 
         await waitFor(() => expect(notification.error).toHaveBeenCalled())
+    })
+
+    it('leaves an expired session to the sign-in prompt when the deployment names are read', async () => {
+        mockApiCall
+            .mockReset()
+            .mockResolvedValueOnce([{ id: 'repo-1', name: 'Production' }])
+            .mockRejectedValueOnce(new MockEmptyError())
+
+        renderDeployModal()
+        await openModal(defaultDetail)
+        await userEvent.selectOptions(screen.getByLabelText('deploy:repository.label'), 'repo-1')
+        await waitFor(() => expect(mockApiCall).toHaveBeenCalledTimes(2))
+        await act(async () => {})
+
+        expect(notification.error).not.toHaveBeenCalled()
+    })
+
+    it('leaves an expired session to the sign-in prompt when the project is deployed', async () => {
+        mockApiCall
+            .mockReset()
+            .mockResolvedValueOnce([{ id: 'repo-1', name: 'Production' }])
+            .mockResolvedValueOnce([{ id: 'dep-1', name: 'Deploy1' }])
+            .mockRejectedValueOnce(new MockEmptyError())
+
+        renderDeployModal()
+        await openModal(defaultDetail)
+        await userEvent.selectOptions(screen.getByLabelText('deploy:repository.label'), 'repo-1')
+        await screen.findByRole('option', { name: 'Deploy1' })
+        await userEvent.selectOptions(screen.getByLabelText('deploy:deployment_name.label'), 'dep-1')
+        await userEvent.type(screen.getByLabelText('deploy:comment.label'), 'Deploy changes')
+        await userEvent.click(screen.getByRole('button', { name: /deploy:buttons.deploy/i }))
+        await waitFor(() => expect(mockApiCall).toHaveBeenCalledTimes(3))
+        await waitFor(() => expect(screen.getByRole('button', { name: /deploy:buttons.deploy/i })).not.toBeDisabled())
+
+        expect(notification.error).not.toHaveBeenCalled()
     })
 
     it('creates a new deployment when the deployment name is new', async () => {

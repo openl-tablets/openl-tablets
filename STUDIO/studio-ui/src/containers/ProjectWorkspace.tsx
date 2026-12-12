@@ -14,7 +14,7 @@ import { invalidateProjectIndex, projectSignature } from '../services/projectInd
 import { READ_TRUST_MS } from '../services/queryClient'
 import { useLiveProjectChanges, useLoadGeneration, useWindowFocus } from '../hooks'
 import { ProjectStatus } from '../constants/project'
-import { LOCAL_LOAD_API_OPTIONS } from '../services/apiCall'
+import { LOCAL_LOAD_API_OPTIONS, notifyLoadFailure } from '../services/apiCall'
 import type { Project } from '../types/projects'
 import type { FsNode } from '../types/files'
 import { BusyVeil } from './projects/BusyVeil'
@@ -318,7 +318,7 @@ export const ProjectWorkspace = () => {
                 if (onError?.(e) || failKey === undefined) {
                     return
                 }
-                notification.error({ title: t(failKey), description: errorMessage(e) })
+                notifyLoadFailure(t(failKey), e, notification)
             })
             .finally(() => setPendingId(null))
     }, [notification, t])

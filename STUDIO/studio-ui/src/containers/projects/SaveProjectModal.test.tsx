@@ -3,6 +3,8 @@ import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { SaveProjectModal } from './SaveProjectModal'
 import { apiCall, ApiHttpError } from '../../services'
+import { EmptyError } from '../../services/apiCall'
+import { App } from 'antd'
 import { getProject, getProjectBranches, getRepositoryConfig, saveProject } from '../../services/repositories'
 import { openFileRevisionsCompareWindow } from './compare'
 
@@ -285,6 +287,19 @@ describe('SaveProjectModal', () => {
 
         await waitFor(() => expect(saveProject).toHaveBeenCalledWith('p1', 'Project Alpha is saved.'))
         expect(screen.queryByTestId('save-project-changes')).not.toBeInTheDocument()
+    })
+
+    it('leaves an expired session to the sign-in prompt instead of a toast', async () => {
+        const onClose = vi.fn()
+        vi.mocked(saveProject).mockRejectedValue(new EmptyError())
+
+        render(<SaveProjectModal open onClose={onClose} onSaved={vi.fn()} project={project} />)
+        await userEvent.click(screen.getByTestId('save-project-submit'))
+
+        await waitFor(() => expect(saveProject).toHaveBeenCalled())
+        await waitFor(() => expect(screen.getByTestId('save-project-submit')).not.toBeDisabled())
+        expect(App.useApp().notification.error).not.toHaveBeenCalled()
+        expect(onClose).not.toHaveBeenCalled()
     })
 
     it('opens the merge resolver on a save conflict', async () => {

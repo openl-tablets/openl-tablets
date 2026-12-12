@@ -3,6 +3,8 @@ import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { AccessPanel } from './AccessPanel'
 import { getProjectAcl, removeProjectAcl, setProjectAcl, type AccessControlEntry } from '../../services/acl'
+import { EmptyError } from '../../services/apiCall'
+import { App } from 'antd'
 
 vi.mock('../../services/acl', () => ({
     getProjectAcl: vi.fn(),
@@ -166,6 +168,24 @@ describe('AccessPanel', () => {
         })
 
         await waitFor(() => expect(removeProjectAcl).toHaveBeenCalledWith('p1', 'direct-user', true))
+    })
+
+    it('leaves an expired session to the sign-in prompt instead of a toast', async () => {
+        vi.mocked(getProjectAcl).mockResolvedValue([entry('direct-user', 'project')])
+        vi.mocked(setProjectAcl).mockRejectedValue(new EmptyError())
+        vi.mocked(removeProjectAcl).mockRejectedValue(new EmptyError())
+
+        render(<AccessPanel canManage projectId="p1" projectName="Alpha" />)
+
+        await waitFor(() => expect(screen.getByTestId('access-role-project-direct-user')).toBeTruthy())
+        await userEvent.selectOptions(screen.getByTestId('access-role-project-direct-user'), 'CONTRIBUTOR')
+        await waitFor(() => expect(setProjectAcl).toHaveBeenCalled())
+        await act(async () => {
+            screen.getByTestId('popconfirm-ok').click()
+        })
+        await waitFor(() => expect(removeProjectAcl).toHaveBeenCalled())
+
+        expect(App.useApp().notification.error).not.toHaveBeenCalled()
     })
 
     it('never offers to change or remove the user\'s own access', async () => {

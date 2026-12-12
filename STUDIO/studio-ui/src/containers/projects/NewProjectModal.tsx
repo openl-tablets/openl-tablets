@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ComponentType } from 'react'
 import { errorMessage } from '../../utils/errorMessage'
+import { notifyLoadFailure } from '../../services/apiCall'
 import { useTranslation } from 'react-i18next'
 import { Alert, App, Button, Input, Modal, Segmented, Select, Typography, Upload, type UploadFile } from 'antd'
 import {
@@ -170,7 +171,7 @@ export const NewProjectModal = ({
             // A failed read is told, or the step looks as if no template existed; the next opening reads again.
             getProjectTemplates().then(setTemplates).catch((e: unknown) => {
                 setTemplates([])
-                notification.error({ title: t('browser.create.templates_failed'), description: errorMessage(e) })
+                notifyLoadFailure(t('browser.create.templates_failed'), e, notification)
             })
         }
     }, [notification, open, mode, t])
