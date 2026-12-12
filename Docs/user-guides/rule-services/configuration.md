@@ -124,7 +124,7 @@ A project put right into the folder, with `rules.xml` directly in `deployments/c
 To configure a local file system as a data source, proceed as follows:
 
 1.  In `application.properties`, set `production-repository.factory = repo-file`.
-    <br/>By default, the `${user.home}/.openl/repositories/local` folder is used as a local folder for projects. Set `production-repository.uri` to use another folder.
+    <br/>By default, the `${openl.home}/repositories/local` folder is used as a local folder for projects. Set `production-repository.uri` to use another folder.
 
     **Note:** For proper parsing of Java properties file, the path to the folder must be defined with a slash (‘/’) as the folders delimiter. Back slash “\\” is not allowed.
 
