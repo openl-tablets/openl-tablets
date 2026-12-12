@@ -25,9 +25,11 @@ class SimpleProjectEngineFactoryTest {
 
     @Test
     void failureWorkspaceTest() {
+        var workspace = "test-resources/test1/third/third_rules/Third_Hello.xls";
         var builder = new SimpleProjectEngineFactoryBuilder<>().setProject("test-resources/test1/third")
-                .setWorkspace("test-resources/test1/third/third_rules/Third_Hello.xls");
-        assertThrows(IllegalArgumentException.class, builder::build);
+                .setWorkspace(workspace);
+        var error = assertThrows(IllegalArgumentException.class, builder::build);
+        assertEquals("Workspace is not a directory with projects: " + workspace, error.getMessage());
     }
 
     @Test

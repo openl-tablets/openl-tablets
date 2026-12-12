@@ -1072,3 +1072,4 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
   where anyone could deploy rules into it while the build ran.
 * Fixed openl:pomless deleting the pom.xml of a project that declares dependency management, plugin management or build
   extensions, which the converted project lost.
+* Fixed the "Workspace is not a directory with projects" error not naming the workspace folder.

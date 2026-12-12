@@ -105,7 +105,7 @@ public class SimpleProjectEngineFactory<T> {
                 var workspacePath = Path.of(workspace);
 
                 if (!Files.isDirectory(workspacePath)) {
-                    throw new IllegalArgumentException("Workspace is not a directory with projects");
+                    throw new IllegalArgumentException("Workspace is not a directory with projects: " + workspace);
                 }
 
                 // Files.list throws IOException, so we must catch it.
@@ -114,7 +114,7 @@ public class SimpleProjectEngineFactory<T> {
                     stream.filter(Files::isDirectory)
                             .forEach(dependencies::add);
                 } catch (IOException e) {
-                    throw new IllegalStateException("Failed to list workspace directories", e);
+                    throw new IllegalStateException("Failed to list workspace directories: " + workspace, e);
                 }
             }
 
