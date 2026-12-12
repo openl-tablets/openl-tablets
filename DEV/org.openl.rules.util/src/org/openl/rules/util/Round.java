@@ -209,12 +209,61 @@ public final class Round {
     }
 
     private static double round(double value, int scale) {
-        if (value == 0 || !Double.isFinite(value) || BigDecimal.valueOf(value).scale() < scale) {
+        if (value == 0 || !Double.isFinite(value)) {
+            return value;
+        }
+        var rounded = roundClearCase(value, scale);
+        if (!Double.isNaN(rounded)) {
+            return rounded;
+        }
+        if (BigDecimal.valueOf(value).scale() < scale) {
             // Nothing to round off: the one-ulp correction would stay in the result
             return value;
         }
         return round(correct(value), scale, HALF_UP);
     }
+
+    /**
+     * Rounds as the decimal digits of the value do, without making them, when the digits leave no doubt.
+     *
+     * <p>That is when the value, shifted by the decimal places, is far from a whole number and from a half: its
+     * digits, the shift and the one-ulp correction cannot move it across one. Near those, the value may show fewer
+     * places than asked, or stand on a half, and only its digits tell.
+     *
+     * @return the rounded value, or NaN when only the digits tell it
+     */
+    private static double roundClearCase(double value, int scale) {
+        if (scale < 0 || scale >= POWERS_OF_TEN.length) {
+            return Double.NaN;
+        }
+        var power = POWERS_OF_TEN[scale];
+        var shifted = Math.abs(correct(value)) * power;
+        if (shifted >= CLEAR_LIMIT) {
+            return Double.NaN;
+        }
+        var whole = Math.floor(shifted);
+        var fraction = shifted - whole;
+        var doubt = DOUBT_ULPS * Math.ulp(shifted);
+        if (fraction < doubt || 1 - fraction < doubt || Math.abs(fraction - 0.5) < doubt) {
+            return Double.NaN;
+        }
+        var digits = fraction > 0.5 ? whole + 1 : whole;
+        // A decimal has no negative zero
+        return digits == 0 ? 0.0 : Math.copySign(digits / power, value);
+    }
+
+    /** The powers of ten a {@code double} holds exactly, up to the most decimal places rounded without digits. */
+    private static final double[] POWERS_OF_TEN = {1e0, 1e1, 1e2, 1e3, 1e4, 1e5, 1e6, 1e7, 1e8, 1e9, 1e10, 1e11, 1e12,
+        1e13, 1e14, 1e15};
+
+    /** 2<sup>52</sup>: from it on, a {@code double} has no fraction to round. */
+    private static final double CLEAR_LIMIT = 0x1p52;
+
+    /**
+     * How far from a whole number or a half, in ulps of the shifted value, a value has to be to round without its
+     * digits. The digits, the shift and the correction move it by less than four ulps.
+     */
+    private static final int DOUBT_ULPS = 16;
 
     /**
      * Round the given value to the specified number of decimal places. The value is rounded using the
