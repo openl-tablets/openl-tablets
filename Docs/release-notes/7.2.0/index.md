@@ -940,6 +940,8 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
 * Fixed the error of a failed save of project tags staying under the tags after Cancel.
 * Fixed the text typed in a file of the project page, and a dialog opened for it, lost when the page read the project
   again after a change made elsewhere or a return to the tab.
+* Fixed a panel whose edge was dragged by touch, and the drag taken over by the browser, resizing to where the screen
+  was touched next.
 
 ### OpenL Rule Services
 

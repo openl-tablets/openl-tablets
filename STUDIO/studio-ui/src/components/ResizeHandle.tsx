@@ -47,18 +47,32 @@ export const useDragSize = (storageKey: string, edge: ResizeEdge, { min, max, fa
         endDrag.current()
         const panel = (event.currentTarget.parentElement ?? event.currentTarget).getBoundingClientRect()
         const bounded = (moved: PointerEvent) => Math.min(max, Math.max(min, Math.round(sizeAt(edge, panel, moved))))
-        const resize = (moved: PointerEvent) => setSize(bounded(moved))
+        let taken: number | null = null
+        const resize = (moved: PointerEvent) => {
+            taken = bounded(moved)
+            setSize(taken)
+        }
         const stop = (moved: PointerEvent) => {
             resize(moved)
             endDrag.current()
             stored.write(bounded(moved))
         }
+        // A drag the browser takes over, such as a touch it turns into a scroll, ends where it was taken last:
+        // followed on, the panel would take the size of wherever the next pointer is lifted.
+        const cancel = () => {
+            endDrag.current()
+            if (taken !== null) {
+                stored.write(taken)
+            }
+        }
         endDrag.current = () => {
             window.removeEventListener('pointermove', resize)
             window.removeEventListener('pointerup', stop)
+            window.removeEventListener('pointercancel', cancel)
         }
         window.addEventListener('pointermove', resize)
         window.addEventListener('pointerup', stop)
+        window.addEventListener('pointercancel', cancel)
     }, [edge, max, min, stored])
 
     return { size, startResize }

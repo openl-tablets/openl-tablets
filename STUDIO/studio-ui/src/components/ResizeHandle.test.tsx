@@ -32,6 +32,33 @@ describe('useDragSize', () => {
         expect(screen.getByTestId('panel')).toHaveStyle({ width: '80px' })
     })
 
+    it('ends a drag the browser takes over where it was taken last', () => {
+        const { unmount } = render(<Panel />)
+
+        fireEvent.pointerDown(screen.getByTestId('grip'))
+        fireEvent(window, new MouseEvent('pointermove', { clientX: 70 }))
+        fireEvent(window, new MouseEvent('pointercancel'))
+        fireEvent(window, new MouseEvent('pointermove', { clientX: 20 }))
+        fireEvent(window, new MouseEvent('pointerup', { clientX: 20 }))
+
+        expect(screen.getByTestId('panel')).toHaveStyle({ width: '70px' })
+        unmount()
+        render(<Panel />)
+        expect(screen.getByTestId('panel')).toHaveStyle({ width: '70px' })
+    })
+
+    it('keeps the size it had for a drag the browser takes over before a move', () => {
+        localStorage.clear()
+        const { unmount } = render(<Panel />)
+
+        fireEvent.pointerDown(screen.getByTestId('grip'))
+        fireEvent(window, new MouseEvent('pointercancel'))
+        unmount()
+        render(<Panel />)
+
+        expect(screen.getByTestId('panel')).toHaveStyle({ width: '50px' })
+    })
+
     it('stops following the pointer when the panel it belongs to goes away mid-drag', () => {
         const detached = vi.spyOn(window, 'removeEventListener')
         const { unmount } = render(<Panel />)
