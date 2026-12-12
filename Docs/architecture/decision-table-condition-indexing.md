@@ -135,6 +135,12 @@ the index is built of the rules written as values. The rules with a formula are 
 returns, and only they are then checked by the expression of the condition, one by one. The order of the rules
 stays the order of the table, and the answer is the one of the row by row evaluation.
 
+A condition on the two bounds of a range written in two columns (`min <= input and input < max`), or on one bound
+(`input >= column`, `input < column`), is indexed the same way: the rules with a formula in a bound pass the index
+and are checked by the expression. So is a rule written as values with one of its two bounds blank: the expression
+of a condition with formulas takes no value for it. A bound that takes the next value (`input > column`,
+`input <= column`) keeps the condition row by row, as the value at the end of its type has no next one.
+
 A condition on decimal numbers (`Double`, `Float`, `BigDecimal`) with a formula in a cell is not indexed: the
 expression takes such numbers for equal within a tolerance, and an index of them would find other rules.
 
@@ -146,9 +152,9 @@ validation of gaps and overlaps.
 Indexing is skipped, and the condition is evaluated row by row, when:
 
 - the expression is not one of the shapes above;
-- the condition cells contain formulas, and the condition is not a comparison for equality or a lookup in the
-  array of the column, or its values are decimal numbers: a condition on ranges, or a lookup in an input array,
-  with a formula in a cell is evaluated row by row;
+- the condition cells contain formulas, and the condition is not a comparison for equality, a lookup in the
+  array of the column or a comparison with bounds that take no next value, or its values are decimal numbers: a
+  condition on a column of ranges, or a lookup in an input array, with a formula in a cell is evaluated row by row;
 - the condition uses `$Rule` or `$RuleId`;
 - the condition uses the parameters of another column in any shape but the chain of lookups above;
 - the called table is written of several lines, carries dimension properties, or its expression names anything but

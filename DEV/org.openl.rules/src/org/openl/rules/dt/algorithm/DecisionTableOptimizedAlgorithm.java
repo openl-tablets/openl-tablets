@@ -624,7 +624,23 @@ public class DecisionTableOptimizedAlgorithm implements IDecisionTableAlgorithm 
         /** Checks the rules with a formula by the expression of the condition and lets the other rules pass. */
         IIntSelector formulaRules(Object target, Object[] params, IRuntimeEnv env) {
             var byExpression = DefaultConditionEvaluator.INSTANCE.getSelector(condition, target, params, env);
-            return ruleN -> !condition.hasFormula(ruleN) || byExpression.select(ruleN);
+            return ruleN -> !(condition.hasFormula(ruleN) || lacksBound(ruleN)) || byExpression.select(ruleN);
+        }
+
+        /**
+         * Whether a rule has one of its two bounds blank. The expression of a condition with formulas takes no value
+         * for such a rule, and the index every value on that side, so the expression checks it as well.
+         */
+        private boolean lacksBound(int ruleN) {
+            if (!(evaluator instanceof CombinedRangeIndexEvaluator) || condition.isEmpty(ruleN)) {
+                return false;
+            }
+            for (var i = 0; i < condition.getParams().length; i++) {
+                if (condition.getParamValue(i, ruleN) == null) {
+                    return true;
+                }
+            }
+            return false;
         }
 
         public IRuleIndex makeIndex(IIntIterator it) {
