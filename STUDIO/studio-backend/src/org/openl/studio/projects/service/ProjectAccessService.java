@@ -68,12 +68,8 @@ public class ProjectAccessService {
                 .canOpen(flag(projectStateValidator.canOpen(workspaceProject) && read.getAsBoolean()))
                 .canClose(flag(projectStateValidator.canClose(workspaceProject)))
                 .canSave(flag(projectStateValidator.canSave(workspaceProject) && write.getAsBoolean()))
-                .canUnlock(flag(workspaceProject.isLocked() && !workspaceProject.isLockedByMe()
-                        && administer.getAsBoolean()))
-                // A read-only project, downloaded from the Maven repository, has no design repository, and is deployed
-                .canDeploy(flag((!localOnly || workspaceProject.isReadOnly())
-                        && projectStateValidator.canDeploy(workspaceProject)
-                        && listingContext.canDeployToAnyRepository(deploymentRepositoryService::canDeployToAnyRepository)))
+                .canUnlock(flag(canUnlock(workspaceProject, administer)))
+                .canDeploy(flag(canDeploy(workspaceProject)))
                 .canCompare(flag(readShared))
                 .canViewHistory(flag(versioned && readShared))
                 .canManage(flag(!localOnly && administer.getAsBoolean()))
@@ -134,6 +130,21 @@ public class ProjectAccessService {
      */
     private boolean canBranch(UserWorkspaceProject project, BooleanSupplier write) {
         return project.isSupportsBranches() && write.getAsBoolean();
+    }
+
+    /** Whether the lock another user holds on the project can be taken off. */
+    private static boolean canUnlock(UserWorkspaceProject project, BooleanSupplier administer) {
+        return project.isLocked() && !project.isLockedByMe() && administer.getAsBoolean();
+    }
+
+    /**
+     * Whether the project can be deployed. A local project cannot, but a read-only project, downloaded from the Maven
+     * repository, has no design repository either and is deployed.
+     */
+    private boolean canDeploy(UserWorkspaceProject project) {
+        return (!project.isLocalOnly() || project.isReadOnly())
+                && projectStateValidator.canDeploy(project)
+                && listingContext.canDeployToAnyRepository(deploymentRepositoryService::canDeployToAnyRepository);
     }
 
     /**

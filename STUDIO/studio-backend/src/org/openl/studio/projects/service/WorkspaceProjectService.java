@@ -687,16 +687,7 @@ public class WorkspaceProjectService extends AbstractProjectService<RulesProject
 
         for (var module : readModules) {
             if (module.isModuleWithWildcard()) {
-                for (var file : files) {
-                    var relativePath = relativeProjectFilePath(projectPath, file);
-                    // A project kept as an archive is not filtered by the ignored paths: the engine rule applies.
-                    if (!FileTypeHelper.isLockFile(FileUtils.getName(relativePath))
-                            && FileUtils.pathMatches(module.getRulesRootPath(), relativePath)
-                            && modules.stream()
-                                    .noneMatch(existing -> Objects.equals(existing.getRulesRootPath(), relativePath))) {
-                        modules.add(createRepositoryModule(descriptor, module, relativePath));
-                    }
-                }
+                addWildcardModules(descriptor, projectPath, module, files, modules);
             }
         }
 
@@ -710,7 +701,25 @@ public class WorkspaceProjectService extends AbstractProjectService<RulesProject
         return modules;
     }
 
-    private static void normalizeRepositoryModule(ProjectDescriptor descriptor, Module module) {
+    /** Adds a module for every file the wildcard module matches that no module reads yet. */
+    private static void addWildcardModules(ProjectDescriptor descriptor,
+                                           String projectPath,
+                                           Module wildcard,
+                                           List<FileData> files,
+                                           List<Module> modules) {
+        for (var file : files) {
+            var relativePath = relativeProjectFilePath(projectPath, file);
+            // A project kept as an archive is not filtered by the ignored paths: the engine rule applies.
+            if (!FileTypeHelper.isLockFile(FileUtils.getName(relativePath))
+                    && FileUtils.pathMatches(wildcard.getRulesRootPath(), relativePath)
+                    && modules.stream()
+                            .noneMatch(existing -> Objects.equals(existing.getRulesRootPath(), relativePath))) {
+                modules.add(createRepositoryModule(descriptor, wildcard, relativePath));
+            }
+        }
+    }
+
+        private static void normalizeRepositoryModule(ProjectDescriptor descriptor, Module module) {
         module.setProject(descriptor);
         if (StringUtils.isBlank(module.getName()) && StringUtils.isNotBlank(module.getRulesRootPath())) {
             module.setName(FileUtils.getBaseName(module.getRulesRootPath()));
@@ -1237,6 +1246,16 @@ public class WorkspaceProjectService extends AbstractProjectService<RulesProject
         }
     }
 
+    /** Why the project cannot be deleted in the state it is in. */
+    private static ConflictException deleteRefusal(RulesProject project) {
+        if (!project.isLocalOnly()
+                && project.getDesignRepository().supports().branches()
+                && project.getVersion() == null) {
+            return new ConflictException("project.delete.branch.message");
+        }
+        return new ConflictException(project.isLocked() ? "project.delete.locked.message" : "project.delete.message");
+    }
+
     /**
      * The answer to a save or a deletion the design repository could not store: a database or a remote that cannot be
      * reached, a folder that cannot be written, a Git server that refuses the push. It names the repository and what
@@ -1282,15 +1301,7 @@ public class WorkspaceProjectService extends AbstractProjectService<RulesProject
             throw new ForbiddenException("default.message");
         }
         if (!projectStateValidator.canDelete(project)) {
-            if (!project.isLocalOnly()
-                    && project.getDesignRepository().supports().branches()
-                    && project.getVersion() == null) {
-                throw new ConflictException("project.delete.branch.message");
-            }
-            if (project.isLocked()) {
-                throw new ConflictException("project.delete.locked.message");
-            }
-            throw new ConflictException("project.delete.message");
+            throw deleteRefusal(project);
         }
 
         var normalizedComment = project.isLocalOnly() || !project.getDesignRepository().supports().comments()

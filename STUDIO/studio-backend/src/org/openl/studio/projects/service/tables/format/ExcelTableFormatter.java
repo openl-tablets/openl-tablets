@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.IdentityHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.NavigableSet;
 import java.util.Set;
@@ -241,18 +242,8 @@ public final class ExcelTableFormatter {
             if (left == right || holdsValuesBesideHeader(top, left, right)) {
                 return;
             }
-            var inRow = new ArrayList<CellRangeAddress>();
-            for (var merged : sheet.getMergedRegions()) {
-                if (merged.getFirstRow() <= top && top <= merged.getLastRow() && merged.getFirstColumn() <= right
-                        && left <= merged.getLastColumn()) {
-                    if (merged.getFirstRow() != top || merged.getLastRow() != top || merged.getFirstColumn() < left
-                            || merged.getLastColumn() > right) {
-                        return;
-                    }
-                    inRow.add(merged);
-                }
-            }
-            if (inRow.size() == 1 && inRow.getFirst().getFirstColumn() == left
+            var inRow = mergesInHeader(top, left, right);
+            if (inRow == null || inRow.size() == 1 && inRow.getFirst().getFirstColumn() == left
                     && inRow.getFirst().getLastColumn() == right) {
                 return;
             }
@@ -270,6 +261,25 @@ public final class ExcelTableFormatter {
                 }
                 sheet.addMergedRegion(new CellRangeAddress(top, top, left, right));
             }
+        }
+
+        /**
+         * The merged regions that meet the header row, or {@code null} when one of them reaches out of the row or past
+         * the table.
+         */
+        private @Nullable List<CellRangeAddress> mergesInHeader(int top, int left, int right) {
+            var inRow = new ArrayList<CellRangeAddress>();
+            for (var merged : sheet.getMergedRegions()) {
+                if (merged.getFirstRow() <= top && top <= merged.getLastRow() && merged.getFirstColumn() <= right
+                        && left <= merged.getLastColumn()) {
+                    if (merged.getFirstRow() != top || merged.getLastRow() != top || merged.getFirstColumn() < left
+                            || merged.getLastColumn() > right) {
+                        return null;
+                    }
+                    inRow.add(merged);
+                }
+            }
+            return inRow;
         }
 
         /** Whether a cell of the header row after its first one holds a value. */
