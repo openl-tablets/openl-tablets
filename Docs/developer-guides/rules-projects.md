@@ -417,12 +417,14 @@ To make tables dispatching more flexible, the priority rules are used. They are 
 
 Priority rules select a suitable table if there are several tables matched by dimension Properties. They are used after the tables that correspond to the current runtime context are selected: all matched tables are sorted in order to select one with the highest priority. If it is impossible to find the priority with the highest rule when several tables have the same priority and are of a higher priority than all other tables, `AmbiguousMethodException` is thrown.
 
-There are two kinds of priority rules:
+There are three kinds of priority rules:
 
 -   **min \<property name\>**
     <br/>A table that has a lower value of the property has a higher priority.
 -   **max \<property name\>**
     <br/>A table that has a higher value of the property has a higher priority.
+-   **specific \<property name\>**
+    <br/>A table that lists fewer values of the property has a higher priority.
 
 ### Tables Validation
 The validation phase follows the binding phase and allows checking all tables for errors and accumulating all errors.
