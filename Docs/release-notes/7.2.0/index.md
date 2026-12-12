@@ -886,6 +886,8 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
 * Fixed an error reported for a change saved while its repository was being closed or reconfigured.
 * Fixed a number too large for Excel, typed for a cell when resolving a merge conflict, turning into a #DIV/0! error
   instead of staying text.
+* Fixed a negative wait time shown after a failed Git login when the delay before the next attempt is set to 25 days or
+  more.
 
 ### OpenL Rule Services
 

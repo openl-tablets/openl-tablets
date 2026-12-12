@@ -85,7 +85,8 @@ public class NotResettableCredentialsProvider extends UsernamePasswordCredential
     }
 
     private String getNextAttemptTime() {
-        var nextAttemptTimeInSeconds = (int) (nextAttempt.get() - System.currentTimeMillis()) / 1000;
+        // A delay of 25 days or more holds more milliseconds than an int does
+        var nextAttemptTimeInSeconds = (nextAttempt.get() - System.currentTimeMillis()) / 1000;
         var minutes = nextAttemptTimeInSeconds / 60;
         if (minutes != 0) {
             return minutes + " minute(s).";

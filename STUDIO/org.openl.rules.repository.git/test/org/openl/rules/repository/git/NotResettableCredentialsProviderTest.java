@@ -54,6 +54,17 @@ class NotResettableCredentialsProviderTest {
     }
 
     @Test
+    void tellsADelayLongerThanAnIntOfMilliseconds() {
+        var provider = initialized(30 * 24 * 60 * 60, null);
+        provider.validateAuthorizationState(GitActionType.FETCH_ALL);
+
+        var e = assertThrows(InvalidCredentialsException.class, () -> provider.reset(uri));
+
+        assertTrue(e.getMessage().matches(".* will retry automatically in (43199|43200) minute\\(s\\)\\."),
+                e.getMessage());
+    }
+
+    @Test
     void allowsTheNextAttemptOnceTheDelayHasPassed() {
         var provider = initialized(0, null);
         provider.validateAuthorizationState(GitActionType.FETCH_ALL);
