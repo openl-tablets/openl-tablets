@@ -25,8 +25,12 @@ public class SimpleRuntimeEnv implements IRuntimeEnv {
 
     @Getter
     private final IOpenRunner runner;
-    protected final ArrayDeque<Object> thisStack = new ArrayDeque<>();
-    protected final ArrayDeque<Object[]> frameStack = new ArrayDeque<>();
+    // A call rarely nests deep, and the stacks grow when it does
+    private static final int USUAL_DEPTH = 4;
+
+    protected final ArrayDeque<Object> thisStack = new ArrayDeque<>(USUAL_DEPTH);
+    protected final ArrayDeque<Object[]> frameStack = new ArrayDeque<>(USUAL_DEPTH);
+    /** The contexts of the call. While it is empty, the context is the default one, made when it is asked for. */
     protected Deque<IRuntimeContext> contextStack;
     @Getter
     @Setter
@@ -42,21 +46,21 @@ public class SimpleRuntimeEnv implements IRuntimeEnv {
 
     public SimpleRuntimeEnv() {
         this.runner = SimpleRunner.SIMPLE_RUNNER;
-        this.contextStack = new ArrayDeque<>();
+        this.contextStack = new ArrayDeque<>(1);
         pushLocalFrame(NO_PARAMS);
-        pushContext(buildDefaultRuntimeContext());
     }
 
     SimpleRuntimeEnv(IOpenRunner runner, int frameSize, Object[] params) {
         Object[] aLocalFrame = new Object[frameSize];
         this.runner = runner;
-        contextStack = new ArrayDeque<>();
+        contextStack = new ArrayDeque<>(1);
         System.arraycopy(params, 0, aLocalFrame, 0, params.length);
         pushLocalFrame(aLocalFrame);
-        pushContext(buildDefaultRuntimeContext());
     }
 
     public Deque<IRuntimeContext> cloneContextStack() {
+        // the copy shares the default context too: another thread would make it of another locale
+        getContext();
         return new ArrayDeque<>(contextStack);
     }
 
@@ -91,7 +95,7 @@ public class SimpleRuntimeEnv implements IRuntimeEnv {
 
     public SimpleRuntimeEnv(SimpleRuntimeEnv env) {
         this.runner = SimpleRunner.SIMPLE_RUNNER;
-        contextStack = new ArrayDeque<>(env.contextStack);
+        contextStack = env.cloneContextStack();
         pushThis(env.getThis());
         pushLocalFrame(env.getLocalFrame());
         this.tracer = env.tracer;
@@ -138,25 +142,32 @@ public class SimpleRuntimeEnv implements IRuntimeEnv {
 
     @Override
     public IRuntimeContext getContext() {
-        return contextStack.peek();
+        var context = contextStack.peek();
+        if (context == null) {
+            context = buildDefaultRuntimeContext();
+            contextStack.push(context);
+        }
+        return context;
     }
 
     @Override
     public void setContext(IRuntimeContext context) {
-        if (context == null) {
-            context = buildDefaultRuntimeContext();
-        }
         contextStack.clear();
-        pushContext(context);
+        if (context != null) {
+            contextStack.push(context);
+        }
     }
 
     @Override
     public IRuntimeContext popContext() {
+        getContext();
         return contextStack.pop();
     }
 
     @Override
     public void pushContext(IRuntimeContext context) {
+        // the default context stays under the pushed one
+        getContext();
         contextStack.push(context);
     }
 

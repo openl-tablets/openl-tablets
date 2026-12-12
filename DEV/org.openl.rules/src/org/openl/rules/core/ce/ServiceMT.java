@@ -73,6 +73,8 @@ public final class ServiceMT {
             return;
         }
         var simpleRuntimeEnv = extractSimpleRulesRuntimeEnv(env);
+        // The default context takes the locale of this thread, so it is made before a worker copies the contexts
+        simpleRuntimeEnv.getContext();
         var action = new RunnableRecursiveAction(runnable,
                 simpleRuntimeEnv,
                 Thread.currentThread().getContextClassLoader());

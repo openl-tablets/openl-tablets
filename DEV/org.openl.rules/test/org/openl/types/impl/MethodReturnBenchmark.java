@@ -56,6 +56,12 @@ public class MethodReturnBenchmark {
         return OpenLManager.makeMethod(openl, new StringSourceCodeModule(body, null), header, bindingContext);
     }
 
+    /** The environment each call of a rule from Java makes. */
+    @Benchmark
+    public Object environmentOfACall() {
+        return new org.openl.rules.vm.SimpleRulesVM().getRuntimeEnv();
+    }
+
     @Benchmark
     public Object expression() {
         return expression.invoke(null, arguments, env);
