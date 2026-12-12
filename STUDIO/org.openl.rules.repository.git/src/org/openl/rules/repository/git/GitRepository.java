@@ -1091,9 +1091,9 @@ public class GitRepository implements BranchRepository, IgnoringRepository, Clos
                 getFileId(dirWalk)), dirWalk);
     }
 
-    private ObjectId getFileId(TreeWalk dirWalk) {
+    private @Nullable ObjectId getFileId(TreeWalk dirWalk) {
         var fileModeBits = dirWalk.getFileMode().getBits();
-        return (fileModeBits & FileMode.TYPE_FILE) != 0 ? dirWalk.getObjectId(0) : null;
+        return (fileModeBits & FileMode.TYPE_FILE) == 0 ? null : dirWalk.getObjectId(0);
     }
 
     ObjectId getLastRevision() throws GitAPIException, IOException {
@@ -3283,21 +3283,21 @@ public class GitRepository implements BranchRepository, IgnoringRepository, Clos
      */
     private boolean writeInWorkspace(FileItem change, Collection<String> changedFiles) throws IOException,
             GitAPIException {
-        var name = change.getData().getName();
+        var path = change.getData().getName();
         var stream = change.getStream();
-        var file = stream != null ? writableWorkTreeFile(name) : workTreeFile(name);
+        var file = stream != null ? writableWorkTreeFile(path) : workTreeFile(path);
         createParent(file);
 
         if (stream != null) {
             try (var output = new FileOutputStream(file)) {
                 stream.transferTo(output);
             }
-            changedFiles.add(name);
+            changedFiles.add(path);
             return true;
         }
         if (isInWorkTree(file)) {
-            git().rm().addFilepattern(name).call();
-            changedFiles.add(name);
+            git().rm().addFilepattern(path).call();
+            changedFiles.add(path);
         }
         return false;
     }
