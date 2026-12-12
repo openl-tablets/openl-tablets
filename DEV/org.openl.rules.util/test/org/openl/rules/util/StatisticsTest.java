@@ -105,4 +105,20 @@ class StatisticsTest {
         assertEquals(BigDecimal.valueOf(3.5), avg(BigDecimal.valueOf(3), BigDecimal.valueOf(4)));
         assertEquals(new BigDecimal("5.333333333333333333333333333333333", MathContext.DECIMAL128), avg(BigInteger.valueOf(3), BigInteger.valueOf(5), BigInteger.valueOf(8)));
     }
+
+    /** A sum of whole numbers starts from its first value and skips the missing ones. */
+    @Test
+    void sumsAndProductsOfWholeNumbersSkipMissingValues() {
+        assertEquals(Integer.valueOf(6), sum(new Integer[]{null, 1, 2, null, 3}));
+        assertEquals(Long.valueOf(6), sum(new Long[]{1L, null, 5L}));
+        assertEquals(Integer.valueOf(300), sum(new Short[]{(short) 100, (short) 200}));
+        assertEquals(Integer.valueOf(254), sum(new Byte[]{(byte) 127, (byte) 127}));
+        assertEquals(Integer.valueOf(Integer.MIN_VALUE), sum(new Integer[]{Integer.MAX_VALUE, 1}));
+        assertEquals(Float.valueOf(-0.0f), sum(new Float[]{null, -0.0f}));
+        assertEquals(Long.valueOf(-24), Product.product(new Long[]{null, -4L, 6L}));
+        assertNull(sum(new Integer[]{null, null}));
+        assertNull(sum(new Long[0]));
+        assertNull(sum((Short[]) null));
+        assertNull(Product.product(new Long[]{null}));
+    }
 }

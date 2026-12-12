@@ -36,60 +36,95 @@ public final class Sum {
      * Returns the sum of values.
      */
     public static Float sum(Float... values) {
-        return process(values, new Result<>() {
-            @Override
-            public void processNonNull(Float value) {
-                current = current == null ? value : current + value;
+        if (values == null) {
+            return null;
+        }
+        // A total kept as a primitive: a boxed one makes a new number for every element
+        var total = 0f;
+        var found = false;
+        for (var value : values) {
+            if (value != null) {
+                total = found ? total + value : value;
+                found = true;
             }
-        });
+        }
+        return found ? total : null;
     }
 
     /**
      * Returns the sum of values.
      */
     public static Long sum(Long... values) {
-        return process(values, new Result<>() {
-            @Override
-            public void processNonNull(Long value) {
-                current = current == null ? value : current + value;
+        if (values == null) {
+            return null;
+        }
+        // A total kept as a primitive: a boxed one makes a new number for every element
+        var total = 0L;
+        var found = false;
+        for (var value : values) {
+            if (value != null) {
+                total = found ? total + value : value;
+                found = true;
             }
-        });
+        }
+        return found ? total : null;
     }
 
     /**
      * Returns the sum of values.
      */
     public static Integer sum(Integer... values) {
-        return process(values, new Result<>() {
-            @Override
-            public void processNonNull(Integer value) {
-                current = current == null ? value : current + value;
+        if (values == null) {
+            return null;
+        }
+        // A total kept as a primitive: a boxed one makes a new number for every element
+        var total = 0;
+        var found = false;
+        for (var value : values) {
+            if (value != null) {
+                total = found ? total + value : value;
+                found = true;
             }
-        });
+        }
+        return found ? total : null;
     }
 
     /**
      * Returns the sum of values.
      */
     public static Integer sum(Short... values) {
-        return process(values, new Result<>() {
-            @Override
-            public void processNonNull(Short value) {
-                current = current == null ? value : current + value;
+        if (values == null) {
+            return null;
+        }
+        // A total kept as a primitive: a boxed one makes a new number for every element
+        var total = 0;
+        var found = false;
+        for (var value : values) {
+            if (value != null) {
+                total = found ? total + value : value;
+                found = true;
             }
-        });
+        }
+        return found ? total : null;
     }
 
     /**
      * Returns the sum of values.
      */
     public static Integer sum(Byte... values) {
-        return process(values, new Result<>() {
-            @Override
-            public void processNonNull(Byte value) {
-                current = current == null ? value : current + value;
+        if (values == null) {
+            return null;
+        }
+        // A total kept as a primitive: a boxed one makes a new number for every element
+        var total = 0;
+        var found = false;
+        for (var value : values) {
+            if (value != null) {
+                total = found ? total + value : value;
+                found = true;
             }
-        });
+        }
+        return found ? total : null;
     }
 
     /**
