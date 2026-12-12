@@ -336,6 +336,7 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
 * Fixed a partial copy of a workbook or an uploaded file left in the temporary folder when its content could not be
   read.
 * Fixed a NullPointerException reported instead of a read error when a workbook inside an archive could not be read.
+* Fixed the "Unknown file format" error not naming the file of the project that is not an Excel workbook.
 
 ### Server Locale and Charset
 
