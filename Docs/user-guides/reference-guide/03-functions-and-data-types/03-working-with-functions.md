@@ -353,7 +353,7 @@ In the following example, the **Age** step calculates the age and stores the res
 
 #### Operations on Constants
 
-An operation whose values are all written in the formula, such as `1000 * 0.12`, `"Policy" + " " + "number"` or `1 + 5%`, is computed once, when the module compiles, and every call uses its result. The result is the same as the one the operation gives when the rule runs.
+An operation whose values are all written in the formula, such as `1000 * 0.12`, `"Policy" + " " + "number"` or `1 + 5%`, is computed once, when the module compiles, and every call uses its result. A constant of a Constants table counts as a value written in the formula, so `premium * RATE * 12` multiplies by one number. The result is the same as the one the operation gives when the rule runs.
 
 The constants of a multiplication or of additions and subtractions of whole numbers are computed together, so `days * 24 * 60` multiplies by `1440` once. A formula can therefore show how a number is made up without any cost.
 
@@ -421,7 +421,7 @@ Several functions take a pattern as text:
 - `toString(number, pattern)` and `format(number, pattern)` take a pattern of a number, such as `#,##0.00`.
 - `format(pattern, parameters)` takes a pattern of a message, such as `Hello, {0}!`.
 
-A pattern written as text in the function call is read once, when the module compiles, and every call uses it as it is read. This also applies to a pattern joined from texts in the call, such as `"[A-D]" + "####"`. An invalid pattern is reported as a compilation error on the pattern, for example, `Pattern '#.#.#' of the function 'toString' is not valid: Multiple decimal separators in pattern "#.#.#".`
+A pattern written as text in the function call is read once, when the module compiles, and every call uses it as it is read. This also applies to a pattern joined from texts in the call, such as `"[A-D]" + "####"`, and to a pattern kept in a Constants table. An invalid pattern is reported as a compilation error on the pattern, for example, `Pattern '#.#.#' of the function 'toString' is not valid: Multiple decimal separators in pattern "#.#.#".`
 
 A pattern passed through a parameter, a variable or a table cell is known at runtime only. It is read when the function runs, and an invalid one fails there. An invalid pattern of a number gives an empty value instead.
 

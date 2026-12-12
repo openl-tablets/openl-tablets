@@ -49,8 +49,9 @@ their own, as listed for the developers.
   pattern of a number gave an empty value. Correct the pattern. A pattern passed through a parameter, a variable or a
   table cell is read when the rule runs, as before. An invalid one of a date now fails also when the date or the
   text given with it is empty, where the function gave an empty value before.
-* **A pattern joined from texts in the call is checked too.** A pattern written as `"[A-D]" + "####"` is computed
-  when the module compiles, so an invalid one does not compile either.
+* **A pattern joined from texts or kept in a Constants table is checked too.** A pattern written as
+  `"[A-D]" + "####"` or read from a constant of a Constants table is known when the module compiles, so an invalid
+  one does not compile either.
 * **An operation on constants that always fails gets a warning.** An operation whose values are all written in the
   formula is computed when the module compiles. One that fails, such as `10 % 0`, is reported with the warning
   `The expression always fails: / by zero` and fails when the rule runs, as before. Correct the formula.

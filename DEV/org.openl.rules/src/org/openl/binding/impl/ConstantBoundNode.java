@@ -1,9 +1,15 @@
 package org.openl.binding.impl;
 
+import java.math.BigDecimal;
+import java.math.BigInteger;
+import java.util.Set;
+
 import lombok.Getter;
 import org.jspecify.annotations.Nullable;
 
+import org.openl.binding.IBindingContext;
 import org.openl.binding.IBoundNode;
+import org.openl.rules.constants.ConstantOpenField;
 import org.openl.types.IOpenClass;
 import org.openl.vm.IRuntimeEnv;
 
@@ -19,6 +25,19 @@ import org.openl.vm.IRuntimeEnv;
  */
 @Getter
 public final class ConstantBoundNode extends ABoundNode {
+
+    /** The types of the values that nothing can change, so every run may share one. */
+    private static final Set<Class<?>> IMMUTABLE = Set.of(String.class,
+            Boolean.class,
+            Character.class,
+            Byte.class,
+            Short.class,
+            Integer.class,
+            Long.class,
+            Float.class,
+            Double.class,
+            BigInteger.class,
+            BigDecimal.class);
 
     private final @Nullable Object value;
     private final IOpenClass type;
@@ -39,14 +58,47 @@ public final class ConstantBoundNode extends ABoundNode {
         return value;
     }
 
-    /** Whether the node is a literal or an expression of constants computed already. */
+    /**
+     * Whether the node is a literal, an expression of constants computed already, or a value of a Constants table
+     * that nothing can change.
+     */
     public static boolean isConstant(@Nullable IBoundNode node) {
-        return node instanceof LiteralBoundNode || node instanceof ConstantBoundNode;
+        return node instanceof LiteralBoundNode || node instanceof ConstantBoundNode || tableConstantOf(node) != null;
     }
 
-    /** The value of a literal or of a computed expression of constants. */
+    /** The value of a literal, of a computed expression of constants or of a constant of a Constants table. */
     public static @Nullable Object valueOf(IBoundNode constant) {
-        return constant instanceof LiteralBoundNode literal ? literal.getValue()
-                : ((ConstantBoundNode) constant).getValue();
+        if (constant instanceof LiteralBoundNode literal) {
+            return literal.getValue();
+        }
+        var tableConstant = tableConstantOf(constant);
+        return tableConstant != null ? tableConstant.getValue() : ((ConstantBoundNode) constant).getValue();
+    }
+
+    /**
+     * The constant with the value built from it, of the given type. A literal gives a literal. Any other constant
+     * stays the child of the new one for the tools that read the rules, unless the rules compile for execution only.
+     */
+    public static IBoundNode built(IBoundNode constant,
+                                   @Nullable Object value,
+                                   IOpenClass type,
+                                   IBindingContext bindingContext) {
+        return constant instanceof LiteralBoundNode ? new LiteralBoundNode(constant.getSyntaxNode(), value, type)
+                : new ConstantBoundNode(constant, value, type, !bindingContext.isExecutionMode());
+    }
+
+    /** Whether nothing can change the value, so every run may share it. A {@code null} is such a value. */
+    static boolean isImmutable(@Nullable Object value) {
+        return value == null || IMMUTABLE.contains(value.getClass());
+    }
+
+    /**
+     * The constant of a Constants table the node reads, or {@code null} when it reads none. A constant whose value
+     * a rule could change, such as a date or an array, or which has no value, is not taken.
+     */
+    private static @Nullable ConstantOpenField tableConstantOf(@Nullable IBoundNode node) {
+        return node instanceof FieldBoundNode field && field.getTargetNode() == null && field.getDims() == 0
+                && field.getBoundField() instanceof ConstantOpenField constant && constant.getValue() != null
+                && isImmutable(constant.getValue()) ? constant : null;
     }
 }
