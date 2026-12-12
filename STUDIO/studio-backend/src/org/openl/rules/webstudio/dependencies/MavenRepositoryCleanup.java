@@ -78,7 +78,7 @@ public class MavenRepositoryCleanup {
     void cleanUp() {
         var removal = resolver.cleanLocalRepository(unusedFor, maxBytes);
         if (removal.versions() > 0) {
-            record(removal, "cleanup");
+            recordRemoval(removal, "cleanup");
         }
     }
 
@@ -87,10 +87,10 @@ public class MavenRepositoryCleanup {
      * and records the removal for the signed-in user. A file the operating system keeps open stays.
      */
     public void clear() {
-        record(resolver.clearLocalRepository(), "user");
+        recordRemoval(resolver.clearLocalRepository(), "user");
     }
 
-    private void record(LocalMavenRepository.Removal removal, String trigger) {
+    private void recordRemoval(LocalMavenRepository.Removal removal, String trigger) {
         log.info("Removed {} versions of Maven dependencies, {} bytes, from the local repository by the {}.",
                 removal.versions(),
                 removal.bytes(),

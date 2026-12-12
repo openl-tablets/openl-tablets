@@ -53,7 +53,7 @@ final class MissingArtifacts extends AbstractRepositoryListener implements Remot
             // A missing one refused here is not missing anew: its period is not prolonged
             if (e instanceof ArtifactNotFoundException notFound && !(e instanceof ArtifactFilteredOutException)
                     && notFound.getRepository() != null) {
-                record(keyOf(notFound.getRepository(), notFound.getArtifact()));
+                markMissing(keyOf(notFound.getRepository(), notFound.getArtifact()));
             }
         }
     }
@@ -61,7 +61,7 @@ final class MissingArtifacts extends AbstractRepositoryListener implements Remot
     @Override
     public void metadataResolved(RepositoryEvent event) {
         if (event.getException() instanceof MetadataNotFoundException notFound && notFound.getRepository() != null) {
-            record(keyOf(notFound.getRepository(), notFound.getMetadata()));
+            markMissing(keyOf(notFound.getRepository(), notFound.getMetadata()));
         }
     }
 
@@ -85,7 +85,7 @@ final class MissingArtifacts extends AbstractRepositoryListener implements Remot
         missing.clear();
     }
 
-    private void record(String key) {
+    private void markMissing(String key) {
         var now = clock.instant();
         // A missing one no resolution asks for again is forgotten with the next one found missing
         missing.values().removeIf(until -> !until.isAfter(now));
