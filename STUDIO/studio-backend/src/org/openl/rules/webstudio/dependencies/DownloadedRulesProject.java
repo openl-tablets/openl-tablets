@@ -47,6 +47,6 @@ final class DownloadedRulesProject extends RulesProject {
 
     @Override
     public String getMainBusinessName() {
-        return name;
+        return getBusinessName();
     }
 }
