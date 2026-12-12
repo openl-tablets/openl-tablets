@@ -37,6 +37,8 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
 * `dayDiff`, `monthDiff`, `yearDiff` and `dateDif` in whole days, months or years count them several times faster.
 * Adding days to a date and subtracting them, as `date + 30`, is three times faster.
 * `Date(year, month, day)` makes a date four times faster.
+* `setDate`, `setTime`, `isLeap`, `lastDayOfMonth`, `weekOfYear`, `weekOfMonth`, `firstDateOfQuarter` and
+  `lastDateOfQuarter` are two to seven times faster.
 * `removeElement` removes many elements of a long array in one pass.
 * `small`, `big` and `median` find their value without sorting the whole array, several times faster on long
   arrays.

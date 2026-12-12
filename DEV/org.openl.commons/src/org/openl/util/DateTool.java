@@ -1,6 +1,8 @@
 package org.openl.util;
 
 import java.time.LocalDate;
+import java.time.YearMonth;
+import java.time.temporal.WeekFields;
 import java.util.Calendar;
 import java.util.Date;
 import java.util.Locale;
@@ -8,6 +10,7 @@ import java.util.TimeZone;
 
 import org.jspecify.annotations.Nullable;
 
+import org.openl.rules.util.Dates;
 import org.openl.rules.util.dates.DateInterval;
 
 public final class DateTool {
@@ -125,7 +128,11 @@ public final class DateTool {
      * @return the week from 0 to 5, or {@code null} for an empty date
      */
     public static Integer weekOfMonth(Date d) {
-        return d == null ? null : isoWeeks(d).get(Calendar.WEEK_OF_MONTH);
+        if (d == null) {
+            return null;
+        }
+        var day = plainDay(d);
+        return day != null ? day.get(WeekFields.ISO.weekOfMonth()) : isoWeeks(d).get(Calendar.WEEK_OF_MONTH);
     }
 
     /**
@@ -137,7 +144,25 @@ public final class DateTool {
      * @return the week from 1 to 53, or {@code null} for an empty date
      */
     public static Integer weekOfYear(Date d) {
-        return d == null ? null : isoWeeks(d).get(Calendar.WEEK_OF_YEAR);
+        if (d == null) {
+            return null;
+        }
+        var day = plainDay(d);
+        return day != null ? day.get(WeekFields.ISO.weekOfWeekBasedYear()) : isoWeeks(d).get(Calendar.WEEK_OF_YEAR);
+    }
+
+    /**
+     * The day of a date in the time zone of the server, counted without a {@link Calendar}, or {@code null} when the
+     * calendar of the server has to count it: for a date out of the years 1583 to 9999, and when the locale of the
+     * server has a calendar or a time zone of its own.
+     */
+    private static @Nullable LocalDate plainDay(Date d) {
+        var time = d.getTime();
+        var local = time + TimeZone.getDefault().getOffset(time);
+        if (local < GREGORIAN_FROM || local >= GREGORIAN_TO || !GregorianLocale.isDefault()) {
+            return null;
+        }
+        return LocalDate.ofEpochDay(Math.floorDiv(local, MILLIS_IN_DAY));
     }
 
     private static Calendar isoWeeks(Date d) {
@@ -149,6 +174,22 @@ public final class DateTool {
     }
 
     public static Date firstDateOfQuarter(int absQuarter) {
+        var plain = isPlainQuarter(absQuarter) ? Dates.Date(absQuarter / QUARTERS_IN_YEAR,
+                absQuarter % QUARTERS_IN_YEAR * MONTHS_IN_QUARTER + 1,
+                1) : null;
+        return plain != null ? plain : calendarFirstDateOfQuarter(absQuarter);
+    }
+
+    /** Whether the quarter is of a year whose dates are made without a calendar. */
+    private static boolean isPlainQuarter(int absQuarter) {
+        var year = absQuarter / QUARTERS_IN_YEAR;
+        return year >= FIRST_PLAIN_YEAR && year < LAST_PLAIN_YEAR;
+    }
+
+    private static final int FIRST_PLAIN_YEAR = 1583;
+    private static final int LAST_PLAIN_YEAR = 9998;
+
+    static Date calendarFirstDateOfQuarter(int absQuarter) {
         Calendar c = Calendar.getInstance();
         c.set(Calendar.MILLISECOND, 0);
         c.set(absQuarter / QUARTERS_IN_YEAR, absQuarter % QUARTERS_IN_YEAR * MONTHS_IN_QUARTER, 1, 0, 0, 0);
@@ -157,11 +198,30 @@ public final class DateTool {
     }
 
     public static Date lastDateOfQuarter(int absQuarter) {
+        Date plain = null;
+        if (isPlainQuarter(absQuarter)) {
+            var month = YearMonth.of(absQuarter / QUARTERS_IN_YEAR,
+                    absQuarter % QUARTERS_IN_YEAR * MONTHS_IN_QUARTER + MONTHS_IN_QUARTER);
+            // The calendar counts from the first day of the month, and keeps its hour when that day has no midnight
+            var first = Dates.Date(month.getYear(), month.getMonthValue(), 1);
+            if (first != null && isMidnight(first)) {
+                plain = Dates.Date(month.getYear(), month.getMonthValue(), month.lengthOfMonth());
+            }
+        }
+        return plain != null ? plain : calendarLastDateOfQuarter(absQuarter);
+    }
+
+    private static boolean isMidnight(Date d) {
+        var time = d.getTime();
+        return Math.floorMod(time + TimeZone.getDefault().getOffset(time), MILLIS_IN_DAY) == 0;
+    }
+
+    static Date calendarLastDateOfQuarter(int absQuarter) {
         Calendar c = Calendar.getInstance();
         c.set(Calendar.MILLISECOND, 0);
         c.set(absQuarter / QUARTERS_IN_YEAR, absQuarter % QUARTERS_IN_YEAR * MONTHS_IN_QUARTER + 2, 1, 0, 0, 0);
 
-        var lastDay = getLastDayOfMonth(c.getTime());
+        var lastDay = calendarLastDayOfMonth(c.getTime());
 
         c.set(Calendar.DAY_OF_MONTH, lastDay);
         return c.getTime();
@@ -171,10 +231,11 @@ public final class DateTool {
         if (d == null) {
             return null;
         }
-        return getLastDayOfMonth(d);
+        var day = plainDay(d);
+        return day != null ? day.lengthOfMonth() : calendarLastDayOfMonth(d);
     }
 
-    private static int getLastDayOfMonth(Date d) {
+    static int calendarLastDayOfMonth(Date d) {
         Calendar c = Calendar.getInstance();
         c.setTime(d);
         return c.getActualMaximum(Calendar.DAY_OF_MONTH);
