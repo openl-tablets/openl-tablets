@@ -106,6 +106,46 @@ describe('ModuleTablesTree', () => {
         expect(screen.getByText('Premium')).toBeInTheDocument()
     })
 
+    it('keeps the groups the reader opened when the list is read again, and folds them for another table', async () => {
+        const shown: ModuleTable[] = [
+            { id: 'one', name: 'Greeting', kind: 'Rules', tableType: 'SimpleRules', sheet: 'SheetA' },
+            { id: 'two', name: 'Premium', kind: 'Rules', tableType: 'SimpleRules', sheet: 'SheetB' },
+            { id: 'three', name: 'Discount', kind: 'Rules', tableType: 'SimpleRules', sheet: 'SheetB' },
+        ]
+        rail({ selectedTableId: 'two', tables: shown })
+        const switcher = screen.getByText('SheetA').closest('.ant-tree-treenode')!.querySelector('.ant-tree-switcher')!
+        await userEvent.click(switcher)
+        expect(screen.getByText('Greeting')).toBeInTheDocument()
+
+        // A save, a live change or Refresh hands the rail the same tables anew.
+        rail.rerender({ selectedTableId: 'two', tables: shown.map(table => ({ ...table })) })
+
+        expect(screen.getByText('Greeting')).toBeInTheDocument()
+
+        // Opening another table stands open only its branch, as before.
+        rail.rerender({ selectedTableId: 'three', tables: shown })
+
+        expect(screen.queryByText('Greeting')).toBeNull()
+        expect(screen.getByText('Discount')).toBeInTheDocument()
+    })
+
+    it('keeps the groups the reader opened while Refresh reads the list again', async () => {
+        const shown: ModuleTable[] = [
+            { id: 'one', name: 'Greeting', kind: 'Rules', tableType: 'SimpleRules', sheet: 'SheetA' },
+            { id: 'two', name: 'Premium', kind: 'Rules', tableType: 'SimpleRules', sheet: 'SheetB' },
+        ]
+        rail({ selectedTableId: 'two', tables: shown })
+        const switcher = screen.getByText('SheetA').closest('.ant-tree-treenode')!.querySelector('.ant-tree-switcher')!
+        await userEvent.click(switcher)
+
+        // Refresh drops the list, and the table open with it, until both are read again.
+        rail.rerender({ selectedTableId: undefined, tables: null })
+        rail.rerender({ selectedTableId: 'two', tables: shown.map(table => ({ ...table })) })
+
+        expect(screen.getByText('Greeting')).toBeInTheDocument()
+        expect(screen.getByText('Premium')).toBeInTheDocument()
+    })
+
     it('clears the text it is filtered by once the screen asks it to', () => {
         const shown: ModuleTable[] = [
             { id: 'one', name: 'Greeting', kind: 'Rules', tableType: 'SimpleRules', sheet: 'Rules' },
