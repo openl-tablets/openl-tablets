@@ -37,10 +37,16 @@ final class DecisionTableMapper {
                 .map(name -> StepValueView.builder()
                         .ref(name)
                         .label(name)
-                        .status(running.contains(name) ? StepStatus.CURRENT
-                                : fired.contains(name) ? StepStatus.EXECUTED : StepStatus.PENDING)
+                        .status(statusOf(name, fired, running))
                         .build())
                 .toList();
+    }
+
+    private static StepStatus statusOf(String name, Set<String> fired, Set<String> running) {
+        if (running.contains(name)) {
+            return StepStatus.CURRENT;
+        }
+        return fired.contains(name) ? StepStatus.EXECUTED : StepStatus.PENDING;
     }
 
     private static Set<String> namesOf(IDecisionTable decisionTable, int[] ruleIndices) {

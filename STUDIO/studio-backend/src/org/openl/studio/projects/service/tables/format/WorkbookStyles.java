@@ -188,6 +188,17 @@ final class WorkbookStyles {
         return new Kept(xf.getNumFmtId(), indent, fromRight, alignment.getWrapText(), rotation, quoted);
     }
 
+    /**
+     * The side a cell is aligned to. An indent shows only in a text aligned to a side, so an indented cell stays on
+     * the side of its indent.
+     */
+    private static HorizontalAlignment alignOf(TableStyle style, Kept from) {
+        if (from.indent() == 0) {
+            return style.getLook().align();
+        }
+        return from.fromRight() ? HorizontalAlignment.RIGHT : HorizontalAlignment.LEFT;
+    }
+
     /** Writes a cell format, or finds it in the workbook. */
     private int write(Format format) {
         var style = format.style();
@@ -207,9 +218,7 @@ final class WorkbookStyles {
         xf.setApplyBorder(true);
         xf.setApplyAlignment(true);
         var alignment = xf.addNewAlignment();
-        // An indent shows only in a text aligned to a side: an indented cell stays on the side of its indent.
-        var align = from.indent() == 0 ? style.getLook().align()
-                : from.fromRight() ? HorizontalAlignment.RIGHT : HorizontalAlignment.LEFT;
+        var align = alignOf(style, from);
         if (align != HorizontalAlignment.GENERAL) {
             alignment.setHorizontal(STHorizontalAlignment.Enum.forInt(align.ordinal() + 1));
         }
