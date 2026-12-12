@@ -8,7 +8,6 @@ import static org.junit.jupiter.api.Assertions.fail;
 
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
-import java.util.Date;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -83,7 +82,7 @@ class ValidatorTest extends BaseOpenlBuilderHelper {
             try {
                 result = DecisionTableValidator.validateTable(dt, domains, getCompiledOpenClass().getOpenClass());
             } catch (Exception t) {
-                fail();
+                fail(t);
             }
         } else {
             fail();
@@ -118,19 +117,13 @@ class ValidatorTest extends BaseOpenlBuilderHelper {
     }
 
     @Test
-    void testDate() {
+    void testDate() throws ParseException {
         var tableName = "Rules void testDate(Date currentDate)";
         var domains = new HashMap<String, IDomainAdaptor>();
         var dateFormat = new SimpleDateFormat("MM/dd/yyyy");
 
-        Date startDate = null;
-        Date endDate = null;
-        try {
-            startDate = dateFormat.parse("01/01/1900");
-            endDate = dateFormat.parse("01/01/2050");
-        } catch (ParseException e) {
-            e.printStackTrace();
-        }
+        var startDate = dateFormat.parse("01/01/1900");
+        var endDate = dateFormat.parse("01/01/2050");
 
         var dateRangeDomain = new DateRangeDomain(startDate, endDate);
         var adaptor = new DateRangeDomainAdaptor(dateRangeDomain);
@@ -142,13 +135,7 @@ class ValidatorTest extends BaseOpenlBuilderHelper {
         var dtValidResult = testTable(tableName, domains);
         assertFalse(dtValidResult.hasProblems());
 
-        Date newEndDate = null;
-        try {
-            newEndDate = dateFormat.parse("01/01/2150");
-        } catch (ParseException e) {
-            e.printStackTrace();
-        }
-        dateRangeDomain.setMax(newEndDate);
+        dateRangeDomain.setMax(dateFormat.parse("01/01/2150"));
         dtValidResult = testTable(tableName, domains);
         assertEquals(1, dtValidResult.getUncovered().length);
     }

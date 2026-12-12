@@ -36,12 +36,8 @@ public abstract class BaseReaderTest {
     }
 
     @BeforeEach
-    protected void setUp() {
-        try {
-            reader = createReader();
-        } catch (IOException e) {
-            e.printStackTrace();
-        }
+    protected void setUp() throws IOException {
+        reader = createReader();
     }
 
     @AfterEach
