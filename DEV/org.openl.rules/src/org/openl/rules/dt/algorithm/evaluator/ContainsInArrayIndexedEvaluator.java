@@ -28,7 +28,7 @@ public class ContainsInArrayIndexedEvaluator extends AContainsInArrayIndexedEval
         while (iterator.hasNext()) {
             var ruleN = iterator.nextInt();
 
-            if (condition.isEmpty(ruleN)) {
+            if (condition.hasNoValue(ruleN)) {
                 builder.putEmptyRule(ruleN);
                 continue;
             }
