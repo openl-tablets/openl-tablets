@@ -2,6 +2,7 @@ package org.openl.rules.workspace.dtr;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -752,9 +753,10 @@ class BranchedProjectIndexServiceTest {
                 for (var teller = 0; teller < 4; teller++) {
                     told.add(tellers.submit(() -> {
                         for (var i = 0; i < 5_000; i++) {
-                            service.invalidateBranch("design", "feature")
+                            // A change told as a pass ends is indexed by a pass of its own, not left waiting
+                            assertNotNull(service.invalidateBranch("design", "feature")
                                     .toCompletableFuture()
-                                    .get(5, TimeUnit.SECONDS);
+                                    .get(5, TimeUnit.SECONDS));
                         }
                         return null;
                     }));
