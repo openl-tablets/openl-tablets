@@ -34,6 +34,7 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
   faster.
 * `sum` of `Byte`, `Short`, `Integer`, `Long` and `Float` numbers and `product` of `Long` numbers no longer create a
   number for every element.
+* `dayDiff` and `dateDif` in days count the days of two dates several times faster.
 * Decision tables run faster: a call no longer collects the fired rules into a list of objects, and a condition creates
   no extra object for a cell without a formula.
 * Reading dates written in cells and default values takes less time.
