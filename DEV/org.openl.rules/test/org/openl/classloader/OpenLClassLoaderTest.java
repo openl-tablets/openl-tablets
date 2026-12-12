@@ -1,6 +1,7 @@
 package org.openl.classloader;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
@@ -78,6 +79,20 @@ class OpenLClassLoaderTest {
             loader.addClassLoader(getClass().getClassLoader());
 
             assertEquals(getClass(), loader.loadClass(getClass().getName()));
+        }
+    }
+
+    /** A generated class that cannot be defined is not found, with the reason it is not defined attached. */
+    @Test
+    void keepsTheReasonAGeneratedClassIsNotDefined() throws Exception {
+        try (var classLoader = new OpenLClassLoader(null)) {
+            // No class of a package of the JDK may be defined by an application
+            var name = "java.generated.Bean";
+            classLoader.addGeneratedClass(name, new JavaBeanClassBuilder(name).byteCode());
+
+            var error = assertThrows(ClassNotFoundException.class, () -> classLoader.loadClass(name));
+
+            assertInstanceOf(SecurityException.class, error.getSuppressed()[0]);
         }
     }
 }

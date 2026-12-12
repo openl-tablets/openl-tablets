@@ -145,7 +145,8 @@ public class OpenLClassLoader extends GroovyClassLoader {
      * <p>A class loader may define a given name only once, so a second definition fails. The lookup and the definition
      * therefore run together under the class loading lock for the name.
      *
-     * <p>When the byte code cannot be defined, the original {@code notFound} failure is reported.
+     * <p>When the byte code cannot be defined, the original {@code notFound} failure is reported, with the reason
+     * the class is not defined attached to it.
      *
      * <p>Once the class is defined, the loader lets its byte code go.
      */
@@ -165,7 +166,8 @@ public class OpenLClassLoader extends GroovyClassLoader {
                 // the loader finds the class from now on, so the byte code is kept by its generators only
                 generatedClasses.put(name, DEFINED);
                 return clazz;
-            } catch (Exception e1) {
+            } catch (Exception e) {
+                notFound.addSuppressed(e);
                 throw notFound;
             }
         }
