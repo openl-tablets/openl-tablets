@@ -36,12 +36,19 @@ public final class Product {
      * Returns the product of values.
      */
     public static Long product(Long... values) {
-        return process(values, new Result<>() {
-            @Override
-            public void processNonNull(Long value) {
-                current = current == null ? value : current * value;
+        if (values == null) {
+            return null;
+        }
+        // A total kept as a primitive: a boxed one makes a new number for every element
+        var total = 1L;
+        var found = false;
+        for (var value : values) {
+            if (value != null) {
+                total = found ? total * value : value;
+                found = true;
             }
-        });
+        }
+        return found ? total : null;
     }
 
     /**
