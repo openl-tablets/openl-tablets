@@ -1,8 +1,10 @@
 package org.openl.rules.calc;
 
+import java.util.Arrays;
 import java.util.Map;
 
 import lombok.Getter;
+import org.jspecify.annotations.Nullable;
 
 import org.openl.exception.OpenLRuntimeException;
 import org.openl.rules.calc.element.SpreadsheetCellField;
@@ -33,7 +35,11 @@ public class SpreadsheetResultCalculator implements IDynamicObject {
      */
     protected final IRuntimeEnv env;
 
-    private final Object[][] results;
+    /** The values of the cells as rows; a cell not calculated yet holds its marker. Made on demand of all cells. */
+    private Object @Nullable [][] results;
+    /** The values of all cells in one array, row after row, when the calculator keeps them so; {@code null} else. */
+    private final Object @Nullable [] cells;
+    private final int width;
 
     public SpreadsheetResultCalculator(Spreadsheet spreadsheet,
                                        IDynamicObject targetModule,
@@ -44,11 +50,32 @@ public class SpreadsheetResultCalculator implements IDynamicObject {
         this.targetModule = targetModule;
         this.params = params;
         this.env = env;
+        this.width = spreadsheet.getWidth();
+        this.cells = null;
         if (preCalculatedResult == null) {
             this.results = new Object[spreadsheet.getHeight()][spreadsheet.getWidth()];
         } else {
             this.results = clonePrecalculatedResults(preCalculatedResult);
         }
+    }
+
+    /**
+     * Makes a calculator that keeps the values of all cells in one array, which is cheaper to make for a call than
+     * the rows of cells are. It suits a Spreadsheet whose result is made of some cells.
+     *
+     * @param preCalculatedCells the values known before the call, row after row; a cell to calculate holds its marker
+     */
+    SpreadsheetResultCalculator(Spreadsheet spreadsheet,
+                                IDynamicObject targetModule,
+                                Object[] params,
+                                IRuntimeEnv env,
+                                Object[] preCalculatedCells) {
+        this.spreadsheet = spreadsheet;
+        this.targetModule = targetModule;
+        this.params = params;
+        this.env = env;
+        this.width = spreadsheet.getWidth();
+        this.cells = preCalculatedCells.clone();
     }
 
     private Object[][] clonePrecalculatedResults(Object[][] preCalculatedResult) {
@@ -96,40 +123,48 @@ public class SpreadsheetResultCalculator implements IDynamicObject {
      */
     public Object getValue(int row, int column) {
         // row and column are logical indices (from SpreadsheetCell which now stores logical indices)
-        var result = results[row][column];
-        if (result == EMPTY_CELL) {
-            return null;
+        var values = cells != null ? cells : results[row];
+        var index = cells != null ? row * width + column : column;
+        var result = values[index];
+        if (result == METHOD_VALUE) {
+            return calculate(values, index, row, column);
         }
-        if (result == DESCRIPTION_CELL) {
+        if (result == EMPTY_CELL || result == DESCRIPTION_CELL) {
             return null;
         }
         if (result == CALCULATING) {
-            throw new OpenLRuntimeException("The cell '$%s$%s' of the Spreadsheet '%s' needs its own value.".formatted(
-                    spreadsheet.getColumnNames()[column],
-                    spreadsheet.getRowNames()[row],
-                    spreadsheet.getName()));
+            throw needsItsOwnValue(row, column);
         }
-
         // cells[][] is also indexed with logical indices
         var spreadsheetCell = spreadsheet.getCells()[row][column];
-        if (result != METHOD_VALUE) {
-            var resolved = false;
-            if (spreadsheetCell.getSpreadsheetCellType() == SpreadsheetCellType.METHOD) {
-                resolved = env.getTracer().resolveTraceNode(spreadsheetCell, this, params, env, this);
-            }
-            if (!resolved) {
-                env.getTracer().put(spreadsheetCell, "cell", result);
-            }
-            return result;
+        var resolved = false;
+        if (spreadsheetCell.getSpreadsheetCellType() == SpreadsheetCellType.METHOD) {
+            resolved = env.getTracer().resolveTraceNode(spreadsheetCell, this, params, env, this);
         }
-        results[row][column] = CALCULATING;
+        if (!resolved) {
+            env.getTracer().put(spreadsheetCell, "cell", result);
+        }
+        return result;
+    }
+
+    private Object calculate(Object[] values, int index, int row, int column) {
+        var spreadsheetCell = spreadsheet.getCells()[row][column];
+        Object result;
+        values[index] = CALCULATING;
         try {
             result = env.getTracer().invoke(spreadsheetCell, this, params, env, this);
         } finally {
-            results[row][column] = METHOD_VALUE;
+            values[index] = METHOD_VALUE;
         }
-        results[row][column] = result;
+        values[index] = result;
         return result;
+    }
+
+    private OpenLRuntimeException needsItsOwnValue(int row, int column) {
+        return new OpenLRuntimeException("The cell '$%s$%s' of the Spreadsheet '%s' needs its own value.".formatted(
+                spreadsheet.getColumnNames()[column],
+                spreadsheet.getRowNames()[row],
+                spreadsheet.getName()));
     }
 
     private int height() {
@@ -147,7 +182,7 @@ public class SpreadsheetResultCalculator implements IDynamicObject {
     }
 
     private int width() {
-        return spreadsheet.getWidth();
+        return width;
     }
 
     /**
@@ -157,21 +192,49 @@ public class SpreadsheetResultCalculator implements IDynamicObject {
      * {@code null}. A later call gives the same array again.
      */
     public Object[][] getValues() {
+        calculateAll();
+        var rows = results;
+        if (rows == null) {
+            rows = new Object[height()][];
+            for (var row = 0; row < rows.length; row++) {
+                rows[row] = Arrays.copyOfRange(cells, row * width, (row + 1) * width);
+            }
+            results = rows;
+        }
+        return rows;
+    }
+
+    /**
+     * Calculates every cell and gives the value of one of them. An empty cell and a description cell give
+     * {@code null}.
+     */
+    public @Nullable Object getValueOfAll(int row, int column) {
+        calculateAll();
+        return cells != null ? cells[row * width + column] : results[row][column];
+    }
+
+    private void calculateAll() {
         var height = height();
-        var width = width();
         for (var row = 0; row < height; row++) {
             for (var col = 0; col < width; col++) {
                 getValue(row, col);
             }
         }
         // Every cell holds its value now, but the empty and the description ones hold their markers
-        for (var row : results) {
-            for (var col = 0; col < row.length; col++) {
-                if (row[col] == EMPTY_CELL || row[col] == DESCRIPTION_CELL) {
-                    row[col] = null;
-                }
+        if (cells != null) {
+            clearMarkers(cells);
+        } else {
+            for (var row : results) {
+                clearMarkers(row);
             }
         }
-        return results;
+    }
+
+    private static void clearMarkers(Object[] values) {
+        for (var i = 0; i < values.length; i++) {
+            if (values[i] == EMPTY_CELL || values[i] == DESCRIPTION_CELL) {
+                values[i] = null;
+            }
+        }
     }
 }
