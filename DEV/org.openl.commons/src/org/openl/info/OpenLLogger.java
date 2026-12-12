@@ -65,7 +65,7 @@ abstract class OpenLLogger {
             var length = Array.getLength(o);
             return "<" + o.getClass().getComponentType().getSimpleName() + "[" + length + "]>";
         } else if (o.getClass().isEnum()) {
-            return "<" + o.getClass().getName() + "." + ((Enum<?>) o).name() + "]>";
+            return "<" + o.getClass().getName() + "." + ((Enum<?>) o).name() + ">";
         }
         return o.toString();
     }

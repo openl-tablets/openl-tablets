@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.time.DayOfWeek;
 import java.util.Arrays;
 import java.util.function.IntFunction;
 import java.util.stream.Collectors;
@@ -76,6 +77,14 @@ class OpenLLoggerTest {
         var lines = err.capturedLines();
         assertEquals(50, Arrays.stream(lines).filter(l -> l.contains("'k")).count(), String.join("\n", lines));
         assertFalse(String.join("\n", lines).contains("More than"));
+    }
+
+    @Test
+    @StdIo
+    void closesTheBracketsOfAnEnumValue(StdErr err) {
+        logValue(n -> DayOfWeek.MONDAY, 0);
+        var output = String.join("\n", err.capturedLines());
+        assertTrue(output.contains("value = <java.time.DayOfWeek.MONDAY>"), output);
     }
 
     private static void logValue(IntFunction<Object> factory, int size) {
