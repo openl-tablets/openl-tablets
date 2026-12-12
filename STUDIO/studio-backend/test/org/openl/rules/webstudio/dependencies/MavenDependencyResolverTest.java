@@ -732,6 +732,19 @@ class MavenDependencyResolverTest {
         assertFalse(MavenDependencyResolver.ShippedJars.holdsClassesOf(temp.resolve("absent.jar"), "com.acme"));
     }
 
+    /** A jar is named after its artifact by the part of its name before the version. */
+    @Test
+    void namesTheArtifactAJarIsNamedAfter() {
+        assertEquals("spring-beans", MavenDependencyResolver.ShippedJars.artifactOf("spring-beans-6.2.0.jar"));
+        assertEquals("utils", MavenDependencyResolver.ShippedJars.artifactOf("utils-2.57.9-SNAPSHOT.jar"));
+        assertEquals("a", MavenDependencyResolver.ShippedJars.artifactOf("a-1.jar"));
+        assertEquals("-", MavenDependencyResolver.ShippedJars.artifactOf("--1.jar"), "a name starts the artifact");
+        assertNull(MavenDependencyResolver.ShippedJars.artifactOf("-1.jar"), "an artifact has a name");
+        assertNull(MavenDependencyResolver.ShippedJars.artifactOf("spring-beans.jar"), "a jar without a version");
+        assertNull(MavenDependencyResolver.ShippedJars.artifactOf("spring-beans-6.2.0.zip"), "not a jar");
+        assertNull(MavenDependencyResolver.ShippedJars.artifactOf("a-.jar"));
+    }
+
     private static String dependencies(String... dependencies) {
         return "<dependencies>" + String.join("", dependencies) + "</dependencies>";
     }

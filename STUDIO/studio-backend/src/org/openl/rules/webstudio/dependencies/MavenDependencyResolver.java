@@ -153,6 +153,7 @@ public class MavenDependencyResolver implements DisposableBean {
     private final Map<Object, Set<Path>> held = new WeakHashMap<>();
     /** Created at the first resolution, as no resolution may happen at all. */
     private final AtomicReference<@Nullable RepositorySystem> system = new AtomicReference<>();
+    private final Object systemLock = new Object();
 
     @Autowired
     public MavenDependencyResolver(@Value("${maven.repository.url:}") @Nullable String url,
@@ -564,7 +565,7 @@ public class MavenDependencyResolver implements DisposableBean {
 
     /** The jars of OpenL Studio by the artifacts they are named after, read once. */
     static final class ShippedJars {
-        private static final Pattern JAR_NAME = Pattern.compile("(.+?)-\\d[^/]*\\.jar");
+        private static final String JAR = ".jar";
         private static final Map<String, List<Path>> JARS = jars();
         /** Whether OpenL Studio ships each library asked about, by its group and artifact. */
         static final Map<String, Boolean> SHIPPED = new ConcurrentHashMap<>();
@@ -609,12 +610,32 @@ public class MavenDependencyResolver implements DisposableBean {
             }
             var byArtifact = new HashMap<String, List<Path>>();
             for (var jar : jars) {
-                var matcher = JAR_NAME.matcher(String.valueOf(jar.getFileName()));
-                if (matcher.matches()) {
-                    byArtifact.computeIfAbsent(matcher.group(1), key -> new ArrayList<>()).add(jar);
+                var artifact = artifactOf(String.valueOf(jar.getFileName()));
+                if (artifact != null) {
+                    byArtifact.computeIfAbsent(artifact, key -> new ArrayList<>()).add(jar);
                 }
             }
             return Map.copyOf(byArtifact);
+        }
+
+        /**
+         * The artifact a jar is named after, as in {@code artifactId-version.jar}: its name up to the first {@code -}
+         * that a digit follows.
+         *
+         * <p>A name that does not end with {@code .jar}, or has no version, names no artifact.
+         */
+        static @Nullable String artifactOf(String jarName) {
+            if (jarName.endsWith(JAR)) {
+                var versionEnd = jarName.length() - JAR.length();
+                for (var dash = jarName.indexOf('-', 1); dash >= 0 && dash + 1 < versionEnd;
+                        dash = jarName.indexOf('-', dash + 1)) {
+                    var next = jarName.charAt(dash + 1);
+                    if (next >= '0' && next <= '9') {
+                        return jarName.substring(0, dash);
+                    }
+                }
+            }
+            return null;
         }
 
         private static @Nullable Path pathOf(URL url) {
@@ -907,7 +928,7 @@ public class MavenDependencyResolver implements DisposableBean {
     private RepositorySystem system() {
         var current = system.get();
         if (current == null) {
-            synchronized (system) {
+            synchronized (systemLock) {
                 current = system.get();
                 if (current == null) {
                     current = new JdkRepositorySystemSupplier(missing).get();
