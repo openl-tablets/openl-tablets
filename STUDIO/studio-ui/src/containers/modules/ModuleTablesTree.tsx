@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react'
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Button, Checkbox, Empty, Modal, Select, Skeleton, Space, Spin, Tooltip, Tree, Typography } from 'antd'
 import { ApartmentOutlined, CheckCircleFilled, SlidersOutlined } from '@ant-design/icons'
@@ -276,15 +276,28 @@ export const ModuleTablesTree = ({
     const nodes = useMemo(() => treeOf(shown, view, t, dateFormats), [shown, view, t, dateFormats])
 
     // A filter opens every group, so each table it matched is seen. Otherwise only the branch holding the open table
-    // stands open; the user opens the rest themselves.
+    // stands open; the user opens the rest themselves, and the groups they opened stay open while the same list is
+    // read again — after a save, a live change or Refresh. Refresh drops the list, and the open table with it, while
+    // it reads them again: what stood open is kept for the list that comes back.
     const filtering = wanted !== ''
+    const expandedFor = useRef<{ selectedTableId?: string | undefined, view: string } | null>(null)
     useEffect(() => {
+        if (tables === null) {
+            return
+        }
+        const last = expandedFor.current
+        expandedFor.current = filtering ? null : { selectedTableId, view }
         if (filtering) {
             setExpanded(groupKeys(nodes))
-        } else {
-            setExpanded(selectedTableId ? pathTo(nodes, selectedTableId) ?? [] : [])
+            return
         }
-    }, [filtering, nodes, selectedTableId])
+        const path = selectedTableId ? pathTo(nodes, selectedTableId) ?? [] : []
+        if (last !== null && last.selectedTableId === selectedTableId && last.view === view) {
+            setExpanded(open => [...new Set([...open, ...path])])
+        } else {
+            setExpanded(path)
+        }
+    }, [filtering, nodes, selectedTableId, tables, view])
 
     const viewOptions = useMemo(
         () => TABLE_VIEWS.map(name => ({ value: name, label: t(`browser.module.view_${name}`) })),
