@@ -7,6 +7,9 @@ import java.lang.reflect.Method;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.IdentityHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Function;
 import java.util.function.Predicate;
 
@@ -29,6 +32,21 @@ import org.openl.util.ClassUtils;
 @RequiredArgsConstructor
 public class StoreLogDataServiceInvocationAdviceListener implements ServiceInvocationAdviceListener {
 
+    /** The advices of each method of a service interface, read once: reading them copies the annotations. */
+    private static final ClassValue<Map<Method, PrepareStoreLogData[]>> ADVICES = new ClassValue<>() {
+        @Override
+        protected Map<Method, PrepareStoreLogData[]> computeValue(Class<?> type) {
+            return new ConcurrentHashMap<>();
+        }
+    };
+    /** What each annotation injects into an advice class, read once: reading it copies the fields and methods. */
+    private static final ClassValue<Map<Class<? extends Annotation>, Injections>> INJECTIONS = new ClassValue<>() {
+        @Override
+        protected Map<Class<? extends Annotation>, Injections> computeValue(Class<?> type) {
+            return new ConcurrentHashMap<>();
+        }
+    };
+
     private final StoreLogDataManager storeLogDataManager;
 
     public void process(Method interfaceMethod,
@@ -38,7 +56,8 @@ public class StoreLogDataServiceInvocationAdviceListener implements ServiceInvoc
                         Instantiator postProcessAdvice,
                         Predicate<PrepareStoreLogData> predicate) {
 
-        var annotations = interfaceMethod.getAnnotationsByType(PrepareStoreLogData.class);
+        var annotations = ADVICES.get(interfaceMethod.getDeclaringClass())
+                .computeIfAbsent(interfaceMethod, method -> method.getAnnotationsByType(PrepareStoreLogData.class));
         if (annotations.length == 0) {
             // Nothing to collect: a call outside a logged request leaves no record on its thread
             return;
@@ -150,19 +169,12 @@ public class StoreLogDataServiceInvocationAdviceListener implements ServiceInvoc
     private static boolean injectFields(Object target,
                                         Class<? extends Annotation> annotationClass,
                                         LazyResource lazyResource) throws Exception {
-        Class<?> cls = target.getClass();
-        while (cls != Object.class) {
-            for (Field field : cls.getDeclaredFields()) {
-                var annotation = field.getAnnotation(annotationClass);
-                if (annotation != null) {
-                    var resource = lazyResource.get(annotation);
-                    if (resource == null) {
-                        return false;
-                    }
-                    ClassUtils.set(target, field.getName(), resource);
-                }
+        for (var field : injections(target, annotationClass).fields()) {
+            var resource = lazyResource.get(field.getAnnotation(annotationClass));
+            if (resource == null) {
+                return false;
             }
-            cls = cls.getSuperclass();
+            ClassUtils.set(target, field.getName(), resource);
         }
         return true;
     }
@@ -175,19 +187,44 @@ public class StoreLogDataServiceInvocationAdviceListener implements ServiceInvoc
                                          Class<? extends Annotation> annotationClass,
                                          LazyResource lazyResource)
             throws IllegalAccessException, InvocationTargetException {
-        for (Method method : target.getClass().getMethods()) {
-            if (method.getParameterCount() == 1) {
-                var annotation = method.getAnnotation(annotationClass);
-                if (annotation != null) {
-                    var resource = lazyResource.get(annotation);
-                    if (resource == null) {
-                        return false;
-                    }
-                    method.invoke(target, resource);
-                }
+        for (var method : injections(target, annotationClass).methods()) {
+            var resource = lazyResource.get(method.getAnnotation(annotationClass));
+            if (resource == null) {
+                return false;
             }
+            method.invoke(target, resource);
         }
         return true;
+    }
+
+    private static Injections injections(Object target, Class<? extends Annotation> annotationClass) {
+        var type = target.getClass();
+        return INJECTIONS.get(type).computeIfAbsent(annotationClass, annotation -> Injections.of(type, annotation));
+    }
+
+    /**
+     * The fields and the single-parameter methods of a class that an annotation marks to take a resource: the
+     * fields of the class and of its super classes, and the public methods.
+     */
+    private record Injections(List<Field> fields, List<Method> methods) {
+
+        static Injections of(Class<?> type, Class<? extends Annotation> annotationClass) {
+            var fields = new ArrayList<Field>();
+            for (var cls = type; cls != Object.class; cls = cls.getSuperclass()) {
+                for (var field : cls.getDeclaredFields()) {
+                    if (field.isAnnotationPresent(annotationClass)) {
+                        fields.add(field);
+                    }
+                }
+            }
+            var methods = new ArrayList<Method>();
+            for (var method : type.getMethods()) {
+                if (method.getParameterCount() == 1 && method.isAnnotationPresent(annotationClass)) {
+                    methods.add(method);
+                }
+            }
+            return new Injections(List.copyOf(fields), List.copyOf(methods));
+        }
     }
 
     /**
