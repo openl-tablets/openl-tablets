@@ -30,6 +30,21 @@ const lcsTable = (a: string[], b: string[]): number[][] => {
     return lcs
 }
 
+/** The number of lines both texts start with, and of the lines after them both texts end with. */
+function commonEnds(a: string[], b: string[]): { start: number; end: number } {
+    const n = a.length
+    const m = b.length
+    let start = 0
+    while (start < n && start < m && a[start] === b[start]) {
+        start++
+    }
+    let end = 0
+    while (end < n - start && end < m - start && a[n - 1 - end] === b[m - 1 - end]) {
+        end++
+    }
+    return { start, end }
+}
+
 /**
  * Compute a line-level diff between two texts using a longest-common-subsequence backtrace.
  *
@@ -48,14 +63,7 @@ export function diffLines(oldText: string, newText: string): DiffLine[] {
     if (n + m > MAX_DIFF_LINES) {
         throw new DiffInputTooLargeError()
     }
-    let start = 0
-    while (start < n && start < m && a[start] === b[start]) {
-        start++
-    }
-    let end = 0
-    while (end < n - start && end < m - start && a[n - 1 - end] === b[m - 1 - end]) {
-        end++
-    }
+    const { start, end } = commonEnds(a, b)
     if ((n - start - end) * (m - start - end) > MAX_DIFF_MATRIX_CELLS) {
         throw new DiffInputTooLargeError()
     }
