@@ -31,9 +31,12 @@ import org.openl.vm.IRuntimeEnv;
 @RequiredArgsConstructor(access = AccessLevel.PACKAGE)
 public class ActionInvoker implements Invokable {
     private static final int[] NO_RULES = {};
-    /** The rules taken from the iterator so far, in their order; the first {@link #fired} are used. */
-    private int[] firedRules = NO_RULES;
+    /** The number of rules taken from the iterator so far. */
     private int fired;
+    /** The first rule taken from the iterator: most calls take one rule only. */
+    private int firstRule;
+    /** The rules taken from the iterator after the first one, in their order; the first {@code fired - 1} are used. */
+    private int[] nextRules = NO_RULES;
     private final IIntIterator rulesIntIterator;
     private final IBaseAction[] actions;
     private final boolean returnEmptyResult;
@@ -208,7 +211,7 @@ public class ActionInvoker implements Invokable {
     private Object executeAction(IBaseAction action, Object target, Object[] params, IRuntimeEnv env) {
         Object actionResult = null;
         for (var i = 0; i < fired || rulesIntIterator.hasNext(); i++) {
-            var rule = i < fired ? firedRules[i] : fire(rulesIntIterator.nextInt());
+            var rule = i < fired ? firedRule(i) : fire(rulesIntIterator.nextInt());
             if (action.isReturnAction()) {
                 actionResult = action.executeAction(rule, target, params, env);
                 if (isValidResult(actionResult)) {
@@ -226,11 +229,20 @@ public class ActionInvoker implements Invokable {
 
     /** Keeps a rule taken from the iterator, so that the next actions run for it too. */
     private int fire(int rule) {
-        if (fired == firedRules.length) {
-            firedRules = Arrays.copyOf(firedRules, Math.max(4, fired * 2));
+        if (fired == 0) {
+            firstRule = rule;
+        } else {
+            if (fired - 1 == nextRules.length) {
+                nextRules = Arrays.copyOf(nextRules, Math.max(4, fired * 2));
+            }
+            nextRules[fired - 1] = rule;
         }
-        firedRules[fired++] = rule;
+        fired++;
         return rule;
+    }
+
+    private int firedRule(int i) {
+        return i == 0 ? firstRule : nextRules[i - 1];
     }
 
     private void executeActionAndWriteValues(Object target,
@@ -264,6 +276,11 @@ public class ActionInvoker implements Invokable {
         while (rulesIntIterator.hasNext()) {
             fire(rulesIntIterator.nextInt());
         }
-        return Arrays.copyOf(firedRules, fired);
+        var rules = new int[fired];
+        if (fired > 0) {
+            rules[0] = firstRule;
+            System.arraycopy(nextRules, 0, rules, 1, fired - 1);
+        }
+        return rules;
     }
 }
