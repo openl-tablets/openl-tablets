@@ -158,14 +158,15 @@ public class DeploymentManager implements InitializingBean {
         if (designRepo.supports().folders()) {
             var designProject = designRepository.getProjectByPath(repositoryId, branch, projectPath, version);
             manifestBuilder.setImplementationVersion(RepositoryUtils.buildProjectVersion(designProject.getFileData()));
-            archiveAndSave(designRepo,
+            var designProjectName = designProject.getName();
+            var versionRepo = RepositoryUtils.getRepositoryForVersion(designRepository,
+                    designRepo,
                     rulesPath,
-                    designProject.getName(),
-                    version,
-                    deployRepo,
-                    dest,
-                    manifestBuilder.build(),
-                    request.extras().libraryEntries(projectName));
+                    designProjectName,
+                    version);
+            var manifest = manifestBuilder.build();
+            save(deployRepo, dest, out -> RepositoryUtils.archive(versionRepo, rulesPath, designProjectName, version,
+                    out, manifest, projectFiles), request.extras().libraryEntries(projectName));
         } else {
             var historyData = designRepo.checkHistory(rulesPath + projectName, version);
             manifestBuilder.setImplementationVersion(RepositoryUtils.buildProjectVersion(historyData));
@@ -234,22 +235,6 @@ public class DeploymentManager implements InitializingBean {
         try (in) {
             save(deployRepo, dest, out -> RepositoryUtils.includeManifestAndRepackArchive(in, out, manifest),
                     libraries);
-        } catch (IOException e) {
-            throw new ProjectException(e.getMessage(), e);
-        }
-    }
-
-    private void archiveAndSave(Repository designRepo,
-                                String rulesPath,
-                                String projectName,
-                                String version,
-                                Repository deployRepo,
-                                FileData dest,
-                                Manifest manifest,
-                                Map<String, Path> libraries) throws ProjectException {
-        try {
-            save(deployRepo, dest, out -> RepositoryUtils.archive(designRepository, designRepo, rulesPath,
-                    projectName, version, out, manifest, projectFiles), libraries);
         } catch (IOException e) {
             throw new ProjectException(e.getMessage(), e);
         }

@@ -73,8 +73,7 @@ class RepositoryUtilsTest {
                 new ByteArrayInputStream(new byte[0])));
         var out = new ByteArrayOutputStream();
 
-        RepositoryUtils.archive(mock(DesignTimeRepository.class), repository, "rules/", "P", "1", out, new Manifest(),
-                ProjectFiles.of("pom.xml", null));
+        RepositoryUtils.archive(repository, "rules/", "P", "1", out, new Manifest(), ProjectFiles.of("pom.xml", null));
 
         var entries = new ArrayList<String>();
         try (var zip = new ZipInputStream(new ByteArrayInputStream(out.toByteArray()))) {
