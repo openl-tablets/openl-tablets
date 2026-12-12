@@ -124,6 +124,24 @@ final class ConstantFolding {
         }
     }
 
+    /**
+     * Leaves the branch a constant condition always takes, in rules compiled only to be executed. The tools that
+     * read the rules keep both branches.
+     *
+     * @return the branch, or the given node when its condition is no constant
+     */
+    static IBoundNode branch(IBoundNode node, IBindingContext bindingContext) {
+        if (!bindingContext.isExecutionMode() || bindingContext.isBoundAsWritten()
+                || !(node instanceof IfNode choice) || choice.getElseNode() == null
+                || !ConstantBoundNode.isConstant(choice.getConditionNode())) {
+            return node;
+        }
+        var taken = Boolean.TRUE.equals(ConstantBoundNode.valueOf(choice.getConditionNode())) ? choice.getThenNode()
+                : choice.getElseNode();
+        // A variable in place of the condition could be assigned to, which a condition never is
+        return taken.getType().equals(choice.getType()) && !taken.isLvalue() ? taken : node;
+    }
+
     private static boolean isConstantArray(IBoundNode node) {
         return node instanceof ArrayInitializerNode array && array.isConstant();
     }

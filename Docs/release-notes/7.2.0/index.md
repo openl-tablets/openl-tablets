@@ -110,6 +110,8 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
   all its arguments are written in the formula and it gives a text, a number or a boolean.
 * A list of values written in the call of a lookup, as in `contains(new String[] {"A", "B"}, code)`, is built once
   instead of on every call.
+* OpenL Rule Services run only the branch that a choice with a constant condition takes, as in
+  `MONTHS > 6 ? a + 1 : b + 1`.
 * The like, format, toString and toDate functions read a pattern written as text in the call once, when the module
   compiles, instead of on every call.
 

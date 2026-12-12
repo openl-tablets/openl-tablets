@@ -270,6 +270,44 @@ class ConstantFoldingTest {
         assertEquals(7, compile("max(new int[] {5, 7, 6})").run(ARGUMENTS));
     }
 
+    /** Rules compiled only to be executed keep the branch a constant condition takes, and give the same result. */
+    @ParameterizedTest
+    @CsvSource(delimiterString = " | ", textBlock = """
+            1 < 2 ? i + 1 : i - 1                | 8
+            1 > 2 ? i + 1 : i - 1                | 6
+            "a" == "a" ? s + "!" : "none"        | seven!
+            1 > 2 ? 1 : 2.5                      | 2.5
+            """)
+    void keepsTheBranchAConstantConditionTakes(String expression, String result) {
+        var executed = compile(expression, true);
+        var read = compile(expression, false);
+        assertEquals(0, count(executed.method().getMethodBodyBoundNode(), IfNode.class), expression);
+        assertEquals(1, count(read.method().getMethodBodyBoundNode(), IfNode.class), expression);
+        assertEquals(result, String.valueOf(executed.run(ARGUMENTS)), expression);
+        assertEquals(result, String.valueOf(read.run(ARGUMENTS)), expression);
+        assertEquals(1, count(compile("b ? i + 1 : i - 1", true).method().getMethodBodyBoundNode(), IfNode.class));
+    }
+
+    /** A variable can be assigned to and a condition cannot, so a variable never takes the place of its condition. */
+    @Test
+    void keepsAConditionThatGivesAVariable() {
+        assertEquals(1, count(compile("1 < 2 ? s : s", true).method().getMethodBodyBoundNode(), IfNode.class));
+        assertEquals("seven", compile("1 < 2 ? s : s", true).run(ARGUMENTS));
+        for (var executionMode : new boolean[]{true, false}) {
+            var assigned = bind("String a = s; (1 < 2 ? a : s) = \"eight\"; a", executionMode);
+            assertEquals(1, assigned.bindingContext().getErrors().length, () -> "execution mode " + executionMode);
+        }
+    }
+
+    private static int count(IBoundNode node, Class<?> type) {
+        var count = type.isInstance(node) ? 1 : 0;
+        var children = node.getChildren();
+        for (var i = 0; children != null && i < children.length; i++) {
+            count += children[i] == null ? 0 : count(children[i], type);
+        }
+        return count;
+    }
+
     @Test
     void reportsACallOfAPureFunctionThatAlwaysFails() {
         var compiled = compile("round(2.5, 2, 99)");
@@ -412,12 +450,22 @@ class ConstantFoldingTest {
     }
 
     private static Compiled compile(String expression) {
+        return compile(expression, false);
+    }
+
+    private static Compiled compile(String expression, boolean executionMode) {
+        var compiled = bind(expression, executionMode);
+        assertEquals(0, compiled.bindingContext().getErrors().length, expression);
+        return compiled;
+    }
+
+    private static Compiled bind(String expression, boolean executionMode) {
         var openl = OpenL.getInstance();
         var bindingContext = openl.getBinder().makeBindingContext();
+        bindingContext.setExecutionMode(executionMode);
         var header = OpenLManager.makeMethodHeader(openl, new StringSourceCodeModule(HEADER, null), bindingContext);
         var method = OpenLManager
                 .makeMethod(openl, new StringSourceCodeModule(expression, null), header, bindingContext);
-        assertEquals(0, bindingContext.getErrors().length, expression);
         return new Compiled(openl, method, bindingContext);
     }
 

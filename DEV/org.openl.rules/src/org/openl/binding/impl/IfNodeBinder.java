@@ -33,7 +33,9 @@ public class IfNodeBinder extends ANodeBinder {
             IBoundNode elseNode = bindChildNode(node.getChild(2), bindingContext);
             var elseType = elseNode.getType();
 
-            return buildIfElseNode(node, bindingContext, conditionNode, thenNode, type, elseNode, elseType);
+            return ConstantFolding.branch(
+                    buildIfElseNode(node, bindingContext, conditionNode, thenNode, type, elseNode, elseType),
+                    bindingContext);
         }
         return new IfNode(node, conditionNode, thenNode, getWrapperIfPrimitive(type));
 
