@@ -22,6 +22,7 @@ import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 
+import org.openl.rules.common.ProjectException;
 import org.openl.rules.project.abstraction.AProjectResource;
 import org.openl.rules.project.abstraction.RulesProject;
 import org.openl.rules.project.migration.RulesXmlMigrations;
@@ -181,6 +182,19 @@ class ProjectMigrationServiceTest {
 
         assertThrows(ConflictException.class, () -> service.migrate(project, MigrationScope.RULES_XML));
 
+        verify(filesService, never()).updateResource(any(), any(), any());
+    }
+
+    @Test
+    void migrate_tells_a_rules_xml_it_fails_to_read_as_a_read_failure() throws Exception {
+        rootFiles(file("rules.xml"));
+        var resource = mock(AProjectResource.class);
+        when(resource.getContent()).thenThrow(new ProjectException("Disk failure"));
+        when(filesService.getResource(root, "rules.xml", null)).thenReturn(resource);
+
+        var error = assertThrows(ConflictException.class, () -> service.migrate(project, MigrationScope.RULES_XML));
+
+        assertEquals("openl.error.409.file.read.failed.message", error.getErrorCode());
         verify(filesService, never()).updateResource(any(), any(), any());
     }
 
