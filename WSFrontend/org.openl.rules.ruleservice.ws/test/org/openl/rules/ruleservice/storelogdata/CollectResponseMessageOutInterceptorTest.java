@@ -51,6 +51,21 @@ class CollectResponseMessageOutInterceptorTest {
     }
 
     @Test
+    void sendsALargeResponseKeptInATemporaryFileOnceItIsStored() throws Exception {
+        var manager = new Manager(true);
+        var message = message("application/json");
+        manager.onStore = () -> assertEquals(0, client.size(), "nothing reaches the client before it is stored");
+        // Larger than the part of the body kept in memory, so the rest goes to a temporary file
+        var body = "x".repeat(1024 * 1024);
+
+        new CollectResponseMessageOutInterceptor(manager).handleMessage(message);
+        write(message, body);
+
+        assertEquals(body, client.toString(StandardCharsets.UTF_8));
+        assertEquals(body, payload(manager));
+    }
+
+    @Test
     void streamsTheResponseWhenLoggingIsAsynchronous() throws Exception {
         var manager = new Manager(false);
         var message = message("application/json");

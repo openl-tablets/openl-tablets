@@ -1,6 +1,5 @@
 package org.openl.rules.ruleservice.storelogdata;
 
-import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.OutputStream;
 
@@ -22,7 +21,6 @@ import org.apache.cxf.io.CachedOutputStream;
 class CacheAndWriteOutputStream extends CachedOutputStream {
 
     private final OutputStream flowThroughStream;
-    private final ByteArrayOutputStream flowThroughStreamCache = new ByteArrayOutputStream();
 
     public CacheAndWriteOutputStream(OutputStream stream) {
         if (stream == null) {
@@ -31,28 +29,11 @@ class CacheAndWriteOutputStream extends CachedOutputStream {
         flowThroughStream = stream;
     }
 
+    /**
+     * Writes the cached body to the target stream and closes it. Called before the cache is reset.
+     */
     void copyCacheToFlowThroughStream() throws IOException {
-        flowThroughStreamCache.flush();
-        flowThroughStream.write(flowThroughStreamCache.toByteArray());
+        writeCacheTo(flowThroughStream);
         flowThroughStream.close();
-        flowThroughStreamCache.reset();
-    }
-
-    @Override
-    public void write(int b) throws IOException {
-        flowThroughStreamCache.write(b);
-        super.write(b);
-    }
-
-    @Override
-    public void write(byte[] b, int off, int len) throws IOException {
-        flowThroughStreamCache.write(b, off, len);
-        super.write(b, off, len);
-    }
-
-    @Override
-    public void write(byte[] b) throws IOException {
-        flowThroughStreamCache.write(b);
-        super.write(b);
     }
 }

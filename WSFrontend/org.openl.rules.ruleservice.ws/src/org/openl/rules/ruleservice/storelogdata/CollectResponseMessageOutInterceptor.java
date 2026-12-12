@@ -191,6 +191,14 @@ public class CollectResponseMessageOutInterceptor extends AbstractPhaseIntercept
             } catch (Fault f) {
                 fault = f;
             }
+            // A response held back for synchronous logging is sent once it is stored, unless storing failed
+            if (fault == null && cos instanceof CacheAndWriteOutputStream stream) {
+                try {
+                    stream.copyCacheToFlowThroughStream();
+                } catch (Exception e) {
+                    log.debug(IGNORED_ERROR, e);
+                }
+            }
             try {
                 // empty out the cache
                 cos.lockOutputStream();
@@ -201,13 +209,6 @@ public class CollectResponseMessageOutInterceptor extends AbstractPhaseIntercept
             message.setContent(OutputStream.class, origStream);
             if (fault != null) {
                 throw fault;
-            }
-            if (cos instanceof CacheAndWriteOutputStream stream) {
-                try {
-                    stream.copyCacheToFlowThroughStream();
-                } catch (Exception e) {
-                    log.debug(IGNORED_ERROR, e);
-                }
             }
         }
     }

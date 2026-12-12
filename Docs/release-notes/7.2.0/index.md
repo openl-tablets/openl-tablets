@@ -118,6 +118,7 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
 * Storing the request logs to a database takes less processor time.
 * The OpenL Studio and OpenL Rule Services Docker images run Java with compact object headers: the heap holds less and
   garbage collection pauses are shorter.
+* Sending a large response takes less memory when a request log is stored synchronously.
 
 ### OpenL Maven Plugin
 
