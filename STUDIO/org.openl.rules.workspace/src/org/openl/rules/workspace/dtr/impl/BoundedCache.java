@@ -29,11 +29,8 @@ final class BoundedCache<K, V> {
     }
 
     synchronized void putIfAbsent(K key, V value) {
-        if (!entries.containsKey(key)) {
-            entries.put(key, value);
-            if (entries.size() > capacity) {
-                entries.pollFirstEntry();
-            }
+        if (entries.putIfAbsent(key, value) == null && entries.size() > capacity) {
+            entries.pollFirstEntry();
         }
     }
 
