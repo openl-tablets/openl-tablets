@@ -1,5 +1,7 @@
 package org.openl.rules.cmatch;
 
+import org.jspecify.annotations.Nullable;
+
 import org.openl.OpenL;
 import org.openl.binding.IBindingContext;
 import org.openl.rules.lang.xls.binding.AExecutableNodeBinder;
@@ -15,9 +17,9 @@ import org.openl.syntax.exception.SyntaxNodeExceptionUtils;
 import org.openl.types.impl.OpenMethodHeader;
 
 public class ColumnMatchNodeBinder extends AExecutableNodeBinder<ColumnMatchBoundNode> {
-    private static SubTextSourceCodeModule cutNameOfAlgorithm(TableSyntaxNode tsn,
-                                                              IOpenSourceCodeModule src,
-                                                              int headerTokenLength) throws SyntaxNodeException {
+    private static @Nullable SubTextSourceCodeModule cutNameOfAlgorithm(TableSyntaxNode tsn,
+            GridCellSourceCodeModule src,
+            int headerTokenLength) throws SyntaxNodeException {
         var s = src.getCode();
 
         // parse '<ALGORITHM>' if it exists
@@ -73,7 +75,7 @@ public class ColumnMatchNodeBinder extends AExecutableNodeBinder<ColumnMatchBoun
                                               IBindingContext context) {
         var table = tsn.getGridTable();
         var headerTokenLength = tsn.getHeader().getHeaderToken().getIdentifier().length();
-        IOpenSourceCodeModule nameOfAlgorithm;
+        SubTextSourceCodeModule nameOfAlgorithm;
         try {
             nameOfAlgorithm = cutNameOfAlgorithm(tsn, new GridCellSourceCodeModule(table, context), headerTokenLength);
         } catch (SyntaxNodeException e) {

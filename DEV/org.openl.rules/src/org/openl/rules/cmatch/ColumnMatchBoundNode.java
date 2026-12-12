@@ -1,5 +1,7 @@
 package org.openl.rules.cmatch;
 
+import org.jspecify.annotations.Nullable;
+
 import org.openl.OpenL;
 import org.openl.binding.BindingDependencies;
 import org.openl.binding.IBindingContext;
@@ -9,16 +11,17 @@ import org.openl.rules.lang.xls.binding.AMethodBasedNode;
 import org.openl.rules.lang.xls.syntax.TableSyntaxNode;
 import org.openl.rules.method.ExecutableRulesMethod;
 import org.openl.source.IOpenSourceCodeModule;
+import org.openl.source.impl.SubTextSourceCodeModule;
 import org.openl.types.IOpenMethodHeader;
 
 public class ColumnMatchBoundNode extends AMethodBasedNode {
-    private final IOpenSourceCodeModule nameOfAlgorithm;
+    private final @Nullable SubTextSourceCodeModule nameOfAlgorithm;
 
     public ColumnMatchBoundNode(TableSyntaxNode tsn,
                                 OpenL openl,
                                 IOpenMethodHeader header,
                                 ModuleOpenClass module,
-                                IOpenSourceCodeModule nameOfAlgorithm) {
+                                @Nullable SubTextSourceCodeModule nameOfAlgorithm) {
         super(tsn, openl, header, module);
 
         this.nameOfAlgorithm = nameOfAlgorithm;
@@ -47,7 +50,7 @@ public class ColumnMatchBoundNode extends AMethodBasedNode {
                 : (nameOfAlgorithm.getStartPosition() + nameOfAlgorithm.getCode().length() + 1);
     }
 
-    public IOpenSourceCodeModule getAlgorithm() {
+    public @Nullable IOpenSourceCodeModule getAlgorithm() {
         return nameOfAlgorithm;
     }
 
