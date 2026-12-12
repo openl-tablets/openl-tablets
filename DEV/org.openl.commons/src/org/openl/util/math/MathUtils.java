@@ -7,6 +7,7 @@ import java.math.BigInteger;
 import java.util.Arrays;
 import java.util.function.DoubleBinaryOperator;
 import java.util.function.IntToDoubleFunction;
+import java.util.function.IntToLongFunction;
 
 import org.openl.rules.util.DecimalArithmetic;
 
@@ -17,6 +18,12 @@ public final class MathUtils {
 
     private MathUtils() {
         // Utility class
+    }
+
+    private static long[] longs(int length, IntToLongFunction valueAt) {
+        var result = new long[length];
+        Arrays.setAll(result, valueAt);
+        return result;
     }
 
     private static double[] doubles(int length, IntToDoubleFunction valueAt) {
@@ -32,9 +39,13 @@ public final class MathUtils {
         }
         values = removeNulls(values);
         var index = toIndex(values.length, position);
+        var nan = firstNaN(values);
+        if (nan != null) {
+            return nan;
+        }
         var v = values.clone();
-        Arrays.sort(v);
-        return nanOrAt(v, index);
+        Selection.select(v, index);
+        return v[index];
     }
 
     public static Byte small(byte[] values, int position) {
@@ -42,9 +53,9 @@ public final class MathUtils {
             return null;
         }
         var index = toIndex(values.length, position);
-        var v = values.clone();
-        Arrays.sort(v);
-        return v[index];
+        var v = longs(values.length, i -> values[i]);
+        Selection.select(v, index);
+        return (byte) v[index];
     }
 
     public static Short small(short[] values, int position) {
@@ -52,9 +63,9 @@ public final class MathUtils {
             return null;
         }
         var index = toIndex(values.length, position);
-        var v = values.clone();
-        Arrays.sort(v);
-        return v[index];
+        var v = longs(values.length, i -> values[i]);
+        Selection.select(v, index);
+        return (short) v[index];
     }
 
     public static Integer small(int[] values, int position) {
@@ -62,9 +73,9 @@ public final class MathUtils {
             return null;
         }
         var index = toIndex(values.length, position);
-        var v = values.clone();
-        Arrays.sort(v);
-        return v[index];
+        var v = longs(values.length, i -> values[i]);
+        Selection.select(v, index);
+        return (int) v[index];
     }
 
     public static Long small(long[] values, int position) {
@@ -73,7 +84,7 @@ public final class MathUtils {
         }
         var index = toIndex(values.length, position);
         var v = values.clone();
-        Arrays.sort(v);
+        Selection.select(v, index);
         return v[index];
     }
 
@@ -82,9 +93,8 @@ public final class MathUtils {
             return null;
         }
         var index = toIndex(values.length, position);
-        var v = values.clone();
-        Arrays.sort(v);
-        return nanOrAt(v, index);
+        var selected = selected(doubles(values.length, i -> values[i]), index);
+        return (float) selected;
     }
 
     public static Double small(double[] values, int position) {
@@ -92,9 +102,8 @@ public final class MathUtils {
             return null;
         }
         var index = toIndex(values.length, position);
-        var v = values.clone();
-        Arrays.sort(v);
-        return nanOrAt(v, index);
+        var selected = selected(doubles(values.length, i -> values[i]), index);
+        return selected;
     }
 
     // BIG
@@ -104,9 +113,13 @@ public final class MathUtils {
         }
         values = removeNulls(values);
         var index = toIndex(values.length, position);
+        var nan = firstNaN(values);
+        if (nan != null) {
+            return nan;
+        }
         var v = values.clone();
-        Arrays.sort(v);
-        return nanOrAt(v, v.length - 1 - index);
+        Selection.select(v, v.length - 1 - index);
+        return v[v.length - 1 - index];
     }
 
     public static Byte big(byte[] values, int position) {
@@ -114,9 +127,9 @@ public final class MathUtils {
             return null;
         }
         var index = toIndex(values.length, position);
-        var v = values.clone();
-        Arrays.sort(v);
-        return v[v.length - 1 - index];
+        var v = longs(values.length, i -> values[i]);
+        Selection.select(v, v.length - 1 - index);
+        return (byte) v[v.length - 1 - index];
     }
 
     public static Short big(short[] values, int position) {
@@ -124,9 +137,9 @@ public final class MathUtils {
             return null;
         }
         var index = toIndex(values.length, position);
-        var v = values.clone();
-        Arrays.sort(v);
-        return v[v.length - 1 - index];
+        var v = longs(values.length, i -> values[i]);
+        Selection.select(v, v.length - 1 - index);
+        return (short) v[v.length - 1 - index];
     }
 
     public static Integer big(int[] values, int position) {
@@ -134,9 +147,9 @@ public final class MathUtils {
             return null;
         }
         var index = toIndex(values.length, position);
-        var v = values.clone();
-        Arrays.sort(v);
-        return v[v.length - 1 - index];
+        var v = longs(values.length, i -> values[i]);
+        Selection.select(v, v.length - 1 - index);
+        return (int) v[v.length - 1 - index];
     }
 
     public static Long big(long[] values, int position) {
@@ -145,7 +158,7 @@ public final class MathUtils {
         }
         var index = toIndex(values.length, position);
         var v = values.clone();
-        Arrays.sort(v);
+        Selection.select(v, v.length - 1 - index);
         return v[v.length - 1 - index];
     }
 
@@ -154,9 +167,8 @@ public final class MathUtils {
             return null;
         }
         var index = toIndex(values.length, position);
-        var v = values.clone();
-        Arrays.sort(v);
-        return nanOrAt(v, v.length - 1 - index);
+        var selected = selected(doubles(values.length, i -> values[i]), values.length - 1 - index);
+        return (float) selected;
     }
 
     public static Double big(double[] values, int position) {
@@ -164,9 +176,8 @@ public final class MathUtils {
             return null;
         }
         var index = toIndex(values.length, position);
-        var v = values.clone();
-        Arrays.sort(v);
-        return nanOrAt(v, v.length - 1 - index);
+        var selected = selected(doubles(values.length, i -> values[i]), values.length - 1 - index);
+        return selected;
     }
 
     // SMALL and BIG reject a position outside the array, an empty array included, by contract.
@@ -180,20 +191,47 @@ public final class MathUtils {
         return index;
     }
 
-    /**
-     * Returns the element at the index of the sorted values, or NaN when the values hold it. A sort puts NaN last.
-     */
-    private static <T> T nanOrAt(T[] sorted, int index) {
-        var last = sorted[sorted.length - 1];
-        return isNaN(last) ? last : sorted[index];
+    /** The first NaN of the values, which is the result of a selection among them, or {@code null}. */
+    private static <T> T firstNaN(T[] values) {
+        for (var value : values) {
+            if (isNaN(value)) {
+                return value;
+            }
+        }
+        return null;
     }
 
-    private static Float nanOrAt(float[] sorted, int index) {
-        return Float.isNaN(sorted[sorted.length - 1]) ? Float.NaN : sorted[index];
+    /** The value the sorted values have at the index, or NaN when the values hold it. Changes the array. */
+    private static double selected(double[] values, int index) {
+        for (var value : values) {
+            if (Double.isNaN(value)) {
+                return Double.NaN;
+            }
+        }
+        Selection.select(values, index);
+        return values[index];
     }
 
-    private static Double nanOrAt(double[] sorted, int index) {
-        return Double.isNaN(sorted[sorted.length - 1]) ? Double.NaN : sorted[index];
+    /** The least of the values after the index. */
+    private static double leastAfter(double[] values, int index) {
+        var least = values[index + 1];
+        for (var i = index + 2; i < values.length; i++) {
+            if (values[i] < least) {
+                least = values[i];
+            }
+        }
+        return least;
+    }
+
+    /** The least of the values after the index. */
+    private static <T extends Comparable<T>> T leastAfter(T[] values, int index) {
+        var least = values[index + 1];
+        for (var i = index + 2; i < values.length; i++) {
+            if (values[i].compareTo(least) < 0) {
+                least = values[i];
+            }
+        }
+        return least;
     }
 
     private static boolean isNaN(Object value) {
@@ -232,13 +270,13 @@ public final class MathUtils {
             return null;
         }
         BigInteger[] copy = Arrays.copyOf(values, length);
-        Arrays.sort(copy);
         length--;
         var index = length >> 1;
+        Selection.select(copy, index);
         if (length % 2 == 0) {
             return new BigDecimal(copy[index]);
         }
-        var v = new BigDecimal(copy[index].add(copy[index + 1]));
+        var v = new BigDecimal(copy[index].add(leastAfter(copy, index)));
         return v.divide(BigDecimal.valueOf(2));
     }
 
@@ -252,13 +290,13 @@ public final class MathUtils {
             return null;
         }
         BigDecimal[] copy = Arrays.copyOf(values, length);
-        Arrays.sort(copy);
         length--;
         var index = length >> 1;
+        Selection.select(copy, index);
         if (length % 2 == 0) {
             return copy[index];
         }
-        var v = copy[index].add(copy[index + 1]);
+        var v = copy[index].add(leastAfter(copy, index));
         return new BigDecimal("0.5").multiply(v);
     }
 
@@ -279,16 +317,13 @@ public final class MathUtils {
             return mean.applyAsDouble(values[0], values[1]);
         }
         double[] copy = Arrays.copyOf(values, length);
-        Arrays.sort(copy);
-        if (Double.isNaN(copy[length - 1])) {
-            return Double.NaN;
-        }
         length--;
         var index = length >> 1;
-        if (length % 2 == 0) {
-            return copy[index];
+        var middle = selected(copy, index);
+        if (length % 2 == 0 || Double.isNaN(middle)) {
+            return middle;
         }
-        return mean.applyAsDouble(copy[index], copy[index + 1]);
+        return mean.applyAsDouble(middle, leastAfter(copy, index));
     }
 
     // The mean of the decimals the values show, rounded once, as the average of Double values is
