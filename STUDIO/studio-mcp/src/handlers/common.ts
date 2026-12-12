@@ -544,8 +544,8 @@ function httpErrorDetails(
         // leak a sensitive value into the log
         ...(apiErrorInfo.errors?.length ? { errors: sanitizeJson(apiErrorInfo.errors) } : {}),
         ...(apiErrorInfo.fields?.length ? { fields: sanitizeJson(apiErrorInfo.fields) } : {}),
-        // An answer of an unknown shape
-        ...(apiErrorInfo.rawResponse ? { rawResponse: apiErrorInfo.rawResponse } : {}),
+        // An answer of an unknown shape, sanitized too, a long page of an error left out by its length
+        ...(apiErrorInfo.rawResponse ? { rawResponse: sanitizeJson(apiErrorInfo.rawResponse) } : {}),
     }
 }
 

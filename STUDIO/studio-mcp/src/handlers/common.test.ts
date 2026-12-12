@@ -3,7 +3,7 @@
  * arguments before any request, and the errors of OpenL Studio as the agent reads them.
  */
 
-import { describe, it, expect } from 'vitest'
+import { describe, it, expect, vi } from 'vitest'
 import { pageOf, projectView } from '../testing/openl-api-mocks.js'
 import { bodyOf } from '../testing/mock-http.js'
 import { executeTool, getAllTools } from './index.js'
@@ -341,6 +341,17 @@ describe('errors of OpenL Studio', () => {
         const msg = (await callAndCatch()).message
         expect(msg).toContain('Project is locked')
         expect(msg).not.toContain('Field errors')
+    })
+
+    it('logs an answer of an unknown shape sanitized, and a long page of an error by its length', async () => {
+        using errorSpy = vi.spyOn(console, 'error').mockImplementation(() => {})
+        harness.mockHttp.onPost(/\/tables\/t1\/actions$/).replyOnce(409, { error: 'Conflict', token: 'openl_pat_abc.def' })
+        await callAndCatch()
+        harness.mockHttp.onPost(/\/tables\/t1\/actions$/).replyOnce(500, `<html>${'x'.repeat(3000)}</html>`)
+        await callAndCatch()
+
+        const logged = errorSpy.mock.calls.map(([, details]) => JSON.parse(details as string).rawResponse)
+        expect(logged).toEqual([{ error: 'Conflict', token: '[REDACTED]' }, '[redacted: 3013 chars]'])
     })
 
     it('passes on what OpenL Studio says to do about a refused token, so the agent can tell the user', async () => {

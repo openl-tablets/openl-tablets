@@ -908,6 +908,8 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
   expected or actual value.
 * Fixed the built-in MCP server stopping for every client, until OpenL Studio restarted, after a failure no request
   handled.
+* Fixed the log of a failed MCP tool call writing an answer of OpenL Studio of an unknown shape whole, sensitive values
+  and long error pages included.
 
 ### OpenL Rule Services
 
