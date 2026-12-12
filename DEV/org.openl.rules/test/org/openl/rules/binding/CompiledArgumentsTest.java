@@ -236,7 +236,7 @@ class CompiledArgumentsTest {
     @CsvSource(delimiterString = " | ", textBlock = """
             int x = 1; new int[] {x, 2}
             int x = 1; new int[][] {{1}, {x}}
-            new int[] {abs(-1), 2}
+            int x = -1; new int[] {abs(x), 2}
             """)
     void buildsNoValueFromAnArrayWithAnElementKnownAtRuntime(String array) throws NoSuchMethodException {
         var compiled = compile(array);

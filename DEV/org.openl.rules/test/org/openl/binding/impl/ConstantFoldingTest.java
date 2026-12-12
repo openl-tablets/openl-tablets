@@ -2,6 +2,7 @@ package org.openl.binding.impl;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
+import static org.junit.jupiter.api.Assertions.assertNotSame;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
@@ -22,6 +23,7 @@ import org.openl.binding.impl.cast.IOpenCast;
 import org.openl.engine.OpenLManager;
 import org.openl.exception.OpenLRuntimeException;
 import org.openl.message.OpenLMessage;
+import org.openl.rules.annotations.Pure;
 import org.openl.rules.util.Maths;
 import org.openl.source.impl.StringSourceCodeModule;
 import org.openl.types.impl.CastingMethodCaller;
@@ -236,6 +238,38 @@ class ConstantFoldingTest {
         assertEquals(compile(computed).run(ARGUMENTS), compiled.run(ARGUMENTS), constant);
     }
 
+    /** The array of a lookup is built once: every run of the rule passes the same array to the function. */
+    @ParameterizedTest
+    @ValueSource(strings = {"contains(new String[] {\"seven\", \"eight\"}, s)",
+            "indexOf(new int[] {5, 6, 7}, i) >= 0", "contains(new Integer[] {5, 2 + 5}, n)"})
+    void buildsTheArrayOfAPureLookupOnce(String expression) {
+        var compiled = compile(expression);
+        assertEquals(List.of(), compiled.messages(), expression);
+        var arrays = new ArrayList<Object>();
+        collectConstants(compiled.method().getMethodBodyBoundNode(), arrays);
+        assertEquals(true, arrays.stream().anyMatch(value -> value.getClass().isArray()), expression);
+        assertEquals(true, compiled.run(ARGUMENTS), expression);
+        assertEquals(true, compiled.run(ARGUMENTS), expression);
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"contains(new String[] {s, \"eight\"}, s)", "new int[] {5, 6, 7}",
+            "add(new Integer[] {5, 6}, n)"})
+    void buildsAnyOtherArrayOnEveryRun(String expression) {
+        var compiled = compile(expression);
+        assertEquals(List.of(), compiled.messages(), expression);
+        var arrays = new ArrayList<Object>();
+        collectConstants(compiled.method().getMethodBodyBoundNode(), arrays);
+        assertEquals(false, arrays.stream().anyMatch(value -> value != null && value.getClass().isArray()), expression);
+    }
+
+    @Test
+    void computesAPureLookupInAnArrayOfConstants() {
+        assertInstanceOf(ConstantBoundNode.class, compile("contains(new int[] {5, 6, 7}, 6)").expression());
+        assertEquals(true, compile("contains(new int[] {5, 6, 7}, 6)").run(ARGUMENTS));
+        assertEquals(7, compile("max(new int[] {5, 7, 6})").run(ARGUMENTS));
+    }
+
     @Test
     void reportsACallOfAPureFunctionThatAlwaysFails() {
         var compiled = compile("round(2.5, 2, 99)");
@@ -272,6 +306,38 @@ class ConstantFoldingTest {
 
         var plain = new MethodBoundNode(null, new CastingMethodCaller(abs, new IOpenCast[1]), argument);
         assertEquals(21, ConstantBoundNode.valueOf(ConstantFolding.fold(plain, bindingContext)));
+    }
+
+    /** A conversion of a project could change the array it takes, so such an array is built on every run. */
+    @Test
+    void sharesNoArrayThatAConversionOfAProjectTakes() throws NoSuchMethodException {
+        var compiled = compile("new int[] {1, 2}");
+        var size = new JavaOpenMethod(ConstantFoldingTest.class.getMethod("size", int[].class));
+        IBoundNode[] arguments = {arrayIn(compiled.method().getMethodBodyBoundNode())};
+
+        var converting = new CastingMethodCaller(size, new IOpenCast[]{PROJECT_CAST});
+        assertSame(arguments, ConstantFolding.share(converting, arguments, compiled.bindingContext()));
+
+        var plain = new CastingMethodCaller(size, new IOpenCast[1]);
+        assertNotSame(arguments, ConstantFolding.share(plain, arguments, compiled.bindingContext()));
+    }
+
+    /** A pure function of the test, which takes an array. */
+    @Pure
+    public static Integer size(int[] values) {
+        return values.length;
+    }
+
+    private static IBoundNode arrayIn(IBoundNode node) {
+        if (node instanceof ArrayInitializerNode) {
+            return node;
+        }
+        IBoundNode array = null;
+        var children = node.getChildren();
+        for (var i = 0; children != null && i < children.length && array == null; i++) {
+            array = children[i] == null ? null : arrayIn(children[i]);
+        }
+        return array;
     }
 
     /** The joined constants fail on their own, but the author wrote no such operation: nothing is reported. */

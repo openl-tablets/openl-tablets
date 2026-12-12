@@ -92,6 +92,11 @@ public final class ConstantBoundNode extends ABoundNode {
         return value == null || IMMUTABLE.contains(value.getClass());
     }
 
+    /** Whether nothing can change a value of the type, so a function that gives one gives no part of its arguments. */
+    static boolean isImmutable(Class<?> type) {
+        return type.isPrimitive() || IMMUTABLE.contains(type);
+    }
+
     /**
      * The constant of a Constants table the node reads, or {@code null} when it reads none. A constant whose value
      * a rule could change, such as a date or an array, or which has no value, is not taken.
