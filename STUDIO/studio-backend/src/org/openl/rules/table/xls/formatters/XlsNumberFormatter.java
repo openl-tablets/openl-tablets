@@ -38,7 +38,10 @@ class XlsNumberFormatter implements IFormatter {
             return null;
         }
 
-        return dataFormatter.formatRawCellContents(number.doubleValue(), formatIndex, format);
+        // The formatter is shared by all requests and caches the formats it makes in a map that is not thread-safe
+        synchronized (dataFormatter) {
+            return dataFormatter.formatRawCellContents(number.doubleValue(), formatIndex, format);
+        }
     }
 
     @Override
