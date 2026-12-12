@@ -45,7 +45,8 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
   dozens of times faster.
 * Reading dates from text in rules, such as toDate("12/12/2026"), and taking the year, the month or the day of a date
   are several times faster and create less garbage.
-* Rounding a number to decimal places, such as round(x, 2), is many times faster and creates less garbage.
+* Rounding a number to decimal places, such as round(x, 2) or round(x, 2, HALF_EVEN), is many times faster, also for
+  a number rounded already, and creates less garbage.
 * A rule that takes a context property from a field of its argument no longer copies the runtime context when the
   context already has that value.
 * A Spreadsheet call creates less garbage: the values of its cells are no longer copied into its result.

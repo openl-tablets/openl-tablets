@@ -3,6 +3,7 @@ package org.openl.rules.util;
 import java.math.BigDecimal;
 import java.math.BigInteger;
 import java.math.RoundingMode;
+import java.util.Objects;
 
 import org.jspecify.annotations.Nullable;
 
@@ -212,9 +213,12 @@ public final class Round {
         if (value == 0 || !Double.isFinite(value)) {
             return value;
         }
-        var rounded = roundClearCase(value, scale);
+        var rounded = roundClearCase(value, scale, HALF_UP);
         if (!Double.isNaN(rounded)) {
             return rounded;
+        }
+        if (hasPlaces(value, scale)) {
+            return value;
         }
         if (BigDecimal.valueOf(value).scale() < scale) {
             // Nothing to round off: the one-ulp correction would stay in the result
@@ -232,7 +236,7 @@ public final class Round {
      *
      * @return the rounded value, or NaN when only the digits tell it
      */
-    private static double roundClearCase(double value, int scale) {
+    private static double roundClearCase(double value, int scale, RoundingMode rounding) {
         if (scale < 0 || scale >= POWERS_OF_TEN.length) {
             return Double.NaN;
         }
@@ -247,10 +251,39 @@ public final class Round {
         if (fraction < doubt || 1 - fraction < doubt || Math.abs(fraction - 0.5) < doubt) {
             return Double.NaN;
         }
-        var digits = fraction > 0.5 ? whole + 1 : whole;
+        var away = rounding == HALF_UP ? fraction > 0.5 : awayFromZero(rounding, value, fraction);
+        var digits = away ? whole + 1 : whole;
         // A decimal has no negative zero
         return digits == 0 ? 0.0 : Math.copySign(digits / power, value);
     }
+
+    /** Whether a value, whose shifted digits have the given fraction, rounds away from zero. */
+    private static boolean awayFromZero(RoundingMode rounding, double value, double fraction) {
+        return switch (rounding) {
+            case UP -> true;
+            case DOWN -> false;
+            case CEILING -> value > 0;
+            case FLOOR -> value < 0;
+            default -> fraction > 0.5;
+        };
+    }
+
+    /**
+     * Whether the value is a decimal of at most {@code scale} places, which rounding keeps as it is.
+     *
+     * <p>Only a decimal of few digits is told: no other decimal of as many digits is as near to the value.
+     */
+    private static boolean hasPlaces(double value, int scale) {
+        if (scale < 0 || scale >= POWERS_OF_TEN.length) {
+            return false;
+        }
+        var magnitude = Math.abs(value);
+        var digits = Math.rint(magnitude * POWERS_OF_TEN[scale]);
+        return digits < FEW_DIGITS && digits / POWERS_OF_TEN[scale] == magnitude;
+    }
+
+    /** 2<sup>40</sup>: the digits of a decimal below it are far apart from those of its neighbouring doubles. */
+    private static final double FEW_DIGITS = 0x1p40;
 
     /** The powers of ten a {@code double} holds exactly, up to the most decimal places rounded without digits. */
     private static final double[] POWERS_OF_TEN = {1e0, 1e1, 1e2, 1e3, 1e4, 1e5, 1e6, 1e7, 1e8, 1e9, 1e10, 1e11, 1e12,
@@ -332,6 +365,15 @@ public final class Round {
 
     private static double round(double x, int scale, RoundingMode rounding) {
         if (x == 0 || Double.isInfinite(x) || Double.isNaN(x)) {
+            return x;
+        }
+        // An empty mode is an error even for a value that needs no rounding
+        Objects.requireNonNull(rounding, "rounding");
+        var rounded = rounding == RoundingMode.UNNECESSARY ? Double.NaN : roundClearCase(x, scale, rounding);
+        if (!Double.isNaN(rounded)) {
+            return rounded;
+        }
+        if (hasPlaces(x, scale)) {
             return x;
         }
         try {

@@ -1,5 +1,6 @@
 package org.openl.rules.util;
 
+import java.math.RoundingMode;
 import java.util.SplittableRandom;
 import java.util.concurrent.TimeUnit;
 
@@ -30,11 +31,13 @@ import org.openjdk.jmh.infra.Blackhole;
 public class RoundBenchmark {
 
     private final Double[] amounts = new Double[1024];
+    private final Double[] cents = new Double[1024];
 
     public RoundBenchmark() {
         var random = new SplittableRandom(7);
         for (var i = 0; i < amounts.length; i++) {
             amounts[i] = random.nextDouble(0, 10_000) * 1.07;
+            cents[i] = Math.rint(amounts[i] * 100) / 100;
         }
     }
 
@@ -42,6 +45,20 @@ public class RoundBenchmark {
     public void roundToCents(Blackhole blackhole) {
         for (var amount : amounts) {
             blackhole.consume(Round.round(amount, 2));
+        }
+    }
+
+    @Benchmark
+    public void roundCentsToCents(Blackhole blackhole) {
+        for (var amount : cents) {
+            blackhole.consume(Round.round(amount, 2));
+        }
+    }
+
+    @Benchmark
+    public void roundToCentsHalfEven(Blackhole blackhole) {
+        for (var amount : amounts) {
+            blackhole.consume(Round.round(amount, 2, RoundingMode.HALF_EVEN));
         }
     }
 }
