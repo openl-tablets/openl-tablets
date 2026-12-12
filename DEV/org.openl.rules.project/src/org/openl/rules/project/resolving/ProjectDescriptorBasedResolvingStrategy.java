@@ -69,7 +69,11 @@ public class ProjectDescriptorBasedResolvingStrategy implements ResolvingStrateg
                         "CWPropertyFileNameProcessor is deprecated. 'CW' keyword support for 'state' property is moved to the default property processor. Remove declaration of this class from 'rules.xml'.");
             }
             for (Module module : projectDescriptor.getModules()) {
-                setModuleProperties(module, processor, globalErrorMessages, globalWarnMessages);
+                setModuleProperties(module,
+                        processor,
+                        projectDescriptor.getPropertiesFileNameProcessor(),
+                        globalErrorMessages,
+                        globalWarnMessages);
             }
             return projectDescriptor;
         } catch (Exception e) {
@@ -138,13 +142,15 @@ public class ProjectDescriptorBasedResolvingStrategy implements ResolvingStrateg
      * Sets the properties a module is compiled with: the table properties its file name gives and the messages to
      * report for it.
      *
-     * @param module        the module to set the properties of
-     * @param processor     the processor of the file names, or {@code null} when the project has none
-     * @param errorMessages the error messages of the whole project
-     * @param warnMessages  the warning messages of the whole project
+     * @param module         the module to set the properties of
+     * @param processor      the processor of the file names, or {@code null} when the project has none
+     * @param processorClass the class of the custom processor of the file names the project declares, if any
+     * @param errorMessages  the error messages of the whole project
+     * @param warnMessages   the warning messages of the whole project
      */
     private static void setModuleProperties(Module module,
                                             @Nullable PropertiesFileNameProcessor processor,
+                                            @Nullable String processorClass,
                                             Set<String> errorMessages,
                                             Set<String> warnMessages) {
         var moduleErrorMessages = new HashSet<>(errorMessages);
@@ -163,8 +169,8 @@ public class ProjectDescriptorBasedResolvingStrategy implements ResolvingStrateg
             } catch (NoMatchFileNameException e) {
                 moduleWarnMessages.add(e.getMessage());
             } catch (Exception | LinkageError e) {
-                moduleErrorMessages.add("Failed to load custom file name processor class '" + e.getClass()
-                        .getTypeName() + "': " + e.getMessage());
+                moduleErrorMessages.add("Custom file name processor '%s' failed to process '%s': %s"
+                        .formatted(processorClass, module.getRulesRootPath(), e));
             }
         }
         params.put(OpenLCompileManager.ADDITIONAL_ERROR_MESSAGES_KEY, moduleErrorMessages);

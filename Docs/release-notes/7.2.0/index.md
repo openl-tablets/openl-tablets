@@ -339,6 +339,8 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
   read.
 * Fixed a NullPointerException reported instead of a read error when a workbook inside an archive could not be read.
 * Fixed the "Unknown file format" error not naming the file of the project that is not an Excel workbook.
+* Fixed the error of a custom file name processor that failed on a module naming the exception type instead of the
+  processor class and the module file.
 
 ### Server Locale and Charset
 

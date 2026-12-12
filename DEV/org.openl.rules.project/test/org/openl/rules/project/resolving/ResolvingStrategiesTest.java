@@ -20,6 +20,7 @@ import org.junit.jupiter.api.io.TempDir;
 
 import org.openl.engine.OpenLCompileManager;
 import org.openl.rules.project.model.Module;
+import org.openl.rules.table.properties.ITableProperties;
 import org.openl.util.ZipUtils;
 
 class ResolvingStrategiesTest {
@@ -168,5 +169,37 @@ class ResolvingStrategiesTest {
         assertEquals(List.of("Main"), modules.stream().map(Module::getName).toList());
         assertEquals(Set.of("Module 'NoPath' without 'rules-root' path in 'rules.xml' is skipped."),
                 modules.getFirst().getProperties().get(OpenLCompileManager.ADDITIONAL_WARN_MESSAGES_KEY));
+    }
+
+    /** A custom file name processor failing on a module is named in the error of the module, with its failure. */
+    @Test
+    void namesTheCustomProcessorThatFailsOnAModule(@TempDir Path projectFolder) throws Exception {
+        Files.write(projectFolder.resolve("Main.xlsx"), new byte[0]);
+        Files.writeString(projectFolder.resolve("rules.xml"), """
+                <project>
+                    <name>failing</name>
+                    <modules>
+                        <module>
+                            <name>Main</name>
+                            <rules-root path="Main.xlsx"/>
+                        </module>
+                    </modules>
+                    <properties-file-name-processor>%s</properties-file-name-processor>
+                </project>
+                """.formatted(FailingProcessor.class.getName()));
+
+        var modules = new ProjectDescriptorBasedResolvingStrategy().resolveProject(projectFolder).getModules();
+
+        assertEquals(Set.of("Custom file name processor '%s' failed to process 'Main.xlsx': %s"
+                        .formatted(FailingProcessor.class.getName(), new IllegalStateException("no version"))),
+                modules.getFirst().getProperties().get(OpenLCompileManager.ADDITIONAL_ERROR_MESSAGES_KEY));
+    }
+
+    /** A custom file name processor that fails on every file name. */
+    public static final class FailingProcessor implements PropertiesFileNameProcessor {
+        @Override
+        public ITableProperties process(String modulePath) {
+            throw new IllegalStateException("no version");
+        }
     }
 }
