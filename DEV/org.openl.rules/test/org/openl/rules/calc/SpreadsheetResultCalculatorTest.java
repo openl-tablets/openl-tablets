@@ -1,6 +1,8 @@
 package org.openl.rules.calc;
 
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
@@ -38,6 +40,25 @@ class SpreadsheetResultCalculatorTest {
         assertSame(values, calculator.getValues());
         verify(formula, times(1)).invoke(any(), any(), any());
         assertArrayEquals(new Object[][]{{EMPTY, 5}, {METHOD, DESCRIPTION}}, preCalculated);
+    }
+
+    @Test
+    void givesTheSameValuesWhenItKeepsAllCellsInOneArray() {
+        var formula = cell(42);
+        var spreadsheet = spreadsheet(new SpreadsheetCell[][]{{cell(null), cell(null)}, {formula, cell(null)}});
+        Object[] preCalculated = {EMPTY, 5, METHOD, DESCRIPTION};
+        var calculator = new SpreadsheetResultCalculator(spreadsheet, null, new Object[0], new SimpleRuntimeEnv(),
+                preCalculated);
+
+        assertEquals(42, calculator.getValue(1, 0));
+        assertEquals(5, calculator.getValueOfAll(0, 1));
+        assertNull(calculator.getValueOfAll(0, 0));
+        var values = calculator.getValues();
+
+        assertArrayEquals(new Object[][]{{null, 5}, {42, null}}, values);
+        assertSame(values, calculator.getValues());
+        verify(formula, times(1)).invoke(any(), any(), any());
+        assertArrayEquals(new Object[]{EMPTY, 5, METHOD, DESCRIPTION}, preCalculated);
     }
 
     private static Spreadsheet spreadsheet(SpreadsheetCell[][] cells) {

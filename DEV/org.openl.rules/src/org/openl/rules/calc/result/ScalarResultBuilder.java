@@ -19,9 +19,14 @@ public class ScalarResultBuilder implements IResultBuilder {
         if (!calculateAllCells) {
             ret = result.getValue(cell.getRowIndex(), cell.getColumnIndex());
         } else {
-            ret = result.getValues()[cell.getRowIndex()][cell.getColumnIndex()];
+            ret = result.getValueOfAll(cell.getRowIndex(), cell.getColumnIndex());
         }
         return openCast.convert(ret);
+    }
+
+    @Override
+    public boolean takesRows() {
+        return false;
     }
 
 }

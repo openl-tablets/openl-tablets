@@ -23,15 +23,11 @@ public class ArrayResultBuilder implements IResultBuilder {
         var array = aggregateInfo.makeIndexedAggregate(componentType, size);
 
         var index = aggregateInfo.getIndex(type);
-        Object[][] result = null;
-        if (calculateAllCells) {
-            result = resultCalculator.getValues();
-        }
         for (var i = 0; i < size; ++i) {
             var cell = cells[i];
             Object value;
             if (calculateAllCells) {
-                value = result[cell.getRowIndex()][cell.getColumnIndex()];
+                value = resultCalculator.getValueOfAll(cell.getRowIndex(), cell.getColumnIndex());
             } else {
                 value = resultCalculator.getValue(cell.getRowIndex(), cell.getColumnIndex());
             }
@@ -48,4 +44,9 @@ public class ArrayResultBuilder implements IResultBuilder {
         return array;
     }
 
+
+    @Override
+    public boolean takesRows() {
+        return false;
+    }
 }
