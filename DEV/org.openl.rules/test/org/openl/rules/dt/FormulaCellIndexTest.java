@@ -4,6 +4,8 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.util.Set;
+
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
@@ -29,9 +31,9 @@ class FormulaCellIndexTest {
     }
 
     @Test
-    void anEqualityConditionWithAFormulaIsIndexed() {
+    void aConditionOfValuesOrOfTwoBoundsWithAFormulaIsIndexed() {
         for (var method : factory.getCompiledOpenClass().getOpenClass().getMethods()) {
-            if (method instanceof DecisionTable table && "byState".equals(method.getName())) {
+            if (method instanceof DecisionTable table && Set.of("byState", "byAges").contains(method.getName())) {
                 for (var condition : table.getConditionRows()) {
                     assertTrue(condition.getConditionEvaluator() instanceof IConditionEvaluator evaluator
                             && evaluator.isIndexed(), method.getName() + "." + condition.getName());
@@ -78,6 +80,28 @@ class FormulaCellIndexTest {
         assertEquals("letters", byCodes.invoke(rules, "A"));
         assertEquals("letters", byCodes.invoke(rules, "B"));
         assertEquals("same", byCodes.invoke(rules, "C"));
+    }
+
+    @Test
+    void twoBoundsFindTheFirstRuleAmongFormulasAndValues() throws ReflectiveOperationException {
+        var byAges = rules.getClass().getMethod("byAges", String.class, Integer.class, Integer.class);
+        // a formula in the lower bound, before the rules written as values
+        assertEquals(1.0, byAges.invoke(rules, "S0", 5, 7));
+        assertEquals(2.0, byAges.invoke(rules, "S0", 15, 7));
+        // a formula in the upper bound that takes an argument of the call
+        assertEquals(3.0, byAges.invoke(rules, "S1", 5, 7));
+        assertEquals(4.0, byAges.invoke(rules, "S1", 12, 7));
+        assertEquals(3.0, byAges.invoke(rules, "S1", 25, 50));
+        // a formula beside a blank bound takes no value, as the expression does
+        assertNull(byAges.invoke(rules, "S1", 8, 7));
+        assertNull(byAges.invoke(rules, "S2", 45, 40));
+        assertEquals(5.0, byAges.invoke(rules, "S2", 25, 99));
+        assertNull(byAges.invoke(rules, "S2", 5, 99));
+        // so does a rule written as values with one bound blank; a rule with both blank takes every value
+        assertNull(byAges.invoke(rules, "S3", 35, 99));
+        assertNull(byAges.invoke(rules, "S4", 5, 99));
+        assertEquals(5.0, byAges.invoke(rules, "S4", 25, 99));
+        assertEquals(9.0, byAges.invoke(rules, "S5", 5, 99));
     }
 
     private static Object byState(String state, Integer age) throws ReflectiveOperationException {

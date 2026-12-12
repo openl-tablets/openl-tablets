@@ -26,6 +26,7 @@ import org.openl.binding.impl.LiteralBoundNode;
 import org.openl.binding.impl.MethodBoundNode;
 import org.openl.rules.dt.algorithm.evaluator.AConditionEvaluator;
 import org.openl.rules.dt.algorithm.evaluator.AContainsInArrayIndexedEvaluator;
+import org.openl.rules.dt.algorithm.evaluator.ARangeIndexEvaluator;
 import org.openl.rules.dt.algorithm.evaluator.CombinedRangeIndexEvaluator;
 import org.openl.rules.dt.algorithm.evaluator.ConditionParameter;
 import org.openl.rules.dt.algorithm.evaluator.ContainsInArrayIndexedEvaluator;
@@ -78,12 +79,27 @@ class DependentParametersOptimizedAlgorithm {
         if (condition.isRuleIdOrRuleNameUsed()) {
             return null;
         }
-        var evaluator = makeIndexedEvaluator(condition, signature, bindingContext, conditions);
-        // an index of values holds the rules with a formula beside the blank ones; an index of ranges does not
-        var formulasBesideIndex = evaluator instanceof EqualsIndexedEvaluator
-                || evaluator instanceof EqualsIndexedEvaluatorV2
+        return makeIndexedEvaluator(condition, signature, bindingContext, conditions);
+    }
+
+    /**
+     * Whether the index of an evaluator holds the rules with a formula beside the blank ones, so that only they are
+     * checked by the expression.
+     *
+     * <p>An index of the bounds of ranges does when no bound takes the next value: a bound at the end of its type
+     * has none, and the index then misses its rule, which the expression finds.
+     */
+    private static boolean indexesBesideFormulas(IConditionEvaluator evaluator,
+                                                 EvaluatorFactory factory,
+                                                 ICondition condition) {
+        if (!hasExactValues(condition)) {
+            return false;
+        }
+        if (evaluator instanceof ARangeIndexEvaluator) {
+            return !factory.needsIncrement(Bound.LOWER) && !factory.needsIncrement(Bound.UPPER);
+        }
+        return evaluator instanceof EqualsIndexedEvaluator || evaluator instanceof EqualsIndexedEvaluatorV2
                 || evaluator instanceof AContainsInArrayIndexedEvaluator;
-        return condition.hasFormulas() && !(formulasBesideIndex && hasExactValues(condition)) ? null : evaluator;
     }
 
     /**
@@ -92,7 +108,8 @@ class DependentParametersOptimizedAlgorithm {
      */
     private static boolean hasExactValues(ICondition condition) {
         var type = condition.getParams()[0].getType();
-        var valueClass = (type.isArray() ? type.getComponentClass() : type).getInstanceClass();
+        var valueType = type.isArray() ? type.getComponentClass() : type;
+        var valueClass = valueType == null ? null : valueType.getInstanceClass();
         return valueClass != double.class && valueClass != float.class
                 && valueClass != Double.class
                 && valueClass != Float.class
@@ -113,12 +130,15 @@ class DependentParametersOptimizedAlgorithm {
             return null;
         }
 
+        IConditionEvaluator evaluator = null;
         if (condition.getParams().length == 1) {
-            return makeOneParamEvaluator(condition, bindingContext, evaluatorFactory);
+            evaluator = makeOneParamEvaluator(condition, bindingContext, evaluatorFactory);
         } else if (condition.getParams().length == 2) {
-            return makeTwoParamEvaluator(condition, bindingContext, evaluatorFactory);
+            evaluator = makeTwoParamEvaluator(condition, bindingContext, evaluatorFactory);
         }
-        return null;
+        var rowByRow = evaluator != null && condition.hasFormulas()
+                && !indexesBesideFormulas(evaluator, evaluatorFactory, condition);
+        return rowByRow ? null : evaluator;
     }
 
     private static IConditionEvaluator makeTwoParamEvaluator(ICondition condition,
