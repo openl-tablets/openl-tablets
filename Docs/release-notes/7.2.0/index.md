@@ -26,6 +26,7 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
 * A rule taking datatypes starts faster on every call in a project where they hold no vocabulary value: the
   arguments are no longer looked through for such values.
 * A rule called through the Java interface of a project starts faster on every call.
+* A Method table whose body ends with a `return` of a value runs several times faster.
 * Rules read and write the fields of Java classes several times faster.
 * Decision tables run faster: a call no longer collects the fired rules into a list of objects, and a condition creates
   no extra object for a cell without a formula.
