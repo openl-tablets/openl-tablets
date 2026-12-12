@@ -49,6 +49,7 @@ interface DrawProps {
 const toolbar = (props: DrawProps) => (
     <MemoryRouter>
         <TableToolbar
+            branch="main"
             canWrite={props.canWrite ?? false}
             moduleName="Claims"
             onRemoved={props.onRemoved}
@@ -148,6 +149,7 @@ describe('TableToolbar', () => {
         // The sheet too: a copy into the same module goes to the sheet the table is written on.
         expect(detail).toMatchObject({
             projectId: 'p1',
+            branch: 'main',
             currentModuleName: 'Claims',
             currentSheetName: 'Category 0',
             sourceTableId: 'table-1',
@@ -208,7 +210,12 @@ describe('TableToolbar', () => {
 
         window.removeEventListener('openCreateTableModal', opened)
         const { detail } = opened.mock.calls[0]?.[0] as CustomEvent
-        expect(detail).toMatchObject({ projectId: 'p1', currentModuleName: 'Claims', sourceTableId: 'table-1' })
+        expect(detail).toMatchObject({
+            projectId: 'p1',
+            branch: 'main',
+            currentModuleName: 'Claims',
+            sourceTableId: 'table-1',
+        })
     })
 
     it('asks before it removes the table, and says so once it is gone', async () => {

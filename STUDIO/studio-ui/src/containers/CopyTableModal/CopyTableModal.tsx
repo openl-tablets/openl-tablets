@@ -7,7 +7,8 @@ import { FieldRow } from 'components/FieldRow'
 import { IconAction } from 'components/IconAction'
 import { EXERCISING_KINDS } from 'constants/tableKinds'
 import { useGlobalEvents } from 'hooks'
-import { getModuleSheets, getProjectModules, getProjectProperties } from 'services/projects'
+import { readModules } from 'services/keptReads'
+import { getModuleSheets, getProjectProperties } from 'services/projects'
 import { copyTable, getTableCopyInfo } from 'services/tables'
 import type { ProjectProperty, SummaryTable, TableCopyInfo } from 'types/tables'
 import { errorMessage } from 'utils/errorMessage'
@@ -64,6 +65,8 @@ const defaultSheet = (name: string, kind: string): string => sheetNameFrom(name.
 
 export interface CopyTableModalDetail {
     projectId: string
+    /** The branch the project stands on: the modules the editor read on it answer the dialog's list. */
+    branch?: string | null | undefined
     currentModuleName?: string
     /** The sheet the copied table is written on: a copy into the same module goes there unless the author picks another. */
     currentSheetName?: string | undefined
@@ -107,7 +110,7 @@ const CopyTableForm: React.FC<{ detail: CopyTableModalDetail, close: () => void 
         const infoRequest = getTableCopyInfo(detail.projectId, detail.sourceTableId)
         Promise.all([
             infoRequest,
-            getProjectModules(detail.projectId),
+            readModules(detail.projectId, detail.branch ?? null),
             infoRequest.then(info => getProjectProperties(detail.projectId, info.kind)),
             detail.currentModuleName
                 ? getModuleSheets(detail.projectId, detail.currentModuleName).catch(() => [])

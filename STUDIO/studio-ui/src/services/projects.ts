@@ -2,7 +2,6 @@ import { notification } from './popups'
 import { recentProjects } from 'utils/recentChoices'
 import apiCall, { asArray, notifyLoadFailure, type ApiCallOptions } from './apiCall'
 import i18n from '../i18n'
-import type { ProjectModule } from 'types/projects'
 import type { ProjectProperty } from 'types/tables'
 
 const PROJECT_API_OPTIONS: ApiCallOptions = { throwError: true, suppressErrorPages: true }
@@ -10,10 +9,6 @@ const PROJECT_API_OPTIONS: ApiCallOptions = { throwError: true, suppressErrorPag
 const projectResource = async <T>(projectId: string, resource: string): Promise<T[]> => asArray(
     await apiCall(`/projects/${projectId}/${resource}`, undefined, PROJECT_API_OPTIONS)
 )
-
-/** Modules the project declares, patterns already resolved to the files they matched. */
-export const getProjectModules = (projectId: string): Promise<ProjectModule[]> =>
-    projectResource(projectId, 'modules')
 
 /** Worksheets of one module's workbook. */
 export const getModuleSheets = (projectId: string, moduleName: string): Promise<string[]> =>

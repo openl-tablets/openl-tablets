@@ -111,6 +111,7 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
   conflict.
 * A settings file that exists but cannot be read, such as one without read permission, is now reported in the log as a
   warning instead of being skipped silently.
+* The Create Table and Copy Table dialogs open without asking the server again for the modules of the project.
 
 ### OpenL Rule Services
 

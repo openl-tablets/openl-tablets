@@ -13,7 +13,8 @@ import { LineActions } from './LineActions'
 import { SuggestInput } from 'components/SuggestInput'
 import { useGlobalEvents } from 'hooks'
 import { errorMessage } from 'utils/errorMessage'
-import { getModuleSheets, getProjectModules, getProjectProperties } from 'services/projects'
+import { readModules } from 'services/keptReads'
+import { getModuleSheets, getProjectProperties } from 'services/projects'
 import { createTable, getProjectTables, getProjectTypes } from 'services/tables'
 import type {
     ProjectProperty,
@@ -357,7 +358,7 @@ const CreateTableForm: React.FC<{ detail: CreateTableModalDetail, close: () => v
         let active = true
         // What every table type needs is asked for once, and the three answers are independent of one another.
         Promise.all([
-            getProjectModules(detail.projectId),
+            readModules(detail.projectId, detail.branch ?? null),
             // As the compiler resolved them, so a type of a project this one depends on is offered and opened up too.
             getProjectTypes(detail.projectId),
             // The ones a Properties table's contents may name: the only table written here that carries any.

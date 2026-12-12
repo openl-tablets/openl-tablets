@@ -245,7 +245,12 @@ export const ModuleActionBar = ({
             disabled: disabled || readOnly,
             hint: readOnly ? t('browser.module.read_only') : undefined,
             run: () => confirmWrite(() => window.dispatchEvent(new CustomEvent('openCreateTableModal', {
-                detail: { projectId: project.id, currentModuleName: moduleName, onSuccess: onTableCreated },
+                detail: {
+                    projectId: project.id,
+                    branch: project.branch ?? null,
+                    currentModuleName: moduleName,
+                    onSuccess: onTableCreated,
+                },
             }))),
         }] : []),
         ...(project.capabilities?.canViewHistory ? [{

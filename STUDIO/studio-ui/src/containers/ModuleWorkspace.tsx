@@ -1023,6 +1023,7 @@ export const ModuleWorkspace = () => {
         const canWriteTable = canWriteListed && table?.partial !== true
         const toolbar = selected === null ? null : (
             <TableToolbar
+                branch={branch}
                 canWrite={canWriteTable}
                 confirmWrite={confirmWrite}
                 moduleName={moduleName}

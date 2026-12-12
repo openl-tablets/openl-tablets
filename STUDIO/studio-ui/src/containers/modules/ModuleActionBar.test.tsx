@@ -248,7 +248,7 @@ describe('ModuleActionBar', () => {
             <ModuleActionBar
                 moduleName="Claims"
                 onTableCreated={onTableCreated}
-                project={project({ canWrite: true })}
+                project={{ ...project({ canWrite: true }), branch: 'main' }}
             />
         )
         await act(async () => {
@@ -260,7 +260,7 @@ describe('ModuleActionBar', () => {
         window.removeEventListener('openCreateTableModal', opened)
         const { detail } = opened.mock.calls[0]?.[0] as CustomEvent
         // The module being read is where the table lands, unless the dialog is told otherwise.
-        expect(detail).toMatchObject({ projectId: 'p1', currentModuleName: 'Claims' })
+        expect(detail).toMatchObject({ projectId: 'p1', branch: 'main', currentModuleName: 'Claims' })
         detail.onSuccess({ id: 'new-1' }, 'Claims')
         expect(onTableCreated).toHaveBeenCalledWith({ id: 'new-1' }, 'Claims')
     })
