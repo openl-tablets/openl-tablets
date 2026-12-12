@@ -40,6 +40,7 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
 * `setDate`, `setTime`, `isLeap`, `lastDayOfMonth`, `weekOfYear`, `weekOfMonth`, `firstDateOfQuarter` and
   `lastDateOfQuarter` are two to seven times faster.
 * `removeElement` removes many elements of a long array in one pass.
+* `toString` of a `Double` or a `Float` is two to four times faster, and `toNumber` four times.
 * `small`, `big` and `median` find their value without sorting the whole array, several times faster on long
   arrays.
 * A call of a rule makes its default runtime context only when a rule reads it or changes a context, so a call

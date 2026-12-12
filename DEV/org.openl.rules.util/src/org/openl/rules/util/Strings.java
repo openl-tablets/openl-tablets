@@ -600,6 +600,12 @@ public final class Strings {
         }
     }
 
+    /** The format of {@link #toNumber}, kept for a thread: a format serves one thread at a time. */
+    // Kept for the life of a thread on purpose: a format of the JDK holds no class loader of the rules
+    @SuppressWarnings("java:S5164")
+    private static final ThreadLocal<NumberFormat> NUMBERS = ThreadLocal
+            .withInitial(() -> NumberFormat.getInstance(Locale.US));
+
     public static Number toNumber(String str) {
         if (isEmpty(str)) {
             return null;
@@ -607,7 +613,7 @@ public final class Strings {
         var parsePosition = new ParsePosition(0);
         // DecimalFormat reads only the capital exponent letter of its symbols, and no plus sign after it
         var text = str.replace('e', 'E').replace("E+", "E");
-        var parsed = NumberFormat.getInstance(Locale.US).parse(text, parsePosition);
+        var parsed = NUMBERS.get().parse(text, parsePosition);
         if (parsePosition.getIndex() != text.length()) {
             return null;
         }
