@@ -54,21 +54,21 @@ public final class RepositoryUtils {
     }
 
     /**
-     * Writes a project of a design repository with folders as a ZIP archive to deploy, with the manifest given in
-     * place of its own. The protected files of the project are left out.
+     * Writes a version of a project of a design repository with folders as a ZIP archive to deploy, with the manifest
+     * given in place of its own. The protected files of the project are left out.
+     *
+     * @param folderRepository the repository holding the version, as {@link #getRepositoryForVersion} finds it
+     * @param rulesPath        the folder of the projects in the repository, ending with {@code /}
      */
-    public static void archive(DesignTimeRepository designTimeRepository,
-                               Repository folderRepository,
-                               String rulesPath,
-                               String projectName,
-                               String version,
-                               OutputStream out,
-                               Manifest manifest,
-                               ProjectFiles projectFiles) throws IOException {
+    static void archive(Repository folderRepository,
+                        String rulesPath,
+                        String projectName,
+                        String version,
+                        OutputStream out,
+                        Manifest manifest,
+                        ProjectFiles projectFiles) throws IOException {
         try (ZipOutputStream zipOutputStream = new DeploymentOutputStream(out, manifest)) {
             var projectPath = rulesPath + projectName + PATH_SEPARATOR;
-            folderRepository = getRepositoryForVersion(
-                    designTimeRepository, folderRepository, rulesPath, projectName, version);
             var files = folderRepository.listFiles(projectPath, version);
 
             for (FileData file : files) {
