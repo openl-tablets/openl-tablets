@@ -970,6 +970,8 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
   which is a primitive, such as int; the empty body is read as an empty JSON object, as {} is.
 * Fixed OpenLService.callJSON, tryJSON and callJSONArgs failing with a NullPointerException when no value was given for
   a primitive parameter, such as int, of a rule with several parameters; the parameter is read as JSON null, which is 0.
+* Fixed the stored log record of a Kafka message without a value, such as a tombstone, being lost with an error in the
+  log.
 
 ### OpenL Maven Plugin
 

@@ -139,7 +139,13 @@ public class StoreLogDataMapper {
     private static @Nullable String getRequest(StoreLogData storeLogData) {
         String request = null;
         switch (storeLogData.getPublisherType()) {
-            case KAFKA -> request = storeLogData.getConsumerRecord().value().asText();
+            case KAFKA -> {
+                // A record without a value, such as a tombstone, has no request
+                var consumerRecord = storeLogData.getConsumerRecord();
+                if (consumerRecord != null && consumerRecord.value() != null) {
+                    request = consumerRecord.value().asText();
+                }
+            }
             case RESTFUL -> {
                 if (storeLogData.getRequestMessage() != null && storeLogData.getRequestMessage()
                         .getPayload() != null) {

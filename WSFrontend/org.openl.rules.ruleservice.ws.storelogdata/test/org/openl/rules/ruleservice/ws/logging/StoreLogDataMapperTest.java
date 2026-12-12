@@ -12,6 +12,7 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 import org.apache.commons.lang3.RandomStringUtils;
 import org.apache.cxf.interceptor.LoggingMessage;
+import org.apache.kafka.clients.consumer.ConsumerRecord;
 import org.junit.jupiter.api.Test;
 
 import org.openl.rules.project.model.RulesDeploy.PublisherType;
@@ -202,6 +203,22 @@ class StoreLogDataMapperTest {
         public void setFailing(String value) {
             throw new IllegalStateException("Refused " + value);
         }
+    }
+
+    @Test
+    void kafkaRecordWithoutValueHasNoRequest() {
+        var storeLogData = new StoreLogData();
+        storeLogData.setPublisherType(PublisherType.KAFKA);
+        storeLogData.setServiceName("service");
+        storeLogData.setConsumerRecord(new ConsumerRecord<>("topic", 0, 0L, "key", null));
+
+        var entity = new TestEntity();
+        entity.setRequest("unset");
+        new StoreLogDataMapper().map(storeLogData, entity);
+
+        assertNull(entity.getRequest());
+        assertEquals("service", entity.getServiceName());
+        assertEquals("KAFKA", entity.getPublisherType());
     }
 
     public static class SomeValueConvertor implements Converter<StoreLogData, String> {
