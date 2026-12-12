@@ -1,17 +1,12 @@
 package org.openl.rules.util;
 
-import java.text.DateFormat;
-import java.text.ParsePosition;
-import java.text.SimpleDateFormat;
 import java.time.LocalDate;
 import java.time.Year;
 import java.time.YearMonth;
 import java.time.ZoneOffset;
 import java.util.Calendar;
 import java.util.Date;
-import java.util.HashMap;
 import java.util.Locale;
-import java.util.Map;
 import java.util.TimeZone;
 
 import org.jspecify.annotations.Nullable;
@@ -31,6 +26,10 @@ import org.openl.rules.util.dates.DateInterval.Unit;
  */
 public final class Dates {
 
+    private static final DatePattern US = DatePattern.of(DatePattern.DEFAULT);
+    static final DatePattern ISO = DatePattern.of("yyyy-MM-dd");
+    private static final DatePattern SHORT_US = DatePattern.of("MM/dd/yy");
+
     private Dates() {
         // Utility class
     }
@@ -38,7 +37,7 @@ public final class Dates {
     /**
      * Creates Date object using human numbers for the year and the month. Also validates correctness of the date.
      *
-     * @see SimpleDateFormat
+     * @see DatePattern
      */
     // Date() is a rule function; renaming it breaks the rules that call it.
     @SuppressWarnings("java:S100")
@@ -49,7 +48,7 @@ public final class Dates {
     /**
      * Creates Date object with hours,and minutes. Also validates correctness of the date.
      *
-     * @see SimpleDateFormat
+     * @see DatePattern
      */
     // Date() is a rule function; renaming it breaks the rules that call it.
     @SuppressWarnings("java:S100")
@@ -60,7 +59,7 @@ public final class Dates {
     /**
      * Creates Date object with hours, minutes and seconds. Also validates correctness of the date.
      *
-     * @see SimpleDateFormat
+     * @see DatePattern
      */
     // Date() is a rule function; renaming it breaks the rules that call it.
     @SuppressWarnings("java:S100")
@@ -71,7 +70,7 @@ public final class Dates {
     /**
      * Creates Date object with hours, minutes, seconds and milliseconds. Also validates correctness of the date.
      *
-     * @see SimpleDateFormat
+     * @see DatePattern
      */
     // Date() is a rule function; renaming it breaks the rules that call it.
     @SuppressWarnings("java:S100")
@@ -153,16 +152,19 @@ public final class Dates {
      * Converts a date to a string using a default pattern. The default pattern is system and setting dependent.
      */
     public static String toString(Date date) {
-        return toString(date, "MM/dd/yyyy");
+        return date == null ? null : US.format(date);
     }
 
     /**
      * Converts a date to a string using a pattern.
      *
-     * @see SimpleDateFormat
+     * @see DatePattern
      */
-    public static String toString(Date date, String pattern) {
-        return date == null ? null : getDateFormat(pattern).format(date);
+    public static @Nullable String toString(@Nullable Date date, @Nullable DatePattern pattern) {
+        if (date == null) {
+            return null;
+        }
+        return (pattern == null ? US : pattern).format(date);
     }
 
     /**
@@ -173,11 +175,11 @@ public final class Dates {
     }
 
     /**
-     * Converts a date to a string using a pattern. The same as {@link #toString(Date, String)}.
+     * Converts a date to a string using a pattern. The same as {@link #toString(Date, DatePattern)}.
      *
-     * @see SimpleDateFormat
+     * @see DatePattern
      */
-    public static @Nullable String format(@Nullable Date date, @Nullable String pattern) {
+    public static @Nullable String format(@Nullable Date date, @Nullable DatePattern pattern) {
         return toString(date, pattern);
     }
 
@@ -192,8 +194,8 @@ public final class Dates {
      */
     public static @Nullable Date toDate(@Nullable String str) {
         // The ISO form needs its dashes
-        var isoDate = str != null && str.indexOf('-') >= 0 ? toDate(str, "yyyy-MM-dd") : null;
-        return isoDate != null ? isoDate : toDate(str, "MM/dd/yy");
+        var isoDate = str != null && str.indexOf('-') >= 0 ? toDate(str, ISO) : null;
+        return isoDate != null ? isoDate : toDate(str, SHORT_US);
     }
 
     /**
@@ -203,13 +205,13 @@ public final class Dates {
      * are ignored. An empty or blank pattern reads the same forms as {@link #toDate(String)}.
      *
      * @return the date, or {@code null} for a blank string or a string that does not match the pattern
-     * @see SimpleDateFormat
+     * @see DatePattern
      */
-    public static @Nullable Date toDate(@Nullable String str, @Nullable String pattern) {
+    public static @Nullable Date toDate(@Nullable String str, @Nullable DatePattern pattern) {
         if (pattern == null || pattern.isBlank()) {
             return toDate(str);
         }
-        return str == null || str.isBlank() ? null : parse(str.strip(), pattern);
+        return str == null || str.isBlank() ? null : pattern.parse(str.strip());
     }
 
 
@@ -357,103 +359,6 @@ public final class Dates {
     }
 
     /**
-     * Reads a date strictly. A local time that a change of the clocks skips is moved forward by the length of the skip.
-     */
-    private static @Nullable Date parse(String str, String pattern) {
-        var date = parse(str, getDateFormat(pattern));
-        if (date == null) {
-            // Where the clocks never change, the text of a skipped local time is a date
-            var steady = getDateFormat(pattern);
-            steady.setTimeZone(TimeZone.getTimeZone(ZoneOffset.UTC));
-            if (parse(str, steady) != null) {
-                // The same format of the thread, prepared once more
-                var lenient = getDateFormat(pattern);
-                lenient.setLenient(true);
-                date = parse(str, lenient);
-            }
-        }
-        return date;
-    }
-
-    private static @Nullable Date parse(String str, DateFormat format) {
-        var position = new ParsePosition(0);
-        var date = format.parse(str, position);
-        return position.getIndex() == str.length() ? date : null;
-    }
-
-    /**
-     * The strict format of a pattern in the time zone of the server, as a new one would be.
-     *
-     * <p>A thread keeps the formats of the patterns it used and prepares one again for every use: a format is costly
-     * to make. So a format is used up before the next one of the same pattern is asked for.
-     */
-    private static DateFormat getDateFormat(String pattern) {
-        var formats = FORMATS.get();
-        var key = isEmpty(pattern) ? "MM/dd/yyyy" : pattern;
-        var df = formats.get(key);
-        if (df == null) {
-            if (formats.size() >= KEPT_FORMATS) {
-                formats.clear();
-            }
-            df = new SimpleDateFormat(key, Locale.US);
-            formats.put(key, df);
-        } else {
-            df.setTimeZone(TimeZone.getDefault());
-            if (hasShortYear(key)) {
-                // A year of two digits falls within 80 years before and 20 years after the current date
-                var calendar = df.getCalendar();
-                calendar.setTimeInMillis(System.currentTimeMillis());
-                calendar.add(Calendar.YEAR, -80);
-                df.set2DigitYearStart(calendar.getTime());
-            }
-        }
-        df.setLenient(false); // Strict matching
-        df.getCalendar().set(0, 0, 0, 0, 0, 0); // at
-        df.getCalendar().set(Calendar.MILLISECOND, 0);
-        return df;
-    }
-
-    /**
-     * Whether a pattern reads a year of one or two letters, which reads a year of two digits by the current date. A
-     * year ({@code y}) and a week year ({@code Y}) are different fields, even when they follow each other.
-     */
-    static boolean hasShortYear(String pattern) {
-        var quoted = false;
-        var i = 0;
-        while (i < pattern.length()) {
-            var c = pattern.charAt(i);
-            var next = i + 1;
-            if (c == '\'') {
-                quoted = !quoted;
-            } else if (!quoted && (c == 'y' || c == 'Y')) {
-                next = endOfRun(pattern, i);
-                if (next - i <= 2) {
-                    return true;
-                }
-            }
-            i = next;
-        }
-        return false;
-    }
-
-    /** The index after the letters equal to the one at the given index. */
-    private static int endOfRun(String pattern, int from) {
-        var end = from + 1;
-        while (end < pattern.length() && pattern.charAt(end) == pattern.charAt(from)) {
-            end++;
-        }
-        return end;
-    }
-
-    // The formats are kept for the life of a thread on purpose: they are JDK classes, which hold no class loader of
-    // the rules, and a thread keeps a few of them.
-    @SuppressWarnings("java:S5164")
-    private static final ThreadLocal<Map<String, SimpleDateFormat>> FORMATS = ThreadLocal.withInitial(HashMap::new);
-
-    /** The most patterns a thread keeps the formats of: rules use a few of them. */
-    private static final int KEPT_FORMATS = 32;
-
-    /**
      * Calculate difference between two dates
      *
      * @param unitName  method type
@@ -483,9 +388,5 @@ public final class Dates {
             case YEARS_FRACTIONAL -> interval.toYears(Scale.FRAC);
             case MONTHS_FRACTIONAL_EXCLUDE_YEARS -> interval.toMonthsExcludeYears(Scale.FRAC);
         };
-    }
-
-    private static boolean isEmpty(String str) {
-        return str == null || str.trim().isEmpty();
     }
 }

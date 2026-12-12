@@ -4,10 +4,12 @@ title: "OpenL Tablets 7.2.0 Migration Notes"
 
 Upgrading to OpenL Tablets 7.2.0 requires no database changes and no Java version change. Fixes of the rules engine
 change how an existing project names its modules and how it runs, and the business properties a project now declares
-as text files give the built-in lists of values type names and read the folder `business-properties`, as listed for
-the rules authors. The table properties that rules read through `$properties` and `$dispatchingProperties` have an
+as text files give the built-in lists of values type names and read the folder `business-properties`, and a pattern
+written as text in a rule is checked when the module compiles, as listed for the rules authors.
+The table properties that rules read through `$properties` and `$dispatchingProperties` have an
 interface type now, the Java API of table properties and dispatching follows the text files, and the projects API of
-OpenL Studio filters by the exact name of a branch, as listed for the developers.
+OpenL Studio filters by the exact name of a branch, and the rules functions take a pattern as a type of
+their own, as listed for the developers.
 
 ## Rules Authors
 
@@ -39,6 +41,14 @@ OpenL Studio filters by the exact name of a branch, as listed for the developers
   project with `A file in a subfolder is not allowed: move it up to the folder.`, and a file that is not in UTF-8 with
   `The file is not a text in UTF-8: save it in UTF-8.` Before, the folder was not read. Rename a folder of that name
   that holds files of another purpose.
+* **An invalid pattern written as text does not compile.** A pattern of a date, of a number or of a message written
+  as text in the call, such as `toString(amount, "#.#.#")`, `toDate(text, "yyyy-bb")` or `format("Hello, {name}!")`, is
+  checked when the module compiles, as a pattern of `like` is. An invalid one stops the module with a message such as
+  `Pattern '#.#.#' of the function 'toString' is not valid: Multiple decimal separators in pattern "#.#.#".` Before,
+  such a module compiled: an invalid pattern of a date or of a message failed when the rule ran, and an invalid
+  pattern of a number gave an empty value. Correct the pattern. A pattern passed through a parameter, a variable or a
+  table cell is read when the rule runs, as before. An invalid one of a date now fails also when the date or the
+  text given with it is empty, where the function gave an empty value before.
 
 ## Developers
 
@@ -119,3 +129,10 @@ OpenL Studio filters by the exact name of a branch, as listed for the developers
   `extension`, the end of its name after the last dot. A revision of `GET /rest/projects/{projectId}/history`, of the
   history of a file and of `history/changes` leaves out `shortRevisionNo`, the first six characters of `revisionNo`.
   Read them from `path` and `revisionNo`.
+* **The functions of `org.openl.rules.util` take a pattern as a type of its own.** `Strings.like`, `Strings.format`,
+  `Dates.toString`, `Dates.format`, `Dates.toDate`, `Numbers.toString` and `Numbers.format` take a `LikePattern`,
+  `MessagePattern`, `DatePattern` or `NumberPattern` in place of the `String` pattern, and `LikePattern.compile` is
+  removed. Rules are written as before. Java code that calls the functions no longer compiles: pass the parsed
+  pattern, as in `Strings.like(code, LikePattern.of("[A-D]####"))`. `NumberPattern.of` fails on an invalid pattern,
+  where `Numbers.toString` gave an empty value: for a pattern that is not `null` and is known only at run time, pass
+  `NumberPattern.orNull(pattern)`, which gives `null` for an invalid one.
