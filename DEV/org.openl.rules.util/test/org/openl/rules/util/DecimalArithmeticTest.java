@@ -3,8 +3,6 @@ package org.openl.rules.util;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import java.math.BigDecimal;
-import java.math.MathContext;
-import java.math.RoundingMode;
 import java.util.Random;
 
 import org.junit.jupiter.api.Test;
@@ -17,7 +15,6 @@ class DecimalArithmeticTest {
     private static final double INF = Double.POSITIVE_INFINITY;
     private static final double MAX = Double.MAX_VALUE;
     // Exact enough to round a quotient of any two doubles compared below.
-    private static final MathContext EXACT = new MathContext(1200, RoundingMode.HALF_EVEN);
 
     @ParameterizedTest(name = "{0} + {1} = {2}")
     @CsvSource({
@@ -209,7 +206,7 @@ class DecimalArithmeticTest {
             assertSame(DecimalModel.snap(nearest(vx.subtract(vy), x - y), rx + ry), DecimalArithmetic.subtract(x, y));
             var product = nearest(vx.multiply(vy), x * y);
             assertSame(DecimalModel.snap(product, rx * Math.abs(y) + ry * Math.abs(x)), DecimalArithmetic.multiply(x, y));
-            var quotient = nearest(vx.divide(vy, EXACT), x / y);
+            var quotient = DecimalModel.quotient(vx, vy);
             var quotientRounding = Math.abs(quotient) * (rx / Math.abs(x) + ry / Math.abs(y));
             assertSame(DecimalModel.snap(quotient, quotientRounding), DecimalArithmetic.divide(x, y));
             assertSame(remainder(x, y, false), DecimalArithmetic.remainder(x, y));
