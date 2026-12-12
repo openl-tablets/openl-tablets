@@ -47,6 +47,12 @@ public class ArraysBenchmark {
             integers[i] = i;
             longs[i] = (long) i;
         }
+        for (var i = 0; i < manyTexts.length; i++) {
+            manyTexts[i] = "code-" + i;
+        }
+        for (var i = 0; i < removed.length; i++) {
+            removed[i] = "code-" + i * 20;
+        }
         for (var i = 0; i < texts.length; i++) {
             texts[i] = "code-" + i;
             otherTexts[i] = "code-" + (i + 250);
@@ -67,6 +73,22 @@ public class ArraysBenchmark {
     public String[] intersectionOfTexts() {
         return ArrayTool.intersection(texts, otherTexts);
     }
+
+    private final String[] manyTexts = new String[1000];
+    private final String[] removed = new String[50];
+    private final IntRange[] ranges = {new IntRange(1, 5), new IntRange(10, 20), new IntRange(40, 50)};
+
+    @Benchmark
+    public String[] removeElements() {
+        return org.openl.rules.util.Arrays.removeElement(manyTexts, removed);
+    }
+
+    @Benchmark
+    public boolean containsInRanges() {
+        return RulesUtils.contains(ranges, age);
+    }
+
+    private Integer age = 45;
 
     @Benchmark
     public Integer sumOfIntegers() {
