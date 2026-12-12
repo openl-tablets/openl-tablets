@@ -385,24 +385,23 @@ public class CastFactory implements ICastFactory {
     }
 
     private static IOpenClass findParentNonArrayClass(IOpenClass openClass1, IOpenClass openClass2) {
-        if (openClass1.getInstanceClass() == null && openClass2.getInstanceClass() == null) {
+        var instanceClass1 = openClass1.getInstanceClass();
+        var instanceClass2 = openClass2.getInstanceClass();
+        if (instanceClass1 == null && instanceClass2 == null) {
             return openClass1;
         }
 
         // If class1 is NULL literal
-        if (openClass1.getInstanceClass() == null) {
-            return findParentClassWithNullLiteral(openClass2);
+        if (instanceClass1 == null) {
+            return findParentClassWithNullLiteral(openClass2, instanceClass2);
         }
 
         // If class2 is NULL literal
-        if (openClass2.getInstanceClass() == null) {
-            return findParentClassWithNullLiteral(openClass1);
+        if (instanceClass2 == null) {
+            return findParentClassWithNullLiteral(openClass1, instanceClass1);
         }
 
-        if (openClass1.getInstanceClass().isPrimitive() || openClass2.getInstanceClass().isPrimitive()) { // If
-            // one
-            // is
-            // primitive
+        if (instanceClass1.isPrimitive() || instanceClass2.isPrimitive()) {
             if (openClass1.equals(openClass2)) {
                 return openClass1;
             }
@@ -421,8 +420,8 @@ public class CastFactory implements ICastFactory {
     /**
      * Returns the parent class of the NULL literal and the given class, or {@code null} for a primitive class.
      */
-    private static IOpenClass findParentClassWithNullLiteral(IOpenClass openClass) {
-        if (openClass.getInstanceClass().isPrimitive()) {
+    private static IOpenClass findParentClassWithNullLiteral(IOpenClass openClass, Class<?> instanceClass) {
+        if (instanceClass.isPrimitive()) {
             return null;
         }
         return openClass;
@@ -914,7 +913,7 @@ public class CastFactory implements ICastFactory {
             return typeCast;
         }
 
-        if (isAllowJavaDownCast(from, to)) {
+        if (isAllowJavaDownCast(from, to, fromClass, toClass)) {
             return new JavaDownCast(to, this);
         }
 
@@ -1288,20 +1287,16 @@ public class CastFactory implements ICastFactory {
      *
      * @param from from type
      * @param to   to type
+     * @param fromClass instance class of the from type
+     * @param toClass   instance class of the to type
      * @return <code>true</code> is downcast operation is allowed for given types; <code>false</code> - otherwise
      * @link http://java.sun.com/docs/books/jls/second_edition/html/conversions.doc .html
      */
-    private static boolean isAllowJavaDownCast(IOpenClass from, IOpenClass to) {
-
+    private static boolean isAllowJavaDownCast(IOpenClass from, IOpenClass to, Class<?> fromClass, Class<?> toClass) {
         if (from.isAssignableFrom(to)) {
             return true;
         }
-
-        Class<?> fromClass = from.getInstanceClass();
-        Class<?> toClass = to.getInstanceClass();
-
         return !fromClass.isPrimitive() && !Modifier.isFinal(fromClass.getModifiers()) && to.isInterface()
                 || !toClass.isPrimitive() && !Modifier.isFinal(toClass.getModifiers()) && from.isInterface();
-
     }
 }
