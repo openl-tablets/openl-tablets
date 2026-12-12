@@ -12,7 +12,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
-import java.util.function.BiFunction;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Consumer;
 import java.util.function.Function;
 
@@ -85,6 +85,7 @@ public final class ServiceInvocationAdvice extends AbstractOpenLMethodHandler<Me
     private final Collection<ServiceInvocationAdviceListener> serviceMethodAdviceListeners;
     private final Map<Class<?>, CustomSpreadsheetResultOpenClass> mapClassToSprOpenClass;
     private final Map<Method, Method> methodMap;
+    private final Map<Method, ParameterKinds> parameterKinds = new ConcurrentHashMap<>();
     private final @Nullable RulesDeploy rulesDeploy;
     private final @Nullable SpreadsheetResultBeanPropertyNamingStrategy sprBeanPropertyNamingStrategy;
 
@@ -512,8 +513,8 @@ public final class ServiceInvocationAdvice extends AbstractOpenLMethodHandler<Me
         }
     }
 
-    private static Object[] argumentsOfRejectedCall(Method calledMethod, @Nullable Method beanMethod, Object[] args) {
-        return beanMethod == null ? args : methodArguments(calledMethod, beanMethod, args, (parameter, arg) -> arg);
+    private Object[] argumentsOfRejectedCall(Method calledMethod, @Nullable Method beanMethod, Object[] args) {
+        return beanMethod == null ? args : methodArguments(calledMethod, beanMethod, args, false);
     }
 
     /**
@@ -611,29 +612,50 @@ public final class ServiceInvocationAdvice extends AbstractOpenLMethodHandler<Me
     }
 
     private Object[] processArguments(Method interfaceMethod, Method beanMethod, Object[] args) {
-        return methodArguments(interfaceMethod, beanMethod, args, (parameter, arg) -> parameter
-                .isAnnotationPresent(BeanToSpreadsheetResultConvert.class)
-                        ? SpreadsheetResult.convertBeansToSpreadsheetResults(arg, mapClassToSprOpenClass)
-                        : arg);
+        return methodArguments(interfaceMethod, beanMethod, args, true);
     }
 
     /**
-     * Returns the arguments of the call without its external parameters, each as the given function turns it.
+     * Returns the arguments of the call without its external parameters.
+     *
+     * @param convert whether an argument marked with {@link BeanToSpreadsheetResultConvert} is turned from beans into
+     *                spreadsheet results
      */
-    private static Object[] methodArguments(Method interfaceMethod,
-                                            Method beanMethod,
-                                            Object[] args,
-                                            BiFunction<Parameter, @Nullable Object, @Nullable Object> argument) {
+    private Object[] methodArguments(Method interfaceMethod, Method beanMethod, Object[] args, boolean convert) {
+        var kinds = parameterKinds.computeIfAbsent(interfaceMethod, ParameterKinds::of);
         var newArgs = new Object[beanMethod.getParameterCount()];
-        var i = 0;
         var j = 0;
-        for (Parameter parameter : interfaceMethod.getParameters()) {
-            if (!parameter.isAnnotationPresent(ExternalParam.class)) {
-                newArgs[j++] = argument.apply(parameter, args[i]);
+        for (var i = 0; i < kinds.external.length; i++) {
+            if (!kinds.external[i]) {
+                newArgs[j++] = convert && kinds.converted[i]
+                        ? SpreadsheetResult.convertBeansToSpreadsheetResults(args[i], mapClassToSprOpenClass)
+                        : args[i];
             }
-            i++;
         }
         return newArgs;
+    }
+
+    /**
+     * What the annotations of the parameters of a service method say, read once for the method: reading an
+     * annotation of a {@link Parameter} takes its monitor, which all the threads calling one method would share.
+     */
+    @RequiredArgsConstructor(access = AccessLevel.PRIVATE)
+    private static final class ParameterKinds {
+        /** The parameters the rule does not take. */
+        private final boolean[] external;
+        /** The parameters whose beans are turned into spreadsheet results. */
+        private final boolean[] converted;
+
+        static ParameterKinds of(Method interfaceMethod) {
+            var parameters = interfaceMethod.getParameters();
+            var external = new boolean[parameters.length];
+            var converted = new boolean[parameters.length];
+            for (var i = 0; i < parameters.length; i++) {
+                external[i] = parameters[i].isAnnotationPresent(ExternalParam.class);
+                converted[i] = parameters[i].isAnnotationPresent(BeanToSpreadsheetResultConvert.class);
+            }
+            return new ParameterKinds(external, converted);
+        }
     }
 
     private void invokeAfterMethodInvocationOnListeners(Method interfaceMethod,
