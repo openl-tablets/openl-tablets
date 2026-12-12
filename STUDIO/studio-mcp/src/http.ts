@@ -8,6 +8,9 @@
  * A request fails with an {@link HttpError} whose `kind` tells why: an answer outside 2xx, which the error carries;
  * its timeout; its cancellation; or a network failure, with the code of the system error.
  *
+ * A redirect is not followed but fails as an answer outside 2xx: `fetch` would follow it to another address with the
+ * headers of the call, the secret of the run among them, and without the credentials of the user.
+ *
  * The client calls OpenL Studio at the address Studio gave it. The `fetch` of Node.js ignores `HTTP_PROXY` unless
  * `NODE_USE_ENV_PROXY` or `--use-env-proxy` turns the proxy of the environment on; OpenL Studio starts the server
  * without `NODE_USE_ENV_PROXY`.
@@ -144,6 +147,7 @@ const fetchTransport: HttpTransport = async (request) => {
             method: request.method.toUpperCase(),
             headers: request.headers,
             body: request.data,
+            redirect: 'manual',
             signal: request.signal ? AbortSignal.any([request.signal, deadline]) : deadline,
         })
         return { status: response.status, headers: Object.fromEntries(response.headers), body: await response.arrayBuffer() }

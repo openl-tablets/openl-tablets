@@ -134,6 +134,19 @@ describe('HttpClient over fetch', () => {
         expect(reported).toEqual([failure])
     })
 
+    it('fails on a redirect instead of sending the headers of the call to the address it names', async () => {
+        answer = (_req, res) => {
+            res.writeHead(302, { Location: `http://127.0.0.1:${(server.address() as AddressInfo).port}/login` })
+            res.end()
+        }
+
+        const failure = await client().get('/docs/toc.json', { headers: { 'OpenL-Mcp-Secret': 'secret' } })
+            .catch((error: unknown) => error)
+
+        expect(failure).toMatchObject({ kind: 'status', response: { status: 302 } })
+        expect(received.map((request) => request.url)).toEqual(['/rest/docs/toc.json'])
+    })
+
     it('fails a request for bytes outside 2xx with the parsed body of the refusal', async () => {
         answer = (_req, res) => {
             res.writeHead(400, { 'Content-Type': 'application/json' })

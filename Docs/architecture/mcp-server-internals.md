@@ -24,7 +24,8 @@ All paths are under `STUDIO/studio-mcp/src`.
   it sends.
 - **`http.ts`** — the HTTP client under `OpenLClient`, on the `fetch` of Node.js: query strings, JSON and multipart
   bodies, timeouts and the errors of a call. It ignores `HTTP_PROXY`, as `fetch` does unless `NODE_USE_ENV_PROXY` or
-  `--use-env-proxy` turns the proxy of the environment on.
+  `--use-env-proxy` turns the proxy of the environment on. It follows no redirect, which would take the secret of the
+  run to the address the redirect names: a redirect fails the call as an answer outside 2xx.
 - **`schemas.ts`**, **`types.ts`**, **`formatters.ts`** — the Zod schemas of the tool arguments, the Studio REST
   types, and the rendering of a result as JSON or Markdown; `markdown-list.ts` renders a list as a Markdown table,
   `json-cut.ts` cuts a JSON answer over the limit in its structure, `table-grid.ts` converts between Studio's matrix

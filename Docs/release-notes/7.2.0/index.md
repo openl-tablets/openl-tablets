@@ -900,6 +900,8 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
 * Fixed a failure to read or post the system notification leaving nothing in the server log.
 * Fixed a deployment logging an error that a project was skipped when the project's rules-deploy.xml could not be read,
   though the project was deployed.
+* Fixed the built-in MCP server following a redirect of OpenL Studio to another address with the secret of its run and
+  without the credentials of the user.
 
 ### OpenL Rule Services
 
