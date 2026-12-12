@@ -19,7 +19,7 @@ import org.openl.rules.workspace.ProjectId;
  */
 public class WorkspaceResetEvent extends ApplicationEvent {
 
-    private final @Nullable ProjectId projectId;
+    private final transient @Nullable ProjectId projectId;
 
     /**
      * @param projectId the project reset, or {@code null} for every project of the session
