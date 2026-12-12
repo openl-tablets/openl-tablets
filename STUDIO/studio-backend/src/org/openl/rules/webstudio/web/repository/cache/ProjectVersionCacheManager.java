@@ -186,14 +186,15 @@ public class ProjectVersionCacheManager implements InitializingBean {
     }
 
     private String getProjectHash(AProject wsProject, ProjectVersionH2CacheDB.RepoType repoType) throws IOException {
+        var version = wsProject.getVersion();
         var hash = projectVersionCacheDB.getHash(wsProject.getBusinessName(),
-                wsProject.getVersion().getVersionName(),
-                wsProject.getVersion().getVersionInfo().getCreatedAt(),
+                version.getVersionName(),
+                version.getVersionInfo().getCreatedAt(),
                 repoType);
         if (StringUtils.isEmpty(hash)) {
             // One version on its own: there is no sibling version to share file hashes with.
             hash = computeHash(wsProject, new HashMap<>());
-            projectVersionCacheDB.insertProject(wsProject.getBusinessName(), wsProject.getVersion(), hash, repoType);
+            projectVersionCacheDB.insertProject(wsProject.getBusinessName(), version, hash, repoType);
         }
         return hash;
     }
