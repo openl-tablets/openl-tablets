@@ -4,9 +4,12 @@ import java.util.function.BiPredicate;
 
 import org.jspecify.annotations.Nullable;
 
+import org.openl.rules.annotations.Pure;
+
 /**
  * A set of function for statistical analyze.
  */
+@Pure
 public final class Statistics {
 
     private Statistics() {
@@ -55,6 +58,8 @@ public final class Statistics {
         return (value instanceof Double d && d.isNaN()) || (value instanceof Float f && f.isNaN());
     }
 
+    /** Passes every value to the processor, which keeps what it takes: no pure function. */
+    @Pure(false)
     public static <V, R> R process(V @Nullable [] values, Processor<V, R> processor) {
         if (values == null || values.length == 0) {
             return null;

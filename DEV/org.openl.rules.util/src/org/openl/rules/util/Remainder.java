@@ -3,6 +3,8 @@ package org.openl.rules.util;
 import java.math.BigDecimal;
 import java.math.BigInteger;
 
+import org.openl.rules.annotations.Pure;
+
 /**
  * Truncated remainder: the result has the same sign as the dividend, matching Java's {@code %} operator
  * and {@link BigInteger#remainder(BigInteger)} / {@link BigDecimal#remainder(BigDecimal)}.
@@ -40,6 +42,7 @@ import java.math.BigInteger;
  *
  * @see <a href="https://en.wikipedia.org/wiki/Remainder">Remainder (Wikipedia)</a>
  */
+@Pure
 public final class Remainder {
 
     private Remainder() {

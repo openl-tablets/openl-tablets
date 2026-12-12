@@ -357,9 +357,9 @@ An operation whose values are all written in the formula, such as `1000 * 0.12`,
 
 The constants of a multiplication or of additions and subtractions of whole numbers are computed together, so `days * 24 * 60` multiplies by `1440` once. A formula can therefore show how a number is made up without any cost.
 
-An operation on constants that always fails, such as `10 % 0`, is reported with the warning `The expression always fails`.
+A call of a built-in function with constants only, such as `round(2.555, 2)` or `abs(-5)`, is computed once as well, when its result is a text, a number or a boolean. A function whose result differs from call to call, such as `random()`, and a call of a rule are computed every time the rule runs.
 
-A function call, such as `round(2.555, 2)`, is computed every time the rule runs.
+An operation or a function call on constants that always fails, such as `10 % 0`, is reported with the warning `The expression always fails`.
 
 #### Pattern-Matching Function
 

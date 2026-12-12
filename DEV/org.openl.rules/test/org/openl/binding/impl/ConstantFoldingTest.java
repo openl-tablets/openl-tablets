@@ -2,6 +2,7 @@ package org.openl.binding.impl;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
+import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import java.math.BigDecimal;
@@ -17,12 +18,16 @@ import org.junit.jupiter.params.provider.ValueSource;
 import org.openl.OpenL;
 import org.openl.binding.IBindingContext;
 import org.openl.binding.IBoundNode;
+import org.openl.binding.impl.cast.IOpenCast;
 import org.openl.engine.OpenLManager;
 import org.openl.exception.OpenLRuntimeException;
 import org.openl.message.OpenLMessage;
+import org.openl.rules.util.Maths;
 import org.openl.source.impl.StringSourceCodeModule;
 import org.openl.types.impl.CastingMethodCaller;
 import org.openl.types.impl.CompositeMethod;
+import org.openl.types.java.JavaOpenClass;
+import org.openl.types.java.JavaOpenMethod;
 
 /**
  * Checks that the constant parts of an expression are computed when the rules compile, with the result and the type
@@ -31,6 +36,24 @@ import org.openl.types.impl.CompositeMethod;
  * @author Yury Molchan
  */
 class ConstantFoldingTest {
+
+    /** A conversion as a project declares one: the engine knows nothing of what it reads or changes. */
+    private static final IOpenCast PROJECT_CAST = new IOpenCast() {
+        @Override
+        public Object convert(Object from) {
+            return from;
+        }
+
+        @Override
+        public int getDistance() {
+            return 1;
+        }
+
+        @Override
+        public boolean isImplicit() {
+            return true;
+        }
+    };
 
     private static final String HEADER = "Object main(int i, Integer n, long l, Long w, BigInteger g, BigDecimal d, "
             + "double x, Double y, String s, boolean b)";
@@ -136,7 +159,7 @@ class ConstantFoldingTest {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"i + 1", "x * 2", "s + \"a\"", "b && true", "-i", "abs(-5) + 1",
+    @ValueSource(strings = {"i + 1", "x * 2", "s + \"a\"", "b && true", "-i", "random() + 1", "abs(i) + 1", "toDate(\"2026-01-15\")",
             "new Date(0) + 1"})
     void computesNothingThatDependsOnTheCall(String expression) {
         var compiled = compile(expression);
@@ -189,6 +212,66 @@ class ConstantFoldingTest {
             call = children[i] == null ? null : callIn(children[i]);
         }
         return call;
+    }
+
+    /** A call of a pure function with constants only is computed, with the result the call gives at runtime. */
+    @ParameterizedTest
+    @CsvSource(delimiterString = " | ", textBlock = """
+            abs(-5)                       | int a = -5; abs(a)
+            abs(-5) + 1                   | int a = -5; abs(a) + 1
+            round(2.555, 2)               | double a = 2.555; round(a, 2)
+            pow(2.0, 3)                   | double a = 2.0; pow(a, 3)
+            max(3, 7)                     | int a = 3; max(a, 7)
+            x * round(1.0 / 3, 4)         | double a = 1.0; x * round(a / 3, 4)
+            toString(1234.5, "#,##0.00")  | double a = 1234.5; toString(a, "#,##0.00")
+            like("B1010", "[A-D]####")    | String a = "B1010"; like(a, "[A-D]####")
+            isEmpty("")                   | String a = ""; isEmpty(a)
+            """)
+    void computesACallOfAPureFunctionOnConstants(String constant, String computed) {
+        var compiled = compile(constant);
+        assertEquals(List.of(), compiled.messages(), constant);
+        var calls = new ArrayList<IBoundNode>();
+        collectCalls(compiled.method().getMethodBodyBoundNode(), calls);
+        assertEquals(constant.startsWith("x") ? 1 : 0, calls.size(), constant);
+        assertEquals(compile(computed).run(ARGUMENTS), compiled.run(ARGUMENTS), constant);
+    }
+
+    @Test
+    void reportsACallOfAPureFunctionThatAlwaysFails() {
+        var compiled = compile("round(2.5, 2, 99)");
+        assertEquals(1, compiled.messages().size(), () -> compiled.messages().toString());
+        assertEquals(true, compiled.messages().get(0).startsWith("The expression always fails: "));
+        assertThrows(OpenLRuntimeException.class, () -> compiled.run(ARGUMENTS));
+    }
+
+    /** The calls left to runtime, a computed one not counted: it stays under its constant for the tools only. */
+    private static void collectCalls(IBoundNode node, List<IBoundNode> calls) {
+        if (node instanceof ConstantBoundNode) {
+            return;
+        }
+        if (node instanceof MethodBoundNode) {
+            calls.add(node);
+        }
+        var children = node.getChildren();
+        for (var i = 0; children != null && i < children.length; i++) {
+            if (children[i] != null) {
+                collectCalls(children[i], calls);
+            }
+        }
+    }
+
+    /** A conversion of a project could read what changes between the runs, so its call is computed on every run. */
+    @Test
+    void computesNoCallThatConvertsAnArgumentByAConversionOfAProject() throws NoSuchMethodException {
+        var bindingContext = OpenL.getInstance().getBinder().makeBindingContext();
+        var abs = new JavaOpenMethod(Maths.class.getMethod("abs", Integer.class));
+        IBoundNode argument = new LiteralBoundNode(null, -21, JavaOpenClass.INT);
+
+        var converting = new MethodBoundNode(null, new CastingMethodCaller(abs, new IOpenCast[]{PROJECT_CAST}), argument);
+        assertSame(converting, ConstantFolding.fold(converting, bindingContext));
+
+        var plain = new MethodBoundNode(null, new CastingMethodCaller(abs, new IOpenCast[1]), argument);
+        assertEquals(21, ConstantBoundNode.valueOf(ConstantFolding.fold(plain, bindingContext)));
     }
 
     /** The joined constants fail on their own, but the author wrote no such operation: nothing is reported. */

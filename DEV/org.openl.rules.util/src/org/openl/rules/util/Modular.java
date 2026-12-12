@@ -3,6 +3,8 @@ package org.openl.rules.util;
 import java.math.BigDecimal;
 import java.math.BigInteger;
 
+import org.openl.rules.annotations.Pure;
+
 /**
  * Excel-compatible {@code MOD} (floor-mod): for finite, non-zero divisors the result has the same sign
  * as the divisor, unlike Java's {@code %} operator which takes the sign of the dividend.
@@ -38,6 +40,7 @@ import java.math.BigInteger;
  *   return r
  * }</pre>
  */
+@Pure
 public final class Modular {
 
     private Modular() {

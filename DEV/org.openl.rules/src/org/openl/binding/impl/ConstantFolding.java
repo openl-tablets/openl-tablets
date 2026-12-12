@@ -1,5 +1,6 @@
 package org.openl.binding.impl;
 
+import java.lang.reflect.Method;
 import java.math.BigDecimal;
 import java.math.BigInteger;
 import java.util.Set;
@@ -15,9 +16,10 @@ import org.jspecify.annotations.Nullable;
 import org.openl.binding.IBindingContext;
 import org.openl.binding.IBoundNode;
 import org.openl.binding.impl.cast.CastFactory;
+import org.openl.binding.impl.cast.CompiledValueCast;
 import org.openl.binding.impl.cast.IOpenCast;
 import org.openl.binding.impl.method.AOpenMethodDelegator;
-import org.openl.rules.operator.Comparison;
+import org.openl.rules.annotations.Pure;
 import org.openl.rules.operator.Operators;
 import org.openl.syntax.ISyntaxNode;
 import org.openl.types.IMethodCaller;
@@ -39,8 +41,8 @@ import org.openl.vm.SimpleRuntimeEnv;
  * type, a whole number or a {@code BigInteger} or a {@code BigDecimal}, where the order of the operations never
  * changes the result. A chain of {@code double} values, which round after every step, is left as it is.
  *
- * <p>Only the built-in operators are computed. An operator that fails on its constants, such as a division of whole
- * numbers by zero, is left to fail at runtime and reported with a warning. A result that a rule could change, such as
+ * <p>Only the operators and the functions marked with {@link Pure} are computed. One that fails on its constants,
+ * such as a remainder of a division by zero, is left to fail at runtime and reported with a warning. A result that a rule could change, such as
  * a date, is not shared between the runs, so its expression is left as it is.
  *
  * @author Yury Molchan
@@ -59,10 +61,22 @@ final class ConstantFolding {
     /**
      * Computes an operator of a built-in method when all its operands are constants.
      *
+     * <p>A call that converts an argument by a conversion of a project is not computed: such a conversion could read
+     * what changes between the runs.
+     *
      * @return the computed constant, or the given node when it is not computed
      */
     static IBoundNode fold(MethodBoundNode node, IBindingContext bindingContext) {
-        return isBuiltIn(node.getMethodCaller()) ? compute(node, bindingContext) : node;
+        var caller = node.getMethodCaller();
+        if (!isPure(caller)) {
+            return node;
+        }
+        for (var i = 0; i < node.getChildren().length; i++) {
+            if (!isSafe(conversionOf(caller, i))) {
+                return node;
+            }
+        }
+        return compute(node, bindingContext);
     }
 
     /**
@@ -166,6 +180,19 @@ final class ConstantFolding {
             return null;
         }
         return ConstantBoundNode.built(argument, value, type, bindingContext);
+    }
+
+    /** The conversion the caller does of the argument at the given position, or {@code null} when it does none. */
+    private static @Nullable IOpenCast conversionOf(IMethodCaller caller, int index) {
+        return caller instanceof CastingMethodCaller casting ? casting.getCast(index) : null;
+    }
+
+    /**
+     * Whether the conversion is known to give the same result for the same value and to change nothing: none, one of
+     * the engine or the building of a compiled value.
+     */
+    private static boolean isSafe(@Nullable IOpenCast cast) {
+        return cast == null || cast instanceof CompiledValueCast || CastFactory.isBuiltIn(cast);
     }
 
     private static String reasonOf(Throwable failure) {
@@ -317,14 +344,27 @@ final class ConstantFolding {
         return chain instanceof BinaryOpNode joined && isBuiltIn(joined.getMethodCaller()) ? chain : null;
     }
 
-    /** Whether the method is a built-in operator, which gives the same result for the same operands. */
+    /** Whether the method is a built-in operator, whose chain of constants can be joined. */
     private static boolean isBuiltIn(IMethodCaller caller) {
-        var method = AOpenMethodDelegator.unwrap(caller.getMethod());
-        if (!(method instanceof JavaOpenMethod javaMethod)) {
+        var method = javaMethodOf(caller);
+        return method != null && method.getDeclaringClass() == Operators.class;
+    }
+
+    /** Whether the method is marked as giving the same result for the same arguments. */
+    private static boolean isPure(IMethodCaller caller) {
+        var method = javaMethodOf(caller);
+        if (method == null) {
             return false;
         }
-        var declaringClass = javaMethod.getJavaMethod().getDeclaringClass();
-        return declaringClass == Operators.class || declaringClass == Comparison.class;
+        var own = method.getAnnotation(Pure.class);
+        var mark = own != null ? own : method.getDeclaringClass().getAnnotation(Pure.class);
+        return mark != null && mark.value();
+    }
+
+    /** The Java method the caller calls, or {@code null} when it calls a rule. */
+    private static @Nullable Method javaMethodOf(IMethodCaller caller) {
+        var method = AOpenMethodDelegator.unwrap(caller.getMethod());
+        return method instanceof JavaOpenMethod javaMethod ? javaMethod.getJavaMethod() : null;
     }
 
     /** A method to call and the arguments to call it with. */

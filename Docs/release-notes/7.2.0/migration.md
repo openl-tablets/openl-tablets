@@ -53,8 +53,10 @@ their own, as listed for the developers.
   `"[A-D]" + "####"` or read from a constant of a Constants table is known when the module compiles, so an invalid
   one does not compile either.
 * **An operation on constants that always fails gets a warning.** An operation whose values are all written in the
-  formula is computed when the module compiles. One that fails, such as `10 % 0`, is reported with the warning
-  `The expression always fails: / by zero` and fails when the rule runs, as before. Correct the formula.
+  formula is computed when the module compiles, and so is a call of a built-in function that depends on its
+  arguments alone, such as `round`. One that fails, such as `10 % 0`, is reported with the warning
+  `The expression always fails: / by zero` and fails when the rule runs, as before. Correct the formula. A function
+  that does more, such as `error`, is neither computed nor reported.
 
 ## Developers
 

@@ -8,6 +8,7 @@ import java.math.BigDecimal;
 import java.math.BigInteger;
 import java.math.MathContext;
 
+import org.openl.rules.annotations.Pure;
 import org.openl.rules.util.InputStatistics.InputStatsFloat;
 
 /**
@@ -23,6 +24,7 @@ import org.openl.rules.util.InputStatistics.InputStatsFloat;
  *   <li>BigInteger calculations</li>
  * </ul></p>
  */
+@Pure
 public final class Slope {
 
     /**

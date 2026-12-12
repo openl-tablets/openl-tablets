@@ -9,6 +9,7 @@ import java.math.BigDecimal;
 import java.math.BigInteger;
 import java.util.function.Function;
 
+import org.openl.rules.annotations.Pure;
 import org.openl.rules.util.Statistics.Result;
 
 /**
@@ -23,6 +24,7 @@ import org.openl.rules.util.Statistics.Result;
  *   <li>Sample (varS) - uses (n-1) as denominator, used when data represents a sample of population</li>
  * </ul></p>
  */
+@Pure
 public final class Var {
 
     /**

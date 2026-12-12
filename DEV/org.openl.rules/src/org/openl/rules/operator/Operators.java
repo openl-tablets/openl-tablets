@@ -11,6 +11,7 @@ import org.jspecify.annotations.Nullable;
 
 import org.openl.rules.annotations.IgnoreVarargsMatching;
 import org.openl.rules.annotations.Operator;
+import org.openl.rules.annotations.Pure;
 import org.openl.rules.util.DecimalArithmetic;
 import org.openl.rules.util.Maths;
 import org.openl.rules.util.Remainder;
@@ -21,6 +22,7 @@ import org.openl.rules.util.dates.DateInterval;
  */
 @IgnoreVarargsMatching
 @Operator
+@Pure
 public final class Operators {
 
     private Operators() {

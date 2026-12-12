@@ -6,11 +6,13 @@ import java.math.BigDecimal;
 import java.math.BigInteger;
 import java.math.MathContext;
 
+import org.openl.rules.annotations.Pure;
 import org.openl.rules.util.Statistics.Result;
 
 /**
  * Avg functions for different types of numbers.
  */
+@Pure
 public final class Avg {
 
     private Avg() {

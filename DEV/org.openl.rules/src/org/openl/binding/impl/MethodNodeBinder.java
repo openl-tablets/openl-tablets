@@ -146,6 +146,7 @@ public class MethodNodeBinder extends ANodeBinder {
                         .findMethodCaller(ISyntaxConstants.THIS_NAMESPACE, methodName, argumentTypes);
                 BindHelper.checkOnDeprecation(node, bindingContext, methodCaller);
                 if (methodCaller != null) {
+                    var reported = bindingContext.getErrors().length;
                     var built = CompiledArguments.build(methodCaller, children, bindingContext);
                     var builtCaller = built == children ? null
                             : callerOfBuilt(() -> bindingContext
@@ -162,7 +163,10 @@ public class MethodNodeBinder extends ANodeBinder {
                     MessageSourceResourceMethod.keepCall(node, methodCaller, children, bindingContext);
                     bindingContext.addMessages(openLMessages);
                     log(methodName, argumentTypes, "entirely appropriate by signature method");
-                    return new MethodBoundNode(node, methodCaller, children);
+                    var bound = new MethodBoundNode(node, methodCaller, children);
+                    // A call with an argument reported as not valid is not computed: its failure is known already
+                    return bindingContext.getErrors().length == reported ? ConstantFolding.fold(bound, bindingContext)
+                            : bound;
                 }
 
                 // can`t find directly the method with given name and parameters. so,

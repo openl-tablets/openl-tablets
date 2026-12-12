@@ -9,6 +9,8 @@ import java.util.function.DoubleUnaryOperator;
 
 import org.jspecify.annotations.Nullable;
 
+import org.openl.rules.annotations.Pure;
+
 /**
  * Math functions: absolute values, whole parts, roots, powers, logarithms, trigonometry and the details of
  * floating-point numbers.
@@ -24,6 +26,7 @@ import org.jspecify.annotations.Nullable;
  *
  * @author Yury Molchan
  */
+@Pure
 public final class Maths {
 
     /**
@@ -370,6 +373,7 @@ public final class Maths {
     /**
      * Returns a random number from {@code 0} inclusive to {@code 1} exclusive. Every call returns a new number.
      */
+    @Pure(false)
     public static Double random() {
         return ThreadLocalRandom.current().nextDouble();
     }

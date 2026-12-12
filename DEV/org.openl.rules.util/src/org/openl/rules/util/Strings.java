@@ -12,6 +12,8 @@ import java.util.StringJoiner;
 
 import org.jspecify.annotations.Nullable;
 
+import org.openl.rules.annotations.Pure;
+
 /**
  * A set of util methods to work with strings.
  * <p>
@@ -19,6 +21,7 @@ import org.jspecify.annotations.Nullable;
  *
  * @author Yury Molchan
  */
+@Pure
 public final class Strings {
 
     private Strings() {
