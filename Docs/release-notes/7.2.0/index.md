@@ -100,6 +100,8 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
   'new Integer[] {1, 2}'." instead of "Array has always to be initialized with a type".
 * A field named twice in a constructor call, such as new T(a = 1, a = 2), is reported as "Field 'a' is set twice."
   instead of "Field 'a' has already used."
+* The like, format, toString and toDate functions read a pattern written as text in the call once, when the module
+  compiles, instead of on every call.
 
 ### OpenL Studio
 

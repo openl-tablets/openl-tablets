@@ -2,6 +2,8 @@ package org.openl.binding.impl.method;
 
 import java.lang.reflect.Array;
 
+import lombok.Getter;
+
 import org.openl.binding.impl.cast.IOpenCast;
 import org.openl.types.IMethodCaller;
 import org.openl.util.ArrayElements;
@@ -9,6 +11,8 @@ import org.openl.vm.IRuntimeEnv;
 
 public class VarArgsOpenMethod extends AOpenMethodDelegator {
 
+    /** The position of the first of the arguments that make the array of the last parameter. */
+    @Getter
     private final int indexOfFirstVarArg;
     private final Class<?> componentVarArgClass;
     private final IOpenCast[] parameterCasts;

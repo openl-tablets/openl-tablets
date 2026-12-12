@@ -19,6 +19,15 @@ public abstract class AOpenMethodDelegator implements IOpenMethod, IMethodSignat
         this.delegate = Objects.requireNonNull(delegate, "delegate cannot be null");
     }
 
+    /** The method behind every delegator that wraps it, or the given method when no delegator wraps it. */
+    public static IOpenMethod unwrap(IOpenMethod method) {
+        var unwrapped = method;
+        while (unwrapped instanceof AOpenMethodDelegator delegator) {
+            unwrapped = delegator.getDelegate();
+        }
+        return unwrapped;
+    }
+
     @Override
     public IOpenClass getType() {
         return getDelegate().getType();

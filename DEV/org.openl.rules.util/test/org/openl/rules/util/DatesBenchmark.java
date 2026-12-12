@@ -32,6 +32,25 @@ public class DatesBenchmark {
 
     private final Date date = new Date(1_765_500_000_000L);
 
+    private final DatePattern readPattern = DatePattern.of("yyyy-MM-dd HH:mm");
+    private final DatePattern writePattern = DatePattern.of("yyyy-MM-dd");
+
+    /** A pattern written in the rules is parsed once, when they compile. */
+    @Benchmark
+    public Date readDateByCompiledPattern() {
+        return Dates.toDate("2026-12-12 10:15", readPattern);
+    }
+
+    @Benchmark
+    public String writeDateByCompiledPattern() {
+        return Dates.toString(date, writePattern);
+    }
+
+    @Benchmark
+    public String writeUsDate() {
+        return Dates.toString(date);
+    }
+
     @Benchmark
     public Date readIsoDate() {
         return Dates.toDate("2026-12-12");
@@ -44,12 +63,12 @@ public class DatesBenchmark {
 
     @Benchmark
     public Date readDateByPattern() {
-        return Dates.toDate("2026-12-12 10:15", "yyyy-MM-dd HH:mm");
+        return Dates.toDate("2026-12-12 10:15", DatePattern.of("yyyy-MM-dd HH:mm"));
     }
 
     @Benchmark
     public String writeDateByPattern() {
-        return Dates.toString(date, "yyyy-MM-dd");
+        return Dates.toString(date, DatePattern.of("yyyy-MM-dd"));
     }
 
     private final Date policyStart = new Date(1_735_700_000_000L);
