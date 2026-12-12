@@ -36,12 +36,15 @@ final class GuessedReads {
 
     /**
      * A field name as a Data, a Test or a Run table writes it: a chain of names, each with an optional index, such as
-     * {@code order.lines[0].price} or {@code _res_.$Value$Total}, and the precision a Test may add, such as
-     * {@code _res_ (2)}. A field name starts with a lower-case letter, {@code _} or {@code $}, which tells it from a
-     * title or a value such as {@code Code} or {@code A1}.
+     * {@code order.lines[0].price} or {@code _res_.$Value$Total}. A field name starts with a lower-case letter,
+     * {@code _} or {@code $}, which tells it from a title or a value such as {@code Code} or {@code A1}.
      */
     private static final Pattern FIELD = Pattern.compile(
-            "[\\p{Ll}_$][\\w$]*+(\\[[^]]*+])?+(\\.[\\p{L}_$][\\w$]*+(\\[[^]]*+])?+)*+(\\s*+\\(\\s*+-?\\d++\\s*+\\))?+",
+            "[\\p{Ll}_$][\\w$]*+(\\[[^]]*+])?+(\\.[\\p{L}_$][\\w$]*+(\\[[^]]*+])?+)*+",
+            Pattern.UNICODE_CHARACTER_CLASS);
+
+    /** The precision a Test may add after a field name, such as {@code (2)} of {@code _res_ (2)}. */
+    private static final Pattern PRECISION = Pattern.compile("\\s*+\\(\\s*+-?\\d++\\s*+\\)\\z",
             Pattern.UNICODE_CHARACTER_CLASS);
 
     /** A type as a Datatype or a Constants table writes it: a name, a package, the brackets of an array. */
@@ -170,9 +173,11 @@ final class GuessedReads {
         return StringUtils.trimToEmpty(body.getCell(column, row).getStringValue());
     }
 
-    /** Whether a text is a field name, letters of any script included. */
+    /** Whether a text is a field name, letters of any script included, with the precision a Test may add. */
     static boolean isField(String text) {
-        return FIELD.matcher(text).matches();
+        var precision = PRECISION.matcher(text);
+        var name = precision.find() ? text.substring(0, precision.start()) : text;
+        return FIELD.matcher(name).matches();
     }
 
     /** Whether a text names a type: a name starting with a capital, or a primitive type, an array of it included. */
