@@ -807,12 +807,12 @@ If table creating is enabled in Hibernate, the system creates the following tabl
 |----------------|-----------|----------------------------------------------------------------|
 | ID             | Number    | Unique ID for the request. It is a primary key for the record. |
 | INCOMINGTIME   | TIMESTAMP | Incoming request time.                                         |
-| METHOD_NAME    | Text      | Method of a service that was called.                           |
+| METHODNAME     | Text      | Method of a service that was called.                           |
 | OUTCOMINGTIME  | TIMESTAMP | Outgoing response time.                                        |
-| PUBLISHER_TYPE | Text      | Request source, such as REST service or Kafka.                 |
+| PUBLISHERTYPE  | Text      | Request source, such as REST service or Kafka.                 |
 | REQUEST        | Large text | Request body.                                                 |
 | RESPONSE       | Large text | Response body.                                                |
-| SERVICE_NAME   | Text      | Deployment service that was called.                            |
+| SERVICENAME    | Text      | Deployment service that was called.                            |
 | URL            | Text      | URL of the request.                                            |
 
 **Note:** Only methods annotated with `org.openl.rules.ruleservice.storelogdata.db.annotation.StoreLogDataToDB `are used for storing their requests and responses in a relational database. The system supports customization to use different tables for each OpenL Tablets project, use product specific table names, and configure a set of columns for tables. For more information on customization using annotations, see [Service Customization through Annotations](advanced-configuration.md#service-customization-through-annotations).
