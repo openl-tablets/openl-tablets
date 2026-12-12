@@ -9,6 +9,7 @@ import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.time.LocalDate;
+import java.time.Month;
 
 import org.apache.poi.ss.usermodel.CellType;
 import org.apache.poi.ss.usermodel.Workbook;
@@ -108,7 +109,7 @@ class FormulaWritesTest {
             quoted.setQuotePrefixed(true);
             quoted.setDataFormat(from.createDataFormat().getFormat("yyyy-mm-dd"));
             date.setCellStyle(quoted);
-            date.setCellValue(LocalDate.of(2026, 10, 30));
+            date.setCellValue(LocalDate.of(2026, Month.OCTOBER, 30));
             to.createSheet();
             var builder = new TableBuilder(grid(to), null);
 

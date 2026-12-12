@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import java.sql.Timestamp;
 import java.time.LocalDate;
+import java.time.Month;
 
 import org.junit.jupiter.api.Test;
 
@@ -29,7 +30,7 @@ class String2ConstructorConvertorTest {
     void testParseParse() {
         String2ConstructorConvertor<LocalDate> converter = new String2ConstructorConvertor<>(LocalDate.class);
         LocalDate result = converter.parse("1980-07-12", null);
-        assertEquals(LocalDate.of(1980, 7, 12), result);
+        assertEquals(LocalDate.of(1980, Month.JULY, 12), result);
     }
 
     @Test

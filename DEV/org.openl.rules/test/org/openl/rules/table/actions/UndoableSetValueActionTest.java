@@ -11,6 +11,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import java.time.LocalDate;
+import java.time.Month;
 import java.time.ZoneId;
 import java.util.Date;
 
@@ -79,7 +80,8 @@ class UndoableSetValueActionTest {
         verify(grid).setCellValue(eq(0), eq(0), valueCaptor.capture());
         var values = assertInstanceOf(Object[].class, valueCaptor.getValue());
         var date = assertInstanceOf(Date.class, values[0]);
-        assertEquals(LocalDate.of(2024, 1, 2), date.toInstant().atZone(ZoneId.systemDefault()).toLocalDate());
+        assertEquals(LocalDate.of(2024, Month.JANUARY, 2),
+                date.toInstant().atZone(ZoneId.systemDefault()).toLocalDate());
         assertNull(values[1]);
 
         var metaInfoCaptor = ArgumentCaptor.forClass(CellMetaInfo.class);
