@@ -63,7 +63,7 @@ export const Tags: React.FC = () => {
             name: tagTypeName,
             nullable: false,
             extensible: false,
-        }))
+        }), CHANGE_OPTIONS)
         setIsLoading(false)
     }
 

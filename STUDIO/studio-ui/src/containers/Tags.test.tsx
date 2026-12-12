@@ -239,6 +239,21 @@ describe('Tags', () => {
             { suppressErrorPages: true })
     })
 
+    it('creates a tag type leaving a refusal to a message over the catalog, which is read again', async () => {
+        render(<Tags />)
+        await screen.findByText('Policy')
+        mockApiCall.mockResolvedValue(undefined)
+
+        await userEvent.type(screen.getByPlaceholderText('tags:tag_input_placeholder'), 'Region{Enter}')
+
+        await waitFor(() => {
+            expect(mockApiCall.mock.calls.filter(call => call.length === 1 && call[0] === '/admin/tag-config/types'))
+                .toHaveLength(2)
+        })
+        expect(mockApiCall).toHaveBeenCalledWith('/admin/tag-config/types',
+            expect.objectContaining({ method: 'POST' }), { suppressErrorPages: true })
+    })
+
     it('adds a tag to a tag type and reads the catalog again', async () => {
         render(<Tags />)
         await screen.findByText('Policy')

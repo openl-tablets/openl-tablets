@@ -953,6 +953,8 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
   while its sub-calls were being read.
 * Fixed a trace run again from the top showing the tables as they were read in the earlier run, before the rules were
   edited.
+* Fixed a tag type that the server refuses to create replacing the whole Tags page with an error page instead of showing
+  a message over the tag types.
 
 ### OpenL Rule Services
 
