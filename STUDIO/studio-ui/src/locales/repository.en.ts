@@ -211,6 +211,7 @@ i18next.addResourceBundle('en', 'repository', {
             success: 'Project copied to "{{name}}"',
             branch_success: 'The project moved to branch "{{name}}"',
             branch_created_not_switched: 'Branch "{{name}}" was created, but the project has unsaved changes and stays on its current branch. Save or discard the changes, then switch to the new branch.',
+            branch_created_switch_failed: 'Branch "{{name}}" was created, but the project could not move to it and stays on its current branch.',
             modified_warning: 'The project has unsaved changes. The new branch starts from the last commit, and moving the project onto it discards them.',
             branch_discard_confirm_unsafe: 'I understand the consequences, move to the new branch',
         },

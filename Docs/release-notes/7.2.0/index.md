@@ -944,6 +944,8 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
   was touched next.
 * Fixed the control that removes a project role of a user or a group unreachable by keyboard and unnamed for screen
   readers.
+* Fixed Copy as a new branch refusing every retry with "branch already exists" when the branch was created but the
+  project could not move onto it; the dialog now closes and says so.
 
 ### OpenL Rule Services
 

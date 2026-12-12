@@ -271,6 +271,23 @@ describe('CopyProjectModal', () => {
         expect(props.onCopied).toHaveBeenCalled()
     })
 
+    it('closes and says the branch was created when the project cannot move onto it', async () => {
+        vi.mocked(isProjectModifiedConflict).mockReturnValue(false)
+        vi.mocked(switchProjectBranch).mockRejectedValueOnce(new Error('locked'))
+        const props = await renderModal()
+        await waitFor(() => expect(screen.getByTestId<HTMLInputElement>('copy-project-branch').value).not.toBe(''))
+
+        await userEvent.click(screen.getByTestId('copy-project-submit'))
+
+        await waitFor(() => expect(props.onClose).toHaveBeenCalledOnce())
+        expect(notification.error).toHaveBeenCalledWith({
+            title: 'browser.copy_dialog.branch_created_switch_failed:Alpha/jdoe',
+            description: 'locked',
+        })
+        expect(createProjectBranch).toHaveBeenCalledOnce()
+        expect(props.onCopied).toHaveBeenCalledOnce()
+    })
+
     describe('a project with changes not saved', () => {
         const createBranch = async () => {
             vi.mocked(isProjectModifiedConflict).mockReturnValue(true)

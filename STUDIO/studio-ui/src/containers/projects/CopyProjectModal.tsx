@@ -194,7 +194,13 @@ export const CopyProjectModal = ({ open, project, repositories, onClose, onCopie
                 setDiscardBranch(trimmed)
                 return false
             }
-            throw e
+            // The branch is there whatever stopped the move, so the dialog closes as for a copy made: a second
+            // attempt would only try to create the branch again and be refused.
+            notification.error({
+                title: t('browser.copy_dialog.branch_created_switch_failed', { name: trimmed }),
+                description: errorMessage(e),
+            })
+            return true
         }
         notification.success({ title: t('browser.copy_dialog.branch_success', { name: trimmed }) })
         return true
