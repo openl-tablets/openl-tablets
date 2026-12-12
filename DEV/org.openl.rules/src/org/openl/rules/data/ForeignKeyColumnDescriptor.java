@@ -111,47 +111,76 @@ public class ForeignKeyColumnDescriptor extends ColumnDescriptor {
 
         if (valuesHeight == 1) {
             // load array of values as comma separated parameters
-
             var src = valuesTable.getSource().getCell(0, 0).getStringValue();
-
             if (src != null) {
-                String[] tokens = ArraySplitter.split(src);
-                for (String token : tokens) {
-                    // an empty key between commas refers to nothing, as an empty row does
-                    var res = token == null ? null : getValueByForeignKeyIndex(bindingContext,
-                            foreignTable,
-                            foreignKeyIndex,
-                            foreignKeyTableAccessorChainTokens,
-                            valuesTable,
-                            token);
-
-                    addResValues(values, res);
-                }
-            }
-        } else {
-
-            for (var i = 0; i < valuesHeight; i++) {
-                // we take the appropriate cell for the current value.
-                var valueTable = valuesTable.getRow(i);
-                var value = getCellStringValue(valueTable);
-
-                if (value == null || value.isEmpty()) {
-                    values.add(null);
-                    continue;
-                }
-
-                var res = getValueByForeignKeyIndex(bindingContext,
+                addValuesOfKeys(values,
+                        ArraySplitter.split(src),
+                        valuesTable,
+                        bindingContext,
                         foreignTable,
                         foreignKeyIndex,
-                        foreignKeyTableAccessorChainTokens,
-                        valueTable,
-                        value);
-
-                addResValues(values, res);
+                        foreignKeyTableAccessorChainTokens);
+            }
+        } else {
+            for (var i = 0; i < valuesHeight; i++) {
+                // we take the appropriate cell for the current value.
+                addValueOfRow(values,
+                        valuesTable.getRow(i),
+                        bindingContext,
+                        foreignTable,
+                        foreignKeyIndex,
+                        foreignKeyTableAccessorChainTokens);
             }
         }
 
         return values;
+    }
+
+    /**
+     * Adds the values the comma separated keys of a cell refer to.
+     */
+    private void addValuesOfKeys(ArrayList<Object> values,
+                                 String[] tokens,
+                                 ILogicalTable valuesTable,
+                                 IBindingContext bindingContext,
+                                 ITable foreignTable,
+                                 int foreignKeyIndex,
+                                 IdentifierNode[] foreignKeyTableAccessorChainTokens) throws SyntaxNodeException {
+        for (String token : tokens) {
+            // an empty key between commas refers to nothing, as an empty row does
+            var res = token == null ? null : getValueByForeignKeyIndex(bindingContext,
+                    foreignTable,
+                    foreignKeyIndex,
+                    foreignKeyTableAccessorChainTokens,
+                    valuesTable,
+                    token);
+
+            addResValues(values, res);
+        }
+    }
+
+    /**
+     * Adds the value the key of a row refers to, or {@code null} for an empty row.
+     */
+    private void addValueOfRow(ArrayList<Object> values,
+                               ILogicalTable valueTable,
+                               IBindingContext bindingContext,
+                               ITable foreignTable,
+                               int foreignKeyIndex,
+                               IdentifierNode[] foreignKeyTableAccessorChainTokens) throws SyntaxNodeException {
+        var value = getCellStringValue(valueTable);
+        if (value == null || value.isEmpty()) {
+            values.add(null);
+            return;
+        }
+        var res = getValueByForeignKeyIndex(bindingContext,
+                foreignTable,
+                foreignKeyIndex,
+                foreignKeyTableAccessorChainTokens,
+                valueTable,
+                value);
+
+        addResValues(values, res);
     }
 
     private void addResValues(ArrayList<Object> values, Object res) {

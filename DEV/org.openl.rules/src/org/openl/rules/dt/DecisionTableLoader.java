@@ -436,6 +436,33 @@ public class DecisionTableLoader {
         }
     }
 
+    /**
+     * Converts a lookup decision table, which has horizontal conditions, to the table of rules.
+     */
+    private ILogicalTable convertLookupTable(TableSyntaxNode tableSyntaxNode,
+                                             DecisionTable decisionTable,
+                                             ILogicalTable toParse,
+                                             TableStructure tableStructure,
+                                             int nHConditions,
+                                             int nVConditions,
+                                             boolean transpose) throws SyntaxNodeException {
+        try {
+            DecisionTableLookupConvertor dtlc = new DecisionTableLookupConvertor(
+                    !DecisionTableHelper.isSmart(tableSyntaxNode) && !DecisionTableHelper.isSimple(tableSyntaxNode),
+                    returnsArray(decisionTable));
+            IGridTable convertedTable = dtlc.convertTable(toParse);
+            tableStructure.info = new DTInfo(nHConditions, nVConditions, dtlc.getScale(), transpose);
+            return LogicalTableHelper.logicalTable(convertedTable);
+        } catch (SyntaxNodeException e) {
+            // Already points to the cell at fault.
+            throw e;
+        } catch (OpenLCompilationException e) {
+            throw SyntaxNodeExceptionUtils.createError(e, tableSyntaxNode);
+        } catch (Exception e) {
+            throw SyntaxNodeExceptionUtils.createError("Cannot convert table.", e, tableSyntaxNode);
+        }
+    }
+
     private TableStructure loadTableStructure(TableSyntaxNode tableSyntaxNode,
                                               DecisionTable decisionTable,
                                               boolean transpose,
@@ -474,22 +501,13 @@ public class DecisionTableLoader {
         int nVConditions = DecisionTableHelper.countVConditionsByHeaders(toParse);
         TableStructure tableStructure = new TableStructure();
         if (nHConditions > 0 && height > IDecisionTableConstants.SERVICE_COLUMNS_NUMBER) {
-            try {
-                DecisionTableLookupConvertor dtlc = new DecisionTableLookupConvertor(
-                        !DecisionTableHelper.isSmart(tableSyntaxNode)
-                                && !DecisionTableHelper.isSimple(tableSyntaxNode),
-                        returnsArray(decisionTable));
-                IGridTable convertedTable = dtlc.convertTable(toParse);
-                toParse = LogicalTableHelper.logicalTable(convertedTable);
-                tableStructure.info = new DTInfo(nHConditions, nVConditions, dtlc.getScale(), transpose);
-            } catch (SyntaxNodeException e) {
-                // Already points to the cell at fault.
-                throw e;
-            } catch (OpenLCompilationException e) {
-                throw SyntaxNodeExceptionUtils.createError(e, tableSyntaxNode);
-            } catch (Exception e) {
-                throw SyntaxNodeExceptionUtils.createError("Cannot convert table.", e, tableSyntaxNode);
-            }
+            toParse = convertLookupTable(tableSyntaxNode,
+                    decisionTable,
+                    toParse,
+                    tableStructure,
+                    nHConditions,
+                    nVConditions,
+                    transpose);
         }
         toParse = toParse.transpose();
 

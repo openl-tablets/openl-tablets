@@ -612,7 +612,7 @@ public final class TableIds {
             case GENERATED -> nameOf(rest);
             case TYPE -> words.length > 0 ? StringUtils.trimToNull(words[0].split("<", 2)[0]) : null;
             case DATA -> words.length > 1 ? words[1] : null;
-            case TEST, RUN -> words.length > 1 ? words[1] : words.length > 0 ? words[0] : null;
+            case TEST, RUN -> testedOf(words);
             case TABLE_PART -> words.length > 2 ? words[0] + "#" + words[2] : null;
             case PROPERTIES -> scopeOf(table);
             case OTHER -> normalized(header);
@@ -628,6 +628,14 @@ public final class TableIds {
             space++;
         }
         return header.substring(space).trim();
+    }
+
+    /** The name of a Test or Run table: the word after the tested method, or else the name of the method. */
+    private static @Nullable String testedOf(String[] words) {
+        if (words.length > 1) {
+            return words[1];
+        }
+        return words.length > 0 ? words[0] : null;
     }
 
     /** The name of a method: the word before its parameters, or its last word when it has none. */
