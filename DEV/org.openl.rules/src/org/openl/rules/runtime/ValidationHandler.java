@@ -8,6 +8,7 @@ import org.jspecify.annotations.Nullable;
 
 import org.openl.binding.exception.AmbiguousFieldException;
 import org.openl.binding.impl.cast.OutsideOfValidDomainException;
+import org.openl.rules.lang.xls.binding.XlsModuleOpenClass;
 import org.openl.rules.lang.xls.types.DatatypeOpenClass;
 import org.openl.types.IMethodSignature;
 import org.openl.types.IOpenClass;
@@ -54,7 +55,7 @@ public final class ValidationHandler {
                                    @Nullable IOpenClass module,
                                    @Nullable Object obj,
                                    IOpenClass type) {
-        if (obj != null && mayHoldVocabulary(type)) {
+        if (obj != null && mayHoldVocabulary(module, type)) {
             if (type.isArray()) {
                 doValidateArray(env, module, obj, type);
             } else if (type instanceof DomainOpenClass aliasType) {
@@ -89,7 +90,7 @@ public final class ValidationHandler {
                 ? null
                 : JavaOpenClass.getOpenClass(obj.getClass());
         for (IOpenField openField : actualType.getFields()) {
-            var reader = readerOf(beanClass, openField);
+            var reader = readerOf(module, beanClass, openField);
             if (reader != null) {
                 doValidate(env, module, reader.get(obj, env), openField.getType());
             }
@@ -99,12 +100,16 @@ public final class ValidationHandler {
     /**
      * Whether a value of the type may have a vocabulary to check: a value of a vocabulary or of a datatype, or an
      * array of them. A value of any other type, an array of numbers included, is not looked into.
+     *
+     * <p>A module that runs the rule knows more: a datatype that reaches no vocabulary through its fields and the
+     * datatypes that extend it is not looked into either.
      */
-    private static boolean mayHoldVocabulary(IOpenClass type) {
-        var elementType = type;
-        while (elementType.isArray()) {
-            elementType = elementType.getComponentClass();
+    private static boolean mayHoldVocabulary(@Nullable IOpenClass module, IOpenClass type) {
+        var known = module instanceof XlsModuleOpenClass rules ? rules.getVocabularyTypes() : null;
+        if (known != null) {
+            return known.mayHold(type);
         }
+        var elementType = VocabularyTypes.elementOf(type);
         return elementType instanceof DomainOpenClass || elementType instanceof DatatypeOpenClass;
     }
 
@@ -140,8 +145,10 @@ public final class ValidationHandler {
      * The field that reads the value of a datatype field: the field itself, or the property of a bean from another
      * class loader. A field whose value has no vocabulary to check has none.
      */
-    private static @Nullable IOpenField readerOf(@Nullable IOpenClass beanClass, IOpenField field) {
-        if (!mayHoldVocabulary(field.getType())) {
+    private static @Nullable IOpenField readerOf(@Nullable IOpenClass module,
+                                                 @Nullable IOpenClass beanClass,
+                                                 IOpenField field) {
+        if (!mayHoldVocabulary(module, field.getType())) {
             return null;
         }
         return beanClass == null ? field : beanField(beanClass, field.getName());

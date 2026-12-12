@@ -22,6 +22,8 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
 * Decision tables run faster: reading a field of a rule row no longer copies all the fields of the row.
 * Rules with many versions overloaded by business dimension properties compile faster.
 * Rules taking large datatypes or arrays of numbers start faster on every call.
+* A rule taking datatypes starts faster on every call in a project where they hold no vocabulary value: the
+  arguments are no longer looked through for such values.
 * A rule called through the Java interface of a project starts faster on every call.
 * Rules read and write the fields of Java classes several times faster.
 * Decision tables run faster: a call no longer collects the fired rules into a list of objects, and a condition creates
