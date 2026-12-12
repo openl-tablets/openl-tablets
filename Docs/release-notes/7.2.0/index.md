@@ -62,6 +62,8 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
 * Reading numbers written as text in cells, such as 1,500 or 17.5%, takes less time.
 * A compiled project whose Data tables share a workbook with large tables takes less memory.
 * A compiled project with decision tables takes less memory.
+* A compiled project no longer keeps the bytecode of the classes generated for its Datatype tables and for the
+  results of its Spreadsheet tables: about 6 KB for a Datatype of 20 fields and 11 KB for a Spreadsheet of 50 steps.
 * A compiled project with Spreadsheet tables takes less memory in OpenL Rule Services: a formula no longer keeps the
   text and the place of its cell. An error of a formula at run time names no cell there.
 * A workbook of many sheets and texts is read faster when a project is compiled.

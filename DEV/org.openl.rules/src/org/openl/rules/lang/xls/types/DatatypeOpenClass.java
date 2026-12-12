@@ -19,6 +19,7 @@ import java.util.concurrent.atomic.AtomicReference;
 
 import lombok.Getter;
 import lombok.Setter;
+import org.jspecify.annotations.Nullable;
 
 import org.openl.base.INamedThing;
 import org.openl.binding.exception.DuplicatedFieldException;
@@ -64,9 +65,14 @@ public class DatatypeOpenClass extends ADynamicClass implements BelongsToModuleO
     @Setter
     private TableSyntaxNode tableSyntaxNode;
 
+    /**
+     * The bytecode of the class generated for the datatype. It is kept only when the project is compiled with
+     * {@link org.openl.engine.OpenLSystemProperties#GENERATED_BYTECODE_KEPT}; {@code null} otherwise and for a
+     * datatype whose class comes from the class path.
+     */
     @Getter
     @Setter
-    private byte[] bytecode;
+    private byte @Nullable [] bytecode;
 
     @Getter
     @Setter

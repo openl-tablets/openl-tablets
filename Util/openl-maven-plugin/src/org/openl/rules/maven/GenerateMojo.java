@@ -10,6 +10,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
@@ -35,6 +36,7 @@ import org.openl.OpenClassUtil;
 import org.openl.dependency.CompiledDependency;
 import org.openl.dependency.DependencyType;
 import org.openl.dependency.ResolvedDependency;
+import org.openl.engine.OpenLSystemProperties;
 import org.openl.exception.OpenLCompilationException;
 import org.openl.rules.calc.CustomSpreadsheetResultOpenClass;
 import org.openl.rules.calc.SpreadsheetResultOpenClass;
@@ -126,8 +128,14 @@ public final class GenerateMojo extends BaseOpenLMojo {
         try {
             classLoader = composeClassLoader();
 
+            // The classes generated for the types are written to files below, so their bytecode is kept
+            var parameters = new HashMap<String, Object>();
+            if (externalParameters != null) {
+                parameters.putAll(externalParameters);
+            }
+            parameters.put(OpenLSystemProperties.GENERATED_BYTECODE_KEPT, true);
             SimpleProjectEngineFactory<?> factory = engineFactory(sourcePath, hasDependencies, classLoader, true,
-                    externalParameters).build();
+                    parameters).build();
 
             CompiledOpenClass compiledOpenClass;
             // TODO Support project name

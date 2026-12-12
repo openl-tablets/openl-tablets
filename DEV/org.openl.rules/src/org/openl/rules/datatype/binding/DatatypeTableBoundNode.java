@@ -39,6 +39,7 @@ import org.openl.binding.impl.module.ContextPropertyBinderUtils;
 import org.openl.binding.impl.module.ModuleOpenClass;
 import org.openl.classloader.OpenLClassLoader;
 import org.openl.engine.OpenLManager;
+import org.openl.engine.OpenLSystemProperties;
 import org.openl.gen.ByteCodeGenerationException;
 import org.openl.gen.FieldDescription;
 import org.openl.gen.TypeDescription;
@@ -261,7 +262,9 @@ public class DatatypeTableBoundNode implements IMemberBoundNode {
             try {
                 final var byteCode = buildByteCodeForDatatype(fields);
                 classLoader.addGeneratedClass(datatypeClassName, byteCode);
-                dataType.setBytecode(byteCode);
+                if (OpenLSystemProperties.isGeneratedBytecodeKept(bindingContext.getExternalParams())) {
+                    dataType.setBytecode(byteCode);
+                }
                 byteCodeReadyToLoad = true;
                 log.debug("Class '{}' is generated and loaded to classloader.", datatypeClassName);
             } catch (ByteCodeGenerationException e1) {
