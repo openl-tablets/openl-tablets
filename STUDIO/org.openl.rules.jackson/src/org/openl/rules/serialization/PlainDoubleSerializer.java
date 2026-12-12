@@ -1,7 +1,6 @@
 package org.openl.rules.serialization;
 
 import java.io.IOException;
-import java.math.BigDecimal;
 
 import com.fasterxml.jackson.core.JsonGenerator;
 import com.fasterxml.jackson.core.JsonToken;
@@ -25,8 +24,7 @@ class PlainDoubleSerializer extends NumberSerializers.DoubleSerializer {
     public void serialize(Object value, JsonGenerator gen, SerializerProvider serializers) throws IOException {
         var number = (Double) value;
         if (Double.isFinite(number)) {
-            // Serialize Float without scientific notation
-            gen.writeNumber(new BigDecimal(value.toString()).toPlainString());
+            gen.writeNumber(PlainNumbers.plain(value.toString()));
         } else {
             gen.writeNumber(number);
         }
