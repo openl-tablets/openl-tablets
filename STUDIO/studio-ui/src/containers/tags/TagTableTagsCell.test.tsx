@@ -61,6 +61,23 @@ describe('TagTableTagsCell', () => {
         expect(screen.queryByRole('textbox')).not.toBeInTheDocument()
     })
 
+    it('adds and renames a value from the keyboard', async () => {
+        const props = actions()
+        render(<TagTableTagsCell {...props} tags={[tag(1, 'A')]} tagTypeId={7} />)
+
+        screen.getByRole('button', { name: /tags:add_tag/ }).focus()
+        await userEvent.keyboard('{Enter}')
+        await userEvent.type(screen.getByRole('textbox'), 'Auto{Enter}')
+        screen.getByRole('button', { name: 'A' }).focus()
+        await userEvent.keyboard('{Enter}')
+        const field = await screen.findByRole('textbox')
+        await userEvent.clear(field)
+        await userEvent.type(field, 'B{Enter}')
+
+        expect(props.createTag).toHaveBeenCalledExactlyOnceWith('Auto', 7)
+        expect(props.updateTag).toHaveBeenCalledExactlyOnceWith(tag(1, 'B'))
+    })
+
     it('sends a value without the spaces typed around it, which the server refuses in a name', async () => {
         const props = actions()
         render(<TagTableTagsCell {...props} tags={[tag(1, 'A')]} tagTypeId={7} />)
@@ -83,7 +100,7 @@ describe('TagTableTagsCell', () => {
         render(<TagTableTagsCell {...props} tags={[tag(1, 'A'), tag(2, 'B')]} tagTypeId={7} />)
 
         // The close control is named by the locale of Ant Design.
-        await userEvent.click(within(screen.getByText('B').parentElement!).getByRole('button'))
+        await userEvent.click(within(screen.getByText('B').parentElement!).getByRole('button', { name: /close/i }))
 
         expect(props.deleteTag).toHaveBeenCalledExactlyOnceWith(tag(2, 'B'))
     })

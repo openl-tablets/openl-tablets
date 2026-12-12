@@ -230,7 +230,7 @@ describe('Tags', () => {
         mockApiCall.mockResolvedValue(undefined)
 
         // The close control of the tag, named by the locale of Ant Design
-        await userEvent.click(within(screen.getByText('Policy').parentElement!).getByRole('button'))
+        await userEvent.click(within(screen.getByText('Policy').parentElement!).getByRole('button', { name: /close/i }))
 
         await waitFor(() => {
             expect(mockApiCall.mock.calls.filter(([url]) => url === '/admin/tag-config/types')).toHaveLength(2)

@@ -44,7 +44,7 @@ To create project tags, proceed as follows:
 
     *Adding tag values*
 
-7.  To edit a tag value, double-click the tag, modify the value, and press **Enter** or click outside the field.
+7.  To edit a tag value, double-click the tag, or move the focus to it and press **Enter**, modify the value, and press **Enter** or click outside the field.
 
 8.  To delete a tag value, click the delete icon next to the tag name.
 

@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react'
 import { Input, InputRef, Space, Tag as AntTag, Tooltip } from 'antd'
 import { PlusOutlined } from '@ant-design/icons'
 import { useTranslation } from 'react-i18next'
+import { onActivate } from '../../utils/keyboardActivate'
 
 export interface Tag {
     id: number;
@@ -118,12 +119,19 @@ export const TagTableTagsCell: React.FC<TagListProps> = ({ tags, tagTypeId, crea
                         onClose={() => handleClose(tag.id)}
                         style={{ userSelect: 'none', cursor: 'text' }}
                     >
+                        {/* Renamed by a double click, or by Enter or Space once the name has the focus. */}
                         <span
+                            role="button"
+                            tabIndex={0}
                             onDoubleClick={(e) => {
                                 setEditedTagId(tag.id)
                                 setEditInputValue(tag.name)
                                 e.preventDefault()
                             }}
+                            onKeyDown={onActivate(() => {
+                                setEditedTagId(tag.id)
+                                setEditInputValue(tag.name)
+                            })}
                         >
                             {isLongTag ? `${tag.name.slice(0, 20)}...` : tag.name}
                         </span>
@@ -149,7 +157,14 @@ export const TagTableTagsCell: React.FC<TagListProps> = ({ tags, tagTypeId, crea
                     value={inputValue}
                 />
             ) : (
-                <AntTag icon={<PlusOutlined />} onClick={showInput} style={tagPlusStyle}>
+                <AntTag
+                    icon={<PlusOutlined />}
+                    onClick={showInput}
+                    onKeyDown={onActivate(showInput)}
+                    role="button"
+                    style={tagPlusStyle}
+                    tabIndex={0}
+                >
                     {t('tags:add_tag')}
                 </AntTag>
             )}
