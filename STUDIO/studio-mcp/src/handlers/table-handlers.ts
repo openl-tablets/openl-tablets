@@ -111,8 +111,10 @@ function tableNames(page: Types.TableMetadata[], ofDependency: (table: Types.Tab
             .map(([key, value]) => `${key}=${cellText(value)}`).join('; ')
         return tableLabel(table.name ?? table.id, table.id, dimensions, ofDependency(table) ? ['project', table.project, table.projectId].filter(Boolean).join(' ') : undefined)
     }
-    const kindLine = ([kind, tables]: [string | undefined, Types.TableMetadata[]]): string =>
-        `${kind ? `${kind}: ` : ''}${tables.map(label).join(', ')}`
+    const kindLine = ([kind, tables]: [string | undefined, Types.TableMetadata[]]): string => {
+        const prefix = kind ? `${kind}: ` : ''
+        return `${prefix}${tables.map(label).join(', ')}`
+    }
     return (tables) => Array.from(Map.groupBy(tables, (table) => table.kind), kindLine).join('\n')
 }
 

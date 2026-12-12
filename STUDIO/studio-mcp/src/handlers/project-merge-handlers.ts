@@ -194,7 +194,9 @@ async function unmergedRevisions(
     const lines = unmerged.map((revision) => {
         const author = authorOf(revision)
         const comment = headlineOf(revision)
-        return `\n- ${revision.revisionNo} ${revision.createdAt}${author ? ` ${author}` : ''}${comment ? `: ${comment}` : ''}`
+        const by = author ? ` ${author}` : ''
+        const headline = comment ? `: ${comment}` : ''
+        return `\n- ${revision.revisionNo} ${revision.createdAt}${by}${headline}`
     })
     // A full page the base branch holds none of may go on past it
     const more = unmerged.length === UNMERGED_SHOWN

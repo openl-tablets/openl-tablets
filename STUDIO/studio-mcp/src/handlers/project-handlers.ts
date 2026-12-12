@@ -140,7 +140,8 @@ function placeOf(location: Record<string, unknown> | undefined): string {
         return localizationPlaceOf(location)
     }
     const { project, id, name, cell, module } = (location ?? {}) as Record<string, string | undefined>
-    const table = id === undefined ? '' : `${tableLabel(name ?? id, id)}${cell === undefined ? '' : ` ${cell}`}`
+    const at = cell === undefined ? '' : ` ${cell}`
+    const table = id === undefined ? '' : `${tableLabel(name ?? id, id)}${at}`
     const place = table || (module === undefined ? '' : `module ${module}`)
     return project === undefined ? place : `${project}: ${place}`
 }
@@ -213,13 +214,16 @@ function localizationAction({ action, key, language, value, values }: schemas.Lo
 /** A compile message on one line: `ERROR RateCalc (T1) B2: Need to close '(' (+2 more)`. */
 function messageLine({ severity, summary, location, more }: AnsweredMessage): string {
     const place = placeOf(location)
-    return `${severity ?? 'INFO'}${place ? ` ${place}` : ''}: ${summary ?? ''}${more ? ` (+${more} more)` : ''}`
+    const at = place ? ` ${place}` : ''
+    const others = more ? ` (+${more} more)` : ''
+    return `${severity ?? 'INFO'}${at}: ${summary ?? ''}${others}`
 }
 
 /** A file changed since the last save on one line, with the tables a changed workbook holds otherwise. */
 function changeLine({ path, type, tables }: Types.FileChange): string {
     const changed = (tables ?? []).map(({ sheet, table, status }) => `${[sheet, table].filter(Boolean).join('/')} ${status ?? ''}`.trim())
-    return `- ${path} ${type}${changed.length ? `: ${changed.join(', ')}` : ''}`
+    const changes = changed.length ? `: ${changed.join(', ')}` : ''
+    return `- ${path} ${type}${changes}`
 }
 
 /**
@@ -242,9 +246,10 @@ function statusText(status: ProjectStatus, messages: AnsweredMessage[], note: st
         revision && `Revision: ${revision}.`,
         (modifiedBy || modifiedAt) && `Last change: ${[modifiedBy, modifiedAt].filter(Boolean).join(', ')}.`,
     ].filter(Boolean).join(' ')
+    const countsText = counts.length ? `; ${counts.join('; ')}` : ''
     return fitLines({
         head: [
-            `Compile state: ${compileState}${counts.length ? `; ${counts.join('; ')}` : ''}.`,
+            `Compile state: ${compileState}${countsText}.`,
             ...(version ? [version] : []),
             ...(pendingChanges?.files.length
                 ? [

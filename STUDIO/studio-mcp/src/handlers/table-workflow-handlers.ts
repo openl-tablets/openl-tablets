@@ -70,7 +70,8 @@ function graphText(nodes: Types.TableNodeView[]): string {
             node.fields?.length && `fields: ${node.fields.map(fieldText).join(', ')}`,
             node.vocabulary && vocabularyText(node.vocabulary),
         ].filter(Boolean)
-        return `${tableLabel(node.name ?? node.id, node.kind, node.id)}${parts.length ? ` ${parts.join('; ')}` : ''}`
+        const details = parts.length ? ` ${parts.join('; ')}` : ''
+        return `${tableLabel(node.name ?? node.id, node.kind, node.id)}${details}`
     })
     return fitLines({
         head: [`${formatCount(nodes.length, 'table')}.`],

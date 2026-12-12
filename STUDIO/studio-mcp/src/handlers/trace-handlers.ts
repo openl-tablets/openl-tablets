@@ -245,7 +245,8 @@ function stepLine(step: Types.StepValueView): string {
         step.durationMillis === undefined ? undefined : millis(step.durationMillis)
     ].filter(Boolean).join(' ')
     const value = step.value ? ` = ${valueText(step.value)}` : ''
-    return `${head}${value}${step.childrenTotal ? `, ${formatCount(step.childrenTotal, 'call')}` : ''}`
+    const calls = step.childrenTotal ? `, ${formatCount(step.childrenTotal, 'call')}` : ''
+    return `${head}${value}${calls}`
 }
 
 /** The version a dispatcher chose, when it had several to choose from. */
@@ -301,10 +302,12 @@ function stackText(stack: Types.DebugStackView & { variables?: Partial<Types.Deb
     const { status, frames, error, tree, profile, variables } = stack
     const active = frames.find((frame) => frame.active) ?? frames.at(-1)
     const where = error ? [error.table, error.location].filter(Boolean).join(', ') : ''
+    const errorLine = error
+        && [`Error: ${error.summary}`, where && ` (${where})`, error.detail && `: ${error.detail}`].filter(Boolean).join('')
     return fitLines({
         head: [
             `Status: ${status}.`,
-            ...(error ? [`Error: ${error.summary}${where ? ` (${where})` : ''}${error.detail ? `: ${error.detail}` : ''}`] : []),
+            ...(errorLine ? [errorLine] : []),
             ...(frames.length ? ['', 'Frames, from the root:', ...frames.map(frameLine)] : []),
             ...(profile ? profileLines(profile) : []),
             ...(tree ? ['', treeLine(tree)] : []),
