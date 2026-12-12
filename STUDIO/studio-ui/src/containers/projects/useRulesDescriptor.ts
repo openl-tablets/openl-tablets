@@ -207,13 +207,16 @@ export const useRulesDescriptor = (project: Project, reloadToken: number | undef
      *
      * Only a file the draft still names is written: a later pick replaced it, and writing it anyway would
      * leave the project with a specification nothing refers to.
+     *
+     * The picked file replaces a project file of the same name: an updated specification is picked under the name
+     * it has, and a save tried again writes it again.
      */
     const writeStagedUpload = async (): Promise<boolean> => {
         if (stagedUpload === null || draft.openapi?.path !== stagedUpload.name) {
             return true
         }
         try {
-            await uploadFile(project.id, '', stagedUpload, stagedUpload.name)
+            await uploadFile(project.id, '', stagedUpload, stagedUpload.name, true)
             return true
         } catch (e) {
             notification.error({ title: t('browser.overview.openapi_upload_failed'), description: errorMessage(e) })

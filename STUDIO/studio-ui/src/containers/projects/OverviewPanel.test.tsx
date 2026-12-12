@@ -850,7 +850,8 @@ describe('OverviewPanel', () => {
         await user.upload(fileInput(), spec)
         await user.click(screen.getByTestId('overview-save'))
 
-        await waitFor(() => expect(uploadFile).toHaveBeenCalledWith('p1', '', spec, 'spec.json'))
+        // A file of that name in the project is replaced: the picked one is what the descriptor names.
+        await waitFor(() => expect(uploadFile).toHaveBeenCalledWith('p1', '', spec, 'spec.json', true))
         const saved = vi.mocked(writeRootFile).mock.calls.at(-1)![2]
         expect(saved).toContain('<path>spec.json</path>')
     })

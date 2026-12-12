@@ -227,6 +227,14 @@ describe('files service', () => {
         expect((request?.body as FormData).getAll('file')).toHaveLength(1)
     })
 
+    it('uploads a file over the one of the same name when asked to', async () => {
+        vi.mocked(apiCall).mockResolvedValue(undefined)
+
+        await uploadFile('project', '', new File(['data'], 'openapi.yaml'), 'openapi.yaml', true)
+
+        expect(vi.mocked(apiCall).mock.calls[0]![0]).toBe('/projects/project/files/?conflictPolicy=OVERWRITE')
+    })
+
     it('replaces a file in place with an uploaded one', async () => {
         vi.mocked(apiCall).mockResolvedValue(undefined)
         const file = new File(['data'], 'Main.xlsx')

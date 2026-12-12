@@ -197,9 +197,17 @@ export function downloadFolder(projectId: string, path: string): void {
 /**
  * Upload a file into a project folder (empty path targets the project root) under the given name. The
  * backend enforces the WRITE/CREATE grant.
+ *
+ * A file of that name already in the folder is replaced when `replace` is set; otherwise the upload is refused.
  */
-export async function uploadFile(projectId: string, targetPath: string, file: File, name: string): Promise<void> {
-    await upload(projectId, targetPath, [{ file, name }])
+export async function uploadFile(
+    projectId: string,
+    targetPath: string,
+    file: File,
+    name: string,
+    replace = false
+): Promise<void> {
+    await upload(projectId, targetPath, [{ file, name }], replace ? '?conflictPolicy=OVERWRITE' : '')
 }
 
 /** Upload files into a project folder, each under its own name. */
@@ -210,10 +218,11 @@ export async function uploadFiles(projectId: string, targetPath: string, files: 
 async function upload(
     projectId: string,
     targetPath: string,
-    entries: Array<{ file: File, name: string }>
+    entries: Array<{ file: File, name: string }>,
+    query = ''
 ): Promise<void> {
     const form = new FormData()
     // The third argument is the name the file lands under, which the user may have changed.
     entries.forEach(entry => form.append('file', entry.file, entry.name))
-    await apiCall(fileUrl(projectId, targetPath), { method: 'POST', body: form }, LOCAL_LOAD_API_OPTIONS)
+    await apiCall(`${fileUrl(projectId, targetPath)}${query}`, { method: 'POST', body: form }, LOCAL_LOAD_API_OPTIONS)
 }
