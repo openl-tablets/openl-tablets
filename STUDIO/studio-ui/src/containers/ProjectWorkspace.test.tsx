@@ -983,7 +983,8 @@ describe('ProjectWorkspace', () => {
         }) as never)
         await renderWorkspace()
 
-        expect([...lastRail().currentFileChanges ?? []]).toEqual([['rules/Main.xlsx', 'modified']])
+        // The page reports to the tree in an effect, which may run after the page is drawn.
+        await waitFor(() => expect([...lastRail().currentFileChanges ?? []]).toEqual([['rules/Main.xlsx', 'modified']]))
     })
 
     it('shows an error state and does not loop when file loading fails', async () => {
