@@ -1172,6 +1172,8 @@ public class GitRepository implements BranchRepository, IgnoringRepository, Clos
     }
 
     /** The head of the branch of this repository and the one the fetch advertised for it, when they differ. */
+    // A branch is configured by an administrator or checked by isValidRefName in forBranch; taint analysis misses it.
+    @SuppressWarnings({"javasecurity:S2083", "javasecurity:S6549"})
     private @Nullable Heads differingHeads(FetchResult fetchResult) throws IOException {
         var advertisedRef = fetchResult.getAdvertisedRef(Constants.R_HEADS + branch);
         var localRef = git().getRepository().findRef(branch);

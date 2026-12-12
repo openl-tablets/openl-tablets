@@ -18,6 +18,9 @@ import org.openl.util.HashingUtils;
 
 class GitRootFactory {
 
+    // An administrator configures the URI and the folder; a remote one is cloned into a hash-named folder inside it.
+    // Taint analysis misses both.
+    @SuppressWarnings({"javasecurity:S2083", "javasecurity:S6549"})
     public GitRoot create(String repositoryId, String uri, String localRepositoriesFolder) throws IOException {
         var repositoryUri = getUri(uri);
         var remote = repositoryUri.isRemote();
