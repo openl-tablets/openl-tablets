@@ -448,4 +448,6 @@ description all change the ITEST goldens (`ITEST/itest.studio/simple/test-resour
 `***`, so externalizing a literal to a same-text key does **not** move the golden — but enum arrays, `required`, and the
 presence of a `description` key do. Rebuild the webapp
 (`./mvnw -o clean install -DskipTests -pl STUDIO/studio-backend`), then run the capture-and-verify cycle
-(`WebStudioTest#simple+multi`, toggling `HttpClient.writeBodyTo`).
+(`WebStudioTest#simple+multi`, with a temporary call of `response.writeBodyTo(responseFile)` after `HttpData.send` in
+`HttpClient` for the `/openapi.` requests, which rewrites their golden with the masked body; drop the call before the
+commit).
