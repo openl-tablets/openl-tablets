@@ -225,6 +225,7 @@ export const MarkedTextField: React.FC<MarkedTextFieldProps> = ({
             onInput={changed}
             onKeyDown={keys}
             role="textbox"
+            tabIndex={0}
             onPaste={event => {
                 event.preventDefault()
                 insertText(event.clipboardData.getData('text/plain'))

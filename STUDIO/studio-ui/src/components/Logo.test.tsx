@@ -21,4 +21,10 @@ describe('Logo', () => {
         expect(container.querySelector('svg')).toHaveAttribute('width', '72')
         expect(container.querySelector('svg')).toHaveAttribute('height', '72')
     })
+
+    it('is hidden from assistive technology, as a decoration beside the name of the application', () => {
+        const { container } = render(<Logo />)
+
+        expect(container.querySelector('svg')).toHaveAttribute('aria-hidden', 'true')
+    })
 })
