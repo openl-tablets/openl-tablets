@@ -2,7 +2,6 @@ package org.openl.rules.dt.index;
 
 import java.util.Arrays;
 import java.util.BitSet;
-import java.util.Collections;
 import java.util.List;
 import java.util.function.Function;
 
@@ -28,7 +27,10 @@ public class RangeAscIndex extends ARuleIndexV2 {
     /** How many words of bits per rule of the index the kept rules may take. */
     private static final int KEPT_WORDS_PER_RULE = 4;
 
-    private final List<IndexNode> index;
+    /** The rules of every bound, bound after bound in the order of the bounds. */
+    private final int[] boundRules;
+    /** Where the rules of each bound start in {@link #boundRules}; the last entry is the end of the last bound. */
+    private final int[] boundStarts;
     private final Function<Object, IndexNode> toIndexNode;
     /** The bounds of the index, in their order. */
     private final Comparable<Object>[] bounds;
@@ -59,7 +61,15 @@ public class RangeAscIndex extends ARuleIndexV2 {
                   int[] emptyRules,
                   boolean descending) {
         super(nextNode, emptyRules);
-        this.index = Collections.unmodifiableList(index);
+        this.boundStarts = new int[index.size() + 1];
+        for (var i = 0; i < index.size(); i++) {
+            boundStarts[i + 1] = boundStarts[i] + index.get(i).getRules().length;
+        }
+        this.boundRules = new int[boundStarts[index.size()]];
+        for (var i = 0; i < index.size(); i++) {
+            var rules = index.get(i).getRules();
+            System.arraycopy(rules, 0, boundRules, boundStarts[i], rules.length);
+        }
         this.toIndexNode = toIndexNode;
         this.descending = descending;
         this.bounds = index.stream().map(IndexNode::getValue).toArray(Comparable[]::new);
@@ -203,22 +213,16 @@ public class RangeAscIndex extends ARuleIndexV2 {
 
     /** Adds the rules of the bounds from one place up to another one. */
     private void addBounds(BitSet bits, int from, int to) {
-        for (var i = from; i < to; i++) {
-            for (int ruleN : index.get(i).getRules()) {
-                bits.set(ruleN);
-            }
+        for (var i = boundStarts[from]; i < boundStarts[to]; i++) {
+            bits.set(boundRules[i]);
         }
     }
 
     @Override
     protected int[] computeRules() {
         int[] result = new int[rulesTotalSize];
-        var k = 0;
-        for (IndexNode indexNode : index) {
-            for (int ruleN : indexNode.getRules()) {
-                result[k++] = ruleN;
-            }
-        }
+        System.arraycopy(boundRules, 0, result, 0, boundRules.length);
+        var k = boundRules.length;
         for (int ruleN : emptyRules) {
             result[k++] = ruleN;
         }
