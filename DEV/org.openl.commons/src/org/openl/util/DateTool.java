@@ -1,7 +1,10 @@
 package org.openl.util;
 
+import java.time.LocalDate;
 import java.util.Calendar;
 import java.util.Date;
+import java.util.Locale;
+import java.util.TimeZone;
 
 import org.jspecify.annotations.Nullable;
 
@@ -35,13 +38,70 @@ public final class DateTool {
         return castToInteger(DateInterval.between(startDate, endDate).toDays());
     }
 
+    /**
+     * A field of a date, as the calendar of the server counts it in the time zone of the server.
+     *
+     * <p>A date the Gregorian calendar counts is counted without a {@link Calendar}, which is costly to make, when
+     * the locale of the server has the Gregorian calendar and no time zone of its own.
+     */
     private static @Nullable Integer field(@Nullable Date d, int field) {
         if (d == null) {
             return null;
         }
-        Calendar c = Calendar.getInstance();
-        c.setTime(d);
-        return c.get(field);
+        var time = d.getTime();
+        // The local time: a custom time zone may be any number of days off
+        var local = time + TimeZone.getDefault().getOffset(time);
+        if (local < GREGORIAN_FROM || local >= GREGORIAN_TO || !GregorianLocale.isDefault()) {
+            Calendar c = Calendar.getInstance();
+            c.setTime(d);
+            return c.get(field);
+        }
+        var millis = Math.floorMod(local, MILLIS_IN_DAY);
+        var day = Math.floorDiv(local, MILLIS_IN_DAY);
+        return switch (field) {
+            case Calendar.YEAR -> LocalDate.ofEpochDay(day).getYear();
+            case Calendar.MONTH -> LocalDate.ofEpochDay(day).getMonthValue() - 1;
+            case Calendar.DAY_OF_MONTH -> LocalDate.ofEpochDay(day).getDayOfMonth();
+            case Calendar.DAY_OF_YEAR -> LocalDate.ofEpochDay(day).getDayOfYear();
+            // 1 January 1970 was a Thursday
+            case Calendar.DAY_OF_WEEK -> Math.floorMod(day + Calendar.THURSDAY - 1, 7) + 1;
+            case Calendar.HOUR_OF_DAY -> (int) (millis / MILLIS_IN_HOUR);
+            case Calendar.HOUR -> (int) (millis / MILLIS_IN_HOUR % 12);
+            case Calendar.AM_PM -> millis < MILLIS_IN_DAY / 2 ? Calendar.AM : Calendar.PM;
+            case Calendar.MINUTE -> (int) (millis / MILLIS_IN_MINUTE % 60);
+            case Calendar.SECOND -> (int) (millis / 1000 % 60);
+            default -> throw new IllegalArgumentException("Unsupported field: " + field);
+        };
+    }
+
+    private static final long MILLIS_IN_MINUTE = 60_000;
+    private static final long MILLIS_IN_HOUR = 60 * MILLIS_IN_MINUTE;
+    private static final long MILLIS_IN_DAY = 24 * MILLIS_IN_HOUR;
+    /** The local time of the first year wholly of the Gregorian calendar, 1583: 1582 misses the days it skipped. */
+    private static final long GREGORIAN_FROM = -12_212_553_600_000L;
+    /** The local time of the year 10000. */
+    private static final long GREGORIAN_TO = 253_402_300_800_000L;
+
+    /** Whether the locale of the server counts dates as the Gregorian calendar in the time zone of the server. */
+    private record GregorianLocale(Locale locale, boolean gregorian) {
+
+        private static volatile GregorianLocale last = of(Locale.getDefault(Locale.Category.FORMAT));
+
+        static boolean isDefault() {
+            var locale = Locale.getDefault(Locale.Category.FORMAT);
+            var known = last;
+            if (!known.locale.equals(locale)) {
+                known = of(locale);
+                last = known;
+            }
+            return known.gregorian;
+        }
+
+        private static GregorianLocale of(Locale locale) {
+            var gregorian = "gregory".equals(Calendar.getInstance(locale).getCalendarType())
+                    && locale.getUnicodeLocaleType("tz") == null;
+            return new GregorianLocale(locale, gregorian);
+        }
     }
 
     public static Integer dayOfWeek(Date d) {
@@ -193,10 +253,7 @@ public final class DateTool {
         if (d == null) {
             return null;
         }
-        Calendar c = Calendar.getInstance();
-        c.setTime(d);
-
-        if (c.get(Calendar.AM_PM) == Calendar.AM) {
+        if (field(d, Calendar.AM_PM) == Calendar.AM) {
             return "AM";
         }
         return "PM";
