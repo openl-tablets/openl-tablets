@@ -1,6 +1,8 @@
 package org.openl.rules.webstudio.dependencies;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.nio.file.Path;
 import java.util.Collection;
@@ -18,6 +20,7 @@ import java.util.concurrent.atomic.AtomicLong;
 import org.apache.poi.util.LocaleUtil;
 import org.junit.jupiter.api.Test;
 
+import org.openl.dependency.CompiledDependency;
 import org.openl.dependency.DependencyType;
 import org.openl.dependency.IDependencyManager;
 import org.openl.dependency.ResolvedDependency;
@@ -95,6 +98,33 @@ class WebStudioWorkspaceRelatedDependencyManagerTest {
 
             set.get(30, TimeUnit.SECONDS);
             assertEquals(Locale.getDefault(), left.get(30, TimeUnit.SECONDS));
+        } finally {
+            manager.shutdown();
+        }
+    }
+
+    @Test
+    void aBackgroundLoadThatFailsUnexpectedlyStillHandsOverItsResult() throws Exception {
+        var factory = new WebStudioWorkspaceRelatedSimpleProjectEngineFactoryBuilder<>()
+                .setProject("test/rules/compilation")
+                .setExecutionMode(false)
+                .build();
+        var manager = new WebStudioWorkspaceRelatedDependencyManager(List.of(factory.getProjectDescriptor()),
+                Thread.currentThread().getContextClassLoader(), false, Map.of(), true, null, project -> null) {
+            @Override
+            public CompiledDependency loadDependency(ResolvedDependency dependency) {
+                throw new IllegalStateException("The compiler is broken");
+            }
+        };
+        var project = AbstractDependencyManager.buildResolvedDependency(factory.getProjectDescriptor());
+        var handedOver = new CompletableFuture<CompiledDependency>();
+        try {
+            manager.loadDependencyAsync(project, handedOver::complete);
+
+            // A compilation waits for the result: lost in the background, the failure would leave it waiting for good
+            var compiled = handedOver.get(30, TimeUnit.SECONDS);
+            assertSame(project, compiled.getDependency());
+            assertTrue(compiled.getCompiledOpenClass().hasErrors());
         } finally {
             manager.shutdown();
         }

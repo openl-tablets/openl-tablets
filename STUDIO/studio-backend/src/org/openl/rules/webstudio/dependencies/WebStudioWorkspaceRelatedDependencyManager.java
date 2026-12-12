@@ -346,6 +346,8 @@ public class WebStudioWorkspaceRelatedDependencyManager extends AbstractDependen
      * Loads the dependency in the background, yielding to every load asked for in the foreground, and hands the
      * result to the consumer.
      *
+     * <p>A load that fails, whatever the failure, hands over the dependency with the error it failed with.
+     *
      * <p>A load interrupted by a reset of what it compiles starts again. A load replaced by
      * {@link #stopBackgroundLoads()} starts nothing more; left unfinished by it, the load ends without calling the
      * consumer.
@@ -368,9 +370,12 @@ public class WebStudioWorkspaceRelatedDependencyManager extends AbstractDependen
             try {
                 compiledDependency = this.loadDependency(dependency);
             } catch (OpenLCompilationException e) {
-                compiledDependency = new CompiledDependency(dependency,
-                        new CompiledOpenClass(NullOpenClass.the, List.of(new OpenLErrorMessage(e))),
-                        resolveDependencyType(dependency));
+                compiledDependency = failed(dependency, e);
+            } catch (RuntimeException | LinkageError e) {
+                // Left in the background task, the failure is lost, and a compilation waiting for the result waits
+                // for good.
+                log.error("Failed to compile '{}'.", dependency.getNode().getIdentifier(), e);
+                compiledDependency = failed(dependency, new OpenLCompilationException(e.toString(), e));
             }
             if (compiledDependency.getCompiledOpenClass()
                     .getAllMessages()
@@ -388,6 +393,13 @@ public class WebStudioWorkspaceRelatedDependencyManager extends AbstractDependen
             threadRefused.remove();
             WorkbookThreadLocals.clear();
         }
+    }
+
+    /** The dependency as a load that failed with the given error, which it reports. */
+    private CompiledDependency failed(ResolvedDependency dependency, OpenLCompilationException error) {
+        return new CompiledDependency(dependency,
+                new CompiledOpenClass(NullOpenClass.the, List.of(new OpenLErrorMessage(error))),
+                resolveDependencyType(dependency));
     }
 
     /**

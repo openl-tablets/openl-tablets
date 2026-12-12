@@ -895,6 +895,8 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
   OpenAPI file coming in a random order instead of the declared one when the schema used allOf, anyOf or oneOf.
 * Fixed a datatype created from an OpenAPI file extending the missing type UNKNOWN_PARENT_NAME when its allOf referred
   to a schema the file does not declare.
+* Fixed a project staying in compilation for good, with nothing in the log, when its compilation failed with an
+  unexpected error.
 
 ### OpenL Rule Services
 
