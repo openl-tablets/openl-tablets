@@ -774,7 +774,8 @@ public class CustomSpreadsheetResultOpenClass extends ADynamicClass implements M
         @Override
         public Object apply(Object v, Class<?> toClass) {
             if (v == null) {
-                return JavaOpenClass.getOpenClass(toClass).nullObject();
+                // Only a primitive has a value for nothing; the type of any other class is not looked up
+                return toClass.isPrimitive() ? JavaOpenClass.getOpenClass(toClass).nullObject() : null;
             }
             var fromClass = v.getClass();
             if (toClass.equals(Object.class) && v instanceof SpreadsheetResult sr) {
