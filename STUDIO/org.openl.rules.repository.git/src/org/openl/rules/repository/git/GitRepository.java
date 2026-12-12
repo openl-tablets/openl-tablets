@@ -578,8 +578,7 @@ public class GitRepository implements BranchRepository, IgnoringRepository, Clos
 
             checkoutForcedOrReset(branch);
 
-            var src = workTreeFile(srcName);
-            if (src.isDirectory()) {
+            if (isFolderOfVersion(srcName, version)) {
                 var files = new ArrayList<FileItem>();
                 try {
                     var fileData = listFiles(srcName + "/", version);
@@ -599,6 +598,10 @@ public class GitRepository implements BranchRepository, IgnoringRepository, Clos
                 FileItem fileItem = null;
                 try {
                     fileItem = readHistory(srcName, version);
+                    if (fileItem == null) {
+                        throw new FileNotFoundException(
+                                "The version '%s' of the file '%s' is not found.".formatted(version, srcName));
+                    }
 
                     destData.setSize(fileItem.getData().getSize());
 
@@ -2049,6 +2052,20 @@ public class GitRepository implements BranchRepository, IgnoringRepository, Clos
             resetLfsCredentials();
             readLock.unlock();
             log.debug("iterateHistory(): unlock");
+        }
+    }
+
+    /**
+     * Whether the version holds the path as a folder, such as a project. The folder may be deleted since: the version
+     * is what tells, not the work tree.
+     */
+    private boolean isFolderOfVersion(String path, String version) throws IOException {
+        var commit = commitOfVersion(version);
+        if (commit == null) {
+            return false;
+        }
+        try (var walk = new RevWalk(git().getRepository())) {
+            return isFolder(walk, path, commit);
         }
     }
 

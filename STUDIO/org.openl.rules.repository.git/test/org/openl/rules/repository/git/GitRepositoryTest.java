@@ -16,6 +16,7 @@ import static org.openl.rules.repository.git.TestGitUtils.createNewFile;
 import static org.openl.rules.repository.git.TestGitUtils.writeText;
 
 import java.io.File;
+import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
@@ -595,6 +596,28 @@ class GitRepositoryTest {
         assertEquals(2, project2Files.size());
         assertContains(project2Files, "rules/project2/file1");
         assertContains(project2Files, "rules/project2/file2");
+    }
+
+    @Test
+    void copyHistoryOfADeletedProject() throws IOException {
+        assertTrue(repo.delete(fileData("rules/project1", "Delete project1")));
+
+        var copy = repo.copyHistory("rules/project1", fileData("rules/project2", "Restore project1"), "Rules_2");
+
+        assertEquals("rules/project2", copy.getName());
+        var files = repo.list("rules/project2/");
+        assertEquals(2, files.size());
+        assertContains(files, "rules/project2/file1");
+        assertContains(files, "rules/project2/file2");
+        assertEquals("Hello.", readText(repo.read("rules/project2/file2")));
+    }
+
+    @Test
+    void copyHistoryOfAVersionWithoutTheFile() {
+        var dest = fileData("rules/project1/file2-copy", "Copy file 2");
+
+        assertThrows(FileNotFoundException.class, () -> repo.copyHistory("rules/project1/file2", dest, "Rules_1"));
+        assertThrows(FileNotFoundException.class, () -> repo.copyHistory("rules/project1/file2", dest, "Rules_99"));
     }
 
     @Test

@@ -888,6 +888,8 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
   instead of staying text.
 * Fixed a negative wait time shown after a failed Git login when the delay before the next attempt is set to 25 days or
   more.
+* Fixed copying an earlier version of a project deleted from a Git repository, which wrote one unreadable file instead
+  of the files of the project.
 
 ### OpenL Rule Services
 
