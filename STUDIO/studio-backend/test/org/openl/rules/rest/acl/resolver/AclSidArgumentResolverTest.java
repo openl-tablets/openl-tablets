@@ -24,6 +24,7 @@ class AclSidArgumentResolverTest {
 
     @SuppressWarnings("unused")
     private void handler(Sid sid, Object object, Serializable serializable, PrincipalSid principalSid) {
+        // Only the parameters are read: they are the arguments the resolver is asked about.
     }
 
     private static MethodParameter parameter(int index) throws NoSuchMethodException {
