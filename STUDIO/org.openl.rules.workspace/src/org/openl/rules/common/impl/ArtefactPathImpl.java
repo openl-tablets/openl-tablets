@@ -65,7 +65,7 @@ public class ArtefactPathImpl {
 
     @Override
     public int hashCode() {
-        return getStringValue().hashCode();
+        return segments.hashCode();
     }
 
 }
