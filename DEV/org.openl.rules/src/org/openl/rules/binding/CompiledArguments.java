@@ -30,10 +30,10 @@ import org.openl.vm.SimpleRuntimeEnv;
  * builds it again. A constant the type does not accept fails every call: it is reported as a compilation error on the
  * argument, and the call is left as it is.
  *
- * <p>A constant is a literal, an expression of literals, such as {@code "[A-Z]" + "*"}, or an array written with
- * constants only, such as {@code new int[] {1, 2}}. Such an array is written in the call itself, so nothing else
- * refers to it. An argument passed through
- * a variable or returned by another rule is known at runtime alone, so its value is built when the call runs.
+ * <p>A constant is a literal, a value of a Constants table, an expression of them, such as {@code "[A-Z]" + "*"},
+ * or an array written with constants only, such as {@code new int[] {1, 2}}. Such an array is written in the call
+ * itself, so nothing else refers to it. An argument passed through a variable or returned by another rule is known
+ * at runtime alone, so its value is built when the call runs.
  *
  * @author Yury Molchan
  */
@@ -91,7 +91,7 @@ public final class CompiledArguments {
         if (constant != null
                 && bindingContext.getCast(argument.getType(), type) instanceof CompiledValueCast cast) {
             try {
-                return new LiteralBoundNode(argument.getSyntaxNode(), cast.build(constant), type);
+                return built(argument, cast.build(constant), type, bindingContext);
             } catch (IllegalArgumentException e) {
                 var message = "%s '%s' of the function '%s' is not valid: %s."
                         .formatted(compiled.value(), textOf(constant), function, reasonOf(e));
@@ -99,6 +99,15 @@ public final class CompiledArguments {
             }
         }
         return null;
+    }
+
+    /** The argument with the built value: an array as a literal, which nothing reads into. */
+    private static IBoundNode built(IBoundNode argument,
+                                    @Nullable Object value,
+                                    IOpenClass type,
+                                    IBindingContext bindingContext) {
+        return argument instanceof ArrayInitializerNode ? new LiteralBoundNode(argument.getSyntaxNode(), value, type)
+                : ConstantBoundNode.built(argument, value, type, bindingContext);
     }
 
     /**

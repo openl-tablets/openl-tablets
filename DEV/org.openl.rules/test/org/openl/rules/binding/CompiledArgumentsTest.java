@@ -20,6 +20,7 @@ import org.openl.OpenL;
 import org.openl.binding.IBindingContext;
 import org.openl.binding.IBoundNode;
 import org.openl.binding.impl.ArrayInitializerNode;
+import org.openl.binding.impl.ConstantBoundNode;
 import org.openl.binding.impl.LiteralBoundNode;
 import org.openl.binding.impl.method.VarArgsOpenMethod;
 import org.openl.engine.OpenLManager;
@@ -157,7 +158,7 @@ class CompiledArgumentsTest {
         var built = CompiledArguments.build(scale, arguments, bindingContext);
 
         assertSame(arguments[0], built[0]);
-        assertEquals(new Factor(50), ((LiteralBoundNode) built[1]).getValue());
+        assertEquals(new Factor(50), ConstantBoundNode.valueOf(built[1]));
         assertEquals(Factor.class, built[1].getType().getInstanceClass());
         assertEquals(0, bindingContext.getErrors().length);
     }
@@ -188,7 +189,7 @@ class CompiledArgumentsTest {
         var built = CompiledArguments.build(call, arguments, bindingContext);
 
         assertSame(arguments[0], built[0]);
-        assertEquals(new Factor(50), ((LiteralBoundNode) built[1]).getValue());
+        assertEquals(new Factor(50), ConstantBoundNode.valueOf(built[1]));
         assertSame(arguments[2], built[2]);
         assertEquals(List.of("Factor '-1' of the function 'scaleAll' is not valid: A factor is not negative."),
                 Stream.of(bindingContext.getErrors()).map(Throwable::getMessage).toList());
@@ -227,7 +228,7 @@ class CompiledArgumentsTest {
 
         var built = CompiledArguments.build(function, arguments, compiled.bindingContext());
 
-        assertEquals(new Weights(total), ((LiteralBoundNode) built[0]).getValue());
+        assertEquals(new Weights(total), ConstantBoundNode.valueOf(built[0]));
         assertEquals(List.of(), compiled.errors());
     }
 
@@ -330,9 +331,9 @@ class CompiledArgumentsTest {
     }
 
     private static Object patternIn(IBoundNode node) {
-        if (node instanceof LiteralBoundNode literal && literal.getValue() != null
-                && literal.getValue().getClass().getPackageName().equals("org.openl.rules.util")) {
-            return literal.getValue();
+        var value = ConstantBoundNode.isConstant(node) ? ConstantBoundNode.valueOf(node) : null;
+        if (value != null && value.getClass().getPackageName().equals("org.openl.rules.util")) {
+            return value;
         }
         Object pattern = null;
         var children = node.getChildren();

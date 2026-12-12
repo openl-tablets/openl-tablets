@@ -52,19 +52,6 @@ final class ConstantFolding {
     private static final String SUBTRACT = "subtract";
     private static final String MULTIPLY = "multiply";
 
-    /** The types of the values that nothing can change, so every run may share one. */
-    private static final Set<Class<?>> IMMUTABLE = Set.of(String.class,
-            Boolean.class,
-            Character.class,
-            Byte.class,
-            Short.class,
-            Integer.class,
-            Long.class,
-            Float.class,
-            Double.class,
-            BigInteger.class,
-            BigDecimal.class);
-
     /** The types whose {@code +}, {@code -} and {@code *} give the same result in any order of the operations. */
     private static final Set<Class<?>> EXACT = Set
             .of(Integer.class, Long.class, BigInteger.class, BigDecimal.class);
@@ -112,7 +99,7 @@ final class ConstantFolding {
         }
         try {
             var value = node.evaluate(new SimpleRuntimeEnv());
-            return value == null || IMMUTABLE.contains(value.getClass())
+            return ConstantBoundNode.isImmutable(value)
                     ? new ConstantBoundNode(node, value, !bindingContext.isExecutionMode())
                     : node;
         } catch (RuntimeException e) {
@@ -175,11 +162,10 @@ final class ConstantFolding {
         } catch (RuntimeException e) {
             return null;
         }
-        if (value != null && !IMMUTABLE.contains(value.getClass())) {
+        if (!ConstantBoundNode.isImmutable(value)) {
             return null;
         }
-        return argument instanceof LiteralBoundNode ? new LiteralBoundNode(argument.getSyntaxNode(), value, type)
-                : new ConstantBoundNode(argument, value, type, !bindingContext.isExecutionMode());
+        return ConstantBoundNode.built(argument, value, type, bindingContext);
     }
 
     private static String reasonOf(Throwable failure) {
