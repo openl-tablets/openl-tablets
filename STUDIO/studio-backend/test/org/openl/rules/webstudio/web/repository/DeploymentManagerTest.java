@@ -1,5 +1,6 @@
 package org.openl.rules.webstudio.web.repository;
 
+import static java.nio.charset.StandardCharsets.UTF_8;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
@@ -20,12 +21,16 @@ import java.util.zip.ZipEntry;
 import java.util.zip.ZipInputStream;
 import java.util.zip.ZipOutputStream;
 
+import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
 import org.openl.rules.common.CommonUser;
 import org.openl.rules.common.impl.CommonVersionImpl;
 import org.openl.rules.common.impl.ProjectDescriptorImpl;
+import org.openl.rules.project.abstraction.AProject;
+import org.openl.rules.project.abstraction.AProjectResource;
+import org.openl.rules.project.model.RulesDeploy;
 import org.openl.rules.repository.api.FeaturesBuilder;
 import org.openl.rules.repository.api.FileData;
 import org.openl.rules.repository.api.FileItem;
@@ -98,6 +103,54 @@ class DeploymentManagerTest {
         assertEquals(List.of("deploy/Domain_Vv2/Gone"), deleted, "the downloaded project is saved over, not deleted");
     }
 
+    @Test
+    void namesTheDeploymentAfterTheApiVersionOfTheProject() throws Exception {
+        var saved = new LinkedHashMap<String, Map<String, String>>();
+        var manager = manager(saved, "<rules-deploy><version>v3</version></rules-deploy>");
+
+        assertEquals("Rules_Vv3", manager.deploy(rulesDeployment()));
+
+        assertEquals(List.of("deploy/Rules_Vv3/Rules"), new ArrayList<>(saved.keySet()));
+    }
+
+    @Test
+    void deploysAProjectWhoseRulesDeployCannotBeReadWithoutAnApiVersion() throws Exception {
+        var saved = new LinkedHashMap<String, Map<String, String>>();
+        var manager = manager(saved, "<rules-deploy><version>");
+
+        assertEquals("Rules", manager.deploy(rulesDeployment()));
+
+        assertEquals(List.of("deploy/Rules/Rules"), new ArrayList<>(saved.keySet()));
+    }
+
+    /** The deployment of the project {@code Rules} of the design repository. */
+    private static DeploymentRequest rulesDeployment() {
+        var user = mock(CommonUser.class);
+        when(user.getUserName()).thenReturn("admin");
+        return DeploymentRequest.builder()
+                .productionRepositoryId("prod")
+                .name("Rules")
+                .projectDescriptors(List.of(ProjectDescriptorImpl.builder()
+                        .repositoryId("design")
+                        .projectName("Rules")
+                        .path("Rules")
+                        .projectVersion(new CommonVersionImpl("1"))
+                        .build()))
+                .currentUser(user)
+                .extras(new DeploymentExtras(Map.of(), Map.of()))
+                .build();
+    }
+
+    /** A manager deploying the project {@code Rules}, whose {@code rules-deploy.xml} has the given text. */
+    private static DeploymentManager manager(Map<String, Map<String, String>> saved, String rulesDeploy)
+            throws Exception {
+        var resource = mock(AProjectResource.class);
+        when(resource.getContent()).thenAnswer(call -> new ByteArrayInputStream(rulesDeploy.getBytes(UTF_8)));
+        var project = mock(AProject.class);
+        when(project.getArtefact(RulesDeploy.FILE_NAME)).thenReturn(resource);
+        return manager(saved, new ArrayList<>(), List.of(), project);
+    }
+
     private static DeploymentManager manager(Map<String, Map<String, String>> saved) throws IOException {
         return manager(saved, new ArrayList<>(), List.of());
     }
@@ -106,6 +159,17 @@ class DeploymentManagerTest {
     private static DeploymentManager manager(Map<String, Map<String, String>> saved,
                                              List<String> deleted,
                                              List<String> existing) throws IOException {
+        return manager(saved, deleted, existing, null);
+    }
+
+    /**
+     * A manager deploying to {@code prod}, an archive repository whose saved archives go to {@code saved}, which finds
+     * the project {@code Rules} at its path in the design repository when it is given.
+     */
+    private static DeploymentManager manager(Map<String, Map<String, String>> saved,
+                                             List<String> deleted,
+                                             List<String> existing,
+                                             @Nullable AProject rules) throws IOException {
         var design = mock(Repository.class);
         when(design.supports()).thenReturn(new FeaturesBuilder(design).setFolders(false).build());
         var history = new FileData();
@@ -116,6 +180,7 @@ class DeploymentManagerTest {
         var designRepository = mock(DesignTimeRepository.class);
         when(designRepository.getRulesLocation()).thenReturn("rules/");
         when(designRepository.getRepository("design")).thenReturn(design);
+        when(designRepository.getProjectByPath("design", null, "Rules", "1")).thenReturn(rules);
 
         var deployRepository = mock(Repository.class);
         when(deployRepository.supports()).thenReturn(new FeaturesBuilder(deployRepository).setFolders(false).build());

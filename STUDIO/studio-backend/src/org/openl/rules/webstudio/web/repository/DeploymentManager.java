@@ -363,8 +363,9 @@ public class DeploymentManager implements InitializingBean {
             var artifact = project.getArtefact(RulesDeploy.FILE_NAME);
             if (artifact instanceof AProjectResource resource) {
                 try (var content = resource.getContent()) {
-                    RulesDeploy rulesDeploy = RulesDeploy.read(content);
-                    var apiVersion = rulesDeploy.getVersion();
+                    // A file that cannot be parsed tells no version
+                    var rulesDeploy = RulesDeploy.read(content);
+                    var apiVersion = rulesDeploy == null ? null : rulesDeploy.getVersion();
                     if (StringUtils.isNotBlank(apiVersion)) {
                         return apiVersion;
                     }

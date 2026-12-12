@@ -898,6 +898,8 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
 * Fixed a project staying in compilation for good, with nothing in the log, when its compilation failed with an
   unexpected error.
 * Fixed a failure to read or post the system notification leaving nothing in the server log.
+* Fixed a deployment logging an error that a project was skipped when the project's rules-deploy.xml could not be read,
+  though the project was deployed.
 
 ### OpenL Rule Services
 
