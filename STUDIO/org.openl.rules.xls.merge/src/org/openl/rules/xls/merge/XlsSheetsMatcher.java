@@ -23,6 +23,7 @@ import org.apache.poi.ss.usermodel.CellType;
 import org.apache.poi.ss.usermodel.Comment;
 import org.apache.poi.ss.usermodel.DateUtil;
 import org.apache.poi.ss.usermodel.FillPatternType;
+import org.apache.poi.ss.usermodel.Font;
 import org.apache.poi.ss.usermodel.HorizontalAlignment;
 import org.apache.poi.ss.usermodel.Row;
 import org.apache.poi.ss.usermodel.Sheet;
@@ -737,21 +738,9 @@ public final class XlsSheetsMatcher {
         var font = cursor.workbook.getFontAt(cursor.cellStyle.getFontIndex());
 
         if (differs(baseCursor, "FontName", baseFont.getFontName(), font.getFontName())
-                || differs(baseCursor, "FontHeight", baseFont.getFontHeight(), font.getFontHeight())) {
+                || differs(baseCursor, "FontHeight", baseFont.getFontHeight(), font.getFontHeight())
+                || differsInFontColor(baseCursor, baseFont, cursor, font)) {
             return false;
-        }
-
-        if (baseFont instanceof XSSFFont fFont2 && font instanceof XSSFFont fFont3) {
-            if (differsInColor(baseCursor, "XSSFColor", fFont2.getXSSFColor(), fFont3.getXSSFColor())) {
-                return false;
-            }
-        } else if (baseFont instanceof HSSFFont fFont && font instanceof HSSFFont fFont1) {
-            if (differsInColor(baseCursor,
-                    "HSSFColor",
-                    fFont.getHSSFColor((HSSFWorkbook) baseCursor.originalWorkbook()),
-                    fFont1.getHSSFColor((HSSFWorkbook) cursor.originalWorkbook()))) {
-                return false;
-            }
         }
 
         return !differs(baseCursor, "FontColor", baseFont.getColor(), font.getColor())
@@ -760,6 +749,22 @@ public final class XlsSheetsMatcher {
                 && !differs(baseCursor, "font Italic", baseFont.getItalic(), font.getItalic())
                 && !differs(baseCursor, "font Strikeout", baseFont.getStrikeout(), font.getStrikeout())
                 && !differs(baseCursor, "font TypeOffset", baseFont.getTypeOffset(), font.getTypeOffset());
+    }
+
+    /**
+     * Whether the fonts of two cells differ in the color of their own kind of workbook.
+     */
+    private static boolean differsInFontColor(Cursor baseCursor, Font baseFont, Cursor cursor, Font font) {
+        if (baseFont instanceof XSSFFont baseXssfFont && font instanceof XSSFFont xssfFont) {
+            return differsInColor(baseCursor, "XSSFColor", baseXssfFont.getXSSFColor(), xssfFont.getXSSFColor());
+        }
+        if (baseFont instanceof HSSFFont baseHssfFont && font instanceof HSSFFont hssfFont) {
+            return differsInColor(baseCursor,
+                    "HSSFColor",
+                    baseHssfFont.getHSSFColor((HSSFWorkbook) baseCursor.originalWorkbook()),
+                    hssfFont.getHSSFColor((HSSFWorkbook) cursor.originalWorkbook()));
+        }
+        return false;
     }
 
     /**

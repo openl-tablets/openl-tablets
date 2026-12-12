@@ -35,7 +35,6 @@ import org.apache.poi.ss.util.SheetUtil;
 import org.apache.poi.xssf.usermodel.XSSFShape;
 import org.apache.poi.xssf.usermodel.XSSFSheet;
 import org.apache.poi.xssf.usermodel.XSSFTable;
-import org.jspecify.annotations.NullMarked;
 import org.jspecify.annotations.Nullable;
 
 import org.openl.rules.xls.merge.XlsSheetMerger.Choice;
@@ -80,7 +79,6 @@ import org.openl.rules.xls.merge.diff.TableConflictReason;
  * merged table with its conflicting cells, and a resolution takes each conflicting cell from the revision chosen for
  * it.
  */
-@NullMarked
 @RequiredArgsConstructor(access = AccessLevel.PRIVATE)
 final class XlsTableMerger {
 
@@ -1563,12 +1561,19 @@ final class XlsTableMerger {
                 for (var column = Math.max(region.getFirstColumn(), table.getFirstColumn()); column <= lastColumn;
                      column++) {
                     if (row != region.getFirstRow() || column != region.getFirstColumn()) {
-                        var line = transposed ? column - table.getFirstColumn() : row - table.getFirstRow();
-                        var position = transposed ? row - table.getFirstRow() : column - table.getFirstColumn();
-                        digests[line][position] = shown;
+                        setDigest(digests, row, column, shown);
                     }
                 }
             }
+        }
+
+        /**
+         * Sets the digest of the cell of this table at a row and a column of the sheet.
+         */
+        private void setDigest(long[][] digests, int row, int column, long digest) {
+            var line = transposed ? column - table.getFirstColumn() : row - table.getFirstRow();
+            var position = transposed ? row - table.getFirstRow() : column - table.getFirstColumn();
+            digests[line][position] = digest;
         }
 
         /**
