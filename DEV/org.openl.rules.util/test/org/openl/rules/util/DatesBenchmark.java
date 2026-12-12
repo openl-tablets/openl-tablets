@@ -54,6 +54,18 @@ public class DatesBenchmark {
 
     private final Date policyStart = new Date(1_735_700_000_000L);
 
+    private int year = 2026;
+
+    @Benchmark
+    public Date dateOfFields() {
+        return Dates.Date(year, 12, 12);
+    }
+
+    @Benchmark
+    public Date dateOfFieldsByCalendar() {
+        return Dates.calendarDate(year, 12, 12, 0, 0, 0, 0);
+    }
+
     @Benchmark
     public Double yearsBetweenDates() {
         return DateInterval.between(policyStart, date).toYears(DateInterval.Scale.INT);
