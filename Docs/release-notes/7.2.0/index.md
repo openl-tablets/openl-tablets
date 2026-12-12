@@ -927,6 +927,7 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
 * Fixed the MCP preview of a restore from the local history answering past the size of an answer when the restore
   changed hundreds of tables.
 * Fixed the "Cannot open source file or file is corrupted" error not naming the workbook that could not be opened.
+* Fixed the custom scripts of the pages running again each time My Profile was opened or saved.
 
 ### OpenL Rule Services
 
