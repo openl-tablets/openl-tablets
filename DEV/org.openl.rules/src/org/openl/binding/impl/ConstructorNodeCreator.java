@@ -28,6 +28,9 @@ public final class ConstructorNodeCreator implements NodeUsageCreator {
         var syntaxNode = methodBoundNode.getSyntaxNode();
         var method = methodBoundNode.getMethodCaller().getMethod();
         var location = syntaxNode.getSourceLocation();
+        if (location == null) {
+            return Optional.empty();
+        }
         var pstart = location.getStart().getAbsolutePosition(info);
         var pend = pstart;
         while (pend < sourceString.length() && sourceString.charAt(pend) != '(') {
