@@ -265,11 +265,16 @@ public class SpreadsheetResult implements Serializable {
     }
 
     private Point getPoint(String name) {
+        return fieldsCoordinates().get(name);
+    }
+
+    /** Where the fields are: the results of one spreadsheet share the same unmodifiable map. */
+    Map<String, Point> fieldsCoordinates() {
         if (fieldsCoordinates == null) { // Required if default constructor is
             // used with setter methods.
             fieldsCoordinates = buildFieldsCoordinates2(columnNames, rowNames, columnNamesForResultModel, rowNamesForResultModel);
         }
-        return fieldsCoordinates.get(name);
+        return fieldsCoordinates;
     }
 
     protected void setValue(int row, int column, Object value) {

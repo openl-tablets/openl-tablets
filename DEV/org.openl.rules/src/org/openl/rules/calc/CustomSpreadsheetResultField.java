@@ -1,10 +1,13 @@
 package org.openl.rules.calc;
 
+import java.util.Map;
 import java.util.Objects;
 
 import lombok.Getter;
+import org.jspecify.annotations.Nullable;
 
 import org.openl.rules.binding.RecursiveSpreadsheetMethodPreBindingException;
+import org.openl.rules.table.Point;
 import org.openl.types.IOpenClass;
 import org.openl.types.IOpenField;
 import org.openl.types.java.JavaOpenClass;
@@ -13,6 +16,10 @@ import org.openl.vm.IRuntimeEnv;
 public class CustomSpreadsheetResultField extends ASpreadsheetField implements IOriginalDeclaredClassesOpenField {
 
     protected IOpenField field;
+    /** The cell of this field in the result read last; the results of one spreadsheet have the same cells. */
+    // A cell is an immutable record, replaced whole, so the volatile reference alone publishes it safely.
+    @SuppressWarnings("java:S3077")
+    private volatile @Nullable Cell cell;
     @Getter
     private final IOpenClass[] declaringClasses;
 
@@ -35,8 +42,25 @@ public class CustomSpreadsheetResultField extends ASpreadsheetField implements I
         if (target == null) {
             return getType().nullObject();
         }
-        var res = ((SpreadsheetResult) target).getFieldValue(getName());
+        var result = (SpreadsheetResult) target;
+        var res = result.getClass() == SpreadsheetResult.class ? valueOf(result) : result.getFieldValue(getName());
         return processResult(res);
+    }
+
+    /** The value of this field in a result, read from the cell found in the result before when they share one map. */
+    private @Nullable Object valueOf(SpreadsheetResult result) {
+        var coordinates = result.fieldsCoordinates();
+        var known = cell;
+        if (known == null || known.coordinates() != coordinates) {
+            known = new Cell(coordinates, coordinates.get(getName()));
+            cell = known;
+        }
+        var point = known.point();
+        return point == null ? null : result.getValue(point.getRow(), point.getColumn());
+    }
+
+    /** The cell of this field in the results that share the given map of the fields. */
+    private record Cell(Map<String, Point> coordinates, @Nullable Point point) {
     }
 
     @Override
