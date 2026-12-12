@@ -4,13 +4,14 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.fail;
 
 import static org.openl.rules.repository.git.TestGitUtils.createFileData;
 
 import java.io.IOException;
 import java.nio.file.Path;
 import java.util.concurrent.CountDownLatch;
-import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.concurrent.atomic.AtomicReference;
 
 import org.junit.jupiter.api.AutoClose;
 import org.junit.jupiter.api.BeforeEach;
@@ -41,7 +42,7 @@ class GitMultiUserWorkTest {
     @Test
     void simulateMultiUserWork() throws InterruptedException, IOException {
         createCommitAndCheck(repo, "README.md", "Initialize repository");
-        var passedStatus = new AtomicBoolean(true);
+        var failure = new AtomicReference<Throwable>();
         var countDown = new CountDownLatch(MAX_THREADS);
         for (var i = 0; i < MAX_THREADS; i++) {
             final var idx = i;
@@ -65,15 +66,16 @@ class GitMultiUserWorkTest {
                     repo.deleteRepositoryBranch(branchName);
                     assertFalse(repo.listBranches().contains(branchName), "Branch must be removed");
                 } catch (Error | Exception e) {
-                    passedStatus.set(false);
-                    e.printStackTrace();
+                    failure.compareAndSet(null, e);
                 } finally {
                     countDown.countDown();
                 }
             }).start();
         }
         countDown.await();
-        assertTrue(passedStatus.get(), "Test was failed!");
+        if (failure.get() != null) {
+            fail("A user failed.", failure.get());
+        }
     }
 
     private static void createCommitAndCheck(GitRepository repo, String path, String text) throws IOException {

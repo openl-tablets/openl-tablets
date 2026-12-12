@@ -15,6 +15,7 @@ import java.util.Set;
 import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
@@ -213,6 +214,7 @@ class GroupManagementTest {
         initOneUser();
         Set<GrantedAuthority> privileges = generatePrivilege(10);
         var successCnt = new AtomicInteger(0);
+        var failure = new AtomicReference<Throwable>();
 
         final var workersCnt = 10;
         var threadExecutor = Executors.newFixedThreadPool(workersCnt);
@@ -222,7 +224,7 @@ class GroupManagementTest {
                     externalGroupService.mergeAllForUser("jdoe", privileges);
                     successCnt.incrementAndGet();
                 } catch (Throwable e) {
-                    e.printStackTrace(); // For debug purposes
+                    failure.compareAndSet(null, e);
                 }
             });
         }
@@ -233,6 +235,9 @@ class GroupManagementTest {
             assertTrue(threadExecutor.awaitTermination(1, TimeUnit.MINUTES), "Thread execution was interrupted");
         }
 
+        if (failure.get() != null) {
+            fail("A worker failed.", failure.get());
+        }
         assertEquals(workersCnt, successCnt.get(), "All workers must be executed successfully!");
     }
 

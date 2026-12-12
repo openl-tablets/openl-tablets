@@ -3,19 +3,19 @@ package org.openl.rules.webstudio.dependencies;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.fail;
 
 import java.nio.file.Path;
-import java.util.Collection;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Random;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CountDownLatch;
-import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicLong;
+import java.util.concurrent.atomic.AtomicReference;
 
 import org.apache.poi.util.LocaleUtil;
 import org.junit.jupiter.api.Test;
@@ -130,85 +130,73 @@ class WebStudioWorkspaceRelatedDependencyManagerTest {
         }
     }
 
+    /**
+     * Reloads modules of a project while the whole project is loaded in the background, again and again at once. Every
+     * load succeeds.
+     */
     // The random pause varies the interleaving of the concurrent loads.
     @SuppressWarnings("java:S2925")
     @Test
     void test() throws ProjectResolvingException, InterruptedException {
-        ExecutorService executorService = Executors.newFixedThreadPool(Runtime.getRuntime().availableProcessors() * 5);
-
-        final var factory = (WebStudioWorkspaceRelatedSimpleProjectEngineFactory<?>) (new WebStudioWorkspaceRelatedSimpleProjectEngineFactoryBuilder<>()
-                .setProject("test/rules/compilation")
-                .setExecutionMode(false)
-                .build());
-
-        var webStudioWorkspaceRelatedDependencyManager = (WebStudioWorkspaceRelatedDependencyManager) factory
-                .getDependencyManager();
+        var factory = (WebStudioWorkspaceRelatedSimpleProjectEngineFactory<?>)
+                new WebStudioWorkspaceRelatedSimpleProjectEngineFactoryBuilder<>()
+                        .setProject("test/rules/compilation")
+                        .setExecutionMode(false)
+                        .build();
+        var manager = (WebStudioWorkspaceRelatedDependencyManager) factory.getDependencyManager();
+        var project = AbstractDependencyManager.buildResolvedDependency(factory.getProjectDescriptor());
         var rnd = new Random();
 
         final var times = 200;
-        var countDownLatch = new CountDownLatch(times);
-        var c = 0;
-        for (var i = 0; i < times; i++) {
-            if (i % 4 == 0) {
-                c++;
-            }
-        }
-        var countDownLatchLambda = new CountDownLatch(c);
-        var count = new AtomicLong(0);
-        var count1 = new AtomicLong(0);
-        for (var i = 0; i < times; i++) {
-            final var i0 = i;
-            executorService.submit(() -> {
-                try {
-                    if (i0 % 4 != 0) {
-                        var p = (rnd.nextInt(3) + 1);
-                        Collection<ResolvedDependency> resolvedDependencies;
-                        try {
-                            resolvedDependencies = webStudioWorkspaceRelatedDependencyManager
-                                    .resolveDependency(
-                                            new Dependency(DependencyType.MODULE,
-                                                    new IdentifierNode(null, null, "Module" + p, null)),
-                                            false);
-                        } catch (OpenLCompilationException e) {
-                            throw new RuntimeException(e);
-                        }
-                        webStudioWorkspaceRelatedDependencyManager.reset(resolvedDependencies.iterator().next());
-                        try {
-                            webStudioWorkspaceRelatedDependencyManager
-                                    .loadDependency(resolvedDependencies.iterator().next());
-                        } catch (OpenLCompilationException e) {
-                            e.printStackTrace();
-                        }
-                    } else {
-                        count1.incrementAndGet();
-                        try {
+        var tasks = new CountDownLatch(times);
+        var backgroundLoads = new CountDownLatch(times / 4);
+        var compiled = new AtomicLong(0);
+        var failure = new AtomicReference<Throwable>();
+        var executorService = Executors.newFixedThreadPool(Runtime.getRuntime().availableProcessors() * 5);
+        try {
+            for (var i = 0; i < times; i++) {
+                var reloadModule = i % 4 != 0;
+                executorService.execute(() -> {
+                    try {
+                        if (reloadModule) {
+                            reload(manager, "Module" + (rnd.nextInt(3) + 1));
+                        } else {
                             Thread.sleep(rnd.nextInt(50));
-                        } catch (InterruptedException ignored) {
-                            // the pause only varies the timing, so a shorter one does no harm
+                            manager.loadDependencyAsync(project, e -> {
+                                if (!e.getCompiledOpenClass().hasErrors()) {
+                                    compiled.incrementAndGet();
+                                }
+                                backgroundLoads.countDown();
+                            });
                         }
-                        try {
-                            webStudioWorkspaceRelatedDependencyManager.loadDependencyAsync(
-                                    AbstractDependencyManager.buildResolvedDependency(factory.getProjectDescriptor()),
-                                    e -> {
-                                        try {
-                                            if (!e.getCompiledOpenClass().hasErrors()) {
-                                                count.incrementAndGet();
-                                            }
-                                        } finally {
-                                            countDownLatchLambda.countDown();
-                                        }
-                                    });
-                        } catch (ProjectResolvingException e) {
-                            e.printStackTrace();
-                        }
+                    } catch (Exception e) {
+                        failure.compareAndSet(null, e);
+                    } finally {
+                        tasks.countDown();
                     }
-                } finally {
-                    countDownLatch.countDown();
-                }
-            });
+                });
+            }
+            var done = tasks.await(5, TimeUnit.MINUTES) && backgroundLoads.await(5, TimeUnit.MINUTES);
+
+            if (failure.get() != null) {
+                fail("A load failed.", failure.get());
+            }
+            assertTrue(done, "The loads did not finish in time.");
+            assertEquals(times / 4, compiled.get(), "Unexpected number of successful compilations");
+        } finally {
+            executorService.shutdownNow();
+            manager.shutdown();
         }
-        countDownLatch.await();
-        countDownLatchLambda.await();
-        assertEquals(count.get(), count1.get(), "Unexpected number of successfully compilations");
+    }
+
+    private static void reload(WebStudioWorkspaceRelatedDependencyManager manager, String module)
+            throws OpenLCompilationException {
+        var dependency = manager
+                .resolveDependency(new Dependency(DependencyType.MODULE, new IdentifierNode(null, null, module, null)),
+                        false)
+                .iterator()
+                .next();
+        manager.reset(dependency);
+        manager.loadDependency(dependency);
     }
 }
