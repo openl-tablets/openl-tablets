@@ -1,11 +1,14 @@
 package org.openl.rules.util;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.fail;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
+import java.util.Objects;
 import java.util.SplittableRandom;
+import java.util.function.Supplier;
 
 import org.junit.jupiter.api.Test;
 
@@ -67,6 +70,40 @@ class RoundScaleTest {
         }
     }
 
+    @Test
+    void keepsDecimalsThatHaveThePlacesAlready() {
+        var random = new SplittableRandom(40);
+        for (var i = 0; i < 2_000_000; i++) {
+            var scale = random.nextInt(0, 16);
+            var digits = random.nextLong(-1_000_000_000_000_000L, 1_000_000_000_000_000L) / (1L << random.nextInt(60));
+            var value = BigDecimal.valueOf(digits, scale).doubleValue();
+            check(value, scale);
+            check(value, scale + 1);
+            check(Math.nextUp(value), scale);
+            check(Math.nextDown(value), scale);
+        }
+    }
+
+    @Test
+    void keepsAValueThatHasThePlaces() {
+        Double amount = 12.35;
+
+        assertEquals(amount, Round.round(amount, 2));
+        assertEquals(amount, Round.round(amount, 2, RoundingMode.UNNECESSARY));
+        assertEquals(12.3, Round.round(amount, 1, RoundingMode.DOWN));
+        assertEquals(12.4, Round.round(amount, 1, RoundingMode.HALF_EVEN));
+    }
+
+    @Test
+    void failsOnAnEmptyRoundingMode() {
+        Double amount = 2.5;
+
+        // The value has the places already and is a midpoint of the next one: no shortcut may skip the mode
+        assertThrows(NullPointerException.class, () -> Round.round(amount, 1, (RoundingMode) null));
+        assertThrows(NullPointerException.class, () -> Round.round(amount, 0, (RoundingMode) null));
+        assertThrows(NullPointerException.class, () -> Round.round(2.34, 1, (RoundingMode) null));
+    }
+
     private static void check(double value, int scale) {
         double expected = byDigits(value, scale);
         double actual = Round.round(value, scale);
@@ -74,6 +111,29 @@ class RoundScaleTest {
             fail("round(" + value + ", " + scale + "): expected " + expected + " but was " + actual);
         }
         assertEquals(expected, actual);
+        var modes = RoundingMode.values();
+        var mode = modes[(int) Math.floorMod(Double.doubleToRawLongBits(value) + scale, modes.length)];
+        var byMode = byDigits(value, scale, mode);
+        var actualByMode = rounded(() -> Round.round((Double) value, scale, mode));
+        if (!Objects.equals(byMode, actualByMode)) {
+            fail("round(" + value + ", " + scale + ", " + mode + "): expected " + byMode + " but was " + actualByMode);
+        }
+    }
+
+    /** Rounds as the decimal digits of the value do, by the given mode: an exception is the name of its class. */
+    private static Object byDigits(double value, int scale, RoundingMode mode) {
+        if (value == 0 || !Double.isFinite(value)) {
+            return Double.doubleToRawLongBits(value);
+        }
+        return rounded(() -> BigDecimal.valueOf(value).setScale(scale, mode).doubleValue());
+    }
+
+    private static Object rounded(Supplier<Double> rounding) {
+        try {
+            return Double.doubleToRawLongBits(rounding.get());
+        } catch (ArithmeticException e) {
+            return e.getClass().getName();
+        }
     }
 
     /** Rounds as the decimal digits of the value do. */
