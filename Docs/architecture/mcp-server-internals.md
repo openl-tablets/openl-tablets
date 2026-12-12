@@ -10,7 +10,8 @@ changing the server are in [`STUDIO/studio-mcp/AGENTS.md`](../../STUDIO/studio-m
 
 All paths are under `STUDIO/studio-mcp/src`.
 
-- **`index.ts`** — the entry point, which starts the HTTP transport; the server has no other mode.
+- **`index.ts`** — the entry point, which starts the HTTP transport; the server has no other mode. A promise
+  rejected with no handler is logged and the server goes on: OpenL Studio does not start a server that ended again.
 - **`http-server.ts`** — the `node:http` request listener with `/mcp`: the body limit and the routing of a request to
   its transport.
 - **`mcp-core.ts`** — one `McpServer` with every tool of the registry and the skills registered on it; the server

@@ -12,6 +12,12 @@
 import { startHttpServer } from './http-server.js'
 import { sanitizeError } from './utils.js'
 
+// A promise rejected with no handler fails what it was part of, not the server: Node.js would end the process, which
+// OpenL Studio does not start again, and every client would lose the server
+process.on('unhandledRejection', (reason: unknown) => {
+    console.error('Unhandled rejection:', sanitizeError(reason))
+})
+
 if (process.env.OTEL_SDK_DISABLED === 'false') {
     try {
         const { startTelemetry } = await import('./telemetry.js')

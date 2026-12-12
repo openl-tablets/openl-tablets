@@ -906,6 +906,8 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
   every changed workbook when a project had thousands of unsaved files.
 * Fixed the MCP tool openl_get_test_results answering past the size of an answer when a failed test compared a large
   expected or actual value.
+* Fixed the built-in MCP server stopping for every client, until OpenL Studio restarted, after a failure no request
+  handled.
 
 ### OpenL Rule Services
 
