@@ -1,6 +1,6 @@
 package org.openl.rules.webstudio.properties;
 
-import java.util.Calendar;
+import java.util.Date;
 
 /**
  * Handles current date value of the system.
@@ -11,8 +11,7 @@ class CurrentDateValue implements ISystemValue {
 
     @Override
     public Object getValue() {
-        Calendar cal = Calendar.getInstance();
-        return cal.getTime();
+        return new Date();
     }
 
 }
