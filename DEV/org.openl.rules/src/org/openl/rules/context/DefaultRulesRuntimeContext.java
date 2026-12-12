@@ -72,6 +72,8 @@ public class DefaultRulesRuntimeContext implements IRulesRuntimeContext, IRulesR
      * The methods the dispatchers chose for the current values. Threads of a parallel execution share the context, so
      * the map takes concurrent writes. Changing a value drops it.
      */
+    // The map is a concurrent one, replaced whole, so the volatile reference alone publishes it safely.
+    @SuppressWarnings("java:S3077")
     private transient volatile ConcurrentMap<IOpenMethod, IOpenMethod> cache;
 
     @Override

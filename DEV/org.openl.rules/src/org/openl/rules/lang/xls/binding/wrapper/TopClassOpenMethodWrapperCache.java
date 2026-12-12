@@ -23,6 +23,8 @@ class TopClassOpenMethodWrapperCache {
 
     private final IRulesMethodWrapper methodWrapper;
     private final Object lock = new Object();
+    // A new array is built for every change and never changed after, so the volatile reference alone publishes it.
+    @SuppressWarnings("java:S3077")
     private volatile Entry[] entries = EMPTY;
 
     @Synchronized("lock")
