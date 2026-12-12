@@ -113,6 +113,10 @@ final class PomlessConverter {
         if (model.getRepositories() != null && !model.getRepositories().isEmpty()) {
             blockers.add("declares custom <repositories>");
         }
+        var dependencyManagement = model.getDependencyManagement();
+        if (dependencyManagement != null && !dependencyManagement.getDependencies().isEmpty()) {
+            blockers.add("declares <dependencyManagement>");
+        }
     }
 
     /**
@@ -182,6 +186,13 @@ final class PomlessConverter {
         if ((build.getResources() != null && !build.getResources().isEmpty())
                 || (build.getTestResources() != null && !build.getTestResources().isEmpty())) {
             blockers.add("custom <resources>");
+        }
+        var pluginManagement = build.getPluginManagement();
+        if (pluginManagement != null && !pluginManagement.getPlugins().isEmpty()) {
+            blockers.add("declares <pluginManagement>");
+        }
+        if (!build.getExtensions().isEmpty()) {
+            blockers.add("declares build <extensions>");
         }
         Integer threshold = null;
         for (var plugin : build.getPlugins()) {

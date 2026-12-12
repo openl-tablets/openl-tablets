@@ -10,13 +10,17 @@ import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.List;
 
 import org.apache.maven.model.Build;
 import org.apache.maven.model.Dependency;
+import org.apache.maven.model.DependencyManagement;
 import org.apache.maven.model.Exclusion;
+import org.apache.maven.model.Extension;
 import org.apache.maven.model.Model;
 import org.apache.maven.model.Plugin;
 import org.apache.maven.model.PluginExecution;
+import org.apache.maven.model.PluginManagement;
 import org.apache.maven.model.Profile;
 import org.apache.maven.project.MavenProject;
 import org.codehaus.plexus.util.xml.Xpp3Dom;
@@ -431,5 +435,56 @@ class PomlessConverterTest {
 
         assertFalse(plan.deletable());
         assertTrue(plan.blockers().stream().anyMatch(b -> b.contains("<properties>")));
+    }
+
+    @Test
+    void dependencyManagementBlocks() {
+        var model = openlModel("managed");
+        model.setBuild(buildWith(openlPlugin()));
+        var managed = new Dependency();
+        managed.setGroupId("com.acme");
+        managed.setArtifactId("lib");
+        managed.setVersion("1.0");
+        var dependencyManagement = new DependencyManagement();
+        dependencyManagement.addDependency(managed);
+        model.setDependencyManagement(dependencyManagement);
+
+        var plan = PomlessConverter.analyze(project(model));
+
+        assertFalse(plan.deletable());
+        assertEquals(List.of("declares <dependencyManagement>"), plan.blockers());
+    }
+
+    @Test
+    void pluginManagementAndBuildExtensionsBlock() {
+        var model = openlModel("build-managed");
+        var build = buildWith(openlPlugin());
+        var pluginManagement = new PluginManagement();
+        pluginManagement.addPlugin(openlPlugin());
+        build.setPluginManagement(pluginManagement);
+        var extension = new Extension();
+        extension.setGroupId("com.acme");
+        extension.setArtifactId("wagon");
+        extension.setVersion("1.0");
+        build.addExtension(extension);
+        model.setBuild(build);
+
+        var plan = PomlessConverter.analyze(project(model));
+
+        assertFalse(plan.deletable());
+        assertEquals(List.of("declares <pluginManagement>", "declares build <extensions>"), plan.blockers());
+    }
+
+    @Test
+    void emptyManagementSectionsDoNotBlock() {
+        var model = openlModel("empty-managed");
+        var build = buildWith(openlPlugin());
+        build.setPluginManagement(new PluginManagement());
+        model.setBuild(build);
+        model.setDependencyManagement(new DependencyManagement());
+
+        var plan = PomlessConverter.analyze(project(model));
+
+        assertTrue(plan.deletable(), () -> String.valueOf(plan.blockers()));
     }
 }

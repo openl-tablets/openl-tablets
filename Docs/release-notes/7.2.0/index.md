@@ -1027,3 +1027,5 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
   macOS.
 * Fixed the application that the verify goal starts for a check being reachable from other machines of the network,
   where anyone could deploy rules into it while the build ran.
+* Fixed openl:pomless deleting the pom.xml of a project that declares dependency management, plugin management or build
+  extensions, which the converted project lost.
