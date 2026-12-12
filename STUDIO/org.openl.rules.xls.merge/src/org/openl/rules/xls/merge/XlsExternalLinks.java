@@ -1,5 +1,7 @@
 package org.openl.rules.xls.merge;
 
+import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.util.Arrays;
@@ -11,6 +13,7 @@ import java.util.stream.Collectors;
 
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
+import org.apache.poi.ooxml.POIXMLTypeLoader;
 import org.apache.poi.openxml4j.exceptions.InvalidFormatException;
 import org.apache.poi.openxml4j.opc.PackagePartName;
 import org.apache.poi.openxml4j.opc.PackagingURIHelper;
@@ -25,7 +28,10 @@ import org.apache.poi.xssf.model.ExternalLinksTable;
 import org.apache.poi.xssf.usermodel.XSSFEvaluationWorkbook;
 import org.apache.poi.xssf.usermodel.XSSFRelation;
 import org.apache.poi.xssf.usermodel.XSSFWorkbook;
+import org.apache.xmlbeans.XmlException;
 import org.jspecify.annotations.Nullable;
+import org.openxmlformats.schemas.spreadsheetml.x2006.main.CTExternalBook;
+import org.openxmlformats.schemas.spreadsheetml.x2006.main.ExternalLinkDocument;
 
 /**
  * Keeps the formulas a merge copies into OUR workbook reading the other workbooks they read.
@@ -50,20 +56,24 @@ final class XlsExternalLinks {
      * @param target the cell the formula is copied into
      * @throws LinkedWorkbookMismatchException when the workbook of the target links another workbook, or none, under
      *                                         a number the formula reads
-     * @throws UncheckedIOException            when a link cannot be copied
+     * @throws UncheckedIOException            when a link cannot be read or copied
      */
     static void linkWorkbooks(Cell source, Cell target) {
         if (!(source.getSheet().getWorkbook() instanceof XSSFWorkbook from)
                 || !(target.getSheet().getWorkbook() instanceof XSSFWorkbook to)) {
             return;
         }
-        for (int number : numbersRead(source, from)) {
-            bringUpTo(from, to, number);
-            if (!Objects.equals(workbookOf(from, number), workbookOf(to, number))) {
-                throw new LinkedWorkbookMismatchException(target.getSheet().getSheetName(),
-                        target.getAddress().formatAsString(),
-                        number);
+        try {
+            for (int number : numbersRead(source, from)) {
+                bringUpTo(from, to, number);
+                if (!Objects.equals(workbookOf(from, number), workbookOf(to, number))) {
+                    throw new LinkedWorkbookMismatchException(target.getSheet().getSheetName(),
+                            target.getAddress().formatAsString(),
+                            number);
+                }
             }
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
         }
     }
 
@@ -93,15 +103,11 @@ final class XlsExternalLinks {
     /**
      * Copies into a workbook the links of another workbook it lacks, up to the given number.
      */
-    private static void bringUpTo(XSSFWorkbook from, XSSFWorkbook to, int number) {
+    private static void bringUpTo(XSSFWorkbook from, XSSFWorkbook to, int number) throws IOException {
         var links = linksOf(from);
         var last = Math.min(number, links.size());
-        try {
-            for (var i = linksOf(to).size(); i < last && namesWorkbook(links.get(i)); i++) {
-                copy(links.get(i), to);
-            }
-        } catch (IOException e) {
-            throw new UncheckedIOException(e);
+        for (var i = linksOf(to).size(); i < last && bookOf(links.get(i)) != null; i++) {
+            copy(links.get(i), to);
         }
     }
 
@@ -109,17 +115,30 @@ final class XlsExternalLinks {
      * The path of the workbook a workbook links under a number, or {@code null} when no link of that number names a
      * workbook.
      */
-    private static @Nullable String workbookOf(XSSFWorkbook workbook, int number) {
+    private static @Nullable String workbookOf(XSSFWorkbook workbook, int number) throws IOException {
         var links = linksOf(workbook);
         if (number < 1 || number > links.size()) {
             return null;
         }
         var link = links.get(number - 1);
-        return namesWorkbook(link) ? link.getLinkedFileName() : null;
+        return bookOf(link) == null ? null : link.getLinkedFileName();
     }
 
-    private static boolean namesWorkbook(ExternalLinksTable link) {
-        return link.getCTExternalLink().getExternalBook() != null;
+    /**
+     * The other workbook a link names, or {@code null} for a link that names no workbook, such as a DDE or an OLE
+     * link. The link is read as it would be saved, with the changes not saved yet.
+     */
+    private static @Nullable CTExternalBook bookOf(ExternalLinksTable link) throws IOException {
+        var content = new ByteArrayOutputStream();
+        link.writeTo(content);
+        try {
+            return ExternalLinkDocument.Factory
+                    .parse(new ByteArrayInputStream(content.toByteArray()), POIXMLTypeLoader.DEFAULT_XML_OPTIONS)
+                    .getExternalLink()
+                    .getExternalBook();
+        } catch (XmlException e) {
+            throw new IOException(e);
+        }
     }
 
     private static List<ExternalLinksTable> linksOf(XSSFWorkbook workbook) {
@@ -140,7 +159,7 @@ final class XlsExternalLinks {
                 name = PackagingURIHelper.createPartName(XSSFRelation.EXTERNAL_LINKS.getFileName(number));
             } while (pkg.containPart(name));
             var part = pkg.createPart(name, XSSFRelation.EXTERNAL_LINKS.getContentType());
-            var path = link.getPackagePart().getRelationship(link.getCTExternalLink().getExternalBook().getId());
+            var path = link.getPackagePart().getRelationship(Objects.requireNonNull(bookOf(link)).getId());
             part.addExternalRelationship(path.getTargetURI().toString(), path.getRelationshipType(), path.getId());
             try (var output = part.getOutputStream()) {
                 link.writeTo(output);

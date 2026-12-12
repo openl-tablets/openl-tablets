@@ -5,7 +5,9 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import static org.openl.rules.xls.merge.MergeFixture.set;
 
+import java.io.ByteArrayInputStream;
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
 import java.util.List;
 
 import org.apache.poi.ss.usermodel.Cell;
@@ -112,7 +114,10 @@ class XlsExternalLinksTest {
         try (var their = new XSSFWorkbook(); var our = new XSSFWorkbook()) {
             var formula = linkedSheet(their, "Census.xlsx").createRow(0).createCell(0);
             formula.setCellFormula("[1]Census!A1");
-            their.getExternalLinksTables().getFirst().getCTExternalLink().unsetExternalBook();
+            their.getExternalLinksTables().getFirst().readFrom(new ByteArrayInputStream("""
+                    <externalLink xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">
+                        <ddeLink ddeService="Excel" ddeTopic="Census"/>
+                    </externalLink>""".getBytes(StandardCharsets.UTF_8)));
 
             XlsExternalLinks.linkWorkbooks(formula, cellIn(our.createSheet("Linked")));
 
