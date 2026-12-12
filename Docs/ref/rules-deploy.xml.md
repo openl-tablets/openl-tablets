@@ -27,7 +27,7 @@
     <!-- Arbitrary key-value pairs for custom configuration for the given deployment -->
     <configuration>
         <entry>
-            <string>rootClassNamesBinding</string>
+            <string>databinding.rootClassNames</string>
             <string>com.example.custom.mixin.JacksonMixIn, com.example.beans.Animals</string>
         </entry>
         <entry>
