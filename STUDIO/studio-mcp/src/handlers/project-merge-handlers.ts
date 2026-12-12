@@ -15,7 +15,7 @@ import { formatListOf } from '../markdown-list.js'
 import { gridOf, placeIn, rowsAt, widthOf, type KeyedRows } from '../table-grid.js'
 import { downloadLink, inlineText } from '../transfer-links.js'
 import { conflictCount, mergedTextOf } from '../text-merge.js'
-import { authorOf, headlineOf, isWorkbook } from '../utils.js'
+import { authorOf, headlineOf, isWorkbook, mapLimit } from '../utils.js'
 import { registerTool, formatResult, textResult, type ToolResponse } from './common.js'
 import { isTransposedRules, rowKeyOf, titleRowsOf } from './file-compare.js'
 import { waitForResult, type WaitOptions } from './wait.js'
@@ -699,6 +699,9 @@ async function mergedText(
     return mergedTextOf(blocks, decisions)
 }
 
+/** How many conflicted files a resolution merges as decided at once. */
+const FILES_MERGED_AT_ONCE = 8
+
 /** How a conflicted file is resolved: taken from a version, or merged into the content of the file as decided. */
 async function fileResolution(
     client: OpenLClient,
@@ -966,9 +969,10 @@ export function registerProjectMergeHandlers(): void {
                     `Every conflicted file needs a resolution; missing: ${missing.join(', ')}.`
                 )
             }
-            // Each file merged as decided is merged on its own, side by side, into its content.
-            const resolutions = await Promise.all(decided.map(
-                (resolution) => fileResolution(client, args.projectId, resolution)))
+            // Each file merged as decided is merged on its own into its content, a few at a time: a merge of hundreds of
+            // conflicted workbooks would have Studio merge them all at once
+            const resolutions = await mapLimit(decided, FILES_MERGED_AT_ONCE,
+                (resolution) => fileResolution(client, args.projectId, resolution))
             const response = await client.resolveMergeConflicts(args.projectId, resolutions, args.message)
             return formatResult(response)
         },
