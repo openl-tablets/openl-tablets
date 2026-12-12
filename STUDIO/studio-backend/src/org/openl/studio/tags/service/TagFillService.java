@@ -9,6 +9,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.function.Function;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -20,6 +21,7 @@ import org.openl.rules.project.abstraction.ProjectTags;
 import org.openl.rules.project.abstraction.RulesProject;
 import org.openl.rules.repository.api.ChangesetType;
 import org.openl.rules.repository.api.FileItem;
+import org.openl.rules.security.standalone.persistence.Tag;
 import org.openl.rules.workspace.uw.UserWorkspace;
 import org.openl.studio.audit.service.TagAuditor;
 import org.openl.studio.common.exception.ForbiddenException;
@@ -72,10 +74,11 @@ public class TagFillService {
      */
     public List<TagFillPreview> preview() {
         var catalog = tagCatalogProvider.get();
+        var deriver = tagTemplateService.tagDeriver();
         var previews = new ArrayList<TagFillPreview>();
         for (RulesProject project : getUserWorkspace().getProjects()) {
             try {
-                previewOf(project, catalog).ifPresent(previews::add);
+                previewOf(project, catalog, deriver).ifPresent(previews::add);
             } catch (Exception e) {
                 log.warn("Failed to read the tags of project '{}'", project.getBusinessName(), e);
             }
@@ -107,9 +110,10 @@ public class TagFillService {
         var results = new ArrayList<TagFillResult>();
         // The projects themselves, as two of them may have one name.
         var filled = new LinkedHashMap<RulesProject, Map<String, String>>();
+        var deriver = tagTemplateService.tagDeriver();
         for (RulesProject project : workspace.getProjects()) {
             if (isRequested(project, projectNames)) {
-                fillProject(project).ifPresent(result -> {
+                fillProject(project, deriver).ifPresent(result -> {
                     results.add(result);
                     if (result.outcome() == TagFillOutcome.UPDATED) {
                         filled.put(project, result.tags());
@@ -130,9 +134,9 @@ public class TagFillService {
     }
 
     /** What filling does to the project, empty when the project carries every value the templates derive. */
-    private Optional<TagFillResult> fillProject(RulesProject project) {
+    private Optional<TagFillResult> fillProject(RulesProject project, Function<String, List<Tag>> deriver) {
         try {
-            var derived = derivedTags(project);
+            var derived = derivedTags(project, deriver);
             // The tags of a project no template matches are not read at all.
             var assigned = derived.isEmpty() ? Map.<String, String>of() : project.getLocalTags();
             var missing = changes(assigned, derived);
@@ -177,8 +181,10 @@ public class TagFillService {
         return changes.keySet().stream().filter(type::equalsIgnoreCase).findFirst().orElse(type);
     }
 
-    private Optional<TagFillPreview> previewOf(RulesProject project, TagCatalog catalog) {
-        var derived = derivedTags(project);
+    private Optional<TagFillPreview> previewOf(RulesProject project,
+            TagCatalog catalog,
+            Function<String, List<Tag>> deriver) {
+        var derived = derivedTags(project, deriver);
         if (derived.isEmpty()) {
             return Optional.empty();
         }
@@ -276,8 +282,8 @@ public class TagFillService {
     }
 
     /** The tag values the project name templates derive for the project, by tag type name. */
-    private Map<String, String> derivedTags(RulesProject project) {
-        var derived = tagTemplateService.getTags(project.getBusinessName());
+    private static Map<String, String> derivedTags(RulesProject project, Function<String, List<Tag>> deriver) {
+        var derived = deriver.apply(project.getBusinessName());
         var tags = new LinkedHashMap<String, String>();
         derived.forEach(tag -> tags.putIfAbsent(tag.getType().getName(), tag.getName()));
         return tags;

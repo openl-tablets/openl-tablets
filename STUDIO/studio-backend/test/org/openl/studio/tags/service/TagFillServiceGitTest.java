@@ -125,7 +125,7 @@ class TagFillServiceGitTest {
         var tagService = mock(TagService.class);
         when(tagService.getAll()).thenReturn(List.of(policy));
         var tagTemplateService = mock(TagTemplateService.class);
-        when(tagTemplateService.getTags(PROJECT)).thenReturn(List.of(policy));
+        when(tagTemplateService.tagDeriver()).thenReturn(name -> PROJECT.equals(name) ? List.of(policy) : List.of());
         var aclProjectsHelper = mock(AclProjectsHelper.class);
         when(aclProjectsHelper.hasPermission(any(RulesProject.class), eq(BasePermission.WRITE))).thenReturn(true);
         var designTimeRepository = mock(DesignTimeRepository.class);

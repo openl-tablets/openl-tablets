@@ -3,6 +3,8 @@ package org.openl.studio.tags.service;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Optional;
+import java.util.function.Function;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -58,39 +60,57 @@ public class TagTemplateService {
         tagAuditor.templatesChanged(before, saved);
     }
 
-    public List<Tag> getTags(String name) {
-        final List<TagTemplate> templates = tagTemplateDao.getAll();
-        for (TagTemplate template : templates) {
-            var tagTypes = new ArrayList<TagType>();
-            var regexPattern = buildPatternAndFindTagTypes(template.getTemplate(), tagTypes);
+    /**
+     * Derives the tags of a project from its name by the project name templates.
+     *
+     * <p>The templates are read when this method is called, so a deriver serves one request: deriving the tags of
+     * many projects reads them once. The first template the whole name matches gives the tags, sorted by tag type
+     * and value; a name no template matches gives none.
+     *
+     * <p>A value with a tag of the database is that tag; any other value is a new tag not saved yet.
+     */
+    public Function<String, List<Tag>> tagDeriver() {
+        var compiled = tagTemplateDao.getAll().stream().map(this::compile).flatMap(Optional::stream).toList();
+        return name -> derive(compiled, name);
+    }
 
-            if (tagTypes.isEmpty()) {
-                log.warn("Template '{}' doesn't contain tag types.", template.getTemplate());
-                continue;
-            }
+    private Optional<CompiledTemplate> compile(TagTemplate template) {
+        var tagTypes = new ArrayList<TagType>();
+        var regexPattern = buildPatternAndFindTagTypes(template.getTemplate(), tagTypes);
+        if (tagTypes.isEmpty()) {
+            log.warn("Template '{}' doesn't contain tag types.", template.getTemplate());
+            return Optional.empty();
+        }
+        return Optional.of(new CompiledTemplate(Pattern.compile(regexPattern), List.copyOf(tagTypes)));
+    }
 
-            final var matcher = Pattern.compile(regexPattern).matcher(name);
+    private List<Tag> derive(List<CompiledTemplate> templates, String name) {
+        for (var template : templates) {
+            var matcher = template.pattern().matcher(name);
             if (matcher.matches()) {
-                var tags = new ArrayList<Tag>();
-                for (var i = 0; i < tagTypes.size(); i++) {
-                    var tagType = tagTypes.get(i);
-                    final var tagValue = matcher.group(i + 1).trim();
-                    var tag = tagDao.getByTagTypeAndName(tagType.getName(), tagValue);
-                    if (tag == null) {
-                        tag = new Tag();
-                        tag.setType(tagType);
-                        tag.setName(tagValue);
-                    }
-                    tags.add(tag);
-                }
-
-                tags.sort(Comparator.comparing((Tag t) -> t.getType().getName()).thenComparing(Tag::getName));
-
-                return tags;
+                return tagsOf(template.tagTypes(), matcher);
             }
         }
-
         return List.of();
+    }
+
+    private List<Tag> tagsOf(List<TagType> tagTypes, Matcher matcher) {
+        var tags = new ArrayList<Tag>();
+        for (var i = 0; i < tagTypes.size(); i++) {
+            var tagType = tagTypes.get(i);
+            final var tagValue = matcher.group(i + 1).trim();
+            var tag = tagDao.getByTagTypeAndName(tagType.getName(), tagValue);
+            if (tag == null) {
+                tag = new Tag();
+                tag.setType(tagType);
+                tag.setName(tagValue);
+            }
+            tags.add(tag);
+        }
+
+        tags.sort(Comparator.comparing((Tag t) -> t.getType().getName()).thenComparing(Tag::getName));
+
+        return tags;
     }
 
     public String validate(String template) {
@@ -138,6 +158,9 @@ public class TagTemplateService {
         }
         regexPattern.append(escapeNonTagPart(tagTemplate.substring(pos)));
         return regexPattern.toString();
+    }
+
+    private record CompiledTemplate(Pattern pattern, List<TagType> tagTypes) {
     }
 
     private static String escapeNonTagPart(String nonTagPart) {
