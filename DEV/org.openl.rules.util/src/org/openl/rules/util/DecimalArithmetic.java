@@ -237,7 +237,7 @@ public final class DecimalArithmetic {
      */
     static double wholeQuotient(double x, double y, boolean floor) {
         var q = divide(x, y);
-        if (!(Math.abs(q) < MAX_WHOLE) || !(Math.abs(y) >= Double.MIN_NORMAL) || Double.isInfinite(y)) {
+        if (Double.isNaN(q) || Math.abs(q) >= MAX_WHOLE || Math.abs(y) < Double.MIN_NORMAL || Double.isInfinite(y)) {
             return floor || q >= 0 ? Math.floor(q) : Math.ceil(q);
         }
         var r = remainder(x, y);
@@ -275,29 +275,9 @@ public final class DecimalArithmetic {
             return remainder(x, dx, cx, y, dy, cy, complement);
         }
         if (dx != Decimal.NONE && dy != Decimal.NONE) {
-            var ex = Decimal.exponent(x, dx);
-            var ey = Decimal.exponent(y, dy);
-            var s = Math.min(ex, ey);
-            var a = Math.abs(Decimal.digits(x, dx));
-            var b = Math.abs(Decimal.digits(y, dy));
-            var fa = digitsAt(a, ex - s);
-            var fb = digitsAt(b, ey - s);
-            if (isExact(fa) && isExact(fb) && isExactPower(s)) {
-                var c = fa % fb;
-                var r = scale(c, s);
-                return complement && isRemainder(r, y) ? Math.copySign(scale(fb - c, s), y) : remainder(r, x, y);
-            }
-            // At the smaller exponent, the digits of y stay below those of x, so a long holds them.
-            var m = ex > ey ? b : b * LONG_POW10[ey - ex];
-            var c = ex > ey ? remainderTimesPow10(a % b, ex - ey, b) : a % m;
-            var r = c == 0 ? 0.0 : nearest(c, s);
-            if (complement && isRemainder(r, y)) {
-                var sum = nearest(m - c, s);
-                if (!Double.isNaN(sum)) {
-                    return Math.copySign(sum, y);
-                }
-            } else if (!Double.isNaN(r)) {
-                return remainder(r, x, y);
+            var r = decimalRemainder(x, dx, y, dy, complement);
+            if (!Double.isNaN(r)) {
+                return r;
             }
         }
         var exact = decimal(x, dx).remainder(decimal(y, dy));
@@ -306,6 +286,34 @@ public final class DecimalArithmetic {
             return exact.add(decimal(y, dy)).doubleValue();
         }
         return remainder(r, x, y);
+    }
+
+    /**
+     * The remainder of operands of short decimals, computed with their digits: {@code NaN} when it is too close to a
+     * rounding boundary to tell. With {@code complement}, a remainder that is neither zero nor the divisor is replaced
+     * with its sum with the divisor.
+     */
+    private static double decimalRemainder(double x, long dx, double y, long dy, boolean complement) {
+        var ex = Decimal.exponent(x, dx);
+        var ey = Decimal.exponent(y, dy);
+        var s = Math.min(ex, ey);
+        var a = Math.abs(Decimal.digits(x, dx));
+        var b = Math.abs(Decimal.digits(y, dy));
+        var fa = digitsAt(a, ex - s);
+        var fb = digitsAt(b, ey - s);
+        if (isExact(fa) && isExact(fb) && isExactPower(s)) {
+            var c = fa % fb;
+            var r = scale(c, s);
+            return complement && isRemainder(r, y) ? Math.copySign(scale(fb - c, s), y) : remainder(r, x, y);
+        }
+        // At the smaller exponent, the digits of y stay below those of x, so a long holds them.
+        var m = ex > ey ? b : b * LONG_POW10[ey - ex];
+        var c = ex > ey ? remainderTimesPow10(a % b, ex - ey, b) : a % m;
+        var r = c == 0 ? 0.0 : nearest(c, s);
+        if (complement && isRemainder(r, y)) {
+            return Math.copySign(nearest(m - c, s), y);
+        }
+        return Double.isNaN(r) ? Double.NaN : remainder(r, x, y);
     }
 
     /**
@@ -435,7 +443,7 @@ public final class DecimalArithmetic {
      */
     private static double nearest(long digits, int exponent) {
         if (Math.abs(digits) < MAX_EXACT && isExactPower(exponent)) {
-            return scale(digits, exponent);
+            return scale((double) digits, exponent);
         }
         var c = (double) digits;
         // The digits beyond a double, exact: the digits are below 2^57
@@ -502,7 +510,7 @@ public final class DecimalArithmetic {
      * The shortest decimal of a finite {@code x}.
      */
     private static BigDecimal decimal(double x, long d) {
-        return d != Decimal.NONE ? Decimal.toBigDecimal(x, d) : BigDecimal.valueOf(x);
+        return d == Decimal.NONE ? BigDecimal.valueOf(x) : Decimal.toBigDecimal(x, d);
     }
 
     /**
@@ -530,7 +538,7 @@ public final class DecimalArithmetic {
      */
     static double snap(double r, double noise) {
         var abs = Math.abs(r);
-        if (!isInRange(abs) || !(noise > 0)) {
+        if (!isInRange(abs) || noise <= 0 || Double.isNaN(noise)) {
             return r;
         }
         // |r| as m * 10^p for a whole m of 13 digits
