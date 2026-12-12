@@ -228,8 +228,8 @@ class TextMarksWriteTest {
         }
         var writer = new RawTableWriter(load(xls));
 
-        var refused = assertThrows(BadRequestException.class,
-                () -> writer.apply(update(1, 2, "alpha beta", mark(0, 5, RawTextMarkColor.ERROR))));
+        var action = update(1, 2, "alpha beta", mark(0, 5, RawTextMarkColor.ERROR));
+        var refused = assertThrows(BadRequestException.class, () -> writer.apply(action));
 
         assertEquals("openl.error.400.table.action.marks.xls.message", refused.getErrorCode());
     }

@@ -70,7 +70,8 @@ class ReadOnlyProjectInterceptorTest {
 
     @Test
     void refusesAWriteWhateverServesIt() {
-        assertThrows(ConflictException.class, () -> preHandle("PUT", MAVEN_ID, new Object()));
+        var handler = new Object();
+        assertThrows(ConflictException.class, () -> preHandle("PUT", MAVEN_ID, handler));
     }
 
     @Test

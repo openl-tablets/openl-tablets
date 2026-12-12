@@ -163,8 +163,8 @@ class ClasspathArchivesTest {
 
     @Test
     void unsupportedScheme() {
-        assertThrows(IllegalArgumentException.class,
-                () -> archives.toPath(URI.create("http://localhost/rules.jar"), false));
+        var uri = URI.create("http://localhost/rules.jar");
+        assertThrows(IllegalArgumentException.class, () -> archives.toPath(uri, false));
     }
 
     @Test

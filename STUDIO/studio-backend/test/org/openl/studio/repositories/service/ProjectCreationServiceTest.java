@@ -252,7 +252,8 @@ class ProjectCreationServiceTest {
 
     @Test
     void create_from_template_is_denied_without_create_permission() {
-        assertThrows(ForbiddenException.class, () -> service.createFromTemplate(designRepository(), "Project", null,
+        var repository = designRepository();
+        assertThrows(ForbiddenException.class, () -> service.createFromTemplate(repository, "Project", null,
                 "predefined", "examples", "Example", "comment", null));
     }
 
@@ -295,7 +296,8 @@ class ProjectCreationServiceTest {
     @Test
     void create_from_files_is_denied_without_create_permission() {
         List<ProjectFile> files = List.of();
-        assertThrows(ForbiddenException.class, () -> service.createFromFiles(designRepository(), "Project", null,
+        var repository = designRepository();
+        assertThrows(ForbiddenException.class, () -> service.createFromFiles(repository, "Project", null,
                 files, "comment", "rules/Models.xlsx", "rules/Algorithms.xlsx", "Models", "Algorithms", null));
     }
 

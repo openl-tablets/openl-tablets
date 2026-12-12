@@ -239,8 +239,9 @@ class ProjectLockInterceptorTest {
         when(project.isReadOnly()).thenReturn(true);
         when(project.getBusinessName()).thenReturn("Bank Rating");
         var acl = mayWrite();
+        var locked = locking(target, acl);
 
-        var refusal = assertThrows(ModifyRestrictedException.class, () -> locking(target, acl).write(project));
+        var refusal = assertThrows(ModifyRestrictedException.class, () -> locked.write(project));
 
         assertEquals(ModifyRestriction.READ_ONLY, refusal.getRestriction());
         verify(acl, never()).isGranted(any(), any(List.class));

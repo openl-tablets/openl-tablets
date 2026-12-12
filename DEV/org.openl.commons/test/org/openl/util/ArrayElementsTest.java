@@ -74,8 +74,9 @@ class ArrayElementsTest {
 
     @Test
     void nullArrayIsRejected() {
-        assertThrows(NullPointerException.class, () -> ArrayElements.get(nullArray(), 0));
-        assertThrows(NullPointerException.class, () -> ArrayElements.set(nullArray(), 0, 1));
+        var array = nullArray();
+        assertThrows(NullPointerException.class, () -> ArrayElements.get(array, 0));
+        assertThrows(NullPointerException.class, () -> ArrayElements.set(array, 0, 1));
     }
 
     @ParameterizedTest

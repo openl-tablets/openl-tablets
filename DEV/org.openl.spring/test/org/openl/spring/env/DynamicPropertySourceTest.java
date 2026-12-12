@@ -159,7 +159,8 @@ class DynamicPropertySourceTest {
             }
         });
 
-        assertThrows(IllegalStateException.class, () -> settings.save(Map.of("user.mode", "single"), name -> false));
+        var changes = Map.of("user.mode", "single");
+        assertThrows(IllegalStateException.class, () -> settings.save(changes, name -> false));
 
         assertEquals("multi", settings.getProperty("user.mode"));
     }

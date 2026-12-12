@@ -141,8 +141,8 @@ class PatValidationServiceImplTest {
         var failure = new IllegalStateException("The database is down");
         when(tokenDao.getByPublicId(TEST_PUBLIC_ID)).thenThrow(failure);
 
-        var thrown = assertThrows(IllegalStateException.class,
-                () -> validationService.validate(new PatToken(TEST_PUBLIC_ID, TEST_SECRET)));
+        var token = new PatToken(TEST_PUBLIC_ID, TEST_SECRET);
+        var thrown = assertThrows(IllegalStateException.class, () -> validationService.validate(token));
 
         assertSame(failure, thrown);
     }
