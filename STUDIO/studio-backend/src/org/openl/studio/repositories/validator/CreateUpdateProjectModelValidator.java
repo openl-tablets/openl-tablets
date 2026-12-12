@@ -17,7 +17,6 @@ import org.openl.rules.project.abstraction.AProject;
 import org.openl.rules.project.abstraction.AProjectFolder;
 import org.openl.rules.repository.api.BranchRepository;
 import org.openl.rules.repository.api.Repository;
-import org.openl.rules.repository.api.RepositoryDelegate;
 import org.openl.rules.webstudio.web.repository.CommentValidator;
 import org.openl.rules.workspace.dtr.BranchedProject.BranchEntry;
 import org.openl.rules.workspace.dtr.DesignTimeRepository;
@@ -26,6 +25,7 @@ import org.openl.studio.common.exception.ConflictException;
 import org.openl.studio.common.exception.NotFoundException;
 import org.openl.studio.projects.validator.NewBranchValidator;
 import org.openl.studio.repositories.model.CreateUpdateProjectModel;
+import org.openl.studio.repositories.service.BranchRepositories;
 import org.openl.util.RuntimeExceptionWrapper;
 import org.openl.util.StringUtils;
 
@@ -146,7 +146,7 @@ public class CreateUpdateProjectModelValidator implements Validator {
         }
         var branchRepository = (BranchRepository) repository;
         var branch = model.getBranch();
-        var rawRepository = unwrap(branchRepository);
+        var rawRepository = BranchRepositories.unwrap(branchRepository);
         if (branch.equalsIgnoreCase(rawRepository.getBaseBranch())) {
             return Optional.of(repository);
         }
@@ -156,7 +156,7 @@ public class CreateUpdateProjectModelValidator implements Validator {
         }
         try {
             if (rawRepository.branchExists(branch)) {
-                branch = canonicalBranchName(rawRepository, branch);
+                branch = BranchRepositories.canonicalBranchName(rawRepository, branch);
                 return Optional.of(branchRepository.forBranch(branch));
             }
             if (!validateNewBranch(rawRepository, branch, errors)) {
@@ -168,14 +168,6 @@ public class CreateUpdateProjectModelValidator implements Validator {
         }
     }
 
-    private static String canonicalBranchName(BranchRepository repository, String branch) throws IOException {
-        return repository.listBranches()
-                .stream()
-                .filter(candidate -> candidate.equalsIgnoreCase(branch))
-                .findFirst()
-                .orElse(branch);
-    }
-
     private boolean validateNewBranch(BranchRepository repository, String branch, Errors errors) {
         var branchErrors = new BeanPropertyBindingResult(branch, BRANCH_FIELD);
         newBranchValidatorFactory.apply(repository).validate(branch, branchErrors);
@@ -184,13 +176,5 @@ public class CreateUpdateProjectModelValidator implements Validator {
                 error.getArguments(),
                 error.getDefaultMessage()));
         return !branchErrors.hasErrors();
-    }
-
-    private static BranchRepository unwrap(BranchRepository repository) {
-        Repository current = repository;
-        while (current instanceof RepositoryDelegate delegate) {
-            current = delegate.getOriginal();
-        }
-        return (BranchRepository) current;
     }
 }
