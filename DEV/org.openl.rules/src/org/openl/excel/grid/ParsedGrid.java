@@ -303,7 +303,7 @@ public class ParsedGrid extends AGrid {
             return excelReader.getTableStyles(sheetDescriptor, extendedRegion);
         } catch (Exception e) {
             // Fallback to empty style
-            log.error("Cannot read styles for sheet '{}'", sheetDescriptor.getName(), e);
+            log.error("Cannot read styles for sheet '{}' of '{}'", sheetDescriptor.getName(), workbookPath, e);
             return TableStyles.empty(extendedRegion);
         }
     }
