@@ -289,7 +289,7 @@ public class RawTableReader extends TableReader<RawTableView, RawTableView.Build
      */
     private List<List<RawTableCell>> convertTableModelToMatrix(TableModel tableModel, MetaInfoReader metaInfoReader,
             RawTableRead read, @Nullable Styled styled) {
-        var cellValueReader = new CellValueReader(metaInfoReader);
+        var context = new CellReading(read, metaInfoReader, new CellValueReader(metaInfoReader), styled);
         var matrix = new ArrayList<List<RawTableCell>>();
 
         var cells = tableModel.getCells();
@@ -308,19 +308,39 @@ public class RawTableReader extends TableReader<RawTableView, RawTableView.Build
                     continue;
                 }
                 var cellModel = (CellModel) cells[row][col];
-                var cell = tableModel.getGridTable().getCell(cellModel.getColumn(), cellModel.getRow());
                 // Only a cell at an edge of the window can be the part of a merged cell the window cuts
                 var atEdge = row == 0 || row + cellModel.getRowspan() >= height;
-                var cut = read.cutMerges() && atEdge ? cutMergeOf(cell, cellModel) : null;
-                var holder = cut == null ? cell
-                        : tableModel.getGridTable().getGrid().getCell(cut.getLeft(), cut.getTop());
-                rowCells.add(readCell(cell, holder, cut == null ? null : areaOf(cut), cellModel, read,
-                        metaInfoReader, cellValueReader, styled));
+                rowCells.add(readCellAt(tableModel, cellModel, atEdge, context));
                 coveredCells.mark(row, col, cellModel);
             }
             matrix.add(rowCells);
         }
         return matrix;
+    }
+
+    /**
+     * What a read reports of each cell, and the readers it takes it with.
+     *
+     * @param styled what a read with the styles reports besides the values, or {@code null} for the values alone
+     */
+    private record CellReading(RawTableRead read,
+                               MetaInfoReader metaInfoReader,
+                               CellValueReader cellValueReader,
+                               @Nullable Styled styled) {
+    }
+
+    /**
+     * One cell of the window. A cell at an edge of the window may be the part of a merged cell the window cuts: it
+     * holds what the first cell of the merged cell holds.
+     */
+    private RawTableCell readCellAt(TableModel tableModel, CellModel cellModel, boolean atEdge, CellReading context) {
+        var cell = tableModel.getGridTable().getCell(cellModel.getColumn(), cellModel.getRow());
+        var cut = context.read().cutMerges() && atEdge ? cutMergeOf(cell, cellModel) : null;
+        if (cut == null) {
+            return readCell(cell, cell, null, cellModel, context);
+        }
+        var holder = tableModel.getGridTable().getGrid().getCell(cut.getLeft(), cut.getTop());
+        return readCell(cell, holder, areaOf(cut), cellModel, context);
     }
 
     /**
@@ -349,15 +369,17 @@ public class RawTableReader extends TableReader<RawTableView, RawTableView.Build
      * first cell of the merged cell, holds, and names the whole {@code mergedArea}.
      */
     private RawTableCell readCell(ICell cell, ICell holder, @Nullable String mergedArea, CellModel cellModel,
-            RawTableRead read, MetaInfoReader metaInfoReader, CellValueReader cellValueReader,
-            @Nullable Styled styled) {
+            CellReading context) {
+        var read = context.read();
+        var metaInfoReader = context.metaInfoReader();
+        var styled = context.styled();
         // A cell carries both what it computes and what it was written with, so a screen showing formulas
         // chooses between them without asking for the table again.
         var formula = holder.getFormula();
         var builder = RawTableCell.builder()
                 // Cell address in A1 notation, matching the address reported by compilation messages
                 .cell(cell.getUri())
-                .value(cellValueReader.apply(holder))
+                .value(context.cellValueReader().apply(holder))
                 .formula(StringUtils.isBlank(formula) ? null : "=" + formula)
                 .comment(commentOf(holder))
                 .colspan(cellModel.getColspan())
