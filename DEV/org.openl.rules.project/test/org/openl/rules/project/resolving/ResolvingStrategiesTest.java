@@ -144,4 +144,29 @@ class ResolvingStrategiesTest {
                         "A module without 'rules-root' path in 'rules.xml' is skipped."),
                 modules.getFirst().getProperties().get(OpenLCompileManager.ADDITIONAL_WARN_MESSAGES_KEY));
     }
+
+    /** A module without path is skipped with a warning also beside a wildcard module. */
+    @Test
+    void aModuleWithoutPathIsSkippedBesideAWildcard(@TempDir Path projectFolder) throws Exception {
+        Files.write(projectFolder.resolve("Main.xlsx"), new byte[0]);
+        Files.writeString(projectFolder.resolve("rules.xml"), """
+                <project>
+                    <name>skipping</name>
+                    <modules>
+                        <module>
+                            <name>NoPath</name>
+                        </module>
+                        <module>
+                            <rules-root path="*.xlsx"/>
+                        </module>
+                    </modules>
+                </project>
+                """);
+
+        var modules = new ProjectDescriptorBasedResolvingStrategy().resolveProject(projectFolder).getModules();
+
+        assertEquals(List.of("Main"), modules.stream().map(Module::getName).toList());
+        assertEquals(Set.of("Module 'NoPath' without 'rules-root' path in 'rules.xml' is skipped."),
+                modules.getFirst().getProperties().get(OpenLCompileManager.ADDITIONAL_WARN_MESSAGES_KEY));
+    }
 }

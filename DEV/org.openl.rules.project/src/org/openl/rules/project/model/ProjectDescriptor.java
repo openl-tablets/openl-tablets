@@ -532,16 +532,12 @@ public class ProjectDescriptor {
         return name == null || name.isBlank() ? folderName : name;
     }
 
-    private boolean containsInProcessedModules(Collection<Module> modules, Module m, Path projectRoot) {
-        final var targetModulePath = projectRoot.resolve(m.getRulesRootPath());
-
-        for (Module module : modules) {
-            var modulePath = projectRoot.resolve(module.getRulesRootPath());
-            if (targetModulePath.equals(modulePath)) {
-                return true;
-            }
-        }
-        return false;
+    /** Whether a module of the given ones has the file of the module. A module without path has no file. */
+    private static boolean containsInProcessedModules(Collection<Module> modules, Module m, Path projectRoot) {
+        var targetModulePath = projectRoot.resolve(m.getRulesRootPath());
+        return modules.stream()
+                .filter(module -> module.getRulesRootPath() != null)
+                .anyMatch(module -> targetModulePath.equals(projectRoot.resolve(module.getRulesRootPath())));
     }
 
     /**

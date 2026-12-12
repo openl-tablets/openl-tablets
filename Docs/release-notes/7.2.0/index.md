@@ -320,6 +320,8 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
   the Datatype header forms.
 * Fixed a Datatype field of an abstract type such as Number with the default value _DEFAULT_ compiling and then failing
   every new instance with "java.lang.RuntimeException: java.lang.Number"; it is a compilation error now.
+* Fixed a project failing with "Failed to read project descriptor." when rules.xml declared a module without a path next
+  to a module with a wildcard path.
 
 ### Server Locale and Charset
 
