@@ -141,13 +141,13 @@ public final class SubtypeReferences {
         abstract Schema<?> replacement(Schema<?> schema);
 
         /** Tells whether the values of a schema of the components are returned. */
-        abstract boolean returned(String name);
+        abstract boolean isReturned(String name);
 
         void walk(OpenAPI openAPI) {
             var components = openAPI.getComponents();
             // A schema of a type is its definition, so it is not replaced, only what it holds is
             schemas.forEach((name, schema) -> {
-                returned = returned(name);
+                returned = isReturned(name);
                 visitSchema(schema);
             });
             returned = false;
@@ -251,7 +251,7 @@ public final class SubtypeReferences {
         }
 
         @Override
-        boolean returned(String name) {
+        boolean isReturned(String name) {
             return returnedSchemas.contains(name);
         }
 
@@ -353,7 +353,7 @@ public final class SubtypeReferences {
         }
 
         @Override
-        boolean returned(String name) {
+        boolean isReturned(String name) {
             return true;
         }
 
