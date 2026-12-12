@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useImperativeHandle, useMemo, useRef, useState } from 'react'
 import { Modal, Spin } from 'antd'
+import type { TFunction } from 'i18next'
 import { useTranslation } from 'react-i18next'
 import { useBlocker } from 'react-router'
 import { PaperTheme } from '../../components/PaperTheme'
@@ -26,6 +27,7 @@ import {
     compile,
     type EditStep,
     keyOf,
+    type Merge,
     NO_EDITS,
     rangeOf,
     redo,
@@ -143,6 +145,35 @@ interface TableEditorProps {
     /** What the screen draws under the table — the way on to the rows beyond this window. */
     children?: React.ReactNode
     testId?: string | undefined
+}
+
+/**
+ * Why a block of cells cannot be merged, or null when it can.
+ *
+ * A merged cell keeps one value, and the table refuses to merge cells holding different ones. A Markdown file merges
+ * no cell of a Data, a Test or a Run table, whose record is one row.
+ *
+ * @param t              the translations of the editor
+ * @param recordsInRows  whether the table is one whose cells a Markdown file merges none of
+ * @param written        the cells of the table as the reader has them
+ * @param block          the block the reader reached with Shift; null for a single cell
+ */
+const mergeBlockedBy = (
+    t: TFunction,
+    recordsInRows: boolean,
+    written: RawTableCell[][],
+    block: Merge | null
+): string | null => {
+    if (recordsInRows) {
+        return t('browser.module.edit_merge_records')
+    }
+    if (block === null || block.rows * block.columns < 2) {
+        return t('browser.module.edit_merge_pick')
+    }
+    if (valuesIn(written, block).length > 1) {
+        return t('browser.module.edit_merge_values')
+    }
+    return null
 }
 
 /**
@@ -664,16 +695,7 @@ export const TableEditor: React.FC<TableEditorProps> = ({
 
     // The block the reader reached with Shift, grown over the merges it reaches into; null for a single cell.
     const block = picked === null || corner === null ? null : rangeOf(written, picked, corner)
-    // Why the block cannot be merged: a merged cell keeps one value, and the table refuses to merge cells holding
-    // different ones. A Markdown file merges no cell of a Data, a Test or a Run table, whose record is one row.
-    let mergeBlocked: string | null = null
-    if (plainText && holdsRecords(kind ?? '')) {
-        mergeBlocked = t('browser.module.edit_merge_records')
-    } else if (block === null || block.rows * block.columns < 2) {
-        mergeBlocked = t('browser.module.edit_merge_pick')
-    } else if (valuesIn(written, block).length > 1) {
-        mergeBlocked = t('browser.module.edit_merge_values')
-    }
+    const mergeBlocked = mergeBlockedBy(t, plainText && holdsRecords(kind ?? ''), written, block)
 
     /** How a cell is drawn: picked, waiting to be written, or open for writing. */
     const decorate = (cell: RawTableCell, row: number, column: number): CellDecoration | undefined => {

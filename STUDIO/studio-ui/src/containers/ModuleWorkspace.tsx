@@ -69,6 +69,54 @@ import { useStyles } from './ModuleWorkspace.styles'
 /** The modules of a project whose modules could not be read: none, the same list every time. */
 const NO_MODULES: ModuleInfo[] = []
 
+/** What the reader asked to be compiled again: a module, how many times, and whether from the workbook afresh. */
+interface Reload {
+    module: string
+    token: number
+    rebuild: boolean
+}
+
+/** No refresh asked for. */
+const NO_RELOAD: Reload = { module: '', token: 0, rebuild: false }
+
+/** The refresh asked for the module on screen: none when it was pressed on another module. */
+const reloadOf = (reload: Reload, module: string): Reload => (reload.module === module ? reload : NO_RELOAD)
+
+/** The tables of a module, read with or without the free-form tables, and where they were read. */
+interface LoadedTables {
+    at: string
+    other: boolean
+    round: number
+    tables: ModuleTable[]
+}
+
+/** The tables of the module on screen, and whether a list read otherwise than asked for now stands for them. */
+interface ShownTables {
+    tables: ModuleTable[] | null
+    tablesReloading: boolean
+}
+
+/**
+ * The tables of the module on screen: none for tables read of another module. The list is reloading while it was
+ * read with or without the free-form tables otherwise than the reader asks for now.
+ */
+const tablesOf = (loaded: LoadedTables | null, here: string, showOther: boolean): ShownTables => (loaded?.at === here
+    ? { tables: loaded.tables, tablesReloading: loaded.other !== showOther }
+    : { tables: null, tablesReloading: false })
+
+/**
+ * The verdict that the table named in the address is unlisted, while it belongs to the list on screen: a list still
+ * on its way, or one that holds the table after all, takes it back.
+ */
+const unlistedOn = <T extends { address: string }>(
+    unlisted: T | null,
+    address: string,
+    shown: ShownTables,
+    selected: ModuleTable | null
+): T | null => (unlisted?.address === address && shown.tables !== null && !shown.tablesReloading && selected === null
+    ? unlisted
+    : null)
+
 /**
  * How many rows of a table have to be read for the cell named in A1 notation to be among them, counted from its first
  * row as the roles of its cells count them; undefined for no cell, one that lies above the table, or a table read
@@ -175,7 +223,7 @@ export const ModuleWorkspace = () => {
     const [linkProblem, setLinkProblem] = useState(false)
     // The editor opens on the tables it read of this module last time, when that read is still trusted: the tree
     // stands at once rather than as a skeleton.
-    const [loaded, setLoaded] = useState<{ at: string, other: boolean, round: number, tables: ModuleTable[] } | null>(
+    const [loaded, setLoaded] = useState<LoadedTables | null>(
         () => {
             const branchRead = project?.branch ?? null
             const other = showOtherSetting.read()
@@ -234,9 +282,8 @@ export const ModuleWorkspace = () => {
     // afresh, dropping everything compiled before, or simply read what it holds now. A write to a table
     // is the second: the session already lets go of what it compiled, and asking for a rebuild on top of
     // that spends a minute on work nobody asked for, with every read of the module waiting behind it.
-    const [reload, setReload] = useState({ module: '', token: 0, rebuild: false })
-    const reloadToken = reload.module === moduleName ? reload.token : 0
-    const rebuild = reload.module === moduleName && reload.rebuild
+    const [reload, setReload] = useState(NO_RELOAD)
+    const { token: reloadToken, rebuild } = reloadOf(reload, moduleName)
     const tableLoads = useLoadGeneration()
     // A revision opened for reading is the copy in the workspace, so a write to it saves over everything
     // committed since — which the reader is asked about before the write, not told about after it.
@@ -264,10 +311,10 @@ export const ModuleWorkspace = () => {
     }, [here])
 
     // Only the tables read for the module now open count as this screen's.
-    const tables = loaded?.at === here ? loaded.tables : null
     // The list on screen was read without the free-form tables the reader has since asked for, or with the ones
     // they no longer want: it stays until the one asked for is in, and the rail says that one is on its way.
-    const tablesReloading = loaded?.at === here && loaded.other !== showOther
+    const shown = tablesOf(loaded, here, showOther)
+    const { tables, tablesReloading } = shown
 
     // The table on screen rides in the address, so a link to it opens it again, Back steps between tables, and
     // a refresh keeps the reader where they were.
@@ -333,7 +380,7 @@ export const ModuleWorkspace = () => {
 
     // A module of a project nobody opened cannot be read: the workspace holds no copy of it to compile. The
     // same question the Projects screen asks is asked here, and the module opens once it is answered.
-    const closed = project !== null && project.status === ProjectStatus.Closed
+    const closed = project?.status === ProjectStatus.Closed
     const failedToOpen = useCallback((error: unknown) => setLoadError(errorMessage(error)), [])
     const { opening, open: openThisProject } = useOpenProject(project, load, failedToOpen)
 
@@ -473,11 +520,8 @@ export const ModuleWorkspace = () => {
     // A table the module does not list: absent from the whole list, or not looked for among the free-form tables
     // because they could not be read.
     const [unlisted, setUnlisted] = useState<{ address: string, absent: boolean } | null>(null)
-    // The verdict belongs to the list it was reached on: a list still on its way, or one that holds the table after
-    // all, takes it back.
-    const tableUnlisted = unlisted?.address === tableAddress && tables !== null && !tablesReloading && selected === null
-        ? unlisted
-        : null
+    // The verdict belongs to the list it was reached on.
+    const tableUnlisted = unlistedOn(unlisted, tableAddress, shown, selected)
     const address = search.toString()
     useEffect(() => {
         movedTable.current = null

@@ -3,7 +3,7 @@ import { Spin, Empty, Alert, Card } from 'antd'
 import { useTranslation } from 'react-i18next'
 import { useTraceStore } from 'store'
 import traceService from 'services/traceService'
-import type { MessageDescription, StepInputsView } from 'types/trace'
+import type { DebugFrameView, MessageDescription, StepInputsView } from 'types/trace'
 import TraceParameters, { SingleParameter } from './TraceParameters'
 import TraceTableView from './TraceTableView'
 import SpreadsheetGrid from './SpreadsheetGrid'
@@ -59,6 +59,19 @@ const TraceErrors: React.FC<{ errors?: MessageDescription[] | undefined }> = ({ 
         </Card>
     )
 }
+
+/**
+ * What a focused step shows: its cell, the values its formula consumed, its own returned value and its own errors.
+ *
+ * The cell address comes from the live step outline of the owning frame. A static cell is absent there, so the step
+ * inputs, which address every cell including static ones, stand in for it.
+ */
+const stepDetailsOf = (owner: DebugFrameView | undefined, ref: string, step: StepInputsView | null) => ({
+    cell: owner?.steps?.find(s => s.ref === ref)?.cell ?? step?.cell ?? undefined,
+    parameters: step?.inputs ?? undefined,
+    result: step?.result ?? undefined,
+    errors: step?.errors ?? undefined,
+})
 
 /**
  * Right panel: the selected stack frame's table and frozen variables.
@@ -198,16 +211,16 @@ const TraceDetails: React.FC = () => {
     // so the title is always the frame's name — never a step label.
     const title = frame?.name
     const tableIndex = stepView ? ownerIndex : selectedFrameIndex
-    // The cell address comes from the owner's live step outline; a static cell is absent there, so fall
-    // back to the step-inputs payload, which addresses every cell including static ones.
-    const highlightCell = stepView
-        ? frames[ownerIndex]?.steps?.find(s => s.ref === stepView.ref)?.cell ?? stepInputs?.cell ?? undefined
-        : undefined
-    const shownParameters = stepView ? stepInputs?.inputs ?? undefined : allParameters
-    const shownResult = stepView ? stepInputs?.result ?? undefined : result
     // A focused step shows its own error — the step the run failed on carries it — so clicking the failing
     // step explains why it failed, not only the whole table's frame, like the advanced view shows both.
-    const shownErrors = stepView ? stepInputs?.errors ?? undefined : errors
+    const {
+        cell: highlightCell,
+        parameters: shownParameters,
+        result: shownResult,
+        errors: shownErrors,
+    } = stepView
+        ? stepDetailsOf(frames[ownerIndex], stepView.ref, stepInputs)
+        : { cell: undefined, parameters: allParameters, result, errors }
     const hasErrors = (shownErrors?.length ?? 0) > 0
     // A focused step is self-contained from step-inputs; only the frame view waits on the variables payload.
     const loadingDetails = stepView ? stepInputsLoading : variablesLoading

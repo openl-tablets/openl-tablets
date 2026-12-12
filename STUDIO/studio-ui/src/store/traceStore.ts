@@ -53,6 +53,14 @@ const inspectedEnd = (ranges: Record<string, SimpleOrderRange>, key: string | nu
     key === null ? null : ranges[key]?.end ?? null
 
 /**
+ * Whether a row is still reached by resuming the suspended run. Execution can only move forward: a row is reachable
+ * when it starts after everything the previous inspection already ran, its own subtree included. Anything else, an
+ * earlier row or a sub-call of the inspected one, has executed and needs a fresh run.
+ */
+const reachedByResuming = (status: DebugStatus | null, last: number | null, order: SimpleOrderRange | null): boolean =>
+    status === 'suspended' && last !== null && order !== null && order.pre > last
+
+/**
  * A clicked step, remembered so the Details panel can present the suspension as that step — like the
  * classic trace did: the owning table's inputs as Parameters, the step's own value as `return`.
  */
@@ -274,7 +282,8 @@ const callsFromNodes = (nodes: CallNodeView[], dispatches?: DispatchInfo[] | nul
         const parent = node.parent == null ? undefined : rebuilt[node.parent]
         const step = parent && node.parentStep != null ? stepOf(parent, node.parentStep) : undefined
         if (step) {
-            (step.children ??= []).push(node)
+            step.children ??= []
+            step.children.push(node)
         } else if (node.parent == null) {
             tops.push(node)
         }
@@ -1059,10 +1068,7 @@ export const useTraceStore = create<DebugState>((set, get) => {
                     variables: null,
                     variablesLoading: true
                 })
-                // Execution can only move forward: a row is still reachable by resuming when it starts after
-                // everything the previous inspection already ran — its own subtree included. Anything else
-                // (an earlier row, or a sub-call of the inspected one) has executed and needs a fresh run.
-                const canResume = status === 'suspended' && last !== null && order !== null && order.pre > last
+                const canResume = reachedByResuming(status, last, order)
                 let freshStack: DebugStackView | null = null
                 if (!canResume) {
                     freshStack = await restartQuietly()

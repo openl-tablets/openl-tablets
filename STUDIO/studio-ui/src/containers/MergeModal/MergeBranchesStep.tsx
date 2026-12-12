@@ -242,6 +242,28 @@ export const MergeBranchesStep: React.FC<MergeBranchesStepProps> = ({
         description: t('merge:notifications.merge_cancelled_description'),
     })
 
+    /** Shows how a merge ended: merged, with conflicts to resolve, or cancelled. */
+    const settleMerge = async (result: MergeResultResponse) => {
+        if (result.status === 'success') {
+            // The cancel came after the merge had started to commit: it is merged.
+            onMergeSuccess(result.summary)
+        } else if (result.status === 'conflicts' && !cancelRequested.current) {
+            onMergeConflicts(result)
+        } else {
+            if (result.status === 'conflicts') {
+                // The merge ended before the cancel reached it: the conflicts it left are cancelled too.
+                try {
+                    await requestCancel()
+                } catch {
+                    // They stay on the server, so they are shown for resolution, where they can be cancelled again.
+                    onMergeConflicts(result)
+                    return
+                }
+            }
+            notifyCancelled()
+        }
+    }
+
     const handleMerge = (mode: MergeMode) => {
         if (!selectedBranch) return
 
@@ -256,25 +278,7 @@ export const MergeBranchesStep: React.FC<MergeBranchesStepProps> = ({
                 const result = await mergeBranches(projectId, mode, selectedBranch, force,
                     () => setIsMergeAccepted(true))
 
-                if (result.status === 'success') {
-                    // The cancel came after the merge had started to commit: it is merged.
-                    onMergeSuccess(result.summary)
-                } else if (result.status === 'conflicts' && !cancelRequested.current) {
-                    onMergeConflicts(result)
-                } else {
-                    if (result.status === 'conflicts') {
-                        // The merge ended before the cancel reached it: the conflicts it left are cancelled too.
-                        try {
-                            await requestCancel()
-                        } catch {
-                            // They stay on the server, so they are shown for resolution, where they can be
-                            // cancelled again.
-                            onMergeConflicts(result)
-                            return
-                        }
-                    }
-                    notifyCancelled()
-                }
+                await settleMerge(result)
             } catch (err: unknown) {
                 if (cancelRequested.current && isApiHttpError(err) && err.status === 404) {
                     // The merge ended with conflicts just before the cancel reached it, and the cancel dropped them:

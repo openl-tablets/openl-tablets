@@ -520,6 +520,8 @@ const ComparisonScreen: React.FC<ComparisonScreenProps> = ({ head, address, conf
         )
     }
 
+    // A hidden tree takes no room beside the table.
+    const treePanel = treeHidden ? { min: 0, size: 0 } : { min: 200, size: treeWidth }
     return (
         <div className={styles.page}>
             {screenHead}
@@ -582,9 +584,9 @@ const ComparisonScreen: React.FC<ComparisonScreenProps> = ({ head, address, conf
                 <Splitter className={styles.result} onResize={sizes => rememberTreeWidth(sizes[0])}>
                     <Splitter.Panel
                         max="60%"
-                        min={treeHidden ? 0 : 200}
+                        min={treePanel.min}
                         resizable={!treeHidden}
-                        size={treeHidden ? 0 : treeWidth}
+                        size={treePanel.size}
                     >
                         {/* Nothing is drawn in a hidden panel: a control that cannot be seen must not
                             be reachable by the keyboard either. */}
