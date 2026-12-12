@@ -13,7 +13,6 @@ import type {
     TableEdit,
     TableProperty,
 } from 'types/tables'
-import { errorMessage } from 'utils/errorMessage'
 import apiCall, { asArray, LOCAL_LOAD_API_OPTIONS, notifyLoadFailure } from './apiCall'
 import { jsonRequest } from './requests'
 
@@ -66,10 +65,7 @@ const writeTable = async <T>(
         })
         return table
     } catch (error) {
-        notification.error({
-            title: messages.failureTitle,
-            description: errorMessage(error),
-        })
+        notifyLoadFailure(messages.failureTitle, error)
         return null
     }
 }

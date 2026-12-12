@@ -15,7 +15,7 @@ import type {
     TraceParameterValue,
     WatchView,
 } from 'types/trace'
-import { ApiHttpError } from 'services/apiCall'
+import { ApiHttpError, EmptyError } from 'services/apiCall'
 import traceService from 'services/traceService'
 import { walkDepthFirst } from 'utils/depthFirst'
 import { errorMessageOr } from 'utils/errorMessage'
@@ -414,6 +414,16 @@ const inspectedTable = (
 ): { uri: string; instance: number } | null =>
     inspectFrame ?? (focus ? { uri: focus.ownerUri, instance: focus.ownerInstance } : null)
 
+/**
+ * Tells a failed request in a notification, its message or the fallback. An expired session is not told: the sign-in
+ * prompt answers it, and a toast would only cover that prompt.
+ */
+const notifyFailure = (error: unknown, fallback: string): void => {
+    if (!(error instanceof EmptyError)) {
+        notification.error({ title: errorMessageOr(error, fallback) })
+    }
+}
+
 /** Sub-calls requested per lazy /tree/children page; the server caps a page at this size too. */
 const TREE_PAGE_SIZE = 100
 
@@ -735,7 +745,7 @@ export const useTraceStore = create<DebugState>((set, get) => {
                 set({ variables, variablesLoading: false })
             } catch (error) {
                 if (isStale()) return
-                notification.error({ title: errorMessageOr(error, 'Failed to load variables') })
+                notifyFailure(error, 'Failed to load variables')
                 set({ variables: null, variablesLoading: false })
             }
         },
@@ -818,7 +828,7 @@ export const useTraceStore = create<DebugState>((set, get) => {
             try {
                 await traceService.setWatches(projectId, cells)
             } catch (error) {
-                notification.error({ title: errorMessageOr(error, 'Failed to update watches') })
+                notifyFailure(error, 'Failed to update watches')
                 set({ watches, watch })
                 return
             }
@@ -862,7 +872,7 @@ export const useTraceStore = create<DebugState>((set, get) => {
                 await traceService.cancelTrace(projectId)
                 set({ status: 'terminated', frames: [], selectedFrameIndex: null, variables: null, variablesLoading: false })
             } catch (error) {
-                notification.error({ title: errorMessageOr(error, 'Failed to terminate') })
+                notifyFailure(error, 'Failed to terminate')
             }
         },
 
@@ -896,7 +906,7 @@ export const useTraceStore = create<DebugState>((set, get) => {
             try {
                 await traceService.setBreakpoints(projectId, next)
             } catch (error) {
-                notification.error({ title: errorMessageOr(error, 'Failed to update breakpoints') })
+                notifyFailure(error, 'Failed to update breakpoints')
                 set({ breakpoints, breakpointLabels })
             }
         },
@@ -1134,7 +1144,7 @@ export const useTraceStore = create<DebugState>((set, get) => {
                         // A released tree answers no branch any more: stop asking until the trace runs again.
                         ...(error instanceof ApiHttpError && error.status === 404 ? { simpleTreeReleased: true } : {}),
                     }))
-                    notification.error({ title: errorMessageOr(error, 'Failed to load sub-calls') })
+                    notifyFailure(error, 'Failed to load sub-calls')
                 }
             }
         },
@@ -1164,7 +1174,7 @@ export const useTraceStore = create<DebugState>((set, get) => {
                 }))
             } catch (error) {
                 set(s => ({ treeLoading: { ...s.treeLoading, [key]: false } }))
-                notification.error({ title: errorMessageOr(error, 'Failed to load sub-calls') })
+                notifyFailure(error, 'Failed to load sub-calls')
             }
         },
 

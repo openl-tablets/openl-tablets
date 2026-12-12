@@ -970,6 +970,9 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
   moment on macOS.
 * Fixed OpenL Studio threads that could hang for good when several users opened tables with many number formats at the
   same time.
+* Fixed an error notification covering the sign-in prompt when the session expired: while saving a project, a file,
+  access rights, a deployment configuration, a table or a deployment, while sending a verification e-mail, on the
+  project, history, branch, folder picker, OpenAPI, migration, localization and table dialogs, and in the trace.
 
 ### OpenL Rule Services
 

@@ -1,5 +1,5 @@
 import { notification } from 'antd'
-import { ApiHttpError } from 'services/apiCall'
+import { ApiHttpError, EmptyError } from 'services/apiCall'
 import traceService from 'services/traceService'
 import { buildSimpleOrder, treeFromNodes, useTraceStore } from 'store/traceStore'
 import type { SimpleInspectTarget } from 'store/traceStore'
@@ -674,6 +674,21 @@ describe('traceStore actions', () => {
 
         // The status is left untouched when the cancel call fails.
         expect(cancelTrace).toHaveBeenCalledWith('p1')
+    })
+
+    it('leaves an expired session to the sign-in prompt instead of a toast', async () => {
+        cancelTrace.mockRejectedValue(new EmptyError())
+        setWatches.mockRejectedValue(new EmptyError())
+        setBreakpoints.mockRejectedValue(new EmptyError())
+
+        await useTraceStore.getState().terminate()
+        await useTraceStore.getState().setWatchCells(['A1'])
+        await useTraceStore.getState().toggleBreakpoint('uA', 'A')
+
+        expect(cancelTrace).toHaveBeenCalled()
+        expect(setWatches).toHaveBeenCalled()
+        expect(setBreakpoints).toHaveBeenCalled()
+        expect(notification.error).not.toHaveBeenCalled()
     })
 
     it('surfaces a collect-watch failure and clears the spinner', async () => {

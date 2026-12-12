@@ -17,7 +17,7 @@ import {
 import { repositoryFacetOf } from './projectListing'
 import { makesOneModule } from './openApiModules'
 import { errorHandler } from '../../utils/errorHandling'
-import { errorMessage } from '../../utils/errorMessage'
+import { notifyLoadFailure } from '../../services/apiCall'
 
 /** What tells the projects a dependency of the project can name. A local project has no repository of its own. */
 interface DependentProject {
@@ -219,7 +219,7 @@ export const useRulesDescriptor = (project: Project, reloadToken: number | undef
             await uploadFile(project.id, '', stagedUpload, stagedUpload.name, true)
             return true
         } catch (e) {
-            notification.error({ title: t('browser.overview.openapi_upload_failed'), description: errorMessage(e) })
+            notifyLoadFailure(t('browser.overview.openapi_upload_failed'), e, notification)
             return false
         }
     }
@@ -243,7 +243,7 @@ export const useRulesDescriptor = (project: Project, reloadToken: number | undef
             endEditing()
             onSaved()
         } catch (e) {
-            notification.error({ title: t('browser.overview.save_failed'), description: errorMessage(e) })
+            notifyLoadFailure(t('browser.overview.save_failed'), e, notification)
         } finally {
             setSaving(false)
         }

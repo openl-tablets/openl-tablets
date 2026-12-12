@@ -3,7 +3,7 @@ import type { ConfirmDiscard } from '../modules/useDiscardConfirm'
 import { GO_AHEAD } from '../modules/useConfirmBefore'
 import { App } from 'antd'
 import { useTranslation } from 'react-i18next'
-import { errorMessage } from '../../utils/errorMessage'
+import { notifyLoadFailure } from '../../services/apiCall'
 import {
     getProjectBranches,
     isProjectModifiedConflict,
@@ -107,7 +107,7 @@ export const BranchSwitcher = ({
             }
         } catch (e) {
             if (projectIdRef.current === requestedProjectId) {
-                notification.error({ title: t('browser.branch.load_failed'), description: errorMessage(e) })
+                notifyLoadFailure(t('browser.branch.load_failed'), e, notification)
             }
         } finally {
             if (projectIdRef.current === requestedProjectId) {
@@ -133,7 +133,7 @@ export const BranchSwitcher = ({
                 setDiscardSwitchBranch(branch)
                 return
             }
-            notification.error({ title: t('browser.branch.switch_failed'), description: errorMessage(e) })
+            notifyLoadFailure(t('browser.branch.switch_failed'), e, notification)
         } finally {
             setSwitching(false)
             onBusyChange?.(false)

@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { App, Button, Space, Tooltip } from 'antd'
 import { ApiOutlined, TableOutlined } from '@ant-design/icons'
-import { errorMessage } from '../../utils/errorMessage'
+import { notifyLoadFailure } from '../../services/apiCall'
 import {
     generateOpenApiTables,
     getOpenApiGenerationPlan,
@@ -37,7 +37,7 @@ export const useOpenApiActions = (projectId: string, onWritten: () => void) => {
             })
             onWritten()
         } catch (e) {
-            notification.error({ title: t('browser.overview.openapi_write_failed'), description: errorMessage(e) })
+            notifyLoadFailure(t('browser.overview.openapi_write_failed'), e, notification)
         } finally {
             setRunning(false)
         }
@@ -57,7 +57,7 @@ export const useOpenApiActions = (projectId: string, onWritten: () => void) => {
                     projectId, openapi.algorithmModuleName, openapi.modelModuleName),
             })
         } catch (e) {
-            notification.error({ title: t('browser.overview.openapi_generate_failed'), description: errorMessage(e) })
+            notifyLoadFailure(t('browser.overview.openapi_generate_failed'), e, notification)
         } finally {
             setRunning(false)
         }
@@ -76,7 +76,7 @@ export const useOpenApiActions = (projectId: string, onWritten: () => void) => {
             notification.success({ title: t('browser.overview.openapi_generated') })
             onWritten()
         } catch (e) {
-            notification.error({ title: t('browser.overview.openapi_generate_failed'), description: errorMessage(e) })
+            notifyLoadFailure(t('browser.overview.openapi_generate_failed'), e, notification)
         } finally {
             setRunning(false)
         }

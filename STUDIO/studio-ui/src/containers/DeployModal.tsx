@@ -4,7 +4,7 @@ import { RocketOutlined, BranchesOutlined, LoadingOutlined } from '@ant-design/i
 import { useTranslation } from 'react-i18next'
 import { useCommitInfoGuard, useGlobalEvents } from 'hooks'
 import { RadioGroup, Select, TextArea } from 'components/form'
-import { apiCall, fieldErrorsOf, ForbiddenError, isApiHttpError } from 'services'
+import { apiCall, EmptyError, fieldErrorsOf, ForbiddenError, isApiHttpError } from 'services'
 import { errorHandler } from 'utils/errorHandling'
 import { supportsComments } from 'utils/repositoryFeatures'
 import type { ProjectDependency } from 'types/projects'
@@ -109,14 +109,14 @@ export const DeployModal: React.FC = () => {
             if (!isCurrent()) {
                 return
             }
+            setDeploymentNames([])
             if (error instanceof ForbiddenError) {
-                setDeploymentNames([])
                 form.setFields([{
                     name: 'repository',
                     errors: [t('deploy:notifications.no_deploy_rights_short')],
                 }])
-            } else {
-                setDeploymentNames([])
+            } else if (!(error instanceof EmptyError)) {
+                // An expired session is answered by the login prompt; a toast would only cover it.
                 notification.error({
                     title: t('deploy:notifications.deploy_failed'),
                     description: error instanceof Error ? error.message : t('deploy:notifications.deploy_failed_description'),
@@ -225,6 +225,10 @@ export const DeployModal: React.FC = () => {
      */
     const reportDeployFailure = (error: unknown) => {
         errorHandler.logError(error)
+        if (error instanceof EmptyError) {
+            // An expired session is answered by the login prompt; a toast would only cover it.
+            return
+        }
         const refusals = fieldErrorsOf(error)
         if (refusals.length > 0) {
             const elsewhere = showRefusedFields(refusals)

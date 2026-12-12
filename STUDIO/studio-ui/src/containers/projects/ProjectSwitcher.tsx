@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { App } from 'antd'
 import { useTranslation } from 'react-i18next'
-import { errorMessage } from '../../utils/errorMessage'
+import { notifyLoadFailure } from '../../services/apiCall'
 import { getProjects } from '../../services/repositories'
 import type { Project } from '../../types/projects'
 import { recentProjects } from '../../utils/recentChoices'
@@ -75,10 +75,7 @@ export const ProjectSwitcher = ({
             }
         } catch (e) {
             if (alive.current) {
-                notification.error({
-                    title: t('browser.module.project_list_failed'),
-                    description: errorMessage(e),
-                })
+                notifyLoadFailure(t('browser.module.project_list_failed'), e, notification)
             }
         } finally {
             if (alive.current) {

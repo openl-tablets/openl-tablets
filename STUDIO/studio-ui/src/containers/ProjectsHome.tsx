@@ -19,7 +19,7 @@ import {
     setProjectStatus,
 } from '../services/repositories'
 import { ProjectStatus } from '../constants/project'
-import { LOCAL_LOAD_API_OPTIONS } from '../services/apiCall'
+import { LOCAL_LOAD_API_OPTIONS, notifyLoadFailure } from '../services/apiCall'
 import { mavenArtifactOf, mavenIdOf, projectCoordinatesOf, projectFileRoute, projectRoute } from '../services/projectId'
 import { mavenIdOfParams, mavenProjectOf } from '../services/mavenDependencies'
 import { keptDesignRepositories, mavenProjectsQuery, readDesignRepositories, readTagTypes } from '../services/keptReads'
@@ -532,7 +532,7 @@ export const ProjectsHome = () => {
                 if (onError?.(e) || failKey === undefined) {
                     return
                 }
-                notification.error({ title: t(failKey), description: errorMessage(e) })
+                notifyLoadFailure(t(failKey), e, notification)
             })
             .finally(() => setBusy(projectId, null))
     }, [notification, setBusy, t])
