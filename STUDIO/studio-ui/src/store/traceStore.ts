@@ -1140,8 +1140,10 @@ export const useTraceStore = create<DebugState>((set, get) => {
                 const page = await traceService.getTreeChildren(projectId, uri, instance, step, offset, TREE_PAGE_SIZE)
                 // Drop a page that arrives after a re-run: instance indices restart at 0, so the same (uri,
                 // instance) key would otherwise be reused by the new run's node at that position, pinning the
-                // previous run's sub-calls with no refetch.
+                // previous run's sub-calls with no refetch. The step stops waiting all the same, or its spinner would
+                // stay and keep it from ever being asked again.
                 if (get().stackVersion !== stackVersion) {
+                    set(s => ({ treeLoading: { ...s.treeLoading, [key]: false } }))
                     return
                 }
                 set(s => ({

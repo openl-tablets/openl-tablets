@@ -90,6 +90,25 @@ describe('traceStore race hardening', () => {
         expect(state.variables).toBeNull() // the stale frame's variables are dropped
     })
 
+    it('lets a step be expanded again when its page is dropped for a stack applied meanwhile', async () => {
+        const page = deferred<any>()
+        const getTreeChildren = traceService.getTreeChildren as MockedFunction<typeof traceService.getTreeChildren>
+        getTreeChildren.mockReturnValueOnce(page.promise).mockResolvedValueOnce({ children: [{ uri: 'c' }] } as any)
+        useTraceStore.setState({ status: 'completed', stackVersion: 1 })
+
+        const pending = useTraceStore.getState().fetchTreeChildren('u', 0, 's')
+        // The completed tree is applied again while the page is on its way.
+        useTraceStore.setState({ stackVersion: 2 })
+        page.resolve({ children: [{ uri: 'stale' }] })
+        await pending
+        await useTraceStore.getState().fetchTreeChildren('u', 0, 's')
+
+        const key = Object.keys(useTraceStore.getState().treeChildren)[0]!
+        expect(useTraceStore.getState().treeLoading[key]).toBe(false)
+        expect(useTraceStore.getState().treeChildren[key]).toEqual([{ uri: 'c' }])
+        expect(getTreeChildren).toHaveBeenCalledTimes(2)
+    })
+
     it('loads the executed tree and hot-spots profile when a profiling run completes', async () => {
         const profile = { hotspots: [], distinctTables: 2, nodeCount: 100, totalMillis: 8 } as any
         getStack.mockResolvedValue({ status: 'completed', frames: [], tree: null, profile } as any)
