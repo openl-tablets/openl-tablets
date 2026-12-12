@@ -974,6 +974,8 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
   access rights, a deployment configuration, a table or a deployment, while sending a verification e-mail, on the
   project, history, branch, folder picker, OpenAPI, migration, localization and table dialogs, and in the trace.
 * Fixed the groups of the tables tree folding back after a table was saved, the project changed or Refresh was pressed.
+* Fixed the Localization screen listing the modules the project had before another revision was opened, the project was
+  synchronized or Refresh was pressed.
 
 ### OpenL Rule Services
 

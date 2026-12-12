@@ -38,6 +38,7 @@ import { useElementSize } from '../../hooks/useElementSize'
 import { useMessageEdits, type MessageEdits } from './useMessageEdits'
 import { useMessageKey, useMessageKeys, useMessagePages } from './useMessagePages'
 import { modulesQuery, readProject } from '../../services/keptReads'
+import { useRefetchOn } from '../../hooks/useRefetchOn'
 import { queryClient } from '../../services/queryClient'
 
 /** The modules of a project whose modules could not be read: none, the same list every time. */
@@ -189,7 +190,11 @@ const LocalizationScreen = () => {
     const branch = project?.branch ?? null
     const read = project !== null
     // The modules are those of the branch the project stands on: a read of the branch left behind is none of them.
-    const modulesRead = useQuery({ ...modulesQuery(projectId, branch), enabled: read }, queryClient)
+    // They are read again once an action of the header changed the project and it is read back.
+    const [projectReads, setProjectReads] = useState(0)
+    const modulesAsked = modulesQuery(projectId, branch)
+    const modulesRead = useQuery({ ...modulesAsked, enabled: read }, queryClient)
+    useRefetchOn(modulesAsked.queryKey, modulesRead.refetch, projectReads, read)
     const modules = modulesRead.isError ? NO_MODULES : modulesRead.data ?? null
     const reread = useCallback(() => setReadToken(token => token + 1), [])
     useLiveProjectChanges(readable ? projectId : undefined, changed => {
@@ -306,7 +311,10 @@ const LocalizationScreen = () => {
         reread()
         // The messages are read again whether or not the project is: a failed read of the project is told.
         void getProject(projectId, { includes: ['status'] }, LOCAL_LOAD_API_OPTIONS)
-            .then(setProject)
+            .then(loaded => {
+                setProject(loaded)
+                setProjectReads(count => count + 1)
+            })
             .catch((error: unknown) => notifyLoadFailure(t('load_failed'), error, notification))
     }, [clear, projectId, reread, notification, t])
 

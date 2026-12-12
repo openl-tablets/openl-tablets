@@ -151,6 +151,20 @@ describe('LocalizationWorkspace', () => {
         expect(header.props.modules).toEqual([{ name: 'Dev' }])
     })
 
+    it('reads the modules again once an action of the header changed the project on the same branch', async () => {
+        vi.mocked(getProject).mockResolvedValue({ ...project(), branch: 'main' })
+        vi.mocked(listModules).mockResolvedValueOnce([{ name: 'Main' }] as never)
+        renderScreen()
+        await waitFor(() => expect(header.props.modules).toEqual([{ name: 'Main' }]))
+
+        // An opened revision, a sync or Refresh leaves the project on its branch, with other modules maybe.
+        vi.mocked(listModules).mockResolvedValueOnce([{ name: 'Main' }, { name: 'Added' }] as never)
+        act(() => header.props.onBranchSwitched!())
+
+        await waitFor(() => expect(header.props.modules).toEqual([{ name: 'Main' }, { name: 'Added' }]))
+        expect(listModules).toHaveBeenCalledTimes(2)
+    })
+
     it('only shows the messages of a project the user may not write to, as the project tells it', async () => {
         vi.mocked(getProject).mockResolvedValue({ ...project(), capabilities: {} })
         renderScreen()
