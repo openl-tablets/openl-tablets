@@ -55,10 +55,10 @@ public class NewBranchValidator implements Validator {
                 if (branch.equalsIgnoreCase(newBranchName)) {
                     errors.reject("branch.name.exists.message", new Object[]{newBranchName}, null);
                     return;
-                } else if (newBranchName.startsWith(branch + "/")) {
+                } else if (isFolderOf(branch, newBranchName)) {
                     errors.reject("branch.name.exists.1.message", new Object[]{newBranchName, branch}, null);
                     return;
-                } else if (branch.startsWith(newBranchName + "/")) {
+                } else if (isFolderOf(newBranchName, branch)) {
                     errors.reject("branch.name.exists.2.message", new Object[]{newBranchName, branch}, null);
                     return;
                 }
@@ -66,6 +66,15 @@ public class NewBranchValidator implements Validator {
         } catch (IOException e) {
             throw new UncheckedIOException(e);
         }
+    }
+
+    /**
+     * Whether the branch named first is a folder of the other one, ignoring the letter case as the existing branch check
+     * does.
+     */
+    private static boolean isFolderOf(String folder, String branch) {
+        return branch.length() > folder.length() && branch.charAt(folder.length()) == '/'
+                && branch.regionMatches(true, 0, folder, 0, folder.length());
     }
 
     private boolean validateWithCustomPattern(String newBranchName, Errors errors) {

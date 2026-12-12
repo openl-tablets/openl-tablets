@@ -119,6 +119,19 @@ class NewBranchValidatorTest extends AbstractConstraintValidatorTest {
     }
 
     @Test
+    void aFolderClashIgnoresTheLetterCaseAsTheBranchNamesDo() throws IOException {
+        when(branchRepository.listBranches()).thenReturn(List.of("Foo"));
+        var result = validateAndGetResult("foo/bar", validator);
+        assertEquals(1, result.getGlobalErrorCount());
+        assertEquals("branch.name.exists.1.message", result.getGlobalError().getCode());
+
+        when(branchRepository.listBranches()).thenReturn(List.of("Foo/Bar"));
+        result = validateAndGetResult("foo", validator);
+        assertEquals(1, result.getGlobalErrorCount());
+        assertEquals("branch.name.exists.2.message", result.getGlobalError().getCode());
+    }
+
+    @Test
     void test_validate() {
         assertNull(validateAndGetResult("foo", validator));
         assertNull(validateAndGetResult("foo/bar", validator));

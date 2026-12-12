@@ -990,6 +990,8 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
   `rules-deploy.xml` of the project.
 * Fixed a Git repository whose address changed from a server to a local folder of the same path reusing the local copy
   of the server repository.
+* Fixed a new branch such as `foo/bar` being accepted while a branch `Foo` existed, or `foo` while `Foo/Bar` existed,
+  although branch names are compared without the letter case.
 
 ### OpenL Rule Services
 
