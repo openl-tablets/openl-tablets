@@ -39,6 +39,7 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
 * Decision tables without headers (Smart Rules) compile faster.
 * A module of many spreadsheets compiles faster.
 * A module of many tables compiles faster.
+* Reading a step of the result of another spreadsheet, such as quote.$Total, is twice as fast.
 * A decision table call creates less garbage: a rule of the table no longer makes a map for fields it never sets, and
   a single fired rule or a single return value needs no array.
 * A decision table condition of ranges, such as an age band, finds its rules several times faster, and a large one
