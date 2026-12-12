@@ -304,7 +304,7 @@ public class CustomSpreadsheetResultOpenClass extends ADynamicClass implements M
 
         var nRowNames = new ArrayList<>(Arrays.asList(this.rowNames));
         var nRowNamesForResultModel = new ArrayList<>(Arrays.asList(this.rowNamesForResultModel));
-        var rowPlaces = rowPlaces();
+        var rowNamePlaces = rowPlaces();
         // The places are kept again once the type is extended
         this.rowPlaces = null;
 
@@ -314,7 +314,7 @@ public class CustomSpreadsheetResultOpenClass extends ADynamicClass implements M
 
         var rowNamesForResultModelNeedUpdate = mergeNames(Arrays.asList(rowNames),
                 Arrays.asList(rowNamesForResultModel),
-                rowPlaces,
+                rowNamePlaces,
                 nRowNames,
                 nRowNamesForResultModel);
         var columnNamesForResultModelNeedUpdate = mergeNames(Arrays.asList(columnNames),
@@ -322,9 +322,14 @@ public class CustomSpreadsheetResultOpenClass extends ADynamicClass implements M
                 columnPlaces,
                 nColumnNames,
                 nColumnNamesForResultModel);
-        addPlaces(rowPlaces, nRowNames, this.rowNames.length);
+        addPlaces(rowNamePlaces, nRowNames, this.rowNames.length);
 
-        this.descriptions = mergeDescriptions(nRowNames, rowPlaces, nColumnNames, rowNames, columnNames, descriptions);
+        this.descriptions = mergeDescriptions(nRowNames,
+                rowNamePlaces,
+                nColumnNames,
+                rowNames,
+                columnNames,
+                descriptions);
         this.descriptionColumns = nColumnNames.size();
 
         if (rowNamesForResultModelNeedUpdate || columnNamesForResultModelNeedUpdate) {
@@ -332,7 +337,7 @@ public class CustomSpreadsheetResultOpenClass extends ADynamicClass implements M
             this.simpleRefByColumn = simpleRefByColumn && this.simpleRefByColumn;
             setNames(nRowNames, nRowNamesForResultModel, nColumnNames, nColumnNamesForResultModel);
         }
-        this.rowPlaces = new NamePlaces(this.rowNames, rowPlaces);
+        this.rowPlaces = new NamePlaces(this.rowNames, rowNamePlaces);
 
         for (IOpenField field : fields) {
             var thisField = fieldMap().get(field.getName());

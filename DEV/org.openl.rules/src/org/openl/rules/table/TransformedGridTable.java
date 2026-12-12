@@ -92,10 +92,10 @@ public class TransformedGridTable extends AGridTableDecorator {
         if (column == 0 && row == 0 && width == getWidth() && height == getHeight()) {
             return this;
         }
-        var part = transformer instanceof Part outer
+        var subtable = transformer instanceof Part outer
                 ? new Part(outer.transformer(), outer.left() + column, outer.top() + row, width, height)
                 : new Part(transformer, column, row, width, height);
-        return new TransformedGridTable(table, part, true);
+        return new TransformedGridTable(table, subtable, true);
     }
 
     /**

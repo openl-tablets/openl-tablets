@@ -246,10 +246,10 @@ public class Condition extends FunctionalRow implements ICondition {
                             signature.getParameterType(i),
                             bindingContext);
                 } else if (params.length == 2) {
-                    return !hasFormulas() ? source
-                            : new StringSourceCodeModule(params[0].getName() + "<=" + source
+                    // build an expression if default evaluator is used
+                    return hasFormulas() ? new StringSourceCodeModule(params[0].getName() + "<=" + source
                             .getCode() + " and " + source.getCode() + "<" + params[1].getName(),
-                            source.getUri()); // build an expression if default evaluator is used
+                            source.getUri()) : source;
                 }
             }
         }
@@ -270,15 +270,14 @@ public class Condition extends FunctionalRow implements ICondition {
         }
 
         if (isRangeExpression(inputType, params[0].getType())) {
-            return !hasFormulas() ? source
-                    : new StringSourceCodeModule(
+            // build an expression for condition (must be the same as indexed variant)
+            return hasFormulas() ? new StringSourceCodeModule(
                     getRangeExpression(tableSyntaxNode,
                             source,
                             inputType,
                             params[0],
                             bindingContext),
-                    source.getUri()); // build an expression for condition (must be the
-            // same as indexed variant)
+                    source.getUri()) : source;
         }
 
         return !hasFormulas() && !(params[0].getType().isArray() && inputType
@@ -303,16 +302,15 @@ public class Condition extends FunctionalRow implements ICondition {
                     .findConditionCasts(params[0].getType().getComponentClass(), inputType, bindingContext);
             if (conditionCasts.isCastToConditionTypeExists() || (conditionCasts
                     .isCastToInputTypeExists() && !inputType.isArray())) {
-                return !hasFormulas() ? source
-                        : new StringSourceCodeModule(
+                // build an expression for condition (must be the same as indexed variant)
+                return hasFormulas() ? new StringSourceCodeModule(
                         getContainsInArrayExpression(tableSyntaxNode,
                                 source,
                                 inputType,
                                 params[0],
                                 conditionCasts,
                                 bindingContext),
-                        source.getUri()); // build an expression for condition (must be
-                // the same as indexed variant)
+                        source.getUri()) : source;
             }
         }
         return null;
