@@ -7,6 +7,7 @@ import static org.mockito.Mockito.when;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
+import java.time.Month;
 import java.time.ZoneId;
 import java.util.Date;
 
@@ -56,7 +57,7 @@ class CellValueReaderTest {
     /** An Excel time of the day in a cell of a time is read as the time, without the day Excel counts it from. */
     @Test
     void readsTimeOfTheDayOfACellOfATime() {
-        var excelTime = Date.from(LocalDateTime.of(1899, 12, 31, 0, 5, 16).atZone(ZoneId.systemDefault()).toInstant());
+        var excelTime = Date.from(LocalDateTime.of(1899, Month.DECEMBER, 31, 0, 5, 16).atZone(ZoneId.systemDefault()).toInstant());
 
         assertEquals(LocalTime.of(0, 5, 16), read(excelTime, LocalTime.class));
     }

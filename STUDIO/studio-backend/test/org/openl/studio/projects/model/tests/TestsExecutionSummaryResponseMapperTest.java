@@ -223,9 +223,10 @@ class TestsExecutionSummaryResponseMapperTest {
         var node = mock(TestMethodBoundNode.class);
         var data = mock(ITable.class);
         var header = mock(IGridTable.class);
+        var body = mock(ILogicalTable.class);
         when(transposed.getTestSuite().getTestSuiteMethod().getBoundNode()).thenReturn(node);
         when(node.getTable()).thenReturn(data);
-        when(data.getData()).thenReturn(mock(ILogicalTable.class));
+        when(data.getData()).thenReturn(body);
         when(data.getHeaderTable()).thenReturn(header);
         when(header.isNormalOrientation()).thenReturn(false);
         var mapper = new TestsExecutionSummaryResponseMapper(new ObjectMapper(), mock(SchemaGenerator.class), null,

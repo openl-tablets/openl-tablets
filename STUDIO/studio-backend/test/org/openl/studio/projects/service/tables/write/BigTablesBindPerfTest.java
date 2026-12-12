@@ -1,5 +1,6 @@
 package org.openl.studio.projects.service.tables.write;
 
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.mockito.Mockito.mock;
 
 import java.io.IOException;
@@ -35,6 +36,7 @@ import org.openl.rules.ui.WebStudio;
 import org.openl.studio.projects.model.tables.RawTableSourceAction;
 import org.openl.studio.projects.model.tables.UpdateTarget;
 import org.openl.studio.projects.service.tables.format.TableRegionLayout;
+import org.openl.studio.projects.service.tables.format.TableRegions;
 
 /**
  * Measures the cost of binding an edited table alone on large Data and decision tables, against the save it is part
@@ -86,6 +88,7 @@ class BigTablesBindPerfTest {
         var bindAndLayout = new ArrayList<Double>();
         var allocated = new ArrayList<Double>();
         var grid = GridTableUtils.getOriginalTable(table.getGridTable());
+        TableRegions bound = null;
         grid.edit();
         try {
             for (var run = 0; run <= RUNS; run++) {
@@ -96,7 +99,7 @@ class BigTablesBindPerfTest {
                 SingleTableBinder.bind(TableIds.nodeOf(read), module);
                 var t1 = System.nanoTime();
                 var mb = (allocatedBytes() - bytes) / 1e6;
-                TableRegionLayout.boundRegionsOf(grid, module, null);
+                bound = TableRegionLayout.boundRegionsOf(grid, module, null);
                 var t2 = System.nanoTime();
                 TableRegionLayout.boundRegionsOf(grid, module, compiledRegions);
                 var t3 = System.nanoTime();
@@ -110,6 +113,8 @@ class BigTablesBindPerfTest {
         } finally {
             grid.stopEditing();
         }
+        assertNotNull(compiledRegions, "The compiled table is laid out");
+        assertNotNull(bound, "The table is bound alone");
 
         // The first save formats the table whole; the ones measured format what an edit touches.
         save(compile(dir), scenario, false, scenario.editRow(), scenario.editColumn(), "warm");

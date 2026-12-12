@@ -123,9 +123,9 @@ class TableCreatorServiceTest {
 
     @Test
     void writesASheetNamedPastTheLengthExcelKeepsWhereItsShortenedNameIs() throws Exception {
-        var project = TableTestProjects.writeProject(dir.resolve("long"), "long", "Rules",
+        var written = TableTestProjects.writeProject(dir.resolve("long"), "long", "Rules",
                 new String[][]{{"Datatype Plan"}, {"String", "name"}});
-        var model = TableTestProjects.projectModel(project);
+        var model = TableTestProjects.projectModel(written);
         var longName = "CalculatePremiumForCommercialAutoPolicy";
 
         var first = service.sheetGridModel(model, longName);
