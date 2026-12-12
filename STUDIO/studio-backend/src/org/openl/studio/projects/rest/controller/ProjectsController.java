@@ -351,7 +351,7 @@ public class ProjectsController {
             projectService.createBranch(project, request);
             getWebStudio().reset();
         } catch (ProjectException e) {
-            throw new ConflictException("project.branch.create.failed.message");
+            throw new ConflictException("project.branch.create.failed.message").causedBy(e);
         }
     }
 

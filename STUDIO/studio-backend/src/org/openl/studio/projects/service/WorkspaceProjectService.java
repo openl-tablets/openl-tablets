@@ -1977,7 +1977,7 @@ public class WorkspaceProjectService extends AbstractProjectService<RulesProject
                     try {
                         open(remainingProject, false);
                     } catch (ProjectException e) {
-                        throw new ConflictException("project.branch.delete.failed.message");
+                        throw new ConflictException("project.branch.delete.failed.message").causedBy(e);
                     }
                 });
             }

@@ -282,7 +282,7 @@ public class ProjectFileLookupServiceImpl implements ProjectFileLookupService {
         try (var in = resource.getContent()) {
             return in == null ? null : readBoundedText(in);
         } catch (ProjectException e) {
-            throw new ConflictException("file.read.failed.message");
+            throw new ConflictException("file.read.failed.message").causedBy(e);
         }
     }
 

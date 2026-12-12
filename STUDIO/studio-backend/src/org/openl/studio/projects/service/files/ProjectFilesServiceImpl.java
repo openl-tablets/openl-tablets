@@ -586,7 +586,7 @@ public class ProjectFilesServiceImpl implements ProjectFilesService {
         try (var content = ((AProjectResource) file).getContent()) {
             return content.readAllBytes();
         } catch (IOException | ProjectException e) {
-            throw new ConflictException("file.read.failed.message");
+            throw new ConflictException("file.read.failed.message").causedBy(e);
         }
     }
 
@@ -1119,7 +1119,7 @@ public class ProjectFilesServiceImpl implements ProjectFilesService {
      */
     private static RestRuntimeException failed(Exception e, String code) {
         var locked = ExceptionUtils.throwableOfType(e, FileLockedException.class);
-        return locked == null ? new ConflictException(code) : new LockedException("file.locked.message",
+        return locked == null ? new ConflictException(code).causedBy(e) : new LockedException("file.locked.message",
                 locked.getFileName());
     }
 

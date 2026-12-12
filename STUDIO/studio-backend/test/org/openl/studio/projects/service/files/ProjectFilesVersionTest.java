@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
@@ -23,6 +24,7 @@ import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicReference;
 
+import org.apache.commons.lang3.exception.ExceptionUtils;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -207,12 +209,15 @@ class ProjectFilesVersionTest {
 
     @Test
     void anyOtherFailureOfAWriteIsAConflict() throws IOException {
-        when(repository.save(any(FileData.class), any(InputStream.class))).thenThrow(new IOException("disk full"));
+        var failure = new IOException("disk full");
+        when(repository.save(any(FileData.class), any(InputStream.class))).thenThrow(failure);
 
         var edited = content("edited");
         var refused = assertThrows(ConflictException.class, () -> service.updateResource(root, "data.txt", edited));
 
         assertEquals("openl.error.409.file.update.failed.message", refused.getErrorCode());
+        // The failure is kept for the server log
+        assertSame(failure, ExceptionUtils.getRootCause(refused));
     }
 
     private static InputStream content(String text) {

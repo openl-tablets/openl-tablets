@@ -68,7 +68,7 @@ public class ProjectCreationTargetResolver {
         } catch (AccessDeniedException e) {
             throw new ForbiddenException();
         } catch (IOException e) {
-            throw new ConflictException("project.create.branch.failed.message", branch);
+            throw new ConflictException("project.create.branch.failed.message", branch).causedBy(e);
         }
     }
 

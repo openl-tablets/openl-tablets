@@ -1,6 +1,7 @@
 package org.openl.studio.common;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -52,6 +53,7 @@ import org.openl.studio.audit.model.AuditAction;
 import org.openl.studio.audit.model.AuditEvent;
 import org.openl.studio.audit.model.AuditOutcome;
 import org.openl.studio.audit.model.AuditTargetType;
+import org.openl.studio.common.exception.ConflictException;
 import org.openl.studio.common.exception.ForbiddenException;
 import org.openl.studio.common.exception.NotFoundException;
 import org.openl.studio.common.model.BaseError;
@@ -120,6 +122,19 @@ class ApiExceptionControllerAdviceTest {
 
         assertEquals(HttpStatus.NOT_FOUND, response.getStatusCode());
         assertTrue(events.isEmpty());
+    }
+
+    @Test
+    void failureBehindAnError_isNotToldToTheClient() {
+        var request = new ServletWebRequest(new MockHttpServletRequest("PUT", "/rest/projects/P1/files/a.txt"));
+        var error = new ConflictException("file.read.failed.message")
+                .causedBy(new IOException("/home/openl/.openl/repositories/design/P1/a.txt: disk is full"));
+
+        var response = advice().handleAllRestRuntimeExceptions(error, request);
+
+        assertEquals(HttpStatus.CONFLICT, response.getStatusCode());
+        assertEquals("openl.error.409.file.read.failed.message", response.getBody().code);
+        assertFalse(response.getBody().message.contains("disk is full"), response.getBody().message);
     }
 
     @Test

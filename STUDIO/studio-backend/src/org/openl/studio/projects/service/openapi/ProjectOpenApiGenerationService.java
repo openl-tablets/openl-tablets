@@ -298,7 +298,7 @@ public class ProjectOpenApiGenerationService {
         try (var made = content.open()) {
             return made.readAllBytes();
         } catch (IOException e) {
-            throw new ConflictException("projects.openapi.write-failed.message", path);
+            throw new ConflictException("projects.openapi.write-failed.message", path).causedBy(e);
         }
     }
 

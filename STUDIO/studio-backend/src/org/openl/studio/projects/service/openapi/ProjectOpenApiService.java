@@ -90,7 +90,7 @@ public class ProjectOpenApiService {
                 filesService.updateResource(root, path, document);
             }
         } catch (IOException e) {
-            throw new ConflictException("projects.openapi.write-failed.message", path);
+            throw new ConflictException("projects.openapi.write-failed.message", path).causedBy(e);
         }
         declareReconciliation(project, root, descriptor, path);
         // What the session resolved and compiled was worked out before the descriptor named this file, so it
@@ -216,7 +216,7 @@ public class ProjectOpenApiService {
         try (var content = files.getResource(root, ProjectDescriptor.FILE_NAME, null).getContent()) {
             declared = ProjectDescriptor.read(content);
         } catch (ProjectException | IOException | RuntimeException e) {
-            throw new ConflictException("projects.openapi.descriptor-unreadable.message");
+            throw new ConflictException("projects.openapi.descriptor-unreadable.message").causedBy(e);
         }
         // A file that cannot be parsed is answered with null rather than with an error, and writing over it
         // would take the project's name, its dependencies and every module it declares with it.

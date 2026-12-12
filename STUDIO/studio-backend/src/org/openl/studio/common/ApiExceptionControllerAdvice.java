@@ -80,6 +80,10 @@ public class ApiExceptionControllerAdvice extends ResponseEntityExceptionHandler
     public ResponseEntity<BaseError> handleAllRestRuntimeExceptions(RestRuntimeException e, WebRequest request) {
         var httpStatus = e.getHttpStatus();
         var error = exceptionMappingService.processException(e);
+        if (e.getCause() != null) {
+            // The client is told the code of the error only; the failure behind it is kept for the administrator.
+            log.warn("The request is answered by '{}': {}", e.getErrorCode(), e.getCause().getMessage(), e);
+        }
         if (httpStatus == HttpStatus.FORBIDDEN) {
             recordDenial(request, error);
         }

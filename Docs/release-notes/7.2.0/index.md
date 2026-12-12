@@ -107,6 +107,8 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
   an open workbook or a growing log.
 * Listing the projects of a local repository is faster.
 * Saving a project of many files to a Git repository is about twice as fast.
+* The server log tells why a file, branch or OpenAPI file could not be read or written when OpenL Studio answers with a
+  conflict.
 
 ### OpenL Rule Services
 
