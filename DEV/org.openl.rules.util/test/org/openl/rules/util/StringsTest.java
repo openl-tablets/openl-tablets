@@ -489,10 +489,6 @@ class StringsTest {
 
     @Test
     void testToNumber() {
-        assertNull(toNumber(null));
-        assertNull(toNumber(""));
-        assertNull(toNumber(" "));
-        assertNull(toNumber("  \t  "));
         assertEquals(1L, toNumber("1"));
         assertEquals(0L, toNumber("0"));
         assertEquals(-1L, toNumber("-1"));
@@ -508,6 +504,14 @@ class StringsTest {
         assertEquals(-0.00123, toNumber("-1.23e-3"));
         assertEquals(100L, toNumber("1E+2"));
         assertEquals(1500L, toNumber("1.5e+3"));
+    }
+
+    @Test
+    void toNumberOfTextWithoutNumber() {
+        assertNull(toNumber(null));
+        assertNull(toNumber(""));
+        assertNull(toNumber(" "));
+        assertNull(toNumber("  \t  "));
         assertNull(toNumber("1E+"));
         assertNull(toNumber("1E++2"));
         assertNull(toNumber("1+2"));

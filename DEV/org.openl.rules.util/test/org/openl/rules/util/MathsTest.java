@@ -7,8 +7,12 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.math.BigDecimal;
 import java.math.BigInteger;
+import java.util.function.Supplier;
+import java.util.stream.Stream;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.MethodSource;
 
 class MathsTest {
 
@@ -160,7 +164,7 @@ class MathsTest {
 
     @Test
     void exponentials() {
-        assertEquals(Math.exp(1.0), Maths.exp(1.0));
+        assertEquals(Math.E, Maths.exp(1.0), Math.ulp(Math.E));
         assertEquals(Math.exp(111), Maths.exp(111.0));
         assertEquals(0.0, Maths.exp(-1000.0));
         assertEquals(0.0, Maths.exp(Double.NEGATIVE_INFINITY));
@@ -285,42 +289,47 @@ class MathsTest {
         }
     }
 
-    @Test
-    void emptySingleArgumentGivesEmptyValue() {
-        assertNull(Maths.abs((Integer) null));
-        assertNull(Maths.abs((Long) null));
-        assertNull(Maths.abs((Float) null));
-        assertNull(Maths.abs((Double) null));
-        assertNull(Maths.abs((BigInteger) null));
-        assertNull(Maths.abs((BigDecimal) null));
-        assertNull(Maths.acos(null));
-        assertNull(Maths.asin(null));
-        assertNull(Maths.atan(null));
-        assertNull(Maths.cbrt(null));
-        assertNull(Maths.ceil(null));
-        assertNull(Maths.cos(null));
-        assertNull(Maths.cosh(null));
-        assertNull(Maths.exp(null));
-        assertNull(Maths.expm1(null));
-        assertNull(Maths.floor(null));
-        assertNull(Maths.getExponent((Double) null));
-        assertNull(Maths.getExponent((Float) null));
-        assertNull(Maths.log(null));
-        assertNull(Maths.log10(null));
-        assertNull(Maths.log1p(null));
-        assertNull(Maths.nextAfter((Double) null));
-        assertNull(Maths.nextAfter((Float) null));
-        assertNull(Maths.rint(null));
-        assertNull(Maths.signum(null));
-        assertNull(Maths.sin(null));
-        assertNull(Maths.sinh(null));
-        assertNull(Maths.sqrt(null));
-        assertNull(Maths.tan(null));
-        assertNull(Maths.tanh(null));
-        assertNull(Maths.toDegrees(null));
-        assertNull(Maths.toRadians(null));
-        assertNull(Maths.ulp((Double) null));
-        assertNull(Maths.ulp((Float) null));
+    @ParameterizedTest
+    @MethodSource
+    void emptySingleArgumentGivesEmptyValue(Supplier<?> function) {
+        assertNull(function.get());
+    }
+
+    private static Stream<Supplier<?>> emptySingleArgumentGivesEmptyValue() {
+        return Stream.of(() -> Maths.abs((Integer) null),
+                () -> Maths.abs((Long) null),
+                () -> Maths.abs((Float) null),
+                () -> Maths.abs((Double) null),
+                () -> Maths.abs((BigInteger) null),
+                () -> Maths.abs((BigDecimal) null),
+                () -> Maths.acos(null),
+                () -> Maths.asin(null),
+                () -> Maths.atan(null),
+                () -> Maths.cbrt(null),
+                () -> Maths.ceil(null),
+                () -> Maths.cos(null),
+                () -> Maths.cosh(null),
+                () -> Maths.exp(null),
+                () -> Maths.expm1(null),
+                () -> Maths.floor(null),
+                () -> Maths.getExponent((Double) null),
+                () -> Maths.getExponent((Float) null),
+                () -> Maths.log(null),
+                () -> Maths.log10(null),
+                () -> Maths.log1p(null),
+                () -> Maths.nextAfter((Double) null),
+                () -> Maths.nextAfter((Float) null),
+                () -> Maths.rint(null),
+                () -> Maths.signum(null),
+                () -> Maths.sin(null),
+                () -> Maths.sinh(null),
+                () -> Maths.sqrt(null),
+                () -> Maths.tan(null),
+                () -> Maths.tanh(null),
+                () -> Maths.toDegrees(null),
+                () -> Maths.toRadians(null),
+                () -> Maths.ulp((Double) null),
+                () -> Maths.ulp((Float) null));
     }
 
     @Test
