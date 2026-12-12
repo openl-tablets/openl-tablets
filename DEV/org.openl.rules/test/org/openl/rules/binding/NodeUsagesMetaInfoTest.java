@@ -265,7 +265,7 @@ class NodeUsagesMetaInfoTest extends BaseOpenlBuilderHelper {
 
         assertNodeUsage(typeC.getUri(), usedNodes.getFirst(), "Datatype TypeC extends TypeB", 22, 27, NodeType.DATATYPE);
 
-        // First line of method body: String additional = dataB[0].aaa;
+        // First line of method body: the text "additional" takes the field aaa of the first element of dataB
         usedNodes = assertMetaInfo(method1, 0, 1, 3);
 
         assertNodeUsage(usedNodes.getFirst(), "java.lang\nclass String", 0, 6, NodeType.OTHER);
@@ -290,7 +290,7 @@ class NodeUsagesMetaInfoTest extends BaseOpenlBuilderHelper {
 
     @Test
     void testForMixedNodeUsageInMethod3Table() {
-        // First line of method body: String additional = dataB[0].aaa;
+        // First line of method body: the text "additional" takes the field aaa of the first element of dataB
         var usedNodes = assertMetaInfo(method3, 0, 1, 3);
 
         assertNodeUsage(usedNodes.getFirst(), "java.lang\nclass String", 0, 6, NodeType.OTHER);
@@ -315,7 +315,7 @@ class NodeUsagesMetaInfoTest extends BaseOpenlBuilderHelper {
 
     @Test
     void testForMixedNodeUsageInMethod4Table() {
-        // First line of method body: String additional = dataB[0].aaa;
+        // First line of method body: the text "additional" takes the field aaa of the first element of dataB
         var usedNodes = assertMetaInfo(method4, 0, 1, 3);
 
         assertNodeUsage(usedNodes.getFirst(), "java.lang\nclass String", 0, 6, NodeType.OTHER);

@@ -32,7 +32,8 @@ class OpenLRulesMethodHandlerTest {
     private static Object invokeVoidRule(String name) throws Exception {
         var rule = mock(IOpenMethod.class);
         when(rule.getType()).thenReturn(JavaOpenClass.CLS_VOID);
-        when(rule.getSignature()).thenReturn(mock(IMethodSignature.class));
+        var signature = mock(IMethodSignature.class);
+        when(rule.getSignature()).thenReturn(signature);
         var method = Service.class.getMethod(name);
         var handler = new OpenLRulesMethodHandler(new Object(), Map.of(method, rule), SimpleRuntimeEnv::new);
         return handler.invoke(method, new Object[0]);

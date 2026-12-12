@@ -1,10 +1,12 @@
 package org.openl.rules.testmethod;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.regex.Pattern;
 
 import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 import org.junit.jupiter.api.Test;
@@ -50,7 +52,9 @@ class AmbiguousExpectationTest {
                 .map(OpenLMessage::getSourceLocation)
                 .toList();
         assertEquals(1, errors.size(), errors::toString);
-        assertEquals("cell=C9", errors.getFirst().replaceAll(".*[?&](cell=[^&]*).*", "$1"));
+        var cell = Pattern.compile("[?&](cell=[^&]*)").matcher(errors.getFirst());
+        assertTrue(cell.find(), errors::toString);
+        assertEquals("cell=C9", cell.group(1));
     }
 
     private static void writeRow(org.apache.poi.ss.usermodel.Sheet sheet, int index, String... values) {
