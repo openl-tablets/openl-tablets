@@ -5,6 +5,8 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 
 import java.beans.Introspector;
+import java.lang.ref.Reference;
+import java.lang.ref.ReferenceQueue;
 import java.lang.ref.WeakReference;
 import java.util.List;
 import java.util.Locale;
@@ -49,10 +51,12 @@ final class OpenApiProjectValidatorTest {
 
     @Test
     void letsTheClassLoaderOfAValidatedProjectGo() throws Exception {
-        var released = validateAndRelease();
-        for (var i = 0; i < 100 && released.get() != null; i++) {
+        var queue = new ReferenceQueue<ClassLoader>();
+        var released = validateAndRelease(queue);
+        Reference<?> cleared = null;
+        for (var i = 0; i < 100 && cleared == null; i++) {
             System.gc();
-            Thread.sleep(10);
+            cleared = queue.remove(10);
         }
         assertNull(released.get(), "A validated project keeps its class loader in memory.");
     }
@@ -78,7 +82,8 @@ final class OpenApiProjectValidatorTest {
         return compiled.getAllMessages().stream().map(OpenLMessage::getSummary).sorted().toList();
     }
 
-    private static WeakReference<ClassLoader> validateAndRelease() throws Exception {
+    private static WeakReference<ClassLoader> validateAndRelease(ReferenceQueue<ClassLoader> queue)
+            throws Exception {
         var engineFactory = new SimpleProjectEngineFactory.SimpleProjectEngineFactoryBuilder<>()
                 .setProject(DIR + "EPBDS-12711")
                 .build();
@@ -91,7 +96,7 @@ final class OpenApiProjectValidatorTest {
             Introspector.flushFromCaches(type.getInstanceClass());
         }
         OpenClassUtil.release(compiled);
-        return new WeakReference<>(classLoader);
+        return new WeakReference<>(classLoader, queue);
     }
 
 }

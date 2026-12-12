@@ -41,8 +41,8 @@ class RepositoryInstatiatorTest {
                 IgnoredPaths.PROPERTY, "**/.DS_Store",
                 ProjectFiles.PROTECTED_PROPERTY, "pom.xml")::get);
 
-        assertEquals(Map.of("ignored-paths", "**/.DS_Store", "protected-files", "pom.xml"),
-                SettingsRepositoryFactory.GIVEN);
+        var given = SettingsRepositoryFactory.GIVEN;
+        assertEquals(Map.of("ignored-paths", "**/.DS_Store", "protected-files", "pom.xml"), given);
     }
 
     @Test
