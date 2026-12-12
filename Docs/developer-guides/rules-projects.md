@@ -428,10 +428,8 @@ There are two kinds of priority rules:
 The validation phase follows the binding phase and allows checking all tables for errors and accumulating all errors.
 
 All possible validators are stored in `ICompileContext` of the OpenL class. The default compile context is `org.openl.xls.RulesCompileContext`.
-Validators get the OpenL Tablets and array of `TableSyntaxNodes` that represent tables for check and must return `ValidationResult`. Validation results are as follows:
-
--   status, which can be fail or success
--   all error and warning messages that occurred
+A validator gets the compiled module, an `IOpenClass`, and returns a `ValidationResult` that holds the error and
+warning messages it found. A result without messages means that the tables passed the check.
 
 This section includes the following topics:
 
@@ -444,7 +442,7 @@ The table properties that are declared in `OpenLPropertyDefinitions` can have co
 To add a property validator, proceed as follows:
 
 1.  Define the constraint of the property in `OpenLPropertyDefinitions`, in the constraints field.
-2.  Create the constraint class and add it to `ConstraintFactory`.
+2.  Create the constraint class and add it to `Constraints`, which reads the constraints of a property.
 3.  Create a class of the validator and register it in the constructor of `org.openl.xls.RulesCompileContext`.
 4.  Write unit tests.
 
