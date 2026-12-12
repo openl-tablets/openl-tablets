@@ -226,6 +226,7 @@ public class WorkspaceProjectService extends AbstractProjectService<RulesProject
     private static final Set<ProjectStatus> ALLOWED_STATUSES = EnumSet.of(ProjectStatus.CLOSED, ProjectStatus.VIEWING);
     /** The mark {@link TableSyntaxNodeUtils} appends to a display name it had to shorten. */
     private static final String SHORTENED_NAME_MARK = "...";
+    private static final String COMPILE_STATUS = "compileStatus";
     private static final Comparator<ProjectDependency> DEPENDENCY_NAME_ORDER = Comparator
             .comparing(ProjectDependency::name, String.CASE_INSENSITIVE_ORDER);
 
@@ -416,9 +417,9 @@ public class WorkspaceProjectService extends AbstractProjectService<RulesProject
         if (selection.selects("usedBy")) {
             addUsedBy(project, builder);
         }
-        if (normalizedIncludes.contains(ProjectInclude.STATUS) && selection.selects("compileStatus")) {
-            var full = selection.selects("compileStatus", "compilation", "messages", "items")
-                    || selection.selects("compileStatus", "compilation", "modules", "compiledModules");
+        if (normalizedIncludes.contains(ProjectInclude.STATUS) && selection.selects(COMPILE_STATUS)) {
+            var full = selection.selects(COMPILE_STATUS, "compilation", "messages", "items")
+                    || selection.selects(COMPILE_STATUS, "compilation", "modules", "compiledModules");
             builder.compileStatus(full
                     ? withLocalizationChecked(project, projectStatusMapper.map(project))
                     : projectStatusMapper.mapSummary(project));
@@ -846,7 +847,7 @@ public class WorkspaceProjectService extends AbstractProjectService<RulesProject
         // Only the pom.xml of an opened project gives coordinates: a closed one would be read for every row
         var builder = mapWorkspaceProjectResponse(src, statuses, query.includeDescriptor(), false,
                 query.selection());
-        if (query.includeStatus() && query.selection().selects("compileStatus")) {
+        if (query.includeStatus() && query.selection().selects(COMPILE_STATUS)) {
             // A row shows the compile state and the message counts only: the summary skips resolving every
             // message to its table, the dominant cost on large projects.
             builder.compileStatus(projectStatusMapper.mapSummary(src));

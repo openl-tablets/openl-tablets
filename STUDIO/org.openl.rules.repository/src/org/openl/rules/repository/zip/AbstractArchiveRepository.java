@@ -50,6 +50,8 @@ import org.openl.util.ZipUtils;
  */
 abstract class AbstractArchiveRepository implements Repository, Closeable {
 
+    private static final String UNRESOLVED_PATH = "Unable to resolve the path [%s].";
+
     private final Map<Path, FileSystem> openedFileSystems = new HashMap<>();
     private final Map<String, Path> storage;
     private final Map<Path, String> pathAliases;
@@ -207,11 +209,11 @@ abstract class AbstractArchiveRepository implements Repository, Closeable {
             }
             if (".".equals(folderName) || "..".equals(folderName)) {
                 // a path never leaves the folder or the archive it names
-                throw new IOException("Unable to resolve the path [%s].".formatted(p));
+                throw new IOException(UNRESOLVED_PATH.formatted(p));
             }
             resolvedPath = i == 0 ? storage.get(keyOf(folderName)) : resolvedPath.resolve(folderName);
             if (resolvedPath == null) {
-                throw new IOException("Unable to resolve the path [%s].".formatted(p));
+                throw new IOException(UNRESOLVED_PATH.formatted(p));
             }
             if (i == 0) {
                 top = resolvedPath;
@@ -244,7 +246,7 @@ abstract class AbstractArchiveRepository implements Repository, Closeable {
         try {
             return enterZipArchive(archive);
         } catch (IOException e) {
-            throw new IOException("Unable to resolve the path [%s].".formatted(p), e);
+            throw new IOException(UNRESOLVED_PATH.formatted(p), e);
         }
     }
 

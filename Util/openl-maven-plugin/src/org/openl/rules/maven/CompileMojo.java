@@ -30,6 +30,8 @@ import org.openl.rules.project.validation.openapi.OpenApiProjectValidator;
         requiresDependencyResolution = ResolutionScope.COMPILE)
 public final class CompileMojo extends TestsSkippingMojo {
 
+    private static final String MODULE = "  module '";
+
     /**
      * Additional options for compilation defined externally,
      * such as external dependencies and overridden system properties.
@@ -108,15 +110,15 @@ public final class CompileMojo extends TestsSkippingMojo {
         var written = MarkdownProjectWriter.write(factory, markdownDirectory.toPath(), leftOutOfCopy(sourcePath));
         info("Markdown     : ", markdownDirectory);
         for (var module : written.converted()) {
-            info("  module '", module.name(), "' ", module.workbook(), " (", module.workbookBytes(), " bytes) -> ",
+            info(MODULE, module.name(), "' ", module.workbook(), " (", module.workbookBytes(), " bytes) -> ",
                     module.folder(), " (", module.files(), " files, ", module.markdownBytes(), " bytes)");
         }
         for (var module : written.kept()) {
-            warn("  module '", module.name(), "' stays a workbook ", module.path(), ": ",
+            warn(MODULE, module.name(), "' stays a workbook ", module.path(), ": ",
                     String.join("; ", module.reasons()));
         }
         for (var module : written.dropped()) {
-            info("  module '", module.name(), "' ", module.path(), " is dropped with the folder it lies in");
+            info(MODULE, module.name(), "' ", module.path(), " is dropped with the folder it lies in");
         }
     }
 
