@@ -43,6 +43,12 @@ class GitRootFactoryTest {
         b = new URIish("http://github.com/openl-tablets/openl-tablets.git?a=foo&b=bar");
         assertNotEquals(a, b);
         assertFalse(GitRootFactory.isSame(a, b));
+
+        // A local path and a remote of the same path differ, whichever comes first.
+        var local = new URIish("/openl-tablets/openl-tablets.git");
+        assertFalse(GitRootFactory.isSame(local, a));
+        assertFalse(GitRootFactory.isSame(a, local));
+        assertTrue(GitRootFactory.isSame(local, new URIish("/openl-tablets/openl-tablets.git/")));
     }
 
     @Test
