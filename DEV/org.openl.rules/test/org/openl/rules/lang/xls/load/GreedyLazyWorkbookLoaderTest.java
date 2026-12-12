@@ -2,8 +2,11 @@ package org.openl.rules.lang.xls.load;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.InputStream;
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.concurrent.BrokenBarrierException;
 import java.util.concurrent.CyclicBarrier;
@@ -15,6 +18,7 @@ import java.util.concurrent.atomic.AtomicInteger;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
+import org.openl.exception.OpenlNotCheckedException;
 import org.openl.rules.lang.xls.TestWorkbooks;
 import org.openl.source.impl.PathSourceCodeModule;
 
@@ -54,5 +58,16 @@ class GreedyLazyWorkbookLoaderTest {
             assertSame(first.get(), second.get());
         }
         assertEquals(1, reads.get());
+    }
+
+    @Test
+    void namesTheFileThatIsNotAWorkbook(@TempDir Path folder) throws Exception {
+        var file = Files.writeString(folder.resolve("Broken Rules.xlsx"), "not a workbook");
+        var loader = new GreedyLazyWorkbookLoader(new PathSourceCodeModule(file));
+
+        var error = assertThrows(OpenlNotCheckedException.class, loader::getWorkbook);
+
+        assertTrue(error.getMessage().startsWith("Cannot open source file 'Broken Rules.xlsx' or file is corrupted: "),
+                error.getMessage());
     }
 }

@@ -10,6 +10,8 @@ import org.openl.excel.parser.ExcelUtils;
 import org.openl.exception.OpenlNotCheckedException;
 import org.openl.rules.source.impl.VirtualSourceCodeModule;
 import org.openl.source.IOpenSourceCodeModule;
+import org.openl.util.FileUtils;
+import org.openl.util.StringTool;
 
 // Package scope util class
 @Slf4j
@@ -33,9 +35,11 @@ final class WorkbookLoadUtils {
         try (var is = fileSource.getByteStream()) {
             return WorkbookFactory.create(is);
         } catch (Exception e) {
-            log.error("Error while preprocessing workbook", e);
+            log.error("Failed to open the workbook '{}'", fileSource.getUri(), e);
 
-            var message = "Cannot open source file or file is corrupted: " + ExceptionUtils.getRootCauseMessage(e);
+            var message = "Cannot open source file '%s' or file is corrupted: %s".formatted(
+                    FileUtils.getName(StringTool.decodeURL(fileSource.getUri())),
+                    ExceptionUtils.getRootCauseMessage(e));
             throw new OpenlNotCheckedException(message, e);
         }
     }
