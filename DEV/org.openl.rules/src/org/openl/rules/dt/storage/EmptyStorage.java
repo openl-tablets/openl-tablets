@@ -1,10 +1,13 @@
 package org.openl.rules.dt.storage;
 
+import java.util.function.Function;
+
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 
 import org.openl.rules.dt.Expr;
+import org.openl.types.impl.CompositeMethod;
 
 @RequiredArgsConstructor(access = AccessLevel.PACKAGE)
 class EmptyStorage implements IStorage {
@@ -35,6 +38,11 @@ class EmptyStorage implements IStorage {
     @Override
     public Expr getExprValue(int index) {
         return null;
+    }
+
+    @Override
+    public void bindExprs(Function<CompositeMethod, Expr> binder) {
+        // No formula
     }
 
     @Override

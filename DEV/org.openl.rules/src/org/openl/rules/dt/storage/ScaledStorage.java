@@ -1,7 +1,10 @@
 package org.openl.rules.dt.storage;
 
+import java.util.function.Function;
+
 import org.openl.rules.dt.DTScale.RowScale;
 import org.openl.rules.dt.Expr;
+import org.openl.types.impl.CompositeMethod;
 
 public class ScaledStorage extends ReadOnlyStorage {
 
@@ -41,6 +44,11 @@ public class ScaledStorage extends ReadOnlyStorage {
 
     private int actualIndex(int index) {
         return scale.getActualIndex(index);
+    }
+
+    @Override
+    public void bindExprs(Function<CompositeMethod, Expr> binder) {
+        s.bindExprs(binder);
     }
 
     @Override

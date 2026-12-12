@@ -94,6 +94,15 @@ public interface IBindingContext extends ICastFactory {
      */
     boolean isExecutionMode();
 
+    /**
+     * Whether the expressions are bound as they are written: no constant of them is computed, converted or built
+     * when the rules compile. Code that reads the bound expressions, as {@code $Expr} of a decision table lets, gets
+     * the operators and the literals the author wrote.
+     */
+    default boolean isBoundAsWritten() {
+        return false;
+    }
+
     void setExternalParams(Map<String, Object> params);
 
     Map<String, Object> getExternalParams();

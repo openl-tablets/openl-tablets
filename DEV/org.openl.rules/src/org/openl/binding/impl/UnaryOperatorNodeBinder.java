@@ -66,7 +66,7 @@ public class UnaryOperatorNodeBinder extends ANodeBinder {
             return makeErrorNode(message, node, bindingContext);
         }
 
-        return new UnaryOpNode(node, children, methodCaller);
+        return ConstantFolding.fold(new UnaryOpNode(node, children, methodCaller), bindingContext);
     }
 
 }

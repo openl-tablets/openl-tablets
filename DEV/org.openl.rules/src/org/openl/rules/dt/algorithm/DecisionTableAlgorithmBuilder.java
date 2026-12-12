@@ -10,6 +10,7 @@ import java.util.stream.Stream;
 
 import org.openl.OpenL;
 import org.openl.binding.IBindingContext;
+import org.openl.binding.impl.AsWrittenBindingContext;
 import org.openl.binding.impl.BindHelper;
 import org.openl.binding.impl.BindingContext;
 import org.openl.binding.impl.TypeBoundNode;
@@ -175,11 +176,12 @@ public class DecisionTableAlgorithmBuilder {
 
         baseInfo = new IndexInfo().withTable(table);
         var algorithm = buildAlgorithm();
-        clearMemoryAfterDTCompilationCompleted(ruleExecutionType);
+        clearMemoryAfterDTCompilationCompleted(ruleExecutionType, bindingContext);
         return algorithm;
     }
 
-    private void clearMemoryAfterDTCompilationCompleted(DecisionTableDataType ruleExecutionType) {
+    private void clearMemoryAfterDTCompilationCompleted(DecisionTableDataType ruleExecutionType,
+                                                        IBindingContext bindingContext) {
         var exprOpenField = ruleExecutionType.getField(DecisionTableDataType.EXPR_FIELD_NAME);
         if (exprOpenField != null
                 && exprOpenField.getType() instanceof DecisionExprFieldDataType decisionExprFieldDataType) {
@@ -187,10 +189,16 @@ public class DecisionTableAlgorithmBuilder {
             var rows = Stream.concat(Arrays.stream(table.getConditionRows()), Arrays.stream(table.getActionRows()))
                     .map(IDecisionRow.class::cast)
                     .toList();
-            if (!decisionExprFieldDataType.isExprParameterFieldIsUsed()) {
+            // What one does read is the expression as its author wrote it, with no constant of it computed
+            var asWritten = new AsWrittenBindingContext(new ComponentBindingContext(bindingContext, ruleExecutionType));
+            if (decisionExprFieldDataType.isExprParameterFieldIsUsed()) {
+                rows.forEach(row -> row.bindExprsAsWritten(openl, asWritten));
+            } else {
                 rows.forEach(IDecisionRow::clearExprs);
             }
-            if (!decisionExprFieldDataType.isExprFieldIsUsed()) {
+            if (decisionExprFieldDataType.isExprFieldIsUsed()) {
+                rows.forEach(row -> row.bindExprAsWritten(openl, asWritten));
+            } else {
                 rows.forEach(IDecisionRow::clearExpr);
             }
         }

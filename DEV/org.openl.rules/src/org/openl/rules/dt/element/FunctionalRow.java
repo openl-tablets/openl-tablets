@@ -13,6 +13,7 @@ import org.openl.OpenL;
 import org.openl.binding.IBindingContext;
 import org.openl.binding.IBoundNode;
 import org.openl.binding.exception.AmbiguousFieldException;
+import org.openl.binding.impl.AsWrittenBindingContext;
 import org.openl.binding.impl.BindHelper;
 import org.openl.binding.impl.BindingContextDelegator;
 import org.openl.engine.OpenLManager;
@@ -828,6 +829,22 @@ public abstract class FunctionalRow implements IDecisionRow {
             for (IStorage st : this.storage) {
                 st.removeExprs();
             }
+        }
+    }
+
+    @Override
+    public void bindExprsAsWritten(OpenL openl, AsWrittenBindingContext asWritten) {
+        if (storage != null) {
+            for (IStorage st : storage) {
+                st.bindExprs(formula -> Expr.asWritten(formula, openl, asWritten));
+            }
+        }
+    }
+
+    @Override
+    public void bindExprAsWritten(OpenL openl, AsWrittenBindingContext asWritten) {
+        if (method != null) {
+            expr = Expr.asWritten(method, openl, asWritten);
         }
     }
 
