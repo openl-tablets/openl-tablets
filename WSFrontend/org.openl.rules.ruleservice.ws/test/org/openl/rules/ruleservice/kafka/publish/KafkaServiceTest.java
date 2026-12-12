@@ -153,6 +153,29 @@ class KafkaServiceTest {
         verifyNoInteractions(producer, dltProducer);
     }
 
+    @Test
+    void deadLetterRecordHasTheRequestIdOfTheMessageOnce() throws Exception {
+        var consumerRecord = consumerRecord("key");
+        consumerRecord.headers().add("X-Id", "Yetty".getBytes(StandardCharsets.UTF_8));
+
+        newKafkaService("X-Id").processRecord(consumerRecord, ZonedDateTime.now(), new CountDownLatch(1));
+
+        assertEquals(List.of("Yetty"), headerValues(sentDeadLetter(), "X-Id"));
+    }
+
+    @Test
+    void deadLetterRecordGetsTheRequestIdGeneratedForAMessageWithoutOne() throws Exception {
+        var consumerRecord = consumerRecord("key");
+
+        newKafkaService("X-Id").processRecord(consumerRecord, ZonedDateTime.now(), new CountDownLatch(1));
+
+        var ids = headerValues(sentDeadLetter(), "X-Id");
+        assertEquals(1, ids.size());
+        assertEquals(36, ids.getFirst().length());
+        // The message read from the input topic is left as it came
+        assertNull(consumerRecord.headers().lastHeader("X-Id"));
+    }
+
     private static ConsumerRecord<String, RequestMessage> consumerRecord(String key) {
         var rawData = "{}".getBytes(StandardCharsets.UTF_8);
         var message = new RequestMessage(null, new IllegalStateException("bad"), rawData, StandardCharsets.UTF_8);

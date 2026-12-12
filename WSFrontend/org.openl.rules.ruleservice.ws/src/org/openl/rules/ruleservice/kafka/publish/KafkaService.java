@@ -460,14 +460,15 @@ public final class KafkaService implements Runnable {
             return;
         }
         try {
-            if (requestIdHeader != null) {
-                consumerRecord.headers().add(requestIdHeaderKey, requestIdHeader.getBytes(StandardCharsets.UTF_8));
-            }
             var dltRecord = new ProducerRecord<>(recordDltTopic,
                     partition(consumerRecord, KafkaHeaders.REPLY_DLT_PARTITION),
                     consumerRecord.key(),
                     rawData(consumerRecord));
             forwardHeadersToDlt(consumerRecord, dltRecord);
+            // The forwarded headers carry the id of the message, so only an id generated for it is added
+            if (requestIdHeader != null && !requestIdHeader.equals(headerValue(consumerRecord, requestIdHeaderKey))) {
+                dltRecord.headers().add(requestIdHeaderKey, requestIdHeader.getBytes(StandardCharsets.UTF_8));
+            }
             setDltHeaders(consumerRecord, e, dltRecord);
             if (storeLogData != null) {
                 storeLogData.setOutcomingMessageTime(ZonedDateTime.now(ZoneId.systemDefault()));
