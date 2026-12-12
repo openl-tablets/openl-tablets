@@ -639,6 +639,8 @@ public final class RuleServiceInstantiationFactoryHelper {
      * Returns the component type of the open method parameter that matches the parameter, or {@code null} when the
      * open method has no such parameter.
      *
+     * <p>The runtime context and the parameters with {@link ExternalParam} have no open method parameter.
+     *
      * @throws InstantiationException if the array dimensions of the parameters differ
      */
     private static @Nullable IOpenClass getBaseOpenParameterType(Method method,
@@ -646,11 +648,9 @@ public final class RuleServiceInstantiationFactoryHelper {
                                                                  IOpenMethod openMethod,
                                                                  int dim,
                                                                  boolean provideRuntimeContext) {
-        if ((!provideRuntimeContext || i > 0) && i - (provideRuntimeContext ? 1 : 0) < openMethod
-                .getSignature()
-                .getNumberOfParameters()) {
-            var baseOpenParameterType = openMethod.getSignature()
-                    .getParameterType(i - (provideRuntimeContext ? 1 : 0));
+        var index = openParameterIndex(method, i, provideRuntimeContext);
+        if (index >= 0 && index < openMethod.getSignature().getNumberOfParameters()) {
+            var baseOpenParameterType = openMethod.getSignature().getParameterType(index);
             var d = 0;
             while (baseOpenParameterType.isArray()) {
                 baseOpenParameterType = baseOpenParameterType.getComponentClass();
@@ -666,6 +666,24 @@ public final class RuleServiceInstantiationFactoryHelper {
             return baseOpenParameterType;
         }
         return null;
+    }
+
+    /**
+     * Returns the index of the open method parameter that the parameter stands for, or {@code -1} for the runtime
+     * context and for a parameter with {@link ExternalParam}.
+     */
+    private static int openParameterIndex(Method method, int i, boolean provideRuntimeContext) {
+        var parameters = method.getParameters();
+        if (parameters[i].isAnnotationPresent(ExternalParam.class)) {
+            return -1;
+        }
+        var index = provideRuntimeContext ? -1 : 0;
+        for (var j = 0; j < i; j++) {
+            if (!parameters[j].isAnnotationPresent(ExternalParam.class)) {
+                index++;
+            }
+        }
+        return index;
     }
 
     private static final class MethodSignatureChanges {

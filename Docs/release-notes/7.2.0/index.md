@@ -973,6 +973,8 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
 * Fixed the stored log record of a Kafka message without a value, such as a tombstone, being lost with an error in the
   log.
 * Fixed a downloaded deployment of several projects naming the deployment wrongly when its name has '#' or ': '.
+* Fixed a service failing to deploy, or a parameter getting the type of another one, when a parameter with
+  @ExternalParam comes before an array or Object parameter.
 
 ### OpenL Maven Plugin
 
