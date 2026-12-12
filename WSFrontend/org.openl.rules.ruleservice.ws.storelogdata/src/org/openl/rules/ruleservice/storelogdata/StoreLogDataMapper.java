@@ -273,12 +273,14 @@ public class StoreLogDataMapper {
     /**
      * Writes through the setter of an annotated getter, which a {@code null} does not call for a primitive, or else
      * through the annotated method itself.
+     *
+     * <p>A getter is named {@code getX}, or {@code isX} when it returns a {@code boolean}.
      */
     private static Writer methodWriter(Method method) {
-        if (method.getParameterCount() == 0 && method.getName().startsWith("get")) {
+        var property = getterProperty(method);
+        if (property != null) {
             try {
-                var setter = method.getDeclaringClass()
-                        .getMethod("set" + method.getName().substring(3), method.getReturnType());
+                var setter = method.getDeclaringClass().getMethod("set" + property, method.getReturnType());
                 var primitive = setter.getParameterTypes()[0].isPrimitive();
                 return (target, value) -> {
                     if (value != null || !primitive) {
@@ -290,6 +292,18 @@ public class StoreLogDataMapper {
             }
         }
         return method::invoke;
+    }
+
+    /** Returns the capitalized property name of a getter, or {@code null} when the method is no getter. */
+    private static @Nullable String getterProperty(Method method) {
+        if (method.getParameterCount() > 0) {
+            return null;
+        }
+        var name = method.getName();
+        if (name.startsWith("get")) {
+            return name.substring(3);
+        }
+        return name.startsWith("is") && method.getReturnType() == boolean.class ? name.substring(2) : null;
     }
 
     /**

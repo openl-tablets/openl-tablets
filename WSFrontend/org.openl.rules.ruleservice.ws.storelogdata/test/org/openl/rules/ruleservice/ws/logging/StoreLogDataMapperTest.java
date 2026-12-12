@@ -2,6 +2,7 @@ package org.openl.rules.ruleservice.ws.logging;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.time.ZonedDateTime;
 import java.time.temporal.ChronoUnit;
@@ -219,6 +220,25 @@ class StoreLogDataMapperTest {
         assertNull(entity.getRequest());
         assertEquals("service", entity.getServiceName());
         assertEquals("KAFKA", entity.getPublisherType());
+    }
+
+    @Test
+    void writesThroughTheSetterOfAnAnnotatedBooleanGetter() {
+        var storeLogData = new StoreLogData();
+        storeLogData.setPublisherType(PublisherType.RESTFUL);
+        storeLogData.getCustomValues().put("flag", true);
+
+        var entity = new BooleanEntity();
+        new StoreLogDataMapper().map(storeLogData, entity);
+
+        assertTrue(entity.isFlag());
+    }
+
+    @Getter
+    @Setter
+    public static class BooleanEntity {
+        @Getter(onMethod_ = {@Value("flag")})
+        private boolean flag;
     }
 
     public static class SomeValueConvertor implements Converter<StoreLogData, String> {

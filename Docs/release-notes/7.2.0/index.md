@@ -975,6 +975,7 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
 * Fixed a downloaded deployment of several projects naming the deployment wrongly when its name has '#' or ': '.
 * Fixed a service failing to deploy, or a parameter getting the type of another one, when a parameter with
   @ExternalParam comes before an array or Object parameter.
+* Fixed a log storage annotation placed on a boolean getter named isX leaving the value unset with an error in the log.
 
 ### OpenL Maven Plugin
 
