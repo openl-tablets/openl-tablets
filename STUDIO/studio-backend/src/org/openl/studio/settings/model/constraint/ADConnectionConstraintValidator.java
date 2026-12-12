@@ -31,19 +31,17 @@ public class ADConnectionConstraintValidator implements ConstraintValidator<ADCo
             ldapAuthenticationProvider.authenticate(authenticationToken);
             return true;
         } catch (AuthenticationException e) {
-            ctx.disableDefaultConstraintViolation();
             if (e.getCause() instanceof InvalidSearchFilterException cause) {
                 var message = "Invalid search filter: " + cause.getMessage();
-                ctx.buildConstraintViolationWithTemplate(message)
+                ViolationMessages.literal(ctx, message)
                         .addPropertyNode("searchFilter")
                         .addConstraintViolation();
             } else {
-                ctx.buildConstraintViolationWithTemplate(e.getMessage())
+                ViolationMessages.literal(ctx, e.getMessage())
                         .addConstraintViolation();
             }
         } catch (RuntimeException e) {
-            ctx.disableDefaultConstraintViolation();
-            ctx.buildConstraintViolationWithTemplate(extractRootMessage(e))
+            ViolationMessages.literal(ctx, extractRootMessage(e))
                     .addConstraintViolation();
         }
         return false;
