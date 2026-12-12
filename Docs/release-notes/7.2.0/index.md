@@ -36,6 +36,7 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
   number for every element.
 * `dayDiff`, `monthDiff`, `yearDiff` and `dateDif` in whole days, months or years count them several times faster.
 * Adding days to a date and subtracting them, as `date + 30`, is three times faster.
+* `Date(year, month, day)` makes a date four times faster.
 * `removeElement` removes many elements of a long array in one pass.
 * `contains` of an array of ranges and a value no longer creates a stream for each call.
 * A formula in a cell of an indexed condition that compares texts, whole numbers or dates for equality no longer

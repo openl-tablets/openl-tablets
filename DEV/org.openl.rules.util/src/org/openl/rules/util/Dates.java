@@ -3,7 +3,9 @@ package org.openl.rules.util;
 import java.text.DateFormat;
 import java.text.ParsePosition;
 import java.text.SimpleDateFormat;
+import java.time.LocalDate;
 import java.time.Year;
+import java.time.YearMonth;
 import java.time.ZoneOffset;
 import java.util.Calendar;
 import java.util.Date;
@@ -74,10 +76,77 @@ public final class Dates {
     // Date() is a rule function; renaming it breaks the rules that call it.
     @SuppressWarnings("java:S100")
     public static Date Date(int year, int month, int day, int hours, int minutes, int seconds, int milliseconds) {
+        var plain = plainTime(year, month, day, hours, minutes, seconds, milliseconds);
+        return plain != null ? new Date(plain) : calendarDate(year, month, day, hours, minutes, seconds, milliseconds);
+    }
+
+    /** The date of the fields as the calendar of the server makes it, or {@code null} when they make no date. */
+    static @Nullable Date calendarDate(int year, int month, int day, int hours, int minutes, int seconds, int millis) {
         Calendar calendar = Calendar.getInstance();
         calendar.set(year, month - 1, day, hours, minutes, seconds);
-        calendar.set(Calendar.MILLISECOND, milliseconds);
+        calendar.set(Calendar.MILLISECOND, millis);
         return timeOf(calendar);
+    }
+
+    private static final int FIRST_PLAIN_YEAR = 1583;
+    private static final int LAST_PLAIN_YEAR = 9998;
+    private static final long MILLIS_IN_SECOND = 1000;
+    private static final long MILLIS_IN_DAY = 24 * 60 * 60 * MILLIS_IN_SECOND;
+
+    /**
+     * The time of the fields in the time zone of the server, made without a calendar.
+     *
+     * <p>It is {@code null} when a calendar has to make or to refuse the date: for fields out of their ranges, for a
+     * year before 1583, within a day of a change of the clocks, and when the locale of the server has a
+     * calendar or a time zone of its own.
+     */
+    static @Nullable Long plainTime(int year, int month, int day, int hours, int minutes, int seconds, int millis) {
+        if (year < FIRST_PLAIN_YEAR || year > LAST_PLAIN_YEAR || !isDayOfYear(year, month, day)
+                || !isTimeOfDay(hours, minutes, seconds, millis) || !GregorianLocale.isDefault()) {
+            return null;
+        }
+        var local = LocalDate.of(year, month, day).toEpochDay() * MILLIS_IN_DAY
+                + ((hours * 60L + minutes) * 60 + seconds) * MILLIS_IN_SECOND + millis;
+        var zone = TimeZone.getDefault();
+        var offset = zone.getOffset(local - zone.getRawOffset());
+        var time = local - offset;
+        for (var around = -1; around <= 1; around++) {
+            if (zone.getOffset(time + around * MILLIS_IN_DAY) != offset) {
+                return null;
+            }
+        }
+        return time;
+    }
+
+    private static boolean isDayOfYear(int year, int month, int day) {
+        return month >= 1 && month <= 12 && day >= 1 && day <= YearMonth.of(year, month).lengthOfMonth();
+    }
+
+    private static boolean isTimeOfDay(int hours, int minutes, int seconds, int millis) {
+        return hours >= 0 && hours < 24 && minutes >= 0 && minutes < 60 && seconds >= 0 && seconds < 60 && millis >= 0
+                && millis < MILLIS_IN_SECOND;
+    }
+
+    /** Whether the locale of the server counts dates as the Gregorian calendar in the time zone of the server. */
+    private record GregorianLocale(Locale locale, boolean gregorian) {
+
+        private static volatile GregorianLocale last = of(Locale.getDefault(Locale.Category.FORMAT));
+
+        static boolean isDefault() {
+            var locale = Locale.getDefault(Locale.Category.FORMAT);
+            var known = last;
+            if (!known.locale.equals(locale)) {
+                known = of(locale);
+                last = known;
+            }
+            return known.gregorian;
+        }
+
+        private static GregorianLocale of(Locale locale) {
+            var gregorian = "gregory".equals(Calendar.getInstance(locale).getCalendarType())
+                    && locale.getUnicodeLocaleType("tz") == null;
+            return new GregorianLocale(locale, gregorian);
+        }
     }
 
     /**
