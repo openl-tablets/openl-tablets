@@ -183,9 +183,13 @@ export const useProjectTags = ({ projectId, tags, canEdit, onSaved }: ProjectTag
                     data-testid="tags-cancel"
                     disabled={saving}
                     icon={<CloseOutlined />}
-                    onClick={() => setEditing(false)}
                     size="small"
                     type="text"
+                    onClick={() => {
+                        // The failure of a save is told of the tags being edited, which are let go.
+                        setError(null)
+                        setEditing(false)
+                    }}
                 />
             </Tooltip>
         </span>

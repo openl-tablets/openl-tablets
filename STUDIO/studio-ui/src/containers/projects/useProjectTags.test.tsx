@@ -387,4 +387,17 @@ describe('useProjectTags', () => {
         // The editor stays open, so nothing typed is lost.
         expect(screen.getByTestId('project-tags-editor')).toBeInTheDocument()
     })
+
+    it('takes the failure of a save away with the edit it was told of', async () => {
+        vi.mocked(writeRootFile).mockRejectedValue(new Error('locked by someone'))
+        render(<Host tags={{ Region: 'EU' }} />)
+
+        await userEvent.click(screen.getByTestId('edit-tags'))
+        await userEvent.click(screen.getByTestId('tags-save'))
+        expect(await screen.findByTestId('tags-error')).toBeInTheDocument()
+        await userEvent.click(screen.getByTestId('tags-cancel'))
+
+        expect(screen.queryByTestId('tags-error')).not.toBeInTheDocument()
+        expect(screen.getByTestId('project-tags')).toBeInTheDocument()
+    })
 })

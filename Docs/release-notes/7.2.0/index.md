@@ -937,6 +937,7 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
   not offering one added meanwhile.
 * Fixed a message key or a language added, or a key removed, while the messages were being saved, disappearing unsaved
   once the save ended.
+* Fixed the error of a failed save of project tags staying under the tags after Cancel.
 
 ### OpenL Rule Services
 
