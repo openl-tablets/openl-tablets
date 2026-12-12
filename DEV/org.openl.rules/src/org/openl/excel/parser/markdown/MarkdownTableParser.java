@@ -247,6 +247,33 @@ final class MarkdownTableParser {
     private Header readHeader(String yaml) {
         // The front matter starts on the line after the first '---'
         var firstLine = 2;
+        var fields = new HeaderFields();
+        for (var tuple : composeFrontMatter(yaml, firstLine).getValue()) {
+            var keyLine = firstLine + tuple.getKeyNode().getStartMark().getLine();
+            var key = scalar(tuple.getKeyNode(), keyLine);
+            // The table is read without a key given again
+            var repeated = fields.keys.stream().anyMatch(written -> written.name().equals(key));
+            if (repeated && TABLE_KEYS.contains(key)) {
+                problem(keyLine, GIVEN_TWICE.formatted("key", key), null);
+            }
+            var value = readKey(key, tuple.getValueNode(), keyLine, firstLine, repeated, fields);
+            fields.keys.add(new TableFile.Key(key, value, keyLine - 1));
+        }
+        if (fields.header == null || fields.header.isBlank()) {
+            throw error(1, "The front matter has no 'table' key with the header of the table");
+        }
+        return new Header(fields.header,
+                fields.properties,
+                fields.merges,
+                fields.mergesLine,
+                fields.keys,
+                fields.propertyKeys);
+    }
+
+    /**
+     * Reads the front matter as YAML, which must be a set of {@code key: value} lines.
+     */
+    private MappingNode composeFrontMatter(String yaml, int firstLine) {
         org.yaml.snakeyaml.nodes.Node root;
         try {
             root = new Yaml().compose(new StringReader(yaml));
@@ -259,57 +286,55 @@ final class MarkdownTableParser {
         if (!(root instanceof MappingNode mapping)) {
             throw error(1, "The front matter must be a set of 'key: value' lines");
         }
+        return mapping;
+    }
 
-        String header = null;
-        var properties = new LinkedHashMap<String, String>();
-        var propertyKeys = new ArrayList<TableFile.Key>();
-        List<CellRangeAddress> merges = List.of();
-        var mergesLine = 1;
-        var keys = new ArrayList<TableFile.Key>();
-        for (var tuple : mapping.getValue()) {
-            var keyLine = firstLine + tuple.getKeyNode().getStartMark().getLine();
-            var key = scalar(tuple.getKeyNode(), keyLine);
-            var value = "";
-            // The table is read without a key given again
-            var repeated = keys.stream().anyMatch(written -> written.name().equals(key));
-            if (repeated && TABLE_KEYS.contains(key)) {
-                problem(keyLine, GIVEN_TWICE.formatted("key", key), null);
+    /**
+     * Reads a key of the front matter into the header, and returns its value as the file keeps it. A key given again
+     * changes nothing but the value kept.
+     */
+    private String readKey(String key,
+                           org.yaml.snakeyaml.nodes.Node valueNode,
+                           int keyLine,
+                           int firstLine,
+                           boolean repeated,
+                           HeaderFields fields) {
+        return switch (key) {
+            case TABLE -> {
+                var value = String.join(",", values(valueNode, keyLine)).strip();
+                if (!repeated) {
+                    fields.header = value;
+                }
+                yield value;
             }
-            switch (key) {
-                case TABLE -> {
-                    value = String.join(",", values(tuple.getValueNode(), keyLine)).strip();
-                    header = repeated ? header : value;
+            case PROPERTIES -> {
+                if (!repeated) {
+                    readProperties(valueNode, keyLine, firstLine, fields.properties, fields.propertyKeys);
                 }
-                case PROPERTIES -> {
-                    if (!repeated) {
-                        readProperties(tuple.getValueNode(), keyLine, firstLine, properties, propertyKeys);
-                    }
+                yield "";
+            }
+            case MERGES -> {
+                var values = values(valueNode, keyLine);
+                if (!repeated) {
+                    fields.mergesLine = keyLine;
+                    fields.merges = values.stream()
+                            .flatMap(range -> Arrays.stream(range.split(",")))
+                            .map(String::strip)
+                            .filter(range -> !range.isEmpty())
+                            .flatMap(range -> range(range, keyLine).stream())
+                            .toList();
                 }
-                case MERGES -> {
-                    var values = values(tuple.getValueNode(), keyLine);
-                    value = String.join(",", values);
-                    if (!repeated) {
-                        mergesLine = keyLine;
-                        merges = values.stream()
-                                .flatMap(range -> Arrays.stream(range.split(",")))
-                                .map(String::strip)
-                                .filter(range -> !range.isEmpty())
-                                .flatMap(range -> range(range, keyLine).stream())
-                                .toList();
-                    }
-                }
-                // The table is read without it, and the key stays in the file as written
-                default -> problem(keyLine,
+                yield String.join(",", values);
+            }
+            // The table is read without it, and the key stays in the file as written
+            default -> {
+                problem(keyLine,
                         "'%s' is not a key of the front matter: a table property is written under '%s'".formatted(key,
                                 PROPERTIES),
                         null);
+                yield "";
             }
-            keys.add(new TableFile.Key(key, value, keyLine - 1));
-        }
-        if (header == null || header.isBlank()) {
-            throw error(1, "The front matter has no 'table' key with the header of the table");
-        }
-        return new Header(header, properties, merges, mergesLine, keys, propertyKeys);
+        };
     }
 
     /**
@@ -605,6 +630,18 @@ final class MarkdownTableParser {
 
     private MarkdownFormatException error(int line, String message) {
         return new MarkdownFormatException(line, message);
+    }
+
+    /**
+     * The parts of the header read so far from the keys of the front matter.
+     */
+    private static final class HeaderFields {
+        private @Nullable String header;
+        private final SequencedMap<String, String> properties = new LinkedHashMap<>();
+        private final List<TableFile.Key> propertyKeys = new ArrayList<>();
+        private List<CellRangeAddress> merges = List.of();
+        private int mergesLine = 1;
+        private final List<TableFile.Key> keys = new ArrayList<>();
     }
 
     /**
