@@ -32,8 +32,8 @@ public final class ProjectDependencyViewModel extends AProjectViewModel {
     @JsonInclude(JsonInclude.Include.NON_DEFAULT)
     public final boolean transitive;
 
-    @Parameter(description = """
-            Maven coordinates of the project's archive the dependency names. Absent when it names none""")
+    @Parameter(description = "Maven coordinates of the project's archive the dependency names. "
+            + "Absent when it names none")
     @JsonView(GenericView.Full.class)
     @JsonInclude(JsonInclude.Include.NON_NULL)
     public final String mavenArtifact;
