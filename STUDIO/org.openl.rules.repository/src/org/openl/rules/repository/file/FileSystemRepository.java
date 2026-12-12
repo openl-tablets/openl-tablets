@@ -626,7 +626,6 @@ public class FileSystemRepository implements Repository, IgnoringRepository, Clo
     public void close() {
         if (monitor != null) {
             monitor.release();
-            monitor = null;
         }
     }
 

@@ -151,13 +151,43 @@ class ChangesMonitorTest {
 
     @Test
     void stopsPollingAfterRelease() {
-        monitor = new ChangesMonitor(revision::get, NEVER);
+        var reads = new AtomicInteger();
+        monitor = new ChangesMonitor(() -> {
+            reads.incrementAndGet();
+            return revision.get();
+        }, NEVER);
         monitor.setListener(changes::incrementAndGet);
         monitor.release();
+        reads.set(0);
 
         revision.set("r2");
         monitor.run();
 
-        assertEquals(0, changes.get(), "a released monitor does not read revisions any more");
+        assertEquals(0, reads.get(), "a released monitor does not read revisions any more");
+        assertEquals(0, changes.get());
+    }
+
+    @Test
+    void notifiesNobodyAfterRelease() {
+        monitor = new ChangesMonitor(revision::get, NEVER);
+        monitor.setListener(changes::incrementAndGet);
+        monitor.release();
+
+        monitor.fireOnChange();
+
+        assertEquals(0, changes.get(), "a change saved while the repository closes reaches no listener");
+    }
+
+    @Test
+    void ignoresAListenerSetAfterRelease() {
+        monitor = new ChangesMonitor(revision::get, NEVER);
+        monitor.release();
+
+        monitor.setListener(changes::incrementAndGet);
+        monitor.fireOnChange();
+        revision.set("r2");
+        monitor.run();
+
+        assertEquals(0, changes.get(), "a released monitor takes no listener");
     }
 }

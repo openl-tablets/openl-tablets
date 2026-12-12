@@ -4,6 +4,7 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.ScheduledFuture;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicReference;
 
 import lombok.extern.slf4j.Slf4j;
 
@@ -17,13 +18,15 @@ import org.openl.rules.repository.api.Listener;
  */
 @Slf4j
 public class ChangesMonitor implements Runnable {
-    private RevisionGetter getter;
+    private final RevisionGetter getter;
     private final int period;
 
     private ScheduledExecutorService scheduledPool;
     private ScheduledFuture<?> scheduled;
-    private Listener callback;
+    /** Read by the repository threads that report their own changes, besides the polling thread. */
+    private final AtomicReference<Listener> callback = new AtomicReference<>();
     private Object lastChange;
+    private boolean released;
 
     /**
      * Creates a monitor instance. In the end of the life cycle, {@link #release()} should be called to stop a
@@ -35,11 +38,18 @@ public class ChangesMonitor implements Runnable {
     public ChangesMonitor(RevisionGetter getter, int period) {
         this.getter = getter;
         this.period = period;
-
     }
 
+    /**
+     * Sets the listener to notify of changes, or removes it with {@code null}.
+     *
+     * <p>A released monitor keeps no listener and polls no more.
+     */
     public synchronized void setListener(Listener listener) {
-        callback = listener;
+        if (released) {
+            return;
+        }
+        callback.set(listener);
         if (scheduled != null) {
             // stop the previous task
             scheduled.cancel(true);
@@ -61,6 +71,10 @@ public class ChangesMonitor implements Runnable {
 
     @Override
     public void run() {
+        if (callback.get() == null) {
+            // Nobody listens: the monitor is released or its listener is removed.
+            return;
+        }
         try {
             var currentChange = getRevision();
             if (currentChange == null) {
@@ -80,10 +94,10 @@ public class ChangesMonitor implements Runnable {
     }
 
     /**
-     * Call onChange() method in the listener;
+     * Notifies the listener of a change. A released monitor notifies nobody.
      */
     public void fireOnChange() {
-        var listener = callback; // Copy for multi-thread
+        var listener = callback.get();
         try {
             if (listener != null) {
                 listener.onChange();
@@ -94,12 +108,13 @@ public class ChangesMonitor implements Runnable {
     }
 
     /**
-     * Stop the monitor.
+     * Stops the monitor and forgets its listener. Notifications that come later reach nobody.
      *
      * @see <a href="https://docs.oracle.com/javase/7/docs/api/java/util/concurrent/ExecutorService.html">ExecutorService</a>
      */
     public synchronized void release() {
-        getter = null;
+        released = true;
+        callback.set(null);
         scheduled = null;
         if (scheduledPool == null) {
             return;

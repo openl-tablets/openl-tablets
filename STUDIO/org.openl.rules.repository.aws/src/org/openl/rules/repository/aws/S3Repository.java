@@ -88,7 +88,6 @@ public class S3Repository implements Repository, Closeable {
     public void close() {
         if (monitor != null) {
             monitor.release();
-            monitor = null;
         }
         if (s3 != null) {
             s3.close();

@@ -883,6 +883,7 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
   that extend each other in a cycle.
 * Fixed OpenAPI reconciliation checking a project without its legacy intercepting template class when rules-deploy.xml
   also has an empty annotation template class.
+* Fixed an error reported for a change saved while its repository was being closed or reconfigured.
 
 ### OpenL Rule Services
 

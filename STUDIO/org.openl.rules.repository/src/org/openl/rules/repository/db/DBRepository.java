@@ -468,7 +468,6 @@ abstract class DBRepository implements Repository, Closeable {
     public void close() {
         if (monitor != null) {
             monitor.release();
-            monitor = null;
         }
 
         synchronized (this) {

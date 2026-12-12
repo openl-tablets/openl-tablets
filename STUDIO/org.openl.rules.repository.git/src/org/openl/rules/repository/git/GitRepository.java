@@ -949,7 +949,6 @@ public class GitRepository implements BranchRepository, IgnoringRepository, Clos
 
         if (monitor != null) {
             monitor.release();
-            monitor = null;
         }
         if (git() != null) {
             git().close();
