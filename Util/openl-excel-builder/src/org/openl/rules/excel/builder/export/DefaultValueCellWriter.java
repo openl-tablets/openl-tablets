@@ -5,7 +5,7 @@ import static org.openl.rules.excel.builder.export.AbstractOpenlTableExporter.DE
 import java.math.BigDecimal;
 import java.math.BigInteger;
 import java.time.OffsetDateTime;
-import java.time.ZoneOffset;
+import java.time.ZoneId;
 import java.util.Date;
 
 import lombok.AccessLevel;
@@ -77,8 +77,8 @@ final class DefaultValueCellWriter {
             case "Boolean" -> valueCell.setCellValue(Boolean.parseBoolean(valueAsString));
             case "Date" -> {
                 if (defaultValue instanceof Date dateValue) {
-                    // An OpenAPI date is the midnight UTC of its day: the cell shows that day in any time zone.
-                    valueCell.setCellValue(dateValue.toInstant().atOffset(ZoneOffset.UTC).toLocalDate());
+                    // The OpenAPI parser reads a date as the midnight of its day in the time zone of the server.
+                    valueCell.setCellValue(dateValue.toInstant().atZone(ZoneId.systemDefault()).toLocalDate());
                     valueCell.setCellStyle(dateStyle);
                 } else {
                     var dateValue = (OffsetDateTime) defaultValue;

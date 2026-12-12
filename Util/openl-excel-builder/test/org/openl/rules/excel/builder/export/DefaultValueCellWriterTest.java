@@ -4,8 +4,8 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import java.io.IOException;
 import java.math.BigDecimal;
-import java.time.Instant;
 import java.time.LocalDate;
+import java.time.ZoneId;
 import java.util.Date;
 import java.util.TimeZone;
 
@@ -15,6 +15,7 @@ import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.ValueSource;
 
 import org.openl.rules.model.scaffolding.DatatypeModel;
 import org.openl.rules.model.scaffolding.FieldModel;
@@ -75,22 +76,27 @@ class DefaultValueCellWriterTest {
         }
     }
 
-    /** An OpenAPI date is the midnight UTC of its day, and the cell shows that day in any time zone of the server. */
-    @Test
-    void writesTheDayOfADateWhateverTheTimeZone() throws IOException {
+    /**
+     * The OpenAPI parser reads a date as the midnight of its day in the time zone of the server, and the cell shows
+     * that day whatever the time zone.
+     */
+    @ParameterizedTest
+    @ValueSource(strings = {"America/New_York", "UTC", "Europe/Berlin", "Asia/Tokyo"})
+    void writesTheDayOfADateWhateverTheTimeZone(String timeZone) throws IOException {
         var defaultTimeZone = TimeZone.getDefault();
-        TimeZone.setDefault(TimeZone.getTimeZone("America/New_York"));
+        TimeZone.setDefault(TimeZone.getTimeZone(timeZone));
         try (var workbook = new XSSFWorkbook()) {
             var cell = cellOf(workbook);
-            var day = Date.from(Instant.parse("2020-01-15T00:00:00Z"));
+            var day = LocalDate.of(2020, 1, 15);
+            var parsed = Date.from(day.atStartOfDay(ZoneId.of(timeZone)).toInstant());
 
             DefaultValueCellWriter.writeDefaultValueToCell(new DatatypeModel("Event"),
-                    new FieldModel("day", "Date", day),
+                    new FieldModel("day", "Date", parsed),
                     cell,
                     null,
                     null);
 
-            assertEquals(LocalDate.of(2020, 1, 15), cell.getLocalDateTimeCellValue().toLocalDate());
+            assertEquals(day, cell.getLocalDateTimeCellValue().toLocalDate());
         } finally {
             TimeZone.setDefault(defaultTimeZone);
         }

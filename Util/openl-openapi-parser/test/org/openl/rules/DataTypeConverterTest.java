@@ -8,15 +8,21 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.IOException;
+import java.time.LocalDate;
 import java.time.OffsetDateTime;
+import java.time.ZoneId;
+import java.util.Date;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
+import java.util.TimeZone;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 import org.openl.rules.model.scaffolding.DatatypeModel;
 import org.openl.rules.model.scaffolding.FieldModel;
@@ -284,6 +290,24 @@ class DataTypeConverterTest {
         var child = findDataTypeModel(datatypeModels, "Child");
         assertEquals("Base", child.getParent());
         assertEquals(List.of("age"), child.getFields().stream().map(FieldModel::getName).toList());
+    }
+
+    /** A date is read as the midnight of its day in the time zone of the server, which the workbook writer expects. */
+    @ParameterizedTest
+    @ValueSource(strings = {"America/New_York", "Europe/Berlin"})
+    void readsADateAsTheMidnightOfTheServer(String timeZone) throws IOException {
+        var defaultTimeZone = TimeZone.getDefault();
+        TimeZone.setDefault(TimeZone.getTimeZone(timeZone));
+        try {
+            var projectModel = converter
+                    .extractProjectModel("test.converter/datatype/datatypes_multiple_nesting.json");
+            var fields = projectModel.getDatatypeModels().stream().flatMap(x -> x.getFields().stream()).toList();
+
+            var midnight = LocalDate.of(2017, 7, 21).atStartOfDay(ZoneId.of(timeZone)).toInstant();
+            assertEquals(Date.from(midnight), findField(fields, "birthDate").getDefaultValue());
+        } finally {
+            TimeZone.setDefault(defaultTimeZone);
+        }
     }
 
     private DatatypeModel findDataTypeModel(final Set<DatatypeModel> datatypeModels, final String name) {

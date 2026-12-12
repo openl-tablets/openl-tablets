@@ -873,8 +873,6 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
   Azerbaijani locale.
 * Fixed a project creation from an OpenAPI file failing with an internal error when its schemas inherit from each other
   in a cycle.
-* Fixed the default value of a date field in a project created from an OpenAPI file showing the previous day when the
-  server runs in a time zone west of UTC.
 * Fixed a project creation from an OpenAPI file failing with an internal error when an array schema holds itself as its
   items; such a type is read as an array of Object.
 * Fixed a project created from an OpenAPI file taking the error response of an operation as its result when the

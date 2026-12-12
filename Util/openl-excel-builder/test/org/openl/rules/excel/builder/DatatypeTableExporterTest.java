@@ -20,7 +20,6 @@ import java.nio.file.Files;
 import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.time.ZoneId;
-import java.time.ZoneOffset;
 import java.util.Arrays;
 import java.util.Date;
 import java.util.LinkedHashSet;
@@ -54,9 +53,9 @@ class DatatypeTableExporterTest {
         var stringField = new FieldModel("type", STRING_TYPE, "Hello, World");
         var doubleField = new FieldModel("sum", "Double", 0.0d);
         var floatField = new FieldModel("weight", "Float", 1.3124124f);
-        // An OpenAPI date: the midnight UTC of its day.
+        // An OpenAPI date, as the parser reads it: the midnight of its day in the time zone of the server.
         var day = LocalDate.of(2020, 1, 15);
-        var dateValue = Date.from(day.atStartOfDay(ZoneOffset.UTC).toInstant());
+        var dateValue = Date.from(day.atStartOfDay(ZoneId.systemDefault()).toInstant());
         var dateField = new FieldModel("registrationDate", "Date", dateValue);
 
         OffsetDateTime dateTimeValue = OffsetDateTime.now(ZoneId.systemDefault());
