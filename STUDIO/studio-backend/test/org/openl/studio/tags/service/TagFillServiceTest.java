@@ -17,6 +17,7 @@ import java.io.IOException;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.function.Function;
 import java.util.stream.Collectors;
 
 import org.junit.jupiter.api.BeforeEach;
@@ -52,6 +53,7 @@ import org.openl.util.PropertiesUtils;
 class TagFillServiceTest {
 
     private TagTemplateService tagTemplateService;
+    private Function<String, List<Tag>> derived;
     private TagTypeService tagTypeService;
     private TagService tagService;
     private UserWorkspace workspace;
@@ -62,6 +64,8 @@ class TagFillServiceTest {
     @BeforeEach
     void setUp() {
         tagTemplateService = mock(TagTemplateService.class);
+        derived = mockDeriver();
+        when(tagTemplateService.tagDeriver()).thenReturn(derived);
         tagTypeService = mock(TagTypeService.class);
         tagService = mock(TagService.class);
         workspace = mock(UserWorkspace.class);
@@ -223,7 +227,7 @@ class TagFillServiceTest {
         var team = type("Team", false);
         configured(List.of(domain, lob, region, team), List.of(tag(domain, "Policy"), tag(team, "Payroll")));
         var project = project("Policy-rules", Map.of("Team", "Payroll"));
-        when(tagTemplateService.getTags("Policy-rules")).thenReturn(List.of(
+        when(derived.apply("Policy-rules")).thenReturn(List.of(
                 tag(domain, "Policy"), tag(lob, "Auto"), tag(region, "Mars"), tag(team, "Payroll")));
         workspaceHolds(project);
 
@@ -250,7 +254,7 @@ class TagFillServiceTest {
         var domain = type("Domain", false);
         configured(List.of(domain), List.of(tag(domain, "Policy")));
         var project = project("Policy-rules", Map.of("Domain", "Policy"));
-        when(tagTemplateService.getTags("Policy-rules")).thenReturn(List.of(tag(domain, "Policy")));
+        when(derived.apply("Policy-rules")).thenReturn(List.of(tag(domain, "Policy")));
         workspaceHolds(project);
 
         assertTrue(service.preview().isEmpty());
@@ -263,7 +267,7 @@ class TagFillServiceTest {
         configured(List.of(domain), List.of());
         var project = project("Policy-rules", Map.of());
         blocker.block(project, filesOf(project));
-        when(tagTemplateService.getTags("Policy-rules")).thenReturn(List.of(tag(domain, "Policy")));
+        when(derived.apply("Policy-rules")).thenReturn(List.of(tag(domain, "Policy")));
         workspaceHolds(project);
 
         // The preview and the fill both say why the project cannot be changed now.
@@ -285,7 +289,7 @@ class TagFillServiceTest {
         var project = project("Policy-rules", Map.of());
         lockedBy(project, "");
         refuse(filesOf(project), new ModifyRestrictedException(project, ModifyRestriction.LOCKED));
-        when(tagTemplateService.getTags("Policy-rules")).thenReturn(List.of(tag(domain, "Policy")));
+        when(derived.apply("Policy-rules")).thenReturn(List.of(tag(domain, "Policy")));
         workspaceHolds(project);
 
         assertEquals(new TagFillBlocker(TagFillBlocker.Reason.LOCKED, null, null),
@@ -297,7 +301,7 @@ class TagFillServiceTest {
         var domain = type("Domain", false);
         configured(List.of(domain), List.of(tag(domain, "Policy")));
         var project = project("Policy-rules", Map.of("LOB", "Auto"));
-        when(tagTemplateService.getTags("Policy-rules")).thenReturn(List.of(tag(domain, "Policy")));
+        when(derived.apply("Policy-rules")).thenReturn(List.of(tag(domain, "Policy")));
         workspaceHolds(project);
 
         var result = service.fill(null);
@@ -314,7 +318,7 @@ class TagFillServiceTest {
         var domain = type("Domain", false);
         configured(List.of(domain), List.of(tag(domain, "Policy")));
         var project = project("Policy-rules", Map.of());
-        when(tagTemplateService.getTags("Policy-rules")).thenReturn(List.of(tag(domain, "Policy")));
+        when(derived.apply("Policy-rules")).thenReturn(List.of(tag(domain, "Policy")));
         workspaceHolds(project);
         doThrow(new IllegalStateException("The repository is not reachable")).when(workspace).refresh();
 
@@ -329,7 +333,7 @@ class TagFillServiceTest {
         var domain = type("Domain", false);
         configured(List.of(domain), List.of(tag(domain, "Policy")));
         var project = project("Policy-rules", Map.of("Domain", "Claims"));
-        when(tagTemplateService.getTags("Policy-rules")).thenReturn(List.of(tag(domain, "Policy")));
+        when(derived.apply("Policy-rules")).thenReturn(List.of(tag(domain, "Policy")));
         workspaceHolds(project);
 
         assertEquals(List.of(updated("Policy-rules", Map.of("Domain", "Policy"))), service.fill(null));
@@ -342,7 +346,7 @@ class TagFillServiceTest {
         var lob = type("LOB", false);
         configured(List.of(domain, lob), List.of(tag(domain, "Policy"), tag(lob, "Auto")));
         var project = project("Policy-rules", Map.of("Domain", "policy"));
-        when(tagTemplateService.getTags("Policy-rules")).thenReturn(List.of(tag(domain, "Policy"), tag(lob, "Auto")));
+        when(derived.apply("Policy-rules")).thenReturn(List.of(tag(domain, "Policy"), tag(lob, "Auto")));
         workspaceHolds(project);
 
         // The project already carries the domain, whatever case it spelled it in.
@@ -355,7 +359,7 @@ class TagFillServiceTest {
         var domain = type("Domain", false);
         configured(List.of(domain), List.of(tag(domain, "Policy")));
         var project = project("Policy-rules", Map.of("Domain", "Policy"));
-        when(tagTemplateService.getTags("Policy-rules")).thenReturn(List.of(tag(domain, "Policy")));
+        when(derived.apply("Policy-rules")).thenReturn(List.of(tag(domain, "Policy")));
         workspaceHolds(project);
 
         assertEquals(List.of(), service.fill(null));
@@ -368,7 +372,7 @@ class TagFillServiceTest {
         var domain = type("Domain", false);
         configured(List.of(domain), List.of(tag(domain, "Policy")));
         var project = project("Policy-rules", new LinkedHashMap<>(Map.of("domain", "Claims")));
-        when(tagTemplateService.getTags("Policy-rules")).thenReturn(List.of(tag(domain, "Policy")));
+        when(derived.apply("Policy-rules")).thenReturn(List.of(tag(domain, "Policy")));
         workspaceHolds(project);
 
         assertEquals(List.of(updated("Policy-rules", Map.of("Domain", "Policy"))), service.fill(null));
@@ -381,7 +385,7 @@ class TagFillServiceTest {
         var lob = type("LOB", true);
         configured(List.of(lob), List.of());
         var project = project("Policy-Auto.-rules", Map.of());
-        when(tagTemplateService.getTags("Policy-Auto.-rules")).thenReturn(List.of(tag(lob, "Auto.")));
+        when(derived.apply("Policy-Auto.-rules")).thenReturn(List.of(tag(lob, "Auto.")));
         workspaceHolds(project);
 
         // A value that ends with a dot is no tag name, so the preview does not promise it and the fill reports it.
@@ -398,7 +402,7 @@ class TagFillServiceTest {
         var region = type("Region", false);
         configured(List.of(domain, region), List.of(tag(domain, "Policy")));
         var project = project("Policy-rules", Map.of());
-        when(tagTemplateService.getTags("Policy-rules"))
+        when(derived.apply("Policy-rules"))
                 .thenReturn(List.of(tag(domain, "Policy"), tag(region, "Mars")));
         workspaceHolds(project);
 
@@ -415,7 +419,7 @@ class TagFillServiceTest {
         configured(List.of(domain, lob), List.of(tag(domain, "Policy")));
         // The project carries a value its extensible tag type does not list.
         var project = project("Policy-Home-rules", Map.of("LOB", "Home"));
-        when(tagTemplateService.getTags("Policy-Home-rules"))
+        when(derived.apply("Policy-Home-rules"))
                 .thenReturn(List.of(tag(domain, "Policy"), tag(lob, "Home")));
         workspaceHolds(project);
 
@@ -429,7 +433,7 @@ class TagFillServiceTest {
         var domain = type("Domain", true);
         configured(List.of(domain), List.of());
         var project = project("Policy-rules", Map.of());
-        when(tagTemplateService.getTags("Policy-rules")).thenReturn(List.of(tag(domain, "Policy")));
+        when(derived.apply("Policy-rules")).thenReturn(List.of(tag(domain, "Policy")));
         workspaceHolds(project);
 
         var result = service.fill(null);
@@ -444,7 +448,7 @@ class TagFillServiceTest {
         var domain = type("Domain", false);
         configured(List.of(domain), List.of());
         var project = project("Policy-rules", Map.of());
-        when(tagTemplateService.getTags("Policy-rules")).thenReturn(List.of(tag(domain, "Policy")));
+        when(derived.apply("Policy-rules")).thenReturn(List.of(tag(domain, "Policy")));
         workspaceHolds(project);
 
         var result = service.fill(null);
@@ -462,7 +466,7 @@ class TagFillServiceTest {
         var region = type("Region", false);
         configured(List.of(domain, region), List.of(tag(domain, "Policy")));
         var project = project("Policy-rules", Map.of("Domain", "Policy"));
-        when(tagTemplateService.getTags("Policy-rules"))
+        when(derived.apply("Policy-rules"))
                 .thenReturn(List.of(tag(domain, "Policy"), tag(region, "Mars")));
         workspaceHolds(project);
 
@@ -478,8 +482,8 @@ class TagFillServiceTest {
         configured(List.of(domain), List.of(tag(domain, "Policy")));
         var picked = project("Policy-rules", Map.of());
         var other = project("Policy-other", Map.of());
-        when(tagTemplateService.getTags("Policy-rules")).thenReturn(List.of(tag(domain, "Policy")));
-        when(tagTemplateService.getTags("Policy-other")).thenReturn(List.of(tag(domain, "Policy")));
+        when(derived.apply("Policy-rules")).thenReturn(List.of(tag(domain, "Policy")));
+        when(derived.apply("Policy-other")).thenReturn(List.of(tag(domain, "Policy")));
         workspaceHolds(picked, other);
 
         var result = service.fill(List.of("Policy-rules"));
@@ -498,8 +502,8 @@ class TagFillServiceTest {
         doThrow(new ConflictException("file.archive.upload.failed.message"))
                 .when(brokenFiles).writeBatch(any(), any(), any(), any());
         var healthy = project("Policy-rules", Map.of());
-        when(tagTemplateService.getTags("Policy-broken")).thenReturn(List.of(tag(domain, "Policy")));
-        when(tagTemplateService.getTags("Policy-rules")).thenReturn(List.of(tag(domain, "Policy")));
+        when(derived.apply("Policy-broken")).thenReturn(List.of(tag(domain, "Policy")));
+        when(derived.apply("Policy-rules")).thenReturn(List.of(tag(domain, "Policy")));
         workspaceHolds(broken, healthy);
 
         var result = service.fill(null);
@@ -508,5 +512,11 @@ class TagFillServiceTest {
                 updated("Policy-rules", Map.of("Domain", "Policy"))), result);
         assertEquals(Map.of("Domain", "Policy"), writtenTags(healthy));
         verify(workspace).refresh();
+    }
+
+    /** Derives no tags for a name it is not told about. */
+    @SuppressWarnings("unchecked")
+    private static Function<String, List<Tag>> mockDeriver() {
+        return mock(Function.class, invocation -> List.of());
     }
 }

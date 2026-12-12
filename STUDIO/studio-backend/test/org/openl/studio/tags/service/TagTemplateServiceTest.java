@@ -3,6 +3,8 @@ package org.openl.studio.tags.service;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import java.util.List;
@@ -62,6 +64,27 @@ class TagTemplateServiceTest {
         assertEquals(List.of(), tags("Policy-(+)\\E-rules"));
     }
 
+    @Test
+    void readsTheTemplatesOncePerDeriver() {
+        templates("%Domain%-*", "%LOB%_*");
+
+        var deriver = service.tagDeriver();
+        for (var i = 0; i < 50; i++) {
+            assertEquals(List.of("LOB:Auto"), deriver.apply("Auto_" + i).stream().map(TagTemplateServiceTest::text)
+                    .toList());
+        }
+
+        verify(tagTemplateDao, times(1)).getAll();
+        verify(tagTypeDao, times(2)).getByName(anyString());
+    }
+
+    @Test
+    void skipsTemplateWithoutTagTypes() {
+        templates("Policy-*", "%Domain%-*");
+
+        assertEquals(List.of("Domain:Policy"), tags("Policy-rules"));
+    }
+
     private void templates(String... templates) {
         when(tagTemplateDao.getAll()).thenReturn(List.of(templates).stream().map(t -> {
             var template = new TagTemplate();
@@ -71,7 +94,7 @@ class TagTemplateServiceTest {
     }
 
     private List<String> tags(String projectName) {
-        return service.getTags(projectName).stream().map(TagTemplateServiceTest::text).toList();
+        return service.tagDeriver().apply(projectName).stream().map(TagTemplateServiceTest::text).toList();
     }
 
     private static String text(Tag tag) {
