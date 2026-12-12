@@ -60,7 +60,7 @@ public class RulesProjectBuilder {
             try {
                 tempLocalRepositoryPath = FileTool.createTempDirectory("openl-create");
             } catch (IOException e) {
-                throw new IllegalStateException("Cannot create temp folder");
+                throw new IllegalStateException("Cannot create temp folder", e);
             }
             LocalRepository localRepository = new LocalRepository(tempLocalRepositoryPath,
                     MetainfoRegistry.open(tempLocalRepositoryPath));
