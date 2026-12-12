@@ -32,16 +32,20 @@ export const isMissingExecution = (error: unknown): boolean => hasStatus(error, 
 /** A project was changed or reloaded since the execution started, so the server dropped what it produced. */
 export const isOutdatedExecution = (error: unknown): boolean => hasStatus(error, 410)
 
-/** Publishes a new execution to a result window that may already be open. Returns false if storage refused it. */
-export const publishExecution = (request: ExecutionWindowRequest): boolean => {
+/** The id of the execution published last, or null when there is none. */
+const publishedId = (): string | null =>
+    readJson<SavedExecution | null>(EXECUTION_WINDOW_KEY, null, isSavedExecution)?.id ?? null
+
+/** Publishes an execution and answers the id it is published under, or null if storage refused it. */
+const publish = (request: ExecutionWindowRequest): string | null => {
     // A second run can have identical options. The fresh id still delivers a storage event to the open window.
-    const saved = {
-        request,
-        id: `${performance.timeOrigin}-${Date.now()}-${++launchSequence}`,
-    }
-    writeJson(EXECUTION_WINDOW_KEY, saved)
-    return readJson<SavedExecution | null>(EXECUTION_WINDOW_KEY, null, isSavedExecution)?.id === saved.id
+    const id = `${performance.timeOrigin}-${Date.now()}-${++launchSequence}`
+    writeJson(EXECUTION_WINDOW_KEY, { request, id })
+    return publishedId() === id ? id : null
 }
+
+/** Publishes a new execution to a result window that may already be open. Returns false if storage refused it. */
+export const publishExecution = (request: ExecutionWindowRequest): boolean => publish(request) !== null
 
 /** Every kind of execution: a kind added to {@link ExecutionKind} fails to compile until it is listed here. */
 const EXECUTION_KINDS: Record<ExecutionKind, true> = { tests: true, run: true, benchmark: true }
@@ -131,6 +135,8 @@ interface WindowRefusals {
  * window reads; the window shows nothing of it. Rejects with the reason, which the window shows, when the execution
  * cannot start.
  *
+ * A launch asked for later is what the window shows: one that started earlier and answers after it is left out.
+ *
  * @param of      what is started
  * @param start   starts the execution and answers what the window shows of it
  * @param refused what the rejection says when the browser refuses the window or the storage: how to allow it
@@ -143,15 +149,21 @@ export const launchInWindow = async (
     if (!openResultsWindow()) {
         throw new Error(refused.blocked)
     }
-    if (!publishExecution({ kind: 'starting', of })) {
+    const launch = publish({ kind: 'starting', of })
+    if (launch === null) {
         throw new Error(refused.unsaved)
     }
+    const latest = () => publishedId() === launch
     let started: ExecutionWindowRequest
     try {
         started = await start()
     } catch (error) {
-        publishExecution({ kind: 'failed', of, message: errorMessage(error) })
+        if (latest()) {
+            publishExecution({ kind: 'failed', of, message: errorMessage(error) })
+        }
         throw error
     }
-    publishExecution(started)
+    if (latest()) {
+        publishExecution(started)
+    }
 }

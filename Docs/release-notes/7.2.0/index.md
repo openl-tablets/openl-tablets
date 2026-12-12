@@ -961,6 +961,8 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
   drawer now saves its access rights, and the list shows the new user or group at once.
 * Fixed saving the project settings failing with "OpenAPI upload failed" when the OpenAPI file picked from the computer
   has the name of a file the project already has.
+* Fixed the results window showing an earlier Run, Test or Benchmark that started slowly instead of the one clicked
+  last.
 
 ### OpenL Rule Services
 

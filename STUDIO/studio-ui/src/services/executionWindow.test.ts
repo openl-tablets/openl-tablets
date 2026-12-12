@@ -100,6 +100,23 @@ describe('execution result window', () => {
         expect(start).not.toHaveBeenCalled()
     })
 
+    it('keeps the window on the launch asked for last when an earlier one answers after it', async () => {
+        vi.spyOn(window, 'open').mockReturnValue(browserWindow() as unknown as Window)
+        let answerRun: (request: { kind: 'run', projectId: string, tableId: string, fileOptions: object }) => void = () => undefined
+        let refuseBenchmark: (error: Error) => void = () => undefined
+        const tests = { kind: 'tests' as const, projectId: 'p1' }
+        const run = launchInWindow('run', () => new Promise(resolve => { answerRun = resolve }), REFUSALS)
+        const benchmark = launchInWindow('benchmark', () => new Promise((_, reject) => { refuseBenchmark = reject }),
+            REFUSALS).catch(() => undefined)
+
+        await launchInWindow('tests', () => Promise.resolve(tests), REFUSALS)
+        answerRun({ kind: 'run', projectId: 'p1', tableId: 't1', fileOptions: {} })
+        refuseBenchmark(new Error('Compiling'))
+        await Promise.all([run, benchmark])
+
+        expect(currentExecution()).toEqual(tests)
+    })
+
     it('shows in the window why the execution could not start', async () => {
         vi.spyOn(window, 'open').mockReturnValue(browserWindow() as unknown as Window)
 
