@@ -40,8 +40,7 @@ public class CombinedRangeIndex implements IRuleIndex {
             value = castToConditionType.convert(value);
         }
         var minIndexRules = minIndex.findRules(value, prevResult);
-        var minIndexResult = new RangeIndexDecisionTableRuleNode(minIndexRules, null);
-        var maxIndexRules = maxIndex.findRules(value, minIndexResult);
+        var maxIndexRules = maxIndex.findRules(value, minIndexRules);
         return new RangeIndexDecisionTableRuleNode(maxIndexRules, nextNode.getNextIndex());
     }
 
