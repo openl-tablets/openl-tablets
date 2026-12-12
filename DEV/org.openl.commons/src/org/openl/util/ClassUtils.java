@@ -299,9 +299,7 @@ public final class ClassUtils {
         if (name == null || name.isEmpty()) {
             return name;
         }
-        if (name.length() > 1 && Character.isUpperCase(name.charAt(1))) {
-            return name;
-        } else if (Character.isUpperCase(name.charAt(0))) {
+        if (name.length() > 1 && Character.isUpperCase(name.charAt(1)) || Character.isUpperCase(name.charAt(0))) {
             return name;
         }
         // See java.beans.NameGenerator.capitalize

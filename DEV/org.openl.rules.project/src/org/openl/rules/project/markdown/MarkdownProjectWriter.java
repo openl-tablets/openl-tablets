@@ -144,7 +144,7 @@ public final class MarkdownProjectWriter {
 
     /** The workbooks each module includes besides its own, by the file of the module. */
     private static Map<Path, Set<Path>> includesOf(SimpleProjectEngineFactory<?> factory, ProjectDescriptor project)
-            throws Exception {
+            throws ProjectResolvingException, OpenLCompilationException {
         var includes = new HashMap<Path, Set<Path>>();
         for (var module : project.getModules()) {
             var own = fileOf(module);
@@ -183,7 +183,8 @@ public final class MarkdownProjectWriter {
 
     /** Writes a module into its folder, or keeps its workbook, telling why. */
     private static Outcome write(SimpleProjectEngineFactory<?> factory, Module module, Path target,
-                                 Map<Path, Set<Path>> includes) throws Exception {
+                                 Map<Path, Set<Path>> includes)
+            throws IOException, ProjectResolvingException, OpenLCompilationException {
         var path = module.getRulesRootPath();
         var moduleFolder = target.resolve(FileUtils.removeExtension(path));
         var workbook = workbookOf(factory, module);

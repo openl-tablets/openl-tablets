@@ -116,11 +116,11 @@ public final class ExcelFileBuilder {
     }
 
     private static String makeName(String text, Set<String> reservedWords) {
-        var name = text;
-        while (reservedWords.contains(name)) {
-            name += "1";
+        var name = new StringBuilder(text);
+        while (reservedWords.contains(name.toString())) {
+            name.append('1');
         }
-        return name;
+        return name.toString();
     }
 
     private static void writeDataTables(List<DataModel> dataModels, SXSSFWorkbook workbook, TableStyle tableStyle) {
