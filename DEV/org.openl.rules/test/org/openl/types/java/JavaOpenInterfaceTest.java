@@ -33,8 +33,12 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentMap;
 import java.util.concurrent.ConcurrentNavigableMap;
 import java.util.concurrent.ConcurrentSkipListMap;
+import java.util.stream.Stream;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
 
 import org.openl.classloader.OpenLClassLoader;
 import org.openl.types.IOpenField;
@@ -248,21 +252,26 @@ class JavaOpenInterfaceTest {
         assertSame(bean.getClass(), openInterface(SharedShape.class).newInstance(env).getClass());
     }
 
-    @Test
-    void buildsACollectionOfTheInterface() {
-        assertInstanceOf(ArrayList.class, openInterface(List.class).newInstance(env));
-        assertInstanceOf(HashSet.class, openInterface(Set.class).newInstance(env));
-        assertInstanceOf(TreeMap.class, openInterface(SortedMap.class).newInstance(env));
-        assertInstanceOf(HashMap.class, openInterface(Map.class).newInstance(env));
-        assertInstanceOf(ArrayList.class, openInterface(Collection.class).newInstance(env));
-        assertInstanceOf(TreeSet.class, openInterface(NavigableSet.class).newInstance(env));
-        assertInstanceOf(LinkedHashSet.class, openInterface(SequencedSet.class).newInstance(env));
-        assertInstanceOf(ArrayDeque.class, openInterface(Queue.class).newInstance(env));
-        assertInstanceOf(ArrayDeque.class, openInterface(Deque.class).newInstance(env));
-        assertInstanceOf(LinkedHashMap.class, openInterface(SequencedMap.class).newInstance(env));
-        assertInstanceOf(TreeMap.class, openInterface(NavigableMap.class).newInstance(env));
-        assertInstanceOf(ConcurrentHashMap.class, openInterface(ConcurrentMap.class).newInstance(env));
-        assertInstanceOf(ConcurrentSkipListMap.class, openInterface(ConcurrentNavigableMap.class).newInstance(env));
+    private static Stream<Arguments> collectionsOfInterfaces() {
+        return Stream.of(Arguments.of(List.class, ArrayList.class),
+                Arguments.of(Set.class, HashSet.class),
+                Arguments.of(SortedMap.class, TreeMap.class),
+                Arguments.of(Map.class, HashMap.class),
+                Arguments.of(Collection.class, ArrayList.class),
+                Arguments.of(NavigableSet.class, TreeSet.class),
+                Arguments.of(SequencedSet.class, LinkedHashSet.class),
+                Arguments.of(Queue.class, ArrayDeque.class),
+                Arguments.of(Deque.class, ArrayDeque.class),
+                Arguments.of(SequencedMap.class, LinkedHashMap.class),
+                Arguments.of(NavigableMap.class, TreeMap.class),
+                Arguments.of(ConcurrentMap.class, ConcurrentHashMap.class),
+                Arguments.of(ConcurrentNavigableMap.class, ConcurrentSkipListMap.class));
+    }
+
+    @ParameterizedTest
+    @MethodSource("collectionsOfInterfaces")
+    void buildsACollectionOfTheInterface(Class<?> collectionInterface, Class<?> expected) {
+        assertInstanceOf(expected, openInterface(collectionInterface).newInstance(env));
     }
 
     @Test

@@ -63,7 +63,10 @@ class OpenLClassLoaderTest {
             });
             try {
                 for (var i = 0; i < 2_000 && !lookups.isDone(); i++) {
-                    loader.addClassLoader(new URLClassLoader(new URL[0], null));
+                    // An empty class loader finds nothing whether it is closed or not
+                    try (var added = new URLClassLoader(new URL[0], null)) {
+                        loader.addClassLoader(added);
+                    }
                 }
             } finally {
                 adding.set(false);
