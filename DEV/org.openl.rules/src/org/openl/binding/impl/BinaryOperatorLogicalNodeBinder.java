@@ -34,7 +34,9 @@ public class BinaryOperatorLogicalNodeBinder extends BinaryOperatorNodeBinder {
         if ((leftType.getInstanceClass() == boolean.class || leftType.getInstanceClass() == Boolean.class) && (rightType
                 .getInstanceClass() == boolean.class || rightType.getInstanceClass() == Boolean.class)) {
 
-            return and ? new BinaryOpNodeAnd(node, left, right) : new BinaryOpNodeOr(node, left, right);
+            return ConstantFolding.compute(
+                    and ? new BinaryOpNodeAnd(node, left, right) : new BinaryOpNodeOr(node, left, right),
+                    bindingContext);
         }
 
         var index = node.getType().lastIndexOf('.');
@@ -48,7 +50,7 @@ public class BinaryOperatorLogicalNodeBinder extends BinaryOperatorNodeBinder {
             return makeErrorNode(message, node, bindingContext);
         }
 
-        return new BinaryOpNode(node, left, right, methodCaller);
+        return ConstantFolding.fold(new BinaryOpNode(node, left, right, methodCaller), bindingContext);
     }
 
 }

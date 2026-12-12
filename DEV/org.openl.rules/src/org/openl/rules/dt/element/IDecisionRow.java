@@ -2,6 +2,7 @@ package org.openl.rules.dt.element;
 
 import org.openl.OpenL;
 import org.openl.binding.IBindingContext;
+import org.openl.binding.impl.AsWrittenBindingContext;
 import org.openl.rules.dt.DecisionTable;
 import org.openl.rules.dt.Expr;
 import org.openl.rules.dt.IBaseDecisionRow;
@@ -24,6 +25,12 @@ public interface IDecisionRow extends IBaseDecisionRow {
     void clearParamValues();
 
     void clearExprs();
+
+    /** Binds the formulas of the cells once more, as they are written, for the code that reads them by $Expr. */
+    void bindExprsAsWritten(OpenL openl, AsWrittenBindingContext asWritten);
+
+    /** Binds the expression of the row once more, as it is written, for the code that reads it by $Expr. */
+    void bindExprAsWritten(OpenL openl, AsWrittenBindingContext asWritten);
 
     /** Lets go of the expression of the row, which no expression of the table reads. */
     void clearExpr();

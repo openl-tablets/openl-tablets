@@ -1,6 +1,9 @@
 package org.openl.rules.dt.storage;
 
+import java.util.function.Function;
+
 import org.openl.rules.dt.Expr;
+import org.openl.types.impl.CompositeMethod;
 
 abstract class MappedStorage extends ReadOnlyStorage {
 
@@ -33,6 +36,11 @@ abstract class MappedStorage extends ReadOnlyStorage {
     @Override
     public Expr getExprValue(int index) {
         return storage.getExprValue(index);
+    }
+
+    @Override
+    public void bindExprs(Function<CompositeMethod, Expr> binder) {
+        storage.bindExprs(binder);
     }
 
     @Override

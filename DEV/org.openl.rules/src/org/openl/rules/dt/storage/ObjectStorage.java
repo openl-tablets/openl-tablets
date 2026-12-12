@@ -2,6 +2,8 @@ package org.openl.rules.dt.storage;
 
 import static org.openl.rules.dt.storage.IStorage.StorageType.ELSE;
 
+import java.util.function.Function;
+
 import lombok.Getter;
 import lombok.Setter;
 
@@ -67,6 +69,15 @@ public class ObjectStorage implements IStorage {
     @Override
     public Expr getExprValue(int index) {
         return exprValues[index];
+    }
+
+    @Override
+    public void bindExprs(Function<CompositeMethod, Expr> binder) {
+        for (var i = 0; i < values.length; i++) {
+            if (values[i] instanceof CompositeMethod method) {
+                exprValues[i] = binder.apply(method);
+            }
+        }
     }
 
     @Override

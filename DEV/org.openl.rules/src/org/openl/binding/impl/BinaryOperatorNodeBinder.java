@@ -59,7 +59,9 @@ public class BinaryOperatorNodeBinder extends ANodeBinder {
             }
         }
 
-        return new BinaryOpNode(node, b1, b2, methodCaller);
+        var joined = ConstantFolding.join(node, operatorName, b1, b2, methodCaller, bindingContext);
+        return joined != null ? joined
+                : ConstantFolding.fold(new BinaryOpNode(node, b1, b2, methodCaller), bindingContext);
     }
 
     private static void validateComparisonLiteralWithDomainType(IBoundNode b1,

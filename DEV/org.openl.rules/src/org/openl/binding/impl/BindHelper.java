@@ -173,7 +173,11 @@ public final class BindHelper {
                 .isAnnotationPresent(Deprecated.class);
     }
 
-    private static void checkForSameLeftAndRightExpression(IBoundNode conditionNode, IBindingContext bindingContext) {
+    private static void checkForSameLeftAndRightExpression(IBoundNode condition, IBindingContext bindingContext) {
+        // A comparison of constants is computed already: it is checked as it is written
+        var conditionNode = condition instanceof ConstantBoundNode && condition.getChildren().length == 1
+                ? condition.getChildren()[0]
+                : condition;
         var children = conditionNode.getChildren();
         if (children != null && children.length == 2) {
             var left = children[0];
