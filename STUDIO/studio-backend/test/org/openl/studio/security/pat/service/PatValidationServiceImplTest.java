@@ -60,7 +60,7 @@ class PatValidationServiceImplTest {
     @BeforeEach
     void setUp() {
         // Use real BCrypt encoder for realistic password hashing
-        passwordEncoder = new BCryptPasswordEncoder(10);
+        passwordEncoder = new BCryptPasswordEncoder(4);
 
         // Use fixed clock for deterministic time-based testing
         Clock clock = Clock.fixed(FIXED_TIME, ZoneId.of("UTC"));
