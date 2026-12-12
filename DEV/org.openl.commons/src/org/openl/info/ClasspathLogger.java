@@ -1,5 +1,6 @@
 package org.openl.info;
 
+import java.io.File;
 import java.net.URL;
 import java.net.URLClassLoader;
 
@@ -26,6 +27,11 @@ final class ClasspathLogger extends OpenLLogger {
                 var urls = loader.getURLs();
                 for (URL url : urls) {
                     log("  {}", url);
+                }
+            } else if (classLoader == ClassLoader.getSystemClassLoader()) {
+                // The application class loader is no URLClassLoader since Java 9
+                for (var entry : System.getProperty("java.class.path", "").split(File.pathSeparator)) {
+                    log("  {}", entry);
                 }
             }
             classLoader = classLoader.getParent();
