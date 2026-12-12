@@ -250,6 +250,45 @@ public final class Dates {
         if (date == null) {
             return null;
         }
+        var plain = plainSet(date.getTime(), fieldsAndValues);
+        return plain != null ? new Date(plain) : calendarSet(date, fieldsAndValues);
+    }
+
+    /**
+     * The time of a date with some of its fields set, made without a calendar, or {@code null} when a calendar has
+     * to make or to refuse it, as {@link #plainTime} tells.
+     */
+    static @Nullable Long plainSet(long time, int... fieldsAndValues) {
+        var local = time + TimeZone.getDefault().getOffset(time);
+        var day = LocalDate.ofEpochDay(Math.floorDiv(local, MILLIS_IN_DAY));
+        var millis = Math.floorMod(local, MILLIS_IN_DAY);
+        var fields = new int[]{day.getYear(),
+                day.getMonthValue(),
+                day.getDayOfMonth(),
+                (int) (millis / 3_600_000),
+                (int) (millis / 60_000 % 60),
+                (int) (millis / MILLIS_IN_SECOND % 60),
+                (int) (millis % MILLIS_IN_SECOND)};
+        for (var i = 0; i < fieldsAndValues.length; i += 2) {
+            var value = fieldsAndValues[i + 1];
+            switch (fieldsAndValues[i]) {
+                case Calendar.YEAR -> fields[0] = value;
+                case Calendar.MONTH -> fields[1] = value + 1;
+                case Calendar.DATE -> fields[2] = value;
+                case Calendar.HOUR_OF_DAY -> fields[3] = value;
+                case Calendar.MINUTE -> fields[4] = value;
+                case Calendar.SECOND -> fields[5] = value;
+                case Calendar.MILLISECOND -> fields[6] = value;
+                default -> {
+                    return null;
+                }
+            }
+        }
+        return plainTime(fields[0], fields[1], fields[2], fields[3], fields[4], fields[5], fields[6]);
+    }
+
+    /** A date with some of its fields set, as the calendar of the server makes it. */
+    static @Nullable Date calendarSet(Date date, int... fieldsAndValues) {
         Calendar calendar = Calendar.getInstance();
         calendar.setTime(date);
         for (var i = 0; i < fieldsAndValues.length; i += 2) {
@@ -293,6 +332,12 @@ public final class Dates {
     public static @Nullable Boolean isLeap(Date date) {
         if (date == null) {
             return null;
+        }
+        var time = date.getTime();
+        var year = LocalDate.ofEpochDay(Math.floorDiv(time + TimeZone.getDefault().getOffset(time), MILLIS_IN_DAY))
+                .getYear();
+        if (year >= FIRST_PLAIN_YEAR && year <= LAST_PLAIN_YEAR && GregorianLocale.isDefault()) {
+            return Year.isLeap(year);
         }
         Calendar calendar = Calendar.getInstance();
         calendar.setTime(date);

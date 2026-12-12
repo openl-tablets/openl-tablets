@@ -14,7 +14,8 @@ import org.openjdk.jmh.annotations.State;
 import org.openjdk.jmh.annotations.Warmup;
 
 /**
- * Reads the year, the month and the day of a date, as rules do with the dates of a request.
+ * Reads the year, the month, the day and the week of a date and makes the dates of a quarter, as rules do with
+ * the dates of a request.
  *
  * <p>Run it with the JMH annotation processor on the test class path; {@code -prof gc} adds the allocation.
  *
@@ -29,6 +30,28 @@ import org.openjdk.jmh.annotations.Warmup;
 public class DateToolBenchmark {
 
     private final Date date = new Date(1_765_500_000_000L);
+
+    private int quarter = 2026 * 4 + 3;
+
+    @Benchmark
+    public int weekOfYear() {
+        return DateTool.weekOfYear(date);
+    }
+
+    @Benchmark
+    public int lastDayOfMonth() {
+        return DateTool.lastDayOfMonth(date);
+    }
+
+    @Benchmark
+    public Date lastDateOfQuarter() {
+        return DateTool.lastDateOfQuarter(quarter);
+    }
+
+    @Benchmark
+    public Date firstDateOfQuarter() {
+        return DateTool.firstDateOfQuarter(quarter);
+    }
 
     @Benchmark
     public int yearMonthDay() {
