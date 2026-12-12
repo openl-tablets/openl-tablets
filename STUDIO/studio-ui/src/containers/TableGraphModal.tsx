@@ -21,6 +21,7 @@ import { moduleRoute } from '../services/projectId'
 import { getProjectProperties } from '../services/projects'
 import { dimensionValue, versionLabel } from '../utils/tableVersion'
 import { useDateFormats } from '../utils/dateFormat'
+import { onActivate } from '../utils/keyboardActivate'
 import {
     bridgeHiddenNodes,
     buildGraphModel,
@@ -57,6 +58,9 @@ const GRAPH_API_OPTIONS: ApiCallOptions = { throwError: true, suppressErrorPages
 
 // Upper bound on enumerated cycles, so a densely connected project cannot flood the UI.
 const CYCLE_SEARCH_LIMIT = 100
+
+/** What makes a chip or a text a button: it is pressed by a click, and from the keyboard by Enter or Space. */
+const pressable = (action: () => void) => ({ role: 'button', tabIndex: 0, onClick: action, onKeyDown: onActivate(action) })
 
 // A cycle longer than this many tables is shown truncated (…) in its chip; the full chain stays in the chip tooltip.
 const CYCLE_LABEL_HEAD = 3
@@ -473,7 +477,10 @@ export const TableGraphModal: React.FC = () => {
                 <>
                     {' · '}
                     <Typography.Text
-                        onClick={() => { setCycles(findCycles(model.callDependencies, 2, CYCLE_SEARCH_LIMIT)); setActiveCycle(undefined) }}
+                        {...pressable(() => {
+                            setCycles(findCycles(model.callDependencies, 2, CYCLE_SEARCH_LIMIT))
+                            setActiveCycle(undefined)
+                        })}
                         style={{ fontSize: 13, cursor: 'pointer' }}
                         type="danger"
                     >
@@ -532,10 +539,10 @@ export const TableGraphModal: React.FC = () => {
                                     data-testid={`table-graph-cycle-${index}`}
                                     style={{ cursor: 'pointer', userSelect: 'none' }}
                                     title={cycleTooltip(names)}
-                                    onClick={() => {
+                                    {...pressable(() => {
                                         setActiveCycle(cycle)
                                         setSelectedId(undefined)
-                                    }}
+                                    })}
                                 >
                                     {cycleLabel(names)}
                                 </Tag>
@@ -559,7 +566,7 @@ export const TableGraphModal: React.FC = () => {
                             key={node.id}
                             color={selectedId === node.id ? 'blue' : 'default'}
                             data-testid={`table-graph-match-${index}`}
-                            onClick={() => setSelectedId(node.id)}
+                            {...pressable(() => setSelectedId(node.id))}
                             style={{ cursor: 'pointer', maxWidth: 260, userSelect: 'none' }}
                         >
                             <Typography.Text ellipsis={{ tooltip: candidateTooltip(node) }} style={{ color: 'inherit', maxWidth: 240 }}>

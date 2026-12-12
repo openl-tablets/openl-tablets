@@ -319,7 +319,9 @@ describe('TableGraphModal', () => {
         expect(matches).toHaveTextContent('rules/B.xlsx · D4:E5')
         expect(cyMocks.getElementById).not.toHaveBeenCalledWith('x1')
 
-        await userEvent.click(screen.getByTestId('table-graph-match-1'))
+        // Picked from the keyboard, as a button is
+        screen.getByTestId('table-graph-match-1').focus()
+        await userEvent.keyboard('{Enter}')
 
         expect(cyMocks.getElementById).toHaveBeenCalledWith('x2')
         expect(cyMocks.nodeAddClass).toHaveBeenCalledWith('highlighted')
@@ -364,7 +366,9 @@ describe('TableGraphModal', () => {
         const cycle = await screen.findByTestId('table-graph-cycle-0')
         expect(cycle).toHaveTextContent('A → B → C → A')
 
-        await userEvent.click(cycle)
+        expect(cycle).toHaveAttribute('role', 'button')
+        cycle.focus()
+        await userEvent.keyboard(' ')
         expect(cyMocks.nodeAddClass).toHaveBeenCalledWith('highlighted')
     })
 

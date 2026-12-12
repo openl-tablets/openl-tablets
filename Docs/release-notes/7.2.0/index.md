@@ -946,6 +946,7 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
   readers.
 * Fixed Copy as a new branch refusing every retry with "branch already exists" when the branch was created but the
   project could not move onto it; the dialog now closes and says so.
+* Fixed the found cycles and the tables of one name in the table graph unreachable by keyboard.
 
 ### OpenL Rule Services
 
