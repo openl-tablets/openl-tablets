@@ -36,17 +36,20 @@ public abstract class AGridTable implements IGridTable {
 
     @Override
     public String getUri() {
-        if (uri == null) {
+        // Read once: another thread may reset the URI between two reads
+        var result = uri;
+        if (result == null) {
             synchronized (this) {
                 var w = getWidth();
                 var h = getHeight();
-                uri = getGrid().getRangeUri(getGridColumn(0, 0),
+                result = getGrid().getRangeUri(getGridColumn(0, 0),
                         getGridRow(0, 0),
                         getGridColumn(w - 1, h - 1),
                         getGridRow(w - 1, h - 1));
+                uri = result;
             }
         }
-        return uri;
+        return result;
     }
 
     @Override
