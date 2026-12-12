@@ -86,7 +86,7 @@ public class VerifyMojo extends TestsSkippingMojo {
         var world = new ClassWorld();
         try (var jettyClassLoader = world.newRealm("jetty")) {
 
-            // JettysourcePathsourcePath Server with annotations
+            // Jetty server with annotations
             for (var x : getJars("org.eclipse.jetty.ee10:jetty-ee10-annotations").values()) {
                 jettyClassLoader.addURL(x.toURI().toURL());
             }
