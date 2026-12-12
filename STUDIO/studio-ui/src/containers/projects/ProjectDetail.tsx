@@ -111,7 +111,7 @@ export const ProjectDetail = ({
     repoType,
     pendingId,
     handlers,
-    files,
+    files: readFiles,
     virtualFolders,
     onCreateFolder,
     onRemoveVirtualFolder,
@@ -131,6 +131,14 @@ export const ProjectDetail = ({
     // line of it a compilation message sent the reader to (?line=…).
     const selectedFile = searchParams.get('file')
     const selectedLine = Number(searchParams.get('line')) || undefined
+    // The files as last read. A reload of the project reads them again, and until it answers the ones read before
+    // tell a file from a folder: the pane of the file shown stays, with what is typed in it and the dialogs opened
+    // from it, rather than giving way to a placeholder.
+    const [lastRead, setLastRead] = useState(Array.isArray(readFiles) ? readFiles : undefined)
+    if (Array.isArray(readFiles) && readFiles !== lastRead) {
+        setLastRead(readFiles)
+    }
+    const files = readFiles === undefined || readFiles === 'loading' ? lastRead ?? readFiles : readFiles
     // A folder selection shows folder actions; a file selection shows its content. A virtual folder has
     // no backend node yet, but it is still a folder selection — never fetch its (missing) content.
     const selectedNode = useMemo(

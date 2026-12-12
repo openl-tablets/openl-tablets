@@ -530,6 +530,27 @@ describe('ProjectDetail', () => {
         expect(screen.queryByTestId('folder-actions')).toBeNull()
     })
 
+    it('keeps the pane of the file shown while the files are read again', () => {
+        setParams('file=rules/Nested.xlsx')
+        const { rerender } = renderProjectDetail({ files: FILES })
+        const pane = screen.getByTestId('file-preview')
+
+        rerender(projectDetailElement({ files: 'loading' }))
+
+        expect(screen.getByTestId('file-preview')).toBe(pane)
+        expect(screen.queryByTestId('file-pane-loading')).toBeNull()
+        expect(searchParamsMock.get('file')).toBe('rules/Nested.xlsx')
+    })
+
+    it('tells the files cannot be read again rather than showing the ones read before', () => {
+        setParams('file=rules/Nested.xlsx')
+        const { rerender } = renderProjectDetail({ files: FILES })
+
+        rerender(projectDetailElement({ files: 'error' }))
+
+        expect(screen.getByTestId('file-pane-error')).toBeInTheDocument()
+    })
+
     it('shows folder actions once the files reveal the selection is a folder', () => {
         setParams('file=rules')
 
