@@ -36,11 +36,11 @@ import org.jspecify.annotations.Nullable;
  * Writes a value typed for a cell the way Excel reads what is typed into a cell.
  *
  * <p>A text after the equals sign is a formula. TRUE and FALSE, in any case, are booleans. A number is written with a
- * dot before its fraction, and may have an exponent. A date is written as {@code 2026-10-22}, and a date with a time as
- * {@code 2026-10-22 14:30} or {@code 2026-10-22T14:30:15}; a cell that is not formatted as a date takes a date format
- * then, as Excel gives one. A date before the first day the workbook counts its dates from, 1900-01-01 or 1904-01-01,
- * is text, as Excel keeps it. Anything else is text, and so is a text after an apostrophe, which keeps a number or a
- * formula as text. An empty value clears the cell.
+ * dot before its fraction, and may have an exponent; a number too large for a cell is text, as Excel keeps it. A date
+ * is written as {@code 2026-10-22}, and a date with a time as {@code 2026-10-22 14:30} or {@code 2026-10-22T14:30:15};
+ * a cell that is not formatted as a date takes a date format then, as Excel gives one. A date before the first day the
+ * workbook counts its dates from, 1900-01-01 or 1904-01-01, is text, as Excel keeps it. Anything else is text, and so
+ * is a text after an apostrophe, which keeps a number or a formula as text. An empty value clears the cell.
  *
  * <p>The cell keeps its style and its comment.
  */
@@ -96,11 +96,16 @@ final class TypedValues {
             cell.setCellValue(text.substring(1));
         } else if (isBoolean(text)) {
             cell.setCellValue(Boolean.parseBoolean(text));
-        } else if (NUMBER.matcher(text).matches()) {
+        } else if (isNumber(text)) {
             cell.setCellValue(Double.parseDouble(text));
         } else {
             writeText(cell, text);
         }
+    }
+
+    /** A number too large for a cell, which Excel keeps as text, is no number. */
+    private static boolean isNumber(String text) {
+        return NUMBER.matcher(text).matches() && Double.isFinite(Double.parseDouble(text));
     }
 
     private static boolean isFormula(String text) {

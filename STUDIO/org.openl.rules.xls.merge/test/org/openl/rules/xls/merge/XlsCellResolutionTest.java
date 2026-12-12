@@ -216,6 +216,13 @@ class XlsCellResolutionTest {
     }
 
     @Test
+    void typedNumberTooLargeForACell_staysText() throws Exception {
+        var merged = FIXTURE.resolveByCells(OUR_AGE, THEIR_AGE, Map.of(DRIVERS, typed(2, 1, "1e400"))).getSheet(RULES);
+
+        assertEquals("1e400", text(merged, 10, 1));
+    }
+
+    @Test
     void emptyTypedValue_clearsTheCell() throws Exception {
         var merged = FIXTURE.resolveByCells(OUR_AGE, THEIR_AGE, Map.of(DRIVERS, typed(2, 1, ""))).getSheet(RULES);
 

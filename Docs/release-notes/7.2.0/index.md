@@ -884,6 +884,8 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
 * Fixed OpenAPI reconciliation checking a project without its legacy intercepting template class when rules-deploy.xml
   also has an empty annotation template class.
 * Fixed an error reported for a change saved while its repository was being closed or reconfigured.
+* Fixed a number too large for Excel, typed for a cell when resolving a merge conflict, turning into a #DIV/0! error
+  instead of staying text.
 
 ### OpenL Rule Services
 
