@@ -13,8 +13,8 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
-import java.io.ByteArrayInputStream;
 import java.io.IOException;
+import java.io.InputStream;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
@@ -274,7 +274,7 @@ class DesignTimeRepositoryControllerTest {
         when(aclProjectsHelper.hasCreateProjectPermission(REPOSITORY_ID)).thenReturn(true);
         var archive = mock(MultipartFile.class);
         when(archive.getOriginalFilename()).thenReturn("Project.zip");
-        when(archive.getInputStream()).thenReturn(new ByteArrayInputStream(new byte[0]));
+        when(archive.getInputStream()).thenReturn(InputStream.nullInputStream());
         var data = new FileData();
         data.setName("Project");
         when(zipProjectSaveStrategy.save(eq(repository), any(CreateUpdateProjectModel.class), any(Path.class)))
@@ -354,7 +354,7 @@ class DesignTimeRepositoryControllerTest {
         when(aclProjectsHelper.hasCreateProjectPermission(REPOSITORY_ID)).thenReturn(true);
         var archive = mock(MultipartFile.class);
         when(archive.getOriginalFilename()).thenReturn("Project.zip");
-        when(archive.getInputStream()).thenReturn(new ByteArrayInputStream(new byte[0]));
+        when(archive.getInputStream()).thenReturn(InputStream.nullInputStream());
         var data = new FileData();
         data.setName("Project");
         when(zipProjectSaveStrategy.save(eq(repository), any(CreateUpdateProjectModel.class), any(Path.class)))
@@ -413,7 +413,7 @@ class DesignTimeRepositoryControllerTest {
     private static MultipartFile archive() throws IOException {
         var archive = mock(MultipartFile.class);
         when(archive.getOriginalFilename()).thenReturn("Project.zip");
-        when(archive.getInputStream()).thenReturn(new ByteArrayInputStream(new byte[0]));
+        when(archive.getInputStream()).thenReturn(InputStream.nullInputStream());
         return archive;
     }
 
@@ -452,7 +452,7 @@ class DesignTimeRepositoryControllerTest {
             when(archive.getInputStream()).thenAnswer(invocation -> {
                 // An interrupted wait for the lock ends at once instead of after its time
                 Thread.currentThread().interrupt();
-                return new ByteArrayInputStream(new byte[0]);
+                return InputStream.nullInputStream();
             });
             var archives = List.of(archive);
 

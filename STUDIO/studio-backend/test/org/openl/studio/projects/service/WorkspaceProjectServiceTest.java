@@ -515,7 +515,7 @@ class WorkspaceProjectServiceTest {
 
     /** A read-only project is named by its rules.xml, as the session opened it, so no folder is resolved again. */
     @Test
-    void a_read_only_project_is_described_as_the_session_opened_it() throws Exception {
+    void a_read_only_project_is_described_as_the_session_opened_it() {
         var project = project(repository(), "Domain", "domain-1.0.0");
         when(project.isOpened()).thenReturn(true);
         when(project.isLocalOnly()).thenReturn(true);
@@ -739,7 +739,7 @@ class WorkspaceProjectServiceTest {
      * of the repository of the copy, or else the only one elsewhere (EPBDS-17171).
      */
     @Test
-    void the_history_names_the_id_of_the_project_a_copy_was_made_from() throws Exception {
+    void the_history_names_the_id_of_the_project_a_copy_was_made_from() {
         var copy = project(repository(), "Copy", "Copy");
         var near = project(repository(), "Source", "Source");
         when(near.getProjectId()).thenReturn(ProjectId.of("NEAR"));
@@ -977,7 +977,7 @@ class WorkspaceProjectServiceTest {
     }
 
     @Test
-    void get_projects_reports_cross_branch_index_health() throws Exception {
+    void get_projects_reports_cross_branch_index_health() {
         var workspace = workspaceFor();
         var repository = repository();
         var health = new IndexHealth(IndexState.INDEXING, Set.of(), null);
@@ -994,7 +994,7 @@ class WorkspaceProjectServiceTest {
     }
 
     @Test
-    void get_projects_omits_ready_cross_branch_indexes() throws Exception {
+    void get_projects_omits_ready_cross_branch_indexes() {
         var workspace = workspaceFor();
         var repository = repository();
         var health = new IndexHealth(IndexState.READY, Set.of(), null);
@@ -1466,7 +1466,8 @@ class WorkspaceProjectServiceTest {
         var aclProjectsHelper = mock(AclProjectsHelper.class);
         var projectStateValidator = mock(ProjectStateValidator.class);
         var webStudio = mock(WebStudio.class);
-        when(webStudio.getModel()).thenReturn(mock(ProjectModel.class));
+        var projectModel = mock(ProjectModel.class);
+        when(webStudio.getModel()).thenReturn(projectModel);
         var service = newService(mock(RepositoryAclService.class), mock(ProtectedBranchBypassService.class),
                 userWorkspaceWithNonDirectoryParent(), projectStateValidator, webStudio, aclProjectsHelper);
         var project = mock(RulesProject.class);
@@ -1483,7 +1484,8 @@ class WorkspaceProjectServiceTest {
         var aclProjectsHelper = mock(AclProjectsHelper.class);
         var projectStateValidator = mock(ProjectStateValidator.class);
         var webStudio = mock(WebStudio.class);
-        when(webStudio.getModel()).thenReturn(mock(ProjectModel.class));
+        var projectModel = mock(ProjectModel.class);
+        when(webStudio.getModel()).thenReturn(projectModel);
         var events = new ArrayList<>();
         var service = newService(acl, mock(ProtectedBranchBypassService.class), userWorkspaceWithNonDirectoryParent(),
                 projectStateValidator, webStudio, aclProjectsHelper, events::add);
@@ -1704,7 +1706,8 @@ class WorkspaceProjectServiceTest {
         var userWorkspace = userWorkspaceWithNonDirectoryParent();
         when(userWorkspace.getDesignTimeRepository()).thenReturn(designTimeRepository);
         var webStudio = mock(WebStudio.class);
-        when(webStudio.getModel()).thenReturn(mock(ProjectModel.class));
+        var projectModel = mock(ProjectModel.class);
+        when(webStudio.getModel()).thenReturn(projectModel);
         var service = newDeleteService(
                 acl,
                 userWorkspace,
@@ -2317,7 +2320,7 @@ class WorkspaceProjectServiceTest {
     }
 
     @Test
-    void a_request_that_names_no_module_is_answered_about_the_one_the_reader_has_open() throws Exception {
+    void a_request_that_names_no_module_is_answered_about_the_one_the_reader_has_open() {
         var webStudio = mock(WebStudio.class);
         var moduleModel = mock(ProjectModel.class);
         var service = spy(newService(
@@ -2435,7 +2438,7 @@ class WorkspaceProjectServiceTest {
     }
 
     @Test
-    void tables_of_a_project_without_modules_are_none_rather_than_not_found() throws Exception {
+    void tables_of_a_project_without_modules_are_none_rather_than_not_found() {
         var acl = mock(RepositoryAclService.class);
         var webStudio = mock(WebStudio.class);
         var descriptor = new ProjectDescriptor();
@@ -2460,7 +2463,7 @@ class WorkspaceProjectServiceTest {
     }
 
     @Test
-    void created_table_is_read_by_the_identifier_returned_by_the_writer() throws Exception {
+    void created_table_is_read_by_the_identifier_returned_by_the_writer() {
         var summaryTableReader = mock(SummaryTableReader.class);
         var service = spy(newService(
                 mock(RepositoryAclService.class),
@@ -2655,7 +2658,7 @@ class WorkspaceProjectServiceTest {
     }
 
     @Test
-    void copy_table_rolls_back_the_created_module_and_releases_the_lock_when_the_write_fails() throws Exception {
+    void copy_table_rolls_back_the_created_module_and_releases_the_lock_when_the_write_fails() {
         var acl = mock(RepositoryAclService.class);
         var webStudio = mock(WebStudio.class);
         var tableCreatorService = mock(TableCreatorService.class);
@@ -2689,7 +2692,7 @@ class WorkspaceProjectServiceTest {
     }
 
     @Test
-    void a_refused_write_has_the_module_built_from_its_workbook_again() throws Exception {
+    void a_refused_write_has_the_module_built_from_its_workbook_again() {
         var acl = mock(RepositoryAclService.class);
         var webStudio = mock(WebStudio.class);
         var tablePropertiesService = mock(TablePropertiesService.class);
@@ -2754,7 +2757,7 @@ class WorkspaceProjectServiceTest {
      * based on the same read would overwrite the first one.
      */
     @Test
-    void a_second_write_based_on_the_version_the_first_write_was_based_on_is_refused() throws Exception {
+    void a_second_write_based_on_the_version_the_first_write_was_based_on_is_refused() {
         var tablePropertiesService = mock(TablePropertiesService.class);
         var project = project(repository(), "PricingProject", "PricingProject");
         var acl = mock(RepositoryAclService.class);
@@ -2800,7 +2803,7 @@ class WorkspaceProjectServiceTest {
     }
 
     @Test
-    void a_write_that_renames_a_table_leaves_its_old_id_naming_it() throws Exception {
+    void a_write_that_renames_a_table_leaves_its_old_id_naming_it() {
         var acl = mock(RepositoryAclService.class);
         var webStudio = mock(WebStudio.class);
         var tablePropertiesService = mock(TablePropertiesService.class);
@@ -2808,7 +2811,8 @@ class WorkspaceProjectServiceTest {
                 mock(TableCopyService.class), mock(SummaryTableReader.class), tablePropertiesService));
         var project = project(repository(), "PricingProject", "PricingProject");
         when(acl.isGranted(project, List.of(BasePermission.WRITE))).thenReturn(true);
-        when(webStudio.getCurrentProject()).thenReturn(mock(RulesProject.class));
+        var currentProject = mock(RulesProject.class);
+        when(webStudio.getCurrentProject()).thenReturn(currentProject);
         var model = stubResolvedSource(service, project, mock(IOpenLTable.class));
         var folder = tempDir.resolve("renamed");
         var descriptor = new ProjectDescriptor();
@@ -2897,7 +2901,7 @@ class WorkspaceProjectServiceTest {
     }
 
     @Test
-    void a_table_written_in_pieces_is_not_written_to() throws Exception {
+    void a_table_written_in_pieces_is_not_written_to() {
         var acl = mock(RepositoryAclService.class);
         var webStudio = mock(WebStudio.class);
         var tablePropertiesService = mock(TablePropertiesService.class);
@@ -2919,7 +2923,7 @@ class WorkspaceProjectServiceTest {
     }
 
     @Test
-    void a_table_written_in_pieces_is_not_taken_up_to_be_edited_either() throws Exception {
+    void a_table_written_in_pieces_is_not_taken_up_to_be_edited_either() {
         var acl = mock(RepositoryAclService.class);
         var service = spy(newCopyService(acl, mock(WebStudio.class), mock(TableCreatorService.class),
                 mock(TableCopyService.class), mock(SummaryTableReader.class), mock(TablePropertiesService.class)));
@@ -2937,7 +2941,7 @@ class WorkspaceProjectServiceTest {
     }
 
     @Test
-    void a_markdown_table_written_in_parts_is_changed_in_the_files_of_its_parts() throws Exception {
+    void a_markdown_table_written_in_parts_is_changed_in_the_files_of_its_parts() {
         var acl = mock(RepositoryAclService.class);
         var service = spy(newCopyService(acl, mock(WebStudio.class), mock(TableCreatorService.class),
                 mock(TableCopyService.class), mock(SummaryTableReader.class), mock(TablePropertiesService.class)));
@@ -2958,7 +2962,7 @@ class WorkspaceProjectServiceTest {
     }
 
     @Test
-    void a_table_of_a_markdown_module_is_written_and_deleted_but_not_styled() throws Exception {
+    void a_table_of_a_markdown_module_is_written_and_deleted_but_not_styled() {
         var acl = mock(RepositoryAclService.class);
         var tableCopyService = mock(TableCopyService.class);
         var service = spy(newCopyService(acl, mock(WebStudio.class), mock(TableCreatorService.class),
@@ -2997,7 +3001,7 @@ class WorkspaceProjectServiceTest {
     }
 
     @Test
-    void a_table_the_compiler_built_to_choose_a_version_is_not_written_to() throws Exception {
+    void a_table_the_compiler_built_to_choose_a_version_is_not_written_to() {
         var acl = mock(RepositoryAclService.class);
         var tablePropertiesService = mock(TablePropertiesService.class);
         var service = spy(newCopyService(acl, mock(WebStudio.class), mock(TableCreatorService.class),
@@ -3021,7 +3025,7 @@ class WorkspaceProjectServiceTest {
     }
 
     @Test
-    void a_table_the_compiler_built_to_choose_a_version_is_not_copied() throws Exception {
+    void a_table_the_compiler_built_to_choose_a_version_is_not_copied() {
         var acl = mock(RepositoryAclService.class);
         var tableCopyService = mock(TableCopyService.class);
         var service = spy(newCopyService(acl, mock(WebStudio.class), mock(TableCreatorService.class),
@@ -3042,7 +3046,7 @@ class WorkspaceProjectServiceTest {
     }
 
     @Test
-    void a_table_of_a_project_this_one_depends_on_is_not_taken_up_here() throws Exception {
+    void a_table_of_a_project_this_one_depends_on_is_not_taken_up_here() {
         var acl = mock(RepositoryAclService.class);
         var webStudio = mock(WebStudio.class);
         var service = spy(newCopyService(acl, webStudio, mock(TableCreatorService.class),
@@ -3064,7 +3068,7 @@ class WorkspaceProjectServiceTest {
     }
 
     @Test
-    void table_properties_are_read_from_the_summary_and_the_properties_service() throws Exception {
+    void table_properties_are_read_from_the_summary_and_the_properties_service() {
         var summaryTableReader = mock(SummaryTableReader.class);
         var tablePropertiesService = mock(TablePropertiesService.class);
         var service = spy(newCopyService(mock(RepositoryAclService.class), mock(WebStudio.class),
@@ -3094,7 +3098,7 @@ class WorkspaceProjectServiceTest {
 
     /** A table a copy cannot be made of is refused before a new module is made for the copy. */
     @Test
-    void a_datatype_is_refused_before_a_new_module_is_made_for_its_copy() throws Exception {
+    void a_datatype_is_refused_before_a_new_module_is_made_for_its_copy() {
         var creator = mock(TableCreatorService.class);
         var copier = mock(TableCopyService.class);
         var service = spy(newCopyService(mock(RepositoryAclService.class), mock(WebStudio.class), creator, copier,
@@ -3113,7 +3117,7 @@ class WorkspaceProjectServiceTest {
 
     /** A Conditions table headed by its keyword alone names no table, so the copy dialog asks for a name. */
     @Test
-    void a_table_headed_by_its_keyword_alone_is_reported_without_a_name() throws Exception {
+    void a_table_headed_by_its_keyword_alone_is_reported_without_a_name() {
         var summaryTableReader = mock(SummaryTableReader.class);
         var service = spy(newCopyService(mock(RepositoryAclService.class), mock(WebStudio.class),
                 mock(TableCreatorService.class), mock(TableCopyService.class), summaryTableReader,
@@ -3133,7 +3137,7 @@ class WorkspaceProjectServiceTest {
 
     /** A free-form table of one word keeps that word as its name: it is no keyword. */
     @Test
-    void a_free_form_table_of_one_word_keeps_its_name() throws Exception {
+    void a_free_form_table_of_one_word_keeps_its_name() {
         var summaryTableReader = mock(SummaryTableReader.class);
         var service = spy(newCopyService(mock(RepositoryAclService.class), mock(WebStudio.class),
                 mock(TableCreatorService.class), mock(TableCopyService.class), summaryTableReader,
@@ -3154,7 +3158,7 @@ class WorkspaceProjectServiceTest {
             "Run hello, XLS_RUN_METHOD, ''", "Properties, XLS_PROPERTIES, ''", "Properties Shared, XLS_PROPERTIES, Shared",
             "Environment, XLS_ENVIRONMENT, ''"})
     void a_table_of_an_optional_name_is_reported_with_the_name_it_declares(String header, XlsNodeTypes type,
-            String name) throws Exception {
+            String name) {
         var summaryTableReader = mock(SummaryTableReader.class);
         var service = spy(newCopyService(mock(RepositoryAclService.class), mock(WebStudio.class),
                 mock(TableCreatorService.class), mock(TableCopyService.class), summaryTableReader,
@@ -3389,8 +3393,7 @@ class WorkspaceProjectServiceTest {
         "rules/Rates/, openl.error.409.table.new-module.exists.message",
         "rules/Rates/New, openl.error.409.table.new-module.nested.message",
         "rules, openl.error.409.table.new-module.nested.message"})
-    void copy_table_rejects_a_new_module_folder_inside_or_around_a_module_folder(String modulePath, String code)
-            throws Exception {
+    void copy_table_rejects_a_new_module_folder_inside_or_around_a_module_folder(String modulePath, String code) {
         var acl = mock(RepositoryAclService.class);
         var webStudio = mock(WebStudio.class);
         var tableCreatorService = mock(TableCreatorService.class);
@@ -3460,7 +3463,7 @@ class WorkspaceProjectServiceTest {
     }
 
     @Test
-    void a_lock_of_another_user_is_broken_by_an_administrator() throws Exception {
+    void a_lock_of_another_user_is_broken_by_an_administrator() {
         var project = project(repository(), "PricingProject", "PricingProject");
 
         var eventPublisher = unlockAsAdministrator(project, lockOf("jsmith"));
@@ -3473,7 +3476,7 @@ class WorkspaceProjectServiceTest {
     }
 
     @Test
-    void an_administrator_releasing_their_own_lock_breaks_no_lock() throws Exception {
+    void an_administrator_releasing_their_own_lock_breaks_no_lock() {
         var project = project(repository(), "PricingProject", "PricingProject");
         var lock = lockOf("admin");
         when(project.isLockedByMe(lock)).thenReturn(true);
@@ -3482,7 +3485,7 @@ class WorkspaceProjectServiceTest {
     }
 
     @Test
-    void a_project_nobody_holds_is_unlocked_without_an_event() throws Exception {
+    void a_project_nobody_holds_is_unlocked_without_an_event() {
         var project = project(repository(), "PricingProject", "PricingProject");
 
         verify(unlockAsAdministrator(project, LockInfo.NO_LOCK), never()).publishEvent(any());
@@ -3514,7 +3517,7 @@ class WorkspaceProjectServiceTest {
     }
 
     @Test
-    void breaking_a_lock_takes_administration_rights() throws Exception {
+    void breaking_a_lock_takes_administration_rights() {
         var acl = mock(RepositoryAclService.class);
         var service = newService(acl, mock(ProtectedBranchBypassService.class));
         var project = project(repository(), "PricingProject", "PricingProject");
@@ -3642,7 +3645,7 @@ class WorkspaceProjectServiceTest {
     }
 
     @Test
-    void formatting_refuses_a_project_whose_compilation_was_stopped() throws Exception {
+    void formatting_refuses_a_project_whose_compilation_was_stopped() {
         var acl = mock(RepositoryAclService.class);
         var service = spy(newCopyService(acl, mock(WebStudio.class), mock(TableCreatorService.class),
                 mock(TableCopyService.class), mock(SummaryTableReader.class), mock(TablePropertiesService.class)));
@@ -3680,8 +3683,7 @@ class WorkspaceProjectServiceTest {
     }
 
     @Test
-    void an_upload_into_an_opened_project_is_formatted_once_the_project_compiles_whole(@TempDir Path dir)
-            throws Exception {
+    void an_upload_into_an_opened_project_is_formatted_once_the_project_compiles_whole(@TempDir Path dir) {
         var uploads = mock(UploadFormatting.class);
         var uploaded = List.of("rules/Rules.xlsx");
         when(uploads.formats(uploaded)).thenReturn(true);
@@ -3700,7 +3702,7 @@ class WorkspaceProjectServiceTest {
     }
 
     @Test
-    void an_upload_of_the_module_open_is_formatted_in_the_compile_of_that_module(@TempDir Path dir) throws Exception {
+    void an_upload_of_the_module_open_is_formatted_in_the_compile_of_that_module(@TempDir Path dir) {
         var uploads = mock(UploadFormatting.class);
         var uploaded = List.of("Rules.xlsx");
         when(uploads.formats(uploaded)).thenReturn(true);
@@ -3723,7 +3725,7 @@ class WorkspaceProjectServiceTest {
     }
 
     @Test
-    void an_upload_with_nothing_to_format_compiles_nothing() throws Exception {
+    void an_upload_with_nothing_to_format_compiles_nothing() {
         var uploads = mock(UploadFormatting.class);
         var service = spy(serviceFormattingUploads(mock(WebStudio.class), uploads));
         var project = project(repository(), "PricingProject", "PricingProject");
@@ -3735,7 +3737,7 @@ class WorkspaceProjectServiceTest {
     }
 
     @Test
-    void an_upload_into_a_project_whose_compilation_was_stopped_stays_as_uploaded() throws Exception {
+    void an_upload_into_a_project_whose_compilation_was_stopped_stays_as_uploaded() {
         var uploads = mock(UploadFormatting.class);
         when(uploads.formats(any())).thenReturn(true);
         var service = spy(serviceFormattingUploads(mock(WebStudio.class), uploads));
@@ -3749,7 +3751,7 @@ class WorkspaceProjectServiceTest {
     }
 
     @Test
-    void an_upload_failing_to_be_formatted_stays_as_uploaded_and_the_workbooks_are_read_again() throws Exception {
+    void an_upload_failing_to_be_formatted_stays_as_uploaded_and_the_workbooks_are_read_again() {
         var uploads = mock(UploadFormatting.class);
         when(uploads.formats(any())).thenReturn(true);
         doThrow(new UncheckedIOException(new IOException("The disk is full")))
@@ -3820,7 +3822,7 @@ class WorkspaceProjectServiceTest {
     }
 
     @Test
-    void the_types_of_a_project_are_read_from_its_compiled_model() throws Exception {
+    void the_types_of_a_project_are_read_from_its_compiled_model() {
         var service = spy(newService(mock(RepositoryAclService.class), mock(ProtectedBranchBypassService.class)));
         var project = mock(RulesProject.class);
         stubCompiledProject(service, project, Set.of());
@@ -3832,7 +3834,7 @@ class WorkspaceProjectServiceTest {
     }
 
     @Test
-    void a_project_declaring_no_module_names_no_type_and_is_not_opened() throws Exception {
+    void a_project_declaring_no_module_names_no_type_and_is_not_opened() {
         var service = spy(newService(mock(RepositoryAclService.class), mock(ProtectedBranchBypassService.class)));
         var project = mock(RulesProject.class);
         doReturn(emptyModulesDescriptor()).when(service).getProjectDescriptor(project);
@@ -3843,7 +3845,7 @@ class WorkspaceProjectServiceTest {
     }
 
     @Test
-    void created_table_is_found_when_its_name_is_longer_than_a_shortened_one() throws Exception {
+    void created_table_is_found_when_its_name_is_longer_than_a_shortened_one() {
         var summaryTableReader = mock(SummaryTableReader.class);
         var service = spy(newService(
                 mock(RepositoryAclService.class),
@@ -3883,7 +3885,7 @@ class WorkspaceProjectServiceTest {
     }
 
     @Test
-    void tables_of_one_module_are_answered_without_waiting_for_the_rest_of_the_project() throws Exception {
+    void tables_of_one_module_are_answered_without_waiting_for_the_rest_of_the_project() {
         var summaryTableReader = mock(SummaryTableReader.class);
         var webStudio = mock(WebStudio.class);
         var service = spy(newService(
@@ -3919,7 +3921,7 @@ class WorkspaceProjectServiceTest {
     }
 
     @Test
-    void tables_are_listed_by_name_unless_the_order_of_the_module_is_asked_for() throws Exception {
+    void tables_are_listed_by_name_unless_the_order_of_the_module_is_asked_for() {
         var summaryTableReader = mock(SummaryTableReader.class);
         var webStudio = mock(WebStudio.class);
         var service = spy(newService(
@@ -3961,7 +3963,7 @@ class WorkspaceProjectServiceTest {
     }
 
     @Test
-    void tables_of_an_unknown_module_are_not_found() throws Exception {
+    void tables_of_an_unknown_module_are_not_found() {
         var webStudio = mock(WebStudio.class);
         var service = newService(
                 mock(RepositoryAclService.class),
@@ -3983,7 +3985,7 @@ class WorkspaceProjectServiceTest {
     }
 
     @Test
-    void compiling_a_module_hands_the_work_over_instead_of_doing_it_on_the_spot() throws Exception {
+    void compiling_a_module_hands_the_work_over_instead_of_doing_it_on_the_spot() {
         var launcher = mock(ModuleCompilationLauncher.class);
         var webStudio = mock(WebStudio.class);
         var service = spy(serviceCompilingWith(webStudio, launcher));
@@ -4031,7 +4033,7 @@ class WorkspaceProjectServiceTest {
     }
 
     @Test
-    void reading_a_module_compiles_nothing_the_reader_did_not_ask_to_be_compiled() throws Exception {
+    void reading_a_module_compiles_nothing_the_reader_did_not_ask_to_be_compiled() {
         var launcher = mock(ModuleCompilationLauncher.class);
         var webStudio = mock(WebStudio.class);
         var service = spy(serviceCompilingWith(webStudio, launcher));
@@ -4090,7 +4092,7 @@ class WorkspaceProjectServiceTest {
     }
 
     @Test
-    void compiling_an_unknown_module_is_not_found() throws Exception {
+    void compiling_an_unknown_module_is_not_found() {
         var launcher = mock(ModuleCompilationLauncher.class);
         var webStudio = mock(WebStudio.class);
         var service = serviceCompilingWith(webStudio, launcher);
@@ -4103,7 +4105,7 @@ class WorkspaceProjectServiceTest {
     }
 
     @Test
-    void a_table_asked_for_through_its_module_is_answered_without_joining_the_project() throws Exception {
+    void a_table_asked_for_through_its_module_is_answered_without_joining_the_project() {
         var webStudio = mock(WebStudio.class);
         var service = spy(newService(
                 mock(RepositoryAclService.class),
@@ -4205,7 +4207,7 @@ class WorkspaceProjectServiceTest {
     }
 
     @Test
-    void a_search_of_everything_compiled_waits_for_the_project_and_says_where_each_table_lives() throws Exception {
+    void a_search_of_everything_compiled_waits_for_the_project_and_says_where_each_table_lives() {
         var summaryTableReader = mock(SummaryTableReader.class);
         var webStudio = mock(WebStudio.class);
         var service = spy(newService(
@@ -4326,7 +4328,7 @@ class WorkspaceProjectServiceTest {
     }
 
     @Test
-    void a_table_the_named_module_does_not_hold_is_not_found() throws Exception {
+    void a_table_the_named_module_does_not_hold_is_not_found() {
         var webStudio = mock(WebStudio.class);
         var service = spy(newService(
                 mock(RepositoryAclService.class),
@@ -4355,7 +4357,7 @@ class WorkspaceProjectServiceTest {
     }
 
     @Test
-    void the_stack_trace_behind_a_message_is_read_only_when_a_reader_asks_for_it() throws Exception {
+    void the_stack_trace_behind_a_message_is_read_only_when_a_reader_asks_for_it() {
         var webStudio = mock(WebStudio.class);
         var service = spy(newService(
                 mock(RepositoryAclService.class),
@@ -4384,7 +4386,7 @@ class WorkspaceProjectServiceTest {
     }
 
     @Test
-    void the_tests_covering_a_table_are_named_by_the_id_the_tables_api_addresses_them_by() throws Exception {
+    void the_tests_covering_a_table_are_named_by_the_id_the_tables_api_addresses_them_by() {
         var moduleModel = TableTestProjects.projectModel(Path.of("test/rules/EPBDS-16463"));
         var webStudio = mock(WebStudio.class);
         var service = spy(newService(
@@ -4414,7 +4416,7 @@ class WorkspaceProjectServiceTest {
     }
 
     @Test
-    void a_test_names_the_table_it_exercises_by_the_id_the_tables_api_addresses_it_by() throws Exception {
+    void a_test_names_the_table_it_exercises_by_the_id_the_tables_api_addresses_it_by() {
         var moduleModel = TableTestProjects.projectModel(Path.of("test/rules/EPBDS-16463"));
         var webStudio = mock(WebStudio.class);
         var service = spy(newService(
@@ -4444,7 +4446,7 @@ class WorkspaceProjectServiceTest {
     }
 
     @Test
-    void a_table_that_is_no_test_exercises_nothing() throws Exception {
+    void a_table_that_is_no_test_exercises_nothing() {
         var moduleModel = TableTestProjects.projectModel(Path.of("test/rules/EPBDS-16463"));
         var webStudio = mock(WebStudio.class);
         var service = spy(newService(
@@ -4476,7 +4478,7 @@ class WorkspaceProjectServiceTest {
     }
 
     @Test
-    void stopping_a_compilation_tells_the_module_the_session_has_open() throws Exception {
+    void stopping_a_compilation_tells_the_module_the_session_has_open() {
         var webStudio = mock(WebStudio.class);
         var service = newService(
                 mock(RepositoryAclService.class),
@@ -4499,7 +4501,7 @@ class WorkspaceProjectServiceTest {
     }
 
     @Test
-    void stopping_a_compilation_of_a_module_left_behind_stops_nothing() throws Exception {
+    void stopping_a_compilation_of_a_module_left_behind_stops_nothing() {
         var webStudio = mock(WebStudio.class);
         var service = newService(
                 mock(RepositoryAclService.class),
