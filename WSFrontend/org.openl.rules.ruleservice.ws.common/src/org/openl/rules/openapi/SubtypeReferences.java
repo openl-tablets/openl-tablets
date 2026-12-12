@@ -105,18 +105,6 @@ public final class SubtypeReferences {
         return allOf.stream().map(SubtypeReferences::schemaName).filter(Objects::nonNull).toList();
     }
 
-    /** Returns the schemas of the responses of the OpenAPI. */
-    private static Stream<Schema<?>> responseSchemas(OpenAPI openAPI) {
-        var components = openAPI.getComponents().getResponses();
-        var responses = Stream.concat(
-                components == null ? Stream.empty() : components.values().stream(),
-                operations(openAPI).filter(operation -> operation.getResponses() != null)
-                        .flatMap(operation -> operation.getResponses().values().stream()));
-        return responses.flatMap(response -> mediaTypes(response.getContent()))
-                .<Schema<?>>map(MediaType::getSchema)
-                .filter(Objects::nonNull);
-    }
-
     private static Stream<Operation> operations(OpenAPI openAPI) {
         return openAPI.getPaths() == null
                 ? Stream.empty()
@@ -268,6 +256,18 @@ public final class SubtypeReferences {
             var anyOf = new ComposedSchema();
             types.forEach(type -> anyOf.addAnyOfItem(new Schema<>().$ref(SCHEMAS_REF + type)));
             return anyOf;
+        }
+
+        /** Returns the schemas of the responses of the OpenAPI. */
+        private static Stream<Schema<?>> responseSchemas(OpenAPI openAPI) {
+            var components = openAPI.getComponents().getResponses();
+            var responses = Stream.concat(
+                    components == null ? Stream.empty() : components.values().stream(),
+                    operations(openAPI).filter(operation -> operation.getResponses() != null)
+                            .flatMap(operation -> operation.getResponses().values().stream()));
+            return responses.flatMap(response -> mediaTypes(response.getContent()))
+                    .<Schema<?>>map(MediaType::getSchema)
+                    .filter(Objects::nonNull);
         }
 
         /**
