@@ -205,7 +205,6 @@ class ProjectVersionCacheMonitorTest {
         when(branchProject.getFolderPath()).thenReturn("mapped/Pricing");
         when(branchProject.getRealPath()).thenReturn("mapped/Pricing");
         doReturn(List.of(homeProject)).when(designRepository).getProjects();
-        when(designRepository.getRepository("design")).thenReturn(baseRepository);
         when(designRepository.getBranchedProject("design", "Pricing"))
                 .thenReturn(Optional.of(BranchedProject.create(
                         "Pricing",

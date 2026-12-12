@@ -90,8 +90,8 @@ public class ProjectVersionCacheMonitor implements Runnable, InitializingBean {
     }
 
     private void cacheDesignProject(AProject project) throws IOException, InterruptedException {
-        var repositoryId = project.getRepository().getId();
-        var repository = designRepository.getRepository(repositoryId);
+        var repository = project.getRepository();
+        var repositoryId = repository.getId();
         var versions = new ArrayList<ProjectVersionSource>();
         if (repository.supports().branches()) {
             designRepository.getBranchedProject(repositoryId, project.getName())
