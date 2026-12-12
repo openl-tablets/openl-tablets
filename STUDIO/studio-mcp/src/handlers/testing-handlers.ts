@@ -106,16 +106,24 @@ async function testResultsText(
     return options.failedTables ? failedTestTables(results, offset, hasMore) : testTables(results, offset, hasMore)
 }
 
+/** The most test tables left out of a run the line of its counts names; it counts the others. */
+const NOT_RUN_NAMED = 20
+
 /**
  * The time and the counts of a run: `159 tests: 158 passed, 1 failed, in 6.13 s.`, and the test tables it left out as
- * they do not compile, which no count holds: a run that skipped them must not read as all passed.
+ * they do not compile, which no count holds: a run that skipped them must not read as all passed. The line leads
+ * every answer of the results, so it names the first {@link NOT_RUN_NAMED} of them: an error in a datatype leaves
+ * out every test table that uses it.
  */
 function countsLine(
     run: Pick<Types.TestsExecutionSummary, 'numberOfTests' | 'numberOfFailures' | 'executionTimeMs' | 'notRunTables'>
 ): string {
     const passed = run.numberOfTests - run.numberOfFailures
-    const notRun = run.notRunTables?.length
-        ? ` Not run, as they do not compile: ${run.notRunTables.join(', ')}; openl_project_status names the errors.`
+    const notRunTables = run.notRunTables ?? []
+    const others = notRunTables.length - NOT_RUN_NAMED
+    const named = notRunTables.slice(0, NOT_RUN_NAMED).join(', ') + (others > 0 ? ` and ${others} more` : '')
+    const notRun = notRunTables.length > 0
+        ? ` Not run, as they do not compile: ${named}; openl_project_status names the errors.`
         : ''
     return `${formatCount(run.numberOfTests, 'test')}: ${passed} passed, ${run.numberOfFailures} failed, in ` +
         `${(run.executionTimeMs / 1_000).toFixed(2)} s.${notRun}`

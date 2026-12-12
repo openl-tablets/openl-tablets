@@ -912,6 +912,8 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
   and long error pages included.
 * Fixed the MCP table tools refusing a table named by its name, such as Factor, when the project had more than 50 tables
   whose names hold it and sort before it, such as AgeFactor.
+* Fixed the MCP test tools answering past the size of an answer when a compile error left hundreds of test tables out of
+  a run.
 
 ### OpenL Rule Services
 

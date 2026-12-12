@@ -105,6 +105,17 @@ describe('openl_run_project_tests', () => {
             'Test_broken, Test_stale; openl_project_status names the errors.')
     })
 
+    it('names the first 20 test tables a run left out and counts the others', async () => {
+        harness.mockHttp.onGet(summaryPath).reply(200, resultsPage({
+            executionTimeMs: 1_500,
+            notRunTables: Array.from({ length: 23 }, (_, i) => `Test_${i}`),
+        }))
+
+        const result = await executeTool('get_test_results', { projectId: 'design-project1', summary: true }, harness.client)
+
+        expect(textOf(result)).toContain(', Test_18, Test_19 and 3 more; openl_project_status names the errors.')
+    })
+
     it('lists only the test tables that failed, which Studio lists first', async () => {
         harness.mockHttp.onPost(`${projectPath}/tests/run`).reply(202)
         harness.mockHttp.onGet(summaryPath).reply(200, resultsPage({
