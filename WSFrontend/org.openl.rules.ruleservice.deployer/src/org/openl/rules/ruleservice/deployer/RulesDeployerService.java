@@ -5,7 +5,6 @@ import java.io.Closeable;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
-import java.nio.charset.StandardCharsets;
 import java.nio.file.FileSystem;
 import java.nio.file.FileSystems;
 import java.nio.file.FileVisitResult;
@@ -216,8 +215,8 @@ public class RulesDeployerService implements Closeable {
         }
         try (var target = new ZipOutputStream(output)) {
             target.putNextEntry(new ZipEntry(DeploymentDescriptor.YAML.getFileName()));
-            target.write("name: ".getBytes(StandardCharsets.UTF_8));
-            target.write(deployPath.getBytes(StandardCharsets.UTF_8));
+            // Quoted where needed: a name such as "a #1" or "a: b" is not plain YAML
+            target.write(YamlMapperFactory.getYamlMapper().writeValueAsBytes(Map.of("name", deployPath)));
             for (String projectPath : projectsPath) {
                 final var projectFolder = projectPath.substring(deployPath.length() + 1) + "/";
                 final var fullDeployPath = baseDeployPath + projectPath;

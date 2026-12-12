@@ -41,6 +41,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.mockito.ArgumentCaptor;
 
+import org.openl.rules.dataformat.yaml.YamlMapperFactory;
 import org.openl.rules.repository.api.ChangesetType;
 import org.openl.rules.repository.api.FeaturesBuilder;
 import org.openl.rules.repository.api.FileData;
@@ -203,11 +204,26 @@ class RulesDeployerServiceTest {
         deployer.read("yaml_project", toSet("yaml_project/project1", "yaml_project/project2"), output);
         Map<String, byte[]> entries = unzip(new ByteArrayInputStream(output.toByteArray()));
         assertEquals(5, entries.size());
-        assertEquals("name: yaml_project", new String(entries.get("deployment.yaml"), StandardCharsets.UTF_8));
+        assertEquals("name: yaml_project\n", new String(entries.get("deployment.yaml"), StandardCharsets.UTF_8));
         assertNotNull(entries.get("project2/no-name-deployment.xlsx"));
         assertNotNull(entries.get("project1/rules.xml"));
         assertNotNull(entries.get("project1/rules/Project2-Main.xlsx"));
         assertNotNull(entries.get("project1/rules-deploy.xml"));
+    }
+
+    @Test
+    void readNamesDeploymentOfYamlSyntaxInDescriptor() throws IOException {
+        init(false);
+        var name = "a #1: b";
+        when(mockedDeployRepo.read(DEPLOY_PATH + name + "/project1"))
+                .thenReturn(createFileItem(DEPLOY_PATH + name + "/project1", "single-deployment.zip"));
+        when(mockedDeployRepo.read(DEPLOY_PATH + name + "/project2"))
+                .thenReturn(createFileItem(DEPLOY_PATH + name + "/project2", "no-name-deployment.zip"));
+        var output = new ByteArrayOutputStream();
+        deployer.read(name, toSet(name + "/project1", name + "/project2"), output);
+
+        var descriptor = unzip(new ByteArrayInputStream(output.toByteArray())).get("deployment.yaml");
+        assertEquals(Map.of("name", name), YamlMapperFactory.getYamlMapper().readValue(descriptor, Map.class));
     }
 
     @Test
