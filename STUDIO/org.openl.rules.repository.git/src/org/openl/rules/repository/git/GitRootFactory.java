@@ -139,7 +139,7 @@ class GitRootFactory {
         if (!Objects.equals(a.getPass(), b.getPass())) {
             return false;
         }
-        if (a.getHost() != null && !a.getHost().equalsIgnoreCase(b.getHost())) {
+        if (a.getHost() == null ? b.getHost() != null : !a.getHost().equalsIgnoreCase(b.getHost())) {
             return false;
         }
         return a.getPort() == b.getPort();

@@ -988,6 +988,8 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
   such as a server address, into another text.
 * Fixed the project migration reporting "Failed to update the resource" when it could not read the `rules.xml` or
   `rules-deploy.xml` of the project.
+* Fixed a Git repository whose address changed from a server to a local folder of the same path reusing the local copy
+  of the server repository.
 
 ### OpenL Rule Services
 
