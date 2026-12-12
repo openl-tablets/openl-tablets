@@ -104,7 +104,12 @@ export const ProjectsTab: React.FC<ProjectsTabProps> = ({ designRepositories, se
                             >
                                 <Select options={roleOptions} placeholder={t('common:role_t')} style={{ width: 250 }} />
                             </Form.Item>
-                            <MinusCircleOutlined onClick={() => remove(name)} />
+                            <Button
+                                aria-label={t('common:btn.delete')}
+                                icon={<MinusCircleOutlined />}
+                                onClick={() => remove(name)}
+                                type="text"
+                            />
                         </Space>
                     ))}
                     <Form.Item>

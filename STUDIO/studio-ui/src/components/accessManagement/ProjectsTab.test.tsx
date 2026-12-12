@@ -1,4 +1,5 @@
-import { act, render, waitFor } from '@testing-library/react'
+import { act, render, screen, waitFor } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import { App, Form } from 'antd'
 import type { Repository } from 'types/repositories'
 import { ProjectsTab } from './ProjectsTab'
@@ -44,5 +45,18 @@ describe('ProjectsTab', () => {
         // A page of the projects would leave out the projects after it
         const [url] = apiCall.mock.calls[0]!
         expect(new URLSearchParams(url.split('?')[1]).get('unpaged')).toBe('true')
+    })
+
+    it('takes a role away from the keyboard', async () => {
+        apiCall.mockResolvedValue({ content: [] })
+        render(tab([]))
+        await act(async () => undefined)
+
+        await userEvent.click(screen.getByRole('button', { name: /common:add_role/ }))
+        const remove = screen.getByRole('button', { name: 'common:btn.delete' })
+        remove.focus()
+        await userEvent.keyboard('{Enter}')
+
+        expect(screen.queryByRole('button', { name: 'common:btn.delete' })).not.toBeInTheDocument()
     })
 })

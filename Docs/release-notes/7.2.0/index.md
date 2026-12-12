@@ -942,6 +942,8 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
   again after a change made elsewhere or a return to the tab.
 * Fixed a panel whose edge was dragged by touch, and the drag taken over by the browser, resizing to where the screen
   was touched next.
+* Fixed the control that removes a project role of a user or a group unreachable by keyboard and unnamed for screen
+  readers.
 
 ### OpenL Rule Services
 
