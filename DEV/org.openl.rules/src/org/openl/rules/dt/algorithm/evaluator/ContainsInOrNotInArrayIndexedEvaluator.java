@@ -88,24 +88,34 @@ public class ContainsInOrNotInArrayIndexedEvaluator implements IConditionEvaluat
         var emptyBuilder = new DecisionTableRuleNodeBuilder();
         for (var ruleN : rules) {
             var values = ruleValues.get(ruleN);
-            if (values == null) {
-                emptyBuilder.addRule(ruleN);
-                builders.values().forEach(builder -> builder.addRule(ruleN));
-            } else if (isIn(condition, ruleN)) {
-                values.forEach(value -> builders.get(value).addRule(ruleN));
-            } else {
-                emptyBuilder.addRule(ruleN);
-                builders.forEach((value, builder) -> {
-                    if (!values.contains(value)) {
-                        builder.addRule(ruleN);
-                    }
-                });
-            }
+            // The flag of a rule that selects any value is not read
+            addRule(ruleN, values, values != null && isIn(condition, ruleN), emptyBuilder, builders);
         }
 
         Map<Object, DecisionTableRuleNode> nodes = EqualsIndex.newValueMap(sample);
         builders.forEach((value, builder) -> nodes.put(value, builder.makeNode()));
         return new EqualsIndex(emptyBuilder.makeNode(), nodes, ConditionHelper.getConditionCastsWithNoCasts());
+    }
+
+    /** Adds the rule to the nodes of the values it selects, and of any other value if it selects that. */
+    private static void addRule(int ruleN,
+                                @Nullable Set<Object> values,
+                                boolean in,
+                                DecisionTableRuleNodeBuilder emptyBuilder,
+                                Map<Object, DecisionTableRuleNodeBuilder> builders) {
+        if (values == null) {
+            emptyBuilder.addRule(ruleN);
+            builders.values().forEach(builder -> builder.addRule(ruleN));
+        } else if (in) {
+            values.forEach(value -> builders.get(value).addRule(ruleN));
+        } else {
+            emptyBuilder.addRule(ruleN);
+            builders.forEach((value, builder) -> {
+                if (!values.contains(value)) {
+                    builder.addRule(ruleN);
+                }
+            });
+        }
     }
 
     private boolean isIn(ICondition condition, int ruleN) {
