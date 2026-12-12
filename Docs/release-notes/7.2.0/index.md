@@ -976,6 +976,8 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
 * Fixed a service failing to deploy, or a parameter getting the type of another one, when a parameter with
   @ExternalParam comes before an array or Object parameter.
 * Fixed a log storage annotation placed on a boolean getter named isX leaving the value unset with an error in the log.
+* Fixed a project taking its OpenAPI file or rules-deploy.xml from the libraries of the application when a file of that
+  name was on its classpath.
 
 ### OpenL Maven Plugin
 

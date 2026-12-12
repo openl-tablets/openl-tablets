@@ -32,7 +32,8 @@ public class ProjectResourceLoader {
         for (URL url : urls) {
             try {
                 try (var urlClassLoader1 = new URLClassLoader(new URL[]{url})) {
-                    var resourceURL = urlClassLoader1.getResource(name);
+                    // Only the entry itself: its parent would find the resources of the application too
+                    var resourceURL = urlClassLoader1.findResource(name);
                     if (resourceURL != null) {
                         projectResources.add(new ProjectResource(resourceURL));
                     }
