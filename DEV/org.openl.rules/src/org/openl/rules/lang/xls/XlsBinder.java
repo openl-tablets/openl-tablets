@@ -642,16 +642,62 @@ public class XlsBinder implements IOpenBinder {
                                       RulesModuleBindingContext rulesModuleBindingContext) {
 
         IMemberBoundNode[] childrens = new IMemberBoundNode[tableSyntaxNodes.length];
-        OpenMethodHeader[] openMethodHeaders = new OpenMethodHeader[tableSyntaxNodes.length];
 
         var syntaxNodeExceptionHolder = new SyntaxNodeExceptionHolder();
+        var openMethodHeaders = addMethodHeaders(module,
+                tableSyntaxNodes,
+                customSpreadsheetResultOpenClassMap,
+                openl,
+                rulesModuleBindingContext,
+                syntaxNodeExceptionHolder,
+                childrens);
+
+        bindNotExecutableTables(module, tableSyntaxNodes, openl, rulesModuleBindingContext, childrens);
+
+        addToModule(childrens, tableSyntaxNodes, module, rulesModuleBindingContext);
+
+        generateByteCode(childrens, tableSyntaxNodes, rulesModuleBindingContext);
+
+        for (var i = 0; i < childrens.length; i++) {
+            if (isExecutableTableSyntaxNode(tableSyntaxNodes[i])) {
+                rulesModuleBindingContext.preBindMethod(openMethodHeaders[i]);
+            }
+        }
+
+        for (var i = 0; i < childrens.length; i++) {
+            if (childrens[i] != null) {
+                finalizeBind(childrens[i], tableSyntaxNodes[i], rulesModuleBindingContext);
+            }
+        }
+
+        syntaxNodeExceptionHolder.processBindingContextErrors(rulesModuleBindingContext);
+
+        if (rulesModuleBindingContext.isExecutionMode()) {
+            removeDebugInformation(childrens, tableSyntaxNodes, rulesModuleBindingContext);
+        }
+
+        return new ModuleNode(moduleSyntaxNode, rulesModuleBindingContext.getModule());
+    }
+
+    /**
+     * Adds the headers of the executable tables to the context, so that the tables can call each other, and declares
+     * the Data tables.
+     */
+    private OpenMethodHeader[] addMethodHeaders(XlsModuleOpenClass module,
+            TableSyntaxNode[] tableSyntaxNodes,
+            Map<TableSyntaxNode, CustomSpreadsheetResultOpenClass> spreadsheetResultTypes,
+            OpenL openl,
+            RulesModuleBindingContext rulesModuleBindingContext,
+            SyntaxNodeExceptionHolder syntaxNodeExceptionHolder,
+            IMemberBoundNode[] childrens) {
+        OpenMethodHeader[] openMethodHeaders = new OpenMethodHeader[tableSyntaxNodes.length];
         try {
             rulesModuleBindingContext.setIgnoreCustomSpreadsheetResultCompilation(true);
             for (var i = 0; i < tableSyntaxNodes.length; i++) { // Add methods that should be compiled recursively
                 if (isExecutableTableSyntaxNode(tableSyntaxNodes[i])) {
                     openMethodHeaders[i] = addMethodHeaderToContext(module,
                             tableSyntaxNodes[i],
-                            customSpreadsheetResultOpenClassMap.get(tableSyntaxNodes[i]),
+                            spreadsheetResultTypes.get(tableSyntaxNodes[i]),
                             openl,
                             rulesModuleBindingContext,
                             syntaxNodeExceptionHolder,
@@ -663,7 +709,18 @@ public class XlsBinder implements IOpenBinder {
         } finally {
             rulesModuleBindingContext.setIgnoreCustomSpreadsheetResultCompilation(false);
         }
+        return openMethodHeaders;
+    }
 
+    /**
+     * Begins to bind the tables that are not executable. A Data table is bound when a table first refers to it, or
+     * else in its turn.
+     */
+    private void bindNotExecutableTables(XlsModuleOpenClass module,
+                                         TableSyntaxNode[] tableSyntaxNodes,
+                                         OpenL openl,
+                                         RulesModuleBindingContext rulesModuleBindingContext,
+                                         IMemberBoundNode[] childrens) {
         IntConsumer bindDataTable = i -> {
             childrens[i] = beginBind(tableSyntaxNodes[i], module, openl, rulesModuleBindingContext);
             if (childrens[i] == null) {
@@ -690,30 +747,6 @@ public class XlsBinder implements IOpenBinder {
             }
         }
         dataTableErrors.processBindingContextErrors(rulesModuleBindingContext);
-
-        addToModule(childrens, tableSyntaxNodes, module, rulesModuleBindingContext);
-
-        generateByteCode(childrens, tableSyntaxNodes, rulesModuleBindingContext);
-
-        for (var i = 0; i < childrens.length; i++) {
-            if (isExecutableTableSyntaxNode(tableSyntaxNodes[i])) {
-                rulesModuleBindingContext.preBindMethod(openMethodHeaders[i]);
-            }
-        }
-
-        for (var i = 0; i < childrens.length; i++) {
-            if (childrens[i] != null) {
-                finalizeBind(childrens[i], tableSyntaxNodes[i], rulesModuleBindingContext);
-            }
-        }
-
-        syntaxNodeExceptionHolder.processBindingContextErrors(rulesModuleBindingContext);
-
-        if (rulesModuleBindingContext.isExecutionMode()) {
-            removeDebugInformation(childrens, tableSyntaxNodes, rulesModuleBindingContext);
-        }
-
-        return new ModuleNode(moduleSyntaxNode, rulesModuleBindingContext.getModule());
     }
 
     /**
