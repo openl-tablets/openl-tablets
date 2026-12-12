@@ -20,7 +20,6 @@ import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
 
 import com.fasterxml.jackson.databind.PropertyNamingStrategy;
-import lombok.Getter;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.lang3.exception.ExceptionUtils;
@@ -53,7 +52,7 @@ import org.openl.rules.ruleservice.storelogdata.StoreLogDataManager;
 import org.openl.rules.serialization.ProjectJacksonObjectMapperFactoryBean;
 
 @Slf4j
-public final class KafkaService implements Runnable {
+final class KafkaService implements Runnable {
 
     private static final AtomicInteger RECORD_THREAD_NUMBER = new AtomicInteger(1);
 
@@ -91,10 +90,8 @@ public final class KafkaService implements Runnable {
 
 
     private volatile boolean flag = true;
-    @Getter
     private final OpenLService service;
     private final String requestIdHeaderKey;
-    @Getter
     private final String inTopic;
     private final @Nullable String outTopic;
     private final @Nullable String dltTopic;
@@ -103,10 +100,8 @@ public final class KafkaService implements Runnable {
     private final KafkaProducer<String, byte[]> dltProducer;
     private final KafkaConsumer<String, RequestMessage> consumer;
     private Thread loopRunningThread;
-    @Getter
     private final ObjectSerializer objectSerializer;
     private final boolean storageEnabled;
-    @Getter
     private StoreLogDataManager storeLogDataManager;
     private final SpreadsheetResultBeanPropertyNamingStrategy sprBeanPropertyNamingStrategy;
 
@@ -150,16 +145,12 @@ public final class KafkaService implements Runnable {
         }
     }
 
-    public boolean isStoreLogDataEnabled() {
-        return storageEnabled;
-    }
-
-    public @Nullable String getOutTopic(ConsumerRecord<?, ?> consumerRecord) {
+    private @Nullable String getOutTopic(ConsumerRecord<?, ?> consumerRecord) {
         var topic = headerValue(consumerRecord, KafkaHeaders.REPLY_TOPIC);
         return topic != null ? topic : outTopic;
     }
 
-    public @Nullable String getDltTopic(ConsumerRecord<?, ?> consumerRecord) {
+    private @Nullable String getDltTopic(ConsumerRecord<?, ?> consumerRecord) {
         var topic = headerValue(consumerRecord, KafkaHeaders.REPLY_DLT_TOPIC);
         if (topic == null) {
             topic = headerValue(consumerRecord, KafkaHeaders.REPLY_TOPIC);
@@ -184,7 +175,7 @@ public final class KafkaService implements Runnable {
      * later commit of them would move back the offsets of the consumer that owns the partitions now.
      */
     void subscribeConsumer() {
-        consumer.subscribe(List.of(getInTopic()), new ConsumerRebalanceListener() {
+        consumer.subscribe(List.of(inTopic), new ConsumerRebalanceListener() {
             @Override
             public void onPartitionsRevoked(Collection<TopicPartition> partitions) {
                 if (log.isInfoEnabled()) {
@@ -221,7 +212,7 @@ public final class KafkaService implements Runnable {
         loopRunningThread.start();
     }
 
-    public void start() throws KafkaServiceException {
+    void start() throws KafkaServiceException {
         try {
             initialize();
             runLoop();
@@ -272,7 +263,7 @@ public final class KafkaService implements Runnable {
     void processRecord(ConsumerRecord<String, RequestMessage> consumerRecord,
                                ZonedDateTime incomingTime,
                                CountDownLatch countDownLatch) {
-        StoreLogData storeLogData = isStoreLogDataEnabled() ? StoreLogDataHolder.get() : null;
+        StoreLogData storeLogData = storageEnabled ? StoreLogDataHolder.get() : null;
         String requestIdHeader = null;
         try {
             if (requestIdHeaderKey != null) {
@@ -284,7 +275,7 @@ public final class KafkaService implements Runnable {
                 storeLogData.setServiceName(service.getName());
                 storeLogData.setIncomingMessageTime(incomingTime);
                 storeLogData.setPublisherType(PublisherType.KAFKA);
-                storeLogData.setObjectSerializer(getObjectSerializer());
+                storeLogData.setObjectSerializer(objectSerializer);
                 storeLogData.setConsumerRecord(consumerRecord);
             }
             var requestMessage = consumerRecord.value();
@@ -302,7 +293,7 @@ public final class KafkaService implements Runnable {
             } else {
                 if (storeLogData != null) {
                     storeLogData.setOutcomingMessageTime(ZonedDateTime.now(ZoneId.systemDefault()));
-                    getStoreLogDataManager().store(storeLogData);
+                    storeLogDataManager.store(storeLogData);
                 }
             }
         } catch (InvocationTargetException | UndeclaredThrowableException e) {
@@ -312,7 +303,7 @@ public final class KafkaService implements Runnable {
             sendError(consumerRecord, storeLogData, e, requestIdHeader);
         } finally {
             countDownLatch.countDown();
-            if (isStoreLogDataEnabled()) {
+            if (storageEnabled) {
                 StoreLogDataHolder.remove();
             }
             if (requestIdHeader != null) {
@@ -377,7 +368,7 @@ public final class KafkaService implements Runnable {
         var failure = exception;
         if (exception == null && storeLogData != null) {
             try {
-                getStoreLogDataManager().store(storeLogData);
+                storeLogDataManager.store(storeLogData);
             } catch (StoreLogDataException e) {
                 failure = e;
             }
@@ -388,7 +379,7 @@ public final class KafkaService implements Runnable {
                     log.error(
                             "Failed to send a result message for method '{}' in service '{}' to output topic '{}'.",
                             requestMessage.getMethod(),
-                            getService().getDeployPath(),
+                            service.getDeployPath(),
                             getOutTopic(consumerRecord), failure);
                 }
             } catch (Exception e) {
@@ -413,7 +404,7 @@ public final class KafkaService implements Runnable {
 
     private void sendError(ConsumerRecord<String, RequestMessage> consumerRecord, StoreLogData storeLogData, Exception e, String requestIdHeader) {
         if (log.isErrorEnabled()) {
-            log.error("Failed to process a message from input topic '{}'.", getInTopic(), e);
+            log.error("Failed to process a message from input topic '{}'.", inTopic, e);
         }
         sendErrorToDlt(consumerRecord, e, storeLogData, requestIdHeader);
     }
@@ -539,14 +530,14 @@ public final class KafkaService implements Runnable {
                     payload(consumerRecord), exception);
         } else if (storeLogData != null) {
             try {
-                getStoreLogDataManager().store(storeLogData);
+                storeLogDataManager.store(storeLogData);
             } catch (StoreLogDataException e1) {
                 log.error("Failed on data store operation.", e1);
             }
         }
     }
 
-    public void stop() throws InterruptedException {
+    void stop() throws InterruptedException {
         flag = false;
         loopRunningThread.join();
     }
