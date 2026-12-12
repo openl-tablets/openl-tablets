@@ -55,7 +55,7 @@ public class ProjectsMergeServiceImpl implements ProjectsMergeService {
                                        @NotNull MergeOpMode mode) throws IOException {
         validateMerge(project, otherBranch);
         var repository = getBranchRepository(project);
-        var branchPair = getBranchPair(project.getBranch(), otherBranch, mode);
+        var branchPair = getBranchPair(currentBranch(project), otherBranch, mode);
         // Whether the branches differ is answered for everyone who may read the project: taking a
         // protected branch into your own is an ordinary operation, and even a user who may not write to
         // the target has to know whether their changes are already there — deleting a branch depends on it.
@@ -93,6 +93,14 @@ public class ProjectsMergeServiceImpl implements ProjectsMergeService {
                                     String targetBranch) {
         var lockEngine = workspace.getProjectsLockEngine();
         return lockEngine.getLockInfo(repository.getId(), targetBranch, project.getRealPath()).isLocked();
+    }
+
+    /**
+     * The branch the project sits on. A project that passed {@link #validateMerge} sits on a branch of a repository
+     * with branches, so it always has one.
+     */
+    private static String currentBranch(RulesProject project) {
+        return Objects.requireNonNull(project.getBranch(), "A project merged sits on a branch");
     }
 
     private static BranchPair getBranchPair(String currentBranch, String otherBranch, MergeOpMode mode) {
@@ -162,7 +170,7 @@ public class ProjectsMergeServiceImpl implements ProjectsMergeService {
     public void validateMergeAllowed(RulesProject project, String otherBranch, MergeOpMode mode, boolean force) throws IOException {
         validateMerge(project, otherBranch);
         var repository = getBranchRepository(project);
-        var branchPair = getBranchPair(project.getBranch(), otherBranch, mode);
+        var branchPair = getBranchPair(currentBranch(project), otherBranch, mode);
         bypassService.requireBypassOrThrow(repository, branchPair.target(), project, force);
         validateTarget(getUserWorkspace(), project, repository, branchPair);
     }
