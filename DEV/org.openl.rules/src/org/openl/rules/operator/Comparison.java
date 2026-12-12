@@ -9,6 +9,7 @@ import org.jspecify.annotations.Nullable;
 import org.openl.binding.impl.NumericStringComparator;
 import org.openl.rules.annotations.IgnoreVarargsMatching;
 import org.openl.rules.annotations.Operator;
+import org.openl.rules.annotations.Pure;
 
 /**
  * Contains comparison operators for:
@@ -36,6 +37,7 @@ import org.openl.rules.annotations.Operator;
 @SuppressWarnings({"java:S2234", "java:S100"})
 @IgnoreVarargsMatching
 @Operator
+@Pure
 public final class Comparison {
 
     private Comparison() {

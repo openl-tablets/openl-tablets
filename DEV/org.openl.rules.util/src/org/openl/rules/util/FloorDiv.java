@@ -4,6 +4,8 @@ import java.math.BigDecimal;
 import java.math.BigInteger;
 import java.math.RoundingMode;
 
+import org.openl.rules.annotations.Pure;
+
 /**
  * Floor division: returns the largest integer less than or equal to the true mathematical quotient.
  * Unlike {@link Quotient} (which truncates toward zero), this rounds toward negative infinity, so the
@@ -34,6 +36,7 @@ import java.math.RoundingMode;
  *   <li>All overloads return {@code null} when any argument is {@code null}.</li>
  * </ul>
  */
+@Pure
 public final class FloorDiv {
 
     private FloorDiv() {

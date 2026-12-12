@@ -8,6 +8,8 @@ import static org.openl.rules.util.Var.varS;
 import java.math.BigDecimal;
 import java.math.BigInteger;
 
+import org.openl.rules.annotations.Pure;
+
 /**
  * Utility class for calculating standard deviation of numeric arrays.
  *
@@ -21,6 +23,7 @@ import java.math.BigInteger;
  *   <li>Sample (stdevS) - uses (n-1) as denominator, used when data represents a sample of population</li>
  * </ul></p>
  */
+@Pure
 public final class StdDev {
 
     /**

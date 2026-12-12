@@ -4,6 +4,8 @@ import java.math.BigInteger;
 
 import org.jspecify.annotations.Nullable;
 
+import org.openl.rules.annotations.Pure;
+
 /**
  * A set of util methods to work with booleans.
  * <p>
@@ -22,6 +24,7 @@ import org.jspecify.annotations.Nullable;
  *
  * @author Yury Molchan
  */
+@Pure
 public final class Booleans {
 
     private Booleans() {

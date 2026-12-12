@@ -11,6 +11,7 @@ import java.util.TimeZone;
 
 import org.jspecify.annotations.Nullable;
 
+import org.openl.rules.annotations.Pure;
 import org.openl.rules.util.dates.DateInterval;
 import org.openl.rules.util.dates.DateInterval.Scale;
 import org.openl.rules.util.dates.DateInterval.Unit;
@@ -24,6 +25,7 @@ import org.openl.rules.util.dates.DateInterval.Unit;
  *
  * @author Yury Molchan, Vladyslav Pikus
  */
+@Pure
 public final class Dates {
 
     private static final DatePattern US = DatePattern.of(DatePattern.DEFAULT);

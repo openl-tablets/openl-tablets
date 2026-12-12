@@ -9,6 +9,7 @@ import static org.openl.rules.util.StdDev.stdevS;
 import java.math.BigDecimal;
 import java.math.BigInteger;
 
+import org.openl.rules.annotations.Pure;
 import org.openl.rules.util.InputStatistics.InputStatsDouble;
 import org.openl.rules.util.InputStatistics.InputStatsFloat;
 
@@ -17,6 +18,7 @@ import org.openl.rules.util.InputStatistics.InputStatsFloat;
  * Supports various numeric types including primitive numbers wrapped in Number class, BigDecimal,
  * and BigInteger. The class implements both Pearson correlation coefficient and R-squared calculations.
  */
+@Pure
 public final class Correl {
 
     /**

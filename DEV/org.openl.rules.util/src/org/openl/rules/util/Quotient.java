@@ -3,6 +3,8 @@ package org.openl.rules.util;
 import java.math.BigDecimal;
 import java.math.BigInteger;
 
+import org.openl.rules.annotations.Pure;
+
 /**
  * Excel-compatible {@code QUOTIENT}: returns the integer portion of the division, truncated toward zero.
  * Unlike Excel's {@code INT} (which floors toward negative infinity), {@code QUOTIENT} always discards the
@@ -32,6 +34,7 @@ import java.math.BigInteger;
  *   <li>All overloads return {@code null} when any argument is {@code null}.</li>
  * </ul>
  */
+@Pure
 public final class Quotient {
 
     private Quotient() {

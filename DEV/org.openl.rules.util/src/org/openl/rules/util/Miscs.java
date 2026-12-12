@@ -4,6 +4,9 @@ import java.lang.reflect.Array;
 import java.util.Collection;
 import java.util.Map;
 
+import org.openl.rules.annotations.Pure;
+
+@Pure
 public final class Miscs {
 
     private Miscs() {

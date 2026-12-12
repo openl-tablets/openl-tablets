@@ -5,11 +5,13 @@ import static org.openl.rules.util.Statistics.process;
 import java.math.BigDecimal;
 import java.math.BigInteger;
 
+import org.openl.rules.annotations.Pure;
 import org.openl.rules.util.Statistics.Result;
 
 /**
  * Sum functions for different types of numbers.
  */
+@Pure
 public final class Sum {
 
     private Sum() {

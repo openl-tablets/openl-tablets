@@ -5,6 +5,7 @@ import static org.openl.rules.util.InputStatistics.loadInputStats;
 import java.math.BigDecimal;
 import java.math.BigInteger;
 
+import org.openl.rules.annotations.Pure;
 import org.openl.rules.util.InputStatistics.InputStatsDouble;
 import org.openl.rules.util.InputStatistics.InputStatsFloat;
 
@@ -21,6 +22,7 @@ import org.openl.rules.util.InputStatistics.InputStatsFloat;
  *   <li>BigInteger calculations</li>
  * </ul></p>
  */
+@Pure
 public final class Intercept {
 
     /**

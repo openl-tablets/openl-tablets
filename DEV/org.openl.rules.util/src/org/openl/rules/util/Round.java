@@ -7,6 +7,8 @@ import java.util.Objects;
 
 import org.jspecify.annotations.Nullable;
 
+import org.openl.rules.annotations.Pure;
+
 /**
  * A set of rounding util methods.
  * <p>
@@ -17,6 +19,7 @@ import org.jspecify.annotations.Nullable;
  *
  * @author Yury Molchan
  */
+@Pure
 public final class Round {
 
     private Round() {

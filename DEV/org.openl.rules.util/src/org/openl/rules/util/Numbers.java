@@ -4,9 +4,12 @@ import java.math.BigDecimal;
 
 import org.jspecify.annotations.Nullable;
 
+import org.openl.rules.annotations.Pure;
+
 /**
  * A set of functions to work with numbers
  */
+@Pure
 public final class Numbers {
 
     public static final String POSITIVE_INFINITY_SIGN = "∞";
