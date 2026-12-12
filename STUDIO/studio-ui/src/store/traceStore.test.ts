@@ -541,6 +541,162 @@ describe('traceStore actions', () => {
         expect(useTraceStore.getState().breakpoints).toEqual(['uA']) // reverted to the pre-toggle set
     })
 
+    it('puts a breakpoint the backend refused to remove back in its place', async () => {
+        setBreakpoints.mockRejectedValue(new Error('nope'))
+        useTraceStore.setState({ breakpoints: ['uA', 'uB', 'uC'], breakpointLabels: { uA: 'A', uB: 'B', uC: 'C' } })
+
+        await useTraceStore.getState().toggleBreakpoint('uB')
+
+        expect(useTraceStore.getState().breakpoints).toEqual(['uA', 'uB', 'uC'])
+        expect(useTraceStore.getState().breakpointLabels).toEqual({ uA: 'A', uB: 'B', uC: 'C' })
+    })
+
+    it('sends with a write none of the toggles made after it, so a refused later toggle never reaches the backend', async () => {
+        let answer!: () => void
+        setBreakpoints
+            .mockReturnValueOnce(new Promise<void>(resolve => {
+                answer = resolve
+            }))
+            .mockResolvedValueOnce(undefined)
+            .mockRejectedValueOnce(new Error('nope'))
+        useTraceStore.setState({ breakpoints: [], breakpointLabels: {} })
+
+        const first = useTraceStore.getState().toggleBreakpoint('uA', 'A')
+        await Promise.resolve()
+        const second = useTraceStore.getState().toggleBreakpoint('uB', 'B')
+        const third = useTraceStore.getState().toggleBreakpoint('uC', 'C')
+        answer()
+        await first
+        await second
+        await third
+
+        // The write of B leaves out C, which is still on its way; refusing C then leaves the backend as the reader sees it.
+        expect(setBreakpoints.mock.calls).toEqual([
+            ['p1', ['uA']],
+            ['p1', ['uA', 'uB']],
+            ['p1', ['uA', 'uB', 'uC']],
+        ])
+        expect(useTraceStore.getState().breakpoints).toEqual(['uA', 'uB'])
+    })
+
+    it('shows no breakpoint the backend never took when its add and the removal after it are both refused', async () => {
+        let refuse!: (error: Error) => void
+        setBreakpoints
+            .mockReturnValueOnce(new Promise((_resolve, reject) => {
+                refuse = reject
+            }))
+            .mockRejectedValueOnce(new Error('nope'))
+        useTraceStore.setState({ breakpoints: [], breakpointLabels: {} })
+
+        const add = useTraceStore.getState().toggleBreakpoint('uA', 'A')
+        await Promise.resolve()
+        const remove = useTraceStore.getState().toggleBreakpoint('uA')
+        refuse(new Error('nope'))
+        await add
+        await remove
+
+        expect(useTraceStore.getState().breakpoints).toEqual([])
+        expect(useTraceStore.getState().breakpointLabels).toEqual({})
+    })
+
+    it('shows a breakpoint again when its removal is refused after a refused add that came later', async () => {
+        let refuse!: (error: Error) => void
+        setBreakpoints
+            .mockReturnValueOnce(new Promise((_resolve, reject) => {
+                refuse = reject
+            }))
+            .mockRejectedValueOnce(new Error('nope'))
+        useTraceStore.setState({ breakpoints: ['uA'], breakpointLabels: { uA: 'A' } })
+
+        const remove = useTraceStore.getState().toggleBreakpoint('uA')
+        await Promise.resolve()
+        const add = useTraceStore.getState().toggleBreakpoint('uA', 'A')
+        refuse(new Error('nope'))
+        await remove
+        await add
+
+        expect(useTraceStore.getState().breakpoints).toEqual(['uA'])
+        expect(useTraceStore.getState().breakpointLabels).toEqual({ uA: 'A' })
+    })
+
+    it('never sends a breakpoint whose add was refused along with a later write', async () => {
+        let refuse!: (error: Error) => void
+        setBreakpoints
+            .mockReturnValueOnce(new Promise((_resolve, reject) => {
+                refuse = reject
+            }))
+            .mockResolvedValueOnce(undefined)
+            .mockRejectedValueOnce(new Error('nope'))
+        useTraceStore.setState({ breakpoints: [], breakpointLabels: {} })
+
+        const addA = useTraceStore.getState().toggleBreakpoint('uA', 'A')
+        await Promise.resolve()
+        const addB = useTraceStore.getState().toggleBreakpoint('uB', 'B')
+        const removeA = useTraceStore.getState().toggleBreakpoint('uA')
+        refuse(new Error('nope'))
+        await addA
+        await addB
+        await removeA
+
+        expect(setBreakpoints.mock.calls).toEqual([
+            ['p1', ['uA']],
+            ['p1', ['uB']],
+            ['p1', ['uB']],
+        ])
+        expect(useTraceStore.getState().breakpoints).toEqual(['uB'])
+        expect(useTraceStore.getState().breakpointLabels).toEqual({ uB: 'B' })
+    })
+
+    it('leaves out of a write a breakpoint removed after it while the removal is on its way', async () => {
+        let answer!: () => void
+        setBreakpoints
+            .mockReturnValueOnce(new Promise<void>(resolve => {
+                answer = resolve
+            }))
+            .mockResolvedValue(undefined)
+        useTraceStore.setState({ breakpoints: ['uA'], breakpointLabels: { uA: 'A' } })
+
+        const first = useTraceStore.getState().toggleBreakpoint('uB', 'B')
+        await Promise.resolve()
+        const second = useTraceStore.getState().toggleBreakpoint('uC', 'C')
+        const third = useTraceStore.getState().toggleBreakpoint('uA')
+        answer()
+        await first
+        await second
+        await third
+
+        expect(setBreakpoints.mock.calls).toEqual([
+            ['p1', ['uA', 'uB']],
+            ['p1', ['uA', 'uB', 'uC']],
+            ['p1', ['uB', 'uC']],
+        ])
+        expect(useTraceStore.getState().breakpoints).toEqual(['uB', 'uC'])
+    })
+
+    it('sends quick toggles one after another and undoes only the one the backend rejects', async () => {
+        let refuse!: (error: Error) => void
+        setBreakpoints
+            .mockReturnValueOnce(new Promise((_resolve, reject) => {
+                refuse = reject
+            }))
+            .mockResolvedValue(undefined)
+        useTraceStore.setState({ breakpoints: ['uA'], breakpointLabels: { uA: 'A' } })
+
+        const first = useTraceStore.getState().toggleBreakpoint('uB', 'B')
+        const second = useTraceStore.getState().toggleBreakpoint('uC', 'C')
+        await Promise.resolve()
+
+        // The second write waits for the first, so the backend cannot take them in the other order.
+        expect(setBreakpoints).toHaveBeenCalledTimes(1)
+        refuse(new Error('nope'))
+        await first
+        await second
+
+        expect(useTraceStore.getState().breakpoints).toEqual(['uA', 'uC'])
+        expect(useTraceStore.getState().breakpointLabels).toEqual({ uA: 'A', uC: 'C' })
+        expect(setBreakpoints).toHaveBeenLastCalledWith('p1', ['uA', 'uC'])
+    })
+
     it('registers watch cells and fetches their series', async () => {
         setWatches.mockResolvedValue(undefined)
         getWatch.mockResolvedValue({ series: [] } as any)

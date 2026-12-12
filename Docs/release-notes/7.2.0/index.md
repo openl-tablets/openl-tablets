@@ -977,6 +977,8 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
 * Fixed the Localization screen listing the modules the project had before another revision was opened, the project was
   synchronized or Refresh was pressed.
 * Fixed a module opened as compiled, with no compilation asked for, after switching to another branch and back.
+* Fixed breakpoints set or cleared in quick succession in the trace being lost when one of the changes was refused or
+  the server took them out of order.
 
 ### OpenL Rule Services
 

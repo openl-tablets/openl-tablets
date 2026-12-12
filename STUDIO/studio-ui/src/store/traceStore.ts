@@ -441,6 +441,19 @@ export const useTraceStore = create<DebugState>((set, get) => {
     // Only that settle can tell the row was not reached; a later one (a session reaped, a project edited) cannot.
     let awaitingRow = false
 
+    // The breakpoint writes on their way, sent one after another so the backend takes them in the order they were made.
+    let breakpointWrites: Promise<unknown> = Promise.resolve()
+    // The toggles whose writes have not answered yet, oldest first, and the set the backend confirmed before them.
+    let pendingToggles: { id: number; uri: string; added: boolean }[] = []
+    let confirmedBreakpoints: string[] = []
+    let toggleCount = 0
+
+    /** A breakpoint set with one toggle applied. */
+    const withToggle = (set: string[], toggle: { uri: string; added: boolean }): string[] => {
+        if (!toggle.added) return set.filter(b => b !== toggle.uri)
+        return set.includes(toggle.uri) ? set : [...set, toggle.uri]
+    }
+
     /** Apply a freshly fetched stack, auto-selecting the current (top) frame when suspended. */
     const applyStack = (stack: DebugStackView): void => {
         const topIndex = stack.frames.length > 0 ? stack.frames.length - 1 : null
@@ -903,11 +916,41 @@ export const useTraceStore = create<DebugState>((set, get) => {
                 labels[uri] = label || uri.substring(uri.lastIndexOf('/') + 1) || uri
             }
             set({ breakpoints: next, breakpointLabels: labels })
+            // Each write sends the set the backend confirmed with this toggle only, so a write never takes along a
+            // toggle whose own write is still on its way or was refused. When no toggle is on its way, the set shown
+            // is the set the backend has.
+            if (pendingToggles.length === 0) confirmedBreakpoints = breakpoints
+            const id = ++toggleCount
+            const toggle = { id, uri, added: !has }
+            pendingToggles.push(toggle)
+            const write = breakpointWrites.then(async () => {
+                const sent = withToggle(confirmedBreakpoints, toggle)
+                await traceService.setBreakpoints(projectId, sent)
+                confirmedBreakpoints = sent
+            })
+            breakpointWrites = write.catch(() => undefined)
             try {
-                await traceService.setBreakpoints(projectId, next)
+                await write
             } catch (error) {
                 notifyFailure(error, 'Failed to update breakpoints')
-                set({ breakpoints, breakpointLabels })
+                // Only this toggle is undone: what is shown is the confirmed set with the toggles still on their way.
+                pendingToggles = pendingToggles.filter(other => other.id !== id)
+                const current = get()
+                if (current.projectId === projectId) {
+                    const shown = pendingToggles.reduce(
+                        (set, pending) => withToggle(set, pending),
+                        confirmedBreakpoints
+                    )
+                    const shownLabels = { ...current.breakpointLabels }
+                    if (shown.includes(uri)) {
+                        shownLabels[uri] = shownLabels[uri] ?? breakpointLabels[uri] ?? label ?? uri
+                    } else {
+                        delete shownLabels[uri]
+                    }
+                    set({ breakpoints: shown, breakpointLabels: shownLabels })
+                }
+            } finally {
+                pendingToggles = pendingToggles.filter(other => other.id !== id)
             }
         },
 
