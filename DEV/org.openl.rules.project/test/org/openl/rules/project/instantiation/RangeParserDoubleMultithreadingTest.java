@@ -2,6 +2,12 @@ package org.openl.rules.project.instantiation;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
+import java.util.ArrayList;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
+import java.util.concurrent.TimeUnit;
+
 import org.junit.jupiter.api.Test;
 
 class RangeParserDoubleMultithreadingTest {
@@ -13,24 +19,23 @@ class RangeParserDoubleMultithreadingTest {
 
     @Test
     void doubleRangeMultithreadingRun() throws Exception {
-        Runnable t1 = () -> {
-            for (int i = 0; i < RUNS; i++) {
-                try {
-                    rangeParserDoubleWithBracket();
-                } catch (Exception e) {
-                    e.printStackTrace();
-                }
+        var start = new CountDownLatch(1);
+        try (var executor = Executors.newFixedThreadPool(THREADS)) {
+            var futures = new ArrayList<Future<?>>();
+            for (var t = 0; t < THREADS; t++) {
+                futures.add(executor.submit(() -> {
+                    start.await();
+                    for (var i = 0; i < RUNS; i++) {
+                        rangeParserDoubleWithBracket();
+                    }
+                    return null;
+                }));
             }
-        };
-
-        Thread[] treads = new Thread[THREADS];
-        for (int i = 0; i < treads.length; i++) {
-            treads[i] = new Thread(t1);
-            treads[i].start();
-        }
-
-        for (Thread tread : treads) {
-            tread.join();
+            start.countDown();
+            for (var future : futures) {
+                // A failure of a thread fails the test with its cause
+                future.get(5, TimeUnit.MINUTES);
+            }
         }
     }
 
