@@ -43,7 +43,6 @@ import org.apache.poi.ss.util.CellUtil;
 import org.apache.poi.ss.util.SheetUtil;
 import org.apache.poi.xssf.usermodel.XSSFRow;
 import org.apache.poi.xssf.usermodel.XSSFSheet;
-import org.jspecify.annotations.NullMarked;
 import org.jspecify.annotations.Nullable;
 import org.openxmlformats.schemas.spreadsheetml.x2006.main.CTCol;
 import org.openxmlformats.schemas.spreadsheetml.x2006.main.CTCols;
@@ -74,7 +73,6 @@ import org.openl.rules.xls.merge.diff.SheetMergePlan;
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 @Slf4j
-@NullMarked
 final class XlsSheetMerger {
 
     /**

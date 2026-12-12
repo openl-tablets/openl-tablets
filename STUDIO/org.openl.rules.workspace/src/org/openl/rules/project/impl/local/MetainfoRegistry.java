@@ -24,7 +24,6 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.locks.ReentrantLock;
 
 import lombok.extern.slf4j.Slf4j;
-import org.jspecify.annotations.NullMarked;
 import org.jspecify.annotations.Nullable;
 
 import org.openl.rules.project.impl.local.ProjectMetainfo.FileBaseline;
@@ -55,7 +54,6 @@ import org.openl.util.PropertiesUtils;
  * @author Yury Molchan
  */
 @Slf4j
-@NullMarked
 public final class MetainfoRegistry {
 
     public static final String METAINFO_FOLDER = ".metainfo";

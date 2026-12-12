@@ -16,7 +16,6 @@ import org.apache.poi.ss.usermodel.Sheet;
 import org.apache.poi.ss.util.CellRangeAddress;
 import org.apache.poi.ss.util.CellRangeUtil;
 import org.apache.poi.ss.util.SheetUtil;
-import org.jspecify.annotations.NullMarked;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -27,7 +26,6 @@ import org.jspecify.annotations.Nullable;
  * values that touch each other, the diagonal included, belong to one table.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
-@NullMarked
 final class XlsSheetTables {
 
     /**

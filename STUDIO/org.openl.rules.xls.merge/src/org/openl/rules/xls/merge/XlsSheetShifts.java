@@ -7,7 +7,6 @@ import org.apache.poi.ss.usermodel.Cell;
 import org.apache.poi.ss.usermodel.CellType;
 import org.apache.poi.ss.usermodel.Row;
 import org.apache.poi.ss.usermodel.Sheet;
-import org.jspecify.annotations.NullMarked;
 
 /**
  * Tells whether a revision of a sheet moved the content of the base revision to other rows or columns.
@@ -25,7 +24,6 @@ import org.jspecify.annotations.NullMarked;
  * apart from a move, such as several neighbouring rows edited into copies of their neighbours, count as a move.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
-@NullMarked
 final class XlsSheetShifts {
 
     /**
