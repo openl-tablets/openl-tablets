@@ -87,20 +87,20 @@ abstract class OpenLLogger {
         if (value instanceof Map<?, ?> map) {
             var i = 0;
             for (Map.Entry<?, ?> entry : map.entrySet()) {
-                logSimpleObject("    '{}' = {}", entry.getKey(), entry.getValue());
-                if (i++ >= 50) {
+                if (i++ == 50) {
                     log("    #### More than 50 elements");
                     break;
                 }
+                logSimpleObject("    '{}' = {}", entry.getKey(), entry.getValue());
             }
         } else if (value instanceof Collection collection) {
             var i = 0;
             for (Object item : collection) {
-                logSimpleObject("    [{}] = {}", i++, item);
-                if (i >= 10) {
+                if (i == 10) {
                     log("    #### More than 10 elements");
                     break;
                 }
+                logSimpleObject("    [{}] = {}", i++, item);
             }
         } else if (!isSimpleType(value)) {
             logBeanProperties(value);
