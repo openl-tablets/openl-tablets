@@ -49,6 +49,8 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
 * A formula in a cell of an indexed condition that compares texts, whole numbers or dates for equality no longer
   makes the decision table check all its rules one by one: only the rules with a formula are checked so.
 * A decision table with conditions on ranges takes about a tenth less memory.
+* A row of a long Data table taken by its key, as `vehicles[model]`, is found by a map of the keys instead of a
+  search through all the rows.
 * Decision tables run faster: a call no longer collects the fired rules into a list of objects, and a condition creates
   no extra object for a cell without a formula.
 * Reading dates written in cells and default values takes less time.
