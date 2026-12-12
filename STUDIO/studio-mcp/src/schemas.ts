@@ -584,7 +584,7 @@ const textDecisionSchema = z.union([
         side: z.enum(['ours', 'theirs', 'base', 'ours-theirs', 'theirs-ours']).describe('The lines the conflict takes: yours, theirs, the base, or both, yours first (ours-theirs) or theirs first.'),
     }),
     z.strictObject({
-        lines: z.string().describe("Lines written in place of the conflict, separated by \\n, with the line breaks of the file; '' leaves none."),
+        lines: z.string().describe(String.raw`Lines written in place of the conflict, separated by \n, with the line breaks of the file; '' leaves none.`),
     }),
 ])
 
