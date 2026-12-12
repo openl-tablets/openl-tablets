@@ -13,7 +13,13 @@ public final class KafkaHelpers {
     private KafkaHelpers() {
     }
 
+    /**
+     * Splits the comma-separated parameter types of a method. A blank list names a method without parameters.
+     */
     public static String[] getMethodParameters(String methodParameters) {
+        if (methodParameters.isBlank()) {
+            return new String[0];
+        }
         var parameterTypes = methodParameters.split(",");
         for (var i = 0; i < parameterTypes.length; i++) {
             parameterTypes[i] = parameterTypes[i].trim();

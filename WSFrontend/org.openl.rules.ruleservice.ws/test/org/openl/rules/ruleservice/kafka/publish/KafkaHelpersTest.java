@@ -45,6 +45,16 @@ class KafkaHelpersTest {
         assertArrayEquals(new String[]{"String"}, KafkaHelpers.getMethodParameters("String"));
     }
 
+    @ParameterizedTest
+    @ValueSource(strings = {"", " "})
+    void findsAMethodWithoutParametersByABlankList(String parameters) throws RuleServiceInstantiationException {
+        assertArrayEquals(new String[0], KafkaHelpers.getMethodParameters(parameters));
+
+        var method = KafkaHelpers.findMethodInService(service, "ping", parameters);
+
+        assertEquals("ping", method.getName());
+    }
+
     @Test
     void findsAMethodByAUniqueName() throws RuleServiceInstantiationException {
         var method = KafkaHelpers.findMethodInService(service, "ping", null);

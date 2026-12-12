@@ -1003,6 +1003,8 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
 * Fixed a Kafka message sent to the dead-letter topic with a NullPointerException when its request id, reply topic,
   reply partition or method name header has no value.
 * Fixed a Kafka dead-letter record carrying the request id header twice when the failed message had one.
+* Fixed a Kafka message with an empty methodParameters header failing with 'Method ... is not found' for a rule without
+  parameters.
 
 ### OpenL Maven Plugin
 
