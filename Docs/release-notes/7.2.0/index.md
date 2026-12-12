@@ -955,6 +955,8 @@ and the OpenL Maven Plugin, and makes compilation, saving and reading of project
   edited.
 * Fixed a tag type that the server refuses to create replacing the whole Tags page with an error page instead of showing
   a message over the tag types.
+* Fixed a role of a user or group that cannot be saved being reported twice, the second time in an untranslated
+  technical message.
 
 ### OpenL Rule Services
 

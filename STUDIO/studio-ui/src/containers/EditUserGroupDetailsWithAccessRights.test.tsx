@@ -871,6 +871,8 @@ describe('EditUserGroupDetailsWithAccessRights', () => {
                 expect.objectContaining({ description: 'users:failed_to_save_root_repository_roles' })
             )
         })
+        // Said once, not again by the save that stops on it.
+        expect(notification.error).toHaveBeenCalledOnce()
         expect(onClose).not.toHaveBeenCalled()
     })
 

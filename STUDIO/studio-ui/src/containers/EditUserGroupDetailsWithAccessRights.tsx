@@ -332,11 +332,10 @@ export const EditUserGroupDetailsWithAccessRights: React.FC<EditUserGroupDetails
      * Brings the roles the server keeps for a kind of resources to the ones of the form.
      *
      * The roles are written one at a time, the removed ones first. A failure does not stop the rest: all of them
-     * are counted and reported at once.
+     * are counted, and the save fails with their number.
      */
     const saveRoles = async (
         resource: 'repositories' | 'projects',
-        failure: string,
         saved: RoleOf[],
         wanted: RoleOf[],
         sid: string
@@ -359,20 +358,16 @@ export const EditUserGroupDetailsWithAccessRights: React.FC<EditUserGroupDetails
             ...await runSequentialCollectErrors(updated, put),
         ]
         if (failures.length > 0) {
-            notification.error({
-                title: t('common:error'),
-                description: t('users:some_role_operations_failed', { count: failures.length })
-            })
-            throw new Error(`${failure}: ${failures.length} operation(s) failed`)
+            throw new Error(t('users:some_role_operations_failed', { count: failures.length }))
         }
     }
 
     const saveDesignRepositoriesRoles = async (values: FormValues, sid: string) => {
-        return saveRoles('repositories', 'Repository roles', designRepos, values.designRepos, sid)
+        return saveRoles('repositories', designRepos, values.designRepos, sid)
     }
 
     const saveDeployRepositoriesRoles = async (values: FormValues, sid: string) => {
-        return saveRoles('repositories', 'Repository roles', deployRepos, values.deployRepos, sid)
+        return saveRoles('repositories', deployRepos, values.deployRepos, sid)
     }
 
     const saveRootRepositoriesRoles = async (values: FormValues, sid: string) => {
@@ -416,16 +411,12 @@ export const EditUserGroupDetailsWithAccessRights: React.FC<EditUserGroupDetails
             }
         }
         if (failures.length > 0) {
-            notification.error({
-                title: t('common:error'),
-                description: t('users:failed_to_save_root_repository_roles')
-            })
-            throw new Error(`Root repository roles: ${failures.length} operation(s) failed`)
+            throw new Error(t('users:failed_to_save_root_repository_roles'))
         }
     }
 
     const saveProjectRoles = async (values: FormValues, sid: string) => {
-        return saveRoles('projects', 'Project roles', projects, values.projects, sid)
+        return saveRoles('projects', projects, values.projects, sid)
     }
 
     const accessTabs = useMemo(() => [
@@ -503,12 +494,7 @@ export const EditUserGroupDetailsWithAccessRights: React.FC<EditUserGroupDetails
 
             handleCloseDrawer()
         } catch (error) {
-            // Nested save functions (saveReposRoles / saveRootRepositoriesRoles /
-            // saveProjectRoles) call notification.error before throwing, and
-            // apiCall itself notifies on rejection. This fallback guards the edge
-            // case where onFinish is interrupted by an error that reached here
-            // without a prior notification — surface whatever we have so the user
-            // isn't left staring at a silent drawer.
+            // The roles that could not be written are said here once, and so is any other failure of the save.
             notification.error({
                 title: t('common:error'),
                 description: failureText(error),
