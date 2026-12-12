@@ -1402,6 +1402,12 @@
                                 <artifactId>nullaway</artifactId>
                                 <version>${nullaway.version}</version>
                             </path>
+                            <!-- Generates the harness of the micro benchmarks of the tests -->
+                            <path>
+                                <groupId>org.openjdk.jmh</groupId>
+                                <artifactId>jmh-generator-annprocess</artifactId>
+                                <version>${jmh.version}</version>
+                            </path>
                         </annotationProcessorPaths>
                     </configuration>
                 </plugin>
