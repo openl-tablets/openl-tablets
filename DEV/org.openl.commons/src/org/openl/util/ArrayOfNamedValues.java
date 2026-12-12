@@ -3,7 +3,10 @@
  */
 package org.openl.util;
 
-import java.text.SimpleDateFormat;
+import java.time.Instant;
+import java.time.LocalDate;
+import java.time.ZoneId;
+import java.time.format.DateTimeFormatter;
 import java.util.Date;
 
 import lombok.RequiredArgsConstructor;
@@ -13,6 +16,8 @@ import lombok.RequiredArgsConstructor;
  */
 @RequiredArgsConstructor
 public class ArrayOfNamedValues {
+
+    private static final DateTimeFormatter DATE_FORMAT = DateTimeFormatter.ofPattern("MM/dd/yyyy");
 
     private final String[] names;
     private final Object[] values;
@@ -40,9 +45,9 @@ public class ArrayOfNamedValues {
             }
             sb.append(getName(i)).append(" = ");
             var value = getValue(i);
-            if (value instanceof Date) {
-                var dateFormat = new SimpleDateFormat("MM/dd/yyyy");
-                sb.append(dateFormat.format(value));
+            if (value instanceof Date date) {
+                sb.append(DATE_FORMAT.format(LocalDate.ofInstant(Instant.ofEpochMilli(date.getTime()),
+                        ZoneId.systemDefault())));
             } else {
                 sb.append(value);
             }
